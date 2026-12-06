@@ -1,0 +1,127 @@
+name: Cloud runtime smoke neutral content spine
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - name: Install SteamCMD and dedicated server
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/baroserver /tmp/steamlib
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit
+      - name: Download content-spine Workshop mods
+        run: |
+          cat > /tmp/mods.txt <<'EOF'
+          @ShutdownOnFailedCommand 0
+          force_install_dir /tmp/steamlib
+          login anonymous
+          workshop_download_item 602960 3073925793 validate
+          workshop_download_item 602960 3736991687 validate
+          workshop_download_item 602960 2518816103 validate
+          workshop_download_item 602960 3218219821 validate
+          workshop_download_item 602960 2772926011 validate
+          workshop_download_item 602960 2389600483 validate
+          workshop_download_item 602960 2544952900 validate
+          workshop_download_item 602960 2764968387 validate
+          quit
+          EOF
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/mods.txt 2>&1 | tee /tmp/mod-download.log
+      - name: Install Workshop and local packages into server
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/baroserver/WorkshopMods/Installed /tmp/baroserver/LocalMods
+          cp -a /tmp/steamlib/steamapps/workshop/content/602960/3073925793 /tmp/baroserver/WorkshopMods/Installed/3073925793
+          cp -a /tmp/steamlib/steamapps/workshop/content/602960/3736991687 /tmp/baroserver/WorkshopMods/Installed/3736991687
+          cp -a /tmp/steamlib/steamapps/workshop/content/602960/2518816103 /tmp/baroserver/WorkshopMods/Installed/2518816103
+          cp -a /tmp/steamlib/steamapps/workshop/content/602960/3218219821 /tmp/baroserver/WorkshopMods/Installed/3218219821
+          cp -a /tmp/steamlib/steamapps/workshop/content/602960/2772926011 /tmp/baroserver/WorkshopMods/Installed/2772926011
+          cp -a /tmp/steamlib/steamapps/workshop/content/602960/2389600483 /tmp/baroserver/WorkshopMods/Installed/2389600483
+          cp -a /tmp/steamlib/steamapps/workshop/content/602960/2544952900 /tmp/baroserver/WorkshopMods/Installed/2544952900
+          cp -a /tmp/steamlib/steamapps/workshop/content/602960/2764968387 /tmp/baroserver/WorkshopMods/Installed/2764968387
+          cp -a projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_BT_CN_Delta_1.0.282 '/tmp/baroserver/LocalMods/QYZ Barotraumatic CN Delta 1.0.282'
+          cp -a projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_EA_CN_Delta_1.45 '/tmp/baroserver/LocalMods/QYZ EA CN Delta 1.45'
+      - name: Generate base config then enable content spine
+        run: |
+          set -euxo pipefail
+          cd /tmp/baroserver
+          mkdir -p "$HOME/.steam/sdk64"
+          cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || true
+          chmod +x ./DedicatedServer || true
+          tail -f /dev/null | timeout 8s ./DedicatedServer >/tmp/bootstrap.log 2>&1 || true
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          p='/tmp/baroserver/config_player.xml'
+          t=ET.parse(p); r=t.getroot(); r.set('autoordermodlist','true')
+          cp=r.find('contentpackages'); regs=cp.find('regularpackages'); regs.clear()
+          paths=[
+            'LocalMods/QYZ Barotraumatic CN Delta 1.0.282/filelist.xml',
+            'WorkshopMods/Installed/3073925793/filelist.xml',
+            'LocalMods/QYZ EA CN Delta 1.45/filelist.xml',
+            'WorkshopMods/Installed/3736991687/filelist.xml',
+            'WorkshopMods/Installed/2518816103/filelist.xml',
+            'WorkshopMods/Installed/3218219821/filelist.xml',
+            'WorkshopMods/Installed/2772926011/filelist.xml',
+            'WorkshopMods/Installed/2389600483/filelist.xml',
+            'WorkshopMods/Installed/2544952900/filelist.xml',
+            'WorkshopMods/Installed/2764968387/filelist.xml',
+          ]
+          for x in paths: ET.SubElement(regs,'package',{'path':x})
+          ET.indent(t,space='  '); t.write(p,encoding='utf-8',xml_declaration=False)
+          print(open(p,encoding='utf-8').read())
+          PY
+      - name: Run content-spine server smoke
+        run: |
+          set +e
+          cd /tmp/baroserver
+          tail -f /dev/null | timeout 45s stdbuf -oL -eL ./DedicatedServer 2>&1 | tee /tmp/content-runtime.log
+          RC=${PIPESTATUS[1]}
+          echo "RUNTIME_RC=$RC" | tee /tmp/content-rc.txt
+          exit 0
+      - name: Analyze runtime evidence
+        run: |
+          python - <<'PY'
+          import pathlib,re,json
+          p=pathlib.Path('/tmp/content-runtime.log')
+          s=p.read_text(errors='ignore') if p.exists() else ''
+          pats={
+            'fatal':r'(?i)\b(fatal|segmentation fault|core dumped)\b',
+            'exception':r'(?i)\b(exception|stack trace|unhandled)\b',
+            'error':r'(?i)\b(error|failed to load|could not load|duplicate identifier|conflict)\b',
+            'server_started':r'(?i)(server started|started server|listening|server is running)',
+          }
+          out={'bytes':len(s),'lines':len(s.splitlines())}
+          for k,pat in pats.items():
+            ms=[x for x in s.splitlines() if re.search(pat,x)]
+            out[k+'_count']=len(ms); out[k+'_samples']=ms[:120]
+          pathlib.Path('/tmp/content-analysis.json').write_text(json.dumps(out,indent=2),encoding='utf-8')
+          print(json.dumps(out,indent=2))
+          PY
+      - name: Preserve evidence
+        if: always()
+        run: |
+          mkdir -p projects/latest_unrestricted_cn_2026-12-07/server_content_smoke_v1
+          cp /tmp/content-runtime.log projects/latest_unrestricted_cn_2026-12-07/server_content_smoke_v1/RUNTIME.log || true
+          cp /tmp/content-rc.txt projects/latest_unrestricted_cn_2026-12-07/server_content_smoke_v1/RC.txt || true
+          cp /tmp/content-analysis.json projects/latest_unrestricted_cn_2026-12-07/server_content_smoke_v1/ANALYSIS.json || true
+          cp /tmp/baroserver/config_player.xml projects/latest_unrestricted_cn_2026-12-07/server_content_smoke_v1/FINAL_CONFIG_PLAYER.xml || true
+      - name: Commit evidence
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/server_content_smoke_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Run cloud runtime smoke of neutral content spine"
+            git pull --rebase origin latest-unrestricted-cn-2026-12-07
+            git push origin HEAD:latest-unrestricted-cn-2026-12-07
+          fi
