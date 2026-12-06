@@ -1,0 +1,98 @@
+name: Build Windows active Workshop behavior snapshot
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  snapshot:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build active Workshop union
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,xml.etree.ElementTree as ET
+          base=pathlib.Path('projects/latest_unrestricted_cn_2026-12-07')
+          idx=json.loads((base/'profiles'/'ACTIVE_PROFILE_INDEX_V3.json').read_text())
+          ids=[]
+          for rec in idx['profiles']:
+              r=ET.parse(base/rec['Profile']).getroot()
+              ids += [e.attrib['id'] for e in r if e.tag.split('}')[-1]=='Workshop']
+          ids=list(dict.fromkeys(ids))
+          pathlib.Path('active_union_ids.txt').write_text('\n'.join(ids)+'\n')
+          print('unique ids',len(ids))
+          '@ | Set-Content -Encoding UTF8 build_union.py
+          python build_union.py
+      - name: Download active Workshop union on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $sc=Join-Path $env:RUNNER_TEMP 'steamcmd'
+          $lib=Join-Path $env:RUNNER_TEMP 'steamlib'
+          New-Item -ItemType Directory -Force -Path $sc,$lib | Out-Null
+          Invoke-WebRequest -Uri 'https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip' -OutFile "$sc\steamcmd.zip"
+          Expand-Archive "$sc\steamcmd.zip" $sc -Force
+          $script=Join-Path $env:RUNNER_TEMP 'active_union.txt'
+          '@ShutdownOnFailedCommand 0' | Set-Content $script
+          "force_install_dir $lib" | Add-Content $script
+          'login anonymous' | Add-Content $script
+          Get-Content active_union_ids.txt | ForEach-Object { "workshop_download_item 602960 $($_.Trim()) validate" | Add-Content $script }
+          'quit' | Add-Content $script
+          $ErrorActionPreference='Continue'
+          & "$sc\steamcmd.exe" +runscript $script
+          $exit=$LASTEXITCODE
+          $ErrorActionPreference='Stop'
+          $missing=@()
+          Get-Content active_union_ids.txt | ForEach-Object {
+            $wid=$_.Trim(); if($wid -and -not(Test-Path "$lib\steamapps\workshop\content\602960\$wid")){$missing+=$wid}
+          }
+          if($missing.Count){throw "Missing Workshop items: $($missing -join ', ') (SteamCMD exit $exit)"}
+          $global:LASTEXITCODE=0
+          "LIB=$lib" | Out-File $env:GITHUB_ENV -Append
+      - name: Build Windows snapshot and compare to Linux snapshot
+        shell: pwsh
+        run: |
+          $out='projects/latest_unrestricted_cn_2026-12-07/profiles/ACTIVE_WORKSHOP_SNAPSHOT_WINDOWS_V1.json'
+          python scripts/build_active_workshop_snapshot.py --steamlib $env:LIB --output $out
+          @'
+          import json,pathlib,datetime
+          base=pathlib.Path('projects/latest_unrestricted_cn_2026-12-07/profiles')
+          lin=json.loads((base/'ACTIVE_WORKSHOP_SNAPSHOT_V1.json').read_text(encoding='utf-8'))
+          win=json.loads((base/'ACTIVE_WORKSHOP_SNAPSHOT_WINDOWS_V1.json').read_text(encoding='utf-8'))
+          ids=sorted(set(lin['mods'])|set(win['mods']))
+          diff={}
+          for wid in ids:
+              a=lin['mods'].get(wid);b=win['mods'].get(wid)
+              if not a or not b:
+                  diff[wid]={'linux_present':bool(a),'windows_present':bool(b)};continue
+              fields=['behavior_sha256','xml_sha256','code_sha256','text_sha256','filelist_sha256','modversion','gameversion']
+              d={f:{'linux':a.get(f),'windows':b.get(f)} for f in fields if a.get(f)!=b.get(f)}
+              if d:diff[wid]=d
+          report={'generated_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'linux_generated_utc':lin.get('generated_utc'),'windows_generated_utc':win.get('generated_utc'),'unique_ids':len(ids),'different_items':len(diff),'differences':diff}
+          (base/'ACTIVE_WORKSHOP_PLATFORM_COMPARE_V1.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          '@ | Set-Content -Encoding UTF8 compare_platforms.py
+          python compare_platforms.py
+      - name: Commit Windows snapshot
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/profiles/ACTIVE_WORKSHOP_SNAPSHOT_WINDOWS_V1.json projects/latest_unrestricted_cn_2026-12-07/profiles/ACTIVE_WORKSHOP_PLATFORM_COMPARE_V1.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Snapshot active Workshop behavior on Windows and compare platforms"
+            for i in 1 2 3 4; do
+              git pull --rebase origin latest-unrestricted-cn-2026-12-07 || exit 1
+              if git push origin HEAD:latest-unrestricted-cn-2026-12-07; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
