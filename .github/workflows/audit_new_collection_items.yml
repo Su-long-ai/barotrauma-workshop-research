@@ -42,13 +42,20 @@ jobs:
               collection={r["WorkshopId"] for r in csv.DictReader(f)}
           report={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"items":{},"missing_hard":[]}
           for wid in ids:
-              fl=root/wid/"filelist.xml";rec={"filelist_exists":fl.exists(),"dependencies":[]}
-              if fl.exists():
-                  r=ET.parse(fl).getroot()
-                  rec.update({"name":r.attrib.get("name",""),"modversion":r.attrib.get("modversion",""),"gameversion":r.attrib.get("gameversion","")})
+              item=root/wid
+              filelists=sorted(p for p in item.rglob("*") if p.is_file() and p.name.lower()=="filelist.xml") if item.exists() else []
+              rec={"filelist_exists":bool(filelists),"filelists":[],"dependencies":[]}
+              for fl in filelists:
+                  try:r=ET.parse(fl).getroot()
+                  except Exception as e:
+                      rec["filelists"].append({"file":str(fl.relative_to(item)),"parse_error":repr(e)})
+                      continue
+                  rel=str(fl.relative_to(item)).replace("\\","/")
+                  rec["filelists"].append({"file":rel,"name":r.attrib.get("name",""),"modversion":r.attrib.get("modversion",""),"gameversion":r.attrib.get("gameversion","")})
                   for e in r.iter():
                       if e.tag.split("}")[-1].lower()!="dependency":continue
                       dep={
+                        "source_filelist":rel,
                         "identifier":e.attrib.get("identifier",""),
                         "ids":e.attrib.get("ids",""),
                         "names":e.attrib.get("names",""),
