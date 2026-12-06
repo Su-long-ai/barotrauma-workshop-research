@@ -1,0 +1,162 @@
+name: Runtime matrix active optional server profiles
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build selected server-profile union
+        run: |
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET,json
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          profiles={
+            "NEUTRAL":base/"decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V3.xml",
+            "KUBEK":base/"profiles/QYZ_TEST_KUBEK_V3.xml",
+            "NTCS":base/"profiles/QYZ_TEST_NTCS_ISOLATED_V3.xml",
+            "REAL_SONAR":base/"profiles/QYZ_TEST_REAL_SONAR_V3.xml",
+            "EK_REMASTERED":base/"profiles/QYZ_TEST_EK_REMASTERED_V2.xml",
+            "VWO":base/"profiles/QYZ_TEST_VWO_ISOLATED_V3.xml",
+            "BAROVERHAUL":base/"profiles/QYZ_TEST_BAROVERHAUL_ISOLATED_V3.xml",
+            "COL":base/"profiles/QYZ_TEST_COL_ISOLATED_V3.xml",
+          }
+          data={};ids=[]
+          for key,p in profiles.items():
+            r=ET.parse(p).getroot(); entries=[]
+            for e in r:
+              tag=e.tag.split("}")[-1]
+              if tag=="Workshop":
+                wid=e.attrib["id"]; entries.append({"type":"Workshop","id":wid,"name":e.attrib.get("name","")});ids.append(wid)
+              elif tag=="Local":
+                entries.append({"type":"Local","name":e.attrib["name"]})
+            data[key]={"path":str(p),"entries":entries}
+          pathlib.Path("/tmp/runtime_profiles.json").write_text(json.dumps(data,ensure_ascii=False,indent=2))
+          ids=list(dict.fromkeys(ids))
+          lines=["@ShutdownOnFailedCommand 0","force_install_dir /tmp/steamlib","login anonymous"]
+          lines += [f"workshop_download_item 602960 {x} validate" for x in ids]
+          lines += ["quit"]
+          pathlib.Path("/tmp/workshop_union.txt").write_text("\n".join(lines)+"\n")
+          print("profiles",len(data),"unique workshop ids",len(ids))
+          PY
+      - name: Install dedicated server and Workshop union
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/baroserver /tmp/steamlib
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          ok=0
+          for i in 1 2 3 4; do
+            if /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit; then ok=1; break; fi
+            sleep $((i*4))
+          done
+          test "$ok" = 1
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/workshop_union.txt
+          mkdir -p /tmp/baroserver/LocalMods "$HOME/.steam/sdk64"
+          for d in /tmp/steamlib/steamapps/workshop/content/602960/*; do
+            [ -d "$d" ] || continue
+            cp -a "$d" "/tmp/baroserver/LocalMods/$(basename "$d")"
+          done
+          cp /tmp/baroserver/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/baroserver/DedicatedServer
+      - name: Copy referenced QYZ local packages and build configs
+        run: |
+          python - <<'PY'
+          import pathlib,json,xml.etree.ElementTree as ET,shutil
+          repo=pathlib.Path(".")
+          base=repo/"projects"/"latest_unrestricted_cn_2026-12-07"
+          server=pathlib.Path("/tmp/baroserver")
+          profiles=json.loads(pathlib.Path("/tmp/runtime_profiles.json").read_text())
+          localmap={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+            try:r=ET.parse(fl).getroot()
+            except:continue
+            localmap[r.attrib.get("name","")]=fl.parent
+          template=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml")
+          for key,rec in profiles.items():
+            t=ET.ElementTree(ET.fromstring(ET.tostring(template.getroot())))
+            r=t.getroot();r.set("language","Simplified Chinese")
+            regs=r.find("contentpackages").find("regularpackages");regs.clear()
+            for e in rec["entries"]:
+              if e["type"]=="Workshop":
+                ET.SubElement(regs,"package",{"path":f"LocalMods/{e['id']}/filelist.xml"})
+              else:
+                name=e["name"]
+                if name not in localmap: raise SystemExit(f"{key}: local package not found: {name}")
+                src=localmap[name];dst=server/"LocalMods"/src.name
+                if not dst.exists():shutil.copytree(src,dst)
+                ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
+            ET.indent(t,space="  ")
+            t.write(f"/tmp/config_{key}.xml",encoding="utf-8",xml_declaration=True)
+          PY
+      - name: Run each server profile
+        run: |
+          set +e
+          cd /tmp/baroserver
+          mkdir -p /tmp/profile_logs
+          for key in NEUTRAL KUBEK NTCS REAL_SONAR EK_REMASTERED VWO BAROVERHAUL COL; do
+            cp "/tmp/config_${key}.xml" config_player.xml
+            rm -f serversettings.xml
+            echo "===== START ${key} ====="
+            timeout 48s ./DedicatedServer </dev/null > "/tmp/profile_logs/${key}.log" 2>&1
+            echo $? > "/tmp/profile_logs/${key}.rc"
+            tail -120 "/tmp/profile_logs/${key}.log"
+            echo "===== END ${key} ====="
+          done
+          exit 0
+      - name: Analyze matrix
+        run: |
+          python - <<'PY'
+          import pathlib,re,json,datetime,shutil
+          keys=["NEUTRAL","KUBEK","NTCS","REAL_SONAR","EK_REMASTERED","VWO","BAROVERHAUL","COL"]
+          outdir=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/server_runtime_optional_matrix")
+          outdir.mkdir(parents=True,exist_ok=True)
+          result={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profiles":{}}
+          for key in keys:
+            p=pathlib.Path(f"/tmp/profile_logs/{key}.log")
+            txt=p.read_text(errors="ignore"); lines=txt.splitlines()
+            material=[]
+            for x in lines:
+              l=x.lower()
+              if any(q in l for q in ("unhandled exception","fatal error","failed to load content","could not load content","duplicate identifier","assembly compilation failed","plugin failed")):
+                material.append(x)
+            signals=[x for x in lines if re.search(r"(Server started|LuaCs|CSharp|Compiling assembly|Activating IAssemblyPlugin|Neurotrauma|Kubek|Real Sonar|Baroverhaul|Combat Overhaul|EK |Vanilla Weapons|plugin loaded)",x,re.I)]
+            rec={
+              "server_started":any("Server started" in x for x in lines),
+              "runtime_rc":int(pathlib.Path(f"/tmp/profile_logs/{key}.rc").read_text().strip()),
+              "material_errors":material,
+              "signals":signals,
+              "warning_count":sum("warning" in x.lower() for x in lines),
+              "exception_count":sum("exception" in x.lower() for x in lines),
+            }
+            rec["pass"]=rec["server_started"] and not material
+            result["profiles"][key]=rec
+            (outdir/f"{key}_TAIL.txt").write_text("\n".join(lines[-260:]))
+            shutil.copy(f"/tmp/config_{key}.xml",outdir/f"{key}_CONFIG.xml")
+          result["pass"]=all(x["pass"] for x in result["profiles"].values())
+          (outdir/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2))
+          print(json.dumps(result,ensure_ascii=False,indent=2))
+          PY
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/server_runtime_optional_matrix
+          if ! git diff --cached --quiet; then
+            git commit -m "Run dedicated-server runtime matrix for active optional profiles"
+            for i in 1 2 3 4; do
+              git pull --rebase origin latest-unrestricted-cn-2026-12-07 || exit 1
+              if git push origin HEAD:latest-unrestricted-cn-2026-12-07; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
