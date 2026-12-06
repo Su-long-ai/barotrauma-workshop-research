@@ -23,8 +23,8 @@ $ProfileXml = Join-Path $Base ($Profile.Profile -replace '/', '\')
 if (-not (Test-Path $ProfileXml)) { throw "Profile XML missing: $ProfileXml" }
 
 [xml]$Xml = Get-Content -Raw -Encoding UTF8 $ProfileXml
-$LocalNames = @($Xml.mods.Local | ForEach-Object { $_.name })
-$WorkshopIds = @($Xml.mods.Workshop | ForEach-Object { [string]$_.id })
+$LocalNames = @($Xml.mods.Local | ForEach-Object { [string]$_.name } | Where-Object { $_ -and $_.Trim() })
+$WorkshopIds = @($Xml.mods.Workshop | ForEach-Object { [string]$_.id } | Where-Object { $_ -and $_.Trim() })
 
 # Map package name -> repository local-support directory.
 $LocalMap = @{}
