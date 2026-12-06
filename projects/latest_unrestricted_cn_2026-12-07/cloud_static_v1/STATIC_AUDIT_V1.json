@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-06T18:09:01.433960+00:00",
+  "generated_utc": "2026-12-06T18:13:09.226758+00:00",
   "target_gameversion": "1.15.34.1",
   "requested": 16,
   "downloaded": 16,
@@ -33,6 +33,10 @@
         {
           "tag": "Text",
           "file": "%ModDir%/SCupdate.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/beaconfix.xml"
         }
       ],
       "dependency_order_hints": [
@@ -4622,6 +4626,14 @@
       "plugininfo_files": 1,
       "filelist_references": [
         {
+          "tag": "PluginInfo",
+          "file": "%ModDir%/PluginInfo.xml"
+        },
+        {
+          "tag": "UIStyle",
+          "file": "%ModDir%/Content/Style.xml"
+        },
+        {
           "tag": "Text",
           "file": "%ModDir%/Content/Texts/English.xml"
         }
@@ -4670,7 +4682,7 @@
           ]
         }
       },
-      "identifier_count": 6,
+      "identifier_count": 0,
       "override_count": 30,
       "errors": []
     },
@@ -4737,6 +4749,10 @@
       "plugininfo_files": 1,
       "filelist_references": [
         {
+          "tag": "PluginInfo",
+          "file": "%ModDir%/PluginInfo.xml"
+        },
+        {
           "tag": "Text",
           "file": "%ModDir%/Texts/English.xml"
         }
@@ -4802,7 +4818,28 @@
       "dll_files": 0,
       "cs_files": 5,
       "plugininfo_files": 0,
-      "filelist_references": [],
+      "filelist_references": [
+        {
+          "tag": "Other",
+          "file": "%ModDir%/CSharp/Client/LoadOptimizer.cs"
+        },
+        {
+          "tag": "Other",
+          "file": "%ModDir%/CSharp/Client/VoronoiProbe.cs"
+        },
+        {
+          "tag": "Other",
+          "file": "%ModDir%/CSharp/Shared/ParallelLoader.cs"
+        },
+        {
+          "tag": "Other",
+          "file": "%ModDir%/CSharp/Shared/MemoryManager.cs"
+        },
+        {
+          "tag": "Other",
+          "file": "%ModDir%/CSharp/Shared/GenerationOptimizer.cs"
+        }
+      ],
       "dependency_order_hints": [
         {
           "tag": "contentpackage",
@@ -4838,6 +4875,10 @@
       "cs_files": 0,
       "plugininfo_files": 1,
       "filelist_references": [
+        {
+          "tag": "PluginInfo",
+          "file": "%ModDir%/PluginInfo.xml"
+        },
         {
           "tag": "Text",
           "file": "%ModDir%/Texts/English.xml"
@@ -4981,6 +5022,30 @@
       "plugininfo_files": 0,
       "filelist_references": [
         {
+          "tag": "EventManagerSettings",
+          "file": "%ModDir%/Events/EventManagerSettings.xml"
+        },
+        {
+          "tag": "UIStyle",
+          "file": "%ModDir%/Text/style.xml"
+        },
+        {
+          "tag": "Missions",
+          "file": "%ModDir%/Events/Missions.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Items/misc.xml"
+        },
+        {
+          "tag": "NPCSets",
+          "file": "%ModDir%/Events/BanditTweak.xml"
+        },
+        {
+          "tag": "RandomEvents",
+          "file": "%ModDir%/Events/randomcampaignevents.xml"
+        },
+        {
           "tag": "Text",
           "file": "%ModDir%/Text/English.xml"
         },
@@ -4995,6 +5060,1478 @@
         {
           "tag": "Text",
           "file": "%ModDir%/Text/SimplifiedChinese.xml"
+        },
+        {
+          "tag": "RandomEvents",
+          "file": "%ModDir%/Events/randommissionevents.xml"
+        },
+        {
+          "tag": "RandomEvents",
+          "file": "%ModDir%/Events/CreatureEvents.xml"
+        },
+        {
+          "tag": "Missions",
+          "file": "%ModDir%/Missions/Missions.xml"
+        },
+        {
+          "tag": "Afflictions",
+          "file": "%ModDir%/Afflictions/Afflictions.xml"
+        },
+        {
+          "tag": "NPCSets",
+          "file": "%ModDir%/Missions/CustomNPCs.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Items/EMmaterials.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Items/Vanillacreatureitems.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Items/Alien/Alienitems.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Items/Spawners.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Items/Clothes/Wearables.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Items/Clothes/DiveSuits.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Items/Creatureegg/Embyro.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Items/Petitems/creatureitems.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Items/Petitems/peteggs.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Items/Tools/tools.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Items/ballastinfectionitems.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Items/Tools/humanweapons.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Items/Tools/huskitems.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Items/Tools/pirateweapons.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Items/Tools/clownitems.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Items/Alien/fractalguns.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Items/Alien/artifacts.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Characters/Plantskeleton/PlantskeletonItems.xml"
+        },
+        {
+          "tag": "Particles",
+          "file": "%ModDir%/Particles/ParticlePrefabs.xml"
+        },
+        {
+          "tag": "Decals",
+          "file": "%ModDir%/Particles/Decalprefabs.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Charybdissavage/Charybdissavage.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Endwormcoral/Endwormcoral.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Defensebothostile/Defensebothostile.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Defensebothostilelaser/Defensebothostilelaser.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Guardianattackbot/Guardianattackbot.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/CthulhuWild/CthulhuWild.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Stonewanderercrystal/Stonewanderercrystal.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Stonewanderercrystallarge/Stonewanderercrystallarge.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Stonewandererice/Stonewandererice.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Stonewanderericelarge/Stonewanderericelarge.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Stonewandererlava/Stonewandererlava.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Stonewandererlavalarge/Stonewandererlavalarge.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Magmalarva/Magmalarva.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Fractaldestroyer/Fractaldestroyer.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Shadowwhale/Shadowwhale.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Shadowleech/Shadowleech.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Magmaworm/Magmaworm.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Voidleviathan/Voidleviathan.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Icecrab/Icecrab.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Fault_Large/Fault_Large.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Thalamuscarrier/Thalamuscarrier.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Paralyticshark/Paralyticshark.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Thermaleel/Thermaleel.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Brainmoss1/Brainmoss1.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Brainmoss2/Brainmoss2.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Brainmoss3/Brainmoss3.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Minoga/Minoga.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Wolfeel/Wolfeel.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Calyxophage/Calyxophage.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Crawlerbroodmother/Crawlerbroodmother.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Bonethresher/Bonethresher.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Lavathresher/Lavathresher.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Legacycrawler/Legacycrawler.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Watcher_Cephalopod/Watcher_Cephalopod.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Coelanth/Coelanth.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Cnidaeprime/Cnidaeprime.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Crawlerold/Crawlerold.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Hammerhead_Silver/Hammerhead_Silver.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Hammerhead_DigermNamed/Hammerhead_DigermNamed.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Endworm/Endworm.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Guardianrepairbot/Guardianrepairbot.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Polychaetes/Polychaetes.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Mudraptor/Mudraptor.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Mudraptor_unarmored/Mudraptor_unarmored.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Carrier/Carrier.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Railgunshell/Railgunshell.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Watcher/Watcher.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Fractalsiren/Fractalsiren.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/FractalSinger/FractalSinger.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Fractalguardian/Fractalguardian.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Fractalguardian2/Fractalguardian2.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Hammerhead/Hammerhead.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Hammerheadgold/Hammerheadgold.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Charybdis/Charybdis.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Molochold/Molochold.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Moloch/Moloch.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Moloch_nuclear/Moloch_nuclear.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Mudraptor_veteran/Mudraptor_veteran.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Crawlerbroodmotherold/Crawlerbroodmotherold.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Crawleralphamale/Crawleralphamale.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Crawlermetamorph/Crawlermetamorph.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Crawlersmart/Crawlersmart.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Latcher_hatchling/Latcher_hatchling.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Mudraptor_veteran2/Mudraptor_veteran2.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Molochblack/Molochblack.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Leatherback/Leatherback.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Leatherback_Titan/Leatherback_Titan.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Hammerheadmatriarch/Hammerheadmatriarch.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Crawler_Pregnant/Crawler_Pregnant.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Crawler_large2/Crawler_large2.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Hammerhead_probe/Hammerhead_probe.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Spineling_hard/Spineling_hard.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Crawler_hatchling/Crawler_hatchling.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Tigerthresher/Tigerthresher.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Crawler/Crawler.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Mantis/Mantis.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Mantisnew/Mantisnew.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Spineling/Spineling.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Spineling_giant/Spineling_giant.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Latcher/Latcher.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Latcher_Scuttler/Latcher_Scuttler.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Watcher_Cephalopod2/Watcher_Cephalopod2.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Voidstalker/Voidstalker.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Fractalmermaid/Fractalmermaid.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Baranha/Baranha.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Xan_scavenger/Xan_scavenger.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Charybdisre/Charybdisre.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Mechflora/Mechflora.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Mechflorathalamus/Mechflorathalamus.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husk_CrabletHelmet/Husk_CrabletHelmet.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husk_CrabletCrawler/Husk_CrabletCrawler.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Cnidae/Cnidae.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Carrierleviathan/Carrierleviathan.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Endwhale/Endwhale.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Rockworm/Rockworm.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Mine/Mine.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Minesmall/Minesmall.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Minesmalldetached/Minesmalldetached.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Minedetached/Minedetached.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/GrayEel/GrayEel.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/GoofyFish/GoofyFish.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Glowfish/Glowfish.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Hullfish/Hullfish.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Whitefish/Whitefish.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/IceWhale/IceWhale.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Trichordate/Trichordate.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/TrichordateVitriolic/TrichordateVitriolic.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/TrichordateMetalvore/TrichordateMetalvore.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/TrichordateBloodsucker/TrichordateBloodsucker.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Gnasher/Gnasher.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Barracuda/Barracuda.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Charybdis_Alpha/Charybdis_Alpha.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Hammerhead_Abyss/Hammerhead_Abyss.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Tigerthresher_Abyss/Tigerthresher_Abyss.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/FractalSentry/FractalSentry.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Praywhale/Praywhale.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Molochthermal/Molochthermal.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Scorpion/Scorpion.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Thalamusk/Thalamusk.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Europanboxcutter/Europanboxcutter.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Latcher_Cyclops/Latcher_Cyclops.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Praywhalemineral/Praywhalemineral.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Praywhalebaby/Praywhalebaby.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Hammerhead_hunter/Hammerhead_hunter.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Hammerhead_swordfish/Hammerhead_swordfish.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Hammerheadmatriarchconcept/Hammerheadmatriarchconcept.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Hammerhead_swordfish/Hammerhead_swordfishexplode.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Latcher_Trapper/Latcher_Trapper.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Deepseaclownnew/Deepseaclownnew.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/DeepseaclownnewSaw/DeepseaclownnewSaw.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Fractalguardianwanderer/Fractalguardianwanderer.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/FractalEnforcer2/FractalEnforcer2.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Mudraptor_veteranold/Mudraptor_veteranold.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/MudraptorGray/MudraptorGray.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Endworm_Alpha/Endworm_Alpha.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Teleglitch_paranormal/Teleglitch_paranormal.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Thalamid/Thalamid.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Teleglitch/Teleglitch.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Prawn_Razor/Prawn_Razor.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Prawn_Horned/Prawn_Horned.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Prawn_Brood/Prawn_Brood.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Seaurchin/Seaurchin.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Seaurchinqueen/Seaurchinqueen.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Muddragon/Muddragon.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Europantrout/Europantrout.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Mudraptor_Gutbomber/Mudraptor_Gutbomber.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Guppy/Guppy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Iceshark/Iceshark.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Caver/Caver.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Harpoonwhale/Harpoonwhale.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/FractalMudraptor/FractalMudraptor.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Mudraptor_Night/Mudraptor_Night.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Fractalwalker/Fractalwalker.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/FractalEnforcer/FractalEnforcer.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/FractalTwin/FractalTwin.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Huskcontainer/Huskcontainer.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Huskcontainerhostile/Huskcontainerhostile.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Crawlernaught/Crawlernaught.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Endworm_young/Endworm_young.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Giantcrab/Giantcrab.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Giantcrabice/Giantcrabice.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Latcher_Wounded/Latcher_Wounded.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Humanimmortalnovice/Humanimmortalnovice.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Hammerhead_young/Hammerhead_young.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Pirates/Joviandiver/Joviandiver.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Pirates/Jovianwrecker/Jovianwrecker.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Pirates/Jovianbomber/Jovianbomber.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Clowns/ClownWanderer/ClownWanderer.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Clowns/ClownSawcrazy/ClownSawcrazy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Clowns/Clownhomie/Clownhomie.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Clowns/Clownbomber/Clownbomber.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Clowns/Clownbomberdriver/Clownbomberdriver.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Clowns/Clowndeathmask/Clowndeathmask.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Clowns/Clownwrecker/Clownwrecker.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Clowns/Clownbox/Clownbox.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Clowns/ClownWandererElite/ClownWandererElite.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/FractalPylon/FractalPylon.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/FractalPylon/Pylonbolt/Pylonbolt.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/FractalUndying/FractalUndying.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/FractalUndying_Rad/FractalUndying_Rad.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Chelicerate/Chelicerate.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Fractalmermaid/Fractalmermaidinvisattack.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Fault/Fault.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Nuclearmine/Nuclearmine.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Penance/Fractalpenance.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/FractalUndying_Thermal/FractalUndying_Thermal.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/FractalUndying_Faraday/FractalUndying_Faraday.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/HumanImmortal/HumanImmortal.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Crawler_Abyss/Crawler_Abyss.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Plantworm/Plantworm.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Ghostshrimp/Ghostshrimp.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Carrierflak/Carrierflakrandom.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Carrierflak/Carrierflakdirectional/Carrierflakdirectional.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Carrierflak/Carrierflakexploding/Carrierflakexploding.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Carrierflak/Carrierflaknormal/Carrierflaknormal.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Carrierflak/Carrierflakphysicorium/Carrierflakphysicorium.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Seasnek/Seasnek.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/SeasnekBiter/SeasnekBiter.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Cthulhu/Cthulhu.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Cthulhu/Invisiblecthulhuspawner/Invisiblecthulhuspawner.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Cthulhu/Invisiblecthulhuspawner/Invisiblecthulhuspawner2/Invisiblecthulhuspawner2.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Cthulhu/InsanityMonsters/Hallucination1/Hallucination1.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Cthulhu/InsanityMonsters/Hallucination2/Hallucination2.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Plantskeleton/Plantskeleton.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Skrimsl/Skrimsl.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Psilotoad/Psilotoad.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Psilotoadmonster/Psilotoadmonster.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husk_chimera_unarmoured/Husk_chimera_unarmoured.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Peanut/Peanut.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Orangeboy/Orangeboy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Balloon/Balloon.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Exosuit/Exosuit.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husk_chimera_elder/Husk_chimera_elder.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/MantisShrimp/MantisShrimp.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/MantisShrimpSmall/MantisShrimpSmall.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Riftworm/Riftworm.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Deathgill/Deathgill.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Thresherking/Thresherking.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/FractalBreacher/FractalBreacher.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husk_prowlerhulk/Husk_prowlerhulk.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Hammerheadmauler/Hammerheadmauler.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/mantispink/mantispink.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Mantispinkpet/Mantispinkpet.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/NightmareCreatures/Stalker/Stalker.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/NightmareCreatures/Hammerhead_breacher/Hammerhead_breacher.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/NightmareCreatures/Hammerhead_hard/Hammerhead_hard.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/NightmareCreatures/StationCreatures/Husksprinterold/Husksprinterold.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/NightmareCreatures/StationCreatures/Husksprinterhumanraw/Husksprinterhumanraw.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/NightmareCreatures/StationCreatures/Husksprintercombat/Husksprintercombat.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/NightmareCreatures/StationCreatures/Husksprinterhumanold/Husksprinterhumanold.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/NightmareCreatures/StationCreatures/Husksprinterpoptop/Husksprinterpoptop.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Turretcarriers/Turretcarrierchaingun/Turretcarrierchaingun.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Turretcarriers/Turretcarriercoil/Turretcarriercoil.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Turretcarriers/Turretcarrierdoublecoil/Turretcarrierdoublecoil.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Turretcarriers/Turretcarrierflak/Turretcarrierflak.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Turretcarriers/Turretcarrierold/Turretcarrier.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Turretcarriers/Turretcarrierpulselaser/Turretcarrierpulselaser.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Turretcarriers/Turretcarrierrail/Turretcarrierrail.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/DeadnoughtHomingshell/DeadnoughtHomingshell.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Defensebot/Defensebot.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Mudrex/Mudrex.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Mudraptor_hatchling/Mudraptor_hatchling.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Hermits/Hermit/Hermit.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Hermits/Hermitshell/Hermitshell.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Hermits/Hermitdugong/Hermitdugong.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Hermits/Hermitbig/Hermitbig.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Hermits/Hermitspawn/Hermitspawn.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Viperling_giant/Viperling_giant.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Spineling_Electric2/Spineling_Electric2.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Mudraptor_pet/Mudraptor_pet.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Huskchimerabroodmother/Huskchimerabroodmother.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husk_Slipsuit/Husk_Slipsuit.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husk_PUCS/Husk_PUCS.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husk_Abyss/Husk_Abyss.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husk_Oldsuit/Husk_Oldsuit.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husk_exosuit/Husk_exosuit.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Scavie/Scavie.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Brute/Brute.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Husk_RandomHeavy/Husk_RandomHeavy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Husk_RandomLight/Husk_RandomLight.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Husk_RandomTiny/Husk_RandomTiny.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Fractalguardianrepairbot/Fractalguardianrepairbot.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Watcherelite/Watcherelite.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Humanhuskcrawlielatched/Humanhuskcrawlielatched.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Huskcrawlie1/Huskcrawlie1.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Huskcrawlie1/Huskcrawlie1nohead.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Huskcrawlie2/Huskcrawlie2.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Huskcrawlie2/Huskcrawlie3.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Huskcrawlie4/Huskcrawlie4.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Psiloturtle/Psiloturtle.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Psilosaur/Psilosaur.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Psilotoadadult/Psilotoadadult.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Psilotoadadult/Psilotoadadultpet.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Cthulhuadolescent/Cthulhuadolescent.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husk_chimera_artifact/Husk_chimera_artifact.xml"
+        },
+        {
+          "tag": "Talents",
+          "file": "%ModDir%/Characters/Crook/Crooktalents.xml"
+        },
+        {
+          "tag": "Sounds",
+          "file": "%ModDir%/Characters/Crook/Crooksteps.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Crook/CrookBTC.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Crook/CrookBTCaggressive.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Crook/CrookBTCinside.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Crook/CrookBTCoutside.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Crook/CrookBTCsatisfied.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Spineling_morbusine/Spineling_morbusine.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Humancrookcape/Humancrookcape.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Clownhead/Clownhead.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Clownhead_spawn/Clownhead_spawn.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Fractalherald/Fractalherald.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Molochgreen/Molochgreen.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Molochgreen/Bioworm/Bioworm.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Molochgreen/Biowormbig/Biowormbig.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Thalatocyte/Thalatocyte.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Thalatocyte/Thalatocytebrain.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Molochrandom/Molochrandom.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Molochblackrandom/Molochblackrandom.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/variants/Molochvariant1/Molochvariant1.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/variants/Molochvariant2/Molochvariant2.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/variants/Molochvariant3/Molochvariant3.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/variants/Molochvariant4/Molochvariant4.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/variants/Molochvariant5/Molochvariant5.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/variants/Molochvariant6/Molochvariant6.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Molochvariant1/Molochvariantblack1.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Molochvariant2/Molochvariantblack2.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Molochvariant3/Molochvariantblack3.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Molochvariant4/Molochvariantblack4.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Molochvariant5/Molochvariantblack5.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Molochvariant6/Molochvariantblack6.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Spineyfish/Spineyfish.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husknyx/Husknyx.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Mudraptorhuskhunter/Mudraptorhuskhunter.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Turretcarrier_random/Turretcarrier_random.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Yellowboywarrior/Yellowboywarrior.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Yellowboyspawner/Yellowboyspawner.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Yellowboy/Yellowboy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Yellowboyhatchling/Yellowboyhatchling.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Yellowboyspawnerarmored/Yellowboyspawnerarmored.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Yellowboyspawnerarmored/Yellowboy2.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husk_scylla/Husk_scylla.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husk_scylla/Husk_spawn1/Husk_spawn1.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husk_scylla/Husk_spawn2/Husk_spawn2.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husk_scylla/Husk_spawn3/Husk_spawn3.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husk_scylla/Husk_spawn4/Husk_spawn4.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husk_scylla/Husk_spawn5/Husk_spawn5.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husk_scylla/Husk_spawn6/Husk_spawn6.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Mudraptor_mother/Mudraptor_mother.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Peanutslug/Peanutslug.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Peanutslug2/Peanutslug2.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Husk_centipede/Husk_centipede.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Manraptor/Manraptor.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Variants/Trichordate_random/Trichordate_random.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Watcherling/Watcherling.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Molochbaby/Molochbaby.xml"
+        },
+        {
+          "tag": "RandomEvents",
+          "file": "%ModDir%/Events/TESTevents.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Charybdis_young/Charybdis_young.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Humanmutantspider/Humanmutantspider.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Humanmutantspider2/Humanmutantspider2.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Latcher_young/Latcher_young.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Leatherback_Porphyrios/Leatherback_Porphyrios.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Moloch_Boss/Moloch_Boss.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Moloch_Piezo/Moloch_Piezo.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Moloch_Young/Moloch_Young.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Spineling_giantlava/Spineling_giantlava.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Thresher_baron/Thresher_baron.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Watcher_husk/Watcher_husk.xml"
         }
       ],
       "dependency_order_hints": [
@@ -5989,7 +7526,7 @@
           ]
         }
       },
-      "identifier_count": 886,
+      "identifier_count": 410,
       "override_count": 127,
       "errors": []
     },
@@ -6010,6 +7547,70 @@
       "plugininfo_files": 0,
       "filelist_references": [
         {
+          "tag": "Afflictions",
+          "file": "%ModDir%/Content/Afflictions.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Content/Characters/HumanMutant/HumanMutant.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Content/Characters/Fractalguardian/Fractalguardian.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Content/Characters/Fractalguardian2/Fractalguardian2.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Content/Items/Alien/alienitems.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Content/Items/Alien/devourerartifact.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Content/Items/Alien/identified_artifacts.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Content/Items/Alien/unidentified_artifacts.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Content/Items/Medical/medical.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Content/Items/Misc/misc.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Content/Items/Weapons/weapons.xml"
+        },
+        {
+          "tag": "Missions",
+          "file": "%ModDir%/Content/Missions.xml"
+        },
+        {
+          "tag": "Particles",
+          "file": "%ModDir%/Content/Particles/ParticlePrefabs.xml"
+        },
+        {
+          "tag": "RandomEvents",
+          "file": "%ModDir%/Content/Events/ItemEvents.xml"
+        },
+        {
+          "tag": "RuinConfig",
+          "file": "%ModDir%/Content/RuinConfig.xml"
+        },
+        {
+          "tag": "Talents",
+          "file": "%ModDir%/Content/Talents/Talents.xml"
+        },
+        {
           "tag": "Text",
           "file": "%ModDir%/Content/Texts/English.xml"
         },
@@ -6024,6 +7625,178 @@
         {
           "tag": "Text",
           "file": "%ModDir%/Content/Texts/TraditionalChinese.xml"
+        },
+        {
+          "tag": "UIStyle",
+          "file": "%ModDir%/Content/style.xml"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Hallway_Horizontal.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Hallway_Vertical.sub"
+        },
+        {
+          "tag": "Submarine",
+          "file": "%ModDir%/Content/Modules/#TestingLab.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Chasm_01.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Chasm_02.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Chasm_03.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Chasm_Offices_01.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Entrance_01.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Entrance_02.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Entrance_03.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Entrance_Shuttle_01.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_3WayN.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Chambers_01.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Chambers_02.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Chambers_4Way.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_DeadEnd_01_L.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_DeadEnd_01_R.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Generator_01.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Generator_02.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Hallway_Sphere.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Incubation_01_L.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Incubation_01_R.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Passages_01.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Passages_02.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Quarters_Current.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Research_01.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Security_01.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Spire_01.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Storage_01_L.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Storage_01_R.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Tunnels_01.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Tunnels_02_L.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Tunnels_02_R.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Room_Waterhole_01.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Shrine_01.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Vault_Large_01.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Vault_Small_01.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Vault_Small_02.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Workshop_01.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Maze_Hazards_01.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Maze_Toxins_01.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/Content/Modules/ARE_Ruin_Maze_Husks_01.sub"
         }
       ],
       "dependency_order_hints": [
@@ -6693,7 +8466,7 @@
           ]
         }
       },
-      "identifier_count": 170,
+      "identifier_count": 133,
       "override_count": 670,
       "errors": []
     },
@@ -6714,6 +8487,14 @@
       "plugininfo_files": 0,
       "filelist_references": [
         {
+          "tag": "Item",
+          "file": "%ModDir%/wreckeditems.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Weapons/depthgrapple.xml"
+        },
+        {
           "tag": "Text",
           "file": "%ModDir%/Texts/Russian/RussianVanilla.xml"
         },
@@ -6728,6 +8509,26 @@
         {
           "tag": "Text",
           "file": "%ModDir%/Texts/BrazilianPortuguese/BrazilianPortugueseVanilla.xml"
+        },
+        {
+          "tag": "Other",
+          "file": "%ModDir%/Lua/Autorun/movablewrecks.lua"
+        },
+        {
+          "tag": "Other",
+          "file": "%ModDir%/Lua/Autorun/sellablewrecks.lua"
+        },
+        {
+          "tag": "Other",
+          "file": "%ModDir%/Lua/Autorun/unlockedwrecks.lua"
+        },
+        {
+          "tag": "NPCSets",
+          "file": "%ModDir%/NPCPrefabs/DistressNPCs.xml"
+        },
+        {
+          "tag": "Missions",
+          "file": "%ModDir%/Missions/Missions.xml"
         }
       ],
       "dependency_order_hints": [
@@ -6859,6 +8660,158 @@
       "plugininfo_files": 0,
       "filelist_references": [
         {
+          "tag": "Submarine",
+          "file": "%ModDir%/BeaconStations/Modules/Beacon_PowerPod.sub"
+        },
+        {
+          "tag": "Submarine",
+          "file": "%ModDir%/BeaconStations/Modules/Beacon_Deco_Cargo18E.sub"
+        },
+        {
+          "tag": "Submarine",
+          "file": "%ModDir%/BeaconStations/Modules/Beacon_BoardingShuttle.sub"
+        },
+        {
+          "tag": "Submarine",
+          "file": "%ModDir%/BeaconStations/Modules/Beacon_SupplyShuttle.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconCRO01.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconCRO02.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconDUC01.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconEK01.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconEK02.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconEK03.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconEK04.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconFRG01.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconGM01.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconGM03.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconMOR01.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconMS01.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconRAV01.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconRAV02.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconRD01.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconRD02.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconRD03.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconRYR01.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconRYR02.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconRYR03.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconRYR04.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconRYR05.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconRYR06A.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconRYR07.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconRYR08.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSB01.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSB02.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSB03.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSB04.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSB05.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconUBER01.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconUBER02.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconUBER03.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconUBER04.sub"
+        },
+        {
           "tag": "Text",
           "file": "%ModDir%/Localisation/Beacons_Russian.xml"
         },
@@ -6913,6 +8866,118 @@
         {
           "tag": "Text",
           "file": "%ModDir%/Localisation/Beacons_Polish.xml"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconT01.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING01B.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING02.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING05.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING09A.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING09B.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING11B.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING10B.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING10A.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING08B.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING07.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING06.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING03.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING01A.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING11A.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING08A.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconCRO02_Bandit.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconFRG01_Bandit.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconMOR01_Bandit.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconEK03_Bandit.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconRYR01_Bandit.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING01B_Bandit.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING04_Bandit.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING04.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING10A_Bandit.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING10B_Bandit.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconSING11B_Bandit.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconUBER03_bandit.sub"
         }
       ],
       "dependency_order_hints": [
@@ -7553,7 +9618,252 @@
       "dll_files": 0,
       "cs_files": 0,
       "plugininfo_files": 0,
-      "filelist_references": [],
+      "filelist_references": [
+        {
+          "tag": "Submarine",
+          "file": "%ModDir%/Shuttles/BeaconStation_ADVBS_E2Shuttle.sub"
+        },
+        {
+          "tag": "Submarine",
+          "file": "%ModDir%/Shuttles/BeaconStation_ADVBS_E1Shuttle.sub"
+        },
+        {
+          "tag": "Submarine",
+          "file": "%ModDir%/Shuttles/BeaconStation_ADVBS_E3Shuttle.sub"
+        },
+        {
+          "tag": "Submarine",
+          "file": "%ModDir%/Shuttles/BeaconStation_ADVBS_E4Shuttle.sub"
+        },
+        {
+          "tag": "Submarine",
+          "file": "%ModDir%/Shuttles/BeaconStation_ADVBS_E5Shuttle.sub"
+        },
+        {
+          "tag": "Submarine",
+          "file": "%ModDir%/Shuttles/BeaconStation_ADVBS_A1Shuttle.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-003.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-004.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-006.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-011.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-014.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-015.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-016.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-017.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-028.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-029.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-030.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-031.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-033.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-035.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-036.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-038_bandit.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-039_bandit.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-040.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-042.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-043.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-044.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-045_bandit.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-046_bandit.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-047.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-048.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-019.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-020.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-021.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-022.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-023.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-037_bandit.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-049.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-034.sub"
+        },
+        {
+          "tag": "Submarine",
+          "file": "%ModDir%/Shuttles/BeaconStation_ADVBS_S-1_Drone.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-051.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-050_bandit.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-002.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-018.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-041.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-001.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-005.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-007.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-008.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-009.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-010.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-012.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-013.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-024.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-025.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-026_bandit.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-027.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-032.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-052.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-053.sub"
+        },
+        {
+          "tag": "BeaconStation",
+          "file": "%ModDir%/BeaconStations/BeaconStation_ADVBS-054.sub"
+        }
+      ],
       "dependency_order_hints": [
         {
           "tag": "contentpackage",
@@ -7590,12 +9900,128 @@
       "plugininfo_files": 0,
       "filelist_references": [
         {
+          "tag": "Item",
+          "file": "%ModDir%/Weapons/Enhanced_Armaments.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Weapons/vintageweapons.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Jobgear/armor.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Jobgear/headgear.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Medical/medical.xml"
+        },
+        {
+          "tag": "NPCSets",
+          "file": "%ModDir%/NPCs/outpostnpcs.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Materials/materials.xml"
+        },
+        {
+          "tag": "Talents",
+          "file": "%ModDir%/NPCs/Talents.xml"
+        },
+        {
+          "tag": "Afflictions",
+          "file": "%ModDir%/Afflictions/afflictions.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Misc/Misc.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Weapons/explosives.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Misc/fabricators.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Weapons/meleeweapons.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Weapons/hightierweapons.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Weapons/renegadeweapons.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Weapons/misc.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Weapons/overrides.xml"
+        },
+        {
+          "tag": "Jobs",
+          "file": "%ModDir%/Jobs/joboverrides.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Turrets/turrets.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Misc/containers.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Misc/pvp_items.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Weapons/railgunshells.xml"
+        },
+        {
+          "tag": "Sounds",
+          "file": "%ModDir%/Sounds/sounds.xml"
+        },
+        {
+          "tag": "Particles",
+          "file": "%ModDir%/Particles/Particles.xml"
+        },
+        {
+          "tag": "Missions",
+          "file": "%ModDir%/Missions/Missions.xml"
+        },
+        {
+          "tag": "NPCSets",
+          "file": "%ModDir%/NPCs/CustomNPCs.xml"
+        },
+        {
           "tag": "Text",
           "file": "%ModDir%/Text/english.xml"
         },
         {
           "tag": "Text",
           "file": "%ModDir%/Text/textoverrides.xml"
+        },
+        {
+          "tag": "NPCConversations",
+          "file": "%ModDir%/NPCs/Conversations.xml"
+        },
+        {
+          "tag": "UIStyle",
+          "file": "%ModDir%/Misc/styles.xml"
+        },
+        {
+          "tag": "DisembarkPerk",
+          "file": "%ModDir%/Missions/disembarkperks.xml"
         }
       ],
       "dependency_order_hints": [
@@ -8989,7 +11415,7 @@
           ]
         }
       },
-      "identifier_count": 778,
+      "identifier_count": 474,
       "override_count": 187,
       "errors": []
     },
@@ -9009,6 +11435,622 @@
       "cs_files": 41,
       "plugininfo_files": 0,
       "filelist_references": [
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/实验体/T044Y/T044Y.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/实验体/T044Y/T044Y_easy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/实验体/大地鬼哭/embi_t044y.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/实验体/大地鬼哭/embi_t044y_easy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/实验体/003/embi_003.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/实验体/003/embi_003_easy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/实验体/荒疫/embi_009.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/实验体/荒疫/embi_009_easy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/实验体/009/Experiment009.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/实验体/009/Experiment009_easy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/实验体/毒爆虫/Experiment009_bug.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/实验体/毒爆虫/Experiment009_bug_easy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/实验体/雷龙/embi_t037a.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/实验体/雷龙/embi_t037a_easy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/实验体/T037α/T037α.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/实验体/T037α/T037α_easy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/实验体/001/embi_001.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/实验体/001/embi_001_easy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/魔女/Vengeful_Witch.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/魔女/Vengeful_Witch_easy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/分形/毁灭者/毁灭.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/分形/破坏者/破坏.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/分形/毁灭者/毁灭_easy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/分形/破坏者/破坏_easy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/分形/红海卫/FractalCrimsonHarbinger.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/分形/蓝海卫/FractalAzureVanguard.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/分形/分形清理者/tsm_portalguardian_cave.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/分形/异星人的宴请/tsm_portalguardian.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/分形/Guardianrepairbot/tsm_Guardianrepairbot.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/极具摩洛克/极具摩洛克.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/AlbinismMoloch/AlbinismMoloch.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/剑头鲨/Swordnosed.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/剑头鲨/Huskswordnosed.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/剑头鲨/Huskswordnosed_easy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/白化棘刺/AlbinismSpineling_giant/AlbinismSpineling_giant.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/白化棘刺/AlbinismSpineling/AlbinismSpineling.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/微观捕勾兽/tsm_latcher_m.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Skypiercingdolphin/Skypiercingdolphin.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Skypiercingdolphin/Skypiercingdolphin_easy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Eclipticshadow/eclipticshadow.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/Eclipticshadow/Shadowreave/shadowreave.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/husk/beast/tsm_beast.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/husk/tsm_husk_arm/tsm_husk_arm.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/husk/husk_arm_pucs/tsm_husk_pucs.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/husk/husk_arm_pucs/tsm_husk_pucs_easy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/巨型生物/huangxing.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/巨型生物/巨型女妖.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/死无对证/埋骨.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/死无对证/死无对证.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/死无对证/死无对证_easy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/死无对证/deadnoughtshell/deadnoughtshell.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/死无对证/deadnoughtshell/deadnoughtshell_easy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/震中/欧罗巴之心.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/震中/震中.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/震中/震中_easy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/war/sight/sight.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/war/sight1/sight1.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/war/sight2/sight2.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/war/sight3/sight3.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/war/Ship/Ship.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/war/Ship1/Ship1.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/war/Ship2/Ship2.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/war/Ship3/Ship3.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/war/奇迹之海/锈蚀/corrode.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/war/奇迹之海/机动先遣队/MobileTaskForce.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/war/奇迹之海/机动防暴队/RiotSquad.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/war/降临派/adventists/adventists.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/war/降临派/adventists_heavy/adventists_heavy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/eyi/eyivariant/eyivariant.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/eyi/eyinovariant/eyinovariant.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/eyi/boneeater/boneeater.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/eyi/humaneyi/humaneyi.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/eyi/eyibug/eyibug.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/eyi/eyihugger/eyihugger.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/eyi/skinbreaker/skinbreaker.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/eyi/eyihead/eyihead.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/human/HumanArmor.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/CorruptionMachinery/CorruptionMachinery.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/CorruptionMachinery/CorruptionMachinery_easy.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/eyi/eyirunner/eyirunner.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/eyi/eyirunner/eyirunner2.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/eyi/eyirunner/eyirunner3.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/renou/renou.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/renou/renou1.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/war/huamn_war/huamn_war.xml"
+        },
+        {
+          "tag": "Jobs",
+          "file": "%ModDir%/job/Jobs.xml"
+        },
+        {
+          "tag": "Jobs",
+          "file": "%ModDir%/job/tsm_soldier_job.xml"
+        },
+        {
+          "tag": "TalentTrees",
+          "file": "%ModDir%/job/TalentTrees.xml"
+        },
+        {
+          "tag": "NPCSets",
+          "file": "%ModDir%/npc/special_npcs.xml"
+        },
+        {
+          "tag": "NPCSets",
+          "file": "%ModDir%/npc/OutpostNpcsOver.xml"
+        },
+        {
+          "tag": "NPCSets",
+          "file": "%ModDir%/mission/Combat Npc.xml"
+        },
+        {
+          "tag": "RandomEvents",
+          "file": "%ModDir%/Events/OutpostEvents.xml"
+        },
+        {
+          "tag": "RandomEvents",
+          "file": "%ModDir%/mission/MissionEvents.xml"
+        },
+        {
+          "tag": "Missions",
+          "file": "%ModDir%/mission/Missions.xml"
+        },
+        {
+          "tag": "Missions",
+          "file": "%ModDir%/mission/Missions_easy.xml"
+        },
+        {
+          "tag": "Missions",
+          "file": "%ModDir%/mission/Missions_origin.xml"
+        },
+        {
+          "tag": "OutpostConfig",
+          "file": "%ModDir%/faction/OutpostGenerationParameters.xml"
+        },
+        {
+          "tag": "LocationTypes",
+          "file": "%ModDir%/faction/locationTypes.xml"
+        },
+        {
+          "tag": "Factions",
+          "file": "%ModDir%/faction/faction.xml"
+        },
+        {
+          "tag": "MapGenerationParameters",
+          "file": "%ModDir%/map/MapGenerationParameters.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/Characters/monsteritem.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/soundplayer/soundplayer.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/containers/containers.xml"
+        },
+        {
+          "tag": "RandomEvents",
+          "file": "%ModDir%/items/containers/BlindboxEvents.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/suit/suit.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/misc/misc.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/smoking/smoking.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/eyi/eyi_items.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/Jobgear/uniform.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/Jobgear/armor.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/Jobgear/helmet.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/Jobgear/headset.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/mission/MissionItems.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/npc/lerentine/lerentine_items.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/npc/suger/suger_items.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/npc/hxl/hxl_items.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/npc/youmu/youmu_items.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/npc/pifu/pifu.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/npc/linheyin/lin_items.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/npc/yan/yan_items.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/npc/chris/chris_items.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/npc/mark/mark_items.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/doors/doors.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/Fabricators/fabricators.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/minerals/minerals.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/weapons/bullet.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/weapons/奇迹之海/tsm_weapons.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/weapons/奇迹之海/special_weapons.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/weapons/木卫二联盟/coalition_weapons.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/weapons/反抗军/separatists_weapons.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/weapons/节日/holiday.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/weapons/其他/heavy_weapons.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/weapons/其他/legacy_weapons.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/weapons/其他/melee.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/weapons/其他/pistols.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/weapons/其他/sniper_rifle.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/weapons/其他/shotgun.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/weapons/战备/accessories.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/weapons/战备/war_preparation.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/weapons/皮肤/skins.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/medical/medical.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/turrets/turrets.xml"
+        },
+        {
+          "tag": "Structure",
+          "file": "%ModDir%/map/OutpostStructurePrefabs.xml"
+        },
+        {
+          "tag": "Structure",
+          "file": "%ModDir%/Map/blood.xml"
+        },
+        {
+          "tag": "Afflictions",
+          "file": "%ModDir%/Afflictions/Afflictions.xml"
+        },
+        {
+          "tag": "Afflictions",
+          "file": "%ModDir%/Afflictions/Afflictions_eyi.xml"
+        },
+        {
+          "tag": "Afflictions",
+          "file": "%ModDir%/Afflictions/Afflictions_accessories.xml"
+        },
+        {
+          "tag": "Afflictions",
+          "file": "%ModDir%/Afflictions/Afflictions_ai.xml"
+        },
+        {
+          "tag": "Afflictions",
+          "file": "%ModDir%/job/TalentAffliction.xml"
+        },
+        {
+          "tag": "Particles",
+          "file": "%ModDir%/ParticlePrefabs/ParticlePrefabs.xml"
+        },
+        {
+          "tag": "Sounds",
+          "file": "%ModDir%/Sounds/sounds.xml"
+        },
+        {
+          "tag": "UIStyle",
+          "file": "%ModDir%/menu/style.xml"
+        },
+        {
+          "tag": "Talents",
+          "file": "%ModDir%/job/Talents.xml"
+        },
+        {
+          "tag": "Talents",
+          "file": "%ModDir%/job/tsm_soldier_talent.xml"
+        },
         {
           "tag": "Text",
           "file": "%ModDir%/Texts/SimplifiedChinese.xml"
@@ -9050,12 +12092,140 @@
           "file": "%ModDir%/SlideShow/English.xml"
         },
         {
+          "tag": "Slideshows",
+          "file": "%ModDir%/SlideShow/Slideshows.xml"
+        },
+        {
+          "tag": "Wreck",
+          "file": "%ModDir%/sub/日暮山-落幕小队.sub"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/eyi/wendigo/wendigo.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/eyi/wendigo/yehuo/yehuo.xml"
+        },
+        {
+          "tag": "NonPlayerSubmarine",
+          "file": "%ModDir%/sub/ARS-运输.sub"
+        },
+        {
+          "tag": "NonPlayerSubmarine",
+          "file": "%ModDir%/sub/pirates_tsm_1.sub"
+        },
+        {
+          "tag": "Submarine",
+          "file": "%ModDir%/九州武库升级路线wiki.sub"
+        },
+        {
+          "tag": "Wreck",
+          "file": "%ModDir%/sub/血色残骸.sub"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/eyi/eyichimeras/Eyichimeras.xml"
+        },
+        {
+          "tag": "Character",
+          "file": "%ModDir%/Characters/eyi/Eyimudraptor/Eyimudraptor.xml"
+        },
+        {
+          "tag": "Submarine",
+          "file": "%ModDir%/【TSM】重型火力支援舰 '关外'.sub"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/fogveil/FogVeil.xml"
+        },
+        {
+          "tag": "Other",
+          "file": "%ModDir%/Config/Cloth.xml"
+        },
+        {
+          "tag": "Other",
+          "file": "%ModDir%/Config/ClothRegions.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/TSMCards/Items/cards.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/TSMQuartermaster/Terminal.xml"
+        },
+        {
+          "tag": "RandomEvents",
+          "file": "%ModDir%/TSMQuartermaster/Services.xml"
+        },
+        {
+          "tag": "Item",
+          "file": "%ModDir%/items/misc/videoscreen.xml"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/module/tsm_military_docking_1.sub"
+        },
+        {
+          "tag": "Wreck",
+          "file": "%ModDir%/sub/杀戮矿坑.sub"
+        },
+        {
+          "tag": "Wreck",
+          "file": "%ModDir%/sub/杀戮矿坑_迷雾.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/module/tsm_city_main_1.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/module/锻造厂.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/module/tsm_city_docking_1.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/module/tsm_military_main_1.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/module/tsm_mine_main_1.sub"
+        },
+        {
+          "tag": "OutpostModule",
+          "file": "%ModDir%/module/tsm_mine_docking_1.sub"
+        },
+        {
+          "tag": "NPCPersonalityTraits",
+          "file": "%ModDir%/tsm_personalities.xml"
+        },
+        {
+          "tag": "NPCConversations",
+          "file": "%ModDir%/tsm_npcconversations_en.xml"
+        },
+        {
+          "tag": "NPCConversations",
+          "file": "%ModDir%/tsm_npcconversations_zhcn.xml"
+        },
+        {
           "tag": "Text",
           "file": "%ModDir%/text_en.xml"
         },
         {
           "tag": "Text",
           "file": "%ModDir%/text_zhcn.xml"
+        },
+        {
+          "tag": "NPCSets",
+          "file": "%ModDir%/npcexample.xml"
+        },
+        {
+          "tag": "RandomEvents",
+          "file": "%ModDir%/debugevent.xml"
         }
       ],
       "dependency_order_hints": [
@@ -18760,7 +21930,7 @@
           ]
         }
       },
-      "identifier_count": 1624,
+      "identifier_count": 1022,
       "override_count": 62,
       "errors": []
     }
@@ -21256,5 +24426,5 @@
       ]
     }
   },
-  "non_text_collision_identifiers": 9
+  "non_text_collision_identifiers": 1
 }
