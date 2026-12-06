@@ -1,0 +1,130 @@
+name: Isolate CSharp reference pollution before Movable Wrecks
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [MOVABLE_ONLY, ENHANCED_LOADING_THEN_MOVABLE, ITEM_DETAILS_THEN_MOVABLE, IQI_THEN_MOVABLE, NEUTRAL_NO_MOVABLE]
+    runs-on: windows-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Resolve variant
+        shell: pwsh
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          @'
+          import pathlib,xml.etree.ElementTree as ET,json,os
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          v=os.environ["VARIANT"]
+          neutral=ET.parse(base/"decisions"/"QYZ_LATEST_CN_RICH_CAMPAIGN_V3.xml").getroot()
+          all_entries=[]
+          for e in neutral:
+              tag=e.tag.split("}")[-1]
+              if tag=="Workshop": all_entries.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif tag=="Local": all_entries.append({"type":"Local","name":e.attrib["name"]})
+          pairs={
+            "MOVABLE_ONLY":["2772926011","2559634234"],
+            "ENHANCED_LOADING_THEN_MOVABLE":["3623124595","2772926011","2559634234"],
+            "ITEM_DETAILS_THEN_MOVABLE":["3783463427","2772926011","2559634234"],
+            "IQI_THEN_MOVABLE":["3702794488","2772926011","2559634234"],
+          }
+          if v in pairs:
+              wanted=set(pairs[v])
+              entries=[x for x in all_entries if x["type"]=="Workshop" and x["id"] in wanted]
+              # Preserve explicit requested visual order for the two code mods; LuaCs last.
+              order=pairs[v]
+              by={x["id"]:x for x in entries}
+              entries=[by[x] for x in order if x in by]
+          elif v=="NEUTRAL_NO_MOVABLE":
+              entries=[x for x in all_entries if not(x["type"]=="Workshop" and x["id"]=="2772926011")]
+          else: raise SystemExit(v)
+          pathlib.Path("variant.json").write_text(json.dumps({"variant":v,"entries":entries},ensure_ascii=False),encoding="utf-8")
+          pathlib.Path("ids.txt").write_text("\n".join(x["id"] for x in entries if x["type"]=="Workshop")+"\n")
+          print(v,[(x.get("id"),x.get("name")) for x in entries])
+          '@ | Set-Content -Encoding UTF8 resolve.py
+          python resolve.py
+      - name: Install server and Workshop
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sc=Join-Path $env:RUNNER_TEMP "sc";$sv=Join-Path $env:RUNNER_TEMP "sv";$lib=Join-Path $env:RUNNER_TEMP "lib"
+          New-Item -ItemType Directory -Force -Path $sc,$sv,$lib|Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\sc.zip"
+          Expand-Archive "$sc\sc.zip" $sc -Force
+          foreach($i in 1..4){& "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_update 1026340 validate +quit;if(Test-Path "$sv\DedicatedServer.exe"){break}}
+          if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "server install failed"}
+          $s=Join-Path $env:RUNNER_TEMP "dl.txt";"@ShutdownOnFailedCommand 0"|Set-Content $s;"force_install_dir $lib"|Add-Content $s;"login anonymous"|Add-Content $s
+          Get-Content ids.txt|Where-Object{$_.Trim()}|ForEach-Object{"workshop_download_item 602960 $($_.Trim()) validate"|Add-Content $s};"quit"|Add-Content $s
+          $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue";& "$sc\steamcmd.exe" +runscript $s;$ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+          $missing=@();Get-Content ids.txt|Where-Object{$_.Trim()}|ForEach-Object{$id=$_.Trim();if(-not(Test-Path "$lib\steamapps\workshop\content\602960\$id")){$missing+=$id}};if($missing.Count){throw "missing $($missing -join ',')"}
+          "SERVER=$sv"|Out-File $env:GITHUB_ENV -Append;"LIB=$lib"|Out-File $env:GITHUB_ENV -Append
+      - name: Prepare config
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,json,xml.etree.ElementTree as ET,shutil,os
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07");sv=pathlib.Path(os.environ["SERVER"]);lib=pathlib.Path(os.environ["LIB"]);lm=sv/"LocalMods";lm.mkdir(exist_ok=True)
+          d=json.loads(pathlib.Path("variant.json").read_text(encoding="utf-8"))
+          localmap={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+              try:r=ET.parse(fl).getroot();localmap[r.attrib.get("name","")]=fl.parent
+              except:pass
+          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for e in d["entries"]:
+              if e["type"]=="Workshop":
+                  src=lib/"steamapps"/"workshop"/"content"/"602960"/e["id"];dst=lm/e["id"];shutil.copytree(src,dst,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{e['id']}/filelist.xml"})
+              else:
+                  src=localmap[e["name"]];dst=lm/src.name;shutil.copytree(src,dst,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          '@ | Set-Content -Encoding UTF8 prepare.py
+          python prepare.py
+      - name: Run and strictly analyze
+        shell: pwsh
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          $out=Join-Path $env:RUNNER_TEMP "out.txt";$err=Join-Path $env:RUNNER_TEMP "err.txt"
+          $p=Start-Process -FilePath "$env:SERVER\DedicatedServer.exe" -WorkingDirectory $env:SERVER -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
+          Start-Sleep -Seconds 75
+          $early=$p.HasExited;if(-not $early){Stop-Process -Id $p.Id -Force};Start-Sleep -Seconds 3
+          @'
+          import pathlib,re,json,datetime,os
+          tmp=pathlib.Path(os.environ["RUNNER_TEMP"]);v=os.environ["VARIANT"];txt=""
+          for n in ("out.txt","err.txt"):
+              p=tmp/n
+              if p.exists():txt+=p.read_text(errors="ignore")+"\n"
+          lines=txt.splitlines()
+          pats=[r"\berror\s+CS\d{4}\b",r"Compilation failed for assembly",r"Package Error:",r"assembly compilation failed",r"Unhandled Exception",r"Fatal Error",r"MoonSharp\.Interpreter\.NetRuntimeException",r"DirectoryNotFoundException",r"plugin failed",r"failed to load content",r"could not load content"]
+          errors=[x for x in lines if any(re.search(p,x,re.I) for p in pats)]
+          comp=[x for x in lines if re.search(r"Compiling assembly|Package Error:|error CS\d{4}",x,re.I)]
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"variant":v,"server_started":any("Server started" in x for x in lines),"material_error_count":len(errors),"material_errors":errors,"compile_sequence":comp,"tail":lines[-420:]}
+          rec["pass"]=rec["server_started"] and not errors
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/csharp_pollution_v1");out.mkdir(parents=True,exist_ok=True);(out/f"{v}.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:x for k,x in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          '@ | Set-Content -Encoding UTF8 analyze.py
+          python analyze.py
+      - if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -d projects/latest_unrestricted_cn_2026-12-07/csharp_pollution_v1 ]; then git add projects/latest_unrestricted_cn_2026-12-07/csharp_pollution_v1; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "Isolate CSharp reference pollution for ${{ matrix.variant }}"
+            for i in 1 2 3 4; do git pull --rebase origin latest-unrestricted-cn-2026-12-07 || exit 1;if git push origin HEAD:latest-unrestricted-cn-2026-12-07;then exit 0;fi;sleep $((i*2));done
+            exit 1
+          fi
