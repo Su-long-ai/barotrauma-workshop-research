@@ -1,0 +1,79 @@
+name: Audit newly admitted collection dependencies
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download new closure items
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/steamlib
+          curl -L --retry 3 -o /tmp/steamcmd/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/sc.tgz -C /tmp/steamcmd
+          cat >/tmp/dl.txt <<'EOF'
+          @ShutdownOnFailedCommand 0
+          force_install_dir /tmp/steamlib
+          login anonymous
+          workshop_download_item 602960 3211134748 validate
+          workshop_download_item 602960 3606054332 validate
+          workshop_download_item 602960 3775883833 validate
+          quit
+          EOF
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/dl.txt
+      - name: Parse dependency declarations
+        run: |
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET,json,datetime,csv
+          ids=["3211134748","3606054332","3775883833"]
+          root=pathlib.Path("/tmp/steamlib/steamapps/workshop/content/602960")
+          manifest=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/collection/COLLECTION_MANIFEST_FINAL_V1.csv")
+          with manifest.open(encoding="utf-8-sig",newline="") as f:
+              collection={r["WorkshopId"] for r in csv.DictReader(f)}
+          report={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"items":{},"missing_hard":[]}
+          for wid in ids:
+              fl=root/wid/"filelist.xml";rec={"filelist_exists":fl.exists(),"dependencies":[]}
+              if fl.exists():
+                  r=ET.parse(fl).getroot()
+                  rec.update({"name":r.attrib.get("name",""),"modversion":r.attrib.get("modversion",""),"gameversion":r.attrib.get("gameversion","")})
+                  for e in r.iter():
+                      if e.tag.split("}")[-1].lower()!="dependency":continue
+                      dep={
+                        "identifier":e.attrib.get("identifier",""),
+                        "ids":e.attrib.get("ids",""),
+                        "names":e.attrib.get("names",""),
+                        "optional":e.attrib.get("isoptional","").lower()=="true",
+                        "order":e.attrib.get("order",""),
+                      }
+                      rec["dependencies"].append(dep)
+                      if dep["ids"] and not dep["optional"]:
+                          for x in dep["ids"].replace(";",",").split(","):
+                              x=x.strip()
+                              if x.isdigit() and x not in collection:
+                                  report["missing_hard"].append({"owner":wid,"dep":x,**dep})
+              report["items"][wid]=rec
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/collection_dependency_audit")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"NEW_ITEMS_CLOSURE_V1.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/collection_dependency_audit/NEW_ITEMS_CLOSURE_V1.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit newly admitted collection dependency closure"
+            git pull --rebase origin latest-unrestricted-cn-2026-12-07
+            git push origin HEAD:latest-unrestricted-cn-2026-12-07
+          fi
