@@ -53,6 +53,18 @@ def meta(md):
 def expected_dependency_ids(localmeta):
     return [x.get("ids","") for x in localmeta.get("dependencies",[]) if x.get("isoptional","False").lower()!="true"]
 
+def placeholders(s):
+    s=s or ""
+    pats=[
+      r"\[[A-Za-z0-9_.:-]+\]",
+      r"\{[A-Za-z0-9_.:-]+\}",
+      r"%[0-9.]*[sdifq]",
+      r"‖(?:color:[^‖]+|end)‖",
+    ]
+    out=[]
+    for p in pats: out.extend(re.findall(p,s))
+    return sorted(out)
+
 report={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"cases":{}}
 overall=True
 for name,c in CASES.items():
@@ -85,7 +97,15 @@ for name,c in CASES.items():
     expected=set(c["root_ids"])
     dep_order_ok=all(x.get("order")=="Below" for x in deps if x.get("ids") in expected)
     deps_ok=expected.issubset(dep_ids) and dep_order_ok
-    ok=(not missing and not overlap and not extra and deps_ok)
+    placeholder_errors=[]
+    english_residue=[]
+    for k,v in localzh.items():
+        src=en.get(k,"")
+        if placeholders(src)!=placeholders(v):
+            placeholder_errors.append({"key":k,"source":placeholders(src),"translation":placeholders(v),"source_text":src,"translation_text":v})
+        if re.search(r"[A-Za-z]{3,}",v) and not re.search(r"[\u3400-\u9fff]",v):
+            english_residue.append({"key":k,"value":v})
+    ok=(not missing and not overlap and not extra and deps_ok and not placeholder_errors)
     overall=overall and ok
     report["cases"][name]={
       "root":meta(rootdir),"upstream":meta(steamroot/c["upstream"]) if c.get("upstream") else None,
@@ -93,9 +113,11 @@ for name,c in CASES.items():
       "local_delta_keys":len(lk),"combined_visible_coverage":round(len(visible&combined)/len(visible),6) if visible else None,
       "visible_missing":missing,"delta_overlap_existing":overlap,"delta_extra_not_root":extra,
       "dependency_ids":sorted(dep_ids),"expected_dependency_ids":sorted(expected),"dependency_order_ok":dep_order_ok,
+      "placeholder_errors":placeholder_errors,
+      "english_residue":english_residue,
       "pass":ok
     }
 report["pass"]=overall
 out.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
-print(json.dumps({"pass":overall,"cases":{k:{"coverage":v["combined_visible_coverage"],"missing":len(v["visible_missing"]),"overlap":len(v["delta_overlap_existing"]),"extra":len(v["delta_extra_not_root"]),"deps_ok":v["dependency_ids"]==v["expected_dependency_ids"] and v["dependency_order_ok"],"pass":v["pass"]} for k,v in report["cases"].items()}},ensure_ascii=False,indent=2))
+print(json.dumps({"pass":overall,"cases":{k:{"coverage":v["combined_visible_coverage"],"missing":len(v["visible_missing"]),"overlap":len(v["delta_overlap_existing"]),"extra":len(v["delta_extra_not_root"]),"placeholder_errors":len(v["placeholder_errors"]),"english_residue":len(v["english_residue"]),"deps_ok":v["dependency_ids"]==v["expected_dependency_ids"] and v["dependency_order_ok"],"pass":v["pass"]} for k,v in report["cases"].items()}},ensure_ascii=False,indent=2))
 if not overall: raise SystemExit(2)
