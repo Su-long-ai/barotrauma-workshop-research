@@ -1,0 +1,36 @@
+name: Unrestricted Barotrauma day scan
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Broad unrestricted Workshop discovery
+        run: python scripts/scrape_unrestricted_day.py
+
+      - name: Commit scan outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/data
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Refresh unrestricted Workshop discovery snapshot"
+            git push origin HEAD:latest-unrestricted-cn-2026-12-07
+          fi
