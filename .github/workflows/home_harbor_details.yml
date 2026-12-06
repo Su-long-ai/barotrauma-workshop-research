@@ -1,0 +1,111 @@
+name: Extract Home Harbor DLC gating details
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - name: Install current dedicated server
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sc=Join-Path $env:RUNNER_TEMP "steamcmd"
+          $sv=Join-Path $env:RUNNER_TEMP "baroserver"
+          New-Item -ItemType Directory -Force -Path $sc,$sv | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\steamcmd.zip"
+          Expand-Archive "$sc\steamcmd.zip" $sc -Force
+          foreach($i in 1..4){
+            & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_update 1026340 validate +quit
+            if(Test-Path "$sv\DedicatedServer.exe"){break}
+          }
+          if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "server install failed"}
+          "SERVER=$sv" | Out-File $env:GITHUB_ENV -Append
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Extract DLC catalog and official Simplified Chinese surface
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,re,json,datetime,xml.etree.ElementTree as ET,os
+          sv=pathlib.Path(os.environ["SERVER"])
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/home_harbor_probe")
+          out.mkdir(parents=True,exist_ok=True)
+          files={
+            "dlc_catalog":sv/"Data"/"dlc_catalog.xml",
+            "vanilla_package":sv/"Content"/"ContentPackages"/"Vanilla.xml",
+            "dedicated_config":sv/"DedicatedServer.xml",
+            "locations":sv/"Content"/"Map"/"locationTypes.xml",
+            "zh_dlc":sv/"Content"/"Texts"/"SimplifiedChinese"/"SimplifiedChineseDLCCompanionUpdate.xml",
+            "en_dlc":sv/"Content"/"Texts"/"English"/"EnglishDLCCompanionUpdateFinal.xml",
+          }
+          report={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"files":{}}
+          for name,p in files.items():
+              rec={"exists":p.exists(),"path":str(p.relative_to(sv)).replace("\\","/")}
+              if p.exists():
+                  txt=p.read_text(encoding="utf-8",errors="ignore")
+                  rec["bytes"]=p.stat().st_size
+                  rec["app3714450_context"]=[]
+                  rec["home_harbor_context"]=[]
+                  rec["singularity_context"]=[]
+                  lines=txt.splitlines()
+                  for kind,rx in [
+                    ("app3714450_context",re.compile(r"3714450",re.I)),
+                    ("home_harbor_context",re.compile(r"home.?&?.?harbor|home.?and.?harbor|harbour",re.I)),
+                    ("singularity_context",re.compile(r"singularity",re.I)),
+                  ]:
+                      for i,line in enumerate(lines):
+                          if rx.search(line):
+                              rec[kind].append("\n".join(lines[max(0,i-3):min(len(lines),i+4)]))
+                              if len(rec[kind])>=20:break
+                  if p.suffix.lower()==".xml":
+                      try:
+                          root=ET.parse(p).getroot()
+                          rec["root_tag"]=root.tag.split("}")[-1]
+                          rec["root_attrs"]=dict(root.attrib)
+                          leaves=[]
+                          for e in root.iter():
+                              if len(list(e))==0:
+                                  key=e.attrib.get("identifier") or e.tag.split("}")[-1]
+                                  val="".join(e.itertext()).strip()
+                                  if key or val:leaves.append((key,val))
+                          rec["leaf_count"]=len(leaves)
+                          if name in ("zh_dlc","en_dlc"):
+                              rec["nonempty_leaf_count"]=sum(bool(v) for _,v in leaves)
+                              rec["keys"]=[k for k,v in leaves if k][:5000]
+                      except Exception as e:rec["parse_error"]=repr(e)
+              report["files"][name]=rec
+          zh=set(report["files"].get("zh_dlc",{}).get("keys",[]))
+          en=set(report["files"].get("en_dlc",{}).get("keys",[]))
+          report["official_dlc_text_key_compare"]={
+              "english_keys":len(en),"simplified_chinese_keys":len(zh),
+              "covered":len(en&zh),"missing_in_simplified_chinese":sorted(en-zh),
+              "extra_in_simplified_chinese":sorted(zh-en)
+          }
+          (out/"DETAILS_V2.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({
+            "catalog":report["files"]["dlc_catalog"],
+            "official_dlc_text_key_compare":report["official_dlc_text_key_compare"],
+            "vanilla_hh":report["files"]["vanilla_package"]["home_harbor_context"],
+            "vanilla_singularity":report["files"]["vanilla_package"]["singularity_context"]
+          },ensure_ascii=False,indent=2))
+          '@ | Set-Content -Encoding UTF8 extract_hh.py
+          python extract_hh.py
+      - name: Commit
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/home_harbor_probe/DETAILS_V2.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract Home Harbor DLC gate and official Chinese surface"
+            git pull --rebase origin latest-unrestricted-cn-2026-12-07
+            git push origin HEAD:latest-unrestricted-cn-2026-12-07
+          fi
