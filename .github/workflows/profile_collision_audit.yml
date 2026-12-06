@@ -1,0 +1,73 @@
+name: Audit combined optional profile collisions
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          mkdir -p /tmp/steamcmd
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          cat > /tmp/profile-collisions.txt <<'EOF'
+          @ShutdownOnFailedCommand 0
+          force_install_dir /tmp/steamlib
+          login anonymous
+          workshop_download_item 602960 3073925793 validate
+          workshop_download_item 602960 3736991687 validate
+          workshop_download_item 602960 2559634234 validate
+          workshop_download_item 602960 3848036735 validate
+          workshop_download_item 602960 3621263586 validate
+          workshop_download_item 602960 3623124595 validate
+          workshop_download_item 602960 2811300302 validate
+          workshop_download_item 602960 3783463427 validate
+          workshop_download_item 602960 3702794488 validate
+          workshop_download_item 602960 2518816103 validate
+          workshop_download_item 602960 3218219821 validate
+          workshop_download_item 602960 2772926011 validate
+          workshop_download_item 602960 2389600483 validate
+          workshop_download_item 602960 2544952900 validate
+          workshop_download_item 602960 2764968387 validate
+          workshop_download_item 602960 2852411866 validate
+          workshop_download_item 602960 3744761298 validate
+          workshop_download_item 602960 3850130219 validate
+          workshop_download_item 602960 2954637344 validate
+          workshop_download_item 602960 3279470465 validate
+          workshop_download_item 602960 3272104490 validate
+          workshop_download_item 602960 3822006749 validate
+          workshop_download_item 602960 3846673823 validate
+          workshop_download_item 602960 3755729681 validate
+          workshop_download_item 602960 3816533832 validate
+          workshop_download_item 602960 3231293294 validate
+          workshop_download_item 602960 3638836658 validate
+          workshop_download_item 602960 3847199015 validate
+          workshop_download_item 602960 3850639038 validate
+          workshop_download_item 602960 3454053631 validate
+          workshop_download_item 602960 2995424153 validate
+          workshop_download_item 602960 3000949045 validate
+          workshop_download_item 602960 3008781099 validate
+          workshop_download_item 602960 3028141718 validate
+          quit
+          EOF
+          mkdir -p /tmp/steamlib
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/profile-collisions.txt 2>&1 | tee /tmp/profile-collisions-steamcmd.log
+      - run: python scripts/audit_profile_collisions_v1.py /tmp/steamlib
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/profile_collision_audit
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit optional profiles against neutral V3 at definition level"
+            git pull --rebase origin latest-unrestricted-cn-2026-12-07
+            git push origin HEAD:latest-unrestricted-cn-2026-12-07
+          fi
