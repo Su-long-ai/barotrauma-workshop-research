@@ -1,0 +1,36 @@
+name: Validate Windows post-smoke evidence collector
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+      - name: Validate clean and failing fixtures
+        shell: pwsh
+        run: |
+          $game = Join-Path $env:RUNNER_TEMP "Barotrauma"
+          $app = Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma"
+          New-Item -ItemType Directory -Force -Path $game,$app | Out-Null
+          @{
+            InstalledAtUtc=[DateTime]::UtcNow.ToString("o")
+            ProfileKey="NEUTRAL"
+          } | ConvertTo-Json | Set-Content -Encoding UTF8 "$game\QYZ_LAST_INSTALL.json"
+
+          @("[LuaCsForBarotraumaPluginServer] LuaCsForBarotrauma loaded","Server started","Kubek ready") | Set-Content -Encoding UTF8 "$app\clean.log"
+          ./scripts/collect_smoke_evidence_windows.ps1 -BarotraumaDir $game -LookbackMinutes 60 -OutputJson "$game\clean.json" | Out-Host
+          $clean = Get-Content -Raw "$game\clean.json" | ConvertFrom-Json
+          if (-not $clean.pass) { throw "clean fixture should pass" }
+          if ($clean.materialErrorCount -ne 0) { throw "clean fixture material count should be zero" }
+          if ($clean.evidenceFileCount -lt 1) { throw "clean fixture should capture evidence" }
+
+          "MoonSharp.Interpreter.NetRuntimeException: fixture failure" | Add-Content -Encoding UTF8 "$app\bad.log"
+          ./scripts/collect_smoke_evidence_windows.ps1 -BarotraumaDir $game -LookbackMinutes 60 -OutputJson "$game\bad.json" | Out-Host
+          $bad = Get-Content -Raw "$game\bad.json" | ConvertFrom-Json
+          if ($bad.pass) { throw "bad fixture should fail" }
+          if ($bad.materialErrorCount -lt 1) { throw "bad fixture should detect material error" }
