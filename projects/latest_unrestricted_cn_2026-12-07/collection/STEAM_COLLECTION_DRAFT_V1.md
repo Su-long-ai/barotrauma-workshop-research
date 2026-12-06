@@ -4,7 +4,7 @@
 
 **Collection philosophy:** one curated Steam collection, with a small neutral default enable profile plus optional weapon/medical/AI/sonar/visual/theme/submarine routes. Being in the collection does not mean it must be enabled simultaneously.
 
-Live validation: **127/127 Workshop IDs valid**, no duplicate IDs.
+Live validation: **135/135 Workshop IDs valid**, no duplicate IDs.
 
 ## Use
 
@@ -73,6 +73,9 @@ Live validation: **127/127 Workshop IDs valid**, no duplicate IDs.
 - The Immortal Emperor — Ship Overview — 3850064789
 - 亚托莉-挚爱时光 (Atri - My Dear Moments) — 3834866983
 - 舷窗之外 [中文版] — 3830044341
+
+### JOBS_EXTENDED
+- JobsExtended — 2526236489
 
 ### MEDICAL_NTCS
 - Neurotrauma CS — 3744761298
@@ -172,6 +175,9 @@ Live validation: **127/127 Workshop IDs valid**, no duplicate IDs.
 - No Friendly Fire SIG — 3479693949
 - 木卫二深海少女 — 3837569889
 
+### THEME_TOUHOU
+- Touhou Deep Sea Operation Team — 2941124988
+
 ### WEAPON_B_EK_DEFINITIVE
 - EK Mods - Definitive Edition — 3454053631
 
@@ -193,6 +199,9 @@ Live validation: **127/127 Workshop IDs valid**, no duplicate IDs.
 ### WEAPON_D_COL
 - Combat Overhaul Legacy — 3028141718
 
+### WEAPON_VWO
+- Vanilla Weapons Overhaul (Draconis) — 2954637344
+
 ### WORLD_CONTENT_REVIEW
 - Bicksborg II — 3227816257
 - DynamicEuropa - Stations From Beyond Outpost Pack — 2907491279
@@ -202,6 +211,9 @@ Live validation: **127/127 Workshop IDs valid**, no duplicate IDs.
 
 ### WORLD_NO_DLC
 - DynamicEuropa — 2532991202 — **No-DLC alternate**
+
+### WORLD_WRECKS
+- New Wrecks For Barotrauma (With sellable wrecks) — 2184257427
 
 ## Important exclusions / holds
 
