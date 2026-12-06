@@ -1,0 +1,55 @@
+name: Validate all current Chinese local deltas
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          mkdir -p /tmp/steamcmd
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          cat > /tmp/all-deltas.txt <<'EOF'
+          @ShutdownOnFailedCommand 0
+          force_install_dir /tmp/steamlib
+          login anonymous
+          workshop_download_item 602960 2764968387 validate
+          workshop_download_item 602960 3736991687 validate
+          workshop_download_item 602960 2518816103 validate
+          workshop_download_item 602960 3073925793 validate
+          workshop_download_item 602960 3231293294 validate
+          workshop_download_item 602960 3638836658 validate
+          workshop_download_item 602960 2995424153 validate
+          workshop_download_item 602960 3000949045 validate
+          workshop_download_item 602960 3008781099 validate
+          workshop_download_item 602960 3822006749 validate
+          workshop_download_item 602960 3847136078 validate
+          workshop_download_item 602960 3028141718 validate
+          workshop_download_item 602960 3775883833 validate
+          workshop_download_item 602960 3744761298 validate
+          workshop_download_item 602960 3850130219 validate
+          quit
+          EOF
+          mkdir -p /tmp/steamlib
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/all-deltas.txt 2>&1 | tee /tmp/all-deltas-steamcmd.log
+      - run: python scripts/validate_all_local_support_v2.py /tmp/steamlib
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/local_support/ALL_VALIDATION_V2.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Validate all current Chinese local deltas"
+            git pull --rebase origin latest-unrestricted-cn-2026-12-07
+            git push origin HEAD:latest-unrestricted-cn-2026-12-07
+          fi
