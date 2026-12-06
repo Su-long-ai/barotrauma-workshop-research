@@ -5,8 +5,8 @@ permissions:
   contents: read
 jobs:
   validate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: windows-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -14,7 +14,7 @@ jobs:
       - name: Dry-run every active profile
         shell: pwsh
         run: |
-          $game = "/tmp/steam/steamapps/common/Barotrauma"
+          $game = Join-Path $env:RUNNER_TEMP "steam\steamapps\common\Barotrauma"
           New-Item -ItemType Directory -Force -Path $game | Out-Null
           $keys = @(
             "NEUTRAL","BETTER_HEALTH_UI","KUBEK","TACTICAL_SONAR","BAROTRAUMA_3D",
@@ -25,13 +25,28 @@ jobs:
             Write-Host "===== DRY $k ====="
             ./scripts/install_active_profile_windows.ps1 -ProfileKey $k -BarotraumaDir $game -DryRun
           }
-      - name: Real-copy test on neutral temp install
+      - name: Install and rollback fixture
         shell: pwsh
         run: |
-          $game = "/tmp/steam/steamapps/common/Barotrauma"
+          $game = Join-Path $env:RUNNER_TEMP "steam\steamapps\common\Barotrauma"
+          New-Item -ItemType Directory -Force -Path "$game\LocalMods\QYZ_EA_CN_Delta_1.45","$game\LocalMods\QYZ_BT_CN_Delta_1.0.282","$game\ModLists" | Out-Null
+          "ea-original" | Set-Content "$game\LocalMods\QYZ_EA_CN_Delta_1.45\ORIGINAL.txt"
+          "bt-original" | Set-Content "$game\LocalMods\QYZ_BT_CN_Delta_1.0.282\ORIGINAL.txt"
+          "<old />" | Set-Content "$game\ModLists\QYZ_LATEST_CN_RICH_CAMPAIGN_V3.xml"
+
           ./scripts/install_active_profile_windows.ps1 -ProfileKey NEUTRAL -BarotraumaDir $game
-          if (-not (Test-Path "$game/ModLists/QYZ_LATEST_CN_RICH_CAMPAIGN_V3.xml")) { throw "V3 ModList copy missing" }
-          if (-not (Test-Path "$game/LocalMods/QYZ_EA_CN_Delta_1.45/filelist.xml")) { throw "EA local support missing" }
-          if (-not (Test-Path "$game/LocalMods/QYZ_BT_CN_Delta_1.0.282/filelist.xml")) { throw "BT local support missing" }
-          if (-not (Test-Path "$game/QYZ_LAST_INSTALL.json")) { throw "install record missing" }
-          Get-Content -Raw "$game/QYZ_LAST_INSTALL.json"
+
+          if (-not (Test-Path "$game\ModLists\QYZ_LATEST_CN_RICH_CAMPAIGN_V3.xml")) { throw "V3 ModList copy missing" }
+          if (-not (Test-Path "$game\LocalMods\QYZ_EA_CN_Delta_1.45\filelist.xml")) { throw "EA local support missing" }
+          if (-not (Test-Path "$game\LocalMods\QYZ_BT_CN_Delta_1.0.282\filelist.xml")) { throw "BT local support missing" }
+          if (Test-Path "$game\LocalMods\QYZ_EA_CN_Delta_1.45\ORIGINAL.txt") { throw "EA fixture was not replaced" }
+          if (-not (Test-Path "$game\QYZ_LAST_INSTALL.json")) { throw "install record missing" }
+
+          ./scripts/rollback_last_profile_windows.ps1 -BarotraumaDir $game
+
+          if ((Get-Content -Raw "$game\LocalMods\QYZ_EA_CN_Delta_1.45\ORIGINAL.txt").Trim() -ne "ea-original") { throw "EA backup not restored" }
+          if ((Get-Content -Raw "$game\LocalMods\QYZ_BT_CN_Delta_1.0.282\ORIGINAL.txt").Trim() -ne "bt-original") { throw "BT backup not restored" }
+          if ((Get-Content -Raw "$game\ModLists\QYZ_LATEST_CN_RICH_CAMPAIGN_V3.xml").Trim() -ne "<old />") { throw "ModList backup not restored" }
+          if (Test-Path "$game\QYZ_LAST_INSTALL.json") { throw "install record should be cleared after rollback" }
+          if (-not (Test-Path "$game\QYZ_LAST_ROLLBACK.json")) { throw "rollback record missing" }
+          Get-Content -Raw "$game\QYZ_LAST_ROLLBACK.json"
