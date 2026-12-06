@@ -61,10 +61,16 @@ jobs:
           $fl=Join-Path $env:LIB "steamapps\workshop\content\602960\2559634234\filelist.xml"
           Copy-Item $fl "$fl.qyzbak"
           Add-Content -Encoding UTF8 $fl '<!-- qyz-preflight-drift -->'
+          $oldNative=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false
+          $ErrorActionPreference="Continue"
           & ./scripts/preflight_active_profile_windows.ps1 -ProfileKey NEUTRAL -BarotraumaDir $game
           $exit=$LASTEXITCODE
+          $ErrorActionPreference="Stop"
+          $PSNativeCommandUseErrorActionPreference=$oldNative
           $r=Get-Content -Raw "$game\QYZ_PREFLIGHT_RESULT.json" | ConvertFrom-Json
           Copy-Item "$fl.qyzbak" $fl -Force
           Remove-Item "$fl.qyzbak" -Force
           if($exit -eq 0){throw "drift preflight should fail"}
           if($r.blockers -notcontains "WORKSHOP_SNAPSHOT_MISMATCH"){throw "drift blocker missing"}
+          $global:LASTEXITCODE=0
