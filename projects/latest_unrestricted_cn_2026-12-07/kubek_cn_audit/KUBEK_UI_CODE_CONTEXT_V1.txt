@@ -1,4 +1,4 @@
-===== Lua/SBAI/Client/configGui.lua lines 1-130 =====
+===== Lua/SBAI/Client/configGui.lua lines 1-180 =====
 00001: local SBAI = require("SBAI")
 00002: local util = require("SBAI.Shared.util")
 00003: local Config = require("SBAI.Shared.config")
@@ -129,6 +129,56 @@
 00128:     -- CrewKit never reads this switch; Medical supplies turns the bag on.
 00129:     ["CrewKit.MedicBag.enable"]=true,
 00130:     ["AutoTask.enable"]=true,
+00131:     ["CrewRadio.reportsEnabled"]=true,
+00132:     ["Performance.enable"]=true,
+00133:     ["Performance.planSeconds"]=true,
+00134:     ["Performance.shipScanSeconds"]=true,
+00135:     ["Performance.ammoScanSeconds"]=true,
+00136:     ["Performance.statusSeconds"]=true,
+00137:     ["AutoTask.supplyCheckSeconds"]=true,
+00138:     ["EquipItems.timeBetween"]=true,
+00139:     ["GearRecovery.timeBetween"]=true,
+00140:     ["CrewKit.timeBetween"]=true,
+00141:     ["ReplenishInventory.timeBetween"]=true,
+00142:     ["SmarterPets.EatFoodInInventory.timeBetween"]=true,
+00143:     ["SmarterPets.BotsPlayWhenIdle.timeBetween"]=true,
+00144:     ["UseFurniture.SeekBedWhenHurt.timeBetween"]=true,
+00145:     ["UseTalents.Assistant.InspiringTunes.timeBetween"]=true,
+00146:     ["UseTalents.Assistant.JengaMaster.timeBetween"]=true,
+00147:     ["UseTalents.Captain.SteadyTune.timeBetween"]=true,
+00148:     ["UseTalents.Engineer.MelodicRespite.timeBetween"]=true
+00149: }
+00150: 
+00151: -- Rows a new player never needs: fine-tuning numbers, marks and timers.
+00152: -- They stay in the settings file, keep their values and keep working.
+00153: -- The Advanced settings switch at the top of the menu shows them. It is
+00154: -- off each time the game starts and is never saved, so the settings file
+00155: -- does not change. Master switches and common choices are never here.
+00156: local ADVANCED = {
+00157:     ["AutoTask.stickSeconds"]=true,
+00158:     ["AutoTask.emergencyBoost"]=true,
+00159:     ["AutoTask.maxOnSameEmergency"]=true,
+00160:     ["AutoTask.idleDuringDangerPercent"]=true,
+00161:     ["AutoTask.gunnerHoldSeconds"]=true,
+00162:     ["CrewMemory.oxygenMark"]=true,
+00163:     ["CrewMemory.injuryMark"]=true,
+00164:     ["CrewMemory.backupDistance"]=true,
+00165:     ["CrewMemory.cautiousWaterPercentage"]=true,
+00166:     ["WeaponAsk.askExpireSeconds"]=true,
+00167:     ["MarketAmmo.lowStacks"]=true,
+00168:     ["MarketAmmo.supplyMinimum"]=true,
+00169:     ["EquipItems.RemoveDivingGearWhenSafe.oxygenThreshold"]=true,
+00170:     ["EquipItems.RemoveDivingGearWhenSafe.maxWaterPercentage"]=true,
+00171:     ["CombatTweaks.HoldFireForAllies.minAimSpeed"]=true,
+00172:     ["CombatTweaks.HoldFireForAllies.minAimAccuracy"]=true,
+00173:     ["CombatTweaks.HoldFireForAllies.burstsBelowSkill"]=true,
+00174:     ["CombatTweaks.HoldFireForAllies.blastMargin"]=true,
+00175:     ["CombatTweaks.HoldFireForAllies.focusBoost"]=true,
+00176:     ["CombatTweaks.ArrestHumansInPlayerSub.minHealth"]=true,
+00177:     ["RepairTriage.skillLeadThreshold"]=true,
+00178:     ["RepairTriage.specialistPenaltyPercent"]=true,
+00179:     ["RepairTriage.criticalCondition"]=true,
+00180:     ["CriticalSystems.priorityMultiplier"]=true,
 
 ===== Lua/SBAI/Client/configGui.lua lines 1020-1150 =====
 01020:     ---@param unsavedChanges table<string,any>
@@ -698,6 +748,444 @@
 02348: 
 02349: local AddLoadConfigButton
 02350: 
+
+===== Lua/SBAI/Client/configGui.lua lines 2350-3300 =====
+02350: 
+02351: do
+02352:     local ClearTable = util.itertools.ClearTable
+02353: 
+02354:     ---@param parent Barotrauma.GUIComponent
+02355:     ---@param sectionList Barotrauma.GUIListBox
+02356:     ---@param anchor Barotrauma.Anchor
+02357:     ---@param unsavedChanges table<string,any>
+02358:     ---@return Barotrauma.GUIButton
+02359:     function AddLoadConfigButton(parent, sectionList, anchor, unsavedChanges)
+02360:         local button = AddButton(parent, clickableSizePoint, anchor or GUI.Anchor.TopLeft, nil, "GUIButtonRefresh", false,
+02361:         function()
+02362:             closePrompt()
+02363:             Config.Load()
+02364:             ClearTable(unsavedChanges)
+02365:             LoadConfigSectionsToGUI(sectionList)
+02366:             showStatus("Saved settings loaded. Unsaved edits were dropped.", Color(236, 228, 196))
+02367:             return true
+02368:         end)
+02369:         button.ToolTip = TextManager.Get("load")
+02370:         return button
+02371:     end
+02372: end
+02373: 
+02374: local AddSaveButton
+02375: 
+02376: do
+02377:     local ClearTable = util.itertools.ClearTable
+02378:     local Get = util.config.Get
+02379:     
+02380:     ---@param parent Barotrauma.GUIComponent
+02381:     ---@param anchor Barotrauma.Anchor
+02382:     ---@param unsavedChanges table<string,any>
+02383:     ---@return Barotrauma.GUIButton
+02384:     function AddSaveButton(parent, anchor, unsavedChanges)
+02385:         local button = AddButton(parent, clickableSizePoint, anchor or GUI.Anchor.TopLeft, nil, "SaveButton", false,
+02386:         function(button)
+02387:             closePrompt()
+02388:             local saved, err, nextRound = saveUnsaved(unsavedChanges)
+02389:             reportSave(saved, err, nextRound, button)
+02390:             return true
+02391:         end)
+02392:         
+02393:         button.ToolTip = TextManager.Get("editor.saveall")
+02394:         return button
+02395:     end
+02396: end
+02397: 
+02398: local AddResetConfigButton
+02399: 
+02400: do
+02401:     local ClearTable = util.itertools.ClearTable
+02402: 
+02403:     ---@param parent Barotrauma.GUIComponent
+02404:     ---@param sectionList Barotrauma.GUIListBox
+02405:     ---@param anchor Barotrauma.Anchor
+02406:     ---@param unsavedChanges table<string,any>
+02407:     ---@return Barotrauma.GUIButton
+02408:     function AddResetConfigButton(parent, sectionList, anchor, unsavedChanges)
+02409:         local armedAt = nil
+02410: 
+02411:         local function doReset()
+02412:             armedAt = nil
+02413:             local reset, err = pcall(Config.Reset)
+02414:             ClearTable(unsavedChanges)
+02415:             LoadConfigSectionsToGUI(sectionList)
+02416:             if reset then
+02417:                 showStatus("Every KAIO setting is back to its default. Changes apply now.")
+02418:             else
+02419:                 print(require("SBAI.Shared.diagnostics").Prefix("Could not reset settings: "..tostring(err)))
+02420:                 showStatus("Could not reset. See the console.", Color(220, 110, 100))
+02421:             end
+02422:         end
+02423: 
+02424:         local button = AddButton(parent, Point(2*clickableSize, clickableSize), anchor or GUI.Anchor.Center, TextManager.Get("GUI.config.resetdefaults").Value, "GUIButtonSmall", false,
+02425:         function()
+02426:             local asked = showPrompt("Reset every KAIO setting to its default and save?", {"Reset", "Cancel"}, function(choice)
+02427:                 if choice == 1 then
+02428:                     doReset()
+02429:                 end
+02430:             end)
+02431:             if asked then
+02432:                 return true
+02433:             end
+02434:             -- No box could be shown: a second click within five seconds resets.
+02435:             local now = os.clock()
+02436:             if armedAt ~= nil and now - armedAt <= 5 then
+02437:                 doReset()
+02438:             else
+02439:                 armedAt = now
+02440:                 showStatus("Click Reset again to reset every setting.", Color(236, 228, 196))
+02441:             end
+02442:             return true
+02443:         end)
+02444: 
+02445:         button.ToolTip = TextManager.Get("GUI.tooltips.config.resetdefaults")
+02446:         return button
+02447:     end
+02448: end
+02449: 
+02450: ---@param parent Barotrauma.GUIComponent
+02451: local function MakeSBAIMenu(parent)
+02452:     -- The KAIO logo is square.
+02453:     local bigBrainSize = Point(92, 92)
+02454:     local framePadding = Point(2*D_PADDING, 2*D_PADDING)
+02455: 
+02456:     mainFrame = AddFrame(parent, Vector2(0.78, 0.82), GUI.Anchor.Center, "ItemUI")
+02457:     
+02458:     UpdateClickableSizes(mainFrame)
+02459:     
+02460:     local mainInnerGroup = AddLayoutGroup(mainFrame, mainFrame.Rect.Size - Point(32, 45), GUI.Anchor.Center)
+02461:     mainInnerGroup.RectTransform.Translate(Point(-1, 5))
+02462: 
+02463:     local topFrame = AddFrame(mainInnerGroup, Point(mainInnerGroup.Rect.Width, clickableSize + framePadding.Y), nil, "UpgradeUIFrame", true)
+02464:     local topMiddleCut = CutComponent(topFrame, Point(4*clickableSize + 3*D_PADDING, topFrame.Rect.Height), GUI.Anchor.TopCenter)
+02465: 
+02466:     local combinedSettingsFrame = AddFrame(mainInnerGroup, Point(mainInnerGroup.Rect.Width, mainInnerGroup.Rect.Height - topFrame.Rect.Height))
+02467: 
+02468:     local sectionsScissor = CutComponent(combinedSettingsFrame, Point(combinedSettingsFrame.Rect.Width*0.3 - 1.5*D_PADDING, combinedSettingsFrame.Rect.Height - 2*D_PADDING))
+02469:     local optionsScissor = CutComponent(combinedSettingsFrame, Point(combinedSettingsFrame.Rect.Width*0.7 - 1.5*D_PADDING, combinedSettingsFrame.Rect.Height - 2*D_PADDING), GUI.Anchor.TopRight)
+02470: 
+02471:     sectionsScissor.RectTransform.AbsoluteOffset = Point(D_PADDING, D_PADDING)
+02472:     optionsScissor.RectTransform.AbsoluteOffset = Point(D_PADDING, D_PADDING)
+02473: 
+02474:     local sectionsTitle = AddTitleText(sectionsScissor.Content, TextManager.Get("GUI.config.sectiontitle"), "LargeFont")
+02475:     local optionsTitle = AddTitleText(optionsScissor.Content, TextManager.Get("GUI.config.optionstitle"), "LargeFont")
+02476:     local titleYSize = optionsTitle.Rect.Height
+02477:     
+02478:     local footerH = math.max(clickableSize * 3, 96)
+02479:     local sectionListHeight = sectionsScissor.Content.Rect.Height - titleYSize - footerH
+02480:     if sectionListHeight < clickableSize * 4 then
+02481:         sectionListHeight = clickableSize * 4
+02482:     end
+02483: 
+02484:     local sectionList = AddListBox(sectionsScissor.Content, Point(sectionsScissor.Content.Rect.Width, sectionListHeight))
+02485:     local optionList = AddListBox(optionsScissor.Content, optionsScissor.Content.Rect.Size - Point(0, titleYSize))
+02486: 
+02487:     sectionList.ResizeContentToMakeSpaceForScrollBar = false
+02488:     optionList.ResizeContentToMakeSpaceForScrollBar = false
+02489: 
+02490:     sectionList.RectTransform.Translate(Point(0, titleYSize))
+02491:     optionList.RectTransform.Translate(Point(0, titleYSize))
+02492: 
+02493:     sectionList.RectTransform.IsFixedSize = true
+02494:     optionList.RectTransform.IsFixedSize = true
+02495:     
+02496:     local unsavedChanges = heldChanges or {} --[[@type table<string,any>]]
+02497:     heldChanges = nil
+02498:     currentUnsaved = unsavedChanges
+02499:     onUnsavedChange = refreshPageMarks
+02500: 
+02501:     local statusWidth = math.max(math.floor((topFrame.Rect.Width - topMiddleCut.Rect.Width)/2) - 2*D_PADDING, 80)
+02502:     statusBlock = AddTextBlock(topFrame, Point(statusWidth, clickableSize), GUI.Anchor.CenterLeft, "", nil, "SmallFont", GUI.Alignment.CenterLeft, true, true)
+02503:     statusBlock.RectTransform.AbsoluteOffset = Point(2*D_PADDING, 0)
+02504:     if hasUnsaved(unsavedChanges) then
+02505:         showStatus("Your unsaved edits are kept. Press Save, or Load to drop them.", Color(236, 228, 196))
+02506:     end
+02507: 
+02508:     local loadConfigButton = AddLoadConfigButton(topMiddleCut.Content, sectionList, GUI.Anchor.CenterLeft, unsavedChanges)
+02509:     local resetConfigButton = AddResetConfigButton(topMiddleCut.Content, sectionList, GUI.Anchor.Center, unsavedChanges)
+02510:     local saveButton = AddSaveButton(topMiddleCut.Content, GUI.Anchor.CenterRight, unsavedChanges)
+02511:     
+02512:     local closeButton = guiUtil.AddCloseButton(topFrame, clickableSizePoint, GUI.Anchor.CenterRight)
+02513:     -- Unsaved edits ask Save, Discard or Cancel before the menu closes.
+02514:     closeButton.UserData = {function()
+02515:         if not hasUnsaved(unsavedChanges) then
+02516:             CloseSBAIMenu()
+02517:             return
+02518:         end
+02519:         local asked = showPrompt("You have unsaved KAIO settings.", {"Save", "Discard", "Cancel"}, function(choice)
+02520:             if choice == 1 then
+02521:                 local saved, err, nextRound = saveUnsaved(unsavedChanges)
+02522:                 reportSave(saved, err, nextRound, nil)
+02523:                 if saved then
+02524:                     CloseSBAIMenu()
+02525:                 end
+02526:             elseif choice == 2 then
+02527:                 util.itertools.ClearTable(unsavedChanges)
+02528:                 CloseSBAIMenu()
+02529:             end
+02530:         end)
+02531:         if not asked then
+02532:             -- No box could be shown. The edits are kept for the next open.
+02533:             heldChanges = unsavedChanges
+02534:             CloseSBAIMenu()
+02535:         end
+02536:     end}
+02537: 
+02538:     closeButton.RectTransform.Translate(Point(-D_PADDING, 0))
+02539:     
+02540:     LoadConfigSectionsToGUI(sectionList)
+02541:     
+02542:     ---@param component Barotrauma.GUITextBlock
+02543:     ---@param _ System.Object
+02544:     ---@return boolean
+02545:     local function openPage(component, _)
+02546:         local id = component.UserData
+02547:         local entry = menuEntry(id)
+02548:         if id == "Performance" then
+02549:             LoadGeneralPanel(optionList.Content, unsavedChanges, function()
+02550:                 LoadConfigSectionsToGUI(sectionList)
+02551:             end)
+02552:             return true
+02553:         end
+02554: 
+02555:         if id == "Crew" then
+02556:             LoadCrewPage(optionList.Content, unsavedChanges)
+02557:             return true
+02558:         end
+02559: 
+02560:         if id == "CombatTweaks" then
+02561:             LoadCombatPanel(optionList.Content, unsavedChanges)
+02562:             return true
+02563:         end
+02564: 
+02565:         if id == "ShoppingList" then
+02566:             LoadShoppingPage(optionList.Content, unsavedChanges)
+02567:             return true
+02568:         end
+02569: 
+02570:         if id == "WeaponAsk" then
+02571:             LoadWeaponsPanel(optionList.Content, unsavedChanges)
+02572:             return true
+02573:         end
+02574: 
+02575:         if entry ~= nil and entry.parts ~= nil then
+02576:             LoadCombined(optionList.Content, entry, unsavedChanges)
+02577:             return true
+02578:         end
+02579: 
+02580:         LoadSectionOptionsToGUI(optionList.Content, id, unsavedChanges)
+02581:         return true
+02582:     end
+02583:     sectionList.OnSelected = openPage
+02584: 
+02585:     -- The first page was selected before OnSelected was set, so it is drawn here.
+02586:     if sectionList.SelectedComponent ~= nil then
+02587:         local drawn, err = pcall(openPage, sectionList.SelectedComponent, nil)
+02588:         if not drawn then
+02589:             print(require("SBAI.Shared.diagnostics").Prefix("Settings menu: "..tostring(err)))
+02590:         end
+02591:     end
+02592: 
+02593:     -- One Advanced settings switch for the whole menu, left of the close
+02594:     -- button. It redraws the open page. Unsaved edits are kept.
+02595:     pcall(function()
+02596:         local sideWidth = math.floor((topFrame.Rect.Width - topMiddleCut.Rect.Width)/2)
+02597:         local advancedWidth = math.max(math.min(sideWidth - clickableSize - 4*D_PADDING, 260), 120)
+02598:         local function advancedText()
+02599:             return showAdvanced and "Advanced settings: On" or "Advanced settings: Off"
+02600:         end
+02601:         local advancedButton
+02602:         advancedButton = AddButton(topFrame, Point(advancedWidth, clickableSize), GUI.Anchor.CenterRight, advancedText(), "GUIButtonSmall", false, function()
+02603:             showAdvanced = not showAdvanced
+02604:             pcall(function()
+02605:                 advancedButton.Text = advancedText()
+02606:                 advancedButton.ToolTip = showAdvanced and ADVANCED_TIP_ON or ADVANCED_TIP_OFF
+02607:                 advancedButton.Selected = showAdvanced
+02608:             end)
+02609:             if sectionList.SelectedComponent ~= nil then
+02610:                 local drawn, err = pcall(openPage, sectionList.SelectedComponent, nil)
+02611:                 if not drawn then
+02612:                     print(require("SBAI.Shared.diagnostics").Prefix("Settings menu: "..tostring(err)))
+02613:                 end
+02614:             end
+02615:             return true
+02616:         end)
+02617:         advancedButton.RectTransform.AbsoluteOffset = Point(clickableSize + 2*D_PADDING, 0)
+02618:         advancedButton.ForceUpperCase = ForceUpperCase.No
+02619:         advancedButton.ToolTip = showAdvanced and ADVANCED_TIP_ON or ADVANCED_TIP_OFF
+02620:         advancedButton.Selected = showAdvanced
+02621:     end)
+02622: 
+02623:     local bottomRightCut = CutComponent(sectionsScissor.Content, Point(sectionsScissor.Rect.Width, sectionsScissor.Rect.Height - sectionList.Rect.Height - sectionsTitle.Rect.Height - D_PADDING), GUI.Anchor.BottomCenter)
+02624: 
+02625:     local bigBrain = guiUtil.AddImage(bottomRightCut.Content, bigBrainSize, GUI.Anchor.BottomLeft, "BigBrain")
+02626:     bigBrain.RectTransform.AbsoluteOffset = Point(6, 0)
+02627:     bigBrain.ToolTip = Constants.Name
+02628:     bigBrain.OnSecondaryClicked = function() return true end
+02629: 
+02630:     local textWidth = math.max(bottomRightCut.Rect.Width - bigBrainSize.X - 20, 72)
+02631:     local nameBlock = AddTextBlock(bottomRightCut.Content, Point(textWidth, 26), GUI.Anchor.TopLeft, Constants.Name, nil, "MonospacedFont", GUI.Alignment.CenterLeft, false, true)
+02632:     nameBlock.RectTransform.AbsoluteOffset = Point(bigBrainSize.X + 10, 10)
+02633:     nameBlock.Wrap = false
+02634:     nameBlock.AutoScaleHorizontal = true
+02635:     local versionBlock = AddTextBlock(bottomRightCut.Content, Point(textWidth, 22), GUI.Anchor.TopLeft, Constants.Version, nil, "MonospacedFont", GUI.Alignment.CenterLeft, false, true)
+02636:     versionBlock.RectTransform.AbsoluteOffset = Point(bigBrainSize.X + 10, 36)
+02637: 
+02638:     if  Game.IsMultiplayer and
+02639:         not Game.Client.HasPermission(ClientPermissions.ManageSettings)
+02640:     then
+02641:         mainFrame.Enabled = false
+02642: 		for comp in mainFrame.GetAllChildren() do
+02643: 			comp.enabled = false
+02644: 		end
+02645:         optionsScissor.Content.ClearChildren()
+02646:         guiUtil.AddTextBlock(optionsScissor.Content, Vector2.One, GUI.Anchor.Center, TextManager.GetWithVariable("GUI.config.badmultiplayerpermissions", "[setting]", TextManager.Get("clientpermission.managesettings").Value), nil, "LargeFont", GUI.Alignment.TopLeft, true, false, true).TextColor = Color.Red
+02647:         closeButton.enabled = true
+02648: 	end
+02649: 
+02650:     -- The Guide button under the version reopens the new-player guide
+02651:     -- (Client/guide.lua). Made after the permission check, so a player who
+02652:     -- cannot change settings can still read it.
+02653:     pcall(function()
+02654:         local Guide = require("SBAI.Client.guide")
+02655:         local guideWidth = math.min(textWidth, 160)
+02656:         local guideHeight = math.min(clickableSize, 26)
+02657:         local guideButton = AddButton(bottomRightCut.Content, Point(guideWidth, guideHeight), GUI.Anchor.BottomLeft, Guide.Short("button"), "GUIButtonSmall", false, function()
+02658:             local opened, err = pcall(Guide.Open, false)
+02659:             if not opened then
+02660:                 print(require("SBAI.Shared.diagnostics").Prefix("Guide: "..tostring(err)))
+02661:             end
+02662:             return true
+02663:         end)
+02664:         guideButton.RectTransform.AbsoluteOffset = Point(bigBrainSize.X + 10, 2)
+02665:         guideButton.ForceUpperCase = ForceUpperCase.No
+02666:         guideButton.ToolTip = Guide.Short("button.tip")
+02667:     end)
+02668: end
+02669: 
+02670: ---@param parent Barotrauma.GUIComponent
+02671: local function ShowSBAIMenu(parent)
+02672:     if not mainFrame then
+02673:         return MakeSBAIMenu(parent)
+02674:     end
+02675: end
+02676: 
+02677: -- Esc closes the pause menu, and the KAIO menu with it. Unsaved edits are
+02678: -- kept, and a game message box asks Save, Discard or Cancel. Cancel opens
+02679: -- the menu again with the edits. Without a box the edits wait for the next
+02680: -- open.
+02681: local function askAfterEsc(pending)
+02682:     local asked = pcall(function()
+02683:         local box = GUI.MessageBox("KAIO", "You have unsaved KAIO settings.", {"Save", "Discard", "Cancel"})
+02684:         local list, base, count = ListAccess.Bounds(box.Buttons)
+02685:         if count < 3 then
+02686:             pcall(function()
+02687:                 box.Close()
+02688:             end)
+02689:             error("the message box has "..tostring(count).." buttons")
+02690:         end
+02691:         local function pick(choice)
+02692:             return function()
+02693:                 pcall(function()
+02694:                     box.Close()
+02695:                 end)
+02696:                 if choice == 1 then
+02697:                     heldChanges = nil
+02698:                     local saved, err, nextRound = saveUnsaved(pending)
+02699:                     if not saved then
+02700:                         print(require("SBAI.Shared.diagnostics").Prefix("Could not save settings: "..tostring(err)))
+02701:                     else
+02702:                         print(require("SBAI.Shared.diagnostics").Prefix("Settings saved. Changes apply now."))
+02703:                     end
+02704:                 elseif choice == 2 then
+02705:                     heldChanges = nil
+02706:                     util.itertools.ClearTable(pending)
+02707:                 else
+02708:                     heldChanges = pending
+02709:                     pcall(function()
+02710:                         local _GUI = GUI.GUI
+02711:                         if not _GUI.PauseMenuOpen then
+02712:                             _GUI.TogglePauseMenu()
+02713:                         end
+02714:                         if _GUI.PauseMenuOpen then
+02715:                             ShowSBAIMenu(_GUI.PauseMenu)
+02716:                         end
+02717:                     end)
+02718:                 end
+02719:                 return true
+02720:             end
+02721:         end
+02722:         for i = 1, 3 do
+02723:             list[base + i - 1].OnClicked = pick(i)
+02724:         end
+02725:     end)
+02726:     if not asked then
+02727:         print(require("SBAI.Shared.diagnostics").Prefix("Your unsaved settings are kept. Open the KAIO menu to save or discard them."))
+02728:     end
+02729: end
+02730: 
+02731: do
+02732:     local _GUI = GUI.GUI
+02733: 
+02734:     ---@param namespace Namespace
+02735:     return function(namespace)
+02736:         -- The new-player guide opens by itself on the first round load.
+02737:         pcall(function()
+02738:             require("SBAI.Client.guide").Install()
+02739:         end)
+02740:         -- The pop-up recommending KAIO's Ore Run over Crew Mining - AI Mining
+02741:         -- Order while that mod is enabled.
+02742:         pcall(function()
+02743:             require("SBAI.Client.crewMiningNotice").Install()
+02744:         end)
+02745: 
+02746:         -- Guarded so an error cannot escape to LuaCs and fill the shared Lua stack.
+02747:         Hook.Patch((namespace + "PauseMenuButton")(), "Barotrauma.GUI", "TogglePauseMenu", {},
+02748:         require("SBAI.Shared.types").GuardCallback("PauseMenuButton", function(instance, ptable)
+02749: 
+02750:             if _GUI.PauseMenuOpen then
+02751:                 local pauseFrame = _GUI.PauseMenu.GetChild(Int32(1)) --[[@type Barotrauma.GUIFrame]]
+02752:                 local layoutGroup = pauseFrame.GetChild(Int32(0)) --[[@type Barotrauma.GUILayoutGroup]]
+02753: 
+02754:                 local alreadyThere = false
+02755:                 pcall(function()
+02756:                     for component in layoutGroup.Children do
+02757:                         if component.Text == Constants.Name then
+02758:                             alreadyThere = true
+02759:                         end
+02760:                     end
+02761:                 end)
+02762: 
+02763:                 if not alreadyThere then
+02764:                     AddButton(layoutGroup, Vector2(1, 0.05), GUI.Anchor.BottomCenter, Constants.Name, "GUIButtonSmall", false, util.functools.Partial1(ShowSBAIMenu, _GUI.PauseMenu))
+02765:                 end
+02766: 
+02767:                 local ySize = 0
+02768:                 for component in layoutGroup.Children do
+02769:                     ySize = ySize + component.Rect.Height + layoutGroup.AbsoluteSpacing
+02770:                 end
+02771: 
+02772:                 ySize = ySize/layoutGroup.RectTransform.RelativeSize.Y + layoutGroup.AbsoluteSpacing
+02773:                 pauseFrame.RectTransform.MinSize = Point(pauseFrame.RectTransform.MinSize.X, math.max(ySize, pauseFrame.RectTransform.MinSize.Y))
+02774:             else
+02775:                 local pending = currentUnsaved
+02776:                 local open = mainFrame ~= nil
+02777:                 CloseSBAIMenu()
+02778:                 if open and hasUnsaved(pending) then
+02779:                     heldChanges = pending
+02780:                     askAfterEsc(pending)
+02781:                 end
+02782:             end
+02783:         end, true), Hook.HookMethodType.After)
+02784:     end
+02785: end
 
 ===== Lua/SBAI/Client/guide.lua lines 1-180 =====
 00001: -- The new-player guide: ten short pages on what KAIO is, what bots do by
@@ -1837,3 +2325,526 @@
 00833:             if id == ids[idIndex] then
 00834:                 hit = true
 00835:                 break
+
+===== Lua/SBAI.lua lines 1-260 =====
+00001: local Diagnostics = require("SBAI.Shared.diagnostics")
+00002: local util = require("SBAI.Shared.util")
+00003: local Config = require("SBAI.Shared.config")
+00004: local Constants = require("SBAI.Shared.constants")
+00005: local networking = require("SBAI.Shared.networking")
+00006: local SettingsVersion = require("SBAI.Shared.settingsVersion")
+00007: local Side = require("SBAI.Shared.side")
+00008: -- Loaded here so a client listens for the bots' tasks from the start.
+00009: require("SBAI.Shared.taskSync")
+00010: 
+00011: local SBAI = {}
+00012: 
+00013: ---@class Namespace
+00014: ---@field public i integer
+00015: ---@field public base string
+00016: ---@field public stack string[]
+00017: ---@operator add(string):Namespace
+00018: ---@operator unm:Namespace
+00019: ---@operator len:integer
+00020: ---@operator call:string
+00021: 
+00022: local Namespace_mt = {
+00023:     ---@param obj1 Namespace|string
+00024:     ---@param obj2 Namespace|string
+00025:     ---@return string
+00026:     __add=function(obj1, obj2)
+00027:         local t, s
+00028:         if type(obj1) == "table" and type(obj2) == "string" then
+00029:             t = setmetatable({i=obj1.i, base=obj1.base, stack=util.itertools.CopyTable(obj1.stack)}, getmetatable(obj1))
+00030:             s = obj2
+00031:         elseif type(obj1) == "string" and type(obj2) == "table" then
+00032:             t = setmetatable({i=obj2.i, base=obj2.base, stack=util.itertools.CopyTable(obj2.stack)}, getmetatable(obj2))
+00033:             s = obj1
+00034:         else
+00035:             error("can only add strings to a Namespace", 2)
+00036:         end
+00037: 
+00038:         t.i = t.i + 1
+00039:         t.stack[t.i] = s
+00040:         return t
+00041:     end,
+00042:     ---@param t Namespace
+00043:     ---@return string
+00044:     __unm=function(t)
+00045:         local tNew = setmetatable({i=t.i, base=t.base, stack=util.itertools.CopyTable(t.stack)}, getmetatable(t))
+00046:         
+00047:         if tNew.i > 0 then
+00048:             
+00049:             tNew.stack[tNew.i] = nil
+00050:             tNew.i = tNew.i - 1
+00051:         end
+00052:         return tNew
+00053:     end,
+00054:     ---@param t Namespace
+00055:     ---@return string
+00056:     __call=function(t)
+00057:         return t.base.."."..table.concat(t.stack, ".")
+00058:     end,
+00059:     ---@param t Namespace
+00060:     ---@return integer
+00061:     __len=function(t)
+00062:         return t.i + 1
+00063:     end
+00064: }
+00065: 
+00066: local namespace = setmetatable({i=0, base=Constants.Acronym, stack={}}, Namespace_mt) --[[@type Namespace]]
+00067: 
+00068: SBAI.namespace = namespace
+00069: 
+00070: ---@class ModuleController
+00071: ---@field private namespace Namespace
+00072: ---@field private modules {[string]:Types.Module}
+00073: ---@field private prefix fun()
+00074: ---@field private postfix fun()
+00075: local ModuleController = {}
+00076: ModuleController.__index = ModuleController
+00077: 
+00078: do
+00079:     local path = Constants.Path
+00080:     
+00081:     local CleanUpPath = ToolBox.CleanUpPath
+00082:     local Exists = File.Exists
+00083: 
+00084:     ---@public
+00085:     ---@param namespace Namespace
+00086:     ---@return ModuleController
+00087:     function ModuleController.new(namespace)
+00088:         local lastStack = namespace.stack[#namespace.stack]
+00089:         local t = {
+00090:             namespace=namespace,
+00091:             modules={}
+00092:         }
+00093: 
+00094:         local specifiedPath = CleanUpPath(path.."/Lua/SBAI/"..lastStack.."/Modules/")
+00095: 
+00096:         for k in next, Config.defaults.CONFIG do
+00097:             
+00098:             if Exists(specifiedPath..k..".lua") then
+00099:                 local loaded, result = pcall(require, "SBAI."..lastStack..".Modules."..k)
+00100:                 if loaded then
+00101:                     t.modules[k] = result
+00102:                 else
+00103:                     Diagnostics.Warn("Could not load "..k..": "..tostring(result))
+00104:                 end
+00105:             end
+00106:         end
+00107:         return setmetatable(t, ModuleController)
+00108:     end
+00109: end
+00110: 
+00111: ---@public
+00112: function ModuleController:Activate()
+00113:     Diagnostics.Open()
+00114:     pcall(function()
+00115:         require("SBAI.Shared.performance").Install()
+00116:     end)
+00117:     pcall(function()
+00118:         require("SBAI.Shared.storageAccess").Install()
+00119:     end)
+00120:     pcall(function()
+00121:         require("SBAI.Shared.prosthetic").Install()
+00122:     end)
+00123:     -- Ammo spots: the order menu runs on every client, the stowing on the host.
+00124:     pcall(function()
+00125:         require("SBAI.Shared.ammoSpot").Install()
+00126:     end)
+00127:     pcall(function()
+00128:         require("SBAI.Server.Modules.VanillaWorldHotPath").Install()
+00129:     end)
+00130:     for k, module in next, self.modules do
+00131:         self:StartModule(k, module)
+00132:     end
+00133: end
+00134: 
+00135: -- Starts one module and remembers the settings it started with, so a later
+00136: -- Save restarts only the modules whose own settings changed.
+00137: ---@private
+00138: function ModuleController:StartModule(k, module)
+00139:     self.startedWith = self.startedWith or {}
+00140:     self.startedWith[k] = SettingsVersion.ModulePrint(Config.data, k)
+00141:     local started, err = pcall(function()
+00142:         module:Activate(self.namespace + k, Config.data[k])
+00143:     end)
+00144:     if not started then
+00145:         Diagnostics.Warn("Could not start "..k..": "..tostring(err))
+00146:     end
+00147: end
+00148: 
+00149: ---@public
+00150: function ModuleController:Deactivate()
+00151:     -- Every module goes off here, so the cabinet patches are not handed from
+00152:     -- one module to the next on the way down.
+00153:     local storage = nil
+00154:     pcall(function()
+00155:         storage = require("SBAI.Shared.storageAccess")
+00156:         storage.SetStopping(true)
+00157:     end)
+00158:     local stopped, err = pcall(function()
+00159:         for k, module in next, self.modules do
+00160:             -- print("Deactivate key: ", k, ", module type: ", type(module), ", module: ", module, ", config type: ", type(Config.data), ", config entry type: ", Config.data and type(Config.data[k]))
+00161:             module:Deactivate(Config.data[k])
+00162:         end
+00163:     end)
+00164:     if storage ~= nil then
+00165:         pcall(storage.SetStopping, false)
+00166:     end
+00167:     self.startedWith = nil
+00168:     if not stopped then
+00169:         error(err, 0)
+00170:     end
+00171: end
+00172: 
+00173: -- Module names whose settings differ from the ones they started with.
+00174: ---@public
+00175: ---@return string[]
+00176: function ModuleController:Changed()
+00177:     local names = {}
+00178:     for k in next, self.modules do
+00179:         names[#names + 1] = k
+00180:     end
+00181:     return SettingsVersion.Changed(self.startedWith, Config.data, names)
+00182: end
+00183: 
+00184: -- Restarts the named modules only. The rest keep running and keep what
+00185: -- they remember this round.
+00186: ---@public
+00187: ---@param names string[]
+00188: function ModuleController:Restart(names)
+00189:     for i = 1, #names do
+00190:         local k = names[i]
+00191:         local module = self.modules[k]
+00192:         if module ~= nil then
+00193:             local stopped, err = pcall(function()
+00194:                 module:Deactivate(Config.data[k])
+00195:             end)
+00196:             if not stopped then
+00197:                 Diagnostics.Warn("Could not stop "..k..": "..tostring(err))
+00198:             end
+00199:             self:StartModule(k, module)
+00200:         end
+00201:     end
+00202: end
+00203: 
+00204: function ModuleController:Reactivate()
+00205:     self:Deactivate()
+00206:     self:Activate()
+00207: end
+00208: 
+00209: SBAI.Control = {}
+00210: 
+00211: -- True after that side has been started. A second Activate stacks the
+00212: -- per-frame patches, which is the lag after a round start or a settings save.
+00213: local serverStarted = false
+00214: local clientStarted = false
+00215: 
+00216: local function bindServerController()
+00217:     if SBAI.Server ~= nil then
+00218:         return
+00219:     end
+00220: 
+00221:     local SaveCharacterOrders = util.SaveCharacterOrders
+00222:     local LoadCharacterOrders = util.LoadCharacterOrders
+00223: 
+00224:     function SBAI.Control.Reactivate()
+00225:         serverStarted = false
+00226:         clientStarted = false
+00227:         SaveCharacterOrders()
+00228:         SBAI.Control.Deactivate()
+00229:         SBAI.Control.Activate()
+00230:         LoadCharacterOrders()
+00231:     end
+00232: 
+00233:     local oldSave = Config.Save
+00234: 
+00235:     -- The file write is the save. Applying it afterwards is guarded, so a
+00236:     -- problem there is logged and never reported as a failed save.
+00237:     function Config.Save()
+00238:         oldSave()
+00239:         local applied, err = pcall(SBAI.Control.ApplySaved)
+00240:         if not applied then
+00241:             Diagnostics.Warn("Settings were saved, but applying them failed: "..tostring(err))
+00242:         end
+00243:     end
+00244: 
+00245:     -- Restarts only the modules whose settings changed. Order backup and
+00246:     -- restore are guarded and run only when something restarts.
+00247:     function SBAI.Control.ApplySaved()
+00248:         Config.Load()
+00249:         local plan = {}
+00250:         if serverStarted and SBAI.Server ~= nil then
+00251:             plan[#plan + 1] = {controller=SBAI.Server, names=SBAI.Server:Changed()}
+00252:         end
+00253:         if clientStarted and SBAI.Client ~= nil then
+00254:             plan[#plan + 1] = {controller=SBAI.Client, names=SBAI.Client:Changed()}
+00255:         end
+00256: 
+00257:         local restarted = {}
+00258:         for i = 1, #plan do
+00259:             for j = 1, #plan[i].names do
+00260:                 restarted[#restarted + 1] = plan[i].names[j]
+
+===== EXPORT SCAN Lua/SBAI/Client/configGui.lua =====
+00027:         return defaultValue
+00032:             return defaultValue
+00041:     return numeric
+00226:             return true
+00230:     return false
+00235:     return showAdvanced or not isAdvanced(path)
+00259:         return nil
+00263:             return i
+00266:     return nil
+00321:             return true
+00324:     return false
+00330:             return true
+00333:     return false
+00340:             return id
+00343:     return nil
+00348:     return function(path)
+00349:         return inGroup(group, path) or holdsGroup(group, path)
+00355:     return groupOf(path) == nil
+00752:         return LABELS[name]
+00755:     return (name:gsub("(%l)(%u)", "%1 %2"))
+00779:         return nil
+00782:     return table.concat(lines, "\n")
+00788:             return MENU[i]
+00792:     return nil
+00835:     return titleGroup
+00881:     return type(unsavedChanges) == "table" and next(unsavedChanges) ~= nil
+00888:         return GROUPS[group].page
+00894:             return entry.id
+00898:                 return entry.id
+00902:     return nil
+00936:         return false
+00954:                 return true
+00962:     return shown
+00982:     return saved, err, nextRound
+01055:             return WeaponChoice.WeaponSearchChosen(saved, unsavedChanges["SBAI.WeaponAsk.seekWeapons"])
+01153:             return function(value)
+01212:                     return true
+01221:                     return processInstrument(defaults, option, value)
+01250:                     return true
+01313:                 return commitTypedNumber(text, numeric, defaults.value, defaults.min, defaults.max)
+01415:                         return button.Selected
+01421:                         return true
+01428:                     return button.Selected
+01458:                         return orderA < orderB
+01463:                         return medicA < medicB
+01465:                     return prettyName(tostring(a)) < prettyName(tostring(b))
+01550:                 return true
+01556:             return true
+01583:     return y + 18 + 28 + 8
+01602:     return on
+01610:     return on
+01666:         return true
+01684:         return (a.Name or "") < (b.Name or "")
+01700:     for n = 1, #Morale.Levels do
+01701:         local level = Morale.Levels[n]
+01707:     for n = 1, #LoadoutMode.Modes do
+01708:         local mode = LoadoutMode.Modes[n]
+01758:         y = addChoiceLine(row, textX, y, available, "Mood", "How brave this bot is in a fight it picked itself. A hurt bot falls back below its health line: Coward 70%, Careful 48%, Normal at Fall-back health (35%), Risk Taker 15%, Insane 8%. Braver bots join fights more eagerly. Under your order, Coward and Careful fight like Normal. Recommended: Normal.", moodChoices, Morale.Get(character), function(choice)
+01759:             Morale.Set(character, choice.id)
+01762:         y = addChoiceLine(row, textX, y, available, "Loadout", loadoutTip, loadoutChoices, LoadoutMode.Get(character), function(choice)
+01763:             LoadoutMode.Set(character, choice.id)
+01782:         return false
+01785:         return false
+01788:         return true
+01792:             return true
+01795:     return false
+01906:         return prefab.CanBeBought
+01908:     return ok and sells == true
+01914:         return shopCatalog
+01936:             return a.lname < b.lname
+01938:         return a.lid < b.lid
+01943:     return list
+01950:         return nil
+01972:     return found
+01984:         return tostring(name), prefab ~= nil
+01986:     return shown, true
+01994:         return {}
+02015:             return result
+02025:     return result
+02165:             return true
+02179:             return true
+02254:         return true
+02274:                 return true
+02287:         return true
+02291:         return true
+02311:     local count = #Presets.LIST
+02315:         local preset = Presets.LIST[i]
+02337:             return true
+02367:             return true
+02370:         return button
+02390:             return true
+02394:         return button
+02432:                 return true
+02442:             return true
+02446:         return button
+02552:             return true
+02557:             return true
+02562:             return true
+02567:             return true
+02572:             return true
+02577:             return true
+02581:         return true
+02599:             return showAdvanced and "Advanced settings: On" or "Advanced settings: Off"
+02615:             return true
+02662:             return true
+02673:         return MakeSBAIMenu(parent)
+02692:             return function()
+02719:                 return true
+02735:     return function(namespace)
+
+===== EXPORT SCAN Lua/SBAI/Shared/presets.lua =====
+00012: Presets.KEEP = {
+00021: Presets.KEEP_PATHS = {
+00029: Presets.LIST = {
+00126: function Presets.Find(id)
+00127:     for i = 1, #Presets.LIST do
+00128:         if Presets.LIST[i].id == id then
+00129:             return Presets.LIST[i]
+00132:     return nil
+00137:         return value
+00143:     return out
+00150:             return nil
+00154:     return node
+00174: function Presets.Values(id, defaults, current)
+00175:     local preset = Presets.Find(id)
+00177:         return nil
+00185:             for name in pairs(Presets.KEEP) do
+00190:             for i = 1, #Presets.KEEP_PATHS do
+00191:                 local kept = getPath(current, Presets.KEEP_PATHS[i])
+00193:                     setPath(out, Presets.KEEP_PATHS[i], copy(kept))
+00202:     local from = preset.resetFrom ~= nil and Presets.Find(preset.resetFrom) or nil
+00232:     return out
+00235: return Presets
+
+===== EXPORT SCAN Lua/SBAI/Shared/loadoutMode.lua =====
+00005: -- Per-person weapon loadout. Same character key as morale (Morale.Home, which
+00010: LoadoutMode.Default = "primarySecondary"
+00012: LoadoutMode.Modes = {
+00062: function LoadoutMode.Normalize(id)
+00064:         return id
+00067:     return LoadoutMode.Default
+00075:     return KNOWN[id] == true
+00078: function LoadoutMode.Get(character)
+00079:     return LoadoutMode.Normalize(Morale.Lookup(saved, character, known, writeSaved))
+00084:         return false
+00093:     return true
+00096: function LoadoutMode.Set(character, id)
+00100:     local key = Morale.Home(character)
+00108: function LoadoutMode.ResetScope(campaign)
+00110:     if Morale.ResetKeys(saved, campaign) then
+00116: function LoadoutMode.Apply(key, id)
+00122: function LoadoutMode.Export()
+00128:     return copy
+00131: function LoadoutMode.Replace(map)
+00153:     Hook.Add("roundStart", "SBAI.LoadoutMode.Reload", function()
+00163:         LoadoutMode.Apply(data.key, data.id)
+00170: return LoadoutMode
+
+===== EXPORT SCAN Lua/SBAI/Shared/morale.lua =====
+00011: Morale.Levels = {
+00047: Morale.Normal = PROFILES.normal
+00075: function Morale.Key(character)
+00077:         return "crew"
+00090:     return id
+00093: -- The key a choice is saved under: Morale.Key plus the campaign, so a new
+00095: function Morale.Home(character)
+00096:     return CrewFlags.Scoped(Morale.Key(character), CrewFlags.Campaign())
+00103: function Morale.Lookup(map, character, valid, persist)
+00105:         return nil
+00107:     local bare = Morale.Key(character)
+00111:         return value
+00115:         return nil
+00124:     return old
+00130: function Morale.ResetKeys(map, campaign)
+00132:         return false
+00143:     return #drop > 0
+00151:     return PROFILES[id] ~= nil
+00154: function Morale.Get(character)
+00155:     local id = Morale.Lookup(saved, character, knownProfile, writeSaved)
+00157:         return "normal"
+00160:     return id
+00163: function Morale.Label(id)
+00165:     for i = 1, #Morale.Levels do
+00166:         if Morale.Levels[i].id == profile.id then
+00167:             return Morale.Levels[i].label
+00171:     return "Normal"
+00176:         return false
+00185:     return true
+00188: function Morale.Set(character, id)
+00192:     local key = Morale.Home(character)
+00200: function Morale.ResetScope(campaign)
+00202:     if Morale.ResetKeys(saved, campaign) then
+00208: function Morale.Apply(key, id)
+00214: function Morale.Export()
+00220:     return copy
+00223: function Morale.Replace(map)
+00241: function Morale.Profile(character)
+00242:     return PROFILES[Morale.Get(character)] or PROFILES.normal
+00245: function Morale.Rank(character)
+00246:     local id = Morale.Get(character)
+00248:         return 5
+00251:         return 4
+00254:         return 3
+00257:         return 2
+00260:     return 1
+00265:         return false
+00273:         return true
+00280:     return yes
+00287:         return 0
+00320:     return count
+00326:         return false
+00347:     return found
+00352: function Morale.EasyWin(character, enemy)
+00354:         return false
+00360:         return cached.value
+00365:         return value
+00369:         return finish(false)
+00374:         return finish(false)
+00378:         return finish(false)
+00382:         return finish(false)
+00386:         return finish(false)
+00389:     return finish(allyNear(character, 600))
+00396:     Hook.Add("roundStart", "SBAI.Morale.Reload", function()
+00400:     Hook.Add("roundEnd", "SBAI.Morale.EasyCache", function()
+00410:         Morale.Apply(data.key, data.id)
+00417: return Morale
+
+===== EXPORT SCAN Lua/SBAI/Shared/config.lua =====
+00421:                     return defaultValue
+00423:                     return rawValue
+00425:                     return math.clamp(rawValue, default.min, default.max)
+00427:                     return rawValue
+00431:                     return default:Flatten()
+00439:                     return out
+00448:                     return out
+00475:             return require("SBAI.Shared.stuckRules").MapOldSettings(rawConfig, config)
+00528:             return member:Send(MSG.CONF_UPDATE, client, nil, Config.data)
+00540:                 return Config.Save()
+00557:         return sent
+00562:         return member:Send(MSG.CONF_UPDATE, nil, nil, Config.data)
+00569:     return Config.Save()
+00576:     local values = Presets.Values(id, Config.defaults.CONFIG:Flatten(), Config.data)
+00578:         return false
+00583:     return true
+00586: return Config
+
+===== EXPORT SCAN Lua/SBAI.lua =====
+00040:         return t
+00052:         return tNew
+00057:         return t.base.."."..table.concat(t.stack, ".")
+00062:         return t.i + 1
+00107:         return setmetatable(t, ModuleController)
+00181:     return SettingsVersion.Changed(self.startedWith, Config.data, names)
+00264:             return restarted
+00278:         return restarted
+00320:         return false
+00323:         return false
+00326:     return serverStarted
+00424: return SBAI
