@@ -131,13 +131,12 @@ for wid in IDS:
             ident=el.attrib.get("identifier")
             ov=str(el.attrib.get("override","")).lower() in ("true","1","yes") or low=="override" or parent_tag.lower() in ("override","overrides")
             if ov:rec["override_count"]+=1
+            # identifier= is also widely used by references (Affliction, Item, etc).
+            # Treat it as a prefab definition only when the node sits directly under
+            # a definition container (or an Override wrapper).
             is_definition = (
-                ident and (
-                    low in DEFINITION_TAGS or
-                    (low=="item" and parent_tag.lower() in DEFINITION_PARENTS) or
-                    (low=="character" and parent_tag.lower() in DEFINITION_PARENTS) or
-                    (low=="mission" and parent_tag.lower() in DEFINITION_PARENTS)
-                )
+                ident and parent_tag.lower() in DEFINITION_PARENTS and
+                (low in DEFINITION_TAGS or low in ("item","character","mission","affliction"))
             )
             if is_definition:
                 rec["identifier_count"]+=1
