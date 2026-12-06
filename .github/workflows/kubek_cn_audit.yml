@@ -25,11 +25,13 @@ jobs:
           login anonymous
           workshop_download_item 602960 3822006749 validate
           workshop_download_item 602960 3831027736 validate
+          workshop_download_item 602960 3761685843 validate
           quit
           EOF
           mkdir -p /tmp/steamlib
           /tmp/steamcmd/steamcmd.sh +runscript /tmp/kubek.txt
       - run: python scripts/audit_kubek_cn.py /tmp/steamlib
+      - run: python scripts/audit_kubek_fork_reuse.py /tmp/steamlib
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
