@@ -69,7 +69,7 @@ md += [
 "",
 "## Use",
 "",
-"- Subscribe only the IDs from the selected profile set before its first smoke test; the full {collection_count}-item collection is not required.",
+f"- Subscribe only the IDs from the selected profile set before its first smoke test; the full {collection_count}-item collection is not required.",
 "- Copy only the LocalMod directories named by that profile.",
 "- Profile XML remains the authority for visible load order.",
 "- Known size is the current Steam Workshop file-size sum from the validated collection metadata; actual disk/network use can differ because Steam compression/cache behavior differs.",
