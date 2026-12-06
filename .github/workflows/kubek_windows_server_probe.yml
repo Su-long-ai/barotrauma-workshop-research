@@ -1,0 +1,107 @@
+name: Windows dedicated runtime probe for Kubek 3.5
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - name: Install SteamCMD and current server
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $steamcmd = Join-Path $env:RUNNER_TEMP "steamcmd"
+          $server = Join-Path $env:RUNNER_TEMP "baroserver"
+          $steamlib = Join-Path $env:RUNNER_TEMP "steamlib"
+          New-Item -ItemType Directory -Force -Path $steamcmd,$server,$steamlib | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$steamcmd\steamcmd.zip"
+          Expand-Archive -Path "$steamcmd\steamcmd.zip" -DestinationPath $steamcmd -Force
+          $ok=$false
+          foreach($i in 1..4) {
+            if ($ok) { break }
+            & "$steamcmd\steamcmd.exe" +force_install_dir $server +login anonymous +app_update 1026340 validate +quit
+            if (Test-Path "$server\DedicatedServer.exe") { $ok=$true } else { Start-Sleep -Seconds ($i*4) }
+          }
+          if (-not $ok) { throw "Dedicated server install failed" }
+          $args=@("+force_install_dir",$steamlib,"+login","anonymous","+workshop_download_item","602960","2559634234","validate","+workshop_download_item","602960","3822006749","validate","+quit")
+          & "$steamcmd\steamcmd.exe" @args
+          "SERVER=$server" | Out-File $env:GITHUB_ENV -Append
+          "STEAMLIB=$steamlib" | Out-File $env:GITHUB_ENV -Append
+      - name: Prepare Kubek minimal profile
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force -Path "$env:SERVER\LocalMods" | Out-Null
+          Copy-Item -Recurse -Force "$env:STEAMLIB\steamapps\workshop\content\602960\2559634234" "$env:SERVER\LocalMods\2559634234"
+          Copy-Item -Recurse -Force "$env:STEAMLIB\steamapps\workshop\content\602960\3822006749" "$env:SERVER\LocalMods\3822006749"
+          Copy-Item -Recurse -Force "projects\latest_unrestricted_cn_2026-12-07\local_support\QYZ_Kubek_CN_Full_3.5.0" "$env:SERVER\LocalMods\QYZ_Kubek_CN_Full_3.5.0"
+          Copy-Item "projects\latest_unrestricted_cn_2026-12-07\server_probe_v1\GENERATED_CONFIG_PLAYER.xml" "$env:SERVER\config_player.xml"
+          [xml]$x=Get-Content -Raw "$env:SERVER\config_player.xml"
+          $x.config.language="Simplified Chinese"
+          $regs=$x.config.contentpackages.regularpackages
+          $regs.RemoveAll()
+          foreach($p in @(
+            "LocalMods/QYZ_Kubek_CN_Full_3.5.0/filelist.xml",
+            "LocalMods/3822006749/filelist.xml",
+            "LocalMods/2559634234/filelist.xml"
+          )){
+            $n=$x.CreateElement("package")
+            $n.SetAttribute("path",$p)
+            [void]$regs.AppendChild($n)
+          }
+          $x.Save("$env:SERVER\config_player.xml")
+      - name: Run Windows dedicated server
+        shell: pwsh
+        run: |
+          $out=Join-Path $env:RUNNER_TEMP "kubek-win-out.txt"
+          $err=Join-Path $env:RUNNER_TEMP "kubek-win-err.txt"
+          $p=Start-Process -FilePath "$env:SERVER\DedicatedServer.exe" -WorkingDirectory $env:SERVER -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
+          Start-Sleep -Seconds 65
+          $exited=$p.HasExited
+          if (-not $exited) { Stop-Process -Id $p.Id -Force }
+          "PROCESS_EXITED_EARLY=$exited" | Set-Content (Join-Path $env:RUNNER_TEMP "kubek-win-state.txt")
+          Get-Content $out -ErrorAction SilentlyContinue
+          Get-Content $err -ErrorAction SilentlyContinue
+      - name: Analyze and record
+        shell: pwsh
+        run: |
+          $stdout=Get-Content -Raw (Join-Path $env:RUNNER_TEMP "kubek-win-out.txt") -ErrorAction SilentlyContinue
+          $stderr=Get-Content -Raw (Join-Path $env:RUNNER_TEMP "kubek-win-err.txt") -ErrorAction SilentlyContinue
+          $txt=$stdout + [Environment]::NewLine + $stderr
+          $lines=$txt -split "\r?\n"
+          $errors=@($lines | Where-Object { $_ -match "MoonSharp\.Interpreter\.NetRuntimeException|DirectoryNotFoundException|USERNAME .*Exception|assembly compilation failed|plugin failed|Unhandled Exception|Fatal" })
+          $signals=@($lines | Where-Object { $_ -match "Server started|LuaCs|CSharp|Kubek|SBAI|Running under commit|Compiling assembly|Activating IAssemblyPlugin" })
+          $started=[bool]($lines | Where-Object { $_ -match "Server started" })
+          $result=[ordered]@{
+            generatedUtc=[DateTime]::UtcNow.ToString("o")
+            serverStarted=$started
+            materialErrors=$errors
+            signals=$signals
+            pass=($started -and $errors.Count -eq 0)
+          }
+          $dst="projects\latest_unrestricted_cn_2026-12-07\kubek_windows_server_probe"
+          New-Item -ItemType Directory -Force -Path $dst | Out-Null
+          $result | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 "$dst\RESULT.json"
+          $lines | Select-Object -Last 320 | Set-Content -Encoding UTF8 "$dst\TAIL.txt"
+          $result | ConvertTo-Json -Depth 8
+      - if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/kubek_windows_server_probe
+          if ! git diff --cached --quiet; then
+            git commit -m "Probe Kubek 3.5 on current Windows dedicated server"
+            for i in 1 2 3 4; do
+              git pull --rebase origin latest-unrestricted-cn-2026-12-07 || exit 1
+              if git push origin HEAD:latest-unrestricted-cn-2026-12-07; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
