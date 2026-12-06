@@ -1,24 +1,62 @@
 {
-  "generated_utc": "2026-12-06T18:23:18.630435+00:00",
+  "generated_utc": "2026-12-06T18:24:47.970239+00:00",
   "root": {
+    "title": "Advanced AI - Smarter Bots (AI Mining Order)",
     "gameversion": "1.15.34.1",
     "modversion": "3.5.0",
-    "title": "Advanced AI - Smarter Bots (AI Mining Order)"
-  },
-  "old_patch": {
-    "gameversion": "1.13.5.0",
-    "modversion": "2.2.1",
-    "title": "Kubek AI 汉化"
-  },
-  "cn_fork": {
-    "gameversion": "1.13.4.0",
-    "modversion": "1.0.51",
-    "title": "更像队友 AI[More Like Teammates Al]"
+    "downloaded": true
   },
   "root_keys": 298,
-  "old_patch_covered": 140,
-  "fork_direct_key_overlap": 91,
-  "fork_additional_over_old": 0,
+  "sources": {
+    "3831027736": {
+      "meta": {
+        "title": "Kubek AI 汉化",
+        "gameversion": "1.13.5.0",
+        "modversion": "2.2.1",
+        "downloaded": true
+      },
+      "zh_keys": 172,
+      "root_overlap": 140,
+      "coverage": 0.469799,
+      "additional_over_previous": 140
+    },
+    "3847136078": {
+      "meta": {
+        "title": "Kubek AI 简体中文汉化 (3.3.1 C#)",
+        "gameversion": "1.15.33.2",
+        "modversion": "3.3.1-cn.1",
+        "downloaded": true
+      },
+      "zh_keys": 172,
+      "root_overlap": 140,
+      "coverage": 0.469799,
+      "additional_over_previous": 0
+    },
+    "3828292242": {
+      "meta": {
+        "title": "Kubek's AI Overhaul 简体中文汉化",
+        "gameversion": "1.13.5.0",
+        "modversion": "1.0.0",
+        "downloaded": true
+      },
+      "zh_keys": 172,
+      "root_overlap": 140,
+      "coverage": 0.469799,
+      "additional_over_previous": 0
+    },
+    "3761685843": {
+      "meta": {
+        "title": "更像队友 AI[More Like Teammates Al]",
+        "gameversion": "1.13.4.0",
+        "modversion": "1.0.51",
+        "downloaded": true
+      },
+      "zh_keys": 274,
+      "root_overlap": 91,
+      "coverage": 0.305369,
+      "additional_over_previous": 0
+    }
+  },
   "merged_covered": 140,
   "merged_coverage": 0.469799,
   "visible_missing_count": 158,
@@ -182,5 +220,566 @@
     "ordernamecontextual.kaio_orerun": "Go on an ore run",
     "orderoptions.kaio_orerun": "One trip,Keep going"
   },
-  "fork_reusable_entries": {}
+  "reused_entries": {
+    "GUI.config.badmultiplayerpermissions": {
+      "source": "3831027736",
+      "zh": "权限不足，无法编辑设置！服务器必须授予你「[setting]」权限。"
+    },
+    "GUI.config.optionstitle": {
+      "source": "3831027736",
+      "zh": "选项"
+    },
+    "GUI.config.resetdefaults": {
+      "source": "3831027736",
+      "zh": "重置"
+    },
+    "GUI.config.sectiontitle": {
+      "source": "3831027736",
+      "zh": "分区"
+    },
+    "GUI.tooltips.autocontrol": {
+      "source": "3831027736",
+      "zh": "在命令轮盘里添加「自动控制」分类，包含禁用自动和启用自动"
+    },
+    "GUI.tooltips.autotask": {
+      "source": "3831027736",
+      "zh": "自动模式会自行分配最紧急的工作。救命排在漏水、火灾、反应堆和普通修理之前。每个职业先做自己的活，该专精不在场时由其他 bot 顶上。你下达的命令（包括跟随）永远不会被替换"
+    },
+    "GUI.tooltips.autotask.emergencyboost": {
+      "source": "3831027736",
+      "zh": "危险状态激活时，漏水、火灾和救援的优先级倍数"
+    },
+    "GUI.tooltips.autotask.idleduringdangerpercent": {
+      "source": "3831027736",
+      "zh": "潜艇处于危险中时，日常空闲工作保留多少优先级"
+    },
+    "GUI.tooltips.autotask.maxonsameemergency": {
+      "source": "3831027736",
+      "zh": "同一处紧急情况已经有这么多船员在处理时，多余的 bot 会退下"
+    },
+    "GUI.tooltips.autotask.stickseconds": {
+      "source": "3831027736",
+      "zh": "bot 会守住当前的紧急情况多久，之后才会被更小的工作拉走"
+    },
+    "GUI.tooltips.autotask.supplycheckseconds": {
+      "source": "3831027736",
+      "zh": "停靠中的 bot 多久检查一次缺失的氧气瓶或焊接燃料"
+    },
+    "GUI.tooltips.cleaningadditions": {
+      "source": "3831027736",
+      "zh": "对「分解物品」和「清理物品」命令的一些改进"
+    },
+    "GUI.tooltips.cleaningadditions.deconstructinbulk": {
+      "source": "3831027736",
+      "zh": "收集要分解的物品时，AI 还会在同一堆叠或容器里寻找其他标记为分解的物品，并把它们放进自己的背包"
+    },
+    "GUI.tooltips.cleaningadditions.deconstructinbulk.maxcheck": {
+      "source": "3831027736",
+      "zh": "设置额外检查的物品数量上限（数值调低一些有助于缓解卡顿）"
+    },
+    "GUI.tooltips.cleaningadditions.onlyuseshipdeconstructor": {
+      "source": "3831027736",
+      "zh": "如果船上装有解构仪，AI 在任何情况下都只能用它。防止它们跑进敌对前哨站去分解，或者干出其他离谱的事"
+    },
+    "GUI.tooltips.cleaningadditions.purchaseditemcrates": {
+      "source": "3831027736",
+      "zh": "为从商人那里收到的所有新板条箱自动添加一条命令"
+    },
+    "GUI.tooltips.cleaningadditions.purchaseditemcrates.autoorder": {
+      "source": "3831027736",
+      "zh": "选择分解新板条箱，或者忽略它们以免被自动清理"
+    },
+    "GUI.tooltips.combattweaks": {
+      "source": "3831027736",
+      "zh": "对玩家船员战斗 AI 的各种调整"
+    },
+    "GUI.tooltips.combattweaks.arresthumansinplayersub": {
+      "source": "3831027736",
+      "zh": "设置为「对抗入侵者」的 AI 会优先逮捕玩家潜艇里的敌对人类，前提是它们带有眩晕武器和手铐"
+    },
+    "GUI.tooltips.combattweaks.arresthumansinplayersub.minhealth": {
+      "source": "3831027736",
+      "zh": "如果 AI 的生命值低于这个百分比，就会切回普通的攻击性战斗"
+    },
+    "GUI.tooltips.combattweaks.arresthumansinplayersub.onlypreviouslycuffed": {
+      "source": "3831027736",
+      "zh": "AI 是否只给之前已经被铐过的人（比如囚犯）戴手铐"
+    },
+    "GUI.tooltips.combattweaks.prespinturrets": {
+      "source": "3831027736",
+      "zh": "允许 AI 在战斗开始前预先转动炮塔（比如连射炮），让它们开火快得多"
+    },
+    "GUI.tooltips.combattweaks.prespinturrets.reducenoise": {
+      "source": "3831027736",
+      "zh": "客户端侧：降低炮塔预转的音量，直到几乎静音（仅在 AI 预转时生效）"
+    },
+    "GUI.tooltips.combattweaks.preventattackinghandcuffed": {
+      "source": "3831027736",
+      "zh": "就船上的武器而言，AI 不再攻击戴手铐的人。有助于拿到赎金"
+    },
+    "GUI.tooltips.config.resetdefaults": {
+      "source": "3831027736",
+      "zh": "把 Kubek 的 AI 大修的所有设置重置为当前的默认值并保存。"
+    },
+    "GUI.tooltips.conflictguard": {
+      "source": "3831027736",
+      "zh": "如果同时启用了另一个 Smarter Bot AI 包，会在控制台发出警告，并提示是否存在 More Orders"
+    },
+    "GUI.tooltips.conflictguard.warnonconflictingai": {
+      "source": "3831027736",
+      "zh": "当 Smarter Bot AI 或 Patched2K 同时启用时打印一条警告"
+    },
+    "GUI.tooltips.crewkit": {
+      "source": "3831027736",
+      "zh": "空闲的 bot 会去拿扳手和螺丝刀、对应职业的焊接工具或绷带，以及手上那把枪的弹匣"
+    },
+    "GUI.tooltips.crewkit.giveeveryonebasics": {
+      "source": "3831027736",
+      "zh": "每个船员 bot 都会尽量随身带着一把扳手和一把螺丝刀"
+    },
+    "GUI.tooltips.crewkit.givemedicalsupplies": {
+      "source": "3831027736",
+      "zh": "医生空闲时会去拿绷带和生理盐水"
+    },
+    "GUI.tooltips.crewkit.giveweldingtools": {
+      "source": "3831027736",
+      "zh": "机修工、工程师和助手还会去拿一套焊接工具"
+    },
+    "GUI.tooltips.crewkit.timebetween": {
+      "source": "3831027736",
+      "zh": "空闲 bot 多久检查一次自己的工具和弹药"
+    },
+    "GUI.tooltips.crewmemory": {
+      "source": "3831027736",
+      "zh": "差点窒息的 bot 会对潜水服格外小心。独自受伤的 bot 在没有队友时更不愿意主动开打"
+    },
+    "GUI.tooltips.crewmemory.backupdistance": {
+      "source": "3831027736",
+      "zh": "超过这个距离的队友会被视为不在附近"
+    },
+    "GUI.tooltips.crewmemory.cautiouswaterpercentage": {
+      "source": "3831027736",
+      "zh": "有这类记忆的 bot 在水位达到这个百分比时会去找潜水服"
+    },
+    "GUI.tooltips.crewmemory.injurymark": {
+      "source": "3831027736",
+      "zh": "附近没有队友时生命值等于或低于此值，会被记为独自作战"
+    },
+    "GUI.tooltips.crewmemory.oxygenmark": {
+      "source": "3831027736",
+      "zh": "氧气等于或低于此值会被记为一次险情"
+    },
+    "GUI.tooltips.crewradio": {
+      "source": "3831027736",
+      "zh": "bot 会就漏水、火灾、低氧、敌对目标、修理完成和补给缺失各报告一次"
+    },
+    "GUI.tooltips.crewstatus": {
+      "source": "3831027736",
+      "zh": "在暂停菜单里加一个「船员状态」按钮，列出每个 bot 在做什么、自动是否开启，以及它们的状态"
+    },
+    "GUI.tooltips.crewstaysinsub": {
+      "source": "3831027736",
+      "zh": "在任何前哨站停靠时，bot（以及你自己）会在潜艇内生成"
+    },
+    "GUI.tooltips.criticalsystems": {
+      "source": "3831027736",
+      "zh": "损坏的泵、氧气发生器、反应堆和接线盒会获得更高的修理优先级。空闲的 bot 会离开进水的压载舱"
+    },
+    "GUI.tooltips.criticalsystems.criticalcondition": {
+      "source": "3831027736",
+      "zh": "耐久度高于此值的设备不会被提升优先级"
+    },
+    "GUI.tooltips.criticalsystems.prioritymultiplier": {
+      "source": "3831027736",
+      "zh": "关键设备损坏时能获得多少额外优先级"
+    },
+    "GUI.tooltips.equipitems": {
+      "source": "3831027736",
+      "zh": "与 bot AI 装备相关的设置"
+    },
+    "GUI.tooltips.equipitems.reequiparmor": {
+      "source": "3831027736",
+      "zh": "AI 会时不时尝试装备背包里的任何护甲。比如这能解决 AI 用过潜水镜之后有时「忘记」把头盔戴回去的问题"
+    },
+    "GUI.tooltips.equipitems.timebetween": {
+      "source": "3831027736",
+      "zh": "增加 AI 尝试装备护甲的间隔。越低越快，但其实完全没必要设得那么低"
+    },
+    "GUI.tooltips.gearrecovery": {
+      "source": "3831027736",
+      "zh": "脱下潜水服之后，bot 会把护甲和其他衣服重新穿上"
+    },
+    "GUI.tooltips.gearrecovery.timebetween": {
+      "source": "3831027736",
+      "zh": "空闲 bot 多久检查一次要穿回去的衣服"
+    },
+    "GUI.tooltips.ladderfix": {
+      "source": "3831027736",
+      "zh": "如果 bot 卡在梯子上，它们会定期自己「脱离」梯子"
+    },
+    "GUI.tooltips.medicrescuepass": {
+      "source": "3831027736",
+      "zh": "医生会对缺氧的昏迷船员开始心肺复苏，并跳过活力阈值以上的轻伤"
+    },
+    "GUI.tooltips.medicrescuepass.cprrange": {
+      "source": "3831027736",
+      "zh": "医生必须靠多近才会开始心肺复苏"
+    },
+    "GUI.tooltips.medicrescuepass.oxygenforcpr": {
+      "source": "3831027736",
+      "zh": "病人昏迷时，氧气等于或低于此值就会触发心肺复苏"
+    },
+    "GUI.tooltips.mutesingleplayerbotconversations": {
+      "source": "3831027736",
+      "zh": "客户端侧：与服务器上的「禁用 bot 对话」相同的设置（静音随机的 bot 对话），但适用于单人游戏"
+    },
+    "GUI.tooltips.operatereactortweaks": {
+      "source": "3831027736",
+      "zh": "调整「操作反应堆」命令的一些行为"
+    },
+    "GUI.tooltips.operatereactortweaks.behavior": {
+      "source": "3831027736",
+      "zh": "更改真正操作反应堆时的行为，可以选择仅在检测到反应堆控制电路时才允许装填，或者一直允许"
+    },
+    "GUI.tooltips.operatereactortweaks.minimumcondition": {
+      "source": "3831027736",
+      "zh": "燃料棒的耐久度降到多低会被视为用完"
+    },
+    "GUI.tooltips.operatereactortweaks.numfuelrods": {
+      "source": "3831027736",
+      "zh": "反应堆应该有多少根燃料棒"
+    },
+    "GUI.tooltips.pressuresuitrescue": {
+      "source": "3831027736",
+      "zh": "让 bot 能顶着危险的水压一路走去拿潜水服，并且在深水中优先选潜水服而不是面罩"
+    },
+    "GUI.tooltips.pressuresuitrescue.suitwaterpercentage": {
+      "source": "3831027736",
+      "zh": "达到这个水位百分比时，bot 会去找潜水服而不是面罩"
+    },
+    "GUI.tooltips.repairtriage": {
+      "source": "3831027736",
+      "zh": "自动修理的 bot 在附近另一名船员 bot 明显拥有更合适的修理技能时，会放弃非关键性的修理"
+    },
+    "GUI.tooltips.repairtriage.criticalcondition": {
+      "source": "3831027736",
+      "zh": "耐久度等于或低于此值的设备视为关键设备，不会因为专精因素而被降优先级"
+    },
+    "GUI.tooltips.repairtriage.skillleadthreshold": {
+      "source": "3831027736",
+      "zh": "其他船员 bot 的技能点数要比这个 bot 高出多少，这个 bot 才会降低匹配修理目标的优先级"
+    },
+    "GUI.tooltips.repairtriage.specialistpenaltypercent": {
+      "source": "3831027736",
+      "zh": "当有更合适的专精 bot 可用时，非专精 bot 保留多少优先级"
+    },
+    "GUI.tooltips.replenishinventory": {
+      "source": "3831027736",
+      "zh": "AI 在空闲或等待时会补充一些空掉的可装填物品"
+    },
+    "GUI.tooltips.replenishinventory.batterycells": {
+      "source": "3831027736",
+      "zh": "让 AI 补充电池"
+    },
+    "GUI.tooltips.replenishinventory.batterycells.minimumcondition": {
+      "source": "3831027736",
+      "zh": "空闲或等待中的 AI 背包里（未装备）电池的最低耐久度，低于它才会替换"
+    },
+    "GUI.tooltips.replenishinventory.batterycells.minimumequippedcondition": {
+      "source": "3831027736",
+      "zh": "空闲或等待中的 AI 装备的电池的最低耐久度，低于它才会替换"
+    },
+    "GUI.tooltips.replenishinventory.fillempty": {
+      "source": "3831027736",
+      "zh": "允许 bot 判断哪些容器「空了」（没弹药的枪、没燃料的焊接工具等），并判断该用什么把它填满"
+    },
+    "GUI.tooltips.replenishinventory.forcequalitygeq": {
+      "source": "3831027736",
+      "zh": "替换物品的品质必须等于或高于现有物品"
+    },
+    "GUI.tooltips.replenishinventory.forcesameitemtype": {
+      "source": "3831027736",
+      "zh": "只用完全相同类型的物品来替换（例如普通电池不会替换雷素电池）"
+    },
+    "GUI.tooltips.replenishinventory.idle": {
+      "source": "3831027736",
+      "zh": "允许没有活动命令的 AI 偶尔离开岗位去补充背包"
+    },
+    "GUI.tooltips.replenishinventory.idle.onlyatfriendlyoutposts": {
+      "source": "3831027736",
+      "zh": "空闲时 AI 只会在停靠于前哨站时补充"
+    },
+    "GUI.tooltips.replenishinventory.oxygentanks": {
+      "source": "3831027736",
+      "zh": "让 AI 补充氧气瓶"
+    },
+    "GUI.tooltips.replenishinventory.oxygentanks.minimumcondition": {
+      "source": "3831027736",
+      "zh": "空闲或等待中的 AI 背包里（未装备）氧气瓶的最低耐久度，低于它才会替换"
+    },
+    "GUI.tooltips.replenishinventory.oxygentanks.minimumequippedcondition": {
+      "source": "3831027736",
+      "zh": "空闲或等待中的 AI 装备的氧气瓶的最低耐久度，低于它才会替换"
+    },
+    "GUI.tooltips.replenishinventory.timebetween": {
+      "source": "3831027736",
+      "zh": "增加 AI 尝试补充背包的间隔。越低越快，但其实完全没必要设得那么低"
+    },
+    "GUI.tooltips.replenishinventory.weldingfuel": {
+      "source": "3831027736",
+      "zh": "让 AI 补充焊接油箱"
+    },
+    "GUI.tooltips.replenishinventory.weldingfuel.minimumcondition": {
+      "source": "3831027736",
+      "zh": "空闲或等待中的 AI 背包里（未装备）焊接油箱的最低耐久度，低于它才会替换"
+    },
+    "GUI.tooltips.replenishinventory.weldingfuel.minimumequippedcondition": {
+      "source": "3831027736",
+      "zh": "空闲或等待中的 AI 装备的焊接油箱的最低耐久度，低于它才会替换"
+    },
+    "GUI.tooltips.smarterloaditems": {
+      "source": "3831027736",
+      "zh": "设置为装载这些物品的 AI 会先把满的送到空的工具或容器里，替换掉槽位里的东西，而不是只把半空的倒空，最后把你的异星遗物箱撂在那儿没电池用"
+    },
+    "GUI.tooltips.smarterloaditems.batterycells": {
+      "source": "3831027736",
+      "zh": "将此设置应用于 AI 装载电池"
+    },
+    "GUI.tooltips.smarterloaditems.batterycells.minimumcondition": {
+      "source": "3831027736",
+      "zh": "AI 被下令装载电池时，电池耐久度低于此值才会被替换"
+    },
+    "GUI.tooltips.smarterloaditems.oxygentanks": {
+      "source": "3831027736",
+      "zh": "将此设置应用于 AI 装载氧气瓶"
+    },
+    "GUI.tooltips.smarterloaditems.oxygentanks.minimumcondition": {
+      "source": "3831027736",
+      "zh": "AI 被下令装载氧气瓶时，氧气瓶耐久度低于此值才会被替换"
+    },
+    "GUI.tooltips.smarterpets": {
+      "source": "3831027736",
+      "zh": "对宠物 AI 及相关人类 bot AI 的各种调整"
+    },
+    "GUI.tooltips.smarterpets.botsplaywhenidle": {
+      "source": "3831027736",
+      "zh": "让人类 AI 去逗附近看得见的、心情不好的宠物玩"
+    },
+    "GUI.tooltips.smarterpets.botsplaywhenidle.timebetween": {
+      "source": "3831027736",
+      "zh": "人类 AI 检查有没有心情不好的宠物的间隔时长"
+    },
+    "GUI.tooltips.smarterpets.cleanableproduce": {
+      "source": "3831027736",
+      "zh": "宠物的产物现在可以被清理了（具体是粪便、几丁质块和黏液球）。它们会被放进和爆弹石榴同一类的容器里"
+    },
+    "GUI.tooltips.smarterpets.eatfoodininventory": {
+      "source": "3831027736",
+      "zh": "宠物会吃掉自己背包里的食物"
+    },
+    "GUI.tooltips.smarterpets.eatfoodininventory.overrideprotectowner": {
+      "source": "3831027736",
+      "zh": "宠物在主人在附近时通常会拒绝进食。此项会针对宠物背包里的食物禁用这条限制"
+    },
+    "GUI.tooltips.smarterpets.eatfoodininventory.timebetween": {
+      "source": "3831027736",
+      "zh": "宠物检查自己背包的间隔时长"
+    },
+    "GUI.tooltips.stuckwatchdog": {
+      "source": "3831027736",
+      "zh": "如果 bot 在修理、漏水、救援、潜水装备或移动目标上站着不动，就重置它的路径"
+    },
+    "GUI.tooltips.stuckwatchdog.minmovedistance": {
+      "source": "3831027736",
+      "zh": "被视为有进展并清除卡住计时器的移动距离"
+    },
+    "GUI.tooltips.stuckwatchdog.reporttoplayer": {
+      "source": "3831027736",
+      "zh": "重置卡住的路径时在控制台写一行信息"
+    },
+    "GUI.tooltips.stuckwatchdog.stuckseconds": {
+      "source": "3831027736",
+      "zh": "bot 可以保持不动多久，之后就会重置路径"
+    },
+    "GUI.tooltips.usefurniture": {
+      "source": "3831027736",
+      "zh": "让 AI 可以使用一部分家具的各种调整"
+    },
+    "GUI.tooltips.usefurniture.autousewhenidle": {
+      "source": "3831027736",
+      "zh": "bot 空闲时会使用指定的家具（注意：禁用后会回到原版行为，也就是只有椅子）"
+    },
+    "GUI.tooltips.usefurniture.autousewhenidle.beds": {
+      "source": "3831027736",
+      "zh": "bot 空闲时会使用床"
+    },
+    "GUI.tooltips.usefurniture.autousewhenidle.chairs": {
+      "source": "3831027736",
+      "zh": "bot 空闲时会使用椅子"
+    },
+    "GUI.tooltips.usefurniture.seekbedwhenhurt": {
+      "source": "3831027736",
+      "zh": "受伤的空闲 bot 可以在安全的房间里寻找空床，而不是只有在已经躺上去时才赖着不走"
+    },
+    "GUI.tooltips.usefurniture.seekbedwhenhurt.healththreshold": {
+      "source": "3831027736",
+      "zh": "生命值百分比低于此值的 bot 在空闲时可能会去找空床"
+    },
+    "GUI.tooltips.usefurniture.seekbedwhenhurt.timebetween": {
+      "source": "3831027736",
+      "zh": "受伤的空闲 bot 多久检查一次有没有空床"
+    },
+    "GUI.tooltips.usefurniture.stayinbedifhurt": {
+      "source": "3831027736",
+      "zh": "如果 bot 正睡在床上、身上有伤，而床又在安全位置，那么它们会一直待在床上直到痊愈"
+    },
+    "GUI.tooltips.usetalents": {
+      "source": "3831027736",
+      "zh": "让 AI 运用一些它们以前用不了的天赋"
+    },
+    "GUI.tooltips.usetalents.assistant": {
+      "source": "3831027736",
+      "zh": "助手天赋"
+    },
+    "GUI.tooltips.usetalents.assistant.inspiringtunes": {
+      "source": "3831027736",
+      "zh": "拥有「激昂曲调」天赋的 AI 助手会定期演奏背包里的乐器。注意：所有乐器（不只是小丑喇叭）都适用于这个天赋（即使在原版里也是！）"
+    },
+    "GUI.tooltips.usetalents.assistant.inspiringtunes.idle": {
+      "source": "3831027736",
+      "zh": "允许没有活动命令的 AI 偶尔运用自己的天赋"
+    },
+    "GUI.tooltips.usetalents.assistant.inspiringtunes.stopafterbuffed": {
+      "source": "3831027736",
+      "zh": "bot 只会在范围内有未获增益的队友时才演奏音乐，而不是空闲时一直演"
+    },
+    "GUI.tooltips.usetalents.assistant.inspiringtunes.timebetween": {
+      "source": "3831027736",
+      "zh": "AI 检查队友有没有获得乐器相关增益的间隔时长（也影响它们持续演奏的时间）"
+    },
+    "GUI.tooltips.usetalents.assistant.inspiringtunes.wait": {
+      "source": "3831027736",
+      "zh": "允许处于「等待」命令的 AI 偶尔运用自己的天赋"
+    },
+    "GUI.tooltips.usetalents.assistant.jengamaster": {
+      "source": "3831027736",
+      "zh": "拥有「叠叠乐」天赋的 AI 助手会在空闲时走遍全船，给所有适用的容器加上最大堆叠数量加成"
+    },
+    "GUI.tooltips.usetalents.assistant.jengamaster.timebetween": {
+      "source": "3831027736",
+      "zh": "AI 检查是否还有容器需要加成的专属间隔"
+    },
+    "GUI.tooltips.usetalents.captain": {
+      "source": "3831027736",
+      "zh": "舰长天赋"
+    },
+    "GUI.tooltips.usetalents.captain.steadytune": {
+      "source": "3831027736",
+      "zh": "AI 舰长现在会在空闲时吹口琴，提供精神抗性"
+    },
+    "GUI.tooltips.usetalents.captain.steadytune.idle": {
+      "source": "3831027736",
+      "zh": "允许没有活动命令的 AI 偶尔运用自己的天赋"
+    },
+    "GUI.tooltips.usetalents.captain.steadytune.stopafterbuffed": {
+      "source": "3831027736",
+      "zh": "bot 只会在范围内有未获增益的队友时才演奏音乐，而不是空闲时一直演"
+    },
+    "GUI.tooltips.usetalents.captain.steadytune.timebetween": {
+      "source": "3831027736",
+      "zh": "AI 检查队友有没有获得乐器相关增益的间隔时长（也影响它们持续演奏的时间）"
+    },
+    "GUI.tooltips.usetalents.captain.steadytune.wait": {
+      "source": "3831027736",
+      "zh": "允许处于「等待」命令的 AI 偶尔运用自己的天赋"
+    },
+    "GUI.tooltips.usetalents.engineer": {
+      "source": "3831027736",
+      "zh": "工程师天赋"
+    },
+    "GUI.tooltips.usetalents.engineer.melodicrespite": {
+      "source": "3831027736",
+      "zh": "AI 工程师会弹吉他，提供 25% 的修理速度加成"
+    },
+    "GUI.tooltips.usetalents.engineer.melodicrespite.idle": {
+      "source": "3831027736",
+      "zh": "允许没有活动命令的 AI 偶尔运用自己的天赋"
+    },
+    "GUI.tooltips.usetalents.engineer.melodicrespite.stopafterbuffed": {
+      "source": "3831027736",
+      "zh": "bot 只会在范围内有未获增益的队友时才演奏音乐，而不是空闲时一直演"
+    },
+    "GUI.tooltips.usetalents.engineer.melodicrespite.timebetween": {
+      "source": "3831027736",
+      "zh": "AI 检查队友有没有获得乐器相关增益的间隔时长（也影响它们持续演奏的时间）"
+    },
+    "GUI.tooltips.usetalents.engineer.melodicrespite.wait": {
+      "source": "3831027736",
+      "zh": "允许处于「等待」命令的 AI 偶尔运用自己的天赋"
+    },
+    "GUI.tooltips.weaponask": {
+      "source": "3831027736",
+      "zh": "bot 拿枪前会在聊天里询问。回复 y1、y2 或 n。它们已经随身带着的枪，其弹药会自动拾取，最多三种致命弹药类型"
+    },
+    "GUI.tooltips.weaponask.askexpireseconds": {
+      "source": "3831027736",
+      "zh": "武器询问会保持开启多久，之后下一个 bot 才能发问"
+    },
+    "GUI.tooltips.wetrepairfix": {
+      "source": "3831027736",
+      "zh": "bot 修理进水或潮湿房间里的设备（压载泵）时会保持戴着氧气面罩或潜水服，而且如果它们拿着扳手卡住，会帮它们推一把寻路"
+    },
+    "GUI.tooltips.wetrepairfix.floodwaterthreshold": {
+      "source": "3831027736",
+      "zh": "任何房间中的水位百分比，超过它 bot 在修理时必须保持穿戴潜水装备"
+    },
+    "GUI.tooltips.wetrepairfix.wetroomwaterthreshold": {
+      "source": "3831027736",
+      "zh": "潮湿房间（压载舱）中的水位百分比，超过它 bot 在修理时必须保持穿戴潜水装备"
+    },
+    "ordercategorytitle.sbai": {
+      "source": "3831027736",
+      "zh": "Kubek 的 AI 大修"
+    },
+    "ordercategorytitle.sbaiauto": {
+      "source": "3831027736",
+      "zh": "自动控制"
+    },
+    "orderdialog.sbai_disableauto": {
+      "source": "3831027736",
+      "zh": "我只听你的命令。"
+    },
+    "orderdialog.sbai_disableautoall": {
+      "source": "3831027736",
+      "zh": "全体船员都已关闭自动。"
+    },
+    "orderdialog.sbai_enableauto": {
+      "source": "3831027736",
+      "zh": "我回去干自己的活了。"
+    },
+    "orderdialog.sbai_enableautoall": {
+      "source": "3831027736",
+      "zh": "全体船员都已开启自动。"
+    },
+    "orderdialogself.operatereactor.powerup.sbai": {
+      "source": "3831027736",
+      "zh": "反应堆自动化运转良好！我就只管加燃料和修理了。"
+    },
+    "ordername.sbai_disableauto": {
+      "source": "3831027736",
+      "zh": "禁用自动"
+    },
+    "ordername.sbai_disableautoall": {
+      "source": "3831027736",
+      "zh": "为所有人禁用自动"
+    },
+    "ordername.sbai_enableauto": {
+      "source": "3831027736",
+      "zh": "启用自动"
+    },
+    "ordername.sbai_enableautoall": {
+      "source": "3831027736",
+      "zh": "为所有人启用自动"
+    }
+  }
 }
