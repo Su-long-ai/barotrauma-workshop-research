@@ -91,6 +91,7 @@ def compare(root,patch):
       "patch_zh_keys":len(pk),
       "patch_coverage":round(len(rk&pk)/len(rk),6) if rk else None,
       "patch_missing":sorted(rk-pk),
+      "patch_missing_english":{k:ren.get(k,"") for k in sorted(rk-pk)},
       "patch_extra_count":len(pk-rk),
     }
 
@@ -109,6 +110,7 @@ report["barotraumatic_patch_union"]={
   "root_en_keys":len(rk),"patch_union_keys":len(u),
   "union_coverage":round(len(rk&u)/len(rk),6) if rk else None,
   "union_missing":sorted(rk-u),
+  "union_missing_english":{k:ren.get(k,"") for k in sorted(rk-u)},
   "overlap_keys":len(common),"different_overlap_values":len(conf),
   "different_overlap_samples":[{"key":k,"patch307":p1[k][:220],"patch367":p2[k][:220]} for k in conf[:40]]
 }
