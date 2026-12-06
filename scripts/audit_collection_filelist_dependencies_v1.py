@@ -24,6 +24,12 @@ edge_seen=set();app_seen=set()
 
 def find_filelists(itemdir):
     if not itemdir.exists(): return []
+    root_file=itemdir/"filelist.xml"
+    if root_file.exists():
+        return [root_file]
+    # Fallback only for unusual Workshop packages that do not expose a root filelist.
+    # Do not parse every nested filelist when a root package exists: nested examples,
+    # legacy copies or bundled subpackages are not necessarily enabled content packages.
     return sorted(p for p in itemdir.rglob("*") if p.is_file() and p.name.lower()=="filelist.xml")
 
 for wid in ids:
