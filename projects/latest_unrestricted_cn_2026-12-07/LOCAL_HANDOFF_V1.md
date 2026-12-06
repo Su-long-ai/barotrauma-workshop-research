@@ -7,7 +7,7 @@ Cloud/static research is closed for the one-day scope. Do not reopen broad Works
 - `collection/WORKSHOP_IDS_V1.txt` — exact curated Steam collection IDs.
 - `collection/COLLECTION_MANIFEST_FINAL_V1.csv` — 142-item validated collection manifest with live titles.
 - `collection/STEAM_COLLECTION_DRAFT_V1.md` — human-readable Steam collection draft.
-- `decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V2.xml` — neutral rich-campaign smoke profile.
+- `decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V3.xml` — neutral rich-campaign smoke profile.
 - `decisions/LOAD_ORDER_V2.md` — provisional smoke load order.
 - `profiles/QYZ_TEST_NTCS_V1.xml` — isolated NTCS medical comparison.
 - `profiles/QYZ_TEST_VWO_V1.xml` — isolated VWO weapon comparison.
@@ -19,8 +19,12 @@ Cloud/static research is closed for the one-day scope. Do not reopen broad Works
 - 142 / 142 curated Workshop IDs valid through live Steam API.
 - 0 duplicate IDs.
 - 0 invalid/missing IDs.
+- Neutral 16/16 Workshop items successfully downloaded and parsed in GitHub Actions.
+- File-level active prefab collision scan: only the expected Barotraumatic translation Override remains.
+- EA current visible/all text is closed to 100% by the validated QYZ delta.
+- Barotraumatic current non-empty visible text is closed to 100% by the validated QYZ delta.
+- V3 ModLists XML/local package names/dependency ordering passed automated validation.
 - Remaining 8 Chinese watchlist items are intentionally held, not classifier false negatives.
-- Neutral default is intentionally much smaller than the 142-item subscription collection.
 
 ## First local session
 
@@ -32,11 +36,12 @@ When Local Operator reconnects:
 1. Verify game version is 1.15.34.1 and Home & Harbor is available/enabled for the DLC profile.
 2. Inspect current local `ModLists`, enabled package list, Workshop cache and plugin/C# approval state before changing anything.
 3. Back up the current active mod list/config only; do not clone/download the whole Workshop cache.
-4. Materialize/import `QYZ_LATEST_CN_RICH_CAMPAIGN_V2.xml` into the game's current ModLists mechanism using the format actually present on disk.
-5. Ensure the 16 neutral smoke items are subscribed/installed; do not subscribe all 142 just to run the first smoke if doing so would trigger a large unnecessary download.
-6. Launch the neutral profile and execute `INSTALL_TEST_PLAN_V1.md`.
-7. On a concrete failure, remove/fix only the newest delta or the directly implicated language/support layer; do not globally prune unrelated candidates.
-8. Once neutral passes, test profiles in this order:
+4. Materialize/import `QYZ_LATEST_CN_RICH_CAMPAIGN_V3.xml` into the game's current ModLists mechanism using the format actually present on disk.
+5. Copy local_support/QYZ_BT_CN_Delta_1.0.282 and local_support/QYZ_EA_CN_Delta_1.45 into LocalMods, preserving the package names in filelist.xml.
+6. Ensure the 16 neutral smoke Workshop items are subscribed/installed; do not subscribe all 142 just to run the first smoke if doing so would trigger a large unnecessary download.
+7. Launch the neutral profile and execute `INSTALL_TEST_PLAN_V1.md`.
+8. On a concrete failure, remove/fix only the newest delta or the directly implicated language/support layer; do not globally prune unrelated candidates.
+9. Once neutral passes, test profiles in this order:
    - NTCS
    - Real Sonar
    - Tactical Sonar
