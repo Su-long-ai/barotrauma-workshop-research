@@ -176,21 +176,22 @@ with (out/"NON_TEXT_IDENTIFIER_COLLISIONS.csv").open("w",encoding="utf-8-sig",ne
     w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(collisions)
 
 # Text coverage helpers.
-def lang_ids(wid,preferred):
+def lang_ids(wid,preferred,fallback_union=True):
     rec=mods.get(wid,{})
     langs=rec.get("languages",{})
     for key in preferred:
         if key in langs:return set(langs[key]["identifiers"]),key
-    # fallback union
+    if not fallback_union:
+        return set(),"missing"
     u=set()
     for d in langs.values():u.update(d["identifiers"])
     return u,"union"
 
 coverage={}
 for name,p in PAIRINGS.items():
-    root_ids,root_lang=lang_ids(p["root"],["en"])
-    builtin_ids,builtin_lang=lang_ids(p["root"],["zh-Hans","zh"])
-    patch_ids,patch_lang=lang_ids(p["patch"],["zh-Hans","zh"])
+    root_ids,root_lang=lang_ids(p["root"],["en"],fallback_union=False)
+    builtin_ids,builtin_lang=lang_ids(p["root"],["zh-Hans","zh"],fallback_union=False)
+    patch_ids,patch_lang=lang_ids(p["patch"],["zh-Hans","zh"],fallback_union=False)
     inter=root_ids & patch_ids
     missing=sorted(root_ids-patch_ids)
     extra=sorted(patch_ids-root_ids)
