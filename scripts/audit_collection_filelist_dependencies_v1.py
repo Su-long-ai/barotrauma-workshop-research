@@ -20,36 +20,72 @@ def parse_apps(s):
     return [x for x in re.split(r"[,;\s]+",s or "") if x.isdigit()]
 
 mods={};edges=[];apps=[];parse_fail=[]
+edge_seen=set();app_seen=set()
+
+def find_filelists(itemdir):
+    if not itemdir.exists(): return []
+    return sorted(p for p in itemdir.rglob("*") if p.is_file() and p.name.lower()=="filelist.xml")
+
 for wid in ids:
-    fl=root/wid/"filelist.xml"
-    rec={"id":wid,"title":titles.get(wid,""),"downloaded":fl.exists(),"dependencies":[]}
-    if not fl.exists():
-        parse_fail.append({"id":wid,"reason":"filelist_missing"})
+    itemdir=root/wid
+    filelists=find_filelists(itemdir)
+    rec={"id":wid,"title":titles.get(wid,""),"downloaded":bool(filelists),"filelists":[],"dependencies":[]}
+    if not filelists:
+        parse_fail.append({"id":wid,"reason":"filelist_missing_recursive"})
         mods[wid]=rec;continue
-    try: rr=ET.parse(fl).getroot()
-    except Exception as e:
-        parse_fail.append({"id":wid,"reason":repr(e)});mods[wid]=rec;continue
-    rec["package_name"]=rr.attrib.get("name","")
-    rec["modversion"]=rr.attrib.get("modversion","")
-    rec["gameversion"]=rr.attrib.get("gameversion","")
-    for e in rr.iter():
-        if tn(e.tag).lower()!="dependency":continue
-        a=dict(e.attrib)
-        depids=parse_ids(a.get("ids",""))
-        appids=parse_apps(a.get("SteamAppIds","") or a.get("steamappids",""))
-        optional=str(a.get("isoptional","False")).lower()=="true"
-        order=a.get("order","None")
-        d={"attrs":a,"ids":depids,"appids":appids,"optional":optional,"order":order}
-        rec["dependencies"].append(d)
-        for dep in depids:
-            edges.append({
-              "owner_id":wid,"owner_title":titles.get(wid,""),
-              "dep_id":dep,"dep_in_collection":dep in idset,
-              "optional":optional,"order":order,
-              "declared_names":a.get("names",""),"identifier":a.get("identifier","")
-            })
-        for app in appids:
-            apps.append({"owner_id":wid,"owner_title":titles.get(wid,""),"steam_app_id":app,"optional":optional,"identifier":a.get("identifier","")})
+
+    package_names=[];modversions=[];gameversions=[]
+    parsed_any=False
+    for fl in filelists:
+        rel=str(fl.relative_to(itemdir)).replace("\\","/")
+        try:
+            rr=ET.parse(fl).getroot()
+        except Exception as e:
+            parse_fail.append({"id":wid,"file":rel,"reason":repr(e)})
+            continue
+        parsed_any=True
+        pkg={
+          "file":rel,
+          "name":rr.attrib.get("name",""),
+          "modversion":rr.attrib.get("modversion",""),
+          "gameversion":rr.attrib.get("gameversion",""),
+        }
+        rec["filelists"].append(pkg)
+        if pkg["name"]:package_names.append(pkg["name"])
+        if pkg["modversion"]:modversions.append(pkg["modversion"])
+        if pkg["gameversion"]:gameversions.append(pkg["gameversion"])
+
+        for e in rr.iter():
+            if tn(e.tag).lower()!="dependency":continue
+            a=dict(e.attrib)
+            depids=parse_ids(a.get("ids",""))
+            appids=parse_apps(a.get("SteamAppIds","") or a.get("steamappids",""))
+            optional=str(a.get("isoptional","False")).lower()=="true"
+            order=a.get("order","None")
+            d={"source_filelist":rel,"attrs":a,"ids":depids,"appids":appids,"optional":optional,"order":order}
+            rec["dependencies"].append(d)
+            for dep in depids:
+                key=(wid,dep,optional,order,a.get("identifier",""),a.get("names",""))
+                if key in edge_seen:continue
+                edge_seen.add(key)
+                edges.append({
+                  "owner_id":wid,"owner_title":titles.get(wid,""),
+                  "dep_id":dep,"dep_in_collection":dep in idset,
+                  "optional":optional,"order":order,
+                  "declared_names":a.get("names",""),"identifier":a.get("identifier",""),
+                  "source_filelist":rel
+                })
+            for app in appids:
+                key=(wid,app,optional,a.get("identifier",""))
+                if key in app_seen:continue
+                app_seen.add(key)
+                apps.append({"owner_id":wid,"owner_title":titles.get(wid,""),"steam_app_id":app,"optional":optional,"identifier":a.get("identifier",""),"source_filelist":rel})
+
+    if not parsed_any:
+        rec["downloaded"]=False
+    rec["package_name"]="; ".join(dict.fromkeys(package_names))
+    rec["modversion"]="; ".join(dict.fromkeys(modversions))
+    rec["gameversion"]="; ".join(dict.fromkeys(gameversions))
     mods[wid]=rec
 
 external=sorted({e["dep_id"] for e in edges if not e["dep_in_collection"]})
@@ -97,7 +133,7 @@ summary={
 (out/"COLLECTION_DEPENDENCY_AUDIT_V1.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
 
 with (out/"DEPENDENCY_EDGES_V1.csv").open("w",encoding="utf-8-sig",newline="") as f:
-    fields=["owner_id","owner_title","dep_id","dep_in_collection","optional","order","declared_names","identifier"]
+    fields=["owner_id","owner_title","dep_id","dep_in_collection","optional","order","declared_names","identifier","source_filelist"]
     w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(edges)
 
 print(json.dumps({
