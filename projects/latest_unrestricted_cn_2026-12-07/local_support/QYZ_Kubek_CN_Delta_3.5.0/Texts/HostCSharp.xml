@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="Simplified Chinese" nowhitespace="false" translatedname="中文（简体）">
+  <Override>
+    <kaio.hostwarn.title>服务器没有运行 Kubek's Advanced AI</kaio.hostwarn.title>
+    <kaio.hostwarn.text>主机的服务器没有运行此 Mod。
+
+在游戏内开服：
+1. 启用 Lua For Barotrauma 和此 Mod（列表中显示为 Kubek's AI Overhaul），并把它们放在 Mod 列表靠上的位置。
+2. 打开「设置」，点击「Mod Gameplay Settings」，把「Are C# Mods Allowed」设为「Enabled」。
+3. 完全关闭游戏，然后重新启动。
+4. 接受自定义代码警告和 C# 询问，然后重新开服。
+
+专用服务器（那里没人能回答 C# 询问）：
+1. 在服务器的 config_player.xml 中先列出 Lua For Barotrauma，再列出此 Mod。
+2. 在服务器游戏目录中打开 Data/Mods/LuaCsForBarotrauma/SettingsData.xml，把 CsRunPolicy 设为 Enabled。也可以从已经允许 C# Mod 的游戏中复制这个文件。
+3. 重启服务器。控制台应显示「Native list writes are available」。</kaio.hostwarn.text>
+    <kaio.needcsharp.title>Kubek's Advanced AI 需要启用 C#</kaio.needcsharp.title>
+    <kaio.needcsharp.text>Kubek's Advanced AI 当前已关闭，因为 C# Mod 没有运行。
+
+启用方法：
+1. 打开「设置」，点击「Mod Gameplay Settings」。
+2. 在「General」下把「Are C# Mods Allowed」设为「Enabled」。
+3. 完全关闭游戏，然后重新启动。
+4. 如果出现自定义代码警告，点击「I understand the risks, enable the mods」。
+5. 如果游戏询问是否启用带 C# 代码的 Mod，点击「Enable C# for this session」。
+
+联机时，主机以及每个想使用 KAIO 菜单的玩家都需要完成这些步骤。
+
+如果已经启用 C# Mod，则说明 KAIO 的 C# 加载失败。控制台（F3）会显示原因。请把信息发送到我们的 Discord：discord.gg/RhUZ3SQc6D</kaio.needcsharp.text>
+  </Override>
+</infotexts>
