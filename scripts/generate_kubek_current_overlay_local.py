@@ -4,11 +4,10 @@ REPO=pathlib.Path(__file__).resolve().parents[1]
 BASE=REPO/"projects"/"latest_unrestricted_cn_2026-12-07"
 REPORT=BASE/"kubek_current_overlay"/"KUBEK_CURRENT_OVERLAY_BUILD_V1.json"
 STRING_MAP=BASE/"kubek_current_overlay"/"KUBEK_CURRENT_OVERLAY_STRING_MAP_V1.json"
-FULL_TEXT=BASE/"local_support"/"QYZ_Kubek_CN_Full_3.5.0"
 
 EXPECTED_ROOT_ID="3822006749"
 EXPECTED_MODVERSION="3.5.0"
-PACKAGE_NAME="QYZ Kubek CN Current Overlay 3.5.0"
+PACKAGE_NAME="QYZ Kubek CN Current UI Overlay 3.5.0"
 
 def tn(t): return t.split("}")[-1]
 def parse_filelist(root):
@@ -86,6 +85,8 @@ def main():
     redirects={}
     audit={"root":meta,"package":PACKAGE_NAME,"modules":{}}
     for module,pairs in mapping.items():
+        if not pairs:
+            continue
         rec=modules[module]
         rp=root/pathlib.PurePosixPath(rec["root_path"])
         if not rp.exists(): raise SystemExit(f"Current source missing: {rp}")
@@ -106,9 +107,6 @@ def main():
           "output_sha256":hashlib.sha256(translated.encode()).hexdigest(),
           "skeleton_identical":True,
         }
-
-    # Copy pure current XML text package content, not any old Chinese Lua code.
-    shutil.copytree(FULL_TEXT/"Texts",out/"Texts")
 
     red_lines=["local REDIRECT = {"]
     for k in sorted(redirects):
@@ -134,8 +132,10 @@ def main():
 
     filelist=f'''<?xml version="1.0" encoding="utf-8"?>
 <contentpackage name="{PACKAGE_NAME}" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">
-  <Dependency identifier="kubekai" names="Advanced AI - Smarter Bots (AI Mining Order)" ids="3822006749" SteamAppIds="" isoptional="False" order="Below" />
-  <Text file="%ModDir%/Texts/SimplifiedChinese.xml" />
+  <!-- Code-overlay package must initialize before Kubek's own Autorun. This mirrors
+       the current 3.3.1 translation's proven redirect ordering. -->
+  <Dependency identifier="kubekai" names="Advanced AI - Smarter Bots (AI Mining Order)" ids="3822006749" SteamAppIds="" isoptional="False" order="Above" />
+  <Dependency identifier="luacs" names="LuaCsForBarotrauma" ids="2559634234" SteamAppIds="" isoptional="False" order="Above" />
   <Lua file="%ModDir%/Lua/Autorun/QYZKubekCurrentZh.lua" />
 </contentpackage>
 '''
@@ -143,6 +143,8 @@ def main():
     audit["redirects"]=redirects
     audit["portable_replacements"]=sum(x["replacement_count"] for x in audit["modules"].values())
     audit["generated_code_is_current_root_plus_string_only_changes"]=all(x["skeleton_identical"] for x in audit["modules"].values())
+    audit["text_package_separate"]="QYZ Kubek CN Full 3.5.0"
+    audit["redirected_modules_with_changes"]=len(redirects)
     (out/"GENERATION_AUDIT.json").write_text(json.dumps(audit,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({"output":str(out),"modules":len(redirects),"replacements":audit["portable_replacements"],"pass":True},ensure_ascii=False,indent=2))
 
