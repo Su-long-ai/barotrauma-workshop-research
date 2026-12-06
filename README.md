@@ -1,30 +1,33 @@
-# Barotrauma Workshop Research
+﻿# Barotrauma Workshop Research
 
-A small, evidence-backed supplemental research pass over the Barotrauma Steam Workshop.
+A bounded research workspace for building our own Barotrauma mod collection for the latest stable release.
+
+## Authoritative candidate universe
+
+All active candidates come only from the union of two Steam Workshop leaderboards:
+
+- Top Rated All Time — top 1000.
+- Total Unique Subscribers — top 1000.
+- Overlap: 512.
+- Final union: 1,488 unique Workshop IDs.
+
+See data/candidate_universe/DUAL_TOP1000_MERGED_1488.csv.
+
+The earlier 5,243-item ecosystem survey is retained only as background research and is not an active candidate source.
 
 ## Scope
 
-- Timebox: one focused workday (about 6–8 hours).
-- Input: the frozen 2026-12-06 survey snapshot.
-- Output: a 30–50 item shortlist, 10–15 meaningful overlap groups, one concise report and one CSV.
-- No additional full-site crawl, mass downloads, scheduler, dashboard or long-term automation.
-
-## Current snapshot
-
-- Game version for the separate compatibility workflow: Barotrauma 1.13.5.
-- Expanded browse sample: 5,626 unique entries (5,243 mods/items and 383 collections).
-- Collection graph: 15,032 membership records, 3,646 unique child IDs, 3,514 resolved and 132 unresolved.
-- The snapshot is a stratified discovery sample, not a random census of the Workshop.
+- Timebox: roughly one focused workday.
+- Game target: latest stable Barotrauma, currently 1.15.34.1.
+- No additional full-site crawl.
+- No mass download of the candidate universe.
+- No scheduler, dashboard or long-term automation project.
 
 ## Repository layout
 
-- data/2026-12-06/: frozen source snapshot and report.
-- scripts/: optional utilities retained from the initial survey.
-- RESEARCH_STATE.md: bounded task, deliverables and stop conditions.
-- CLOUD_RUNBOOK.md: short instructions for continuing without the Windows PC.
+- data/candidate_universe/: authoritative dual-board candidate set.
+- data/2026-12-06/: archived broad ecosystem snapshot; background only.
+- RESEARCH_STATE.md: current task and stop conditions.
+- CLOUD_RUNBOOK.md: cloud/offline continuity notes.
 
-## Important boundary
-
-This shortlist is supplemental research, not the final installed mod list. The separate Barotrauma 1.13.5 candidate-pool process remains authoritative for language screening, historical-version compatibility, functional deduplication and the user's gameplay/performance preferences.
-
-This repository indexes public Workshop metadata; it does not redistribute mod packages. Link to original Workshop items and preserve author attribution.
+This repository indexes public Workshop metadata and does not redistribute mod packages.
