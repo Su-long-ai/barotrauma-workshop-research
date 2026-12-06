@@ -1,0 +1,86 @@
+name: Probe headless round start commands
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - name: Install current dedicated server
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/baroserver "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          ok=0
+          for i in 1 2 3 4; do
+            if /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit; then ok=1; break; fi
+            sleep $((i*4))
+          done
+          test "$ok" = 1
+          cp /tmp/baroserver/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/baroserver/DedicatedServer
+          cp projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml /tmp/baroserver/config_player.xml
+      - name: Feed campaign/start commands
+        run: |
+          set +e
+          cd /tmp/baroserver
+          (
+            sleep 12
+            echo "gameversion"
+            sleep 1
+            echo "gamemode campaign"
+            sleep 2
+            echo "sub Dugong"
+            sleep 2
+            echo "start"
+            sleep 20
+            echo "campaigninfo"
+            sleep 3
+            echo "clientlist"
+            sleep 3
+          ) | timeout 55s ./DedicatedServer > /tmp/round-probe.log 2>&1
+          echo $? > /tmp/round-probe.rc
+          cat /tmp/round-probe.log
+          exit 0
+      - name: Analyze
+        run: |
+          python - <<'PY'
+          import pathlib,re,json,datetime
+          lines=pathlib.Path("/tmp/round-probe.log").read_text(errors="ignore").splitlines()
+          commandish=[x for x in lines if re.search(r"(campaign|round|Dugong|client|game mode|start|1\.15\.34\.1|error|invalid|cannot|can't|not active)",x,re.I)]
+          levelish=[x for x in lines if re.search(r"(Level|loading.*sub|loading.*level|round started|start.*round|campaign save|location|mission)",x,re.I)]
+          out={
+            "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "server_started":any("Server started" in x for x in lines),
+            "rc":int(pathlib.Path("/tmp/round-probe.rc").read_text().strip()),
+            "command_relevant":commandish,
+            "round_level_signals":levelish,
+            "tail":lines[-240:]
+          }
+          dst=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/server_round_probe")
+          dst.mkdir(parents=True,exist_ok=True)
+          (dst/"VANILLA_HEADLESS_ROUND_V1.json").write_text(json.dumps(out,ensure_ascii=False,indent=2))
+          (dst/"TAIL.txt").write_text("\n".join(lines[-320:]))
+          print(json.dumps({k:v for k,v in out.items() if k!="tail"},ensure_ascii=False,indent=2))
+          PY
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/server_round_probe
+          if ! git diff --cached --quiet; then
+            git commit -m "Probe zero-client dedicated-server round start boundary"
+            for i in 1 2 3 4; do
+              git pull --rebase origin latest-unrestricted-cn-2026-12-07 || exit 1
+              if git push origin HEAD:latest-unrestricted-cn-2026-12-07; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
