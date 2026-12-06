@@ -26,6 +26,7 @@ explicit_titles={
 "3804378948":"MemorySteward",
 "3211134748":"东方潜渊行动组测试4.3",
 "3659141035":"AVP-Aliens CN patch",
+"3606054332":"Vanilla_Components_Expanded",
 }
 explicit={
 "2559634234":("FOUNDATION","DEFAULT"),
@@ -75,6 +76,7 @@ explicit={
 "3622045010":("RP_QOL","OPTIONAL"),
 "2810462005":("WORLD_PIRATES","OPTIONAL"),
 "2510534927":("THEME_AVP","OPTIONAL"),
+"3606054332":("PROFILE_MEDICAL_REVIEW","WITH_ROOT"),
 }
 
 # Selected language/support packages are included only when their root is in the collection.
