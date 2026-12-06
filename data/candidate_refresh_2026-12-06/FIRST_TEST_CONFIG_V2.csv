@@ -1,0 +1,21 @@
+Phase,Role,WorkshopId,Title,Activation,Status,Purpose,Notes
+A_FOUNDATION,FRAMEWORK,2559634234,LuaCsForBarotrauma,WORKSHOP_ENABLE,REQUIRED,Current Lua/C# framework,Companion Update plugin version; separate Cs For Barotrauma item is not required
+A_FOUNDATION,PERFORMANCE,3621263586,Shadow Culling,WORKSHOP_ENABLE,TEST_MAIN,Runtime render/draw-call optimization,Author has migrated it to the built-in plugin system; no longer hard-depends on LuaCs
+A_FOUNDATION,PERFORMANCE,3623124595,Enhanced Loading,WORKSHOP_ENABLE,TEST_MAIN,Client-side loading/level-generation optimization,Use current LuaCs for its C# support; old Cs For Barotrauma Required metadata is stale
+A_FOUNDATION,QOL,3471496395,ConditionBarsForInteractionLabels,WORKSHOP_ENABLE,TEST_MAIN,Low-text condition/plant bars,Requires client-side Lua/C# through current LuaCs
+A_FOUNDATION,QOL,2811300302,BetterFabricatorUI,WORKSHOP_ENABLE,TEST_MAIN,Chinese-friendly fabricator filtering and pinyin search,No hard dependency declared
+A_FOUNDATION,QOL,3447054878,toomanybaro,WORKSHOP_ENABLE,TEST_MAIN,Client-side recipe/usage browser,Chinese supported; requires LuaCs
+A_FOUNDATION,QOL,3701257910,Simple Scannable Plants,WORKSHOP_ENABLE,TEST_MAIN,Tiny no-Lua no-override scanner QOL,No hard dependency
+A_FOUNDATION,QOL,3574799606,More Orders,WORKSHOP_ENABLE,TEST_MAIN_TEXT_CHECK,Single-player-focused crew order expansion,Use current LuaCs for C# support; do not add pool-external old Cs For Barotrauma
+B_ARSENAL,ARSENAL,2995424153,EK Armory Remastered（EK Armory重製版）,WORKSHOP_ENABLE,TEST_MAIN,Current EK Remastered armory,Built-in Simplified/Traditional Chinese
+B_ARSENAL,ARSENAL,3000949045,EK Gunnery Remastered（EK Gunnery 重製版）,WORKSHOP_ENABLE,TEST_MAIN,Current EK Remastered gunnery,Built-in Simplified/Traditional Chinese
+B_ARSENAL,ARSENAL,3012187347,EK Dockyard Remastered（EK Dockyard 重製版）,WORKSHOP_ENABLE,TEST_MAIN,Current EK Remastered dockyard,Keep above any future ore-overriding mod if needed
+B_ARSENAL,ARSENAL,3008781099,EK Utilities Remastered（EK Utilities 重製版）,WORKSHOP_ENABLE,TEST_MAIN,Current EK Remastered utilities,Must be above Barotraumatic
+B_ARSENAL,ARSENAL,2764968387,Enhanced Armaments,WORKSHOP_ENABLE,TEST_MAIN_TRANSLATION_CHECK,Large firearms/armor/chemical/radiological system,Do not use stale standalone CN patch
+B_ARSENAL,FIX,3728965716,Bullet Collision Fix,WORKSHOP_ENABLE,TEST_MAIN,CCD support fix recommended for Enhanced Armaments,Requires LuaCs
+B_ARSENAL,TRANSLATION_SOURCE,2861028841,老虎脱粒机汉化组整合包 source,EXACT_DOWNLOAD_LOCAL_MIRROR,REQUIRED_TRANSLATION_SOURCE,Fresh EA translation source,Do not normal-subscribe; mirror exact-downloaded package into LocalMods and enable local copy at bottom
+C_WORLD_1,WORLD_TRANSLATION,3073925793,Barotraumatic汉化,WORKSHOP_ENABLE,REQUIRED_TRANSLATION_TEST,Current in-pool Barotraumatic translation,Place above Barotraumatic
+C_WORLD_1,WORLD,2518816103,Barotraumatic,WORKSHOP_ENABLE,TEST_MAIN,Creature/event/biome layer,Main updated Dec 6; check newest untranslated strings
+C_WORLD_2,WORLD,2852411866,T.S.M MISSIONS - 问君此去几时还,WORKSHOP_ENABLE,TEST_MAIN,Mission/faction/creature/gear expansion,Simplified Chinese built in; requires LuaCs
+C_WORLD_3,WORLD,3279470465,Baroverhaul,WORKSHOP_ENABLE,TEST_MAIN,Progression/talent/content layer,Simplified Chinese built in; use current branch not Classic
+C_WORLD_4,WORLD,3218219821,Artifacts and Ruins Enhanced,WORKSHOP_ENABLE,TEST_MAIN_COMPAT_CHECK,Artifact/ruin research layer,Simplified/Traditional Chinese; add last for attribution
