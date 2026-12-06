@@ -1,0 +1,71 @@
+name: Probe Barotrauma dedicated server runtime
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - name: Install SteamCMD
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/baroserver
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+      - name: Install dedicated server
+        run: |
+          set -euxo pipefail
+          /tmp/steamcmd/steamcmd.sh             +force_install_dir /tmp/baroserver             +login anonymous             +app_update 1026340 validate             +quit 2>&1 | tee /tmp/server-install.log
+      - name: Prepare Linux runtime
+        run: |
+          set -euxo pipefail
+          mkdir -p "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma"
+          mkdir -p "$HOME/.steam/sdk64"
+          if [ -f /tmp/baroserver/linux64/steamclient.so ]; then
+            cp /tmp/baroserver/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          elif [ -f /tmp/steamcmd/linux64/steamclient.so ]; then
+            cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          fi
+          chmod +x /tmp/baroserver/DedicatedServer* || true
+          echo "=== server files ==="
+          find /tmp/baroserver -maxdepth 2 -type f | sort | head -200
+      - name: Run vanilla server briefly
+        run: |
+          set +e
+          cd /tmp/baroserver
+          # Keep stdin open; terminate after enough time for content loading and network init.
+          tail -f /dev/null | timeout 45s ./DedicatedServer 2>&1 | tee /tmp/server-runtime.log
+          RC=${PIPESTATUS[1]}
+          echo "RUNTIME_RC=$RC" | tee /tmp/server-rc.txt
+          exit 0
+      - name: Preserve probe evidence
+        if: always()
+        run: |
+          mkdir -p projects/latest_unrestricted_cn_2026-12-07/server_probe_v1
+          cp /tmp/server-install.log projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/INSTALL.log || true
+          cp /tmp/server-runtime.log projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/RUNTIME.log || true
+          cp /tmp/server-rc.txt projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/RC.txt || true
+          find /tmp/baroserver -maxdepth 2 -type f | sed 's#^/tmp/baroserver/##' | sort > projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/SERVER_FILES.txt || true
+          if [ -f /tmp/baroserver/config_player.xml ]; then
+            cp /tmp/baroserver/config_player.xml projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml
+          fi
+          if [ -f /tmp/baroserver/serversettings.xml ]; then
+            cp /tmp/baroserver/serversettings.xml projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_SERVERSETTINGS.xml
+          fi
+      - name: Commit probe evidence
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/server_probe_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Probe current Barotrauma dedicated server runtime"
+            git pull --rebase origin latest-unrestricted-cn-2026-12-07
+            git push origin HEAD:latest-unrestricted-cn-2026-12-07
+          fi
