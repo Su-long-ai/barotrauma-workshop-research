@@ -1,0 +1,43 @@
+name: Build safe current Kubek translation overlay
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          mkdir -p /tmp/steamcmd
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          cat > /tmp/koverlay.txt <<'EOF'
+          @ShutdownOnFailedCommand 0
+          force_install_dir /tmp/steamlib
+          login anonymous
+          workshop_download_item 602960 3822006749 validate
+          workshop_download_item 602960 3847136078 validate
+          quit
+          EOF
+          mkdir -p /tmp/steamlib
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/koverlay.txt
+      - run: python scripts/build_kubek_current_overlay.py /tmp/steamlib
+      - run: |
+          rm -rf projects/latest_unrestricted_cn_2026-12-07/kubek_current_overlay/generated
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/kubek_current_overlay/KUBEK_CURRENT_OVERLAY_BUILD_V1.json
+          git add projects/latest_unrestricted_cn_2026-12-07/kubek_current_overlay/KUBEK_CURRENT_OVERLAY_STRING_MAP_V1.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Build safe current-source Kubek translation overlay map"
+            git pull --rebase origin latest-unrestricted-cn-2026-12-07
+            git push origin HEAD:latest-unrestricted-cn-2026-12-07
+          fi
