@@ -1,0 +1,32 @@
+name: Unrestricted Barotrauma triage
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/triage_unrestricted_day.py
+      - name: Commit triage outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/triage
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Triage unrestricted Workshop candidates"
+            git push origin HEAD:latest-unrestricted-cn-2026-12-07
+          fi
