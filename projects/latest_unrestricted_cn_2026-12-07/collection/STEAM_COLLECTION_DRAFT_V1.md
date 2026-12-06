@@ -4,7 +4,7 @@
 
 **Collection philosophy:** one curated Steam collection, with a small neutral default enable profile plus optional weapon/medical/AI/sonar/visual/theme/submarine routes. Being in the collection does not mean it must be enabled simultaneously.
 
-Live validation: **135/135 Workshop IDs valid**, no duplicate IDs.
+Live validation: **142/142 Workshop IDs valid**, no duplicate IDs.
 
 ## Use
 
@@ -38,6 +38,7 @@ Live validation: **135/135 Workshop IDs valid**, no duplicate IDs.
 - **Neurotrauma C# Addons 汉化（简中）** — 3850130219 — MEDICAL_NTCS
 - **Baroverhaul SimplifiedChinese Localization** — 3272104490 — OVERHAUL_BAROVERHAUL
 - **Tactical Sonar 简体中文补丁** — 3816533832 — SONAR_TACTICAL
+- **AVP-Aliens CN patch** — 3659141035 — THEME_AVP
 - **Enhanced Armaments完全汉化** — 3736991687 — WEAPON_A
 - **Barotraumatic汉化** — 3073925793 — WORLD
 
@@ -54,6 +55,9 @@ Live validation: **135/135 Workshop IDs valid**, no duplicate IDs.
 
 ### CLIENT_UI
 - BetterHealthUI (Rework) — 3231293294
+
+### CREATURE_ASTROBIOLOGY
+- Astrobiology — 3745737955
 
 ### CREATURE_CONTENT_REVIEW
 - AutoRecycleLoot(自动回收战利品) — 3819670743
@@ -102,6 +106,9 @@ Live validation: **135/135 Workshop IDs valid**, no duplicate IDs.
 ### PROFILE_JOBS_TALENTS
 - LeCrazyy's Talent Rework — 3447049360
 - 深渊机甲：机师 — 3834196212
+
+### PROFILE_MAJOR_CN
+- [LK]THE MOD — 3595081653
 
 ### PROFILE_MAJOR_REVIEW
 - [EA-HI]Animated Barotrauma Lite — 2850994195
@@ -161,6 +168,12 @@ Live validation: **135/135 Workshop IDs valid**, no duplicate IDs.
 - Wardrobe — 3737903001
 - 很怪的二次元物品strange anime items — 3052093612
 
+### QOL_PROGRESSION
+- Better XP Rates — 2652506080
+
+### RP_QOL
+- JanitorPlus — 3622045010
+
 ### SONAR_REAL
 - Real Sonar (Community Update) — 3846673823
 
@@ -174,6 +187,9 @@ Live validation: **135/135 Workshop IDs valid**, no duplicate IDs.
 - Not Dead Yet — 3816030968
 - No Friendly Fire SIG — 3479693949
 - 木卫二深海少女 — 3837569889
+
+### THEME_AVP
+- AVP-Aliens — 2510534927
 
 ### THEME_TOUHOU
 - Touhou Deep Sea Operation Team — 2941124988
@@ -211,6 +227,9 @@ Live validation: **135/135 Workshop IDs valid**, no duplicate IDs.
 
 ### WORLD_NO_DLC
 - DynamicEuropa — 2532991202 — **No-DLC alternate**
+
+### WORLD_PIRATES
+- Sellable Pirates — 2810462005
 
 ### WORLD_WRECKS
 - New Wrecks For Barotrauma (With sellable wrecks) — 2184257427
