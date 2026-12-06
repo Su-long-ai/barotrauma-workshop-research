@@ -1,0 +1,32 @@
+name: Unrestricted Barotrauma enrich review queue
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  enrich:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/enrich_root_review.py
+      - name: Commit enrichment outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/enriched
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Enrich unrestricted root review queue"
+            git push origin HEAD:latest-unrestricted-cn-2026-12-07
+          fi
