@@ -58,25 +58,31 @@ Not used as default:
 - whole-game Chinese override 2965506707 (last updated 2025-06-05);
 - broad Tiger translation aggregate 2861028841 as a selective dependency, because its Steam required-item closure pulls many unrelated gameplay mods.
 
-False-negative rescue audit recovered:
+False-negative rescue audits recovered:
 - JobsExtended: built-in CN.
 - Vanilla Weapons Overhaul (Draconis): built-in Chinese translation.
 - New Wrecks For Barotrauma: current, low text burden.
 - Touhou Deep Sea Operation Team: current large Chinese-community route + its four required dependencies.
+- [LK]THE MOD: current Chinese-community major-content route.
+- Better XP Rates: current, low player-visible text burden.
+- Astrobiology: current creature/ecology route with low language burden.
+- JanitorPlus: current lightweight RP/QOL route.
+- Sellable Pirates: current low-text wreck/pirate economy extension.
+- AVP-Aliens: current root + exact CN patch 3659141035, kept as an optional theme route with text-delta review.
 
 ## Collection V1
 
 Curated Steam subscription collection:
-- **135 total Workshop items**.
-- 128 roots/support items.
-- 7 language-support items.
+- **142 total Workshop items**.
+- 134 roots/support items.
+- 8 language-support items.
 - 14 default/default-test roots.
-- 109 optional items.
+- 115 optional items.
 - 1 technically-current AI item held as WATCH_CN.
-- 14 high-value unresolved-Chinese items remain outside the collection/watchlist.
+- 8 high-value unresolved-Chinese items remain outside the collection/watchlist.
 
 Live Steam API validation:
-- **135 requested / 135 returned / 135 valid**.
+- **142 requested / 142 returned / 142 valid**.
 - **0 invalid/missing IDs**.
 - **0 duplicate IDs**.
 - Only two harmless live-title changes were detected; IDs are stable.
@@ -141,6 +147,7 @@ Defined and preserved:
 See:
 - decisions/AI_ROUTES_V1.md
 - decisions/FALSE_NEGATIVE_RESCUE_V1.md
+- decisions/FALSE_NEGATIVE_RESCUE_V2.md
 
 ## Runtime / install plan
 
