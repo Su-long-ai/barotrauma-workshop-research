@@ -44,6 +44,15 @@ def lang_kind(root):
 mods={}
 identifier_occ=collections.defaultdict(list)
 
+# Only treat identifier= on actual prefab/definition elements as collision candidates.
+# Reference elements such as RequiredSkill/RequiredItem also use identifier= and are not definitions.
+DEFINITION_TAGS={
+ "item","affliction","afflictionprefab","character","characterprefab","humanprefab",
+ "mission","missionprefab","eventprefab","eventset","job","talent","talenttree",
+ "faction","locationtype","structure","itemassembly","levelobjectprefab","upgradeprefab",
+ "wreck","beaconstation","outpostmodule","npcset","mapcreature"
+}
+
 for wid in IDS:
     moddir=rootdir/wid
     rec={
@@ -92,9 +101,11 @@ for wid in IDS:
         if not tree:continue
         rr=tree.getroot(); lk=lang_kind(rr)
         ids=[]
-        for el in rr.iter():
-            ident=el.attrib.get("identifier")
-            if ident:ids.append(ident)
+        # Barotrauma localization commonly uses the XML element tag itself as the key
+        # (for example entityname.foo), not an identifier attribute.
+        for el in list(rr):
+            key=el.attrib.get("identifier") or norm_tag(el.tag)
+            if key:ids.append(key)
         d=rec["languages"][lk]
         d["files"]+=1;d["entries"]+=len(ids);d["identifiers"].extend(ids)
 
@@ -112,7 +123,7 @@ for wid in IDS:
             ident=el.attrib.get("identifier")
             ov=str(el.attrib.get("override","")).lower() in ("true","1","yes") or tag.lower()=="override"
             if ov:rec["override_count"]+=1
-            if ident:
+            if ident and tag.lower() in DEFINITION_TAGS:
                 rec["identifier_count"]+=1
                 identifier_occ[ident].append({
                   "workshop_id":wid,"title":rec["title"],"file":rel,"tag":tag,"override":ov,
@@ -160,17 +171,27 @@ def lang_ids(wid,preferred):
 coverage={}
 for name,p in PAIRINGS.items():
     root_ids,root_lang=lang_ids(p["root"],["en"])
+    builtin_ids,builtin_lang=lang_ids(p["root"],["zh-Hans","zh"])
     patch_ids,patch_lang=lang_ids(p["patch"],["zh-Hans","zh"])
     inter=root_ids & patch_ids
     missing=sorted(root_ids-patch_ids)
     extra=sorted(patch_ids-root_ids)
+    binter=root_ids & builtin_ids
+    bmissing=sorted(root_ids-builtin_ids)
     coverage[name]={
-      "root_id":p["root"],"patch_id":p["patch"],"root_language":root_lang,"patch_language":patch_lang,
-      "root_text_identifiers":len(root_ids),"patch_text_identifiers":len(patch_ids),
-      "covered_root_identifiers":len(inter),
-      "coverage_ratio":round(len(inter)/len(root_ids),6) if root_ids else None,
-      "missing_root_identifiers_count":len(missing),"missing_root_identifiers":missing[:1000],
-      "extra_patch_identifiers_count":len(extra),"extra_patch_identifiers":extra[:1000],
+      "root_id":p["root"],"patch_id":p["patch"],"root_language":root_lang,
+      "builtin_zh_language":builtin_lang,"patch_language":patch_lang,
+      "root_text_keys":len(root_ids),
+      "root_builtin_zh_keys":len(builtin_ids),
+      "root_builtin_zh_covered_keys":len(binter),
+      "root_builtin_zh_coverage_ratio":round(len(binter)/len(root_ids),6) if root_ids else None,
+      "root_builtin_zh_missing_count":len(bmissing),
+      "root_builtin_zh_missing":bmissing[:1000],
+      "patch_text_keys":len(patch_ids),
+      "patch_covered_root_keys":len(inter),
+      "patch_coverage_ratio":round(len(inter)/len(root_ids),6) if root_ids else None,
+      "patch_missing_root_keys_count":len(missing),"patch_missing_root_keys":missing[:1000],
+      "patch_extra_keys_count":len(extra),"patch_extra_keys":extra[:1000],
     }
 
 # Mod summary table.
