@@ -143,7 +143,8 @@ jobs:
           dst.mkdir(parents=True,exist_ok=True)
           material_patterns=[
             r"unhandled exception",r"fatal error",r"failed to load content",r"could not load content",
-            r"duplicate identifier",r"assembly compilation failed",r"plugin failed",
+            r"duplicate identifier",r"assembly compilation failed",r"Compilation failed for assembly",
+            r"\berror\s+CS\d{4}\b",r"Package Error:",r"plugin failed",
             r"MoonSharp\.Interpreter\.NetRuntimeException",r"DirectoryNotFoundException"
           ]
           result={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profiles":{}}
