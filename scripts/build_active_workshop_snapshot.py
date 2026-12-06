@@ -69,7 +69,9 @@ def main():
     repo=pathlib.Path(args.repo_root)
     base=repo/"projects"/"latest_unrestricted_cn_2026-12-07"
     steamroot=pathlib.Path(args.steamlib)/"steamapps"/"workshop"/"content"/APPID
-    index=json.loads((base/"profiles"/"ACTIVE_PROFILE_INDEX_V3.json").read_text(encoding="utf-8"))
+    idx_v4=base/"profiles"/"ACTIVE_PROFILE_INDEX_V4.json"
+    idx_path=idx_v4 if idx_v4.exists() else base/"profiles"/"ACTIVE_PROFILE_INDEX_V3.json"
+    index=json.loads(idx_path.read_text(encoding="utf-8"))
     profiles={}; ids=[]
     for rec in index["profiles"]:
         root=ET.parse(base/rec["Profile"]).getroot()
