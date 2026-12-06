@@ -1,0 +1,33 @@
+name: Validate selective Windows Workshop sync
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+      - name: Dry-run every active profile against empty Workshop cache
+        shell: pwsh
+        run: |
+          $game=Join-Path $env:RUNNER_TEMP "steam\steamapps\common\Barotrauma"
+          New-Item -ItemType Directory -Force -Path $game | Out-Null
+          $keys=@(
+            "NEUTRAL","BETTER_HEALTH_UI","KUBEK","TACTICAL_SONAR","BAROTRAUMA_3D",
+            "REAL_SONAR","NTCS_ISOLATED","EK_REMASTERED","VWO_ISOLATED",
+            "BAROVERHAUL_ISOLATED","COL_ISOLATED"
+          )
+          $index=Get-Content -Raw -Encoding UTF8 "projects\latest_unrestricted_cn_2026-12-07\profiles\ACTIVE_PROFILE_INDEX_V3.json" | ConvertFrom-Json
+          foreach($k in $keys){
+            $json=& ./scripts/sync_profile_workshop_windows.ps1 -ProfileKey $k -BarotraumaDir $game -DryRun
+            $r=($json -join [Environment]::NewLine) | ConvertFrom-Json
+            $expected=[int](($index.profiles | Where-Object {$_.Key -eq $k}).WorkshopCount)
+            if($r.workshopCount -ne $expected){throw "$k workshop count mismatch"}
+            if($r.missingBefore.Count -ne $expected){throw "$k empty-cache missing count mismatch"}
+            if($r.downloaded.Count -ne 0){throw "$k dry-run downloaded unexpectedly"}
+            Write-Host "$k OK: $expected items"
+          }
