@@ -41,8 +41,11 @@ jobs:
           import pathlib
           root=pathlib.Path("/tmp/steamlib/steamapps/workshop/content/602960")
           ids=[x.strip() for x in pathlib.Path("/tmp/collection_ids.txt").read_text().splitlines() if x.strip()]
-          missing=[x for x in ids if not (root/x/"filelist.xml").exists()]
-          print("missing filelists:",len(missing),missing)
+          def has_filelist(wid):
+              d=root/wid
+              return d.exists() and any(p.is_file() and p.name.lower()=="filelist.xml" for p in d.rglob("*"))
+          missing=[x for x in ids if not has_filelist(x)]
+          print("missing recursive filelists:",len(missing),missing)
           if not missing:
               pathlib.Path("/tmp/missing.txt").write_text("")
           else:
