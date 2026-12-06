@@ -1,0 +1,2555 @@
+{
+  "generated_utc": "2026-12-06T18:40:40.925652+00:00",
+  "root_id": "3822006749",
+  "translation_source_id": "3847136078",
+  "modules": [
+    {
+      "original_module": "SBAI.Client.configGui",
+      "translated_module": "KubekZh.configGui",
+      "root_path": "Lua/SBAI/Client/configGui.lua",
+      "translation_path": "Lua/KubekZh/configGui.lua",
+      "status": "generated",
+      "aligned_lines": 152,
+      "replacement_count": 161,
+      "replacements": [
+        {
+          "english": "General",
+          "chinese": "AI 管理",
+          "root_line": 61,
+          "translation_line": 49
+        },
+        {
+          "english": "Start here. Presets, how much CPU KAIO uses, the text under crew names, and where the crew start a round. Hover over any setting for help. Turn on Advanced settings at the top to see the fine-tuning numbers.",
+          "chinese": "空闲工作、恐惧与求援，以及船员是否自主行动。下面的开关要按「保存」才写入，重新读取存档后才可靠生效。",
+          "root_line": 61,
+          "translation_line": 49
+        },
+        {
+          "english": "Crew",
+          "chinese": "战斗",
+          "root_line": 62,
+          "translation_line": 52
+        },
+        {
+          "english": "Auto, mood, loadout, turret post and fights for each bot. Saved for each person in this campaign. The presets leave them alone.",
+          "chinese": "每个人的胆量、友军误伤、撤退、逮捕，以及炮塔预转。",
+          "root_line": 62,
+          "translation_line": 52
+        },
+        {
+          "english": "Auto jobs",
+          "chinese": "救援",
+          "root_line": 63,
+          "translation_line": 54
+        },
+        {
+          "english": "The main switch for KAIO's auto jobs: bots on Auto take leaks, fires, rescues, repairs and turrets by themselves. Turn on Advanced settings to tune how they pick jobs. Turret settings are on the Weapons and turrets page. Falling back when hurt is on the Combat page.",
+          "chinese": "心肺复苏、不会自行痊愈的清醒伤员，以及何时去拿压力服。",
+          "root_line": 63,
+          "translation_line": 54
+        },
+        {
+          "english": "Radio",
+          "chinese": "补给",
+          "root_line": 64,
+          "translation_line": 55
+        },
+        {
+          "english": "How much the crew talk, KAIO's radio reports, flood calls and the empty battery cell call. Flood reports cover KAIO's calls only.",
+          "chinese": "空闲时补充物资，以及把散落的电池和氧气罐放进充电器。",
+          "root_line": 64,
+          "translation_line": 55
+        },
+        {
+          "english": "Cleaning",
+          "chinese": "清理",
+          "root_line": 72,
+          "translation_line": 56
+        },
+        {
+          "english": "Better Clean Up Items and Deconstruct Items orders, on your own sub only. Each switch below turns one part off. Cleaning up pet droppings is on the Pets page.",
+          "chinese": "空弹药箱和买来的箱子默认会被拆解。想留着就关掉对应开关。",
+          "root_line": 72,
+          "translation_line": 56
+        },
+        {
+          "english": "Mining",
+          "chinese": "无线电",
+          "root_line": 73,
+          "translation_line": 57
+        },
+        {
+          "english": "Followers with a fueled plasma cutter help you dig ore. They keep your Follow order and bring the ore aboard. Ore Run is KAIO's own mining order on the command wheel: the bots you send swim out, bring ore and plants aboard, and put borrowed gear back.",
+          "chinese": "进水通报、火灾、威胁，以及原版的闲聊是否静音。进水报告可以单独关闭。",
+          "root_line": 73,
+          "translation_line": 57
+        },
+        {
+          "english": "Idle time",
+          "chinese": "空闲时间",
+          "root_line": 74,
+          "translation_line": 58
+        },
+        {
+          "english": "What bots do with nothing to do: sit, lie down, rest when hurt, and use idle talents. None of it pulls a bot off your order or a fight.",
+          "chinese": "空闲的船员会坐下、休息或使用天赋。他们不会电晕任何人，也不会因此退出战斗。",
+          "root_line": 74,
+          "translation_line": 58
+        },
+        {
+          "english": "Pets",
+          "chinese": "宠物",
+          "root_line": 75,
+          "translation_line": 59
+        },
+        {
+          "english": "Pets eat food they carry, idle bots play with unhappy pets, and bots clean up pet droppings.",
+          "chinese": "宠物会进食、玩耍，也会清理产物。不影响船员战斗。",
+          "root_line": 75,
+          "translation_line": 59
+        },
+        {
+          "english": "Movement",
+          "chinese": "移动",
+          "root_line": 76,
+          "translation_line": 60
+        },
+        {
+          "english": "Help for stuck bots. A walk to a repair, a leak or a rescue that stops gets a fresh path, and your order stays.",
+          "chinese": "机器人卡住不动时推它一把并记一行日志，包括卡在梯子上的情况。",
+          "root_line": 76,
+          "translation_line": 60
+        },
+        {
+          "english": "How auto bots pick jobs",
+          "chinese": "自动任务",
+          "root_line": 84,
+          "translation_line": 67
+        },
+        {
+          "english": "Fear and backup",
+          "chinese": "恐惧与求援",
+          "root_line": 86,
+          "translation_line": 68
+        },
+        {
+          "english": "KAIO auto jobs",
+          "chinese": "自动开关",
+          "root_line": 87,
+          "translation_line": 69
+        },
+        {
+          "english": "Guns the crew carry",
+          "chinese": "武器与弹药",
+          "root_line": 88,
+          "translation_line": 70
+        },
+        {
+          "english": "Dock report: low supplies",
+          "chinese": "停靠补给",
+          "root_line": 89,
+          "translation_line": 71
+        },
+        {
+          "english": "Armor and taking suits off",
+          "chinese": "护甲与潜水服",
+          "root_line": 91,
+          "translation_line": 72
+        },
+        {
+          "english": "Tools each bot keeps",
+          "chinese": "工具包",
+          "root_line": 92,
+          "translation_line": 73
+        },
+        {
+          "english": "Put clothes back on",
+          "chinese": "掉落的装备",
+          "root_line": 93,
+          "translation_line": 74
+        },
+        {
+          "english": "Repair jobs",
+          "chinese": "维修工作",
+          "root_line": 94,
+          "translation_line": 75
+        },
+        {
+          "english": "Critical repairs",
+          "chinese": "关键维修",
+          "root_line": 95,
+          "translation_line": 76
+        },
+        {
+          "english": "Wet repairs",
+          "chinese": "涉水维修",
+          "root_line": 96,
+          "translation_line": 77
+        },
+        {
+          "english": "Reactor",
+          "chinese": "反应堆",
+          "root_line": 97,
+          "translation_line": 78
+        },
+        {
+          "english": "CPR and injuries",
+          "chinese": "心肺复苏",
+          "root_line": 98,
+          "translation_line": 79
+        },
+        {
+          "english": "Arrests and stun weapons",
+          "chinese": "逮捕与电击武器",
+          "root_line": 101,
+          "translation_line": 80
+        },
+        {
+          "english": "Turret spin-up",
+          "chinese": "炮塔预转",
+          "root_line": 102,
+          "translation_line": 81
+        },
+        {
+          "english": "Diving suits on in danger",
+          "chinese": "压力服",
+          "root_line": 103,
+          "translation_line": 82
+        },
+        {
+          "english": "In their pockets",
+          "chinese": "补充背包",
+          "root_line": 104,
+          "translation_line": 83
+        },
+        {
+          "english": "In chargers",
+          "chinese": "充电器",
+          "root_line": 105,
+          "translation_line": 84
+        },
+        {
+          "english": "Radio reports",
+          "chinese": "无线电通报",
+          "root_line": 106,
+          "translation_line": 85
+        },
+        {
+          "english": "Mute the game's bot small talk",
+          "chinese": "机器人静音",
+          "root_line": 107,
+          "translation_line": 86
+        },
+        {
+          "english": "Beds and chairs",
+          "chinese": "床与座椅",
+          "root_line": 110,
+          "translation_line": 87
+        },
+        {
+          "english": "Talents",
+          "chinese": "天赋",
+          "root_line": 111,
+          "translation_line": 88
+        },
+        {
+          "english": "Stuck bots",
+          "chinese": "卡住的机器人",
+          "root_line": 112,
+          "translation_line": 89
+        },
+        {
+          "english": "Ladders and doors",
+          "chinese": "梯子",
+          "root_line": 113,
+          "translation_line": 90
+        },
+        {
+          "english": "Performance",
+          "chinese": "性能",
+          "root_line": 114,
+          "translation_line": 91
+        },
+        {
+          "english": "Extra log detail",
+          "chinese": "日志文件",
+          "root_line": 117,
+          "translation_line": 92
+        },
+        {
+          "english": "Other AI mods",
+          "chinese": "其他 AI 模组",
+          "root_line": 118,
+          "translation_line": 93
+        },
+        {
+          "english": "Bots and bot-manned turrets hold fire while a crewmate or pet is in the line of fire, and a blocked bot moves to a clear spot. This switch also runs each bot's fight mood (Crew page), falling back when hurt, and staying aboard when the enemy is outside. Off: all of that works the normal game's way.",
+          "chinese": "队友或宠物挡在中间时，机器人和机器人操作的炮塔会停火。",
+          "root_line": 403,
+          "translation_line": 104
+        },
+        {
+          "english": "Bots put body armor and helmets back on after a diving suit or mask comes off, also after a trip outside. They set them aside while suited, and wait while they have your order. Off: the game often leaves that armor off.",
+          "chinese": "建议开启。为穿潜水服而脱下的护甲会先放好，脱掉潜水服后再取回穿上，出舱回来也一样。",
+          "root_line": 404,
+          "translation_line": 105
+        },
+        {
+          "english": "On: bots arrest only people already cuffed this round, such as an escaped prisoner. That means cuffed aboard your sub at round start, or by your crew since. Anyone else gets a normal fight. Off: any hostile human can be arrested.",
+          "chinese": "只逮捕、先电晕或铐住逃跑的囚犯。其他敌人按正常战斗处理。",
+          "root_line": 405,
+          "translation_line": 106
+        },
+        {
+          "english": "On: your bots never start a fight with a cuffed human and never hit one, and a fight stops once its target is cuffed or fully paralyzed, so prisoners stay alive. Someone who is down and not cuffed yet is left alone until they get up, except with a stun weapon. Bots also never shoot through a cuffed prisoner. This works with Hold fire for allies on or off. Uncuffed, they are a normal target again. Off: the game's own rules decide. Recommended: on.",
+          "chinese": "不会继续殴打已经被铐住的人。",
+          "root_line": 406,
+          "translation_line": 107
+        },
+        {
+          "english": "Radio reports for fires, threats, low supplies, and floods. Flood calls have their own switch.",
+          "chinese": "火灾、威胁、物资短缺和进水的无线电通报。进水通报有单独的开关。",
+          "root_line": 407,
+          "translation_line": 108
+        },
+        {
+          "english": "On: KAIO's bots call out real floods on the radio. A ballast the pumps fill on purpose, and a wet room with no hole, stay quiet. Turn this off to stop KAIO's flood calls. Vanilla crew still report hull breaches.",
+          "chinese": "只通报真正的进水。水泵故意注水的压载舱或舱底不会出声，没有破口的潮湿舱室也一样。关掉它只会停止进水通报，其他报告不受影响。",
+          "root_line": 408,
+          "translation_line": 109
+        },
+        {
+          "english": "Talkative gap between lines (s)",
+          "chinese": "两条无线电通报之间的静默时间，避免互相盖过。",
+          "root_line": 475,
+          "translation_line": 110
+        },
+        {
+          "english": "Ask before taking a weapon (recommended)",
+          "chinese": "默认开启。开启后机器人拿枪之前会先征求同意。需要同时开启「寻找武器」。",
+          "root_line": 477,
+          "translation_line": 111
+        },
+        {
+          "english": "Look for weapons (recommended)",
+          "chinese": "默认开启。允许机器人在潜艇上寻找合用的武器。开启「拿取前询问」后，机器人拿武器前需要你同意。",
+          "root_line": 478,
+          "translation_line": 112
+        },
+        {
+          "english": "Spare ammo slots per bot",
+          "chinese": "一名机器人最多用几个背包格位放备用弹匣和散装弹药（按它携带的每把枪累计）。同一格位里的多件物品仍算一格。已装进枪里的弹药、弹匣里嵌套的子弹不计入。0 表示不再收集备用弹药。默认 2。物资短缺只通报一次，直到库存或配装变化。停靠缺货提示见本页「停靠补给」一栏。",
+          "root_line": 479,
+          "translation_line": 113
+        },
+        {
+          "english": "Weapon question stays open (s)",
+          "chinese": "一个 y/n 询问会保持打开多久。",
+          "root_line": 480,
+          "translation_line": 114
+        },
+        {
+          "english": "Ammo is low below (stacks)",
+          "chinese": "在商店里，正在使用的某类弹药少于这么多堆时视为缺货。",
+          "root_line": 481,
+          "translation_line": 115
+        },
+        {
+          "english": "Supplies are low below (count)",
+          "chinese": "氧气罐、焊接燃料、绷带和生理盐水少于这个数量时视为短缺。",
+          "root_line": 482,
+          "translation_line": 116
+        },
+        {
+          "english": "Keep a new job at least (s)",
+          "chinese": "机器人接到任务后至少坚持多久，才会被别的工作拉走。",
+          "root_line": 485,
+          "translation_line": 117
+        },
+        {
+          "english": "Operate weapons automatically",
+          "chinese": "船外近距离出现敌人时，一名空闲的安保会去操作能开火的炮塔，其次是舰长。遇到登船敌人、严重进水、火灾、救援、反应堆告急或需要潜水服时他们会离位。宠物、友军和停靠中的友方前哨站不会被攻击。",
+          "root_line": 486,
+          "translation_line": 118
+        },
+        {
+          "english": "Emergency priority (times normal)",
+          "chinese": "紧急权重",
+          "root_line": 489,
+          "translation_line": 188
+        },
+        {
+          "english": "Bots per emergency (count)",
+          "chinese": "同一紧急事件人数",
+          "root_line": 490,
+          "translation_line": 189
+        },
+        {
+          "english": "Idle work kept during danger (%)",
+          "chinese": "危险时空闲工作比例",
+          "root_line": 491,
+          "translation_line": 190
+        },
+        {
+          "english": "Spare oxygen tanks per bot",
+          "chinese": "备用氧气罐",
+          "root_line": 492,
+          "translation_line": 191
+        },
+        {
+          "english": "Spare welding fuel tanks per mechanic",
+          "chinese": "备用焊接燃料",
+          "root_line": 493,
+          "translation_line": 192
+        },
+        {
+          "english": "Seconds between supply checks",
+          "chinese": "补给检查",
+          "root_line": 494,
+          "translation_line": 193
+        },
+        {
+          "english": "Wrench and screwdriver",
+          "chinese": "每人基础工具",
+          "root_line": 495,
+          "translation_line": 194
+        },
+        {
+          "english": "Welding tool for repair crew",
+          "chinese": "焊接工具",
+          "root_line": 496,
+          "translation_line": 195
+        },
+        {
+          "english": "Medical supplies",
+          "chinese": "医疗物资",
+          "root_line": 497,
+          "translation_line": 196
+        },
+        {
+          "english": "Bandage",
+          "chinese": "绷带",
+          "root_line": 499,
+          "translation_line": 197
+        },
+        {
+          "english": "Saline",
+          "chinese": "生理盐水",
+          "root_line": 500,
+          "translation_line": 198
+        },
+        {
+          "english": "Blood pack",
+          "chinese": "血包",
+          "root_line": 501,
+          "translation_line": 199
+        },
+        {
+          "english": "Opium",
+          "chinese": "药用鸦片",
+          "root_line": 502,
+          "translation_line": 200
+        },
+        {
+          "english": "Morphine",
+          "chinese": "吗啡",
+          "root_line": 503,
+          "translation_line": 201
+        },
+        {
+          "english": "Fentanyl",
+          "chinese": "芬太尼",
+          "root_line": 504,
+          "translation_line": 202
+        },
+        {
+          "english": "Deusizine",
+          "chinese": "神效剂",
+          "root_line": 505,
+          "translation_line": 203
+        },
+        {
+          "english": "Naloxone",
+          "chinese": "纳洛酮",
+          "root_line": 506,
+          "translation_line": 204
+        },
+        {
+          "english": "Stabilozine",
+          "chinese": "疗素",
+          "root_line": 507,
+          "translation_line": 205
+        },
+        {
+          "english": "Other medicines (name and count)",
+          "chinese": "另外携带",
+          "root_line": 508,
+          "translation_line": 206
+        },
+        {
+          "english": "Seconds between checks",
+          "chinese": "检查间隔（秒）",
+          "root_line": 510,
+          "translation_line": 207
+        },
+        {
+          "english": "Skill gap before a bot steps back (points)",
+          "chinese": "专精领先",
+          "root_line": 511,
+          "translation_line": 208
+        },
+        {
+          "english": "Repair weight kept when outskilled (%)",
+          "chinese": "非专精折扣",
+          "root_line": 512,
+          "translation_line": 209
+        },
+        {
+          "english": "Critical below condition (%)",
+          "chinese": "关键状况值",
+          "root_line": 513,
+          "translation_line": 210
+        },
+        {
+          "english": "Critical repair weight (times)",
+          "chinese": "关键权重",
+          "root_line": 514,
+          "translation_line": 211
+        },
+        {
+          "english": "Close call at air (%)",
+          "chinese": "缺氧警戒值",
+          "root_line": 515,
+          "translation_line": 212
+        },
+        {
+          "english": "Want backup at health (%)",
+          "chinese": "受伤警戒值",
+          "root_line": 516,
+          "translation_line": 213
+        },
+        {
+          "english": "Backup range (px, 100 px = 1 m)",
+          "chinese": "求援距离",
+          "root_line": 518,
+          "translation_line": 214
+        },
+        {
+          "english": "Close call: heavy suit at water (%)",
+          "chinese": "险情后改穿重型服",
+          "root_line": 519,
+          "translation_line": 215
+        },
+        {
+          "english": "CPR start distance (px)",
+          "chinese": "心肺复苏距离",
+          "root_line": 520,
+          "translation_line": 216
+        },
+        {
+          "english": "Start CPR at patient air (%)",
+          "chinese": "心肺复苏的氧气阈值",
+          "root_line": 521,
+          "translation_line": 217
+        },
+        {
+          "english": "Anyone treats injuries over (% health)",
+          "chinese": "极危险伤势",
+          "root_line": 522,
+          "translation_line": 218
+        },
+        {
+          "english": "Take a suit over a mask at (% water)",
+          "chinese": "进水多少换潜水服",
+          "root_line": 523,
+          "translation_line": 219
+        },
+        {
+          "english": "Suit up at crush depth",
+          "chinese": "压溃深度前穿服",
+          "root_line": 524,
+          "translation_line": 220
+        },
+        {
+          "english": "Quieter turret spin",
+          "chinese": "预转更安静",
+          "root_line": 525,
+          "translation_line": 221
+        },
+        {
+          "english": "Only people cuffed before",
+          "chinese": "只铐此前被铐过的人",
+          "root_line": 526,
+          "translation_line": 222
+        },
+        {
+          "english": "Bot health needed to arrest (%)",
+          "chinese": "最低生命值",
+          "root_line": 527,
+          "translation_line": 223
+        },
+        {
+          "english": "Stun weapons first",
+          "chinese": "优先电击武器",
+          "root_line": 528,
+          "translation_line": 224
+        },
+        {
+          "english": "Cuff downed humans",
+          "chinese": "铐住倒地人类",
+          "root_line": 529,
+          "translation_line": 225
+        },
+        {
+          "english": "Version line at round start",
+          "chinese": "开局写入日志",
+          "root_line": 530,
+          "translation_line": 226
+        },
+        {
+          "english": "Detailed log",
+          "chinese": "详细日志",
+          "root_line": 531,
+          "translation_line": 227
+        },
+        {
+          "english": "Put armor back on",
+          "chinese": "重新穿上护甲",
+          "root_line": 532,
+          "translation_line": 228
+        },
+        {
+          "english": "Remove masks indoors",
+          "chinese": "室内摘下面罩",
+          "root_line": 534,
+          "translation_line": 229
+        },
+        {
+          "english": "Air needed to take gear off (%)",
+          "chinese": "安全氧气值",
+          "root_line": 535,
+          "translation_line": 230
+        },
+        {
+          "english": "Most water to take gear off (%)",
+          "chinese": "安全水位",
+          "root_line": 536,
+          "translation_line": 231
+        },
+        {
+          "english": "Fill empty slots",
+          "chinese": "补满空容器",
+          "root_line": 537,
+          "translation_line": 232
+        },
+        {
+          "english": "Only at friendly outposts",
+          "chinese": "仅限友方前哨站",
+          "root_line": 538,
+          "translation_line": 233
+        },
+        {
+          "english": "Refill below (%)",
+          "chinese": "低于此值补给",
+          "root_line": 539,
+          "translation_line": 234
+        },
+        {
+          "english": "Refill the one in use below (%)",
+          "chinese": "装备中低于此值补给",
+          "root_line": 540,
+          "translation_line": 235
+        },
+        {
+          "english": "Fuel rods kept in the reactor",
+          "chinese": "燃料棒",
+          "root_line": 541,
+          "translation_line": 236
+        },
+        {
+          "english": "Spare fuel rods per engineer",
+          "chinese": "备用燃料棒",
+          "root_line": 542,
+          "translation_line": 237
+        },
+        {
+          "english": "When engineers run the reactor",
+          "chinese": "反应堆行为",
+          "root_line": 543,
+          "translation_line": 238
+        },
+        {
+          "english": "Leave the reactor at or below (%)",
+          "chinese": "低于此状况值放下反应堆",
+          "root_line": 544,
+          "translation_line": 239
+        },
+        {
+          "english": "Go to bed below health (%)",
+          "chinese": "低于此生命值休息",
+          "root_line": 545,
+          "translation_line": 240
+        },
+        {
+          "english": "Use beds",
+          "chinese": "使用床",
+          "root_line": 546,
+          "translation_line": 241
+        },
+        {
+          "english": "Use chairs",
+          "chinese": "使用座椅",
+          "root_line": 547,
+          "translation_line": 242
+        },
+        {
+          "english": "Stay in bed while hurt",
+          "chinese": "受伤时留在床上",
+          "root_line": 548,
+          "translation_line": 243
+        },
+        {
+          "english": "Stop once the buff lands",
+          "chinese": "增益挂上就停",
+          "root_line": 551,
+          "translation_line": 244
+        },
+        {
+          "english": "While idle",
+          "chinese": "空闲时",
+          "root_line": 554,
+          "translation_line": 245
+        },
+        {
+          "english": "While waiting",
+          "chinese": "待命时",
+          "root_line": 555,
+          "translation_line": 246
+        },
+        {
+          "english": "Eat even while guarding",
+          "chinese": "守护时也进食",
+          "root_line": 559,
+          "translation_line": 247
+        },
+        {
+          "english": "Same item only",
+          "chinese": "仅限同一物品",
+          "root_line": 560,
+          "translation_line": 248
+        },
+        {
+          "english": "Keep equal or better quality",
+          "chinese": "保持同等或更好品质",
+          "root_line": 561,
+          "translation_line": 249
+        },
+        {
+          "english": "Seconds stopped before a new path",
+          "chinese": "多久后推动（秒）",
+          "root_line": 562,
+          "translation_line": 251
+        },
+        {
+          "english": "Movement that counts (px)",
+          "chinese": "算作有进展的位移",
+          "root_line": 563,
+          "translation_line": 252
+        },
+        {
+          "english": "Write it to the log",
+          "chinese": "写入日志",
+          "root_line": 564,
+          "translation_line": 253
+        },
+        {
+          "english": "Ladder and door skips before new path",
+          "chinese": "梯子重试次数",
+          "root_line": 565,
+          "translation_line": 254
+        },
+        {
+          "english": "Ballast counts as wet at (% water)",
+          "chinese": "维修舱室水位",
+          "root_line": 566,
+          "translation_line": 255
+        },
+        {
+          "english": "Any room needs gear above (% water)",
+          "chinese": "进水水位",
+          "root_line": 567,
+          "translation_line": 256
+        },
+        {
+          "english": "Scrap empty ammo boxes",
+          "chinese": "拆解空弹药箱",
+          "root_line": 571,
+          "translation_line": 258
+        },
+        {
+          "english": "Extra items per trip (count)",
+          "chinese": "单次检查物品数",
+          "root_line": 572,
+          "translation_line": 259
+        },
+        {
+          "english": "Order for bought crates",
+          "chinese": "买来箱子的指令",
+          "root_line": 573,
+          "translation_line": 260
+        },
+        {
+          "english": "Mostly the game's own way",
+          "chinese": "基本原版",
+          "root_line": 586,
+          "translation_line": 266
+        },
+        {
+          "english": "Fuel only if wired to a controller",
+          "chinese": "有机器人在时才加燃料",
+          "root_line": 587,
+          "translation_line": 267
+        },
+        {
+          "english": "Keep it fueled",
+          "chinese": "保持加满燃料",
+          "root_line": 588,
+          "translation_line": 268
+        },
+        {
+          "english": "Deconstruct the crate",
+          "chinese": "拆解箱子",
+          "root_line": 589,
+          "translation_line": 269
+        },
+        {
+          "english": "An assistant with this talent plays an instrument it carries, or fetches one from the sub. Crewmates within about 6 m get +15 to all skills for 10 seconds. Off: assistants don't use it on their own. Recommended: on.",
+          "chinese": "涉水维修时，算作有进展的位移像素。建议 32。",
+          "root_line": 725,
+          "translation_line": 274
+        },
+        {
+          "english": "The instrument every assistant with Inspiring Tunes plays. It uses one it carries, or fetches one from your sub. If none can be reached, it plays another instrument so the buff still happens, and tries again after a few plays. Any: each plays whatever it carries or finds nearest. An instrument from a removed mod counts as Any. Recommended: Any.",
+          "chinese": "有人在维修时，积水达到多少百分比才算潮湿舱室。这不同于另一页的关键维修水位。建议 10。",
+          "root_line": 726,
+          "translation_line": 275
+        },
+        {
+          "english": "An idle assistant with this talent opens the nearest cabinet on your sub that lacks the bonus, about every 2 minutes. Each opened cabinet keeps the bigger stack size for good. Off: only cabinets it opens for other work get it. Recommended: on.",
+          "chinese": "算作有进展的位移像素，低于它就会推动卡住的机器人。建议 24。",
+          "root_line": 727,
+          "translation_line": 276
+        },
+        {
+          "english": "On: captains with Steady Tune use it. Off: they don't. Recommended: on.",
+          "chinese": "爬梯前进多少才算有进展。这是一个小梯级的距离，不是整舱的像素。建议 0.15。",
+          "root_line": 728,
+          "translation_line": 277
+        },
+        {
+          "english": "A captain with this talent plays a harmonica, fetching one if needed. After 10 seconds, the captain and nearby crewmates get +100% psychosis resistance for 60 seconds. Off: captains don't use it on their own. Recommended: on.",
+          "chinese": "涉水维修多久没有进展就推动。建议 8 秒。",
+          "root_line": 729,
+          "translation_line": 278
+        },
+        {
+          "english": "On: engineers with Melodic Respite use it. Off: they don't. Recommended: on.",
+          "chinese": "一般卡住多久没有进展就推动。建议 8 秒。",
+          "root_line": 730,
+          "translation_line": 279
+        },
+        {
+          "english": "An engineer with this talent plays a guitar, fetching one if needed. After 10 seconds, the engineer and nearby crewmates repair 25% faster for 60 seconds. Off: engineers don't use it on their own. Recommended: on.",
+          "chinese": "状况值低于此值的机器视为关键维修。建议 25。",
+          "root_line": 731,
+          "translation_line": 280
+        },
+        {
+          "english": "On: pets eat food they carry, idle bots cheer up unhappy pets, and pet droppings can be cleaned up. Each part has its own switch. Off: pets act as in the normal game. Recommended: on.",
+          "chinese": "水泵、接线盒或反应堆低于此状况值时会把人从普通工作上拉走。建议 50。",
+          "root_line": 732,
+          "translation_line": 281
+        },
+        {
+          "english": "On: a hungry pet eats food from its own inventory while it idles or follows, checking about every 30 seconds. Off: it only eats food it finds. Recommended: on.",
+          "chinese": "燃料棒状况值低于此值时更换。满功率下从 10% 撑不到一分钟，所以 20 还留出取新棒的时间。建议 20。",
+          "root_line": 733,
+          "translation_line": 282
+        },
+        {
+          "english": "On: a pet guarding its owner still eats food it carries. Off: it waits until it idles or follows again. Recommended: on.",
+          "chinese": "除反应堆里已有的燃料棒外，工程师背包里再放几根备用棒。0 表示关闭。建议 1。",
+          "root_line": 734,
+          "translation_line": 283
+        },
+        {
+          "english": "On: an idle bot plays with the nearest unhappy pet on its own sub until the pet is happy, one bot per pet. Off: bots leave pets alone. Recommended: on.",
+          "chinese": "机器人携带几个备用氧气罐后就不再去找。建议 1。",
+          "root_line": 735,
+          "translation_line": 284
+        },
+        {
+          "english": "On: items pets drop, such as droppings, chitin and mucus, join the Clean Up Items list, so bots put them away. Off: they stay where they fall. Recommended: on.",
+          "chinese": "机器人携带几个备用焊接油箱后就不再去找。建议 1。",
+          "root_line": 736,
+          "translation_line": 285
+        },
+        {
+          "english": "On: a bot walking to a repair, a leak or a rescue that stops moving gets a fresh path, and your order stays. A bot that stands at a repair it never starts, or searches for diving gear without getting anywhere, drops that job. Treatment and CPR are left alone. Off: the game's own pathing only. Recommended: on.",
+          "chinese": "电池状况低于此值时放进充电器。建议 90。",
+          "root_line": 737,
+          "translation_line": 286
+        },
+        {
+          "english": "How long a bot may stand still on its way to a repair, a leak or a rescue before it gets a fresh path, in seconds. Higher gives slow walks more time. Lower resets stuck bots sooner, but can cut a short wait at a door. Recommended: 8.",
+          "chinese": "氧气罐状况低于此值时放进充电器。建议 90。",
+          "root_line": 738,
+          "translation_line": 287
+        },
+        {
+          "english": "How far a bot must move between checks to count as moving, in pixels (100 px is about 1 m). Higher also catches bots that shuffle in place. Recommended: 24.",
+          "chinese": "配装与护甲检查的间隔。建议 60 秒。",
+          "root_line": 739,
+          "translation_line": 288
+        },
+        {
+          "english": "How many times a bot stuck on a ladder or in a door skips ahead before its whole path is planned again. A ladder counts as stuck after about 5 seconds. Higher tries more skips first. Recommended: 2.",
+          "chinese": "扫描地上掉落工具的间隔。建议 30 秒。",
+          "root_line": 740,
+          "translation_line": 289
+        },
+        {
+          "english": "On: a line goes to kubek-ai.log and the console when a stuck bot gets a fresh path, at most once every 20 seconds per bot. Off: only with Detailed log on. Recommended: on.",
+          "chinese": "备用工具检查的间隔。建议 30 秒。",
+          "root_line": 741,
+          "translation_line": 290
+        },
+        {
+          "english": "On: a bot stopped on a ladder for about 5 seconds, or caught in a wall door, skips ahead or gets a fresh path, using the Stuck bots numbers. Off: the game's own ladder and door handling. Recommended: on.",
+          "chinese": "其他药品，写成「名称 数量」，例如：calyxanide 2, antibiotics 1。不需要就留空。",
+          "root_line": 742,
+          "translation_line": 291
+        },
+        {
+          "english": "Turns on the two extra log options below. KAIO always writes its normal notes to kubek-ai.log, in the mod folder and in ModConfigs, and to the console. Recommended: off.",
+          "chinese": "梯子检查的间隔。建议 30 秒。",
+          "root_line": 743,
+          "translation_line": 292
+        },
+        {
+          "english": "On: when a round starts, one line with the KAIO version, and the game version when it can be read, goes to kubek-ai.log and the console. Useful for bug reports. Off: no version line. Recommended: off.",
+          "chinese": "补充背包的间隔。数值越大越省性能。建议 45 秒。",
+          "root_line": 744,
+          "translation_line": 293
+        },
+        {
+          "english": "On: kubek-ai.log also gets a line for many small bot decisions. Turn it on before you record a bug, then off again, because the log fills fast. Off: normal notes only. Recommended: off.",
+          "chinese": "机器人自身生命值至少要有这么多才会去铐人。建议 75。",
+          "root_line": 745,
+          "translation_line": 294
+        },
+        {
+          "english": "On: KAIO checks your enabled mods each round and keeps a crash guard for Animated Arms. Off: no check and no guard, so equipping a gun with Animated Arms can crash the game. Recommended: on.",
+          "chinese": "持有已充电的电击甩棍或电击枪时，任何位置近距离对敌对人类都优先使用。怪物和空壳仍然吃子弹。建议开启。",
+          "root_line": 746,
+          "translation_line": 295
+        },
+        {
+          "english": "On: a warning goes to kubek-ai.log and the console when a mod that also steers the bots is on, such as another crew AI mod or Co-op Mining AI, or when NTAi is on beside Neurotrauma CS, which lists it as incompatible. Mods known to work with KAIO get a short note. The other mod stays on. Off: no check. Recommended: on.",
+          "chinese": "带手铐的机器人会铐住倒地或昏迷的敌对人类，而不是补刀，任何位置都适用。建议开启。",
+          "root_line": 747,
+          "translation_line": 296
+        },
+        {
+          "english": "Requires Look for weapons. The saved choice is kept, and it does nothing until that search is on.",
+          "chinese": "需要先开启「寻找武器」。已保存的选择会留着，但搜索没开之前不起作用。",
+          "root_line": 1065,
+          "translation_line": 456
+        },
+        {
+          "english": "No crew aboard yet. Start a round, then open this page.",
+          "chinese": "船上还没有船员。开始一局后再打开本页。",
+          "root_line": 1688,
+          "translation_line": 885
+        },
+        {
+          "english": "Crew",
+          "chinese": "船员",
+          "root_line": 1730,
+          "translation_line": 905
+        }
+      ],
+      "skeleton_identical_to_current": true,
+      "current_sha256": "d2f2401e01b7e3e8b426c7c5c5ae5289f8f0caeae6a70408ef45a556df7426e1",
+      "generated_sha256": "28d9ea7aceb1801ff31d047118f60fbc003dcb7a6210cf5ce96b462c98a17449"
+    },
+    {
+      "original_module": "SBAI.Client.Modules.CrewStatus",
+      "translated_module": "KubekZh.crewStatus",
+      "root_path": "Lua/SBAI/Client/Modules/CrewStatus.lua",
+      "translation_path": "Lua/KubekZh/crewStatus.lua",
+      "status": "generated",
+      "aligned_lines": 6,
+      "replacement_count": 6,
+      "replacements": [
+        {
+          "english": "Auto",
+          "chinese": "自动",
+          "root_line": 43,
+          "translation_line": 181
+        },
+        {
+          "english": "Auto off",
+          "chinese": "自动已关",
+          "root_line": 45,
+          "translation_line": 183
+        },
+        {
+          "english": "Critical",
+          "chinese": "危急",
+          "root_line": 62,
+          "translation_line": 198
+        },
+        {
+          "english": " · critical",
+          "chinese": " · 危急",
+          "root_line": 63,
+          "translation_line": 199
+        },
+        {
+          "english": "critical",
+          "chinese": "危急",
+          "root_line": 295,
+          "translation_line": 401
+        },
+        {
+          "english": "Auto off",
+          "chinese": "自动已关",
+          "root_line": 297,
+          "translation_line": 403
+        }
+      ],
+      "skeleton_identical_to_current": true,
+      "current_sha256": "92a16131a68de5e2097649e8c0bc1fb033837c0211d76ba26e0b36b7467b2cea",
+      "generated_sha256": "7cea1d6b5d48203991ae52a4de05c34fd4d5125b7c2e1d7f99e46eae5129af9d"
+    },
+    {
+      "original_module": "SBAI.Shared.morale",
+      "translated_module": "KubekZh.morale",
+      "root_path": "Lua/SBAI/Shared/morale.lua",
+      "translation_path": "Lua/KubekZh/morale.lua",
+      "status": "generated",
+      "aligned_lines": 11,
+      "replacement_count": 11,
+      "replacements": [
+        {
+          "english": "Coward",
+          "chinese": "胆小鬼",
+          "root_line": 14,
+          "translation_line": 11
+        },
+        {
+          "english": "Useful for crew you cannot afford to lose. They only fight if it is an almost guaranteed win.",
+          "chinese": "适合不能折损的船员。只有在几乎必胜时才会交战。",
+          "root_line": 15,
+          "translation_line": 12
+        },
+        {
+          "english": "Careful",
+          "chinese": "谨慎",
+          "root_line": 19,
+          "translation_line": 16
+        },
+        {
+          "english": "Useful for crew who are not good at combat. They avoid a fight when they can.",
+          "chinese": "适合不擅战斗的船员。能避战就避战。",
+          "root_line": 20,
+          "translation_line": 17
+        },
+        {
+          "english": "Normal",
+          "chinese": "普通",
+          "root_line": 24,
+          "translation_line": 21
+        },
+        {
+          "english": "The usual choice. They are brave and will fight, but they take fewer risks than the reckless ones.",
+          "chinese": "通常的选择。他们敢打，但不像疯子那样冒险。",
+          "root_line": 25,
+          "translation_line": 22
+        },
+        {
+          "english": "Risk Taker",
+          "chinese": "冒险",
+          "root_line": 29,
+          "translation_line": 26
+        },
+        {
+          "english": "Useful for crew who are good at combat, well armored, or built like super soldiers.",
+          "chinese": "适合擅长战斗、护甲齐全或体质过人的船员。",
+          "root_line": 30,
+          "translation_line": 27
+        },
+        {
+          "english": "Insane",
+          "chinese": "疯狂",
+          "root_line": 34,
+          "translation_line": 31
+        },
+        {
+          "english": "Useful for expendable crew or super soldiers. They take the fight.",
+          "chinese": "适合可以牺牲的船员或超级战士。见敌就打。",
+          "root_line": 35,
+          "translation_line": 32
+        },
+        {
+          "english": "Normal",
+          "chinese": "普通",
+          "root_line": 171,
+          "translation_line": 105
+        }
+      ],
+      "skeleton_identical_to_current": true,
+      "current_sha256": "0db68de7a30456c3111901ae5a7d3915ce35c6b19b101c7b1fc3ba5606d0591c",
+      "generated_sha256": "bd272db107ab70e0225d16300fc26db18b6df364ccf38c01f0f5fa63a80663e0"
+    },
+    {
+      "original_module": "SBAI.Shared.loadoutMode",
+      "translated_module": "KubekZh.loadoutMode",
+      "root_path": "Lua/SBAI/Shared/loadoutMode.lua",
+      "translation_path": "Lua/KubekZh/loadoutMode.lua",
+      "status": "generated",
+      "aligned_lines": 6,
+      "replacement_count": 6,
+      "replacements": [
+        {
+          "english": "Primary + Secondary",
+          "chinese": "主武器 + 副武器",
+          "root_line": 15,
+          "translation_line": 14
+        },
+        {
+          "english": "One main weapon and one sidearm. A weapon that fits the normal hotbar counts as a sidearm.",
+          "chinese": "一把主武器加一把副武器。能放进普通快捷栏的武器都算副武器。",
+          "root_line": 16,
+          "translation_line": 15
+        },
+        {
+          "english": "Two Primaries",
+          "chinese": "双主武器",
+          "root_line": 20,
+          "translation_line": 19
+        },
+        {
+          "english": "Two main weapons when the inventory can hold them. A useful sidearm is kept until you agree to drop it.",
+          "chinese": "背包放得下时带两把主武器。有用的副武器会保留，直到你同意丢掉。",
+          "root_line": 21,
+          "translation_line": 20
+        },
+        {
+          "english": "Two Secondaries",
+          "chinese": "双副武器",
+          "root_line": 25,
+          "translation_line": 24
+        },
+        {
+          "english": "Two sidearms when the inventory can hold them. A useful main weapon is kept until you agree to drop it.",
+          "chinese": "背包放得下时带两把副武器。有用的主武器会保留，直到你同意丢掉。",
+          "root_line": 26,
+          "translation_line": 25
+        }
+      ],
+      "skeleton_identical_to_current": true,
+      "current_sha256": "3595e22cb2c75f9b467e586581fd54191763760ccc061cb7f72619bb6415d2e8",
+      "generated_sha256": "3e25ac8781657a3737776d742f0af5e3452e2dd2e238a71a7d07712df989de28"
+    },
+    {
+      "original_module": "SBAI.Shared.weaponChoice",
+      "translated_module": "KubekZh.weaponChoice",
+      "root_path": "Lua/SBAI/Shared/weaponChoice.lua",
+      "translation_path": "Lua/KubekZh/weaponChoice.lua",
+      "status": "generated",
+      "aligned_lines": 7,
+      "replacement_count": 8,
+      "replacements": [
+        {
+          "english": "You should buy/craft more ",
+          "chinese": "建议多买或再造一些",
+          "root_line": 1191,
+          "translation_line": 990
+        },
+        {
+          "english": "[Uses: ",
+          "chinese": "（每发用 ",
+          "root_line": 1191,
+          "translation_line": 990
+        },
+        {
+          "english": "You should buy/craft more ",
+          "chinese": "建议多买或再造一些",
+          "root_line": 1194,
+          "translation_line": 993
+        },
+        {
+          "english": "Should I equip a weapon, captain?",
+          "chinese": "船长，要我装备武器吗？",
+          "root_line": 2237,
+          "translation_line": 1992
+        },
+        {
+          "english": "Should I equip a secondary weapon, captain?",
+          "chinese": "船长，要我装备副武器吗？",
+          "root_line": 2238,
+          "translation_line": 1993
+        },
+        {
+          "english": "Should I equip another gun, captain? There is no more ammo left [%s].",
+          "chinese": "船长，要换另一把枪吗？[%s] 的弹药已经打完了。",
+          "root_line": 2239,
+          "translation_line": 1994
+        },
+        {
+          "english": "Should I equip another secondary weapon, captain? There is no more ammo left [%s].",
+          "chinese": "船长，要换另一把副武器吗？[%s] 的弹药已经打完了。",
+          "root_line": 2240,
+          "translation_line": 1995
+        },
+        {
+          "english": " or n, na = no for everyone)",
+          "chinese": " 或 n）",
+          "root_line": 2260,
+          "translation_line": 2015
+        }
+      ],
+      "skeleton_identical_to_current": true,
+      "current_sha256": "4ef9110ade096ebe880f606930749171a9f28d914e5c19e4fe801043966235c5",
+      "generated_sha256": "5bd314a2b677673589cf93a71c5e36b7b2e4597f209b589ebec7960a40060fc5"
+    },
+    {
+      "original_module": "SBAI.Shared.crewFlags",
+      "translated_module": "KubekZh.crewFlags",
+      "root_path": "Lua/SBAI/Shared/crewFlags.lua",
+      "translation_path": "Lua/KubekZh/crewFlags.lua",
+      "status": "generated",
+      "aligned_lines": 4,
+      "replacement_count": 4,
+      "replacements": [
+        {
+          "english": "auto off",
+          "chinese": "自动关闭",
+          "root_line": 175,
+          "translation_line": 64
+        },
+        {
+          "english": "cautious about oxygen",
+          "chinese": "小心氧气",
+          "root_line": 178,
+          "translation_line": 67
+        },
+        {
+          "english": "wants someone nearby",
+          "chinese": "希望有人陪着",
+          "root_line": 181,
+          "translation_line": 70
+        },
+        {
+          "english": "worried about the crew",
+          "chinese": "担心船员",
+          "root_line": 185,
+          "translation_line": 74
+        }
+      ],
+      "skeleton_identical_to_current": true,
+      "current_sha256": "00c83fdac9e7a43d5c7bfafb327152b9932691360d08f8edfb6a0271b213a90e",
+      "generated_sha256": "05d1ac12812c2c2782a55395ff49ef4585cd73c842479f8b58268aae79d50aef"
+    },
+    {
+      "original_module": "SBAI.Server.Modules.AutoTask",
+      "translated_module": "KubekZh.autoTask",
+      "root_path": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "translation_path": "Lua/KubekZh/autoTask.lua",
+      "status": "generated",
+      "aligned_lines": 6,
+      "replacement_count": 6,
+      "replacements": [
+        {
+          "english": "The root is dead. I'll cut the remaining branches.",
+          "chinese": "主根已经死了，我把剩下的枝干清掉。",
+          "root_line": 2326,
+          "translation_line": 2311
+        },
+        {
+          "english": "Cutting the root on the ballast pump.",
+          "chinese": "正在切压载泵上的主根。",
+          "root_line": 2328,
+          "translation_line": 2313
+        },
+        {
+          "english": "I'll get a cutting tool for the ballast flora.",
+          "chinese": "我去拿等离子切割器对付压载植物。",
+          "root_line": 2565,
+          "translation_line": 2553
+        },
+        {
+          "english": "My cutter needs fuel. I'll get a tank.",
+          "chinese": "等离子切割器要加燃料，我去拿一罐。",
+          "root_line": 2598,
+          "translation_line": 2586
+        },
+        {
+          "english": "Putting the plasma cutter back.",
+          "chinese": "把等离子切割器放回去。",
+          "root_line": 2705,
+          "translation_line": 2623
+        },
+        {
+          "english": "Auto mode is on. Lives come first, then the boat, then each job. Player orders are left alone.",
+          "chinese": "自动模式已开启：先救人，再保船，最后才是各自的活。玩家下达的指令不会被覆盖。",
+          "root_line": 4908,
+          "translation_line": 3831
+        }
+      ],
+      "skeleton_identical_to_current": true,
+      "current_sha256": "05ec48791e07d047d20a341af91a88ae90afb57abf203e130dd5bf5bd6bc40ff",
+      "generated_sha256": "d59721723a62193ebfadbf47566efc055a66689c7e56cd7d2b27d3506222106a"
+    },
+    {
+      "original_module": "SBAI.Server.Modules.AutoControl",
+      "translated_module": "KubekZh.autoControl",
+      "root_path": "Lua/SBAI/Server/Modules/AutoControl.lua",
+      "translation_path": "Lua/KubekZh/autoControl.lua",
+      "status": "generated",
+      "aligned_lines": 3,
+      "replacement_count": 5,
+      "replacements": [
+        {
+          "english": "I'll take on the extra jobs again.",
+          "chinese": "我回去干自己的活了。",
+          "root_line": 95,
+          "translation_line": 127
+        },
+        {
+          "english": "I'll leave the extra jobs to you.",
+          "chinese": "我只执行你的命令。",
+          "root_line": 95,
+          "translation_line": 127
+        },
+        {
+          "english": "The whole crew is back on the extra jobs.",
+          "chinese": "全船的自动已开启。",
+          "root_line": 115,
+          "translation_line": 148
+        },
+        {
+          "english": "The whole crew will leave the extra jobs to you.",
+          "chinese": "全船的自动已关闭。",
+          "root_line": 115,
+          "translation_line": 148
+        },
+        {
+          "english": "Play as a bot, or select one, then use Disable auto or Enable auto. It stays on that bot when you switch back. In singleplayer it also works on the crew member you are playing.",
+          "chinese": "切换到某个机器人或选中它，再用「关闭自动」或「开启自动」。切回来时这设置仍作用在它身上。",
+          "root_line": 248,
+          "translation_line": 281
+        }
+      ],
+      "skeleton_identical_to_current": true,
+      "current_sha256": "4e8ab4ae6d258521155ba0dcd58934e49fc8d718e2ef4a5a61203eb614affba9",
+      "generated_sha256": "ed8eb4e85fbd112c2c9ce599242b3740942a20936d5c63128e997413490bd5c2"
+    },
+    {
+      "original_module": "SBAI.Server.Modules.CombatTweaks",
+      "translated_module": "KubekZh.combatTweaks",
+      "root_path": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "translation_path": "Lua/KubekZh/combatTweaks.lua",
+      "status": "no_portable_strings",
+      "aligned_lines": 0,
+      "replacement_count": 0,
+      "replacements": [],
+      "skeleton_identical_to_current": true
+    },
+    {
+      "original_module": "SBAI.Server.Modules.CrewMemory",
+      "translated_module": "KubekZh.crewMemoryServer",
+      "root_path": "Lua/SBAI/Server/Modules/CrewMemory.lua",
+      "translation_path": "Lua/KubekZh/crewMemoryServer.lua",
+      "status": "no_portable_strings",
+      "aligned_lines": 0,
+      "replacement_count": 0,
+      "replacements": [],
+      "skeleton_identical_to_current": true
+    },
+    {
+      "original_module": "SBAI.Server.Modules.CrewRadio",
+      "translated_module": "KubekZh.crewRadio",
+      "root_path": "Lua/SBAI/Server/Modules/CrewRadio.lua",
+      "translation_path": "Lua/KubekZh/crewRadio.lua",
+      "status": "generated",
+      "aligned_lines": 3,
+      "replacement_count": 3,
+      "replacements": [
+        {
+          "english": "Captain, ",
+          "chinese": "船长，",
+          "root_line": 133,
+          "translation_line": 72
+        },
+        {
+          "english": "a room",
+          "chinese": "某个舱室",
+          "root_line": 586,
+          "translation_line": 361
+        },
+        {
+          "english": "Hostile aboard the submarine.",
+          "chinese": "有敌人登船了。",
+          "root_line": 820,
+          "translation_line": 492
+        }
+      ],
+      "skeleton_identical_to_current": true,
+      "current_sha256": "131540950e4badeca49f8041c4a96c9a82511fef3284bf4e9629e08643bbe833",
+      "generated_sha256": "31428401877e4b07992f1224098f7745e8e8b4f5fff64d8814e49ecac3e7cb32"
+    },
+    {
+      "original_module": "SBAI.Server.Modules.MarketAmmo",
+      "translated_module": "KubekZh.marketAmmo",
+      "root_path": "Lua/SBAI/Server/Modules/MarketAmmo.lua",
+      "translation_path": "Lua/KubekZh/marketAmmo.lua",
+      "status": "generated",
+      "aligned_lines": 5,
+      "replacement_count": 5,
+      "replacements": [
+        {
+          "english": "this place",
+          "chinese": "这里",
+          "root_line": 286,
+          "translation_line": 280
+        },
+        {
+          "english": "oxygen tanks",
+          "chinese": "氧气罐",
+          "root_line": 796,
+          "translation_line": 778
+        },
+        {
+          "english": "welding fuel",
+          "chinese": "焊接燃料",
+          "root_line": 797,
+          "translation_line": 779
+        },
+        {
+          "english": "bandages",
+          "chinese": "绷带",
+          "root_line": 798,
+          "translation_line": 780
+        },
+        {
+          "english": "saline",
+          "chinese": "生理盐水",
+          "root_line": 799,
+          "translation_line": 781
+        }
+      ],
+      "skeleton_identical_to_current": true,
+      "current_sha256": "582679d8d57e51240e524383c4ec48b5ab3f3a9a69deeea9954ef8243ad58f53",
+      "generated_sha256": "827765b8b9135b24169cbe10a88b43eea47996078bc1a386aaa3a81ca63801dc"
+    },
+    {
+      "original_module": "SBAI.Server.Modules.PressureSuitRescue",
+      "translated_module": "KubekZh.pressureSuitRescue",
+      "root_path": "Lua/SBAI/Server/Modules/PressureSuitRescue.lua",
+      "translation_path": "Lua/KubekZh/pressureSuitRescue.lua",
+      "status": "generated",
+      "aligned_lines": 3,
+      "replacement_count": 4,
+      "replacements": [
+        {
+          "english": "Bot",
+          "chinese": "机器人",
+          "root_line": 712,
+          "translation_line": 445
+        },
+        {
+          "english": " is fetching a diving suit from ",
+          "chinese": " 正从",
+          "root_line": 712,
+          "translation_line": 445
+        },
+        {
+          "english": "the boat",
+          "chinese": "船上",
+          "root_line": 2270,
+          "translation_line": 1721
+        },
+        {
+          "english": "their pockets",
+          "chinese": "自己口袋里",
+          "root_line": 2273,
+          "translation_line": 1724
+        }
+      ],
+      "skeleton_identical_to_current": true,
+      "current_sha256": "1b50e2cf961b7399cd445d9815281aca8a2ada4ffb2a52731050cb13cba778f0",
+      "generated_sha256": "47fc5ceb5accbab5dea970dce6ca68013fdd06a40e431a313687eb53d15ff879"
+    },
+    {
+      "original_module": "SBAI.Server.Modules.WeaponAsk",
+      "translated_module": "KubekZh.weaponAsk",
+      "root_path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "translation_path": "Lua/KubekZh/weaponAsk.lua",
+      "status": "generated",
+      "aligned_lines": 27,
+      "replacement_count": 38,
+      "replacements": [
+        {
+          "english": "I can't find that weapon aboard, captain.",
+          "chinese": "船长，船上找不到那把武器。",
+          "root_line": 2492,
+          "translation_line": 2357
+        },
+        {
+          "english": "I can't find the ",
+          "chinese": "船长，船上找不到",
+          "root_line": 2577,
+          "translation_line": 2439
+        },
+        {
+          "english": "weapon",
+          "chinese": "武器",
+          "root_line": 2577,
+          "translation_line": 2439
+        },
+        {
+          "english": "I can't reach the ",
+          "chinese": "船长，",
+          "root_line": 2594,
+          "translation_line": 2456
+        },
+        {
+          "english": "weapon",
+          "chinese": "武器",
+          "root_line": 2594,
+          "translation_line": 2456
+        },
+        {
+          "english": ", captain. It is still aboard.",
+          "chinese": "我够不着，它还在船上。",
+          "root_line": 2594,
+          "translation_line": 2456
+        },
+        {
+          "english": "Should I drop ",
+          "chinese": "船长，放下",
+          "root_line": 4590,
+          "translation_line": 2936
+        },
+        {
+          "english": " so I can carry the ",
+          "chinese": "，我才能拿",
+          "root_line": 4590,
+          "translation_line": 2936
+        },
+        {
+          "english": "Should I drop ",
+          "chinese": "船长，放下",
+          "root_line": 4593,
+          "translation_line": 2939
+        },
+        {
+          "english": " and equip the ",
+          "chinese": "，改装备",
+          "root_line": 4593,
+          "translation_line": 2939
+        },
+        {
+          "english": "Looking for weapons is off, captain. I won't go get one.",
+          "chinese": "船长，寻找武器已关闭，我不会去拿。",
+          "root_line": 5031,
+          "translation_line": 3346
+        },
+        {
+          "english": "That doesn't match the loadout, captain.",
+          "chinese": "船长，这不符合配装。",
+          "root_line": 5037,
+          "translation_line": 3351
+        },
+        {
+          "english": "Understood, captain. I'll keep them.",
+          "chinese": "明白，船长，这些都留着。",
+          "root_line": 5112,
+          "translation_line": 3383
+        },
+        {
+          "english": "Understood, captain. I'll keep the ",
+          "chinese": "明白，船长，",
+          "root_line": 5115,
+          "translation_line": 3386
+        },
+        {
+          "english": "Say y or n, captain.",
+          "chinese": "船长，请回 y 或 n。",
+          "root_line": 5121,
+          "translation_line": 3392
+        },
+        {
+          "english": "I'll keep the current loadout, captain. Dropping that would not free the ",
+          "chinese": "船长，我保留现在的配装，放下它也腾不出",
+          "root_line": 5179,
+          "translation_line": 3433
+        },
+        {
+          "english": "I couldn't drop the ",
+          "chinese": "船长，",
+          "root_line": 5203,
+          "translation_line": 3446
+        },
+        {
+          "english": ", captain.",
+          "chinese": "放不下去。",
+          "root_line": 5203,
+          "translation_line": 3446
+        },
+        {
+          "english": "Carrying the ",
+          "chinese": "船长，我带上",
+          "root_line": 5223,
+          "translation_line": 3466
+        },
+        {
+          "english": "Equipping the ",
+          "chinese": "船长，我装备",
+          "root_line": 5225,
+          "translation_line": 3468
+        },
+        {
+          "english": "I still can't carry the ",
+          "chinese": "船长，我还是拿不了",
+          "root_line": 5252,
+          "translation_line": 3486
+        },
+        {
+          "english": "I can't reach that weapon, captain.",
+          "chinese": "船长，那把武器我够不着。",
+          "root_line": 5269,
+          "translation_line": 3502
+        },
+        {
+          "english": "Taking the ",
+          "chinese": "船长，我去拿",
+          "root_line": 5272,
+          "translation_line": 3505
+        },
+        {
+          "english": "Understood, captain. I won't take one.",
+          "chinese": "明白，船长，我不拿了。",
+          "root_line": 5279,
+          "translation_line": 3512
+        },
+        {
+          "english": "That number is not on the list, captain.",
+          "chinese": "船长，这个编号不在名单上。",
+          "root_line": 5285,
+          "translation_line": 3518
+        },
+        {
+          "english": "I can't reach that weapon, captain.",
+          "chinese": "船长，那把武器我够不着。",
+          "root_line": 5334,
+          "translation_line": 3549
+        },
+        {
+          "english": "Taking the ",
+          "chinese": "船长，我去拿",
+          "root_line": 5337,
+          "translation_line": 3552
+        },
+        {
+          "english": "I can't fit the ",
+          "chinese": "船长，",
+          "root_line": 6019,
+          "translation_line": 4101
+        },
+        {
+          "english": " in my inventory, captain.",
+          "chinese": "塞不进我的背包。",
+          "root_line": 6019,
+          "translation_line": 4101
+        },
+        {
+          "english": "I can't fit the ",
+          "chinese": "船长，",
+          "root_line": 6023,
+          "translation_line": 4105
+        },
+        {
+          "english": " in my inventory, captain.",
+          "chinese": "塞不进我的背包。",
+          "root_line": 6023,
+          "translation_line": 4105
+        },
+        {
+          "english": "I can't take the ",
+          "chinese": "船长，",
+          "root_line": 6035,
+          "translation_line": 4117
+        },
+        {
+          "english": " from there, captain. I'm not close enough to use it.",
+          "chinese": "没法从那儿取，我够不着它。",
+          "root_line": 6035,
+          "translation_line": 4117
+        },
+        {
+          "english": "I can't find the ",
+          "chinese": "船长，船上找不到",
+          "root_line": 6085,
+          "translation_line": 4167
+        },
+        {
+          "english": "I can't reach the ",
+          "chinese": "船长，",
+          "root_line": 6117,
+          "translation_line": 4197
+        },
+        {
+          "english": ", captain. It is still aboard.",
+          "chinese": "我够不着，它还在船上。",
+          "root_line": 6117,
+          "translation_line": 4197
+        },
+        {
+          "english": "I can't find",
+          "chinese": "找不到",
+          "root_line": 6302,
+          "translation_line": 4392
+        },
+        {
+          "english": "I can't reach",
+          "chinese": "够不着",
+          "root_line": 6302,
+          "translation_line": 4392
+        }
+      ],
+      "skeleton_identical_to_current": true,
+      "current_sha256": "2e11ad3246c9505e17a492b5d0e389c5a81f8ada112f2014f699a1d9037d7243",
+      "generated_sha256": "79e7567419bd30789cb927d8ca6053f3bd7deacbf852e9d72fd02985a5758404"
+    },
+    {
+      "original_module": "SBAI.Shared.floodRadio",
+      "translated_module": "KubekZh.floodRadio",
+      "root_path": "Lua/SBAI/Shared/floodRadio.lua",
+      "translation_path": "Lua/KubekZh/floodRadio.lua",
+      "status": "generated",
+      "aligned_lines": 1,
+      "replacement_count": 1,
+      "replacements": [
+        {
+          "english": "a room",
+          "chinese": "某个舱室",
+          "root_line": 256,
+          "translation_line": 179
+        }
+      ],
+      "skeleton_identical_to_current": true,
+      "current_sha256": "b07230330678b791749b3612580759ab69154076abb3e0e0c001a9b29ffcf9eb",
+      "generated_sha256": "284080d497252dadf1a47e0b245928eeeea44f9ec8ebb244cbbd6b12d01b5db9"
+    },
+    {
+      "original_module": "SBAI.Shared.contactRadio",
+      "translated_module": "KubekZh.contactRadio",
+      "root_path": "Lua/SBAI/Shared/contactRadio.lua",
+      "translation_path": "Lua/KubekZh/contactRadio.lua",
+      "status": "no_portable_strings",
+      "aligned_lines": 0,
+      "replacement_count": 0,
+      "replacements": [],
+      "skeleton_identical_to_current": true
+    },
+    {
+      "original_module": "SBAI.Shared.dockAnnounce",
+      "translated_module": "KubekZh.dockAnnounce",
+      "root_path": "Lua/SBAI/Shared/dockAnnounce.lua",
+      "translation_path": "Lua/KubekZh/dockAnnounce.lua",
+      "status": "generated",
+      "aligned_lines": 2,
+      "replacement_count": 2,
+      "replacements": [
+        {
+          "english": " and ",
+          "chinese": "和",
+          "root_line": 62,
+          "translation_line": 55
+        },
+        {
+          "english": "this place",
+          "chinese": "这里",
+          "root_line": 74,
+          "translation_line": 67
+        }
+      ],
+      "skeleton_identical_to_current": true,
+      "current_sha256": "414287c55621df4073ff5977a6c30100b95ff1e0d3a846202bfb8fb37e72acbf",
+      "generated_sha256": "f0a57fe5d1157a9766a5c2dce4fb376d59b7fcbb14225ca4425e5f573830c4b5"
+    },
+    {
+      "original_module": "SBAI.Shared.hostWarn",
+      "translated_module": "KubekZh.hostWarn",
+      "root_path": "Lua/SBAI/Shared/hostWarn.lua",
+      "translation_path": "Lua/KubekZh/hostWarn.lua",
+      "status": "generated",
+      "aligned_lines": 1,
+      "replacement_count": 1,
+      "replacements": [
+        {
+          "english": "Kubek's Advanced AI: the host's server is not running this mod. The host enables Lua For Barotrauma and this mod (listed as Kubek's AI Overhaul) near the top of the mod list, and allows C# mods: Settings, Mod Gameplay Settings, Are C# Mods Allowed: Enabled. Then the host fully restarts the game, accepts the custom code warning and the C# question, and hosts again. On a dedicated server, nobody can answer that question: list Lua For Barotrauma, then this mod, in the server's config_player.xml, set CsRunPolicy to Enabled in Data/Mods/LuaCsForBarotrauma/SettingsData.xml in the server's game folder, and restart the server.",
+          "chinese": "Kubek's AI Overhaul：服务器没有运行本模组的服务端部分。主机需要在服务端安装 LuaCs（把 Lua For Barotrauma 放在模组列表最上面，按 Install Client-Side LuaCs，然后重启并重新开服）。",
+          "root_line": 9,
+          "translation_line": 8
+        }
+      ],
+      "skeleton_identical_to_current": true,
+      "current_sha256": "7f80ef5e48dcdfa9b2f0bb2f94f04de0290d71d15546db4a6cb77a99413d7eea",
+      "generated_sha256": "c01a43d2b10a8b19e9f4769be64d0c644eb50d23b267bba251e39139b18dbb15"
+    },
+    {
+      "original_module": "SBAI.Shared.pressureBand",
+      "translated_module": "KubekZh.pressureBand",
+      "root_path": "Lua/SBAI/Shared/pressureBand.lua",
+      "translation_path": "Lua/KubekZh/pressureBand.lua",
+      "status": "no_portable_strings",
+      "aligned_lines": 0,
+      "replacement_count": 0,
+      "replacements": [],
+      "skeleton_identical_to_current": true
+    }
+  ],
+  "total_redirect_modules": 19,
+  "generated_modules": 15,
+  "portable_translation_count": 261,
+  "all_generated_skeletons_identical": true,
+  "remaining_visible_candidates": [
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 65,
+      "text": "The shopping list is for the singleplayer campaign and is off until you turn it on. List what your sub should always have. When you dock at an outpost, a crewmate buys what is missing with campaign money. At the bottom: the dock report on what is running low.",
+      "excerpt": "{id=\"ShoppingList\", title=\"Shopping\", tip=\"The shopping list is for the singleplayer campaign and is off until you turn it on. List what your sub should always have. When you dock at an outpost, a crewmate buys what is missing with campaign money. At the bottom: the dock report on what is running low.\", parts={\"ShoppingList\", \"MarketAmmo\"}},"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 66,
+      "text": "Weapons and turrets",
+      "excerpt": "{id=\"WeaponAsk\", title=\"Weapons and turrets\", tip=\"Who mans the turrets and how, then the guns bots carry and whether they ask you first. Each bot's loadout and turret post are on the Crew page.\", parts={\"WeaponAsk\"}, groups={\"Turrets\"}},"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 66,
+      "text": "Who mans the turrets and how, then the guns bots carry and whether they ask you first. Each bot's loadout and turret post are on the Crew page.",
+      "excerpt": "{id=\"WeaponAsk\", title=\"Weapons and turrets\", tip=\"Who mans the turrets and how, then the guns bots carry and whether they ask you first. Each bot's loadout and turret post are on the Crew page.\", parts={\"WeaponAsk\"}, groups={\"Turrets\"}},"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 67,
+      "text": "How bots fight: friendly fire, aim by skill, arrests, and falling back when hurt. Each bot's mood is on the Crew page, and in fights it needs Hold fire for allies on.",
+      "excerpt": "{id=\"CombatTweaks\", title=\"Combat\", tip=\"How bots fight: friendly fire, aim by skill, arrests, and falling back when hurt. Each bot's mood is on the Crew page, and in fights it needs Hold fire for allies on.\", parts={\"CombatTweaks\", \"CrewMemory\"}},"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 68,
+      "text": "Armor, diving suits and suiting up at crush depth, the tools each bot keeps, and putting clothes back on. Medicine for doctors is on the Rescue page.",
+      "excerpt": "{id=\"EquipItems\", title=\"Equipment\", tip=\"Armor, diving suits and suiting up at crush depth, the tools each bot keeps, and putting clothes back on. Medicine for doctors is on the Rescue page.\", parts={\"EquipItems\", \"PressureSuitRescue\", \"CrewKit\", \"GearRecovery\"}},"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 69,
+      "text": "Tanks and batteries",
+      "excerpt": "{id=\"ReplenishInventory\", title=\"Tanks and batteries\", tip=\"Oxygen tanks, welding fuel and battery cells: what idle bots swap in their own pockets, what goes in a charger, and how many spare tanks each bot carries.\", parts={\"ReplenishInventory\", \"SmarterLoadItems\"}, groups={\"OxygenAndFuel\"}},"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 69,
+      "text": "Oxygen tanks, welding fuel and battery cells: what idle bots swap in their own pockets, what goes in a charger, and how many spare tanks each bot carries.",
+      "excerpt": "{id=\"ReplenishInventory\", title=\"Tanks and batteries\", tip=\"Oxygen tanks, welding fuel and battery cells: what idle bots swap in their own pockets, what goes in a charger, and how many spare tanks each bot carries.\", parts={\"ReplenishInventory\", \"SmarterLoadItems\"}, groups={\"OxygenAndFuel\"}},"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 70,
+      "text": "Doctors and medicine: CPR, injuries that will not heal on their own, Neurotrauma treatment, and the medicine doctors carry. Diving suits are on the Equipment page.",
+      "excerpt": "{id=\"MedicRescuePass\", title=\"Rescue\", tip=\"Doctors and medicine: CPR, injuries that will not heal on their own, Neurotrauma treatment, and the medicine doctors carry. Diving suits are on the Equipment page.\", parts={\"MedicRescuePass\", \"NeurotraumaTreatment\", \"ProsthFit\"}, groups={\"DoctorMedicine\"}},"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 71,
+      "text": "Who fixes broken machines, extra weight for dying systems, wet repairs, and the reactor.",
+      "excerpt": "{id=\"RepairTriage\", title=\"Repairs\", tip=\"Who fixes broken machines, extra weight for dying systems, wet repairs, and the reactor.\", parts={\"RepairTriage\", \"CriticalSystems\", \"WetRepairFix\", \"OperateReactorTweaks\"}},"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 77,
+      "text": "Log and other mods",
+      "excerpt": "{id=\"Diagnostics\", title=\"Log and other mods\", tip=\"Extra detail for kubek-ai.log, and a check for other mods that also steer the bots. Type kaio_perf in the console to see what KAIO costs.\", parts={\"Diagnostics\", \"ConflictGuard\"}}"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 77,
+      "text": "Extra detail for kubek-ai.log, and a check for other mods that also steer the bots. Type kaio_perf in the console to see what KAIO costs.",
+      "excerpt": "{id=\"Diagnostics\", title=\"Log and other mods\", tip=\"Extra detail for kubek-ai.log, and a check for other mods that also steer the bots. Type kaio_perf in the console to see what KAIO costs.\", parts={\"Diagnostics\", \"ConflictGuard\"}}"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 238,
+      "text": "Off: you see only the settings most players need. Click to also show the fine-tuning numbers, such as timers and limits. Hidden settings keep their values and keep working. This goes back to Off when you restart the game.",
+      "excerpt": "local ADVANCED_TIP_OFF = \"Off: you see only the settings most players need. Click to also show the fine-tuning numbers, such as timers and limits. Hidden settings keep their values and keep working. This goes back to Off when you restart the game.\""
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 239,
+      "text": "On: the fine-tuning numbers, such as timers and limits, are shown too. Click to hide them again. They keep their values and keep working.",
+      "excerpt": "local ADVANCED_TIP_ON = \"On: the fine-tuning numbers, such as timers and limits, are shown too. Click to hide them again. They keep their values and keep working.\""
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 277,
+      "text": "Oxygen and fuel",
+      "excerpt": "title=\"Oxygen and fuel\","
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 278,
+      "text": "One set of rules for tanks. The spare count is shared by the tool kit and the idle restock. A tank under the swap level is swapped, and by default the charger takes it at the same level.",
+      "excerpt": "tip=\"One set of rules for tanks. The spare count is shared by the tool kit and the idle restock. A tank under the swap level is swapped, and by default the charger takes it at the same level.\","
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 293,
+      "text": "Who mans the turrets on their own, how many, and what they may load. Bots man turrets only while KAIO auto jobs is on (Auto jobs page). Turret spin-up needs the Combat page switch on.",
+      "excerpt": "tip=\"Who mans the turrets on their own, how many, and what they may load. Bots man turrets only while KAIO auto jobs is on (Auto jobs page). Turret spin-up needs the Combat page switch on.\","
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 306,
+      "text": "Medicine doctors carry",
+      "excerpt": "title=\"Medicine doctors carry\","
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 307,
+      "text": "Which medicines a doctor bot keeps in its own inventory, and how many. It fetches missing ones from your sub's storage while idle.",
+      "excerpt": "tip=\"Which medicines a doctor bot keeps in its own inventory, and how many. It fetches missing ones from your sub's storage while idle.\","
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 428,
+      "text": "How much more auto bots want a leak, a fire or a rescue than the game normally would, as a multiplier. At 2 it counts double, so they drop routine work for it. 1 keeps the game's own weight. Mechanics on leaks and doctors on rescues get a bonus on top.",
+      "excerpt": "emergencyBoost=\"How much more auto bots want a leak, a fire or a rescue than the game normally would, as a multiplier. At 2 it counts double, so they drop routine work for it. 1 keeps the game's own weight. Mechanics on leaks and doctors on rescues get a bonus on top.\","
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 618,
+      "text": "How much more bots want to repair a pump, junction box, oxygen generator or reactor at or below the level below, as a multiplier. At 3 it counts three times, so it beats most other work. 1 adds nothing. Recommended: 3.",
+      "excerpt": "[\"CriticalSystems.priorityMultiplier\"]=\"How much more bots want to repair a pump, junction box, oxygen generator or reactor at or below the level below, as a multiplier. At 3 it counts three times, so it beats most other work. 1 adds nothing. Recommended: 3.\","
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 686,
+      "text": "How much more a bot wants an intruder a crewmate is already fighting, as a multiplier. 1.15 means 15% more, 1 means no pull, and 2 is the highest. A careful or cowardly bot still hangs back. Recommended: 1.15.",
+      "excerpt": "[\"CombatTweaks.HoldFireForAllies.focusBoost\"]=\"How much more a bot wants an intruder a crewmate is already fighting, as a multiplier. 1.15 means 15% more, 1 means no pull, and 2 is the highest. A careful or cowardly bot still hangs back. Recommended: 1.15.\","
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 988,
+      "text": "Could not save. See the console.",
+      "excerpt": "showStatus(\"Could not save. See the console.\", Color(220, 110, 100))"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 997,
+      "text": "Saved. Changes apply now. Some take effect next round.",
+      "excerpt": "showStatus(nextRound and \"Saved. Changes apply now. Some take effect next round.\" or \"Saved. Changes apply now.\")"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 997,
+      "text": "Saved. Changes apply now.",
+      "excerpt": "showStatus(nextRound and \"Saved. Changes apply now. Some take effect next round.\" or \"Saved. Changes apply now.\")"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1120,
+      "text": "^SBAI%.(.+)$",
+      "excerpt": "local textTag = \"GUI.tooltips.\"..match(namespace(), \"^SBAI%.(.+)$\")"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1630,
+      "text": "Sets mood, loadout, turret post, fights and auto off back to the defaults for everyone in this campaign. Choices saved outside a campaign are cleared too. Outside a campaign it clears them for every campaign.",
+      "excerpt": "local resetTip = \"Sets mood, loadout, turret post, fights and auto off back to the defaults for everyone in this campaign. Choices saved outside a campaign are cleared too. Outside a campaign it clears them for every campaign.\""
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1645,
+      "text": "Reset crew choices",
+      "excerpt": "local resetButton = AddButton(optionsFrame, Point(math.min(width, 260), clickableSize), GUI.Anchor.TopLeft, \"Reset crew choices\", \"GUIButtonSmall\", false, function()"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1651,
+      "text": "Crew choices are back to their defaults.",
+      "excerpt": "showStatus(\"Crew choices are back to their defaults.\")"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1653,
+      "text": "Could not reset crew choices: ",
+      "excerpt": "print(require(\"SBAI.Shared.diagnostics\").Prefix(\"Could not reset crew choices: \"..tostring(err)))"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1654,
+      "text": "Could not reset crew choices. See the console.",
+      "excerpt": "showStatus(\"Could not reset crew choices. See the console.\", Color(220, 110, 100))"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1658,
+      "text": "Reset mood, loadout, turret post, fights and auto for the whole crew?",
+      "excerpt": "local asked = showPrompt(\"Reset mood, loadout, turret post, fights and auto for the whole crew?\", {\"Reset\", \"Cancel\"}, function(choice)"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1672,
+      "text": " You need the Manage Settings permission on this server.",
+      "excerpt": "resetButton.ToolTip = resetTip..\" You need the Manage Settings permission on this server.\""
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1693,
+      "text": "On: this bot takes jobs from KAIO by itself while it has no order from you, such as leaks, fires, rescues, repairs and turrets. Off: it waits for your orders, and the game's own AI still fixes leaks and fights fires. Recommended: on.",
+      "excerpt": "local autoTip = masterOn and \"On: this bot takes jobs from KAIO by itself while it has no order from you, such as leaks, fires, rescues, repairs and turrets. Off: it waits for your orders, and the game's own AI still fixes leaks and fights fires. Recommended: on.\""
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1696,
+      "text": "Auto on",
+      "excerpt": "{id=true, label=\"Auto on\", tip=\"This bot takes KAIO's extra jobs while it has no order from you.\"},"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1696,
+      "text": "This bot takes KAIO's extra jobs while it has no order from you.",
+      "excerpt": "{id=true, label=\"Auto on\", tip=\"This bot takes KAIO's extra jobs while it has no order from you.\"},"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1697,
+      "text": "Auto off",
+      "excerpt": "{id=false, label=\"Auto off\", tip=\"This bot leaves the extra jobs to you. The game's own AI still fixes leaks and fights fires.\"}"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1697,
+      "text": "This bot leaves the extra jobs to you. The game's own AI still fixes leaks and fights fires.",
+      "excerpt": "{id=false, label=\"Auto off\", tip=\"This bot leaves the extra jobs to you. The game's own AI still fixes leaks and fights fires.\"}"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1704,
+      "text": "Which weapons this bot looks for while Look for weapons is on: one main weapon and one sidearm, two main weapons, or two sidearms. Recommended: Primary + Secondary.",
+      "excerpt": "local loadoutTip = searching and \"Which weapons this bot looks for while Look for weapons is on: one main weapon and one sidearm, two main weapons, or two sidearms. Recommended: Primary + Secondary.\""
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1711,
+      "text": "Turret post for this bot while it has no order from you. Off: it mans a turret only while a hostile is close. When idle: it sits on a turret when it has nothing else to do, and leaks or repairs can take it away. Always: it stays on its turret and leaves only to fetch ammo, repair its own broken gun, get a diving suit, escape a flooding or burning room, put out a fire in its room, fight a boarder, get treated or do a rescue nobody else can. Docked at a friendly outpost, or with no working turret free for it, Always acts like When idle. Your orders always come first, and the bot goes back to its post after. Needs Auto on and Operate weapons automatically on. Security starts on When idle, everyone else Off.",
+      "excerpt": "local postTip = \"Turret post for this bot while it has no order from you. Off: it mans a turret only while a hostile is close. When idle: it sits on a turret when it has nothing else to do, and leaks or repairs can take it away. Always: it stays on its turret and leaves only to fetch ammo, repair its own broken gun, get a diving suit, escape a flooding or burning room, put out a fire in its room, fight a boarder, get treated or do a rescue nobody else can. Docked at a friendly outpost, or with n"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1713,
+      "text": "This bot mans a turret only while a hostile is close, stays a few seconds after, then goes back to other work. A saved Off stays Off.",
+      "excerpt": "{id=\"off\", label=\"Off\", tip=\"This bot mans a turret only while a hostile is close, stays a few seconds after, then goes back to other work. A saved Off stays Off.\"},"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1714,
+      "text": "When idle",
+      "excerpt": "{id=\"idle\", label=\"When idle\", tip=\"This bot sits on a turret when it has nothing else to do. Leaks, repairs and other jobs can take it away. Security starts here.\"},"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1714,
+      "text": "This bot sits on a turret when it has nothing else to do. Leaks, repairs and other jobs can take it away. Security starts here.",
+      "excerpt": "{id=\"idle\", label=\"When idle\", tip=\"This bot sits on a turret when it has nothing else to do. Leaks, repairs and other jobs can take it away. Security starts here.\"},"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1715,
+      "text": "This bot stays on its turret, in quiet water and in a fight. It leaves only to fetch ammo, repair its own broken gun, get a diving suit, escape a flooding or burning room, put out a fire in its room, fight a boarder, get treated or do a rescue nobody else can, then goes back. A broken gun it cannot repair, or one with no power or ammo, sends it to another free turret. Docked at a friendly outpost, or with no working turret free for it, it acts like When idle.",
+      "excerpt": "{id=\"always\", label=\"Always\", tip=\"This bot stays on its turret, in quiet water and in a fight. It leaves only to fetch ammo, repair its own broken gun, get a diving suit, escape a flooding or burning room, put out a fire in its room, fight a boarder, get treated or do a rescue nobody else can, then goes back. A broken gun it cannot repair, or one with no power or ammo, sends it to another free turret. Docked at a friendly outpost, or with no working turret free for it, it acts like When idle.\"}"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1717,
+      "text": "How this bot handles fights. Normal: it joins fights the usual way, by its mood. Defend only: it never starts or joins a fight with people or monsters. It fights back only at whoever hits it, backing away as it does. Your Fight Intruders or Assault order makes it fight as Normal. Turrets still count as work, so it still mans them. Recommended: Normal.",
+      "excerpt": "local fightsTip = \"How this bot handles fights. Normal: it joins fights the usual way, by its mood. Defend only: it never starts or joins a fight with people or monsters. It fights back only at whoever hits it, backing away as it does. Your Fight Intruders or Assault order makes it fight as Normal. Turrets still count as work, so it still mans them. Recommended: Normal.\""
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1719,
+      "text": "This bot joins fights the usual way, by its mood.",
+      "excerpt": "{id=DefendOnly.NORMAL, label=\"Normal\", tip=\"This bot joins fights the usual way, by its mood.\"},"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1720,
+      "text": "Defend only",
+      "excerpt": "{id=DefendOnly.DEFEND, label=\"Defend only\", tip=\"Defend only: this bot never starts or joins a fight with people or monsters. It fights back only at whoever hits it, backing away as it does. Your Fight Intruders or Assault order makes it fight as Normal. Turrets still count as work.\"}"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1720,
+      "text": "Defend only: this bot never starts or joins a fight with people or monsters. It fights back only at whoever hits it, backing away as it does. Your Fight Intruders or Assault order makes it fight as Normal. Turrets still count as work.",
+      "excerpt": "{id=DefendOnly.DEFEND, label=\"Defend only\", tip=\"Defend only: this bot never starts or joins a fight with people or monsters. It fights back only at whoever hits it, backing away as it does. Your Fight Intruders or Assault order makes it fight as Normal. Turrets still count as work.\"}"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1734,
+      "text": "Saved for this person in this campaign.",
+      "excerpt": "nameBlock.ToolTip = \"Saved for this person in this campaign.\""
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1754,
+      "text": "Auto (KAIO auto jobs is off)",
+      "excerpt": "y = addChoiceLine(row, textX, y, available, masterOn and \"Auto\" or \"Auto (KAIO auto jobs is off)\", autoTip, autoChoices, botAutoOn(character), function(choice)"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1758,
+      "text": "How brave this bot is in a fight it picked itself. A hurt bot falls back below its health line: Coward 70%, Careful 48%, Normal at Fall-back health (35%), Risk Taker 15%, Insane 8%. Braver bots join fights more eagerly. Under your order, Coward and Careful fight like Normal. Recommended: Normal.",
+      "excerpt": "y = addChoiceLine(row, textX, y, available, \"Mood\", \"How brave this bot is in a fight it picked itself. A hurt bot falls back below its health line: Coward 70%, Careful 48%, Normal at Fall-back health (35%), Risk Taker 15%, Insane 8%. Braver bots join fights more eagerly. Under your order, Coward and Careful fight like Normal. Recommended: Normal.\", moodChoices, Morale.Get(character), function(choice)"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 1766,
+      "text": "Turret post",
+      "excerpt": "y = addChoiceLine(row, textX, y, available, \"Turret post\", postTip, postChoices, StayTurret.Mode(character), function(choice)"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2092,
+      "text": "Keep aboard (",
+      "excerpt": "local header = AddTextBlock(optionsFrame, Point(width, 32), GUI.Anchor.TopLeft, \"Keep aboard (\"..#rows..\"/\"..Plan.MAX_ROWS..\")\", nil, \"SubHeadingFont\", GUI.Alignment.Left, true, true)"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2098,
+      "text": "The list is empty. Type an item name below and press Add.",
+      "excerpt": "local empty = AddTextBlock(optionsFrame, Point(width, rowHeight), GUI.Anchor.TopLeft, \"The list is empty. Type an item name below and press Add.\", nil, \"SmallFont\", GUI.Alignment.Left, true, true)"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2125,
+      "text": "). Keep ",
+      "excerpt": "nameBlock.ToolTip = shown..\" (\"..row.id..\"). Keep \"..row.count..\" aboard.\""
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2125,
+      "text": " aboard.",
+      "excerpt": "nameBlock.ToolTip = shown..\" (\"..row.id..\"). Keep \"..row.count..\" aboard.\""
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2128,
+      "text": "No item has this name or id, so the crew skip it. Remove it and add the item from the suggestions.",
+      "excerpt": "nameBlock.ToolTip = \"No item has this name or id, so the crew skip it. Remove it and add the item from the suggestions.\""
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2159,
+      "text": "Move up",
+      "excerpt": "local up = AddButton(frame, Point(buttonWidth, rowHeight), GUI.Anchor.CenterLeft, \"Move up\", \"GUIButtonSmall\", false, function()"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2169,
+      "text": "Rows higher on the list get the shopping money first.",
+      "excerpt": "up.ToolTip = \"Rows higher on the list get the shopping money first.\""
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2183,
+      "text": "Takes ",
+      "excerpt": "remove.ToolTip = \"Takes \"..shown..\" off the list. Orders already placed stay.\""
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2183,
+      "text": " off the list. Orders already placed stay.",
+      "excerpt": "remove.ToolTip = \"Takes \"..shown..\" off the list. Orders already placed stay.\""
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2187,
+      "text": "The list is full (",
+      "excerpt": "local full = AddTextBlock(optionsFrame, Point(width, rowHeight), GUI.Anchor.TopLeft, \"The list is full (\"..Plan.MAX_ROWS..\" items). Remove one to add another.\", nil, \"SmallFont\", GUI.Alignment.Left, true, true)"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2187,
+      "text": " items). Remove one to add another.",
+      "excerpt": "local full = AddTextBlock(optionsFrame, Point(width, rowHeight), GUI.Anchor.TopLeft, \"The list is full (\"..Plan.MAX_ROWS..\" items). Remove one to add another.\", nil, \"SmallFont\", GUI.Alignment.Left, true, true)"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2196,
+      "text": "Add an item: type part of its name, then click a suggestion",
+      "excerpt": "local addHeader = AddTextBlock(optionsFrame, Point(width, 28), GUI.Anchor.TopLeft, \"Add an item: type part of its name, then click a suggestion\", nil, \"SmallFont\", GUI.Alignment.Left, true, true)"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2278,
+      "text": "Add ",
+      "excerpt": "pick.ToolTip = \"Add \"..item.name..\" (\"..item.id..\")\""
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2307,
+      "text": "A preset sets a group of settings and saves them. Per-bot choices on the Crew page stay as they are.",
+      "excerpt": "header.ToolTip = \"A preset sets a group of settings and saves them. Per-bot choices on the Crew page stay as they are.\""
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2317,
+      "text": "Apply the ",
+      "excerpt": "local asked = showPrompt(\"Apply the \"..preset.label..\" preset and save?\\n\"..(preset.short or \"\")..\" Per-bot choices stay.\", {\"Apply\", \"Cancel\"}, function(choice)"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2317,
+      "text": " preset and save?\\n",
+      "excerpt": "local asked = showPrompt(\"Apply the \"..preset.label..\" preset and save?\\n\"..(preset.short or \"\")..\" Per-bot choices stay.\", {\"Apply\", \"Cancel\"}, function(choice)"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2317,
+      "text": " Per-bot choices stay.",
+      "excerpt": "local asked = showPrompt(\"Apply the \"..preset.label..\" preset and save?\\n\"..(preset.short or \"\")..\" Per-bot choices stay.\", {\"Apply\", \"Cancel\"}, function(choice)"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2324,
+      "text": " preset saved. Changes apply now.",
+      "excerpt": "showStatus(preset.label..\" preset saved. Changes apply now.\")"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2327,
+      "text": "Could not apply the preset. See the console.",
+      "excerpt": "showStatus(\"Could not apply the preset. See the console.\", Color(220, 110, 100))"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2335,
+      "text": "Could not open the preset question. Nothing was changed.",
+      "excerpt": "showStatus(\"Could not open the preset question. Nothing was changed.\", Color(220, 110, 100))"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2366,
+      "text": "Saved settings loaded. Unsaved edits were dropped.",
+      "excerpt": "showStatus(\"Saved settings loaded. Unsaved edits were dropped.\", Color(236, 228, 196))"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2417,
+      "text": "Every KAIO setting is back to its default. Changes apply now.",
+      "excerpt": "showStatus(\"Every KAIO setting is back to its default. Changes apply now.\")"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2420,
+      "text": "Could not reset. See the console.",
+      "excerpt": "showStatus(\"Could not reset. See the console.\", Color(220, 110, 100))"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2426,
+      "text": "Reset every KAIO setting to its default and save?",
+      "excerpt": "local asked = showPrompt(\"Reset every KAIO setting to its default and save?\", {\"Reset\", \"Cancel\"}, function(choice)"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2440,
+      "text": "Click Reset again to reset every setting.",
+      "excerpt": "showStatus(\"Click Reset again to reset every setting.\", Color(236, 228, 196))"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2505,
+      "text": "Your unsaved edits are kept. Press Save, or Load to drop them.",
+      "excerpt": "showStatus(\"Your unsaved edits are kept. Press Save, or Load to drop them.\", Color(236, 228, 196))"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2519,
+      "text": "You have unsaved KAIO settings.",
+      "excerpt": "local asked = showPrompt(\"You have unsaved KAIO settings.\", {\"Save\", \"Discard\", \"Cancel\"}, function(choice)"
+    },
+    {
+      "module": "SBAI.Client.configGui",
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "line": 2683,
+      "text": "You have unsaved KAIO settings.",
+      "excerpt": "local box = GUI.MessageBox(\"KAIO\", \"You have unsaved KAIO settings.\", {\"Save\", \"Discard\", \"Cancel\"})"
+    },
+    {
+      "module": "SBAI.Shared.crewFlags",
+      "path": "Lua/SBAI/Shared/crewFlags.lua",
+      "line": 204,
+      "text": "Saves/My Sub.save",
+      "excerpt": "-- \"Saves/My Sub.save\" -> \"my sub\", and a multiplayer save gets \"mp/\"."
+    },
+    {
+      "module": "SBAI.Shared.crewFlags",
+      "path": "Lua/SBAI/Shared/crewFlags.lua",
+      "line": 204,
+      "text": "my sub",
+      "excerpt": "-- \"Saves/My Sub.save\" -> \"my sub\", and a multiplayer save gets \"mp/\"."
+    },
+    {
+      "module": "SBAI.Shared.crewFlags",
+      "path": "Lua/SBAI/Shared/crewFlags.lua",
+      "line": 309,
+      "text": "Crew memory: the campaign save path could not be read, so choices are saved for every campaign.",
+      "excerpt": "\"Crew memory: the campaign save path could not be read, so choices are saved for every campaign.\", true)"
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 2547,
+      "text": " pickup ",
+      "excerpt": "(character.Name or \"Bot\")..\" pickup \"..tostring(itemKey(target))..\" is in \"..placeLabel(target)..\". Sub type \"..typeName..\". Outpost flag \"..outpost..\".\""
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 2547,
+      "text": " is in ",
+      "excerpt": "(character.Name or \"Bot\")..\" pickup \"..tostring(itemKey(target))..\" is in \"..placeLabel(target)..\". Sub type \"..typeName..\". Outpost flag \"..outpost..\".\""
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 2547,
+      "text": ". Sub type ",
+      "excerpt": "(character.Name or \"Bot\")..\" pickup \"..tostring(itemKey(target))..\" is in \"..placeLabel(target)..\". Sub type \"..typeName..\". Outpost flag \"..outpost..\".\""
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 2547,
+      "text": ". Outpost flag ",
+      "excerpt": "(character.Name or \"Bot\")..\" pickup \"..tostring(itemKey(target))..\" is in \"..placeLabel(target)..\". Sub type \"..typeName..\". Outpost flag \"..outpost..\".\""
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 3779,
+      "text": " put the empty ",
+      "excerpt": "Diagnostics.Info(who..\" put the empty \"..name..\" in \"..BagStore.lockerLabel(spot)..\". The gun is in the bag slot.\")"
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 3779,
+      "text": " in ",
+      "excerpt": "Diagnostics.Info(who..\" put the empty \"..name..\" in \"..BagStore.lockerLabel(spot)..\". The gun is in the bag slot.\")"
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 3779,
+      "text": ". The gun is in the bag slot.",
+      "excerpt": "Diagnostics.Info(who..\" put the empty \"..name..\" in \"..BagStore.lockerLabel(spot)..\". The gun is in the bag slot.\")"
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 3781,
+      "text": " is taking the empty ",
+      "excerpt": "Diagnostics.Info(who..\" is taking the empty \"..name..\" to \"..BagStore.lockerLabel(spot)..\". The gun is in the bag slot.\")"
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 3781,
+      "text": " to ",
+      "excerpt": "Diagnostics.Info(who..\" is taking the empty \"..name..\" to \"..BagStore.lockerLabel(spot)..\". The gun is in the bag slot.\")"
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 3781,
+      "text": ". The gun is in the bag slot.",
+      "excerpt": "Diagnostics.Info(who..\" is taking the empty \"..name..\" to \"..BagStore.lockerLabel(spot)..\". The gun is in the bag slot.\")"
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 3990,
+      "text": " put the ",
+      "excerpt": "Diagnostics.Info(who..\" put the \"..itemName(gun)..\" back in \"..BagStore.lockerLabel(cabinet)..\".\")"
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 3990,
+      "text": " back in ",
+      "excerpt": "Diagnostics.Info(who..\" put the \"..itemName(gun)..\" back in \"..BagStore.lockerLabel(cabinet)..\".\")"
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 4008,
+      "text": " is taking the ",
+      "excerpt": "Diagnostics.Info(who..\" is taking the \"..itemName(gun)..\" back to \"..BagStore.lockerLabel(cabinet)..\".\")"
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 4008,
+      "text": " back to ",
+      "excerpt": "Diagnostics.Info(who..\" is taking the \"..itemName(gun)..\" back to \"..BagStore.lockerLabel(cabinet)..\".\")"
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 4483,
+      "text": " moved the ",
+      "excerpt": "Diagnostics.Info((character.Name or \"Bot\")..\" moved the \"..itemName(item)..\" into \"..(where == \"cabinet\" and BagStore.lockerLabel(cabinet) or \"its inventory\")..\" to make room for a gun.\")"
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 4483,
+      "text": " into ",
+      "excerpt": "Diagnostics.Info((character.Name or \"Bot\")..\" moved the \"..itemName(item)..\" into \"..(where == \"cabinet\" and BagStore.lockerLabel(cabinet) or \"its inventory\")..\" to make room for a gun.\")"
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 4483,
+      "text": "its inventory",
+      "excerpt": "Diagnostics.Info((character.Name or \"Bot\")..\" moved the \"..itemName(item)..\" into \"..(where == \"cabinet\" and BagStore.lockerLabel(cabinet) or \"its inventory\")..\" to make room for a gun.\")"
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 4483,
+      "text": " to make room for a gun.",
+      "excerpt": "Diagnostics.Info((character.Name or \"Bot\")..\" moved the \"..itemName(item)..\" into \"..(where == \"cabinet\" and BagStore.lockerLabel(cabinet) or \"its inventory\")..\" to make room for a gun.\")"
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 4499,
+      "text": " put the empty ",
+      "excerpt": "Diagnostics.Info((character.Name or \"Bot\")..\" put the empty \"..itemName(gun)..\" away in \"..BagStore.lockerLabel(cabinet)..\".\")"
+    },
+    {
+      "module": "SBAI.Server.Modules.WeaponAsk",
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 4499,
+      "text": " away in ",
+      "excerpt": "Diagnostics.Info((character.Name or \"Bot\")..\" put the empty \"..itemName(gun)..\" away in \"..BagStore.lockerLabel(cabinet)..\".\")"
+    },
+    {
+      "module": "SBAI.Shared.hostWarn",
+      "path": "Lua/SBAI/Shared/hostWarn.lua",
+      "line": 15,
+      "text": "Kubek's Advanced AI is not on the server",
+      "excerpt": "HostWarn.Title = \"Kubek's Advanced AI is not on the server\""
+    }
+  ],
+  "remaining_visible_candidate_count": 103
+}
