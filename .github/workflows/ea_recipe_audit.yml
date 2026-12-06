@@ -17,7 +17,11 @@ jobs:
           mkdir -p /tmp/steamcmd /tmp/baroserver /tmp/steamlib
           curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
           tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
-          /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit
+          for i in 1 2 3 4; do
+            if /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit; then break; fi
+            sleep $((i*4))
+          done
+          test -f /tmp/baroserver/DedicatedServer
           /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous +workshop_download_item 602960 2764968387 validate +quit
       - name: Extract exact XML contexts
         run: |
