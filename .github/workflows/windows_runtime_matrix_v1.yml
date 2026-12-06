@@ -1,0 +1,181 @@
+name: Windows runtime matrix active server profiles
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  matrix:
+    runs-on: windows-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build Windows runtime profile union
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,xml.etree.ElementTree as ET,json
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          profiles={
+            "NEUTRAL":base/"decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V3.xml",
+            "KUBEK":base/"profiles/QYZ_TEST_KUBEK_V3.xml",
+            "NTCS":base/"profiles/QYZ_TEST_NTCS_ISOLATED_V3.xml",
+            "REAL_SONAR":base/"profiles/QYZ_TEST_REAL_SONAR_V3.xml",
+            "TACTICAL_SONAR":base/"profiles/QYZ_TEST_TACTICAL_SONAR_V3.xml",
+            "EK_REMASTERED":base/"profiles/QYZ_TEST_EK_REMASTERED_V2.xml",
+            "VWO":base/"profiles/QYZ_TEST_VWO_ISOLATED_V3.xml",
+            "BAROVERHAUL":base/"profiles/QYZ_TEST_BAROVERHAUL_ISOLATED_V3.xml",
+            "COL":base/"profiles/QYZ_TEST_COL_ISOLATED_V3.xml",
+          }
+          data={};ids=[]
+          for key,p in profiles.items():
+            r=ET.parse(p).getroot(); entries=[]
+            for e in r:
+              tag=e.tag.split("}")[-1]
+              if tag=="Workshop":
+                wid=e.attrib["id"]; entries.append({"type":"Workshop","id":wid,"name":e.attrib.get("name","")});ids.append(wid)
+              elif tag=="Local":
+                entries.append({"type":"Local","name":e.attrib["name"]})
+            data[key]={"path":str(p),"entries":entries}
+          pathlib.Path("runtime_profiles_win.json").write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
+          pathlib.Path("runtime_union_ids.txt").write_text("\n".join(dict.fromkeys(ids))+"\n",encoding="utf-8")
+          print("profiles",len(data),"unique workshop ids",len(set(ids)))
+          '@ | Set-Content -Encoding UTF8 build_profiles.py
+          python build_profiles.py
+      - name: Install SteamCMD, current Windows server and Workshop union
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $steamcmd=Join-Path $env:RUNNER_TEMP "steamcmd"
+          $server=Join-Path $env:RUNNER_TEMP "baroserver"
+          $steamlib=Join-Path $env:RUNNER_TEMP "steamlib"
+          New-Item -ItemType Directory -Force -Path $steamcmd,$server,$steamlib | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$steamcmd\steamcmd.zip"
+          Expand-Archive -Path "$steamcmd\steamcmd.zip" -DestinationPath $steamcmd -Force
+          $ok=$false
+          foreach($i in 1..4){
+            & "$steamcmd\steamcmd.exe" +force_install_dir $server +login anonymous +app_update 1026340 validate +quit
+            if(Test-Path "$server\DedicatedServer.exe"){$ok=$true;break}
+            Start-Sleep -Seconds ($i*4)
+          }
+          if(-not $ok){throw "Dedicated server install failed"}
+          $script=Join-Path $env:RUNNER_TEMP "workshop_union.txt"
+          "@ShutdownOnFailedCommand 0" | Set-Content $script
+          "force_install_dir $steamlib" | Add-Content $script
+          "login anonymous" | Add-Content $script
+          Get-Content runtime_union_ids.txt | Where-Object { $_.Trim() } | ForEach-Object {
+            "workshop_download_item 602960 $($_.Trim()) validate" | Add-Content $script
+          }
+          "quit" | Add-Content $script
+          & "$steamcmd\steamcmd.exe" +runscript $script
+          "SERVER=$server" | Out-File $env:GITHUB_ENV -Append
+          "STEAMLIB=$steamlib" | Out-File $env:GITHUB_ENV -Append
+      - name: Materialize Workshop and Local packages, build configs
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,json,xml.etree.ElementTree as ET,shutil,os
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          server=pathlib.Path(os.environ["SERVER"])
+          steamlib=pathlib.Path(os.environ["STEAMLIB"])
+          lm=server/"LocalMods";lm.mkdir(exist_ok=True)
+          for d in (steamlib/"steamapps"/"workshop"/"content"/"602960").glob("*"):
+              if d.is_dir():
+                  dst=lm/d.name
+                  if dst.exists():shutil.rmtree(dst)
+                  shutil.copytree(d,dst)
+          localmap={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+              try:r=ET.parse(fl).getroot()
+              except:continue
+              localmap[r.attrib.get("name","")]=fl.parent
+          profiles=json.loads(pathlib.Path("runtime_profiles_win.json").read_text(encoding="utf-8"))
+          template=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml")
+          for key,rec in profiles.items():
+              t=ET.ElementTree(ET.fromstring(ET.tostring(template.getroot())))
+              r=t.getroot();r.set("language","Simplified Chinese")
+              regs=r.find("contentpackages").find("regularpackages");regs.clear()
+              for e in rec["entries"]:
+                  if e["type"]=="Workshop":
+                      ET.SubElement(regs,"package",{"path":f"LocalMods/{e['id']}/filelist.xml"})
+                  else:
+                      name=e["name"]
+                      if name not in localmap:raise SystemExit(f"{key}: local package not found: {name}")
+                      src=localmap[name];dst=lm/src.name
+                      if not dst.exists():shutil.copytree(src,dst)
+                      ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
+              ET.indent(t,space="  ")
+              t.write(server/f"config_{key}.xml",encoding="utf-8",xml_declaration=True)
+          '@ | Set-Content -Encoding UTF8 prepare_matrix.py
+          python prepare_matrix.py
+      - name: Run Windows server profile matrix
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Continue"
+          $outdir=Join-Path $env:RUNNER_TEMP "winmatrix"
+          New-Item -ItemType Directory -Force -Path $outdir | Out-Null
+          foreach($key in @("NEUTRAL","KUBEK","NTCS","REAL_SONAR","TACTICAL_SONAR","EK_REMASTERED","VWO","BAROVERHAUL","COL")){
+            Copy-Item "$env:SERVER\config_$key.xml" "$env:SERVER\config_player.xml" -Force
+            Remove-Item "$env:SERVER\serversettings.xml" -ErrorAction SilentlyContinue
+            $stdout=Join-Path $outdir "$key.out.txt"
+            $stderr=Join-Path $outdir "$key.err.txt"
+            $p=Start-Process -FilePath "$env:SERVER\DedicatedServer.exe" -WorkingDirectory $env:SERVER -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+            Start-Sleep -Seconds 42
+            $early=$p.HasExited
+            if(-not $early){Stop-Process -Id $p.Id -Force}
+            "EARLY_EXIT=$early" | Set-Content (Join-Path $outdir "$key.state.txt")
+          }
+      - name: Analyze Windows runtime matrix
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,re,json,datetime,os,shutil
+          keys=["NEUTRAL","KUBEK","NTCS","REAL_SONAR","TACTICAL_SONAR","EK_REMASTERED","VWO","BAROVERHAUL","COL"]
+          src=pathlib.Path(os.environ["RUNNER_TEMP"])/"winmatrix"
+          dst=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/windows_runtime_matrix_v1")
+          dst.mkdir(parents=True,exist_ok=True)
+          material_patterns=[
+            r"unhandled exception",r"fatal error",r"failed to load content",r"could not load content",
+            r"duplicate identifier",r"assembly compilation failed",r"plugin failed",
+            r"MoonSharp\.Interpreter\.NetRuntimeException",r"DirectoryNotFoundException"
+          ]
+          result={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profiles":{}}
+          for key in keys:
+              txt=""
+              for ext in ("out.txt","err.txt"):
+                  p=src/f"{key}.{ext}"
+                  if p.exists():txt+=p.read_text(errors="ignore")+"\n"
+              lines=txt.splitlines()
+              errors=[x for x in lines if any(re.search(p,x,re.I) for p in material_patterns)]
+              signals=[x for x in lines if re.search(r"(Server started|LuaCs|CSharp|Compiling assembly|Activating IAssemblyPlugin|Neurotrauma|Kubek|Real Sonar|Tactical Sonar|Baroverhaul|Combat Overhaul|EK |Vanilla Weapons|plugin loaded)",x,re.I)]
+              early=(src/f"{key}.state.txt").read_text(errors="ignore").strip() if (src/f"{key}.state.txt").exists() else ""
+              rec={"server_started":any("Server started" in x for x in lines),"material_errors":errors,"signals":signals,"state":early}
+              rec["pass"]=rec["server_started"] and not errors
+              result["profiles"][key]=rec
+              (dst/f"{key}_TAIL.txt").write_text("\n".join(lines[-260:]),encoding="utf-8")
+              shutil.copy(pathlib.Path(os.environ["SERVER"])/f"config_{key}.xml",dst/f"{key}_CONFIG.xml")
+          result["pass"]=all(v["pass"] for v in result["profiles"].values())
+          (dst/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(result,ensure_ascii=False,indent=2))
+          '@ | Set-Content -Encoding UTF8 analyze_winmatrix.py
+          python analyze_winmatrix.py
+      - if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/windows_runtime_matrix_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Run Windows dedicated runtime matrix for active profiles"
+            for i in 1 2 3 4; do
+              git pull --rebase origin latest-unrestricted-cn-2026-12-07 || exit 1
+              if git push origin HEAD:latest-unrestricted-cn-2026-12-07; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
