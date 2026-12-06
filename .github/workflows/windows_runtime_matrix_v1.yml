@@ -125,10 +125,12 @@ jobs:
             $stdout=Join-Path $outdir "$key.out.txt"
             $stderr=Join-Path $outdir "$key.err.txt"
             $p=Start-Process -FilePath "$env:SERVER\DedicatedServer.exe" -WorkingDirectory $env:SERVER -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
-            Start-Sleep -Seconds 42
+            $seconds = if($key -eq "NEUTRAL"){90}elseif($key -eq "KUBEK"){65}else{42}
+            Start-Sleep -Seconds $seconds
             $early=$p.HasExited
             if(-not $early){Stop-Process -Id $p.Id -Force}
-            "EARLY_EXIT=$early" | Set-Content (Join-Path $outdir "$key.state.txt")
+            Start-Sleep -Seconds 2
+            "EARLY_EXIT=$early;WINDOW_SECONDS=$seconds" | Set-Content (Join-Path $outdir "$key.state.txt")
           }
       - name: Analyze Windows runtime matrix
         shell: pwsh
