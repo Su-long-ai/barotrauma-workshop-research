@@ -1,0 +1,82 @@
+name: Audit Rebound Guard current LuaCs fallback
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - name: Download Rebound Guard and LuaCs
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/steamlib
+          curl -L --retry 3 -o /tmp/steamcmd/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/sc.tgz -C /tmp/steamcmd
+          cat >/tmp/dl.txt <<'EOF'
+          @ShutdownOnFailedCommand 0
+          force_install_dir /tmp/steamlib
+          login anonymous
+          workshop_download_item 602960 3848036735 validate
+          workshop_download_item 602960 2559634234 validate
+          quit
+          EOF
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/dl.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Analyze warning and fallback paths
+        run: |
+          python - <<'PY'
+          import pathlib,re,json,datetime,hashlib
+          root=pathlib.Path("/tmp/steamlib/steamapps/workshop/content/602960/3848036735")
+          lua=pathlib.Path("/tmp/steamlib/steamapps/workshop/content/602960/2559634234")
+          needles=[re.compile(x,re.I) for x in [
+            r"unaudited",r"fast paths?",r"HarmonyEventPatchesService",r"Connection_SendSignal_Post",
+            r"fallback",r"disable",r"guard",r"hash",r"sha256"
+          ]]
+          hits=[]
+          for p in root.rglob("*"):
+            if not p.is_file() or p.suffix.lower() not in {".lua",".cs",".xml",".json",".txt"}: continue
+            if p.stat().st_size>3_000_000:continue
+            txt=p.read_text(errors="ignore")
+            lines=txt.splitlines()
+            for i,line in enumerate(lines):
+              if any(rx.search(line) for rx in needles):
+                hits.append({
+                  "file":str(p.relative_to(root)).replace("\\","/"),
+                  "line":i+1,
+                  "context":"\n".join(lines[max(0,i-8):min(len(lines),i+14)])
+                })
+          files=[]
+          for p in root.rglob("*"):
+            if p.is_file():
+              files.append({"file":str(p.relative_to(root)).replace("\\","/"),"size":p.stat().st_size})
+          luafl=lua/"filelist.xml"
+          result={
+            "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "rebound_file_count":len(files),
+            "rebound_files":files,
+            "warning_context_hits":hits,
+            "luacs_filelist_sha256":hashlib.sha256(luafl.read_bytes()).hexdigest() if luafl.exists() else "",
+          }
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/rebound_guard_audit")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"SOURCE_CONTEXT_V1.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"hits":hits,"files":files},ensure_ascii=False,indent=2))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/rebound_guard_audit
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit Rebound Guard fallback against current LuaCs"
+            git pull --rebase origin latest-unrestricted-cn-2026-12-07
+            git push origin HEAD:latest-unrestricted-cn-2026-12-07
+          fi
