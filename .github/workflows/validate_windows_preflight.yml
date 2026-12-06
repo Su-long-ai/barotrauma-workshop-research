@@ -41,6 +41,7 @@ jobs:
           }
           if($missing.Count -gt 0){ throw "Workshop download missing: $($missing -join ', ') (SteamCMD exit $steamExit)" }
           Write-Host "SteamCMD exit=$steamExit but all $(@($p.mods.Workshop).Count) Neutral Workshop items are present."
+          $global:LASTEXITCODE=0
           "LIB=$lib" | Out-File $env:GITHUB_ENV -Append
       - name: Build local fixture and verify clean preflight
         shell: pwsh
