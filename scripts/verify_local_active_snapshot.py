@@ -17,7 +17,10 @@ def main():
 
     repo=pathlib.Path(__file__).resolve().parents[1]
     base=repo/"projects"/"latest_unrestricted_cn_2026-12-07"
-    snap=json.loads((base/"profiles"/"ACTIVE_WORKSHOP_SNAPSHOT_V1.json").read_text(encoding="utf-8"))
+    win_snap=base/"profiles"/"ACTIVE_WORKSHOP_SNAPSHOT_WINDOWS_V1.json"
+    snap_path=win_snap if win_snap.exists() else base/"profiles"/"ACTIVE_WORKSHOP_SNAPSHOT_V1.json"
+    snap=json.loads(snap_path.read_text(encoding="utf-8"))
+
     if args.profile not in snap["profiles"]:
         raise SystemExit(f"unknown profile {args.profile}")
     game=pathlib.Path(args.game_dir)
@@ -56,6 +59,7 @@ def main():
     report={
       "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
       "snapshot_generated_utc":snap["generated_utc"],
+      "snapshot_path":str(snap_path),
       "profile":args.profile,
       "game_dir":str(game),
       "workshop_root":str(workshop),
