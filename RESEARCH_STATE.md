@@ -1,6 +1,6 @@
 # Research State — 2026-12-06
 
-## Candidate universe
+## Hard scope
 
 All active Barotrauma candidates come only from the merged dual-leaderboard universe:
 - Top Rated All Time top 1000.
@@ -8,81 +8,102 @@ All active Barotrauma candidates come only from the merged dual-leaderboard univ
 - Overlap: 512.
 - Union: 1,488 unique Workshop IDs.
 
-The old 5,243-item survey is background only and may not introduce candidates.
+The old 5,243-item ecosystem survey is background only and may not introduce candidates.
 
-## Current latest-version selection state
+## Corrected 1,488 staging
 
-Live Steam metadata was refreshed for all 1,488 IDs. The corrected staging pipeline uses Steam's real `description` field.
+Live Steam metadata was refreshed for all 1,488 IDs.
 
-Current practical workset V4:
-- 111 tracked items after high-value secondary promotions.
-- 64 active non-submarine candidates.
-- 37 submarine-library candidates.
-- 6 confirmed drops inside the current workset.
-- 2 holds.
-- 2 high-value language-blocked items.
-- 6 items moved from main review to the submarine library after actual description checks.
+After fixing false obsolete detection (generic words such as “废弃站点” and product names such as “Combat Overhaul Legacy” are no longer treated as abandonment), the current rough counts are:
+- 1,023 content/QOL/mechanics candidates.
+- 308 primarily submarine candidates.
+- 83 explicitly obsolete/outdated/unmaintained candidates.
+- 45 patch/support items.
+- 25 translation/localization items.
+- 4 framework/library items.
 
-Active non-submarine breakdown:
-- 12 KEEP_MAIN.
-- 7 KEEP.
-- 26 VERIFY.
-- 19 OPTIONAL.
+Stage counts:
+- 499 REVIEW_NOW.
+- 832 HOLD_SECONDARY.
+- 74 SUPPORT_SEPARATE.
+- 83 DROP_OBVIOUS.
 
-Current KEEP_MAIN set:
-1. Barotraumatic.
-2. T.S.M MISSIONS - 问君此去几时还.
-3. Baroverhaul.
-4. Enhanced Armaments.
-5. EK Gunnery Remastered.
-6. EK Utilities Remastered.
-7. EK Armory Remastered.
-8. EK Dockyard Remastered.
-9. Shadow Culling.
-10. More Orders.
-11. BetterFabricatorUI.
-12. ConditionBarsForInteractionLabels.
+The old pre-fix staging file is retained as STAGED_1488_V3_PRE_OBSOLETE_FIX.csv for provenance. The current STAGED_1488_V3.csv is the corrected version.
 
-Important resolved decisions:
-- DynamicEuropa: frozen; author explicitly says not yet compatible with DLC.
+## Manual review complete enough for first install/test baseline
+
+Seven manual decision passes now cover 96 unique high-value/ambiguous candidates. The consolidated ledger is:
+- data/candidate_refresh_2026-12-06/MANUAL_DECISION_LEDGER_V1.csv
+
+The first phased install/test configuration is:
+- data/candidate_refresh_2026-12-06/FIRST_TEST_CONFIG_V1.csv
+- data/candidate_refresh_2026-12-06/FIRST_TEST_CONFIG_V1.md
+
+It contains exactly 20 unique Workshop IDs, and all 20 were mechanically verified to belong to the fixed 1,488 candidate universe.
+
+## First baseline composition
+
+Foundation/QOL/performance:
+- LuaCsForBarotrauma.
+- Shadow Culling.
+- Enhanced Loading.
+- ConditionBarsForInteractionLabels.
+- BetterFabricatorUI.
+- toomanybaro.
+- Simple Scannable Plants.
+- More Orders.
+
+Arsenal:
+- EK Armory Remastered.
+- EK Gunnery Remastered.
+- EK Utilities Remastered.
+- EK Dockyard Remastered.
+- Enhanced Armaments.
+- Bullet Collision Fix.
+- 老虎脱粒机汉化组整合补丁.
+
+World/content:
+- Barotraumatic汉化.
+- Barotraumatic.
+- T.S.M MISSIONS.
+- Baroverhaul.
+- Artifacts and Ruins Enhanced.
+
+## Key closure decisions
+
+- DynamicEuropa: frozen; author explicitly says not yet DLC-compatible.
 - More Level Content [Swan Song]: removed; author says it will not survive the DLC.
 - Baroverhaul main branch preferred over Classic.
-- EK Turret Vanilla Rework excluded from main path because it says it is incompatible with other EK mods.
-- Ssparky's Gunnery and Tidebreaker Arsenals moved to optional because of role overlap with EK/Enhanced Armaments.
-- Talent Enhancement and LeCrazyy's Talent Rework removed from main path because they override talent trees already owned by Baroverhaul.
-- More Informative Descriptions removed from Chinese main profile because visible text is English/Russian only.
-- BaroCraftables (No Overrides) preferred over No Limits within the fixed 1,488 universe.
-- EA-HI / Europa Moe and Abyss Waifu families are optional visual profiles, not core.
+- Current EK Remastered suite preferred over legacy EK.
+- Combat Overhaul Legacy is active, not obsolete, but becomes an alternate weapon-system profile rather than stacking with EA + EK.
+- Enhanced Armaments uses the current integrated Chinese patch pack (updated 2026-12-06) rather than relying on the stale 2024 standalone patch.
+- Barotraumatic uses its in-pool Chinese patch; check newest December strings during testing.
+- Performance Fix is not first-line because its author says it is old and gains may now be smaller.
+- First performance layer is Shadow Culling + Enhanced Loading.
+- ItemOptimizer is stage-2 only.
+- Old Smarter Bot AI branches are outdated.
+- Kubek Advanced AI is current but its Simplified Chinese patch is outside the fixed 1,488 universe, so it remains language-blocked.
+- Humanlike AI is the current low-visible-text AI test candidate after baseline stability.
+- Neurotrauma CS and Enhanced Medical Operation stay outside the Chinese main profile; they belong to separate deep-medical profiles.
+- Visual/theme/job/exosuit content remains optional rather than default core.
 
-AI findings:
-- Old Smarter Bot AI and Daisy's patched branch are explicitly outdated.
-- Kubek Advanced AI (3822006749) explicitly targets 1.15.34.1 / Home & Harbor and is feature-rich, but its Simplified Chinese patch (3831027736) is outside the fixed 1,488 universe. It is language-blocked under the user's rule.
-- Enhanced Autopilot (3821418215) is current as of 2026-12-06 and compatible with Kubek AI, but has substantial visible English terminal/settings text and no in-pool Chinese evidence, so it is language-blocked.
-- Humanlike AI (3843293549) is promoted for testing: behavior-only description, no added chat/menu/settings/text detected, updated 2026-11-28. It still needs a Home & Harbor compatibility test.
-- More Orders is currently the safest main single-player crew-management enhancement.
+## Second-stage tests
 
-## Current files
+After the 20-item baseline is stable, test one at a time:
+- Humanlike AI — 3843293549.
+- Press R to Reload — 3413495302.
+- ItemOptimizer — 3706355579.
+- BaroCraftables (No Overrides) — 2499918466.
 
-Under data/candidate_refresh_2026-12-06/:
-- PRACTICAL_WORKSET_V4.csv
-- PRACTICAL_MAIN_ACTIVE_V4.csv
-- PRACTICAL_SUBMARINE_LIBRARY_V4.csv
-- HIGH_VALUE_BLOCKED_LANGUAGE_V4.csv
-- MANUAL_DECISIONS_01..04.csv/md
-- STAGED_1488_V3.csv
-- REVIEW_NOW_GATES_V2.csv
-- STEAM_DETAILS_1488.json
+## Next work requires local game testing
 
-## Next task
+Research is now intentionally stopped at the install/test boundary.
 
-Only review the remaining 26 non-submarine VERIFY items. Do not expand the pool. Resolve obvious overlaps, text-language failures, and current-version uncertainty. Keep optional style/balance modules out of the default core unless they provide clear unique value.
+When the Windows PC is online:
+1. Install/enable Phase A only and test.
+2. Add Phase B and test.
+3. Add C1, C2, C3, C4 one phase at a time.
+4. Check visible Chinese text, startup/runtime errors, save/load, campaign generation, combat, ruins and performance.
+5. Only after the baseline passes, test Humanlike AI and other second-stage candidates one at a time.
 
-After that, stop research and prepare the first install/test configuration.
-
-## Stop conditions
-
-- Do not expand beyond the 1,488 IDs.
-- Do not resume the 5,243 crawl.
-- Do not mass-download mods.
-- Do not create more infrastructure.
-- Keep the whole task within roughly one focused workday.
+Do not expand the candidate universe or resume broad ecosystem crawling unless the user explicitly changes the rule.

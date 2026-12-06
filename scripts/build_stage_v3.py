@@ -12,17 +12,23 @@ RELEASE = int(datetime.datetime(2026, 12, 2, tzinfo=datetime.timezone.utc).times
 Y2026 = int(datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc).timestamp())
 Y2025 = int(datetime.datetime(2025, 1, 1, tzinfo=datetime.timezone.utc).timestamp())
 
-obsolete_title_re = re.compile(r"(?:^|[\[\(\s])(deprecated|outdated|unmaintained|discontinued|abandoned|archived|legacy)(?:[\]\)\s:]|$)", re.I)
-obsolete_desc_re = re.compile(r"\b(no longer maintained|this mod is deprecated|this mod is outdated|this mod has been abandoned|archived and no longer|not maintained anymore)\b", re.I)
+obsolete_title_re = re.compile(r"(?:\[[^\]]*(?:deprecated|outdated|unmaintained|discontinued|abandoned|archived|legacy)[^\]]*\]|\([^\)]*(?:deprecated|outdated|unmaintained|discontinued|abandoned|archived|legacy)[^\)]*\)|\b(?:deprecated|outdated|unmaintained|discontinued|abandoned|archived)\b|\blegacy version\b)", re.I)
+obsolete_desc_re = re.compile(r"\b(no longer maintained|this mod is deprecated|this mod is outdated|this mod has been abandoned|archived and no longer|not maintained anymore|development has stopped|no longer updated)\b", re.I)
 translation_title_re = re.compile(r"\b(translation|localization|localisation|language pack|chinese pack|chinese translation|cn patch|cn translation|zh-cn|simplified chinese patch)\b", re.I)
 patch_title_re = re.compile(r"\b(compatibility patch|compat patch|compatch|compatibility fix|patch)\b", re.I)
 framework_title_re = re.compile(r"\b(framework|library|api|linker|dependency)\b", re.I)
 latest_re = re.compile(r"\b1\.15(?:\.\d+){0,2}\b|home\s*&\s*harbor|home and harbor", re.I)
 id_re = re.compile(r"(?<!\d)(\d{8,12})(?!\d)")
 
-obsolete_cn_terms = [
+obsolete_cn_title_terms = [
     "\u5df2\u5f03\u7528", "\u4e0d\u518d\u7ef4\u62a4", "\u505c\u6b62\u7ef4\u62a4",
-    "\u5e9f\u5f03", "\u8fc7\u65f6", "\u5df2\u8fc7\u65f6"
+    "\u505c\u6b62\u66f4\u65b0", "\u5df2\u5e9f\u5f03", "\u5df2\u8fc7\u65f6"
+]
+obsolete_cn_desc_terms = [
+    "\u672c\u6a21\u7ec4\u4e0d\u518d\u7ef4\u62a4", "\u672cmod\u4e0d\u518d\u7ef4\u62a4",
+    "\u672c\u6a21\u7ec4\u505c\u6b62\u7ef4\u62a4", "\u672cmod\u505c\u6b62\u7ef4\u62a4",
+    "\u672c\u6a21\u7ec4\u505c\u6b62\u66f4\u65b0", "\u672cmod\u505c\u6b62\u66f4\u65b0",
+    "\u672c\u6a21\u7ec4\u5df2\u5e9f\u5f03", "\u672cmod\u5df2\u5e9f\u5f03"
 ]
 translation_cn_terms = [
     "\u6c49\u5316", "\u6f22\u5316", "\u4e2d\u6587\u8865\u4e01", "\u7b80\u4e2d\u8865\u4e01",
@@ -72,7 +78,8 @@ for src in BASE:
     explicit_obsolete = (
         bool(obsolete_title_re.search(title))
         or bool(obsolete_desc_re.search(desc[:4000]))
-        or any(term in title or term in desc[:4000] for term in obsolete_cn_terms)
+        or any(term in title for term in obsolete_cn_title_terms)
+        or any(term in desc[:4000] for term in obsolete_cn_desc_terms)
     )
     broad_content_tags = {"Submarine", "Item", "Item assembly", "Total conversion", "Mission", "Monster", "Event set", "Gameplay mechanics", "Medical", "Weapons", "Equipment", "Environment", "Outpost", "Wreck", "Beacon station", "Ruin"}
     explicit_translation_title = bool(translation_title_re.search(title)) or any(term in title for term in translation_cn_terms)

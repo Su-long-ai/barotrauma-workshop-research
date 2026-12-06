@@ -1,56 +1,37 @@
 # Candidate Refresh — 2026-12-06
 
-This directory is the current authoritative analysis of the fixed 1,488-item dual-leaderboard candidate universe.
+Authoritative latest-version analysis of the fixed 1,488-item dual-leaderboard candidate universe.
 
-## Input
+## Corrected global staging
 
-- Top Rated All Time top 1000.
-- Total Unique Subscribers top 1000.
-- 512 IDs overlap.
-- 1,488 unique Workshop IDs after union.
+- 1,488/1,488 IDs returned Steam metadata.
+- Content/QOL/mechanics: 1,023.
+- Primarily submarines: 308.
+- Explicit obsolete/outdated/unmaintained: 83.
+- Patch/support: 45.
+- Translation/localization: 25.
+- Framework/library: 4.
 
-All 1,488 IDs returned live Steam published-file metadata during this refresh.
+Stage:
+- REVIEW_NOW 499.
+- HOLD_SECONDARY 832.
+- SUPPORT_SEPARATE 74.
+- DROP_OBVIOUS 83.
 
-## Authoritative pipeline
+The obsolete classifier was corrected so ordinary content phrases such as “废弃哨站” and active product names such as “Combat Overhaul Legacy” are not mistaken for abandonment.
 
-1. `STEAM_DETAILS_1488.json` — live Steam metadata snapshot, including descriptions.
-2. `STAGED_1488_V3.csv` — corrected rough classification using the real Steam `description` field.
-3. `REVIEW_NOW_GATES_V2.csv` — current 494-item high-evidence queue with separate Chinese-usability and latest-version evidence gates.
-4. `SHORTLIST_STRONG_V2.csv` — 30 candidates with strong current-version evidence and Chinese/low-text evidence.
-5. `SHORTLIST_REVIEW_V2.csv` — 74 candidates with good evidence but requiring one more compatibility/language check.
-6. `HOLD_NEEDS_EVIDENCE_V2.csv` — 390 high-evidence candidates held for missing compatibility or language evidence.
-7. `OVERLAP_GROUPS_104.csv` — 14 cautious family/overlap groups across the 104 current shortlist candidates.
-8. `CANDIDATE_REFERENCE_GRAPH.csv` — Workshop-ID references extracted from candidate descriptions. These are references, not automatically dependencies.
-9. `CHINESE_TRANSLATION_MAP.csv` — conservative title-matched Chinese translation relations.
-10. `TITLE_FAMILIES_FOR_DEDUP.csv` — exact normalized-title families for quick replacement review.
+## Current authoritative files
 
-## Current counts
+- STEAM_DETAILS_1488.json — live metadata snapshot.
+- STAGED_1488_V3.csv — corrected 1,488 staging.
+- STAGED_1488_V3_PRE_OBSOLETE_FIX.csv — pre-fix provenance snapshot.
+- MANUAL_DECISION_LEDGER_V1.csv — merged manual decisions, latest pass wins.
+- FIRST_TEST_CONFIG_V1.csv / .md — 20-item phased baseline.
+- SECOND_STAGE_TESTS_V1.csv — AI/QOL/performance/construction tests after baseline.
+- MANUAL_DECISIONS_01..07.csv/.md — decision evidence.
 
-Rough classification:
-- 1,012 content/QOL/mechanics candidates.
-- 305 primarily submarine candidates.
-- 98 explicitly deprecated/outdated/unmaintained/legacy candidates: dropped.
-- 45 patch/support items.
-- 24 translation/localization items.
-- 4 framework/library items.
+Older REVIEW_NOW_GATES_V2 / practical V4 files are intermediate workload-control artifacts from before the final obsolete-classifier correction. They are useful for provenance, but the first-test configuration and manual ledger are now the operational outputs.
 
-Stage classification:
-- 494 REVIEW_NOW.
-- 823 HOLD_SECONDARY.
-- 73 SUPPORT_SEPARATE.
-- 98 DROP_OBVIOUS.
+## Current boundary
 
-Within REVIEW_NOW:
-- 30 SHORTLIST_STRONG.
-- 74 SHORTLIST_REVIEW.
-- 390 HOLD_NEEDS_EVIDENCE.
-
-The 30/74 split is not the final install list. It is a workload-control layer for the one-day research pass.
-
-## Evidence cautions
-
-- An update after 2026-12-02 is strong evidence of current maintenance, but not proof of full compatibility.
-- An older update is not proof of incompatibility.
-- A Chinese Workshop description or linked Chinese patch is evidence for language usability, but final visible-text checks remain necessary for text-heavy mods.
-- Submarine and visual/audio categories are treated as low-text-likely only provisionally.
-- Workshop reference links can represent dependencies, compatibility notes, credits, or related mods; do not treat every link as a dependency.
+The next step is in-game testing, not more Workshop expansion.
