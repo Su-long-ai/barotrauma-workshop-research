@@ -93,31 +93,37 @@ Operational files:
 - collection/STEAM_COLLECTION_DRAFT_V1.md
 - collection/COLLECTION_VALIDATION_V1.json
 
-## Neutral smoke profile V2
+## Neutral smoke profile V3
 
-File:
-- decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V2.xml
-- decisions/LOAD_ORDER_V2.md
+Files:
+- decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V3.xml
+- decisions/LOAD_ORDER_V3.md
+- decisions/V3_VALIDATION.json
+- local_support/QYZ_EA_CN_Delta_1.45
+- local_support/QYZ_BT_CN_Delta_1.0.282
+- local_support/VALIDATION_V1.json
 
-Neutral enabled spine:
-1. Barotraumatic Chinese patch.
-2. Enhanced Armaments Chinese patch (provisional current standalone binding).
-3. LuaCsForBarotrauma.
-4. Rebound Guard.
-5. Shadow Culling.
-6. Enhanced Loading.
-7. BetterFabricatorUI.
-8. Chinese item-property display.
-9. Improved Quick Interactions.
-10. Barotraumatic.
-11. Artifacts and Ruins Enhanced.
-12. Movable and Sellable Wrecks.
-13. Beacons Extended.
-14. ADV Beacon Stations.
-15. Enhanced Armaments.
-16. T.S.M MISSIONS.
+V3 keeps the same 16 Workshop items as V2 and adds two tiny local text-only delta packages.
 
-Both beacon packs deliberately survive the first smoke configuration: category overlap is not enough reason to discard additive high-quality content.
+Cloud file-level validation:
+- all 16 Workshop items downloaded successfully through anonymous SteamCMD;
+- actual filelists/XML/text/code files were inspected;
+- active definition-level collision scan reduced to one expected Barotraumatic root ↔ Barotraumatic translation Override (BTdistressbeacon);
+- the earlier EA/TSM NPCSet suspicion was false: T.S.M registers its outpost NPCSet in the current filelist, while the similarly named EA XML is not registered as active NPCSet content;
+- current game source confirms enabled regular packages load bottom-to-top and Dependency order="Below" means the dependency belongs lower in the visible list / loads first.
+
+Explicit current dependencies:
+- Rebound Guard -> LuaCs, Below.
+- T.S.M -> LuaCs, Below.
+V3 therefore places LuaCs at the bottom of the regular list beneath both dependents.
+
+Chinese file-level closure:
+- Enhanced Armaments 1.45: upstream CN covers 1344/1369 current root keys; QYZ EA delta adds the exact 25 missing keys; combined all-key coverage = **100%**.
+- Barotraumatic 1.0.282: upstream CN leaves 43 current English keys uncovered, of which 3 are empty; QYZ BT delta adds the exact 40 non-empty keys; combined visible-text coverage = **100%**.
+- both local deltas have zero overlap with upstream translation keys and zero extra keys outside the current roots.
+- local delta dependency order and V3 ModLists ordering passed automated validation with no errors.
+
+Neutral V3 enabled order is documented in LOAD_ORDER_V3.md. The two local support packages are placed above their upstream translations and roots; LuaCs is placed below its dependents.
 
 ## Optional routes
 
@@ -162,7 +168,10 @@ The current Windows Local Operator tunnel is offline. Therefore the following ar
 - final performance;
 - final promotion of TEST items to ENABLE.
 
-When the PC reconnects, the first local action is to import the V2 modlist and execute the neutral smoke sequence before layering optional profiles.
+When the PC reconnects:
+1. copy the two validated QYZ local-support directories into Barotrauma/LocalMods using their filelist package names;
+2. import the V3 modlist;
+3. execute the neutral smoke sequence before layering optional profiles.
 
 ## One-day boundary
 
