@@ -120,7 +120,7 @@ jobs:
               p=tmp/n
               if p.exists():txt+=p.read_text(errors="ignore")+"\n"
           lines=txt.splitlines()
-          pats=[r"unhandled exception",r"fatal error",r"failed to load content",r"could not load content",r"duplicate identifier",r"assembly compilation failed",r"plugin failed",r"MoonSharp\.Interpreter\.NetRuntimeException",r"DirectoryNotFoundException"]
+          pats=[r"unhandled exception",r"fatal error",r"failed to load content",r"could not load content",r"duplicate identifier",r"assembly compilation failed",r"Compilation failed for assembly",r"\berror\s+CS\d{4}\b",r"Package Error:",r"plugin failed",r"MoonSharp\.Interpreter\.NetRuntimeException",r"DirectoryNotFoundException"]
           errors=[x for x in lines if any(re.search(p,x,re.I) for p in pats)]
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profile":key,"server_started":any("Server started" in x for x in lines),"material_errors":errors,"state":(tmp/"state.txt").read_text().strip() if (tmp/"state.txt").exists() else "","tail":lines[-260:]}
           rec["pass"]=rec["server_started"] and not errors
