@@ -23,7 +23,7 @@ def match(root,s):
  rt=norm(root["Title"]); st=norm(s["Title"])
  blob=norm((s.get("Title","")+" "+s.get("ShortDescription","")))
  if len(rt)>=5 and rt in blob:return 0.98,"root_title_in_support"
- if len(st)>=5 and st in norm(root["Title"]):return 0.93,"support_base_in_root"
+ if len(st)>=5 and st in norm(root["Title"]) and len(st.split())>=2:return 0.93,"support_base_in_root"
  a,b=toks(root["Title"]),toks(s["Title"]+" "+s.get("ShortDescription",""))
  if not a:return 0,""
  inter=a&b
@@ -33,7 +33,16 @@ def match(root,s):
  if len(inter)>=1 and cov>=0.8:return .72,"token_overlap_weak"
  return 0,""
 
-loc=[s for s in supp if s.get("RoleGuess")=="LOCALIZATION" or re.search(r"汉化|中文|chinese|translation|locali[sz]ation",s.get("Title",""),re.I)]
+# Chinese-specific support only. Do not let RU/JP/KR translations or generic patches count as Chinese coverage.
+def is_cn_localization(s):
+    title=s.get("Title","")
+    tags=s.get("Tags","")
+    desc=s.get("ShortDescription","")
+    strong=bool(re.search(r"汉化|简中|简体中文|中文(?:补丁|汉化|翻译)?|simplified[ _-]*chinese|chinese[ _-]*(?:patch|translation|locali[sz]ation)|(?:^|[^a-z])chs(?:[^a-z]|$)|zh[-_]?cn",title,re.I))
+    # Language-tagged item may have an English title; require Chinese evidence in its short description.
+    tagged=("language" in tags.lower()) and bool(re.search(r"simplified chinese|简体中文|中文|汉化",desc,re.I))
+    return strong or tagged
+loc=[s for s in supp if is_cn_localization(s)]
 links=[]
 for r in roots:
  best=[]
