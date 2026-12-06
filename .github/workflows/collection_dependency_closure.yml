@@ -21,11 +21,12 @@ jobs:
           import csv,pathlib
           p=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/collection/COLLECTION_MANIFEST_FINAL_V1.csv")
           with p.open(encoding="utf-8-sig",newline="") as f: ids=[r["WorkshopId"] for r in csv.DictReader(f)]
-          assert len(ids)==len(set(ids))==142,(len(ids),len(set(ids)))
+          assert len(ids)==len(set(ids)),(len(ids),len(set(ids)))
           lines=["@ShutdownOnFailedCommand 0","force_install_dir /tmp/steamlib","login anonymous"]
           lines += [f"workshop_download_item 602960 {x} validate" for x in ids]
           lines += ["quit"]
-          pathlib.Path("/tmp/collection142.txt").write_text("\n".join(lines)+"\n")
+          pathlib.Path("/tmp/collection.txt").write_text("\n".join(lines)+"\n")
+          pathlib.Path("/tmp/collection_ids.txt").write_text("\n".join(ids)+"\n")
           print("items",len(ids))
           PY
       - name: Download curated collection
@@ -34,14 +35,34 @@ jobs:
           mkdir -p /tmp/steamcmd /tmp/steamlib
           curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
           tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
-          /tmp/steamcmd/steamcmd.sh +runscript /tmp/collection142.txt 2>&1 | tee /tmp/collection142-steamcmd.log
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/collection.txt 2>&1 | tee /tmp/collection-steamcmd.log
+          for round in 1 2 3; do
+            python - <<'PY'
+          import pathlib
+          root=pathlib.Path("/tmp/steamlib/steamapps/workshop/content/602960")
+          ids=[x.strip() for x in pathlib.Path("/tmp/collection_ids.txt").read_text().splitlines() if x.strip()]
+          missing=[x for x in ids if not (root/x/"filelist.xml").exists()]
+          print("missing filelists:",len(missing),missing)
+          if not missing:
+              pathlib.Path("/tmp/missing.txt").write_text("")
+          else:
+              lines=["@ShutdownOnFailedCommand 0","force_install_dir /tmp/steamlib","login anonymous"]
+              lines += [f"workshop_download_item 602960 {x} validate" for x in missing]
+              lines += ["quit"]
+              pathlib.Path("/tmp/missing.txt").write_text("\n".join(lines)+"\n")
+          PY
+            if [ ! -s /tmp/missing.txt ]; then break; fi
+            echo "=== RETRY ROUND $round ===" | tee -a /tmp/collection-steamcmd.log
+            /tmp/steamcmd/steamcmd.sh +runscript /tmp/missing.txt 2>&1 | tee -a /tmp/collection-steamcmd.log || true
+            sleep $((round*4))
+          done
       - name: Audit filelist dependency closure
         run: |
           python scripts/audit_collection_filelist_dependencies_v1.py /tmp/steamlib | tee /tmp/collection-deps-summary.log
       - if: always()
         run: |
           mkdir -p projects/latest_unrestricted_cn_2026-12-07/collection_dependency_audit
-          tail -500 /tmp/collection142-steamcmd.log > projects/latest_unrestricted_cn_2026-12-07/collection_dependency_audit/STEAMCMD_TAIL.txt || true
+          tail -800 /tmp/collection-steamcmd.log > projects/latest_unrestricted_cn_2026-12-07/collection_dependency_audit/STEAMCMD_TAIL.txt || true
           cat /tmp/collection-deps-summary.log > projects/latest_unrestricted_cn_2026-12-07/collection_dependency_audit/CONSOLE.txt || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
