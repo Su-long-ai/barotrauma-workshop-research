@@ -1,0 +1,95 @@
+name: Diagnose Kubek Linux user-data path runtime
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - name: Install current server + LuaCs + Kubek
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/baroserver /tmp/steamlib "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          ok=0
+          for i in 1 2 3 4; do
+            if /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit; then ok=1; break; fi
+            sleep $((i*4))
+          done
+          test "$ok" = 1
+          /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous             +workshop_download_item 602960 2559634234 validate             +workshop_download_item 602960 3822006749 validate +quit
+          mkdir -p /tmp/baroserver/LocalMods
+          cp -a /tmp/steamlib/steamapps/workshop/content/602960/2559634234 /tmp/baroserver/LocalMods/2559634234
+          cp -a /tmp/steamlib/steamapps/workshop/content/602960/3822006749 /tmp/baroserver/LocalMods/3822006749
+          cp -a projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Kubek_CN_Full_3.5.0 "/tmp/baroserver/LocalMods/QYZ_Kubek_CN_Full_3.5.0"
+          cp /tmp/baroserver/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/baroserver/DedicatedServer
+      - name: Build minimal Kubek config
+        run: |
+          cp projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml /tmp/baroserver/config_player.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          p="/tmp/baroserver/config_player.xml"
+          t=ET.parse(p);r=t.getroot();r.set("language","Simplified Chinese")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for x in [
+            "LocalMods/QYZ_Kubek_CN_Full_3.5.0/filelist.xml",
+            "LocalMods/3822006749/filelist.xml",
+            "LocalMods/2559634234/filelist.xml",
+          ]: ET.SubElement(regs,"package",{"path":x})
+          ET.indent(t,space="  ");t.write(p,encoding="utf-8",xml_declaration=True)
+          PY
+      - name: Run baseline and synthetic-path variants
+        run: |
+          set +e
+          cd /tmp/baroserver
+          timeout 55s ./DedicatedServer </dev/null > /tmp/kubek_base.log 2>&1
+          echo $? > /tmp/kubek_base.rc
+          mkdir -p "/tmp/baroserver/Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma"
+          timeout 55s ./DedicatedServer </dev/null > /tmp/kubek_pathfix.log 2>&1
+          echo $? > /tmp/kubek_pathfix.rc
+          exit 0
+      - name: Analyze
+        run: |
+          python - <<'PY'
+          import pathlib,json,re,datetime
+          outdir=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/kubek_linux_path_probe")
+          outdir.mkdir(parents=True,exist_ok=True)
+          out={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"variants":{}}
+          for name in ["base","pathfix"]:
+            lines=pathlib.Path(f"/tmp/kubek_{name}.log").read_text(errors="ignore").splitlines()
+            errors=[x for x in lines if re.search(r"(MoonSharp\.Interpreter\.NetRuntimeException|DirectoryNotFoundException|USERNAME .*Exception|assembly compilation failed|plugin failed)",x,re.I)]
+            signals=[x for x in lines if re.search(r"(Server started|LuaCs|CSharp|Advanced AI|Kubek|SBAI|current-source|Running under commit)",x,re.I)]
+            out["variants"][name]={
+              "server_started":any("Server started" in x for x in lines),
+              "rc":int(pathlib.Path(f"/tmp/kubek_{name}.rc").read_text().strip()),
+              "errors":errors,
+              "signals":signals,
+              "pass":any("Server started" in x for x in lines) and not errors,
+            }
+            (outdir/f"{name.upper()}_TAIL.txt").write_text("\n".join(lines[-260:]))
+          out["diagnosis"]="linux-user-data-path-environment-specific" if (not out["variants"]["base"]["pass"] and out["variants"]["pathfix"]["pass"]) else "not-resolved-by-directory-precreation"
+          (outdir/"RESULT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2))
+          print(json.dumps(out,ensure_ascii=False,indent=2))
+          PY
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/kubek_linux_path_probe
+          if ! git diff --cached --quiet; then
+            git commit -m "Diagnose Kubek Linux user-data path runtime failure"
+            for i in 1 2 3 4; do
+              git pull --rebase origin latest-unrestricted-cn-2026-12-07 || exit 1
+              if git push origin HEAD:latest-unrestricted-cn-2026-12-07; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
