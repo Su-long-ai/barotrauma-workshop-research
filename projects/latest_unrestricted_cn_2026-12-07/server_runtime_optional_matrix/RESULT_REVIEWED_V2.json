@@ -1,0 +1,84 @@
+{
+  "generated_utc": "2026-12-06T19:02:34.308536+00:00",
+  "source": "RESULT.json + saved *_TAIL.txt",
+  "profiles": {
+    "NEUTRAL": {
+      "server_started": true,
+      "runtime_rc": 124,
+      "material_error_count": 0,
+      "material_errors": [],
+      "benign_environment_error_count": 3,
+      "pass": true,
+      "notes": []
+    },
+    "KUBEK": {
+      "server_started": true,
+      "runtime_rc": 124,
+      "material_error_count": 2,
+      "material_errors": [
+        "[SV] USERNAME LocalMods/3822006749/Lua/SBAI/Shared/constants.lua:(3,0-87,0): Could not find a part of the path '/tmp/baroserver/Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma'.: MoonSharp.Interpreter.NetRuntimeException: Could not find a part of the path '/tmp/baroserver/Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma'.",
+        " ---> System.IO.DirectoryNotFoundException: Could not find a part of the path '/tmp/baroserver/Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma'."
+      ],
+      "benign_environment_error_count": 3,
+      "pass": false,
+      "notes": [
+        "Kubek 3.5 Lua initialization hits a Linux dedicated-server user-data path DirectoryNotFoundException; Windows runtime remains unproven."
+      ]
+    },
+    "NTCS": {
+      "server_started": true,
+      "runtime_rc": 124,
+      "material_error_count": 0,
+      "material_errors": [],
+      "benign_environment_error_count": 3,
+      "pass": true,
+      "notes": []
+    },
+    "REAL_SONAR": {
+      "server_started": true,
+      "runtime_rc": 124,
+      "material_error_count": 0,
+      "material_errors": [],
+      "benign_environment_error_count": 3,
+      "pass": true,
+      "notes": []
+    },
+    "EK_REMASTERED": {
+      "server_started": true,
+      "runtime_rc": 124,
+      "material_error_count": 0,
+      "material_errors": [],
+      "benign_environment_error_count": 3,
+      "pass": true,
+      "notes": []
+    },
+    "VWO": {
+      "server_started": true,
+      "runtime_rc": 124,
+      "material_error_count": 0,
+      "material_errors": [],
+      "benign_environment_error_count": 3,
+      "pass": true,
+      "notes": []
+    },
+    "BAROVERHAUL": {
+      "server_started": true,
+      "runtime_rc": 124,
+      "material_error_count": 0,
+      "material_errors": [],
+      "benign_environment_error_count": 3,
+      "pass": true,
+      "notes": []
+    },
+    "COL": {
+      "server_started": true,
+      "runtime_rc": 124,
+      "material_error_count": 0,
+      "material_errors": [],
+      "benign_environment_error_count": 3,
+      "pass": true,
+      "notes": []
+    }
+  },
+  "pass": false
+}
