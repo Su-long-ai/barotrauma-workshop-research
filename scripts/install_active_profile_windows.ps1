@@ -70,6 +70,7 @@ if ($DryRun) {
 }
 
 New-Item -ItemType Directory -Force -Path $LocalModsDir,$ModListsDir | Out-Null
+$InstalledLocalDirs = @()
 
 foreach ($name in $LocalNames) {
     $src = $LocalMap[$name]
@@ -81,6 +82,7 @@ foreach ($name in $LocalNames) {
         Remove-Item -Recurse -Force $dst
     }
     Copy-Item -Recurse -Force $src $dst
+    $InstalledLocalDirs += $dst
 }
 
 $TargetList = Join-Path $ModListsDir (Split-Path $ProfileXml -Leaf)
@@ -91,9 +93,13 @@ if (Test-Path $TargetList) {
 Copy-Item -Force $ProfileXml $TargetList
 
 $Result = [ordered]@{
+    InstalledAtUtc = [DateTime]::UtcNow.ToString("o")
     ProfileKey = $ProfileKey
+    ProfileSource = $ProfileXml
     ProfileXml = $TargetList
+    TargetList = $TargetList
     LocalPackagesInstalled = $LocalNames
+    LocalPackageDirs = $InstalledLocalDirs
     WorkshopCount = $WorkshopIds.Count
     MissingWorkshopIds = $MissingWorkshop
     BackupRoot = if (Test-Path $BackupRoot) { $BackupRoot } else { $null }
