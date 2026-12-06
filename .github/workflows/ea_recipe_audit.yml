@@ -1,0 +1,64 @@
+name: Audit EA depleted-fuel SMG magazine warning
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/baroserver /tmp/steamlib
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit
+          /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous +workshop_download_item 602960 2764968387 validate +quit
+      - name: Extract exact XML contexts
+        run: |
+          python - <<'PY'
+          import pathlib,re,json,xml.etree.ElementTree as ET,datetime
+          van=pathlib.Path("/tmp/baroserver/Content")
+          ea=pathlib.Path("/tmp/steamlib/steamapps/workshop/content/602960/2764968387")
+          targets={"smgmagazine","smgmagazinedepletedfuel"}
+          def tn(t): return t.split("}")[-1]
+          def scan(root):
+              rows=[]
+              for p in root.rglob("*.xml"):
+                  try: tr=ET.parse(p)
+                  except: continue
+                  for e in tr.getroot().iter():
+                      ident=e.attrib.get("identifier","")
+                      if ident in targets:
+                          rows.append({
+                            "file":str(p.relative_to(root)).replace("\\","/"),
+                            "tag":tn(e.tag),
+                            "identifier":ident,
+                            "attributes":dict(e.attrib),
+                            "xml":ET.tostring(e,encoding="unicode")
+                          })
+              return rows
+          out={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"vanilla":scan(van),"ea":scan(ea)}
+          dst=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/ea_recipe_audit")
+          dst.mkdir(parents=True,exist_ok=True)
+          (dst/"SMG_DEPLETED_FUEL_V1.json").write_text(json.dumps(out,ensure_ascii=False,indent=2))
+          print(json.dumps(out,ensure_ascii=False,indent=2))
+          PY
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/ea_recipe_audit
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit EA depleted-fuel SMG magazine recipe warning"
+            for i in 1 2 3 4; do
+              git pull --rebase origin latest-unrestricted-cn-2026-12-07 || exit 1
+              if git push origin HEAD:latest-unrestricted-cn-2026-12-07; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
