@@ -1,75 +1,88 @@
 # Research State — 2026-12-06
 
-## Active candidate scope
+## Candidate universe
 
-Use only the merged dual-leaderboard universe:
-- Top Rated All Time top 1000: 1000 unique IDs.
-- Total Unique Subscribers top 1000: 1000 unique IDs.
-- Board overlap: 512 IDs.
-- Union: 1488 unique Workshop IDs.
+All active Barotrauma candidates come only from the merged dual-leaderboard universe:
+- Top Rated All Time top 1000.
+- Total Unique Subscribers top 1000.
+- Overlap: 512.
+- Union: 1,488 unique Workshop IDs.
 
-Authoritative source: data/candidate_universe/DUAL_TOP1000_MERGED_1488.csv.
+The old 5,243-item survey is background only and may not introduce candidates.
 
-The archived 5,243-item ecosystem survey is background material only and must not introduce candidates.
+## Current latest-version selection state
 
-## Project target
+Live Steam metadata was refreshed for all 1,488 IDs. The corrected staging pipeline uses Steam's real `description` field.
 
-- Latest stable Barotrauma public release. The public branch moved to build 27058199 on 2026-12-02, with the Home & Harbor release and companion update era.
-- Build and maintain our own curated collection.
-- Keep the active research bounded to roughly one focused workday.
+Current practical workset V4:
+- 111 tracked items after high-value secondary promotions.
+- 64 active non-submarine candidates.
+- 37 submarine-library candidates.
+- 6 confirmed drops inside the current workset.
+- 2 holds.
+- 2 high-value language-blocked items.
+- 6 items moved from main review to the submarine library after actual description checks.
 
-## Current completed work
+Active non-submarine breakdown:
+- 12 KEEP_MAIN.
+- 7 KEEP.
+- 26 VERIFY.
+- 19 OPTIONAL.
 
-A live Steam metadata refresh completed for all 1,488 candidate IDs.
+Current KEEP_MAIN set:
+1. Barotraumatic.
+2. T.S.M MISSIONS - 问君此去几时还.
+3. Baroverhaul.
+4. Enhanced Armaments.
+5. EK Gunnery Remastered.
+6. EK Utilities Remastered.
+7. EK Armory Remastered.
+8. EK Dockyard Remastered.
+9. Shadow Culling.
+10. More Orders.
+11. BetterFabricatorUI.
+12. ConditionBarsForInteractionLabels.
 
-Corrected rough classification:
-- 1,012 content/QOL/mechanics candidates.
-- 305 primarily submarine candidates.
-- 98 explicit deprecated/outdated/unmaintained/legacy candidates: DROP_OBVIOUS.
-- 73 support items total: 45 patches, 24 translations/localizations, 4 frameworks/libraries.
+Important resolved decisions:
+- DynamicEuropa: frozen; author explicitly says not yet compatible with DLC.
+- More Level Content [Swan Song]: removed; author says it will not survive the DLC.
+- Baroverhaul main branch preferred over Classic.
+- EK Turret Vanilla Rework excluded from main path because it says it is incompatible with other EK mods.
+- Ssparky's Gunnery and Tidebreaker Arsenals moved to optional because of role overlap with EK/Enhanced Armaments.
+- Talent Enhancement and LeCrazyy's Talent Rework removed from main path because they override talent trees already owned by Baroverhaul.
+- More Informative Descriptions removed from Chinese main profile because visible text is English/Russian only.
+- BaroCraftables (No Overrides) preferred over No Limits within the fixed 1,488 universe.
+- EA-HI / Europa Moe and Abyss Waifu families are optional visual profiles, not core.
 
-Workload staging:
-- 494 REVIEW_NOW.
-- 823 HOLD_SECONDARY.
-- 73 SUPPORT_SEPARATE.
-- 98 DROP_OBVIOUS.
+AI findings:
+- Old Smarter Bot AI and Daisy's patched branch are explicitly outdated.
+- Kubek Advanced AI (3822006749) explicitly targets 1.15.34.1 / Home & Harbor and is feature-rich, but its Simplified Chinese patch (3831027736) is outside the fixed 1,488 universe. It is language-blocked under the user's rule.
+- Enhanced Autopilot (3821418215) is current as of 2026-12-06 and compatible with Kubek AI, but has substantial visible English terminal/settings text and no in-pool Chinese evidence, so it is language-blocked.
+- Humanlike AI (3843293549) is promoted for testing: behavior-only description, no added chat/menu/settings/text detected, updated 2026-11-28. It still needs a Home & Harbor compatibility test.
+- More Orders is currently the safest main single-player crew-management enhancement.
 
-Within REVIEW_NOW:
-- 30 SHORTLIST_STRONG: strong current-version maintenance evidence plus Chinese/low-text evidence.
-- 74 SHORTLIST_REVIEW: good evidence, one more compatibility/language check needed.
-- 390 HOLD_NEEDS_EVIDENCE.
+## Current files
 
-Current overlap analysis:
-- 14 cautious overlap/family groups.
-- 45 group memberships covering 39 unique shortlist items.
-- Important groups include large world/content systems, Baroverhaul variants, EK Remastered suite, arsenal overlap, performance layer, visual/theme families, vessel families, and T.S.M/Tidebreaker related items.
+Under data/candidate_refresh_2026-12-06/:
+- PRACTICAL_WORKSET_V4.csv
+- PRACTICAL_MAIN_ACTIVE_V4.csv
+- PRACTICAL_SUBMARINE_LIBRARY_V4.csv
+- HIGH_VALUE_BLOCKED_LANGUAGE_V4.csv
+- MANUAL_DECISIONS_01..04.csv/md
+- STAGED_1488_V3.csv
+- REVIEW_NOW_GATES_V2.csv
+- STEAM_DETAILS_1488.json
 
-Authoritative refreshed files are documented in data/candidate_refresh_2026-12-06/README.md.
+## Next task
 
-## Important corrections already made
+Only review the remaining 26 non-submarine VERIFY items. Do not expand the pool. Resolve obvious overlaps, text-language failures, and current-version uncertainty. Keep optional style/balance modules out of the default core unless they provide clear unique value.
 
-- Steam GetPublishedFileDetails returns the Workshop description in the field named description, not file_description. The current V3/V2 pipeline uses the correct field.
-- A Language tag alone no longer causes a full content mod to be misclassified as a translation item.
-- Chinese translation mapping now requires an explicit Chinese translation-style source title plus title-family matching; arbitrary Workshop references are not treated as Chinese patches.
-- Steam item pages started returning HTTP 429 during bulk page access, so the current pass avoids brute-force page scraping. Page-level verification is reserved for the final small shortlist.
-
-## Next tasks
-
-1. Review the 30 SHORTLIST_STRONG items for obvious functional duplicates and incompatible large-overhaul combinations.
-2. Review the 74 SHORTLIST_REVIEW items, prioritizing performance/QOL and major content systems.
-3. For text-heavy candidates with no Chinese evidence, verify visible-text burden only when they otherwise look valuable.
-4. For stale but high-value candidates, inspect current compatibility evidence individually instead of dropping by age alone.
-5. Resolve only the overlap groups that actually require a choice; do not over-audit independent mods.
-6. Produce the first practical main shortlist plus optional/alternate groups.
+After that, stop research and prepare the first install/test configuration.
 
 ## Stop conditions
 
 - Do not expand beyond the 1,488 IDs.
-- Do not resume the 5,243-item ecosystem crawl.
-- Do not download every mod.
-- Do not build new scraping infrastructure unless required for the 1,488 IDs.
-- Do not turn this into a multi-day or long-running project.
-
-## Offline continuity
-
-Cloud research can continue from GitHub and public Workshop metadata while the Windows PC is offline. Local installation, in-game compatibility and performance testing wait until the PC is online.
+- Do not resume the 5,243 crawl.
+- Do not mass-download mods.
+- Do not create more infrastructure.
+- Keep the whole task within roughly one focused workday.

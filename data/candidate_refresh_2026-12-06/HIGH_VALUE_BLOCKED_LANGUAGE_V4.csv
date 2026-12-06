@@ -1,0 +1,198 @@
+﻿CandidatePoolIndex,WorkshopId,Title,TopRatedRank,TotalUniqueSubscribersRank,InTopRated1000,InTotalUniqueSubscribers1000,UpdatedUTC,LifetimeSubscriptions,Subscriptions,Favorites,Views,Tags,RoughDecision,RoughReason,CompatibilitySignal,NormalizedTitle,SteamURL,Description,PrimaryCategory,NeutralEvidenceScore,ReviewTier,StageDecision,StageReason,LanguageEvidence,LanguageReason,ChineseDescriptionHanChars,MappedTranslationItems,MappedPatchItems,ChineseGateV2,ChineseTranslationItemsV2,CompatibilityGate,NextStageV2,ManualDecision,ManualEvidence,ManualNotes,PracticalStageV4
+619,3821418215,Enhanced Autopilot,264,,Y,N,2026-12-06T12:48:07+00:00,6723,5781,606,11320,Gameplay mechanics; QOL; Client-side; Server-side,KEEP_CONTENT_REVIEW,Content/QOL/mechanics candidate,UPDATED_AFTER_1_15_34_1_RELEASE,enhanced autopilot,https://steamcommunity.com/sharedfiles/filedetails/?id=3821418215,"[h1]This mod was made purely for the fun of it.[/h1]
+
+
+[h2] In case you have any questions about operating the terminal, I've posted a detailed written guide in the discussions.[/h2]
+
+
+[h2]Features[/h2]
+
+ - The autopilot can independently plot routes and navigate to mission objectives while avoiding obstacles, so the captain doesn't have to remember that the helm exists quite as often. (It doesn't enter standby mode when approaching an obstacle at a ""dangerous"" distance, such as 200 meters from an ice formation, and also informs bot gunners about floating ice formations obstructing the route.)
+
+ - Independently performs combat maneuvers, attempting to bring hostile fauna and flora into the firing arcs of the submarine's weapons.
+
+ - An additional navigation window displaying the current mode, destination, autopilot status, and ongoing missions, with the ability to change the active mission.
+
+ - The terminal text color can be customized using the #RRGGBB format. Simply because why not. Here's the [url=https://a-b-sergeev.narod.ru/colors_RRGGBB.htm]color chart[/url] I used for testing.
+
+ - Emergency position holding after a hard impact with the seabed to prevent unwanted movement after repairs.
+
+ - Advanced autopilot behavior settings, accessible through the terminal and the settings button.
+
+ - The ""QUIET_MODE_OUT"" logic output sends 1 when Silent Running is active and 0 in other movement modes. 
+
+ - Configurable outpost docking behavior. (Instant automatic docking, delayed automatic docking, manual docking only)
+
+ - A submarine control analysis system that allows the autopilot to adapt to unconventional engine and ballast control systems, including those using circuit box.
+
+
+ [h3]Autopilot settings:[/h3]
+
+  1. Mission navigation settings (configure how the autopilot behaves upon mission completion, mission failure, and when approaching mission objectives)
+
+  2. Navigation mode settings (Silent Running, Cruising Speed, Full Speed):
+
+      [b]Silent Running[/b]: limits engine power and switches the sonar to passive mode, takes noise emissions into account, attempts to avoid contact, and directs searchlights away from Europa's inhabitants. If there is no other option, it orders bot gunners to eliminate the target (provided the weapons are operated by bots). Automatic shutdown of ""noisy"" submarine systems is not included, but you can implement it yourself using the ""QUIET_MODE_OUT"" output on the navigation terminal.
+
+      [b]Cruising Speed[/b]: standard engine power and standard combat behavior (eliminating anything that may obstruct the submarine's progress and ignoring targets that have ""escaped"", except for elimination mission targets).
+
+      [b]Full Speed[/b]: travels at the maximum possible speed of the submarine, ignoring enemies until they pose a threat to the submarine's integrity, at which point standard combat maneuvering systems are activated. Throughout all my tests, the autopilot has never caused a critical collision with an object. The worst I've seen was gentle contact with a wall during a combat maneuver.
+
+
+[h2]Requirements:[/h2]
+
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]LuaCsForBarotrauma[/url] + C# enabled
+
+
+[h2]Compatible[/h2]
+
+100% [u]compatible[/u] with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3822006749] Kubek’s AI Overhaul[/url]
+
+[i]This list may be expanded[/i]
+
+
+[b]Submarine compatibility[/b]
+
+Submarines whose navigation terminals are connected directly to the ballast pumps and engines, or through ""RELAY"" and ""WIFI"" components, are supported.
+
+Starting with version 2.0, submarines using circuit box in their engine and ballast control systems are also supported.
+
+Control analysis is required for the autopilot to operate on these submarines.
+
+[b]SACS Panel Settings → Autopilot Settings → Control Analysis[/b]
+
+Start the analysis, during which the submarine will perform a series of test movements in different directions. Based on the results, SACS will make the necessary adjustments to submarine control, taking the specifics of its logic circuits into account.
+
+[b]Important![/b] Before starting the analysis, make sure there is enough free space around the submarine to perform the test maneuvers.
+
+Compatibility with unconventional control systems is not guaranteed in all cases.
+
+
+[h2]Incompatible[/h2]
+
+ - [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3755729681]Tactical Sonar[/url]
+
+[i]This list may be expanded[/i]
+
+
+[i]Many thanks to the author of [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3578667841]Advanced Autopilot[/url]. Without them, I would never have come up with this idea.[/i]",Creatures / ecology,52.08,B,REVIEW_NOW,Content neutral evidence tier B score=52.08,NO_CN_EVIDENCE_YET,No direct Chinese evidence in refreshed Workshop metadata; not a fail yet,0,,,,,,SECONDARY_PROMOTION,HOLD_LANGUAGE_VISIBLE_UI,Updated 2026-12-06; advanced navigation/combat/docking; explicitly 100% compatible with Kubek AI,Adds substantial English terminal/settings text and no in-pool Chinese evidence,BLOCKED_LANGUAGE
+953,3822006749,Advanced AI - Smarter Bots (AI Mining Order),590,,Y,N,2026-12-06T10:45:00+00:00,6853,5945,507,9726,Submarine; Medical; Equipment; Total conversion; Gameplay mechanics; Environment; Client-side; Server-side,KEEP_CONTENT_REVIEW,Content/QOL/mechanics candidate,EXPLICIT_1_15_OR_HOME_HARBOR,advanced ai smarter bots ai mining order,https://steamcommunity.com/sharedfiles/filedetails/?id=3822006749,"[h1]⚡ Kubek's Advanced AI ⚡[/h1]
+[b]KAIO 3.5.0[/b] ★ Barotrauma 1.15.34.1 ★ Singleplayer and multiplayer
+Our goal is a crew that can stand in for real players. Bots spot trouble, take the right job and look out for each other, with human aim and reactions.
+[b]Needs LuaCs for Barotrauma with C# on. See Getting Started.[/b]
+
+[h2]💬 Join our [url=https://discord.gg/RhUZ3SQc6D]Discord[/url]![/h2]
+Get help fast and hear about updates first. Come say hi!
+
+[h2]Picture your next dive.[/h2]
+[list]
+[*][b]A crawler closes in.[/b] Before you say a word, a crewmate sprints to a loaded turret. Big crews can run up to 8 gunners.
+[*]Your engineer goes down in a flooding room. The doctor drags him out to dry air, then starts CPR.
+[*][b]Pirates board.[/b] Your security drops one, and a crewmate with cuffs puts them on him. You take him alive.
+[*]You start cutting ore, and followers with a cutter swim to their own rocks. ""I'm full. Bringing the ore back.""
+[*][b]Bots don't shoot through your crew.[/b] With a crewmate or pet in the line, a bot holds fire and steps to a clear spot.
+[*]Give each bot a mood from Coward to Insane. Nearly drown one and you might hear ""That was too close. I'll grab a heavier suit when it floods.""
+[*]""Should I equip a weapon, captain?"" Bots ask before they take a gun, and you answer in chat.
+[*][b]A crew that reports in.[/b] ""Captain, fire in Engine."" ""Two crawlers near the submarine.""
+[*][b]New crew shopping list.[/b] Dock, and moments later you hear ""Captain, I ordered 5 Morphine for 600 marks. It comes aboard when we leave."" (singleplayer campaign, opt-in)
+[/list]
+[b]★ Your orders always stay in charge.[/b] KAIO never changes or cancels an order you give. Auto only finds work for bots you left without one.
+
+[hr]
+
+[h1]⚡ ORE RUN: NEW IN 3.5.0[/h1]
+[list]
+[*][b]New in 3.5.0:[/b] Ore Run, a mining order of its own. Send a bot and it suits up, swims out, brings ore and plants aboard and puts borrowed gear back. It works for a diver who's already outside too, and Follow mining got a round of fixes.
+[*]A guide for new players, doctors who fit prosthetics, a Store ammo here order, and bots that run the Singularity Reactor safely.
+[*]Bots leave cuffed prisoners alone, skip turrets set to Ignore and find their way home from beacon stations. Any bot can be set to Defend only.
+[*]Much less lag. Docked with a big crew, a frame takes about half as long, and sub-vs-sub fights got a lot lighter.
+[*][b]New in 3.4.8:[/b] Home & Harbor DLC support, every torpedo loader filled, a crew shopping list and toolkits.
+[/list]
+
+[hr]
+
+[h1]VANILLA vs KAIO[/h1]
+[table]
+[tr][th]When[/th][th]Vanilla[/th][th]KAIO[/th][/tr]
+[tr][td]A monster shows up[/td][td]Manned on your order[/td][td]Bots run to loaded turrets[/td][/tr]
+[tr][td]A grenade would hit crew[/td][td]No blast check for crew[/td][td]The bot holds it and switches weapon[/td][/tr]
+[tr][td]You pass crush depth[/td][td]No crew warning[/td][td]Crew suits up and names who's posted without a suit[/td][/tr]
+[tr][td]You dock[/td][td]You check the ammo yourself[/td][td]A crewmate says which ammo is low and if it's sold here[/td][/tr]
+[/table]
+
+[hr]
+
+[h2]➜ Combat That Thinks[/h2]
+[list]
+[*]Gunners stay about 20 s in case the monster circles back. You can leave turrets to security and the captain.
+[*]Bots with low weapons skill aim slower and fire short bursts. Skilled ones keep full vanilla aim.
+[*]A hurt bot backs off from a fight it picked at its mood's health line (35% on Normal) and radios ""I'm hurt badly. I need a medic."" Bots on your orders hold.
+[*][b]Bots stay aboard.[/b] They go out to fight only on your Fight Intruders order or with you.
+[/list]
+
+[h2]➜ A Crew That Keeps You Alive[/h2]
+[list]
+[*]Doctors treat knocked-out crew first, then dangerous injuries, then wounds that won't heal on their own.
+[*]Too deep? ""The pressure down here will crush us. Suits on, captain."" A bot names anyone you posted without a suit, so you decide.
+[*]In a nearly flooded room, bots take a free diving suit over a mask. Armor goes back on after the dive.
+[/list]
+
+[h2]➜ Smart Jobs & Ship Care[/h2]
+[list]
+[*]Rescues, fires, breaches and critical machinery come first.
+[*]Bots fix junction boxes at 70% condition, before the lights die. Engineers keep the reactor fueled.
+[*]Bots swap tanks before they run dry and cut ballast flora at the root.
+[*]Each bot has its own loadout and swaps empty guns for loaded ones. Job tools always stay with it.
+[*]On a quiet trip, a free gunner shoots the ice spires ahead of the sub.
+[*]Set radio chatter to Quiet, Normal or Talkative. Each bot's task shows under its name.
+[/list]
+
+[h2]➜ Fast & Tunable[/h2]
+The heaviest checks run in C#. Open the pause menu and pick [b]Kubek's Advanced AI[/b] for 17 settings pages and 5 one-click presets.
+[b]Lag tip:[/b] Set [b]CPU use[/b] on the General page to Light, or pick the [b]Light CPU[/b] preset. [b]kaio_perf watch[/b] in the F3 console shows what KAIO costs.
+Bug report? Send [b]kubek-ai.log[/b] and your mod list.
+
+[hr]
+
+[h1]GETTING STARTED[/h1]
+[olist]
+[*][b]Install[/b] LuaCs for Barotrauma (Workshop: Lua For Barotrauma) and load it first.
+[*][b]Turn C# on[/b] in Settings > Mod Gameplay Settings > Are C# Mods Allowed: [b]Enabled[/b], then restart. With C# off, KAIO shows a pop-up with the steps.
+[*][b]Allow code mods:[/b] when the game asks, allow LuaCs and KAIO.
+[*][b]Disable any other crew AI mod.[/b]
+[/olist]
+[list]
+[*][b]Multiplayer:[/b] the host needs it too, with C# on and both code mods approved. KAIO gives the setup steps for a dedicated server.
+[*][b]Auto[/b] is on by default. In the mod list KAIO is still named [b]Kubek's AI Overhaul[/b].
+[/list]
+[b]Heads-up:[/b] Updating from before 3.4.0 resets settings to recommended once. Per-bot choices stay.
+
+[h2]Compatibility[/h2]
+[b]★ Recommended: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2764968387]Enhanced Armaments[/url][/b] with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2976013863]Fuel for the Fire[/url]. Bots use their guns, magazines and toolkits.
+[list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3000949045]EK Gunnery Remastered[/url]: bots man EK guns, and EK shell carts are kept.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3821418215]Enhanced Autopilot[/url]: KAIO leaves the helm and steer orders alone.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2983569829]Lua Editor[/url]: bots never treat it as a weapon.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3647060108]More Informative Descriptions[/url]: both work side by side.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3744761298]Neurotrauma CS[/url]: bots see its knocked-out and dangerous injuries, doctors use its items, KAIO turns its bot treatment on, and hurt bots skip its beds.
+[/list]
+[b]Translations:[/b]
+[list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831027736]Kubek's AI Chinese(简体中文汉化)[/url]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3841597639]Kubek's AI RU[/url]
+[/list]
+CsForBarotrauma 0.17 does not work alongside LuaCs.
+
+[hr]
+
+[h2]Permissions[/h2]
+[b]Kubek's Advanced AI is the property of Greyline Industries.[/b]
+Original work by Greyline Industries may not be copied, modified, or redistributed without prior written permission. Credit alone is not permission. Using Greyline Industries' code or work without permission may lead to legal action. For inquiries, contact us on [url=https://discord.gg/yUeZyJ4wrK]Discord[/url].
+
+[hr]
+
+[h1]★ Enjoying KAIO?[/h1]
+Give it a thumbs-up, then come hang out with us:
+[h2]💬 Join our [url=https://discord.gg/RhUZ3SQc6D]Discord[/url]![/h2]
+Help, bug reports, tips from other players and news about the next update.
+[b]Let's make singleplayer feel the way it should.[/b]",Total conversion / overhaul,42.3,C,HOLD_SECONDARY,Content neutral evidence tier C score=42.3,,,,,,,,,SECONDARY_PROMOTION,HOLD_LANGUAGE_EXTERNAL_PATCH,Explicit Barotrauma 1.15.34.1 and Home & Harbor support; very strong bot features; author links Simplified Chinese patch 3831027736,"Chinese patch is outside fixed 1488 universe, so cannot join Chinese main profile under current rule",BLOCKED_LANGUAGE
