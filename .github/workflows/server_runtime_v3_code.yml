@@ -1,0 +1,133 @@
+name: Runtime probe V3 LuaCs and server code layer
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install server and Workshop packages
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/baroserver /tmp/steamlib
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit
+          cat >/tmp/code.txt <<'EOF'
+          @ShutdownOnFailedCommand 0
+          force_install_dir /tmp/steamlib
+          login anonymous
+          workshop_download_item 602960 3073925793 validate
+          workshop_download_item 602960 3736991687 validate
+          workshop_download_item 602960 2518816103 validate
+          workshop_download_item 602960 3218219821 validate
+          workshop_download_item 602960 2772926011 validate
+          workshop_download_item 602960 2389600483 validate
+          workshop_download_item 602960 2544952900 validate
+          workshop_download_item 602960 2764968387 validate
+          workshop_download_item 602960 2852411866 validate
+          workshop_download_item 602960 2559634234 validate
+          quit
+          EOF
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/code.txt
+      - name: Prepare packages
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/baroserver/LocalMods "$HOME/.steam/sdk64"
+          for id in 3073925793 3736991687 2518816103 3218219821 2772926011 2389600483 2544952900 2764968387 2852411866 2559634234; do
+            cp -a "/tmp/steamlib/steamapps/workshop/content/602960/$id" "/tmp/baroserver/LocalMods/$id"
+          done
+          cp -a projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_BT_CN_Delta_1.0.282 "/tmp/baroserver/LocalMods/QYZ_BT_CN_Delta_1.0.282"
+          cp -a projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_EA_CN_Delta_1.45 "/tmp/baroserver/LocalMods/QYZ_EA_CN_Delta_1.45"
+          cp /tmp/baroserver/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/baroserver/DedicatedServer
+      - name: Configure server code-layer V3
+        run: |
+          cp projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml /tmp/baroserver/config_player.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          p="/tmp/baroserver/config_player.xml"
+          t=ET.parse(p);r=t.getroot();r.set("language","Simplified Chinese")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          # Visible top -> bottom order; game loads regular packages bottom -> top.
+          paths=[
+            "LocalMods/QYZ_BT_CN_Delta_1.0.282/filelist.xml",
+            "LocalMods/3073925793/filelist.xml",
+            "LocalMods/QYZ_EA_CN_Delta_1.45/filelist.xml",
+            "LocalMods/3736991687/filelist.xml",
+            "LocalMods/2518816103/filelist.xml",
+            "LocalMods/3218219821/filelist.xml",
+            "LocalMods/2772926011/filelist.xml",
+            "LocalMods/2389600483/filelist.xml",
+            "LocalMods/2544952900/filelist.xml",
+            "LocalMods/2764968387/filelist.xml",
+            "LocalMods/2852411866/filelist.xml",
+            "LocalMods/2559634234/filelist.xml",
+          ]
+          for x in paths: ET.SubElement(regs,"package",{"path":x})
+          ET.indent(t,space="  ");t.write(p,encoding="utf-8",xml_declaration=True)
+          PY
+          # Record LuaCs package files/settings candidates for diagnosis.
+          find /tmp/baroserver/LocalMods/2559634234 -maxdepth 4 -type f | sort > /tmp/luacs-files.txt
+          find /tmp/baroserver/LocalMods/2559634234 -type f \( -iname '*setting*' -o -iname '*plugin*' -o -iname 'filelist.xml' \) -print -exec sh -c 'echo "===== $1 ====="; sed -n "1,260p" "$1" 2>/dev/null || true' _ {} \; > /tmp/luacs-structure.txt
+      - name: Run server code layer
+        run: |
+          set +e
+          cd /tmp/baroserver
+          timeout 90s ./DedicatedServer </dev/null > /tmp/v3-code-runtime.txt 2>&1
+          RC=$?
+          echo "RUNTIME_RC=$RC" > /tmp/v3-code-rc.txt
+          cat /tmp/v3-code-runtime.txt
+          exit 0
+      - name: Analyze runtime
+        run: |
+          python - <<'PY'
+          import re,json,pathlib,datetime
+          txt=pathlib.Path("/tmp/v3-code-runtime.txt").read_text(errors="ignore")
+          lines=txt.splitlines()
+          badpat=re.compile(r"(exception|error|failed to load|could not load|duplicate|conflict|invalid|fatal|lua.*fail|c#.*fail|plugin.*fail)",re.I)
+          bad=[x for x in lines if badpat.search(x)]
+          benign=("dlopen failed trying to load:","serversettings.xml")
+          material=[x for x in bad if not any(b.lower() in x.lower() for b in benign)]
+          signals=[x for x in lines if re.search(r"(LuaCs|Lua For Barotrauma|T\.S\.M|Movable|plugin|C#|Native list|Server started)",x,re.I)]
+          result={
+            "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "server_started":any("Server started" in x for x in lines),
+            "version_line":next((x for x in lines if "Barotrauma Dedicated Server" in x),""),
+            "runtime_rc":pathlib.Path("/tmp/v3-code-rc.txt").read_text().strip(),
+            "material_error_lines":material,
+            "signals":signals,
+            "tail":lines[-180:]
+          }
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/server_runtime_v3_code")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2))
+          (out/"RUNTIME_TAIL.txt").write_text("\n".join(lines[-300:]))
+          (out/"CONFIG_PLAYER.xml").write_text(pathlib.Path("/tmp/baroserver/config_player.xml").read_text())
+          (out/"LUACS_FILES.txt").write_text(pathlib.Path("/tmp/luacs-files.txt").read_text())
+          (out/"LUACS_STRUCTURE.txt").write_text(pathlib.Path("/tmp/luacs-structure.txt").read_text(errors="ignore"))
+          print(json.dumps({k:v for k,v in result.items() if k!="tail"},ensure_ascii=False,indent=2))
+          PY
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/server_runtime_v3_code
+          if ! git diff --cached --quiet; then
+            git commit -m "Runtime probe V3 LuaCs and server code layer"
+            for i in 1 2 3 4; do
+              git pull --rebase origin latest-unrestricted-cn-2026-12-07 || exit 1
+              if git push origin HEAD:latest-unrestricted-cn-2026-12-07; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
