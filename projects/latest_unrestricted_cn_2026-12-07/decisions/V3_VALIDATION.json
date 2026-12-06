@@ -1,0 +1,247 @@
+{
+  "generated_utc": "2026-12-06T18:17:05.198069+00:00",
+  "pass": true,
+  "errors": [],
+  "checks": {
+    "workshop_count": 16,
+    "unique_workshop_count": 16,
+    "local_packages": {
+      "QYZ Barotraumatic CN Delta 1.0.282": {
+        "dir": "QYZ_BT_CN_Delta_1.0.282",
+        "dependencies": [
+          {
+            "identifier": "barotraumatic",
+            "names": "Barotraumatic",
+            "ids": "2518816103",
+            "SteamAppIds": "",
+            "isoptional": "False",
+            "order": "Below"
+          },
+          {
+            "identifier": "barotraumaticcn",
+            "names": "Barotraumatic汉化",
+            "ids": "3073925793",
+            "SteamAppIds": "",
+            "isoptional": "False",
+            "order": "Below"
+          }
+        ]
+      },
+      "QYZ EA CN Delta 1.45": {
+        "dir": "QYZ_EA_CN_Delta_1.45",
+        "dependencies": [
+          {
+            "identifier": "ea",
+            "names": "Enhanced Armaments",
+            "ids": "2764968387",
+            "SteamAppIds": "",
+            "isoptional": "False",
+            "order": "Below"
+          },
+          {
+            "identifier": "eacn",
+            "names": "Enhanced Armaments个人完全汉化",
+            "ids": "3736991687",
+            "SteamAppIds": "",
+            "isoptional": "False",
+            "order": "Below"
+          }
+        ]
+      }
+    },
+    "BT delta above upstream patch": {
+      "a": "QYZ Barotraumatic CN Delta 1.0.282",
+      "b": "3073925793",
+      "a_pos": 1,
+      "b_pos": 2,
+      "pass": true
+    },
+    "BT upstream patch above root": {
+      "a": "3073925793",
+      "b": "2518816103",
+      "a_pos": 2,
+      "b_pos": 11,
+      "pass": true
+    },
+    "EA delta above upstream patch": {
+      "a": "QYZ EA CN Delta 1.45",
+      "b": "3736991687",
+      "a_pos": 3,
+      "b_pos": 4,
+      "pass": true
+    },
+    "EA upstream patch above root": {
+      "a": "3736991687",
+      "b": "2764968387",
+      "a_pos": 4,
+      "b_pos": 16,
+      "pass": true
+    }
+  },
+  "dependency_checks": [
+    {
+      "owner": "Workshop:3848036735",
+      "dep": "2559634234",
+      "order": "Below",
+      "owner_pos": 5,
+      "dep_pos": 18,
+      "pass": true
+    },
+    {
+      "owner": "Workshop:2852411866",
+      "dep": "2559634234",
+      "order": "Below",
+      "owner_pos": 17,
+      "dep_pos": 18,
+      "pass": true
+    },
+    {
+      "owner": "Local:QYZ Barotraumatic CN Delta 1.0.282",
+      "dep": "2518816103",
+      "order": "Below",
+      "owner_pos": 1,
+      "dep_pos": 11,
+      "pass": true
+    },
+    {
+      "owner": "Local:QYZ Barotraumatic CN Delta 1.0.282",
+      "dep": "3073925793",
+      "order": "Below",
+      "owner_pos": 1,
+      "dep_pos": 2,
+      "pass": true
+    },
+    {
+      "owner": "Local:QYZ EA CN Delta 1.45",
+      "dep": "2764968387",
+      "order": "Below",
+      "owner_pos": 3,
+      "dep_pos": 16,
+      "pass": true
+    },
+    {
+      "owner": "Local:QYZ EA CN Delta 1.45",
+      "dep": "3736991687",
+      "order": "Below",
+      "owner_pos": 3,
+      "dep_pos": 4,
+      "pass": true
+    }
+  ],
+  "entries": [
+    {
+      "index": 0,
+      "type": "Vanilla",
+      "id": "",
+      "name": ""
+    },
+    {
+      "index": 1,
+      "type": "Local",
+      "id": "",
+      "name": "QYZ Barotraumatic CN Delta 1.0.282"
+    },
+    {
+      "index": 2,
+      "type": "Workshop",
+      "id": "3073925793",
+      "name": "Barotraumatic汉化"
+    },
+    {
+      "index": 3,
+      "type": "Local",
+      "id": "",
+      "name": "QYZ EA CN Delta 1.45"
+    },
+    {
+      "index": 4,
+      "type": "Workshop",
+      "id": "3736991687",
+      "name": "Enhanced Armaments完全汉化"
+    },
+    {
+      "index": 5,
+      "type": "Workshop",
+      "id": "3848036735",
+      "name": "Barotrauma Performance & Anti-Rubberband"
+    },
+    {
+      "index": 6,
+      "type": "Workshop",
+      "id": "3621263586",
+      "name": "Shadow Culling"
+    },
+    {
+      "index": 7,
+      "type": "Workshop",
+      "id": "3623124595",
+      "name": "Enhanced Loading"
+    },
+    {
+      "index": 8,
+      "type": "Workshop",
+      "id": "2811300302",
+      "name": "BetterFabricatorUI"
+    },
+    {
+      "index": 9,
+      "type": "Workshop",
+      "id": "3783463427",
+      "name": "显示物品属性-可显示详细信息"
+    },
+    {
+      "index": 10,
+      "type": "Workshop",
+      "id": "3702794488",
+      "name": "Improved Quick Interactions"
+    },
+    {
+      "index": 11,
+      "type": "Workshop",
+      "id": "2518816103",
+      "name": "Barotraumatic"
+    },
+    {
+      "index": 12,
+      "type": "Workshop",
+      "id": "3218219821",
+      "name": "Artifacts and Ruins Enhanced"
+    },
+    {
+      "index": 13,
+      "type": "Workshop",
+      "id": "2772926011",
+      "name": "Movable and Sellable Wrecks"
+    },
+    {
+      "index": 14,
+      "type": "Workshop",
+      "id": "2389600483",
+      "name": "Beacons Extended"
+    },
+    {
+      "index": 15,
+      "type": "Workshop",
+      "id": "2544952900",
+      "name": "ADV Beacon Stations"
+    },
+    {
+      "index": 16,
+      "type": "Workshop",
+      "id": "2764968387",
+      "name": "Enhanced Armaments"
+    },
+    {
+      "index": 17,
+      "type": "Workshop",
+      "id": "2852411866",
+      "name": "T.S.M MISSIONS-问君此去几时还"
+    },
+    {
+      "index": 18,
+      "type": "Workshop",
+      "id": "2559634234",
+      "name": "LuaCsForBarotrauma"
+    }
+  ]
+}
