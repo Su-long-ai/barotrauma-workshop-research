@@ -47,10 +47,15 @@ identifier_occ=collections.defaultdict(list)
 # Only treat identifier= on actual prefab/definition elements as collision candidates.
 # Reference elements such as RequiredSkill/RequiredItem also use identifier= and are not definitions.
 DEFINITION_TAGS={
- "item","affliction","afflictionprefab","character","characterprefab","humanprefab",
- "mission","missionprefab","eventprefab","eventset","job","talent","talenttree",
+ "affliction","afflictionprefab","characterprefab","humanprefab",
+ "missionprefab","eventprefab","eventset","job","talent","talenttree",
  "faction","locationtype","structure","itemassembly","levelobjectprefab","upgradeprefab",
  "wreck","beaconstation","outpostmodule","npcset","mapcreature"
+}
+DEFINITION_PARENTS={
+ "items","itemprefabs","afflictions","characters","characterprefabs","missions","missionprefabs",
+ "events","eventprefabs","jobs","talents","talenttrees","factions","locationtypes","structures",
+ "itemassemblies","levelobjects","upgrades","override","overrides"
 }
 
 for wid in IDS:
@@ -101,9 +106,11 @@ for wid in IDS:
         if not tree:continue
         rr=tree.getroot(); lk=lang_kind(rr)
         ids=[]
-        # Barotrauma localization commonly uses the XML element tag itself as the key
-        # (for example entityname.foo), not an identifier attribute.
-        for el in list(rr):
+        # Localization entries may be direct children or nested inside <Override>.
+        # Use leaf element tags (or identifier= when present) as the text key.
+        for el in rr.iter():
+            if el is rr or len(list(el))>0:
+                continue
             key=el.attrib.get("identifier") or norm_tag(el.tag)
             if key:ids.append(key)
         d=rec["languages"][lk]
@@ -118,17 +125,29 @@ for wid in IDS:
             if err!="too_large":rec["xml_parse_errors"]+=1
             continue
         rel=str(fp.relative_to(moddir)).replace("\\","/")
-        for el in tree.getroot().iter():
+        def walk(el,parent_tag=""):
             tag=norm_tag(el.tag)
+            low=tag.lower()
             ident=el.attrib.get("identifier")
-            ov=str(el.attrib.get("override","")).lower() in ("true","1","yes") or tag.lower()=="override"
+            ov=str(el.attrib.get("override","")).lower() in ("true","1","yes") or low=="override" or parent_tag.lower() in ("override","overrides")
             if ov:rec["override_count"]+=1
-            if ident and tag.lower() in DEFINITION_TAGS:
+            is_definition = (
+                ident and (
+                    low in DEFINITION_TAGS or
+                    (low=="item" and parent_tag.lower() in DEFINITION_PARENTS) or
+                    (low=="character" and parent_tag.lower() in DEFINITION_PARENTS) or
+                    (low=="mission" and parent_tag.lower() in DEFINITION_PARENTS)
+                )
+            )
+            if is_definition:
                 rec["identifier_count"]+=1
                 identifier_occ[ident].append({
-                  "workshop_id":wid,"title":rec["title"],"file":rel,"tag":tag,"override":ov,
-                  "is_text":fp in text_paths or "/text" in rel.lower()
+                  "workshop_id":wid,"title":rec["title"],"file":rel,"tag":tag,"parent":parent_tag,
+                  "override":ov,"is_text":fp in text_paths or "/text" in rel.lower()
                 })
+            for ch in list(el):
+                walk(ch,tag)
+        walk(tree.getroot(),"")
 
     rec["languages"]={k:{"files":v["files"],"entries":v["entries"],"identifiers":sorted(set(v["identifiers"]))}
                       for k,v in rec["languages"].items()}
