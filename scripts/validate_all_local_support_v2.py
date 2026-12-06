@@ -9,7 +9,7 @@ CASES={
  "EK_GUNNERY":{"root":"3000949045","upstream":None,"local":"QYZ_EK_Gunnery_CN_Delta_1.0.39","root_ids":["3000949045"]},
  "EK_UTILITIES":{"root":"3008781099","upstream":None,"local":"QYZ_EK_Utilities_CN_Delta_1.0.50","root_ids":["3008781099"]},
  "KUBEK":{"root":"3822006749","upstream":"3847136078","local":"QYZ_Kubek_CN_Delta_3.5.0","root_ids":["3822006749","3847136078"]},
- "COL":{"root":"3028141718","upstream":"3775883833","local":"QYZ_COL_CN_Delta_1.2","root_ids":["3028141718","3775883833"]},
+ "COL":{"root":"3028141718","upstream":"3775883833","local":"QYZ_COL_CN_Delta_1.2","root_ids":["3028141718","3775883833"],"include_unknown_root":True},
  "NTCS":{"root":"3744761298","upstream":"3850130219","local":"QYZ_NTCS_CN_Delta_2.0.18","root_ids":["3744761298","3850130219"],"include_unknown_root":True},
 }
 steamlib=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else "/tmp/steamlib")
