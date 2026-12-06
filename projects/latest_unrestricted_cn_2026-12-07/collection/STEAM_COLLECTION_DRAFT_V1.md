@@ -4,7 +4,7 @@
 
 **Collection philosophy:** one curated Steam collection, with a small neutral default enable profile plus optional weapon/medical/AI/sonar/visual/theme/submarine routes. Being in the collection does not mean it must be enabled simultaneously.
 
-Live validation: **142/142 Workshop IDs valid**, no duplicate IDs.
+Live validation: **143/143 Workshop IDs valid**, no duplicate IDs.
 
 ## Use
 
