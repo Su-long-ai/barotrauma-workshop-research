@@ -1,0 +1,221 @@
+{
+  "generated_utc": "2026-12-06T19:52:16.251424+00:00",
+  "mods": {
+    "ENHANCED_LOADING": {
+      "id": "3623124595",
+      "cs_files": [
+        "CSharp/Shared/ParallelLoader.cs",
+        "CSharp/Shared/MemoryManager.cs",
+        "CSharp/Shared/GenerationOptimizer.cs",
+        "CSharp/Client/VoronoiProbe.cs",
+        "CSharp/Client/LoadOptimizer.cs"
+      ],
+      "matches": []
+    },
+    "ITEM_DETAILS": {
+      "id": "3783463427",
+      "cs_files": [
+        "CSharp/Shared/ItemInfoMod.cs",
+        "CSharp/Server/ItemInfoServer.cs",
+        "CSharp/Client/ItemInfoClient.cs"
+      ],
+      "matches": []
+    },
+    "IQI": {
+      "id": "3702794488",
+      "cs_files": [
+        "CSharp/Shared/Mod.cs",
+        "CSharp/Shared/DependencyInjection/ServiceCollection.GetService.cs",
+        "CSharp/Shared/DependencyInjection/ServiceCollection.cs",
+        "CSharp/Shared/DependencyInjection/ServiceCollection.Setup.cs",
+        "CSharp/Shared/DependencyInjection/Attributes.cs",
+        "CSharp/Shared/DependencyInjection/ServiceCollection.Injecting.cs",
+        "CSharp/Shared/Patches/PreventShopUIFromClosing.cs",
+        "CSharp/Shared/Patches/GameStageTracker.cs",
+        "CSharp/Shared/Patches/CharacterCanInteractWith.cs",
+        "CSharp/Shared/Patches/EventsShouldInterrupt.cs",
+        "CSharp/Shared/Patches/TrackTriggerAction.cs",
+        "CSharp/Shared/Networking/RemoteInteract.cs",
+        "CSharp/Shared/Utils/Utils.cs",
+        "CSharp/Shared/Utils/Debounce.cs",
+        "CSharp/Shared/Utils/GhostDetector.cs",
+        "CSharp/Shared/Utils/Store/QuickInteractionStorePolicy.cs",
+        "CSharp/Shared/Utils/Runtime/QuickInteractionsRuntimeSwitch.cs",
+        "CSharp/Shared/Utils/Diagnostics/DiagnosticsCore.cs",
+        "CSharp/Shared/Utils/Diagnostics/QuickInteractionsDiagnostics.cs",
+        "CSharp/Shared/Utils/UI/QuickInteractionsUiLayoutPersistence.cs",
+        "CSharp/Shared/Utils/UI/QuickInteractionsUiPerformancePolicy.cs",
+        "CSharp/Shared/Utils/Items/QuickInteractionRemoteProcessorPolicy.cs",
+        "CSharp/Shared/Layers/LogicLayer.cs",
+        "CSharp/Shared/Layers/Logic/Fabricators.cs",
+        "CSharp/Shared/Mod Stuff/Commands.cs",
+        "CSharp/Shared/Mod Stuff/Logger.cs",
+        "CSharp/Shared/Mod Stuff/IgnoresAccessChecksToAttribute.cs",
+        "CSharp/Shared/Mod Stuff/Debugger.cs",
+        "CSharp/Shared/Mod Stuff/Paths.cs",
+        "CSharp/Shared/Mod Stuff/Compile pls.cs",
+        "CSharp/Client/Mod.cs",
+        "CSharp/Client/Patches/FakeInput.cs",
+        "CSharp/Client/Patches/CustomInteractionsTracker.cs",
+        "CSharp/Client/CrabUI/CUI.cs",
+        "CSharp/Client/CrabUI/Events/CUIInput.cs",
+        "CSharp/Client/CrabUI/Events/CUIDragHandle.cs",
+        "CSharp/Client/CrabUI/Events/CUIFocusHandle.cs",
+        "CSharp/Client/CrabUI/Events/CUISwipeHandle.cs",
+        "CSharp/Client/CrabUI/Events/CUIWeakEvent.cs",
+        "CSharp/Client/CrabUI/Events/CUIResizeHandle.cs",
+        "CSharp/Client/CrabUI/Types/CUIAnchor.cs",
+        "CSharp/Client/CrabUI/Types/CUIRect.cs",
+        "CSharp/Client/CrabUI/Types/CUIBool2.cs",
+        "CSharp/Client/CrabUI/Types/Ranges.cs",
+        "CSharp/Client/CrabUI/Types/CUINullVector2.cs",
+        "CSharp/Client/CrabUI/Types/CUI3DOffset.cs",
+        "CSharp/Client/CrabUI/Types/CUIProp.cs",
+        "CSharp/Client/CrabUI/Types/WeakCatalog.cs",
+        "CSharp/Client/CrabUI/Types/CUIBoundaries.cs",
+        "CSharp/Client/CrabUI/Types/CUISprite.cs",
+        "CSharp/Client/CrabUI/Types/CUI enums.cs",
+        "CSharp/Client/CrabUI/Types/CUIBorder.cs",
+        "CSharp/Client/CrabUI/Types/IRefreshable.cs",
+        "CSharp/Client/CrabUI/Types/ICUIVitalizable.cs",
+        "CSharp/Client/CrabUI/Types/Indexer.cs",
+        "CSharp/Client/CrabUI/Components/CUIFrame.cs",
+        "CSharp/Client/CrabUI/Components/CUICanvas.cs",
+        "CSharp/Client/CrabUI/Components/CUIButton.cs",
+        "CSharp/Client/CrabUI/Components/CUITextBlock.cs",
+        "CSharp/Client/CrabUI/Components/CUIMultiButton.cs",
+        "CSharp/Client/CrabUI/Components/CUIHorizontalList.cs",
+        "CSharp/Client/CrabUI/Components/CUITextInput.cs",
+        "CSharp/Client/CrabUI/Components/CUIPages.cs",
+        "CSharp/Client/CrabUI/Components/CUIDropDown.cs",
+        "CSharp/Client/CrabUI/Components/CUIGrid.cs",
+        "CSharp/Client/CrabUI/Components/CUIToggleButton.cs",
+        "CSharp/Client/CrabUI/Components/CUIMap.cs",
+        "CSharp/Client/CrabUI/Components/CUIMainComponent.cs",
+        "CSharp/Client/CrabUI/Components/CUIVerticalList.cs",
+        "CSharp/Client/CrabUI/Components/CUIComponent/CUIComponent.Tree.cs",
+        "CSharp/Client/CrabUI/Components/CUIComponent/CUIComponent.cs",
+        "CSharp/Client/CrabUI/Components/CUIComponent/CUIComponent.Commands.cs",
+        "CSharp/Client/CrabUI/Components/CUIComponent/CUIComponent.Serialization.cs",
+        "CSharp/Client/CrabUI/Components/CUIComponent/CUIComponent.Calculated.cs",
+        "CSharp/Client/CrabUI/Components/CUIComponent/CUIComponent.Props.cs",
+        "CSharp/Client/CrabUI/Components/CUIComponent/CUIComponent.Layout Props.cs",
+        "CSharp/Client/CrabUI/Components/CUIComponent/CUIComponent.CUIProps.cs",
+        "CSharp/Client/CrabUI/Components/CUIComponent/CUIComponent.Graphic Props.cs",
+        "CSharp/Client/CrabUI/Components/CUIComponent/CUIComponent.Layout.cs",
+        "CSharp/Client/CrabUI/Components/CUIComponent/CUIComponent.Style.cs",
+        "CSharp/Client/CrabUI/Components/CUIComponent/CUIComponent.Debug.cs",
+        "CSharp/Client/CrabUI/Components/CUIComponent/CUIComponent.Animations.cs",
+        "CSharp/Client/CrabUI/Components/CUIComponent/CUIComponent.Events.cs",
+        "CSharp/Client/CrabUI/Components/Sealed/CUITickBox.cs",
+        "CSharp/Client/CrabUI/Components/Sealed/CUIMagnifyingGlass.cs",
+        "CSharp/Client/CrabUI/Components/Sealed/CUIMenu.cs",
+        "CSharp/Client/CrabUI/Components/Sealed/CUIWater.cs",
+        "CSharp/Client/CrabUI/Components/Sealed/CUISlider.cs",
+        "CSharp/Client/CrabUI/Components/Sealed/CUICloseButton.cs",
+        "CSharp/Client/CrabUI/Components/Sealed/CUIRadialMenu.cs",
+        "CSharp/Client/CrabUI/Components/Dialogs/CUIMessageBox.cs",
+        "CSharp/Client/CrabUI/Debug/CUIDebugLayoutEvent.cs",
+        "CSharp/Client/CrabUI/Debug/CUIDebug.cs",
+        "CSharp/Client/CrabUI/Debug/CUIDebugWindow.cs",
+        "CSharp/Client/CrabUI/Layouts/CUILayout.cs",
+        "CSharp/Client/CrabUI/Layouts/CUILayoutHorizontalList.cs",
+        "CSharp/Client/CrabUI/Layouts/CUILayoutSimple.cs",
+        "CSharp/Client/CrabUI/Layouts/CUILayoutVerticalList.cs",
+        "CSharp/Client/CrabUI/Layouts/CUILayoutGrid.cs",
+        "CSharp/Client/CrabUI/Animations/CUIInterpolate.cs",
+        "CSharp/Client/CrabUI/Animations/CUIAnimation.cs",
+        "CSharp/Client/CrabUI/Global/CUIExtensions.cs",
+        "CSharp/Client/CrabUI/Global/CUIPalette.cs",
+        "CSharp/Client/CrabUI/Global/CUIBuilder.cs",
+        "CSharp/Client/CrabUI/Global/CUIReflection.cs",
+        "CSharp/Client/CrabUI/Global/ModStorage.cs",
+        "CSharp/Client/CrabUI/Global/CUILuaRegistrar.cs",
+        "CSharp/Client/CrabUI/Global/CUICommands.cs",
+        "CSharp/Client/CrabUI/Global/CUIFocusResolver.cs",
+        "CSharp/Client/CrabUI/Global/CUIMultiModResolver.cs",
+        "CSharp/Client/CrabUI/Global/CUIPrefab.cs",
+        "CSharp/Client/CrabUI/Global/CUI patches.cs",
+        "CSharp/Client/CrabUI/Global/CUI Logging.cs",
+        "CSharp/Client/CrabUI/Global/CUIErrors.cs",
+        "CSharp/Client/CrabUI/Global/CUITextureManager.cs",
+        "CSharp/Client/CrabUI/Global/CUITypeMetaData.cs",
+        "CSharp/Client/CrabUI/Global/CUIDrawing.cs",
+        "CSharp/Client/CrabUI/Global/CUIExtensions.Colors.cs",
+        "CSharp/Client/CrabUI/Style/CUIStyle.cs",
+        "CSharp/Client/CrabUI/Style/CUIGlobalStyleResolver.cs",
+        "CSharp/Client/CrabUI/Style/CUIStyleLoader.cs",
+        "CSharp/Client/Layers/LogicLayer.cs",
+        "CSharp/Client/Layers/UILayer.cs",
+        "CSharp/Client/Layers/Logic/QuickTalk.cs",
+        "CSharp/Client/Layers/Logic/Fabricators.cs",
+        "CSharp/Client/Layers/UI/QuickInteractionsUI.cs",
+        "CSharp/Client/Layers/UI/FabricatorButton.cs",
+        "CSharp/Client/Layers/UI/CUICompositeButton.cs",
+        "CSharp/Client/Layers/UI/QuickTalkButton.cs"
+      ],
+      "matches": [
+        {
+          "file": "CSharp/Shared/Mod Stuff/IgnoresAccessChecksToAttribute.cs",
+          "line": 1,
+          "context": "// 为编译单元提供 IgnoresAccessChecksToAttribute 的本地定义。\n//\n// 背景: 该特性原本由 MonoMod.Utils 程序集公开提供, LuaCs 编译本模组时\n// 会引用所有已加载的程序集。当其他模组(如\"显示物品属性cs(改进)\")的程序集\n// 也内嵌了同名特性时, 裸名引用会命中两个引用程序集, 产生 CS0433 二义性\n// 编译错误(同时命中 LuaCs 生成的程序集级特性段)。\n//\n// 原理: Roslyn 对整个编译单元的名称解析优先采用源码内定义, 同名引用类型\n// 仅产生 CS0436 警告, 编译正常通过。运行时按特性全名\n// (System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute)匹配,\n// 不受类型副本来源影响。\nnamespace System.Runtime.CompilerServices\n{\n  // AllowMultiple 必须为 true: 本模组在同一程序集上对多个目标程序集\n  // (Barotrauma / DedicatedServer / BarotraumaCore) 应用该特性\n  [AttributeUsage(AttributeTargets.All, AllowMultiple = true, Inherited = false)]\n  internal sealed class IgnoresAccessChecksToAttribute : Attribute\n  {\n    public IgnoresAccessChecksToAttribute(string assemblyName) => AssemblyName = assemblyName;\n    public string AssemblyName { get; }\n  }\n}"
+        },
+        {
+          "file": "CSharp/Shared/Mod Stuff/IgnoresAccessChecksToAttribute.cs",
+          "line": 3,
+          "context": "// 为编译单元提供 IgnoresAccessChecksToAttribute 的本地定义。\n//\n// 背景: 该特性原本由 MonoMod.Utils 程序集公开提供, LuaCs 编译本模组时\n// 会引用所有已加载的程序集。当其他模组(如\"显示物品属性cs(改进)\")的程序集\n// 也内嵌了同名特性时, 裸名引用会命中两个引用程序集, 产生 CS0433 二义性\n// 编译错误(同时命中 LuaCs 生成的程序集级特性段)。\n//\n// 原理: Roslyn 对整个编译单元的名称解析优先采用源码内定义, 同名引用类型\n// 仅产生 CS0436 警告, 编译正常通过。运行时按特性全名\n// (System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute)匹配,\n// 不受类型副本来源影响。\nnamespace System.Runtime.CompilerServices\n{\n  // AllowMultiple 必须为 true: 本模组在同一程序集上对多个目标程序集\n  // (Barotrauma / DedicatedServer / BarotraumaCore) 应用该特性\n  [AttributeUsage(AttributeTargets.All, AllowMultiple = true, Inherited = false)]\n  internal sealed class IgnoresAccessChecksToAttribute : Attribute\n  {\n    public IgnoresAccessChecksToAttribute(string assemblyName) => AssemblyName = assemblyName;\n    public string AssemblyName { get; }\n  }\n}"
+        },
+        {
+          "file": "CSharp/Shared/Mod Stuff/IgnoresAccessChecksToAttribute.cs",
+          "line": 10,
+          "context": "// 为编译单元提供 IgnoresAccessChecksToAttribute 的本地定义。\n//\n// 背景: 该特性原本由 MonoMod.Utils 程序集公开提供, LuaCs 编译本模组时\n// 会引用所有已加载的程序集。当其他模组(如\"显示物品属性cs(改进)\")的程序集\n// 也内嵌了同名特性时, 裸名引用会命中两个引用程序集, 产生 CS0433 二义性\n// 编译错误(同时命中 LuaCs 生成的程序集级特性段)。\n//\n// 原理: Roslyn 对整个编译单元的名称解析优先采用源码内定义, 同名引用类型\n// 仅产生 CS0436 警告, 编译正常通过。运行时按特性全名\n// (System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute)匹配,\n// 不受类型副本来源影响。\nnamespace System.Runtime.CompilerServices\n{\n  // AllowMultiple 必须为 true: 本模组在同一程序集上对多个目标程序集\n  // (Barotrauma / DedicatedServer / BarotraumaCore) 应用该特性\n  [AttributeUsage(AttributeTargets.All, AllowMultiple = true, Inherited = false)]\n  internal sealed class IgnoresAccessChecksToAttribute : Attribute\n  {\n    public IgnoresAccessChecksToAttribute(string assemblyName) => AssemblyName = assemblyName;\n    public string AssemblyName { get; }\n  }\n}"
+        },
+        {
+          "file": "CSharp/Shared/Mod Stuff/IgnoresAccessChecksToAttribute.cs",
+          "line": 12,
+          "context": "//\n// 背景: 该特性原本由 MonoMod.Utils 程序集公开提供, LuaCs 编译本模组时\n// 会引用所有已加载的程序集。当其他模组(如\"显示物品属性cs(改进)\")的程序集\n// 也内嵌了同名特性时, 裸名引用会命中两个引用程序集, 产生 CS0433 二义性\n// 编译错误(同时命中 LuaCs 生成的程序集级特性段)。\n//\n// 原理: Roslyn 对整个编译单元的名称解析优先采用源码内定义, 同名引用类型\n// 仅产生 CS0436 警告, 编译正常通过。运行时按特性全名\n// (System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute)匹配,\n// 不受类型副本来源影响。\nnamespace System.Runtime.CompilerServices\n{\n  // AllowMultiple 必须为 true: 本模组在同一程序集上对多个目标程序集\n  // (Barotrauma / DedicatedServer / BarotraumaCore) 应用该特性\n  [AttributeUsage(AttributeTargets.All, AllowMultiple = true, Inherited = false)]\n  internal sealed class IgnoresAccessChecksToAttribute : Attribute\n  {\n    public IgnoresAccessChecksToAttribute(string assemblyName) => AssemblyName = assemblyName;\n    public string AssemblyName { get; }\n  }\n}"
+        },
+        {
+          "file": "CSharp/Shared/Mod Stuff/IgnoresAccessChecksToAttribute.cs",
+          "line": 17,
+          "context": "//\n// 原理: Roslyn 对整个编译单元的名称解析优先采用源码内定义, 同名引用类型\n// 仅产生 CS0436 警告, 编译正常通过。运行时按特性全名\n// (System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute)匹配,\n// 不受类型副本来源影响。\nnamespace System.Runtime.CompilerServices\n{\n  // AllowMultiple 必须为 true: 本模组在同一程序集上对多个目标程序集\n  // (Barotrauma / DedicatedServer / BarotraumaCore) 应用该特性\n  [AttributeUsage(AttributeTargets.All, AllowMultiple = true, Inherited = false)]\n  internal sealed class IgnoresAccessChecksToAttribute : Attribute\n  {\n    public IgnoresAccessChecksToAttribute(string assemblyName) => AssemblyName = assemblyName;\n    public string AssemblyName { get; }\n  }\n}"
+        },
+        {
+          "file": "CSharp/Shared/Mod Stuff/IgnoresAccessChecksToAttribute.cs",
+          "line": 19,
+          "context": "// 仅产生 CS0436 警告, 编译正常通过。运行时按特性全名\n// (System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute)匹配,\n// 不受类型副本来源影响。\nnamespace System.Runtime.CompilerServices\n{\n  // AllowMultiple 必须为 true: 本模组在同一程序集上对多个目标程序集\n  // (Barotrauma / DedicatedServer / BarotraumaCore) 应用该特性\n  [AttributeUsage(AttributeTargets.All, AllowMultiple = true, Inherited = false)]\n  internal sealed class IgnoresAccessChecksToAttribute : Attribute\n  {\n    public IgnoresAccessChecksToAttribute(string assemblyName) => AssemblyName = assemblyName;\n    public string AssemblyName { get; }\n  }\n}"
+        },
+        {
+          "file": "CSharp/Shared/Mod Stuff/Compile pls.cs",
+          "line": 2,
+          "context": "using System.Runtime.CompilerServices;\n[assembly: IgnoresAccessChecksTo(\"Barotrauma\")]\n[assembly: IgnoresAccessChecksTo(\"DedicatedServer\")]\n[assembly: IgnoresAccessChecksTo(\"BarotraumaCore\")]\n"
+        },
+        {
+          "file": "CSharp/Shared/Mod Stuff/Compile pls.cs",
+          "line": 3,
+          "context": "using System.Runtime.CompilerServices;\n[assembly: IgnoresAccessChecksTo(\"Barotrauma\")]\n[assembly: IgnoresAccessChecksTo(\"DedicatedServer\")]\n[assembly: IgnoresAccessChecksTo(\"BarotraumaCore\")]\n"
+        },
+        {
+          "file": "CSharp/Shared/Mod Stuff/Compile pls.cs",
+          "line": 4,
+          "context": "using System.Runtime.CompilerServices;\n[assembly: IgnoresAccessChecksTo(\"Barotrauma\")]\n[assembly: IgnoresAccessChecksTo(\"DedicatedServer\")]\n[assembly: IgnoresAccessChecksTo(\"BarotraumaCore\")]\n"
+        },
+        {
+          "file": "CSharp/Client/CrabUI/CUI.cs",
+          "line": 15,
+          "context": "using System.Diagnostics;\nusing System.IO;\n\nusing Barotrauma;\nusing Microsoft.Xna.Framework;\nusing Microsoft.Xna.Framework.Input;\nusing Microsoft.Xna.Framework.Graphics;\nusing HarmonyLib;\n\nusing System.Runtime.CompilerServices;\n[assembly: IgnoresAccessChecksTo(\"Barotrauma\")]\n[assembly: IgnoresAccessChecksTo(\"DedicatedServer\")]\n[assembly: IgnoresAccessChecksTo(\"BarotraumaCore\")]\n\nnamespace QICrabUI\n{\n  /// <summary>\n  /// In fact a static class managing static things\n  /// </summary>\n  public partial class CUI\n  {\n    public static Vector2 GameScreenSize => new Vector2(GameMain.GraphicsWidth, GameMain.GraphicsHeight);\n    public static Rectangle GameScreenRect => new Rectangle(0, 0, GameMain.GraphicsWidth, GameMain.GraphicsHeight);\n\n\n    private static string modDir;\n    public static string ModDir\n    {\n      get => modDir;\n      set\n      {\n        modDir = value;\n        if (!string.IsNullOrEmpty(value))\n        {\n          LuaFolder = Path.Combine(value, @\"Lua\");\n        }\n        else\n        {\n          LuaFolder = string.Empty;\n        }"
+        },
+        {
+          "file": "CSharp/Client/CrabUI/CUI.cs",
+          "line": 16,
+          "context": "using System.IO;\n\nusing Barotrauma;\nusing Microsoft.Xna.Framework;\nusing Microsoft.Xna.Framework.Input;\nusing Microsoft.Xna.Framework.Graphics;\nusing HarmonyLib;\n\nusing System.Runtime.CompilerServices;\n[assembly: IgnoresAccessChecksTo(\"Barotrauma\")]\n[assembly: IgnoresAccessChecksTo(\"DedicatedServer\")]\n[assembly: IgnoresAccessChecksTo(\"BarotraumaCore\")]\n\nnamespace QICrabUI\n{\n  /// <summary>\n  /// In fact a static class managing static things\n  /// </summary>\n  public partial class CUI\n  {\n    public static Vector2 GameScreenSize => new Vector2(GameMain.GraphicsWidth, GameMain.GraphicsHeight);\n    public static Rectangle GameScreenRect => new Rectangle(0, 0, GameMain.GraphicsWidth, GameMain.GraphicsHeight);\n\n\n    private static string modDir;\n    public static string ModDir\n    {\n      get => modDir;\n      set\n      {\n        modDir = value;\n        if (!string.IsNullOrEmpty(value))\n        {\n          LuaFolder = Path.Combine(value, @\"Lua\");\n        }\n        else\n        {\n          LuaFolder = string.Empty;\n        }\n      }"
+        },
+        {
+          "file": "CSharp/Client/CrabUI/CUI.cs",
+          "line": 17,
+          "context": "\nusing Barotrauma;\nusing Microsoft.Xna.Framework;\nusing Microsoft.Xna.Framework.Input;\nusing Microsoft.Xna.Framework.Graphics;\nusing HarmonyLib;\n\nusing System.Runtime.CompilerServices;\n[assembly: IgnoresAccessChecksTo(\"Barotrauma\")]\n[assembly: IgnoresAccessChecksTo(\"DedicatedServer\")]\n[assembly: IgnoresAccessChecksTo(\"BarotraumaCore\")]\n\nnamespace QICrabUI\n{\n  /// <summary>\n  /// In fact a static class managing static things\n  /// </summary>\n  public partial class CUI\n  {\n    public static Vector2 GameScreenSize => new Vector2(GameMain.GraphicsWidth, GameMain.GraphicsHeight);\n    public static Rectangle GameScreenRect => new Rectangle(0, 0, GameMain.GraphicsWidth, GameMain.GraphicsHeight);\n\n\n    private static string modDir;\n    public static string ModDir\n    {\n      get => modDir;\n      set\n      {\n        modDir = value;\n        if (!string.IsNullOrEmpty(value))\n        {\n          LuaFolder = Path.Combine(value, @\"Lua\");\n        }\n        else\n        {\n          LuaFolder = string.Empty;\n        }\n      }\n    }"
+        }
+      ]
+    }
+  }
+}
