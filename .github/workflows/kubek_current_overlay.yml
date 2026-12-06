@@ -38,6 +38,10 @@ jobs:
           git add projects/latest_unrestricted_cn_2026-12-07/kubek_current_overlay/KUBEK_CURRENT_OVERLAY_STRING_MAP_V1.json
           if ! git diff --cached --quiet; then
             git commit -m "Build safe current-source Kubek translation overlay map"
-            git pull --rebase origin latest-unrestricted-cn-2026-12-07
-            git push origin HEAD:latest-unrestricted-cn-2026-12-07
+            for i in 1 2 3 4; do
+              git pull --rebase origin latest-unrestricted-cn-2026-12-07 || exit 1
+              if git push origin HEAD:latest-unrestricted-cn-2026-12-07; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
           fi
