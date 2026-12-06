@@ -24,6 +24,7 @@ explicit_titles={
 "3578631758":"东方潜渊行动组Lua补丁",
 "3846835191":"内容包加载应急修复",
 "3804378948":"MemorySteward",
+"3659141035":"AVP-Aliens CN patch",
 }
 explicit={
 "2559634234":("FOUNDATION","DEFAULT"),
@@ -66,6 +67,12 @@ explicit={
 "3578631758":("THEME_TOUHOU","WITH_ROOT"),
 "3846835191":("THEME_TOUHOU","WITH_ROOT"),
 "3804378948":("THEME_TOUHOU","WITH_ROOT"),
+"3595081653":("PROFILE_MAJOR_CN","OPTIONAL"),
+"2652506080":("QOL_PROGRESSION","OPTIONAL"),
+"3745737955":("CREATURE_ASTROBIOLOGY","OPTIONAL"),
+"3622045010":("RP_QOL","OPTIONAL"),
+"2810462005":("WORLD_PIRATES","OPTIONAL"),
+"2510534927":("THEME_AVP","OPTIONAL"),
 }
 
 # Selected language/support packages are included only when their root is in the collection.
