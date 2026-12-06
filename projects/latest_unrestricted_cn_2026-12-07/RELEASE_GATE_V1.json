@@ -1,0 +1,102 @@
+{
+  "generated_utc": "2026-12-06T19:27:16.245454+00:00",
+  "target_game_version": "1.15.34.1",
+  "collection_count": 144,
+  "gates": [
+    {
+      "name": "collection_live_validation",
+      "pass": true,
+      "pending": false,
+      "detail": {
+        "collection_count": 144,
+        "requested": 144,
+        "api_valid": 144,
+        "invalid": [],
+        "duplicates": []
+      }
+    },
+    {
+      "name": "full_required_dependency_closure",
+      "pass": false,
+      "pending": true,
+      "detail": {
+        "audit_collection_count": 142,
+        "current_collection_count": 144,
+        "missing_required_count": 2,
+        "parse_failures": []
+      }
+    },
+    {
+      "name": "all_current_cn_local_support",
+      "pass": true,
+      "pending": false,
+      "detail": {
+        "pass": true,
+        "cases": {
+          "EA": true,
+          "BT": true,
+          "BHU": true,
+          "EK_ARMORY": true,
+          "EK_GUNNERY": true,
+          "EK_UTILITIES": true,
+          "KUBEK": true,
+          "COL": true,
+          "NTCS": true
+        }
+      }
+    },
+    {
+      "name": "active_profile_static_validation",
+      "pass": true,
+      "pending": false,
+      "detail": {
+        "pass": true
+      }
+    },
+    {
+      "name": "kubek_windows_runtime",
+      "pass": true,
+      "pending": false,
+      "detail": {
+        "pass": true,
+        "serverStarted": true,
+        "materialErrors": []
+      }
+    },
+    {
+      "name": "windows_server_profile_matrix",
+      "pass": false,
+      "pending": true,
+      "detail": {
+        "pass": null,
+        "profiles": {}
+      }
+    },
+    {
+      "name": "active_workshop_behavior_snapshot",
+      "pass": false,
+      "pending": true,
+      "detail": {
+        "unique_workshop_ids": null,
+        "fingerprinted": null,
+        "missing": null
+      }
+    }
+  ],
+  "cloud_release_candidate": false,
+  "ready_for_local_client_smoke": false,
+  "pending_cloud_gates": [
+    "full_required_dependency_closure",
+    "windows_server_profile_matrix",
+    "active_workshop_behavior_snapshot"
+  ],
+  "failed_cloud_gates": [],
+  "client_gates": {
+    "windows_client_launch": "PENDING_LOCAL",
+    "home_and_harbor_enabled_runtime": "PENDING_LOCAL",
+    "new_campaign_generation": "PENDING_LOCAL",
+    "visual_chinese_layout": "PENDING_LOCAL",
+    "client_only_mod_rendering": "PENDING_LOCAL",
+    "performance_on_target_laptop": "PENDING_LOCAL"
+  }
+}
