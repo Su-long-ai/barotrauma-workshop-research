@@ -1,0 +1,71 @@
+name: Audit current LuaCs internals-aware compilation
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download LuaCs and Movable Wrecks
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          cat >/tmp/dl.txt <<'EOF'
+          @ShutdownOnFailedCommand 0
+          force_install_dir /tmp/lib
+          login anonymous
+          workshop_download_item 602960 2559634234 validate
+          workshop_download_item 602960 2772926011 validate
+          quit
+          EOF
+          /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt
+      - name: Extract compiler and attribute context
+        run: |
+          python - <<'PY'
+          import pathlib,re,json,datetime
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          mods={"LUACS":"2559634234","MOVABLE_WRECKS":"2772926011"}
+          pats=[re.compile(x,re.I) for x in [
+            r"IgnoresAccessChecksTo",r"InternalsAwareAssembly",r"AssemblyBuilder",
+            r"Compile.*assembly",r"CSharp.*compile",r"Roslyn",r"MonoMod\.Utils"
+          ]]
+          report={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"mods":{}}
+          for label,wid in mods.items():
+              md=root/wid;rec={"id":wid,"matches":[],"files":[]}
+              for p in md.rglob("*"):
+                  if not p.is_file() or p.suffix.lower() not in {".cs",".lua",".xml",".txt",".json"}:continue
+                  if p.stat().st_size>6_000_000:continue
+                  rel=str(p.relative_to(md)).replace("\\","/")
+                  txt=p.read_text(errors="ignore");lines=txt.splitlines()
+                  local=[]
+                  for i,line in enumerate(lines):
+                      if any(rx.search(line) for rx in pats):
+                          local.append({"line":i+1,"context":"\n".join(lines[max(0,i-12):min(len(lines),i+35)])})
+                  if local:
+                      rec["matches"].append({"file":rel,"hits":local[:40]})
+              report["mods"][label]=rec
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/csharp_source_audit");out.mkdir(parents=True,exist_ok=True)
+          (out/"LUACS_COMPILER_CONTEXT_V1.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/csharp_source_audit/LUACS_COMPILER_CONTEXT_V1.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit LuaCs internals-aware compiler and Movable Wrecks access attributes"
+            git pull --rebase origin latest-unrestricted-cn-2026-12-07
+            git push origin HEAD:latest-unrestricted-cn-2026-12-07
+          fi
