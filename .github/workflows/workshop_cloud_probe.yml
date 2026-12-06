@@ -1,0 +1,56 @@
+name: Probe Barotrauma Workshop cloud download
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - name: Install SteamCMD portable
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd
+          curl -L --retry 3 --retry-delay 2 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+      - name: Download LuaCs Workshop probe
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamlib
+          /tmp/steamcmd/steamcmd.sh             +force_install_dir /tmp/steamlib             +login anonymous             +workshop_download_item 602960 2559634234 validate             +quit 2>&1 | tee /tmp/steamcmd-probe.log
+          echo "=== workshop dirs ==="
+          find /tmp/steamlib -maxdepth 6 -type d | sort | tail -100
+          echo "=== candidate files ==="
+          find /tmp/steamlib -maxdepth 8 -type f | sort | head -300
+      - name: Record probe result
+        if: always()
+        run: |
+          mkdir -p projects/latest_unrestricted_cn_2026-12-07/cloud_probe
+          cp /tmp/steamcmd-probe.log projects/latest_unrestricted_cn_2026-12-07/cloud_probe/STEAMCMD_PROBE.log || true
+          MODDIR=$(find /tmp/steamlib -type d -path "*/workshop/content/602960/2559634234" | head -1 || true)
+          if [ -n "$MODDIR" ]; then
+            echo "SUCCESS" > projects/latest_unrestricted_cn_2026-12-07/cloud_probe/RESULT.txt
+            find "$MODDIR" -type f | sed "s#^$MODDIR/##" | sort > projects/latest_unrestricted_cn_2026-12-07/cloud_probe/FILES.txt
+            find "$MODDIR" -maxdepth 3 -type f \( -iname "filelist.xml" -o -iname "*.xml" -o -iname "*.json" \) -print | head -100 | while read f; do
+              echo "===== $f ====="
+              sed -n '1,220p' "$f" || true
+            done > projects/latest_unrestricted_cn_2026-12-07/cloud_probe/STRUCTURE_SAMPLE.txt
+          else
+            echo "FAILED_OR_UNSUPPORTED" > projects/latest_unrestricted_cn_2026-12-07/cloud_probe/RESULT.txt
+          fi
+      - name: Commit probe
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/cloud_probe
+          if ! git diff --cached --quiet; then
+            git commit -m "Probe anonymous cloud Workshop download"
+            git pull --rebase origin latest-unrestricted-cn-2026-12-07
+            git push origin HEAD:latest-unrestricted-cn-2026-12-07
+          fi
