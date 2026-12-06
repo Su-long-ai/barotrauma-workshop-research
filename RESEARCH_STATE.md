@@ -25,6 +25,7 @@ These do not become independent candidates. Their authority comes from an in-poo
 
 See:
 - data/candidate_universe/SUPPORT_CLOSURE_POLICY.md
+- data/candidate_refresh_2026-12-06/SUPPORT_CLOSURE_V1.csv
 
 ## Corrected 1,488 staging
 
@@ -44,59 +45,94 @@ Stage counts:
 - 74 SUPPORT_SEPARATE.
 - 83 DROP_OBVIOUS.
 
-## Important rule corrections from support closure
+## Support-closure recoveries
 
 ### ConditionBarsForInteractionLabels
 
 Root:
 - 3471496395 — inside 1,488.
 
-The original has current post-Companion breakage reports and a community Fixed fork exists.
+Verified support:
+- 3847124130 — ConditionBarsForInteractionLabels (Fixed), pool-external support fork.
+- requires LuaCs.
+- published Nov 27.
+- author says the fixed version works with or without the DLC; comments still contain mixed conflict/crash reports.
 
-Old conclusion:
-- fixed fork outside 1,488 => reject.
+Decision:
+- restored as an A1 isolated test via the fixed fork.
+- do not enable the broken original root copy alone.
 
-Correct conclusion:
-- a current fixed fork is valid support closure even when outside 1,488.
-- ConditionBars may return to the stack once the exact fixed fork/current-version status is verified.
-- the original broken root copy should not be enabled by itself.
+### BetterHealthUI (Rework)
+
+Root:
+- 3231293294 — inside 1,488.
+
+Verified support:
+- 3638836658 — BetterHealthUI (Rework) CN Patch.
+- direct Required item: BetterHealthUI (Rework).
+- translates newer settings/UI changes.
+- load order: root first, CN patch after.
+
+Decision:
+- restored from language hold to optional QOL test.
+
+### Neurotrauma CS
+
+Root:
+- 3744761298 — inside 1,488.
+
+Verified support:
+- 3848073208 — NeurotraumaCS汉化补丁.
+- posted Nov 29, updated Dec 2.
+- author says translation is basically complete and polished.
+
+Decision:
+- restored from language hold to an optional **separate deep-medical profile**.
+- not default core because it is still a large medical overhaul, not because Chinese support is missing.
 
 ### Kubek Advanced AI
 
 Root:
 - 3822006749 — inside 1,488.
 
-Old conclusion:
-- Chinese patch outside 1,488 => language-blocked by policy.
+Pool-external translations are allowed, but the currently located Chinese patch:
+- 3831027736 — Kubek's AI 简体中文汉化 3.2.10
+- targets Kubek 3.2.10 / Barotrauma 1.13.5.0.
 
-Correct conclusion:
-- pool-external Chinese patches are allowed support closure.
-- however the currently located Chinese patch 3831027736 targets Kubek 3.2.10 / Barotrauma 1.13.5.0, while current Kubek material advertises 3.4.7 / Barotrauma 1.15.34.1.
-- therefore Kubek is still not ready for the Chinese main profile, but the reason is **translation version mismatch**, not candidate-pool policy.
-- keep searching only for a current direct Kubek Chinese support item; do not expand root candidates.
+Current Kubek material advertises:
+- Kubek 3.4.7 / Barotrauma 1.15.34.1.
+
+Decision:
+- still held for current Chinese support.
+- reason is translation-version mismatch, not candidate-pool policy.
 
 ### Enhanced Armaments
 
 Root:
 - 2764968387 — inside 1,488.
 
-External direct Chinese patches are now allowed if they are current and directly tied to EA.
+External direct Chinese patches are allowed support closure.
 
-This means the preferred strategy is no longer constrained to an in-pool translation source. A current EA-only Chinese patch may replace the broad integrated translation bundle if it is better maintained and has a cleaner dependency graph.
+Current preference:
+1. verify a current direct EA-only Chinese patch if possible;
+2. otherwise use the current integrated pack 2861028841 as an exact-download/local-mirror fallback;
+3. do not use the old standalone 2856700611 as baseline.
 
-The broad integrated pack 2861028841 remains usable as a fallback/source, but its large Required-items graph still makes normal subscription undesirable.
+## Current operational files
 
-## Current operational baseline
+Support-aware operational baseline:
+- FIRST_TEST_CONFIG_V4.csv
+- FIRST_TEST_CONFIG_V4.md
 
-V3 remains a valid conservative root baseline, but support closure has changed the interpretation.
-
-Current files:
-- FIRST_TEST_CONFIG_V3.csv / .md
+Support/decision files:
+- SUPPORT_CLOSURE_V1.csv
+- SECOND_STAGE_TESTS_V2.csv
+- MANUAL_DECISIONS_08.csv
 - DEPENDENCY_CLOSURE_V2.md
 - STATIC_CONFLICT_MATRIX_V1.md
 - LOAD_ORDER_V2.csv
 
-A V4 support-aware baseline should supersede V3 once direct external support items are verified.
+V1/V2/V3 files remain history/provenance; V4 is the current candidate/test interpretation.
 
 ## Current core roots
 
@@ -106,9 +142,9 @@ Foundation/QOL/performance:
 - Enhanced Loading.
 - BetterFabricatorUI.
 - Simple Scannable Plants.
-- toomanybaro (phased plugin check).
-- More Orders (phased plugin check).
-- ConditionBars root retained conceptually, but requires a current fixed support fork before activation.
+- toomanybaro (phased).
+- More Orders (phased).
+- ConditionBars root + external fixed-fork support (phased).
 
 Arsenal:
 - EK Armory Remastered.
@@ -123,24 +159,34 @@ World/content:
 - Baroverhaul.
 - Artifacts and Ruins Enhanced.
 
+## Optional/support-aware profiles
+
+- BetterHealthUI (Rework) + external CN patch.
+- Neurotrauma CS + external NeurotraumaCS CN patch.
+- Humanlike AI.
+- Kubek Advanced AI after a current Chinese support path is found.
+- Press R to Reload.
+- ItemOptimizer.
+- BaroCraftables (No Overrides).
+- visual/theme/job/exosuit profiles.
+
 ## Stable exclusions / alternates
 
 - DynamicEuropa: author says not yet DLC-compatible.
 - More Level Content [Swan Song]: author says it will not survive the DLC.
 - Baroverhaul Classic: alternate to current Baroverhaul.
-- EK Turret Vanilla Rework: conflicts with the chosen EK Remastered suite.
+- EK Turret Vanilla Rework: conflicts with chosen EK Remastered suite.
 - Combat Overhaul Legacy: active alternate weapon system, not stacked with EA + EK.
 - old Smarter Bot AI branches: outdated.
-- Neurotrauma CS: separate deep-medical profile until a satisfactory Chinese support path is chosen.
-- large visual/theme/job/exosuit mods: optional profiles.
 
 ## Next cloud work
 
-1. Build a support-closure table for selected roots, including pool-external dependencies/translations/fixes.
-2. Re-evaluate only decisions previously rejected because support was outside 1,488.
-3. Prefer direct/specific support packages over broad bundles with fake/overbroad Required-item graphs.
-4. Produce FIRST_TEST_CONFIG_V4 with root IDs separated from support-closure IDs.
-5. Do not expand the independent root universe beyond 1,488.
+1. Keep root universe fixed at 1,488.
+2. Continue support closure only for selected/high-value roots.
+3. Resolve current direct EA Chinese support.
+4. Look only for a current Kubek Chinese patch; do not search for unrelated AI roots.
+5. Update load order after support IDs stabilize.
+6. Stop before this turns back into a broad ecosystem crawl.
 
 ## Local-test boundary
 
@@ -148,4 +194,4 @@ When the PC is online:
 - test root + support closure by phase;
 - keep support provenance visible;
 - if a fixed fork replaces a broken root copy, never enable both copies unless the fix explicitly requires that;
-- validate Chinese coverage and load order separately from root eligibility.
+- validate Chinese coverage, plugin loading and load order separately from root eligibility.
