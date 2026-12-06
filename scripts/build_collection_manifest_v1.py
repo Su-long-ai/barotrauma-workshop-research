@@ -10,6 +10,17 @@ with DEC.open(encoding="utf-8-sig",newline="") as f: rows=list(csv.DictReader(f)
 with BIND.open(encoding="utf-8-sig",newline="") as f: bindings=list(csv.DictReader(f))
 
 # Explicit collection authority. These remain available even when not in the neutral default.
+explicit_titles={
+"2559634234":"LuaCsForBarotrauma",
+"3783463427":"显示物品属性-可显示详细信息",
+"2852411866":"T.S.M MISSIONS - 问君此去几时还",
+"3744761298":"Neurotrauma CS",
+"3618710101":"PerformanceEnhancement",
+"3846673823":"Real Sonar (Community Update)",
+"2995424153":"EK Armory Remastered（EK Armory重製版）",
+"3000949045":"EK Gunnery Remastered（EK Gunnery 重製版）",
+"2532991202":"DynamicEuropa",
+}
 explicit={
 "2559634234":("FOUNDATION","DEFAULT"),
 "3621263586":("PERFORMANCE","DEFAULT"),
@@ -83,12 +94,24 @@ for wid,(group,act) in explicit.items():
     if wid in byid:
         add_root(byid[wid],group,act,"Explicit profile/default architecture")
     else:
-        # A few support/current-fork IDs are not roots in the 233 matrix.
-        manifest.append({"WorkshopId":wid,"Title":"","Kind":"ROOT_OR_SUPPORT","Group":group,"Activation":act,
+        # A few explicit/current IDs are intentionally outside the 233 matrix.
+        title=explicit_titles.get(wid,"")
+        manifest.append({"WorkshopId":wid,"Title":title,"Kind":"ROOT_OR_SUPPORT","Group":group,"Activation":act,
           "ChineseState":"","SelectionScore":"","UpdatedUTC":"","LifetimeSubscriptions":"",
           "Reason":"Explicit profile/default architecture; metadata resolved elsewhere",
           "URL":"https://steamcommunity.com/sharedfiles/filedetails/?id="+wid})
         included.add(wid)
+        for b in selected_bindings.get(wid,[]):
+            bid=b["BindingId"]
+            if bid and bid not in included:
+                included.add(bid)
+                manifest.append({
+                  "WorkshopId":bid,"Title":b["BindingTitle"],"Kind":"LANGUAGE_SUPPORT","Group":group,
+                  "Activation":"WITH_ROOT","ChineseState":"SIMPLIFIED_CHINESE","SelectionScore":"",
+                  "UpdatedUTC":b["Updated"],"LifetimeSubscriptions":"",
+                  "Reason":f'Chinese binding for {title or wid}: {b["Disposition"]}',
+                  "URL":"https://steamcommunity.com/sharedfiles/filedetails/?id="+bid
+                })
 
 # Add high-value optional content without forcing a theme preference.
 # Category/profile quotas cap workload/collection clutter but do not define quality.
