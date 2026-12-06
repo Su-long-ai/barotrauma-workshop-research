@@ -46,10 +46,11 @@ jobs:
           mkdir -p /tmp/steamlib
           /tmp/steamcmd/steamcmd.sh +runscript /tmp/optional.txt 2>&1 | tee /tmp/optional-steamcmd.log
       - run: python scripts/audit_optional_profiles_filelists.py /tmp/steamlib
+      - run: python scripts/extract_ek_term_context.py /tmp/steamlib
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/latest_unrestricted_cn_2026-12-07/optional_file_audit
+          git add projects/latest_unrestricted_cn_2026-12-07/optional_file_audit projects/latest_unrestricted_cn_2026-12-07/optional_cn_coverage
           if ! git diff --cached --quiet; then
             git commit -m "Audit selected optional profiles at filelist level"
             git pull --rebase origin latest-unrestricted-cn-2026-12-07
