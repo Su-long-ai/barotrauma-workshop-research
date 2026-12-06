@@ -14,11 +14,11 @@ Authoritative local-test index. Older V1/V2 files not listed here are historical
 | B2 | EK_REMASTERED | 17 | 972 MiB (17/17 sized) | QYZ Barotraumatic CN Delta 1.0.282, QYZ EK Armory CN Delta 1.0.83, QYZ EK Gunnery CN Delta 1.0.39, QYZ EK Utilities CN Delta 1.0.50 | EA replacement; audited current Chinese trio |
 | C1 | VWO_ISOLATED | 8 | 220 MiB (8/8 sized) | — | High-overlap weapon route; isolate first |
 | C1 | BAROVERHAUL_ISOLATED | 9 | 231 MiB (9/9 sized) | — | High-overlap overhaul; isolate first |
-| C1 | COL_ISOLATED | 9 | 273 MiB (8/9 sized) | QYZ COL CN Delta 1.2 | Highest-overlap combat route; isolate first |
+| C1 | COL_ISOLATED | 9 | 273 MiB (9/9 sized) | QYZ COL CN Delta 1.2 | Highest-overlap combat route; isolate first |
 
 ## Use
 
-- Subscribe only the IDs from the selected profile set before its first smoke test; the full 144-item collection is not required.
+- Subscribe only the IDs from the selected profile set before its first smoke test; the full 145-item collection is not required.
 - Copy only the LocalMod directories named by that profile.
 - Profile XML remains the authority for visible load order.
 - Known size is the current Steam Workshop file-size sum from the validated collection metadata; actual disk/network use can differ because Steam compression/cache behavior differs.
