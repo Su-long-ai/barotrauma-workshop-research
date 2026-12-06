@@ -18,7 +18,7 @@ Authoritative local-test index. Older V1/V2 files not listed here are historical
 
 ## Use
 
-- Subscribe only the IDs from the selected profile set before its first smoke test; the full 142-item collection is not required.
+- Subscribe only the IDs from the selected profile set before its first smoke test; the full 144-item collection is not required.
 - Copy only the LocalMod directories named by that profile.
 - Profile XML remains the authority for visible load order.
 - Known size is the current Steam Workshop file-size sum from the validated collection metadata; actual disk/network use can differ because Steam compression/cache behavior differs.
