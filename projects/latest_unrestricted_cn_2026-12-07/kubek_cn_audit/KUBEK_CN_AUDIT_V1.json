@@ -1,0 +1,5210 @@
+{
+  "generated_utc": "2026-12-06T18:18:53.998829+00:00",
+  "root": {
+    "id": "3822006749",
+    "title": "Advanced AI - Smarter Bots (AI Mining Order)",
+    "gameversion": "1.15.34.1",
+    "modversion": "3.5.0",
+    "dependencies": [],
+    "text_files": [
+      {
+        "file": "Xml/Text/English/GUIMisc.xml",
+        "language": "en",
+        "entries": 14
+      },
+      {
+        "file": "Xml/Text/English/Orders.xml",
+        "language": "en",
+        "entries": 23
+      },
+      {
+        "file": "Xml/Text/English/OreRun.xml",
+        "language": "en",
+        "entries": 48
+      },
+      {
+        "file": "Xml/Text/English/Tooltips.xml",
+        "language": "en",
+        "entries": 161
+      },
+      {
+        "file": "Xml/Text/English/Guide.xml",
+        "language": "en",
+        "entries": 28
+      },
+      {
+        "file": "Xml/Text/English/ProsthFit.xml",
+        "language": "en",
+        "entries": 19
+      },
+      {
+        "file": "Xml/Text/English/AmmoSpot.xml",
+        "language": "en",
+        "entries": 5
+      }
+    ],
+    "cs_files": [
+      "CSharp/Shared/KAIOReplenish.cs",
+      "CSharp/Shared/KAIOGearGate.cs",
+      "CSharp/Shared/KAIOTurretShot.cs",
+      "CSharp/Shared/KAIOProsthFit.cs",
+      "CSharp/Shared/KAIOOreRunPlan.cs",
+      "CSharp/Shared/KAIOTeams.cs",
+      "CSharp/Shared/KAIOCrewFrame.cs",
+      "CSharp/Shared/KAIOProsthetic.cs",
+      "CSharp/Shared/KAIOShop.cs",
+      "CSharp/Shared/KAIOAccessGate.cs",
+      "CSharp/Shared/KAIOAccessChecks.cs",
+      "CSharp/Shared/KAIOClock.cs",
+      "CSharp/Shared/KAIOSingularityRules.cs",
+      "CSharp/Shared/KAIOFightGate.cs",
+      "CSharp/Shared/KAIOSprint.cs",
+      "CSharp/Shared/KAIOScan.cs",
+      "CSharp/Shared/KAIOReturn.cs",
+      "CSharp/Shared/KAIOOreRun.cs",
+      "CSharp/Shared/KAIOGates.cs",
+      "CSharp/Shared/KAIOCrewGate.cs",
+      "CSharp/Shared/KAIOAim.cs",
+      "CSharp/Shared/KAIONative.cs",
+      "CSharp/Shared/KAIOCombatGate.cs",
+      "CSharp/Shared/KAIOMining.cs",
+      "CSharp/Shared/KAIOSingularity.cs",
+      "CSharp/Shared/KAIOAutoTask.cs",
+      "CSharp/Shared/KAIOAmmoSpot.cs",
+      "CSharp/Shared/KAIOLogWriter.cs",
+      "CSharp/Shared/KAIONeuro.cs"
+    ],
+    "lua_files": [
+      "Lua/SBAI.lua",
+      "Lua/SBAI/Shared/focusFire.lua",
+      "Lua/SBAI/Shared/performance.lua",
+      "Lua/SBAI/Shared/loadoutMode.lua",
+      "Lua/SBAI/Shared/prosthetic.lua",
+      "Lua/SBAI/Shared/config.lua",
+      "Lua/SBAI/Shared/autoDecide.lua",
+      "Lua/SBAI/Shared/diagnostics.lua",
+      "Lua/SBAI/Shared/crewMemory.lua",
+      "Lua/SBAI/Shared/storageAccess.lua",
+      "Lua/SBAI/Shared/defendOnly.lua",
+      "Lua/SBAI/Shared/floraFetch.lua",
+      "Lua/SBAI/Shared/nativeOreRun.lua",
+      "Lua/SBAI/Shared/hotPath.lua",
+      "Lua/SBAI/Shared/nativeMining.lua",
+      "Lua/SBAI/Shared/crewMiningCompat.lua",
+      "Lua/SBAI/Shared/presets.lua",
+      "Lua/SBAI/Shared/miningPlan.lua",
+      "Lua/SBAI/Shared/idCache.lua",
+      "Lua/SBAI/Shared/operateWeapons.lua",
+      "Lua/SBAI/Shared/scanWalk.lua",
+      "Lua/SBAI/Shared/slotRestriction.lua",
+      "Lua/SBAI/Shared/nativeLists.lua",
+      "Lua/SBAI/Shared/ammoSpot.lua",
+      "Lua/SBAI/Shared/settingsVersion.lua",
+      "Lua/SBAI/Shared/backupNeed.lua",
+      "Lua/SBAI/Shared/weaponClaim.lua",
+      "Lua/SBAI/Shared/weaponChoice.lua",
+      "Lua/SBAI/Shared/shoppingPlan.lua",
+      "Lua/SBAI/Shared/consciousHeal.lua",
+      "Lua/SBAI/Shared/types.lua",
+      "Lua/SBAI/Shared/crewTaskText.lua",
+      "Lua/SBAI/Shared/util.lua",
+      "Lua/SBAI/Shared/logFile.lua",
+      "Lua/SBAI/Shared/taskSync.lua",
+      "Lua/SBAI/Shared/replenishNeed.lua",
+      "Lua/SBAI/Shared/speech.lua",
+      "Lua/SBAI/Shared/oreRunRules.lua",
+      "Lua/SBAI/Shared/teams.lua",
+      "Lua/SBAI/Shared/networking.lua",
+      "Lua/SBAI/Shared/suitStow.lua",
+      "Lua/SBAI/Shared/dockAnnounce.lua",
+      "Lua/SBAI/Shared/crewFlags.lua",
+      "Lua/SBAI/Shared/stayTurret.lua",
+      "Lua/SBAI/Shared/crewKitPlan.lua",
+      "Lua/SBAI/Shared/cuffWalk.lua",
+      "Lua/SBAI/Shared/instrumentChoice.lua",
+      "Lua/SBAI/Shared/autoSwitch.lua",
+      "Lua/SBAI/Shared/nativeAim.lua",
+      "Lua/SBAI/Shared/errorReport.lua",
+      "Lua/SBAI/Shared/transportSuit.lua",
+      "Lua/SBAI/Shared/combatRisk.lua",
+      "Lua/SBAI/Shared/dockSupplyJob.lua",
+      "Lua/SBAI/Shared/csharpCheck.lua",
+      "Lua/SBAI/Shared/side.lua",
+      "Lua/SBAI/Shared/singularityPilot.lua",
+      "Lua/SBAI/Shared/inventoryWalk.lua",
+      "Lua/SBAI/Shared/stackFill.lua",
+      "Lua/SBAI/Shared/autoOrder.lua",
+      "Lua/SBAI/Shared/neuroCompat.lua",
+      "Lua/SBAI/Shared/gearPutBack.lua",
+      "Lua/SBAI/Shared/carriers.lua",
+      "Lua/SBAI/Shared/nativeBoat.lua",
+      "Lua/SBAI/Shared/stuckRules.lua",
+      "Lua/SBAI/Shared/contactRadio.lua",
+      "Lua/SBAI/Shared/combatTarget.lua",
+      "Lua/SBAI/Shared/listScope.lua",
+      "Lua/SBAI/Shared/morale.lua",
+      "Lua/SBAI/Shared/repairSkip.lua",
+      "Lua/SBAI/Shared/floodRadio.lua",
+      "Lua/SBAI/Shared/taskHold.lua",
+      "Lua/SBAI/Shared/pressureBand.lua",
+      "Lua/SBAI/Shared/listAccess.lua",
+      "Lua/SBAI/Shared/hostWarn.lua",
+      "Lua/SBAI/Shared/airlockHull.lua",
+      "Lua/SBAI/Shared/jobScale.lua",
+      "Lua/SBAI/Shared/constants.lua",
+      "Lua/SBAI/Shared/Types/IUpdateable.lua",
+      "Lua/SBAI/Shared/Types/Regis.lua",
+      "Lua/SBAI/Shared/Types/configTypes.lua",
+      "Lua/SBAI/Server/Modules/CrewStaysInSub.lua",
+      "Lua/SBAI/Server/Modules/VanillaScan.lua",
+      "Lua/SBAI/Server/Modules/Diagnostics.lua",
+      "Lua/SBAI/Server/Modules/OreRun.lua",
+      "Lua/SBAI/Server/Modules/UseFurniture.lua",
+      "Lua/SBAI/Server/Modules/GearRecovery.lua",
+      "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "Lua/SBAI/Server/Modules/OperateReactorTweaks.lua",
+      "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "Lua/SBAI/Server/Modules/Performance.lua",
+      "Lua/SBAI/Server/Modules/SmarterLoadItems.lua",
+      "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "Lua/SBAI/Server/Modules/MarketAmmo.lua",
+      "Lua/SBAI/Server/Modules/WetRepairFix.lua",
+      "Lua/SBAI/Server/Modules/CriticalSystems.lua",
+      "Lua/SBAI/Server/Modules/CrewRadio.lua",
+      "Lua/SBAI/Server/Modules/MedicRescuePass.lua",
+      "Lua/SBAI/Server/Modules/RepairTriage.lua",
+      "Lua/SBAI/Server/Modules/ShoppingList.lua",
+      "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "Lua/SBAI/Server/Modules/CrewMemory.lua",
+      "Lua/SBAI/Server/Modules/AutoControl.lua",
+      "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "Lua/SBAI/Server/Modules/ReplenishInventory.lua",
+      "Lua/SBAI/Server/Modules/PressureSuitRescue.lua",
+      "Lua/SBAI/Server/Modules/OperateWeapons.lua",
+      "Lua/SBAI/Server/Modules/LadderFix.lua",
+      "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "Lua/SBAI/Server/Modules/NeurotraumaTreatment.lua",
+      "Lua/SBAI/Server/Modules/UseTalents.lua",
+      "Lua/SBAI/Server/Modules/SmarterPets.lua",
+      "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "Lua/SBAI/Server/Modules/VanillaWorldHotPath.lua",
+      "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "Lua/SBAI/Server/CommonModules/XElementExpansion.lua",
+      "Lua/SBAI/Server/CommonModules/AIObjectiveExpansion.lua",
+      "Lua/SBAI/Server/CommonModules/InventoryExpansion.lua",
+      "Lua/SBAI/Server/CommonModules/PerformInstruments.lua",
+      "Lua/SBAI/Server/CommonModules/ModifyObjectiveProperties.lua",
+      "Lua/SBAI/Server/CommonModules/ItemPrefabExpansion.lua",
+      "Lua/SBAI/Server/CommonModules/ItemExpansion.lua",
+      "Lua/SBAI/Client/guide.lua",
+      "Lua/SBAI/Client/graphicalProbe.lua",
+      "Lua/SBAI/Client/guiUtil.lua",
+      "Lua/SBAI/Client/configGui.lua",
+      "Lua/SBAI/Client/crewMiningNotice.lua",
+      "Lua/SBAI/Client/Modules/CrewStatus.lua",
+      "Lua/SBAI/Client/Modules/AutoControl.lua",
+      "Lua/SBAI/Client/Modules/MuteSingleplayerBotConversations.lua",
+      "Lua/SBAI/Client/Modules/CombatTweaks.lua",
+      "Lua/Autorun/Init.lua"
+    ]
+  },
+  "patch": {
+    "id": "3831027736",
+    "title": "Kubek AI 汉化",
+    "gameversion": "1.13.5.0",
+    "modversion": "2.2.1",
+    "dependencies": [],
+    "text_files": [
+      {
+        "file": "Xml/Text/SimplifiedChinese/GUIMisc.xml",
+        "language": "zh-Hans",
+        "entries": 7
+      },
+      {
+        "file": "Xml/Text/SimplifiedChinese/Orders.xml",
+        "language": "zh-Hans",
+        "entries": 19
+      },
+      {
+        "file": "Xml/Text/SimplifiedChinese/Tooltips.xml",
+        "language": "zh-Hans",
+        "entries": 146
+      }
+    ]
+  },
+  "coverage": {
+    "root_en_keys": 298,
+    "root_builtin_zh_keys": 0,
+    "patch_zh_keys": 172,
+    "patch_covered_root_keys": 140,
+    "patch_coverage": 0.469799,
+    "missing_count": 158,
+    "visible_missing_count": 158,
+    "visible_missing_english": {
+      "GUI.tooltips.autotask.gunnerholdseconds": "How long bots stay on the guns after the last monster leaves, so one that circles back finds them seated",
+      "GUI.tooltips.combattweaks.holdfireforallies": "Bots and bot-manned turrets hold the shot when a crewmate or pet is in the way. A bot whose shot is blocked walks to a clear spot",
+      "GUI.tooltips.combattweaks.holdfireforallies.blastmargin": "A bot holds an explosive shot while it stands inside the blast plus this many pixels, or while a crewmate is near the target",
+      "GUI.tooltips.combattweaks.holdfireforallies.burstsbelowskill": "Bots under this weapons skill fire automatic guns in short bursts. 0 turns bursts off",
+      "GUI.tooltips.combattweaks.holdfireforallies.focusboost": "How much more a bot wants an intruder that a crewmate is fighting. 1 is off and 2 is the highest",
+      "GUI.tooltips.combattweaks.holdfireforallies.focusfire": "Bots prefer an intruder aboard that a crewmate is already fighting. It only sorts targets inside the sub",
+      "GUI.tooltips.combattweaks.holdfireforallies.humanaim": "Bots aim and react by their weapons skill. At 50 skill or more they shoot like vanilla",
+      "GUI.tooltips.combattweaks.holdfireforallies.minaimaccuracy": "Aim steadiness of a bot with 0 weapons skill, as a share of vanilla. Full accuracy at 50 skill",
+      "GUI.tooltips.combattweaks.holdfireforallies.minaimspeed": "Aim and reaction speed of a bot with 0 weapons skill, as a share of vanilla. Full speed at 50 skill",
+      "GUI.tooltips.config.resetcrewchoices": "Sets mood, loadout, turret post and auto off back to the defaults for everyone in this campaign. Choices saved outside a campaign are cleared too. Outside a campaign it clears them for every campaign.",
+      "GUI.tooltips.crewmemory.woundedhealth": "Below this health a bot in a fight calls once for a medic. Coward, Careful and Normal bots also fall back from fights they picked themselves. A bot on your order keeps its post and does not call.",
+      "GUI.tooltips.crewradio.cellreportsenabled": "Say when no spare battery cell aboard has charge left. The battery call itself only watches the sub's batteries",
+      "GUI.tooltips.crewradio.floodreportsenabled": "Call out a real flood. Turn this off to stop KAIO's flood calls. Vanilla crew still report hull breaches",
+      "GUI.tooltips.miningcrew": "Followers with a fueled plasma cutter help you dig ore. They stay on your Follow order and come back with you",
+      "GUI.tooltips.miningcrew.collectore": "Bots pick up the ore they cut loose",
+      "GUI.tooltips.miningcrew.leash": "Swim farther than this from your last cut and the bots follow you again",
+      "GUI.tooltips.miningcrew.maxminers": "How many followers may dig at once. 0 lets every follower with a cutter dig",
+      "GUI.tooltips.miningcrew.minoxygen": "A bot stops digging and follows you back when its air drops under this percent",
+      "GUI.tooltips.miningcrew.searchradius": "How far from the dig a follower can be and still join",
+      "GUI.tooltips.miningcrew.sessionseconds": "How long bots keep digging after your last cut",
+      "GUI.tooltips.miningcrew.trigger": "Start when you cut ore with a plasma cutter, or as soon as you are near ore",
+      "GUI.tooltips.miningcrew.unloadaboard": "Back aboard, bots put their ore in a crate or ore box on your sub. Turrets, loaders and the deconstructor are never used",
+      "GUI.tooltips.neurotraumatreatment": "With Neurotrauma: KAIO turns on Neurotrauma's bot treatment each round, so doctors treat with Neurotrauma's items. Your Neurotrauma settings file stays as it is. Saving Neurotrauma's own settings menu keeps this value. Without Neurotrauma this does nothing",
+      "GUI.tooltips.orerun": "Ore Run, KAIO's own mining order: the bots you send swim out, bring ore and plants aboard, and put borrowed gear back",
+      "GUI.tooltips.orerun.airreserve": "Tank air, in percent, a diver keeps for the swim back",
+      "GUI.tooltips.orerun.collectplants": "Divers also pick plants by hand",
+      "GUI.tooltips.orerun.dropoff": "Where divers put what they bring back: storage, or your sub's deconstructor",
+      "GUI.tooltips.orerun.fetchgear": "Divers borrow a cutter and a scooter from your sub and put them back where they found them",
+      "GUI.tooltips.orerun.maxdivers": "How many bots on Ore Run may be outside at once. The rest wait aboard",
+      "GUI.tooltips.orerun.maxtripminutes": "The longest a diver stays outside on one trip, in minutes",
+      "GUI.tooltips.orerun.range": "How far from the airlock divers go for ore and plants, in metres",
+      "GUI.tooltips.orerun.returnhealth": "A diver comes back in below this health, in percent",
+      "GUI.tooltips.orerun.threatradius": "A monster this close, in metres, calls a diver back in. Scaled by each bot's mood",
+      "GUI.tooltips.performance": "How much CPU KAIO uses. The exact timers are in SBAI.json",
+      "GUI.tooltips.performance.cpuuse": "Normal is recommended. Light spaces out the crew's plans, ship scans, ammo counts and status text by half again. Lightest doubles them",
+      "GUI.tooltips.prosthfit": "A doctor bot asks in chat which prosthetic to fit when a crewmate or you lose an arm or a leg, then fetches the one you pick from its pockets or your sub's storage and fits it once the patient is stable",
+      "kaio.ammospot.full": "The ammo spots are full. I'm putting the ammo somewhere else for now.",
+      "kaio.crewmining.notice.dontshow": "Don't show again",
+      "kaio.crewmining.notice.ok": "OK",
+      "kaio.crewmining.notice.text": "We can see you have \"[mod]\" enabled. You can keep using it, but we recommend turning it off and using KAIO's own Ore Run order instead, since it is made for KAIO.\n\nWhile \"[mod]\" is on, KAIO's Ore Run order stays switched off. Turn it off in the Mods menu, and Ore Run is back from the next round.",
+      "kaio.crewmining.notice.title": "Another mining mod is enabled",
+      "kaio.guide.auto.text": "A bot on Auto finds work by itself whenever it has no order from you. It will:\\n\\n- fix leaks and put out fires\\n- drag hurt crewmates to safety and treat them\\n- repair broken machines and junction boxes\\n- run to a loaded turret when a monster comes close\\n- swap empty oxygen tanks and keep the reactor fueled\\n\\nThe worst problems come first: rescues, fires, floods and critical machines. Auto is on for every bot when you start.",
+      "kaio.guide.auto.title": "Bots find work on their own",
+      "kaio.guide.back": "Back",
+      "kaio.guide.button": "Guide",
+      "kaio.guide.button.tip": "Opens the new-player guide again: what KAIO does, your orders, fights, the Crew page, mining, and the settings worth a look.",
+      "kaio.guide.close": "Close",
+      "kaio.guide.crew.text": "Open the KAIO settings and pick the Crew page. Each bot has its own row:\\n\\n- Mood, from Coward to Insane. A braver bot fights on longer before it backs off.\\n- Auto, on or off.\\n- Loadout: the weapons it carries.\\n- Turret post: how much it sticks to the guns.\\n- Fights: Normal, or Defend only for a bot that stays out of fights and only hits back when attacked.\\n\\nThese choices are saved for each person in your campaign. The presets never change them.",
+      "kaio.guide.crew.title": "Your crew, one by one",
+      "kaio.guide.done": "Done",
+      "kaio.guide.dontshow": "Don't show again",
+      "kaio.guide.fights.text": "When a monster comes close, free bots run to loaded turrets. Security goes first, then the captain, then the rest.\\n\\nBots don't shoot through your crew. With a crewmate or pet in the line of fire, a bot holds fire and steps to a clear spot. Cuffed prisoners are safe too.\\n\\nA badly hurt bot backs off from a fight it started on its own and calls for a medic. Bots stay aboard. They only go outside to fight on your Fight Intruders order, or with you.",
+      "kaio.guide.fights.title": "In a fight",
+      "kaio.guide.help.text": "KAIO writes a log called kubek-ai.log. You'll find it in the KAIO mod folder, or in the ModConfigs folder in your Barotrauma save folder.\\n\\nCome to our Discord at discord.gg/RhUZ3SQc6D, tell us what happened and attach the log.\\n\\nOther mods that also control the crew AI can get in KAIO's way. If bots act odd, turn those mods off and try again. The Log and other mods page can warn you about them.\\n\\nYou can open this guide again any time with the Guide button in the KAIO settings.",
+      "kaio.guide.help.title": "If something goes wrong",
+      "kaio.guide.leave.text": "Everything else is already tuned. The Recommended values are the ones we play and test with, so you can leave them as they are.\\n\\nAdvanced settings at the top of the menu shows the fine-tuning numbers, like timers and limits. Most players never need them.\\n\\nIf you changed a lot and the crew act strange, press the Recommended preset on the General page. It puts every crew setting back, and each bot's own choices stay.",
+      "kaio.guide.leave.title": "Settings you can leave alone",
+      "kaio.guide.look.text": "The crew list shows a small line under each bot's name: Auto or Auto off, the bot's mood when it isn't Normal, and what it's doing right now.\\n\\nListen to the radio. Bots call out fires, floods, low air, boarders and creatures close by. They also tell you when they need something, like a medic or more ammo.\\n\\nWhen you dock, a crewmate tells you which ammo is running low and whether the outpost sells it.",
+      "kaio.guide.look.title": "Watch and listen",
+      "kaio.guide.mining.text": "There are two ways to mine with your crew.\\n\\nFollow: give bots the Follow order and start cutting ore yourself. Followers with a fueled plasma cutter swim to their own rocks and bring the ore aboard.\\n\\nOre Run: open Mining on the command wheel and pick Ore Run. The bot suits up, swims out, cuts ore and picks plants, then brings it all aboard and puts borrowed gear back. Pick One trip, or Keep going until you call it back.\\n\\nA bot that is already outside can take Ore Run too. It mines from where it is and comes home through the nearest hatch.\\n\\nBoth head home when it gets dangerous.",
+      "kaio.guide.mining.title": "Mining",
+      "kaio.guide.next": "Next",
+      "kaio.guide.orders.text": "Your orders always come first. KAIO never changes or cancels an order you give. A bot with an order does that order, and once you dismiss it, it goes back to finding work on its own.\\n\\nOn the command wheel, the Kubek's Advanced AI button has Enable auto and Disable auto, for one bot or the whole crew. A bot with Auto off works like a normal game bot.\\n\\nKAIO adds orders of its own too. Ore Run, under Mining on the wheel, sends a bot out for ore. The Mining page tells you more.\\n\\nRight-click a cabinet or rack and pick Store ammo here. Bots stow ammo there and take it from there first. You can mark several, and they stay saved with the sub. Stop storing ammo here takes the mark off.",
+      "kaio.guide.orders.title": "Your orders come first",
+      "kaio.guide.pageof": "[page] of [count]",
+      "kaio.guide.welcome.text": "Kubek's Advanced AI (KAIO) makes your bots act more like real crewmates. They spot trouble, pick the right job, and look out for each other.\\n\\nThis guide shows what changes, what to watch for, and which settings matter. It takes a couple of minutes. Press Next to read on.\\n\\nYou don't have to set anything up. KAIO starts on the Recommended settings and works right away.",
+      "kaio.guide.welcome.title": "Welcome to KAIO",
+      "kaio.guide.worth.text": "Open the pause menu and press Kubek's Advanced AI. These are the settings most players change:\\n\\n- General: the presets, and CPU use if the game lags.\\n- Weapons and turrets: Most auto gunners, how many bots run to the turrets in a fight.\\n- Crew: each bot's mood, Auto, loadout, turret post and fights.\\n- Radio: Crew talk, for more or less chatter.\\n- Shopping: a list of things your sub should always have. A crewmate buys what's missing when you dock (singleplayer campaign, off until you turn it on).\\n- Mining: Ore Run and the mining crew.\\n\\nHover over any setting to see what it does.",
+      "kaio.guide.worth.title": "Settings worth a look",
+      "kaio.hostwarn.text": "The host's server is not running this mod.\\n\\nHosting from the game:\\n1. Enable Lua For Barotrauma and this mod (listed as Kubek's AI Overhaul) near the top of the mod list.\\n2. Open Settings, press \"Mod Gameplay Settings\", and set \"Are C# Mods Allowed\" to \"Enabled\".\\n3. Close the game fully and start it again.\\n4. Accept the custom code warning and the C# question, then host again.\\n\\nDedicated server (nobody can answer the C# question there):\\n1. List Lua For Barotrauma, then this mod, in the server's config_player.xml.\\n2. In the server's game folder, set CsRunPolicy to Enabled in Data/Mods/LuaCsForBarotrauma/SettingsData.xml. You can copy that file from a game where C# mods are allowed.\\n3. Restart the server. Its console should say \"Native list writes are available\".",
+      "kaio.hostwarn.title": "Kubek's Advanced AI is not on the server",
+      "kaio.needcsharp.text": "Kubek's Advanced AI is off because C# mods are not running.\\n\\nTo turn it on:\\n1. Open Settings and press \"Mod Gameplay Settings\".\\n2. Under General, set \"Are C# Mods Allowed\" to \"Enabled\".\\n3. Close the game fully and start it again.\\n4. If the game shows the custom code warning, press \"I understand the risks, enable the mods\".\\n5. If the game asks about mods with C# code, press \"Enable C# for this session\".\\n\\nIn multiplayer, the host and every player who wants KAIO's menu need these steps.\\n\\nIf C# mods are already enabled, KAIO's C# failed to load. The console (F3) says why. Please send it to our Discord: discord.gg/RhUZ3SQc6D",
+      "kaio.needcsharp.title": "Kubek's Advanced AI needs C#",
+      "kaio.orerun.compat.notice": "Crew Mining - AI Mining Order is enabled, so KAIO's Ore Run order is switched off. Use his Mine Nearby order, or turn his mod off to get Ore Run back.",
+      "kaio.orerun.compat.settings": "Switched off while Crew Mining - AI Mining Order is enabled.",
+      "kaio.orerun.defend": "It's on me! Fighting it off!",
+      "kaio.orerun.defend.clear": "Got it off me. Heading back in.",
+      "kaio.orerun.done": "That's the load. Gear's back where I found it.",
+      "kaio.orerun.done.near": "That's the load. Couldn't get all the gear back to its spot.",
+      "kaio.orerun.full": "Pockets are full. Bringing it in.",
+      "kaio.orerun.leftover": "No room for the last [count], so I'm still carrying them.",
+      "kaio.orerun.load": "That's a good load. Bringing it in.",
+      "kaio.orerun.missionore": "Got some of the mission ore.",
+      "kaio.orerun.noore": "That's all I can reach from here.",
+      "kaio.orerun.order.comein": "Coming back in first, then I'll get on it.",
+      "kaio.orerun.out": "Going out through the airlock.",
+      "kaio.orerun.recall.air": "Air's getting low. Coming back to swap tanks.",
+      "kaio.orerun.recall.boat": "Trouble aboard? I'm coming back in.",
+      "kaio.orerun.recall.depth": "The suit can't take this depth. Heading back!",
+      "kaio.orerun.recall.down": "[name] is down outside, [side] of the sub! Everyone back in!",
+      "kaio.orerun.recall.exit": "I'm still outside. Don't leave the level yet!",
+      "kaio.orerun.recall.far": "I've drifted too far from the sub. Coming back.",
+      "kaio.orerun.recall.hit": "I'm hit! Coming back in!",
+      "kaio.orerun.recall.hurt": "I'm hurt. Coming back in.",
+      "kaio.orerun.recall.moving": "I'm still outside. Hold the sub still!",
+      "kaio.orerun.recall.threat": "Contact out here! Heading back in.",
+      "kaio.orerun.recall.time": "Been out long enough. Coming back.",
+      "kaio.orerun.refuse.crewmining": "Crew Mining is handling mining on this sub, so I'll leave it to that.",
+      "kaio.orerun.refuse.docked": "We're docked. I'll go once we're in open water.",
+      "kaio.orerun.refuse.exit": "We're about to leave the level. No dive now.",
+      "kaio.orerun.refuse.hurt": "I'm too banged up to dive right now.",
+      "kaio.orerun.refuse.moving": "Stop the sub and I'll head out.",
+      "kaio.orerun.refuse.nocutter": "That ore needs a cutter, and I can't find one with fuel in it.",
+      "kaio.orerun.refuse.noexit": "There's no airlock I can use to get out safely.",
+      "kaio.orerun.refuse.noore": "I don't see any ore or plants I can reach within [range] m.",
+      "kaio.orerun.refuse.nosuit": "None of our suits can take the pressure at that ore.",
+      "kaio.orerun.refuse.off": "Ore runs are switched off in the KAIO settings.",
+      "kaio.orerun.refuse.outsidegear": "I need a proper suit and enough air before I mine out here.",
+      "kaio.orerun.refuse.pockets": "My pockets are full. Clear some room first.",
+      "kaio.orerun.resume": "Sub's stopped. Heading back out.",
+      "kaio.orerun.start": "On it. Suiting up for an ore run.",
+      "kaio.orerun.start.keep": "Heading out. I'll keep bringing ore in until you call me back.",
+      "kaio.orerun.start.mission": "Going for the mission ore first.",
+      "kaio.orerun.start.outside": "On it. I'll mine around here and bring it back in.",
+      "kaio.orerun.stuck": "I can't find a way back in. I'm [dist] m off the [side] side.",
+      "kaio.orerun.stuck.inside": "The inner door won't open. I'm holding in the airlock until it does.",
+      "kaio.orerun.unload": "Back aboard. Dropped [count] off in the [container].",
+      "kaio.orerun.unload.decon": "Back aboard. [count] went into the deconstructor.",
+      "kaio.orerun.wait.scare": "Give me a minute before I go back out.",
+      "kaio.orerun.wait.slot": "We already have [count] out there. I'll go when one's back.",
+      "kaio.orerun.wait.threat": "Something's prowling out there. I'll wait aboard until it's clear.",
+      "kaio.prosthfit.ask.crew": "[patient]'s [limb] is gone. Which prosthetic should I fit, captain? ([choices] or pn = none)",
+      "kaio.prosthfit.ask.self": "[patient], your [limb] is gone. Which prosthetic should I fit? ([choices] or pn = none)",
+      "kaio.prosthfit.done": "[patient]'s new [item] is on.",
+      "kaio.prosthfit.fail.gone": "Someone took the [item]. I'll ask again later.",
+      "kaio.prosthfit.fail.reach": "I couldn't get the [item] to [patient]. I'll ask again later.",
+      "kaio.prosthfit.fail.refused": "The [item] won't go on [patient]'s [limb] right now.",
+      "kaio.prosthfit.limb.leftarm": "left arm",
+      "kaio.prosthfit.limb.leftleg": "left leg",
+      "kaio.prosthfit.limb.rightarm": "right arm",
+      "kaio.prosthfit.limb.rightleg": "right leg",
+      "kaio.prosthfit.noneaboard": "[patient]'s [limb] is gone, and we have no prosthetic aboard that fits.",
+      "kaio.prosthfit.noneaboard.prep": "[patient]'s [limb] is gone. The stump needs surgery before a prosthetic will go on.",
+      "kaio.prosthfit.option": "[number] = [item] ([place])",
+      "kaio.prosthfit.place.floor": "on the floor",
+      "kaio.prosthfit.place.pockets": "my pockets",
+      "kaio.prosthfit.reply.busy": "I can't do that right now. I'll ask again later.",
+      "kaio.prosthfit.reply.gone": "The [item] isn't there anymore. I'll ask again in a bit.",
+      "kaio.prosthfit.reply.none": "Alright, no prosthetic for [patient].",
+      "kaio.prosthfit.reply.ok": "Got it. I'll fit the [item] on [patient].",
+      "kaio.settingsreset.text": "Version 3.4.0 has put every Kubek's Advanced AI setting on the recommended value, so everyone starts from the same tuned defaults.\\n\\nYour per-bot choices (auto, mood, loadout and turret post) are kept.\\n\\nYou can change any setting back in the pause menu under Kubek's Advanced AI.",
+      "kaio.settingsreset.title": "Kubek's Advanced AI settings updated",
+      "ordercategorydescription.40": "KAIO's Ore Run: divers go out and bring ore and plants back aboard.",
+      "ordercategorytitle.40": "Mining",
+      "orderdialog.dismissed.kaio_orerun": "[name], that's enough ore for now. Come back in.",
+      "orderdialog.kaio_ammospot": "Keep the ammo in here from now on.",
+      "orderdialog.kaio_noammospot": "Stop putting ammo in here.",
+      "orderdialog.kaio_orerun": "[name], go out and bring in some ore.",
+      "orderdialog.kaio_orerun.keepgoing": "[name], keep bringing ore in until I call you back.",
+      "orderdialog.kaio_orerun.onetrip": "[name], grab a load of ore and come back in.",
+      "orderdialogself.kaio_orerun": "I'll go get some ore.",
+      "orderdialogself.kaio_orerun.keepgoing": "I'll keep bringing ore in for a while.",
+      "orderdialogself.kaio_orerun.onetrip": "I'll grab one load of ore and come back in.",
+      "ordername.kaio_ammospot": "Store ammo here",
+      "ordername.kaio_noammospot": "Stop storing ammo here",
+      "ordername.kaio_orerun": "Ore Run",
+      "ordernamecontextual.kaio_orerun": "Go on an ore run",
+      "orderoptions.kaio_orerun": "One trip,Keep going"
+    },
+    "patch_extra_count": 32
+  },
+  "code_string_candidates_count": 2088,
+  "code_string_candidates": [
+    {
+      "file": "CSharp/Shared/KAIOReplenish.cs",
+      "text": "The refill item search filter cannot read the contain job"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReplenish.cs",
+      "text": "item search"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReplenish.cs",
+      "text": "The refill"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReplenish.cs",
+      "text": "filter could not be installed: CheckItem was not found."
+    },
+    {
+      "file": "CSharp/Shared/KAIOReplenish.cs",
+      "text": "filter could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOGearGate.cs",
+      "text": "[KAIO] The diving gear crew gate could not be installed: a game method is missing."
+    },
+    {
+      "file": "CSharp/Shared/KAIOGearGate.cs",
+      "text": "[KAIO] The diving gear crew gate could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOTurretShot.cs",
+      "text": "[KAIO] The turret ally check could not be installed: Turret.TryLaunch is missing."
+    },
+    {
+      "file": "CSharp/Shared/KAIOTurretShot.cs",
+      "text": "[KAIO] The turret ally check could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOTurretShot.cs",
+      "text": "not blocked"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "treat the wounded"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "when no player order is in the way,"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "ProsthFit doctor check failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "ProsthFit case search failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "+ LimbKeys[limbIndex] +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "ProsthFit start failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "+ (doctor?.ID ?? 0) +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "+ (patient?.ID ?? 0) +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "+ (limbKey ??"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "+ (item?.Name ??"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "ProsthFit cleanup failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "ProsthFit removed"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "objective(s) on"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": ", enabled"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": ", invisible"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": ", sim"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": ", subs"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "+ (Patient.Submarine?.Info?.Name ??"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": ", hulls"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "+ (Patient.CurrentHull?.DisplayName.Value ??"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "interact error"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "is beside"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "but cannot reach the arm ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "but cannot reach the arm yet ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "could not put the"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "+ InteractInfo() +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "no ore"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "[KAIO] OreRunPlan"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": ", worn"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": ", suits aboard"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": ", takeable"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": ", holding"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "suit report failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "exits failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "mission ore not read:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "for this round ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "+ line +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "px from it"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "again, for good this round ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "again: left from"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "px, now"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "pick failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "no stand point for"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": ": reach"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "+ RingDirections +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "no route to"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": ": exit"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "+ (int)from.Y +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "+ (int)stand.X +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "+ (int)Vector2.Distance(from, stand) +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "+ (Mining.LineClear(from.X, from.Y, stand.X, stand.Y) == 1 ?"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": ", straight with subs"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": ", around the sub"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "not tried"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "path 0/0 unreachable"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "pick target failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOCrewFrame.cs",
+      "text": "not under the mark"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthetic.cs",
+      "text": "Inventory.FindItemByTag not found"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthetic.cs",
+      "text": "AIObjectiveFixLeak.Act has no welder search"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthetic.cs",
+      "text": "Prosthetic arm rules:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthetic.cs",
+      "text": "not found"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthetic.cs",
+      "text": "patch method missing"
+    },
+    {
+      "file": "CSharp/Shared/KAIOShop.cs",
+      "text": "deliver to sub"
+    },
+    {
+      "file": "CSharp/Shared/KAIOShop.cs",
+      "text": "Most to spend per stop"
+    },
+    {
+      "file": "CSharp/Shared/KAIOShop.cs",
+      "text": "stop|marks"
+    },
+    {
+      "file": "CSharp/Shared/KAIOShop.cs",
+      "text": "fuel rod"
+    },
+    {
+      "file": "CSharp/Shared/KAIOShop.cs",
+      "text": "Fuel Rod"
+    },
+    {
+      "file": "CSharp/Shared/KAIOShop.cs",
+      "text": "shop|available|price"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAccessGate.cs",
+      "text": "The crew access gate could not be installed: a game method was not found."
+    },
+    {
+      "file": "CSharp/Shared/KAIOAccessGate.cs",
+      "text": "The crew access gate could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOFightGate.cs",
+      "text": "Stop attacking cuffed people"
+    },
+    {
+      "file": "CSharp/Shared/KAIOFightGate.cs",
+      "text": "Fight gate could not be installed: a game method was not found."
+    },
+    {
+      "file": "CSharp/Shared/KAIOFightGate.cs",
+      "text": "Fight gate could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOSprint.cs",
+      "text": "[KAIO] Gunner sprint could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOScan.cs",
+      "text": "Vanilla scan narrowing:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOScan.cs",
+      "text": "not found"
+    },
+    {
+      "file": "CSharp/Shared/KAIOScan.cs",
+      "text": "patch method missing"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReturn.cs",
+      "text": "The return target"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReturn.cs",
+      "text": "Return fix: AIObjectiveReturn.FindAirlockHull was not found; the vanilla Return pick stays."
+    },
+    {
+      "file": "CSharp/Shared/KAIOReturn.cs",
+      "text": "Return fix could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReturn.cs",
+      "text": "Return fix: the suit check was not installed (a 1.15 method was not found)."
+    },
+    {
+      "file": "CSharp/Shared/KAIOReturn.cs",
+      "text": "a bot"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReturn.cs",
+      "text": "heads back to"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReturn.cs",
+      "text": "the sub"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReturn.cs",
+      "text": "instead of"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReturn.cs",
+      "text": "another sub"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "Failed to create an objective"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "[KAIO] OreRun"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "installed with a missing patch; see the lines above."
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "patch not added:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ method +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "gate failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "No can do"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "watch failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "Help, I"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "50 m out, then"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "cannot treat"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "refused outside: suit"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", tank"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "% (needs"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "%), oxygen"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "took the order outside: works from"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", first piece"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "m away"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "no suit"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "no cutter"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "no ore"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "refused ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "; first pick"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ OreRunPlan.SuitReport(bot, bot.WorldPosition.Y) :"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "Collect plants too"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "charId|code|arg;charId|code|arg"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "dismiss failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "cleanup failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "objective(s) on"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "stale check failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "send home failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "pick failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "contain step not made:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "moved 1 m"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "the hold ended"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "walk not moving"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ").Append(character.IsKeyDown(InputType.Right) ?"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ").Append(character.IsKeyDown(InputType.Down) ?"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "where failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "path none"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ").Append((int)Vector2.Distance(node.WorldPosition, from)).Append("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ").Append(door.Item.Name).Append(door.IsOpen ?"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "has it moved"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "paused in"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "before getting out: starts the trip again"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "at the stand point"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "transit: back aboard"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", walks out through the hatch again ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "stopped by the stand point"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "transit: stalled"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px from the stand point, the cut starts from here"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "but the piece is out of reach ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px, reach"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ (int)Mining.AimDistance(character, stand.X, stand.Y) +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "transit: leg"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ legCount +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px away, swims straight"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "still at the hatch ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", door"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "): back to the exit walk ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "(vanilla gave up:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "transit step ended ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ gaveUp +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ (leg + 1) +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "after closing in from"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px: starts it again, no try counted ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "transit try"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "failed ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "swimming straight"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ (int)Vector2.Distance(character.WorldPosition, legPoints[leg]) +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px from the hatch;"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "transit tries ran out aboard ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ (character.CurrentHull?.DisplayName.Value ??"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "): walks out through the hatch again ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ AboardRetryMax +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ") after"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "walks out: ends the run, no way out"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "transit: the sub"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ (int)a.Y + (legs >= 3 ?"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ (int)b.X +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ (int)b.Y :"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ (int)Vector2.Distance(at, stand) +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "gives up on the loose"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ": it kept moving off ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px away)"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "re-plans the loose"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ": it moved off,"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px away; a new stand point in clear view"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ": it moved off out of view,"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px away; picks again"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "cut: the hold at the stand point ended (step"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "), starts it again;"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px from it"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "none, the piece is left"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "another side"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "the same, swims back to it ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "cut made no progress (try"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ": frames fired"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", aiming"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", out of reach"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", crewmate in beam"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", other"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "; timer"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ (int)Vector2.Distance(at, old) +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ (cutTryFrom >= 0f ? (int)cutTryFrom +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "start unknown"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "), aim"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px from the piece (reach"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "), aim error"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "deg, line to it"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "meets rock"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "; next stand point"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ Mining.StepInfo(character) +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "cut stall line failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "could not pick up the"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "piece in time ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px away,"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px from the cut)"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "cut -> return"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "picked up"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ pickedThisTrip +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "found no next piece from where it is ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "): plans again from the exit"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "found no next piece:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "ends the trip: the next piece ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px away ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px from the hatch, the diver"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "picked this trip"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "could not get in at the hatch (try"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "m from the inside point, door"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "path 0/0 unreachable"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "walk to the hatch failed ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "hatch in view, not a body"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "return at the hatch:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "no walk"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "walk to"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ StatusOf(goTo) + (goTo.UsePathingOutside ?"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", atExit"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", fails"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ (int)(Vector2.Distance(character.WorldPosition, exit.InsidePosition) / OreRun.PxPerMetre) +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "return got no closer in"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "m from"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "of the way out"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "the inside point"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "the hatch"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", walk"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", scooter in hand"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "): tries another way"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "return got no closer to any way in for"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "m, walk"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ PathNote() +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "return stalled"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "s near the hatch: walks in from here"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "s: next walk"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "with outside pathing"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "straight when the hatch is in view"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "m from the hatch: swims back the way out ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "points);"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ": no clear straight legs to the hatch from here;"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ": swims"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "straight leg"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "to the point out of the hatch ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "home legs failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "no path"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ path.Nodes.Count + (path.Unreachable ?"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "path unknown"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "return circled"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "s near the hatch ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px from its outside point, door"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "): walks in from here"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "could not get in at the hatch in"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "s (try"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "m from the inside point,"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "s beside the sub: swims"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "beside the hull to the hatch;"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "the sub on the hatch"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ (hatchHigh ?"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "to the hatch;"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "the sub: swims around the"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "side;"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "around-hull failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "hatch run:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "hatch run: no clear way to the point out of the hatch;"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "hatch run failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "to the door"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "across first"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "over or under the hull"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "out to the near side and round"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "out to the far side and round"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "around the hull"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "around the hull: point"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "not started ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "given up"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "return: point"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "of the way out is in clear view, skips"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "unload timed out:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "no box"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ (int)Vector2.Distance(character.WorldPosition, unloadBox.WorldPosition) +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ unloadedInto.Replace("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "walk stopped"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "timed out"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ (late?.Name ??"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ (int)Vector2.Distance(character.WorldPosition, lateBox.WorldPosition) +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ ledger.Count +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "stow restart:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "on this deck,"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "stow: no container for"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", it stays with the bot"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "stow walk failed (restart"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ item.Name +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ holder.Name +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "did not take"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ what +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ ladder.Item.Name +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ passed.Item.Name +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "ladder help failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ (state == OreRunState.Stow ?"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "walk let go of the ladder;"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "stood up straight aboard ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", turned"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "rad, climbing"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ (int)(Now - walkAtTime) +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ StatusOf(goTo) +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "where standing,"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "recall check skipped in"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ": current objective is"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "recall check failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "recalled: sub moving at"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ sub.Velocity.Y.ToString("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "turns back hurt: health"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", bleeding"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", depth"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", last damage"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ").Append((int)(Timing.TotalTime - character.LastDamageTime)).Append("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", attacker"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", afflictions"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "crew hold"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "boat danger"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "wrong place"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "sub moving or docked (moving)"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "sub moving or docked (docked)"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "sub moving or docked (at a level exit)"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "sub moving or docked (outpost level)"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "sub still for under 10 s"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "diver slots full"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "facts stale"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "threat near the hatch"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "waits in standby:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "has no suit for the run:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "cutter fetch"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "ended without a cutter ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ (cutterAsked == null ?"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "not carried"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "waits up to"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "s for the suit room to clear ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "is flooded or open to the sea)"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "suit fetch"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "ended without a suit on ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+ (suitAsked == null ?"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "route failed"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "route ended inside"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "waits aboard before the hatch:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "sub moving or docked"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ") + (threat ?"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ") + (stale ?"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ") + (Now < OreRun.CrewHoldUntil ?"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "exit try"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "m from the hatch)"
+    },
+    {
+      "file": "CSharp/Shared/KAIOGates.cs",
+      "text": "Allied IsFriendly could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOGates.cs",
+      "text": "Handcuffed target rule could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOGates.cs",
+      "text": "Diving gear rule could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOGates.cs",
+      "text": "Turret post Always could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOGates.cs",
+      "text": "Bots load nuclear ammo"
+    },
+    {
+      "file": "CSharp/Shared/KAIOGates.cs",
+      "text": "Torpedo loading and the nuclear ammo guard could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOGates.cs",
+      "text": "The torpedo top-up could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOGates.cs",
+      "text": "Turret rules could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOCrewGate.cs",
+      "text": "The crew patch"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAim.cs",
+      "text": "Hold fire for allies"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAim.cs",
+      "text": "Stop attacking cuffed people"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAim.cs",
+      "text": "no other weapon"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAim.cs",
+      "text": "Crew fire safety could not be installed: UseWeapon was not found."
+    },
+    {
+      "file": "CSharp/Shared/KAIOAim.cs",
+      "text": "Crew fire safety on the gun itself is off: RangedWeapon.Use was not found."
+    },
+    {
+      "file": "CSharp/Shared/KAIOAim.cs",
+      "text": "Crew fire safety on the gun itself could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAim.cs",
+      "text": "Crew fire safety could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAim.cs",
+      "text": "wrong tank"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAim.cs",
+      "text": "Skill-based aim could not be installed: a combat method was not found."
+    },
+    {
+      "file": "CSharp/Shared/KAIOAim.cs",
+      "text": "Skill-based aim could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOCombatGate.cs",
+      "text": "[KAIO] The fight crew gate could not be installed: a game method is missing."
+    },
+    {
+      "file": "CSharp/Shared/KAIOCombatGate.cs",
+      "text": "[KAIO] The fight crew gate could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "[KAIO] Mining cut watch could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "[KAIO] Mining drive not added: Update was not found."
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "[KAIO] Mining drive not added:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "[KAIO] Mining full body not added: the setter was not found."
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "[KAIO] Mining full body not added:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "[KAIO] Mining Follow hold not added: Act was not found."
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "[KAIO] Mining Follow hold not added:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "level path"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "any path"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": ", no path"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": ", unreachable path of"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": ", path of"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "from a"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "px away"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": ", vanilla wants level nodes"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": ", vanilla wants sub nodes"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "note failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOSingularity.cs",
+      "text": "failed: <what>"
+    },
+    {
+      "file": "CSharp/Shared/KAIOSingularity.cs",
+      "text": "Singularity Reactor pilot is off: Home & Harbor"
+    },
+    {
+      "file": "CSharp/Shared/KAIOSingularity.cs",
+      "text": "Singularity Reactor pilot is off:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOSingularity.cs",
+      "text": "not found. Bots run that reactor the vanilla way."
+    },
+    {
+      "file": "CSharp/Shared/KAIOSingularity.cs",
+      "text": "SingularityReactor.UpdateAutoTemp(float, float, Character)"
+    },
+    {
+      "file": "CSharp/Shared/KAIOSingularity.cs",
+      "text": "ReactorBase.CrewAIOperate(float, Character, AIObjectiveOperateItem)"
+    },
+    {
+      "file": "CSharp/Shared/KAIOSingularity.cs",
+      "text": "a SingularityReactor property"
+    },
+    {
+      "file": "CSharp/Shared/KAIOSingularity.cs",
+      "text": "Singularity Reactor scoring is off:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "text": "Stop storing ammo here"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "text": "Store ammo here"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "text": "Bots load nuclear ammo"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "text": "[KAIO] Ammo spots:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "text": "the item search index cannot be read:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "text": "the right-clicked item cannot be read:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "text": "some parts are off ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "text": "+ method +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "text": "+ item.ID +"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "text": "the mark could not be changed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "text": "every ammo spot on"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "text": "is full; the game"
+    },
+    {
+      "file": "CSharp/Shared/KAIOLogWriter.cs",
+      "text": "yyyy-MM-dd HH:mm:ss"
+    },
+    {
+      "file": "CSharp/Shared/KAIOLogWriter.cs",
+      "text": "log writes were dropped while the disk did not answer.\\n"
+    },
+    {
+      "file": "CSharp/Shared/KAIOLogWriter.cs",
+      "text": "the log got shorter while it was read"
+    },
+    {
+      "file": "CSharp/Shared/KAIONeuro.cs",
+      "text": "Doctors treat with Neurotrauma"
+    },
+    {
+      "file": "CSharp/Shared/KAIONeuro.cs",
+      "text": "NTConfig.Set(string, object) is missing"
+    },
+    {
+      "file": "CSharp/Shared/KAIONeuro.cs",
+      "text": "NTConfig.Get(string, object) is missing"
+    },
+    {
+      "file": "CSharp/Shared/KAIONeuro.cs",
+      "text": "Neurotrauma has no"
+    },
+    {
+      "file": "CSharp/Shared/KAIONeuro.cs",
+      "text": "is not true or false"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": "can only add strings to a Namespace"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": "Could not load"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": "Could not start"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": "Deactivate key:"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": ", module type:"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": ", module:"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": ", config type:"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": ", config entry type:"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": "Could not stop"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": "Settings were saved, but applying them failed:"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": "Could not restore crew orders after a settings save:"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": "Settings applied to:"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": "Could not apply the host"
+    },
+    {
+      "file": "Lua/SBAI/Shared/focusFire.lua",
+      "text": "who fights whom"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "boat copy"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "sub pump scan"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "sub item scan"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "crew roster"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "Could not write the frame hitch log"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "kaio_perf watch"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "spike write"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "(inside another entry) %s  %.1f ms"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "%s  %.1f ms (%.1f ms of it inside another entry)"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "%s SPIKE  this frame %.0f ms (%.0f FPS), recent pace %.0f ms (%.0f FPS). Log: %s\\n"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "no submarine"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "Clock: os.clock gap between client thinks (wall time in this game, not CPU time). Submarine: %s. Last boat copy: %.0f items.\\n"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "Most of KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "The rest is the game, other mods, and KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "No measured KAIO section reached 0.5 ms."
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "Measured KAIO code: %.0f ms of this %.0f ms frame."
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "Frame hitch"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": ". Details:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "%s %.1fms/%d"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "measured %.1fms"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "patches, hooks and thinks included (watch running)"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "patches, hooks and thinks included (kaio_perf watch)"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "KAIO cost over the last %.0f s, %s:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "Nothing measured yet."
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "(inside another entry)"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "(%.0f ms of it inside another entry)"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "%s: %.2f ms/s, %.0f ms total, %d calls, %.3f ms each%s"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "...and %d smaller entries."
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "KAIO total: %.1f ms per second, about %.1f%% of the time. Short calls use a coarse clock, so small numbers are rough."
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "(at a friendly outpost)"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "no (the slower Lua reads)"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "Cost list saved to"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "Timing every KAIO patch, hook and think for %.0f s. The list prints here when it ends."
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "No kaio_perf watch is running."
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "KAIO cost counters cleared."
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "kaio_perf clear"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "kaio_perf failed:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "kaio_perf: list KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "kaio_perf watch [seconds]"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "kaio_perf stop"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "its wet-room steer may act on this bot"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "The crew think runs every idle frame check again for this session (the C# idle watch failed:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "the C# watch refused an id"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "The crew think reads each bot in one C# call."
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "The crew think reads each bot in Lua, the slower way ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "Barotrauma.KAIO.CrewFrame not reachable"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "). Restart the game so the KAIO C# side is built again."
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "crew: update hooks"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "crew: update runs"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "crew: look"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "crew: idle full"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "crew: idle frame"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "crew: look and idle"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "crew: idle quiet"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "crew: steering"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "ship slice"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "crew think"
+    },
+    {
+      "file": "Lua/SBAI/Shared/performance.lua",
+      "text": "frame watch failed:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/loadoutMode.lua",
+      "text": "Primary + Secondary"
+    },
+    {
+      "file": "Lua/SBAI/Shared/loadoutMode.lua",
+      "text": "One main weapon and one sidearm. A weapon that fits the normal hotbar counts as a sidearm."
+    },
+    {
+      "file": "Lua/SBAI/Shared/loadoutMode.lua",
+      "text": "Two Primaries"
+    },
+    {
+      "file": "Lua/SBAI/Shared/loadoutMode.lua",
+      "text": "Two main weapons when the inventory can hold them. A useful sidearm is kept until you agree to drop it."
+    },
+    {
+      "file": "Lua/SBAI/Shared/loadoutMode.lua",
+      "text": "Two Secondaries"
+    },
+    {
+      "file": "Lua/SBAI/Shared/loadoutMode.lua",
+      "text": "Two sidearms when the inventory can hold them. A useful main weapon is kept until you agree to drop it."
+    },
+    {
+      "file": "Lua/SBAI/Shared/prosthetic.lua",
+      "text": "is not reachable ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/prosthetic.lua",
+      "text": "). Bots treat arm tools and guns the vanilla way."
+    },
+    {
+      "file": "Lua/SBAI/Shared/prosthetic.lua",
+      "text": "failed ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/prosthetic.lua",
+      "text": "Prosthetics: some arm rules are off ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/prosthetic.lua",
+      "text": "). Bots treat those arm tools and guns the vanilla way."
+    },
+    {
+      "file": "Lua/SBAI/Shared/config.lua",
+      "text": "*deconstruct;ignore"
+    },
+    {
+      "file": "Lua/SBAI/Shared/config.lua",
+      "text": "mostlyVanilla;*fuelOnlyWhenController;fuelOnly"
+    },
+    {
+      "file": "Lua/SBAI/Shared/config.lua",
+      "text": "Doctors treat with Neurotrauma"
+    },
+    {
+      "file": "Lua/SBAI/Shared/config.lua",
+      "text": "Doctors fit prosthetics"
+    },
+    {
+      "file": "Lua/SBAI/Shared/config.lua",
+      "text": ", configTypes.OPTION_TYPE.string,"
+    },
+    {
+      "file": "Lua/SBAI/Shared/config.lua",
+      "text": "tourniquet 2, gelipack 1, suture 4, antibloodloss2 2"
+    },
+    {
+      "file": "Lua/SBAI/Shared/config.lua",
+      "text": "*everyone;securityCaptain"
+    },
+    {
+      "file": "Lua/SBAI/Shared/config.lua",
+      "text": "quiet;*normal;talkative"
+    },
+    {
+      "file": "Lua/SBAI/Shared/config.lua",
+      "text": "*playerCuts;nearOre"
+    },
+    {
+      "file": "Lua/SBAI/Shared/config.lua",
+      "text": "*storage;deconstructor"
+    },
+    {
+      "file": "Lua/SBAI/Shared/config.lua",
+      "text": "*normal;light;lightest"
+    },
+    {
+      "file": "Lua/SBAI/Shared/config.lua",
+      "text": "[SBAI ERROR]"
+    },
+    {
+      "file": "Lua/SBAI/Shared/config.lua",
+      "text": "Version 3.4.0 has put every Kubek"
+    },
+    {
+      "file": "Lua/SBAI/Shared/config.lua",
+      "text": "[KAIO] Version 3.4.0 reset the settings to the recommended values once. Per-bot choices are kept. Change them in the pause menu under Kubek"
+    },
+    {
+      "file": "Lua/SBAI/Shared/config.lua",
+      "text": "[KAIO] Moved stuck bot settings into Stuck bots:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/config.lua",
+      "text": "[KAIO] Updated settings still at an old default:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/autoDecide.lua",
+      "text": "Fuel rods"
+    },
+    {
+      "file": "Lua/SBAI/Shared/autoDecide.lua",
+      "text": "enough fixers"
+    },
+    {
+      "file": "Lua/SBAI/Shared/diagnostics.lua",
+      "text": "Could not create kubek-ai.log at:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/diagnostics.lua",
+      "text": "Could not write"
+    },
+    {
+      "file": "Lua/SBAI/Shared/diagnostics.lua",
+      "text": "log flush"
+    },
+    {
+      "file": "Lua/SBAI/Shared/diagnostics.lua",
+      "text": "Session started."
+    },
+    {
+      "file": "Lua/SBAI/Shared/diagnostics.lua",
+      "text": "No kubek-ai.log could be opened."
+    },
+    {
+      "file": "Lua/SBAI/Shared/diagnostics.lua",
+      "text": "Log file:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewMemory.lua",
+      "text": "disable all"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewMemory.lua",
+      "text": "Reset crew choices"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "Could not test the wall in front of the cabinet."
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "cabinet-wall|"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "from the cabinet"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "on the other side of the wall"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "at the end of the path"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": ". Straight steering was cleared."
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "cabinet-repath|"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "replaced a cabinet path that ended"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "from the cabinet. The front path is put back."
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "no open side"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "..tostring(countNow)..(badNow and"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "empty %sbeside=%s simGap=%.1f"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "back side nodes="
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "load item"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "and name ~="
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "cannot take the"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "cannot open"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "(no id card for that cabinet). Skipping the"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "inside it."
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "will not take the"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "out of"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": ". Bots are not allowed to empty that container."
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "cannot use"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": ". Skipping the"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "left the"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": ". Stored diving suits keep their tanks."
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": ". It is not the crew"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "from someone else"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "I can"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "is in the"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": ", captain. I"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "is inside a stored diving suit, captain. I left it there."
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "is inside the"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": ", captain. I left it there."
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "is not ours to take, captain."
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "Someone else has the"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": ", captain."
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "Store ammo here"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "Could not create a pickup objective:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "must hold a screwdriver"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "boat item scan"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "id-access|"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "can open"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "without the matching id card. It is crew storage on our submarine."
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "Could not check container id access:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "access-gate|"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "Crew access check"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "the C# access gate did not install"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "the crew gate did not take"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "Could not clear the cabinet end filter:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "the end filter is still set"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "index 1 exists"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "Could not read whether a closed door"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "can open the closed"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": ". Its id requirement is optional, so the route can use that hatch."
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "access-gate-install|"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "Could not let crew use id-locked storage:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "door-optional-patch|"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "Could not let crew open an optional door:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "pickup-keep|"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "lost the pickup for"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "while the item was still aboard. The same pickup was kept."
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "cabinet-walk|"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "walks to"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "on the submarine"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "cabinet-keep|"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "lost the route to"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": ". The same walk continues."
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "has no path to"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": ". Waypoints"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "waypoints to"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "px from the cabinet."
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "px away. That end is farther than the bot. The game"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "ending in another room,"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "px away. Interact distance"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": ". The game"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "has an approach of"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "in its room. End waypoint"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": ". The cabinet cannot be used yet. The game"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "cabinet-path|"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "cabinet-replace|"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "was not given a replacement path for"
+    },
+    {
+      "file": "Lua/SBAI/Shared/storageAccess.lua",
+      "text": "has no steering path to"
+    },
+    {
+      "file": "Lua/SBAI/Shared/defendOnly.lua",
+      "text": "and key ~="
+    },
+    {
+      "file": "Lua/SBAI/Shared/defendOnly.lua",
+      "text": "or key =="
+    },
+    {
+      "file": "Lua/SBAI/Shared/floraFetch.lua",
+      "text": "still open"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeOreRun.lua",
+      "text": "Ore Run is off:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeOreRun.lua",
+      "text": "is not loaded ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeOreRun.lua",
+      "text": "is version"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeOreRun.lua",
+      "text": ", it needs"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeOreRun.lua",
+      "text": "Ore Run bridge is on (version"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeOreRun.lua",
+      "text": "Ore Run call failed ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeOreRun.lua",
+      "text": "Ore Run calls failed"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeOreRun.lua",
+      "text": "times. KAIO stops sending facts until the round ends; divers out now still come back."
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeOreRun.lua",
+      "text": "or string.lower(text) =="
+    },
+    {
+      "file": "Lua/SBAI/Shared/hotPath.lua",
+      "text": "no character"
+    },
+    {
+      "file": "Lua/SBAI/Shared/hotPath.lua",
+      "text": "idle <module>"
+    },
+    {
+      "file": "Lua/SBAI/Shared/hotPath.lua",
+      "text": "update <module>"
+    },
+    {
+      "file": "Lua/SBAI/Shared/hotPath.lua",
+      "text": "hot-native|"
+    },
+    {
+      "file": "Lua/SBAI/Shared/hotPath.lua",
+      "text": "runs through the C# crew gate."
+    },
+    {
+      "file": "Lua/SBAI/Shared/hotPath.lua",
+      "text": "hot-native-off|"
+    },
+    {
+      "file": "Lua/SBAI/Shared/hotPath.lua",
+      "text": "did not start in the C# crew gate. Its KAIO rules stay off."
+    },
+    {
+      "file": "Lua/SBAI/Shared/hotPath.lua",
+      "text": "^Barotrauma%."
+    },
+    {
+      "file": "Lua/SBAI/Shared/hotPath.lua",
+      "text": "Returned nothing"
+    },
+    {
+      "file": "Lua/SBAI/Shared/hotPath.lua",
+      "text": "returned nil"
+    },
+    {
+      "file": "Lua/SBAI/Shared/hotPath.lua",
+      "text": "dispatch failed:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/hotPath.lua",
+      "text": "escort suits failed:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeMining.lua",
+      "text": "Mining crew is off:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeMining.lua",
+      "text": "is not loaded ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeMining.lua",
+      "text": "is version"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeMining.lua",
+      "text": ", it needs"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeMining.lua",
+      "text": "Native mining is on (version"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeMining.lua",
+      "text": "Native mining failed ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeMining.lua",
+      "text": "Native mining failed"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeMining.lua",
+      "text": "times. The mining crew is off for the rest of the round."
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewMiningCompat.lua",
+      "text": "Crew Mining - AI Mining Order"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewMiningCompat.lua",
+      "text": "Co-op Mining AI"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewMiningCompat.lua",
+      "text": "Ore Run is switched off:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewMiningCompat.lua",
+      "text": "is enabled (found by"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewMiningCompat.lua",
+      "text": "). KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Shared/presets.lua",
+      "text": "Every crew setting back to the recommended default. The log file, the other-mod warning, the assistants"
+    },
+    {
+      "file": "Lua/SBAI/Shared/presets.lua",
+      "text": "Every crew setting goes back to its default."
+    },
+    {
+      "file": "Lua/SBAI/Shared/presets.lua",
+      "text": "The crew take more jobs on their own."
+    },
+    {
+      "file": "Lua/SBAI/Shared/presets.lua",
+      "text": "The fixes and safety rules stay on. KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Shared/presets.lua",
+      "text": "KAIO keeps its fixes and drops its extra jobs."
+    },
+    {
+      "file": "Lua/SBAI/Shared/presets.lua",
+      "text": "Light CPU"
+    },
+    {
+      "file": "Lua/SBAI/Shared/presets.lua",
+      "text": "KAIO runs its checks less often."
+    },
+    {
+      "file": "Lua/SBAI/Shared/presets.lua",
+      "text": "Normal CPU"
+    },
+    {
+      "file": "Lua/SBAI/Shared/presets.lua",
+      "text": "Undoes Light CPU. CPU use goes to Normal, and the idle check timers Light CPU sets go back to their defaults. Your other settings stay."
+    },
+    {
+      "file": "Lua/SBAI/Shared/presets.lua",
+      "text": "CPU use and the idle check timers go back to normal."
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "is down"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "is held by a scripted order"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "is not on a Follow order"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "follows someone else"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "has a leak, fire or boarder to handle"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "carries no plasma cutter"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "has a plasma cutter with no fuel"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "no longer follows the same leader"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "has danger close by"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "wears a suit too weak for this depth"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "is low on air"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "is hurt"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "sees the leader go back inside"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "sees the dig end"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "is too far from the dig"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "has no cut to join"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "has no ore near the leader"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "has no room for more ore"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "waits while others mine"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "could not take out its plasma cutter"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "could not reach the loose ore in time"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "could not reach the loose ore"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "is waiting a little before it tries again"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "could not get a mining step under Follow this round"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "could not reach any deposit near the leader"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "X is heading back with Follow (the dig ended)."
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "Follow changed"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "a leak, fire or boarder to handle"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "danger close by"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "too deep for the suit"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "low air"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "leader back inside"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "the dig ended"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "too far from the dig"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "no cut to join"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "no ore near the leader"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "no room for more ore"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "others are mining"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "no plasma cutter"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "could not take out the plasma cutter"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "loose ore out of reach in time"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "loose ore out of reach"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "waiting before another try"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "no mining step under Follow"
+    },
+    {
+      "file": "Lua/SBAI/Shared/miningPlan.lua",
+      "text": "no deposit it could reach"
+    },
+    {
+      "file": "Lua/SBAI/Shared/idCache.lua",
+      "text": "or text =="
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeLists.lua",
+      "text": "Native list writes:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeLists.lua",
+      "text": "is not reachable ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeLists.lua",
+      "text": "). Those list writes are off."
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeLists.lua",
+      "text": "Native list writes are available (version"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeLists.lua",
+      "text": "Native list call"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeLists.lua",
+      "text": "no write"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeLists.lua",
+      "text": "no native list helper"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeLists.lua",
+      "text": "native list write failed"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeLists.lua",
+      "text": "List write"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeLists.lua",
+      "text": "failed ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeLists.lua",
+      "text": "). KAIO skips it."
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeLists.lua",
+      "text": "Native list type"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeLists.lua",
+      "text": "could not be registered:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeLists.lua",
+      "text": "Native list"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeLists.lua",
+      "text": "did not reach Lua as userdata ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeLists.lua",
+      "text": "no native list for"
+    },
+    {
+      "file": "Lua/SBAI/Shared/ammoSpot.lua",
+      "text": "Store ammo here"
+    },
+    {
+      "file": "Lua/SBAI/Shared/ammoSpot.lua",
+      "text": "Stop storing ammo here"
+    },
+    {
+      "file": "Lua/SBAI/Shared/ammoSpot.lua",
+      "text": "spots are full"
+    },
+    {
+      "file": "Lua/SBAI/Shared/ammoSpot.lua",
+      "text": "The ammo spots are full. I"
+    },
+    {
+      "file": "Lua/SBAI/Shared/ammoSpot.lua",
+      "text": "Ammo spots:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/ammoSpot.lua",
+      "text": "is not reachable ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/ammoSpot.lua",
+      "text": "). Bots store ammo the game"
+    },
+    {
+      "file": "Lua/SBAI/Shared/ammoSpot.lua",
+      "text": "Ammo spots: some parts are off ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/settingsVersion.lua",
+      "text": "Auto tasks"
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "..string.lower(tostring(tags or"
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "or key =="
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "%-anim$"
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "^(.+)clip$"
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "^(.+)magazine$"
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "^(.+)ammo$"
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "or string.find(value,"
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "Bots load nuclear ammo"
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "or (key:find("
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "magazine$"
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "round$"
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "shell$"
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "ammo$"
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "magazines$"
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "or type(slots) ~="
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "You should buy/craft more"
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "..(string.lower(tostring(tags or"
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "or text =="
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "and name ~="
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "^yes%s*(%d+)$"
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "or cleaned =="
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "Should I equip a weapon, captain?"
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "Should I equip a secondary weapon, captain?"
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "Should I equip another gun, captain? There is no more ammo left [%s]."
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "Should I equip another secondary weapon, captain? There is no more ammo left [%s]."
+    },
+    {
+      "file": "Lua/SBAI/Shared/weaponChoice.lua",
+      "text": "or n, na = no for everyone)"
+    },
+    {
+      "file": "Lua/SBAI/Shared/shoppingPlan.lua",
+      "text": "morphine:5, fuelrod:4"
+    },
+    {
+      "file": "Lua/SBAI/Shared/shoppingPlan.lua",
+      "text": "morphine 5"
+    },
+    {
+      "file": "Lua/SBAI/Shared/shoppingPlan.lua",
+      "text": "fuel rod 4"
+    },
+    {
+      "file": "Lua/SBAI/Shared/shoppingPlan.lua",
+      "text": "storeA|3|120;storeB|10|95"
+    },
+    {
+      "file": "Lua/SBAI/Shared/shoppingPlan.lua",
+      "text": ", 1, count - 1).."
+    },
+    {
+      "file": "Lua/SBAI/Shared/shoppingPlan.lua",
+      "text": "Captain, I ordered"
+    },
+    {
+      "file": "Lua/SBAI/Shared/shoppingPlan.lua",
+      "text": "marks. It comes aboard when we leave."
+    },
+    {
+      "file": "Lua/SBAI/Shared/shoppingPlan.lua",
+      "text": "Nobody here sells"
+    },
+    {
+      "file": "Lua/SBAI/Shared/shoppingPlan.lua",
+      "text": "They ran short of"
+    },
+    {
+      "file": "Lua/SBAI/Shared/shoppingPlan.lua",
+      "text": "The shopping budget didn"
+    },
+    {
+      "file": "Lua/SBAI/Shared/types.lua",
+      "text": "Setup failed:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/types.lua",
+      "text": "Unable to find globalOrClassName:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/types.lua",
+      "text": "lag after 10-15 minutes, mod settings gone"
+    },
+    {
+      "file": "Lua/SBAI/Shared/types.lua",
+      "text": "Returned nothing"
+    },
+    {
+      "file": "Lua/SBAI/Shared/types.lua",
+      "text": "returned nil"
+    },
+    {
+      "file": "Lua/SBAI/Shared/types.lua",
+      "text": "), turns"
+    },
+    {
+      "file": "Lua/SBAI/Shared/types.lua",
+      "text": "think dispatch failed:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/types.lua",
+      "text": ": could not patch"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "on a gun"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "standing by"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "fix leak"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "fix leaks"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "extinguish fire"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "extinguish fires"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "find diving gear"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "repair item"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "repair items"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "repairing a hull breach"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "putting out a fire"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "a crewmate"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "repairing ship systems"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "getting a diving suit"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "get item"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "contain item"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "retrieving supplies"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "load item"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "load items"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "loading a turret"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "fight intruders"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "fight intruder"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "fighting a threat"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "cutting ballast flora"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "cleanup items"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "tidying the boat"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "putting the scooter away"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "recharge batteries"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "charge batteries"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "charging batteries"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "repair electrical"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "repairing electrical"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "repair mechanical"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "repairing mechanical"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "on the way"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "watching the reactor"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "fitting a prosthetic"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "cleanup item"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewTaskText.lua",
+      "text": "salvaging scrap"
+    },
+    {
+      "file": "Lua/SBAI/Shared/util.lua",
+      "text": "System.Collections.Immutable.ImmutableArray`1[[Barotrauma.Items.Components.ItemContainer+SlotRestrictions, Barotrauma]]"
+    },
+    {
+      "file": "Lua/SBAI/Shared/util.lua",
+      "text": "table sizes must be the same"
+    },
+    {
+      "file": "Lua/SBAI/Shared/util.lua",
+      "text": ", expecting a table"
+    },
+    {
+      "file": "Lua/SBAI/Shared/util.lua",
+      "text": "Item group lookup failed ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/util.lua",
+      "text": "). Later lookups use a saved list."
+    },
+    {
+      "file": "Lua/SBAI/Shared/util.lua",
+      "text": "table expected, got userdata"
+    },
+    {
+      "file": "Lua/SBAI/Shared/util.lua",
+      "text": "util collectTagged"
+    },
+    {
+      "file": "Lua/SBAI/Shared/util.lua",
+      "text": "Allied IsFriendly runs in C#."
+    },
+    {
+      "file": "Lua/SBAI/Shared/util.lua",
+      "text": "Allied characters could not be marked friendly: the C# rule did not install. This rule stays off."
+    },
+    {
+      "file": "Lua/SBAI/Shared/util.lua",
+      "text": "itemList must be provided"
+    },
+    {
+      "file": "Lua/SBAI/Shared/util.lua",
+      "text": "containerList must be provided"
+    },
+    {
+      "file": "Lua/SBAI/Shared/util.lua",
+      "text": "System.Collections.Immutable.ImmutableHashSet`1+Builder"
+    },
+    {
+      "file": "Lua/SBAI/Shared/util.lua",
+      "text": "System.Collections.Immutable.ImmutableHashSet`1"
+    },
+    {
+      "file": "Lua/SBAI/Shared/util.lua",
+      "text": "then return parseT["
+    },
+    {
+      "file": "Lua/SBAI/Shared/util.lua",
+      "text": "xElement cannot be nil"
+    },
+    {
+      "file": "Lua/SBAI/Shared/util.lua",
+      "text": "xPathStr cannot be nil"
+    },
+    {
+      "file": "Lua/SBAI/Shared/logFile.lua",
+      "text": "append unavailable"
+    },
+    {
+      "file": "Lua/SBAI/Shared/logFile.lua",
+      "text": "the log writer refused the text"
+    },
+    {
+      "file": "Lua/SBAI/Shared/taskSync.lua",
+      "text": "Auto · standing by"
+    },
+    {
+      "file": "Lua/SBAI/Shared/speech.lua",
+      "text": "Collection was modified"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "On it. Suiting up for an ore run."
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "Heading out. I"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "Going for the mission ore first."
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "We already have [count] out there. I"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": ", {arg="
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "Coming back in first, then I"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "Ore runs are switched off in the KAIO settings."
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "Crew Mining is handling mining on this sub, so I"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "Stop the sub and I"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "I don"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": ", {now=true, arg="
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "That ore needs a cutter, and I can"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "None of our suits can take the pressure at that ore."
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "My pockets are full. Clear some room first."
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "I need a proper suit and enough air before I mine out here."
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "Got some of the mission ore."
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "Trouble aboard? I"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "Been out long enough. Coming back."
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "Back aboard. Dropped [count] off in the [container]."
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "Back aboard. [count] went into the deconstructor."
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "No room for the last [count], so I"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "The inner door won"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "Give me a minute before I go back out."
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "Going out through the airlock."
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "Pockets are full. Bringing it in."
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "Contact out here! Heading back in."
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "The suit can"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "[name] is down outside, [side] of the sub! Everyone back in!"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "I can"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "Got it off me. Heading back in."
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "Crew Mining - AI Mining Order is enabled, so KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "Switched off while Crew Mining - AI Mining Order is enabled."
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "count=3,container=Ore box"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "Ore box"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "3,Ore box"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "charId|code|arg;charId|code|arg"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "on an ore run"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "getting ready to dive"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "waiting to dive"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "mining ore outside"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "bringing ore aboard"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "putting dive gear back"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "coming back aboard"
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "or key =="
+    },
+    {
+      "file": "Lua/SBAI/Shared/oreRunRules.lua",
+      "text": "^home"
+    },
+    {
+      "file": "Lua/SBAI/Shared/teams.lua",
+      "text": "The crew side test runs in C#."
+    },
+    {
+      "file": "Lua/SBAI/Shared/teams.lua",
+      "text": "The crew side test runs in Lua ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/teams.lua",
+      "text": "C# not reachable"
+    },
+    {
+      "file": "Lua/SBAI/Shared/suitStow.lua",
+      "text": "and not isHolderName(key) and key ~="
+    },
+    {
+      "file": "Lua/SBAI/Shared/dockAnnounce.lua",
+      "text": ", and"
+    },
+    {
+      "file": "Lua/SBAI/Shared/dockAnnounce.lua",
+      "text": "this place"
+    },
+    {
+      "file": "Lua/SBAI/Shared/dockAnnounce.lua",
+      "text": "We are low on"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewFlags.lua",
+      "text": "I need a medic. I"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewFlags.lua",
+      "text": "That was too close. I"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewFlags.lua",
+      "text": "I nearly went down fighting alone. I"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewFlags.lua",
+      "text": "auto off"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewFlags.lua",
+      "text": "cautious about oxygen"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewFlags.lua",
+      "text": "wants someone nearby"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewFlags.lua",
+      "text": "worried about the crew"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewFlags.lua",
+      "text": "Standing by"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewFlags.lua",
+      "text": "<character key>@<campaign>"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewFlags.lua",
+      "text": "Saves/My Sub.save"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewFlags.lua",
+      "text": "my sub"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewFlags.lua",
+      "text": "or type(campaign) ~="
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewFlags.lua",
+      "text": "no campaign"
+    },
+    {
+      "file": "Lua/SBAI/Shared/crewFlags.lua",
+      "text": "Crew memory: the campaign save path could not be read, so choices are saved for every campaign."
+    },
+    {
+      "file": "Lua/SBAI/Shared/stayTurret.lua",
+      "text": "and key ~="
+    },
+    {
+      "file": "Lua/SBAI/Shared/stayTurret.lua",
+      "text": "or key =="
+    },
+    {
+      "file": "Lua/SBAI/Shared/instrumentChoice.lua",
+      "text": "AbilityGroupEffect[@abilityeffecttype=OnUseRangedWeapon]/Conditions/AbilityConditionItem"
+    },
+    {
+      "file": "Lua/SBAI/Shared/autoSwitch.lua",
+      "text": "KAIO auto jobs"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeAim.lua",
+      "text": "Crew hold fire runs in C#."
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeAim.lua",
+      "text": "Crew hold fire did not install in C#. It stays off."
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeAim.lua",
+      "text": "Skill-based aim runs in C#."
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeAim.lua",
+      "text": "Skill-based aim did not install in C#. It stays off."
+    },
+    {
+      "file": "Lua/SBAI/Shared/errorReport.lua",
+      "text": "KAIO hit a problem:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/errorReport.lua",
+      "text": "The game keeps running and KAIO works around it, but please report it on our Discord ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/errorReport.lua",
+      "text": ") and attach your kubek-ai.log from the KAIO mod folder. Thank you!"
+    },
+    {
+      "file": "Lua/SBAI/Shared/combatRisk.lua",
+      "text": "fight intruders"
+    },
+    {
+      "file": "Lua/SBAI/Shared/combatRisk.lua",
+      "text": "fight intruder"
+    },
+    {
+      "file": "Lua/SBAI/Shared/csharpCheck.lua",
+      "text": "Store ammo here"
+    },
+    {
+      "file": "Lua/SBAI/Shared/csharpCheck.lua",
+      "text": "To turn it on:\\n"
+    },
+    {
+      "file": "Lua/SBAI/Shared/csharpCheck.lua",
+      "text": "1. Open Settings and press \\"
+    },
+    {
+      "file": "Lua/SBAI/Shared/csharpCheck.lua",
+      "text": "2. Under General, set \\"
+    },
+    {
+      "file": "Lua/SBAI/Shared/csharpCheck.lua",
+      "text": "3. Close the game fully and start it again.\\n"
+    },
+    {
+      "file": "Lua/SBAI/Shared/csharpCheck.lua",
+      "text": "4. If the game shows the custom code warning, press \\"
+    },
+    {
+      "file": "Lua/SBAI/Shared/csharpCheck.lua",
+      "text": "5. If the game asks about mods with C# code, press \\"
+    },
+    {
+      "file": "Lua/SBAI/Shared/csharpCheck.lua",
+      "text": "In multiplayer, the host and every player who wants KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Shared/csharpCheck.lua",
+      "text": "If C# mods are already enabled, KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Shared/csharpCheck.lua",
+      "text": "The mod"
+    },
+    {
+      "file": "Lua/SBAI/Shared/csharpCheck.lua",
+      "text": "stops KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Shared/csharpCheck.lua",
+      "text": "LuaUserData is missing"
+    },
+    {
+      "file": "Lua/SBAI/Shared/csharpCheck.lua",
+      "text": "not loaded"
+    },
+    {
+      "file": "Lua/SBAI/Shared/csharpCheck.lua",
+      "text": ", needs"
+    },
+    {
+      "file": "Lua/SBAI/Shared/csharpCheck.lua",
+      "text": "[KAIO] Could not start:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/singularityPilot.lua",
+      "text": "Shutting the reactor down. The stabilizers can"
+    },
+    {
+      "file": "Lua/SBAI/Shared/singularityPilot.lua",
+      "text": "Shutting the reactor down. I can"
+    },
+    {
+      "file": "Lua/SBAI/Shared/singularityPilot.lua",
+      "text": "Singularity Reactor:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/singularityPilot.lua",
+      "text": "is not reachable ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/singularityPilot.lua",
+      "text": "). Bots run that reactor the vanilla way."
+    },
+    {
+      "file": "Lua/SBAI/Shared/singularityPilot.lua",
+      "text": "Singularity Reactor: Home & Harbor is not loaded, so there is no Singularity Reactor to run."
+    },
+    {
+      "file": "Lua/SBAI/Shared/singularityPilot.lua",
+      "text": "Singularity Reactor: the bot rules are off ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/inventoryWalk.lua",
+      "text": "look inside containers"
+    },
+    {
+      "file": "Lua/SBAI/Shared/autoOrder.lua",
+      "text": "for all"
+    },
+    {
+      "file": "Lua/SBAI/Shared/autoOrder.lua",
+      "text": "disable auto for all"
+    },
+    {
+      "file": "Lua/SBAI/Shared/autoOrder.lua",
+      "text": "enable auto for all"
+    },
+    {
+      "file": "Lua/SBAI/Shared/autoOrder.lua",
+      "text": "disable auto"
+    },
+    {
+      "file": "Lua/SBAI/Shared/autoOrder.lua",
+      "text": "enable auto"
+    },
+    {
+      "file": "Lua/SBAI/Shared/neuroCompat.lua",
+      "text": "Neurotrauma is enabled. KAIO reads its knocked-out and dangerous injuries."
+    },
+    {
+      "file": "Lua/SBAI/Shared/neuroCompat.lua",
+      "text": "KAIO cannot reach Neurotrauma"
+    },
+    {
+      "file": "Lua/SBAI/Shared/neuroCompat.lua",
+      "text": "no reason given"
+    },
+    {
+      "file": "Lua/SBAI/Shared/neuroCompat.lua",
+      "text": "KAIO could not turn on Neurotrauma"
+    },
+    {
+      "file": "Lua/SBAI/Shared/neuroCompat.lua",
+      "text": "Disable bot treatment algorithms\\"
+    },
+    {
+      "file": "Lua/SBAI/Shared/neuroCompat.lua",
+      "text": "KAIO turned on Neurotrauma"
+    },
+    {
+      "file": "Lua/SBAI/Shared/neuroCompat.lua",
+      "text": "Doctors treat with Neurotrauma is off. Neurotrauma"
+    },
+    {
+      "file": "Lua/SBAI/Shared/carriers.lua",
+      "text": "for none), repairBonus (the prefab"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeBoat.lua",
+      "text": "Boat copy: LuaUserData is missing. The boat copy is off."
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeBoat.lua",
+      "text": "Boat copy:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeBoat.lua",
+      "text": "is not loaded ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeBoat.lua",
+      "text": "). The boat copy is off."
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeBoat.lua",
+      "text": "Native boat copy is on (version"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeBoat.lua",
+      "text": "Native boat copy failed ("
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeBoat.lua",
+      "text": "Native boat copy failed"
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeBoat.lua",
+      "text": "times. The boat copy is off for the rest of the round."
+    },
+    {
+      "file": "Lua/SBAI/Shared/nativeBoat.lua",
+      "text": "no result"
+    },
+    {
+      "file": "Lua/SBAI/Shared/stuckRules.lua",
+      "text": "repair item"
+    },
+    {
+      "file": "Lua/SBAI/Shared/stuckRules.lua",
+      "text": "repair items"
+    },
+    {
+      "file": "Lua/SBAI/Shared/stuckRules.lua",
+      "text": "fix leak"
+    },
+    {
+      "file": "Lua/SBAI/Shared/stuckRules.lua",
+      "text": "fix leaks"
+    },
+    {
+      "file": "Lua/SBAI/Shared/stuckRules.lua",
+      "text": "rescue all"
+    },
+    {
+      "file": "Lua/SBAI/Shared/stuckRules.lua",
+      "text": "find diving gear"
+    },
+    {
+      "file": "Lua/SBAI/Shared/contactRadio.lua",
+      "text": "Two crawlers near the submarine."
+    },
+    {
+      "file": "Lua/SBAI/Shared/contactRadio.lua",
+      "text": "^[aeiou]"
+    },
+    {
+      "file": "Lua/SBAI/Shared/contactRadio.lua",
+      "text": "a crawler"
+    },
+    {
+      "file": "Lua/SBAI/Shared/contactRadio.lua",
+      "text": "two crawlers"
+    },
+    {
+      "file": "Lua/SBAI/Shared/contactRadio.lua",
+      "text": "a hostile contact"
+    },
+    {
+      "file": "Lua/SBAI/Shared/contactRadio.lua",
+      "text": "hostile contact"
+    },
+    {
+      "file": "Lua/SBAI/Shared/contactRadio.lua",
+      "text": "Hostile contact near the submarine."
+    },
+    {
+      "file": "Lua/SBAI/Shared/contactRadio.lua",
+      "text": "hostile contacts near the submarine."
+    },
+    {
+      "file": "Lua/SBAI/Shared/contactRadio.lua",
+      "text": "and more"
+    },
+    {
+      "file": "Lua/SBAI/Shared/contactRadio.lua",
+      "text": ", 1, #parts - 1).."
+    },
+    {
+      "file": "Lua/SBAI/Shared/contactRadio.lua",
+      "text": "near the submarine."
+    },
+    {
+      "file": "Lua/SBAI/Shared/listScope.lua",
+      "text": "System.Collections.Generic.List`1"
+    },
+    {
+      "file": "Lua/SBAI/Shared/listScope.lua",
+      "text": "or type(body) ~="
+    },
+    {
+      "file": "Lua/SBAI/Shared/listScope.lua",
+      "text": "list scope needs a type name and a function"
+    },
+    {
+      "file": "Lua/SBAI/Shared/listScope.lua",
+      "text": "list scope needs type names and a function"
+    },
+    {
+      "file": "Lua/SBAI/Shared/listScope.lua",
+      "text": "or type(ops) ~="
+    },
+    {
+      "file": "Lua/SBAI/Shared/listScope.lua",
+      "text": "list use needs a type name, operations, and a function"
+    },
+    {
+      "file": "Lua/SBAI/Shared/listScope.lua",
+      "text": "list construct needs an element type, operations, and a function"
+    },
+    {
+      "file": "Lua/SBAI/Shared/listScope.lua",
+      "text": "could not close"
+    },
+    {
+      "file": "Lua/SBAI/Shared/listScope.lua",
+      "text": "could not create"
+    },
+    {
+      "file": "Lua/SBAI/Shared/listScope.lua",
+      "text": "missing entry"
+    },
+    {
+      "file": "Lua/SBAI/Shared/morale.lua",
+      "text": "Useful for crew you cannot afford to lose. They only fight if it is an almost guaranteed win."
+    },
+    {
+      "file": "Lua/SBAI/Shared/morale.lua",
+      "text": "Useful for crew who are not good at combat. They avoid a fight when they can."
+    },
+    {
+      "file": "Lua/SBAI/Shared/morale.lua",
+      "text": "The usual choice. They are brave and will fight, but they take fewer risks than the reckless ones."
+    },
+    {
+      "file": "Lua/SBAI/Shared/morale.lua",
+      "text": "Risk Taker"
+    },
+    {
+      "file": "Lua/SBAI/Shared/morale.lua",
+      "text": "Useful for crew who are good at combat, well armored, or built like super soldiers."
+    },
+    {
+      "file": "Lua/SBAI/Shared/morale.lua",
+      "text": "Useful for expendable crew or super soldiers. They take the fight."
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "Flood reports"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "Radio reports"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "hull breach"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "leak in"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "fixing leak"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "take care of leak"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "take care of any leak"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "any leaks"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "what leaks"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "no more leaks"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "leak fixed"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "leaks fixed"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "leaks repaired"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "more holes"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "the leak"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "pressure rising"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "dangerous pressure"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "pressure level"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "Heavy flooding"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "a room"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "Flooding in"
+    },
+    {
+      "file": "Lua/SBAI/Shared/floodRadio.lua",
+      "text": "Heavy flooding in"
+    },
+    {
+      "file": "Lua/SBAI/Shared/taskHold.lua",
+      "text": "or text =="
+    },
+    {
+      "file": "Lua/SBAI/Shared/taskHold.lua",
+      "text": "cleanup items"
+    },
+    {
+      "file": "Lua/SBAI/Shared/taskHold.lua",
+      "text": "cleanup item"
+    },
+    {
+      "file": "Lua/SBAI/Shared/taskHold.lua",
+      "text": "deconstruct items"
+    },
+    {
+      "file": "Lua/SBAI/Shared/taskHold.lua",
+      "text": "deconstruct item"
+    },
+    {
+      "file": "Lua/SBAI/Shared/taskHold.lua",
+      "text": "still ordered"
+    },
+    {
+      "file": "Lua/SBAI/Shared/hostWarn.lua",
+      "text": "The host"
+    },
+    {
+      "file": "Lua/SBAI/Shared/hostWarn.lua",
+      "text": "Hosting from the game:\\n"
+    },
+    {
+      "file": "Lua/SBAI/Shared/hostWarn.lua",
+      "text": "1. Enable Lua For Barotrauma and this mod (listed as Kubek"
+    },
+    {
+      "file": "Lua/SBAI/Shared/hostWarn.lua",
+      "text": "2. Open Settings, press \\"
+    },
+    {
+      "file": "Lua/SBAI/Shared/hostWarn.lua",
+      "text": ", and set \\"
+    },
+    {
+      "file": "Lua/SBAI/Shared/hostWarn.lua",
+      "text": "3. Close the game fully and start it again.\\n"
+    },
+    {
+      "file": "Lua/SBAI/Shared/hostWarn.lua",
+      "text": "4. Accept the custom code warning and the C# question, then host again.\\n\\n"
+    },
+    {
+      "file": "Lua/SBAI/Shared/hostWarn.lua",
+      "text": "Dedicated server (nobody can answer the C# question there):\\n"
+    },
+    {
+      "file": "Lua/SBAI/Shared/hostWarn.lua",
+      "text": "1. List Lua For Barotrauma, then this mod, in the server"
+    },
+    {
+      "file": "Lua/SBAI/Shared/hostWarn.lua",
+      "text": "2. In the server"
+    },
+    {
+      "file": "Lua/SBAI/Shared/hostWarn.lua",
+      "text": "3. Restart the server. Its console should say \\"
+    },
+    {
+      "file": "Lua/SBAI/Shared/airlockHull.lua",
+      "text": "..tostring(hull.RoomName or"
+    },
+    {
+      "file": "Lua/SBAI/Shared/jobScale.lua",
+      "text": "fix leaks"
+    },
+    {
+      "file": "Lua/SBAI/Shared/jobScale.lua",
+      "text": "fix leak"
+    },
+    {
+      "file": "Lua/SBAI/Shared/jobScale.lua",
+      "text": "extinguish fire"
+    },
+    {
+      "file": "Lua/SBAI/Shared/jobScale.lua",
+      "text": "extinguish fires"
+    },
+    {
+      "file": "Lua/SBAI/Shared/jobScale.lua",
+      "text": "fight intruder"
+    },
+    {
+      "file": "Lua/SBAI/Shared/jobScale.lua",
+      "text": "fight intruders"
+    },
+    {
+      "file": "Lua/SBAI/Shared/jobScale.lua",
+      "text": "cleanup item"
+    },
+    {
+      "file": "Lua/SBAI/Shared/jobScale.lua",
+      "text": "cleanup items"
+    },
+    {
+      "file": "Lua/SBAI/Shared/jobScale.lua",
+      "text": "repair item"
+    },
+    {
+      "file": "Lua/SBAI/Shared/jobScale.lua",
+      "text": "repair items"
+    },
+    {
+      "file": "Lua/SBAI/Shared/jobScale.lua",
+      "text": "deconstruct item"
+    },
+    {
+      "file": "Lua/SBAI/Shared/jobScale.lua",
+      "text": "deconstruct items"
+    },
+    {
+      "file": "Lua/SBAI/Shared/jobScale.lua",
+      "text": "load item"
+    },
+    {
+      "file": "Lua/SBAI/Shared/jobScale.lua",
+      "text": "load items"
+    },
+    {
+      "file": "Lua/SBAI/Shared/jobScale.lua",
+      "text": "charge batteries"
+    },
+    {
+      "file": "Lua/SBAI/Shared/jobScale.lua",
+      "text": "rescue all"
+    },
+    {
+      "file": "Lua/SBAI/Shared/constants.lua",
+      "text": "cleanup item"
+    },
+    {
+      "file": "Lua/SBAI/Shared/constants.lua",
+      "text": "contain item"
+    },
+    {
+      "file": "Lua/SBAI/Shared/constants.lua",
+      "text": "get item"
+    },
+    {
+      "file": "Lua/SBAI/Shared/constants.lua",
+      "text": "load item"
+    },
+    {
+      "file": "Lua/SBAI/Shared/constants.lua",
+      "text": "operate item"
+    },
+    {
+      "file": "Lua/SBAI/Shared/constants.lua",
+      "text": "modversion%s*=%s*"
+    },
+    {
+      "file": "Lua/SBAI/Shared/constants.lua",
+      "text": "Barotrauma.ItemPrefab[<GetMaxStackSize>g__MaxStackWithExtra|]"
+    },
+    {
+      "file": "Lua/SBAI/Shared/constants.lua",
+      "text": "<GetMaxStackSize>g__MaxStackWithExtra|298_0"
+    },
+    {
+      "file": "Lua/SBAI/Shared/constants.lua",
+      "text": "Barotrauma.CrewManager[<CreateContextualOrderNodes>g__AddIgnoreOrder|]"
+    },
+    {
+      "file": "Lua/SBAI/Shared/constants.lua",
+      "text": "<CreateContextualOrderNodes>g__AddIgnoreOrder|167_0"
+    },
+    {
+      "file": "Lua/SBAI/Shared/constants.lua",
+      "text": "or text =="
+    },
+    {
+      "file": "Lua/SBAI/Shared/Types/Regis.lua",
+      "text": "Unknown Registate ID:"
+    },
+    {
+      "file": "Lua/SBAI/Shared/Types/Regis.lua",
+      "text": "Regis is already initialized"
+    },
+    {
+      "file": "Lua/SBAI/Shared/Types/configTypes.lua",
+      "text": "incorrect option type provided (should be a"
+    },
+    {
+      "file": "Lua/SBAI/Shared/Types/configTypes.lua",
+      "text": "not a"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewStaysInSub.lua",
+      "text": "Spawn in the sub is on. The crew uses the submarine spawn points."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewStaysInSub.lua",
+      "text": "Spawn in the sub is on. Outpost crew spawn points are left unused."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/VanillaScan.lua",
+      "text": "Could not narrow every vanilla crew scan:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/VanillaScan.lua",
+      "text": "the C# side did not answer"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/Diagnostics.lua",
+      "text": "on Barotrauma"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OreRun.lua",
+      "text": "One trip"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OreRun.lua",
+      "text": "Crew Mining - AI Mining Order"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OreRun.lua",
+      "text": "charId|code"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OreRun.lua",
+      "text": "Ore Run sent an event KAIO does not know:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OreRun.lua",
+      "text": "Ore Run:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OreRun.lua",
+      "text": "An Ore Run radio line failed:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OreRun.lua",
+      "text": "lines waiting?"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/UseFurniture.lua",
+      "text": "UseFurniture chairs"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/UseFurniture.lua",
+      "text": "System.Collections.Generic.List`1[[Barotrauma.Item]]"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/UseFurniture.lua",
+      "text": "bed scan"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/UseFurniture.lua",
+      "text": "Neurotrauma is enabled, so hurt bots no longer go to bed (Neurotrauma beds do not heal)."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/UseFurniture.lua",
+      "text": "Controller[@canbeselected=true][@drawuserbehind=true]/RequiredItem[@items=deepdivinglarge][@requireempty=true]"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "key|reason"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "is not mining: it"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "is taking out its plasma cutter"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "is going to a deposit"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "is cutting ore"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "is picking up the ore"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "is looking for the next deposit"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "is heading back with Follow"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "is putting the ore away"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "has stopped mining"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "..phase, text.."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "Danger out here. Heading back."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "This is too deep for my suit. I"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "Low on air. I"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "No room for ore. Heading back."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "it has another order"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "keeps its ore and takes the new order"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "Mining stays off for"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": ": the mining step could not be added under Follow ("
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "protection %s, depth %s"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "%s will cut deposit %s from %.0f, %.0f%s."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "no open water in front of deposit"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "%s away%s"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": ", out of the hands"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "how far"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "..tostring(W.itemId(target)), W.name(bot).."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "in reach"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "vanilla pathing gave up"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "the walk could not start"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "it stopped getting closer"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "it took too long"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "the path to deposit"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "gave up:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": ", the barrel %d degrees off"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "no clear shot from there"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "the beam takes nothing off the ore from there"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": ", trying another spot"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "no clear shot at deposit"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "the beam took nothing off deposit"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "nothing to put away"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "Follow ended"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "left the sub"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "took too long"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "no more room aboard"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "found no ore storage aboard. The ore stays in its inventory."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "no storage aboard"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "Ore is stowed."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "ore stowed"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "the leader is cutting that one"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "the dig is on again"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "others are mining"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "waits for a free deposit."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "..tostring(m.targetId)) or"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "..tostring(m.lastCode)) or"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "Mining crew:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "has the Ore Run or Crew Mining order"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "Mining step failed for"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "in phase"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "Mining crew stays off: player cuts cannot be watched."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateReactorTweaks.lua",
+      "text": "Fuel rods"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateReactorTweaks.lua",
+      "text": "OperateReactorTweaks urgent"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateReactorTweaks.lua",
+      "text": "yielded reactor operation to urgent repairs"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "|toolorder|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "keeps the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "in front of the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "so repairs use the better"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "|stow|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "put the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "in its"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "|kit|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "stopped fetching"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "..(line or"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "and picked ~= raw) and ("
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "is fetching kit item"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "|kit-miss|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "could not pick up a"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "from storage the crew can open."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "No spare ... aboard"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "item prefab not found"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "(%l)(ammo)$"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "(%l)(magazine)$"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "(%l)(round)$"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "(%l)(shell)$"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "carried by"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "and type(slots) =="
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "I can"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": ". Sub type"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": ". Outpost flag"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "..(state.fetch.name or"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "aboard, captain."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": ", captain. It is still aboard."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "the locker"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "items out of the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "into its inventory."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "its inventory"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "is carrying the empty"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "in its hands to wear a gun in the bag slot. It goes into a locker once the gun is on."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "put the empty"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "to wear a gun in the bag slot."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": ". The gun is in the bag slot."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "is taking the empty"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "is holding the empty"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "until the player order ends, then puts it away."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "put the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "back on. No locker on the boat takes it, so the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "goes back."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "left the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "on the floor for another job. It picks it up after the job if it is still close."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "back in"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "is taking the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "back to"
+    }
+  ]
+}
