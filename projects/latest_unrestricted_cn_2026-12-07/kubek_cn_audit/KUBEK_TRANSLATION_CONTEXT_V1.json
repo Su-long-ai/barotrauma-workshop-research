@@ -1,0 +1,1834 @@
+{
+  "generated_utc": "2026-12-06T18:24:15.812763+00:00",
+  "root_en": {
+    "GUI.config.badmultiplayerpermissions": "Insufficient permissions to edit settings! The server must grant you the \"[setting]\" permission.",
+    "GUI.config.sectiontitle": "Section",
+    "GUI.config.optionstitle": "Options",
+    "GUI.config.resetdefaults": "Reset",
+    "kaio.needcsharp.title": "Kubek's Advanced AI needs C#",
+    "kaio.needcsharp.text": "Kubek's Advanced AI is off because C# mods are not running.\\n\\nTo turn it on:\\n1. Open Settings and press \"Mod Gameplay Settings\".\\n2. Under General, set \"Are C# Mods Allowed\" to \"Enabled\".\\n3. Close the game fully and start it again.\\n4. If the game shows the custom code warning, press \"I understand the risks, enable the mods\".\\n5. If the game asks about mods with C# code, press \"Enable C# for this session\".\\n\\nIn multiplayer, the host and every player who wants KAIO's menu need these steps.\\n\\nIf C# mods are already enabled, KAIO's C# failed to load. The console (F3) says why. Please send it to our Discord: discord.gg/RhUZ3SQc6D",
+    "kaio.hostwarn.title": "Kubek's Advanced AI is not on the server",
+    "kaio.hostwarn.text": "The host's server is not running this mod.\\n\\nHosting from the game:\\n1. Enable Lua For Barotrauma and this mod (listed as Kubek's AI Overhaul) near the top of the mod list.\\n2. Open Settings, press \"Mod Gameplay Settings\", and set \"Are C# Mods Allowed\" to \"Enabled\".\\n3. Close the game fully and start it again.\\n4. Accept the custom code warning and the C# question, then host again.\\n\\nDedicated server (nobody can answer the C# question there):\\n1. List Lua For Barotrauma, then this mod, in the server's config_player.xml.\\n2. In the server's game folder, set CsRunPolicy to Enabled in Data/Mods/LuaCsForBarotrauma/SettingsData.xml. You can copy that file from a game where C# mods are allowed.\\n3. Restart the server. Its console should say \"Native list writes are available\".",
+    "kaio.settingsreset.title": "Kubek's Advanced AI settings updated",
+    "kaio.settingsreset.text": "Version 3.4.0 has put every Kubek's Advanced AI setting on the recommended value, so everyone starts from the same tuned defaults.\\n\\nYour per-bot choices (auto, mood, loadout and turret post) are kept.\\n\\nYou can change any setting back in the pause menu under Kubek's Advanced AI.",
+    "kaio.crewmining.notice.title": "Another mining mod is enabled",
+    "kaio.crewmining.notice.text": "We can see you have \"[mod]\" enabled. You can keep using it, but we recommend turning it off and using KAIO's own Ore Run order instead, since it is made for KAIO.\n\nWhile \"[mod]\" is on, KAIO's Ore Run order stays switched off. Turn it off in the Mods menu, and Ore Run is back from the next round.",
+    "kaio.crewmining.notice.ok": "OK",
+    "kaio.crewmining.notice.dontshow": "Don't show again",
+    "ordercategorytitle.sbai": "Kubek's Advanced AI",
+    "ordercategorytitle.sbaiauto": "Auto control",
+    "ordername.sbai_disableauto": "Disable auto",
+    "orderdialog.sbai_disableauto": "I'll leave the extra jobs to you.",
+    "ordername.sbai_enableauto": "Enable auto",
+    "orderdialog.sbai_enableauto": "I'll take on the extra jobs again.",
+    "ordername.sbai_disableautoall": "Disable auto for all",
+    "orderdialog.sbai_disableautoall": "The whole crew will leave the extra jobs to you.",
+    "ordername.sbai_enableautoall": "Enable auto for all",
+    "orderdialog.sbai_enableautoall": "The whole crew is back on the extra jobs.",
+    "orderdialogself.operatereactor.powerup.sbai": "Reactor automation is working well! I'll stick to fuel and repairs.",
+    "ordercategorytitle.40": "Mining",
+    "ordercategorydescription.40": "KAIO's Ore Run: divers go out and bring ore and plants back aboard.",
+    "ordername.kaio_orerun": "Ore Run",
+    "ordernamecontextual.kaio_orerun": "Go on an ore run",
+    "orderoptions.kaio_orerun": "One trip,Keep going",
+    "orderdialog.kaio_orerun": "[name], go out and bring in some ore.",
+    "orderdialog.kaio_orerun.onetrip": "[name], grab a load of ore and come back in.",
+    "orderdialog.kaio_orerun.keepgoing": "[name], keep bringing ore in until I call you back.",
+    "orderdialogself.kaio_orerun": "I'll go get some ore.",
+    "orderdialogself.kaio_orerun.onetrip": "I'll grab one load of ore and come back in.",
+    "orderdialogself.kaio_orerun.keepgoing": "I'll keep bringing ore in for a while.",
+    "orderdialog.dismissed.kaio_orerun": "[name], that's enough ore for now. Come back in.",
+    "kaio.orerun.start": "On it. Suiting up for an ore run.",
+    "kaio.orerun.start.keep": "Heading out. I'll keep bringing ore in until you call me back.",
+    "kaio.orerun.start.mission": "Going for the mission ore first.",
+    "kaio.orerun.start.outside": "On it. I'll mine around here and bring it back in.",
+    "kaio.orerun.wait.slot": "We already have [count] out there. I'll go when one's back.",
+    "kaio.orerun.order.comein": "Coming back in first, then I'll get on it.",
+    "kaio.orerun.refuse.off": "Ore runs are switched off in the KAIO settings.",
+    "kaio.orerun.refuse.crewmining": "Crew Mining is handling mining on this sub, so I'll leave it to that.",
+    "kaio.orerun.refuse.moving": "Stop the sub and I'll head out.",
+    "kaio.orerun.refuse.docked": "We're docked. I'll go once we're in open water.",
+    "kaio.orerun.refuse.exit": "We're about to leave the level. No dive now.",
+    "kaio.orerun.refuse.noore": "I don't see any ore or plants I can reach within [range] m.",
+    "kaio.orerun.refuse.nocutter": "That ore needs a cutter, and I can't find one with fuel in it.",
+    "kaio.orerun.refuse.nosuit": "None of our suits can take the pressure at that ore.",
+    "kaio.orerun.refuse.noexit": "There's no airlock I can use to get out safely.",
+    "kaio.orerun.refuse.hurt": "I'm too banged up to dive right now.",
+    "kaio.orerun.refuse.pockets": "My pockets are full. Clear some room first.",
+    "kaio.orerun.refuse.outsidegear": "I need a proper suit and enough air before I mine out here.",
+    "kaio.orerun.wait.threat": "Something's prowling out there. I'll wait aboard until it's clear.",
+    "kaio.orerun.missionore": "Got some of the mission ore.",
+    "kaio.orerun.recall.air": "Air's getting low. Coming back to swap tanks.",
+    "kaio.orerun.recall.hurt": "I'm hurt. Coming back in.",
+    "kaio.orerun.recall.boat": "Trouble aboard? I'm coming back in.",
+    "kaio.orerun.recall.time": "Been out long enough. Coming back.",
+    "kaio.orerun.recall.far": "I've drifted too far from the sub. Coming back.",
+    "kaio.orerun.unload": "Back aboard. Dropped [count] off in the [container].",
+    "kaio.orerun.unload.decon": "Back aboard. [count] went into the deconstructor.",
+    "kaio.orerun.leftover": "No room for the last [count], so I'm still carrying them.",
+    "kaio.orerun.stuck.inside": "The inner door won't open. I'm holding in the airlock until it does.",
+    "kaio.orerun.noore": "That's all I can reach from here.",
+    "kaio.orerun.done": "That's the load. Gear's back where I found it.",
+    "kaio.orerun.done.near": "That's the load. Couldn't get all the gear back to its spot.",
+    "kaio.orerun.wait.scare": "Give me a minute before I go back out.",
+    "kaio.orerun.out": "Going out through the airlock.",
+    "kaio.orerun.full": "Pockets are full. Bringing it in.",
+    "kaio.orerun.load": "That's a good load. Bringing it in.",
+    "kaio.orerun.resume": "Sub's stopped. Heading back out.",
+    "kaio.orerun.recall.threat": "Contact out here! Heading back in.",
+    "kaio.orerun.recall.hit": "I'm hit! Coming back in!",
+    "kaio.orerun.recall.depth": "The suit can't take this depth. Heading back!",
+    "kaio.orerun.recall.moving": "I'm still outside. Hold the sub still!",
+    "kaio.orerun.recall.exit": "I'm still outside. Don't leave the level yet!",
+    "kaio.orerun.recall.down": "[name] is down outside, [side] of the sub! Everyone back in!",
+    "kaio.orerun.stuck": "I can't find a way back in. I'm [dist] m off the [side] side.",
+    "kaio.orerun.defend": "It's on me! Fighting it off!",
+    "kaio.orerun.defend.clear": "Got it off me. Heading back in.",
+    "kaio.orerun.compat.notice": "Crew Mining - AI Mining Order is enabled, so KAIO's Ore Run order is switched off. Use his Mine Nearby order, or turn his mod off to get Ore Run back.",
+    "kaio.orerun.compat.settings": "Switched off while Crew Mining - AI Mining Order is enabled.",
+    "GUI.tooltips.config.resetcrewchoices": "Sets mood, loadout, turret post and auto off back to the defaults for everyone in this campaign. Choices saved outside a campaign are cleared too. Outside a campaign it clears them for every campaign.",
+    "GUI.tooltips.cleaningadditions": "Better Deconstruct Items and Clean Up Items orders: empty ammo boxes and empty bought crates are scrapped, and only the ship's deconstructor is used",
+    "GUI.tooltips.cleaningadditions.purchaseditemcrates": "Bought crates are marked for scrapping only once they are empty. Your cargo stays safe",
+    "GUI.tooltips.cleaningadditions.purchaseditemcrates.autoorder": "Deconstruct a bought crate only once it is empty, or leave it alone",
+    "GUI.tooltips.cleaningadditions.deconstructinbulk": "A bot taking an item to the deconstructor also picks up other marked items from the same stack or container",
+    "GUI.tooltips.cleaningadditions.deconstructinbulk.maxcheck": "How many extra items one trip looks at. A lower number is lighter on the game",
+    "GUI.tooltips.cleaningadditions.onlyuseshipdeconstructor": "Use only your submarine's deconstructor, never one on an outpost. This keeps bots out of hostile outposts",
+    "GUI.tooltips.combattweaks": "How the crew fight: friendly fire, cuffed people, arrests, and turret spin-up",
+    "GUI.tooltips.combattweaks.preventattackinghandcuffed": "Bots and their turrets leave anyone in handcuffs alone, so a prisoner stays alive for the ransom",
+    "GUI.tooltips.combattweaks.holdfireforallies": "Bots and bot-manned turrets hold the shot when a crewmate or pet is in the way. A bot whose shot is blocked walks to a clear spot",
+    "GUI.tooltips.combattweaks.holdfireforallies.humanaim": "Bots aim and react by their weapons skill. At 50 skill or more they shoot like vanilla",
+    "GUI.tooltips.combattweaks.holdfireforallies.minaimspeed": "Aim and reaction speed of a bot with 0 weapons skill, as a share of vanilla. Full speed at 50 skill",
+    "GUI.tooltips.combattweaks.holdfireforallies.minaimaccuracy": "Aim steadiness of a bot with 0 weapons skill, as a share of vanilla. Full accuracy at 50 skill",
+    "GUI.tooltips.combattweaks.holdfireforallies.burstsbelowskill": "Bots under this weapons skill fire automatic guns in short bursts. 0 turns bursts off",
+    "GUI.tooltips.combattweaks.holdfireforallies.blastmargin": "A bot holds an explosive shot while it stands inside the blast plus this many pixels, or while a crewmate is near the target",
+    "GUI.tooltips.combattweaks.holdfireforallies.focusfire": "Bots prefer an intruder aboard that a crewmate is already fighting. It only sorts targets inside the sub",
+    "GUI.tooltips.combattweaks.holdfireforallies.focusboost": "How much more a bot wants an intruder that a crewmate is fighting. 1 is off and 2 is the highest",
+    "GUI.tooltips.combattweaks.arresthumansinplayersub": "Bots with a stun weapon and handcuffs arrest hostile humans in your sub. Bots with cuffs also cuff downed humans anywhere, and a charged stun weapon is used first up close",
+    "GUI.tooltips.combattweaks.arresthumansinplayersub.onlypreviouslycuffed": "Only arrest people who were cuffed before, such as escaped prisoners",
+    "GUI.tooltips.combattweaks.arresthumansinplayersub.minhealth": "The bot's own health must be at least this before they stun or cuff someone",
+    "GUI.tooltips.combattweaks.prespinturrets": "A bot spins a turret such as a chaingun up before the shot, so it fires sooner",
+    "GUI.tooltips.combattweaks.prespinturrets.reducenoise": "The spin-up sound is almost muted while a bot is spinning a turret up. This only changes the sound on your own computer",
+    "GUI.tooltips.crewstaysinsub": "Crew spawn inside your submarine instead of the outpost. Takes effect next round",
+    "GUI.tooltips.equipitems": "Armor, diving suits, and masks",
+    "GUI.tooltips.equipitems.timebetween": "Seconds between armor and suit checks",
+    "GUI.tooltips.equipitems.reequiparmor": "The armor a bot wore is set aside for a diving suit, then put back on once the suit comes off, so nobody forgets a helmet",
+    "GUI.tooltips.config.resetdefaults": "Reset all KAIO settings to their current defaults and save them.",
+    "GUI.tooltips.ladderfix": "Bots stuck on a ladder get a fresh path. The checks use the Stuck bots settings",
+    "GUI.tooltips.mutesingleplayerbotconversations": "Singleplayer only. Turns off the game's own idle small talk between bots, like the server option Disable bot conversations. Orders, reports and KAIO's radio lines are not affected",
+    "GUI.tooltips.operatereactortweaks": "How bots on the Operate Reactor order handle fuel",
+    "GUI.tooltips.operatereactortweaks.behavior": "Mostly vanilla, refuel only while a bot is at the reactor controls, or keep the reactor fueled at all times",
+    "GUI.tooltips.operatereactortweaks.minimumcondition": "Swap a fuel rod when its condition is under this",
+    "GUI.tooltips.operatereactortweaks.numfuelrods": "How many fuel rods the reactor should hold",
+    "GUI.tooltips.repairtriage": "A bot steps back from an ordinary repair when a crewmate nearby is clearly better at it",
+    "GUI.tooltips.repairtriage.skillleadthreshold": "How many skill points better the other bot must be before this one steps back",
+    "GUI.tooltips.repairtriage.specialistpenaltypercent": "How much of the priority a bot keeps for a repair while a better specialist is free",
+    "GUI.tooltips.repairtriage.criticalcondition": "A machine under this condition is a critical repair, so the specialist rule is skipped",
+    "GUI.tooltips.wetrepairfix": "Bots keep their mask or suit on while they repair in a flooded room or a wet room such as a ballast",
+    "GUI.tooltips.wetrepairfix.wetroomwaterthreshold": "A ballast or other wet room with more water than this counts as wet. Bots keep diving gear on while they repair there, and idle bots walk out of it",
+    "GUI.tooltips.wetrepairfix.floodwaterthreshold": "Any room with more water than this needs diving gear for a repair",
+    "GUI.tooltips.conflictguard": "Warns in the console and the log when another AI mod is also steering the bots",
+    "GUI.tooltips.conflictguard.warnonconflictingai": "Write a warning when another crew AI mod is on at the same time. The other mod stays on",
+    "GUI.tooltips.stuckwatchdog": "Resets a bot's path if they stand still on repair, leak, rescue, diving-gear, or movement objectives",
+    "GUI.tooltips.stuckwatchdog.stuckseconds": "How long a bot can stay still before the path is reset",
+    "GUI.tooltips.stuckwatchdog.minmovedistance": "Movement that counts as progress and clears the stuck timer",
+    "GUI.tooltips.stuckwatchdog.reporttoplayer": "Write a line to the console and kubek-ai.log when a stuck bot gets a fresh path",
+    "GUI.tooltips.neurotraumatreatment": "With Neurotrauma: KAIO turns on Neurotrauma's bot treatment each round, so doctors treat with Neurotrauma's items. Your Neurotrauma settings file stays as it is. Saving Neurotrauma's own settings menu keeps this value. Without Neurotrauma this does nothing",
+    "GUI.tooltips.prosthfit": "A doctor bot asks in chat which prosthetic to fit when a crewmate or you lose an arm or a leg, then fetches the one you pick from its pockets or your sub's storage and fits it once the patient is stable",
+    "GUI.tooltips.pressuresuitrescue": "Lets bots keep walking to a diving suit through dangerous pressure, and prefer suits over masks in deep water",
+    "GUI.tooltips.pressuresuitrescue.suitwaterpercentage": "Water percentage that makes bots look for a diving suit instead of a mask",
+    "GUI.tooltips.medicrescuepass": "Medics start CPR on unconscious crew who are out of air, and skip minor injuries above the vitality cutoff. With Neurotrauma: cardiac arrest also starts CPR, and dangerous Neurotrauma injuries keep the medic",
+    "GUI.tooltips.medicrescuepass.cprrange": "How close a medic must be before CPR starts",
+    "GUI.tooltips.medicrescuepass.oxygenforcpr": "Patient oxygen at or below this value triggers CPR when they are unconscious. With Neurotrauma: cardiac arrest starts CPR at any oxygen",
+    "GUI.tooltips.criticalsystems": "A broken pump, junction box, oxygen generator or reactor pulls bots off ordinary work to fix it",
+    "GUI.tooltips.criticalsystems.prioritymultiplier": "How much extra priority critical devices receive while damaged",
+    "GUI.tooltips.criticalsystems.criticalcondition": "A machine under this condition pulls bots off ordinary work",
+    "GUI.tooltips.gearrecovery": "Idle bots pick up the tools and clothes they dropped and put them back on",
+    "GUI.tooltips.gearrecovery.timebetween": "Seconds between checks for dropped gear",
+    "GUI.tooltips.crewkit": "Idle bots fetch a wrench, a screwdriver and a spare oxygen tank, plus welding tools or medicine for their job",
+    "GUI.tooltips.crewkit.timebetween": "Seconds between tool checks",
+    "GUI.tooltips.crewkit.giveeveryonebasics": "Every crew bot tries to keep a wrench, a screwdriver, and a spare oxygen tank. The tank count is under Oxygen and fuel on the Tanks and batteries page",
+    "GUI.tooltips.crewkit.giveweldingtools": "Mechanics, engineers, and assistants also fetch a welding tool",
+    "GUI.tooltips.crewkit.givemedicalsupplies": "Doctors keep the medicines listed below in their own inventory. With Neurotrauma: they also keep the Neurotrauma medicines listed below",
+    "GUI.tooltips.autotask": "How auto bots pick their work. Saving a life comes before leaks, fires, the reactor and ordinary repairs. An order you give, including Follow, is never replaced",
+    "GUI.tooltips.autotask.idleduringdangerpercent": "How much priority routine idle work keeps while the submarine is in danger",
+    "GUI.tooltips.autotask.emergencyboost": "Priority multiplier for leaks, fires, and rescue while danger is active",
+    "GUI.tooltips.autotask.maxonsameemergency": "Extra bots stand down once this many crewmates are already on the same emergency",
+    "GUI.tooltips.autotask.stickseconds": "How long a bot keeps its current emergency before a smaller job can pull it away",
+    "GUI.tooltips.autotask.gunnerholdseconds": "How long bots stay on the guns after the last monster leaves, so one that circles back finds them seated",
+    "GUI.tooltips.autotask.supplycheckseconds": "How often docked bots check for a missing oxygen tank or welding fuel",
+    "GUI.tooltips.crewmemory": "Bots who nearly suffocate stay cautious about suits. Bots hurt while alone become less likely to start a fight without backup",
+    "GUI.tooltips.crewmemory.oxygenmark": "Oxygen at or below this value is remembered as a close call",
+    "GUI.tooltips.crewmemory.injurymark": "Health at or below this value while no ally is nearby is remembered as fighting alone",
+    "GUI.tooltips.crewmemory.woundedhealth": "Below this health a bot in a fight calls once for a medic. Coward, Careful and Normal bots also fall back from fights they picked themselves. A bot on your order keeps its post and does not call.",
+    "GUI.tooltips.crewmemory.backupdistance": "Allies farther than this are treated as not nearby",
+    "GUI.tooltips.crewmemory.cautiouswaterpercentage": "Remembered bots look for a diving suit once water reaches this percent",
+    "GUI.tooltips.crewstatus": "A short status line under each name in the top-left crew list. The portraits stay",
+    "GUI.tooltips.autocontrol": "On by default. Turn it off and the crew skip KAIO's extra jobs; the game's own AI still fixes leaks and fights fires. While it is on, the Auto orders on the command wheel turn one bot or the whole crew off",
+    "GUI.tooltips.crewradio": "The master switch for KAIO's radio reports: fires, threats, low supplies and floods. The game's own crew calls stay",
+    "GUI.tooltips.crewradio.floodreportsenabled": "Call out a real flood. Turn this off to stop KAIO's flood calls. Vanilla crew still report hull breaches",
+    "GUI.tooltips.crewradio.cellreportsenabled": "Say when no spare battery cell aboard has charge left. The battery call itself only watches the sub's batteries",
+    "GUI.tooltips.weaponask": "Bots ask in chat before taking a gun. Reply y1, y2, or n. Stun batons and stun guns are offered as sidearms. Spare ammo for a carried gun is picked up on its own, up to the spare slot limit",
+    "GUI.tooltips.weaponask.askexpireseconds": "How long a weapon question stays open before the next bot may ask",
+    "GUI.tooltips.replenishinventory": "Idle bots swap low tanks, fuel and battery cells in their own pockets",
+    "GUI.tooltips.replenishinventory.idle": "Refill while the bot has no order from you",
+    "GUI.tooltips.replenishinventory.idle.onlyatfriendlyoutposts": "Only refill while docked at a friendly outpost",
+    "GUI.tooltips.replenishinventory.timebetween": "Seconds between refill checks. Higher is lighter on the game",
+    "GUI.tooltips.replenishinventory.fillempty": "A gun without ammo or a welding tool without fuel gets a fresh one too",
+    "GUI.tooltips.replenishinventory.forcesameitemtype": "Only use the same item that was in the slot. A plain battery cell does not replace a fulgurium one",
+    "GUI.tooltips.replenishinventory.forcequalitygeq": "The new item must be the same quality or better",
+    "GUI.tooltips.replenishinventory.batterycells": "Swap battery cells in tools the bot carries",
+    "GUI.tooltips.replenishinventory.batterycells.minimumcondition": "Swap a cell in a tool the bot carries but is not holding when it is under this",
+    "GUI.tooltips.replenishinventory.batterycells.minimumequippedcondition": "Swap the cell in the tool the bot is holding when it is under this",
+    "GUI.tooltips.replenishinventory.oxygentanks": "Swap oxygen tanks in masks and suits the bot carries",
+    "GUI.tooltips.replenishinventory.oxygentanks.minimumcondition": "An idle bot swaps the tank in a mask or suit it carries but is not wearing when the tank is under this",
+    "GUI.tooltips.replenishinventory.oxygentanks.minimumequippedcondition": "Swap the tank in the mask or suit the bot is wearing when it is under this",
+    "GUI.tooltips.replenishinventory.weldingfuel": "Swap fuel in welding tools the bot carries",
+    "GUI.tooltips.replenishinventory.weldingfuel.minimumcondition": "Swap the fuel in a welding tool the bot carries but is not holding when it is under this",
+    "GUI.tooltips.replenishinventory.weldingfuel.minimumequippedcondition": "Swap the fuel in the welding tool the bot is holding when it is under this",
+    "GUI.tooltips.smarterloaditems": "A bot told to load a charger or a device brings a full item and takes the low one out, so your artifact case is never left without a battery",
+    "GUI.tooltips.smarterloaditems.batterycells": "Battery cells in chargers",
+    "GUI.tooltips.smarterloaditems.batterycells.minimumcondition": "Put a battery cell in a charger when it is under this",
+    "GUI.tooltips.smarterloaditems.oxygentanks": "Oxygen tanks in chargers",
+    "GUI.tooltips.smarterloaditems.oxygentanks.minimumcondition": "Put an oxygen tank in a charger when it is under this. It matches the swap mark",
+    "GUI.tooltips.smarterpets": "Pets eat, play with the crew, and their produce can be cleaned up",
+    "GUI.tooltips.smarterpets.eatfoodininventory": "Pets will eat food items that are inside of their own inventory",
+    "GUI.tooltips.smarterpets.eatfoodininventory.timebetween": "Seconds between a pet's food checks",
+    "GUI.tooltips.smarterpets.eatfoodininventory.overrideprotectowner": "Pets normally refuse to eat when their owner is nearby. This disables that for food in the pet's inventory",
+    "GUI.tooltips.smarterpets.botsplaywhenidle": "Idle bots walk over to play with an unhappy pet on your submarine",
+    "GUI.tooltips.smarterpets.botsplaywhenidle.timebetween": "Seconds between checks for unhappy pets",
+    "GUI.tooltips.smarterpets.cleanableproduce": "Pet droppings, chitin and mucus can be cleaned up. They go in the same containers as other cleaned items",
+    "GUI.tooltips.usefurniture": "Idle bots sit in chairs and rest in beds",
+    "GUI.tooltips.usefurniture.autousewhenidle": "Which furniture idle bots use. Off is vanilla, which only uses chairs",
+    "GUI.tooltips.usefurniture.autousewhenidle.beds": "Bots will use beds when they idle",
+    "GUI.tooltips.usefurniture.autousewhenidle.chairs": "Bots will use chairs when they idle",
+    "GUI.tooltips.usefurniture.stayinbedifhurt": "If a bot is sleeping in a bed, the bot is injured, and the bed is in a safe location, then they will remain in the bed until healed",
+    "GUI.tooltips.usefurniture.seekbedwhenhurt": "Injured idle bots can look for an available bed in a safe room instead of only staying in bed after they are already there. With Neurotrauma: this stays off, because Neurotrauma beds do not heal",
+    "GUI.tooltips.usefurniture.seekbedwhenhurt.healththreshold": "Bots below this health percentage may seek an available bed while idle",
+    "GUI.tooltips.usefurniture.seekbedwhenhurt.timebetween": "Seconds between checks for a free bed",
+    "GUI.tooltips.usetalents": "Bots use some talents the game's AI never uses",
+    "GUI.tooltips.usetalents.assistant": "Assistant talents",
+    "GUI.tooltips.usetalents.assistant.jengamaster": "Assistants with Jenga Master walk the ship and give containers the larger stack size while idle",
+    "GUI.tooltips.usetalents.assistant.jengamaster.timebetween": "Seconds between checks for containers that still need the bonus",
+    "GUI.tooltips.usetalents.assistant.inspiringtunes": "Assistants with Inspiring Tunes play an instrument they carry while idle. Every instrument works with this talent",
+    "GUI.tooltips.usetalents.assistant.inspiringtunes.idle": "Play while the bot has no order from you",
+    "GUI.tooltips.usetalents.assistant.inspiringtunes.wait": "Also play while the bot is on your Wait order",
+    "GUI.tooltips.usetalents.assistant.inspiringtunes.stopafterbuffed": "Only play while a crewmate nearby is missing the buff",
+    "GUI.tooltips.usetalents.assistant.inspiringtunes.timebetween": "Seconds between buff checks. This is also how long a song lasts",
+    "GUI.tooltips.usetalents.captain": "Captain talents",
+    "GUI.tooltips.usetalents.captain.steadytune": "Captains play the harmonica while idle, which gives psychosis resistance",
+    "GUI.tooltips.usetalents.captain.steadytune.idle": "Play while the bot has no order from you",
+    "GUI.tooltips.usetalents.captain.steadytune.wait": "Also play while the bot is on your Wait order",
+    "GUI.tooltips.usetalents.captain.steadytune.stopafterbuffed": "Only play while a crewmate nearby is missing the buff",
+    "GUI.tooltips.usetalents.captain.steadytune.timebetween": "Seconds between buff checks. This is also how long a song lasts",
+    "GUI.tooltips.usetalents.engineer": "Engineer talents",
+    "GUI.tooltips.usetalents.engineer.melodicrespite": "Engineers play the guitar while idle, which speeds up repairs by 25%",
+    "GUI.tooltips.usetalents.engineer.melodicrespite.idle": "Play while the bot has no order from you",
+    "GUI.tooltips.usetalents.engineer.melodicrespite.wait": "Also play while the bot is on your Wait order",
+    "GUI.tooltips.usetalents.engineer.melodicrespite.stopafterbuffed": "Only play while a crewmate nearby is missing the buff",
+    "GUI.tooltips.usetalents.engineer.melodicrespite.timebetween": "Seconds between buff checks. This is also how long a song lasts",
+    "GUI.tooltips.miningcrew": "Followers with a fueled plasma cutter help you dig ore. They stay on your Follow order and come back with you",
+    "GUI.tooltips.miningcrew.trigger": "Start when you cut ore with a plasma cutter, or as soon as you are near ore",
+    "GUI.tooltips.miningcrew.searchradius": "How far from the dig a follower can be and still join",
+    "GUI.tooltips.miningcrew.leash": "Swim farther than this from your last cut and the bots follow you again",
+    "GUI.tooltips.miningcrew.sessionseconds": "How long bots keep digging after your last cut",
+    "GUI.tooltips.miningcrew.maxminers": "How many followers may dig at once. 0 lets every follower with a cutter dig",
+    "GUI.tooltips.miningcrew.collectore": "Bots pick up the ore they cut loose",
+    "GUI.tooltips.miningcrew.unloadaboard": "Back aboard, bots put their ore in a crate or ore box on your sub. Turrets, loaders and the deconstructor are never used",
+    "GUI.tooltips.miningcrew.minoxygen": "A bot stops digging and follows you back when its air drops under this percent",
+    "GUI.tooltips.orerun": "Ore Run, KAIO's own mining order: the bots you send swim out, bring ore and plants aboard, and put borrowed gear back",
+    "GUI.tooltips.orerun.range": "How far from the airlock divers go for ore and plants, in metres",
+    "GUI.tooltips.orerun.maxdivers": "How many bots on Ore Run may be outside at once. The rest wait aboard",
+    "GUI.tooltips.orerun.fetchgear": "Divers borrow a cutter and a scooter from your sub and put them back where they found them",
+    "GUI.tooltips.orerun.dropoff": "Where divers put what they bring back: storage, or your sub's deconstructor",
+    "GUI.tooltips.orerun.collectplants": "Divers also pick plants by hand",
+    "GUI.tooltips.orerun.returnhealth": "A diver comes back in below this health, in percent",
+    "GUI.tooltips.orerun.airreserve": "Tank air, in percent, a diver keeps for the swim back",
+    "GUI.tooltips.orerun.threatradius": "A monster this close, in metres, calls a diver back in. Scaled by each bot's mood",
+    "GUI.tooltips.orerun.maxtripminutes": "The longest a diver stays outside on one trip, in minutes",
+    "GUI.tooltips.performance": "How much CPU KAIO uses. The exact timers are in SBAI.json",
+    "GUI.tooltips.performance.cpuuse": "Normal is recommended. Light spaces out the crew's plans, ship scans, ammo counts and status text by half again. Lightest doubles them",
+    "kaio.guide.welcome.title": "Welcome to KAIO",
+    "kaio.guide.welcome.text": "Kubek's Advanced AI (KAIO) makes your bots act more like real crewmates. They spot trouble, pick the right job, and look out for each other.\\n\\nThis guide shows what changes, what to watch for, and which settings matter. It takes a couple of minutes. Press Next to read on.\\n\\nYou don't have to set anything up. KAIO starts on the Recommended settings and works right away.",
+    "kaio.guide.auto.title": "Bots find work on their own",
+    "kaio.guide.auto.text": "A bot on Auto finds work by itself whenever it has no order from you. It will:\\n\\n- fix leaks and put out fires\\n- drag hurt crewmates to safety and treat them\\n- repair broken machines and junction boxes\\n- run to a loaded turret when a monster comes close\\n- swap empty oxygen tanks and keep the reactor fueled\\n\\nThe worst problems come first: rescues, fires, floods and critical machines. Auto is on for every bot when you start.",
+    "kaio.guide.orders.title": "Your orders come first",
+    "kaio.guide.orders.text": "Your orders always come first. KAIO never changes or cancels an order you give. A bot with an order does that order, and once you dismiss it, it goes back to finding work on its own.\\n\\nOn the command wheel, the Kubek's Advanced AI button has Enable auto and Disable auto, for one bot or the whole crew. A bot with Auto off works like a normal game bot.\\n\\nKAIO adds orders of its own too. Ore Run, under Mining on the wheel, sends a bot out for ore. The Mining page tells you more.\\n\\nRight-click a cabinet or rack and pick Store ammo here. Bots stow ammo there and take it from there first. You can mark several, and they stay saved with the sub. Stop storing ammo here takes the mark off.",
+    "kaio.guide.fights.title": "In a fight",
+    "kaio.guide.fights.text": "When a monster comes close, free bots run to loaded turrets. Security goes first, then the captain, then the rest.\\n\\nBots don't shoot through your crew. With a crewmate or pet in the line of fire, a bot holds fire and steps to a clear spot. Cuffed prisoners are safe too.\\n\\nA badly hurt bot backs off from a fight it started on its own and calls for a medic. Bots stay aboard. They only go outside to fight on your Fight Intruders order, or with you.",
+    "kaio.guide.crew.title": "Your crew, one by one",
+    "kaio.guide.crew.text": "Open the KAIO settings and pick the Crew page. Each bot has its own row:\\n\\n- Mood, from Coward to Insane. A braver bot fights on longer before it backs off.\\n- Auto, on or off.\\n- Loadout: the weapons it carries.\\n- Turret post: how much it sticks to the guns.\\n- Fights: Normal, or Defend only for a bot that stays out of fights and only hits back when attacked.\\n\\nThese choices are saved for each person in your campaign. The presets never change them.",
+    "kaio.guide.look.title": "Watch and listen",
+    "kaio.guide.look.text": "The crew list shows a small line under each bot's name: Auto or Auto off, the bot's mood when it isn't Normal, and what it's doing right now.\\n\\nListen to the radio. Bots call out fires, floods, low air, boarders and creatures close by. They also tell you when they need something, like a medic or more ammo.\\n\\nWhen you dock, a crewmate tells you which ammo is running low and whether the outpost sells it.",
+    "kaio.guide.mining.title": "Mining",
+    "kaio.guide.mining.text": "There are two ways to mine with your crew.\\n\\nFollow: give bots the Follow order and start cutting ore yourself. Followers with a fueled plasma cutter swim to their own rocks and bring the ore aboard.\\n\\nOre Run: open Mining on the command wheel and pick Ore Run. The bot suits up, swims out, cuts ore and picks plants, then brings it all aboard and puts borrowed gear back. Pick One trip, or Keep going until you call it back.\\n\\nA bot that is already outside can take Ore Run too. It mines from where it is and comes home through the nearest hatch.\\n\\nBoth head home when it gets dangerous.",
+    "kaio.guide.worth.title": "Settings worth a look",
+    "kaio.guide.worth.text": "Open the pause menu and press Kubek's Advanced AI. These are the settings most players change:\\n\\n- General: the presets, and CPU use if the game lags.\\n- Weapons and turrets: Most auto gunners, how many bots run to the turrets in a fight.\\n- Crew: each bot's mood, Auto, loadout, turret post and fights.\\n- Radio: Crew talk, for more or less chatter.\\n- Shopping: a list of things your sub should always have. A crewmate buys what's missing when you dock (singleplayer campaign, off until you turn it on).\\n- Mining: Ore Run and the mining crew.\\n\\nHover over any setting to see what it does.",
+    "kaio.guide.leave.title": "Settings you can leave alone",
+    "kaio.guide.leave.text": "Everything else is already tuned. The Recommended values are the ones we play and test with, so you can leave them as they are.\\n\\nAdvanced settings at the top of the menu shows the fine-tuning numbers, like timers and limits. Most players never need them.\\n\\nIf you changed a lot and the crew act strange, press the Recommended preset on the General page. It puts every crew setting back, and each bot's own choices stay.",
+    "kaio.guide.help.title": "If something goes wrong",
+    "kaio.guide.help.text": "KAIO writes a log called kubek-ai.log. You'll find it in the KAIO mod folder, or in the ModConfigs folder in your Barotrauma save folder.\\n\\nCome to our Discord at discord.gg/RhUZ3SQc6D, tell us what happened and attach the log.\\n\\nOther mods that also control the crew AI can get in KAIO's way. If bots act odd, turn those mods off and try again. The Log and other mods page can warn you about them.\\n\\nYou can open this guide again any time with the Guide button in the KAIO settings.",
+    "kaio.guide.next": "Next",
+    "kaio.guide.back": "Back",
+    "kaio.guide.close": "Close",
+    "kaio.guide.done": "Done",
+    "kaio.guide.dontshow": "Don't show again",
+    "kaio.guide.pageof": "[page] of [count]",
+    "kaio.guide.button": "Guide",
+    "kaio.guide.button.tip": "Opens the new-player guide again: what KAIO does, your orders, fights, the Crew page, mining, and the settings worth a look.",
+    "kaio.prosthfit.ask.self": "[patient], your [limb] is gone. Which prosthetic should I fit? ([choices] or pn = none)",
+    "kaio.prosthfit.ask.crew": "[patient]'s [limb] is gone. Which prosthetic should I fit, captain? ([choices] or pn = none)",
+    "kaio.prosthfit.option": "[number] = [item] ([place])",
+    "kaio.prosthfit.place.pockets": "my pockets",
+    "kaio.prosthfit.place.floor": "on the floor",
+    "kaio.prosthfit.limb.rightarm": "right arm",
+    "kaio.prosthfit.limb.leftarm": "left arm",
+    "kaio.prosthfit.limb.rightleg": "right leg",
+    "kaio.prosthfit.limb.leftleg": "left leg",
+    "kaio.prosthfit.reply.ok": "Got it. I'll fit the [item] on [patient].",
+    "kaio.prosthfit.reply.none": "Alright, no prosthetic for [patient].",
+    "kaio.prosthfit.reply.gone": "The [item] isn't there anymore. I'll ask again in a bit.",
+    "kaio.prosthfit.reply.busy": "I can't do that right now. I'll ask again later.",
+    "kaio.prosthfit.noneaboard": "[patient]'s [limb] is gone, and we have no prosthetic aboard that fits.",
+    "kaio.prosthfit.noneaboard.prep": "[patient]'s [limb] is gone. The stump needs surgery before a prosthetic will go on.",
+    "kaio.prosthfit.done": "[patient]'s new [item] is on.",
+    "kaio.prosthfit.fail.reach": "I couldn't get the [item] to [patient]. I'll ask again later.",
+    "kaio.prosthfit.fail.refused": "The [item] won't go on [patient]'s [limb] right now.",
+    "kaio.prosthfit.fail.gone": "Someone took the [item]. I'll ask again later.",
+    "ordername.kaio_ammospot": "Store ammo here",
+    "orderdialog.kaio_ammospot": "Keep the ammo in here from now on.",
+    "ordername.kaio_noammospot": "Stop storing ammo here",
+    "orderdialog.kaio_noammospot": "Stop putting ammo in here.",
+    "kaio.ammospot.full": "The ammo spots are full. I'm putting the ammo somewhere else for now."
+  },
+  "old_patch_zh": {
+    "GUI.config.crewloadouttitle": "船员装备配置",
+    "GUI.config.badmultiplayerpermissions": "权限不足，无法编辑设置！服务器必须授予你「[setting]」权限。",
+    "GUI.config.sectiontitle": "分区",
+    "GUI.config.optionstitle": "选项",
+    "GUI.config.resetdefaults": "重置",
+    "GUI.config.crewloadoutamount": "数量",
+    "GUI.fabricateordertitle": "制造命令请求",
+    "orderdialog.sbai_ignoreroom": "别在[roomname]里乱逛！",
+    "ordername.sbai_ignoreroom": "避免在房间内闲逛",
+    "orderdialog.sbai_unignoreroom": "你又可以在[roomname]里闲逛了。",
+    "ordername.sbai_unignoreroom": "允许在房间内闲逛",
+    "ordercategorytitle.sbai": "Kubek 的 AI 大修",
+    "ordercategorytitle.sbaiauto": "自动控制",
+    "ordername.sbai_disableauto": "禁用自动",
+    "orderdialog.sbai_disableauto": "我只听你的命令。",
+    "ordername.sbai_enableauto": "启用自动",
+    "orderdialog.sbai_enableauto": "我回去干自己的活了。",
+    "ordername.sbai_disableautoall": "为所有人禁用自动",
+    "orderdialog.sbai_disableautoall": "全体船员都已关闭自动。",
+    "ordername.sbai_enableautoall": "为所有人启用自动",
+    "orderdialog.sbai_enableautoall": "全体船员都已开启自动。",
+    "orderdialogself.operatereactor.powerup.sbai": "反应堆自动化运转良好！我就只管加燃料和修理了。",
+    "ordername.sbai_perform": "表演",
+    "orderoptions.sbai_perform": "演奏乐器",
+    "ordername.sbai_forall": "对所有人",
+    "orderoptions.sbai_forall": "全部忽略、全部取消忽略、全部分解、全都不分解",
+    "GUI.tooltips.cleaningadditions": "对「分解物品」和「清理物品」命令的一些改进",
+    "GUI.tooltips.cleaningadditions.purchaseditemcrates": "为从商人那里收到的所有新板条箱自动添加一条命令",
+    "GUI.tooltips.cleaningadditions.purchaseditemcrates.autoorder": "选择分解新板条箱，或者忽略它们以免被自动清理",
+    "GUI.tooltips.cleaningadditions.deconstructinbulk": "收集要分解的物品时，AI 还会在同一堆叠或容器里寻找其他标记为分解的物品，并把它们放进自己的背包",
+    "GUI.tooltips.cleaningadditions.deconstructinbulk.maxcheck": "设置额外检查的物品数量上限（数值调低一些有助于缓解卡顿）",
+    "GUI.tooltips.cleaningadditions.onlyuseshipdeconstructor": "如果船上装有解构仪，AI 在任何情况下都只能用它。防止它们跑进敌对前哨站去分解，或者干出其他离谱的事",
+    "GUI.tooltips.combattweaks": "对玩家船员战斗 AI 的各种调整",
+    "GUI.tooltips.combattweaks.preventattackinghandcuffed": "就船上的武器而言，AI 不再攻击戴手铐的人。有助于拿到赎金",
+    "GUI.tooltips.combattweaks.arresthumansinplayersub": "设置为「对抗入侵者」的 AI 会优先逮捕玩家潜艇里的敌对人类，前提是它们带有眩晕武器和手铐",
+    "GUI.tooltips.combattweaks.arresthumansinplayersub.onlypreviouslycuffed": "AI 是否只给之前已经被铐过的人（比如囚犯）戴手铐",
+    "GUI.tooltips.combattweaks.arresthumansinplayersub.minhealth": "如果 AI 的生命值低于这个百分比，就会切回普通的攻击性战斗",
+    "GUI.tooltips.combattweaks.prespinturrets": "允许 AI 在战斗开始前预先转动炮塔（比如连射炮），让它们开火快得多",
+    "GUI.tooltips.combattweaks.prespinturrets.reducenoise": "客户端侧：降低炮塔预转的音量，直到几乎静音（仅在 AI 预转时生效）",
+    "GUI.tooltips.crewstaysinsub": "在任何前哨站停靠时，bot（以及你自己）会在潜艇内生成",
+    "GUI.tooltips.equipitems": "与 bot AI 装备相关的设置",
+    "GUI.tooltips.equipitems.crewloadout": "设置 AI 应该尝试去搜寻的物品；按背包格子和职业来指定",
+    "GUI.tooltips.equipitems.crewloadouttitle": "点击下方的背包格子将其高亮，然后点击一件物品把它分配到该格子（注意：像重机枪这样的大件物品可能需要选中不止一个格子！）。右键可以指定数量、最低品质，并在选物品界面里选择标签。用箭头在职业之间切换。",
+    "GUI.tooltips.equipitems.timebetween": "增加 AI 尝试装备护甲的间隔。越低越快，但其实完全没必要设得那么低",
+    "GUI.tooltips.equipitems.reequiparmor": "AI 会时不时尝试装备背包里的任何护甲。比如这能解决 AI 用过潜水镜之后有时「忘记」把头盔戴回去的问题",
+    "GUI.tooltips.config.resetdefaults": "把 Kubek 的 AI 大修的所有设置重置为当前的默认值并保存。",
+    "GUI.tooltips.ladderfix": "如果 bot 卡在梯子上，它们会定期自己「脱离」梯子",
+    "GUI.tooltips.ladderfix.timebetween": "检查 bot 是否卡在梯子上的间隔时长（我也不知道单位是啥）。真的应该设得非常高",
+    "GUI.tooltips.mutesingleplayerbotconversations": "客户端侧：与服务器上的「禁用 bot 对话」相同的设置（静音随机的 bot 对话），但适用于单人游戏",
+    "GUI.tooltips.mutesingleplayerbotconversations.blockallbotchat": "完全禁用所有由 bot 创建的聊天消息（同样，仅限单人游戏）",
+    "GUI.tooltips.operatereactortweaks": "调整「操作反应堆」命令的一些行为",
+    "GUI.tooltips.operatereactortweaks.behavior": "更改真正操作反应堆时的行为，可以选择仅在检测到反应堆控制电路时才允许装填，或者一直允许",
+    "GUI.tooltips.operatereactortweaks.minimumcondition": "燃料棒的耐久度降到多低会被视为用完",
+    "GUI.tooltips.operatereactortweaks.numfuelrods": "反应堆应该有多少根燃料棒",
+    "GUI.tooltips.repairtriage": "自动修理的 bot 在附近另一名船员 bot 明显拥有更合适的修理技能时，会放弃非关键性的修理",
+    "GUI.tooltips.repairtriage.skillleadthreshold": "其他船员 bot 的技能点数要比这个 bot 高出多少，这个 bot 才会降低匹配修理目标的优先级",
+    "GUI.tooltips.repairtriage.specialistpenaltypercent": "当有更合适的专精 bot 可用时，非专精 bot 保留多少优先级",
+    "GUI.tooltips.repairtriage.criticalcondition": "耐久度等于或低于此值的设备视为关键设备，不会因为专精因素而被降优先级",
+    "GUI.tooltips.wetrepairfix": "bot 修理进水或潮湿房间里的设备（压载泵）时会保持戴着氧气面罩或潜水服，而且如果它们拿着扳手卡住，会帮它们推一把寻路",
+    "GUI.tooltips.wetrepairfix.wetroomwaterthreshold": "潮湿房间（压载舱）中的水位百分比，超过它 bot 在修理时必须保持穿戴潜水装备",
+    "GUI.tooltips.wetrepairfix.floodwaterthreshold": "任何房间中的水位百分比，超过它 bot 在修理时必须保持穿戴潜水装备",
+    "GUI.tooltips.wetrepairfix.enablestucknudge": "如果 bot 有潜水装备和扳手，却始终到不了潮湿的修理目标，超时后会重置它的路径",
+    "GUI.tooltips.wetrepairfix.stuckseconds": "bot 在潮湿修理目标附近可以站多久不动，之后就会重置路径",
+    "GUI.tooltips.wetrepairfix.minmovedistance": "被视为有进展并重置卡住计时器的移动距离（世界单位）",
+    "GUI.tooltips.conflictguard": "如果同时启用了另一个 Smarter Bot AI 包，会在控制台发出警告，并提示是否存在 More Orders",
+    "GUI.tooltips.conflictguard.warnonconflictingai": "当 Smarter Bot AI 或 Patched2K 同时启用时打印一条警告",
+    "GUI.tooltips.stuckwatchdog": "如果 bot 在修理、漏水、救援、潜水装备或移动目标上站着不动，就重置它的路径",
+    "GUI.tooltips.stuckwatchdog.stuckseconds": "bot 可以保持不动多久，之后就会重置路径",
+    "GUI.tooltips.stuckwatchdog.minmovedistance": "被视为有进展并清除卡住计时器的移动距离",
+    "GUI.tooltips.stuckwatchdog.reporttoplayer": "重置卡住的路径时在控制台写一行信息",
+    "GUI.tooltips.pressuresuitrescue": "让 bot 能顶着危险的水压一路走去拿潜水服，并且在深水中优先选潜水服而不是面罩",
+    "GUI.tooltips.pressuresuitrescue.suitwaterpercentage": "达到这个水位百分比时，bot 会去找潜水服而不是面罩",
+    "GUI.tooltips.medicrescuepass": "医生会对缺氧的昏迷船员开始心肺复苏，并跳过活力阈值以上的轻伤",
+    "GUI.tooltips.medicrescuepass.cprrange": "医生必须靠多近才会开始心肺复苏",
+    "GUI.tooltips.medicrescuepass.oxygenforcpr": "病人昏迷时，氧气等于或低于此值就会触发心肺复苏",
+    "GUI.tooltips.medicrescuepass.ignoreminorvitality": "意识清醒且活力百分比等于或高于此值的病人会被放一边不管",
+    "GUI.tooltips.criticalsystems": "损坏的泵、氧气发生器、反应堆和接线盒会获得更高的修理优先级。空闲的 bot 会离开进水的压载舱",
+    "GUI.tooltips.criticalsystems.prioritymultiplier": "关键设备损坏时能获得多少额外优先级",
+    "GUI.tooltips.criticalsystems.criticalcondition": "耐久度高于此值的设备不会被提升优先级",
+    "GUI.tooltips.criticalsystems.wetroomwaterpercentage": "水位超过这个百分比后，空闲的 bot 会尽量离开潮湿的房间",
+    "GUI.tooltips.gearrecovery": "脱下潜水服之后，bot 会把护甲和其他衣服重新穿上",
+    "GUI.tooltips.gearrecovery.timebetween": "空闲 bot 多久检查一次要穿回去的衣服",
+    "GUI.tooltips.crewkit": "空闲的 bot 会去拿扳手和螺丝刀、对应职业的焊接工具或绷带，以及手上那把枪的弹匣",
+    "GUI.tooltips.crewkit.timebetween": "空闲 bot 多久检查一次自己的工具和弹药",
+    "GUI.tooltips.crewkit.giveeveryonebasics": "每个船员 bot 都会尽量随身带着一把扳手和一把螺丝刀",
+    "GUI.tooltips.crewkit.giveweldingtools": "机修工、工程师和助手还会去拿一套焊接工具",
+    "GUI.tooltips.crewkit.givemedicalsupplies": "医生空闲时会去拿绷带和生理盐水",
+    "GUI.tooltips.crewkit.grabammoforheldgun": "弹匣打空后，bot 会去拿适配手上那把枪的弹药",
+    "GUI.tooltips.autotask": "自动模式会自行分配最紧急的工作。救命排在漏水、火灾、反应堆和普通修理之前。每个职业先做自己的活，该专精不在场时由其他 bot 顶上。你下达的命令（包括跟随）永远不会被替换",
+    "GUI.tooltips.autotask.idleduringdangerpercent": "潜艇处于危险中时，日常空闲工作保留多少优先级",
+    "GUI.tooltips.autotask.emergencyboost": "危险状态激活时，漏水、火灾和救援的优先级倍数",
+    "GUI.tooltips.autotask.maxonsameemergency": "同一处紧急情况已经有这么多船员在处理时，多余的 bot 会退下",
+    "GUI.tooltips.autotask.stickseconds": "bot 会守住当前的紧急情况多久，之后才会被更小的工作拉走",
+    "GUI.tooltips.autotask.maxsparetanks": "bot 手里已经有这么多个时，就不会再捡更多的氧气瓶或焊接燃料",
+    "GUI.tooltips.autotask.supplycheckseconds": "停靠中的 bot 多久检查一次缺失的氧气瓶或焊接燃料",
+    "GUI.tooltips.crewmemory": "差点窒息的 bot 会对潜水服格外小心。独自受伤的 bot 在没有队友时更不愿意主动开打",
+    "GUI.tooltips.crewmemory.oxygenmark": "氧气等于或低于此值会被记为一次险情",
+    "GUI.tooltips.crewmemory.injurymark": "附近没有队友时生命值等于或低于此值，会被记为独自作战",
+    "GUI.tooltips.crewmemory.backupdistance": "超过这个距离的队友会被视为不在附近",
+    "GUI.tooltips.crewmemory.cautiouswaterpercentage": "有这类记忆的 bot 在水位达到这个百分比时会去找潜水服",
+    "GUI.tooltips.crewstatus": "在暂停菜单里加一个「船员状态」按钮，列出每个 bot 在做什么、自动是否开启，以及它们的状态",
+    "GUI.tooltips.autocontrol": "在命令轮盘里添加「自动控制」分类，包含禁用自动和启用自动",
+    "GUI.tooltips.crewradio": "bot 会就漏水、火灾、低氧、敌对目标、修理完成和补给缺失各报告一次",
+    "GUI.tooltips.weaponask": "bot 拿枪前会在聊天里询问。回复 y1、y2 或 n。它们已经随身带着的枪，其弹药会自动拾取，最多三种致命弹药类型",
+    "GUI.tooltips.weaponask.maxammotypes": "一把枪上 bot 最多保留几种不同的致命弹药",
+    "GUI.tooltips.weaponask.stackspertype": "每种选定的弹药类型，bot 会拿几个弹匣或几组",
+    "GUI.tooltips.weaponask.askexpireseconds": "武器询问会保持开启多久，之后下一个 bot 才能发问",
+    "GUI.tooltips.orders": "客户端侧：在中键命令菜单里添加自定义命令",
+    "GUI.tooltips.replenishinventory": "AI 在空闲或等待时会补充一些空掉的可装填物品",
+    "GUI.tooltips.replenishinventory.idle": "允许没有活动命令的 AI 偶尔离开岗位去补充背包",
+    "GUI.tooltips.replenishinventory.idle.onlyatfriendlyoutposts": "空闲时 AI 只会在停靠于前哨站时补充",
+    "GUI.tooltips.replenishinventory.wait": "允许处于「等待」命令的 AI 偶尔离开岗位去补充背包",
+    "GUI.tooltips.replenishinventory.wait.onlyatfriendlyoutposts": "处于等待状态时，AI 只会在停靠于前哨站时补充（它们会短暂离开岗位）",
+    "GUI.tooltips.replenishinventory.timebetween": "增加 AI 尝试补充背包的间隔。越低越快，但其实完全没必要设得那么低",
+    "GUI.tooltips.replenishinventory.fillempty": "允许 bot 判断哪些容器「空了」（没弹药的枪、没燃料的焊接工具等），并判断该用什么把它填满",
+    "GUI.tooltips.replenishinventory.forcesameitemtype": "只用完全相同类型的物品来替换（例如普通电池不会替换雷素电池）",
+    "GUI.tooltips.replenishinventory.forcequalitygeq": "替换物品的品质必须等于或高于现有物品",
+    "GUI.tooltips.replenishinventory.ammunition": "让 AI 补充弹匣类弹药（冲锋枪、重机枪）",
+    "GUI.tooltips.replenishinventory.ammunition.minimumcondition": "空闲或等待中的 AI 背包里（未装备）弹药剩余的最低百分比，低于它才会替换",
+    "GUI.tooltips.replenishinventory.ammunition.minimumequippedcondition": "空闲或等待中的 AI 装备物品上弹药剩余的最低百分比，低于它才会替换",
+    "GUI.tooltips.replenishinventory.batterycells": "让 AI 补充电池",
+    "GUI.tooltips.replenishinventory.batterycells.minimumcondition": "空闲或等待中的 AI 背包里（未装备）电池的最低耐久度，低于它才会替换",
+    "GUI.tooltips.replenishinventory.batterycells.minimumequippedcondition": "空闲或等待中的 AI 装备的电池的最低耐久度，低于它才会替换",
+    "GUI.tooltips.replenishinventory.oxygentanks": "让 AI 补充氧气瓶",
+    "GUI.tooltips.replenishinventory.oxygentanks.minimumcondition": "空闲或等待中的 AI 背包里（未装备）氧气瓶的最低耐久度，低于它才会替换",
+    "GUI.tooltips.replenishinventory.oxygentanks.minimumequippedcondition": "空闲或等待中的 AI 装备的氧气瓶的最低耐久度，低于它才会替换",
+    "GUI.tooltips.replenishinventory.weldingfuel": "让 AI 补充焊接油箱",
+    "GUI.tooltips.replenishinventory.weldingfuel.minimumcondition": "空闲或等待中的 AI 背包里（未装备）焊接油箱的最低耐久度，低于它才会替换",
+    "GUI.tooltips.replenishinventory.weldingfuel.minimumequippedcondition": "空闲或等待中的 AI 装备的焊接油箱的最低耐久度，低于它才会替换",
+    "GUI.tooltips.smarterloaditems": "设置为装载这些物品的 AI 会先把满的送到空的工具或容器里，替换掉槽位里的东西，而不是只把半空的倒空，最后把你的异星遗物箱撂在那儿没电池用",
+    "GUI.tooltips.smarterloaditems.batterycells": "将此设置应用于 AI 装载电池",
+    "GUI.tooltips.smarterloaditems.batterycells.minimumcondition": "AI 被下令装载电池时，电池耐久度低于此值才会被替换",
+    "GUI.tooltips.smarterloaditems.oxygentanks": "将此设置应用于 AI 装载氧气瓶",
+    "GUI.tooltips.smarterloaditems.oxygentanks.minimumcondition": "AI 被下令装载氧气瓶时，氧气瓶耐久度低于此值才会被替换",
+    "GUI.tooltips.smarterpets": "对宠物 AI 及相关人类 bot AI 的各种调整",
+    "GUI.tooltips.smarterpets.eatfoodininventory": "宠物会吃掉自己背包里的食物",
+    "GUI.tooltips.smarterpets.eatfoodininventory.timebetween": "宠物检查自己背包的间隔时长",
+    "GUI.tooltips.smarterpets.eatfoodininventory.overrideprotectowner": "宠物在主人在附近时通常会拒绝进食。此项会针对宠物背包里的食物禁用这条限制",
+    "GUI.tooltips.smarterpets.botsplaywhenidle": "让人类 AI 去逗附近看得见的、心情不好的宠物玩",
+    "GUI.tooltips.smarterpets.botsplaywhenidle.timebetween": "人类 AI 检查有没有心情不好的宠物的间隔时长",
+    "GUI.tooltips.smarterpets.cleanableproduce": "宠物的产物现在可以被清理了（具体是粪便、几丁质块和黏液球）。它们会被放进和爆弹石榴同一类的容器里",
+    "GUI.tooltips.usefurniture": "让 AI 可以使用一部分家具的各种调整",
+    "GUI.tooltips.usefurniture.autousewhenidle": "bot 空闲时会使用指定的家具（注意：禁用后会回到原版行为，也就是只有椅子）",
+    "GUI.tooltips.usefurniture.autousewhenidle.beds": "bot 空闲时会使用床",
+    "GUI.tooltips.usefurniture.autousewhenidle.chairs": "bot 空闲时会使用椅子",
+    "GUI.tooltips.usefurniture.stayinbedifhurt": "如果 bot 正睡在床上、身上有伤，而床又在安全位置，那么它们会一直待在床上直到痊愈",
+    "GUI.tooltips.usefurniture.seekbedwhenhurt": "受伤的空闲 bot 可以在安全的房间里寻找空床，而不是只有在已经躺上去时才赖着不走",
+    "GUI.tooltips.usefurniture.seekbedwhenhurt.healththreshold": "生命值百分比低于此值的 bot 在空闲时可能会去找空床",
+    "GUI.tooltips.usefurniture.seekbedwhenhurt.timebetween": "受伤的空闲 bot 多久检查一次有没有空床",
+    "GUI.tooltips.usetalents": "让 AI 运用一些它们以前用不了的天赋",
+    "GUI.tooltips.usetalents.assistant": "助手天赋",
+    "GUI.tooltips.usetalents.assistant.jengamaster": "拥有「叠叠乐」天赋的 AI 助手会在空闲时走遍全船，给所有适用的容器加上最大堆叠数量加成",
+    "GUI.tooltips.usetalents.assistant.jengamaster.timebetween": "AI 检查是否还有容器需要加成的专属间隔",
+    "GUI.tooltips.usetalents.assistant.nonthreatening": "拥有「不具威胁」天赋的 AI 助手在被攻击、生命值低于某个百分比、所在房间既没起火也没进水、而且它们没穿潜水服也没戴面罩时会瘫软",
+    "GUI.tooltips.usetalents.assistant.nonthreatening.minHealth": "bot 的生命值要低到多少才会瘫软",
+    "GUI.tooltips.usetalents.assistant.inspiringtunes": "拥有「激昂曲调」天赋的 AI 助手会定期演奏背包里的乐器。注意：所有乐器（不只是小丑喇叭）都适用于这个天赋（即使在原版里也是！）",
+    "GUI.tooltips.usetalents.assistant.inspiringtunes.idle": "允许没有活动命令的 AI 偶尔运用自己的天赋",
+    "GUI.tooltips.usetalents.assistant.inspiringtunes.wait": "允许处于「等待」命令的 AI 偶尔运用自己的天赋",
+    "GUI.tooltips.usetalents.assistant.inspiringtunes.stopafterbuffed": "bot 只会在范围内有未获增益的队友时才演奏音乐，而不是空闲时一直演",
+    "GUI.tooltips.usetalents.assistant.inspiringtunes.timebetween": "AI 检查队友有没有获得乐器相关增益的间隔时长（也影响它们持续演奏的时间）",
+    "GUI.tooltips.usetalents.captain": "舰长天赋",
+    "GUI.tooltips.usetalents.captain.steadytune": "AI 舰长现在会在空闲时吹口琴，提供精神抗性",
+    "GUI.tooltips.usetalents.captain.steadytune.idle": "允许没有活动命令的 AI 偶尔运用自己的天赋",
+    "GUI.tooltips.usetalents.captain.steadytune.wait": "允许处于「等待」命令的 AI 偶尔运用自己的天赋",
+    "GUI.tooltips.usetalents.captain.steadytune.stopafterbuffed": "bot 只会在范围内有未获增益的队友时才演奏音乐，而不是空闲时一直演",
+    "GUI.tooltips.usetalents.captain.steadytune.timebetween": "AI 检查队友有没有获得乐器相关增益的间隔时长（也影响它们持续演奏的时间）",
+    "GUI.tooltips.usetalents.engineer": "工程师天赋",
+    "GUI.tooltips.usetalents.engineer.melodicrespite": "AI 工程师会弹吉他，提供 25% 的修理速度加成",
+    "GUI.tooltips.usetalents.engineer.melodicrespite.idle": "允许没有活动命令的 AI 偶尔运用自己的天赋",
+    "GUI.tooltips.usetalents.engineer.melodicrespite.wait": "允许处于「等待」命令的 AI 偶尔运用自己的天赋",
+    "GUI.tooltips.usetalents.engineer.melodicrespite.stopafterbuffed": "bot 只会在范围内有未获增益的队友时才演奏音乐，而不是空闲时一直演",
+    "GUI.tooltips.usetalents.engineer.melodicrespite.timebetween": "AI 检查队友有没有获得乐器相关增益的间隔时长（也影响它们持续演奏的时间）"
+  },
+  "missing_groups": {
+    "gui_settings": [
+      {
+        "key": "GUI.tooltips.autotask.gunnerholdseconds",
+        "english": "How long bots stay on the guns after the last monster leaves, so one that circles back finds them seated"
+      },
+      {
+        "key": "GUI.tooltips.config.resetcrewchoices",
+        "english": "Sets mood, loadout, turret post and auto off back to the defaults for everyone in this campaign. Choices saved outside a campaign are cleared too. Outside a campaign it clears them for every campaign."
+      },
+      {
+        "key": "GUI.tooltips.crewmemory.woundedhealth",
+        "english": "Below this health a bot in a fight calls once for a medic. Coward, Careful and Normal bots also fall back from fights they picked themselves. A bot on your order keeps its post and does not call."
+      },
+      {
+        "key": "GUI.tooltips.neurotraumatreatment",
+        "english": "With Neurotrauma: KAIO turns on Neurotrauma's bot treatment each round, so doctors treat with Neurotrauma's items. Your Neurotrauma settings file stays as it is. Saving Neurotrauma's own settings menu keeps this value. Without Neurotrauma this does nothing"
+      },
+      {
+        "key": "GUI.tooltips.performance",
+        "english": "How much CPU KAIO uses. The exact timers are in SBAI.json"
+      },
+      {
+        "key": "GUI.tooltips.performance.cpuuse",
+        "english": "Normal is recommended. Light spaces out the crew's plans, ship scans, ammo counts and status text by half again. Lightest doubles them"
+      }
+    ],
+    "combat": [
+      {
+        "key": "GUI.tooltips.combattweaks.holdfireforallies",
+        "english": "Bots and bot-manned turrets hold the shot when a crewmate or pet is in the way. A bot whose shot is blocked walks to a clear spot"
+      },
+      {
+        "key": "GUI.tooltips.combattweaks.holdfireforallies.blastmargin",
+        "english": "A bot holds an explosive shot while it stands inside the blast plus this many pixels, or while a crewmate is near the target"
+      },
+      {
+        "key": "GUI.tooltips.combattweaks.holdfireforallies.burstsbelowskill",
+        "english": "Bots under this weapons skill fire automatic guns in short bursts. 0 turns bursts off"
+      },
+      {
+        "key": "GUI.tooltips.combattweaks.holdfireforallies.focusboost",
+        "english": "How much more a bot wants an intruder that a crewmate is fighting. 1 is off and 2 is the highest"
+      },
+      {
+        "key": "GUI.tooltips.combattweaks.holdfireforallies.focusfire",
+        "english": "Bots prefer an intruder aboard that a crewmate is already fighting. It only sorts targets inside the sub"
+      },
+      {
+        "key": "GUI.tooltips.combattweaks.holdfireforallies.humanaim",
+        "english": "Bots aim and react by their weapons skill. At 50 skill or more they shoot like vanilla"
+      },
+      {
+        "key": "GUI.tooltips.combattweaks.holdfireforallies.minaimaccuracy",
+        "english": "Aim steadiness of a bot with 0 weapons skill, as a share of vanilla. Full accuracy at 50 skill"
+      },
+      {
+        "key": "GUI.tooltips.combattweaks.holdfireforallies.minaimspeed",
+        "english": "Aim and reaction speed of a bot with 0 weapons skill, as a share of vanilla. Full speed at 50 skill"
+      }
+    ],
+    "crew_radio": [
+      {
+        "key": "GUI.tooltips.crewradio.cellreportsenabled",
+        "english": "Say when no spare battery cell aboard has charge left. The battery call itself only watches the sub's batteries"
+      },
+      {
+        "key": "GUI.tooltips.crewradio.floodreportsenabled",
+        "english": "Call out a real flood. Turn this off to stop KAIO's flood calls. Vanilla crew still report hull breaches"
+      }
+    ],
+    "mining_crew": [
+      {
+        "key": "GUI.tooltips.miningcrew",
+        "english": "Followers with a fueled plasma cutter help you dig ore. They stay on your Follow order and come back with you"
+      },
+      {
+        "key": "GUI.tooltips.miningcrew.collectore",
+        "english": "Bots pick up the ore they cut loose"
+      },
+      {
+        "key": "GUI.tooltips.miningcrew.leash",
+        "english": "Swim farther than this from your last cut and the bots follow you again"
+      },
+      {
+        "key": "GUI.tooltips.miningcrew.maxminers",
+        "english": "How many followers may dig at once. 0 lets every follower with a cutter dig"
+      },
+      {
+        "key": "GUI.tooltips.miningcrew.minoxygen",
+        "english": "A bot stops digging and follows you back when its air drops under this percent"
+      },
+      {
+        "key": "GUI.tooltips.miningcrew.searchradius",
+        "english": "How far from the dig a follower can be and still join"
+      },
+      {
+        "key": "GUI.tooltips.miningcrew.sessionseconds",
+        "english": "How long bots keep digging after your last cut"
+      },
+      {
+        "key": "GUI.tooltips.miningcrew.trigger",
+        "english": "Start when you cut ore with a plasma cutter, or as soon as you are near ore"
+      },
+      {
+        "key": "GUI.tooltips.miningcrew.unloadaboard",
+        "english": "Back aboard, bots put their ore in a crate or ore box on your sub. Turrets, loaders and the deconstructor are never used"
+      }
+    ],
+    "ore_run": [
+      {
+        "key": "GUI.tooltips.orerun",
+        "english": "Ore Run, KAIO's own mining order: the bots you send swim out, bring ore and plants aboard, and put borrowed gear back"
+      },
+      {
+        "key": "GUI.tooltips.orerun.airreserve",
+        "english": "Tank air, in percent, a diver keeps for the swim back"
+      },
+      {
+        "key": "GUI.tooltips.orerun.collectplants",
+        "english": "Divers also pick plants by hand"
+      },
+      {
+        "key": "GUI.tooltips.orerun.dropoff",
+        "english": "Where divers put what they bring back: storage, or your sub's deconstructor"
+      },
+      {
+        "key": "GUI.tooltips.orerun.fetchgear",
+        "english": "Divers borrow a cutter and a scooter from your sub and put them back where they found them"
+      },
+      {
+        "key": "GUI.tooltips.orerun.maxdivers",
+        "english": "How many bots on Ore Run may be outside at once. The rest wait aboard"
+      },
+      {
+        "key": "GUI.tooltips.orerun.maxtripminutes",
+        "english": "The longest a diver stays outside on one trip, in minutes"
+      },
+      {
+        "key": "GUI.tooltips.orerun.range",
+        "english": "How far from the airlock divers go for ore and plants, in metres"
+      },
+      {
+        "key": "GUI.tooltips.orerun.returnhealth",
+        "english": "A diver comes back in below this health, in percent"
+      },
+      {
+        "key": "GUI.tooltips.orerun.threatradius",
+        "english": "A monster this close, in metres, calls a diver back in. Scaled by each bot's mood"
+      },
+      {
+        "key": "kaio.orerun.compat.notice",
+        "english": "Crew Mining - AI Mining Order is enabled, so KAIO's Ore Run order is switched off. Use his Mine Nearby order, or turn his mod off to get Ore Run back."
+      },
+      {
+        "key": "kaio.orerun.compat.settings",
+        "english": "Switched off while Crew Mining - AI Mining Order is enabled."
+      },
+      {
+        "key": "kaio.orerun.defend",
+        "english": "It's on me! Fighting it off!"
+      },
+      {
+        "key": "kaio.orerun.defend.clear",
+        "english": "Got it off me. Heading back in."
+      },
+      {
+        "key": "kaio.orerun.done",
+        "english": "That's the load. Gear's back where I found it."
+      },
+      {
+        "key": "kaio.orerun.done.near",
+        "english": "That's the load. Couldn't get all the gear back to its spot."
+      },
+      {
+        "key": "kaio.orerun.full",
+        "english": "Pockets are full. Bringing it in."
+      },
+      {
+        "key": "kaio.orerun.leftover",
+        "english": "No room for the last [count], so I'm still carrying them."
+      },
+      {
+        "key": "kaio.orerun.load",
+        "english": "That's a good load. Bringing it in."
+      },
+      {
+        "key": "kaio.orerun.missionore",
+        "english": "Got some of the mission ore."
+      },
+      {
+        "key": "kaio.orerun.noore",
+        "english": "That's all I can reach from here."
+      },
+      {
+        "key": "kaio.orerun.order.comein",
+        "english": "Coming back in first, then I'll get on it."
+      },
+      {
+        "key": "kaio.orerun.out",
+        "english": "Going out through the airlock."
+      },
+      {
+        "key": "kaio.orerun.recall.air",
+        "english": "Air's getting low. Coming back to swap tanks."
+      },
+      {
+        "key": "kaio.orerun.recall.boat",
+        "english": "Trouble aboard? I'm coming back in."
+      },
+      {
+        "key": "kaio.orerun.recall.depth",
+        "english": "The suit can't take this depth. Heading back!"
+      },
+      {
+        "key": "kaio.orerun.recall.down",
+        "english": "[name] is down outside, [side] of the sub! Everyone back in!"
+      },
+      {
+        "key": "kaio.orerun.recall.exit",
+        "english": "I'm still outside. Don't leave the level yet!"
+      },
+      {
+        "key": "kaio.orerun.recall.far",
+        "english": "I've drifted too far from the sub. Coming back."
+      },
+      {
+        "key": "kaio.orerun.recall.hit",
+        "english": "I'm hit! Coming back in!"
+      },
+      {
+        "key": "kaio.orerun.recall.hurt",
+        "english": "I'm hurt. Coming back in."
+      },
+      {
+        "key": "kaio.orerun.recall.moving",
+        "english": "I'm still outside. Hold the sub still!"
+      },
+      {
+        "key": "kaio.orerun.recall.threat",
+        "english": "Contact out here! Heading back in."
+      },
+      {
+        "key": "kaio.orerun.recall.time",
+        "english": "Been out long enough. Coming back."
+      },
+      {
+        "key": "kaio.orerun.refuse.crewmining",
+        "english": "Crew Mining is handling mining on this sub, so I'll leave it to that."
+      },
+      {
+        "key": "kaio.orerun.refuse.docked",
+        "english": "We're docked. I'll go once we're in open water."
+      },
+      {
+        "key": "kaio.orerun.refuse.exit",
+        "english": "We're about to leave the level. No dive now."
+      },
+      {
+        "key": "kaio.orerun.refuse.hurt",
+        "english": "I'm too banged up to dive right now."
+      },
+      {
+        "key": "kaio.orerun.refuse.moving",
+        "english": "Stop the sub and I'll head out."
+      },
+      {
+        "key": "kaio.orerun.refuse.nocutter",
+        "english": "That ore needs a cutter, and I can't find one with fuel in it."
+      },
+      {
+        "key": "kaio.orerun.refuse.noexit",
+        "english": "There's no airlock I can use to get out safely."
+      },
+      {
+        "key": "kaio.orerun.refuse.noore",
+        "english": "I don't see any ore or plants I can reach within [range] m."
+      },
+      {
+        "key": "kaio.orerun.refuse.nosuit",
+        "english": "None of our suits can take the pressure at that ore."
+      },
+      {
+        "key": "kaio.orerun.refuse.off",
+        "english": "Ore runs are switched off in the KAIO settings."
+      },
+      {
+        "key": "kaio.orerun.refuse.outsidegear",
+        "english": "I need a proper suit and enough air before I mine out here."
+      },
+      {
+        "key": "kaio.orerun.refuse.pockets",
+        "english": "My pockets are full. Clear some room first."
+      },
+      {
+        "key": "kaio.orerun.resume",
+        "english": "Sub's stopped. Heading back out."
+      },
+      {
+        "key": "kaio.orerun.start",
+        "english": "On it. Suiting up for an ore run."
+      },
+      {
+        "key": "kaio.orerun.start.keep",
+        "english": "Heading out. I'll keep bringing ore in until you call me back."
+      },
+      {
+        "key": "kaio.orerun.start.mission",
+        "english": "Going for the mission ore first."
+      },
+      {
+        "key": "kaio.orerun.start.outside",
+        "english": "On it. I'll mine around here and bring it back in."
+      },
+      {
+        "key": "kaio.orerun.stuck",
+        "english": "I can't find a way back in. I'm [dist] m off the [side] side."
+      },
+      {
+        "key": "kaio.orerun.stuck.inside",
+        "english": "The inner door won't open. I'm holding in the airlock until it does."
+      },
+      {
+        "key": "kaio.orerun.unload",
+        "english": "Back aboard. Dropped [count] off in the [container]."
+      },
+      {
+        "key": "kaio.orerun.unload.decon",
+        "english": "Back aboard. [count] went into the deconstructor."
+      },
+      {
+        "key": "kaio.orerun.wait.scare",
+        "english": "Give me a minute before I go back out."
+      },
+      {
+        "key": "kaio.orerun.wait.slot",
+        "english": "We already have [count] out there. I'll go when one's back."
+      },
+      {
+        "key": "kaio.orerun.wait.threat",
+        "english": "Something's prowling out there. I'll wait aboard until it's clear."
+      },
+      {
+        "key": "orderdialog.dismissed.kaio_orerun",
+        "english": "[name], that's enough ore for now. Come back in."
+      },
+      {
+        "key": "orderdialog.kaio_orerun",
+        "english": "[name], go out and bring in some ore."
+      },
+      {
+        "key": "orderdialog.kaio_orerun.keepgoing",
+        "english": "[name], keep bringing ore in until I call you back."
+      },
+      {
+        "key": "orderdialog.kaio_orerun.onetrip",
+        "english": "[name], grab a load of ore and come back in."
+      },
+      {
+        "key": "orderdialogself.kaio_orerun",
+        "english": "I'll go get some ore."
+      },
+      {
+        "key": "orderdialogself.kaio_orerun.keepgoing",
+        "english": "I'll keep bringing ore in for a while."
+      },
+      {
+        "key": "orderdialogself.kaio_orerun.onetrip",
+        "english": "I'll grab one load of ore and come back in."
+      },
+      {
+        "key": "ordername.kaio_orerun",
+        "english": "Ore Run"
+      },
+      {
+        "key": "ordernamecontextual.kaio_orerun",
+        "english": "Go on an ore run"
+      },
+      {
+        "key": "orderoptions.kaio_orerun",
+        "english": "One trip,Keep going"
+      }
+    ],
+    "prosthetic": [
+      {
+        "key": "GUI.tooltips.prosthfit",
+        "english": "A doctor bot asks in chat which prosthetic to fit when a crewmate or you lose an arm or a leg, then fetches the one you pick from its pockets or your sub's storage and fits it once the patient is stable"
+      },
+      {
+        "key": "kaio.prosthfit.ask.crew",
+        "english": "[patient]'s [limb] is gone. Which prosthetic should I fit, captain? ([choices] or pn = none)"
+      },
+      {
+        "key": "kaio.prosthfit.ask.self",
+        "english": "[patient], your [limb] is gone. Which prosthetic should I fit? ([choices] or pn = none)"
+      },
+      {
+        "key": "kaio.prosthfit.done",
+        "english": "[patient]'s new [item] is on."
+      },
+      {
+        "key": "kaio.prosthfit.fail.gone",
+        "english": "Someone took the [item]. I'll ask again later."
+      },
+      {
+        "key": "kaio.prosthfit.fail.reach",
+        "english": "I couldn't get the [item] to [patient]. I'll ask again later."
+      },
+      {
+        "key": "kaio.prosthfit.fail.refused",
+        "english": "The [item] won't go on [patient]'s [limb] right now."
+      },
+      {
+        "key": "kaio.prosthfit.limb.leftarm",
+        "english": "left arm"
+      },
+      {
+        "key": "kaio.prosthfit.limb.leftleg",
+        "english": "left leg"
+      },
+      {
+        "key": "kaio.prosthfit.limb.rightarm",
+        "english": "right arm"
+      },
+      {
+        "key": "kaio.prosthfit.limb.rightleg",
+        "english": "right leg"
+      },
+      {
+        "key": "kaio.prosthfit.noneaboard",
+        "english": "[patient]'s [limb] is gone, and we have no prosthetic aboard that fits."
+      },
+      {
+        "key": "kaio.prosthfit.noneaboard.prep",
+        "english": "[patient]'s [limb] is gone. The stump needs surgery before a prosthetic will go on."
+      },
+      {
+        "key": "kaio.prosthfit.option",
+        "english": "[number] = [item] ([place])"
+      },
+      {
+        "key": "kaio.prosthfit.place.floor",
+        "english": "on the floor"
+      },
+      {
+        "key": "kaio.prosthfit.place.pockets",
+        "english": "my pockets"
+      },
+      {
+        "key": "kaio.prosthfit.reply.busy",
+        "english": "I can't do that right now. I'll ask again later."
+      },
+      {
+        "key": "kaio.prosthfit.reply.gone",
+        "english": "The [item] isn't there anymore. I'll ask again in a bit."
+      },
+      {
+        "key": "kaio.prosthfit.reply.none",
+        "english": "Alright, no prosthetic for [patient]."
+      },
+      {
+        "key": "kaio.prosthfit.reply.ok",
+        "english": "Got it. I'll fit the [item] on [patient]."
+      }
+    ],
+    "kaio_misc": [
+      {
+        "key": "kaio.ammospot.full",
+        "english": "The ammo spots are full. I'm putting the ammo somewhere else for now."
+      },
+      {
+        "key": "kaio.crewmining.notice.dontshow",
+        "english": "Don't show again"
+      },
+      {
+        "key": "kaio.crewmining.notice.ok",
+        "english": "OK"
+      },
+      {
+        "key": "kaio.crewmining.notice.text",
+        "english": "We can see you have \"[mod]\" enabled. You can keep using it, but we recommend turning it off and using KAIO's own Ore Run order instead, since it is made for KAIO.\n\nWhile \"[mod]\" is on, KAIO's Ore Run order stays switched off. Turn it off in the Mods menu, and Ore Run is back from the next round."
+      },
+      {
+        "key": "kaio.crewmining.notice.title",
+        "english": "Another mining mod is enabled"
+      },
+      {
+        "key": "kaio.settingsreset.text",
+        "english": "Version 3.4.0 has put every Kubek's Advanced AI setting on the recommended value, so everyone starts from the same tuned defaults.\\n\\nYour per-bot choices (auto, mood, loadout and turret post) are kept.\\n\\nYou can change any setting back in the pause menu under Kubek's Advanced AI."
+      },
+      {
+        "key": "kaio.settingsreset.title",
+        "english": "Kubek's Advanced AI settings updated"
+      }
+    ],
+    "guide": [
+      {
+        "key": "kaio.guide.auto.text",
+        "english": "A bot on Auto finds work by itself whenever it has no order from you. It will:\\n\\n- fix leaks and put out fires\\n- drag hurt crewmates to safety and treat them\\n- repair broken machines and junction boxes\\n- run to a loaded turret when a monster comes close\\n- swap empty oxygen tanks and keep the reactor fueled\\n\\nThe worst problems come first: rescues, fires, floods and critical machines. Auto is on for every bot when you start."
+      },
+      {
+        "key": "kaio.guide.auto.title",
+        "english": "Bots find work on their own"
+      },
+      {
+        "key": "kaio.guide.back",
+        "english": "Back"
+      },
+      {
+        "key": "kaio.guide.button",
+        "english": "Guide"
+      },
+      {
+        "key": "kaio.guide.button.tip",
+        "english": "Opens the new-player guide again: what KAIO does, your orders, fights, the Crew page, mining, and the settings worth a look."
+      },
+      {
+        "key": "kaio.guide.close",
+        "english": "Close"
+      },
+      {
+        "key": "kaio.guide.crew.text",
+        "english": "Open the KAIO settings and pick the Crew page. Each bot has its own row:\\n\\n- Mood, from Coward to Insane. A braver bot fights on longer before it backs off.\\n- Auto, on or off.\\n- Loadout: the weapons it carries.\\n- Turret post: how much it sticks to the guns.\\n- Fights: Normal, or Defend only for a bot that stays out of fights and only hits back when attacked.\\n\\nThese choices are saved for each person in your campaign. The presets never change them."
+      },
+      {
+        "key": "kaio.guide.crew.title",
+        "english": "Your crew, one by one"
+      },
+      {
+        "key": "kaio.guide.done",
+        "english": "Done"
+      },
+      {
+        "key": "kaio.guide.dontshow",
+        "english": "Don't show again"
+      },
+      {
+        "key": "kaio.guide.fights.text",
+        "english": "When a monster comes close, free bots run to loaded turrets. Security goes first, then the captain, then the rest.\\n\\nBots don't shoot through your crew. With a crewmate or pet in the line of fire, a bot holds fire and steps to a clear spot. Cuffed prisoners are safe too.\\n\\nA badly hurt bot backs off from a fight it started on its own and calls for a medic. Bots stay aboard. They only go outside to fight on your Fight Intruders order, or with you."
+      },
+      {
+        "key": "kaio.guide.fights.title",
+        "english": "In a fight"
+      },
+      {
+        "key": "kaio.guide.help.text",
+        "english": "KAIO writes a log called kubek-ai.log. You'll find it in the KAIO mod folder, or in the ModConfigs folder in your Barotrauma save folder.\\n\\nCome to our Discord at discord.gg/RhUZ3SQc6D, tell us what happened and attach the log.\\n\\nOther mods that also control the crew AI can get in KAIO's way. If bots act odd, turn those mods off and try again. The Log and other mods page can warn you about them.\\n\\nYou can open this guide again any time with the Guide button in the KAIO settings."
+      },
+      {
+        "key": "kaio.guide.help.title",
+        "english": "If something goes wrong"
+      },
+      {
+        "key": "kaio.guide.leave.text",
+        "english": "Everything else is already tuned. The Recommended values are the ones we play and test with, so you can leave them as they are.\\n\\nAdvanced settings at the top of the menu shows the fine-tuning numbers, like timers and limits. Most players never need them.\\n\\nIf you changed a lot and the crew act strange, press the Recommended preset on the General page. It puts every crew setting back, and each bot's own choices stay."
+      },
+      {
+        "key": "kaio.guide.leave.title",
+        "english": "Settings you can leave alone"
+      },
+      {
+        "key": "kaio.guide.look.text",
+        "english": "The crew list shows a small line under each bot's name: Auto or Auto off, the bot's mood when it isn't Normal, and what it's doing right now.\\n\\nListen to the radio. Bots call out fires, floods, low air, boarders and creatures close by. They also tell you when they need something, like a medic or more ammo.\\n\\nWhen you dock, a crewmate tells you which ammo is running low and whether the outpost sells it."
+      },
+      {
+        "key": "kaio.guide.look.title",
+        "english": "Watch and listen"
+      },
+      {
+        "key": "kaio.guide.mining.text",
+        "english": "There are two ways to mine with your crew.\\n\\nFollow: give bots the Follow order and start cutting ore yourself. Followers with a fueled plasma cutter swim to their own rocks and bring the ore aboard.\\n\\nOre Run: open Mining on the command wheel and pick Ore Run. The bot suits up, swims out, cuts ore and picks plants, then brings it all aboard and puts borrowed gear back. Pick One trip, or Keep going until you call it back.\\n\\nA bot that is already outside can take Ore Run too. It mines from where it is and comes home through the nearest hatch.\\n\\nBoth head home when it gets dangerous."
+      },
+      {
+        "key": "kaio.guide.mining.title",
+        "english": "Mining"
+      },
+      {
+        "key": "kaio.guide.next",
+        "english": "Next"
+      },
+      {
+        "key": "kaio.guide.orders.text",
+        "english": "Your orders always come first. KAIO never changes or cancels an order you give. A bot with an order does that order, and once you dismiss it, it goes back to finding work on its own.\\n\\nOn the command wheel, the Kubek's Advanced AI button has Enable auto and Disable auto, for one bot or the whole crew. A bot with Auto off works like a normal game bot.\\n\\nKAIO adds orders of its own too. Ore Run, under Mining on the wheel, sends a bot out for ore. The Mining page tells you more.\\n\\nRight-click a cabinet or rack and pick Store ammo here. Bots stow ammo there and take it from there first. You can mark several, and they stay saved with the sub. Stop storing ammo here takes the mark off."
+      },
+      {
+        "key": "kaio.guide.orders.title",
+        "english": "Your orders come first"
+      },
+      {
+        "key": "kaio.guide.pageof",
+        "english": "[page] of [count]"
+      },
+      {
+        "key": "kaio.guide.welcome.text",
+        "english": "Kubek's Advanced AI (KAIO) makes your bots act more like real crewmates. They spot trouble, pick the right job, and look out for each other.\\n\\nThis guide shows what changes, what to watch for, and which settings matter. It takes a couple of minutes. Press Next to read on.\\n\\nYou don't have to set anything up. KAIO starts on the Recommended settings and works right away."
+      },
+      {
+        "key": "kaio.guide.welcome.title",
+        "english": "Welcome to KAIO"
+      },
+      {
+        "key": "kaio.guide.worth.text",
+        "english": "Open the pause menu and press Kubek's Advanced AI. These are the settings most players change:\\n\\n- General: the presets, and CPU use if the game lags.\\n- Weapons and turrets: Most auto gunners, how many bots run to the turrets in a fight.\\n- Crew: each bot's mood, Auto, loadout, turret post and fights.\\n- Radio: Crew talk, for more or less chatter.\\n- Shopping: a list of things your sub should always have. A crewmate buys what's missing when you dock (singleplayer campaign, off until you turn it on).\\n- Mining: Ore Run and the mining crew.\\n\\nHover over any setting to see what it does."
+      },
+      {
+        "key": "kaio.guide.worth.title",
+        "english": "Settings worth a look"
+      }
+    ],
+    "host_csharp": [
+      {
+        "key": "kaio.hostwarn.text",
+        "english": "The host's server is not running this mod.\\n\\nHosting from the game:\\n1. Enable Lua For Barotrauma and this mod (listed as Kubek's AI Overhaul) near the top of the mod list.\\n2. Open Settings, press \"Mod Gameplay Settings\", and set \"Are C# Mods Allowed\" to \"Enabled\".\\n3. Close the game fully and start it again.\\n4. Accept the custom code warning and the C# question, then host again.\\n\\nDedicated server (nobody can answer the C# question there):\\n1. List Lua For Barotrauma, then this mod, in the server's config_player.xml.\\n2. In the server's game folder, set CsRunPolicy to Enabled in Data/Mods/LuaCsForBarotrauma/SettingsData.xml. You can copy that file from a game where C# mods are allowed.\\n3. Restart the server. Its console should say \"Native list writes are available\"."
+      },
+      {
+        "key": "kaio.hostwarn.title",
+        "english": "Kubek's Advanced AI is not on the server"
+      },
+      {
+        "key": "kaio.needcsharp.text",
+        "english": "Kubek's Advanced AI is off because C# mods are not running.\\n\\nTo turn it on:\\n1. Open Settings and press \"Mod Gameplay Settings\".\\n2. Under General, set \"Are C# Mods Allowed\" to \"Enabled\".\\n3. Close the game fully and start it again.\\n4. If the game shows the custom code warning, press \"I understand the risks, enable the mods\".\\n5. If the game asks about mods with C# code, press \"Enable C# for this session\".\\n\\nIn multiplayer, the host and every player who wants KAIO's menu need these steps.\\n\\nIf C# mods are already enabled, KAIO's C# failed to load. The console (F3) says why. Please send it to our Discord: discord.gg/RhUZ3SQc6D"
+      },
+      {
+        "key": "kaio.needcsharp.title",
+        "english": "Kubek's Advanced AI needs C#"
+      }
+    ],
+    "orders": [
+      {
+        "key": "ordercategorydescription.40",
+        "english": "KAIO's Ore Run: divers go out and bring ore and plants back aboard."
+      },
+      {
+        "key": "ordercategorytitle.40",
+        "english": "Mining"
+      },
+      {
+        "key": "orderdialog.kaio_ammospot",
+        "english": "Keep the ammo in here from now on."
+      },
+      {
+        "key": "orderdialog.kaio_noammospot",
+        "english": "Stop putting ammo in here."
+      },
+      {
+        "key": "ordername.kaio_ammospot",
+        "english": "Store ammo here"
+      },
+      {
+        "key": "ordername.kaio_noammospot",
+        "english": "Stop storing ammo here"
+      }
+    ]
+  },
+  "missing_count": 158,
+  "covered_pairs": [
+    {
+      "key": "GUI.config.badmultiplayerpermissions",
+      "english": "Insufficient permissions to edit settings! The server must grant you the \"[setting]\" permission.",
+      "chinese": "权限不足，无法编辑设置！服务器必须授予你「[setting]」权限。"
+    },
+    {
+      "key": "GUI.config.optionstitle",
+      "english": "Options",
+      "chinese": "选项"
+    },
+    {
+      "key": "GUI.config.resetdefaults",
+      "english": "Reset",
+      "chinese": "重置"
+    },
+    {
+      "key": "GUI.config.sectiontitle",
+      "english": "Section",
+      "chinese": "分区"
+    },
+    {
+      "key": "GUI.tooltips.autocontrol",
+      "english": "On by default. Turn it off and the crew skip KAIO's extra jobs; the game's own AI still fixes leaks and fights fires. While it is on, the Auto orders on the command wheel turn one bot or the whole crew off",
+      "chinese": "在命令轮盘里添加「自动控制」分类，包含禁用自动和启用自动"
+    },
+    {
+      "key": "GUI.tooltips.autotask",
+      "english": "How auto bots pick their work. Saving a life comes before leaks, fires, the reactor and ordinary repairs. An order you give, including Follow, is never replaced",
+      "chinese": "自动模式会自行分配最紧急的工作。救命排在漏水、火灾、反应堆和普通修理之前。每个职业先做自己的活，该专精不在场时由其他 bot 顶上。你下达的命令（包括跟随）永远不会被替换"
+    },
+    {
+      "key": "GUI.tooltips.autotask.emergencyboost",
+      "english": "Priority multiplier for leaks, fires, and rescue while danger is active",
+      "chinese": "危险状态激活时，漏水、火灾和救援的优先级倍数"
+    },
+    {
+      "key": "GUI.tooltips.autotask.idleduringdangerpercent",
+      "english": "How much priority routine idle work keeps while the submarine is in danger",
+      "chinese": "潜艇处于危险中时，日常空闲工作保留多少优先级"
+    },
+    {
+      "key": "GUI.tooltips.autotask.maxonsameemergency",
+      "english": "Extra bots stand down once this many crewmates are already on the same emergency",
+      "chinese": "同一处紧急情况已经有这么多船员在处理时，多余的 bot 会退下"
+    },
+    {
+      "key": "GUI.tooltips.autotask.stickseconds",
+      "english": "How long a bot keeps its current emergency before a smaller job can pull it away",
+      "chinese": "bot 会守住当前的紧急情况多久，之后才会被更小的工作拉走"
+    },
+    {
+      "key": "GUI.tooltips.autotask.supplycheckseconds",
+      "english": "How often docked bots check for a missing oxygen tank or welding fuel",
+      "chinese": "停靠中的 bot 多久检查一次缺失的氧气瓶或焊接燃料"
+    },
+    {
+      "key": "GUI.tooltips.cleaningadditions",
+      "english": "Better Deconstruct Items and Clean Up Items orders: empty ammo boxes and empty bought crates are scrapped, and only the ship's deconstructor is used",
+      "chinese": "对「分解物品」和「清理物品」命令的一些改进"
+    },
+    {
+      "key": "GUI.tooltips.cleaningadditions.deconstructinbulk",
+      "english": "A bot taking an item to the deconstructor also picks up other marked items from the same stack or container",
+      "chinese": "收集要分解的物品时，AI 还会在同一堆叠或容器里寻找其他标记为分解的物品，并把它们放进自己的背包"
+    },
+    {
+      "key": "GUI.tooltips.cleaningadditions.deconstructinbulk.maxcheck",
+      "english": "How many extra items one trip looks at. A lower number is lighter on the game",
+      "chinese": "设置额外检查的物品数量上限（数值调低一些有助于缓解卡顿）"
+    },
+    {
+      "key": "GUI.tooltips.cleaningadditions.onlyuseshipdeconstructor",
+      "english": "Use only your submarine's deconstructor, never one on an outpost. This keeps bots out of hostile outposts",
+      "chinese": "如果船上装有解构仪，AI 在任何情况下都只能用它。防止它们跑进敌对前哨站去分解，或者干出其他离谱的事"
+    },
+    {
+      "key": "GUI.tooltips.cleaningadditions.purchaseditemcrates",
+      "english": "Bought crates are marked for scrapping only once they are empty. Your cargo stays safe",
+      "chinese": "为从商人那里收到的所有新板条箱自动添加一条命令"
+    },
+    {
+      "key": "GUI.tooltips.cleaningadditions.purchaseditemcrates.autoorder",
+      "english": "Deconstruct a bought crate only once it is empty, or leave it alone",
+      "chinese": "选择分解新板条箱，或者忽略它们以免被自动清理"
+    },
+    {
+      "key": "GUI.tooltips.combattweaks",
+      "english": "How the crew fight: friendly fire, cuffed people, arrests, and turret spin-up",
+      "chinese": "对玩家船员战斗 AI 的各种调整"
+    },
+    {
+      "key": "GUI.tooltips.combattweaks.arresthumansinplayersub",
+      "english": "Bots with a stun weapon and handcuffs arrest hostile humans in your sub. Bots with cuffs also cuff downed humans anywhere, and a charged stun weapon is used first up close",
+      "chinese": "设置为「对抗入侵者」的 AI 会优先逮捕玩家潜艇里的敌对人类，前提是它们带有眩晕武器和手铐"
+    },
+    {
+      "key": "GUI.tooltips.combattweaks.arresthumansinplayersub.minhealth",
+      "english": "The bot's own health must be at least this before they stun or cuff someone",
+      "chinese": "如果 AI 的生命值低于这个百分比，就会切回普通的攻击性战斗"
+    },
+    {
+      "key": "GUI.tooltips.combattweaks.arresthumansinplayersub.onlypreviouslycuffed",
+      "english": "Only arrest people who were cuffed before, such as escaped prisoners",
+      "chinese": "AI 是否只给之前已经被铐过的人（比如囚犯）戴手铐"
+    },
+    {
+      "key": "GUI.tooltips.combattweaks.prespinturrets",
+      "english": "A bot spins a turret such as a chaingun up before the shot, so it fires sooner",
+      "chinese": "允许 AI 在战斗开始前预先转动炮塔（比如连射炮），让它们开火快得多"
+    },
+    {
+      "key": "GUI.tooltips.combattweaks.prespinturrets.reducenoise",
+      "english": "The spin-up sound is almost muted while a bot is spinning a turret up. This only changes the sound on your own computer",
+      "chinese": "客户端侧：降低炮塔预转的音量，直到几乎静音（仅在 AI 预转时生效）"
+    },
+    {
+      "key": "GUI.tooltips.combattweaks.preventattackinghandcuffed",
+      "english": "Bots and their turrets leave anyone in handcuffs alone, so a prisoner stays alive for the ransom",
+      "chinese": "就船上的武器而言，AI 不再攻击戴手铐的人。有助于拿到赎金"
+    },
+    {
+      "key": "GUI.tooltips.config.resetdefaults",
+      "english": "Reset all KAIO settings to their current defaults and save them.",
+      "chinese": "把 Kubek 的 AI 大修的所有设置重置为当前的默认值并保存。"
+    },
+    {
+      "key": "GUI.tooltips.conflictguard",
+      "english": "Warns in the console and the log when another AI mod is also steering the bots",
+      "chinese": "如果同时启用了另一个 Smarter Bot AI 包，会在控制台发出警告，并提示是否存在 More Orders"
+    },
+    {
+      "key": "GUI.tooltips.conflictguard.warnonconflictingai",
+      "english": "Write a warning when another crew AI mod is on at the same time. The other mod stays on",
+      "chinese": "当 Smarter Bot AI 或 Patched2K 同时启用时打印一条警告"
+    },
+    {
+      "key": "GUI.tooltips.crewkit",
+      "english": "Idle bots fetch a wrench, a screwdriver and a spare oxygen tank, plus welding tools or medicine for their job",
+      "chinese": "空闲的 bot 会去拿扳手和螺丝刀、对应职业的焊接工具或绷带，以及手上那把枪的弹匣"
+    },
+    {
+      "key": "GUI.tooltips.crewkit.giveeveryonebasics",
+      "english": "Every crew bot tries to keep a wrench, a screwdriver, and a spare oxygen tank. The tank count is under Oxygen and fuel on the Tanks and batteries page",
+      "chinese": "每个船员 bot 都会尽量随身带着一把扳手和一把螺丝刀"
+    },
+    {
+      "key": "GUI.tooltips.crewkit.givemedicalsupplies",
+      "english": "Doctors keep the medicines listed below in their own inventory. With Neurotrauma: they also keep the Neurotrauma medicines listed below",
+      "chinese": "医生空闲时会去拿绷带和生理盐水"
+    },
+    {
+      "key": "GUI.tooltips.crewkit.giveweldingtools",
+      "english": "Mechanics, engineers, and assistants also fetch a welding tool",
+      "chinese": "机修工、工程师和助手还会去拿一套焊接工具"
+    },
+    {
+      "key": "GUI.tooltips.crewkit.timebetween",
+      "english": "Seconds between tool checks",
+      "chinese": "空闲 bot 多久检查一次自己的工具和弹药"
+    },
+    {
+      "key": "GUI.tooltips.crewmemory",
+      "english": "Bots who nearly suffocate stay cautious about suits. Bots hurt while alone become less likely to start a fight without backup",
+      "chinese": "差点窒息的 bot 会对潜水服格外小心。独自受伤的 bot 在没有队友时更不愿意主动开打"
+    },
+    {
+      "key": "GUI.tooltips.crewmemory.backupdistance",
+      "english": "Allies farther than this are treated as not nearby",
+      "chinese": "超过这个距离的队友会被视为不在附近"
+    },
+    {
+      "key": "GUI.tooltips.crewmemory.cautiouswaterpercentage",
+      "english": "Remembered bots look for a diving suit once water reaches this percent",
+      "chinese": "有这类记忆的 bot 在水位达到这个百分比时会去找潜水服"
+    },
+    {
+      "key": "GUI.tooltips.crewmemory.injurymark",
+      "english": "Health at or below this value while no ally is nearby is remembered as fighting alone",
+      "chinese": "附近没有队友时生命值等于或低于此值，会被记为独自作战"
+    },
+    {
+      "key": "GUI.tooltips.crewmemory.oxygenmark",
+      "english": "Oxygen at or below this value is remembered as a close call",
+      "chinese": "氧气等于或低于此值会被记为一次险情"
+    },
+    {
+      "key": "GUI.tooltips.crewradio",
+      "english": "The master switch for KAIO's radio reports: fires, threats, low supplies and floods. The game's own crew calls stay",
+      "chinese": "bot 会就漏水、火灾、低氧、敌对目标、修理完成和补给缺失各报告一次"
+    },
+    {
+      "key": "GUI.tooltips.crewstatus",
+      "english": "A short status line under each name in the top-left crew list. The portraits stay",
+      "chinese": "在暂停菜单里加一个「船员状态」按钮，列出每个 bot 在做什么、自动是否开启，以及它们的状态"
+    },
+    {
+      "key": "GUI.tooltips.crewstaysinsub",
+      "english": "Crew spawn inside your submarine instead of the outpost. Takes effect next round",
+      "chinese": "在任何前哨站停靠时，bot（以及你自己）会在潜艇内生成"
+    },
+    {
+      "key": "GUI.tooltips.criticalsystems",
+      "english": "A broken pump, junction box, oxygen generator or reactor pulls bots off ordinary work to fix it",
+      "chinese": "损坏的泵、氧气发生器、反应堆和接线盒会获得更高的修理优先级。空闲的 bot 会离开进水的压载舱"
+    },
+    {
+      "key": "GUI.tooltips.criticalsystems.criticalcondition",
+      "english": "A machine under this condition pulls bots off ordinary work",
+      "chinese": "耐久度高于此值的设备不会被提升优先级"
+    },
+    {
+      "key": "GUI.tooltips.criticalsystems.prioritymultiplier",
+      "english": "How much extra priority critical devices receive while damaged",
+      "chinese": "关键设备损坏时能获得多少额外优先级"
+    },
+    {
+      "key": "GUI.tooltips.equipitems",
+      "english": "Armor, diving suits, and masks",
+      "chinese": "与 bot AI 装备相关的设置"
+    },
+    {
+      "key": "GUI.tooltips.equipitems.reequiparmor",
+      "english": "The armor a bot wore is set aside for a diving suit, then put back on once the suit comes off, so nobody forgets a helmet",
+      "chinese": "AI 会时不时尝试装备背包里的任何护甲。比如这能解决 AI 用过潜水镜之后有时「忘记」把头盔戴回去的问题"
+    },
+    {
+      "key": "GUI.tooltips.equipitems.timebetween",
+      "english": "Seconds between armor and suit checks",
+      "chinese": "增加 AI 尝试装备护甲的间隔。越低越快，但其实完全没必要设得那么低"
+    },
+    {
+      "key": "GUI.tooltips.gearrecovery",
+      "english": "Idle bots pick up the tools and clothes they dropped and put them back on",
+      "chinese": "脱下潜水服之后，bot 会把护甲和其他衣服重新穿上"
+    },
+    {
+      "key": "GUI.tooltips.gearrecovery.timebetween",
+      "english": "Seconds between checks for dropped gear",
+      "chinese": "空闲 bot 多久检查一次要穿回去的衣服"
+    },
+    {
+      "key": "GUI.tooltips.ladderfix",
+      "english": "Bots stuck on a ladder get a fresh path. The checks use the Stuck bots settings",
+      "chinese": "如果 bot 卡在梯子上，它们会定期自己「脱离」梯子"
+    },
+    {
+      "key": "GUI.tooltips.medicrescuepass",
+      "english": "Medics start CPR on unconscious crew who are out of air, and skip minor injuries above the vitality cutoff. With Neurotrauma: cardiac arrest also starts CPR, and dangerous Neurotrauma injuries keep the medic",
+      "chinese": "医生会对缺氧的昏迷船员开始心肺复苏，并跳过活力阈值以上的轻伤"
+    },
+    {
+      "key": "GUI.tooltips.medicrescuepass.cprrange",
+      "english": "How close a medic must be before CPR starts",
+      "chinese": "医生必须靠多近才会开始心肺复苏"
+    },
+    {
+      "key": "GUI.tooltips.medicrescuepass.oxygenforcpr",
+      "english": "Patient oxygen at or below this value triggers CPR when they are unconscious. With Neurotrauma: cardiac arrest starts CPR at any oxygen",
+      "chinese": "病人昏迷时，氧气等于或低于此值就会触发心肺复苏"
+    },
+    {
+      "key": "GUI.tooltips.mutesingleplayerbotconversations",
+      "english": "Singleplayer only. Turns off the game's own idle small talk between bots, like the server option Disable bot conversations. Orders, reports and KAIO's radio lines are not affected",
+      "chinese": "客户端侧：与服务器上的「禁用 bot 对话」相同的设置（静音随机的 bot 对话），但适用于单人游戏"
+    },
+    {
+      "key": "GUI.tooltips.operatereactortweaks",
+      "english": "How bots on the Operate Reactor order handle fuel",
+      "chinese": "调整「操作反应堆」命令的一些行为"
+    },
+    {
+      "key": "GUI.tooltips.operatereactortweaks.behavior",
+      "english": "Mostly vanilla, refuel only while a bot is at the reactor controls, or keep the reactor fueled at all times",
+      "chinese": "更改真正操作反应堆时的行为，可以选择仅在检测到反应堆控制电路时才允许装填，或者一直允许"
+    },
+    {
+      "key": "GUI.tooltips.operatereactortweaks.minimumcondition",
+      "english": "Swap a fuel rod when its condition is under this",
+      "chinese": "燃料棒的耐久度降到多低会被视为用完"
+    },
+    {
+      "key": "GUI.tooltips.operatereactortweaks.numfuelrods",
+      "english": "How many fuel rods the reactor should hold",
+      "chinese": "反应堆应该有多少根燃料棒"
+    },
+    {
+      "key": "GUI.tooltips.pressuresuitrescue",
+      "english": "Lets bots keep walking to a diving suit through dangerous pressure, and prefer suits over masks in deep water",
+      "chinese": "让 bot 能顶着危险的水压一路走去拿潜水服，并且在深水中优先选潜水服而不是面罩"
+    },
+    {
+      "key": "GUI.tooltips.pressuresuitrescue.suitwaterpercentage",
+      "english": "Water percentage that makes bots look for a diving suit instead of a mask",
+      "chinese": "达到这个水位百分比时，bot 会去找潜水服而不是面罩"
+    },
+    {
+      "key": "GUI.tooltips.repairtriage",
+      "english": "A bot steps back from an ordinary repair when a crewmate nearby is clearly better at it",
+      "chinese": "自动修理的 bot 在附近另一名船员 bot 明显拥有更合适的修理技能时，会放弃非关键性的修理"
+    },
+    {
+      "key": "GUI.tooltips.repairtriage.criticalcondition",
+      "english": "A machine under this condition is a critical repair, so the specialist rule is skipped",
+      "chinese": "耐久度等于或低于此值的设备视为关键设备，不会因为专精因素而被降优先级"
+    },
+    {
+      "key": "GUI.tooltips.repairtriage.skillleadthreshold",
+      "english": "How many skill points better the other bot must be before this one steps back",
+      "chinese": "其他船员 bot 的技能点数要比这个 bot 高出多少，这个 bot 才会降低匹配修理目标的优先级"
+    },
+    {
+      "key": "GUI.tooltips.repairtriage.specialistpenaltypercent",
+      "english": "How much of the priority a bot keeps for a repair while a better specialist is free",
+      "chinese": "当有更合适的专精 bot 可用时，非专精 bot 保留多少优先级"
+    },
+    {
+      "key": "GUI.tooltips.replenishinventory",
+      "english": "Idle bots swap low tanks, fuel and battery cells in their own pockets",
+      "chinese": "AI 在空闲或等待时会补充一些空掉的可装填物品"
+    },
+    {
+      "key": "GUI.tooltips.replenishinventory.batterycells",
+      "english": "Swap battery cells in tools the bot carries",
+      "chinese": "让 AI 补充电池"
+    },
+    {
+      "key": "GUI.tooltips.replenishinventory.batterycells.minimumcondition",
+      "english": "Swap a cell in a tool the bot carries but is not holding when it is under this",
+      "chinese": "空闲或等待中的 AI 背包里（未装备）电池的最低耐久度，低于它才会替换"
+    },
+    {
+      "key": "GUI.tooltips.replenishinventory.batterycells.minimumequippedcondition",
+      "english": "Swap the cell in the tool the bot is holding when it is under this",
+      "chinese": "空闲或等待中的 AI 装备的电池的最低耐久度，低于它才会替换"
+    },
+    {
+      "key": "GUI.tooltips.replenishinventory.fillempty",
+      "english": "A gun without ammo or a welding tool without fuel gets a fresh one too",
+      "chinese": "允许 bot 判断哪些容器「空了」（没弹药的枪、没燃料的焊接工具等），并判断该用什么把它填满"
+    },
+    {
+      "key": "GUI.tooltips.replenishinventory.forcequalitygeq",
+      "english": "The new item must be the same quality or better",
+      "chinese": "替换物品的品质必须等于或高于现有物品"
+    },
+    {
+      "key": "GUI.tooltips.replenishinventory.forcesameitemtype",
+      "english": "Only use the same item that was in the slot. A plain battery cell does not replace a fulgurium one",
+      "chinese": "只用完全相同类型的物品来替换（例如普通电池不会替换雷素电池）"
+    },
+    {
+      "key": "GUI.tooltips.replenishinventory.idle",
+      "english": "Refill while the bot has no order from you",
+      "chinese": "允许没有活动命令的 AI 偶尔离开岗位去补充背包"
+    },
+    {
+      "key": "GUI.tooltips.replenishinventory.idle.onlyatfriendlyoutposts",
+      "english": "Only refill while docked at a friendly outpost",
+      "chinese": "空闲时 AI 只会在停靠于前哨站时补充"
+    },
+    {
+      "key": "GUI.tooltips.replenishinventory.oxygentanks",
+      "english": "Swap oxygen tanks in masks and suits the bot carries",
+      "chinese": "让 AI 补充氧气瓶"
+    },
+    {
+      "key": "GUI.tooltips.replenishinventory.oxygentanks.minimumcondition",
+      "english": "An idle bot swaps the tank in a mask or suit it carries but is not wearing when the tank is under this",
+      "chinese": "空闲或等待中的 AI 背包里（未装备）氧气瓶的最低耐久度，低于它才会替换"
+    },
+    {
+      "key": "GUI.tooltips.replenishinventory.oxygentanks.minimumequippedcondition",
+      "english": "Swap the tank in the mask or suit the bot is wearing when it is under this",
+      "chinese": "空闲或等待中的 AI 装备的氧气瓶的最低耐久度，低于它才会替换"
+    },
+    {
+      "key": "GUI.tooltips.replenishinventory.timebetween",
+      "english": "Seconds between refill checks. Higher is lighter on the game",
+      "chinese": "增加 AI 尝试补充背包的间隔。越低越快，但其实完全没必要设得那么低"
+    },
+    {
+      "key": "GUI.tooltips.replenishinventory.weldingfuel",
+      "english": "Swap fuel in welding tools the bot carries",
+      "chinese": "让 AI 补充焊接油箱"
+    },
+    {
+      "key": "GUI.tooltips.replenishinventory.weldingfuel.minimumcondition",
+      "english": "Swap the fuel in a welding tool the bot carries but is not holding when it is under this",
+      "chinese": "空闲或等待中的 AI 背包里（未装备）焊接油箱的最低耐久度，低于它才会替换"
+    },
+    {
+      "key": "GUI.tooltips.replenishinventory.weldingfuel.minimumequippedcondition",
+      "english": "Swap the fuel in the welding tool the bot is holding when it is under this",
+      "chinese": "空闲或等待中的 AI 装备的焊接油箱的最低耐久度，低于它才会替换"
+    },
+    {
+      "key": "GUI.tooltips.smarterloaditems",
+      "english": "A bot told to load a charger or a device brings a full item and takes the low one out, so your artifact case is never left without a battery",
+      "chinese": "设置为装载这些物品的 AI 会先把满的送到空的工具或容器里，替换掉槽位里的东西，而不是只把半空的倒空，最后把你的异星遗物箱撂在那儿没电池用"
+    },
+    {
+      "key": "GUI.tooltips.smarterloaditems.batterycells",
+      "english": "Battery cells in chargers",
+      "chinese": "将此设置应用于 AI 装载电池"
+    },
+    {
+      "key": "GUI.tooltips.smarterloaditems.batterycells.minimumcondition",
+      "english": "Put a battery cell in a charger when it is under this",
+      "chinese": "AI 被下令装载电池时，电池耐久度低于此值才会被替换"
+    },
+    {
+      "key": "GUI.tooltips.smarterloaditems.oxygentanks",
+      "english": "Oxygen tanks in chargers",
+      "chinese": "将此设置应用于 AI 装载氧气瓶"
+    },
+    {
+      "key": "GUI.tooltips.smarterloaditems.oxygentanks.minimumcondition",
+      "english": "Put an oxygen tank in a charger when it is under this. It matches the swap mark",
+      "chinese": "AI 被下令装载氧气瓶时，氧气瓶耐久度低于此值才会被替换"
+    },
+    {
+      "key": "GUI.tooltips.smarterpets",
+      "english": "Pets eat, play with the crew, and their produce can be cleaned up",
+      "chinese": "对宠物 AI 及相关人类 bot AI 的各种调整"
+    },
+    {
+      "key": "GUI.tooltips.smarterpets.botsplaywhenidle",
+      "english": "Idle bots walk over to play with an unhappy pet on your submarine",
+      "chinese": "让人类 AI 去逗附近看得见的、心情不好的宠物玩"
+    },
+    {
+      "key": "GUI.tooltips.smarterpets.botsplaywhenidle.timebetween",
+      "english": "Seconds between checks for unhappy pets",
+      "chinese": "人类 AI 检查有没有心情不好的宠物的间隔时长"
+    },
+    {
+      "key": "GUI.tooltips.smarterpets.cleanableproduce",
+      "english": "Pet droppings, chitin and mucus can be cleaned up. They go in the same containers as other cleaned items",
+      "chinese": "宠物的产物现在可以被清理了（具体是粪便、几丁质块和黏液球）。它们会被放进和爆弹石榴同一类的容器里"
+    },
+    {
+      "key": "GUI.tooltips.smarterpets.eatfoodininventory",
+      "english": "Pets will eat food items that are inside of their own inventory",
+      "chinese": "宠物会吃掉自己背包里的食物"
+    },
+    {
+      "key": "GUI.tooltips.smarterpets.eatfoodininventory.overrideprotectowner",
+      "english": "Pets normally refuse to eat when their owner is nearby. This disables that for food in the pet's inventory",
+      "chinese": "宠物在主人在附近时通常会拒绝进食。此项会针对宠物背包里的食物禁用这条限制"
+    },
+    {
+      "key": "GUI.tooltips.smarterpets.eatfoodininventory.timebetween",
+      "english": "Seconds between a pet's food checks",
+      "chinese": "宠物检查自己背包的间隔时长"
+    },
+    {
+      "key": "GUI.tooltips.stuckwatchdog",
+      "english": "Resets a bot's path if they stand still on repair, leak, rescue, diving-gear, or movement objectives",
+      "chinese": "如果 bot 在修理、漏水、救援、潜水装备或移动目标上站着不动，就重置它的路径"
+    },
+    {
+      "key": "GUI.tooltips.stuckwatchdog.minmovedistance",
+      "english": "Movement that counts as progress and clears the stuck timer",
+      "chinese": "被视为有进展并清除卡住计时器的移动距离"
+    },
+    {
+      "key": "GUI.tooltips.stuckwatchdog.reporttoplayer",
+      "english": "Write a line to the console and kubek-ai.log when a stuck bot gets a fresh path",
+      "chinese": "重置卡住的路径时在控制台写一行信息"
+    },
+    {
+      "key": "GUI.tooltips.stuckwatchdog.stuckseconds",
+      "english": "How long a bot can stay still before the path is reset",
+      "chinese": "bot 可以保持不动多久，之后就会重置路径"
+    },
+    {
+      "key": "GUI.tooltips.usefurniture",
+      "english": "Idle bots sit in chairs and rest in beds",
+      "chinese": "让 AI 可以使用一部分家具的各种调整"
+    },
+    {
+      "key": "GUI.tooltips.usefurniture.autousewhenidle",
+      "english": "Which furniture idle bots use. Off is vanilla, which only uses chairs",
+      "chinese": "bot 空闲时会使用指定的家具（注意：禁用后会回到原版行为，也就是只有椅子）"
+    },
+    {
+      "key": "GUI.tooltips.usefurniture.autousewhenidle.beds",
+      "english": "Bots will use beds when they idle",
+      "chinese": "bot 空闲时会使用床"
+    },
+    {
+      "key": "GUI.tooltips.usefurniture.autousewhenidle.chairs",
+      "english": "Bots will use chairs when they idle",
+      "chinese": "bot 空闲时会使用椅子"
+    },
+    {
+      "key": "GUI.tooltips.usefurniture.seekbedwhenhurt",
+      "english": "Injured idle bots can look for an available bed in a safe room instead of only staying in bed after they are already there. With Neurotrauma: this stays off, because Neurotrauma beds do not heal",
+      "chinese": "受伤的空闲 bot 可以在安全的房间里寻找空床，而不是只有在已经躺上去时才赖着不走"
+    },
+    {
+      "key": "GUI.tooltips.usefurniture.seekbedwhenhurt.healththreshold",
+      "english": "Bots below this health percentage may seek an available bed while idle",
+      "chinese": "生命值百分比低于此值的 bot 在空闲时可能会去找空床"
+    },
+    {
+      "key": "GUI.tooltips.usefurniture.seekbedwhenhurt.timebetween",
+      "english": "Seconds between checks for a free bed",
+      "chinese": "受伤的空闲 bot 多久检查一次有没有空床"
+    },
+    {
+      "key": "GUI.tooltips.usefurniture.stayinbedifhurt",
+      "english": "If a bot is sleeping in a bed, the bot is injured, and the bed is in a safe location, then they will remain in the bed until healed",
+      "chinese": "如果 bot 正睡在床上、身上有伤，而床又在安全位置，那么它们会一直待在床上直到痊愈"
+    },
+    {
+      "key": "GUI.tooltips.usetalents",
+      "english": "Bots use some talents the game's AI never uses",
+      "chinese": "让 AI 运用一些它们以前用不了的天赋"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.assistant",
+      "english": "Assistant talents",
+      "chinese": "助手天赋"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.assistant.inspiringtunes",
+      "english": "Assistants with Inspiring Tunes play an instrument they carry while idle. Every instrument works with this talent",
+      "chinese": "拥有「激昂曲调」天赋的 AI 助手会定期演奏背包里的乐器。注意：所有乐器（不只是小丑喇叭）都适用于这个天赋（即使在原版里也是！）"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.assistant.inspiringtunes.idle",
+      "english": "Play while the bot has no order from you",
+      "chinese": "允许没有活动命令的 AI 偶尔运用自己的天赋"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.assistant.inspiringtunes.stopafterbuffed",
+      "english": "Only play while a crewmate nearby is missing the buff",
+      "chinese": "bot 只会在范围内有未获增益的队友时才演奏音乐，而不是空闲时一直演"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.assistant.inspiringtunes.timebetween",
+      "english": "Seconds between buff checks. This is also how long a song lasts",
+      "chinese": "AI 检查队友有没有获得乐器相关增益的间隔时长（也影响它们持续演奏的时间）"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.assistant.inspiringtunes.wait",
+      "english": "Also play while the bot is on your Wait order",
+      "chinese": "允许处于「等待」命令的 AI 偶尔运用自己的天赋"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.assistant.jengamaster",
+      "english": "Assistants with Jenga Master walk the ship and give containers the larger stack size while idle",
+      "chinese": "拥有「叠叠乐」天赋的 AI 助手会在空闲时走遍全船，给所有适用的容器加上最大堆叠数量加成"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.assistant.jengamaster.timebetween",
+      "english": "Seconds between checks for containers that still need the bonus",
+      "chinese": "AI 检查是否还有容器需要加成的专属间隔"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.captain",
+      "english": "Captain talents",
+      "chinese": "舰长天赋"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.captain.steadytune",
+      "english": "Captains play the harmonica while idle, which gives psychosis resistance",
+      "chinese": "AI 舰长现在会在空闲时吹口琴，提供精神抗性"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.captain.steadytune.idle",
+      "english": "Play while the bot has no order from you",
+      "chinese": "允许没有活动命令的 AI 偶尔运用自己的天赋"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.captain.steadytune.stopafterbuffed",
+      "english": "Only play while a crewmate nearby is missing the buff",
+      "chinese": "bot 只会在范围内有未获增益的队友时才演奏音乐，而不是空闲时一直演"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.captain.steadytune.timebetween",
+      "english": "Seconds between buff checks. This is also how long a song lasts",
+      "chinese": "AI 检查队友有没有获得乐器相关增益的间隔时长（也影响它们持续演奏的时间）"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.captain.steadytune.wait",
+      "english": "Also play while the bot is on your Wait order",
+      "chinese": "允许处于「等待」命令的 AI 偶尔运用自己的天赋"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.engineer",
+      "english": "Engineer talents",
+      "chinese": "工程师天赋"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.engineer.melodicrespite",
+      "english": "Engineers play the guitar while idle, which speeds up repairs by 25%",
+      "chinese": "AI 工程师会弹吉他，提供 25% 的修理速度加成"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.engineer.melodicrespite.idle",
+      "english": "Play while the bot has no order from you",
+      "chinese": "允许没有活动命令的 AI 偶尔运用自己的天赋"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.engineer.melodicrespite.stopafterbuffed",
+      "english": "Only play while a crewmate nearby is missing the buff",
+      "chinese": "bot 只会在范围内有未获增益的队友时才演奏音乐，而不是空闲时一直演"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.engineer.melodicrespite.timebetween",
+      "english": "Seconds between buff checks. This is also how long a song lasts",
+      "chinese": "AI 检查队友有没有获得乐器相关增益的间隔时长（也影响它们持续演奏的时间）"
+    },
+    {
+      "key": "GUI.tooltips.usetalents.engineer.melodicrespite.wait",
+      "english": "Also play while the bot is on your Wait order",
+      "chinese": "允许处于「等待」命令的 AI 偶尔运用自己的天赋"
+    },
+    {
+      "key": "GUI.tooltips.weaponask",
+      "english": "Bots ask in chat before taking a gun. Reply y1, y2, or n. Stun batons and stun guns are offered as sidearms. Spare ammo for a carried gun is picked up on its own, up to the spare slot limit",
+      "chinese": "bot 拿枪前会在聊天里询问。回复 y1、y2 或 n。它们已经随身带着的枪，其弹药会自动拾取，最多三种致命弹药类型"
+    },
+    {
+      "key": "GUI.tooltips.weaponask.askexpireseconds",
+      "english": "How long a weapon question stays open before the next bot may ask",
+      "chinese": "武器询问会保持开启多久，之后下一个 bot 才能发问"
+    },
+    {
+      "key": "GUI.tooltips.wetrepairfix",
+      "english": "Bots keep their mask or suit on while they repair in a flooded room or a wet room such as a ballast",
+      "chinese": "bot 修理进水或潮湿房间里的设备（压载泵）时会保持戴着氧气面罩或潜水服，而且如果它们拿着扳手卡住，会帮它们推一把寻路"
+    },
+    {
+      "key": "GUI.tooltips.wetrepairfix.floodwaterthreshold",
+      "english": "Any room with more water than this needs diving gear for a repair",
+      "chinese": "任何房间中的水位百分比，超过它 bot 在修理时必须保持穿戴潜水装备"
+    },
+    {
+      "key": "GUI.tooltips.wetrepairfix.wetroomwaterthreshold",
+      "english": "A ballast or other wet room with more water than this counts as wet. Bots keep diving gear on while they repair there, and idle bots walk out of it",
+      "chinese": "潮湿房间（压载舱）中的水位百分比，超过它 bot 在修理时必须保持穿戴潜水装备"
+    },
+    {
+      "key": "ordercategorytitle.sbai",
+      "english": "Kubek's Advanced AI",
+      "chinese": "Kubek 的 AI 大修"
+    },
+    {
+      "key": "ordercategorytitle.sbaiauto",
+      "english": "Auto control",
+      "chinese": "自动控制"
+    },
+    {
+      "key": "orderdialog.sbai_disableauto",
+      "english": "I'll leave the extra jobs to you.",
+      "chinese": "我只听你的命令。"
+    },
+    {
+      "key": "orderdialog.sbai_disableautoall",
+      "english": "The whole crew will leave the extra jobs to you.",
+      "chinese": "全体船员都已关闭自动。"
+    },
+    {
+      "key": "orderdialog.sbai_enableauto",
+      "english": "I'll take on the extra jobs again.",
+      "chinese": "我回去干自己的活了。"
+    },
+    {
+      "key": "orderdialog.sbai_enableautoall",
+      "english": "The whole crew is back on the extra jobs.",
+      "chinese": "全体船员都已开启自动。"
+    },
+    {
+      "key": "orderdialogself.operatereactor.powerup.sbai",
+      "english": "Reactor automation is working well! I'll stick to fuel and repairs.",
+      "chinese": "反应堆自动化运转良好！我就只管加燃料和修理了。"
+    },
+    {
+      "key": "ordername.sbai_disableauto",
+      "english": "Disable auto",
+      "chinese": "禁用自动"
+    },
+    {
+      "key": "ordername.sbai_disableautoall",
+      "english": "Disable auto for all",
+      "chinese": "为所有人禁用自动"
+    },
+    {
+      "key": "ordername.sbai_enableauto",
+      "english": "Enable auto",
+      "chinese": "启用自动"
+    },
+    {
+      "key": "ordername.sbai_enableautoall",
+      "english": "Enable auto for all",
+      "chinese": "为所有人启用自动"
+    }
+  ]
+}
