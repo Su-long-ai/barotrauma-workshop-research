@@ -21,12 +21,15 @@ ACTIVE=[
 ]
 
 # Live manifest has file sizes for curated Workshop objects.
+collection_count=0
 sizes={}
 titles={}
 p=BASE/"collection"/"COLLECTION_MANIFEST_VALIDATED_V1.csv"
 if p.exists():
     with p.open(encoding="utf-8-sig",newline="") as f:
-        for r in csv.DictReader(f):
+        all_manifest_rows=list(csv.DictReader(f))
+        collection_count=len(all_manifest_rows)
+        for r in all_manifest_rows:
             wid=r.get("WorkshopId","")
             try:sizes[wid]=int(r.get("LiveFileSize") or 0)
             except:sizes[wid]=0
@@ -66,7 +69,7 @@ md += [
 "",
 "## Use",
 "",
-"- Subscribe only the IDs from the selected profile set before its first smoke test; the full 142-item collection is not required.",
+"- Subscribe only the IDs from the selected profile set before its first smoke test; the full {collection_count}-item collection is not required.",
 "- Copy only the LocalMod directories named by that profile.",
 "- Profile XML remains the authority for visible load order.",
 "- Known size is the current Steam Workshop file-size sum from the validated collection metadata; actual disk/network use can differ because Steam compression/cache behavior differs.",
