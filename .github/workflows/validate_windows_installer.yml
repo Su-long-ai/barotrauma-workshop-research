@@ -1,0 +1,37 @@
+name: Validate Windows active-profile installer
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+      - name: Dry-run every active profile
+        shell: pwsh
+        run: |
+          $game = "/tmp/steam/steamapps/common/Barotrauma"
+          New-Item -ItemType Directory -Force -Path $game | Out-Null
+          $keys = @(
+            "NEUTRAL","BETTER_HEALTH_UI","KUBEK","TACTICAL_SONAR","BAROTRAUMA_3D",
+            "REAL_SONAR","NTCS_ISOLATED","EK_REMASTERED","VWO_ISOLATED",
+            "BAROVERHAUL_ISOLATED","COL_ISOLATED"
+          )
+          foreach ($k in $keys) {
+            Write-Host "===== DRY $k ====="
+            ./scripts/install_active_profile_windows.ps1 -ProfileKey $k -BarotraumaDir $game -DryRun
+          }
+      - name: Real-copy test on neutral temp install
+        shell: pwsh
+        run: |
+          $game = "/tmp/steam/steamapps/common/Barotrauma"
+          ./scripts/install_active_profile_windows.ps1 -ProfileKey NEUTRAL -BarotraumaDir $game
+          if (-not (Test-Path "$game/ModLists/QYZ_LATEST_CN_RICH_CAMPAIGN_V3.xml")) { throw "V3 ModList copy missing" }
+          if (-not (Test-Path "$game/LocalMods/QYZ_EA_CN_Delta_1.45/filelist.xml")) { throw "EA local support missing" }
+          if (-not (Test-Path "$game/LocalMods/QYZ_BT_CN_Delta_1.0.282/filelist.xml")) { throw "BT local support missing" }
+          if (-not (Test-Path "$game/QYZ_LAST_INSTALL.json")) { throw "install record missing" }
+          Get-Content -Raw "$game/QYZ_LAST_INSTALL.json"
