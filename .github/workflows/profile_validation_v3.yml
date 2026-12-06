@@ -1,0 +1,56 @@
+name: Validate V2 V3 Barotrauma profiles
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build Workshop download set
+        run: |
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          ps=[base/"decisions"/"QYZ_LATEST_CN_RICH_CAMPAIGN_V3.xml"]
+          ps+=sorted((base/"profiles").glob("*_V2.xml"))
+          ps+=sorted((base/"profiles").glob("*_V3.xml"))
+          ids=[]
+          for p in ps:
+              r=ET.parse(p).getroot()
+              for e in r:
+                  if e.tag.split("}")[-1]=="Workshop" and e.attrib.get("id"):
+                      ids.append(e.attrib["id"])
+          ids=list(dict.fromkeys(ids))
+          lines=["@ShutdownOnFailedCommand 0","force_install_dir /tmp/steamlib","login anonymous"]
+          lines += [f"workshop_download_item 602960 {i} validate" for i in ids]
+          lines += ["quit"]
+          pathlib.Path("/tmp/profiles.txt").write_text("\n".join(lines)+"\n")
+          print("profiles",len(ps),"unique workshop",len(ids))
+          print("\n".join(ids))
+          PY
+      - name: Install and download Workshop files
+        run: |
+          mkdir -p /tmp/steamcmd /tmp/steamlib
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/profiles.txt 2>&1 | tee /tmp/profile-validation-steamcmd.log
+      - run: python scripts/validate_profiles_v3.py /tmp/steamlib
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/profiles/PROFILE_VALIDATION_V3.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Validate all V2 V3 profile dependencies and composition"
+            git pull --rebase origin latest-unrestricted-cn-2026-12-07
+            git push origin HEAD:latest-unrestricted-cn-2026-12-07
+          fi
