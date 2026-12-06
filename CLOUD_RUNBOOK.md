@@ -1,20 +1,28 @@
-﻿# Cloud Runbook
+# Cloud Runbook
 
-The repository is the durable research workspace. The Windows PC is not required for repository-based analysis or research based on public Steam Workshop web/API data.
+This repository supports one focused workday of supplemental Barotrauma Workshop research. It is not a long-running automation project.
 
-## Cloud-side research
+## Working rule
 
-Use the GitHub repository as the source of truth. At the start of a cloud-only research session, read README.md and RESEARCH_STATE.md, inspect the latest snapshot, and continue with the next unresolved task. Commit durable findings, structured datasets and an updated research state.
+Read README.md and RESEARCH_STATE.md, then use only the frozen snapshot under data/2026-12-06/. Finish the deliverables in RESEARCH_STATE.md (a 30–50 item evidence-backed shortlist, 10–15 meaningful overlap groups, one concise report and one CSV). Stop when those are complete.
 
-The portable scripts under scripts/ can be run in a cloud environment with Python 3.11+ and outbound HTTPS. They collect Workshop browse pages, resolve collection children and rebuild the overview. The scripts write to data/latest/ and do not require local Windows paths or Steam credentials.
+## Do not
+
+- Expand the Workshop crawl.
+- Download large batches of mods.
+- Build schedulers, bots, dashboards or unattended workflows.
+- Turn this into a multi-agent or multi-week project.
+- Re-run collection scripts just because they exist.
+
+The scripts under scripts/ are retained as optional utilities, not a requirement or a trigger for more work.
 
 ## Work that still requires the Windows PC
 
-- Launching Barotrauma and validating actual in-game behavior.
+- Launching Barotrauma and validating in-game behavior.
 - Reading the local Steam Workshop cache or installed mod directories.
 - Testing load order, dependencies and runtime performance in the installed 1.13.5 game.
-- Changing the user's local subscription list or game configuration.
+- Changing the local subscription list or game configuration.
 
 ## Continuity
 
-Update RESEARCH_STATE.md whenever a major research milestone or unresolved blocker changes. Keep the dated source snapshot immutable; write later refreshes under a new dated directory or data/latest/ and preserve provenance.
+Record findings in the repository and update RESEARCH_STATE.md. Preserve the dated input snapshot unchanged. Do not start a second phase unless the user explicitly asks.
