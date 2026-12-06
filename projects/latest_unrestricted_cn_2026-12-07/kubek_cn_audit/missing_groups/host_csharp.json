@@ -1,0 +1,18 @@
+[
+  {
+    "key": "kaio.hostwarn.text",
+    "english": "The host's server is not running this mod.\\n\\nHosting from the game:\\n1. Enable Lua For Barotrauma and this mod (listed as Kubek's AI Overhaul) near the top of the mod list.\\n2. Open Settings, press \"Mod Gameplay Settings\", and set \"Are C# Mods Allowed\" to \"Enabled\".\\n3. Close the game fully and start it again.\\n4. Accept the custom code warning and the C# question, then host again.\\n\\nDedicated server (nobody can answer the C# question there):\\n1. List Lua For Barotrauma, then this mod, in the server's config_player.xml.\\n2. In the server's game folder, set CsRunPolicy to Enabled in Data/Mods/LuaCsForBarotrauma/SettingsData.xml. You can copy that file from a game where C# mods are allowed.\\n3. Restart the server. Its console should say \"Native list writes are available\"."
+  },
+  {
+    "key": "kaio.hostwarn.title",
+    "english": "Kubek's Advanced AI is not on the server"
+  },
+  {
+    "key": "kaio.needcsharp.text",
+    "english": "Kubek's Advanced AI is off because C# mods are not running.\\n\\nTo turn it on:\\n1. Open Settings and press \"Mod Gameplay Settings\".\\n2. Under General, set \"Are C# Mods Allowed\" to \"Enabled\".\\n3. Close the game fully and start it again.\\n4. If the game shows the custom code warning, press \"I understand the risks, enable the mods\".\\n5. If the game asks about mods with C# code, press \"Enable C# for this session\".\\n\\nIn multiplayer, the host and every player who wants KAIO's menu need these steps.\\n\\nIf C# mods are already enabled, KAIO's C# failed to load. The console (F3) says why. Please send it to our Discord: discord.gg/RhUZ3SQc6D"
+  },
+  {
+    "key": "kaio.needcsharp.title",
+    "english": "Kubek's Advanced AI needs C#"
+  }
+]
