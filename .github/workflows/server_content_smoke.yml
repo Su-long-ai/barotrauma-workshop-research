@@ -18,7 +18,25 @@ jobs:
           mkdir -p /tmp/steamcmd /tmp/baroserver /tmp/steamlib
           curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
           tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
-          /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit
+          ok=0
+          for attempt in 1 2 3 4; do
+            echo "=== dedicated server install attempt $attempt ==="
+            /tmp/steamcmd/steamcmd.sh \
+              +force_install_dir /tmp/baroserver \
+              +login anonymous \
+              +app_info_update 1 \
+              +app_update 1026340 validate \
+              +quit 2>&1 | tee -a /tmp/server-install.log || true
+            if [ -x /tmp/baroserver/DedicatedServer ] || [ -f /tmp/baroserver/DedicatedServer ]; then
+              ok=1
+              break
+            fi
+            sleep $((attempt * 8))
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo "DedicatedServer was not installed after retries" >&2
+            exit 1
+          fi
       - name: Download content-spine Workshop mods
         run: |
           cat > /tmp/mods.txt <<'EOF'
