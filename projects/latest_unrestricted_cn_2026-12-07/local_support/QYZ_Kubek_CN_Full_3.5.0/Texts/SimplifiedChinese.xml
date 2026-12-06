@@ -1,0 +1,392 @@
+<?xml version='1.0' encoding='utf-8'?>
+<infotexts language="Simplified Chinese" nowhitespace="false" translatedname="中文（简体）">
+  <Override>
+    <GUI.config.badmultiplayerpermissions>权限不足，无法修改设置！服务器需要授予你「[setting]」权限。</GUI.config.badmultiplayerpermissions>
+    <GUI.config.optionstitle>选项</GUI.config.optionstitle>
+    <GUI.config.resetdefaults>重置</GUI.config.resetdefaults>
+    <GUI.config.sectiontitle>分类</GUI.config.sectiontitle>
+    <GUI.tooltips.autocontrol>在指令轮盘中增加「自动控制」分类，包含关闭自动和开启自动</GUI.tooltips.autocontrol>
+    <GUI.tooltips.autotask>自动模式会自行分配最紧急的工作。救人优先于堵漏、灭火、反应堆和普通修理。每个职业优先做自己的活，该专精不在时由其他机器人补位。你下达的指令（包括跟随）永远不会被替换</GUI.tooltips.autotask>
+    <GUI.tooltips.autotask.emergencyboost>危险状态下堵漏、灭火和救援的优先级倍数</GUI.tooltips.autotask.emergencyboost>
+    <GUI.tooltips.autotask.gunnerholdseconds>最后一只怪物离开后，bot 还会在炮位上守多久。这样怪物绕回来时，炮手仍然在位。</GUI.tooltips.autotask.gunnerholdseconds>
+    <GUI.tooltips.autotask.idleduringdangerpercent>潜艇处于危险中时，日常空闲工作保留的优先级比例</GUI.tooltips.autotask.idleduringdangerpercent>
+    <GUI.tooltips.autotask.maxonsameemergency>同一紧急事件已有这么多船员在处理时，多余的机器人会退出</GUI.tooltips.autotask.maxonsameemergency>
+    <GUI.tooltips.autotask.stickseconds>机器人保持当前紧急任务多久后，才会被更小的工作拉走</GUI.tooltips.autotask.stickseconds>
+    <GUI.tooltips.autotask.supplycheckseconds>停靠时机器人检查是否缺少氧气瓶或焊接燃料的频率</GUI.tooltips.autotask.supplycheckseconds>
+    <GUI.tooltips.cleaningadditions>对「拆解物品」和「清理物品」指令的一些改进</GUI.tooltips.cleaningadditions>
+    <GUI.tooltips.cleaningadditions.deconstructinbulk>收集可拆解物品时，AI 还会在同一堆叠/容器中寻找其他标记为可拆解的物品，并把它们放进自己的背包</GUI.tooltips.cleaningadditions.deconstructinbulk>
+    <GUI.tooltips.cleaningadditions.deconstructinbulk.maxcheck>额外检查的物品数量上限（数值越低越不容易卡顿）</GUI.tooltips.cleaningadditions.deconstructinbulk.maxcheck>
+    <GUI.tooltips.cleaningadditions.onlyuseshipdeconstructor>如果船上装有拆解机，AI 在任何情况下都只会使用它。这样可以防止它们跑进敌对前哨站拆解，或者干出其他离谱的事</GUI.tooltips.cleaningadditions.onlyuseshipdeconstructor>
+    <GUI.tooltips.cleaningadditions.purchaseditemcrates>从商人处收到新箱子时，自动为其添加一条指令</GUI.tooltips.cleaningadditions.purchaseditemcrates>
+    <GUI.tooltips.cleaningadditions.purchaseditemcrates.autoorder>选择拆解新箱子或忽略它们，以避免被自动清理</GUI.tooltips.cleaningadditions.purchaseditemcrates.autoorder>
+    <GUI.tooltips.combattweaks>对玩家船员战斗 AI 的多项改动</GUI.tooltips.combattweaks>
+    <GUI.tooltips.combattweaks.arresthumansinplayersub>带手铐和电击武器的机器人会逮捕潜艇内的敌对人类。带手铐的机器人也会在任意位置铐住倒地的人类，近距离先用电击武器</GUI.tooltips.combattweaks.arresthumansinplayersub>
+    <GUI.tooltips.combattweaks.arresthumansinplayersub.minhealth>机器人自身生命值至少要有这么多，才会去电晕或铐人</GUI.tooltips.combattweaks.arresthumansinplayersub.minhealth>
+    <GUI.tooltips.combattweaks.arresthumansinplayersub.onlypreviouslycuffed>AI 是否只铐住此前已被铐过的人（例如囚犯）</GUI.tooltips.combattweaks.arresthumansinplayersub.onlypreviouslycuffed>
+    <GUI.tooltips.combattweaks.holdfireforallies>当船员或宠物挡在射线上时，bot 和由 bot 操作的炮塔会停止开火。射线被挡住的 bot 会移动到没有遮挡的位置。</GUI.tooltips.combattweaks.holdfireforallies>
+    <GUI.tooltips.combattweaks.holdfireforallies.blastmargin>当 bot 自己处在爆炸范围再加上这么多像素的余量内，或者有船员靠近目标时，bot 会停止发射爆炸性弹药。</GUI.tooltips.combattweaks.holdfireforallies.blastmargin>
+    <GUI.tooltips.combattweaks.holdfireforallies.burstsbelowskill>武器技能低于此值的 bot 会用短点射方式发射自动武器。设为 0 可关闭点射限制。</GUI.tooltips.combattweaks.holdfireforallies.burstsbelowskill>
+    <GUI.tooltips.combattweaks.holdfireforallies.focusboost>船员正在交战的入侵者会额外吸引 bot 多少优先级。1 表示关闭，2 为最高。</GUI.tooltips.combattweaks.holdfireforallies.focusboost>
+    <GUI.tooltips.combattweaks.holdfireforallies.focusfire>bot 会优先攻击潜艇内正与船员交战的入侵者。此规则只会给潜艇内部的目标排序。</GUI.tooltips.combattweaks.holdfireforallies.focusfire>
+    <GUI.tooltips.combattweaks.holdfireforallies.humanaim>bot 的瞄准与反应会根据武器技能变化。武器技能达到 50 或以上时，射击表现与原版相同。</GUI.tooltips.combattweaks.holdfireforallies.humanaim>
+    <GUI.tooltips.combattweaks.holdfireforallies.minaimaccuracy>武器技能为 0 的 bot，其瞄准稳定度相对于原版的比例。武器技能达到 50 时恢复完整精度。</GUI.tooltips.combattweaks.holdfireforallies.minaimaccuracy>
+    <GUI.tooltips.combattweaks.holdfireforallies.minaimspeed>武器技能为 0 的 bot，其瞄准和反应速度相对于原版的比例。武器技能达到 50 时恢复完整速度。</GUI.tooltips.combattweaks.holdfireforallies.minaimspeed>
+    <GUI.tooltips.combattweaks.prespinturrets>允许 AI 在战斗开始前让炮塔（例如链式机炮）预转，从而大幅提高射速</GUI.tooltips.combattweaks.prespinturrets>
+    <GUI.tooltips.combattweaks.prespinturrets.reducenoise>客户端：把炮塔预转的音量降到几乎静音（仅在 AI 预转时生效）</GUI.tooltips.combattweaks.prespinturrets.reducenoise>
+    <GUI.tooltips.combattweaks.preventattackinghandcuffed>在船载武器方面，AI 不再攻击已被铐住的人。有利于索要赎金</GUI.tooltips.combattweaks.preventattackinghandcuffed>
+    <GUI.tooltips.config.resetcrewchoices>把本战役中所有人的情绪、装备配置、炮位倾向和自动关闭状态恢复为默认值。战役外保存的选择也会被清除；若当前不在战役中，则会清除所有战役里的这些选择。</GUI.tooltips.config.resetcrewchoices>
+    <GUI.tooltips.config.resetdefaults>把 Kubek's AI Overhaul 的所有设置重置为当前默认值并保存。</GUI.tooltips.config.resetdefaults>
+    <GUI.tooltips.conflictguard>如果同时启用了其他 Smarter Bot AI 包，会在控制台发出警告；存在 More Orders 时也会提示</GUI.tooltips.conflictguard>
+    <GUI.tooltips.conflictguard.warnonconflictingai>同时启用 Smarter Bot AI 或 Patched2K 时打印警告</GUI.tooltips.conflictguard.warnonconflictingai>
+    <GUI.tooltips.crewkit>空闲机器人会去拿扳手和螺丝刀，按职业拿焊接工具或绷带，并为手持的枪械拿一个弹匣</GUI.tooltips.crewkit>
+    <GUI.tooltips.crewkit.giveeveryonebasics>每名船员机器人都尽量随身携带扳手和螺丝刀</GUI.tooltips.crewkit.giveeveryonebasics>
+    <GUI.tooltips.crewkit.givemedicalsupplies>医生空闲时会去拿绷带和生理盐水</GUI.tooltips.crewkit.givemedicalsupplies>
+    <GUI.tooltips.crewkit.giveweldingtools>机械师、工程师和助手还会去拿焊接工具</GUI.tooltips.crewkit.giveweldingtools>
+    <GUI.tooltips.crewkit.timebetween>空闲机器人检查工具和弹药的频率</GUI.tooltips.crewkit.timebetween>
+    <GUI.tooltips.crewmemory>差点窒息的机器人会对潜水服保持谨慎。独自受伤的机器人会更不愿意在没有支援时开战</GUI.tooltips.crewmemory>
+    <GUI.tooltips.crewmemory.backupdistance>距离超过此值的队友视为「不在附近」</GUI.tooltips.crewmemory.backupdistance>
+    <GUI.tooltips.crewmemory.cautiouswaterpercentage>带有该记忆的机器人在水位达到此百分比时会去寻找潜水服</GUI.tooltips.crewmemory.cautiouswaterpercentage>
+    <GUI.tooltips.crewmemory.injurymark>附近没有队友时，生命值等于或低于此值会被记为独自作战</GUI.tooltips.crewmemory.injurymark>
+    <GUI.tooltips.crewmemory.oxygenmark>氧气等于或低于此值时会被记为一次险情</GUI.tooltips.crewmemory.oxygenmark>
+    <GUI.tooltips.crewmemory.woundedhealth>战斗中的 bot 生命值低于此值时会呼叫一次医生。胆小、谨慎和普通情绪的 bot 也会从自己主动挑起的战斗中撤退。正在执行你命令的 bot 会守住岗位，不会呼叫。</GUI.tooltips.crewmemory.woundedhealth>
+    <GUI.tooltips.crewradio>机器人会报告进水、火灾、氧气不足、敌人、修理完成和物资短缺，每个事件只报告一次</GUI.tooltips.crewradio>
+    <GUI.tooltips.crewradio.cellreportsenabled>当船上已经没有带电的备用电池时进行报告。电池报告本身只检查潜艇上的电池。</GUI.tooltips.crewradio.cellreportsenabled>
+    <GUI.tooltips.crewradio.floodreportsenabled>出现真正的进水时进行报告。关闭后，KAIO 不再播报进水；原版船员仍会报告船体破损。</GUI.tooltips.crewradio.floodreportsenabled>
+    <GUI.tooltips.crewstatus>在暂停菜单中增加「船员状态」按钮，列出每个机器人正在做什么、自动是否开启以及他们的情绪</GUI.tooltips.crewstatus>
+    <GUI.tooltips.crewstaysinsub>在任何前哨站停靠时，机器人（以及你）会直接生成在潜艇内</GUI.tooltips.crewstaysinsub>
+    <GUI.tooltips.criticalsystems>受损的水泵、制氧机、反应堆和接线盒会获得更高的修理优先级。空闲机器人会离开进水的压载舱</GUI.tooltips.criticalsystems>
+    <GUI.tooltips.criticalsystems.criticalcondition>状况值高于此值的设备不会获得加成</GUI.tooltips.criticalsystems.criticalcondition>
+    <GUI.tooltips.criticalsystems.prioritymultiplier>关键设备受损时获得的额外优先级倍数</GUI.tooltips.criticalsystems.prioritymultiplier>
+    <GUI.tooltips.equipitems>与机器人 AI 装备相关的设置</GUI.tooltips.equipitems>
+    <GUI.tooltips.equipitems.reequiparmor>AI 会不时尝试穿上背包里的护甲。这能解决比如 AI 用完潜水镜后「忘了」把头盔戴回去的问题</GUI.tooltips.equipitems.reequiparmor>
+    <GUI.tooltips.equipitems.timebetween>增加 AI 尝试穿戴护甲的间隔。数值越低越快，但其实完全不需要设得很低</GUI.tooltips.equipitems.timebetween>
+    <GUI.tooltips.gearrecovery>脱下潜水服后，机器人会重新穿上护甲和其他衣物</GUI.tooltips.gearrecovery>
+    <GUI.tooltips.gearrecovery.timebetween>空闲机器人检查待穿回衣物的频率</GUI.tooltips.gearrecovery.timebetween>
+    <GUI.tooltips.ladderfix>机器人卡在梯子上时，会定期把自己「解卡」</GUI.tooltips.ladderfix>
+    <GUI.tooltips.medicrescuepass>医务人员会对缺氧昏迷的船员开始心肺复苏，并跳过生命值高于阈值的小伤</GUI.tooltips.medicrescuepass>
+    <GUI.tooltips.medicrescuepass.cprrange>医务人员需要多近才能开始心肺复苏</GUI.tooltips.medicrescuepass.cprrange>
+    <GUI.tooltips.medicrescuepass.oxygenforcpr>病人昏迷且氧气等于或低于此值时触发心肺复苏</GUI.tooltips.medicrescuepass.oxygenforcpr>
+    <GUI.tooltips.miningcrew>携带有燃料等离子切割器的跟随者会帮你开采矿石。它们会继续执行你的「跟随」命令，并和你一起回来。</GUI.tooltips.miningcrew>
+    <GUI.tooltips.miningcrew.collectore>bot 会捡起自己切下来的矿石。</GUI.tooltips.miningcrew.collectore>
+    <GUI.tooltips.miningcrew.leash>从你上一次切割的位置游出超过这个距离后，bot 会重新跟随你。</GUI.tooltips.miningcrew.leash>
+    <GUI.tooltips.miningcrew.maxminers>最多允许多少名跟随者同时采矿。设为 0 时，所有带切割器的跟随者都可以采矿。</GUI.tooltips.miningcrew.maxminers>
+    <GUI.tooltips.miningcrew.minoxygen>bot 的空气低于此百分比时会停止采矿并跟你返回。</GUI.tooltips.miningcrew.minoxygen>
+    <GUI.tooltips.miningcrew.searchradius>跟随者离采矿点最远多远仍可以加入采矿。</GUI.tooltips.miningcrew.searchradius>
+    <GUI.tooltips.miningcrew.sessionseconds>你最后一次切割矿石后，bot 还会继续采矿多久。</GUI.tooltips.miningcrew.sessionseconds>
+    <GUI.tooltips.miningcrew.trigger>在你用等离子切割器切割矿石时开始，或只要你靠近矿石就开始。</GUI.tooltips.miningcrew.trigger>
+    <GUI.tooltips.miningcrew.unloadaboard>回到船上后，bot 会把矿石放进潜艇上的箱子或矿石箱。不会使用炮塔、装填器或解构仪。</GUI.tooltips.miningcrew.unloadaboard>
+    <GUI.tooltips.mutesingleplayerbotconversations>客户端：与服务器端的「禁用机器人对话」是同一项设置（屏蔽随机的机器人对话），但作用于单人模式</GUI.tooltips.mutesingleplayerbotconversations>
+    <GUI.tooltips.neurotraumatreatment>启用 Neurotrauma 时：KAIO 每回合都会开启 Neurotrauma 的 bot 治疗，让医生使用 Neurotrauma 的物品进行治疗。你的 Neurotrauma 设置文件不会被改动；在 Neurotrauma 自己的设置菜单中保存也会保留这个值。未启用 Neurotrauma 时此项无效。</GUI.tooltips.neurotraumatreatment>
+    <GUI.tooltips.operatereactortweaks>调整「操作反应堆」指令的一些行为</GUI.tooltips.operatereactortweaks>
+    <GUI.tooltips.operatereactortweaks.behavior>修改实际操作反应堆的行为，可以选择仅在检测到反应堆控制电路时添加燃料，或者永久只添加燃料</GUI.tooltips.operatereactortweaks.behavior>
+    <GUI.tooltips.operatereactortweaks.minimumcondition>燃料棒低到多少时视为已耗尽</GUI.tooltips.operatereactortweaks.minimumcondition>
+    <GUI.tooltips.operatereactortweaks.numfuelrods>反应堆应放多少根燃料棒</GUI.tooltips.operatereactortweaks.numfuelrods>
+    <GUI.tooltips.orerun>「采矿出航」是 KAIO 自带的采矿命令：派出的 bot 会游出潜艇，把矿石和植物带回船上，并把借用的装备放回原处。</GUI.tooltips.orerun>
+    <GUI.tooltips.orerun.airreserve>潜水员为返程保留的气瓶空气百分比。</GUI.tooltips.orerun.airreserve>
+    <GUI.tooltips.orerun.collectplants>潜水员也会徒手采集植物。</GUI.tooltips.orerun.collectplants>
+    <GUI.tooltips.orerun.dropoff>潜水员把带回来的东西放到哪里：储物容器，或你潜艇上的解构仪。</GUI.tooltips.orerun.dropoff>
+    <GUI.tooltips.orerun.fetchgear>潜水员会从潜艇借用切割器和水下推进器，并在回来后放回原处。</GUI.tooltips.orerun.fetchgear>
+    <GUI.tooltips.orerun.maxdivers>执行「采矿出航」时最多允许多少个 bot 同时在船外。其余 bot 会在船上等待。</GUI.tooltips.orerun.maxdivers>
+    <GUI.tooltips.orerun.maxtripminutes>潜水员单次外出的最长时间，单位为分钟。</GUI.tooltips.orerun.maxtripminutes>
+    <GUI.tooltips.orerun.range>潜水员离开气闸寻找矿石和植物的最远距离，单位为米。</GUI.tooltips.orerun.range>
+    <GUI.tooltips.orerun.returnhealth>潜水员生命值低于此百分比时会返回潜艇。</GUI.tooltips.orerun.returnhealth>
+    <GUI.tooltips.orerun.threatradius>怪物进入此距离（米）内时，潜水员会撤回潜艇；实际阈值还会受到各 bot 情绪影响。</GUI.tooltips.orerun.threatradius>
+    <GUI.tooltips.performance>KAIO 会占用多少 CPU。具体计时参数位于 SBAI.json。</GUI.tooltips.performance>
+    <GUI.tooltips.performance.cpuuse>推荐使用「普通」。轻量会把船员规划、潜艇扫描、弹药统计和状态文本的更新间隔再拉长约一半；最轻量则会把这些间隔加倍。</GUI.tooltips.performance.cpuuse>
+    <GUI.tooltips.pressuresuitrescue>允许机器人顶着危险压力继续走向潜水服，并在深水中优先选择潜水服而非面罩</GUI.tooltips.pressuresuitrescue>
+    <GUI.tooltips.pressuresuitrescue.suitwaterpercentage>水位百分比达到此值时，机器人会去找潜水服而不是面罩</GUI.tooltips.pressuresuitrescue.suitwaterpercentage>
+    <GUI.tooltips.prosthfit>当你或船员失去手臂或腿时，医生 bot 会在聊天中询问要安装哪种义肢，然后从自己的背包或潜艇储物处取来你选择的义肢，并在病人情况稳定后完成安装。</GUI.tooltips.prosthfit>
+    <GUI.tooltips.repairtriage>当附近另一名船员明显具备更高的所需修理技能时，自主修理机器人会放弃非关键修理</GUI.tooltips.repairtriage>
+    <GUI.tooltips.repairtriage.criticalcondition>状况值等于或低于此值的设备视为关键设备，不会因为专精而被降低优先级</GUI.tooltips.repairtriage.criticalcondition>
+    <GUI.tooltips.repairtriage.skillleadthreshold>另一名船员至少要高出多少技能点，本机器人才会降低对应修理目标的优先级</GUI.tooltips.repairtriage.skillleadthreshold>
+    <GUI.tooltips.repairtriage.specialistpenaltypercent>当有更合适的专精船员时，非专精机器人保留下来的优先级比例</GUI.tooltips.repairtriage.specialistpenaltypercent>
+    <GUI.tooltips.replenishinventory>AI 会在空闲/待命时补充部分可再装填的空容器</GUI.tooltips.replenishinventory>
+    <GUI.tooltips.replenishinventory.batterycells>允许 AI 补充电池</GUI.tooltips.replenishinventory.batterycells>
+    <GUI.tooltips.replenishinventory.batterycells.minimumcondition>空闲/待命 AI 背包中（未装备）电池的状况低于此值时替换</GUI.tooltips.replenishinventory.batterycells.minimumcondition>
+    <GUI.tooltips.replenishinventory.batterycells.minimumequippedcondition>空闲/待命 AI 已装备电池的状况低于此值时替换</GUI.tooltips.replenishinventory.batterycells.minimumequippedcondition>
+    <GUI.tooltips.replenishinventory.fillempty>允许机器人判断「空」容器（没弹药的枪、没燃料的焊接工具等）并决定需要装什么</GUI.tooltips.replenishinventory.fillempty>
+    <GUI.tooltips.replenishinventory.forcequalitygeq>替换物品的品质必须等于或高于原物品</GUI.tooltips.replenishinventory.forcequalitygeq>
+    <GUI.tooltips.replenishinventory.forcesameitemtype>只能用完全相同的物品种类替换（例如普通电池不会替换雷素电池）</GUI.tooltips.replenishinventory.forcesameitemtype>
+    <GUI.tooltips.replenishinventory.idle>允许没有当前指令的 AI 偶尔离开岗位去补充背包</GUI.tooltips.replenishinventory.idle>
+    <GUI.tooltips.replenishinventory.idle.onlyatfriendlyoutposts>空闲时，AI 只会在停靠前哨站时补充</GUI.tooltips.replenishinventory.idle.onlyatfriendlyoutposts>
+    <GUI.tooltips.replenishinventory.oxygentanks>允许 AI 补充氧气瓶</GUI.tooltips.replenishinventory.oxygentanks>
+    <GUI.tooltips.replenishinventory.oxygentanks.minimumcondition>空闲/待命 AI 背包中（未装备）氧气瓶的状况低于此值时替换</GUI.tooltips.replenishinventory.oxygentanks.minimumcondition>
+    <GUI.tooltips.replenishinventory.oxygentanks.minimumequippedcondition>空闲/待命 AI 已装备氧气瓶的状况低于此值时替换</GUI.tooltips.replenishinventory.oxygentanks.minimumequippedcondition>
+    <GUI.tooltips.replenishinventory.timebetween>增加 AI 尝试补充背包的间隔。数值越低越快，但其实完全不需要设得很低</GUI.tooltips.replenishinventory.timebetween>
+    <GUI.tooltips.replenishinventory.weldingfuel>允许 AI 补充焊接燃料罐</GUI.tooltips.replenishinventory.weldingfuel>
+    <GUI.tooltips.replenishinventory.weldingfuel.minimumcondition>空闲/待命 AI 背包中（未装备）焊接燃料罐的状况低于此值时替换</GUI.tooltips.replenishinventory.weldingfuel.minimumcondition>
+    <GUI.tooltips.replenishinventory.weldingfuel.minimumequippedcondition>空闲/待命 AI 已装备焊接燃料罐的状况低于此值时替换</GUI.tooltips.replenishinventory.weldingfuel.minimumequippedcondition>
+    <GUI.tooltips.smarterloaditems>被指派装载这些物品的 AI 会优先把满的装进空工具/容器，直接替换该格位，而不是只把半空的倒空，结果让你的神器箱没有电池</GUI.tooltips.smarterloaditems>
+    <GUI.tooltips.smarterloaditems.batterycells>对 AI 装载电池应用此设置</GUI.tooltips.smarterloaditems.batterycells>
+    <GUI.tooltips.smarterloaditems.batterycells.minimumcondition>被指派装载电池的 AI 会在状况低于此值时更换电池</GUI.tooltips.smarterloaditems.batterycells.minimumcondition>
+    <GUI.tooltips.smarterloaditems.oxygentanks>对 AI 装载氧气瓶应用此设置</GUI.tooltips.smarterloaditems.oxygentanks>
+    <GUI.tooltips.smarterloaditems.oxygentanks.minimumcondition>被指派装载氧气瓶的 AI 会在状况低于此值时更换氧气瓶</GUI.tooltips.smarterloaditems.oxygentanks.minimumcondition>
+    <GUI.tooltips.smarterpets>对宠物 AI 及相关人类机器人 AI 的多项改动</GUI.tooltips.smarterpets>
+    <GUI.tooltips.smarterpets.botsplaywhenidle>允许人类 AI 在空闲时陪附近可见且情绪低落的宠物玩</GUI.tooltips.smarterpets.botsplaywhenidle>
+    <GUI.tooltips.smarterpets.botsplaywhenidle.timebetween>人类 AI 检查情绪低落宠物的间隔</GUI.tooltips.smarterpets.botsplaywhenidle.timebetween>
+    <GUI.tooltips.smarterpets.cleanableproduce>宠物产物现在可以清理（具体是粪便、几丁质碎块和黏液球）。它们会被放进与石榴手雷同类的容器</GUI.tooltips.smarterpets.cleanableproduce>
+    <GUI.tooltips.smarterpets.eatfoodininventory>宠物会吃掉自己背包里的食物</GUI.tooltips.smarterpets.eatfoodininventory>
+    <GUI.tooltips.smarterpets.eatfoodininventory.overrideprotectowner>宠物通常拒绝在主人附近进食。此项会为宠物背包中的食物取消该限制</GUI.tooltips.smarterpets.eatfoodininventory.overrideprotectowner>
+    <GUI.tooltips.smarterpets.eatfoodininventory.timebetween>宠物检查自己背包的间隔</GUI.tooltips.smarterpets.eatfoodininventory.timebetween>
+    <GUI.tooltips.stuckwatchdog>机器人在修理、堵漏、救援、取潜水装备或移动类目标上静止不动时，重置其路径</GUI.tooltips.stuckwatchdog>
+    <GUI.tooltips.stuckwatchdog.minmovedistance>被视为有进展并清除卡住计时器的位移</GUI.tooltips.stuckwatchdog.minmovedistance>
+    <GUI.tooltips.stuckwatchdog.reporttoplayer>重置卡住的路径时在控制台输出一行日志</GUI.tooltips.stuckwatchdog.reporttoplayer>
+    <GUI.tooltips.stuckwatchdog.stuckseconds>机器人静止多久后重置路径</GUI.tooltips.stuckwatchdog.stuckseconds>
+    <GUI.tooltips.usefurniture>让 AI 能使用部分家具的多项调整</GUI.tooltips.usefurniture>
+    <GUI.tooltips.usefurniture.autousewhenidle>机器人在空闲时会使用指定的家具（注意：关闭后会恢复原版行为，即只使用座椅）</GUI.tooltips.usefurniture.autousewhenidle>
+    <GUI.tooltips.usefurniture.autousewhenidle.beds>空闲时使用床</GUI.tooltips.usefurniture.autousewhenidle.beds>
+    <GUI.tooltips.usefurniture.autousewhenidle.chairs>空闲时使用座椅</GUI.tooltips.usefurniture.autousewhenidle.chairs>
+    <GUI.tooltips.usefurniture.seekbedwhenhurt>受伤的空闲机器人可以在安全舱室中寻找可用的床，而不是只有已经躺在床上时才躺着</GUI.tooltips.usefurniture.seekbedwhenhurt>
+    <GUI.tooltips.usefurniture.seekbedwhenhurt.healththreshold>生命值低于此百分比的机器人可以在空闲时寻找可用的床</GUI.tooltips.usefurniture.seekbedwhenhurt.healththreshold>
+    <GUI.tooltips.usefurniture.seekbedwhenhurt.timebetween>受伤的空闲机器人检查可用床的频率</GUI.tooltips.usefurniture.seekbedwhenhurt.timebetween>
+    <GUI.tooltips.usefurniture.stayinbedifhurt>如果机器人正在床上睡觉、受了伤，且床位于安全位置，它们会一直待在床上直到痊愈</GUI.tooltips.usefurniture.stayinbedifhurt>
+    <GUI.tooltips.usetalents>让 AI 能使用一些此前无法使用的天赋</GUI.tooltips.usetalents>
+    <GUI.tooltips.usetalents.assistant>助手天赋</GUI.tooltips.usetalents.assistant>
+    <GUI.tooltips.usetalents.assistant.inspiringtunes>拥有「鼓舞曲调」天赋的助手 AI 会定期演奏背包里的乐器。注意：所有乐器（不只是自行车喇叭）都能触发该天赋（原版也是如此！）</GUI.tooltips.usetalents.assistant.inspiringtunes>
+    <GUI.tooltips.usetalents.assistant.inspiringtunes.idle>允许没有当前指令的 AI 偶尔使用自己的天赋</GUI.tooltips.usetalents.assistant.inspiringtunes.idle>
+    <GUI.tooltips.usetalents.assistant.inspiringtunes.stopafterbuffed>机器人只在范围内有未获得增益的队友时才演奏，而不是空闲时一直演奏</GUI.tooltips.usetalents.assistant.inspiringtunes.stopafterbuffed>
+    <GUI.tooltips.usetalents.assistant.inspiringtunes.timebetween>AI 检查队友是否已有乐器相关增益的间隔（也会影响它们持续演奏的时长）</GUI.tooltips.usetalents.assistant.inspiringtunes.timebetween>
+    <GUI.tooltips.usetalents.assistant.inspiringtunes.wait>允许设为「待命」指令的 AI 偶尔使用自己的天赋</GUI.tooltips.usetalents.assistant.inspiringtunes.wait>
+    <GUI.tooltips.usetalents.assistant.jengamaster>拥有「叠叠乐大师」天赋的助手 AI 会在空闲时在船上走动，为所有适用的容器施加最大堆叠数加成</GUI.tooltips.usetalents.assistant.jengamaster>
+    <GUI.tooltips.usetalents.assistant.jengamaster.timebetween>AI 检查是否还有容器需要该加成的专用延迟</GUI.tooltips.usetalents.assistant.jengamaster.timebetween>
+    <GUI.tooltips.usetalents.captain>舰长天赋</GUI.tooltips.usetalents.captain>
+    <GUI.tooltips.usetalents.captain.steadytune>AI 舰长现在会在空闲时吹口琴，提供抗精神病效果</GUI.tooltips.usetalents.captain.steadytune>
+    <GUI.tooltips.usetalents.captain.steadytune.idle>允许没有当前指令的 AI 偶尔使用自己的天赋</GUI.tooltips.usetalents.captain.steadytune.idle>
+    <GUI.tooltips.usetalents.captain.steadytune.stopafterbuffed>机器人只在范围内有未获得增益的队友时才演奏，而不是空闲时一直演奏</GUI.tooltips.usetalents.captain.steadytune.stopafterbuffed>
+    <GUI.tooltips.usetalents.captain.steadytune.timebetween>AI 检查队友是否已有乐器相关增益的间隔（也会影响它们持续演奏的时长）</GUI.tooltips.usetalents.captain.steadytune.timebetween>
+    <GUI.tooltips.usetalents.captain.steadytune.wait>允许设为「待命」指令的 AI 偶尔使用自己的天赋</GUI.tooltips.usetalents.captain.steadytune.wait>
+    <GUI.tooltips.usetalents.engineer>工程师天赋</GUI.tooltips.usetalents.engineer>
+    <GUI.tooltips.usetalents.engineer.melodicrespite>AI 工程师会弹吉他，提供 25% 的修理速度加成</GUI.tooltips.usetalents.engineer.melodicrespite>
+    <GUI.tooltips.usetalents.engineer.melodicrespite.idle>允许没有当前指令的 AI 偶尔使用自己的天赋</GUI.tooltips.usetalents.engineer.melodicrespite.idle>
+    <GUI.tooltips.usetalents.engineer.melodicrespite.stopafterbuffed>机器人只在范围内有未获得增益的队友时才演奏，而不是空闲时一直演奏</GUI.tooltips.usetalents.engineer.melodicrespite.stopafterbuffed>
+    <GUI.tooltips.usetalents.engineer.melodicrespite.timebetween>AI 检查队友是否已有乐器相关增益的间隔（也会影响它们持续演奏的时长）</GUI.tooltips.usetalents.engineer.melodicrespite.timebetween>
+    <GUI.tooltips.usetalents.engineer.melodicrespite.wait>允许设为「待命」指令的 AI 偶尔使用自己的天赋</GUI.tooltips.usetalents.engineer.melodicrespite.wait>
+    <GUI.tooltips.weaponask>机器人在拿枪之前会在聊天里问一声，回复 y1、y2 或 n。电击甩棍和电击枪会作为副武器推荐。已携带枪械的备用弹药会自己去捡，数量受备用弹药格位限制</GUI.tooltips.weaponask>
+    <GUI.tooltips.weaponask.askexpireseconds>武器询问保持打开多久后，下一个机器人才能提问</GUI.tooltips.weaponask.askexpireseconds>
+    <GUI.tooltips.wetrepairfix>机器人在修理进水或潮湿舱室的设备（压载泵）时保持佩戴氧气面罩/潜水服；如果拿着扳手卡住，会推动其寻路</GUI.tooltips.wetrepairfix>
+    <GUI.tooltips.wetrepairfix.floodwaterthreshold>任何舱室中的水位百分比高于此值时，机器人在修理期间必须保持穿戴潜水装备</GUI.tooltips.wetrepairfix.floodwaterthreshold>
+    <GUI.tooltips.wetrepairfix.wetroomwaterthreshold>潮湿舱室（压载舱）中的水位百分比高于此值时，机器人在修理期间必须保持穿戴潜水装备</GUI.tooltips.wetrepairfix.wetroomwaterthreshold>
+    <kaio.ammospot.full>指定的弹药存放点已经满了。我先把弹药放到别处。</kaio.ammospot.full>
+    <kaio.crewmining.notice.dontshow>不再显示</kaio.crewmining.notice.dontshow>
+    <kaio.crewmining.notice.ok>确定</kaio.crewmining.notice.ok>
+    <kaio.crewmining.notice.text>检测到你启用了「[mod]」。你可以继续使用它，但我们建议关闭它并改用 KAIO 自带的「采矿出航」命令，因为该命令是专门为 KAIO 设计的。
+
+启用「[mod]」时，KAIO 的「采矿出航」会保持关闭。到 Mod 菜单中关闭它后，从下一回合起「采矿出航」就会恢复。</kaio.crewmining.notice.text>
+    <kaio.crewmining.notice.title>检测到另一个采矿 Mod</kaio.crewmining.notice.title>
+    <kaio.guide.auto.text>开启「自动」的 bot 在没有收到你的命令时，会自己寻找工作。它会：
+
+- 修补漏水并灭火
+- 把受伤的船员拖到安全位置并治疗
+- 修理损坏的机器和接线盒
+- 怪物靠近时跑去操作已经装弹的炮塔
+- 更换空氧气瓶，并保持反应堆有燃料
+
+最严重的问题永远优先：救援、火灾、进水和关键设备。开始游戏时，每个 bot 默认都开启「自动」。</kaio.guide.auto.text>
+    <kaio.guide.auto.title>bot 会自己找活干</kaio.guide.auto.title>
+    <kaio.guide.back>上一页</kaio.guide.back>
+    <kaio.guide.button>指南</kaio.guide.button>
+    <kaio.guide.button.tip>重新打开新手指南：介绍 KAIO 的作用、你的命令、战斗、船员页面、采矿，以及值得关注的设置。</kaio.guide.button.tip>
+    <kaio.guide.close>关闭</kaio.guide.close>
+    <kaio.guide.crew.text>打开 KAIO 设置并进入「船员」页面。每个 bot 都有自己的一行：
+
+- 情绪：从「胆小」到「疯狂」。越勇敢的 bot 在撤退前会坚持战斗更久。
+- 自动：开启或关闭。
+- 装备配置：它会携带哪些武器。
+- 炮位倾向：它有多倾向于留在炮塔岗位。
+- 战斗：可以选择「普通」，也可以选择「仅防御」；后者会让 bot 尽量不主动参战，只在遭到攻击时还击。
+
+这些选择会按战役中的每个角色分别保存。任何预设都不会改动这些个人选择。</kaio.guide.crew.text>
+    <kaio.guide.crew.title>逐个管理你的船员</kaio.guide.crew.title>
+    <kaio.guide.done>完成</kaio.guide.done>
+    <kaio.guide.dontshow>不再显示</kaio.guide.dontshow>
+    <kaio.guide.fights.text>怪物靠近时，空闲的 bot 会跑去操作已经装弹的炮塔。安保人员优先，其次是船长，然后才是其他人。
+
+bot 不会隔着你的船员开枪。船员或宠物挡在射线上时，bot 会停火并移动到可以安全射击的位置。戴着手铐的囚犯也不会被攻击。
+
+严重受伤的 bot 会退出自己主动挑起的战斗并呼叫医生。bot 默认留在潜艇内；只有收到你下达的「对抗入侵者」命令，或者跟随你时，它们才会出船战斗。</kaio.guide.fights.text>
+    <kaio.guide.fights.title>战斗时</kaio.guide.fights.title>
+    <kaio.guide.help.text>KAIO 会写入一个名为 kubek-ai.log 的日志。你可以在 KAIO 的 Mod 文件夹中找到它，也可以在 Barotrauma 存档目录下的 ModConfigs 文件夹里找到它。
+
+加入我们的 Discord：discord.gg/RhUZ3SQc6D，说明发生了什么并附上日志。
+
+其他同样会控制船员 AI 的 Mod 可能干扰 KAIO。如果 bot 行为异常，请先关闭这些 AI Mod 再试一次。「日志和其他 Mod」页面也可以提示这类冲突。
+
+你随时可以在 KAIO 设置中点击「指南」重新打开这份说明。</kaio.guide.help.text>
+    <kaio.guide.help.title>如果出了问题</kaio.guide.help.title>
+    <kaio.guide.leave.text>其他设置已经调校好了。「推荐」值就是我们实际游玩和测试所用的数值，因此保持默认即可。
+
+菜单顶部的「高级设置」会显示更细的参数，例如各种计时器和上限。绝大多数玩家都不需要修改它们。
+
+如果你改了很多设置后发现船员行为变得奇怪，可以在「常规」页面点击「推荐」预设。它会恢复所有船员系统设置，但每个 bot 自己保存的个人选择仍会保留。</kaio.guide.leave.text>
+    <kaio.guide.leave.title>大多数设置可以不动</kaio.guide.leave.title>
+    <kaio.guide.look.text>左上角船员列表中，每个 bot 名字下面都会显示一行简短状态：自动是否开启、情绪（不是「普通」时），以及它现在正在做什么。
+
+注意无线电。bot 会报告火灾、进水、低氧、登船者和附近的生物；缺少医生、弹药等资源时，它们也会告诉你。
+
+停靠前哨站后，会有一名船员告诉你哪些弹药快用完了，以及前哨站是否出售这些弹药。</kaio.guide.look.text>
+    <kaio.guide.look.title>看状态，也听报告</kaio.guide.look.title>
+    <kaio.guide.mining.text>可以用两种方式让船员帮你采矿。
+
+跟随采矿：给 bot 下达「跟随」命令，然后你自己开始切割矿石。携带有燃料等离子切割器的跟随者会分别去切附近的矿石，并把矿带回潜艇。
+
+采矿出航：打开命令轮盘中的「采矿」，选择「采矿出航」。bot 会穿好装备、游出潜艇、切割矿石并采集植物，然后把所有收获带回船上，再把借来的装备放回原处。可以选择「单次」，也可以选择「持续」，直到你叫它回来。
+
+已经在船外的 bot 也可以接到「采矿出航」。它会从当前位置开始采矿，并通过最近的舱口返回潜艇。
+
+两种方式在危险出现时都会让 bot 返回。</kaio.guide.mining.text>
+    <kaio.guide.mining.title>采矿</kaio.guide.mining.title>
+    <kaio.guide.next>下一页</kaio.guide.next>
+    <kaio.guide.orders.text>你下达的命令永远优先。KAIO 不会修改或取消你给出的命令。收到命令的 bot 会执行该命令；当你撤销命令后，它才会重新自己找工作。
+
+命令轮盘中的 Kubek's Advanced AI 分类提供「启用自动」和「禁用自动」，既可以针对单个 bot，也可以控制整组船员。关闭「自动」的 bot 会像原版 bot 一样工作。
+
+KAIO 也会添加自己的命令。命令轮盘「采矿」分类中的「采矿出航」可以派 bot 出去采矿；详细说明见本指南的「采矿」页面。
+
+右键点击柜子或弹药架并选择「将这里设为弹药存放点」。bot 会优先把弹药存进去，也会优先从那里取弹药。可以标记多个位置，并且这些标记会随潜艇保存。选择「取消弹药存放点」即可移除标记。</kaio.guide.orders.text>
+    <kaio.guide.orders.title>你的命令永远优先</kaio.guide.orders.title>
+    <kaio.guide.pageof>第 [page] / [count] 页</kaio.guide.pageof>
+    <kaio.guide.welcome.text>Kubek's Advanced AI（KAIO）会让你的 bot 更像真正的船员：它们能发现麻烦、选择合适的工作，也会照顾彼此。
+
+这份指南会介绍 KAIO 改变了什么、你该注意哪些表现，以及哪些设置最值得看。读完只需要几分钟。点击「下一页」继续。
+
+你不需要先配置任何东西。KAIO 默认使用「推荐」设置，启用后即可工作。</kaio.guide.welcome.text>
+    <kaio.guide.welcome.title>欢迎使用 KAIO</kaio.guide.welcome.title>
+    <kaio.guide.worth.text>打开暂停菜单并点击 Kubek's Advanced AI。大多数玩家最常修改的是这些设置：
+
+- 常规：各种预设；如果游戏卡顿，也可以调整 CPU 使用级别。
+- 武器和炮塔：「最多自动炮手」，决定战斗时多少 bot 会跑去炮塔。
+- 船员：每个 bot 的情绪、自动、装备配置、炮位倾向和战斗方式。
+- 无线电：「船员对话」，决定 bot 聊天有多频繁。
+- 购物：列出潜艇应该常备的东西。停靠后会有船员购买缺少的物资（仅单人战役，默认关闭，需手动开启）。
+- 采矿：「采矿出航」和协作采矿。
+
+把鼠标放到任何设置上，都可以看到它的作用说明。</kaio.guide.worth.text>
+    <kaio.guide.worth.title>值得看一眼的设置</kaio.guide.worth.title>
+    <kaio.hostwarn.text>主机的服务器没有运行此 Mod。
+
+在游戏内开服：
+1. 启用 Lua For Barotrauma 和此 Mod（列表中显示为 Kubek's AI Overhaul），并把它们放在 Mod 列表靠上的位置。
+2. 打开「设置」，点击「Mod Gameplay Settings」，把「Are C# Mods Allowed」设为「Enabled」。
+3. 完全关闭游戏，然后重新启动。
+4. 接受自定义代码警告和 C# 询问，然后重新开服。
+
+专用服务器（那里没人能回答 C# 询问）：
+1. 在服务器的 config_player.xml 中先列出 Lua For Barotrauma，再列出此 Mod。
+2. 在服务器游戏目录中打开 Data/Mods/LuaCsForBarotrauma/SettingsData.xml，把 CsRunPolicy 设为 Enabled。也可以从已经允许 C# Mod 的游戏中复制这个文件。
+3. 重启服务器。控制台应显示「Native list writes are available」。</kaio.hostwarn.text>
+    <kaio.hostwarn.title>服务器没有运行 Kubek's Advanced AI</kaio.hostwarn.title>
+    <kaio.needcsharp.text>Kubek's Advanced AI 当前已关闭，因为 C# Mod 没有运行。
+
+启用方法：
+1. 打开「设置」，点击「Mod Gameplay Settings」。
+2. 在「General」下把「Are C# Mods Allowed」设为「Enabled」。
+3. 完全关闭游戏，然后重新启动。
+4. 如果出现自定义代码警告，点击「I understand the risks, enable the mods」。
+5. 如果游戏询问是否启用带 C# 代码的 Mod，点击「Enable C# for this session」。
+
+联机时，主机以及每个想使用 KAIO 菜单的玩家都需要完成这些步骤。
+
+如果已经启用 C# Mod，则说明 KAIO 的 C# 加载失败。控制台（F3）会显示原因。请把信息发送到我们的 Discord：discord.gg/RhUZ3SQc6D</kaio.needcsharp.text>
+    <kaio.needcsharp.title>Kubek's Advanced AI 需要启用 C#</kaio.needcsharp.title>
+    <kaio.orerun.compat.notice>检测到已启用 Crew Mining - AI Mining Order，因此 KAIO 的「采矿出航」命令已关闭。你可以改用它的「附近采矿」命令，或者关闭该 Mod 来重新启用 KAIO 的「采矿出航」。</kaio.orerun.compat.notice>
+    <kaio.orerun.compat.settings>启用 Crew Mining - AI Mining Order 时此功能会关闭。</kaio.orerun.compat.settings>
+    <kaio.orerun.defend>有东西缠上我了！我来解决！</kaio.orerun.defend>
+    <kaio.orerun.defend.clear>甩掉了。我现在回船。</kaio.orerun.defend.clear>
+    <kaio.orerun.done>这趟就这些。借的装备都放回原处了。</kaio.orerun.done>
+    <kaio.orerun.done.near>这趟就这些。有些装备没能放回原位。</kaio.orerun.done.near>
+    <kaio.orerun.full>背包满了。我把东西带回来。</kaio.orerun.full>
+    <kaio.orerun.leftover>最后 [count] 个东西没地方放，我还带在身上。</kaio.orerun.leftover>
+    <kaio.orerun.load>这趟收获够多了，我带回来。</kaio.orerun.load>
+    <kaio.orerun.missionore>拿到了一些任务矿石。</kaio.orerun.missionore>
+    <kaio.orerun.noore>从这里能采到的都采完了。</kaio.orerun.noore>
+    <kaio.orerun.order.comein>我先回船，然后就去做。</kaio.orerun.order.comein>
+    <kaio.orerun.out>正从气闸出去。</kaio.orerun.out>
+    <kaio.orerun.recall.air>空气快不够了。我回来换气瓶。</kaio.orerun.recall.air>
+    <kaio.orerun.recall.boat>船上出事了？我马上回来。</kaio.orerun.recall.boat>
+    <kaio.orerun.recall.depth>这套潜水服扛不住这个深度。我回去了！</kaio.orerun.recall.depth>
+    <kaio.orerun.recall.down>[name] 在船外倒下了，在潜艇的 [side] 侧！所有人撤回来！</kaio.orerun.recall.down>
+    <kaio.orerun.recall.exit>我还在船外！先别离开这个关卡！</kaio.orerun.recall.exit>
+    <kaio.orerun.recall.far>我离潜艇太远了，正在返回。</kaio.orerun.recall.far>
+    <kaio.orerun.recall.hit>我中招了！正在撤回船内！</kaio.orerun.recall.hit>
+    <kaio.orerun.recall.hurt>我受伤了，先回船。</kaio.orerun.recall.hurt>
+    <kaio.orerun.recall.moving>我还在外面！先把潜艇停住！</kaio.orerun.recall.moving>
+    <kaio.orerun.recall.threat>外面发现威胁！我正在返回。</kaio.orerun.recall.threat>
+    <kaio.orerun.recall.time>在外面待得够久了，我回来了。</kaio.orerun.recall.time>
+    <kaio.orerun.refuse.crewmining>这艘船的采矿由 Crew Mining 接管，我就不插手了。</kaio.orerun.refuse.crewmining>
+    <kaio.orerun.refuse.docked>我们还停靠着。等进入开阔水域我再出发。</kaio.orerun.refuse.docked>
+    <kaio.orerun.refuse.exit>马上要离开这个关卡了，现在不能下水。</kaio.orerun.refuse.exit>
+    <kaio.orerun.refuse.hurt>我现在伤得太重，没法下水。</kaio.orerun.refuse.hurt>
+    <kaio.orerun.refuse.moving>先把潜艇停下来，我就出去。</kaio.orerun.refuse.moving>
+    <kaio.orerun.refuse.nocutter>那里的矿需要切割器，但我找不到有燃料的切割器。</kaio.orerun.refuse.nocutter>
+    <kaio.orerun.refuse.noexit>我找不到能安全出去的气闸。</kaio.orerun.refuse.noexit>
+    <kaio.orerun.refuse.noore>在 [range] 米范围内，我没看到能到达的矿石或植物。</kaio.orerun.refuse.noore>
+    <kaio.orerun.refuse.nosuit>我们现有的潜水服都承受不了那片矿区的水压。</kaio.orerun.refuse.nosuit>
+    <kaio.orerun.refuse.off>KAIO 设置里已经关闭了「采矿出航」。</kaio.orerun.refuse.off>
+    <kaio.orerun.refuse.outsidegear>要在这里采矿，我需要合适的潜水服和足够的空气。</kaio.orerun.refuse.outsidegear>
+    <kaio.orerun.refuse.pockets>我的背包满了，先腾点位置出来。</kaio.orerun.refuse.pockets>
+    <kaio.orerun.resume>潜艇停下来了，我继续出去。</kaio.orerun.resume>
+    <kaio.orerun.start>收到。我去穿装备，准备采矿出航。</kaio.orerun.start>
+    <kaio.orerun.start.keep>我出发了。在你叫我回来之前，我会持续把矿带回来。</kaio.orerun.start.keep>
+    <kaio.orerun.start.mission>我先去找任务矿石。</kaio.orerun.start.mission>
+    <kaio.orerun.start.outside>收到。我就在附近采矿，然后把东西带回船上。</kaio.orerun.start.outside>
+    <kaio.orerun.stuck>我找不到回去的路。我在潜艇 [side] 侧约 [dist] 米处。</kaio.orerun.stuck>
+    <kaio.orerun.stuck.inside>内侧舱门打不开。我先待在气闸里等它恢复。</kaio.orerun.stuck.inside>
+    <kaio.orerun.unload>回到船上了。[count] 个物品已经放进 [container]。</kaio.orerun.unload>
+    <kaio.orerun.unload.decon>回到船上了。[count] 个物品已经放进解构仪。</kaio.orerun.unload.decon>
+    <kaio.orerun.wait.scare>让我缓一会儿再出去。</kaio.orerun.wait.scare>
+    <kaio.orerun.wait.slot>外面已经有 [count] 个人了。等有人回来我再出去。</kaio.orerun.wait.slot>
+    <kaio.orerun.wait.threat>外面有东西在活动。我先在船上等到安全再出去。</kaio.orerun.wait.threat>
+    <kaio.prosthfit.ask.crew>[patient] 的[limb]没了。船长，要给他装哪种义肢？（[choices]，或输入 pn = 不安装）</kaio.prosthfit.ask.crew>
+    <kaio.prosthfit.ask.self>[patient]，你的[limb]没了。要给你装哪种义肢？（[choices]，或输入 pn = 不安装）</kaio.prosthfit.ask.self>
+    <kaio.prosthfit.done>[patient] 的新 [item] 已经装好了。</kaio.prosthfit.done>
+    <kaio.prosthfit.fail.gone>有人把 [item] 拿走了。我之后再问。</kaio.prosthfit.fail.gone>
+    <kaio.prosthfit.fail.reach>我没法把 [item] 送到 [patient] 那里。之后再问。</kaio.prosthfit.fail.reach>
+    <kaio.prosthfit.fail.refused>现在没法把 [item] 装到 [patient] 的[limb]上。</kaio.prosthfit.fail.refused>
+    <kaio.prosthfit.limb.leftarm>左臂</kaio.prosthfit.limb.leftarm>
+    <kaio.prosthfit.limb.leftleg>左腿</kaio.prosthfit.limb.leftleg>
+    <kaio.prosthfit.limb.rightarm>右臂</kaio.prosthfit.limb.rightarm>
+    <kaio.prosthfit.limb.rightleg>右腿</kaio.prosthfit.limb.rightleg>
+    <kaio.prosthfit.noneaboard>[patient] 的[limb]没了，但船上没有合适的义肢。</kaio.prosthfit.noneaboard>
+    <kaio.prosthfit.noneaboard.prep>[patient] 的[limb]没了。残肢还需要先手术处理，之后才能安装义肢。</kaio.prosthfit.noneaboard.prep>
+    <kaio.prosthfit.option>[number] = [item]（[place]）</kaio.prosthfit.option>
+    <kaio.prosthfit.place.floor>地板上</kaio.prosthfit.place.floor>
+    <kaio.prosthfit.place.pockets>我的背包里</kaio.prosthfit.place.pockets>
+    <kaio.prosthfit.reply.busy>我现在做不了。之后再问。</kaio.prosthfit.reply.busy>
+    <kaio.prosthfit.reply.gone>[item] 已经不在那里了。我过一会儿再问。</kaio.prosthfit.reply.gone>
+    <kaio.prosthfit.reply.none>明白，不给 [patient] 安装义肢。</kaio.prosthfit.reply.none>
+    <kaio.prosthfit.reply.ok>收到。我会给 [patient] 装上 [item]。</kaio.prosthfit.reply.ok>
+    <kaio.settingsreset.text>3.4.0 版本已把 Kubek's Advanced AI 的所有设置恢复为推荐值，让所有人都从同一套调校过的默认配置开始。
+
+每个 bot 单独保存的选择（自动、情绪、装备配置和炮位倾向）都会保留。
+
+你仍然可以在暂停菜单的 Kubek's Advanced AI 中重新调整任何设置。</kaio.settingsreset.text>
+    <kaio.settingsreset.title>Kubek's Advanced AI 设置已更新</kaio.settingsreset.title>
+    <ordercategorydescription.40>KAIO 的「采矿出航」：潜水员会游出潜艇，把矿石和植物带回船上。</ordercategorydescription.40>
+    <ordercategorytitle.40>采矿</ordercategorytitle.40>
+    <ordercategorytitle.sbai>Kubek AI 大修</ordercategorytitle.sbai>
+    <ordercategorytitle.sbaiauto>自动控制</ordercategorytitle.sbaiauto>
+    <orderdialog.dismissed.kaio_orerun>[name]，矿先采到这里，回来吧。</orderdialog.dismissed.kaio_orerun>
+    <orderdialog.kaio_ammospot>以后把弹药存放在这里。</orderdialog.kaio_ammospot>
+    <orderdialog.kaio_noammospot>别再把弹药放在这里。</orderdialog.kaio_noammospot>
+    <orderdialog.kaio_orerun>[name]，出去带些矿回来。</orderdialog.kaio_orerun>
+    <orderdialog.kaio_orerun.keepgoing>[name]，继续采矿，直到我叫你回来。</orderdialog.kaio_orerun.keepgoing>
+    <orderdialog.kaio_orerun.onetrip>[name]，采一趟矿就回来。</orderdialog.kaio_orerun.onetrip>
+    <orderdialog.sbai_disableauto>我只会执行你的命令。</orderdialog.sbai_disableauto>
+    <orderdialog.sbai_disableautoall>全船的自动已关闭。</orderdialog.sbai_disableautoall>
+    <orderdialog.sbai_enableauto>我回去干自己的活了。</orderdialog.sbai_enableauto>
+    <orderdialog.sbai_enableautoall>全船的自动已开启。</orderdialog.sbai_enableautoall>
+    <orderdialogself.kaio_orerun>我去采些矿回来。</orderdialogself.kaio_orerun>
+    <orderdialogself.kaio_orerun.keepgoing>我会持续采一阵子矿。</orderdialogself.kaio_orerun.keepgoing>
+    <orderdialogself.kaio_orerun.onetrip>我采一趟矿就回来。</orderdialogself.kaio_orerun.onetrip>
+    <orderdialogself.operatereactor.powerup.sbai>反应堆自动化运行良好！我只管添加燃料和修理。</orderdialogself.operatereactor.powerup.sbai>
+    <ordername.kaio_ammospot>将这里设为弹药存放点</ordername.kaio_ammospot>
+    <ordername.kaio_noammospot>取消弹药存放点</ordername.kaio_noammospot>
+    <ordername.kaio_orerun>采矿出航</ordername.kaio_orerun>
+    <ordername.sbai_disableauto>关闭自动</ordername.sbai_disableauto>
+    <ordername.sbai_disableautoall>全员关闭自动</ordername.sbai_disableautoall>
+    <ordername.sbai_enableauto>开启自动</ordername.sbai_enableauto>
+    <ordername.sbai_enableautoall>全员开启自动</ordername.sbai_enableautoall>
+    <ordernamecontextual.kaio_orerun>执行采矿出航</ordernamecontextual.kaio_orerun>
+    <orderoptions.kaio_orerun>单次,持续</orderoptions.kaio_orerun>
+  </Override>
+</infotexts>
