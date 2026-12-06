@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [MOVABLE_ONLY, ENHANCED_LOADING_THEN_MOVABLE, ITEM_DETAILS_THEN_MOVABLE, IQI_THEN_MOVABLE, NEUTRAL_NO_MOVABLE]
+        variant: [MOVABLE_ONLY, ENHANCED_LOADING_THEN_MOVABLE, ITEM_DETAILS_THEN_MOVABLE, IQI_THEN_MOVABLE, NEUTRAL_NO_MOVABLE, IQI_ONLY, NEUTRAL_NO_IQI]
     runs-on: windows-latest
     timeout-minutes: 28
     steps:
@@ -41,6 +41,7 @@ jobs:
             "ENHANCED_LOADING_THEN_MOVABLE":["3623124595","2772926011","2559634234"],
             "ITEM_DETAILS_THEN_MOVABLE":["3783463427","2772926011","2559634234"],
             "IQI_THEN_MOVABLE":["3702794488","2772926011","2559634234"],
+            "IQI_ONLY":["3702794488","2559634234"],
           }
           if v in pairs:
               wanted=set(pairs[v])
@@ -51,6 +52,8 @@ jobs:
               entries=[by[x] for x in order if x in by]
           elif v=="NEUTRAL_NO_MOVABLE":
               entries=[x for x in all_entries if not(x["type"]=="Workshop" and x["id"]=="2772926011")]
+          elif v=="NEUTRAL_NO_IQI":
+              entries=[x for x in all_entries if not(x["type"]=="Workshop" and x["id"]=="3702794488")]
           else: raise SystemExit(v)
           pathlib.Path("variant.json").write_text(json.dumps({"variant":v,"entries":entries},ensure_ascii=False),encoding="utf-8")
           pathlib.Path("ids.txt").write_text("\n".join(x["id"] for x in entries if x["type"]=="Workshop")+"\n")
