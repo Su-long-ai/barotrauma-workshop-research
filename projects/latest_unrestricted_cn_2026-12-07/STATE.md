@@ -1,186 +1,180 @@
-# Latest unrestricted Chinese-first collection — 2026-12-07
+# Latest unrestricted Chinese-first collection — current state
 
 ## Target
 
-- Barotrauma stable: **1.15.34.1**.
-- Audience: Simplified-Chinese players.
-- Time budget: one focused workday.
-- Candidate universe: unrestricted Steam Workshop discovery.
-- Content preference: none; strong mutually-exclusive directions are retained as profiles instead of being discarded.
-- Home & Harbor is treated as a separate DLC/content-package prerequisite for the DLC-target profile.
+- Barotrauma **1.15.34.1**.
+- Simplified-Chinese-first.
+- One focused workday; unrestricted Steam Workshop discovery.
+- No content preference: distinct high-quality directions survive as isolated profiles rather than being discarded.
+- Home & Harbor remains a separate DLC prerequisite and still needs final local client/campaign validation.
 
-## Discovery completed
+## Discovery / selection closed
 
-Broad unrestricted public Workshop scan:
-- 913 query pages.
-- 0 failed queries.
+- 913 query pages, 0 failures.
 - 7,033 unique Workshop objects.
-- 5,544 root-ish gameplay/content candidates.
-- 1,489 support/localization/framework/patch objects.
-- 1,842 roots updated after the 2026-11-26 Companion Update.
+- 5,544 root-ish content/gameplay candidates.
+- 1,489 support/localization/framework objects.
+- 557 high-value review queue.
+- 233 one-day manual shortlist.
+- Broad crawling is closed; do not restart the old 1.13.5 / 1,488-root workflow.
 
-Signals covered:
-- total unique subscribers;
-- all-time top rated;
-- recent trend;
-- last updated;
-- most recent;
-- 24 functional tags;
-- Chinese / localization queries;
-- functional keyword searches;
-- collections;
-- dependency/support closure.
+## Curated Steam collection
 
-The old 1,488 dual-top pool is **not** a boundary for this branch.
+Current manifest:
+- **144 Workshop items**.
+- **144/144 live Steam API valid**.
+- 0 invalid/missing IDs.
+- 0 duplicate IDs.
+- 8 intentionally unresolved-Chinese high-value items remain outside the active collection/watch path.
 
-## Triage completed
+The count grew from 142 because two genuine hard dependencies were closed:
+- 3211134748 — 东方潜渊行动组测试4.3.
+- 3606054332 — Vanilla_Components_Expanded.
 
-- 7,033 -> 557 high-value root review queue.
-- 557 -> 233 one-day manual shortlist.
-- Current/stale/superseded warnings separated from quality/adoption.
-- Language/support packages do not compete with roots in ranking.
-
-## Chinese-first review
-
-Current Chinese support is bound per selected root where possible.
-
-Important bindings:
-- Barotraumatic -> 3073925793.
-- Enhanced Armaments -> 3736991687 provisionally; 3733675431 fallback.
-- Neurotrauma CS profile -> 3850130219 preferred for current C# addon family; 3848073208 base-only alternative.
-- Tactical Sonar -> 3816533832.
-- Barotrauma 3D -> 3850639038.
-- Baroverhaul -> 3272104490.
-- BetterHealthUI (optional) -> 3638836658.
-
-Not used as default:
-- stale 2024 EA patch 2856700611;
-- whole-game Chinese override 2965506707 (last updated 2025-06-05);
-- broad Tiger translation aggregate 2861028841 as a selective dependency, because its Steam required-item closure pulls many unrelated gameplay mods.
-
-False-negative rescue audits recovered:
-- JobsExtended: built-in CN.
-- Vanilla Weapons Overhaul (Draconis): built-in Chinese translation.
-- New Wrecks For Barotrauma: current, low text burden.
-- Touhou Deep Sea Operation Team: current large Chinese-community route + its four required dependencies.
-- [LK]THE MOD: current Chinese-community major-content route.
-- Better XP Rates: current, low player-visible text burden.
-- Astrobiology: current creature/ecology route with low language burden.
-- JanitorPlus: current lightweight RP/QOL route.
-- Sellable Pirates: current low-text wreck/pirate economy extension.
-- AVP-Aliens: current root + exact CN patch 3659141035, kept as an optional theme route with text-delta review.
-
-## Collection V1
-
-Curated Steam subscription collection:
-- **142 total Workshop items**.
-- 134 roots/support items.
-- 8 language-support items.
-- 14 default/default-test roots.
-- 115 optional items.
-- 1 technically-current AI item held as WATCH_CN.
-- 8 high-value unresolved-Chinese items remain outside the collection/watchlist.
-
-Live Steam API validation:
-- **142 requested / 142 returned / 142 valid**.
-- **0 invalid/missing IDs**.
-- **0 duplicate IDs**.
-- Only two harmless live-title changes were detected; IDs are stable.
-
-Operational files:
+Current files:
 - collection/COLLECTION_MANIFEST_FINAL_V1.csv
 - collection/WORKSHOP_IDS_V1.txt
 - collection/STEAM_COLLECTION_DRAFT_V1.md
 - collection/COLLECTION_VALIDATION_V1.json
 
-## Neutral smoke profile V3
+A fresh **144-item filelist hard-dependency closure audit is currently running**. The previous missing-required findings are already represented in the 144-item manifest; the rerun is the final proof that no required Workshop dependency remains outside the collection.
 
-Files:
+## Neutral V3
+
+Authoritative neutral profile:
 - decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V3.xml
 - decisions/LOAD_ORDER_V3.md
 - decisions/V3_VALIDATION.json
-- local_support/QYZ_EA_CN_Delta_1.45
-- local_support/QYZ_BT_CN_Delta_1.0.282
-- local_support/VALIDATION_V1.json
 
-V3 keeps the same 16 Workshop items as V2 and adds two tiny local text-only delta packages.
+Neutral V3:
+- 16 Workshop items.
+- ~943 MiB current known Workshop file-size sum.
+- 2 local text-only support packages:
+  - QYZ Barotraumatic CN Delta 1.0.282
+  - QYZ EA CN Delta 1.45
 
-Cloud file-level validation:
-- all 16 Workshop items downloaded successfully through anonymous SteamCMD;
-- actual filelists/XML/text/code files were inspected;
-- active definition-level collision scan reduced to one expected Barotraumatic root ↔ Barotraumatic translation Override (BTdistressbeacon);
-- the earlier EA/TSM NPCSet suspicion was false: T.S.M registers its outpost NPCSet in the current filelist, while the similarly named EA XML is not registered as active NPCSet content;
-- current game source confirms enabled regular packages load bottom-to-top and Dependency order="Below" means the dependency belongs lower in the visible list / loads first.
+All 16 Workshop items were actually downloaded through SteamCMD and inspected at file level.
 
-Explicit current dependencies:
+Definition-level neutral collision result:
+- only the expected Barotraumatic translation Override remains;
+- the earlier EA/TSM NPCSet suspicion was false after active-filelist inspection.
+
+Current dependency/order evidence:
 - Rebound Guard -> LuaCs, Below.
 - T.S.M -> LuaCs, Below.
-V3 therefore places LuaCs at the bottom of the regular list beneath both dependents.
+- Barotrauma loads enabled regular packages bottom-to-top; V3 ordering was validated against actual Dependency declarations.
 
-Chinese file-level closure:
-- Enhanced Armaments 1.45: upstream CN covers 1344/1369 current root keys; QYZ EA delta adds the exact 25 missing keys; combined all-key coverage = **100%**.
-- Barotraumatic 1.0.282: upstream CN leaves 43 current English keys uncovered, of which 3 are empty; QYZ BT delta adds the exact 40 non-empty keys; combined visible-text coverage = **100%**.
-- both local deltas have zero overlap with upstream translation keys and zero extra keys outside the current roots.
-- local delta dependency order and V3 ModLists ordering passed automated validation with no errors.
+## Chinese closure
 
-Neutral V3 enabled order is documented in LOAD_ORDER_V3.md. The two local support packages are placed above their upstream translations and roots; LuaCs is placed below its dependents.
+Unified current-source validator: **PASS**.
 
-## Optional routes
+Current visible-key coverage:
+- Enhanced Armaments 1.45: **1320/1320**.
+- Barotraumatic 1.0.282: **422/422**.
+- BetterHealthUI 2.3.0.2: **54/54**.
+- EK Armory Remastered: **610/610**.
+- EK Gunnery Remastered: **405/405**.
+- EK Utilities Remastered: **563/563**.
+- Kubek Advanced AI 3.5.0: **298/298**.
+- Combat Overhaul Legacy 1.2: **1310/1310**.
+- Neurotrauma CS 2.0.18: **819/819**.
 
-Defined and preserved:
-- Enhanced Armaments default weapon route.
-- Vanilla Weapons Overhaul route.
-- EK Definitive route.
-- EK Remastered modular route.
-- Combat Overhaul Legacy route.
-- Neurotrauma CS deep-medical route.
-- Baroverhaul route.
-- Real Sonar Community route.
-- Tactical Sonar route.
-- Barotrauma 3D client route.
-- Soundproof Walls/audio route.
-- aggressive performance comparison route.
-- JobsExtended route.
-- Touhou Deep Sea Operation theme route.
-- theme/crossover/submarine/job/tooling modules.
-- DynamicEuropa no-DLC alternate.
+All active QYZ local packages pass:
+- zero current visible missing keys;
+- dependency order checks;
+- no unexpected extra root keys;
+- no placeholder errors;
+- no material English residue.
 
-## AI decision
+Kubek uses **QYZ Kubek CN Full 3.5.0**, a pure-text current-root package. Older code-bearing translations are not active dependencies.
 
-- 3822006749 Kubek Advanced AI: technically preferred/current, but current Simplified Chinese coverage is unresolved. Keep in collection as WATCH_CN; disabled in neutral Chinese-first profile.
-- 3761685843 更像队友 AII: Chinese-first and functionally attractive, but last updated 2026-07-22 and current users report DLC/update needs plus replenish-inventory / stack-overflow problems. Keep out of current collection until updated.
+## Active profiles V3
 
-See:
-- decisions/AI_ROUTES_V1.md
-- decisions/FALSE_NEGATIVE_RESCUE_V1.md
-- decisions/FALSE_NEGATIVE_RESCUE_V2.md
+Authoritative:
+- profiles/ACTIVE_PROFILE_INDEX_V3.md
+- profiles/ACTIVE_PROFILE_INDEX_V3.json
+- profiles/subscription_sets/
 
-## Runtime / install plan
+First-choice profiles:
+1. NEUTRAL
+2. BETTER_HEALTH_UI
+3. KUBEK
+4. TACTICAL_SONAR
+5. BAROTRAUMA_3D
+6. REAL_SONAR
+7. NTCS_ISOLATED
+8. EK_REMASTERED
+9. VWO_ISOLATED
+10. BAROVERHAUL_ISOLATED
+11. COL_ISOLATED
 
-See:
-- INSTALL_TEST_PLAN_V1.md
+The profile validator currently passes required Workshop dependencies, LocalMod resolution, load ordering and route-exclusivity sanity checks for the active V2/V3 files.
 
-The current Windows Local Operator tunnel is offline. Therefore the following are **not yet claimed**:
-- successful local launch;
-- plugin/C# runtime success;
-- final campaign generation;
-- final in-game Chinese text coverage;
-- final performance;
-- final promotion of TEST items to ENABLE.
+## Runtime evidence
 
-When the PC reconnects:
-1. copy the two validated QYZ local-support directories into Barotrauma/LocalMods using their filelist package names;
-2. import the V3 modlist;
-3. execute the neutral smoke sequence before layering optional profiles.
+Linux dedicated runtime matrix:
+- NEUTRAL: PASS.
+- NTCS: PASS.
+- REAL_SONAR: PASS.
+- EK_REMASTERED: PASS.
+- VWO: PASS.
+- BAROVERHAUL: PASS.
+- COL: PASS.
+- KUBEK: Linux-only user-data-path failure in the unmodified probe.
 
-## One-day boundary
+Kubek was then tested on **Windows dedicated server 1.15.34.1**:
+- server started;
+- LuaCs loaded;
+- C# enabled;
+- Kubek assembly compiled;
+- all KAIO IAssemblyPlugin instances activated;
+- Lua initialization completed;
+- AI bridges/rules initialized;
+- **0 material errors; PASS**.
 
-Broad ecosystem discovery is closed. Do not restart an unbounded crawl.
+This resolves the Linux-path failure as a platform/probe issue rather than a Windows blocker.
 
-Remaining work should be limited to:
-1. local neutral smoke test;
-2. fix concrete runtime/language/load-order issues found by that test;
-3. profile-by-profile validation;
-4. publish/finalize the Steam collection representation.
+A broader **Windows dedicated runtime matrix** for NEUTRAL/KUBEK/NTCS/Real Sonar/Tactical Sonar/EK Remastered/VWO/Baroverhaul/COL is currently running.
 
-Do not turn this back into a multi-day ecosystem catalog.
+Dedicated-server runtime evidence does not replace:
+- client UI/render validation;
+- Home & Harbor owned/enabled behavior;
+- campaign generation/playability;
+- in-game Chinese visual inspection;
+- FPS/tick/performance judgment.
+
+## Windows handoff tooling
+
+Validated:
+- scripts/install_active_profile_windows.ps1
+  - dry-runs every active profile;
+  - installs only selected LocalMods/ModList;
+  - records exact install state;
+  - preserves replaced files in _QYZ_Backup.
+- scripts/rollback_last_profile_windows.ps1
+  - removes the last QYZ-installed local packages/profile;
+  - restores the exact replaced LocalMods/ModList from backup.
+- Install -> verify -> rollback -> verify has passed on a Windows GitHub Runner.
+- scripts/audit_local_barotrauma_windows.ps1
+  - read-only game/profile/cache/process/disk audit.
+- scripts/collect_smoke_evidence_windows.ps1
+  - scans recent logs/config evidence after a smoke run;
+  - classifies material runtime failures;
+  - clean/failing fixtures pass Windows CI.
+
+## Local boundary
+
+The user's Windows Local Operator tunnel is still offline.
+
+When it reconnects, do **not** restart research. The first local sequence is:
+1. read-only environment audit;
+2. NEUTRAL installer dry-run;
+3. ensure its 16 Workshop IDs are locally present;
+4. install NEUTRAL;
+5. launch client and run the smoke checklist;
+6. collect post-smoke evidence;
+7. fix only concrete failures;
+8. promote profiles in active-index order;
+9. use one-click rollback whenever a route fails.
+
+The only gates that genuinely require the user's Windows client are now client/campaign/visual/performance/DLC behavior, not basic package discovery, dependency syntax, Chinese key coverage or server-side initialization.
