@@ -25,7 +25,9 @@ jobs:
             </contentpackages>
           </config>
           '@ | Set-Content -Encoding UTF8 "$game\config_player.xml"
-          "<mods name=\"dummy\"><Vanilla /></mods>" | Set-Content -Encoding UTF8 "$game\ModLists\dummy.xml"
+          @'
+          <mods name="dummy"><Vanilla /></mods>
+          '@ | Set-Content -Encoding UTF8 "$game\ModLists\dummy.xml"
           "GAME=$game" | Out-File -FilePath $env:GITHUB_ENV -Append
       - name: Run read-only audit
         shell: pwsh
