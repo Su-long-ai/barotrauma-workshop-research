@@ -1,0 +1,95 @@
+name: Probe Home Harbor content on current dedicated server
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - name: Install current dedicated server
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $steamcmd=Join-Path $env:RUNNER_TEMP "steamcmd"
+          $server=Join-Path $env:RUNNER_TEMP "baroserver"
+          New-Item -ItemType Directory -Force -Path $steamcmd,$server | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$steamcmd\steamcmd.zip"
+          Expand-Archive -Path "$steamcmd\steamcmd.zip" -DestinationPath $steamcmd -Force
+          $ok=$false
+          foreach($i in 1..4){
+            & "$steamcmd\steamcmd.exe" +force_install_dir $server +login anonymous +app_update 1026340 validate +quit
+            if(Test-Path "$server\DedicatedServer.exe"){$ok=$true;break}
+            Start-Sleep -Seconds ($i*4)
+          }
+          if(-not $ok){throw "Dedicated server install failed"}
+          "SERVER=$server" | Out-File $env:GITHUB_ENV -Append
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Scan DLC/content-package surface
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,re,json,datetime,hashlib,os,xml.etree.ElementTree as ET
+          server=pathlib.Path(os.environ["SERVER"])
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/home_harbor_probe")
+          out.mkdir(parents=True,exist_ok=True)
+          hits=[]
+          package_files=[]
+          patterns=[re.compile(x,re.I) for x in [r"home.?&?.?harbor",r"harbour",r"3714450",r"singularity",r"dlc"]]
+          for p in server.rglob("*"):
+              if not p.is_file(): continue
+              rel=str(p.relative_to(server)).replace("\\","/")
+              name_hit=any(rx.search(rel) for rx in patterns)
+              text_hits=[]
+              if p.suffix.lower() in {".xml",".txt",".json",".lua",".cs"} and p.stat().st_size <= 8*1024*1024:
+                  try:
+                      txt=p.read_text(encoding="utf-8",errors="ignore")
+                      for rx in patterns:
+                          if rx.search(txt):
+                              text_hits.append(rx.pattern)
+                  except: pass
+              if name_hit or text_hits:
+                  hits.append({"file":rel,"name_hit":name_hit,"text_patterns":text_hits})
+              if "contentpackages" in rel.lower() and p.suffix.lower()==".xml":
+                  try:
+                      r=ET.parse(p).getroot()
+                      package_files.append({
+                        "file":rel,"root_tag":r.tag.split("}")[-1],"name":r.attrib.get("name",""),
+                        "gameversion":r.attrib.get("gameversion",""),"steamworkshopid":r.attrib.get("steamworkshopid",""),
+                        "attrs":dict(r.attrib)
+                      })
+                  except Exception as e:
+                      package_files.append({"file":rel,"parse_error":repr(e)})
+          result={
+            "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "server_exe":str(server/"DedicatedServer.exe"),
+            "hit_count":len(hits),
+            "hits":hits[:2000],
+            "content_packages":package_files,
+          }
+          (out/"SCAN.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"hit_count":len(hits),"hits":hits[:100],"content_packages":package_files},ensure_ascii=False,indent=2))
+          '@ | Set-Content -Encoding UTF8 scan_hh.py
+          python scan_hh.py
+      - name: Commit probe
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/home_harbor_probe
+          if ! git diff --cached --quiet; then
+            git commit -m "Probe Home Harbor content surface in current dedicated server"
+            for i in 1 2 3 4; do
+              git pull --rebase origin latest-unrestricted-cn-2026-12-07 || exit 1
+              if git push origin HEAD:latest-unrestricted-cn-2026-12-07; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
