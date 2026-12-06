@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="Simplified Chinese" nowhitespace="false" translatedname="中文（简体）">
+  <Override>
+    <kaio.guide.welcome.title>欢迎使用 KAIO</kaio.guide.welcome.title>
+    <kaio.guide.welcome.text>Kubek's Advanced AI（KAIO）会让你的 bot 更像真正的船员：它们能发现麻烦、选择合适的工作，也会照顾彼此。
+
+这份指南会介绍 KAIO 改变了什么、你该注意哪些表现，以及哪些设置最值得看。读完只需要几分钟。点击「下一页」继续。
+
+你不需要先配置任何东西。KAIO 默认使用「推荐」设置，启用后即可工作。</kaio.guide.welcome.text>
+
+    <kaio.guide.auto.title>bot 会自己找活干</kaio.guide.auto.title>
+    <kaio.guide.auto.text>开启「自动」的 bot 在没有收到你的命令时，会自己寻找工作。它会：
+
+- 修补漏水并灭火
+- 把受伤的船员拖到安全位置并治疗
+- 修理损坏的机器和接线盒
+- 怪物靠近时跑去操作已经装弹的炮塔
+- 更换空氧气瓶，并保持反应堆有燃料
+
+最严重的问题永远优先：救援、火灾、进水和关键设备。开始游戏时，每个 bot 默认都开启「自动」。</kaio.guide.auto.text>
+
+    <kaio.guide.orders.title>你的命令永远优先</kaio.guide.orders.title>
+    <kaio.guide.orders.text>你下达的命令永远优先。KAIO 不会修改或取消你给出的命令。收到命令的 bot 会执行该命令；当你撤销命令后，它才会重新自己找工作。
+
+命令轮盘中的 Kubek's Advanced AI 分类提供「启用自动」和「禁用自动」，既可以针对单个 bot，也可以控制整组船员。关闭「自动」的 bot 会像原版 bot 一样工作。
+
+KAIO 也会添加自己的命令。命令轮盘「采矿」分类中的「采矿出航」可以派 bot 出去采矿；详细说明见本指南的「采矿」页面。
+
+右键点击柜子或弹药架并选择「将这里设为弹药存放点」。bot 会优先把弹药存进去，也会优先从那里取弹药。可以标记多个位置，并且这些标记会随潜艇保存。选择「取消弹药存放点」即可移除标记。</kaio.guide.orders.text>
+
+    <kaio.guide.fights.title>战斗时</kaio.guide.fights.title>
+    <kaio.guide.fights.text>怪物靠近时，空闲的 bot 会跑去操作已经装弹的炮塔。安保人员优先，其次是船长，然后才是其他人。
+
+bot 不会隔着你的船员开枪。船员或宠物挡在射线上时，bot 会停火并移动到可以安全射击的位置。戴着手铐的囚犯也不会被攻击。
+
+严重受伤的 bot 会退出自己主动挑起的战斗并呼叫医生。bot 默认留在潜艇内；只有收到你下达的「对抗入侵者」命令，或者跟随你时，它们才会出船战斗。</kaio.guide.fights.text>
+
+    <kaio.guide.crew.title>逐个管理你的船员</kaio.guide.crew.title>
+    <kaio.guide.crew.text>打开 KAIO 设置并进入「船员」页面。每个 bot 都有自己的一行：
+
+- 情绪：从「胆小」到「疯狂」。越勇敢的 bot 在撤退前会坚持战斗更久。
+- 自动：开启或关闭。
+- 装备配置：它会携带哪些武器。
+- 炮位倾向：它有多倾向于留在炮塔岗位。
+- 战斗：可以选择「普通」，也可以选择「仅防御」；后者会让 bot 尽量不主动参战，只在遭到攻击时还击。
+
+这些选择会按战役中的每个角色分别保存。任何预设都不会改动这些个人选择。</kaio.guide.crew.text>
+
+    <kaio.guide.look.title>看状态，也听报告</kaio.guide.look.title>
+    <kaio.guide.look.text>左上角船员列表中，每个 bot 名字下面都会显示一行简短状态：自动是否开启、情绪（不是「普通」时），以及它现在正在做什么。
+
+注意无线电。bot 会报告火灾、进水、低氧、登船者和附近的生物；缺少医生、弹药等资源时，它们也会告诉你。
+
+停靠前哨站后，会有一名船员告诉你哪些弹药快用完了，以及前哨站是否出售这些弹药。</kaio.guide.look.text>
+
+    <kaio.guide.mining.title>采矿</kaio.guide.mining.title>
+    <kaio.guide.mining.text>可以用两种方式让船员帮你采矿。
+
+跟随采矿：给 bot 下达「跟随」命令，然后你自己开始切割矿石。携带有燃料等离子切割器的跟随者会分别去切附近的矿石，并把矿带回潜艇。
+
+采矿出航：打开命令轮盘中的「采矿」，选择「采矿出航」。bot 会穿好装备、游出潜艇、切割矿石并采集植物，然后把所有收获带回船上，再把借来的装备放回原处。可以选择「单次」，也可以选择「持续」，直到你叫它回来。
+
+已经在船外的 bot 也可以接到「采矿出航」。它会从当前位置开始采矿，并通过最近的舱口返回潜艇。
+
+两种方式在危险出现时都会让 bot 返回。</kaio.guide.mining.text>
+
+    <kaio.guide.worth.title>值得看一眼的设置</kaio.guide.worth.title>
+    <kaio.guide.worth.text>打开暂停菜单并点击 Kubek's Advanced AI。大多数玩家最常修改的是这些设置：
+
+- 常规：各种预设；如果游戏卡顿，也可以调整 CPU 使用级别。
+- 武器和炮塔：「最多自动炮手」，决定战斗时多少 bot 会跑去炮塔。
+- 船员：每个 bot 的情绪、自动、装备配置、炮位倾向和战斗方式。
+- 无线电：「船员对话」，决定 bot 聊天有多频繁。
+- 购物：列出潜艇应该常备的东西。停靠后会有船员购买缺少的物资（仅单人战役，默认关闭，需手动开启）。
+- 采矿：「采矿出航」和协作采矿。
+
+把鼠标放到任何设置上，都可以看到它的作用说明。</kaio.guide.worth.text>
+
+    <kaio.guide.leave.title>大多数设置可以不动</kaio.guide.leave.title>
+    <kaio.guide.leave.text>其他设置已经调校好了。「推荐」值就是我们实际游玩和测试所用的数值，因此保持默认即可。
+
+菜单顶部的「高级设置」会显示更细的参数，例如各种计时器和上限。绝大多数玩家都不需要修改它们。
+
+如果你改了很多设置后发现船员行为变得奇怪，可以在「常规」页面点击「推荐」预设。它会恢复所有船员系统设置，但每个 bot 自己保存的个人选择仍会保留。</kaio.guide.leave.text>
+
+    <kaio.guide.help.title>如果出了问题</kaio.guide.help.title>
+    <kaio.guide.help.text>KAIO 会写入一个名为 kubek-ai.log 的日志。你可以在 KAIO 的 Mod 文件夹中找到它，也可以在 Barotrauma 存档目录下的 ModConfigs 文件夹里找到它。
+
+加入我们的 Discord：discord.gg/RhUZ3SQc6D，说明发生了什么并附上日志。
+
+其他同样会控制船员 AI 的 Mod 可能干扰 KAIO。如果 bot 行为异常，请先关闭这些 AI Mod 再试一次。「日志和其他 Mod」页面也可以提示这类冲突。
+
+你随时可以在 KAIO 设置中点击「指南」重新打开这份说明。</kaio.guide.help.text>
+
+    <kaio.guide.next>下一页</kaio.guide.next>
+    <kaio.guide.back>上一页</kaio.guide.back>
+    <kaio.guide.close>关闭</kaio.guide.close>
+    <kaio.guide.done>完成</kaio.guide.done>
+    <kaio.guide.dontshow>不再显示</kaio.guide.dontshow>
+    <kaio.guide.pageof>第 [page] / [count] 页</kaio.guide.pageof>
+    <kaio.guide.button>指南</kaio.guide.button>
+    <kaio.guide.button.tip>重新打开新手指南：介绍 KAIO 的作用、你的命令、战斗、船员页面、采矿，以及值得关注的设置。</kaio.guide.button.tip>
+  </Override>
+</infotexts>
