@@ -44,7 +44,8 @@ jobs:
           Copy-Item "projects\latest_unrestricted_cn_2026-12-07\server_probe_v1\GENERATED_CONFIG_PLAYER.xml" "$env:SERVER\config_player.xml"
           [xml]$x=Get-Content -Raw "$env:SERVER\config_player.xml"
           $x.config.language="Simplified Chinese"
-          $regs=$x.config.contentpackages.regularpackages
+          $regs=$x.SelectSingleNode("/config/contentpackages/regularpackages")
+          if ($null -eq $regs) { throw "regularpackages node missing" }
           $regs.RemoveAll()
           foreach($p in @(
             "LocalMods/QYZ_Kubek_CN_Full_3.5.0/filelist.xml",
