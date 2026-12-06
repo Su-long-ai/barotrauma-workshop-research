@@ -34,6 +34,7 @@ jobs:
           /tmp/steamcmd/steamcmd.sh +runscript /tmp/kubek.txt
       - run: python scripts/audit_kubek_cn.py /tmp/steamlib
       - run: python scripts/audit_kubek_fork_reuse.py /tmp/steamlib
+      - run: python scripts/extract_kubek_ui_context.py /tmp/steamlib
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
