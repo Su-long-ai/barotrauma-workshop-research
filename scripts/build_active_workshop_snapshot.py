@@ -1,4 +1,9 @@
-import argparse,csv,datetime,hashlib,json,pathlib,xml.etree.ElementTree as ET
+import argparse,csv,datetime,hashlib,json,pathlib,sys,xml.etree.ElementTree as ET
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 
 APPID="602960"
 RELEVANT_EXT={".xml",".lua",".cs",".dll",".json",".txt",".cfg",".ini"}
