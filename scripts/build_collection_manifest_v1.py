@@ -20,6 +20,10 @@ explicit_titles={
 "2995424153":"EK Armory Remastered（EK Armory重製版）",
 "3000949045":"EK Gunnery Remastered（EK Gunnery 重製版）",
 "2532991202":"DynamicEuropa",
+"3561979908":"Affliction Resistance Rework(Cs)",
+"3578631758":"东方潜渊行动组Lua补丁",
+"3846835191":"内容包加载应急修复",
+"3804378948":"MemorySteward",
 }
 explicit={
 "2559634234":("FOUNDATION","DEFAULT"),
@@ -54,6 +58,14 @@ explicit={
 "3629459376":("PERFORMANCE_AGGRESSIVE","OPTIONAL"),
 "3617551399":("PERFORMANCE_AGGRESSIVE","OPTIONAL"),
 "2954718814":("PERFORMANCE_AGGRESSIVE","OPTIONAL"),
+"2526236489":("JOBS_EXTENDED","OPTIONAL"),
+"2954637344":("WEAPON_VWO","OPTIONAL"),
+"2184257427":("WORLD_WRECKS","OPTIONAL"),
+"2941124988":("THEME_TOUHOU","OPTIONAL"),
+"3561979908":("THEME_TOUHOU","WITH_ROOT"),
+"3578631758":("THEME_TOUHOU","WITH_ROOT"),
+"3846835191":("THEME_TOUHOU","WITH_ROOT"),
+"3804378948":("THEME_TOUHOU","WITH_ROOT"),
 }
 
 # Selected language/support packages are included only when their root is in the collection.
