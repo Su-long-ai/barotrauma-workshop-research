@@ -4,7 +4,7 @@
 
 **Collection philosophy:** one curated Steam collection, with a small neutral default enable profile plus optional weapon/medical/AI/sonar/visual/theme/submarine routes. Being in the collection does not mean it must be enabled simultaneously.
 
-Live validation: **144/144 Workshop IDs valid**, no duplicate IDs.
+Live validation: **145/145 Workshop IDs valid**, no duplicate IDs.
 
 ## Use
 
@@ -40,6 +40,7 @@ Live validation: **144/144 Workshop IDs valid**, no duplicate IDs.
 - **Tactical Sonar 简体中文补丁** — 3816533832 — SONAR_TACTICAL
 - **AVP-Aliens CN patch** — 3659141035 — THEME_AVP
 - **Enhanced Armaments完全汉化** — 3736991687 — WEAPON_A
+- **Combat Overhaul Legacy 汉化** — 3775883833 — WEAPON_D_COL
 - **Barotraumatic汉化** — 3073925793 — WORLD
 
 ## Optional modules by group
