@@ -59,6 +59,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--repo-root",default=str(pathlib.Path(__file__).resolve().parents[1]))
     ap.add_argument("--steamlib",required=True)
+    ap.add_argument("--output",default="")
     args=ap.parse_args()
     repo=pathlib.Path(args.repo_root)
     base=repo/"projects"/"latest_unrestricted_cn_2026-12-07"
@@ -100,7 +101,8 @@ def main():
       "missing":missing,
       "mods":mods,
     }
-    p=base/"profiles"/"ACTIVE_WORKSHOP_SNAPSHOT_V1.json"
+    p=pathlib.Path(args.output) if args.output else base/"profiles"/"ACTIVE_WORKSHOP_SNAPSHOT_V1.json"
+    p.parent.mkdir(parents=True,exist_ok=True)
     p.write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({"unique":len(ids),"fingerprinted":len(mods),"missing":missing},ensure_ascii=False))
     if missing: raise SystemExit(2)
