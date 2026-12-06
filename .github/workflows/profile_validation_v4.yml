@@ -1,0 +1,50 @@
+name: Validate V4 Barotrauma active profiles
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download active V4 Workshop union
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          python - <<'PY'
+          import json,pathlib
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          idx=json.loads((base/"profiles"/"ACTIVE_PROFILE_INDEX_V4.json").read_text())
+          ids=[]
+          for p in idx["profiles"]:
+              ids += [x.strip() for x in (base/"profiles"/"subscription_sets_v4"/(p["Key"]+".txt")).read_text().splitlines() if x.strip()]
+          ids=list(dict.fromkeys(ids))
+          lines=["@ShutdownOnFailedCommand 0","force_install_dir /tmp/lib","login anonymous"]+[f"workshop_download_item 602960 {i} validate" for i in ids]+["quit"]
+          pathlib.Path("/tmp/dl.txt").write_text("\n".join(lines)+"\n")
+          print("active ids",len(ids))
+          PY
+          /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt
+      - run: python scripts/validate_profiles_v4.py /tmp/lib
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/profiles/PROFILE_VALIDATION_V4.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Validate IQI-free V4 active profiles"
+            for i in 1 2 3 4; do
+              git pull --rebase origin latest-unrestricted-cn-2026-12-07 || exit 1
+              if git push origin HEAD:latest-unrestricted-cn-2026-12-07; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
