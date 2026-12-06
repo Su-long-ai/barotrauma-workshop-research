@@ -46,15 +46,14 @@ Couldn't load xml document "serversettings.xml"! {Could not find file 'D:\a\_tem
    at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
    at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
    at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
-   at System.IO.File.Open(String path, FileMode mode, FileAccess access, FileShare share)
    at Barotrauma.IO.File.Open(String path, FileMode mode, FileAccess access, Nullable`1 share, Boolean catchUnauthorizedAccessExceptions) in <DEV>\Barotrauma\BarotraumaShared\SharedSource\Utils\SafeIO.cs:line 556
    at Barotrauma.XMLExtensions.TryLoadXml(String filePath, Exception& exception) in <DEV>\Barotrauma\BarotraumaShared\SharedSource\Serialization\XMLExtensions.cs:line 214
 WARNING: File "serversettings.xml" not found. Starting the server with default settings.
-[12/06/2026 19:24:43]
+[12/06/2026 19:35:17]
   Starting the server...
-[12/06/2026 19:24:43]
+[12/06/2026 19:35:17]
   Using Lidgren networking. Manual port forwarding may be required. If players cannot connect to the server, you may want to use the in-game hosting menu (which uses Steamworks networking and does not require port forwarding).
-[12/06/2026 19:24:43]
+[12/06/2026 19:35:18]
   Server started
 [EnLo] GenerationOptimizer hooked.
 [EnLo] Dynamic MemoryManager working.
@@ -62,7 +61,7 @@ WARNING: File "serversettings.xml" not found. Starting the server with default s
 [ReboundGuard] Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8
 [ReboundGuard] reference enumeration lifetime fix not installed: unknown code or competing patch
 [ReboundGuard] Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805
-[ReboundGuard] loaded; version=0.4.16; build=v115-aitargets-20261203; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=D:\a\_temp\baroserver\ReboundGuardReports\20261206_192451_358_server_8300_metrics.csv; simulation monitor=True; client correction patch=False; experimental correction=True; diagnostic_file=D:\a\_temp\baroserver\ReboundGuardReports\20261206_192451_358_server_8300.log; diagnostic_error=
+[ReboundGuard] loaded; version=0.4.16; build=v115-aitargets-20261203; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=D:\a\_temp\baroserver\ReboundGuardReports\20261206_193528_701_server_6564_metrics.csv; simulation monitor=True; client correction patch=False; experimental correction=True; diagnostic_file=D:\a\_temp\baroserver\ReboundGuardReports\20261206_193528_701_server_6564.log; diagnostic_error=
 [ReboundGuard] ????? rg ???????? (status report)
 [SV] LuaCs running state entered. Running under commit 1db88e75e2, CSharp is enabled, Lua sandbox is enabled
 [SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage Enhanced Loading
