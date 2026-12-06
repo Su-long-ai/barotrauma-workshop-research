@@ -1,0 +1,75 @@
+name: Cloud static audit neutral Barotrauma stack
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install SteamCMD portable
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd
+          curl -L --retry 3 --retry-delay 2 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+      - name: Build SteamCMD script
+        run: |
+          cat > /tmp/download.txt <<'EOF'
+          @ShutdownOnFailedCommand 0
+          @NoPromptForPassword 1
+          force_install_dir /tmp/steamlib
+          login anonymous
+          workshop_download_item 602960 3073925793 validate
+          workshop_download_item 602960 3736991687 validate
+          workshop_download_item 602960 2559634234 validate
+          workshop_download_item 602960 3848036735 validate
+          workshop_download_item 602960 3621263586 validate
+          workshop_download_item 602960 3623124595 validate
+          workshop_download_item 602960 2811300302 validate
+          workshop_download_item 602960 3783463427 validate
+          workshop_download_item 602960 3702794488 validate
+          workshop_download_item 602960 2518816103 validate
+          workshop_download_item 602960 3218219821 validate
+          workshop_download_item 602960 2772926011 validate
+          workshop_download_item 602960 2389600483 validate
+          workshop_download_item 602960 2544952900 validate
+          workshop_download_item 602960 2764968387 validate
+          workshop_download_item 602960 2852411866 validate
+          quit
+          EOF
+          cat /tmp/download.txt
+      - name: Download neutral Workshop stack
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/steamlib
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/download.txt 2>&1 | tee /tmp/neutral-steamcmd.log
+        continue-on-error: true
+      - name: Analyze downloaded files
+        run: |
+          python scripts/analyze_neutral_downloads_v1.py /tmp/steamlib | tee /tmp/static-audit-summary.log
+      - name: Preserve concise download log
+        if: always()
+        run: |
+          mkdir -p projects/latest_unrestricted_cn_2026-12-07/cloud_static_v1
+          tail -600 /tmp/neutral-steamcmd.log > projects/latest_unrestricted_cn_2026-12-07/cloud_static_v1/STEAMCMD_TAIL.log || true
+          cat /tmp/static-audit-summary.log > projects/latest_unrestricted_cn_2026-12-07/cloud_static_v1/STATIC_AUDIT_CONSOLE.txt || true
+      - name: Commit audit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/cloud_static_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Run file-level static audit of neutral smoke stack"
+            git pull --rebase origin latest-unrestricted-cn-2026-12-07
+            git push origin HEAD:latest-unrestricted-cn-2026-12-07
+          fi
