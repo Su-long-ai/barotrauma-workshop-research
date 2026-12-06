@@ -1,0 +1,59 @@
+name: Validate Windows active-profile preflight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download Neutral Workshop set
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $steamcmd=Join-Path $env:RUNNER_TEMP "steamcmd"
+          $lib=Join-Path $env:RUNNER_TEMP "steamlib"
+          New-Item -ItemType Directory -Force -Path $steamcmd,$lib | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$steamcmd\steamcmd.zip"
+          Expand-Archive -Path "$steamcmd\steamcmd.zip" -DestinationPath $steamcmd -Force
+          [xml]$p=Get-Content -Raw "projects\latest_unrestricted_cn_2026-12-07\decisions\QYZ_LATEST_CN_RICH_CAMPAIGN_V3.xml"
+          $script=Join-Path $env:RUNNER_TEMP "neutral.txt"
+          "@ShutdownOnFailedCommand 0" | Set-Content $script
+          "force_install_dir $lib" | Add-Content $script
+          "login anonymous" | Add-Content $script
+          @($p.mods.Workshop) | ForEach-Object { "workshop_download_item 602960 $([string]$_.id) validate" | Add-Content $script }
+          "quit" | Add-Content $script
+          & "$steamcmd\steamcmd.exe" +runscript $script
+          "LIB=$lib" | Out-File $env:GITHUB_ENV -Append
+      - name: Build local fixture and verify clean preflight
+        shell: pwsh
+        run: |
+          $game=Join-Path $env:LIB "steamapps\common\Barotrauma"
+          New-Item -ItemType Directory -Force -Path $game | Out-Null
+          New-Item -ItemType File -Force -Path "$game\Barotrauma.exe" | Out-Null
+          '<config version="1.15.34.1" language="Simplified Chinese"><contentpackages><regularpackages /></contentpackages></config>' | Set-Content -Encoding UTF8 "$game\config_player.xml"
+          ./scripts/preflight_active_profile_windows.ps1 -ProfileKey NEUTRAL -BarotraumaDir $game | Out-Host
+          $r=Get-Content -Raw "$game\QYZ_PREFLIGHT_RESULT.json" | ConvertFrom-Json
+          if(-not $r.ready){throw "clean preflight should be ready"}
+          if($r.snapshotStatus -ne "MATCH"){throw "clean snapshot should match"}
+      - name: Verify drift blocks install
+        shell: pwsh
+        run: |
+          $game=Join-Path $env:LIB "steamapps\common\Barotrauma"
+          $fl=Join-Path $env:LIB "steamapps\workshop\content\602960\2559634234\filelist.xml"
+          Copy-Item $fl "$fl.qyzbak"
+          Add-Content -Encoding UTF8 $fl '<!-- qyz-preflight-drift -->'
+          & ./scripts/preflight_active_profile_windows.ps1 -ProfileKey NEUTRAL -BarotraumaDir $game
+          $exit=$LASTEXITCODE
+          $r=Get-Content -Raw "$game\QYZ_PREFLIGHT_RESULT.json" | ConvertFrom-Json
+          Copy-Item "$fl.qyzbak" $fl -Force
+          Remove-Item "$fl.qyzbak" -Force
+          if($exit -eq 0){throw "drift preflight should fail"}
+          if($r.blockers -notcontains "WORKSHOP_SNAPSHOT_MISMATCH"){throw "drift blocker missing"}
