@@ -18,8 +18,8 @@ deps=load("collection_dependency_audit/COLLECTION_DEPENDENCY_AUDIT_V1.json")
 cn=load("local_support/ALL_VALIDATION_V2.json")
 profiles=load("profiles/PROFILE_VALIDATION_V3.json")
 kubek=load("kubek_windows_server_probe/RESULT.json")
-winmatrix=load("windows_runtime_matrix_v1/RESULT.json")
-snapshot=load("profiles/ACTIVE_WORKSHOP_SNAPSHOT_V1.json")
+winmatrix=load("windows_runtime_evidence/WINDOWS_RUNTIME_EVIDENCE_V2.json") or load("windows_runtime_matrix_v1/RESULT.json")
+snapshot=load("profiles/ACTIVE_WORKSHOP_SNAPSHOT_WINDOWS_V1.json") or load("profiles/ACTIVE_WORKSHOP_SNAPSHOT_V1.json")
 
 g=[]
 count=(summary or {}).get("collection_items_total")
