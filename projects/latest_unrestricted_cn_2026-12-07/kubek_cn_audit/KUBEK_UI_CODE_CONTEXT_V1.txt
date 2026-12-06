@@ -1,0 +1,1839 @@
+===== Lua/SBAI/Client/configGui.lua lines 1-130 =====
+00001: local SBAI = require("SBAI")
+00002: local util = require("SBAI.Shared.util")
+00003: local Config = require("SBAI.Shared.config")
+00004: local configTypes = require("SBAI.Shared.Types.configTypes")
+00005: local Constants = require("SBAI.Shared.constants")
+00006: local guiUtil = require("SBAI.Client.guiUtil")
+00007: 
+00008: local LoadoutMode = require("SBAI.Shared.loadoutMode")
+00009: local StayTurret = require("SBAI.Shared.stayTurret")
+00010: local DefendOnly = require("SBAI.Shared.defendOnly")
+00011: local Morale = require("SBAI.Shared.morale")
+00012: local WeaponChoice = require("SBAI.Shared.weaponChoice")
+00013: local ListAccess = require("SBAI.Shared.listAccess")
+00014: local Presets = require("SBAI.Shared.presets")
+00015: local Plan = require("SBAI.Shared.shoppingPlan")
+00016: local Teams = require("SBAI.Shared.teams")
+00017: -- Loaded here so a client checks for Crew Mining - AI Mining Order from the
+00018: -- start: the Ore Run wheel button lives on the client.
+00019: local CrewMiningCompat = require("SBAI.Shared.crewMiningCompat")
+00020: pcall(CrewMiningCompat.Install)
+00021: 
+00022: -- A cleared number box reports 0. That report is not a typed 0.
+00023: -- "0" inside min and max is saved as 0. Empty text still uses the default.
+00024: -- Do not write `numeric or defaultValue`: in Lua that turns a saved 0 into the default.
+00025: local function commitTypedNumber(text, numeric, defaultValue, minValue, maxValue)
+00026:     if type(numeric) ~= "number" then
+00027:         return defaultValue
+00028:     end
+00029:     if type(text) == "string" then
+00030:         local trimmed = text:match("^%s*(.-)%s*$") or ""
+00031:         if trimmed == "" or trimmed == "-" or trimmed == "." or trimmed == "-." then
+00032:             return defaultValue
+00033:         end
+00034:     end
+00035:     if type(minValue) == "number" and numeric < minValue then
+00036:         numeric = minValue
+00037:     end
+00038:     if type(maxValue) == "number" and numeric > maxValue then
+00039:         numeric = maxValue
+00040:     end
+00041:     return numeric
+00042: end
+00043: 
+00044: local MEDIC_ORDER = {
+00045:     bandage=1,
+00046:     saline=2,
+00047:     morphine=3,
+00048:     bloodPack=4,
+00049:     opium=5,
+00050:     fentanyl=6,
+00051:     deusizine=7,
+00052:     naloxone=8,
+00053:     stabilozine=9,
+00054:     extra=10,
+00055:     neurotrauma=11
+00056: }
+00057: 
+00058: -- The General page uses the Performance id so its CPU use switch keeps its
+00059: -- path. Crew and CrewMorale are pages with no section of their own.
+00060: local MENU = {
+00061:     {id="Performance", title="General", tip="Start here. Presets, how much CPU KAIO uses, the text under crew names, and where the crew start a round. Hover over any setting for help. Turn on Advanced settings at the top to see the fine-tuning numbers.", parts={"Performance", "CrewStatus", "CrewStaysInSub"}},
+00062:     {id="Crew", title="Crew", tip="Auto, mood, loadout, turret post and fights for each bot. Saved for each person in this campaign. The presets leave them alone."},
+00063:     {id="CrewMorale", title="Auto jobs", tip="The main switch for KAIO's auto jobs: bots on Auto take leaks, fires, rescues, repairs and turrets by themselves. Turn on Advanced settings to tune how they pick jobs. Turret settings are on the Weapons and turrets page. Falling back when hurt is on the Combat page.", parts={"AutoControl", "AutoTask"}},
+00064:     {id="CrewRadio", title="Radio", tip="How much the crew talk, KAIO's radio reports, flood calls and the empty battery cell call. Flood reports cover KAIO's calls only.", parts={"CrewRadio", "MuteSingleplayerBotConversations"}},
+00065:     {id="ShoppingList", title="Shopping", tip="The shopping list is for the singleplayer campaign and is off until you turn it on. List what your sub should always have. When you dock at an outpost, a crewmate buys what is missing with campaign money. At the bottom: the dock report on what is running low.", parts={"ShoppingList", "MarketAmmo"}},
+00066:     {id="WeaponAsk", title="Weapons and turrets", tip="Who mans the turrets and how, then the guns bots carry and whether they ask you first. Each bot's loadout and turret post are on the Crew page.", parts={"WeaponAsk"}, groups={"Turrets"}},
+00067:     {id="CombatTweaks", title="Combat", tip="How bots fight: friendly fire, aim by skill, arrests, and falling back when hurt. Each bot's mood is on the Crew page, and in fights it needs Hold fire for allies on.", parts={"CombatTweaks", "CrewMemory"}},
+00068:     {id="EquipItems", title="Equipment", tip="Armor, diving suits and suiting up at crush depth, the tools each bot keeps, and putting clothes back on. Medicine for doctors is on the Rescue page.", parts={"EquipItems", "PressureSuitRescue", "CrewKit", "GearRecovery"}},
+00069:     {id="ReplenishInventory", title="Tanks and batteries", tip="Oxygen tanks, welding fuel and battery cells: what idle bots swap in their own pockets, what goes in a charger, and how many spare tanks each bot carries.", parts={"ReplenishInventory", "SmarterLoadItems"}, groups={"OxygenAndFuel"}},
+00070:     {id="MedicRescuePass", title="Rescue", tip="Doctors and medicine: CPR, injuries that will not heal on their own, Neurotrauma treatment, and the medicine doctors carry. Diving suits are on the Equipment page.", parts={"MedicRescuePass", "NeurotraumaTreatment", "ProsthFit"}, groups={"DoctorMedicine"}},
+00071:     {id="RepairTriage", title="Repairs", tip="Who fixes broken machines, extra weight for dying systems, wet repairs, and the reactor.", parts={"RepairTriage", "CriticalSystems", "WetRepairFix", "OperateReactorTweaks"}},
+00072:     {id="CleaningAdditions", title="Cleaning", tip="Better Clean Up Items and Deconstruct Items orders, on your own sub only. Each switch below turns one part off. Cleaning up pet droppings is on the Pets page."},
+00073:     {id="MiningCrew", title="Mining", tip="Followers with a fueled plasma cutter help you dig ore. They keep your Follow order and bring the ore aboard. Ore Run is KAIO's own mining order on the command wheel: the bots you send swim out, bring ore and plants aboard, and put borrowed gear back.", parts={"MiningCrew", "OreRun"}},
+00074:     {id="UseFurniture", title="Idle time", tip="What bots do with nothing to do: sit, lie down, rest when hurt, and use idle talents. None of it pulls a bot off your order or a fight.", parts={"UseFurniture", "UseTalents"}},
+00075:     {id="SmarterPets", title="Pets", tip="Pets eat food they carry, idle bots play with unhappy pets, and bots clean up pet droppings."},
+00076:     {id="StuckWatchdog", title="Movement", tip="Help for stuck bots. A walk to a repair, a leak or a rescue that stops gets a fresh path, and your order stays.", parts={"StuckWatchdog", "LadderFix"}},
+00077:     {id="Diagnostics", title="Log and other mods", tip="Extra detail for kubek-ai.log, and a check for other mods that also steer the bots. Type kaio_perf in the console to see what KAIO costs.", parts={"Diagnostics", "ConflictGuard"}}
+00078: }
+00079: 
+00080: -- Pages with no settings section of their own.
+00081: local VIRTUAL_PAGES = {Crew=true, CrewMorale=true}
+00082: 
+00083: local SECTION_TITLE = {
+00084:     AutoTask="How auto bots pick jobs",
+00085:     CombatTweaks="Fight rules",
+00086:     CrewMemory="Fear and backup",
+00087:     AutoControl="KAIO auto jobs",
+00088:     WeaponAsk="Guns the crew carry",
+00089:     MarketAmmo="Dock report: low supplies",
+00090:     ShoppingList="Crew shopping",
+00091:     EquipItems="Armor and taking suits off",
+00092:     CrewKit="Tools each bot keeps",
+00093:     GearRecovery="Put clothes back on",
+00094:     RepairTriage="Repair jobs",
+00095:     CriticalSystems="Critical repairs",
+00096:     WetRepairFix="Wet repairs",
+00097:     OperateReactorTweaks="Reactor",
+00098:     MedicRescuePass="CPR and injuries",
+00099:     NeurotraumaTreatment="Neurotrauma",
+00100:     ProsthFit="Prosthetics",
+00101:     ArrestHumansInPlayerSub="Arrests and stun weapons",
+00102:     PreSpinTurrets="Turret spin-up",
+00103:     PressureSuitRescue="Diving suits on in danger",
+00104:     ReplenishInventory="In their pockets",
+00105:     SmarterLoadItems="In chargers",
+00106:     CrewRadio="Radio reports",
+00107:     MuteSingleplayerBotConversations="Mute the game's bot small talk",
+00108:     MiningCrew="Mining crew",
+00109:     OreRun="Ore Run order",
+00110:     UseFurniture="Beds and chairs",
+00111:     UseTalents="Talents",
+00112:     StuckWatchdog="Stuck bots",
+00113:     LadderFix="Ladders and doors",
+00114:     Performance="Performance",
+00115:     CrewStatus="Text under crew names",
+00116:     CrewStaysInSub="Spawn in the sub",
+00117:     Diagnostics="Extra log detail",
+00118:     ConflictGuard="Other AI mods"
+00119: }
+00120: 
+00121: local HIDDEN = {}
+00122: 
+00123: -- Rows kept in the settings file and left off the pages. The timers are
+00124: -- for power users who edit SBAI.json; the CPU use switch covers them.
+00125: -- AutoTask.enable and CrewRadio.reportsEnabled were second copies of a
+00126: -- master switch (settings version 3 moves an old off value over).
+00127: local HIDDEN_PATHS = {
+00128:     -- CrewKit never reads this switch; Medical supplies turns the bag on.
+00129:     ["CrewKit.MedicBag.enable"]=true,
+00130:     ["AutoTask.enable"]=true,
+
+===== Lua/SBAI/Client/configGui.lua lines 1020-1150 =====
+01020:     ---@param unsavedChanges table<string,any>
+01021:     ---@param filter? fun(path:string):boolean which rows to show; grouped rows are left out by default
+01022:     function LoadSectionOptionsToGUI(optionsFrame, sectionName, unsavedChanges, append, filter)
+01023:         if not append then
+01024:             optionsFrame.ClearChildren()
+01025:         end
+01026:         filter = filter or outsideGroups
+01027: 
+01028:         if Config.defaults.CONFIG[sectionName] == nil then
+01029:             return
+01030:         end
+01031: 
+01032:         local entry = menuEntry(sectionName)
+01033:         if not append and entry ~= nil and entry.tip ~= nil and entry.parts == nil then
+01034:             local note = AddTextBlock(optionsFrame, Point(optionsFrame.Rect.Width, 72), GUI.Anchor.TopLeft, entry.tip, nil, "SmallFont", GUI.Alignment.Left, true, true)
+01035:             note.RectTransform.IsFixedSize = true
+01036:             note.ToolTip = entry.tip
+01037:         end
+01038:         
+01039:         local namespace = SBAI.namespace
+01040:         local xMax = optionsFrame.Rect.Width
+01041:         local xSpacing = 0 --[[@type number?]]
+01042:         local currentOptionCut --[[@type Barotrauma.GUIScissorComponent?]]
+01043:         -- local currentOption --[[@type string]]
+01044:         -- local currentValue --[[@type string|number|boolean|table]]
+01045: 
+01046:         local typeTable --[[@type table<OPTION_TYPE|"table", fun(defaults:ConfigSection, option:table, value:`optionType`|table)>]]
+01047:         local mainFontIds = util.AsIdentifiers("LargeFont", "SubHeadingFont")
+01048:         local weaponControls = {}
+01049: 
+01050:         local function shownSeek()
+01051:             local saved = nil
+01052:             pcall(function()
+01053:                 saved = Config.data.WeaponAsk.seekWeapons
+01054:             end)
+01055:             return WeaponChoice.WeaponSearchChosen(saved, unsavedChanges["SBAI.WeaponAsk.seekWeapons"])
+01056:         end
+01057: 
+01058:         local function applyAskAvailability()
+01059:             local ask = weaponControls.questionsEnabled
+01060:             if ask == nil or ask.button == nil then
+01061:                 return
+01062:             end
+01063: 
+01064:             local on = shownSeek()
+01065:             local tip = on and HINTS.questionsEnabled or "Requires Look for weapons. The saved choice is kept, and it does nothing until that search is on."
+01066:             pcall(function()
+01067:                 ask.button.Enabled = on
+01068:                 ask.button.enabled = on
+01069:                 ask.button.CanBeFocused = on
+01070:                 ask.button.ToolTip = tip
+01071:                 if ask.label ~= nil then
+01072:                     ask.label.ToolTip = tip
+01073:                     ask.label.TextColor = on and Color(236, 228, 196) or Color(140, 136, 128)
+01074:                 end
+01075:             end)
+01076:         end
+01077: 
+01078:         ---@param defaults ConfigSection|ConfigOption
+01079:         ---@param option string
+01080:         local function MakeNamedCut(defaults, option)
+01081:             local shown = SECTION_TITLE[option] or prettyName(option)
+01082:             local named = menuEntry(option)
+01083:             if named ~= nil and named.parts == nil and SECTION_TITLE[option] == nil then
+01084:                 shown = named.title
+01085:             end
+01086:             local here = match(namespace(), "^SBAI%.(.+)$") or namespace()
+01087:             if endsWith(here, ".enable") then
+01088:                 here = sub(here, 1, #here - 7)
+01089:             end
+01090:             if PATH_LABELS[here] ~= nil then
+01091:                 shown = PATH_LABELS[here]
+01092:             end
+01093:             local font = mainFontIds[xSpacing > 0 and 2 or 1]
+01094:             local xText = GUI.Style.Fonts[font].MeasureString(shown..":", false).X + 2*D_PADDING
+01095: 
+01096:             -- The switch, number box, or text box sits right after the label.
+01097:             -- A label wider than the row would push it past the clipped edge,
+01098:             -- so a long label (or a long translation) is cut and kept whole in
+01099:             -- the tooltip. Three clickable widths leave room for a number box.
+01100:             local rowWidth = xMax - xSpacing
+01101:             local maxText = math.max(rowWidth - 3*clickableSize - D_PADDING, 120)
+01102:             local clipped = xText > maxText
+01103:             if clipped then
+01104:                 xText = maxText
+01105:             end
+01106: 
+01107:             currentOptionCut = CutComponent(optionsFrame, Point(rowWidth, clickableSize))
+01108:             currentOptionCut.RectTransform.Translate(Point(xSpacing, 0))
+01109: 
+01110:             local textBlock = AddTextBlock(currentOptionCut.Content, Point(xText, clickableSize), GUI.Anchor.CenterLeft, shown..":", "", font, clipped and GUI.Alignment.CenterLeft or GUI.Alignment.Center, false, true)
+01111: 
+01112:             textBlock.ForceUpperCase = ForceUpperCase.No
+01113:             if clipped then
+01114:                 pcall(function()
+01115:                     textBlock.OverflowClip = true
+01116:                 end)
+01117:             end
+01118:             --textBlock.ToolTip = defaults.description
+01119: 
+01120:             local textTag = "GUI.tooltips."..match(namespace(), "^SBAI%.(.+)$")
+01121: 
+01122:             if endsWith(textTag, ".enable") then
+01123:                 textTag = sub(textTag, 1, #textTag - 7)
+01124:             end
+01125: 
+01126:             -- The text file (and a translation mod) still explains settings
+01127:             -- that have no hint here. Only a text that was found is used.
+01128:             local fileText = nil
+01129:             pcall(function()
+01130:                 local text = TextManager.Get(textTag)
+01131:                 if text ~= nil and text.Loaded == true then
+01132:                     local value = text.Value
+01133:                     if value ~= nil and value ~= "" then
+01134:                         fileText = value
+01135:                     end
+01136:                 end
+01137:             end)
+01138:             if fileText ~= nil then textBlock.ToolTip = fileText end
+01139:             local help = optionHelp(namespace(), defaults, fileText)
+01140:             if clipped then
+01141:                 help = shown..((help ~= nil and help ~= "") and ("\n"..help) or "")
+01142:             end
+01143:             if help ~= nil and help ~= "" then
+01144:                 textBlock.ToolTip = help
+01145:             end
+01146:         end
+01147: 
+01148:         ---@param curNamespace Namespace
+01149:         ---@return fun(value:any)
+01150:         local function addToUnsavedChanges(curNamespace)
+
+===== Lua/SBAI/Client/configGui.lua lines 1600-1760 =====
+01600:         on = not (type(record) == "table" and record.autoDisabled == true)
+01601:     end)
+01602:     return on
+01603: end
+01604: 
+01605: local function autoJobsOn()
+01606:     local on = true
+01607:     pcall(function()
+01608:         on = require("SBAI.Shared.autoSwitch").GlobalOn(Config.data) == true
+01609:     end)
+01610:     return on
+01611: end
+01612: 
+01613: -- The Crew page: auto, mood, loadout, turret post and fights for each bot.
+01614: local function LoadCrewPage(optionsFrame, unsavedChanges)
+01615:     optionsFrame.ClearChildren()
+01616:     local function redraw()
+01617:         LoadCrewPage(optionsFrame, unsavedChanges)
+01618:     end
+01619:     local entry = menuEntry("Crew")
+01620:     addPageNote(optionsFrame, entry and entry.tip)
+01621:     local width = math.max((optionsFrame.Rect.Width or 640) - 28, 420)
+01622: 
+01623:     local savedSeek = nil
+01624:     pcall(function()
+01625:         savedSeek = Config.data.WeaponAsk.seekWeapons
+01626:     end)
+01627:     local searching = WeaponChoice.WeaponSearchChosen(savedSeek, unsavedChanges and unsavedChanges["SBAI.WeaponAsk.seekWeapons"])
+01628:     local masterOn = autoJobsOn()
+01629: 
+01630:     local resetTip = "Sets mood, loadout, turret post, fights and auto off back to the defaults for everyone in this campaign. Choices saved outside a campaign are cleared too. Outside a campaign it clears them for every campaign."
+01631:     pcall(function()
+01632:         local text = TextManager.Get("GUI.tooltips.config.resetcrewchoices")
+01633:         if text ~= nil and text.Loaded == true and text.Value ~= nil and text.Value ~= "" then
+01634:             resetTip = text.Value
+01635:         end
+01636:     end)
+01637:     -- In multiplayer the host only takes a reset from someone who may
+01638:     -- manage the settings.
+01639:     local mayReset = true
+01640:     pcall(function()
+01641:         if Game.IsMultiplayer and Game.Client ~= nil and not Game.Client.HasPermission(ClientPermissions.ManageSettings) then
+01642:             mayReset = false
+01643:         end
+01644:     end)
+01645:     local resetButton = AddButton(optionsFrame, Point(math.min(width, 260), clickableSize), GUI.Anchor.TopLeft, "Reset crew choices", "GUIButtonSmall", false, function()
+01646:         local function doReset()
+01647:             local done, err = pcall(function()
+01648:                 require("SBAI.Shared.crewMemory").ResetChoices()
+01649:             end)
+01650:             if done then
+01651:                 showStatus("Crew choices are back to their defaults.")
+01652:             else
+01653:                 print(require("SBAI.Shared.diagnostics").Prefix("Could not reset crew choices: "..tostring(err)))
+01654:                 showStatus("Could not reset crew choices. See the console.", Color(220, 110, 100))
+01655:             end
+01656:             redraw()
+01657:         end
+01658:         local asked = showPrompt("Reset mood, loadout, turret post, fights and auto for the whole crew?", {"Reset", "Cancel"}, function(choice)
+01659:             if choice == 1 then
+01660:                 doReset()
+01661:             end
+01662:         end)
+01663:         if not asked then
+01664:             doReset()
+01665:         end
+01666:         return true
+01667:     end)
+01668:     resetButton.ToolTip = resetTip
+01669:     resetButton.ForceUpperCase = ForceUpperCase.No
+01670:     if not mayReset then
+01671:         resetButton.Enabled = false
+01672:         resetButton.ToolTip = resetTip.." You need the Manage Settings permission on this server."
+01673:     end
+01674: 
+01675:     local crew = {}
+01676:     pcall(function()
+01677:         for character in Character.CharacterList do
+01678:             if character ~= nil and (character.IsHuman or util.HasHumanAI(character)) and Teams.IsCrew(character) and character.IsBot and not character.IsDead and character.Removed ~= true then
+01679:                 crew[#crew + 1] = character
+01680:             end
+01681:         end
+01682:     end)
+01683:     table.sort(crew, function(a, b)
+01684:         return (a.Name or "") < (b.Name or "")
+01685:     end)
+01686: 
+01687:     if #crew == 0 then
+01688:         local empty = AddTextBlock(optionsFrame, Point(width, clickableSize * 2), GUI.Anchor.TopLeft, "No crew aboard yet. Start a round, then open this page.", nil, "SubHeadingFont", GUI.Alignment.Left, true, true)
+01689:         empty.TextColor = Color(230, 220, 170)
+01690:         return
+01691:     end
+01692: 
+01693:     local autoTip = masterOn and "On: this bot takes jobs from KAIO by itself while it has no order from you, such as leaks, fires, rescues, repairs and turrets. Off: it waits for your orders, and the game's own AI still fixes leaks and fights fires. Recommended: on."
+01694:         or "KAIO auto jobs is off on the Auto jobs page, so no bot takes the extra jobs. The choice here is saved for when you turn it back on."
+01695:     local autoChoices = {
+01696:         {id=true, label="Auto on", tip="This bot takes KAIO's extra jobs while it has no order from you."},
+01697:         {id=false, label="Auto off", tip="This bot leaves the extra jobs to you. The game's own AI still fixes leaks and fights fires."}
+01698:     }
+01699:     local moodChoices = {}
+01700:     for n = 1, #Morale.Levels do
+01701:         local level = Morale.Levels[n]
+01702:         moodChoices[n] = {id=level.id, label=level.label, tip=level.tip, color=MOOD_COLORS[level.id]}
+01703:     end
+01704:     local loadoutTip = searching and "Which weapons this bot looks for while Look for weapons is on: one main weapon and one sidearm, two main weapons, or two sidearms. Recommended: Primary + Secondary."
+01705:         or "Look for weapons is off on the Weapons and turrets page, so the loadout does nothing. The choice here is saved."
+01706:     local loadoutChoices = {}
+01707:     for n = 1, #LoadoutMode.Modes do
+01708:         local mode = LoadoutMode.Modes[n]
+01709:         loadoutChoices[n] = {id=mode.id, label=mode.label, tip=mode.tip}
+01710:     end
+01711:     local postTip = "Turret post for this bot while it has no order from you. Off: it mans a turret only while a hostile is close. When idle: it sits on a turret when it has nothing else to do, and leaks or repairs can take it away. Always: it stays on its turret and leaves only to fetch ammo, repair its own broken gun, get a diving suit, escape a flooding or burning room, put out a fire in its room, fight a boarder, get treated or do a rescue nobody else can. Docked at a friendly outpost, or with no working turret free for it, Always acts like When idle. Your orders always come first, and the bot goes back to its post after. Needs Auto on and Operate weapons automatically on. Security starts on When idle, everyone else Off."
+01712:     local postChoices = {
+01713:         {id="off", label="Off", tip="This bot mans a turret only while a hostile is close, stays a few seconds after, then goes back to other work. A saved Off stays Off."},
+01714:         {id="idle", label="When idle", tip="This bot sits on a turret when it has nothing else to do. Leaks, repairs and other jobs can take it away. Security starts here."},
+01715:         {id="always", label="Always", tip="This bot stays on its turret, in quiet water and in a fight. It leaves only to fetch ammo, repair its own broken gun, get a diving suit, escape a flooding or burning room, put out a fire in its room, fight a boarder, get treated or do a rescue nobody else can, then goes back. A broken gun it cannot repair, or one with no power or ammo, sends it to another free turret. Docked at a friendly outpost, or with no working turret free for it, it acts like When idle."}
+01716:     }
+01717:     local fightsTip = "How this bot handles fights. Normal: it joins fights the usual way, by its mood. Defend only: it never starts or joins a fight with people or monsters. It fights back only at whoever hits it, backing away as it does. Your Fight Intruders or Assault order makes it fight as Normal. Turrets still count as work, so it still mans them. Recommended: Normal."
+01718:     local fightsChoices = {
+01719:         {id=DefendOnly.NORMAL, label="Normal", tip="This bot joins fights the usual way, by its mood."},
+01720:         {id=DefendOnly.DEFEND, label="Defend only", tip="Defend only: this bot never starts or joins a fight with people or monsters. It fights back only at whoever hits it, backing away as it does. Your Fight Intruders or Assault order makes it fight as Normal. Turrets still count as work."}
+01721:     }
+01722: 
+01723:     for i = 1, #crew do
+01724:         local character = crew[i]
+01725:         local row = AddFrame(optionsFrame, Point(width, 306), nil, "ListBoxElement", true)
+01726:         row.RectTransform.IsFixedSize = true
+01727:         local portraitSize = 56
+01728:         local portraitX = 8
+01729:         local textX = portraitX + portraitSize + 14
+01730:         local name = character.Name or "Crew"
+01731:         local nameBlock = AddTextBlock(row, Point(math.max(width - textX - 8, 120), 26), GUI.Anchor.TopLeft, name, nil, "SubHeadingFont", GUI.Alignment.CenterLeft, false, true)
+01732:         nameBlock.RectTransform.AbsoluteOffset = Point(textX, 6)
+01733:         nameBlock.TextColor = Color(245, 238, 214)
+01734:         nameBlock.ToolTip = "Saved for this person in this campaign."
+01735: 
+01736:         pcall(function()
+01737:             local portrait = GUI.CustomComponent(GUI.RectTransform(Point(portraitSize, portraitSize), row.RectTransform, GUI.Anchor.TopLeft), function(spriteBatch, comp)
+01738:                 pcall(function()
+01739:                     local info = character.Info
+01740:                     if info == nil or character.Removed == true or comp.Rect == nil then
+01741:                         return
+01742:                     end
+01743:                     local rect = comp.Rect
+01744:                     -- DrawIcon places the face on the center of the given point.
+01745:                     info.DrawIcon(spriteBatch, Vector2(rect.X + rect.Width / 2, rect.Y + rect.Height / 2), Vector2(rect.Width, rect.Height), false)
+01746:                 end)
+01747:             end)
+01748:             portrait.RectTransform.AbsoluteOffset = Point(portraitX, 34)
+01749:             portrait.CanBeFocused = false
+01750:         end)
+01751: 
+01752:         local available = math.max(width - textX - 8, 64)
+01753:         local y = 34
+01754:         y = addChoiceLine(row, textX, y, available, masterOn and "Auto" or "Auto (KAIO auto jobs is off)", autoTip, autoChoices, botAutoOn(character), function(choice)
+01755:             require("SBAI.Shared.crewMemory").SetAuto(character, choice.id == true)
+01756:             redraw()
+01757:         end, true, 80, 140)
+01758:         y = addChoiceLine(row, textX, y, available, "Mood", "How brave this bot is in a fight it picked itself. A hurt bot falls back below its health line: Coward 70%, Careful 48%, Normal at Fall-back health (35%), Risk Taker 15%, Insane 8%. Braver bots join fights more eagerly. Under your order, Coward and Careful fight like Normal. Recommended: Normal.", moodChoices, Morale.Get(character), function(choice)
+01759:             Morale.Set(character, choice.id)
+01760:             redraw()
+
+===== Lua/SBAI/Client/configGui.lua lines 2080-2350 =====
+02080:             current = Config.data.ShoppingList.list or ""
+02081:         end)
+02082:         if value == current then
+02083:             unsavedChanges[SHOP_PATH] = nil
+02084:         else
+02085:             unsavedChanges[SHOP_PATH] = value
+02086:         end
+02087:         if onUnsavedChange ~= nil then
+02088:             pcall(onUnsavedChange)
+02089:         end
+02090:     end
+02091: 
+02092:     local header = AddTextBlock(optionsFrame, Point(width, 32), GUI.Anchor.TopLeft, "Keep aboard ("..#rows.."/"..Plan.MAX_ROWS..")", nil, "SubHeadingFont", GUI.Alignment.Left, true, true)
+02093:     header.RectTransform.IsFixedSize = true
+02094:     header.TextColor = Color(236, 228, 196)
+02095:     header.ToolTip = HINTS.shoppingRows
+02096: 
+02097:     if #rows == 0 then
+02098:         local empty = AddTextBlock(optionsFrame, Point(width, rowHeight), GUI.Anchor.TopLeft, "The list is empty. Type an item name below and press Add.", nil, "SmallFont", GUI.Alignment.Left, true, true)
+02099:         empty.RectTransform.IsFixedSize = true
+02100:         empty.TextColor = Color(190, 184, 160)
+02101:     end
+02102: 
+02103:     local buttonWidth = 90
+02104:     local countWidth = 2 * rowHeight + 16
+02105:     for i = 1, #rows do
+02106:         local row = rows[i]
+02107:         local frame = AddFrame(optionsFrame, Point(width, rowHeight + 8), nil, "ListBoxElement", true)
+02108:         frame.RectTransform.IsFixedSize = true
+02109:         local shown, known = shoppingName(row.id)
+02110:         local x = 6
+02111:         local prefab = known and shoppingPrefab(row.id) or nil
+02112:         if prefab ~= nil then
+02113:             pcall(function()
+02114:                 local icon = GUI.Image(GUI.RectTransform(Point(rowHeight, rowHeight), frame.RectTransform, GUI.Anchor.CenterLeft), prefab.InventoryIcon or prefab.Sprite, true)
+02115:                 icon.RectTransform.AbsoluteOffset = Point(x, 0)
+02116:                 icon.CanBeFocused = false
+02117:             end)
+02118:         end
+02119:         x = x + rowHeight + 8
+02120:         local nameWidth = math.max(width - x - countWidth - 2 * buttonWidth - 40, 120)
+02121:         local nameBlock = AddTextBlock(frame, Point(nameWidth, rowHeight), GUI.Anchor.CenterLeft, i..". "..shown, nil, "SmallFont", GUI.Alignment.CenterLeft, false, true)
+02122:         nameBlock.RectTransform.AbsoluteOffset = Point(x, 0)
+02123:         if known then
+02124:             nameBlock.TextColor = Color(245, 238, 214)
+02125:             nameBlock.ToolTip = shown.." ("..row.id.."). Keep "..row.count.." aboard."
+02126:         else
+02127:             nameBlock.TextColor = Color(220, 110, 100)
+02128:             nameBlock.ToolTip = "No item has this name or id, so the crew skip it. Remove it and add the item from the suggestions."
+02129:         end
+02130:         x = x + nameWidth + 8
+02131: 
+02132:         local count = GUI.NumberInput(GUI.RectTransform(Point(countWidth, rowHeight), frame.RectTransform, GUI.Anchor.CenterLeft), NumberType.Int, nil, GUI.Alignment.Left)
+02133:         count.RectTransform.AbsoluteOffset = Point(x, 0)
+02134:         count.MinValueInt = 1
+02135:         count.MaxValueInt = Plan.MAX_COUNT
+02136:         count.IntValue = row.count
+02137:         count.ToolTip = HINTS.shoppingCount
+02138:         local function takeCount(numberIn)
+02139:             local value = commitTypedNumber(numberIn.TextBox and numberIn.TextBox.Text, numberIn.IntValue, row.count, 1, Plan.MAX_COUNT)
+02140:             if value ~= numberIn.IntValue then
+02141:                 numberIn.IntValue = value
+02142:             end
+02143:             if value ~= row.count then
+02144:                 row.count = value
+02145:                 write()
+02146:             end
+02147:         end
+02148:         count.OnValueEntered = function(numberIn)
+02149:             takeCount(numberIn)
+02150:         end
+02151:         count.OnValueChanged = function(numberIn)
+02152:             if count.TextBox.Selected then
+02153:                 return
+02154:             end
+02155:             takeCount(numberIn)
+02156:         end
+02157:         x = x + countWidth + 8
+02158: 
+02159:         local up = AddButton(frame, Point(buttonWidth, rowHeight), GUI.Anchor.CenterLeft, "Move up", "GUIButtonSmall", false, function()
+02160:             if i > 1 then
+02161:                 rows[i], rows[i - 1] = rows[i - 1], rows[i]
+02162:                 write()
+02163:                 redraw()
+02164:             end
+02165:             return true
+02166:         end)
+02167:         up.RectTransform.AbsoluteOffset = Point(x, 0)
+02168:         up.ForceUpperCase = ForceUpperCase.No
+02169:         up.ToolTip = "Rows higher on the list get the shopping money first."
+02170:         if i == 1 then
+02171:             up.Enabled = false
+02172:         end
+02173:         x = x + buttonWidth + 6
+02174: 
+02175:         local remove = AddButton(frame, Point(buttonWidth, rowHeight), GUI.Anchor.CenterLeft, "Remove", "GUIButtonSmall", false, function()
+02176:             table.remove(rows, i)
+02177:             write()
+02178:             redraw()
+02179:             return true
+02180:         end)
+02181:         remove.RectTransform.AbsoluteOffset = Point(x, 0)
+02182:         remove.ForceUpperCase = ForceUpperCase.No
+02183:         remove.ToolTip = "Takes "..shown.." off the list. Orders already placed stay."
+02184:     end
+02185: 
+02186:     if #rows >= Plan.MAX_ROWS then
+02187:         local full = AddTextBlock(optionsFrame, Point(width, rowHeight), GUI.Anchor.TopLeft, "The list is full ("..Plan.MAX_ROWS.." items). Remove one to add another.", nil, "SmallFont", GUI.Alignment.Left, true, true)
+02188:         full.RectTransform.IsFixedSize = true
+02189:         full.TextColor = Color(190, 184, 160)
+02190:         appendAfterList()
+02191:         return
+02192:     end
+02193: 
+02194:     -- The add row: a name box, how many, and Add. Suggestions show under it
+02195:     -- as you type; clicking one adds that item.
+02196:     local addHeader = AddTextBlock(optionsFrame, Point(width, 28), GUI.Anchor.TopLeft, "Add an item: type part of its name, then click a suggestion", nil, "SmallFont", GUI.Alignment.Left, true, true)
+02197:     addHeader.RectTransform.IsFixedSize = true
+02198:     addHeader.TextColor = Color(236, 228, 196)
+02199:     local addRow = AddFrame(optionsFrame, Point(width, rowHeight + 8), nil, "null", true)
+02200:     addRow.RectTransform.IsFixedSize = true
+02201:     local boxWidth = math.max(width - countWidth - buttonWidth - 24, 160)
+02202:     local box = GUI.TextBox(GUI.RectTransform(Point(boxWidth, rowHeight), addRow.RectTransform, GUI.Anchor.CenterLeft), nil, nil, nil, GUI.Alignment.CenterLeft, false, "", nil, true, true)
+02203:     box.ToolTip = HINTS.shoppingAdd
+02204:     local addCount = GUI.NumberInput(GUI.RectTransform(Point(countWidth, rowHeight), addRow.RectTransform, GUI.Anchor.CenterLeft), NumberType.Int, nil, GUI.Alignment.Left)
+02205:     addCount.RectTransform.AbsoluteOffset = Point(boxWidth + 8, 0)
+02206:     addCount.MinValueInt = 1
+02207:     addCount.MaxValueInt = Plan.MAX_COUNT
+02208:     addCount.IntValue = 1
+02209:     addCount.ToolTip = HINTS.shoppingCount
+02210: 
+02211:     local status = AddTextBlock(optionsFrame, Point(width, 24), GUI.Anchor.TopLeft, "", nil, "SmallFont", GUI.Alignment.Left, true, true)
+02212:     status.RectTransform.IsFixedSize = true
+02213:     status.TextColor = Color(220, 110, 100)
+02214: 
+02215:     local function addItem(name)
+02216:         local key = string.lower((tostring(name or ""):gsub("^%s+", ""):gsub("%s+$", "")))
+02217:         if key == "" then
+02218:             status.Text = "Type an item name first."
+02219:             return
+02220:         end
+02221:         local prefab = shoppingPrefab(key)
+02222:         if prefab == nil then
+02223:             local matches = shoppingMatches(key, rows)
+02224:             if #matches == 1 then
+02225:                 prefab = shoppingPrefab(matches[1].id)
+02226:             end
+02227:         end
+02228:         if prefab == nil then
+02229:             status.Text = "No item is called \""..tostring(name).."\". Pick one of the suggestions."
+02230:             return
+02231:         end
+02232:         local id = string.lower(tostring(prefab.Identifier.Value))
+02233:         for i = 1, #rows do
+02234:             local listed = shoppingPrefab(rows[i].id)
+02235:             local listedId = rows[i].id
+02236:             if listed ~= nil then
+02237:                 pcall(function()
+02238:                     listedId = string.lower(tostring(listed.Identifier.Value))
+02239:                 end)
+02240:             end
+02241:             if listedId == id then
+02242:                 status.Text = shoppingName(id).." is already on the list. Change its count above."
+02243:                 return
+02244:             end
+02245:         end
+02246:         local amount = commitTypedNumber(addCount.TextBox and addCount.TextBox.Text, addCount.IntValue, 1, 1, Plan.MAX_COUNT)
+02247:         rows[#rows + 1] = {id=id, count=amount}
+02248:         write()
+02249:         redraw()
+02250:     end
+02251: 
+02252:     local addButton = AddButton(addRow, Point(buttonWidth, rowHeight), GUI.Anchor.CenterLeft, "Add", "GUIButtonSmall", false, function()
+02253:         addItem(box.Text)
+02254:         return true
+02255:     end)
+02256:     addButton.RectTransform.AbsoluteOffset = Point(boxWidth + countWidth + 16, 0)
+02257:     addButton.ForceUpperCase = ForceUpperCase.No
+02258:     addButton.ToolTip = HINTS.shoppingAdd
+02259: 
+02260:     local suggestHeight = 2 * (rowHeight + 6)
+02261:     local suggestions = AddFrame(optionsFrame, Point(width, suggestHeight), nil, "null", true)
+02262:     suggestions.RectTransform.IsFixedSize = true
+02263:     local function showSuggestions(typed)
+02264:         suggestions.ClearChildren()
+02265:         local matches = shoppingMatches(typed, rows)
+02266:         local perLine = 4
+02267:         local w = math.floor((width - (perLine - 1) * 6) / perLine)
+02268:         for n = 1, #matches do
+02269:             local item = matches[n]
+02270:             local col = (n - 1) % perLine
+02271:             local line = math.floor((n - 1) / perLine)
+02272:             local pick = AddButton(suggestions, Point(w, rowHeight), GUI.Anchor.TopLeft, item.name, "GUIButtonSmall", false, function()
+02273:                 addItem(item.id)
+02274:                 return true
+02275:             end)
+02276:             pick.RectTransform.AbsoluteOffset = Point(col * (w + 6), line * (rowHeight + 6))
+02277:             pick.ForceUpperCase = ForceUpperCase.No
+02278:             pick.ToolTip = "Add "..item.name.." ("..item.id..")"
+02279:         end
+02280:     end
+02281:     box.OnTextChangedDelegate = function(textBox)
+02282:         status.Text = ""
+02283:         local shown, err = pcall(showSuggestions, textBox.Text or "")
+02284:         if not shown then
+02285:             print(require("SBAI.Shared.diagnostics").Prefix("Shopping suggestions: "..tostring(err)))
+02286:         end
+02287:         return true
+02288:     end
+02289:     box.OnEnterPressed = function(textBox)
+02290:         addItem(textBox.Text)
+02291:         return true
+02292:     end
+02293:     appendAfterList()
+02294: end
+02295: 
+02296: -- The General page: the presets, then CPU use, the crew-name text and the
+02297: -- spawn switch. A preset sets values and saves at once. It drops unsaved
+02298: -- edits and never touches the per-bot choices on the Crew page.
+02299: local function LoadGeneralPanel(optionsFrame, unsavedChanges, onApplied)
+02300:     optionsFrame.ClearChildren()
+02301:     local entry = menuEntry("Performance")
+02302:     addPageNote(optionsFrame, entry and entry.tip)
+02303:     local width = math.max((optionsFrame.Rect.Width or 640) - 28, 280)
+02304:     local header = AddTextBlock(optionsFrame, Point(width, 32), GUI.Anchor.TopLeft, "Presets", nil, "SubHeadingFont", GUI.Alignment.Left, true, true)
+02305:     header.RectTransform.IsFixedSize = true
+02306:     header.TextColor = Color(236, 228, 196)
+02307:     header.ToolTip = "A preset sets a group of settings and saves them. Per-bot choices on the Crew page stay as they are."
+02308: 
+02309:     local row = AddFrame(optionsFrame, Point(width, 40), nil, "ListBoxElement", true)
+02310:     row.RectTransform.IsFixedSize = true
+02311:     local count = #Presets.LIST
+02312:     local gap = 6
+02313:     local buttonWidth = math.floor((width - 16 - gap*(count - 1))/count)
+02314:     for i = 1, count do
+02315:         local preset = Presets.LIST[i]
+02316:         local button = AddButton(row, Point(buttonWidth, 32), GUI.Anchor.TopLeft, preset.label, "GUIButtonSmall", false, function()
+02317:             local asked = showPrompt("Apply the "..preset.label.." preset and save?\n"..(preset.short or "").." Per-bot choices stay.", {"Apply", "Cancel"}, function(choice)
+02318:                 if choice ~= 1 then
+02319:                     return
+02320:                 end
+02321:                 util.itertools.ClearTable(unsavedChanges)
+02322:                 local applied, err = pcall(Config.ApplyPreset, preset.id)
+02323:                 if applied then
+02324:                     showStatus(preset.label.." preset saved. Changes apply now.")
+02325:                 else
+02326:                     print(require("SBAI.Shared.diagnostics").Prefix("Could not apply the preset: "..tostring(err)))
+02327:                     showStatus("Could not apply the preset. See the console.", Color(220, 110, 100))
+02328:                 end
+02329:                 refreshPageMarks()
+02330:                 if onApplied ~= nil then
+02331:                     pcall(onApplied)
+02332:                 end
+02333:             end)
+02334:             if not asked then
+02335:                 showStatus("Could not open the preset question. Nothing was changed.", Color(220, 110, 100))
+02336:             end
+02337:             return true
+02338:         end)
+02339:         button.RectTransform.AbsoluteOffset = Point(8 + (i - 1)*(buttonWidth + gap), 4)
+02340:         button.ToolTip = preset.tip
+02341:         button.ForceUpperCase = ForceUpperCase.No
+02342:     end
+02343: 
+02344:     if entry ~= nil then
+02345:         appendParts(optionsFrame, entry.parts, unsavedChanges)
+02346:     end
+02347: end
+02348: 
+02349: local AddLoadConfigButton
+02350: 
+
+===== Lua/SBAI/Client/guide.lua lines 1-180 =====
+00001: -- The new-player guide: ten short pages on what KAIO is, what bots do by
+00002: -- themselves, orders, fights, the crew page, mining, and which settings matter. Client GUI only, no bot behaviour.
+00003: --
+00004: -- It opens by itself once per game session on the first round load, in
+00005: -- singleplayer and for the host of a multiplayer game, until the player
+00006: -- presses "Don't show again" or reads to the end and presses Done. That
+00007: -- choice is saved in a small client file
+00008: -- (ModConfigs/SBAI-client.json), so it stays on this computer, also when
+00009: -- someone else hosts. The Guide button in the KAIO settings menu opens it
+00010: -- again at any time.
+00011: --
+00012: -- C# setup problems stay with the csharpCheck pop-up: this file only loads
+00013: -- once KAIO runs.
+00014: --
+00015: -- Each page is a vanilla message box. Next and Back close it and open the
+00016: -- next one. Nothing here runs per frame.
+00017: 
+00018: local Guide = {}
+00019: 
+00020: Guide.TEXT_PREFIX = "kaio.guide."
+00021: Guide.FILE_NAME = "SBAI-client.json"
+00022: Guide.SEEN_KEY = "guideSeen"
+00023: Guide.HOOK_ID = "SBAI.Guide"
+00024: -- The first round load waits this long, so the round's own boxes and the
+00025: -- settings notice come first.
+00026: Guide.DELAY_MS = 4000
+00027: 
+00028: -- The pages. Each one has kaio.guide.<id>.title and kaio.guide.<id>.text in
+00029: -- Xml/Text/English/Guide.xml. These defaults are the same text, for a game
+00030: -- that has no text for the key. tests/newPlayerGuide_test.lua keeps them equal.
+00031: Guide.PAGES = {
+00032:     {
+00033:         id = "welcome",
+00034:         title = "Welcome to KAIO",
+00035:         text = "Kubek's Advanced AI (KAIO) makes your bots act more like real crewmates. They spot trouble, pick the right job, and look out for each other.\n\n"
+00036:             .."This guide shows what changes, what to watch for, and which settings matter. It takes a couple of minutes. Press Next to read on.\n\n"
+00037:             .."You don't have to set anything up. KAIO starts on the Recommended settings and works right away."
+00038:     },
+00039:     {
+00040:         id = "auto",
+00041:         title = "Bots find work on their own",
+00042:         text = "A bot on Auto finds work by itself whenever it has no order from you. It will:\n\n"
+00043:             .."- fix leaks and put out fires\n- drag hurt crewmates to safety and treat them\n- repair broken machines and junction boxes\n- run to a loaded turret when a monster comes close\n- swap empty oxygen tanks and keep the reactor fueled\n\n"
+00044:             .."The worst problems come first: rescues, fires, floods and critical machines. Auto is on for every bot when you start."
+00045:     },
+00046:     {
+00047:         id = "orders",
+00048:         title = "Your orders come first",
+00049:         text = "Your orders always come first. KAIO never changes or cancels an order you give. A bot with an order does that order, and once you dismiss it, it goes back to finding work on its own.\n\n"
+00050:             .."On the command wheel, the Kubek's Advanced AI button has Enable auto and Disable auto, for one bot or the whole crew. A bot with Auto off works like a normal game bot.\n\n"
+00051:             .."KAIO adds orders of its own too. Ore Run, under Mining on the wheel, sends a bot out for ore. The Mining page tells you more.\n\n"
+00052:             .."Right-click a cabinet or rack and pick Store ammo here. Bots stow ammo there and take it from there first. You can mark several, and they stay saved with the sub. Stop storing ammo here takes the mark off."
+00053:     },
+00054:     {
+00055:         id = "fights",
+00056:         title = "In a fight",
+00057:         text = "When a monster comes close, free bots run to loaded turrets. Security goes first, then the captain, then the rest.\n\n"
+00058:             .."Bots don't shoot through your crew. With a crewmate or pet in the line of fire, a bot holds fire and steps to a clear spot. Cuffed prisoners are safe too.\n\n"
+00059:             .."A badly hurt bot backs off from a fight it started on its own and calls for a medic. Bots stay aboard. They only go outside to fight on your Fight Intruders order, or with you."
+00060:     },
+00061:     {
+00062:         id = "crew",
+00063:         title = "Your crew, one by one",
+00064:         text = "Open the KAIO settings and pick the Crew page. Each bot has its own row:\n\n"
+00065:             .."- Mood, from Coward to Insane. A braver bot fights on longer before it backs off.\n- Auto, on or off.\n- Loadout: the weapons it carries.\n- Turret post: how much it sticks to the guns.\n- Fights: Normal, or Defend only for a bot that stays out of fights and only hits back when attacked.\n\n"
+00066:             .."These choices are saved for each person in your campaign. The presets never change them."
+00067:     },
+00068:     {
+00069:         id = "look",
+00070:         title = "Watch and listen",
+00071:         text = "The crew list shows a small line under each bot's name: Auto or Auto off, the bot's mood when it isn't Normal, and what it's doing right now.\n\n"
+00072:             .."Listen to the radio. Bots call out fires, floods, low air, boarders and creatures close by. They also tell you when they need something, like a medic or more ammo.\n\n"
+00073:             .."When you dock, a crewmate tells you which ammo is running low and whether the outpost sells it."
+00074:     },
+00075:     {
+00076:         id = "mining",
+00077:         title = "Mining",
+00078:         text = "There are two ways to mine with your crew.\n\n"
+00079:             .."Follow: give bots the Follow order and start cutting ore yourself. Followers with a fueled plasma cutter swim to their own rocks and bring the ore aboard.\n\n"
+00080:             .."Ore Run: open Mining on the command wheel and pick Ore Run. The bot suits up, swims out, cuts ore and picks plants, then brings it all aboard and puts borrowed gear back. Pick One trip, or Keep going until you call it back.\n\n"
+00081:             .."A bot that is already outside can take Ore Run too. It mines from where it is and comes home through the nearest hatch.\n\n"
+00082:             .."Both head home when it gets dangerous."
+00083:     },
+00084:     {
+00085:         id = "worth",
+00086:         title = "Settings worth a look",
+00087:         text = "Open the pause menu and press Kubek's Advanced AI. These are the settings most players change:\n\n"
+00088:             .."- General: the presets, and CPU use if the game lags.\n- Weapons and turrets: Most auto gunners, how many bots run to the turrets in a fight.\n- Crew: each bot's mood, Auto, loadout, turret post and fights.\n- Radio: Crew talk, for more or less chatter.\n- Shopping: a list of things your sub should always have. A crewmate buys what's missing when you dock (singleplayer campaign, off until you turn it on).\n- Mining: Ore Run and the mining crew.\n\n"
+00089:             .."Hover over any setting to see what it does."
+00090:     },
+00091:     {
+00092:         id = "leave",
+00093:         title = "Settings you can leave alone",
+00094:         text = "Everything else is already tuned. The Recommended values are the ones we play and test with, so you can leave them as they are.\n\n"
+00095:             .."Advanced settings at the top of the menu shows the fine-tuning numbers, like timers and limits. Most players never need them.\n\n"
+00096:             .."If you changed a lot and the crew act strange, press the Recommended preset on the General page. It puts every crew setting back, and each bot's own choices stay."
+00097:     },
+00098:     {
+00099:         id = "help",
+00100:         title = "If something goes wrong",
+00101:         text = "KAIO writes a log called kubek-ai.log. You'll find it in the KAIO mod folder, or in the ModConfigs folder in your Barotrauma save folder.\n\n"
+00102:             .."Come to our Discord at discord.gg/RhUZ3SQc6D, tell us what happened and attach the log.\n\n"
+00103:             .."Other mods that also control the crew AI can get in KAIO's way. If bots act odd, turn those mods off and try again. The Log and other mods page can warn you about them.\n\n"
+00104:             .."You can open this guide again any time with the Guide button in the KAIO settings."
+00105:     }
+00106: }
+00107: 
+00108: -- Buttons and the other short texts, kaio.guide.<key>.
+00109: Guide.TEXTS = {
+00110:     next = "Next",
+00111:     back = "Back",
+00112:     close = "Close",
+00113:     done = "Done",
+00114:     dontshow = "Don't show again",
+00115:     pageof = "[page] of [count]",
+00116:     button = "Guide",
+00117:     ["button.tip"] = "Opens the new-player guide again: what KAIO does, your orders, fights, the Crew page, mining, and the settings worth a look."
+00118: }
+00119: 
+00120: -- A text from Xml/Text/English, or the default here. Uses the same lookup as
+00121: -- the C# pop-up, so a written "\n" in the XML becomes a line break.
+00122: function Guide.Text(key, default, get)
+00123:     local id = Guide.TEXT_PREFIX..key
+00124:     local ok, text = pcall(function()
+00125:         return require("SBAI.Shared.csharpCheck").TextOf(id, default, get)
+00126:     end)
+00127:     if ok and type(text) == "string" then
+00128:         return text
+00129:     end
+00130:     return default
+00131: end
+00132: 
+00133: function Guide.Short(key, get)
+00134:     return Guide.Text(key, Guide.TEXTS[key] or key, get)
+00135: end
+00136: 
+00137: function Guide.PageCount()
+00138:     return #Guide.PAGES
+00139: end
+00140: 
+00141: -- The header and body of page n (1 = first).
+00142: function Guide.Page(n, get)
+00143:     local count = #Guide.PAGES
+00144:     n = math.max(1, math.min(tonumber(n) or 1, count))
+00145:     local page = Guide.PAGES[n]
+00146:     local title = Guide.Text(page.id..".title", page.title, get)
+00147:     local text = Guide.Text(page.id..".text", page.text, get)
+00148:     local pageOf = Guide.Short("pageof", get)
+00149:     pageOf = pageOf:gsub("%[page%]", tostring(n)):gsub("%[count%]", tostring(count))
+00150:     return title.." ("..pageOf..")", text
+00151: end
+00152: 
+00153: -- The buttons of page n, top to bottom, as {action, label}. auto is true when
+00154: -- the guide opened by itself at round load: only then is "Don't show again"
+00155: -- offered. Done on the last page saves the flag too (the guide was read);
+00156: -- Close on an earlier page leaves it to show again next session.
+00157: function Guide.Buttons(n, auto, get)
+00158:     local count = #Guide.PAGES
+00159:     local list = {}
+00160:     if n < count then
+00161:         list[#list + 1] = {action = "next", label = Guide.Short("next", get)}
+00162:     else
+00163:         list[#list + 1] = {action = "done", label = Guide.Short("done", get)}
+00164:     end
+00165:     if n > 1 then
+00166:         list[#list + 1] = {action = "back", label = Guide.Short("back", get)}
+00167:     end
+00168:     if n < count then
+00169:         list[#list + 1] = {action = "close", label = Guide.Short("close", get)}
+00170:     end
+00171:     if auto then
+00172:         list[#list + 1] = {action = "dontshow", label = Guide.Short("dontshow", get)}
+00173:     end
+00174:     return list
+00175: end
+00176: 
+00177: -- The client file. Tests replace these.
+00178: Guide.Files = {}
+00179: 
+00180: function Guide.Files.Path()
+
+===== Lua/SBAI/Client/crewMiningNotice.lua lines 1-190 =====
+00001: -- A pop-up when "Crew Mining - AI Mining Order" is enabled (Marius, Dec 6).
+00002: -- It says the player can keep using that mod, but KAIO recommends turning it
+00003: -- off and using KAIO's own Ore Run order, which is made for KAIO. The promise
+00004: -- to that mod's author stays as it is (Shared/crewMiningCompat): while his mod
+00005: -- is on, Ore Run is switched off.
+00006: --
+00007: -- It shows at every round load while his mod is enabled, in singleplayer and
+00008: -- for the host of a multiplayer game (the ones who can change the mod list),
+00009: -- until the player presses "Don't show again". That choice is saved in the
+00010: -- same small client file as the guide (ModConfigs/SBAI-client.json).
+00011: --
+00012: -- It waits for the new-player guide to close first, so two boxes never stack.
+00013: -- Nothing here runs per frame.
+00014: 
+00015: local Notice = {}
+00016: 
+00017: Notice.TEXT_PREFIX = "kaio.crewmining.notice."
+00018: Notice.OFF_KEY = "crewMiningNoticeOff"
+00019: Notice.HOOK_ID = "SBAI.CrewMiningNotice"
+00020: -- After the guide's own 4 s wait, so the guide opens first.
+00021: Notice.DELAY_MS = 6000
+00022: -- While the guide is open, look again this often, at most this many times.
+00023: Notice.RETRY_MS = 3000
+00024: Notice.RETRIES = 40
+00025: 
+00026: -- Defaults for a game with no text for the key. [mod] is the mod's name.
+00027: -- Xml/Text/English/GUIMisc.xml has the same text.
+00028: Notice.TEXTS = {
+00029:     title = "Another mining mod is enabled",
+00030:     text = "We can see you have \"[mod]\" enabled. You can keep using it, but we recommend turning it off and using KAIO's own Ore Run order instead, since it is made for KAIO.\n\n"
+00031:         .."While \"[mod]\" is on, KAIO's Ore Run order stays switched off. Turn it off in the Mods menu, and Ore Run is back from the next round.",
+00032:     ok = "OK",
+00033:     dontshow = "Don't show again"
+00034: }
+00035: 
+00036: local function report(err)
+00037:     pcall(function()
+00038:         print(require("SBAI.Shared.diagnostics").Prefix("Crew Mining notice: "..tostring(err)))
+00039:     end)
+00040: end
+00041: 
+00042: -- A text from Xml/Text/English, or the default here.
+00043: function Notice.Text(key, get)
+00044:     local default = Notice.TEXTS[key] or key
+00045:     local ok, text = pcall(function()
+00046:         return require("SBAI.Shared.csharpCheck").TextOf(Notice.TEXT_PREFIX..key, default, get)
+00047:     end)
+00048:     if ok and type(text) == "string" then
+00049:         return text
+00050:     end
+00051:     return default
+00052: end
+00053: 
+00054: -- The title and body, with the mod's name filled in.
+00055: function Notice.Message(modName, get)
+00056:     local name = tostring(modName or "")
+00057:     if name == "" then
+00058:         name = require("SBAI.Shared.crewMiningCompat").DISPLAY_NAME
+00059:     end
+00060:     local text = Notice.Text("text", get):gsub("%[mod%]", function()
+00061:         return name
+00062:     end)
+00063:     return Notice.Text("title", get), text
+00064: end
+00065: 
+00066: -- The guide's client file helpers, so both flags live in one file.
+00067: local function guide()
+00068:     return require("SBAI.Client.guide")
+00069: end
+00070: 
+00071: -- true once the player pressed "Don't show again" on this computer.
+00072: function Notice.Off()
+00073:     local ok, off = pcall(function()
+00074:         return guide().LoadClient()[Notice.OFF_KEY] == true
+00075:     end)
+00076:     return ok and off == true
+00077: end
+00078: 
+00079: -- Saves the flag. Other keys in the client file stay. Returns saved, error.
+00080: function Notice.SaveOff()
+00081:     local ok, err = pcall(function()
+00082:         local G = guide()
+00083:         local data = G.LoadClient()
+00084:         data[Notice.OFF_KEY] = true
+00085:         G.Files.Write(G.Files.Path(), G.Files.Serialize(data))
+00086:     end)
+00087:     return ok, (not ok) and tostring(err) or nil
+00088: end
+00089: 
+00090: -- Whether the pop-up shows now. Pure, for tests.
+00091: -- state: client, singleplayer, multiplayer, owner, off, detected.
+00092: function Notice.ShouldShow(state)
+00093:     if type(state) ~= "table" then
+00094:         return false
+00095:     end
+00096:     if state.client ~= true or state.off == true or state.detected ~= true then
+00097:         return false
+00098:     end
+00099:     if state.singleplayer == true then
+00100:         return true
+00101:     end
+00102:     return state.multiplayer == true and state.owner == true
+00103: end
+00104: 
+00105: -- The game flags for ShouldShow. Reads the mod list again (Refresh).
+00106: function Notice.GameState()
+00107:     local state = {client = CLIENT == true, off = Notice.Off(), detected = false}
+00108:     pcall(function()
+00109:         local Compat = require("SBAI.Shared.crewMiningCompat")
+00110:         Compat.Refresh()
+00111:         state.detected = Compat.Detected() == true
+00112:         state.modName = Compat.ModName()
+00113:     end)
+00114:     pcall(function()
+00115:         state.singleplayer = Game.IsSingleplayer == true
+00116:         state.multiplayer = Game.IsMultiplayer == true
+00117:         if state.multiplayer and Game.Client ~= nil then
+00118:             state.owner = Game.Client.IsServerOwner == true
+00119:         end
+00120:     end)
+00121:     return state
+00122: end
+00123: 
+00124: -- The vanilla message box. Tests replace it.
+00125: function Notice.MakeBox(title, text, labels)
+00126:     return GUI.MessageBox(title, text, labels)
+00127: end
+00128: 
+00129: local openBox = nil
+00130: 
+00131: local function closeOpen()
+00132:     if openBox ~= nil then
+00133:         local box = openBox
+00134:         openBox = nil
+00135:         pcall(function()
+00136:             box.Close()
+00137:         end)
+00138:     end
+00139: end
+00140: 
+00141: -- Shows the pop-up. Returns true when it could be shown.
+00142: function Notice.Show(modName)
+00143:     closeOpen()
+00144:     local title, text = Notice.Message(modName)
+00145:     local actions = {"ok", "dontshow"}
+00146:     local labels = {Notice.Text("ok"), Notice.Text("dontshow")}
+00147:     local shown, err = pcall(function()
+00148:         local box = Notice.MakeBox(title, text, labels)
+00149:         openBox = box
+00150:         local list, base, found = require("SBAI.Shared.listAccess").Bounds(box.Buttons)
+00151:         if found < #actions then
+00152:             error("the notice box has "..tostring(found).." buttons")
+00153:         end
+00154:         for i = 1, #actions do
+00155:             local action = actions[i]
+00156:             list[base + i - 1].OnClicked = function()
+00157:                 local done, clickErr = pcall(Notice.Press, action)
+00158:                 if not done then
+00159:                     report(clickErr)
+00160:                     closeOpen()
+00161:                 end
+00162:                 return true
+00163:             end
+00164:         end
+00165:     end)
+00166:     if not shown then
+00167:         report(err)
+00168:         closeOpen()
+00169:     end
+00170:     return shown
+00171: end
+00172: 
+00173: function Notice.Press(action)
+00174:     closeOpen()
+00175:     if action == "dontshow" then
+00176:         local saved, err = Notice.SaveOff()
+00177:         if not saved then
+00178:             report("could not save: "..tostring(err))
+00179:         end
+00180:         return saved
+00181:     end
+00182:     return true
+00183: end
+00184: 
+00185: local function guideOpen()
+00186:     local ok, open = pcall(function()
+00187:         return guide().IsOpen()
+00188:     end)
+00189:     return ok and open == true
+00190: end
+
+===== Lua/SBAI/Shared/config.lua lines 300-390 =====
+00300:     section:CreateOption("searchRadius", 2000, configTypes.OPTION_TYPE.int, nil, 500, 4000)
+00301:     section:CreateOption("leash", 600, configTypes.OPTION_TYPE.int, nil, 200, 2000)
+00302:     section:CreateOption("sessionSeconds", 30, configTypes.OPTION_TYPE.int, nil, 5, 120)
+00303:     section:CreateOption("maxMiners", 2, configTypes.OPTION_TYPE.int, nil, 0, 8)
+00304:     section:CreateOption("collectOre", true, configTypes.OPTION_TYPE.boolean)
+00305:     section:CreateOption("unloadAboard", true, configTypes.OPTION_TYPE.boolean)
+00306:     section:CreateOption("minOxygen", 30, configTypes.OPTION_TYPE.int, nil, 0, 90)
+00307: 
+00308:     -- Ore Run, KAIO's own mining order. Saved in metres, minutes and percent;
+00309:     -- the C# converts. The switch only hides and refuses the order: while
+00310:     -- Crew Mining - AI Mining Order is enabled it is off whatever this says.
+00311:     section = defaults:CreateSection("OreRun")
+00312:     section:CreateOption("range", 100, configTypes.OPTION_TYPE.int, nil, 40, 200)
+00313:     section:CreateOption("maxDivers", 2, configTypes.OPTION_TYPE.int, nil, 1, 4)
+00314:     section:CreateOption("fetchGear", true, configTypes.OPTION_TYPE.boolean)
+00315:     section:CreateOption("dropOff", "*storage;deconstructor", configTypes.OPTION_TYPE.int, "radio")
+00316:     section:CreateOption("collectPlants", true, configTypes.OPTION_TYPE.boolean)
+00317:     section:CreateOption("returnHealth", 60, configTypes.OPTION_TYPE.int, nil, 30, 90)
+00318:     section:CreateOption("airReserve", 30, configTypes.OPTION_TYPE.int, nil, 20, 60)
+00319:     section:CreateOption("threatRadius", 25, configTypes.OPTION_TYPE.int, nil, 10, 60)
+00320:     section:CreateOption("maxTripMinutes", 6, configTypes.OPTION_TYPE.int, nil, 2, 15)
+00321: 
+00322:     -- cpuUse is the one switch on the General page: 1 Normal, 2 Light,
+00323:     -- 3 Lightest. The timers below stay in the settings file for power users.
+00324:     section = defaults:CreateSection("Performance")
+00325:     section:CreateOption("cpuUse", "*normal;light;lightest", configTypes.OPTION_TYPE.int, "radio")
+00326:     section:CreateOption("planSeconds", 2, configTypes.OPTION_TYPE.int, nil, 1, 6)
+00327:     section:CreateOption("shipScanSeconds", 2, configTypes.OPTION_TYPE.int, nil, 1, 8)
+00328:     section:CreateOption("ammoScanSeconds", 12, configTypes.OPTION_TYPE.int, nil, 4, 20)
+00329:     section:CreateOption("statusSeconds", 2, configTypes.OPTION_TYPE.int, nil, 1, 4)
+00330: 
+00331:     -- Always on, and not listed in the settings menu. Narrows a few vanilla crew scans.
+00332:     defaults:CreateSection("VanillaScan")
+00333: 
+00334:     Config.defaults.CONFIG = defaults
+00335: end
+00336: 
+00337: Logger = Logger or {}
+00338: 
+00339: if Logger.LogError == nil then
+00340:     function Logger.LogError(...)
+00341:         print("[SBAI ERROR]", ...)
+00342:     end
+00343: end
+00344: 
+00345: -- One notice when 3.4.0 puts the settings back on the recommended values.
+00346: Config.RESET_TITLE_ID = "kaio.settingsreset.title"
+00347: Config.RESET_TEXT_ID = "kaio.settingsreset.text"
+00348: Config.ResetTitle = "Kubek's Advanced AI settings updated"
+00349: Config.ResetText = "Version 3.4.0 has put every Kubek's Advanced AI setting on the recommended value, so everyone starts from the same tuned defaults.\n\nYour per-bot choices (auto, mood, loadout and turret post) are kept.\n\nYou can change any setting back in the pause menu under Kubek's Advanced AI."
+00350: 
+00351: function Config.ShowResetNotice()
+00352:     print("[KAIO] Version 3.4.0 reset the settings to the recommended values once. Per-bot choices are kept. Change them in the pause menu under Kubek's Advanced AI.")
+00353:     if CLIENT ~= true then
+00354:         return
+00355:     end
+00356:     pcall(function()
+00357:         local CsCheck = require("SBAI.Shared.csharpCheck")
+00358:         local function show()
+00359:             local title = CsCheck.TextOf(Config.RESET_TITLE_ID, Config.ResetTitle)
+00360:             local text = CsCheck.TextOf(Config.RESET_TEXT_ID, Config.ResetText)
+00361:             CsCheck.ShowBox(title, text)
+00362:         end
+00363:         if Timer ~= nil and Timer.Wait ~= nil then
+00364:             Timer.Wait(function() pcall(show) end, 1500)
+00365:         else
+00366:             show()
+00367:         end
+00368:     end)
+00369: end
+00370: 
+00371: if  SERVER or
+00372:     Game.IsSingleplayer
+00373: then
+00374:     -- Writes the file only. The Save that also applies the settings is set
+00375:     -- up in SBAI.lua.
+00376:     local function writeConfigFile()
+00377:         File.CreateDirectory(Constants.ModConfigsDirPath)
+00378:         Config.data[SettingsVersion.KEY] = SettingsVersion.CURRENT
+00379:         File.Write(Constants.ConfigPath, json.serialize(Config.data))
+00380:     end
+00381: 
+00382:     function Config.Load()
+00383:         local rawConfig = File.Exists(Constants.ConfigPath) and json.parse(File.Read(Constants.ConfigPath)) or nil
+00384:         local config = Config.data
+00385: 
+00386:         -- An older file moves settings still at an old default to the new
+00387:         -- one. A value the player chose stays.
+00388:         -- 3.4.0 starts everyone on the recommended settings once.
+00389:         local resetToDefaults = SettingsVersion.NeedsReset(rawConfig)
+00390:         if resetToDefaults then
+
+===== Lua/SBAI/Shared/presets.lua lines 1-160 =====
+00001: -- Settings presets for the General page. A preset only sets values in the
+00002: -- settings file. Per-bot choices (auto, mood, loadout, turret post) live in
+00003: -- their own files and are never touched here. No preset turns on anything
+00004: -- that would replace an order you gave: every value below is a timer, a
+00005: -- radio level, or a KAIO extra that only acts on idle or auto bots.
+00006: -- No game reads here, so the tests can load this file.
+00007: 
+00008: local Presets = {}
+00009: 
+00010: -- Sections a preset keeps as they are: the log file, the other-mod
+00011: -- warning and the shopping list are your own choices, not crew behaviour.
+00012: Presets.KEEP = {
+00013:     Diagnostics=true,
+00014:     ConflictGuard=true,
+00015:     -- Your shopping list and its budget are your own choices too.
+00016:     ShoppingList=true
+00017: }
+00018: 
+00019: -- Single settings a preset keeps for the same reason. The instrument the
+00020: -- assistants play is a matter of taste, so Recommended leaves it alone.
+00021: Presets.KEEP_PATHS = {
+00022:     "UseTalents.Assistant.InspiringTunes.instrument"
+00023: }
+00024: 
+00025: -- base "defaults" starts from every default. base "current" starts from the
+00026: -- settings you have now. reset paths then go back to their default, and
+00027: -- values are set by path. With keepLighter, a timer you already set slower
+00028: -- stays (the larger number wins), and a keepSmaller path keeps the smaller.
+00029: Presets.LIST = {
+00030:     {
+00031:         id="recommended",
+00032:         label="Recommended",
+00033:         base="defaults",
+00034:         tip="Every crew setting back to the recommended default. The log file, the other-mod warning, the assistants' instrument and per-bot choices stay.",
+00035:         short="Every crew setting goes back to its default.",
+00036:         values={}
+00037:     },
+00038:     {
+00039:         id="handsOff",
+00040:         label="Hands-off",
+00041:         base="current",
+00042:         tip="The crew handle more on their own. Bots take a weapon without asking, followers start mining as soon as you are near ore, and engineers keep the reactor fueled. KAIO's extra jobs are on. Your other settings, your orders and per-bot choices stay.",
+00043:         short="The crew take more jobs on their own.",
+00044:         reset={
+00045:             "AutoControl.enable",
+00046:             "AutoTask.operateWeapons",
+00047:             "CrewKit.enable",
+00048:             "MiningCrew.enable",
+00049:             "OreRun.enable",
+00050:             "UseFurniture.enable",
+00051:             "UseTalents.enable",
+00052:             "SmarterPets.BotsPlayWhenIdle.enable",
+00053:             "WeaponAsk.seekWeapons",
+00054:             "CrewStatus.enable",
+00055:             "CrewRadio.crewTalk"
+00056:         },
+00057:         values={
+00058:             ["WeaponAsk.questionsEnabled"]=false,
+00059:             ["MiningCrew.trigger"]=2,
+00060:             ["OperateReactorTweaks.behavior"]=3
+00061:         }
+00062:     },
+00063:     {
+00064:         id="vanillaPlus",
+00065:         label="Vanilla-plus",
+00066:         base="current",
+00067:         tip="The fixes and safety rules stay on. KAIO's extra jobs, auto gunners, the tool kit, mining help and the Ore Run order, idle beds and talents, the weapon search and the status text are off, the crew talk less, and the reactor is mostly vanilla. Your other settings and per-bot choices stay.",
+00068:         short="KAIO keeps its fixes and drops its extra jobs.",
+00069:         reset={
+00070:             "WeaponAsk.questionsEnabled",
+00071:             "MiningCrew.trigger"
+00072:         },
+00073:         values={
+00074:             ["AutoControl.enable"]=false,
+00075:             ["AutoTask.operateWeapons"]=false,
+00076:             ["CrewKit.enable"]=false,
+00077:             ["MiningCrew.enable"]=false,
+00078:             ["OreRun.enable"]=false,
+00079:             ["UseFurniture.enable"]=false,
+00080:             ["UseTalents.enable"]=false,
+00081:             ["SmarterPets.BotsPlayWhenIdle.enable"]=false,
+00082:             ["WeaponAsk.seekWeapons"]=false,
+00083:             ["CrewStatus.enable"]=false,
+00084:             ["CrewRadio.crewTalk"]=1,
+00085:             ["OperateReactorTweaks.behavior"]=1
+00086:         }
+00087:     },
+00088:     {
+00089:         id="lightCpu",
+00090:         label="Light CPU",
+00091:         base="current",
+00092:         tip="Keeps your other settings. CPU use goes to Lightest, and the idle checks for gear, refills, pets, beds and talents run less often. A check you already set slower stays. Normal CPU undoes it.",
+00093:         short="KAIO runs its checks less often.",
+00094:         keepLighter=true,
+00095:         keepSmaller={["CleaningAdditions.DeconstructInBulk.maxCheck"]=true},
+00096:         values={
+00097:             ["Performance.cpuUse"]=3,
+00098:             ["EquipItems.timeBetween"]=90,
+00099:             ["GearRecovery.timeBetween"]=60,
+00100:             ["CrewKit.timeBetween"]=60,
+00101:             ["ReplenishInventory.timeBetween"]=90,
+00102:             ["AutoTask.supplyCheckSeconds"]=60,
+00103:             ["SmarterPets.EatFoodInInventory.timeBetween"]=60,
+00104:             ["SmarterPets.BotsPlayWhenIdle.timeBetween"]=60,
+00105:             ["UseFurniture.SeekBedWhenHurt.timeBetween"]=60,
+00106:             ["UseTalents.Assistant.InspiringTunes.timeBetween"]=30,
+00107:             ["UseTalents.Assistant.JengaMaster.timeBetween"]=240,
+00108:             ["UseTalents.Captain.SteadyTune.timeBetween"]=30,
+00109:             ["UseTalents.Engineer.MelodicRespite.timeBetween"]=30,
+00110:             ["CleaningAdditions.DeconstructInBulk.maxCheck"]=16
+00111:         }
+00112:     },
+00113:     {
+00114:         id="normalCpu",
+00115:         label="Normal CPU",
+00116:         base="current",
+00117:         tip="Undoes Light CPU. CPU use goes to Normal, and the idle check timers Light CPU sets go back to their defaults. Your other settings stay.",
+00118:         short="CPU use and the idle check timers go back to normal.",
+00119:         resetFrom="lightCpu",
+00120:         values={
+00121:             ["Performance.cpuUse"]=1
+00122:         }
+00123:     }
+00124: }
+00125: 
+00126: function Presets.Find(id)
+00127:     for i = 1, #Presets.LIST do
+00128:         if Presets.LIST[i].id == id then
+00129:             return Presets.LIST[i]
+00130:         end
+00131:     end
+00132:     return nil
+00133: end
+00134: 
+00135: local function copy(value)
+00136:     if type(value) ~= "table" then
+00137:         return value
+00138:     end
+00139:     local out = {}
+00140:     for k, v in pairs(value) do
+00141:         out[k] = copy(v)
+00142:     end
+00143:     return out
+00144: end
+00145: 
+00146: local function getPath(root, path)
+00147:     local node = root
+00148:     for part in string.gmatch(path, "[^%.]+") do
+00149:         if type(node) ~= "table" then
+00150:             return nil
+00151:         end
+00152:         node = node[part]
+00153:     end
+00154:     return node
+00155: end
+00156: 
+00157: local function setPath(root, path, value)
+00158:     local node = root
+00159:     local parts = {}
+00160:     for part in string.gmatch(path, "[^%.]+") do
+
+===== Lua/SBAI/Shared/loadoutMode.lua lines 1-80 =====
+00001: local Constants = require("SBAI.Shared.constants")
+00002: local Morale = require("SBAI.Shared.morale")
+00003: local networking = require("SBAI.Shared.networking")
+00004: 
+00005: -- Per-person weapon loadout. Same character key as morale (Morale.Home, which
+00006: -- includes the campaign), separate file,
+00007: -- so a morale save is left untouched. Missing entries are Primary + Secondary.
+00008: local LoadoutMode = {}
+00009: 
+00010: LoadoutMode.Default = "primarySecondary"
+00011: 
+00012: LoadoutMode.Modes = {
+00013:     {
+00014:         id="primarySecondary",
+00015:         label="Primary + Secondary",
+00016:         tip="One main weapon and one sidearm. A weapon that fits the normal hotbar counts as a sidearm."
+00017:     },
+00018:     {
+00019:         id="twoPrimary",
+00020:         label="Two Primaries",
+00021:         tip="Two main weapons when the inventory can hold them. A useful sidearm is kept until you agree to drop it."
+00022:     },
+00023:     {
+00024:         id="twoSecondary",
+00025:         label="Two Secondaries",
+00026:         tip="Two sidearms when the inventory can hold them. A useful main weapon is kept until you agree to drop it."
+00027:     }
+00028: }
+00029: 
+00030: local KNOWN = {
+00031:     primarySecondary=true,
+00032:     twoPrimary=true,
+00033:     twoSecondary=true
+00034: }
+00035: 
+00036: local path = ToolBox.CleanUpPath(Constants.ModConfigsDirPath.."/"..Constants.Acronym.."-loadout.json")
+00037: local saved = {}
+00038: local loadedAt = 0
+00039: local quiet = false
+00040: 
+00041: -- The file is read at load, at round start and before each save.
+00042: -- Store, Apply, Replace and the network handler keep saved current,
+00043: -- so Get does not read the disk while a round runs.
+00044: local function reload(force)
+00045:     if not force then
+00046:         return
+00047:     end
+00048: 
+00049:     loadedAt = os.clock()
+00050:     pcall(function()
+00051:         if not File.Exists(path) then
+00052:             return
+00053:         end
+00054: 
+00055:         local parsed = json.parse(File.Read(path))
+00056:         if type(parsed) == "table" then
+00057:             saved = parsed
+00058:         end
+00059:     end)
+00060: end
+00061: 
+00062: function LoadoutMode.Normalize(id)
+00063:     if KNOWN[id] then
+00064:         return id
+00065:     end
+00066: 
+00067:     return LoadoutMode.Default
+00068: end
+00069: 
+00070: local function writeSaved()
+00071:     File.Write(path, json.serialize(saved))
+00072: end
+00073: 
+00074: local function known(id)
+00075:     return KNOWN[id] == true
+00076: end
+00077: 
+00078: function LoadoutMode.Get(character)
+00079:     return LoadoutMode.Normalize(Morale.Lookup(saved, character, known, writeSaved))
+00080: end
+
+===== Lua/SBAI/Shared/morale.lua lines 1-90 =====
+00001: local Constants = require("SBAI.Shared.constants")
+00002: local CrewFlags = require("SBAI.Shared.crewFlags")
+00003: local ListAccess = require("SBAI.Shared.listAccess")
+00004: local NeuroCompat = require("SBAI.Shared.neuroCompat")
+00005: local networking = require("SBAI.Shared.networking")
+00006: local Performance = require("SBAI.Shared.performance")
+00007: local Teams = require("SBAI.Shared.teams")
+00008: 
+00009: local Morale = {}
+00010: 
+00011: Morale.Levels = {
+00012:     {
+00013:         id="coward",
+00014:         label="Coward",
+00015:         tip="Useful for crew you cannot afford to lose. They only fight if it is an almost guaranteed win."
+00016:     },
+00017:     {
+00018:         id="careful",
+00019:         label="Careful",
+00020:         tip="Useful for crew who are not good at combat. They avoid a fight when they can."
+00021:     },
+00022:     {
+00023:         id="normal",
+00024:         label="Normal",
+00025:         tip="The usual choice. They are brave and will fight, but they take fewer risks than the reckless ones."
+00026:     },
+00027:     {
+00028:         id="risktaker",
+00029:         label="Risk Taker",
+00030:         tip="Useful for crew who are good at combat, well armored, or built like super soldiers."
+00031:     },
+00032:     {
+00033:         id="insane",
+00034:         label="Insane",
+00035:         tip="Useful for expendable crew or super soldiers. They take the fight."
+00036:     }
+00037: }
+00038: 
+00039: local PROFILES = {
+00040:     coward={id="coward", retreatHealth=70, outsideHealth=100, maxOutside=0, chaseMoving=false, priority=0.25, peel=0.2, peelHealth=60},
+00041:     careful={id="careful", retreatHealth=48, outsideHealth=100, maxOutside=0, chaseMoving=false, priority=0.55, peel=0.35, peelHealth=45},
+00042:     normal={id="normal", retreatHealth=22, outsideHealth=45, maxOutside=1, chaseMoving=false, priority=1, peel=0.45, peelHealth=35},
+00043:     risktaker={id="risktaker", retreatHealth=15, outsideHealth=30, maxOutside=3, chaseMoving=false, priority=1.25, peel=0.7, peelHealth=25},
+00044:     insane={id="insane", retreatHealth=8, outsideHealth=10, maxOutside=99, chaseMoving=true, priority=1.55, peel=1, peelHealth=0}
+00045: }
+00046: 
+00047: Morale.Normal = PROFILES.normal
+00048: 
+00049: local path = ToolBox.CleanUpPath(Constants.ModConfigsDirPath.."/"..Constants.Acronym.."-morale.json")
+00050: local saved = {}
+00051: local loadedAt = 0
+00052: local quiet = false
+00053: 
+00054: -- The file is read at load, at round start and before each save.
+00055: -- Store, Apply, Replace and the network handler keep saved current,
+00056: -- so Get does not read the disk while a round runs.
+00057: local function reload(force)
+00058:     if not force then
+00059:         return
+00060:     end
+00061: 
+00062:     loadedAt = os.clock()
+00063:     pcall(function()
+00064:         if not File.Exists(path) then
+00065:             return
+00066:         end
+00067: 
+00068:         local parsed = json.parse(File.Read(path))
+00069:         if type(parsed) == "table" then
+00070:             saved = parsed
+00071:         end
+00072:     end)
+00073: end
+00074: 
+00075: function Morale.Key(character)
+00076:     if character == nil then
+00077:         return "crew"
+00078:     end
+00079: 
+00080:     local id = nil
+00081:     pcall(function()
+00082:         if character.Info ~= nil and character.Info.ID ~= nil then
+00083:             id = tostring(character.Info.ID)
+00084:         end
+00085:     end)
+00086:     if id == nil or id == "" or id == "0" then
+00087:         id = character.Name or "crew"
+00088:     end
+00089: 
+00090:     return id
+
+===== Lua/SBAI/Shared/csharpCheck.lua lines 1-130 =====
+00001: -- KAIO needs its own C# (CSharp/Shared/*.cs) to run. LuaCs compiles it only
+00002: -- when C# mods are allowed. This file decides whether that C# is loaded, and
+00003: -- when it is not, keeps KAIO off and tells the player how to turn C# on.
+00004: --
+00005: -- CSActive is no help here: under the LuaCs Lua sandbox (on by default) it
+00006: -- reads false even when C# runs. The check asks KAIO's own C# types instead:
+00007: -- each one has to register, answer, and report at least the version this
+00008: -- Lua expects.
+00009: --
+00010: -- Nothing here loads util.lua or any module, because those install patches
+00011: -- as soon as they load.
+00012: 
+00013: local CsCheck = {}
+00014: 
+00015: -- Every KAIO C# type the Lua calls, with the lowest version it works with.
+00016: CsCheck.TYPES = {
+00017:     -- Gates 2 has the torpedo loader and nuclear ammo rules.
+00018:     {name="Barotrauma.KAIO.Gates", min=2},
+00019:     {name="Barotrauma.KAIO.BoatCopy", min=1},
+00020:     {name="Barotrauma.KAIO.NativeLists", min=1},
+00021:     -- GunnerSprint 2 finds the periscope that works each gun.
+00022:     {name="Barotrauma.KAIO.GunnerSprint", min=2},
+00023:     {name="Barotrauma.KAIO.Mining", min=9},
+00024:     {name="Barotrauma.KAIO.Scan", min=1},
+00025:     {name="Barotrauma.KAIO.Replenish", min=1},
+00026:     {name="Barotrauma.KAIO.Prosthetic", min=1},
+00027:     -- Doctors fit prosthetics.
+00028:     {name="Barotrauma.KAIO.ProsthFit", min=1},
+00029:     -- Ore Run, KAIO's own mining order.
+00030:     {name="Barotrauma.KAIO.OreRun", min=1},
+00031:     -- Ammo spots: "Store ammo here" on a cabinet.
+00032:     {name="Barotrauma.KAIO.AmmoSpot", min=1},
+00033:     -- Bots run the Home & Harbor Singularity Reactor.
+00034:     {name="Barotrauma.KAIO.SingularityPilot", min=1},
+00035:     -- CrewFrame 2 has the idle quiet bit and the idle watch. 3 adds the
+00036:     -- escorted and knocked-down bits the crew Update hooks read.
+00037:     {name="Barotrauma.KAIO.CrewFrame", min=3},
+00038:     -- The crew plan's character reads (AutoTask.lua planWalk).
+00039:     {name="Barotrauma.KAIO.AutoTaskRead", min=1},
+00040:     -- Writes kubek-ai.log off the game thread.
+00041:     {name="Barotrauma.KAIO.LogWriter", min=1},
+00042:     -- The crew gate: C# owns a busy patch, sends everyone off the crew back
+00043:     -- to the game, and calls the Lua only for the crew.
+00044:     {name="Barotrauma.KAIO.CrewGate", min=1},
+00045:     -- Operate Act, fight Act and fight Move through the crew gate.
+00046:     {name="Barotrauma.KAIO.CombatGate", min=1},
+00047:     -- Hold fire for allies: the turret shot check in C#.
+00048:     {name="Barotrauma.KAIO.TurretShot", min=1},
+00049:     -- Id-card and door access checks through the crew gate.
+00050:     {name="Barotrauma.KAIO.AccessGate", min=1},
+00051:     -- Item fetch and diving gear search through the crew gate.
+00052:     {name="Barotrauma.KAIO.GearGate", min=1}
+00053: }
+00054: 
+00055: -- LuaCs can run the Lua a moment before the C# is ready. A miss is checked
+00056: -- again every RECHECK_SECONDS until GRACE_SECONDS have passed. Each round
+00057: -- start after that checks once more, so a late C# still starts KAIO.
+00058: CsCheck.GRACE_SECONDS = 10
+00059: CsCheck.RECHECK_SECONDS = 1
+00060: -- A pop-up that fails is tried once a second, at most POPUP_TRIES times.
+00061: CsCheck.POPUP_TRIES = 3
+00062: 
+00063: CsCheck.TITLE_ID = "kaio.needcsharp.title"
+00064: CsCheck.TEXT_ID = "kaio.needcsharp.text"
+00065: 
+00066: CsCheck.Title = "Kubek's Advanced AI needs C#"
+00067: CsCheck.Text = "Kubek's Advanced AI is off because C# mods are not running.\n\n"
+00068:     .."To turn it on:\n"
+00069:     .."1. Open Settings and press \"Mod Gameplay Settings\".\n"
+00070:     .."2. Under General, set \"Are C# Mods Allowed\" to \"Enabled\".\n"
+00071:     .."3. Close the game fully and start it again.\n"
+00072:     .."4. If the game shows the custom code warning, press \"I understand the risks, enable the mods\".\n"
+00073:     .."5. If the game asks about mods with C# code, press \"Enable C# for this session\".\n\n"
+00074:     .."In multiplayer, the host and every player who wants KAIO's menu need these steps.\n\n"
+00075:     .."If C# mods are already enabled, KAIO's C# failed to load. The console (F3) says why. Please send it to our Discord: discord.gg/RhUZ3SQc6D"
+00076: 
+00077: CsCheck.LogLine = "KAIO is off: its C# is not loaded. Allow C# mods in Settings > Mod Gameplay Settings (Are C# Mods Allowed: Enabled) and restart the game. On a dedicated server, set CsRunPolicy to Enabled in Data/Mods/LuaCsForBarotrauma/SettingsData.xml in the server's game folder and restart the server. If C# mods are already enabled, KAIO's C# failed to load. The console says why. Please send it to our Discord: discord.gg/RhUZ3SQc6D"
+00078: 
+00079: -- Mods known to stop KAIO's C# from loading. Matched by package name,
+00080: -- lower case, spaces and dashes ignored.
+00081: CsCheck.BLOCKERS = {
+00082:     {match="nomorerubberbanding", name="NoMoreRubberbanding"}
+00083: }
+00084: 
+00085: local function squash(name)
+00086:     return (string.lower(tostring(name or "")):gsub("[%s%-_]", ""))
+00087: end
+00088: 
+00089: -- The display names of enabled blockers, from a list of package names.
+00090: function CsCheck.FindBlockers(names)
+00091:     local found = {}
+00092:     if type(names) ~= "table" then
+00093:         return found
+00094:     end
+00095:     for i = 1, #CsCheck.BLOCKERS do
+00096:         local blocker = CsCheck.BLOCKERS[i]
+00097:         for j = 1, #names do
+00098:             if squash(names[j]):find(blocker.match, 1, true) ~= nil then
+00099:                 found[#found + 1] = blocker.name
+00100:                 break
+00101:             end
+00102:         end
+00103:     end
+00104:     return found
+00105: end
+00106: 
+00107: -- The names of the enabled content packages. Empty when they cannot be read.
+00108: function CsCheck.EnabledNames()
+00109:     local names = {}
+00110:     pcall(function()
+00111:         for package in ContentPackageManager.EnabledPackages.Regular do
+00112:             names[#names + 1] = tostring(package.Name)
+00113:         end
+00114:     end)
+00115:     return names
+00116: end
+00117: 
+00118: -- One sentence naming the blockers, or nil.
+00119: function CsCheck.BlockerLine(found)
+00120:     if type(found) ~= "table" or #found == 0 then
+00121:         return nil
+00122:     end
+00123:     return "The mod "..table.concat(found, " and ").." stops KAIO's C# from loading. Turn it off in the mod list and restart the game."
+00124: end
+00125: 
+00126: -- Tests replace this. Returns the static of typeName.
+00127: function CsCheck.Create(typeName)
+00128:     LuaUserData.RegisterType(typeName)
+00129:     return LuaUserData.CreateStatic(typeName)
+00130: end
+
+===== Lua/SBAI/Shared/hostWarn.lua lines 1-150 =====
+00001: -- A multiplayer client asks the host for the config. If that reply never
+00002: -- comes, the server was started without this mod's server part, or without
+00003: -- C#, which KAIO needs on the host too.
+00004: -- One warning per Lua session. Singleplayer does not ask.
+00005: 
+00006: local HostWarn = {}
+00007: 
+00008: HostWarn.WaitSeconds = 15
+00009: HostWarn.Text = "Kubek's Advanced AI: the host's server is not running this mod. The host enables Lua For Barotrauma and this mod (listed as Kubek's AI Overhaul) near the top of the mod list, and allows C# mods: Settings, Mod Gameplay Settings, Are C# Mods Allowed: Enabled. Then the host fully restarts the game, accepts the custom code warning and the C# question, and hosts again. On a dedicated server, nobody can answer that question: list Lua For Barotrauma, then this mod, in the server's config_player.xml, set CsRunPolicy to Enabled in Data/Mods/LuaCsForBarotrauma/SettingsData.xml in the server's game folder, and restart the server."
+00010: 
+00011: -- The same instruction as a pop-up, as steps. Texts in
+00012: -- Xml/Text/English/GUIMisc.xml. Text stays the console and chat line.
+00013: HostWarn.TITLE_ID = "kaio.hostwarn.title"
+00014: HostWarn.TEXT_ID = "kaio.hostwarn.text"
+00015: HostWarn.Title = "Kubek's Advanced AI is not on the server"
+00016: HostWarn.Body = "The host's server is not running this mod.\n\n"
+00017:     .."Hosting from the game:\n"
+00018:     .."1. Enable Lua For Barotrauma and this mod (listed as Kubek's AI Overhaul) near the top of the mod list.\n"
+00019:     .."2. Open Settings, press \"Mod Gameplay Settings\", and set \"Are C# Mods Allowed\" to \"Enabled\".\n"
+00020:     .."3. Close the game fully and start it again.\n"
+00021:     .."4. Accept the custom code warning and the C# question, then host again.\n\n"
+00022:     .."Dedicated server (nobody can answer the C# question there):\n"
+00023:     .."1. List Lua For Barotrauma, then this mod, in the server's config_player.xml.\n"
+00024:     .."2. In the server's game folder, set CsRunPolicy to Enabled in Data/Mods/LuaCsForBarotrauma/SettingsData.xml. You can copy that file from a game where C# mods are allowed.\n"
+00025:     .."3. Restart the server. Its console should say \"Native list writes are available\"."
+00026: 
+00027: local session = nil
+00028: 
+00029: function HostWarn.New()
+00030:     return {askedAt=nil, replied=false, warned=false}
+00031: end
+00032: 
+00033: function HostWarn.Session()
+00034:     if session == nil then
+00035:         session = HostWarn.New()
+00036:     end
+00037:     return session
+00038: end
+00039: 
+00040: function HostWarn.Watching(client, server, multiplayer, singleplayer)
+00041:     return client == true and server ~= true and multiplayer == true and singleplayer ~= true
+00042: end
+00043: 
+00044: -- Read at poll time. SBAI.lua does not name the game flags; they are wrong at load.
+00045: function HostWarn.Live()
+00046:     local multi = false
+00047:     local single = false
+00048:     if Game ~= nil then
+00049:         multi = Game.IsMultiplayer == true
+00050:         single = Game.IsSingleplayer == true
+00051:     end
+00052:     -- KAIO's own host flag counts as the host, so the singleplayer host
+00053:     -- never waits on itself.
+00054:     local host = SERVER == true
+00055:     pcall(function()
+00056:         host = require("SBAI.Shared.side").Host()
+00057:     end)
+00058:     return HostWarn.Watching(CLIENT == true, host, multi, single)
+00059: end
+00060: 
+00061: function HostWarn.NoteAsk(state, now)
+00062:     if type(state) ~= "table" or state.askedAt ~= nil then
+00063:         return
+00064:     end
+00065:     state.askedAt = tonumber(now) or 0
+00066: end
+00067: 
+00068: function HostWarn.NoteReply(state)
+00069:     if type(state) ~= "table" then
+00070:         return
+00071:     end
+00072:     state.replied = true
+00073: end
+00074: 
+00075: function HostWarn.Due(state, now, watching)
+00076:     if watching ~= true or type(state) ~= "table" then
+00077:         return nil
+00078:     end
+00079:     if state.warned == true or state.replied == true or state.askedAt == nil then
+00080:         return nil
+00081:     end
+00082:     local elapsed = (tonumber(now) or 0) - state.askedAt
+00083:     if elapsed < HostWarn.WaitSeconds then
+00084:         return nil
+00085:     end
+00086:     state.warned = true
+00087:     return HostWarn.Text
+00088: end
+00089: 
+00090: function HostWarn.Show(text, console, chat)
+00091:     if type(console) ~= "function" then
+00092:         console = print
+00093:     end
+00094:     console(text)
+00095:     if type(chat) == "function" then
+00096:         chat(text)
+00097:         return
+00098:     end
+00099:     -- A pop-up with an OK button too: a chat line is easy to miss.
+00100:     pcall(function()
+00101:         local CsCheck = require("SBAI.Shared.csharpCheck")
+00102:         local title = CsCheck.TextOf(HostWarn.TITLE_ID, HostWarn.Title)
+00103:         local body = CsCheck.TextOf(HostWarn.TEXT_ID, HostWarn.Body)
+00104:         CsCheck.ShowBox(title, body)
+00105:     end)
+00106:     pcall(function()
+00107:         if Game == nil or Game.Client == nil or Game.Client.AddChatMessage == nil then
+00108:             return
+00109:         end
+00110:         if ChatMessage == nil or ChatMessage.Create == nil then
+00111:             return
+00112:         end
+00113:         local kind = nil
+00114:         if ChatMessageType ~= nil then
+00115:             kind = ChatMessageType.Server or ChatMessageType.Default
+00116:         end
+00117:         local message = ChatMessage.Create("Kubek's Advanced AI", text, kind, nil, nil)
+00118:         if message ~= nil then
+00119:             Game.Client.AddChatMessage(message)
+00120:         end
+00121:     end)
+00122: end
+00123: 
+00124: return HostWarn
+
+===== Lua/SBAI/Server/Modules/MarketAmmo.lua lines 760-835 =====
+00760: end
+00761: 
+00762: local function familyInStock(forSale, families, keys)
+00763:     if keys ~= nil then
+00764:         for i = 1, #keys do
+00765:             if forSale[keys[i]] and not WeaponChoice.IsBotUnfitAmmo(keys[i]) and not WeaponChoice.IsTurretSupply(keys[i]) then
+00766:                 return true
+00767:             end
+00768:         end
+00769:     end
+00770: 
+00771:     for id, on in pairs(forSale) do
+00772:         if on and WeaponChoice.IsAmmoId(id) and not WeaponChoice.IsBotUnfitAmmo(id) and not WeaponChoice.IsTurretSupply(id) and families[WeaponChoice.AmmoFamily(id)] then
+00773:             return true
+00774:         end
+00775:     end
+00776: 
+00777:     return false
+00778: end
+00779: 
+00780: local function pickSpeaker(list)
+00781:     local fallback = nil
+00782:     for i = 1, #list do
+00783:         local character = list[i]
+00784:         if alive(character) then
+00785:             fallback = fallback or character
+00786:             local job = jobKey(character)
+00787:             if job == "securityofficer" or job == "security" then
+00788:                 return character
+00789:             end
+00790:         end
+00791:     end
+00792:     return fallback
+00793: end
+00794: 
+00795: local SUPPLY_KINDS = {
+00796:     {label="oxygen tanks", job="assistant", tank=true, ids={"oxygentank", "oxygenitetank", "oxygensource"}},
+00797:     {label="welding fuel", job="mechanic", tank=true, ids={"weldingfueltank", "weldingfuel"}},
+00798:     {label="bandages", job="medicaldoctor", ids={"bandage", "antibleeding1"}},
+00799:     {label="saline", job="medicaldoctor", ids={"antibloodloss1", "antibloodloss2"}}
+00800: }
+00801: 
+00802: -- Empty oxygen and welding fuel are not spares. Bandages and saline stay item counts.
+00803: local function emptyTank(item)
+00804:     local condition = nil
+00805:     local percent = nil
+00806:     pcall(function()
+00807:         condition = item.Condition
+00808:     end)
+00809:     pcall(function()
+00810:         percent = item.ConditionPercentage
+00811:     end)
+00812:     if type(condition) == "number" and condition <= 0 then
+00813:         return true
+00814:     end
+00815:     if type(percent) == "number" and percent <= 0 then
+00816:         return true
+00817:     end
+00818:     return false
+00819: end
+00820: 
+00821: local function noteSupplyItem(item, counts)
+00822:     if WeaponChoice.SkipInScan(item) then
+00823:         return
+00824:     end
+00825:     local id = itemId(item)
+00826:     local tags = prefabTags(item)
+00827: 
+00828:     for kindIndex = 1, #SUPPLY_KINDS do
+00829:         local ids = SUPPLY_KINDS[kindIndex].ids
+00830:         local hit = false
+00831: 
+00832:         for idIndex = 1, #ids do
+00833:             if id == ids[idIndex] then
+00834:                 hit = true
+00835:                 break
