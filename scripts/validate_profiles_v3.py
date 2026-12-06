@@ -7,6 +7,13 @@ steamlib=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else "/tmp/steamlib")
 steamroot=steamlib/"steamapps"/"workshop"/"content"/APPID
 support=base/"local_support"
 
+collection_ids=set()
+collection_manifest=base/"collection"/"COLLECTION_MANIFEST_FINAL_V1.csv"
+if collection_manifest.exists():
+    import csv
+    with collection_manifest.open(encoding="utf-8-sig",newline="") as f:
+        collection_ids={r["WorkshopId"] for r in csv.DictReader(f)}
+
 profile_paths=[base/"decisions"/"QYZ_LATEST_CN_RICH_CAMPAIGN_V3.xml"]
 profile_paths += sorted((base/"profiles").glob("*_V2.xml"))
 profile_paths += sorted((base/"profiles").glob("*_V3.xml"))
@@ -57,6 +64,9 @@ for p in profile_paths:
     if not entries or entries[0]["type"]!="Vanilla":rec["errors"].append("VANILLA_NOT_FIRST")
     ids=[x["id"] for x in entries if x["type"]=="Workshop"]
     if len(ids)!=len(set(ids)):rec["errors"].append("DUPLICATE_WORKSHOP_ID")
+    for wid in ids:
+        if collection_ids and wid not in collection_ids:
+            rec["errors"].append(f"WORKSHOP_NOT_IN_CURATED_COLLECTION:{wid}")
     names=[x["name"] for x in entries if x["type"]=="Local"]
     if len(names)!=len(set(names)):rec["errors"].append("DUPLICATE_LOCAL_PACKAGE")
 
