@@ -54,8 +54,25 @@ DEFINITION_TAGS={
 }
 DEFINITION_PARENTS={
  "items","itemprefabs","afflictions","characters","characterprefabs","missions","missionprefabs",
- "events","eventprefabs","jobs","talents","talenttrees","factions","locationtypes","structures",
- "itemassemblies","levelobjects","upgrades","override","overrides"
+ "events","eventprefabs","eventsets","jobs","talents","talenttrees","factions","locationtypes","structures",
+ "itemassemblies","levelobjects","upgrades","npcsets","override","overrides"
+}
+FILETYPE_DEFINITION_TAGS={
+ "item":{"item"},
+ "affliction":{"affliction","afflictionprefab"},
+ "character":{"character","characterprefab"},
+ "mission":{"mission","missionprefab"},
+ "eventset":{"eventset","eventprefab"},
+ "job":{"job"},
+ "talent":{"talent"},
+ "talenttree":{"talenttree"},
+ "faction":{"faction"},
+ "structure":{"structure"},
+ "itemassembly":{"itemassembly"},
+ "levelobjectprefab":{"levelobjectprefab"},
+ "upgrade":{"upgradeprefab"},
+ "upgrademodule":{"upgradeprefab"},
+ "npcset":{"npcset"},
 }
 
 for wid in IDS:
@@ -79,6 +96,7 @@ for wid in IDS:
 
     filelists=[p for p in files if p.name.lower()=="filelist.xml"]
     text_paths=set()
+    file_types=collections.defaultdict(set)
     for fp in filelists:
         tree,err=safe_parse(fp)
         if not tree:
@@ -92,10 +110,12 @@ for wid in IDS:
             tag=norm_tag(el.tag)
             attrs=dict(el.attrib)
             low_tag=tag.lower()
-            if low_tag=="text" and attrs.get("file"):
-                tp=resolve_mod_path(moddir,attrs["file"])
-                text_paths.add(tp)
+            if attrs.get("file"):
+                rp=resolve_mod_path(moddir,attrs["file"])
+                file_types[rp].add(low_tag)
                 rec["filelist_references"].append({"tag":tag,"file":attrs["file"]})
+                if low_tag=="text":
+                    text_paths.add(rp)
             blob=(tag+" "+json.dumps(attrs,ensure_ascii=False)).lower()
             if any(k in blob for k in ("depend","loadorder","load order","required","steamworkshopid","workshopid","before","after")):
                 rec["dependency_order_hints"].append({"tag":tag,"attrs":attrs})
@@ -131,12 +151,15 @@ for wid in IDS:
             ident=el.attrib.get("identifier")
             ov=str(el.attrib.get("override","")).lower() in ("true","1","yes") or low=="override" or parent_tag.lower() in ("override","overrides")
             if ov:rec["override_count"]+=1
-            # identifier= is also widely used by references (Affliction, Item, etc).
-            # Treat it as a prefab definition only when the node sits directly under
-            # a definition container (or an Override wrapper).
+            # Content XML can contain scoped references using the same tags as prefabs
+            # (for example <Character identifier="bandit"> inside a Mission file).
+            # Only treat an identifier as global when the filelist declares this file
+            # as the matching prefab content type.
+            allowed=set()
+            for ftype in file_types.get(fp,set()):
+                allowed.update(FILETYPE_DEFINITION_TAGS.get(ftype,set()))
             is_definition = (
-                ident and parent_tag.lower() in DEFINITION_PARENTS and
-                (low in DEFINITION_TAGS or low in ("item","character","mission","affliction"))
+                ident and low in allowed and parent_tag.lower() in DEFINITION_PARENTS
             )
             if is_definition:
                 rec["identifier_count"]+=1
