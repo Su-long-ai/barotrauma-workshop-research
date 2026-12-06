@@ -1,0 +1,40 @@
+name: Validate read-only Windows Barotrauma environment audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+      - name: Build fake Barotrauma tree
+        shell: pwsh
+        run: |
+          $game = Join-Path $env:RUNNER_TEMP "steam\steamapps\common\Barotrauma"
+          New-Item -ItemType Directory -Force -Path "$game\ModLists","$game\LocalMods" | Out-Null
+          @'
+          <?xml version="1.0" encoding="utf-8"?>
+          <config version="1.15.34.1" language="Simplified Chinese">
+            <contentpackages>
+              <corepackage path="Content/ContentPackages/Vanilla.xml" />
+              <regularpackages />
+            </contentpackages>
+          </config>
+          '@ | Set-Content -Encoding UTF8 "$game\config_player.xml"
+          "<mods name=\"dummy\"><Vanilla /></mods>" | Set-Content -Encoding UTF8 "$game\ModLists\dummy.xml"
+          "GAME=$game" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Run read-only audit
+        shell: pwsh
+        run: |
+          $json = ./scripts/audit_local_barotrauma_windows.ps1 -ProfileKey NEUTRAL -BarotraumaDir $env:GAME
+          $o = $json | ConvertFrom-Json
+          if ($o.profileKey -ne "NEUTRAL") { throw "profile mismatch" }
+          if ($o.config.version -ne "1.15.34.1") { throw "config version mismatch" }
+          if ($o.profileWorkshopCount -ne 16) { throw "unexpected neutral Workshop count" }
+          if ($o.missingWorkshopIds.Count -ne 16) { throw "fake tree should miss all Workshop items" }
+          if ($o.modLists.Count -ne 1) { throw "fake modlist not detected" }
+          $json
