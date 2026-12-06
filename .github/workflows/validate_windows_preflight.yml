@@ -30,7 +30,17 @@ jobs:
           "login anonymous" | Add-Content $script
           @($p.mods.Workshop) | ForEach-Object { "workshop_download_item 602960 $([string]$_.id) validate" | Add-Content $script }
           "quit" | Add-Content $script
+          $ErrorActionPreference="Continue"
           & "$steamcmd\steamcmd.exe" +runscript $script
+          $steamExit=$LASTEXITCODE
+          $ErrorActionPreference="Stop"
+          $missing=@()
+          @($p.mods.Workshop) | ForEach-Object {
+            $wid=[string]$_.id
+            if(-not (Test-Path (Join-Path $lib "steamapps\workshop\content\602960\$wid"))) { $missing += $wid }
+          }
+          if($missing.Count -gt 0){ throw "Workshop download missing: $($missing -join ', ') (SteamCMD exit $steamExit)" }
+          Write-Host "SteamCMD exit=$steamExit but all $(@($p.mods.Workshop).Count) Neutral Workshop items are present."
           "LIB=$lib" | Out-File $env:GITHUB_ENV -Append
       - name: Build local fixture and verify clean preflight
         shell: pwsh
