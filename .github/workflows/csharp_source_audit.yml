@@ -1,0 +1,75 @@
+name: Extract current CSharp duplicate-type source context
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download Rebound Guard and TSM
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          cat >/tmp/dl.txt <<'EOF'
+          @ShutdownOnFailedCommand 0
+          force_install_dir /tmp/lib
+          login anonymous
+          workshop_download_item 602960 3848036735 validate
+          workshop_download_item 602960 2852411866 validate
+          quit
+          EOF
+          /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt
+      - name: Extract exact definitions and CSharp package registration
+        run: |
+          python - <<'PY'
+          import pathlib,re,json,datetime,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          ids={"REBOUND":"3848036735","TSM":"2852411866"}
+          out={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"mods":{}}
+          for label,wid in ids.items():
+              md=root/wid
+              rec={"id":wid,"filelist":"","csharp_entries":[],"matches":[],"cs_files":[]}
+              fl=md/"filelist.xml"
+              if fl.exists():
+                  rec["filelist"]=fl.read_text(errors="ignore")
+                  try:
+                      rr=ET.parse(fl).getroot()
+                      for e in rr.iter():
+                          if e.tag.split("}")[-1].lower() in {"csharp","csharpassembly","csharpplugin"}:
+                              rec["csharp_entries"].append({"tag":e.tag.split("}")[-1],"attrs":dict(e.attrib)})
+                  except Exception as e:rec["filelist_parse_error"]=repr(e)
+              for p in md.rglob("*.cs"):
+                  rel=str(p.relative_to(md)).replace("\\","/")
+                  txt=p.read_text(errors="ignore")
+                  rec["cs_files"].append(rel)
+                  lines=txt.splitlines()
+                  for i,line in enumerate(lines):
+                      if re.search(r"IgnoresAccessChecksToAttribute|InternalsVisibleTo|MonoMod\.Utils",line,re.I):
+                          rec["matches"].append({"file":rel,"line":i+1,"context":"\n".join(lines[max(0,i-10):min(len(lines),i+25)])})
+              out["mods"][label]=rec
+          dst=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/csharp_source_audit")
+          dst.mkdir(parents=True,exist_ok=True)
+          (dst/"DUPLICATE_ATTRIBUTE_CONTEXT_V1.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:{"id":v["id"],"csharp_entries":v["csharp_entries"],"matches":v["matches"]} for k,v in out["mods"].items()},ensure_ascii=False,indent=2))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/csharp_source_audit
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract duplicate CSharp compatibility-shim source context"
+            git pull --rebase origin latest-unrestricted-cn-2026-12-07
+            git push origin HEAD:latest-unrestricted-cn-2026-12-07
+          fi
