@@ -1,0 +1,40 @@
+name: Audit Kubek translation package structures
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          mkdir -p /tmp/steamcmd
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          cat > /tmp/kpatch.txt <<'EOF'
+          @ShutdownOnFailedCommand 0
+          force_install_dir /tmp/steamlib
+          login anonymous
+          workshop_download_item 602960 3831027736 validate
+          workshop_download_item 602960 3828292242 validate
+          workshop_download_item 602960 3847136078 validate
+          quit
+          EOF
+          mkdir -p /tmp/steamlib
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/kpatch.txt
+      - run: python scripts/audit_kubek_patch_structures.py /tmp/steamlib
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/kubek_cn_audit/KUBEK_PATCH_FILE_STRUCTURES_V1.json
+          git commit -m "Audit Kubek translation package structures" || exit 0
+          git pull --rebase origin latest-unrestricted-cn-2026-12-07
+          git push origin HEAD:latest-unrestricted-cn-2026-12-07
