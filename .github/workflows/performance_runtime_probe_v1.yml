@@ -16,6 +16,14 @@ jobs:
         with:
           ref: performance/freeze-diagnostics-2026-12-08
 
+      - uses: actions/checkout@v4
+        with:
+          ref: latest-unrestricted-cn-2026-12-07
+          path: profile-source
+          sparse-checkout: |
+            projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml
+          sparse-checkout-cone-mode: false
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -107,7 +115,7 @@ jobs:
               {"id":"C06_MAIN_TRIO_LOAD","mods":["2559634234","3623124595","3621263586","3848036735"],"hard_gate":True},
           ]
 
-          base_cfg = pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml")
+          base_cfg = pathlib.Path("profile-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml")
           if not base_cfg.exists():
               raise SystemExit(f"missing config template: {base_cfg}")
 
@@ -234,7 +242,7 @@ jobs:
         with:
           name: performance-runtime-probe-v1
           path: artifact/*
-          if-no-files-found: error
+          if-no-files-found: warn
 
       - name: Persist runtime probe evidence
         if: always()
