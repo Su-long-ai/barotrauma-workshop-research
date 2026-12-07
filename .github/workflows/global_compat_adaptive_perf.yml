@@ -1,6 +1,11 @@
 name: Adaptive Europa mixed-AI performance A-B
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - compat/global-adversarial-2026-12-08
+    paths:
+      - .github/workflows/global_compat_adaptive_perf.yml
 permissions:
   contents: write
 jobs:
