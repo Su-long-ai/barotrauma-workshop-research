@@ -71,16 +71,30 @@ def main():
     ap.add_argument("--scan-dir",required=True)
     ap.add_argument("--out-dir",required=True)
     ap.add_argument("--overrides",default="projects/latest_unrestricted_cn_2026-12-07/fleet/EXTERNAL_COMPAT_OVERRIDES_V1.csv")
+    ap.add_argument("--steam-dependency-flags",default="")
     a=ap.parse_args()
     scan=Path(a.scan_dir);out=Path(a.out_dir);out.mkdir(parents=True,exist_ok=True)
     overrides=read_overrides(a.overrides)
+    steam_flags=read_overrides(a.steam_dependency_flags) if a.steam_dependency_flags else {}
     rs=read(scan/"FLEET_PLAYER_SUBS_V1.csv")
     for r in rs:
-        ov=overrides.get(r.get("WorkshopId",""),{})
+        wid=r.get("WorkshopId","")
+        ov=overrides.get(wid,{})
+        sf=steam_flags.get(wid,{})
         r["ExternalOverrideReason"]=ov.get("Reason","")
         r["ExternalRequiredWorkshopIds"]=ov.get("RequiredWorkshopIds","")
-        if ov.get("ForceEnvironment"):
-            r["FleetEnvironment"]=ov["ForceEnvironment"]
+        r["SteamRequiredWorkshopIds"]=sf.get("RequiredWorkshopIds","")
+        r["SteamRequiredTitles"]=sf.get("RequiredTitles","")
+        r["SteamDetectedMilitaryEnvironment"]=sf.get("DetectedMilitaryEnvironment","")
+        r["SteamTimeUpdatedUTC"]=sf.get("SteamTimeUpdatedUTC","")
+        base_env=ov.get("ForceEnvironment") or r.get("FleetEnvironment","GENERIC")
+        auto_env=sf.get("DetectedMilitaryEnvironment","GENERIC") or "GENERIC"
+        if auto_env!="GENERIC":
+            if base_env in {"","GENERIC"}:
+                base_env=auto_env
+            elif base_env!=auto_env:
+                base_env="MILITARY_CONFLICT"
+        r["FleetEnvironment"]=base_env
         linked_craft,linked_payload=linked_entity_breakdown(r)
         r["LinkedCraftCountV2"]=linked_craft
         r["LinkedPayloadCountV2"]=linked_payload
@@ -171,7 +185,7 @@ def main():
          "- MAIN/OPTIONAL requires exact 1.15.34.1 or current 1.15.x-line static metadata and no detected EK/EA military-route conflict.",
          "- Only explicit player-visible English evidence can trigger HOLD_LOCALIZATION_REVIEW. Legacy rows without visible-text evidence remain OPTIONAL/REVIEW rather than being rejected, but cannot take a MAIN slot until reviewed; internal identifiers do not count as player-visible English.",
          "- HOLD_VERSION is a compatibility hold, not proof that a ship fails on 1.15.34.1.",
-         "- External Workshop dependency and recent runtime-bug evidence can force a stricter HOLD than the embedded filelist alone.",
+         "- External Workshop dependency and recent runtime-bug evidence can force a stricter HOLD than the embedded filelist alone. Steam PublishedFileDetails required-item evidence is merged when available; detected EK vs Enhanced Armaments disagreement becomes MILITARY_CONFLICT.",
          "- LinkedSubmarine is split into craft vs obvious payload (ICBM/missile/torpedo/container/signal/decoy/mine). Automatic CARRIER classification requires an explicit carrier/mothership name or at least 3 linked craft; 1-2 auxiliary craft do not turn a battleship/attack ship into a carrier. Performance load still counts every linked entity.",
          "- PerformanceLoadProxy is a static complexity proxy, not measured FPS. It only applies a moderate MAIN-selection penalty; strong ships are retained as OPTIONAL/HOLD rather than discarded.",
          "- Runtime gameplay, pathfinding and performance acceptance still require an actual Barotrauma client pass.",
