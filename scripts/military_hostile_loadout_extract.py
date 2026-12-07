@@ -21,11 +21,23 @@ def walk(node, path, ancestors):
             for k in ("identifier","Identifier","name","job","commonness","tags","faction","type"):
                 if k in aattrs: keep[k]=aattrs[k]
             chain.append({"tag":atag,"attrs":keep})
+        npc_set=None
+        npc_id=None
+        for atag,aattrs in ancestors:
+            aid=aattrs.get("identifier") or aattrs.get("Identifier")
+            if not aid: continue
+            low=atag.lower()
+            if low=="npcset":
+                npc_set=aid
+            elif low in {"npc","human","humanprefab","characterprefab"}:
+                npc_id=aid
         rows.append({
             "path":path,
             "tag":tag,
             "identifier":ident,
             "attributes":attrs,
+            "npc_set_identifier":npc_set,
+            "npc_identifier":npc_id,
             "ancestor_chain":chain,
         })
     for child in list(node):
@@ -71,7 +83,7 @@ for x in rows:
         contexts[key]+=1
         context_samples.setdefault(key,[])
         if len(context_samples[key])<30:
-            context_samples[key].append({"item":x["identifier"],"path":x["path"],"attributes":x["attributes"]})
+            context_samples[key].append({"item":x["identifier"],"path":x["path"],"npc_set_identifier":x.get("npc_set_identifier"),"npc_identifier":x.get("npc_identifier"),"attributes":x["attributes"]})
 
 context_summaries=[]
 for key,n in contexts.most_common():
@@ -91,6 +103,19 @@ for key,n in contexts.most_common():
         "sample":sample,
     })
 
+npc_contexts=collections.defaultdict(lambda: collections.Counter())
+for x in rows:
+    if x.get("npc_set_identifier") and x.get("npc_identifier"):
+        npc_contexts[(x["npc_set_identifier"],x["npc_identifier"])][x["identifier"]]+=1
+npc_context_summary=[
+    {
+        "npc_set_identifier":set_id,
+        "npc_identifier":npc_id,
+        "items":counts.most_common(),
+    }
+    for (set_id,npc_id),counts in sorted(npc_contexts.items())
+]
+
 result={
     "package_root":str(a.root),
     "xml_parse_errors":parse_errors,
@@ -100,6 +125,7 @@ result={
     "weaponish_items":sorted(weaponish.items(),key=lambda kv:(-kv[1],kv[0])),
     "path_counts":path_counts.most_common(),
     "identified_loadout_contexts":context_summaries,
+    "npc_set_loadouts":npc_context_summary,
 }
 a.out.parent.mkdir(parents=True,exist_ok=True)
 a.out.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
