@@ -34,6 +34,19 @@ Interpretation:
 - this does **not** prove all Rebound features are active or that multiplayer behavior is correct;
 - active/fallback state must be retained alongside performance measurements, otherwise a silent fallback could look like a successful optimization profile.
 
+### Actual FULL stack evidence
+
+The latest global-compat FULL profile includes Rebound Guard together with T.S.M MISSIONS and the rest of the current composed stack.
+
+Observed:
+- Windows FULL compile/startup: PASS;
+- Linux PTY FULL round start: PASS;
+- Rebound 0.4.17 again reported only the same three known startup fail-closed paths above;
+- no additional Rebound fallback message was observed in the available FULL startup/round tail;
+- the global Harmony audit nevertheless detects MEDIUM_HIGH shared targets with T.S.M on `GameScreen.Update` (T.S.M Postfix + Rebound Transpiler) and `GameSession.EndRound` (T.S.M Prefix + Rebound lifecycle/transpiler-owned cleanup).
+
+Therefore FULL is currently **package/runtime-start compatible**, but Rebound feature equivalence with C01/C06 is not yet assumed. Its runtime safety checks may change state only after simulation starts; a direct FULL `rg`/diagnostic report remains the strongest status proof.
+
 ## Enhanced Loading 2.2
 
 ### Isolated C02_ENHANCED_LOADING
