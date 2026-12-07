@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-07T18:07:07.736486+00:00",
+  "generated_utc": "2026-12-07T18:13:15.281811+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -2264,8 +2264,8 @@
           "pass": true,
           "known_blockers": [
             {
-              "kind": "PERFORMANCE_AND_PERSISTENCE_GATE",
-              "detail": "38 Lua scripts with repeated think/round hooks; needs mixed-combat CPU and campaign persistence proof"
+              "kind": "PERSISTENCE_AND_PERFORMANCE_SOAK_GATE",
+              "detail": "30-Crawler A-B is inconclusive/moderate (cpu_mean x1.349, cpu_p95 x1.400, rss_peak x0.872); one longer repeated-run soak is still required alongside campaign persistence/AI behavior."
             }
           ]
         },
@@ -3059,8 +3059,8 @@
           ],
           "known_blockers": [
             {
-              "kind": "PERFORMANCE_AND_PERSISTENCE_GATE",
-              "detail": "38 Lua scripts with repeated think/round hooks; needs mixed-combat CPU and campaign persistence proof"
+              "kind": "PERSISTENCE_AND_PERFORMANCE_SOAK_GATE",
+              "detail": "30-Crawler A-B is inconclusive/moderate (cpu_mean x1.349, cpu_p95 x1.400, rss_peak x0.872); one longer repeated-run soak is still required alongside campaign persistence/AI behavior."
             }
           ],
           "generated_profile": "global_compat/generated/EXPERIMENTAL__ADAPTIVE_EUROPA.xml"
@@ -3147,12 +3147,12 @@
       "branch": "agent/military-industrial-2026-12-08",
       "ref": "origin/agent/military-industrial-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 143,
+      "ahead_of_base": 148,
       "behind_base": 0,
-      "changed_files": 554,
+      "changed_files": 559,
       "status_mentions": {
-        "MAIN": 50,
-        "OPTIONAL": 28,
+        "MAIN": 51,
+        "OPTIONAL": 29,
         "HOLD": 23
       },
       "candidate_workshop_ids": [
@@ -3346,6 +3346,14 @@
             "OPTIONAL_CN_GATE",
             "OPTIONAL_HIGH_VALUE_CN_GATE",
             "OPTIONAL_SCOPE_CN_GATE"
+          ],
+          "workshop_ids": []
+        },
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/ECONOMY_DECISIONS_V1.md",
+          "statuses": [
+            "MAIN",
+            "OPTIONAL"
           ],
           "workshop_ids": []
         },
@@ -16710,18 +16718,18 @@
       "unexpected": []
     },
     "candidate_runtime": {
-      "generated_utc": "2026-12-07T17:52:16.860420+00:00",
-      "tested_commit": "aa35e5a8032cf7dfa567b4be47853200e3877ea0",
+      "generated_utc": "2026-12-07T18:12:21.224570+00:00",
+      "tested_commit": "2d372e70b776045892ac090cc6afc9edccf3064c",
       "results": [
         {
           "variant": "HOSTILE_PIRATES",
           "profile": "EXPERIMENTAL__HOSTILE_PIRATES",
-          "tested_commit": "aa35e5a8032cf7dfa567b4be47853200e3877ea0",
+          "tested_commit": "2d372e70b776045892ac090cc6afc9edccf3064c",
           "profile_sha256": "e8e42fc68ce99fe1f41d989b66c765d784b3327e5bcd0e66455446cc92e83672",
-          "generated_utc": "2026-12-07T17:49:53.118078+00:00",
+          "generated_utc": "2026-12-07T18:09:53.368195+00:00",
           "server_started": true,
           "round_started": true,
-          "terminal_cursor_queries_answered": 34,
+          "terminal_cursor_queries_answered": 37,
           "probe_error": null,
           "compile_or_package_errors": [
             "[SV] FluentResults::IError: Package Error: Enhanced Pirates and Faction Bounty - Reconstructed 增强海盗与派系清剿_重构版: Compilation failed for assembly Enhanced_Pirates_and_Faction_Bounty_Reconstructed_!",
@@ -16739,12 +16747,12 @@
         {
           "variant": "ADAPTIVE_EUROPA",
           "profile": "EXPERIMENTAL__ADAPTIVE_EUROPA",
-          "tested_commit": "aa35e5a8032cf7dfa567b4be47853200e3877ea0",
+          "tested_commit": "2d372e70b776045892ac090cc6afc9edccf3064c",
           "profile_sha256": "80ab763737f901227c06655f9de3f23105ca01ca96df248f4fb8454727ffd5a4",
-          "generated_utc": "2026-12-07T17:51:06.044244+00:00",
+          "generated_utc": "2026-12-07T18:11:07.349965+00:00",
           "server_started": true,
           "round_started": true,
-          "terminal_cursor_queries_answered": 36,
+          "terminal_cursor_queries_answered": 34,
           "probe_error": null,
           "compile_or_package_errors": [],
           "start_rejections": [],
@@ -16756,12 +16764,12 @@
         {
           "variant": "NEW_WRECKS",
           "profile": "EXPERIMENTAL__NEW_WRECKS",
-          "tested_commit": "aa35e5a8032cf7dfa567b4be47853200e3877ea0",
+          "tested_commit": "2d372e70b776045892ac090cc6afc9edccf3064c",
           "profile_sha256": "e46e459712cd9ea47d3f56e213578d1869932d8815d885a133ad9e014966653d",
-          "generated_utc": "2026-12-07T17:52:14.859948+00:00",
+          "generated_utc": "2026-12-07T18:12:19.224229+00:00",
           "server_started": true,
           "round_started": true,
-          "terminal_cursor_queries_answered": 34,
+          "terminal_cursor_queries_answered": 27,
           "probe_error": null,
           "compile_or_package_errors": [],
           "start_rejections": [],
@@ -16773,7 +16781,166 @@
       ],
       "all_pass": false
     },
-    "fleet_runtime": {},
+    "fleet_runtime": {
+      "generated_utc": "2026-12-07T18:09:13.859168+00:00",
+      "tested_commit": "e542daf71c6396ae245ffa85339bdf084cac2090",
+      "profile_sha256": "8f9917efc113e7cc34b59ca42372c9d99fb66b411a30c6748f0ecd4df3327b0e",
+      "results": [
+        {
+          "submarine": "【TSM】重型火力支援舰 '关外'",
+          "pass": false,
+          "server_started": true,
+          "selected_exact": true,
+          "selected_lines": [
+            "Selected sub: Azimuth                                                          ",
+            "Selected sub: 【TSM】重型火力支援舰 '关外'                                                "
+          ],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "probe_error": null,
+          "hard_errors": [],
+          "start_rejections": [
+            "Game mode \"sandbox\" not found!                                                 "
+          ],
+          "terminal_cursor_queries_answered": 19
+        },
+        {
+          "submarine": "Humpback Großreinigung",
+          "pass": false,
+          "server_started": true,
+          "selected_exact": true,
+          "selected_lines": [
+            "Selected sub: Azimuth                                                          ",
+            "Selected sub: Humpback Großreinigung                                           "
+          ],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "probe_error": null,
+          "hard_errors": [],
+          "start_rejections": [
+            "Game mode \"sandbox\" not found!                                                 "
+          ],
+          "terminal_cursor_queries_answered": 26
+        },
+        {
+          "submarine": "君王不朽号",
+          "pass": false,
+          "server_started": true,
+          "selected_exact": true,
+          "selected_lines": [
+            "Selected sub: Azimuth                                                          ",
+            "Selected sub: 君王不朽号                                                            "
+          ],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "probe_error": null,
+          "hard_errors": [],
+          "start_rejections": [
+            "Game mode \"sandbox\" not found!                                                 "
+          ],
+          "terminal_cursor_queries_answered": 26
+        },
+        {
+          "submarine": "Typhoon-L -Storozhevoy-",
+          "pass": false,
+          "server_started": true,
+          "selected_exact": true,
+          "selected_lines": [
+            "Selected sub: Azimuth                                                          ",
+            "Selected sub: Typhoon-L -Storozhevoy-                                          "
+          ],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "probe_error": null,
+          "hard_errors": [],
+          "start_rejections": [
+            "Game mode \"sandbox\" not found!                                                 "
+          ],
+          "terminal_cursor_queries_answered": 23
+        },
+        {
+          "submarine": "【LY】Yamato 大和号",
+          "pass": false,
+          "server_started": true,
+          "selected_exact": true,
+          "selected_lines": [
+            "Selected sub: Azimuth                                                          ",
+            "Selected sub: 【LY】Yamato 大和号                                                   "
+          ],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "probe_error": null,
+          "hard_errors": [],
+          "start_rejections": [
+            "Game mode \"sandbox\" not found!                                                 "
+          ],
+          "terminal_cursor_queries_answered": 22
+        },
+        {
+          "submarine": "DA-Maelstrom (Remade)",
+          "pass": false,
+          "server_started": true,
+          "selected_exact": true,
+          "selected_lines": [
+            "Selected sub: Azimuth                                                          ",
+            "Selected sub: DA-Maelstrom (Remade)                                            "
+          ],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "probe_error": null,
+          "hard_errors": [],
+          "start_rejections": [
+            "Game mode \"sandbox\" not found!                                                 "
+          ],
+          "terminal_cursor_queries_answered": 24
+        },
+        {
+          "submarine": "逐灵号攻击型巡洋潜艇",
+          "pass": false,
+          "server_started": true,
+          "selected_exact": true,
+          "selected_lines": [
+            "Selected sub: Azimuth                                                          ",
+            "Selected sub: 逐灵号攻击型巡洋潜艇                                                       "
+          ],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "probe_error": null,
+          "hard_errors": [],
+          "start_rejections": [
+            "Game mode \"sandbox\" not found!                                                 "
+          ],
+          "terminal_cursor_queries_answered": 23
+        },
+        {
+          "submarine": "迅猛龙号",
+          "pass": false,
+          "server_started": true,
+          "selected_exact": true,
+          "selected_lines": [
+            "Selected sub: Azimuth                                                          ",
+            "Selected sub: 迅猛龙号                                                             "
+          ],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "probe_error": null,
+          "hard_errors": [],
+          "start_rejections": [
+            "Game mode \"sandbox\" not found!                                                 "
+          ],
+          "terminal_cursor_queries_answered": 25
+        }
+      ],
+      "pass": false
+    },
     "fleet_runtime_ready": false,
     "content_audit_generated_utc": "2026-12-07T17:59:44.592007+00:00",
     "content_blockers": []

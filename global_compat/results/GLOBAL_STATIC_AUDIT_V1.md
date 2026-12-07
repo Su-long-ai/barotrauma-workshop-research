@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-07T18:07:07.736486+00:00
+Generated: 2026-12-07T18:13:15.281811+00:00
 
 Overall static gate: **PASS**
 
@@ -22,7 +22,7 @@ Overall static gate: **PASS**
 
 ## Route branch intake
 
-- agent/military-industrial-2026-12-08: ahead=143, changed_files=554, candidate_ids=24, statuses={"MAIN": 50, "OPTIONAL": 28, "HOLD": 23}
+- agent/military-industrial-2026-12-08: ahead=148, changed_files=559, candidate_ids=24, statuses={"MAIN": 51, "OPTIONAL": 29, "HOLD": 23}
 - agent/world-exploration-ecosystem-20261208: ahead=127, changed_files=165, candidate_ids=73, statuses={"EXPERIMENTAL": 42, "HOLD": 49, "MAIN": 55, "OPTIONAL": 42}
 - fleet/super-submarines-2026-12-08: ahead=54, changed_files=74, candidate_ids=368, statuses={"HOLD": 1898, "OPTIONAL": 405, "MAIN": 223}
 - hostile-ecology-2026-12-08: ahead=51, changed_files=40, candidate_ids=27, statuses={"HOLD": 11, "MAIN": 7, "OPTIONAL": 15}
