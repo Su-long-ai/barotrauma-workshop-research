@@ -66,6 +66,7 @@ def main():
     inventory = []
     target_hits = {}
     contentpackages = []
+    metadata_files = []
     for root in roots:
         if not root.exists():
             continue
@@ -77,6 +78,11 @@ def main():
             except Exception:
                 continue
             inventory.append({"path": rel, "size": size, "sha256": digest})
+            if path.name.lower() == "audit_metadata.json":
+                try:
+                    metadata_files.append({"path": rel, "data": json.loads(path.read_text(encoding="utf-8"))})
+                except Exception as e:
+                    metadata_files.append({"path": rel, "parse_error": str(e)})
             if path.name.lower() == "filelist.xml":
                 try:
                     node = ET.parse(path).getroot()
@@ -106,6 +112,7 @@ def main():
         "file_count": len(inventory),
         "dll_count": sum(1 for x in inventory if x["path"].lower().endswith(".dll")),
         "contentpackages": contentpackages,
+        "metadata_files": metadata_files,
         "summary": summary,
         "target_hits": target_hits,
         "inventory": inventory,
