@@ -1,0 +1,163 @@
+name: Military VCE API Metadata Probe V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/military-industrial-2026-12-08
+    paths:
+      - .github/workflows/military_vce_api_probe_v1.yml
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+
+      - name: Download current server and VCE
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sc=Join-Path $env:RUNNER_TEMP "sc"; $sv=Join-Path $env:RUNNER_TEMP "sv"; $lib=Join-Path $env:RUNNER_TEMP "lib"
+          New-Item -ItemType Directory -Force -Path $sc,$sv,$lib|Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\sc.zip"
+          Expand-Archive "$sc\sc.zip" $sc -Force
+          $old=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false
+          $ErrorActionPreference="Continue"
+          & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_update 1026340 validate +quit
+          $ErrorActionPreference="Stop"; $PSNativeCommandUseErrorActionPreference=$old; $global:LASTEXITCODE=0
+          if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "server install failed"}
+
+          $s=Join-Path $env:RUNNER_TEMP "dl.txt"
+          @(
+            "@ShutdownOnFailedCommand 0",
+            "force_install_dir $lib",
+            "login anonymous",
+            "workshop_download_item 602960 3606054332 validate",
+            "quit"
+          ) | Set-Content $s
+          $old=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false
+          $ErrorActionPreference="Continue"
+          & "$sc\steamcmd.exe" +runscript $s
+          $ErrorActionPreference="Stop"; $PSNativeCommandUseErrorActionPreference=$old; $global:LASTEXITCODE=0
+          $v="$lib\steamapps\workshop\content\602960\3606054332"
+          if(-not(Test-Path $v)){throw "VCE missing"}
+          "SERVER=$sv"|Out-File $env:GITHUB_ENV -Append
+          "VCE=$v"|Out-File $env:GITHUB_ENV -Append
+
+      - name: Build Mono.Cecil metadata probe
+        shell: pwsh
+        run: |
+          $proj=Join-Path $env:RUNNER_TEMP "probe"
+          New-Item -ItemType Directory -Force -Path $proj|Out-Null
+          Push-Location $proj
+          dotnet new console --framework net8.0 --force | Out-Null
+          dotnet add package Mono.Cecil --version 0.11.6 | Out-Null
+          @'
+          using System.Text.Json;
+          using Mono.Cecil;
+          using Mono.Cecil.Cil;
+
+          static string S(TypeReference? t) => t?.FullName ?? "";
+          static object T(TypeDefinition t) => new {
+              t.FullName,
+              Fields=t.Fields.Select(f=>new {f.Name,Type=S(f.FieldType),f.IsPublic,f.IsPrivate}).ToArray(),
+              Properties=t.Properties.Select(p=>new {p.Name,Type=S(p.PropertyType),Getter=p.GetMethod?.FullName,Setter=p.SetMethod?.FullName}).ToArray(),
+              TagMethods=t.Methods.Where(m=>m.Name.Contains("tag",StringComparison.OrdinalIgnoreCase))
+                  .Select(m=>new {m.Name,m.FullName,Return=S(m.ReturnType),Params=m.Parameters.Select(p=>S(p.ParameterType)).ToArray()}).ToArray()
+          };
+
+          var server=Environment.GetEnvironmentVariable("SERVER")!;
+          var vce=Environment.GetEnvironmentVariable("VCE")!;
+          var baro=Directory.GetFiles(server,"Barotrauma.dll",SearchOption.AllDirectories).FirstOrDefault();
+          if(baro is null) throw new Exception("Barotrauma.dll not found");
+          var vceDll=Directory.GetFiles(vce,"VanillaComponentsExpandedServer.dll",SearchOption.AllDirectories).FirstOrDefault();
+          if(vceDll is null) throw new Exception("VCE server dll not found");
+
+          var resolver=new DefaultAssemblyResolver();
+          resolver.AddSearchDirectory(Path.GetDirectoryName(baro)!);
+          resolver.AddSearchDirectory(Path.GetDirectoryName(vceDll)!);
+          var rp=new ReaderParameters{AssemblyResolver=resolver,ReadSymbols=false};
+
+          var baroAsm=AssemblyDefinition.ReadAssembly(baro,rp);
+          var itemPrefab=baroAsm.MainModule.Types.SelectMany(t=>t.NestedTypes.Prepend(t))
+              .FirstOrDefault(t=>t.FullName=="Barotrauma.ItemPrefab");
+          if(itemPrefab is null) throw new Exception("ItemPrefab type not found");
+
+          var vceAsm=AssemblyDefinition.ReadAssembly(vceDll,rp);
+          var refs=new List<object>();
+          foreach(var type in vceAsm.MainModule.Types.SelectMany(t=>t.NestedTypes.Prepend(t))){
+              foreach(var method in type.Methods.Where(m=>m.HasBody)){
+                  foreach(var ins in method.Body.Instructions){
+                      if(ins.Operand is FieldReference fr && fr.DeclaringType.FullName=="Barotrauma.ItemPrefab" &&
+                         fr.Name.Contains("tag",StringComparison.OrdinalIgnoreCase)){
+                          refs.Add(new {
+                              kind="field",
+                              method=method.FullName,
+                              opcode=ins.OpCode.Code.ToString(),
+                              target=fr.FullName,
+                              fieldType=S(fr.FieldType),
+                              offset=ins.Offset
+                          });
+                      } else if(ins.Operand is MethodReference mr && mr.DeclaringType.FullName=="Barotrauma.ItemPrefab" &&
+                                mr.Name.Contains("tag",StringComparison.OrdinalIgnoreCase)){
+                          refs.Add(new {
+                              kind="method",
+                              method=method.FullName,
+                              opcode=ins.OpCode.Code.ToString(),
+                              target=mr.FullName,
+                              fieldType="",
+                              offset=ins.Offset
+                          });
+                      }
+                  }
+              }
+          }
+
+          var result=new {
+              barotraumaDll=baro,
+              vceDll,
+              itemPrefab=T(itemPrefab),
+              vceTagReferences=refs,
+              vceAssembly=vceAsm.Name.FullName,
+              barotraumaAssembly=baroAsm.Name.FullName
+          };
+          var outDir=Path.Combine(Environment.CurrentDirectory,"out");
+          Directory.CreateDirectory(outDir);
+          File.WriteAllText(Path.Combine(outDir,"RESULT.json"),JsonSerializer.Serialize(result,new JsonSerializerOptions{WriteIndented=true}));
+          Console.WriteLine(JsonSerializer.Serialize(new {
+              itemPrefabFields=itemPrefab.Fields.Where(f=>f.Name.Contains("tag",StringComparison.OrdinalIgnoreCase)).Select(f=>new{f.Name,Type=S(f.FieldType)}),
+              itemPrefabProperties=itemPrefab.Properties.Where(p=>p.Name.Contains("tag",StringComparison.OrdinalIgnoreCase)).Select(p=>new{p.Name,Type=S(p.PropertyType),Getter=p.GetMethod?.FullName}),
+              vceTagReferences=refs
+          },new JsonSerializerOptions{WriteIndented=true}));
+          '@ | Set-Content -Encoding UTF8 Program.cs
+          dotnet run --configuration Release
+          Pop-Location
+          $dst="projects/latest_unrestricted_cn_2026-12-07/military_industrial/vce_api_probe_v1"
+          New-Item -ItemType Directory -Force -Path $dst|Out-Null
+          Copy-Item "$proj\out\RESULT.json" "$dst\RESULT.json" -Force
+
+      - name: Commit metadata report
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/vce_api_probe_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Probe VCE against current ItemPrefab API metadata"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
