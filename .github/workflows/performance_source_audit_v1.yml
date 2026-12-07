@@ -13,6 +13,11 @@ on:
         required: false
         default: false
         type: boolean
+      runtime_profiles:
+        description: "Comma-separated runtime profile IDs for runtime-only mode"
+        required: false
+        default: ""
+        type: string
   pull_request:
     paths:
       - ".github/workflows/performance_source_audit_v1.yml"
@@ -171,6 +176,8 @@ jobs:
   runtime-probe:
     if: ${{ github.event_name == 'workflow_dispatch' && !inputs.transition_only }}
     uses: ./.github/workflows/performance_runtime_probe_v1.yml
+    with:
+      profiles: ${{ inputs.runtime_profiles }}
 
   transition-probe:
     if: ${{ github.event_name == 'workflow_dispatch' && !inputs.runtime_only }}
