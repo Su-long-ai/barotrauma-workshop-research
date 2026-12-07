@@ -1,0 +1,91 @@
+name: Build Tidebreaker CN migration queue
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/cloud-continuation-2026-12-08
+    paths:
+      - '.github/workflows/tidebreaker_cn_migration_queue.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/cloud-continuation-2026-12-08
+      - name: Download current and old CN replacement
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+          for id in 3516482057 3676125725; do
+            root="/tmp/lib/steamapps/workshop/content/602960/$id"
+            for n in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit >/tmp/"$id".log 2>&1 || true
+              test -f "$root/filelist.xml" && break
+              sleep $((n*2))
+            done
+            test -f "$root/filelist.xml"
+          done
+      - name: Build migration queue and seed-only draft
+        shell: bash
+        run: |
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET,json,re
+          R=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          def scan(wid):
+              out={}
+              for p in (R/wid).rglob("*.xml"):
+                  try:r=ET.parse(p).getroot()
+                  except Exception:continue
+                  for e in r.iter():
+                      ident=e.attrib.get("identifier") or e.attrib.get("Identifier")
+                      if not ident: continue
+                      rec=out.setdefault(ident,{"name":"","description":"","paths":[]})
+                      rec["paths"].append(str(p.relative_to(R/wid)))
+                      if not rec["name"] and e.attrib.get("name"): rec["name"]=e.attrib["name"]
+                      if not rec["description"] and e.attrib.get("description"): rec["description"]=e.attrib["description"]
+              return out
+          cur=scan("3516482057"); old=scan("3676125725")
+          ids=sorted(set(cur)|set(old)); rows=[]
+          for ident in ids:
+              c=cur.get(ident,{});o=old.get(ident,{})
+              rows.append({"identifier":ident,
+                "current_name":c.get("name",""),"current_description":c.get("description",""),
+                "seed_cn_name":o.get("name",""),"seed_cn_description":o.get("description",""),
+                "in_current":ident in cur,"in_old_cn":ident in old,
+                "current_paths":c.get("paths",[]),"old_cn_paths":o.get("paths",[])})
+          queue={"schema":"qyz.tidebreaker-cn-migration.v1",
+            "current_root":{"workshop_id":"3516482057","modversion":"1.0.59","gameversion":"1.15.34.1"},
+            "old_cn_seed":{"workshop_id":"3676125725","modversion":"1.0.45","gameversion":"1.12.7.0"},
+            "counts":{"current":len(cur),"old_cn":len(old),"intersection":len(set(cur)&set(old)),
+                      "current_only":len(set(cur)-set(old)),"old_only":len(set(old)-set(cur))},
+            "entries":rows}
+          out=pathlib.Path("/tmp/tide");out.mkdir()
+          (out/"TIDEBREAKER_CN_MIGRATION_QUEUE_V1.json").write_text(json.dumps(queue,ensure_ascii=False,indent=2),encoding="utf-8")
+          root=ET.Element("infotexts",{"language":"Simplified Chinese","nowhitespace":"true"})
+          used=0
+          for row in rows:
+              if not row["in_current"] or not row["in_old_cn"]: continue
+              ident=row["identifier"]
+              name=row["seed_cn_name"];desc=row["seed_cn_description"]
+              if name and re.search(r"[\u3400-\u9fff]",name):
+                  ET.SubElement(root,f"EntityName.{ident}").text=name;used+=1
+              if desc and re.search(r"[\u3400-\u9fff]",desc):
+                  ET.SubElement(root,f"EntityDescription.{ident}").text=desc;used+=1
+          ET.indent(root,space="  ")
+          ET.ElementTree(root).write(out/"SimplifiedChinese.seed-only.xml",encoding="utf-8",xml_declaration=True)
+          print(json.dumps(queue["counts"],ensure_ascii=False))
+          print("seed text entries",used)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tidebreaker-cn-migration-queue
+          path: /tmp/tide
+          if-no-files-found: error
