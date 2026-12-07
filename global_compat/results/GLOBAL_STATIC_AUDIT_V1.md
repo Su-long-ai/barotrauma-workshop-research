@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-07T17:37:55.161179+00:00
+Generated: 2026-12-07T17:38:29.501972+00:00
 
 Overall static gate: **PASS**
 
@@ -22,18 +22,18 @@ Overall static gate: **PASS**
 
 ## Route branch intake
 
-- agent/military-industrial-2026-12-08: ahead=83, changed_files=410, candidate_ids=14, statuses={"MAIN": 38, "OPTIONAL": 21, "HOLD": 17}
+- agent/military-industrial-2026-12-08: ahead=84, changed_files=411, candidate_ids=14, statuses={"MAIN": 38, "OPTIONAL": 21, "HOLD": 17}
 - agent/world-exploration-ecosystem-20261208: ahead=83, changed_files=99, candidate_ids=66, statuses={"EXPERIMENTAL": 39, "HOLD": 41, "MAIN": 37, "OPTIONAL": 40}
-- fleet/super-submarines-2026-12-08: ahead=25, changed_files=54, candidate_ids=77, statuses={"HOLD": 264, "MAIN": 29, "OPTIONAL": 73}
+- fleet/super-submarines-2026-12-08: ahead=27, changed_files=63, candidate_ids=234, statuses={"HOLD": 899, "MAIN": 97, "OPTIONAL": 195}
 - hostile-ecology-2026-12-08: ahead=51, changed_files=40, candidate_ids=27, statuses={"HOLD": 11, "MAIN": 7, "OPTIONAL": 15}
 - integration/cloud-continuation-2026-12-08: ahead=44, changed_files=136, candidate_ids=0, statuses={}
 - integration/performance-selective-2026-12-08: ahead=20, changed_files=90, candidate_ids=0, statuses={}
-- localization/closure-2026-12-08: ahead=16, changed_files=32, candidate_ids=0, statuses={}
-- performance/freeze-diagnostics-2026-12-08: ahead=152, changed_files=117, candidate_ids=14, statuses={"MAIN": 10, "HOLD": 12, "EXPERIMENTAL": 6, "OPTIONAL": 4}
+- localization/closure-2026-12-08: ahead=17, changed_files=34, candidate_ids=0, statuses={}
+- performance/freeze-diagnostics-2026-12-08: ahead=153, changed_files=117, candidate_ids=14, statuses={"MAIN": 10, "HOLD": 12, "EXPERIMENTAL": 6, "OPTIONAL": 4}
 
 ## Open adversarial gates
 
-- {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 152, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
+- {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 153, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
 - {"kind": "STALE_WINDOWS_RUNTIME", "combination": "FULL", "expected_profile_sha256": "1de0ae2f6b0696cf191f888304ffb59c9571bed90ae3becb0fca1ce15f7c4765", "evidence_profile_sha256": null}
 - {"kind": "NO_ROUND_START_RUNTIME", "combination": "FULL"}
 - {"kind": "STALE_WINDOWS_RUNTIME", "combination": "COMBAT", "expected_profile_sha256": "4828742ec85dec362ddfcce4d549888355b7409e8a083be04a8d5b24d014589e", "evidence_profile_sha256": null}
