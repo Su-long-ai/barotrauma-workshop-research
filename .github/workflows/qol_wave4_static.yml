@@ -1,0 +1,113 @@
+name: QOL wave 4 current-package audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['agent/qol-*']
+    paths: ['.github/workflows/qol_wave4_static.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install SteamCMD
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/qol-wave4/reports
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+
+      - name: Download and analyze live 1488-root candidates
+        shell: bash
+        run: |
+          set -u
+          ids=(3342076717 3748775860 3721049839 2920200449 2954442228 3497161557 2754680120 3420322034)
+          : > /tmp/qol-wave4/missing.txt
+          for id in "${ids[@]}"; do
+            ok=0
+            for n in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/qol-wave4 +login anonymous +workshop_download_item 602960 "$id" validate +quit >"/tmp/qol-wave4/$id.log" 2>&1 || true
+              root="/tmp/qol-wave4/steamapps/workshop/content/602960/$id"
+              if test -f "$root/filelist.xml"; then ok=1; break; fi
+              sleep $((n*2))
+            done
+            if test "$ok" = 1; then
+              python scripts/analyze_baro_mod_package.py --root "$root" --workshop-id "$id" --out "/tmp/qol-wave4/reports/$id.json"
+            else
+              echo "$id" >> /tmp/qol-wave4/missing.txt
+            fi
+          done
+
+      - name: Summarize current packages
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, xml.etree.ElementTree as ET
+          names={
+            "3342076717":"All Jobs See Reports (Lua)",
+            "3748775860":"QoL - Medical icons",
+            "3721049839":"Fabricator Stock Display",
+            "2920200449":"Storage Icons",
+            "2954442228":"Repair Key",
+            "3497161557":"Order to Rest",
+            "2754680120":"Richer Merchant",
+            "3420322034":"Quick Swap Hand~Bag",
+          }
+          base=Path("/tmp/qol-wave4/steamapps/workshop/content/602960")
+          reports=Path("/tmp/qol-wave4/reports")
+          rows=[]
+          for wid,name in names.items():
+              rp=reports/f"{wid}.json"
+              if not rp.exists():
+                  rows.append({"id":wid,"name":name,"download":"MISSING"}); continue
+              d=json.loads(rp.read_text(encoding="utf-8"))
+              m=(d.get("manifests") or [{}])[0].get("attributes",{})
+              root=base/wid
+              langs=set(); roots=[]; overrides=[]
+              for p in root.rglob("*.xml"):
+                  try:r=ET.parse(p).getroot()
+                  except Exception:continue
+                  roots.append((p.relative_to(root).as_posix(),r.tag))
+                  for e in r.iter():
+                      for k,v in e.attrib.items():
+                          if k.lower() in {"language","lang"} and v: langs.add(v)
+                  ovs=list(r) if r.tag.lower()=="override" else [c for ov in r.iter() if ov.tag.lower()=="override" for c in list(ov)]
+                  for e in ovs:
+                      ident=e.attrib.get("identifier") or e.attrib.get("id") or e.attrib.get("name")
+                      overrides.append((e.tag,ident))
+              rows.append({
+                  "id":wid,"name":name,"download":"OK",
+                  "modversion":m.get("modversion",""),"gameversion":m.get("gameversion",""),
+                  "files":d.get("file_count",0),"bytes":d.get("total_bytes",0),
+                  "definitions":d.get("definition_candidate_count",0),
+                  "overrides_scanner":d.get("override_identifier_count",0),
+                  "override_nodes":overrides[:100],
+                  "lua_hooks":d.get("lua_hook_count",0),
+                  "lua_patch_targets":d.get("lua_patch_target_count",0),
+                  "harmony":d.get("harmony_patch_count",0),
+                  "dlls":d.get("dll_count",0),
+                  "languages":sorted(langs),"xml_roots":roots[:80],
+                  "xml_errors":d.get("xml_parse_errors",[]),
+              })
+          out=Path("/tmp/qol-wave4/QOL_WAVE4_SUMMARY.json")
+          out.write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(out.read_text(encoding="utf-8"))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qol-wave4-static
+          path: |
+            /tmp/qol-wave4/QOL_WAVE4_SUMMARY.json
+            /tmp/qol-wave4/reports
+            /tmp/qol-wave4/missing.txt
+          if-no-files-found: error
