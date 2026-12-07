@@ -286,7 +286,7 @@ jobs:
               var itemPrefab=baroAsm.MainModule.Types.SelectMany(t=>t.NestedTypes.Prepend(t))
                   .First(t=>t.FullName=="Barotrauma.ItemPrefab");
               actualField=itemPrefab.Fields.First(f=>f.Name=="tags" &&
-                  f.FieldType.FullName=="System.Collections.Immutable.ImmutableHashSet\`1<Barotrauma.Identifier>");
+                  f.FieldType.FullName=="System.Collections.Immutable.ImmutableHashSet`1<Barotrauma.Identifier>");
               actualScope=ScopeName(actualField.FieldType);
               // ImportReference below needs a live metadata object only during this using block,
               // so the VCE module is opened here as well.
