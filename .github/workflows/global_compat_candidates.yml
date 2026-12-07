@@ -25,7 +25,7 @@ jobs:
       - name: Generate exact experimental profiles
         run: |
           git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
-          python scripts/global_compat_gate.py --out /tmp/candidate-static
+          python scripts/global_compat_gate.py --generate-only --out /tmp/candidate-static
           for v in HOSTILE_PIRATES ADAPTIVE_EUROPA NEW_WRECKS; do
             test -f "global_compat/generated/EXPERIMENTAL__${v}.xml"
           done
