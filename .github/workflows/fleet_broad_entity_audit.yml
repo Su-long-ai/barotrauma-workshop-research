@@ -48,7 +48,9 @@ jobs:
           import csv
           from pathlib import Path
           root=Path("projects/latest_unrestricted_cn_2026-12-07/fleet")
-          p=root/"broad_cumulative/FLEET_SCAN_FAILURES_BROAD_V4.csv"
+          base_name="broad_complete" if (root/"broad_complete/FLEET_PLAYER_SUBS_V1.csv").exists() else "broad_cumulative"
+          p=root/base_name/"FLEET_SCAN_FAILURES_BROAD_V4.csv"
+          print("repair base",base_name)
           ids=[]
           if p.exists():
               with p.open(encoding="utf-8-sig",newline="") as f:
@@ -103,26 +105,33 @@ jobs:
         run: |
           set -euxo pipefail
           root=projects/latest_unrestricted_cn_2026-12-07/fleet
-          test -f "$root/broad_cumulative/FLEET_PLAYER_SUBS_V1.csv"
-          rm -rf "$root/broad_cumulative_repaired"
+          if [ -f "$root/broad_complete/FLEET_PLAYER_SUBS_V1.csv" ]; then
+            base=broad_complete
+            final=final_complete
+          else
+            base=broad_cumulative
+            final=final_cumulative
+          fi
+          test -f "$root/$base/FLEET_PLAYER_SUBS_V1.csv"
+          rm -rf "$root/${base}_repaired"
           python scripts/fleet_merge_broad.py \
-            --base "$root/broad_cumulative" \
+            --base "$root/$base" \
             --shards-root /tmp/repair \
-            --out "$root/broad_cumulative_repaired"
-          rm -rf "$root/broad_cumulative"
-          mv "$root/broad_cumulative_repaired" "$root/broad_cumulative"
-          rm -rf "$root/final_cumulative"
+            --out "$root/${base}_repaired"
+          rm -rf "$root/$base"
+          mv "$root/${base}_repaired" "$root/$base"
+          rm -rf "$root/$final"
           python scripts/fleet_finalize.py \
-            --scan-dir "$root/broad_cumulative" \
-            --out-dir "$root/final_cumulative"
-          cat "$root/broad_cumulative/BROAD_MERGE_STATUS_V4.json"
-          cat "$root/final_cumulative/FLEET_MANIFEST_STATUS_V3.json"
+            --scan-dir "$root/$base" \
+            --out-dir "$root/$final"
+          cat "$root/$base/BROAD_MERGE_STATUS_V4.json"
+          cat "$root/$final/FLEET_MANIFEST_STATUS_V3.json"
       - name: Commit cumulative repair
         run: |
           set -euxo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/latest_unrestricted_cn_2026-12-07/fleet/broad_cumulative projects/latest_unrestricted_cn_2026-12-07/fleet/final_cumulative
+          git add -A projects/latest_unrestricted_cn_2026-12-07/fleet
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Repair cumulative fleet entity scan gaps"
           for i in 1 2 3 4; do
@@ -138,4 +147,6 @@ jobs:
           path: |
             projects/latest_unrestricted_cn_2026-12-07/fleet/broad_cumulative
             projects/latest_unrestricted_cn_2026-12-07/fleet/final_cumulative
+            projects/latest_unrestricted_cn_2026-12-07/fleet/broad_complete
+            projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete
           if-no-files-found: warn
