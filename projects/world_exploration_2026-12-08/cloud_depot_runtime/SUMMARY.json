@@ -1,0 +1,141 @@
+[
+  {
+    "profile": "VANILLA",
+    "server_started": true,
+    "severe_count": 1,
+    "severe": [
+      "Couldn't load xml document \"serversettings.xml\"! {Could not find file 'C:\\baroserver\\serversettings.xml'.}"
+    ],
+    "version_lines": [
+      "Barotrauma Dedicated Server 1.15.34.1 (ReleaseWindows, branch release/dlc, revision 1db88e75e2)"
+    ],
+    "lua_lines": [],
+    "tail": [
+      "Barotrauma Dedicated Server 1.15.34.1 (ReleaseWindows, branch release/dlc, revision 1db88e75e2)",
+      "Output redirection detected; colored text and command input will be disabled.",
+      "Redirected input is detected but is not supported by this application. Input will be ignored.",
+      "Loading game settings",
+      "Initializing SteamManager",
+      "Initializing GameScreen",
+      "Selected sub: Azimuth",
+      "Selected shuttle: Hemulen",
+      "Couldn't load xml document \"serversettings.xml\"! {Could not find file 'C:\\baroserver\\serversettings.xml'.}",
+      "   at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)",
+      "   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)",
+      "   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)",
+      "   at Barotrauma.IO.File.Open(String path, FileMode mode, FileAccess access, Nullable`1 share, Boolean catchUnauthorizedAccessExceptions) in <DEV>\\Barotrauma\\BarotraumaShared\\SharedSource\\Utils\\SafeIO.cs:line 556",
+      "   at Barotrauma.XMLExtensions.TryLoadXml(String filePath, Exception& exception) in <DEV>\\Barotrauma\\BarotraumaShared\\SharedSource\\Serialization\\XMLExtensions.cs:line 214",
+      "WARNING: File \"serversettings.xml\" not found. Starting the server with default settings.",
+      "[12/07/2026 17:49:45]",
+      "  Starting the server...",
+      "[12/07/2026 17:49:45]",
+      "  Using Lidgren networking. Manual port forwarding may be required. If players cannot connect to the server, you may want to use the in-game hosting menu (which uses Steamworks networking and does not require port forwarding).",
+      "Steam registering skipped due to error (and probably more of it was printed above): InitGameServer(0,27015,0,NoAuthentication,\"1.0.0.0\") returned false - error: Could not determine Steam client install directory.",
+      "[12/07/2026 17:49:46]",
+      "  Server started",
+      ""
+    ]
+  },
+  {
+    "profile": "MAIN_V3_WORLD",
+    "server_started": false,
+    "severe_count": 1,
+    "severe": [
+      "Unhandled exception. System.IO.FileNotFoundException: Could not load file or assembly 'EosInterface, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null'. The system cannot find the file specified."
+    ],
+    "version_lines": [
+      "Barotrauma Dedicated Server 1.13.5.0 (ReleaseWindows, branch master, revision c6e8829)",
+      "Barotrauma Dedicated Server crash report (generated on 12/07/2026 17:51:14)"
+    ],
+    "lua_lines": [
+      "   at Barotrauma.Program.Main(String[] args) in /home/runner/work/LuaCsForBarotrauma/LuaCsForBarotrauma/Barotrauma/BarotraumaServer/ServerSource/Program.cs:line 87"
+    ],
+    "tail": [
+      "Barotrauma Dedicated Server 1.13.5.0 (ReleaseWindows, branch master, revision c6e8829)",
+      "Output redirection detected; colored text and command input will be disabled.",
+      "Redirected input is detected but is not supported by this application. Input will be ignored.",
+      "Barotrauma Dedicated Server crash report (generated on 12/07/2026 17:51:14)",
+      "",
+      "",
+      "Barotrauma seems to have crashed. Sorry for the inconvenience! ",
+      "",
+      "",
+      "Game version 1.13.5.0 (ReleaseWindows, branch master, revision c6e8829)",
+      "Language: ",
+      "Selected content packages: None",
+      "Level seed: no level loaded",
+      "Loaded submarine: None",
+      "Selected screen: None",
+      "",
+      "",
+      "System info:",
+      "    Operating system: Microsoft Windows NT 10.0.26100.0 64 bit",
+      "",
+      "",
+      "Exception: Could not load file or assembly 'EosInterface, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null'. The system cannot find the file specified. (System.IO.FileNotFoundException)",
+      "Target site: Void .ctor(System.String[])",
+      "Stack trace: ",
+      "   at Barotrauma.GameMain..ctor(String[] args)",
+      "   at Barotrauma.Program.Main(String[] args) in <DEV>/Barotrauma/BarotraumaServer/ServerSource/Program.cs:line 87",
+      "",
+      "",
+      "Last debug messages:",
+      "A crash report(\"servercrashreport.log\") was saved in the root folder of the game. The error was not sent to the developers because user statistics have been disabled, but if you'd like to help fix this bug, you may post it on Barotrauma's GitHub issue tracker: https://github.com/Regalis11/Barotrauma/issues/",
+      "Unhandled exception. System.IO.FileNotFoundException: Could not load file or assembly 'EosInterface, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null'. The system cannot find the file specified.",
+      "File name: 'EosInterface, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null'",
+      "   at Barotrauma.GameMain..ctor(String[] args)",
+      "   at Barotrauma.Program.Main(String[] args) in /home/runner/work/LuaCsForBarotrauma/LuaCsForBarotrauma/Barotrauma/BarotraumaServer/ServerSource/Program.cs:line 87"
+    ]
+  },
+  {
+    "profile": "MAIN_V3_NEW_WRECKS",
+    "server_started": false,
+    "severe_count": 1,
+    "severe": [
+      "Unhandled exception. System.IO.FileNotFoundException: Could not load file or assembly 'EosInterface, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null'. The system cannot find the file specified."
+    ],
+    "version_lines": [
+      "Barotrauma Dedicated Server 1.13.5.0 (ReleaseWindows, branch master, revision c6e8829)",
+      "Barotrauma Dedicated Server crash report (generated on 12/07/2026 17:51:40)"
+    ],
+    "lua_lines": [
+      "   at Barotrauma.Program.Main(String[] args) in /home/runner/work/LuaCsForBarotrauma/LuaCsForBarotrauma/Barotrauma/BarotraumaServer/ServerSource/Program.cs:line 87"
+    ],
+    "tail": [
+      "Barotrauma Dedicated Server 1.13.5.0 (ReleaseWindows, branch master, revision c6e8829)",
+      "Output redirection detected; colored text and command input will be disabled.",
+      "Redirected input is detected but is not supported by this application. Input will be ignored.",
+      "Barotrauma Dedicated Server crash report (generated on 12/07/2026 17:51:40)",
+      "",
+      "",
+      "Barotrauma seems to have crashed. Sorry for the inconvenience! ",
+      "",
+      "",
+      "Game version 1.13.5.0 (ReleaseWindows, branch master, revision c6e8829)",
+      "Language: ",
+      "Selected content packages: None",
+      "Level seed: no level loaded",
+      "Loaded submarine: None",
+      "Selected screen: None",
+      "",
+      "",
+      "System info:",
+      "    Operating system: Microsoft Windows NT 10.0.26100.0 64 bit",
+      "",
+      "",
+      "Exception: Could not load file or assembly 'EosInterface, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null'. The system cannot find the file specified. (System.IO.FileNotFoundException)",
+      "Target site: Void .ctor(System.String[])",
+      "Stack trace: ",
+      "   at Barotrauma.GameMain..ctor(String[] args)",
+      "   at Barotrauma.Program.Main(String[] args) in <DEV>/Barotrauma/BarotraumaServer/ServerSource/Program.cs:line 87",
+      "",
+      "",
+      "Last debug messages:",
+      "A crash report(\"servercrashreport.log\") was saved in the root folder of the game. The error was not sent to the developers because user statistics have been disabled, but if you'd like to help fix this bug, you may post it on Barotrauma's GitHub issue tracker: https://github.com/Regalis11/Barotrauma/issues/",
+      "Unhandled exception. System.IO.FileNotFoundException: Could not load file or assembly 'EosInterface, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null'. The system cannot find the file specified.",
+      "File name: 'EosInterface, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null'",
+      "   at Barotrauma.GameMain..ctor(String[] args)",
+      "   at Barotrauma.Program.Main(String[] args) in /home/runner/work/LuaCsForBarotrauma/LuaCsForBarotrauma/Barotrauma/BarotraumaServer/ServerSource/Program.cs:line 87"
+    ]
+  }
+]
