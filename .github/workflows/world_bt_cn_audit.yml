@@ -1,0 +1,109 @@
+name: Barotraumatic Chinese coverage audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_bt_cn_audit.yml'
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - name: Install SteamCMD
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/steamlib /tmp/logs
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+      - name: Download BT localization set
+        shell: bash
+        run: |
+          ids=(
+            2518816103
+            3073925793
+            3659072203
+          )
+          for id in "${ids[@]}"; do
+            set +e
+            timeout 150s /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous +workshop_download_item 602960 "$id" validate +quit >> /tmp/logs/downloads.txt 2>&1
+            echo "EXIT $id $?" >> /tmp/logs/downloads.txt
+            set -e
+          done
+      - name: Analyze packages
+        env:
+          WORLD_IDS: "2518816103,3073925793,3659072203"
+          WORLD_OUT: "projects/world_exploration_2026-12-08/cloud_bt_cn"
+        run: python scripts/analyze_world_ecology_batch.py /tmp/steamlib | tee /tmp/logs/audit_console.txt
+      - name: Extract localization keys
+        run: |
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET,json,collections
+          root=pathlib.Path("/tmp/steamlib/steamapps/workshop/content/602960")
+          out=pathlib.Path("projects/world_exploration_2026-12-08/cloud_bt_cn");out.mkdir(parents=True,exist_ok=True)
+          ids=["2518816103","3073925793","3659072203"]
+          result={}
+          for wid in ids:
+              d=root/wid; langs=collections.defaultdict(dict)
+              for p in d.rglob("*.xml"):
+                  try:r=ET.parse(p).getroot()
+                  except:continue
+                  blob=" ".join(str(v) for v in r.attrib.values()).lower()
+                  lang="unknown"
+                  if any(x in blob for x in ["simplifiedchinese","simplified chinese","schinese","简体"]):lang="zh-Hans"
+                  elif "english" in blob:lang="en"
+                  for e in r.iter():
+                      if e is r or list(e):continue
+                      key=e.attrib.get("identifier") or e.attrib.get("tag") or e.tag
+                      text=(e.text or "").strip()
+                      if text:langs[lang][str(key)]=text
+              result[wid]={k:{"count":len(v),"keys":sorted(v)[:200]} for k,v in langs.items()}
+          # Compare zh keys between patches.
+          def collect(wid):
+              d=root/wid; keys={}
+              for p in d.rglob("*.xml"):
+                  try:r=ET.parse(p).getroot()
+                  except:continue
+                  blob=" ".join(str(v) for v in r.attrib.values()).lower()
+                  if not any(x in blob for x in ["simplifiedchinese","simplified chinese","schinese","简体"]):continue
+                  for e in r.iter():
+                      if e is r or list(e):continue
+                      key=e.attrib.get("identifier") or e.attrib.get("tag") or e.tag
+                      text=(e.text or "").strip()
+                      if text:keys[str(key)]=text
+              return keys
+          a,b=collect("3073925793"),collect("3659072203")
+          result["patch_compare"]={
+              "3073925793_count":len(a),"3659072203_count":len(b),
+              "shared":len(set(a)&set(b)),
+              "only_3073925793":sorted(set(a)-set(b)),
+              "only_3659072203":sorted(set(b)-set(a)),
+              "different_shared":sum(a[k]!=b[k] for k in set(a)&set(b))
+          }
+          (out/"BT_CN_KEY_COVERAGE.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(result["patch_compare"],ensure_ascii=False,indent=2))
+          PY
+          cp /tmp/logs/audit_console.txt projects/world_exploration_2026-12-08/cloud_bt_cn/AUDIT_CONSOLE.txt || true
+          tail -800 /tmp/logs/downloads.txt > projects/world_exploration_2026-12-08/cloud_bt_cn/STEAMCMD_TAIL.txt || true
+      - name: Commit BT Chinese evidence
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_bt_cn
+          if ! git diff --cached --quiet; then
+            git commit -m "Compare Barotraumatic Chinese localization coverage"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208 || exit 1
+              if git push origin HEAD:agent/world-exploration-ecosystem-20261208; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
