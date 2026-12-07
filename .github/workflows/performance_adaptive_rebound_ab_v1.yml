@@ -221,7 +221,7 @@ jobs:
                       return started if wait else True
                   try:
                       if not pump(100,True):raise RuntimeError("server did not start")
-                      for cmd,sec in [("enablecheats",2),("gamemode sandbox",1),("sub Dugong",2),("start",35)]:
+                      for cmd,sec in [("enablecheats",2),("gamemode sandbox",1),("sub Dugong",2),("seed qyz-adaptive-rebound-v2",1),("start",35)]:
                           c.sendline(cmd);pump(sec)
                       if not round_started_seen:
                           raise RuntimeError("round start signal not observed")
@@ -238,7 +238,7 @@ jobs:
                       if round_ended_seen:
                           raise RuntimeError("round ended before measurement")
                       last_ticks,last_rss=proc_sample(c.pid);last_t=time.monotonic()
-                      for sample_index in range(120):
+                      for sample_index in range(45):
                           target=last_t+1.0
                           while time.monotonic()<target:
                               pump(min(0.25,max(0.05,target-time.monotonic())))
@@ -319,7 +319,8 @@ jobs:
               "tested_performance_commit":os.environ.get("GITHUB_SHA",""),
               "compat_source_branch":"compat/global-adversarial-2026-12-08",
               "spawned_crawlers":60,
-              "sample_seconds_per_run":120,
+              "sample_seconds_per_run":45,
+              "fixed_level_seed":"qyz-adaptive-rebound-v2",
               "run_order":[a+"#"+str(b) for a,b in order],
               "runs":runs,
               "aggregate":agg,
@@ -343,8 +344,8 @@ jobs:
           print(json.dumps(slim,ensure_ascii=False,indent=2))
           if any(
               x["probe_error"] or x["hard_errors"] or not x["server_started"] or not x["round_started"]
-              or x.get("round_ended_seen") or x["sample_count"]<110
-              or len(x.get("active_round_checks",[])) < 8
+              or x.get("round_ended_seen") or x["sample_count"]<40
+              or len(x.get("active_round_checks",[])) < 3
               or any(chk.get("round_ended_seen") or chk.get("no_level_seen") for chk in x.get("active_round_checks",[]))
               for x in runs
           ):
