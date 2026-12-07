@@ -485,6 +485,13 @@ def localization_status(r):
     samples = str(r.get("VisibleTextSamples", "") or "")
     if samples and VISIBLE_ENGLISH_UI_RE.search(samples):
         return "VISIBLE_ENGLISH_REVIEW"
+    for segment in samples.split("||"):
+        ss=" ".join(segment.split()).strip()
+        if not ss or CJK_RE.search(ss):
+            continue
+        words=re.findall(r"[A-Za-z]{2,}",ss)
+        if len(words)>=2 and sum(len(x) for x in words)>=8:
+            return "VISIBLE_ENGLISH_REVIEW"
     if int(float(r.get("CNTextFiles", 0))) > 0 or int(float(r.get("VisibleCJKChars", 0))) >= 10:
         return "CHINESE_VISIBLE_OR_PACKAGE"
     visible_en = int(float(r.get("VisibleAsciiLetters", 0)))
