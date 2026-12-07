@@ -1,0 +1,103 @@
+name: Military EA Recipe Warning Probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/military-industrial-2026-12-08
+    paths:
+      - .github/workflows/military_industrial_ea_recipe_probe.yml
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+      - name: Download current EA
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sc=Join-Path $env:RUNNER_TEMP "sc";$lib=Join-Path $env:RUNNER_TEMP "lib"
+          New-Item -ItemType Directory -Force -Path $sc,$lib|Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\sc.zip"
+          Expand-Archive "$sc\sc.zip" $sc -Force
+          $s=Join-Path $env:RUNNER_TEMP "dl.txt"
+          @(
+            "@ShutdownOnFailedCommand 0",
+            "force_install_dir $lib",
+            "login anonymous",
+            "workshop_download_item 602960 2764968387 validate",
+            "quit"
+          ) | Set-Content $s
+          $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+          & "$sc\steamcmd.exe" +runscript $s
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+          $root="$lib\steamapps\workshop\content\602960\2764968387"
+          if(-not(Test-Path $root)){throw "EA payload missing"}
+          "EA_ROOT=$root"|Out-File $env:GITHUB_ENV -Append
+
+      - name: Extract exact item/variant definitions
+        shell: pwsh
+        run: |
+          @'
+          import json,os,pathlib,xml.etree.ElementTree as ET,re
+          root=pathlib.Path(os.environ["EA_ROOT"])
+          wanted={"smgmagazine","smgmagazinedepletedfuel"}
+          hits=[]
+          raw_hits=[]
+          for p in root.rglob("*.xml"):
+              txt=p.read_text(encoding="utf-8-sig",errors="ignore")
+              if not any(w in txt for w in wanted): continue
+              for w in wanted:
+                  if w in txt:
+                      # retain bounded textual contexts because malformed/variant syntax can
+                      # be easier to reason about than normalized ElementTree output.
+                      for m in list(re.finditer(re.escape(w),txt,re.I))[:20]:
+                          raw_hits.append({
+                              "identifier":w,
+                              "path":str(p.relative_to(root)).replace("\\","/"),
+                              "context":txt[max(0,m.start()-1000):min(len(txt),m.end()+1800)]
+                          })
+              try: xr=ET.parse(p).getroot()
+              except Exception: continue
+              for node in xr.iter():
+                  ident=node.attrib.get("identifier","")
+                  if ident in wanted:
+                      hits.append({
+                          "identifier":ident,
+                          "path":str(p.relative_to(root)).replace("\\","/"),
+                          "tag":node.tag,
+                          "attributes":dict(node.attrib),
+                          "xml":ET.tostring(node,encoding="unicode")
+                      })
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/ea_recipe_warning_probe")
+          out.mkdir(parents=True,exist_ok=True)
+          result={"structured_hits":hits,"raw_contexts":raw_hits}
+          (out/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"structured_hit_count":len(hits),"raw_context_count":len(raw_hits)},indent=2))
+          if not hits and not raw_hits: raise SystemExit("target identifiers not found")
+          '@ | Set-Content -Encoding UTF8 probe.py
+          python probe.py
+
+      - name: Commit
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/ea_recipe_warning_probe
+          if ! git diff --cached --quiet; then
+            git commit -m "Probe EA depleted-fuel SMG recipe warning"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
