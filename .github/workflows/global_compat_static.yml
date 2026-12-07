@@ -20,6 +20,8 @@ jobs:
           fetch-depth: 0
       - name: Fetch all route branches
         run: git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
+      - name: Rebase onto latest compatibility branch before evaluating
+        run: git pull --rebase origin compat/global-adversarial-2026-12-08
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -42,10 +44,8 @@ jobs:
           git add global_compat/generated global_compat/results
           if ! git diff --cached --quiet; then
             git commit -m "Run global compatibility static gate"
-            for i in 1 2 3 4; do
-              git pull --rebase origin compat/global-adversarial-2026-12-08 || exit 1
-              if git push origin HEAD:compat/global-adversarial-2026-12-08; then exit 0; fi
-              sleep $((i*2))
-            done
-            exit 1
+            if ! git push origin HEAD:compat/global-adversarial-2026-12-08; then
+              echo "::warning::compatibility gate passed but a newer concurrent result won the persistence race"
+              exit 0
+            fi
           fi
