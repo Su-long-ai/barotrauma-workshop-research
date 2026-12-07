@@ -28,14 +28,14 @@ Cross-route evidence is read from current integration/compat branches only when 
 Strongest new candidates:
 - Remove GUI Window Position Restrictions: **OPTIONAL_TEST_NEAR_MAIN**.
 - QuickInventoryKeys: **OPTIONAL_TEST_HOTKEY_COLLISION**, isolate from toomanybaro first.
-- More Orders: **OPTIONAL_TEST_COMMAND_LAYER_CN_PENDING**; current 1.2.2 payload no longer carries the historical AI-controller patch files.
+- More Orders: **OPTIONAL_TEST_COMMAND_LAYER**; current 1.2.2 payload no longer carries the historical AI-controller patch files, and all 32 current setting/help text keys now have a local Simplified-Chinese delta.
 - Wreck Locator: **OPTIONAL_TEST_CONTENT**.
 - toomanybaro: useful and Chinese, but legacy build and shared Inventory.UpdateSlot target keep it isolated.
 
 Holds/default exclusions:
 - Sort Container UI: stale/crash-history HOLD.
 - old All Jobs See Reports XML version: full five-order Override HOLD.
-- More Informative Descriptions: default HOLD pending exact source/filelist capture; broad patch/background generation + no CN.
+- More Informative Descriptions: **HOLD_DEFAULT_CN_BROAD_PATCH_SURFACE** after exact source capture; broad description-generation/patch surface, no CN, and lower incremental value beside the already-enabled item-detail mod. Its stray `LevelDarkness.lua` exists in the package but is not directly registered by the current filelist.
 - Item Finder: optional only, CN-blocked.
 - Crew Health: optional only, hard-coded English DLL.
 
@@ -51,6 +51,7 @@ See `evidence/QOL_WAVE2_DEEP_AUDIT_V1.md`, `QOL_CONFLICT_MATRIX_V1.md`, and `QOL
 
 ## Work in flight
 
-- exact current source capture for More Informative Descriptions / More Orders / QuickInventoryKeys;
-- wave 3 actual-package audit from the current 145 manifest: Ammo Storage, IO Storage, Better XP Rates, JanitorPlus;
+- exact current source capture **47894403828 PASS** completed for More Informative Descriptions / More Orders / QuickInventoryKeys;
+- More Orders 32-key Simplified-Chinese local support built; isolated profile added;
+- wave 3 current-package audit **47894414016 PASS** completed for Ammo Storage, IO Storage, Better XP Rates, JanitorPlus; deep code/Override audit is next;
 - Windows client acceptance remains required before promoting newly-added client plugins to MAIN.

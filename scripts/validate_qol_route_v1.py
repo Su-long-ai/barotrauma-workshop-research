@@ -15,6 +15,9 @@ QUICKINV = "3603749650"
 TMB = "3447054878"
 SORT_CONTAINER = "2891181800"
 ALL_JOBS_OLD = "3169182250"
+MORE_ORDERS = "3574799606"
+MO_CN_NAME = "QYZ More Orders CN Delta 1.2.2"
+MO_CN = BASE / "local_support" / "QYZ_More_Orders_CN_Delta_1.2.2"
 CB_CN_NAME = "QYZ ConditionBars Fixed CN Delta 1.1"
 CB_CN = BASE / "local_support" / "QYZ_ConditionBars_Fixed_CN_Delta_1.1"
 BASE_REQUIRED = {
@@ -39,6 +42,8 @@ for path in PROFILES:
         errors.append(f"{path.name}: original+fixed ConditionBars coexist")
     if FIXED in ids and locals_.count(CB_CN_NAME) != 1:
         errors.append(f"{path.name}: fixed ConditionBars must carry exactly one {CB_CN_NAME}")
+    if MORE_ORDERS in ids and locals_.count(MO_CN_NAME) != 1:
+        errors.append(f"{path.name}: More Orders must carry exactly one {MO_CN_NAME}")
     if IQI in ids:
         errors.append(f"{path.name}: IQI {IQI} is forbidden by V4 C# isolation")
     if SORT_CONTAINER in ids:
@@ -68,9 +73,25 @@ present = {e.tag for e in list(override or [])}
 if present != required_text:
     errors.append(f"ConditionBars CN keys mismatch: missing={sorted(required_text-present)} extra={sorted(present-required_text)}")
 
+mo_manifest = ET.parse(MO_CN / "filelist.xml").getroot()
+mo_deps = [e.attrib.get("ids") for e in mo_manifest.findall("Dependency")]
+if MORE_ORDERS not in mo_deps:
+    errors.append("More Orders CN delta must depend on Workshop ID 3574799606")
+mo_root = ET.parse(MO_CN / "Texts" / "SimplifiedChinese.xml").getroot()
+mo_override = mo_root.find("Override")
+mo_settings = [
+    "StaticOrderIconSize", "BroadcastEnabled", "BroadcastIncludeNPCs", "BroadcastKey",
+    "BroadcastServerEnabled", "BroadcastRateLimitSeconds", "BroadcastPermissions", "LayoutDiagnostics",
+]
+mo_suffixes = ["DisplayName", "Description", "Tooltip", "DisplayCategory"]
+mo_required = {f"More_x0020_Orders.{s}.{x}" for s in mo_settings for x in mo_suffixes}
+mo_present = {e.tag for e in list(mo_override or [])}
+if mo_present != mo_required:
+    errors.append(f"More Orders CN keys mismatch: missing={sorted(mo_required-mo_present)} extra={sorted(mo_present-mo_required)}")
+
 decisions = list(csv.DictReader((QOL / "QOL_DECISIONS_V1.csv").open(encoding="utf-8")))
 by_id = {r["WorkshopId"]: r for r in decisions}
-for required in ["2811300302","3231293294",FIXED,ORIGINAL,"3715230190",IQI,QUICKINV,"3157899228",SORT_CONTAINER,ALL_JOBS_OLD]:
+for required in ["2811300302","3231293294",FIXED,ORIGINAL,"3715230190",IQI,QUICKINV,"3157899228",SORT_CONTAINER,ALL_JOBS_OLD,MORE_ORDERS]:
     if required not in by_id:
         errors.append(f"decision ledger missing {required}")
 
@@ -87,4 +108,4 @@ if not by_id.get(ALL_JOBS_OLD, {}).get("Decision", "").startswith("HOLD"):
 
 if errors:
     raise SystemExit("\n".join(errors))
-print(f"QOL route static validation PASS: {len(PROFILES)} profiles, {len(decisions)} decisions; ConditionBars CN 4/4")
+print(f"QOL route static validation PASS: {len(PROFILES)} profiles, {len(decisions)} decisions; ConditionBars CN 4/4; More Orders CN 32/32")
