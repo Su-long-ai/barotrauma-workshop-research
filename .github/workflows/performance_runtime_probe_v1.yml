@@ -1,0 +1,264 @@
+name: Performance runtime compile/load probe V1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  runtime-probe:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/freeze-diagnostics-2026-12-08
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install current Windows dedicated server and performance Workshop pool
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sc=Join-Path $env:RUNNER_TEMP "sc"
+          $sv=Join-Path $env:RUNNER_TEMP "sv"
+          $lib=Join-Path $env:RUNNER_TEMP "lib"
+          New-Item -ItemType Directory -Force -Path $sc,$sv,$lib|Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\sc.zip"
+          Expand-Archive "$sc\sc.zip" $sc -Force
+
+          foreach($i in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false
+            $ErrorActionPreference="Continue"
+            & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop"
+            $PSNativeCommandUseErrorActionPreference=$old
+            $global:LASTEXITCODE=0
+            if(Test-Path "$sv\DedicatedServer.exe"){break}
+            Start-Sleep -Seconds ($i*4)
+          }
+          if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "server install failed"}
+
+          $ids=@(
+            "2559634234",
+            "3848036735",
+            "3623124595",
+            "3621263586",
+            "3706355579",
+            "3818688419",
+            "3742831029"
+          )
+          $script=Join-Path $env:RUNNER_TEMP "dl.txt"
+          "@ShutdownOnFailedCommand 0"|Set-Content $script
+          "force_install_dir $lib"|Add-Content $script
+          "login anonymous"|Add-Content $script
+          foreach($id in $ids){"workshop_download_item 602960 $id validate"|Add-Content $script}
+          "quit"|Add-Content $script
+
+          $old=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false
+          $ErrorActionPreference="Continue"
+          & "$sc\steamcmd.exe" +runscript $script
+          $ErrorActionPreference="Stop"
+          $PSNativeCommandUseErrorActionPreference=$old
+          $global:LASTEXITCODE=0
+
+          $missing=@()
+          foreach($id in $ids){
+            if(-not(Test-Path "$lib\steamapps\workshop\content\602960\$id")){$missing+=$id}
+          }
+          if($missing.Count){throw "missing workshop: $($missing -join ',')"}
+
+          "SERVER=$sv"|Out-File $env:GITHUB_ENV -Append
+          "LIB=$lib"|Out-File $env:GITHUB_ENV -Append
+
+      - name: Run isolated compile/load profiles
+        shell: pwsh
+        run: |
+          @'
+          import copy
+          import datetime
+          import json
+          import os
+          import pathlib
+          import re
+          import shutil
+          import subprocess
+          import time
+          import xml.etree.ElementTree as ET
+
+          server = pathlib.Path(os.environ["SERVER"])
+          lib = pathlib.Path(os.environ["LIB"])
+          artifact = pathlib.Path("artifact")
+          artifact.mkdir(exist_ok=True)
+
+          profiles = [
+              {"id":"C00_FRAMEWORK","mods":["2559634234"],"hard_gate":True},
+              {"id":"C01_REBOUND","mods":["2559634234","3848036735"],"hard_gate":True},
+              {"id":"C02_ENHANCED_LOADING","mods":["2559634234","3623124595"],"hard_gate":False},
+              {"id":"C03_ITEMOPTIMIZER","mods":["2559634234","3706355579"],"hard_gate":False},
+              {"id":"C04_NMR","mods":["3818688419"],"hard_gate":False},
+              {"id":"C05_NG_LOGGER_DEFAULT","mods":["2559634234","3742831029"],"hard_gate":False},
+              {"id":"C06_MAIN_TRIO_LOAD","mods":["2559634234","3623124595","3621263586","3848036735"],"hard_gate":True},
+          ]
+
+          base_cfg = pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml")
+          if not base_cfg.exists():
+              raise SystemExit(f"missing config template: {base_cfg}")
+
+          material_patterns = [
+              r"\berror\s+CS\d{4}\b",
+              r"Compilation failed for assembly",
+              r"assembly compilation failed",
+              r"Package Error:",
+              r"Unhandled Exception",
+              r"Fatal Error",
+              r"MoonSharp\.Interpreter\.NetRuntimeException",
+              r"ScriptStackOverflowException",
+              r"DirectoryNotFoundException",
+              r"plugin failed",
+              r"failed to load content",
+              r"could not load content",
+              r"duplicate identifier",
+          ]
+          compile_pattern = re.compile(
+              r"Compiling assembly|Activating IAssemblyPlugin|Package Error:|error CS\d{4}|"
+              r"ItemOptimizer|Performance|Rebound|Enhanced Loading|Shadow Culling|Rubberband|NG Logger",
+              re.I,
+          )
+
+          summary = {}
+          hard_failures = []
+
+          for prof in profiles:
+              lm = server / "LocalMods"
+              if lm.exists():
+                  shutil.rmtree(lm, ignore_errors=True)
+              lm.mkdir(exist_ok=True)
+
+              tree = ET.parse(base_cfg)
+              root = tree.getroot()
+              root.set("language", "Simplified Chinese")
+              regular = root.find("contentpackages").find("regularpackages")
+              regular.clear()
+
+              for wid in prof["mods"]:
+                  src = lib / "steamapps" / "workshop" / "content" / "602960" / wid
+                  dst = lm / wid
+                  shutil.copytree(src, dst, dirs_exist_ok=True)
+                  ET.SubElement(regular, "package", {"path":f"LocalMods/{wid}/filelist.xml"})
+
+              ET.indent(tree, space="  ")
+              tree.write(server / "config_player.xml", encoding="utf-8", xml_declaration=True)
+
+              out_path = artifact / f"{prof['id']}.stdout.txt"
+              err_path = artifact / f"{prof['id']}.stderr.txt"
+              with out_path.open("w", encoding="utf-8", errors="replace") as out, err_path.open("w", encoding="utf-8", errors="replace") as err:
+                  proc = subprocess.Popen(
+                      [str(server / "DedicatedServer.exe")],
+                      cwd=server,
+                      stdout=out,
+                      stderr=err,
+                      text=True,
+                  )
+                  deadline = time.time() + 55
+                  while time.time() < deadline and proc.poll() is None:
+                      time.sleep(1)
+                  early_exit = proc.poll() is not None
+                  if proc.poll() is None:
+                      proc.kill()
+                      try:
+                          proc.wait(timeout=10)
+                      except subprocess.TimeoutExpired:
+                          pass
+
+              text = ""
+              for p in (out_path, err_path):
+                  if p.exists():
+                      text += p.read_text(encoding="utf-8", errors="ignore") + "\n"
+              lines = text.splitlines()
+              errors = [line for line in lines if any(re.search(pat, line, re.I) for pat in material_patterns)]
+              compile_lines = [line for line in lines if compile_pattern.search(line)]
+              cs_errors = [line for line in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|assembly compilation failed", line, re.I)]
+
+              itemoptimizer_lines = [line for line in lines if re.search(r"ItemOptimizer|UpdateAllTakeover|mapEntityUpdateTick|MapEntityUpdateInterval|PoweredUpdateInterval", line, re.I)]
+              server_started = any("Server started" in line for line in lines)
+              rec = {
+                  "generated_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                  "profile": prof["id"],
+                  "mods": prof["mods"],
+                  "server_started": server_started,
+                  "early_exit": early_exit,
+                  "material_error_count": len(errors),
+                  "material_errors": errors[:200],
+                  "csharp_compile_error_count": len(cs_errors),
+                  "csharp_compile_errors": cs_errors[:200],
+                  "compile_and_activation_lines": compile_lines[:300],
+                  "itemoptimizer_lines": itemoptimizer_lines[:300],
+                  "tail": lines[-500:],
+              }
+              rec["clean_load"] = server_started and not errors
+              (artifact / f"{prof['id']}.json").write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
+              summary[prof["id"]] = {
+                  "mods": prof["mods"],
+                  "server_started": server_started,
+                  "clean_load": rec["clean_load"],
+                  "material_error_count": len(errors),
+                  "csharp_compile_error_count": len(cs_errors),
+              }
+              if prof["hard_gate"] and not rec["clean_load"]:
+                  hard_failures.append(prof["id"])
+
+          result = {
+              "generated_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "target_game_version": "1.15.34.1-current-server",
+              "profiles": summary,
+              "hard_failures": hard_failures,
+              "pass": not hard_failures,
+              "note": "Non-hard-gate profiles are evidence captures: incompatibility can be the expected finding, not a CI failure.",
+          }
+          (artifact / "RESULT.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+          print(json.dumps(result, ensure_ascii=False, indent=2))
+          if hard_failures:
+              raise SystemExit(2)
+          '@ | Set-Content -Encoding UTF8 runtime_probe.py
+          python runtime_probe.py
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-runtime-probe-v1
+          path: artifact/*
+          if-no-files-found: error
+
+      - name: Persist runtime probe evidence
+        if: always()
+        shell: pwsh
+        run: |
+          if(Test-Path artifact){
+            $dst="projects/performance_freeze_2026-12-08/runtime_probe_v1"
+            New-Item -ItemType Directory -Force -Path $dst | Out-Null
+            Get-ChildItem $dst -File -ErrorAction SilentlyContinue | Remove-Item -Force
+            Copy-Item artifact\*.json $dst -Force
+          }
+
+      - name: Commit runtime probe evidence
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/performance_freeze_2026-12-08/runtime_probe_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Persist performance runtime compile-load probe"
+            for i in 1 2 3 4; do
+              git pull --rebase origin performance/freeze-diagnostics-2026-12-08 || exit 1
+              if git push origin HEAD:performance/freeze-diagnostics-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
