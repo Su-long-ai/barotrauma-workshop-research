@@ -214,7 +214,7 @@ jobs:
                   if(itemPrefab is null) continue;
                   var field=itemPrefab.Fields.FirstOrDefault(f=>
                       f.Name=="tags" &&
-                      f.FieldType.FullName=="System.Collections.Immutable.ImmutableHashSet\`1<Barotrauma.Identifier>");
+                      f.FieldType.FullName=="System.Collections.Immutable.ImmutableHashSet`1<Barotrauma.Identifier>");
                   if(field is null) throw new Exception("ItemPrefab.tags exact field not found");
                   target=candidate;
                   typeName=field.FieldType.FullName;
