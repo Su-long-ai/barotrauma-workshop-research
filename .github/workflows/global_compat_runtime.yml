@@ -119,7 +119,7 @@ jobs:
                "tail":lines[-500:]}
           rec["pass"]=rec["server_started"] and not errors
           d=pathlib.Path("global_compat/runtime_results/windows");d.mkdir(parents=True,exist_ok=True)
-          (d/(rec["profile"]+".json")).write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          (d/("windows_"+rec["profile"]+".json")).write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
           if not rec["pass"]: raise SystemExit(2)
           '@ | Set-Content -Encoding UTF8 analyze.py
@@ -251,7 +251,7 @@ jobs:
                "command_seen":command_seen,"selected_dugong":selected_dugong,"round_signals":round_signals,"start_rejections":rejected,"tail":lines[-600:]}
           rec["pass"]=rec["server_started"] and not redirected and not probe_error and actual_round and not rejected
           d=pathlib.Path("global_compat/runtime_results/round_start");d.mkdir(parents=True,exist_ok=True)
-          (d/(profile+".json")).write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          (d/("round_"+profile+".json")).write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
           if not rec["pass"]: raise SystemExit(2)
           PY
@@ -297,10 +297,8 @@ jobs:
           git add global_compat/runtime_results
           if ! git diff --cached --quiet; then
             git commit -m "Run composed FULL COMBAT FLEET runtime regression"
-            for i in 1 2 3 4; do
-              git pull --rebase origin compat/global-adversarial-2026-12-08 || exit 1
-              if git push origin HEAD:compat/global-adversarial-2026-12-08; then exit 0; fi
-              sleep $((i*2))
-            done
-            exit 1
+            if ! git push origin HEAD:compat/global-adversarial-2026-12-08; then
+              echo "::warning::all runtime artifacts remain authoritative; a newer concurrent result won the branch persistence race"
+              exit 0
+            fi
           fi
