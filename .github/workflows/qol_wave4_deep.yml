@@ -1,0 +1,175 @@
+name: QOL wave 4 deep behavior audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['agent/qol-*']
+    paths: ['.github/workflows/qol_wave4_deep.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  deep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install SteamCMD and ILSpy
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/qol-wave4-deep /tmp/tools
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+          dotnet tool install ilspycmd --tool-path /tmp/tools || true
+
+      - name: Download live Wave4 roots
+        shell: bash
+        run: |
+          set -euo pipefail
+          ids=(3342076717 3748775860 3721049839 2920200449 2954442228 3497161557 2754680120 3420322034)
+          for id in "${ids[@]}"; do
+            ok=0
+            for n in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/qol-wave4-deep +login anonymous +workshop_download_item 602960 "$id" validate +quit >"/tmp/qol-wave4-deep/$id.steam.log" 2>&1 || true
+              root="/tmp/qol-wave4-deep/steamapps/workshop/content/602960/$id"
+              if test -f "$root/filelist.xml"; then ok=1; break; fi
+              sleep $((n*2))
+            done
+            test "$ok" = 1
+          done
+
+      - name: Decompile current DLL candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=/tmp/qol-wave4-deep/steamapps/workshop/content/602960
+          mkdir -p /tmp/qol-wave4-deep/decompiled
+          test -x /tmp/tools/ilspycmd || exit 0
+          for id in 3721049839; do
+            n=0
+            while IFS= read -r -d '' dll; do
+              n=$((n+1))
+              out="/tmp/qol-wave4-deep/decompiled/$id/${n}_$(basename "$dll" .dll)"
+              mkdir -p "$out"
+              /tmp/tools/ilspycmd -p -o "$out" "$dll" || true
+            done < <(find "$base/$id" -type f -iname '*.dll' -print0)
+          done
+
+      - name: Extract exact behavior and text
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re, xml.etree.ElementTree as ET
+          ids={
+            "3342076717":"All Jobs See Reports (Lua)",
+            "3748775860":"QoL - Medical icons",
+            "3721049839":"Fabricator Stock Display",
+            "2920200449":"Storage Icons",
+            "2954442228":"Repair Key",
+            "3497161557":"Order to Rest",
+            "2754680120":"Richer Merchant",
+            "3420322034":"Quick Swap Hand~Bag",
+          }
+          base=Path("/tmp/qol-wave4-deep/steamapps/workshop/content/602960")
+          dec=Path("/tmp/qol-wave4-deep/decompiled")
+          out=Path("/tmp/qol-wave4-deep/WAVE4_DEEP_AUDIT.md")
+          rows=["# QOL wave 4 deep audit",""]
+          hook_add=re.compile(r'''Hook\.Add\s*\(\s*["']([^"']+)["']''',re.I)
+          hook_patch3=re.compile(r'''Hook\.Patch\s*\(\s*["']([^"']+)["']\s*,\s*["']([^"']+)["']\s*,\s*["']([^"']+)["']''',re.I)
+          keypat=re.compile(r'''(?i)(?:Keys\.[A-Za-z0-9_]+|KeyHit|KeyDown|KeyPressed|InputType\.[A-Za-z0-9_]+|LeftAlt|RightAlt|LeftControl|RightControl|LeftShift|RightShift|MouseButton|Alt\s*\+\s*[A-Za-z0-9]|Ctrl\s*\+\s*[A-Za-z0-9])[^\n]{0,240}''')
+          harmony=re.compile(r'''(?:HarmonyPatch\s*\([^\)]{1,700}\)|AccessTools\.(?:Method|DeclaredMethod|Property|Field)\s*\([^\n]{1,700}|\.Patch\s*\([^\n]{1,500})''',re.I)
+          for wid,name in ids.items():
+            root=base/wid
+            mf=ET.parse(root/"filelist.xml").getroot()
+            files=[p for p in root.rglob("*") if p.is_file()]
+            texts=[]
+            for p in files:
+              if p.suffix.lower() in {".lua",".cs",".xml",".json",".txt"} and p.stat().st_size < 3_000_000:
+                texts.append((p.relative_to(root).as_posix(),p.read_text(encoding="utf-8",errors="replace")))
+            droot=dec/wid
+            if droot.exists():
+              for p in droot.rglob("*.cs"):
+                if p.stat().st_size < 3_000_000:
+                  texts.append(("DECOMPILED/"+p.relative_to(droot).as_posix(),p.read_text(encoding="utf-8",errors="replace")))
+            combined="\n".join(t for _,t in texts)
+            rows += [
+              f"## {wid} — {name}","",
+              f"- manifest: modversion={mf.attrib.get('modversion','')!r}, gameversion={mf.attrib.get('gameversion','')!r}",
+              "- file list: " + ", ".join(sorted(p.relative_to(root).as_posix() for p in files)),
+              ""
+            ]
+
+            deps=[]
+            for e in mf.findall("Dependency"):
+              deps.append(dict(e.attrib))
+            rows += ["### Manifest dependencies", *(["- "+str(x) for x in deps] or ["- none"]), ""]
+
+            events=[]
+            patches=[]
+            for fn,t in texts:
+              if fn.lower().endswith(".lua"):
+                for m in hook_add.finditer(t): events.append((fn,m.group(1)))
+                for m in hook_patch3.finditer(t): patches.append((fn,m.group(1),m.group(2),m.group(3)))
+            rows += [f"### Lua Hook.Add ({len(events)})"]
+            rows += [f"- {fn}: {ev}" for fn,ev in events] or ["- none"]
+            rows += ["",f"### Lua Hook.Patch ({len(patches)})"]
+            rows += [f"- {fn}: id={pid} target={typ}::{method}" for fn,pid,typ,method in patches] or ["- none"]
+
+            hh=[]
+            for m in harmony.finditer(combined):
+              s=" ".join(m.group(0).split())
+              if s not in hh:hh.append(s)
+              if len(hh)>=80:break
+            rows += ["",f"### C#/Harmony/reflection ({len(hh)} shown)"]
+            rows += [f"- {x}" for x in hh] or ["- none"]
+
+            kh=[]
+            for m in keypat.finditer(combined):
+              s=" ".join(m.group(0).split())
+              if s not in kh:kh.append(s)
+              if len(kh)>=60:break
+            rows += ["",f"### Input/hotkey ({len(kh)} shown)"]
+            rows += [f"- {x}" for x in kh] or ["- none"]
+
+            rows += ["","### Exact XML roots / root or nested Overrides"]
+            for p in sorted(root.rglob("*.xml")):
+              try:r=ET.parse(p).getroot()
+              except Exception as e:
+                rows.append(f"- {p.relative_to(root)}: PARSE_ERROR {e}");continue
+              ovs=list(r) if r.tag.lower()=="override" else [c for ov in r.iter() if ov.tag.lower()=="override" for c in list(ov)]
+              rows.append(f"- {p.relative_to(root).as_posix()}: <{r.tag}> overrides={len(ovs)}")
+              for e in ovs[:80]:
+                ident=e.attrib.get("identifier") or e.attrib.get("id") or e.attrib.get("name")
+                rows.append(f"  - {e.tag} id={ident!r} attrs={dict(e.attrib)}")
+
+            lits=[]
+            for fn,t in texts:
+              if fn.endswith("filelist.xml") or fn.endswith("PluginInfo.xml"):continue
+              for m in re.finditer(r'''["']([^"'\n]{4,180})["']''',t):
+                s=m.group(1).strip()
+                if (re.search(r"[A-Za-z]{3}",s) or re.search(r"[\u3400-\u9fff]",s)) and not any(x in s for x in ("System.","Barotrauma.","Harmony","%ModDir%","http://","https://","xmlns","Identifier(")):
+                  item=(fn,s)
+                  if item not in lits:lits.append(item)
+                  if len(lits)>=140:break
+              if len(lits)>=140:break
+            rows += ["",f"### Visible-literal candidates ({len(lits)} shown)"]
+            rows += [f"- {fn}: {s}" for fn,s in lits] or ["- none"]
+            rows += [""]
+
+          out.write_text("\n".join(rows)+"\n",encoding="utf-8")
+          print(out.read_text(encoding="utf-8"))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qol-wave4-deep
+          path: |
+            /tmp/qol-wave4-deep/WAVE4_DEEP_AUDIT.md
+            /tmp/qol-wave4-deep/decompiled
+          if-no-files-found: error
