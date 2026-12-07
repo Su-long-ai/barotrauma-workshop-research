@@ -31,6 +31,19 @@ def main():
     by={r["WorkshopId"]:r for r in cand}
     manual=read(C/"MANUAL_HIGH_VALUE_SEEDS_V1.csv")
 
+    retry_ids=[]
+    for fail_path in (
+        P/"fleet/broad_v4/FLEET_SCAN_FAILURES_BROAD_V4.csv",
+        P/"fleet/broad_cumulative/FLEET_SCAN_FAILURES_BROAD_V4.csv",
+    ):
+        if not fail_path.exists():
+            continue
+        for r in read(fail_path):
+            if r.get("Stage")=="download":
+                wid=r.get("WorkshopId","").strip()
+                if wid and wid not in retry_ids:
+                    retry_ids.append(wid)
+
     pool=[];seen=set(excluded)
     for r in manual:
         wid=r["WorkshopId"]
@@ -47,6 +60,10 @@ def main():
     global_shard=a.round*4+a.shard
     start=global_shard*a.count
     ids=pool[start:start+a.count]
+    # Retry prior broad download failures in the first shard of every continuation round.
+    # They do not consume permanent pool positions and are deduplicated locally.
+    if a.shard == 0 and retry_ids:
+        ids=list(dict.fromkeys(retry_ids + ids))[:a.count]
     out=Path(a.out);out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text("\n".join(ids)+("\n" if ids else ""),encoding="utf-8")
     lines=[
@@ -63,6 +80,6 @@ def main():
         r=by.get(wid,{})
         lines.append(f"| {wid} | {r.get('Title','MANUAL_SEED').replace('|','/')} | {integer(r.get('FileSize'))/1048576:.1f} | {r.get('VesselEvidenceScore','')} |")
     out.with_suffix(".md").write_text("\n".join(lines)+"\n",encoding="utf-8")
-    print(f"round={a.round} shard={a.shard} global_shard={global_shard} roots={len(ids)} pool={len(pool)}")
+    print(f"round={a.round} shard={a.shard} global_shard={global_shard} roots={len(ids)} pool={len(pool)} retry_ids={len(retry_ids)}")
 
 if __name__=="__main__": main()
