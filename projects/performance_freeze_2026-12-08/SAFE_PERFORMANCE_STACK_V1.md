@@ -138,5 +138,15 @@ Still open:
 - Shadow Culling client rendering/frame-time/disposal;
 - Enhanced Loading real client load/generation efficacy and client worker cleanup;
 - Rebound Guard real multiplayer correction/input/entity-event behavior;
-- actual FULL-stack Rebound runtime feature equivalence with T.S.M present;
-- FULL-stack repeated EndRound with T.S.M and other lifecycle owners.
+- client-only rendering/loading behavior and efficacy;
+- real multiplayer correction/input/entity-event behavior;
+- generation semantic equivalence for Enhanced Loading against the final world stack.
+
+Actual current FULL-stack server lifecycle is now CLEAR:
+- exact current FULL profile includes T.S.M + Rebound + the composed stack;
+- two StartRound -> EndRound cycles PASS;
+- each EndRound unloads the Level;
+- command loop stays responsive before/after every transition;
+- zero material errors;
+- Rebound reports 18 installed paths + the same 3 known fail-closed paths as C01/C06;
+- the installed/fallback feature-state set is exactly equal to C06, so T.S.M's shared GameScreen.Update / GameSession.EndRound patches did not force an additional Rebound fallback in this run.
