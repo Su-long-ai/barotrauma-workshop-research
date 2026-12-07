@@ -9,11 +9,11 @@ Collection: 3852311895 (Private, 18 children)
 
 - LuaCsForBarotrauma: settings menu labels, C# mod policy, pre-caching, log username masking, server-list visibility and Lua sandbox warning.
 - Shadow Culling: culling toggle/interval and debug logging/drawing labels and tooltips.
-- BetterFabricatorUI: already ships Simplified Chinese setting labels and tooltip; no duplicate patch.
+- BetterFabricatorUI: already ships 2/2 Simplified Chinese setting labels and tooltip; no duplicate patch.
 
-The add-on contains 41 Simplified Chinese text keys. Its filelist.xml declares LuaCsForBarotrauma and Shadow Culling as dependencies with the translation package ordered above them. It does not alter original mod DLLs, settings values or runtime logic.
+The add-on contains 42 Simplified Chinese text keys. Its filelist.xml declares LuaCsForBarotrauma and Shadow Culling as dependencies with the translation package ordered above them. It does not alter original mod DLLs, settings values or runtime logic.
 
-## Workshop
+Source-key parity: LuaCsForBarotrauma 22/22; Shadow Culling 20/20 (including its empty tooltip key); BetterFabricatorUI native 2/2.\n\n## Workshop
 
 - New private item 3852323337 published successfully.
 - Steam Required Items added: LuaCsForBarotrauma 2559634234 and Shadow Culling 3621263586.

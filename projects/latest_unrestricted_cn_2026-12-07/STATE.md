@@ -300,3 +300,4 @@ See `WORKSHOP_PUBLISH_STATUS_V1.md` and `workshop_publish_staging/PUBLISH_RESULT
 - Local test copy and 18-package staged config are ready; live config was not modified by this task.
 - Collection description edit after adding item returned AccessDenied; prior description remains unchanged.
 - Evidence: client_acceptance/SETTINGS_TRANSLATION_ACCEPTANCE_V1.md / .json.
+\n- Final localization parity audit: LuaCsForBarotrauma 22/22 and Shadow Culling 20/20 keys covered (including the empty tooltip key); BetterFabricatorUI native 2/2. Updated Workshop item payload to 42 keys.\n
