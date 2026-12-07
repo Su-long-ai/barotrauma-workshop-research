@@ -480,6 +480,57 @@
               "detail": "EA+Tidebreaker 1.0.59 + current QYZ CN delta is route-runtime and language closed; this variant verifies the complete global stack before optional promotion, with final client weapon/armor balance and visuals still pending."
             }
           ]
+        },
+        "QOL_MORE_ORDERS": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3574799606",
+              "name": "More Orders"
+            }
+          ],
+          "known_warnings": [
+            {
+              "kind": "CLIENT_COMMAND_LAYER_GATE",
+              "detail": "Current 1.2.2 payload is structurally narrow and 32-key CN-closed, but client order/broadcast behavior must still be accepted."
+            }
+          ]
+        },
+        "QOL_MORE_ORDERS_KUBEK": {
+          "sources": [
+            "KUBEK"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3574799606",
+              "name": "More Orders"
+            }
+          ],
+          "known_warnings": [
+            {
+              "kind": "KUBEK_ORDER_LAYER_INTERACTION_GATE",
+              "detail": "More Orders no longer ships the historical AI-controller patches, but combined client order/broadcast behavior with Kubek must be verified."
+            }
+          ]
+        },
+        "QOL_MEDICAL_ICONS": {
+          "sources": [
+            "BETTER_HEALTH_UI"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3748775860",
+              "name": "QoL - Medical Icons"
+            }
+          ],
+          "known_warnings": [
+            {
+              "kind": "CLIENT_MEDICAL_UI_GATE",
+              "detail": "Live 2.1.1 is exact 1.15.34.1 and 37/37 CN-closed; final menu/icon/persistence and BetterHealthUI coexistence remain client-only."
+            }
+          ]
         }
       },
       "runtime": "selected_variant",
@@ -564,7 +615,9 @@
     "3218219821": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
     "3231293294": "QYZ BetterHealthUI CN Delta 2.3.0.2",
     "3516482057": "QYZ Tidebreaker CN Delta 1.0.59",
+    "3574799606": "QYZ More Orders CN Delta 1.2.2",
     "3744761298": "QYZ NTCS CN Delta 2.0.18",
+    "3748775860": "QYZ Medical Icons CN Delta 2.1.1",
     "3822006749": "QYZ Kubek CN Full 3.5.4",
     "3847124130": "QYZ ConditionBars Fixed CN Delta 1.1"
   },
@@ -600,6 +653,8 @@
     "2852411866": "1.1.333",
     "3218219821": "1.0.19",
     "3516482057": "1.0.59",
+    "3574799606": "1.2.2",
+    "3748775860": "2.1.1",
     "3822006749": "3.5.4",
     "3847124130": "1.1"
   },
@@ -608,6 +663,8 @@
     "2852411866": "projects/localization_closure_2026-12-08 results + current local_support materialization",
     "3218219821": "projects/localization_closure_2026-12-08 results + current local_support materialization",
     "3516482057": "projects/latest_unrestricted_cn_2026-12-07/military_industrial tide CN validation/runtime",
+    "3574799606": "QOL current source capture + 32-key CN closure",
+    "3748775860": "QOL live text capture 47899039505 + 37/37 CN closure",
     "3822006749": "global_compat/kubek_rebind/AUDIT_3_5_4.json",
     "3847124130": "projects/latest_unrestricted_cn_2026-12-07/qol/evidence/PRIMARY_DEEP_AUDIT_V1.md"
   },
@@ -641,6 +698,16 @@
       "root_id": "2888671244",
       "name": "QYZ Fleet MAIN CN Runtime 1.0",
       "evidence": "fresh selected-vessel all-field gate 47896430859; exact four-vessel 40-label runtime closure pending confirmation"
+    },
+    {
+      "root_id": "3574799606",
+      "name": "QYZ More Orders CN Delta 1.2.2",
+      "evidence": "QOL current source capture and 32-key CN closure"
+    },
+    {
+      "root_id": "3748775860",
+      "name": "QYZ Medical Icons CN Delta 2.1.1",
+      "evidence": "QOL live 2.1.1 capture and 37/37 CN closure"
     }
   ],
   "route_holds": [
