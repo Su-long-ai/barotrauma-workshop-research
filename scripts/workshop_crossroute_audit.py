@@ -455,6 +455,36 @@ def main():
         profile_order[pstr]=audit
         findings.extend(audit["findings"])
 
+    # Reuse route-owned decompile/behavior evidence for binary or indirect patch surfaces
+    # that cannot be recovered from Workshop source text alone.
+    assertion_path=pathlib.Path("global_compat/EXTERNAL_PATCH_ASSERTIONS_V1.json")
+    external_assertions=[]
+    if assertion_path.exists():
+        try:
+            external_assertions=json.loads(assertion_path.read_text(encoding="utf-8")).get("assertions",[])
+        except Exception as exc:
+            findings.append({"severity":"ERROR","kind":"EXTERNAL_ASSERTION_FILE_INVALID","key":str(assertion_path),"mods":[],"error":repr(exc)})
+    downloaded=set(mods)
+    for arow in external_assertions:
+        amods=[str(x) for x in arow.get("mods",[])]
+        if not amods or not set(amods).issubset(downloaded):
+            continue
+        coenabled=[]
+        for pstr,audit in profile_order.items():
+            pids={str(e.get("id")) for e in audit.get("entries",[]) if e.get("id")}
+            if set(amods).issubset(pids):
+                coenabled.append(pstr)
+        active=bool(coenabled)
+        findings.append({
+            "severity":arow.get("severity","WARN") if active else "INFO",
+            "kind":"EXTERNAL_"+arow.get("kind","PATCH_ASSERTION") if active else "EXTERNAL_ASSERTION_NOT_COENABLED",
+            "key":arow.get("target",""),
+            "mods":amods,
+            "relationship":arow.get("relationship",""),
+            "coenabled_profiles":coenabled,
+            "evidence":arow.get("evidence",[])
+        })
+
     summary=collections.Counter(x["severity"] for x in findings)
     report={"schema":1,"generated_utc":now(),"source_commit":os.environ.get("GITHUB_SHA",""),"targets":ids,"downloaded":sorted(mods),"missing_downloads":missing,
             "mods":mods,"dependency_edges":dep_edges,"dependency_cycles":[list(x) for x in cycles],"profile_order":profile_order,"findings":findings,"summary":dict(summary)}
