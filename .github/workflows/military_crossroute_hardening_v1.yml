@@ -23,7 +23,28 @@ jobs:
           git show origin/hostile-ecology-2026-12-08:projects/hostile_ecology_2026-12-08/package_audit/reports/3790825866.json > /tmp/cross/hostile.json
       - name: Compare exact equipment consumption
         run: |
-          python scripts/military_crossroute_hardening.py             --fleet /tmp/cross/fleet.csv             --hostile /tmp/cross/hostile.json             --out projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/crossroute_v1             --catalog EA=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EA/ITEM_CATALOG.csv             --catalog DDA=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/DDA/ITEM_CATALOG.csv             --catalog EK_ARMORY=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EK_ARMORY/ITEM_CATALOG.csv             --catalog EK_GUNNERY=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EK_GUNNERY/ITEM_CATALOG.csv             --catalog TIDE=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/TIDEBREAKER/ITEM_CATALOG.csv             --catalog SSPARKY=projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1/SSPARKY_GUNNERY/ITEM_CATALOG.csv             --catalog ADVANCED_ARMOR=projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1/ADVANCED_ARMOR/ITEM_CATALOG.csv             --catalog FFE=projects/latest_unrestricted_cn_2026-12-07/military_industrial/supplement_static_v1/FFE/ITEM_CATALOG.csv
+          python scripts/military_crossroute_hardening.py \
+            --fleet /tmp/cross/fleet.csv \
+            --hostile /tmp/cross/hostile.json \
+            --out projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/crossroute_v1 \
+            --catalog EA=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EA/ITEM_CATALOG.csv \
+            --catalog DDA=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/DDA/ITEM_CATALOG.csv \
+            --catalog EK_ARMORY=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EK_ARMORY/ITEM_CATALOG.csv \
+            --catalog EK_GUNNERY=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EK_GUNNERY/ITEM_CATALOG.csv \
+            --catalog TIDE=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/TIDEBREAKER/ITEM_CATALOG.csv \
+            --catalog SSPARKY=projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1/SSPARKY_GUNNERY/ITEM_CATALOG.csv \
+            --catalog ADVANCED_ARMOR=projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1/ADVANCED_ARMOR/ITEM_CATALOG.csv \
+            --catalog FFE=projects/latest_unrestricted_cn_2026-12-07/military_industrial/supplement_static_v1/FFE/ITEM_CATALOG.csv \
+            --override EA=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EA/OVERRIDES.csv \
+            --override DDA=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/DDA/OVERRIDES.csv \
+            --override EK_ARMORY=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EK_ARMORY/OVERRIDES.csv \
+            --override EK_GUNNERY=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EK_GUNNERY/OVERRIDES.csv \
+            --override EK_UTILITIES=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EK_UTILITIES/OVERRIDES.csv \
+            --override EK_DOCKYARD=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EK_DOCKYARD/OVERRIDES.csv \
+            --override TIDE=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/TIDEBREAKER/OVERRIDES.csv \
+            --override SSPARKY=projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1/SSPARKY_GUNNERY/OVERRIDES.csv \
+            --override ADVANCED_ARMOR=projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1/ADVANCED_ARMOR/OVERRIDES.csv \
+            --override FFE=projects/latest_unrestricted_cn_2026-12-07/military_industrial/supplement_static_v1/FFE/OVERRIDES.csv
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
