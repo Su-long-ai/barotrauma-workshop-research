@@ -58,13 +58,21 @@ def scan_mod(moddir,wid):
             if ext==".lua":
                 for m in re.finditer(r'Hook\.Add\s*\(\s*["\']([^"\']+)["\']\s*,\s*["\']([^"\']+)["\']',txt,re.I):
                     hooks.append({"event":m.group(1),"id":m.group(2),"file":rel})
-                for m in re.finditer(r'(?:Keys?\.|Keybind|keybind|hotkey)[^\n]{0,80}',txt,re.I):
-                    hotkeys.append({"token":m.group(0)[:120],"file":rel})
+                for line_no,line in enumerate(txt.splitlines(),1):
+                    if not re.search(r"(keybind|hotkey|input|control|bind|shortcut)",line,re.I): continue
+                    for km in re.finditer(r"Keys?\.([A-Za-z0-9_]+)",line):
+                        key=km.group(1)
+                        if key.lower() in {"none","unknown"}: continue
+                        hotkeys.append({"key":key.upper(),"context":line.strip()[:180],"file":rel,"line":line_no})
             else:
                 for m in re.finditer(r'HarmonyPatch\s*\(\s*typeof\s*\(\s*([^\)]+)\s*\)\s*,\s*["\']([^"\']+)["\']',txt,re.I):
                     harmony.append({"target":m.group(1).strip()+"."+m.group(2),"file":rel})
+                for m in re.finditer(r'HarmonyPatch\s*\(\s*typeof\s*\(\s*([^\)]+)\s*\)\s*,\s*nameof\s*\(\s*[^\.\)]+\.([^\)]+)\)',txt,re.I):
+                    harmony.append({"target":m.group(1).strip()+"."+m.group(2).strip(),"file":rel})
                 for m in re.finditer(r'\[\s*HarmonyPatch\s*\(\s*["\']([^"\']+)["\']\s*,\s*["\']([^"\']+)["\']',txt,re.I):
                     harmony.append({"target":m.group(1)+"."+m.group(2),"file":rel})
+                for m in re.finditer(r'AccessTools\.Method\s*\(\s*typeof\s*\(\s*([^\)]+)\s*\)\s*,\s*(?:nameof\s*\([^\.\)]+\.([^\)]+)\)|["\']([^"\']+)["\'])',txt,re.I):
+                    harmony.append({"target":m.group(1).strip()+"."+(m.group(2) or m.group(3)).strip(),"file":rel})
                 for name in SUSPICIOUS_TYPES:
                     if re.search(r'\b(class|struct)\s+'+re.escape(name)+r'\b',txt):
                         shims.append({"type":name,"file":rel})
@@ -114,6 +122,37 @@ def main():
         owners=sorted(set(x["mod"] for x in rows))
         if len(owners)>1:
             findings.append({"severity":"WARN","kind":"HARMONY_SHARED_TARGET","key":key,"mods":owners,"evidence":rows[:12]})
+
+    keymap=collections.defaultdict(list)
+    for wid,m in mods.items():
+        for h in m["hotkey_tokens"]:
+            if h.get("key"): keymap[h["key"]].append({"mod":wid,**h})
+    for key,rows in keymap.items():
+        owners=sorted(set(x["mod"] for x in rows))
+        if len(owners)>1:
+            findings.append({"severity":"WARN","kind":"EXPLICIT_HOTKEY_COLLISION","key":key,"mods":owners,"evidence":rows[:16]})
+
+    high_risk_tags={
+        "eventset":"events","randomevent":"events","scriptedevent":"events",
+        "locationtype":"worldgen","locationtypechange":"worldgen","outpostgenerationparams":"worldgen",
+        "wreck":"worldgen","wreckai":"worldgen",
+        "mission":"missions","monstermission":"missions","salvagemission":"missions","outpostdestroymission":"missions",
+        "job":"jobs","jobvariant":"jobs"
+    }
+    system_owners=collections.defaultdict(lambda:collections.defaultdict(list))
+    for wid,m in mods.items():
+        for d in m["definitions"]:
+            cat=high_risk_tags.get(d["tag"])
+            if cat: system_owners[cat][wid].append(d)
+    for cat,owners_map in system_owners.items():
+        owners=sorted(k for k,v in owners_map.items() if v)
+        if len(owners)>1:
+            evidence=[]
+            for wid in owners:
+                evidence.append({"mod":wid,"definition_count":len(owners_map[wid]),
+                                 "override_count":sum(1 for x in owners_map[wid] if x["override"]),
+                                 "sample":[x["raw_identifier"] for x in owners_map[wid][:8]]})
+            findings.append({"severity":"WARN","kind":"SYSTEM_STACK_OVERLAP","key":cat,"mods":owners,"evidence":evidence})
     for key,rows in shims.items():
         owners=sorted(set(x["mod"] for x in rows))
         if len(rows)>1:
