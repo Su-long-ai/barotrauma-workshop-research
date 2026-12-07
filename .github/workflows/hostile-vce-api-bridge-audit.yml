@@ -37,7 +37,11 @@ jobs:
           dotnet tool install ilspycmd --tool-path /tmp/ilspy
           mkdir -p projects/hostile_ecology_2026-12-08/vce_api_bridge
           DLL="$(find /tmp/sv -type f -iname 'Barotrauma.dll' | head -n1)"
+          if [ -z "$DLL" ]; then
+            DLL="$(find /tmp/sv -type f -iname 'DedicatedServer.dll' | head -n1)"
+          fi
           test -n "$DLL"
+          echo "$DLL" | tee projects/hostile_ecology_2026-12-08/vce_api_bridge/TARGET_ASSEMBLY.txt
           /tmp/ilspy/ilspycmd -t Barotrauma.ItemPrefab "$DLL" > projects/hostile_ecology_2026-12-08/vce_api_bridge/ItemPrefab.cs || true
 
           VCE=/tmp/lib/steamapps/workshop/content/602960/3606054332/bin/Linux/Server/VanillaComponentsExpandedServer.dll
@@ -69,7 +73,8 @@ jobs:
           mkdir -p /tmp/refproj && mv /tmp/listrefs.csproj /tmp/refproj/refproj.csproj && mv /tmp/Program.cs /tmp/refproj/Program.cs
           dotnet run --project /tmp/refproj -- "$VCE" | tee projects/hostile_ecology_2026-12-08/vce_api_bridge/VCE_ITEMPREFAB_REFS.txt
 
-      - uses: actions/upload-artifact@v4
+      - if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: hostile-vce-api-bridge
           path: projects/hostile_ecology_2026-12-08/vce_api_bridge
