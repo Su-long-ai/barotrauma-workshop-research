@@ -28,8 +28,11 @@ jobs:
           import csv,json,pathlib
           root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete")
           with (root/"FLEET_DEFAULT_MAIN_V3.csv").open(encoding="utf-8-sig",newline="") as f:
-              rows=list(csv.DictReader(f))
-          assert rows and any(r["WorkshopId"]=="2852411866" and "关外" in r["SubName"] for r in rows)
+              all_rows=list(csv.DictReader(f))
+          baseline=[r for r in all_rows if r.get("FinalBucket")=="MAIN_BASELINE"]
+          rows=[r for r in all_rows if r.get("FinalBucket")=="MAIN"]
+          assert baseline and any(r["WorkshopId"]=="2852411866" and "关外" in r["SubName"] for r in baseline)
+          assert rows
           base=["2559634234","2764968387","2852411866"]
           required=[]
           for r in rows:
@@ -39,7 +42,8 @@ jobs:
           pathlib.Path("/tmp/root_targets.txt").write_text("\n".join(ids)+"\n")
           pathlib.Path("/tmp/pending.txt").write_text("\n".join(ids)+"\n")
           pathlib.Path("/tmp/main_rows.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
-          print("MAIN vessels",len(rows),"root/support packages",len(ids),"required extras",required)
+          pathlib.Path("/tmp/baseline_rows.json").write_text(json.dumps(baseline,ensure_ascii=False,indent=2),encoding="utf-8")
+          print("deployable MAIN vessels",len(rows),"baseline reference",len(baseline),"root/support packages",len(ids),"required extras",required)
           for r in rows: print(r["FleetRoleV2"],r["WorkshopId"],r["SubName"])
           PY
 
@@ -232,8 +236,14 @@ jobs:
               print(json.dumps(rec,ensure_ascii=False,indent=2))
               time.sleep(1)
           out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_main_v1");out.mkdir(parents=True,exist_ok=True)
+          baseline=json.loads(pathlib.Path("/tmp/baseline_rows.json").read_text(encoding="utf-8"))
           summary={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"tested_commit":os.environ.get("GITHUB_SHA",""),
-                   "active_workshop_ids":json.loads(pathlib.Path("/tmp/active_ids.json").read_text()),"results":results}
+                   "active_workshop_ids":json.loads(pathlib.Path("/tmp/active_ids.json").read_text()),"results":results,
+                   "baseline_reference":[{
+                       "workshop_id":r["WorkshopId"],"submarine":r["SubName"],
+                       "static_runtime_gate":r.get("StaticRuntimeGate",""),
+                       "localization_note":"reference baseline only; excluded from deployable Chinese-first runtime gate because fresh scan found residual English UI"
+                   } for r in baseline]}
           summary["pass"]=len(results)==len(rows) and all(x["pass"] for x in results)
           (out/"RESULT.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           with (out/"FLEET_RUNTIME_ACCEPTED_MAIN_V1.csv").open("w",encoding="utf-8-sig",newline="") as f:
