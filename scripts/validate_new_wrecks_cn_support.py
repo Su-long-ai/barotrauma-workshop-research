@@ -54,7 +54,8 @@ for sub,vals in expected_labels.items():
             missing_labels.append(sub+" :: "+v)
 
 # Guard against overly broad replacement.
-if 'item.Submarine' not in lua or 'sub.Info.Name' not in lua:
+scope_guard=('item.Submarine.Info.Name' in lua) or ('item.Submarine' in lua and 'sub.Info.Name' in lua)
+if not scope_guard:
     errors.append("runtime mapping is not scoped by submarine internal name")
 if 'Hook.Add("roundStart"' not in lua:
     errors.append("roundStart hook missing")
@@ -71,7 +72,7 @@ report={
 "expected_label_count":sum(len(v) for v in expected_labels.values()),
 "missing_descriptions":missing_desc,
 "missing_labels":missing_labels,
-"scope_guard":'item.Submarine' in lua and 'sub.Info.Name' in lua,
+"scope_guard":scope_guard,
 "round_start_hook":'Hook.Add("roundStart"' in lua,
 "item_created_hook":'Hook.Add("item.created"' in lua,
 "errors":errors,
