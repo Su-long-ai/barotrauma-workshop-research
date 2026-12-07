@@ -42,3 +42,13 @@ Workshop ID?3852311895
 
 ???????workshop_publish_staging/PUBLISH_RESULTS_PRIVATE_V11.json
 ?????workshop_publish_staging/PUBLISH_MANIFEST_PRIVATE.json
+
+## Addendum: settings translation package ? 2026-12-07
+
+- Added private Workshop item QYZ Mod Settings ???????, ID 3852323337.
+- Added it to the user-created V1.1 collection 3852311895; Steam readback confirms 18 children.
+- Added Steam Required Items: LuaCsForBarotrauma 2559634234 and Shadow Culling 3621263586.
+- The package provides 41 Simplified Chinese text keys for LuaCsForBarotrauma and Shadow Culling settings. BetterFabricatorUI already has native Simplified Chinese settings text.
+- Steam subscribed and downloaded the package to workshop/content; Barotrauma AppData cache import and visual test await restart.
+- Collection description update returned AccessDenied; existing description remains unchanged.
+- Evidence: client_acceptance/SETTINGS_TRANSLATION_ACCEPTANCE_V1.md and .json.

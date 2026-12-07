@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="Simplified Chinese" nowhitespace="false" translatedname="中文（简体）">
+  <!-- LuaCsForBarotrauma: settings menu -->
+  <LuaCsForBarotrauma.SettingsMenu.ModControlsButton>模组控制设置</LuaCsForBarotrauma.SettingsMenu.ModControlsButton>
+  <LuaCsForBarotrauma.SettingsMenu.ModGameplayButton>模组玩法设置</LuaCsForBarotrauma.SettingsMenu.ModGameplayButton>
+  <LuaCsForBarotrauma.SettingsMenu.ResetVisibleSettings>重置当前显示的设置</LuaCsForBarotrauma.SettingsMenu.ResetVisibleSettings>
+  <LuaCsForBarotrauma.SettingsMenu.ResetPrompt.Title>重置显示的设置</LuaCsForBarotrauma.SettingsMenu.ResetPrompt.Title>
+  <LuaCsForBarotrauma.SettingsMenu.ResetPrompt.Message>确定要重置当前显示的所有设置项吗？</LuaCsForBarotrauma.SettingsMenu.ResetPrompt.Message>
+  <LuaCsForBarotrauma.SettingsMenu.ResetPrompt.Yes>是</LuaCsForBarotrauma.SettingsMenu.ResetPrompt.Yes>
+  <LuaCsForBarotrauma.SettingsMenu.ResetPrompt.No>否</LuaCsForBarotrauma.SettingsMenu.ResetPrompt.No>
+
+  <LuaCsForBarotrauma.CsRunPolicy.DisplayName>允许 C# 模组运行</LuaCsForBarotrauma.CsRunPolicy.DisplayName>
+  <LuaCsForBarotrauma.CsRunPolicy.Tooltip>是否允许 C# 模组（DLL 文件和 C# 脚本）运行。</LuaCsForBarotrauma.CsRunPolicy.Tooltip>
+  <LuaCsForBarotrauma.CsRunPolicy.DisplayCategory>常规</LuaCsForBarotrauma.CsRunPolicy.DisplayCategory>
+
+  <LuaCsForBarotrauma.UseCaching.DisplayName>启用预缓存</LuaCsForBarotrauma.UseCaching.DisplayName>
+  <LuaCsForBarotrauma.UseCaching.Tooltip>是否预先加载模组文件以加快加载速度。只有在某些模组与此功能不兼容时才应关闭。</LuaCsForBarotrauma.UseCaching.Tooltip>
+  <LuaCsForBarotrauma.UseCaching.DisplayCategory>常规</LuaCsForBarotrauma.UseCaching.DisplayCategory>
+
+  <LuaCsForBarotrauma.HideUserNamesInLogs.DisplayName>在日志中隐藏本机账户名</LuaCsForBarotrauma.HideUserNamesInLogs.DisplayName>
+  <LuaCsForBarotrauma.HideUserNamesInLogs.Tooltip>启用后，日志文件路径中的本机账户名将替换为“USERNAME”。</LuaCsForBarotrauma.HideUserNamesInLogs.Tooltip>
+  <LuaCsForBarotrauma.HideUserNamesInLogs.DisplayCategory>常规</LuaCsForBarotrauma.HideUserNamesInLogs.DisplayCategory>
+
+  <LuaCsForBarotrauma.HideLuaCsFromServerList.DisplayName>在服务器列表中隐藏 LuaCs</LuaCsForBarotrauma.HideLuaCsFromServerList.DisplayName>
+  <LuaCsForBarotrauma.HideLuaCsFromServerList.Tooltip>默认情况下，你创建的服务器会将 LuaCs 列为必需模组，其他玩家加入时也必须启用它。启用此项后，LuaCs 将从服务器模组列表中隐藏，其他玩家无需安装 LuaCs 即可加入。</LuaCsForBarotrauma.HideLuaCsFromServerList.Tooltip>
+  <LuaCsForBarotrauma.HideLuaCsFromServerList.DisplayCategory>常规</LuaCsForBarotrauma.HideLuaCsFromServerList.DisplayCategory>
+
+  <LuaCsForBarotrauma.DisableLuaSandbox.DisplayName>禁用 Lua 沙箱（危险）</LuaCsForBarotrauma.DisableLuaSandbox.DisplayName>
+  <LuaCsForBarotrauma.DisableLuaSandbox.Tooltip>危险：启用后，所有 Lua 模组都可以不受限制地访问任意游戏或 .NET 类型，包括文件系统和网络。只有在完全信任你运行的所有 Lua 模组（包括所加入服务器使用的模组）时才应启用。</LuaCsForBarotrauma.DisableLuaSandbox.Tooltip>
+  <LuaCsForBarotrauma.DisableLuaSandbox.DisplayCategory>危险</LuaCsForBarotrauma.DisableLuaSandbox.DisplayCategory>
+
+  <!-- Shadow Culling: settings -->
+  <shadowculling.cullingenabled.displayname>启用阴影剔除</shadowculling.cullingenabled.displayname>
+  <shadowculling.cullingenabled.tooltip>启用后，被阴影完全遮挡的游戏实体（例如物品、结构和角色）将不再渲染，可在复杂场景中显著提升性能。（仅在启用视线遮挡 LOS 时生效。）</shadowculling.cullingenabled.tooltip>
+  <shadowculling.cullinginterval.displayname>阴影剔除间隔</shadowculling.cullinginterval.displayname>
+  <shadowculling.cullinginterval.tooltip>数值越大，性能越好，但可能因实体未能及时剔除而出现“闪烁”。建议设为 0.05 秒。</shadowculling.cullinginterval.tooltip>
+  <shadowculling.debugloggingenabled.displayname>启用调试日志</shadowculling.debugloggingenabled.displayname>
+  <shadowculling.debugloggingenabled.tooltip>是否启用调试日志？</shadowculling.debugloggingenabled.tooltip>
+  <shadowculling.debugdrawingenabled.displayname>启用调试绘制</shadowculling.debugdrawingenabled.displayname>
+  <shadowculling.debugdrawingenabled.tooltip>所有阴影剔除调试可视化功能的总开关。关闭后，将不显示任何单独的调试绘制选项。</shadowculling.debugdrawingenabled.tooltip>
+  <shadowculling.debugdrawinghull.displayname>绘制剔除边界</shadowculling.debugdrawinghull.displayname>
+  <shadowculling.debugdrawinghull.tooltip>显示用于检测阴影遮挡物的区域边界。</shadowculling.debugdrawinghull.tooltip>
+  <shadowculling.debugdrawingshadow.displayname>绘制投影物体</shadowculling.debugdrawingshadow.displayname>
+  <shadowculling.debugdrawingshadow.tooltip>显示参与遮挡计算的投影几何（光源方向线）。</shadowculling.debugdrawingshadow.tooltip>
+  <shadowculling.debugdrawingshadowlength.displayname>绘制阴影长度限制</shadowculling.debugdrawingshadowlength.displayname>
+  <shadowculling.debugdrawingitem.displayname>绘制物品边界框</shadowculling.debugdrawingitem.displayname>
+  <shadowculling.debugdrawingitem.tooltip>显示物品的边界框及其剔除状态（可见/已剔除）。亮色表示正常渲染，暗淡表示已被阴影剔除。</shadowculling.debugdrawingitem.tooltip>
+  <shadowculling.debugdrawingstructure.displayname>绘制结构边界框</shadowculling.debugdrawingstructure.displayname>
+  <shadowculling.debugdrawingstructure.tooltip>显示结构的边界框及其剔除状态（可见/已剔除）。亮色表示正常渲染，暗淡表示已被阴影剔除。</shadowculling.debugdrawingstructure.tooltip>
+  <shadowculling.debugdrawingcharacter.displayname>绘制角色边界框</shadowculling.debugdrawingcharacter.displayname>
+  <shadowculling.debugdrawingcharacter.tooltip>显示角色（NPC、怪物）的边界框及其剔除状态（可见/已剔除）。亮色表示正常渲染，暗淡表示已被阴影剔除。</shadowculling.debugdrawingcharacter.tooltip>
+</infotexts>

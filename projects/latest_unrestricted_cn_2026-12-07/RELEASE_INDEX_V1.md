@@ -116,3 +116,7 @@ The private first-release collection is now created and verified: [QYZ Barotraum
 Use user-created QYZ Barotrauma ?????? V1.1, Workshop ID 3852311895, Private, 17/17 child items verified. Old API-created collection 3852298337 is superseded but retained. The collection was created through Steam web with Items that work together selected; user should refresh the page to visually confirm the Subscribe All button. Details: WORKSHOP_PUBLISH_STATUS_V1.md.
 
 - Subscribe All button: **visually confirmed by user**; collection type acceptance complete.
+
+## Mod settings Chinese coverage addendum ? 2026-12-07
+
+The owner-created V1.1 collection now has **18 children**. Added QYZ Mod Settings ??????? (3852323337), which covers LuaCsForBarotrauma and Shadow Culling settings. BetterFabricatorUI already includes Simplified Chinese settings text. The new item is private, subscribed and downloaded; visual verification waits for Barotrauma restart. Steamworks collection-description edit returned AccessDenied, so the previous description still needs a web-side wording update.

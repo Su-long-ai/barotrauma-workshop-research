@@ -289,3 +289,14 @@ See `WORKSHOP_PUBLISH_STATUS_V1.md` and `workshop_publish_staging/PUBLISH_RESULT
 - A staged config was built from the previously validated NEUTRAL V4 profile, replacing only the two local QYZ delta paths with their published Workshop package IDs. It validates with exactly 17 package entries and all paths present.
 - Live config_player.xml was left untouched because Barotrauma.exe is running. Current live regular package list is only Home & Harbor; V1.1 activation remains pending normal game exit.
 - Evidence: client_acceptance/SUBSCRIPTION_ACCEPTANCE_V1_1.md and .json; staged local config at D:\steam\steamapps\common\Barotrauma\_QYZ_Backup\NEUTRAL_V1_1_STAGED\config_player.xml.
+
+## Mod settings Chinese translation addon ? 18:02 +08:00
+
+- Audited installed mod settings text: LuaCsForBarotrauma and Shadow Culling only ship English settings text; BetterFabricatorUI already ships Simplified Chinese.
+- Built QYZ_ModSettings_CN_Delta_1.0 with 41 Simplified Chinese text keys, 2 explicit dependencies, and no DLL/config/runtime logic changes.
+- Published private Workshop item 3852323337; added Steam Required Items 2559634234 and 3621263586.
+- Added item to user-created collection 3852311895; Steam Query.Collections readback confirms 18 children.
+- Subscribed and downloaded to Steam workshop content. AppData Installed cache import and visual UI acceptance await game restart.
+- Local test copy and 18-package staged config are ready; live config was not modified by this task.
+- Collection description edit after adding item returned AccessDenied; prior description remains unchanged.
+- Evidence: client_acceptance/SETTINGS_TRANSLATION_ACCEPTANCE_V1.md / .json.
