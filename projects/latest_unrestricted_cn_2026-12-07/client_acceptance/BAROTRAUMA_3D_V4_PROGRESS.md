@@ -209,3 +209,25 @@ Conclusion:
 - pure load-order mitigation is exhausted.
 
 Next experiment is minimal-loss isolation: remove only the five packages empirically proven to fail under the 3D reference pollution, while preserving the rest of the rich route and 3D itself.
+
+## Pollution mitigation A/B-2 verdict — 13:57 +08:00
+
+Moving Barotrauma 3D root + Chinese patch after LuaCs does **not** solve the reference pollution.
+
+Observed full client path:
+- startup completed, but much slower than the normal ordering;
+- accepted save became playable;
+- F8 still entered true first-person 3D;
+- Barotrauma3D renderer initialized successfully.
+
+Latest log `DebugConsoleLog_Client_12072026_1357.txt` still reproduced the same material errors at LuaCs running-state compilation:
+- Enhanced Loading compilation failure;
+- item-details compilation failure;
+- Movable and Sellable Wrecks compilation failure;
+- Performance & Anti-Rubberband compilation failure;
+- T.S.M compilation failure;
+- repeated CS0433 against Barotrauma3D.Workshop and MonoMod.Utils.
+
+Conclusion: **A/B-2 FAIL**. Package ordering cannot isolate the duplicate type because the Barotrauma3D plugin assembly is already loaded before LuaCs compiles InternalsAwareAssembly packages.
+
+Next: preserve the full 17-item route by testing a reproducible Mono.Cecil repair that retargets Barotrauma3D's assembly-level IgnoresAccessChecksToAttribute to the public MonoMod.Utils implementation and removes the duplicate embedded type.

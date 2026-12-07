@@ -103,3 +103,9 @@ Next policy:
 - remove only the five empirically conflicting runtime-C# packages for A/B-3;
 - retain all non-conflicting high-value content;
 - only pursue binary/source repair if the isolated route is insufficient in value.
+
+## A/B-2 result — 13:57 +08:00
+
+Placing the Barotrauma 3D root/patch after LuaCs also fails. The client can eventually reach the accepted save and render first-person 3D, but `DebugConsoleLog_Client_12072026_1357.txt` still shows the same CS0433 reference pollution when LuaCs compiles the five InternalsAwareAssembly packages. Therefore package order is not a sufficient isolation mechanism.
+
+A reproducible Mono.Cecil repair is now the preferred high-value mitigation before dropping those five packages. Static prototype result: the local Barotrauma3D duplicate type can be removed while retargeting its sole assembly-level attribute to the public MonoMod.Utils 25.0.11 implementation.
