@@ -26,14 +26,14 @@ jobs:
         run: |
           git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
           python scripts/global_compat_gate.py --out /tmp/candidate-static
-          for v in HOSTILE_PIRATES ADAPTIVE_EUROPA NEW_WRECKS MODSETTINGS_CN; do
+          for v in HOSTILE_PIRATES ADAPTIVE_EUROPA NEW_WRECKS; do
             test -f "global_compat/generated/EXPERIMENTAL__${v}.xml"
           done
       - name: Build union and install server plus Workshop packages
         run: |
           python - <<'PY'
           import pathlib,xml.etree.ElementTree as ET
-          variants=["HOSTILE_PIRATES","ADAPTIVE_EUROPA","NEW_WRECKS","MODSETTINGS_CN"]
+          variants=["HOSTILE_PIRATES","ADAPTIVE_EUROPA","NEW_WRECKS"]
           ids=[]
           for v in variants:
               p=pathlib.Path("global_compat/generated")/("EXPERIMENTAL__"+v+".xml")
@@ -119,7 +119,7 @@ jobs:
           python - <<'PY'
           import datetime,hashlib,json,os,pathlib,pexpect,re,shutil,signal,time,xml.etree.ElementTree as ET
           root=pathlib.Path(".");base=root/"projects/latest_unrestricted_cn_2026-12-07";sv=pathlib.Path("/tmp/sv")
-          variants=["HOSTILE_PIRATES","ADAPTIVE_EUROPA","NEW_WRECKS","MODSETTINGS_CN"]
+          variants=["HOSTILE_PIRATES","ADAPTIVE_EUROPA","NEW_WRECKS"]
           localmap={}
           for sr in (base/"local_support",root/"global_compat/generated_support"):
               if not sr.exists():continue
