@@ -1,0 +1,1785 @@
+{
+  "label": "no_more_rubberbanding",
+  "roots": [
+    "D:\\a\\_temp\\workshop\\steamapps\\workshop\\content\\602960\\3818688419",
+    "D:\\a\\_temp\\decompiled\\no_more_rubberbanding"
+  ],
+  "file_count": 80,
+  "dll_count": 6,
+  "contentpackages": [
+    {
+      "path": "3818688419/filelist.xml",
+      "name": "NoMoreRubberbanding",
+      "modversion": "0.3.2",
+      "gameversion": "1.15.33.2",
+      "steamworkshopid": "3818688419",
+      "corepackage": "False"
+    }
+  ],
+  "metadata_files": [],
+  "summary": {
+    "mapentity_updateall": 0,
+    "item_update": 0,
+    "start_round": 0,
+    "end_round": 0,
+    "client_write_ingame": 0,
+    "server_peer_update": 0,
+    "harmony": 54,
+    "return_false": 44,
+    "parallel": 0,
+    "network": 173,
+    "lifecycle": 12
+  },
+  "target_hits": {
+    "3818688419/Linux\\Client\\NoMoreRubberbandingClient.deps.json": {
+      "harmony": [
+        {
+          "line": 12,
+          "text": "\"HarmonyX\": \"2.16.0\","
+        },
+        {
+          "line": 19,
+          "text": "\"HarmonyX/2.16.0\": {"
+        },
+        {
+          "line": 24,
+          "text": "\"lib/netstandard2.0/0Harmony.dll\": {"
+        },
+        {
+          "line": 131,
+          "text": "\"HarmonyX/2.16.0\": {"
+        },
+        {
+          "line": 135,
+          "text": "\"path\": \"harmonyx/2.16.0\","
+        },
+        {
+          "line": 136,
+          "text": "\"hashPath\": \"harmonyx.2.16.0.nupkg.sha512\""
+        }
+      ]
+    },
+    "3818688419/Linux\\Server\\NoMoreRubberbandingServer.deps.json": {
+      "harmony": [
+        {
+          "line": 12,
+          "text": "\"HarmonyX\": \"2.16.0\","
+        },
+        {
+          "line": 19,
+          "text": "\"HarmonyX/2.16.0\": {"
+        },
+        {
+          "line": 24,
+          "text": "\"lib/netstandard2.0/0Harmony.dll\": {"
+        },
+        {
+          "line": 131,
+          "text": "\"HarmonyX/2.16.0\": {"
+        },
+        {
+          "line": 135,
+          "text": "\"path\": \"harmonyx/2.16.0\","
+        },
+        {
+          "line": 136,
+          "text": "\"hashPath\": \"harmonyx.2.16.0.nupkg.sha512\""
+        }
+      ]
+    },
+    "3818688419/Mac\\Client\\NoMoreRubberbandingClient.deps.json": {
+      "harmony": [
+        {
+          "line": 12,
+          "text": "\"HarmonyX\": \"2.16.0\","
+        },
+        {
+          "line": 19,
+          "text": "\"HarmonyX/2.16.0\": {"
+        },
+        {
+          "line": 24,
+          "text": "\"lib/netstandard2.0/0Harmony.dll\": {"
+        },
+        {
+          "line": 131,
+          "text": "\"HarmonyX/2.16.0\": {"
+        },
+        {
+          "line": 135,
+          "text": "\"path\": \"harmonyx/2.16.0\","
+        },
+        {
+          "line": 136,
+          "text": "\"hashPath\": \"harmonyx.2.16.0.nupkg.sha512\""
+        }
+      ]
+    },
+    "3818688419/Mac\\Server\\NoMoreRubberbandingServer.deps.json": {
+      "harmony": [
+        {
+          "line": 12,
+          "text": "\"HarmonyX\": \"2.16.0\","
+        },
+        {
+          "line": 19,
+          "text": "\"HarmonyX/2.16.0\": {"
+        },
+        {
+          "line": 24,
+          "text": "\"lib/netstandard2.0/0Harmony.dll\": {"
+        },
+        {
+          "line": 131,
+          "text": "\"HarmonyX/2.16.0\": {"
+        },
+        {
+          "line": 135,
+          "text": "\"path\": \"harmonyx/2.16.0\","
+        },
+        {
+          "line": 136,
+          "text": "\"hashPath\": \"harmonyx.2.16.0.nupkg.sha512\""
+        }
+      ]
+    },
+    "3818688419/Windows\\Client\\NoMoreRubberbandingClient.deps.json": {
+      "harmony": [
+        {
+          "line": 12,
+          "text": "\"HarmonyX\": \"2.16.0\","
+        },
+        {
+          "line": 19,
+          "text": "\"HarmonyX/2.16.0\": {"
+        },
+        {
+          "line": 24,
+          "text": "\"lib/netstandard2.0/0Harmony.dll\": {"
+        },
+        {
+          "line": 131,
+          "text": "\"HarmonyX/2.16.0\": {"
+        },
+        {
+          "line": 135,
+          "text": "\"path\": \"harmonyx/2.16.0\","
+        },
+        {
+          "line": 136,
+          "text": "\"hashPath\": \"harmonyx.2.16.0.nupkg.sha512\""
+        }
+      ]
+    },
+    "3818688419/Windows\\Server\\NoMoreRubberbandingServer.deps.json": {
+      "harmony": [
+        {
+          "line": 12,
+          "text": "\"HarmonyX\": \"2.16.0\","
+        },
+        {
+          "line": 19,
+          "text": "\"HarmonyX/2.16.0\": {"
+        },
+        {
+          "line": 24,
+          "text": "\"lib/netstandard2.0/0Harmony.dll\": {"
+        },
+        {
+          "line": 131,
+          "text": "\"HarmonyX/2.16.0\": {"
+        },
+        {
+          "line": 135,
+          "text": "\"path\": \"harmonyx/2.16.0\","
+        },
+        {
+          "line": 136,
+          "text": "\"hashPath\": \"harmonyx.2.16.0.nupkg.sha512\""
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\ActionMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(335)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(336)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(337)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(338)]"
+        },
+        {
+          "line": 19,
+          "text": "[NetworkSerialize(339)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\ActorControlMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(320)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(321)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(322)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\ControlAckMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(276)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(277)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(278)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(279)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\ControlMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(292)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(293)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(294)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(295)]"
+        },
+        {
+          "line": 19,
+          "text": "[NetworkSerialize(296)]"
+        },
+        {
+          "line": 22,
+          "text": "[NetworkSerialize(297)]"
+        },
+        {
+          "line": 25,
+          "text": "[NetworkSerialize(298)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\ControlRequestMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(269)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(270)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(271)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\HeartbeatMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(303)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(304)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(305)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(306)]"
+        },
+        {
+          "line": 19,
+          "text": "[NetworkSerialize(307)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\HelloMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(263)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(264)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\InputIntentMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(226)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(227)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(228)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(229)]"
+        },
+        {
+          "line": 19,
+          "text": "[NetworkSerialize(230)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\IntentInbox.cs": {
+      "return_false": [
+        {
+          "line": 31,
+          "text": "return false;"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\IntentMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(344)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(345)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(346)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(347)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\InteractionMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(327)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(328)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(329)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(330)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\InteractionStateMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(242)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(243)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(244)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(245)]"
+        },
+        {
+          "line": 19,
+          "text": "[NetworkSerialize(246)]"
+        },
+        {
+          "line": 22,
+          "text": "[NetworkSerialize(247)]"
+        },
+        {
+          "line": 25,
+          "text": "[NetworkSerialize(248)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\LimbPose.cs": {
+      "return_false": [
+        {
+          "line": 20,
+          "text": "return false;"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\LimbPoseMessage.cs": {
+      "network": [
+        {
+          "line": 9,
+          "text": "[NetworkSerialize(163)]"
+        },
+        {
+          "line": 12,
+          "text": "[NetworkSerialize(164, MinValueFloat = -32f, MaxValueFloat = 32f, NumberOfBits = 16)]"
+        },
+        {
+          "line": 15,
+          "text": "[NetworkSerialize(166, MinValueFloat = -32f, MaxValueFloat = 32f, NumberOfBits = 16)]"
+        },
+        {
+          "line": 18,
+          "text": "[NetworkSerialize(168, MinValueFloat = -64f, MaxValueFloat = 64f, NumberOfBits = 12)]"
+        },
+        {
+          "line": 21,
+          "text": "[NetworkSerialize(170, MinValueFloat = -64f, MaxValueFloat = 64f, NumberOfBits = 12)]"
+        },
+        {
+          "line": 24,
+          "text": "[NetworkSerialize(172, MinValueFloat = -(float)Math.PI, MaxValueFloat = (float)Math.PI, NumberOfBits = 16)]"
+        },
+        {
+          "line": 27,
+          "text": "[NetworkSerialize(174, MinValueFloat = -64f, MaxValueFloat = 64f, NumberOfBits = 12)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\MovementInbox.cs": {
+      "return_false": [
+        {
+          "line": 25,
+          "text": "return false;"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\MovementPolicy.cs": {
+      "return_false": [
+        {
+          "line": 64,
+          "text": "return false;"
+        },
+        {
+          "line": 73,
+          "text": "return false;"
+        },
+        {
+          "line": 82,
+          "text": "return false;"
+        },
+        {
+          "line": 106,
+          "text": "return false;"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\MovementSample.cs": {
+      "return_false": [
+        {
+          "line": 31,
+          "text": "return false;"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\MovementSampleMessage.cs": {
+      "network": [
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(191)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(192)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(193)]"
+        },
+        {
+          "line": 19,
+          "text": "[NetworkSerialize(194)]"
+        },
+        {
+          "line": 22,
+          "text": "[NetworkSerialize(195)]"
+        },
+        {
+          "line": 25,
+          "text": "[NetworkSerialize(196)]"
+        },
+        {
+          "line": 28,
+          "text": "[NetworkSerialize(197)]"
+        },
+        {
+          "line": 31,
+          "text": "[NetworkSerialize(198)]"
+        },
+        {
+          "line": 34,
+          "text": "[NetworkSerialize(199)]"
+        },
+        {
+          "line": 37,
+          "text": "[NetworkSerialize(200)]"
+        },
+        {
+          "line": 40,
+          "text": "[NetworkSerialize(201)]"
+        },
+        {
+          "line": 43,
+          "text": "[NetworkSerialize(202)]"
+        },
+        {
+          "line": 46,
+          "text": "[NetworkSerialize(203)]"
+        },
+        {
+          "line": 49,
+          "text": "[NetworkSerialize(204)]"
+        },
+        {
+          "line": 52,
+          "text": "[NetworkSerialize(205)]"
+        },
+        {
+          "line": 55,
+          "text": "[NetworkSerialize(206, ArrayMaxSize = 64)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\ObserverPoseBuffer.cs": {
+      "return_false": [
+        {
+          "line": 45,
+          "text": "return false;"
+        },
+        {
+          "line": 109,
+          "text": "return false;"
+        },
+        {
+          "line": 116,
+          "text": "return false;"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\Plugin.cs": {
+      "harmony": [
+        {
+          "line": 13,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 82,
+          "text": "public static readonly IHarmonyProvider HarmonyProvider = PluginServiceProvider.GetService<IHarmonyProvider>();"
+        },
+        {
+          "line": 88,
+          "text": "private Harmony? _harmony;"
+        },
+        {
+          "line": 750,
+          "text": "_harmony = HarmonyProvider.GetHarmony();"
+        },
+        {
+          "line": 805,
+          "text": "Harmony? harmony = _harmony;"
+        },
+        {
+          "line": 806,
+          "text": "if (harmony != null)"
+        },
+        {
+          "line": 808,
+          "text": "harmony.UnpatchSelf();"
+        },
+        {
+          "line": 824,
+          "text": "_harmony.Patch((MethodBase)methodInfo, (prefix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), prefix, (Type[])null), (postfix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), postfix, (Type[])null), (HarmonyMethod)null, (finalizer == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), finalizer, (Type[])null), (HarmonyMethod)null);"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 245,
+          "text": "return false;"
+        },
+        {
+          "line": 414,
+          "text": "return false;"
+        },
+        {
+          "line": 514,
+          "text": "return false;"
+        },
+        {
+          "line": 574,
+          "text": "return false;"
+        },
+        {
+          "line": 697,
+          "text": "return false;"
+        },
+        {
+          "line": 859,
+          "text": "return false;"
+        },
+        {
+          "line": 861,
+          "text": "return false;"
+        },
+        {
+          "line": 895,
+          "text": "return false;"
+        },
+        {
+          "line": 904,
+          "text": "return false;"
+        },
+        {
+          "line": 913,
+          "text": "return false;"
+        },
+        {
+          "line": 999,
+          "text": "return false;"
+        },
+        {
+          "line": 1036,
+          "text": "return false;"
+        }
+      ],
+      "network": [
+        {
+          "line": 84,
+          "text": "public static readonly IGameNetwork Network = PluginServiceProvider.GetService<IGameNetwork>();"
+        },
+        {
+          "line": 125,
+          "text": "Network.RegisterHandler<MovementHeader, ControlMessage>(MovementHeader.Control, (ClientNetworkHandlerDelegate<ControlMessage>)((ControlMessage msg) =>"
+        },
+        {
+          "line": 132,
+          "text": "Network.RegisterHandler<MovementHeader, HeartbeatMessage>(MovementHeader.Heartbeat, (ClientNetworkHandlerDelegate<HeartbeatMessage>)((HeartbeatMessage msg) =>"
+        },
+        {
+          "line": 139,
+          "text": "Network.RegisterHandler<MovementHeader, PoseMessage>(MovementHeader.Pose, (ClientNetworkHandlerDelegate<PoseMessage>)((PoseMessage msg) =>"
+        },
+        {
+          "line": 146,
+          "text": "Network.RegisterHandler<MovementHeader, ActorControlMessage>(MovementHeader.ActorControl, (ClientNetworkHandlerDelegate<ActorControlMessage>)((ActorControlMessage msg) =>"
+        },
+        {
+          "line": 153,
+          "text": "Network.RegisterHandler<MovementHeader, InteractionMessage>(MovementHeader.Interaction, (ClientNetworkHandlerDelegate<InteractionMessage>)((InteractionMessage msg) =>"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 753,
+          "text": "Hooks.RegisterHook<PluginRoundStartedDelegate>((PluginRoundStartedDelegate)OnRoundStart);"
+        },
+        {
+          "line": 754,
+          "text": "Hooks.RegisterHook<PluginRoundEndedDelegate>((PluginRoundEndedDelegate)OnRoundEnd);"
+        },
+        {
+          "line": 759,
+          "text": "Dispose();"
+        },
+        {
+          "line": 768,
+          "text": "private void OnRoundStart(GameSession gameSession)"
+        },
+        {
+          "line": 773,
+          "text": "private void OnRoundEnd(GameSession gameSession)"
+        },
+        {
+          "line": 800,
+          "text": "public void Dispose()"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\PoseMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(312)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(313)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(314)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(315)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\SnapshotMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(284)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(285)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(286)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(287)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbandingClient.csproj": {
+      "harmony": [
+        {
+          "line": 18,
+          "text": "<Reference Include=\"0Harmony\" />"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\ActionMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(335)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(336)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(337)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(338)]"
+        },
+        {
+          "line": 19,
+          "text": "[NetworkSerialize(339)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\ActorControlMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(320)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(321)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(322)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\ControlAckMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(276)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(277)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(278)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(279)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\ControlMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(292)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(293)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(294)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(295)]"
+        },
+        {
+          "line": 19,
+          "text": "[NetworkSerialize(296)]"
+        },
+        {
+          "line": 22,
+          "text": "[NetworkSerialize(297)]"
+        },
+        {
+          "line": 25,
+          "text": "[NetworkSerialize(298)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\ControlRequestMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(269)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(270)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(271)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\HeartbeatMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(303)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(304)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(305)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(306)]"
+        },
+        {
+          "line": 19,
+          "text": "[NetworkSerialize(307)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\HelloMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(263)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(264)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\InputIntentMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(226)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(227)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(228)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(229)]"
+        },
+        {
+          "line": 19,
+          "text": "[NetworkSerialize(230)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\IntentInbox.cs": {
+      "return_false": [
+        {
+          "line": 31,
+          "text": "return false;"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\IntentMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(344)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(345)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(346)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(347)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\InteractionMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(327)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(328)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(329)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(330)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\InteractionStateMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(242)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(243)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(244)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(245)]"
+        },
+        {
+          "line": 19,
+          "text": "[NetworkSerialize(246)]"
+        },
+        {
+          "line": 22,
+          "text": "[NetworkSerialize(247)]"
+        },
+        {
+          "line": 25,
+          "text": "[NetworkSerialize(248)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\LimbPose.cs": {
+      "return_false": [
+        {
+          "line": 20,
+          "text": "return false;"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\LimbPoseMessage.cs": {
+      "network": [
+        {
+          "line": 9,
+          "text": "[NetworkSerialize(163)]"
+        },
+        {
+          "line": 12,
+          "text": "[NetworkSerialize(164, MinValueFloat = -32f, MaxValueFloat = 32f, NumberOfBits = 16)]"
+        },
+        {
+          "line": 15,
+          "text": "[NetworkSerialize(166, MinValueFloat = -32f, MaxValueFloat = 32f, NumberOfBits = 16)]"
+        },
+        {
+          "line": 18,
+          "text": "[NetworkSerialize(168, MinValueFloat = -64f, MaxValueFloat = 64f, NumberOfBits = 12)]"
+        },
+        {
+          "line": 21,
+          "text": "[NetworkSerialize(170, MinValueFloat = -64f, MaxValueFloat = 64f, NumberOfBits = 12)]"
+        },
+        {
+          "line": 24,
+          "text": "[NetworkSerialize(172, MinValueFloat = -(float)Math.PI, MaxValueFloat = (float)Math.PI, NumberOfBits = 16)]"
+        },
+        {
+          "line": 27,
+          "text": "[NetworkSerialize(174, MinValueFloat = -64f, MaxValueFloat = 64f, NumberOfBits = 12)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\MovementInbox.cs": {
+      "return_false": [
+        {
+          "line": 25,
+          "text": "return false;"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\MovementPolicy.cs": {
+      "return_false": [
+        {
+          "line": 64,
+          "text": "return false;"
+        },
+        {
+          "line": 73,
+          "text": "return false;"
+        },
+        {
+          "line": 82,
+          "text": "return false;"
+        },
+        {
+          "line": 106,
+          "text": "return false;"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\MovementSample.cs": {
+      "return_false": [
+        {
+          "line": 31,
+          "text": "return false;"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\MovementSampleMessage.cs": {
+      "network": [
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(191)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(192)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(193)]"
+        },
+        {
+          "line": 19,
+          "text": "[NetworkSerialize(194)]"
+        },
+        {
+          "line": 22,
+          "text": "[NetworkSerialize(195)]"
+        },
+        {
+          "line": 25,
+          "text": "[NetworkSerialize(196)]"
+        },
+        {
+          "line": 28,
+          "text": "[NetworkSerialize(197)]"
+        },
+        {
+          "line": 31,
+          "text": "[NetworkSerialize(198)]"
+        },
+        {
+          "line": 34,
+          "text": "[NetworkSerialize(199)]"
+        },
+        {
+          "line": 37,
+          "text": "[NetworkSerialize(200)]"
+        },
+        {
+          "line": 40,
+          "text": "[NetworkSerialize(201)]"
+        },
+        {
+          "line": 43,
+          "text": "[NetworkSerialize(202)]"
+        },
+        {
+          "line": 46,
+          "text": "[NetworkSerialize(203)]"
+        },
+        {
+          "line": 49,
+          "text": "[NetworkSerialize(204)]"
+        },
+        {
+          "line": 52,
+          "text": "[NetworkSerialize(205)]"
+        },
+        {
+          "line": 55,
+          "text": "[NetworkSerialize(206, ArrayMaxSize = 64)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\Plugin.cs": {
+      "harmony": [
+        {
+          "line": 13,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 89,
+          "text": "public static readonly IHarmonyProvider HarmonyProvider = PluginServiceProvider.GetService<IHarmonyProvider>();"
+        },
+        {
+          "line": 95,
+          "text": "private Harmony? _harmony;"
+        },
+        {
+          "line": 928,
+          "text": "_harmony = HarmonyProvider.GetHarmony();"
+        },
+        {
+          "line": 993,
+          "text": "Harmony? harmony = _harmony;"
+        },
+        {
+          "line": 994,
+          "text": "if (harmony != null)"
+        },
+        {
+          "line": 996,
+          "text": "harmony.UnpatchSelf();"
+        },
+        {
+          "line": 1012,
+          "text": "_harmony.Patch((MethodBase)methodInfo, (prefix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), prefix, (Type[])null), (postfix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), postfix, (Type[])null), (HarmonyMethod)null, (finalizer == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), finalizer, (Type[])null), (HarmonyMethod)null);"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 219,
+          "text": "return false;"
+        },
+        {
+          "line": 421,
+          "text": "return false;"
+        },
+        {
+          "line": 479,
+          "text": "return false;"
+        },
+        {
+          "line": 622,
+          "text": "return false;"
+        },
+        {
+          "line": 683,
+          "text": "return false;"
+        },
+        {
+          "line": 709,
+          "text": "return false;"
+        },
+        {
+          "line": 1047,
+          "text": "return false;"
+        },
+        {
+          "line": 1049,
+          "text": "return false;"
+        },
+        {
+          "line": 1083,
+          "text": "return false;"
+        },
+        {
+          "line": 1092,
+          "text": "return false;"
+        },
+        {
+          "line": 1101,
+          "text": "return false;"
+        },
+        {
+          "line": 1187,
+          "text": "return false;"
+        },
+        {
+          "line": 1224,
+          "text": "return false;"
+        }
+      ],
+      "network": [
+        {
+          "line": 91,
+          "text": "public static readonly IGameNetwork Network = PluginServiceProvider.GetService<IGameNetwork>();"
+        },
+        {
+          "line": 133,
+          "text": "Network.RegisterHandler<MovementHeader, HelloMessage>(MovementHeader.Hello, (ServerNetworkHandlerDelegate<HelloMessage>)((HelloMessage msg, Client c) =>"
+        },
+        {
+          "line": 140,
+          "text": "Network.RegisterHandler<MovementHeader, ControlRequestMessage>(MovementHeader.ControlRequest, (ServerNetworkHandlerDelegate<ControlRequestMessage>)((ControlRequestMessage msg, Client c) =>"
+        },
+        {
+          "line": 147,
+          "text": "Network.RegisterHandler<MovementHeader, ControlAckMessage>(MovementHeader.ControlAck, (ServerNetworkHandlerDelegate<ControlAckMessage>)((ControlAckMessage msg, Client c) =>"
+        },
+        {
+          "line": 154,
+          "text": "Network.RegisterHandler<MovementHeader, SnapshotMessage>(MovementHeader.Snapshot, (ServerNetworkHandlerDelegate<SnapshotMessage>)((SnapshotMessage msg, Client c) =>"
+        },
+        {
+          "line": 161,
+          "text": "Network.RegisterHandler<MovementHeader, IntentMessage>(MovementHeader.Intent, (ServerNetworkHandlerDelegate<IntentMessage>)((IntentMessage msg, Client c) =>"
+        },
+        {
+          "line": 168,
+          "text": "Network.RegisterHandler<MovementHeader, ActionMessage>(MovementHeader.Action, (ServerNetworkHandlerDelegate<ActionMessage>)((ActionMessage msg, Client c) =>"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 931,
+          "text": "Hooks.RegisterHook<PluginRoundStartedDelegate>((PluginRoundStartedDelegate)OnRoundStart);"
+        },
+        {
+          "line": 932,
+          "text": "Hooks.RegisterHook<PluginRoundEndedDelegate>((PluginRoundEndedDelegate)OnRoundEnd);"
+        },
+        {
+          "line": 937,
+          "text": "Dispose();"
+        },
+        {
+          "line": 946,
+          "text": "private void OnRoundStart(GameSession gameSession)"
+        },
+        {
+          "line": 951,
+          "text": "private void OnRoundEnd(GameSession gameSession)"
+        },
+        {
+          "line": 988,
+          "text": "public void Dispose()"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\PoseMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(312)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(313)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(314)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(315)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\SnapshotMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(284)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(285)]"
+        },
+        {
+          "line": 13,
+          "text": "[NetworkSerialize(286)]"
+        },
+        {
+          "line": 16,
+          "text": "[NetworkSerialize(287)]"
+        }
+      ]
+    },
+    "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbandingServer.csproj": {
+      "harmony": [
+        {
+          "line": 18,
+          "text": "<Reference Include=\"0Harmony\" />"
+        }
+      ]
+    }
+  },
+  "inventory": [
+    {
+      "path": "3818688419/filelist.xml",
+      "size": 334,
+      "sha256": "690518cd844c5c675d76d500f51114fd70181a67debc1c05b75b35b5c9fe205d"
+    },
+    {
+      "path": "3818688419/Linux\\Client\\NoMoreRubberbandingClient.deps.json",
+      "size": 6265,
+      "sha256": "f3e0fb01c22b554e1b0ee3c1b8bd226ad9d15b675cea66fe0d94af9c6f0f1786"
+    },
+    {
+      "path": "3818688419/Linux\\Client\\NoMoreRubberbandingClient.dll",
+      "size": 50176,
+      "sha256": "1f43d0f22649238ec82677fd9031f8e1fd3606e645aeba8b7e07306a773780b3"
+    },
+    {
+      "path": "3818688419/Linux\\Client\\NoMoreRubberbandingClient.pdb",
+      "size": 22264,
+      "sha256": "ab5717791540818b7a15c83fea307e67ca7477730dc46f99932e7bc890b25797"
+    },
+    {
+      "path": "3818688419/Linux\\Server\\NoMoreRubberbandingServer.deps.json",
+      "size": 6265,
+      "sha256": "d5dbc0dba101ba9c92bace4fce8fe34201d885a87a66fae496e4883c9e826402"
+    },
+    {
+      "path": "3818688419/Linux\\Server\\NoMoreRubberbandingServer.dll",
+      "size": 54272,
+      "sha256": "e5dd1cf8eeab4d64edd92ea5bf0f4a90daaec0a109cac96887eaf43a3ea37f80"
+    },
+    {
+      "path": "3818688419/Linux\\Server\\NoMoreRubberbandingServer.pdb",
+      "size": 23244,
+      "sha256": "40f586499a919e1c910eeed7eb6f0cb3394f62e4253878845977f6ac2d9bd259"
+    },
+    {
+      "path": "3818688419/Mac\\Client\\NoMoreRubberbandingClient.deps.json",
+      "size": 6261,
+      "sha256": "8f019d4eb8f717ace88f059f23856e98db766e81563710635dcab1ae3141ef99"
+    },
+    {
+      "path": "3818688419/Mac\\Client\\NoMoreRubberbandingClient.dll",
+      "size": 50176,
+      "sha256": "8cddeb1639d24f69822f9c62e9a7caab60effa88a0ce34d9ed0433afbabcf292"
+    },
+    {
+      "path": "3818688419/Mac\\Client\\NoMoreRubberbandingClient.pdb",
+      "size": 22260,
+      "sha256": "6bbacdd3b8e54ffa8074ccb8f88a74f02aced8f2dec843c4e637ff664b76f7b3"
+    },
+    {
+      "path": "3818688419/Mac\\Server\\NoMoreRubberbandingServer.deps.json",
+      "size": 6261,
+      "sha256": "e8a3f4456c02a16a7ff1e5dcbe9968d126e915125e26b64d4bc23bbb2860677c"
+    },
+    {
+      "path": "3818688419/Mac\\Server\\NoMoreRubberbandingServer.dll",
+      "size": 54272,
+      "sha256": "87ebe46b0b77fc7566ac721f8536a3a49d746c31b50315d1e633f3d67712757d"
+    },
+    {
+      "path": "3818688419/Mac\\Server\\NoMoreRubberbandingServer.pdb",
+      "size": 23236,
+      "sha256": "19ed8f42f04e447c3f24156e3aba5e6c3ed7aaca295e2bf714f6ebf3e7183baa"
+    },
+    {
+      "path": "3818688419/PluginInfo.xml",
+      "size": 859,
+      "sha256": "5425f103deab7bc092e1065c0dd3b904bb149eb27091bee83211de34ec1b5d77"
+    },
+    {
+      "path": "3818688419/Windows\\Client\\NoMoreRubberbandingClient.deps.json",
+      "size": 6261,
+      "sha256": "d6a2fb8dbc3ef64e00b584b04cb6e3864648f51fb1cd6940c6eeac6b63cd1793"
+    },
+    {
+      "path": "3818688419/Windows\\Client\\NoMoreRubberbandingClient.dll",
+      "size": 50176,
+      "sha256": "e34e7708c8f88b57a80cfa15bc1e8c7e154cb9b662ea1b77aae06d94a6271e87"
+    },
+    {
+      "path": "3818688419/Windows\\Client\\NoMoreRubberbandingClient.pdb",
+      "size": 22272,
+      "sha256": "77ce264119528dc9bf6bd3ba279dd0287fb046b8c906d06b5ecf8480e20f84f9"
+    },
+    {
+      "path": "3818688419/Windows\\Server\\NoMoreRubberbandingServer.deps.json",
+      "size": 6261,
+      "sha256": "43242a7b560aea141fcafbe794d77252f4e3840c9bac30b68b4a38f2e56fcd87"
+    },
+    {
+      "path": "3818688419/Windows\\Server\\NoMoreRubberbandingServer.dll",
+      "size": 54272,
+      "sha256": "65779f8a9944126798387c9fb5935a99d04c2d20b4647a4c144d56199d5b9bb6"
+    },
+    {
+      "path": "3818688419/Windows\\Server\\NoMoreRubberbandingServer.pdb",
+      "size": 23248,
+      "sha256": "26a626d407cc539b9d37d4fa8ddead57c6ae38824616f5583ca248446eb5605c"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\ActionMessage.cs",
+      "size": 393,
+      "sha256": "2cb60346deb1d91f3bdbfe45d668c7d468057541955a23b9870abe2e81562756"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\ActionResult.cs",
+      "size": 104,
+      "sha256": "cda8719dd5f611eb90bc08887ece2c2a49c64ad4f27c280bc9d8b3cdd9a93fef"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\ActorControlMessage.cs",
+      "size": 283,
+      "sha256": "5e8279a9659ee3dfe38bc6946d9d1f3e9dab67b6cd7ecf9a66d8efb50af19c7a"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\AuthorityMode.cs",
+      "size": 95,
+      "sha256": "15ad8edec29ea4aeb623d194bff24c3e3ad35ed669a512896c11a9fe1ccd6f7a"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\ControlAckMessage.cs",
+      "size": 325,
+      "sha256": "dad542470ec85db71c083fba1af11b11793fa37a09c81e62f34793f7150ec11f"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\ControlMessage.cs",
+      "size": 490,
+      "sha256": "ca5ebdd40f6f698b66e7d5dd54b1fc5ee6dea78de4b65d2a5ae2ea29fe0b530b"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\ControlRequestMessage.cs",
+      "size": 280,
+      "sha256": "b3b01afa0aa0bb93f1aa4a958e66cbc70f39839d323b5b57095917444d6f50b7"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\HeartbeatMessage.cs",
+      "size": 375,
+      "sha256": "e846c0a6c9864439c3ff0001aa61b4f347de629fcfb7c38a50d7fd65d54c9aee"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\HelloMessage.cs",
+      "size": 221,
+      "sha256": "a58a387232fe956e5b0b08cb06c707e69d96538e5dcb3cc4427a914827c92ee9"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\InputIntent.cs",
+      "size": 154,
+      "sha256": "fe8c289c9809443b720046ad90ea576053eb7b4af8900ce08381619022b56461"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\InputIntentMessage.cs",
+      "size": 753,
+      "sha256": "04429aa3641798627ffd03da1ae50e8cb6fb9b28a42006acbb888961ab1d8075"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\IntentInbox.cs",
+      "size": 3027,
+      "sha256": "d76ec7c800a0241e1651d07a2b4dc4e16268cdccbc972674c531b115fb96a68c"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\IntentMessage.cs",
+      "size": 341,
+      "sha256": "fda40ac85ea8570e0f7446c68c280f0251a0d1100effa1a98bb76c571d6d3c35"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\InteractionMessage.cs",
+      "size": 350,
+      "sha256": "2607777511657e56b697e3fee442f46258dc9675a59da79323d2ecf2b1975baf"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\InteractionState.cs",
+      "size": 225,
+      "sha256": "ea6ac703598bf066f901b29947d9a01b92e8413055ec793c16f84ea2ce1664b1"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\InteractionStateMessage.cs",
+      "size": 1112,
+      "sha256": "29416069e6cb1a257596df6883a8a84860c6d7605c1f78c3aaf72e70eec114b5"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\LimbPose.cs",
+      "size": 911,
+      "sha256": "c64dc215e177480feee4f920e90df2aae937003cb9851f27f92fd7ce89f74518"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\LimbPoseMessage.cs",
+      "size": 1938,
+      "sha256": "6f634373069776e3646d2b8ca9265b1134605f7b13f4f16a7c1353b02060e45b"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\MovementHeader.cs",
+      "size": 212,
+      "sha256": "1a3d31daf6cb2257a9091dcfb68f63900b5da7bdbd1587e49dbbcadb08244442"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\MovementInbox.cs",
+      "size": 610,
+      "sha256": "47551dd55d8ab834bfd9e8aa78746d980eecce31ed8fb41bb5943ca5c294b4be"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\MovementPolicy.cs",
+      "size": 2665,
+      "sha256": "4d8bd670d00f04df6f47eb16fc7000953e6b5ed22574b9be550819d2d0422b5d"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\MovementSample.cs",
+      "size": 1729,
+      "sha256": "0c0e00556456338aa20a04a894b0df6e816a8517292ae834bfcdfaaac6c6256c"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\MovementSampleMessage.cs",
+      "size": 3085,
+      "sha256": "725a877d6e2a92a3f3651470af5d0ff5fa24541502b6372abb7fad48e3654277"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\ObserverPoseBuffer.cs",
+      "size": 5498,
+      "sha256": "3a6e7d2b566079d81040c4ef026c7fd638e2198505a7f8e1319e25a1be535fc4"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\Plugin.cs",
+      "size": 38188,
+      "sha256": "c32cb47876d4b9a9e14952a16f6c76cb3607bfca54cb45c9eed810e76e2486a4"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\PoseMessage.cs",
+      "size": 337,
+      "sha256": "683ade87407985dda996d513d5decc52d1fa495eaf10516c7d8a748ff8ee69df"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\SnapshotMessage.cs",
+      "size": 341,
+      "sha256": "70d62761a3eec3abcff68d38f84c7ec2b27d8a214f9d88d7700c01c98726b6b5"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\TakeoverReason.cs",
+      "size": 160,
+      "sha256": "d3504ce9de3c049384e105949b6cba3767607238a17003efb110ffd7ecc0b5b8"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbandingClient.csproj",
+      "size": 801,
+      "sha256": "0dbcbb73527631ca0a04db55046283bf40d3b069ba8105935810c0ab8f5d5150"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingClient\\Properties\\AssemblyInfo.cs",
+      "size": 822,
+      "sha256": "598cbea14ff454218783ab27a64b38d69896369ed1468ce02dd4fbd96c2ba3cb"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\ActionMessage.cs",
+      "size": 393,
+      "sha256": "2cb60346deb1d91f3bdbfe45d668c7d468057541955a23b9870abe2e81562756"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\ActionResult.cs",
+      "size": 104,
+      "sha256": "cda8719dd5f611eb90bc08887ece2c2a49c64ad4f27c280bc9d8b3cdd9a93fef"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\ActorControlMessage.cs",
+      "size": 283,
+      "sha256": "5e8279a9659ee3dfe38bc6946d9d1f3e9dab67b6cd7ecf9a66d8efb50af19c7a"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\AuthorityMode.cs",
+      "size": 95,
+      "sha256": "15ad8edec29ea4aeb623d194bff24c3e3ad35ed669a512896c11a9fe1ccd6f7a"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\ControlAckMessage.cs",
+      "size": 325,
+      "sha256": "dad542470ec85db71c083fba1af11b11793fa37a09c81e62f34793f7150ec11f"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\ControlMessage.cs",
+      "size": 490,
+      "sha256": "ca5ebdd40f6f698b66e7d5dd54b1fc5ee6dea78de4b65d2a5ae2ea29fe0b530b"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\ControlRequestMessage.cs",
+      "size": 280,
+      "sha256": "b3b01afa0aa0bb93f1aa4a958e66cbc70f39839d323b5b57095917444d6f50b7"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\HeartbeatMessage.cs",
+      "size": 375,
+      "sha256": "e846c0a6c9864439c3ff0001aa61b4f347de629fcfb7c38a50d7fd65d54c9aee"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\HelloMessage.cs",
+      "size": 221,
+      "sha256": "a58a387232fe956e5b0b08cb06c707e69d96538e5dcb3cc4427a914827c92ee9"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\InputIntent.cs",
+      "size": 154,
+      "sha256": "fe8c289c9809443b720046ad90ea576053eb7b4af8900ce08381619022b56461"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\InputIntentMessage.cs",
+      "size": 753,
+      "sha256": "04429aa3641798627ffd03da1ae50e8cb6fb9b28a42006acbb888961ab1d8075"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\IntentInbox.cs",
+      "size": 3027,
+      "sha256": "d76ec7c800a0241e1651d07a2b4dc4e16268cdccbc972674c531b115fb96a68c"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\IntentMessage.cs",
+      "size": 341,
+      "sha256": "fda40ac85ea8570e0f7446c68c280f0251a0d1100effa1a98bb76c571d6d3c35"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\InteractionMessage.cs",
+      "size": 350,
+      "sha256": "2607777511657e56b697e3fee442f46258dc9675a59da79323d2ecf2b1975baf"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\InteractionState.cs",
+      "size": 225,
+      "sha256": "ea6ac703598bf066f901b29947d9a01b92e8413055ec793c16f84ea2ce1664b1"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\InteractionStateMessage.cs",
+      "size": 1112,
+      "sha256": "29416069e6cb1a257596df6883a8a84860c6d7605c1f78c3aaf72e70eec114b5"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\LimbPose.cs",
+      "size": 911,
+      "sha256": "c64dc215e177480feee4f920e90df2aae937003cb9851f27f92fd7ce89f74518"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\LimbPoseMessage.cs",
+      "size": 1938,
+      "sha256": "6f634373069776e3646d2b8ca9265b1134605f7b13f4f16a7c1353b02060e45b"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\MovementHeader.cs",
+      "size": 212,
+      "sha256": "1a3d31daf6cb2257a9091dcfb68f63900b5da7bdbd1587e49dbbcadb08244442"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\MovementInbox.cs",
+      "size": 610,
+      "sha256": "47551dd55d8ab834bfd9e8aa78746d980eecce31ed8fb41bb5943ca5c294b4be"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\MovementPolicy.cs",
+      "size": 2665,
+      "sha256": "4d8bd670d00f04df6f47eb16fc7000953e6b5ed22574b9be550819d2d0422b5d"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\MovementSample.cs",
+      "size": 1729,
+      "sha256": "0c0e00556456338aa20a04a894b0df6e816a8517292ae834bfcdfaaac6c6256c"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\MovementSampleMessage.cs",
+      "size": 3085,
+      "sha256": "725a877d6e2a92a3f3651470af5d0ff5fa24541502b6372abb7fad48e3654277"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\Plugin.cs",
+      "size": 44895,
+      "sha256": "47482feb6721d908c1b3c41146b413222343f851af244f6ab7756d72c5a1aacd"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\PoseMessage.cs",
+      "size": 337,
+      "sha256": "683ade87407985dda996d513d5decc52d1fa495eaf10516c7d8a748ff8ee69df"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\PoseRelayCadence.cs",
+      "size": 603,
+      "sha256": "d838d8a172ab321e58978d7864b90998502ab8fa29686c6b1aa1ee58122c647f"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\SnapshotMessage.cs",
+      "size": 341,
+      "sha256": "70d62761a3eec3abcff68d38f84c7ec2b27d8a214f9d88d7700c01c98726b6b5"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbanding\\TakeoverReason.cs",
+      "size": 160,
+      "sha256": "d3504ce9de3c049384e105949b6cba3767607238a17003efb110ffd7ecc0b5b8"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\NoMoreRubberbandingServer.csproj",
+      "size": 806,
+      "sha256": "78a9c1edd935a239dfa251e1ab42b0930f748ad32a5e44db98dff00586848168"
+    },
+    {
+      "path": "no_more_rubberbanding/NoMoreRubberbandingServer\\Properties\\AssemblyInfo.cs",
+      "size": 822,
+      "sha256": "7e96ceaa9d5ce99241b46faf560b693e0dcb82ac63857f6856e0bc07a3e0fb35"
+    }
+  ]
+}

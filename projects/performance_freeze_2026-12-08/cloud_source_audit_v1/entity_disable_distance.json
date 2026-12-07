@@ -1,0 +1,302 @@
+{
+  "label": "entity_disable_distance",
+  "roots": [
+    "D:\\a\\_temp\\workshop\\steamapps\\workshop\\content\\602960\\3617551399",
+    "D:\\a\\_temp\\decompiled\\entity_disable_distance"
+  ],
+  "file_count": 19,
+  "dll_count": 3,
+  "contentpackages": [
+    {
+      "path": "3617551399/filelist.xml",
+      "name": "EntityDisableDistance",
+      "modversion": "1.92.3",
+      "gameversion": "1.15.33.2",
+      "steamworkshopid": "3617551399",
+      "corepackage": "False"
+    }
+  ],
+  "metadata_files": [],
+  "summary": {
+    "mapentity_updateall": 0,
+    "item_update": 1,
+    "start_round": 1,
+    "end_round": 1,
+    "client_write_ingame": 0,
+    "server_peer_update": 0,
+    "harmony": 11,
+    "return_false": 17,
+    "parallel": 0,
+    "network": 0,
+    "lifecycle": 2
+  },
+  "target_hits": {
+    "entity_disable_distance/EntityDisableDistanceServer\\EntityDisableDistance\\Plugin.cs": {
+      "harmony": [
+        {
+          "line": 14,
+          "text": "private static readonly IHarmonyProvider HarmonyProvider = PluginServiceProvider.GetService<IHarmonyProvider>();"
+        },
+        {
+          "line": 21,
+          "text": "HarmonyPatches.PatchResult patchResult = HarmonyPatches.Init(HarmonyProvider.GetHarmony());"
+        },
+        {
+          "line": 45,
+          "text": "int value = HarmonyPatches.RestoreDisableDistances();"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 40,
+          "text": "public void Dispose()"
+        },
+        {
+          "line": 46,
+          "text": "Log.NewMessage($\"unloaded (server), restored DisableDistance of {value} species.\", (Nullable)Color.Orange);"
+        }
+      ]
+    },
+    "entity_disable_distance/EntityDisableDistanceServer\\EntityDisableDistance.Extensions\\CharacterExtensions.cs": {
+      "return_false": [
+        {
+          "line": 15,
+          "text": "return false;"
+        },
+        {
+          "line": 25,
+          "text": "return false;"
+        }
+      ]
+    },
+    "entity_disable_distance/EntityDisableDistanceServer\\EntityDisableDistance.Managers\\CreatureLimitManager.cs": {
+      "return_false": [
+        {
+          "line": 53,
+          "text": "return false;"
+        },
+        {
+          "line": 76,
+          "text": "return false;"
+        }
+      ]
+    },
+    "entity_disable_distance/EntityDisableDistanceServer\\EntityDisableDistance.Managers\\ItemOptimizationManager.cs": {
+      "return_false": [
+        {
+          "line": 115,
+          "text": "return false;"
+        },
+        {
+          "line": 153,
+          "text": "return false;"
+        },
+        {
+          "line": 160,
+          "text": "return false;"
+        },
+        {
+          "line": 169,
+          "text": "return false;"
+        },
+        {
+          "line": 182,
+          "text": "return false;"
+        }
+      ]
+    },
+    "entity_disable_distance/EntityDisableDistanceServer\\EntityDisableDistance.Managers\\OptimizationManager.cs": {
+      "return_false": [
+        {
+          "line": 343,
+          "text": "return false;"
+        },
+        {
+          "line": 353,
+          "text": "return false;"
+        },
+        {
+          "line": 362,
+          "text": "return false;"
+        },
+        {
+          "line": 522,
+          "text": "return false;"
+        }
+      ]
+    },
+    "entity_disable_distance/EntityDisableDistanceServer\\EntityDisableDistance.Patches\\HarmonyPatches.cs": {
+      "item_update": [
+        {
+          "line": 55,
+          "text": "TryPatch(\"Item.Update\", () => typeof(Item).GetMethod(\"Update\", BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, new Type[2]"
+        }
+      ],
+      "start_round": [
+        {
+          "line": 73,
+          "text": "TryPatch(\"GameSession.StartRound(\" + target.GetParameters().FirstOrDefault()?.ParameterType.Name + \")\", () => target, null, \"GameSession_StartRound_Postfix\");"
+        }
+      ],
+      "end_round": [
+        {
+          "line": 66,
+          "text": "TryPatch(\"GameSession.EndRound\", () => typeof(GameSession).GetMethod(\"EndRound\", BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic), \"GameSession_EndRound_Prefix\");"
+        }
+      ],
+      "harmony": [
+        {
+          "line": 8,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 13,
+          "text": "public static class HarmonyPatches"
+        },
+        {
+          "line": 30,
+          "text": "private static Harmony harmony;"
+        },
+        {
+          "line": 36,
+          "text": "public static PatchResult Init(Harmony harmonyInstance)"
+        },
+        {
+          "line": 38,
+          "text": "harmony = harmonyInstance;"
+        },
+        {
+          "line": 93,
+          "text": "result.Patched = harmony.GetPatchedMethods().Count();"
+        },
+        {
+          "line": 140,
+          "text": "harmony.Patch(methodBase, (prefix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(HarmonyPatches), prefix, (Type[])null), (postfix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(HarmonyPatches), postfix, (Type[])null), (HarmonyMethod)null, (finalizer == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(HarmonyPatches), finalizer, (Type[])null), (HarmonyMethod)null);"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 175,
+          "text": "return false;"
+        },
+        {
+          "line": 188,
+          "text": "return false;"
+        },
+        {
+          "line": 220,
+          "text": "return false;"
+        },
+        {
+          "line": 240,
+          "text": "return false;"
+        }
+      ]
+    },
+    "entity_disable_distance/EntityDisableDistanceServer\\EntityDisableDistanceServer.csproj": {
+      "harmony": [
+        {
+          "line": 18,
+          "text": "<Reference Include=\"0Harmony\" />"
+        }
+      ]
+    }
+  },
+  "inventory": [
+    {
+      "path": "3617551399/bin\\Linux\\Server\\EntityDisableDistanceServer.dll",
+      "size": 41984,
+      "sha256": "b75ddd72102ead12691c84dc3563f2d0d96f4c7b23199e53950a0ed4237586ea"
+    },
+    {
+      "path": "3617551399/bin\\Linux\\Server\\EntityDisableDistanceServer.pdb",
+      "size": 23432,
+      "sha256": "06d9ed030e54afc7fbddbcf193e677cee8bd67801ca56e629a27d010a4b5fb3c"
+    },
+    {
+      "path": "3617551399/bin\\Mac\\Server\\EntityDisableDistanceServer.dll",
+      "size": 41984,
+      "sha256": "e39849938eee7fdb4601e60a9fd2e7a9b6cfb345b590fb44e5b11f93996a2cd7"
+    },
+    {
+      "path": "3617551399/bin\\Mac\\Server\\EntityDisableDistanceServer.pdb",
+      "size": 23428,
+      "sha256": "f0f89f327b2276998d93c628ec6bf0bdb87cb95dac12de3515a12d169bbc6104"
+    },
+    {
+      "path": "3617551399/bin\\Windows\\Server\\EntityDisableDistanceServer.dll",
+      "size": 41984,
+      "sha256": "3798a2d5d54e50fb6672b4da1da6db9484ca1794636d6085eb2216884b6c36f8"
+    },
+    {
+      "path": "3617551399/bin\\Windows\\Server\\EntityDisableDistanceServer.pdb",
+      "size": 23432,
+      "sha256": "beb335b59e07b8f6b3d0454262f11bc9eec4ce60a86ff0e94ade6e524b1c4d4b"
+    },
+    {
+      "path": "3617551399/filelist.xml",
+      "size": 337,
+      "sha256": "baeb72e8de3b53c90078a57c3ba40d13268f2a41f623ee6c1345e4a715ea7b29"
+    },
+    {
+      "path": "3617551399/PluginInfo.xml",
+      "size": 556,
+      "sha256": "a300691acd0a549ee7638838e84df5b7f6350626be2f43d816e6337969bdd277"
+    },
+    {
+      "path": "entity_disable_distance/EntityDisableDistanceServer\\EntityDisableDistance\\Configuration.cs",
+      "size": 1302,
+      "sha256": "7c513631f5f10f74229f63118b1b9fa145267d545dd26c7ebf4679e88c33059c"
+    },
+    {
+      "path": "entity_disable_distance/EntityDisableDistanceServer\\EntityDisableDistance\\Plugin.cs",
+      "size": 1712,
+      "sha256": "2e0e404d77dcc0088098a14221e44861d1701bc5526c220a77ef6d27b5132634"
+    },
+    {
+      "path": "entity_disable_distance/EntityDisableDistanceServer\\EntityDisableDistance\\SinglePrefixConsole.cs",
+      "size": 1727,
+      "sha256": "f6518bd7f5b9fff9674aedbff65652d84df9e39edee4d0f099ea1476b7a0afa3"
+    },
+    {
+      "path": "entity_disable_distance/EntityDisableDistanceServer\\EntityDisableDistance.Commands\\ConsoleCommands.cs",
+      "size": 12698,
+      "sha256": "2fcd1511bd1427fd4946189b88b7827c5085ece6e175d5f9ac1d1ef88351a8da"
+    },
+    {
+      "path": "entity_disable_distance/EntityDisableDistanceServer\\EntityDisableDistance.Extensions\\CharacterExtensions.cs",
+      "size": 550,
+      "sha256": "436081acb17d5cf75b0dd129aa0390adbe0ed576d50dc83289639de2f8f54b4d"
+    },
+    {
+      "path": "entity_disable_distance/EntityDisableDistanceServer\\EntityDisableDistance.Managers\\CreatureLimitManager.cs",
+      "size": 4549,
+      "sha256": "d97d86513e5dc9be9f50903b3af83663c2b7fd3d41387e4c39faef78ab03cc73"
+    },
+    {
+      "path": "entity_disable_distance/EntityDisableDistanceServer\\EntityDisableDistance.Managers\\ItemOptimizationManager.cs",
+      "size": 4170,
+      "sha256": "ab8ee3ac42eb06fa2f390e2b07b7b30390aeaafe54d4210d6f0af52ad55c1b1a"
+    },
+    {
+      "path": "entity_disable_distance/EntityDisableDistanceServer\\EntityDisableDistance.Managers\\OptimizationManager.cs",
+      "size": 22516,
+      "sha256": "1d6c7a776c8f694261e37b3608f6bd95aa735947a47b2af429ea3b8b41ee615b"
+    },
+    {
+      "path": "entity_disable_distance/EntityDisableDistanceServer\\EntityDisableDistance.Patches\\HarmonyPatches.cs",
+      "size": 13835,
+      "sha256": "28034709d320750bb8c383fa1ffe3f3e44ec609ef8805ba965005843a71805b2"
+    },
+    {
+      "path": "entity_disable_distance/EntityDisableDistanceServer\\EntityDisableDistanceServer.csproj",
+      "size": 717,
+      "sha256": "79ff5850f53560ac16b351836b1038bf66e628ad368c0e64189bc6b3cdcb56a0"
+    },
+    {
+      "path": "entity_disable_distance/EntityDisableDistanceServer\\Properties\\AssemblyInfo.cs",
+      "size": 794,
+      "sha256": "6dd1c8ce8fa9e414edbe92ad57a63a421e75be4fad21d916e44b88c142131274"
+    }
+  ]
+}

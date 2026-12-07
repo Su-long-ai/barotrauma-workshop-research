@@ -1,0 +1,4190 @@
+{
+  "label": "io_storage",
+  "roots": [
+    "D:\\a\\_temp\\workshop\\steamapps\\workshop\\content\\602960\\3646358075",
+    "D:\\a\\_temp\\decompiled\\io_storage"
+  ],
+  "file_count": 169,
+  "dll_count": 9,
+  "contentpackages": [
+    {
+      "path": "3646358075/filelist.xml",
+      "name": "IO Storage",
+      "modversion": "2.1.2",
+      "gameversion": "1.15.34.1",
+      "steamworkshopid": "3646358075",
+      "corepackage": "False"
+    }
+  ],
+  "metadata_files": [],
+  "summary": {
+    "mapentity_updateall": 0,
+    "item_update": 0,
+    "start_round": 0,
+    "end_round": 0,
+    "client_write_ingame": 0,
+    "server_peer_update": 0,
+    "harmony": 119,
+    "return_false": 580,
+    "parallel": 0,
+    "network": 19,
+    "lifecycle": 14
+  },
+  "target_hits": {
+    "io_storage/IOStorageClient\\IOStorage.Client\\IOStorageClientPatches.cs": {
+      "harmony": [
+        {
+          "line": 11,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 25,
+          "text": "[HarmonyPatch(typeof(DebugConsole), \"IsCommandPermitted\", new Type[]"
+        },
+        {
+          "line": 64,
+          "text": "[HarmonyPatch(typeof(Inventory), \"DrawSlot\")]"
+        },
+        {
+          "line": 65,
+          "text": "[HarmonyPatch(typeof(Inventory), \"DrawSlot\")]"
+        },
+        {
+          "line": 66,
+          "text": "[HarmonyPatch(typeof(Inventory), \"DrawSlot\")]"
+        },
+        {
+          "line": 702,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 703,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 895,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 1144,
+          "text": "[HarmonyPatch(typeof(Inventory), \"RemoveItem\", new Type[] { typeof(Item) })]"
+        },
+        {
+          "line": 1170,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 1428,
+          "text": "[HarmonyPatch(typeof(MiniMap), \"SearchItems\")]"
+        },
+        {
+          "line": 1620,
+          "text": "[HarmonyPatch(typeof(MiniMap), \"UpdateSearchTooltip\")]"
+        },
+        {
+          "line": 1741,
+          "text": "[HarmonyPatch(typeof(ItemContainer), \"MergeStacks\")]"
+        },
+        {
+          "line": 1790,
+          "text": "[HarmonyPatch(typeof(CharacterInventory), \"QuickUseItem\")]"
+        },
+        {
+          "line": 1799,
+          "text": "[HarmonyTranspiler]"
+        },
+        {
+          "line": 2282,
+          "text": "[HarmonyPatch(typeof(ItemContainer), \"SortItems\")]"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 48,
+          "text": "return false;"
+        },
+        {
+          "line": 138,
+          "text": "return false;"
+        },
+        {
+          "line": 152,
+          "text": "return false;"
+        },
+        {
+          "line": 221,
+          "text": "return false;"
+        },
+        {
+          "line": 226,
+          "text": "return false;"
+        },
+        {
+          "line": 235,
+          "text": "return false;"
+        },
+        {
+          "line": 244,
+          "text": "return false;"
+        },
+        {
+          "line": 375,
+          "text": "return false;"
+        },
+        {
+          "line": 382,
+          "text": "return false;"
+        },
+        {
+          "line": 815,
+          "text": "return false;"
+        },
+        {
+          "line": 823,
+          "text": "return false;"
+        },
+        {
+          "line": 828,
+          "text": "return false;"
+        },
+        {
+          "line": 928,
+          "text": "return false;"
+        },
+        {
+          "line": 932,
+          "text": "return false;"
+        },
+        {
+          "line": 937,
+          "text": "return false;"
+        },
+        {
+          "line": 951,
+          "text": "return false;"
+        },
+        {
+          "line": 955,
+          "text": "return false;"
+        },
+        {
+          "line": 960,
+          "text": "return false;"
+        },
+        {
+          "line": 989,
+          "text": "return false;"
+        },
+        {
+          "line": 998,
+          "text": "return false;"
+        },
+        {
+          "line": 1002,
+          "text": "return false;"
+        },
+        {
+          "line": 1008,
+          "text": "return false;"
+        },
+        {
+          "line": 1137,
+          "text": "return false;"
+        },
+        {
+          "line": 1140,
+          "text": "return false;"
+        },
+        {
+          "line": 1252,
+          "text": "return false;"
+        },
+        {
+          "line": 1272,
+          "text": "return false;"
+        },
+        {
+          "line": 1346,
+          "text": "return false;"
+        },
+        {
+          "line": 1360,
+          "text": "return false;"
+        },
+        {
+          "line": 1551,
+          "text": "return false;"
+        },
+        {
+          "line": 1573,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared\\IOStorageMod.cs": {
+      "harmony": [
+        {
+          "line": 16,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 72,
+          "text": "[HarmonyPatch(typeof(Deconstructor), \"ProcessItem\")]"
+        },
+        {
+          "line": 73,
+          "text": "[HarmonyPriority(200)]"
+        },
+        {
+          "line": 286,
+          "text": "[HarmonyPatch(typeof(Deconstructor), \"PutItemsToLinkedContainer\")]"
+        },
+        {
+          "line": 287,
+          "text": "[HarmonyPriority(600)]"
+        },
+        {
+          "line": 484,
+          "text": "[HarmonyPatch]"
+        },
+        {
+          "line": 4487,
+          "text": "[HarmonyPatch]"
+        },
+        {
+          "line": 5025,
+          "text": "[HarmonyPatch(typeof(Fabricator), \"Fabricate\")]"
+        },
+        {
+          "line": 5057,
+          "text": "[HarmonyPatch(typeof(Fabricator), \"CancelFabricating\")]"
+        },
+        {
+          "line": 5138,
+          "text": "[HarmonyPatch]"
+        },
+        {
+          "line": 6319,
+          "text": "[HarmonyPatch(typeof(ItemPrefab), \"GetMaxStackSize\")]"
+        },
+        {
+          "line": 6335,
+          "text": "[HarmonyPatch(typeof(ItemContainer), \"GetMaxStackSize\")]"
+        },
+        {
+          "line": 6352,
+          "text": "[HarmonyPatch(typeof(Item), \"Drop\")]"
+        },
+        {
+          "line": 6383,
+          "text": "[HarmonyPatch(typeof(Inventory), \"RemoveItem\")]"
+        },
+        {
+          "line": 6515,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 6990,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 7242,
+          "text": "[HarmonyPatch(typeof(ItemInventory), \"CanBePutInSlot\", new Type[]"
+        },
+        {
+          "line": 7269,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 7270,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 7271,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 7272,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 9474,
+          "text": "private static readonly IHarmonyProvider HarmonyProvider = PluginServiceProvider.GetService<IHarmonyProvider>();"
+        },
+        {
+          "line": 10580,
+          "text": "private static int ApplyHarmonyPatchesSafely(Assembly assembly, out int failed)"
+        },
+        {
+          "line": 10582,
+          "text": "Harmony harmony = HarmonyProvider.GetHarmony();"
+        },
+        {
+          "line": 10598,
+          "text": "if (!(type == null) && type.GetCustomAttributes(typeof(HarmonyPatch), inherit: false).Length != 0)"
+        },
+        {
+          "line": 10602,
+          "text": "harmony.CreateClassProcessor(type).Patch();"
+        },
+        {
+          "line": 10608,
+          "text": "LogError(\"[IO Storage] Harmony patch failed for \" + type.FullName + \": \" + ex2.Message);"
+        },
+        {
+          "line": 10614,
+          "text": "LogError($\"[IO Storage] Harmony patch summary: patched={num}, failed={failed}\");"
+        },
+        {
+          "line": 10824,
+          "text": "Step(\"harmony patches\", () =>"
+        },
+        {
+          "line": 10826,
+          "text": "patched = ApplyHarmonyPatchesSafely(Assembly.GetExecutingAssembly(), out failedClasses);"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 206,
+          "text": "return false;"
+        },
+        {
+          "line": 224,
+          "text": "return false;"
+        },
+        {
+          "line": 232,
+          "text": "return false;"
+        },
+        {
+          "line": 320,
+          "text": "return false;"
+        },
+        {
+          "line": 361,
+          "text": "return false;"
+        },
+        {
+          "line": 382,
+          "text": "return false;"
+        },
+        {
+          "line": 480,
+          "text": "return false;"
+        },
+        {
+          "line": 510,
+          "text": "return false;"
+        },
+        {
+          "line": 530,
+          "text": "return false;"
+        },
+        {
+          "line": 554,
+          "text": "return false;"
+        },
+        {
+          "line": 562,
+          "text": "return false;"
+        },
+        {
+          "line": 609,
+          "text": "return false;"
+        },
+        {
+          "line": 839,
+          "text": "return false;"
+        },
+        {
+          "line": 927,
+          "text": "return false;"
+        },
+        {
+          "line": 931,
+          "text": "return false;"
+        },
+        {
+          "line": 996,
+          "text": "return false;"
+        },
+        {
+          "line": 1000,
+          "text": "return false;"
+        },
+        {
+          "line": 1323,
+          "text": "return false;"
+        },
+        {
+          "line": 1329,
+          "text": "return false;"
+        },
+        {
+          "line": 1333,
+          "text": "return false;"
+        },
+        {
+          "line": 1342,
+          "text": "return false;"
+        },
+        {
+          "line": 1346,
+          "text": "return false;"
+        },
+        {
+          "line": 1350,
+          "text": "return false;"
+        },
+        {
+          "line": 1361,
+          "text": "return false;"
+        },
+        {
+          "line": 1367,
+          "text": "return false;"
+        },
+        {
+          "line": 1371,
+          "text": "return false;"
+        },
+        {
+          "line": 1406,
+          "text": "return false;"
+        },
+        {
+          "line": 1411,
+          "text": "return false;"
+        },
+        {
+          "line": 1416,
+          "text": "return false;"
+        },
+        {
+          "line": 1486,
+          "text": "return false;"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 6361,
+          "text": "if (IsRemoteClientRuntime || __instance == null || Submarine.Unloading)"
+        },
+        {
+          "line": 6406,
+          "text": "if (Submarine.Unloading)"
+        },
+        {
+          "line": 6708,
+          "text": "if (IsRemoteClientRuntime || Submarine.Unloading || __instance == null || item == null)"
+        },
+        {
+          "line": 7710,
+          "text": "if (Submarine.Unloading || inventory == null || item == null)"
+        },
+        {
+          "line": 7740,
+          "text": "if (inventory == null || item == null || Submarine.Unloading)"
+        },
+        {
+          "line": 10871,
+          "text": "public void Dispose()"
+        },
+        {
+          "line": 10885,
+          "text": "Log.NewMessage(\"unloaded (client).\", (Nullable)Color.Orange);"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Components\\DataCardComponent.cs": {
+      "return_false": [
+        {
+          "line": 321,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Components\\SlotStackManager.cs": {
+      "return_false": [
+        {
+          "line": 79,
+          "text": "return false;"
+        },
+        {
+          "line": 88,
+          "text": "return false;"
+        },
+        {
+          "line": 187,
+          "text": "return false;"
+        },
+        {
+          "line": 507,
+          "text": "return false;"
+        },
+        {
+          "line": 512,
+          "text": "return false;"
+        },
+        {
+          "line": 516,
+          "text": "return false;"
+        },
+        {
+          "line": 520,
+          "text": "return false;"
+        },
+        {
+          "line": 551,
+          "text": "return false;"
+        },
+        {
+          "line": 555,
+          "text": "return false;"
+        },
+        {
+          "line": 561,
+          "text": "return false;"
+        },
+        {
+          "line": 565,
+          "text": "return false;"
+        },
+        {
+          "line": 569,
+          "text": "return false;"
+        },
+        {
+          "line": 573,
+          "text": "return false;"
+        },
+        {
+          "line": 578,
+          "text": "return false;"
+        },
+        {
+          "line": 588,
+          "text": "return false;"
+        },
+        {
+          "line": 603,
+          "text": "return false;"
+        },
+        {
+          "line": 607,
+          "text": "return false;"
+        },
+        {
+          "line": 611,
+          "text": "return false;"
+        },
+        {
+          "line": 628,
+          "text": "return false;"
+        },
+        {
+          "line": 690,
+          "text": "return false;"
+        },
+        {
+          "line": 703,
+          "text": "return false;"
+        },
+        {
+          "line": 716,
+          "text": "return false;"
+        },
+        {
+          "line": 732,
+          "text": "return false;"
+        },
+        {
+          "line": 741,
+          "text": "return false;"
+        },
+        {
+          "line": 766,
+          "text": "return false;"
+        },
+        {
+          "line": 770,
+          "text": "return false;"
+        },
+        {
+          "line": 774,
+          "text": "return false;"
+        },
+        {
+          "line": 778,
+          "text": "return false;"
+        },
+        {
+          "line": 783,
+          "text": "return false;"
+        },
+        {
+          "line": 788,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Components\\StorageBoxConverterComponent.cs": {
+      "return_false": [
+        {
+          "line": 173,
+          "text": "return false;"
+        },
+        {
+          "line": 177,
+          "text": "return false;"
+        },
+        {
+          "line": 184,
+          "text": "return false;"
+        },
+        {
+          "line": 193,
+          "text": "return false;"
+        },
+        {
+          "line": 353,
+          "text": "return false;"
+        },
+        {
+          "line": 357,
+          "text": "return false;"
+        },
+        {
+          "line": 361,
+          "text": "return false;"
+        },
+        {
+          "line": 365,
+          "text": "return false;"
+        },
+        {
+          "line": 462,
+          "text": "return false;"
+        },
+        {
+          "line": 478,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Components\\StorageTerminalComponent.cs": {
+      "return_false": [
+        {
+          "line": 213,
+          "text": "return false;"
+        },
+        {
+          "line": 217,
+          "text": "return false;"
+        },
+        {
+          "line": 226,
+          "text": "return false;"
+        },
+        {
+          "line": 1127,
+          "text": "return false;"
+        },
+        {
+          "line": 1135,
+          "text": "return false;"
+        },
+        {
+          "line": 1140,
+          "text": "return false;"
+        },
+        {
+          "line": 1173,
+          "text": "return false;"
+        },
+        {
+          "line": 1177,
+          "text": "return false;"
+        },
+        {
+          "line": 1181,
+          "text": "return false;"
+        },
+        {
+          "line": 1210,
+          "text": "return false;"
+        },
+        {
+          "line": 1235,
+          "text": "return false;"
+        },
+        {
+          "line": 1252,
+          "text": "return false;"
+        },
+        {
+          "line": 1257,
+          "text": "return false;"
+        },
+        {
+          "line": 1262,
+          "text": "return false;"
+        },
+        {
+          "line": 1268,
+          "text": "return false;"
+        },
+        {
+          "line": 1273,
+          "text": "return false;"
+        },
+        {
+          "line": 1313,
+          "text": "return false;"
+        },
+        {
+          "line": 1319,
+          "text": "return false;"
+        },
+        {
+          "line": 1429,
+          "text": "return false;"
+        },
+        {
+          "line": 1537,
+          "text": "return false;"
+        },
+        {
+          "line": 1557,
+          "text": "return false;"
+        },
+        {
+          "line": 1706,
+          "text": "return false;"
+        },
+        {
+          "line": 1712,
+          "text": "return false;"
+        },
+        {
+          "line": 1723,
+          "text": "return false;"
+        },
+        {
+          "line": 3219,
+          "text": "return false;"
+        },
+        {
+          "line": 3231,
+          "text": "return false;"
+        },
+        {
+          "line": 3240,
+          "text": "return false;"
+        },
+        {
+          "line": 3247,
+          "text": "return false;"
+        },
+        {
+          "line": 3251,
+          "text": "return false;"
+        },
+        {
+          "line": 3257,
+          "text": "return false;"
+        }
+      ],
+      "network": [
+        {
+          "line": 4794,
+          "text": "List<ClientEntityEvent> list = client.EntityEventManager?.events;"
+        },
+        {
+          "line": 4797,
+          "text": "text = $\"unconfirmedEntityEvents={list.Count} \";"
+        },
+        {
+          "line": 4822,
+          "text": "List<ClientEntityEvent> list = GameMain.Client?.EntityEventManager?.events;"
+        },
+        {
+          "line": 4827,
+          "text": "ClientEntityEvent val = list[i];"
+        },
+        {
+          "line": 4828,
+          "text": "if (((val != null) ? ((NetEntityEvent)val).Data : null) is ComponentStateEventData val2 && (object)val2.Component == this)"
+        },
+        {
+          "line": 5070,
+          "text": "PluginNetwork.RegisterHandler<TerminalRowsDirectMessage>(IOStorageNetHeader.TerminalRowsDirect, (ClientNetworkHandlerDelegate<TerminalRowsDirectMessage>)HandleDirectRowsNetworkReceive);"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Components\\TerminalFlattenService.cs": {
+      "return_false": [
+        {
+          "line": 88,
+          "text": "return false;"
+        },
+        {
+          "line": 125,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Components\\TerminalRuntimeService.cs": {
+      "return_false": [
+        {
+          "line": 119,
+          "text": "return false;"
+        },
+        {
+          "line": 128,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Components\\TerminalSpawnService.cs": {
+      "return_false": [
+        {
+          "line": 84,
+          "text": "return false;"
+        },
+        {
+          "line": 97,
+          "text": "return false;"
+        },
+        {
+          "line": 102,
+          "text": "return false;"
+        },
+        {
+          "line": 112,
+          "text": "return false;"
+        },
+        {
+          "line": 125,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Components\\TerminalStorageStore.cs": {
+      "return_false": [
+        {
+          "line": 96,
+          "text": "return false;"
+        },
+        {
+          "line": 102,
+          "text": "return false;"
+        },
+        {
+          "line": 107,
+          "text": "return false;"
+        },
+        {
+          "line": 111,
+          "text": "return false;"
+        },
+        {
+          "line": 329,
+          "text": "return false;"
+        },
+        {
+          "line": 339,
+          "text": "return false;"
+        },
+        {
+          "line": 406,
+          "text": "return false;"
+        },
+        {
+          "line": 414,
+          "text": "return false;"
+        },
+        {
+          "line": 657,
+          "text": "return false;"
+        },
+        {
+          "line": 696,
+          "text": "return false;"
+        },
+        {
+          "line": 701,
+          "text": "return false;"
+        },
+        {
+          "line": 727,
+          "text": "return false;"
+        },
+        {
+          "line": 738,
+          "text": "return false;"
+        },
+        {
+          "line": 744,
+          "text": "return false;"
+        },
+        {
+          "line": 789,
+          "text": "return false;"
+        },
+        {
+          "line": 800,
+          "text": "return false;"
+        },
+        {
+          "line": 805,
+          "text": "return false;"
+        },
+        {
+          "line": 834,
+          "text": "return false;"
+        },
+        {
+          "line": 845,
+          "text": "return false;"
+        },
+        {
+          "line": 851,
+          "text": "return false;"
+        },
+        {
+          "line": 899,
+          "text": "return false;"
+        },
+        {
+          "line": 910,
+          "text": "return false;"
+        },
+        {
+          "line": 915,
+          "text": "return false;"
+        },
+        {
+          "line": 960,
+          "text": "return false;"
+        },
+        {
+          "line": 971,
+          "text": "return false;"
+        },
+        {
+          "line": 975,
+          "text": "return false;"
+        },
+        {
+          "line": 1013,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Components\\VirtualStackTunerComponent.cs": {
+      "return_false": [
+        {
+          "line": 229,
+          "text": "return false;"
+        },
+        {
+          "line": 274,
+          "text": "return false;"
+        },
+        {
+          "line": 278,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\AuthorityRuntime.cs": {
+      "return_false": [
+        {
+          "line": 75,
+          "text": "return false;"
+        },
+        {
+          "line": 79,
+          "text": "return false;"
+        },
+        {
+          "line": 121,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\ChineseCharOptimized.cs": {
+      "return_false": [
+        {
+          "line": 38,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\ConditionValueHelper.cs": {
+      "return_false": [
+        {
+          "line": 59,
+          "text": "return false;"
+        },
+        {
+          "line": 63,
+          "text": "return false;"
+        },
+        {
+          "line": 69,
+          "text": "return false;"
+        },
+        {
+          "line": 73,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\ContainedItemSerializationHelper.cs": {
+      "return_false": [
+        {
+          "line": 13,
+          "text": "return false;"
+        },
+        {
+          "line": 28,
+          "text": "return false;"
+        },
+        {
+          "line": 32,
+          "text": "return false;"
+        },
+        {
+          "line": 36,
+          "text": "return false;"
+        },
+        {
+          "line": 40,
+          "text": "return false;"
+        },
+        {
+          "line": 49,
+          "text": "return false;"
+        },
+        {
+          "line": 55,
+          "text": "return false;"
+        },
+        {
+          "line": 74,
+          "text": "return false;"
+        },
+        {
+          "line": 85,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\InstanceStateDetector.cs": {
+      "return_false": [
+        {
+          "line": 34,
+          "text": "return false;"
+        },
+        {
+          "line": 63,
+          "text": "return false;"
+        },
+        {
+          "line": 132,
+          "text": "return false;"
+        },
+        {
+          "line": 139,
+          "text": "return false;"
+        },
+        {
+          "line": 146,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\ItemComponentHelper.cs": {
+      "return_false": [
+        {
+          "line": 51,
+          "text": "return false;"
+        },
+        {
+          "line": 91,
+          "text": "return false;"
+        },
+        {
+          "line": 97,
+          "text": "return false;"
+        },
+        {
+          "line": 101,
+          "text": "return false;"
+        },
+        {
+          "line": 106,
+          "text": "return false;"
+        },
+        {
+          "line": 120,
+          "text": "return false;"
+        },
+        {
+          "line": 129,
+          "text": "return false;"
+        },
+        {
+          "line": 137,
+          "text": "return false;"
+        },
+        {
+          "line": 146,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\ItemVariantMatchHelper.cs": {
+      "return_false": [
+        {
+          "line": 14,
+          "text": "return false;"
+        },
+        {
+          "line": 18,
+          "text": "return false;"
+        },
+        {
+          "line": 25,
+          "text": "return false;"
+        },
+        {
+          "line": 33,
+          "text": "return false;"
+        },
+        {
+          "line": 41,
+          "text": "return false;"
+        },
+        {
+          "line": 47,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\PinyinSearchHelper.cs": {
+      "return_false": [
+        {
+          "line": 17,
+          "text": "return false;"
+        },
+        {
+          "line": 26,
+          "text": "return false;"
+        },
+        {
+          "line": 33,
+          "text": "return false;"
+        },
+        {
+          "line": 42,
+          "text": "return false;"
+        },
+        {
+          "line": 70,
+          "text": "return false;"
+        },
+        {
+          "line": 76,
+          "text": "return false;"
+        },
+        {
+          "line": 118,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\PluginNetwork.cs": {
+      "return_false": [
+        {
+          "line": 22,
+          "text": "return false;"
+        },
+        {
+          "line": 58,
+          "text": "return false;"
+        },
+        {
+          "line": 62,
+          "text": "return false;"
+        }
+      ],
+      "network": [
+        {
+          "line": 10,
+          "text": "private static readonly IGameNetwork GameNetwork = PluginServiceProvider.GetService<IGameNetwork>();"
+        },
+        {
+          "line": 35,
+          "text": "public static void RegisterHandler<TData>(IOStorageNetHeader header, ClientNetworkHandlerDelegate<TData> handler) where TData : INetSerializableStruct"
+        },
+        {
+          "line": 39,
+          "text": "GameNetwork.RegisterHandler<IOStorageNetHeader, TData>(header, handler);"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\TerminalLogRequestMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(30)]"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\TerminalRowsDirectMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(20)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(24, ArrayMaxSize = int.MaxValue)]"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Models\\StorageData.cs": {
+      "return_false": [
+        {
+          "line": 36,
+          "text": "return false;"
+        },
+        {
+          "line": 45,
+          "text": "return false;"
+        },
+        {
+          "line": 84,
+          "text": "return false;"
+        },
+        {
+          "line": 116,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Campaign\\Patch_CampaignMode_TransferItemsBetweenSubs_ExportVirtualStacks.cs": {
+      "harmony": [
+        {
+          "line": 6,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 14,
+          "text": "[HarmonyPatch(typeof(CampaignMode), \"TransferItemsBetweenSubs\")]"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 133,
+          "text": "return false;"
+        },
+        {
+          "line": 137,
+          "text": "return false;"
+        },
+        {
+          "line": 141,
+          "text": "return false;"
+        },
+        {
+          "line": 145,
+          "text": "return false;"
+        },
+        {
+          "line": 150,
+          "text": "return false;"
+        },
+        {
+          "line": 154,
+          "text": "return false;"
+        },
+        {
+          "line": 159,
+          "text": "return false;"
+        },
+        {
+          "line": 164,
+          "text": "return false;"
+        },
+        {
+          "line": 168,
+          "text": "return false;"
+        },
+        {
+          "line": 173,
+          "text": "return false;"
+        },
+        {
+          "line": 177,
+          "text": "return false;"
+        },
+        {
+          "line": 181,
+          "text": "return false;"
+        },
+        {
+          "line": 192,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Mission\\MineralMissionPatches.cs": {
+      "harmony": [
+        {
+          "line": 4,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 9,
+          "text": "[HarmonyPatch(typeof(MineralMission), \"StartMissionSpecific\")]"
+        },
+        {
+          "line": 12,
+          "text": "[HarmonyPatch(typeof(MineralMission), \"ClientReadInitial\")]"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Patches.StorageTerminal\\StorageTerminalContainerSilencePatch.cs": {
+      "harmony": [
+        {
+          "line": 6,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 11,
+          "text": "[HarmonyPatch]"
+        },
+        {
+          "line": 48,
+          "text": "component.TraceFixedContainerSilenced(\"harmony:ItemContainer.AddToGUIUpdateList\");"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 49,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Patches.StorageTerminal\\StorageTerminalFixedHudPatch.cs": {
+      "harmony": [
+        {
+          "line": 7,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 12,
+          "text": "[HarmonyPatch]"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Patches.StorageTerminal\\StorageTerminalLinkedHudIsolationPatch.cs": {
+      "harmony": [
+        {
+          "line": 4,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 9,
+          "text": "[HarmonyPatch(typeof(Item), \"UpdateHUD\")]"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Patches.StorageTerminal\\StorageTerminalUiHijackPatch.cs": {
+      "harmony": [
+        {
+          "line": 6,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 11,
+          "text": "[HarmonyPatch]"
+        },
+        {
+          "line": 42,
+          "text": "component.DrawFixedTerminalUiFromGuiHook(\"harmony:Terminal.AddToGUIUpdateList\");"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 44,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Store\\Patch_CargoManager_SellItems_ClientVirtual.cs": {
+      "harmony": [
+        {
+          "line": 6,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 11,
+          "text": "[HarmonyPatch(typeof(CargoManager), \"SellItems\", new Type[]"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Store\\Patch_Store_RefreshItemsToSell_VirtualAugment.cs": {
+      "harmony": [
+        {
+          "line": 6,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 12,
+          "text": "[HarmonyPatch(typeof(Store), \"RefreshItemsToSell\")]"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 100,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Store\\Patch_Store_RefreshItemsToSellFromSub_VirtualAugment.cs": {
+      "harmony": [
+        {
+          "line": 7,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 13,
+          "text": "[HarmonyPatch(typeof(Store), \"RefreshItemsToSellFromSub\")]"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 73,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Store\\Patch_Store_UpdateOwnedItems_VirtualAugment.cs": {
+      "harmony": [
+        {
+          "line": 6,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 12,
+          "text": "[HarmonyPatch(typeof(Store), \"UpdateOwnedItems\")]"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Upgrade\\Patch_UpgradeResourceCost_HasResources_VirtualAugment.cs": {
+      "harmony": [
+        {
+          "line": 4,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 8,
+          "text": "[HarmonyPatch(typeof(UpgradeResourceCost), \"HasResources\", new Type[]"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Upgrade\\Patch_UpgradeResourceCost_TryTakeResources_MixedConsume.cs": {
+      "harmony": [
+        {
+          "line": 3,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 7,
+          "text": "[HarmonyPatch(/*Could not decode attribute arguments.*/)]"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 27,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Upgrade\\Patch_UpgradeStore_UpdateUpgradeEntry_VirtualMaterialColor.cs": {
+      "harmony": [
+        {
+          "line": 4,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 11,
+          "text": "[HarmonyPatch(typeof(UpgradeStore), \"UpdateUpgradeEntry\")]"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Services\\ItemSerializer.cs": {
+      "return_false": [
+        {
+          "line": 131,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Services\\SpawnService.cs": {
+      "return_false": [
+        {
+          "line": 63,
+          "text": "return false;"
+        },
+        {
+          "line": 71,
+          "text": "return false;"
+        },
+        {
+          "line": 75,
+          "text": "return false;"
+        },
+        {
+          "line": 80,
+          "text": "return false;"
+        },
+        {
+          "line": 86,
+          "text": "return false;"
+        },
+        {
+          "line": 417,
+          "text": "return false;"
+        },
+        {
+          "line": 422,
+          "text": "return false;"
+        },
+        {
+          "line": 445,
+          "text": "return false;"
+        },
+        {
+          "line": 459,
+          "text": "return false;"
+        },
+        {
+          "line": 464,
+          "text": "return false;"
+        },
+        {
+          "line": 499,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\CooldownManager.cs": {
+      "return_false": [
+        {
+          "line": 18,
+          "text": "return false;"
+        },
+        {
+          "line": 26,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\DeconstructorLinkedStorageBoxService.cs": {
+      "return_false": [
+        {
+          "line": 22,
+          "text": "return false;"
+        },
+        {
+          "line": 27,
+          "text": "return false;"
+        },
+        {
+          "line": 68,
+          "text": "return false;"
+        },
+        {
+          "line": 77,
+          "text": "return false;"
+        },
+        {
+          "line": 81,
+          "text": "return false;"
+        },
+        {
+          "line": 89,
+          "text": "return false;"
+        },
+        {
+          "line": 97,
+          "text": "return false;"
+        },
+        {
+          "line": 121,
+          "text": "return false;"
+        },
+        {
+          "line": 128,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\MissionItemGuard.cs": {
+      "return_false": [
+        {
+          "line": 49,
+          "text": "return false;"
+        },
+        {
+          "line": 61,
+          "text": "return false;"
+        },
+        {
+          "line": 74,
+          "text": "return false;"
+        },
+        {
+          "line": 78,
+          "text": "return false;"
+        },
+        {
+          "line": 83,
+          "text": "return false;"
+        },
+        {
+          "line": 96,
+          "text": "return false;"
+        },
+        {
+          "line": 133,
+          "text": "return false;"
+        },
+        {
+          "line": 140,
+          "text": "return false;"
+        },
+        {
+          "line": 144,
+          "text": "return false;"
+        },
+        {
+          "line": 169,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\SpawnScheduler.cs": {
+      "return_false": [
+        {
+          "line": 40,
+          "text": "return false;"
+        },
+        {
+          "line": 44,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\TerminalRowsCache.cs": {
+      "return_false": [
+        {
+          "line": 69,
+          "text": "return false;"
+        },
+        {
+          "line": 127,
+          "text": "return false;"
+        },
+        {
+          "line": 131,
+          "text": "return false;"
+        },
+        {
+          "line": 139,
+          "text": "return false;"
+        },
+        {
+          "line": 144,
+          "text": "return false;"
+        },
+        {
+          "line": 156,
+          "text": "return false;"
+        },
+        {
+          "line": 164,
+          "text": "return false;"
+        },
+        {
+          "line": 253,
+          "text": "return false;"
+        },
+        {
+          "line": 257,
+          "text": "return false;"
+        },
+        {
+          "line": 262,
+          "text": "return false;"
+        },
+        {
+          "line": 270,
+          "text": "return false;"
+        },
+        {
+          "line": 278,
+          "text": "return false;"
+        },
+        {
+          "line": 353,
+          "text": "return false;"
+        },
+        {
+          "line": 365,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\VirtualInventoryMergeService.cs": {
+      "return_false": [
+        {
+          "line": 32,
+          "text": "return false;"
+        },
+        {
+          "line": 38,
+          "text": "return false;"
+        },
+        {
+          "line": 47,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\VirtualInventorySortService.cs": {
+      "return_false": [
+        {
+          "line": 49,
+          "text": "return false;"
+        },
+        {
+          "line": 55,
+          "text": "return false;"
+        },
+        {
+          "line": 69,
+          "text": "return false;"
+        },
+        {
+          "line": 113,
+          "text": "return false;"
+        },
+        {
+          "line": 183,
+          "text": "return false;"
+        },
+        {
+          "line": 208,
+          "text": "return false;"
+        },
+        {
+          "line": 218,
+          "text": "return false;"
+        },
+        {
+          "line": 249,
+          "text": "return false;"
+        },
+        {
+          "line": 261,
+          "text": "return false;"
+        },
+        {
+          "line": 269,
+          "text": "return false;"
+        },
+        {
+          "line": 313,
+          "text": "return false;"
+        },
+        {
+          "line": 332,
+          "text": "return false;"
+        },
+        {
+          "line": 391,
+          "text": "return false;"
+        },
+        {
+          "line": 416,
+          "text": "return false;"
+        },
+        {
+          "line": 425,
+          "text": "return false;"
+        },
+        {
+          "line": 431,
+          "text": "return false;"
+        },
+        {
+          "line": 454,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\VirtualResourceBridgeService.cs": {
+      "return_false": [
+        {
+          "line": 189,
+          "text": "return false;"
+        },
+        {
+          "line": 215,
+          "text": "return false;"
+        },
+        {
+          "line": 351,
+          "text": "return false;"
+        },
+        {
+          "line": 360,
+          "text": "return false;"
+        },
+        {
+          "line": 509,
+          "text": "return false;"
+        },
+        {
+          "line": 516,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageClient\\IOStorageClient.csproj": {
+      "harmony": [
+        {
+          "line": 18,
+          "text": "<Reference Include=\"0Harmony\" />"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared\\IOStorageMod.cs": {
+      "harmony": [
+        {
+          "line": 17,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 70,
+          "text": "[HarmonyPatch(typeof(Deconstructor), \"ProcessItem\")]"
+        },
+        {
+          "line": 71,
+          "text": "[HarmonyPriority(200)]"
+        },
+        {
+          "line": 284,
+          "text": "[HarmonyPatch(typeof(Deconstructor), \"PutItemsToLinkedContainer\")]"
+        },
+        {
+          "line": 285,
+          "text": "[HarmonyPriority(600)]"
+        },
+        {
+          "line": 482,
+          "text": "[HarmonyPatch]"
+        },
+        {
+          "line": 4119,
+          "text": "[HarmonyPatch]"
+        },
+        {
+          "line": 4657,
+          "text": "[HarmonyPatch(typeof(Fabricator), \"Fabricate\")]"
+        },
+        {
+          "line": 4689,
+          "text": "[HarmonyPatch(typeof(Fabricator), \"CancelFabricating\")]"
+        },
+        {
+          "line": 4770,
+          "text": "[HarmonyPatch(typeof(ItemPrefab), \"GetMaxStackSize\")]"
+        },
+        {
+          "line": 4786,
+          "text": "[HarmonyPatch(typeof(ItemContainer), \"GetMaxStackSize\")]"
+        },
+        {
+          "line": 4803,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 4824,
+          "text": "[HarmonyPatch(typeof(Item), \"Drop\")]"
+        },
+        {
+          "line": 4855,
+          "text": "[HarmonyPatch(typeof(Inventory), \"RemoveItem\")]"
+        },
+        {
+          "line": 4977,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 5453,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 5705,
+          "text": "[HarmonyPatch(typeof(ItemInventory), \"CanBePutInSlot\", new Type[]"
+        },
+        {
+          "line": 5732,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 5733,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 5734,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 5735,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 7952,
+          "text": "internal bool _003CApplyHarmonyPatchesSafely_003Eb__111_0(Type t)"
+        },
+        {
+          "line": 7975,
+          "text": "private static readonly IHarmonyProvider HarmonyProvider = PluginServiceProvider.GetService<IHarmonyProvider>();"
+        },
+        {
+          "line": 9083,
+          "text": "private static int ApplyHarmonyPatchesSafely(Assembly assembly, out int failed)"
+        },
+        {
+          "line": 9085,
+          "text": "Harmony harmony = HarmonyProvider.GetHarmony();"
+        },
+        {
+          "line": 9101,
+          "text": "if (!(type == null) && type.GetCustomAttributes(typeof(HarmonyPatch), inherit: false).Length != 0)"
+        },
+        {
+          "line": 9105,
+          "text": "harmony.CreateClassProcessor(type).Patch();"
+        },
+        {
+          "line": 9111,
+          "text": "LogError(\"[IO Storage] Harmony patch failed for \" + type.FullName + \": \" + ex2.Message);"
+        },
+        {
+          "line": 9117,
+          "text": "LogError($\"[IO Storage] Harmony patch summary: patched={num}, failed={failed}\");"
+        },
+        {
+          "line": 9325,
+          "text": "Step(\"harmony patches\", () =>"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 204,
+          "text": "return false;"
+        },
+        {
+          "line": 222,
+          "text": "return false;"
+        },
+        {
+          "line": 230,
+          "text": "return false;"
+        },
+        {
+          "line": 318,
+          "text": "return false;"
+        },
+        {
+          "line": 359,
+          "text": "return false;"
+        },
+        {
+          "line": 380,
+          "text": "return false;"
+        },
+        {
+          "line": 478,
+          "text": "return false;"
+        },
+        {
+          "line": 508,
+          "text": "return false;"
+        },
+        {
+          "line": 528,
+          "text": "return false;"
+        },
+        {
+          "line": 552,
+          "text": "return false;"
+        },
+        {
+          "line": 560,
+          "text": "return false;"
+        },
+        {
+          "line": 607,
+          "text": "return false;"
+        },
+        {
+          "line": 880,
+          "text": "return false;"
+        },
+        {
+          "line": 884,
+          "text": "return false;"
+        },
+        {
+          "line": 949,
+          "text": "return false;"
+        },
+        {
+          "line": 953,
+          "text": "return false;"
+        },
+        {
+          "line": 1276,
+          "text": "return false;"
+        },
+        {
+          "line": 1282,
+          "text": "return false;"
+        },
+        {
+          "line": 1286,
+          "text": "return false;"
+        },
+        {
+          "line": 1295,
+          "text": "return false;"
+        },
+        {
+          "line": 1299,
+          "text": "return false;"
+        },
+        {
+          "line": 1303,
+          "text": "return false;"
+        },
+        {
+          "line": 1314,
+          "text": "return false;"
+        },
+        {
+          "line": 1320,
+          "text": "return false;"
+        },
+        {
+          "line": 1324,
+          "text": "return false;"
+        },
+        {
+          "line": 1359,
+          "text": "return false;"
+        },
+        {
+          "line": 1364,
+          "text": "return false;"
+        },
+        {
+          "line": 1369,
+          "text": "return false;"
+        },
+        {
+          "line": 1439,
+          "text": "return false;"
+        },
+        {
+          "line": 1470,
+          "text": "return false;"
+        }
+      ],
+      "network": [
+        {
+          "line": 9507,
+          "text": "PluginNetwork.RegisterHandler<TerminalLogRequestMessage>(IOStorageNetHeader.TerminalLogRequest, (ServerNetworkHandlerDelegate<TerminalLogRequestMessage>)HandleTerminalLogRequest);"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 4833,
+          "text": "if (__instance == null || Submarine.Unloading)"
+        },
+        {
+          "line": 4874,
+          "text": "if (Submarine.Unloading)"
+        },
+        {
+          "line": 5165,
+          "text": "if (Submarine.Unloading || __instance == null || item == null)"
+        },
+        {
+          "line": 6169,
+          "text": "if (Submarine.Unloading || inventory == null || item == null)"
+        },
+        {
+          "line": 6199,
+          "text": "if (inventory == null || item == null || Submarine.Unloading)"
+        },
+        {
+          "line": 9372,
+          "text": "public void Dispose()"
+        },
+        {
+          "line": 9387,
+          "text": "Log.NewMessage(\"unloaded (server).\", (Nullable)Color.Orange);"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Components\\DataCardComponent.cs": {
+      "return_false": [
+        {
+          "line": 308,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Components\\SlotStackManager.cs": {
+      "return_false": [
+        {
+          "line": 80,
+          "text": "return false;"
+        },
+        {
+          "line": 89,
+          "text": "return false;"
+        },
+        {
+          "line": 208,
+          "text": "return false;"
+        },
+        {
+          "line": 541,
+          "text": "return false;"
+        },
+        {
+          "line": 546,
+          "text": "return false;"
+        },
+        {
+          "line": 550,
+          "text": "return false;"
+        },
+        {
+          "line": 554,
+          "text": "return false;"
+        },
+        {
+          "line": 585,
+          "text": "return false;"
+        },
+        {
+          "line": 589,
+          "text": "return false;"
+        },
+        {
+          "line": 595,
+          "text": "return false;"
+        },
+        {
+          "line": 599,
+          "text": "return false;"
+        },
+        {
+          "line": 603,
+          "text": "return false;"
+        },
+        {
+          "line": 607,
+          "text": "return false;"
+        },
+        {
+          "line": 612,
+          "text": "return false;"
+        },
+        {
+          "line": 622,
+          "text": "return false;"
+        },
+        {
+          "line": 637,
+          "text": "return false;"
+        },
+        {
+          "line": 641,
+          "text": "return false;"
+        },
+        {
+          "line": 645,
+          "text": "return false;"
+        },
+        {
+          "line": 662,
+          "text": "return false;"
+        },
+        {
+          "line": 724,
+          "text": "return false;"
+        },
+        {
+          "line": 731,
+          "text": "return false;"
+        },
+        {
+          "line": 738,
+          "text": "return false;"
+        },
+        {
+          "line": 748,
+          "text": "return false;"
+        },
+        {
+          "line": 761,
+          "text": "return false;"
+        },
+        {
+          "line": 765,
+          "text": "return false;"
+        },
+        {
+          "line": 769,
+          "text": "return false;"
+        },
+        {
+          "line": 773,
+          "text": "return false;"
+        },
+        {
+          "line": 778,
+          "text": "return false;"
+        },
+        {
+          "line": 783,
+          "text": "return false;"
+        },
+        {
+          "line": 787,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Components\\StorageBoxConverterComponent.cs": {
+      "return_false": [
+        {
+          "line": 171,
+          "text": "return false;"
+        },
+        {
+          "line": 175,
+          "text": "return false;"
+        },
+        {
+          "line": 182,
+          "text": "return false;"
+        },
+        {
+          "line": 191,
+          "text": "return false;"
+        },
+        {
+          "line": 344,
+          "text": "return false;"
+        },
+        {
+          "line": 348,
+          "text": "return false;"
+        },
+        {
+          "line": 352,
+          "text": "return false;"
+        },
+        {
+          "line": 356,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Components\\StorageTerminalComponent.cs": {
+      "return_false": [
+        {
+          "line": 146,
+          "text": "return false;"
+        },
+        {
+          "line": 150,
+          "text": "return false;"
+        },
+        {
+          "line": 159,
+          "text": "return false;"
+        },
+        {
+          "line": 679,
+          "text": "return false;"
+        },
+        {
+          "line": 687,
+          "text": "return false;"
+        },
+        {
+          "line": 692,
+          "text": "return false;"
+        },
+        {
+          "line": 725,
+          "text": "return false;"
+        },
+        {
+          "line": 729,
+          "text": "return false;"
+        },
+        {
+          "line": 733,
+          "text": "return false;"
+        },
+        {
+          "line": 762,
+          "text": "return false;"
+        },
+        {
+          "line": 787,
+          "text": "return false;"
+        },
+        {
+          "line": 804,
+          "text": "return false;"
+        },
+        {
+          "line": 809,
+          "text": "return false;"
+        },
+        {
+          "line": 814,
+          "text": "return false;"
+        },
+        {
+          "line": 820,
+          "text": "return false;"
+        },
+        {
+          "line": 825,
+          "text": "return false;"
+        },
+        {
+          "line": 865,
+          "text": "return false;"
+        },
+        {
+          "line": 871,
+          "text": "return false;"
+        },
+        {
+          "line": 981,
+          "text": "return false;"
+        },
+        {
+          "line": 1098,
+          "text": "return false;"
+        },
+        {
+          "line": 1103,
+          "text": "return false;"
+        },
+        {
+          "line": 1108,
+          "text": "return false;"
+        },
+        {
+          "line": 1113,
+          "text": "return false;"
+        },
+        {
+          "line": 1118,
+          "text": "return false;"
+        },
+        {
+          "line": 1123,
+          "text": "return false;"
+        },
+        {
+          "line": 1128,
+          "text": "return false;"
+        },
+        {
+          "line": 1138,
+          "text": "return false;"
+        },
+        {
+          "line": 1298,
+          "text": "return false;"
+        },
+        {
+          "line": 1401,
+          "text": "return false;"
+        },
+        {
+          "line": 1737,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Components\\TerminalFlattenService.cs": {
+      "return_false": [
+        {
+          "line": 88,
+          "text": "return false;"
+        },
+        {
+          "line": 125,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Components\\TerminalRuntimeService.cs": {
+      "return_false": [
+        {
+          "line": 119,
+          "text": "return false;"
+        },
+        {
+          "line": 128,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Components\\TerminalSpawnService.cs": {
+      "return_false": [
+        {
+          "line": 84,
+          "text": "return false;"
+        },
+        {
+          "line": 97,
+          "text": "return false;"
+        },
+        {
+          "line": 102,
+          "text": "return false;"
+        },
+        {
+          "line": 112,
+          "text": "return false;"
+        },
+        {
+          "line": 125,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Components\\TerminalStorageStore.cs": {
+      "return_false": [
+        {
+          "line": 96,
+          "text": "return false;"
+        },
+        {
+          "line": 102,
+          "text": "return false;"
+        },
+        {
+          "line": 107,
+          "text": "return false;"
+        },
+        {
+          "line": 111,
+          "text": "return false;"
+        },
+        {
+          "line": 329,
+          "text": "return false;"
+        },
+        {
+          "line": 339,
+          "text": "return false;"
+        },
+        {
+          "line": 406,
+          "text": "return false;"
+        },
+        {
+          "line": 414,
+          "text": "return false;"
+        },
+        {
+          "line": 657,
+          "text": "return false;"
+        },
+        {
+          "line": 696,
+          "text": "return false;"
+        },
+        {
+          "line": 701,
+          "text": "return false;"
+        },
+        {
+          "line": 727,
+          "text": "return false;"
+        },
+        {
+          "line": 738,
+          "text": "return false;"
+        },
+        {
+          "line": 744,
+          "text": "return false;"
+        },
+        {
+          "line": 789,
+          "text": "return false;"
+        },
+        {
+          "line": 800,
+          "text": "return false;"
+        },
+        {
+          "line": 805,
+          "text": "return false;"
+        },
+        {
+          "line": 834,
+          "text": "return false;"
+        },
+        {
+          "line": 845,
+          "text": "return false;"
+        },
+        {
+          "line": 851,
+          "text": "return false;"
+        },
+        {
+          "line": 899,
+          "text": "return false;"
+        },
+        {
+          "line": 910,
+          "text": "return false;"
+        },
+        {
+          "line": 915,
+          "text": "return false;"
+        },
+        {
+          "line": 960,
+          "text": "return false;"
+        },
+        {
+          "line": 971,
+          "text": "return false;"
+        },
+        {
+          "line": 975,
+          "text": "return false;"
+        },
+        {
+          "line": 1013,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Components\\VirtualStackTunerComponent.cs": {
+      "return_false": [
+        {
+          "line": 226,
+          "text": "return false;"
+        },
+        {
+          "line": 269,
+          "text": "return false;"
+        },
+        {
+          "line": 274,
+          "text": "return false;"
+        },
+        {
+          "line": 396,
+          "text": "return false;"
+        },
+        {
+          "line": 404,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\AuthorityRuntime.cs": {
+      "return_false": [
+        {
+          "line": 55,
+          "text": "return false;"
+        },
+        {
+          "line": 59,
+          "text": "return false;"
+        },
+        {
+          "line": 101,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\ConditionValueHelper.cs": {
+      "return_false": [
+        {
+          "line": 59,
+          "text": "return false;"
+        },
+        {
+          "line": 63,
+          "text": "return false;"
+        },
+        {
+          "line": 69,
+          "text": "return false;"
+        },
+        {
+          "line": 73,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\ContainedItemSerializationHelper.cs": {
+      "return_false": [
+        {
+          "line": 13,
+          "text": "return false;"
+        },
+        {
+          "line": 28,
+          "text": "return false;"
+        },
+        {
+          "line": 32,
+          "text": "return false;"
+        },
+        {
+          "line": 36,
+          "text": "return false;"
+        },
+        {
+          "line": 40,
+          "text": "return false;"
+        },
+        {
+          "line": 49,
+          "text": "return false;"
+        },
+        {
+          "line": 55,
+          "text": "return false;"
+        },
+        {
+          "line": 74,
+          "text": "return false;"
+        },
+        {
+          "line": 85,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\InstanceStateDetector.cs": {
+      "return_false": [
+        {
+          "line": 34,
+          "text": "return false;"
+        },
+        {
+          "line": 63,
+          "text": "return false;"
+        },
+        {
+          "line": 132,
+          "text": "return false;"
+        },
+        {
+          "line": 139,
+          "text": "return false;"
+        },
+        {
+          "line": 146,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\ItemComponentHelper.cs": {
+      "return_false": [
+        {
+          "line": 51,
+          "text": "return false;"
+        },
+        {
+          "line": 91,
+          "text": "return false;"
+        },
+        {
+          "line": 97,
+          "text": "return false;"
+        },
+        {
+          "line": 101,
+          "text": "return false;"
+        },
+        {
+          "line": 106,
+          "text": "return false;"
+        },
+        {
+          "line": 120,
+          "text": "return false;"
+        },
+        {
+          "line": 129,
+          "text": "return false;"
+        },
+        {
+          "line": 137,
+          "text": "return false;"
+        },
+        {
+          "line": 146,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\ItemVariantMatchHelper.cs": {
+      "return_false": [
+        {
+          "line": 14,
+          "text": "return false;"
+        },
+        {
+          "line": 18,
+          "text": "return false;"
+        },
+        {
+          "line": 25,
+          "text": "return false;"
+        },
+        {
+          "line": 33,
+          "text": "return false;"
+        },
+        {
+          "line": 41,
+          "text": "return false;"
+        },
+        {
+          "line": 47,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\PluginNetwork.cs": {
+      "return_false": [
+        {
+          "line": 21,
+          "text": "return false;"
+        },
+        {
+          "line": 49,
+          "text": "return false;"
+        },
+        {
+          "line": 56,
+          "text": "return false;"
+        }
+      ],
+      "network": [
+        {
+          "line": 9,
+          "text": "private static readonly IGameNetwork GameNetwork = PluginServiceProvider.GetService<IGameNetwork>();"
+        },
+        {
+          "line": 34,
+          "text": "public static void RegisterHandler<TData>(IOStorageNetHeader header, ServerNetworkHandlerDelegate<TData> handler) where TData : INetSerializableStruct"
+        },
+        {
+          "line": 38,
+          "text": "GameNetwork.RegisterHandler<IOStorageNetHeader, TData>(header, handler);"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\TerminalLogRequestMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(30)]"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\TerminalRowsDirectMessage.cs": {
+      "network": [
+        {
+          "line": 7,
+          "text": "[NetworkSerialize(20)]"
+        },
+        {
+          "line": 10,
+          "text": "[NetworkSerialize(24, ArrayMaxSize = int.MaxValue)]"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Models\\StorageData.cs": {
+      "return_false": [
+        {
+          "line": 36,
+          "text": "return false;"
+        },
+        {
+          "line": 45,
+          "text": "return false;"
+        },
+        {
+          "line": 84,
+          "text": "return false;"
+        },
+        {
+          "line": 116,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Patches.Campaign\\Patch_CampaignMode_TransferItemsBetweenSubs_ExportVirtualStacks.cs": {
+      "harmony": [
+        {
+          "line": 6,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 14,
+          "text": "[HarmonyPatch(typeof(CampaignMode), \"TransferItemsBetweenSubs\")]"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 133,
+          "text": "return false;"
+        },
+        {
+          "line": 137,
+          "text": "return false;"
+        },
+        {
+          "line": 141,
+          "text": "return false;"
+        },
+        {
+          "line": 145,
+          "text": "return false;"
+        },
+        {
+          "line": 150,
+          "text": "return false;"
+        },
+        {
+          "line": 154,
+          "text": "return false;"
+        },
+        {
+          "line": 159,
+          "text": "return false;"
+        },
+        {
+          "line": 164,
+          "text": "return false;"
+        },
+        {
+          "line": 168,
+          "text": "return false;"
+        },
+        {
+          "line": 173,
+          "text": "return false;"
+        },
+        {
+          "line": 177,
+          "text": "return false;"
+        },
+        {
+          "line": 181,
+          "text": "return false;"
+        },
+        {
+          "line": 192,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Patches.Mission\\MineralMissionPatches.cs": {
+      "harmony": [
+        {
+          "line": 4,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 9,
+          "text": "[HarmonyPatch(typeof(MineralMission), \"StartMissionSpecific\")]"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Patches.StorageTerminal\\StorageTerminalFixedHudPatch.cs": {
+      "harmony": [
+        {
+          "line": 6,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 10,
+          "text": "[HarmonyPatch]"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Patches.Store\\Patch_CargoManager_SellItems_ServerVirtualAuthority.cs": {
+      "harmony": [
+        {
+          "line": 6,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 10,
+          "text": "[HarmonyPatch(typeof(CargoManager), \"SellItems\", new Type[]"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 34,
+          "text": "return false;"
+        },
+        {
+          "line": 43,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Patches.Upgrade\\Patch_UpgradeResourceCost_HasResources_VirtualAugment.cs": {
+      "harmony": [
+        {
+          "line": 4,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 8,
+          "text": "[HarmonyPatch(typeof(UpgradeResourceCost), \"HasResources\", new Type[]"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Patches.Upgrade\\Patch_UpgradeResourceCost_TryTakeResources_MixedConsume.cs": {
+      "harmony": [
+        {
+          "line": 3,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 7,
+          "text": "[HarmonyPatch(/*Could not decode attribute arguments.*/)]"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 27,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Services\\ItemSerializer.cs": {
+      "return_false": [
+        {
+          "line": 131,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Services\\SpawnService.cs": {
+      "return_false": [
+        {
+          "line": 63,
+          "text": "return false;"
+        },
+        {
+          "line": 71,
+          "text": "return false;"
+        },
+        {
+          "line": 75,
+          "text": "return false;"
+        },
+        {
+          "line": 80,
+          "text": "return false;"
+        },
+        {
+          "line": 86,
+          "text": "return false;"
+        },
+        {
+          "line": 417,
+          "text": "return false;"
+        },
+        {
+          "line": 422,
+          "text": "return false;"
+        },
+        {
+          "line": 445,
+          "text": "return false;"
+        },
+        {
+          "line": 459,
+          "text": "return false;"
+        },
+        {
+          "line": 464,
+          "text": "return false;"
+        },
+        {
+          "line": 499,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\CooldownManager.cs": {
+      "return_false": [
+        {
+          "line": 18,
+          "text": "return false;"
+        },
+        {
+          "line": 26,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\DeconstructorLinkedStorageBoxService.cs": {
+      "return_false": [
+        {
+          "line": 22,
+          "text": "return false;"
+        },
+        {
+          "line": 27,
+          "text": "return false;"
+        },
+        {
+          "line": 68,
+          "text": "return false;"
+        },
+        {
+          "line": 77,
+          "text": "return false;"
+        },
+        {
+          "line": 81,
+          "text": "return false;"
+        },
+        {
+          "line": 89,
+          "text": "return false;"
+        },
+        {
+          "line": 97,
+          "text": "return false;"
+        },
+        {
+          "line": 121,
+          "text": "return false;"
+        },
+        {
+          "line": 128,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\MissionItemGuard.cs": {
+      "return_false": [
+        {
+          "line": 49,
+          "text": "return false;"
+        },
+        {
+          "line": 61,
+          "text": "return false;"
+        },
+        {
+          "line": 74,
+          "text": "return false;"
+        },
+        {
+          "line": 78,
+          "text": "return false;"
+        },
+        {
+          "line": 83,
+          "text": "return false;"
+        },
+        {
+          "line": 96,
+          "text": "return false;"
+        },
+        {
+          "line": 133,
+          "text": "return false;"
+        },
+        {
+          "line": 140,
+          "text": "return false;"
+        },
+        {
+          "line": 144,
+          "text": "return false;"
+        },
+        {
+          "line": 169,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\SpawnScheduler.cs": {
+      "return_false": [
+        {
+          "line": 40,
+          "text": "return false;"
+        },
+        {
+          "line": 44,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\TerminalRowsCache.cs": {
+      "return_false": [
+        {
+          "line": 150,
+          "text": "return false;"
+        },
+        {
+          "line": 162,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\TerminalRowsSyncScheduler.cs": {
+      "return_false": [
+        {
+          "line": 86,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\VirtualInventoryMergeService.cs": {
+      "return_false": [
+        {
+          "line": 32,
+          "text": "return false;"
+        },
+        {
+          "line": 38,
+          "text": "return false;"
+        },
+        {
+          "line": 47,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\VirtualInventorySortService.cs": {
+      "return_false": [
+        {
+          "line": 49,
+          "text": "return false;"
+        },
+        {
+          "line": 55,
+          "text": "return false;"
+        },
+        {
+          "line": 69,
+          "text": "return false;"
+        },
+        {
+          "line": 113,
+          "text": "return false;"
+        },
+        {
+          "line": 183,
+          "text": "return false;"
+        },
+        {
+          "line": 208,
+          "text": "return false;"
+        },
+        {
+          "line": 218,
+          "text": "return false;"
+        },
+        {
+          "line": 249,
+          "text": "return false;"
+        },
+        {
+          "line": 261,
+          "text": "return false;"
+        },
+        {
+          "line": 269,
+          "text": "return false;"
+        },
+        {
+          "line": 313,
+          "text": "return false;"
+        },
+        {
+          "line": 332,
+          "text": "return false;"
+        },
+        {
+          "line": 391,
+          "text": "return false;"
+        },
+        {
+          "line": 416,
+          "text": "return false;"
+        },
+        {
+          "line": 425,
+          "text": "return false;"
+        },
+        {
+          "line": 431,
+          "text": "return false;"
+        },
+        {
+          "line": 454,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\VirtualResourceBridgeService.cs": {
+      "return_false": [
+        {
+          "line": 189,
+          "text": "return false;"
+        },
+        {
+          "line": 215,
+          "text": "return false;"
+        },
+        {
+          "line": 351,
+          "text": "return false;"
+        },
+        {
+          "line": 360,
+          "text": "return false;"
+        },
+        {
+          "line": 509,
+          "text": "return false;"
+        },
+        {
+          "line": 516,
+          "text": "return false;"
+        }
+      ]
+    },
+    "io_storage/IOStorageServer\\IOStorageServer.csproj": {
+      "harmony": [
+        {
+          "line": 19,
+          "text": "<Reference Include=\"0Harmony\" />"
+        }
+      ]
+    },
+    "io_storage/PinYinConverterCore\\Microsoft.International.Converters.PinYinConverter\\ChineseChar.cs": {
+      "return_false": [
+        {
+          "line": 104,
+          "text": "return false;"
+        },
+        {
+          "line": 155,
+          "text": "return false;"
+        },
+        {
+          "line": 221,
+          "text": "return false;"
+        }
+      ]
+    }
+  },
+  "inventory": [
+    {
+      "path": "3646358075/Assets\\IOStorageUnifiedAtlas.png",
+      "size": 221434,
+      "sha256": "c410575200d2604cb7b6b1d396cf77f2a5c511689363c889451753bac842bd96"
+    },
+    {
+      "path": "3646358075/bin\\Linux\\Client\\IOStorageClient.dll",
+      "size": 644096,
+      "sha256": "fbd719619cffe7780b66a30e54f9b5f299158b2f46fb82ed8b69407712c4f14c"
+    },
+    {
+      "path": "3646358075/bin\\Linux\\Client\\IOStorageClient.pdb",
+      "size": 238528,
+      "sha256": "e81e8cb49c90f89a403021b559c8f4efc58fcb032db40292b2c659da7938efdf"
+    },
+    {
+      "path": "3646358075/bin\\Linux\\Client\\PinYinConverterCore.dll",
+      "size": 367616,
+      "sha256": "bf048b88e3735b01dabe606df07644cdbfaef42a13180eac82c2bf3276c5ef08"
+    },
+    {
+      "path": "3646358075/bin\\Linux\\Server\\IOStorageServer.dll",
+      "size": 526848,
+      "sha256": "111acd606f97e06a16ae3ff69cab62d84a6e560fb80d9263420a07a2e6a78db2"
+    },
+    {
+      "path": "3646358075/bin\\Linux\\Server\\IOStorageServer.pdb",
+      "size": 203120,
+      "sha256": "1ebc70d01b8db2312b89531e0dd146596662343098cddac4628bdf8dca935ae2"
+    },
+    {
+      "path": "3646358075/bin\\Mac\\Client\\IOStorageClient.dll",
+      "size": 644096,
+      "sha256": "6422479274a425fc9a4053c8a41de9c5c05672ead157f6a2d8fb285ecc666e3b"
+    },
+    {
+      "path": "3646358075/bin\\Mac\\Client\\IOStorageClient.pdb",
+      "size": 238524,
+      "sha256": "0bc558b8802bf5c16a4e3e86bded07b0fa24d3545007bdfafae13d7cca0366e0"
+    },
+    {
+      "path": "3646358075/bin\\Mac\\Client\\PinYinConverterCore.dll",
+      "size": 367616,
+      "sha256": "bf048b88e3735b01dabe606df07644cdbfaef42a13180eac82c2bf3276c5ef08"
+    },
+    {
+      "path": "3646358075/bin\\Mac\\Server\\IOStorageServer.dll",
+      "size": 526848,
+      "sha256": "4c74d2979196b61742e7dde830d1937f0a2e7ed6fcf3d6c9a6e65c69597e29fe"
+    },
+    {
+      "path": "3646358075/bin\\Mac\\Server\\IOStorageServer.pdb",
+      "size": 203116,
+      "sha256": "32815cf634033778d47c1ddeef1b986c7edb43a7c14d1d784731af6f1cc769e6"
+    },
+    {
+      "path": "3646358075/bin\\Windows\\Client\\IOStorageClient.dll",
+      "size": 644096,
+      "sha256": "8b86e39fc3211b7d8caa905c4341a3349479f08a78b16bd27743b6ddfd71c223"
+    },
+    {
+      "path": "3646358075/bin\\Windows\\Client\\IOStorageClient.pdb",
+      "size": 238528,
+      "sha256": "16f64b021302eb4bcc6d399cb23fd4020d7a8ad8d76ff7bf166403a23e1a2eb7"
+    },
+    {
+      "path": "3646358075/bin\\Windows\\Client\\PinYinConverterCore.dll",
+      "size": 367616,
+      "sha256": "bf048b88e3735b01dabe606df07644cdbfaef42a13180eac82c2bf3276c5ef08"
+    },
+    {
+      "path": "3646358075/bin\\Windows\\Server\\IOStorage.Debug.log",
+      "size": 595533,
+      "sha256": "b89adfba43c27ca9edb91f57a71516318c7097fd7faceb4a18e7c5647dd099ef"
+    },
+    {
+      "path": "3646358075/bin\\Windows\\Server\\IOStorageServer.dll",
+      "size": 526848,
+      "sha256": "c51e7ea7a71332de913de2c13b789fa0026735a1fddcb2970b230ecd57c98aea"
+    },
+    {
+      "path": "3646358075/bin\\Windows\\Server\\IOStorageServer.pdb",
+      "size": 203120,
+      "sha256": "588f3b13604116ba182a79ba38562a1dea36a697af8c859afae7e17833593a53"
+    },
+    {
+      "path": "3646358075/filelist.xml",
+      "size": 524,
+      "sha256": "f8bd0a5e25773e66c640bc312c1146b3825efea3191fac5d79d269bdade5ddac"
+    },
+    {
+      "path": "3646358075/PluginInfo.xml",
+      "size": 881,
+      "sha256": "731d98b87678a461278a3772e5b6d83fcaf49f85262317cae2d4dd5aeafb9299"
+    },
+    {
+      "path": "3646358075/XML\\Items.xml",
+      "size": 15531,
+      "sha256": "f04953b56383062be91e3b01d9e1f404c0d64a56f603e34d3293d2425f9949af"
+    },
+    {
+      "path": "3646358075/XML\\Text\\English.xml",
+      "size": 8466,
+      "sha256": "bfa8a95c8e2a17c11fe5b39957828a52174a8a4546ba2b347432071d7bf7dca8"
+    },
+    {
+      "path": "3646358075/XML\\Text\\Russian.xml",
+      "size": 10519,
+      "sha256": "940d37cd7fc520cf85397b18b0748c931127a7a88b51c940c144b34b2179334e"
+    },
+    {
+      "path": "3646358075/XML\\Text\\SimplifiedChinese.xml",
+      "size": 8393,
+      "sha256": "a8e3e2b562a42ed931307793ab44c9a9f11eed0b1b6c31401aacc76890881eb1"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Client\\IOStorageClientPatches.cs",
+      "size": 96970,
+      "sha256": "463053722b5b0fe94294080e5ec46836d2905b32359c96749f21d2275dd609b8"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared\\Constants.cs",
+      "size": 1270,
+      "sha256": "956c29689fa6bbf27b0783680d748c7185db047d89f77558497206582edb30c3"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared\\IOStorageMod.cs",
+      "size": 447508,
+      "sha256": "9cd154ee9e06aee2530549b951d9061131ef189e538c6823a9fff140c01b9fa6"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Components\\DataCardComponent.cs",
+      "size": 22541,
+      "sha256": "f137d631e314f4f30ce2ae16ecfcdd717d720a3a705d02d7a85901c265fec0e2"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Components\\SlotStackManager.cs",
+      "size": 271680,
+      "sha256": "628bb0b41989084d3ef74339003f0ac5c21d5cd9b3ed66d2570d20e363bd9a62"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Components\\StorageBoxConverterComponent.cs",
+      "size": 12886,
+      "sha256": "e91e7d8ed254667413bbacb5f0648b84ad9adbee242dc882d0f6e68637395b9e"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Components\\StorageTerminalComponent.cs",
+      "size": 273068,
+      "sha256": "225dd3239ce8794851e3ddb9e66cd6c6c1e7d60f65b2776a6298776f6f1399f6"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Components\\StorageTerminalPoweredComponent.cs",
+      "size": 1570,
+      "sha256": "472ab0cd18517455da4c4bc5b6f97cce0efbfc26e5cddaaf8c7d9e4368bd672c"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Components\\TerminalFlattenService.cs",
+      "size": 9311,
+      "sha256": "2a6a3ec767e4d41c6355bfc75b08e5b0d91e729836541449e89e53bf2eb35447"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Components\\TerminalRowsSubscriberKind.cs",
+      "size": 234,
+      "sha256": "535e67874c5f546938a55f8ff5ebc6625997c51ffe751a6d056c519c6ae2938b"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Components\\TerminalRuntimeService.cs",
+      "size": 4115,
+      "sha256": "341c5dbac632dbf6fa25748d22f684d766d6807116eb09a7f47ed189706f6fee"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Components\\TerminalSerializationService.cs",
+      "size": 3181,
+      "sha256": "edb718d990022fb127fcd4094da7f19dbc71f8a28a54aed37a7aef0a9f092183"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Components\\TerminalSpawnService.cs",
+      "size": 10378,
+      "sha256": "b3434238ced3c27655fb48bb269d8c1dcfe223bee0cc31bbec675c0c79139c76"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Components\\TerminalStorageData.cs",
+      "size": 838,
+      "sha256": "2983b691dda33ec540c7f20397187ee0dd17cb3b9203e3b136725af05961ffd1"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Components\\TerminalStorageStore.cs",
+      "size": 37822,
+      "sha256": "dd53bcb03a8ba2f199e31529ce1b8abca9574d597c7e7d864253244e253402d3"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Components\\VirtualStackTunerComponent.cs",
+      "size": 11660,
+      "sha256": "5e5c4551e4a0d4e0966f0ff19dd1bf2d5ecb03ff302fda0d9796cdd32db1fbbb"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\AuthorityRuntime.cs",
+      "size": 6689,
+      "sha256": "d7cd2761a454cdec1a362c863a0c3b9c319dcadb67137740020095fdd857ef4e"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\AuthorityRuntimeKind.cs",
+      "size": 145,
+      "sha256": "59956400af8544b0a5b9eb028f1d9a60168211f02b4f8c4c5499c3bf523952cd"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\ChineseCharOptimized.cs",
+      "size": 1376,
+      "sha256": "6175e9c7caf7684ad2ce9c7ee1eda310778a905fff6abb408339791d3026f5ae"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\ConditionValueHelper.cs",
+      "size": 4494,
+      "sha256": "82aec5bdda54c8d0eb782f5417083cb59813210308e5fb1d77a2387da47244f8"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\ContainedItemSerializationHelper.cs",
+      "size": 2129,
+      "sha256": "9e5d54e31b0dae236b0743aa9105edfac3ee785ff980fb3e8ec9f46eba9c0028"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\InstanceStateDetector.cs",
+      "size": 4571,
+      "sha256": "eb7145999657f42ae0564f4705cbf62d5ece9080305e2b6ce5fb7aeca71f7329"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\IOStorageNetHeader.cs",
+      "size": 122,
+      "sha256": "391d9c65260febd991239c07b885d049775c754f98a4f11cd9a575de3524353c"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\ItemComponentHelper.cs",
+      "size": 5033,
+      "sha256": "41b4c97279dea210a6a2fc2d3fb93b9208d82d45b765342d57e525d082128ded"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\ItemComponentStateHelper.cs",
+      "size": 3238,
+      "sha256": "2a1e3b859ee8374f764f7fdca59575c7a3c36497badf1155a8696bdf06a4bc13"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\ItemVariantMatchHelper.cs",
+      "size": 1506,
+      "sha256": "605d2043477847539163d1ba3d85ccba3a93cfb683c9324789e8168e1cd4beef"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\PinyinSearchHelper.cs",
+      "size": 3280,
+      "sha256": "ea2f44cbaeb2d8ed34c6f47999a46b353807ee9328dd465e450a5fd056739528"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\PluginNetwork.cs",
+      "size": 1464,
+      "sha256": "fbd55564ed3bccef94c2c990e4ecb159e40864eb10a91b0c6f12a748439285b8"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\SubmarineCompatibilityHelper.cs",
+      "size": 2237,
+      "sha256": "237786488e72d3363c3cc2006accc2793e3d2b55bbc8162c06be8dbadb6c54d9"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\TerminalLogRequestMessage.cs",
+      "size": 195,
+      "sha256": "d00813e87427b472aa7cf7ce4392493a121a8c39a810faf1bf4dc973f0e1b3bd"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Helpers\\TerminalRowsDirectMessage.cs",
+      "size": 290,
+      "sha256": "ddcc5b30018e1e62af2582821557b6f5dcd7826a95ad4369dd48df93f50cf0d2"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Models\\ItemData.cs",
+      "size": 2722,
+      "sha256": "9e11743a0bb97870b1fa81c23b02d79ebacf9294ce6e8b6eebbeeec9972c61fb"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Models\\StorageData.cs",
+      "size": 2353,
+      "sha256": "91f3ebddbc27a7330587fc327564b20baa3539ff7376a7a1c64d8a2286e7051a"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Campaign\\Patch_CampaignMode_TransferItemsBetweenSubs_ExportVirtualStacks.cs",
+      "size": 11424,
+      "sha256": "22973670f9aac8380633437730360a2a813823162391fdefb20912411ffa2e66"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Mission\\MineralMissionPatches.cs",
+      "size": 1345,
+      "sha256": "8659204f4f5448a68284f2fce5f460835298193d44904a367ce1f8dac00b6ed9"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Patches.StorageTerminal\\StorageTerminalContainerSilencePatch.cs",
+      "size": 1454,
+      "sha256": "bd19d369cf3409aa24ccec4c840facf36212b4f0ac8443a0ea23199868e42ac4"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Patches.StorageTerminal\\StorageTerminalFixedHudPatch.cs",
+      "size": 1434,
+      "sha256": "96e2fae3b7ebaeaf4817d278acd4121e15f558c36f1a03f28b5113c48e95aa5b"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Patches.StorageTerminal\\StorageTerminalLinkedHudIsolationPatch.cs",
+      "size": 2248,
+      "sha256": "f108a460aa5ef194a1e523c910d95b806550a2ce88e6af05cfc924650dfd8d48"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Patches.StorageTerminal\\StorageTerminalUiHijackPatch.cs",
+      "size": 1389,
+      "sha256": "c20efe1a009b7b6494e2195d44fa994701a26f8cb5cc69bc82da3c023f352cb0"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Store\\Patch_CargoManager_SellItems_ClientVirtual.cs",
+      "size": 10320,
+      "sha256": "cd4ee641e5c52afcefd1da9b25a181f6eb0cce3ad3b34a3e745b6937e8c37b4e"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Store\\Patch_Store_RefreshItemsToSell_VirtualAugment.cs",
+      "size": 4788,
+      "sha256": "4ed74d38b688c0cecb5521015e64e44c582fc16d8b45660628f912fc099439b9"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Store\\Patch_Store_RefreshItemsToSellFromSub_VirtualAugment.cs",
+      "size": 4456,
+      "sha256": "e1d0df7c5b0411616c5e116fbfa37cf1cb382367318ad8b33ec4dc06316e55e3"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Store\\Patch_Store_UpdateOwnedItems_VirtualAugment.cs",
+      "size": 4320,
+      "sha256": "37726da83da57548eda02623dd9b81400db54abad0c7b8d33997879d514a069b"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Upgrade\\Patch_UpgradeResourceCost_HasResources_VirtualAugment.cs",
+      "size": 1075,
+      "sha256": "639a36a31550ffd2c01c8a12b56fd33ad867605038d0110714b511aa8b4a0d12"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Upgrade\\Patch_UpgradeResourceCost_TryTakeResources_MixedConsume.cs",
+      "size": 895,
+      "sha256": "45190c5f6cd077f565bdb7a07aedb6301c63f2e613fa83b6c2115626d5087767"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Upgrade\\Patch_UpgradeStore_UpdateUpgradeEntry_VirtualMaterialColor.cs",
+      "size": 2677,
+      "sha256": "e12912705592552907086786d031ee951c932475bf1a7caa4209834090535f2a"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Upgrade\\UpgradeResourceCostPatchSupport.cs",
+      "size": 497,
+      "sha256": "eb730bfc6303b6c426df4746360d0ecc2137ca3b5059e134dfcad704d683c47c"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Services\\ItemSerializer.cs",
+      "size": 8696,
+      "sha256": "53b581d9057dbd668ec54948e98316793785b959320bb6fa75d57825c67f09a3"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Services\\SpawnService.cs",
+      "size": 28154,
+      "sha256": "225e6728c141485134377b79a2a9be846d070586e18e4db2479d7667d4a4033c"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\CooldownManager.cs",
+      "size": 1340,
+      "sha256": "f1aa7c86e0ce3d9499e2e4c68e04ff891838173fa75bae659a7fc8e374d7c4c9"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\DeconstructorLinkedStorageBoxService.cs",
+      "size": 4409,
+      "sha256": "539b6015a4f7f72f1de5a8e4ced11d233dae2b621f68e66bad9be3524e07a594"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\MissionItemGuard.cs",
+      "size": 3634,
+      "sha256": "3a352ec4767c490180cdd93dd6acf63b1ba9b79fe0349bffebaf91f30cecdb3c"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\RecipeCache.cs",
+      "size": 3281,
+      "sha256": "358b77768454b1f2d00a356bfa76b5fe63884e4caac2b4937cea8fed0adcee89"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\SlotStackSerializedStateCache.cs",
+      "size": 1836,
+      "sha256": "715e892dd711e66ae9dc2b6c031a7309bc6a76702bf3ca4e43dd5d077f83c9ad"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\SpawnScheduler.cs",
+      "size": 1129,
+      "sha256": "a592f18d95801a51b0ea75d29919e1c63bc9da80291be1f85c49e4dc91fe631e"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\StorageDataCloneService.cs",
+      "size": 787,
+      "sha256": "ef390802846fb775b848f114fe7f7e1b603e79024a35f2b1909ebd2f128725b8"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\TerminalRowsCache.cs",
+      "size": 12676,
+      "sha256": "0644f62e3b860c74347f9ff075db920ad8944b99ea43a5b6e382420e202be5a3"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\TerminalRowsSyncScheduler.cs",
+      "size": 368,
+      "sha256": "fbc1b0b7237f2981081529f775c0c5ae5d29da1bc10efed3119ffc76579d8c4e"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\VirtualInventoryMergeService.cs",
+      "size": 3697,
+      "sha256": "925ebc2ca7c77eaa927f1091df36666ecbbf8acfd15fca05692713df0686f332"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\VirtualInventorySortService.cs",
+      "size": 16367,
+      "sha256": "22ccf5b16c0ea0b91d9f8ddd46b06a208cf63fedb1e345f26c22da9881f0c984"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\VirtualResourceBridgeService.cs",
+      "size": 17832,
+      "sha256": "b1fb2ff4597cc43437dc4fc9f97929884da67345294d4eb3597e27906ff0d0b0"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\VirtualResourceConsumeContext.cs",
+      "size": 868,
+      "sha256": "e3d770fd0b07c0ff097ccef211f75e4a9fdb48fc849f5dca51faf63af0d8f07a"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\VirtualResourceQueryContext.cs",
+      "size": 295,
+      "sha256": "f60052a691b11bf44c30f0d45cfa1c29b58a6723486956969c6e7d91853e10eb"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\VirtualResourceQueryResult.cs",
+      "size": 275,
+      "sha256": "0cbd4483b9e8925ace3d7e59762b4d442fffa9112b04c6de9598b3e73882d855"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\VirtualResourceSourceCollector.cs",
+      "size": 3151,
+      "sha256": "4b5eefdb5432588232c039f460b0f16a8757771944fcdbb5eda906f884616000"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorage.Shared.Systems\\VirtualSourceIndex.cs",
+      "size": 4644,
+      "sha256": "1ac3e550f3e94dfd4879567eb8f2597aa78656e08278ff7ef27663cb8263adb1"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\IOStorageClient.csproj",
+      "size": 1016,
+      "sha256": "3589b7655c2873ee01e2aba04680ba59247517a8252c9c2caa15508a51e810d9"
+    },
+    {
+      "path": "io_storage/IOStorageClient\\Properties\\AssemblyInfo.cs",
+      "size": 757,
+      "sha256": "36eff05b00d9e9e038bd766d844ac3c2defaa8dfcf0e0b213986f6d080bf63be"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared\\Constants.cs",
+      "size": 1270,
+      "sha256": "956c29689fa6bbf27b0783680d748c7185db047d89f77558497206582edb30c3"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared\\IOStorageMod.cs",
+      "size": 383965,
+      "sha256": "b43a614cec94aa480e9f0499701ff2230fd33fb988ac474ada11b8d6564b185f"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Components\\DataCardComponent.cs",
+      "size": 22259,
+      "sha256": "dd340420dd6f1dd3e691366c41d8af2a9b2ecbe0182272dbd8f0883636c9b5c7"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Components\\SlotStackManager.cs",
+      "size": 285182,
+      "sha256": "004af30a119efc5a2d62e6a20ef9d3aacb96d7747f82000e8876d584a84d33ac"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Components\\StorageBoxConverterComponent.cs",
+      "size": 12041,
+      "sha256": "491aa7b08c6c05d949bd1a1f92bf69ba1f218bbbfaf8e59d6f0e1380833de526"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Components\\StorageTerminalComponent.cs",
+      "size": 172179,
+      "sha256": "0b4846fc32d31856b9c9dd8a0faf8747e96f58f6b06c00e50d31b64f9bd49dfa"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Components\\StorageTerminalPoweredComponent.cs",
+      "size": 1570,
+      "sha256": "472ab0cd18517455da4c4bc5b6f97cce0efbfc26e5cddaaf8c7d9e4368bd672c"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Components\\TerminalFlattenService.cs",
+      "size": 9311,
+      "sha256": "2a6a3ec767e4d41c6355bfc75b08e5b0d91e729836541449e89e53bf2eb35447"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Components\\TerminalRowsSubscriberKind.cs",
+      "size": 234,
+      "sha256": "535e67874c5f546938a55f8ff5ebc6625997c51ffe751a6d056c519c6ae2938b"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Components\\TerminalRuntimeService.cs",
+      "size": 4115,
+      "sha256": "341c5dbac632dbf6fa25748d22f684d766d6807116eb09a7f47ed189706f6fee"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Components\\TerminalSerializationService.cs",
+      "size": 3181,
+      "sha256": "edb718d990022fb127fcd4094da7f19dbc71f8a28a54aed37a7aef0a9f092183"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Components\\TerminalSpawnService.cs",
+      "size": 10378,
+      "sha256": "b3434238ced3c27655fb48bb269d8c1dcfe223bee0cc31bbec675c0c79139c76"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Components\\TerminalStorageData.cs",
+      "size": 838,
+      "sha256": "2983b691dda33ec540c7f20397187ee0dd17cb3b9203e3b136725af05961ffd1"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Components\\TerminalStorageStore.cs",
+      "size": 37822,
+      "sha256": "dd53bcb03a8ba2f199e31529ce1b8abca9574d597c7e7d864253244e253402d3"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Components\\VirtualStackTunerComponent.cs",
+      "size": 18030,
+      "sha256": "a29633f123aea2ec8504204fe87b83e30ec56b4654c8a5bc93bce95e28938ad8"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\AuthorityRuntime.cs",
+      "size": 6386,
+      "sha256": "36c6c6607aa7790fb1ae758a2ca683872f8c19243faad8e526575237a34c30e5"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\AuthorityRuntimeKind.cs",
+      "size": 145,
+      "sha256": "59956400af8544b0a5b9eb028f1d9a60168211f02b4f8c4c5499c3bf523952cd"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\ConditionValueHelper.cs",
+      "size": 4494,
+      "sha256": "82aec5bdda54c8d0eb782f5417083cb59813210308e5fb1d77a2387da47244f8"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\ContainedItemSerializationHelper.cs",
+      "size": 2129,
+      "sha256": "9e5d54e31b0dae236b0743aa9105edfac3ee785ff980fb3e8ec9f46eba9c0028"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\InstanceStateDetector.cs",
+      "size": 4571,
+      "sha256": "eb7145999657f42ae0564f4705cbf62d5ece9080305e2b6ce5fb7aeca71f7329"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\IOStorageNetHeader.cs",
+      "size": 122,
+      "sha256": "391d9c65260febd991239c07b885d049775c754f98a4f11cd9a575de3524353c"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\ItemComponentHelper.cs",
+      "size": 5033,
+      "sha256": "41b4c97279dea210a6a2fc2d3fb93b9208d82d45b765342d57e525d082128ded"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\ItemComponentStateHelper.cs",
+      "size": 3238,
+      "sha256": "2a1e3b859ee8374f764f7fdca59575c7a3c36497badf1155a8696bdf06a4bc13"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\ItemVariantMatchHelper.cs",
+      "size": 1506,
+      "sha256": "605d2043477847539163d1ba3d85ccba3a93cfb683c9324789e8168e1cd4beef"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\PluginNetwork.cs",
+      "size": 1474,
+      "sha256": "4c37b6181fb2291bbd7cdb24c01d77487f8dc14ce2c8b2532db5bcd910db1671"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\SubmarineCompatibilityHelper.cs",
+      "size": 2237,
+      "sha256": "237786488e72d3363c3cc2006accc2793e3d2b55bbc8162c06be8dbadb6c54d9"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\TerminalLogRequestMessage.cs",
+      "size": 195,
+      "sha256": "d00813e87427b472aa7cf7ce4392493a121a8c39a810faf1bf4dc973f0e1b3bd"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Helpers\\TerminalRowsDirectMessage.cs",
+      "size": 290,
+      "sha256": "ddcc5b30018e1e62af2582821557b6f5dcd7826a95ad4369dd48df93f50cf0d2"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Models\\ItemData.cs",
+      "size": 2722,
+      "sha256": "9e11743a0bb97870b1fa81c23b02d79ebacf9294ce6e8b6eebbeeec9972c61fb"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Models\\StorageData.cs",
+      "size": 2353,
+      "sha256": "91f3ebddbc27a7330587fc327564b20baa3539ff7376a7a1c64d8a2286e7051a"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Patches.Campaign\\Patch_CampaignMode_TransferItemsBetweenSubs_ExportVirtualStacks.cs",
+      "size": 11424,
+      "sha256": "22973670f9aac8380633437730360a2a813823162391fdefb20912411ffa2e66"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Patches.Mission\\MineralMissionPatches.cs",
+      "size": 1067,
+      "sha256": "207e206c8a204d40e7d909bbaa1a59ccbe9a7677af4e4f65e2e965216a78fd3b"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Patches.StorageTerminal\\StorageTerminalFixedHudPatch.cs",
+      "size": 529,
+      "sha256": "0e784a294872708691442a00e404e71ce9e7fc80b026c74e75cea228fca6eda9"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Patches.Store\\Patch_CargoManager_SellItems_ServerVirtualAuthority.cs",
+      "size": 7915,
+      "sha256": "1f06c592c23eecf3efc80afcfbfb0334d85c70551b10a1cf6eed7a83c7d5aa4c"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Patches.Upgrade\\Patch_UpgradeResourceCost_HasResources_VirtualAugment.cs",
+      "size": 1075,
+      "sha256": "639a36a31550ffd2c01c8a12b56fd33ad867605038d0110714b511aa8b4a0d12"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Patches.Upgrade\\Patch_UpgradeResourceCost_TryTakeResources_MixedConsume.cs",
+      "size": 895,
+      "sha256": "45190c5f6cd077f565bdb7a07aedb6301c63f2e613fa83b6c2115626d5087767"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Patches.Upgrade\\UpgradeResourceCostPatchSupport.cs",
+      "size": 497,
+      "sha256": "eb730bfc6303b6c426df4746360d0ecc2137ca3b5059e134dfcad704d683c47c"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Services\\ItemSerializer.cs",
+      "size": 8696,
+      "sha256": "53b581d9057dbd668ec54948e98316793785b959320bb6fa75d57825c67f09a3"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Services\\SpawnService.cs",
+      "size": 28154,
+      "sha256": "225e6728c141485134377b79a2a9be846d070586e18e4db2479d7667d4a4033c"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\CooldownManager.cs",
+      "size": 1340,
+      "sha256": "f1aa7c86e0ce3d9499e2e4c68e04ff891838173fa75bae659a7fc8e374d7c4c9"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\DeconstructorLinkedStorageBoxService.cs",
+      "size": 4409,
+      "sha256": "539b6015a4f7f72f1de5a8e4ced11d233dae2b621f68e66bad9be3524e07a594"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\MissionItemGuard.cs",
+      "size": 3634,
+      "sha256": "3a352ec4767c490180cdd93dd6acf63b1ba9b79fe0349bffebaf91f30cecdb3c"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\RecipeCache.cs",
+      "size": 3281,
+      "sha256": "358b77768454b1f2d00a356bfa76b5fe63884e4caac2b4937cea8fed0adcee89"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\SlotStackSerializedStateCache.cs",
+      "size": 1836,
+      "sha256": "715e892dd711e66ae9dc2b6c031a7309bc6a76702bf3ca4e43dd5d077f83c9ad"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\SpawnScheduler.cs",
+      "size": 1129,
+      "sha256": "a592f18d95801a51b0ea75d29919e1c63bc9da80291be1f85c49e4dc91fe631e"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\StorageDataCloneService.cs",
+      "size": 787,
+      "sha256": "ef390802846fb775b848f114fe7f7e1b603e79024a35f2b1909ebd2f128725b8"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\TerminalRowsCache.cs",
+      "size": 5308,
+      "sha256": "ca6671be8a1e8d706bd21261e38da8b5985a831e1eaba8c87df99ae909495349"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\TerminalRowsSyncScheduler.cs",
+      "size": 2758,
+      "sha256": "45af18d4517211d32e6fd57b9447e588341bd48e6cfa3ba4aa533e08430fc233"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\VirtualInventoryMergeService.cs",
+      "size": 3697,
+      "sha256": "925ebc2ca7c77eaa927f1091df36666ecbbf8acfd15fca05692713df0686f332"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\VirtualInventorySortService.cs",
+      "size": 16367,
+      "sha256": "22ccf5b16c0ea0b91d9f8ddd46b06a208cf63fedb1e345f26c22da9881f0c984"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\VirtualResourceBridgeService.cs",
+      "size": 17832,
+      "sha256": "b1fb2ff4597cc43437dc4fc9f97929884da67345294d4eb3597e27906ff0d0b0"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\VirtualResourceConsumeContext.cs",
+      "size": 868,
+      "sha256": "e3d770fd0b07c0ff097ccef211f75e4a9fdb48fc849f5dca51faf63af0d8f07a"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\VirtualResourceQueryContext.cs",
+      "size": 295,
+      "sha256": "f60052a691b11bf44c30f0d45cfa1c29b58a6723486956969c6e7d91853e10eb"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\VirtualResourceQueryResult.cs",
+      "size": 275,
+      "sha256": "0cbd4483b9e8925ace3d7e59762b4d442fffa9112b04c6de9598b3e73882d855"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\VirtualResourceSourceCollector.cs",
+      "size": 3151,
+      "sha256": "4b5eefdb5432588232c039f460b0f16a8757771944fcdbb5eda906f884616000"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorage.Shared.Systems\\VirtualSourceIndex.cs",
+      "size": 4644,
+      "sha256": "1ac3e550f3e94dfd4879567eb8f2597aa78656e08278ff7ef27663cb8263adb1"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\IOStorageServer.csproj",
+      "size": 754,
+      "sha256": "562b6f40adb38d5acb7d2424f53350a78238554db2f2199ab5db18e542420960"
+    },
+    {
+      "path": "io_storage/IOStorageServer\\Properties\\AssemblyInfo.cs",
+      "size": 757,
+      "sha256": "c5d3d8bc43be3d816f695869002e34561cac621e9649825e93b05e3f899612b0"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\Microsoft.International.Converters.PinYinConverter\\AssemblyResource.cs",
+      "size": 1445,
+      "sha256": "2e36dfa9581a6b5dc28d26455a8ffdd566170c9913685f44b9ae4a9f371dd61a"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\Microsoft.International.Converters.PinYinConverter\\CharDictionary.cs",
+      "size": 1704,
+      "sha256": "e61db1e8deb14b16d4b5324ead53d7793ba002b6e04a231d95dd31093e9e0854"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\Microsoft.International.Converters.PinYinConverter\\CharUnit.cs",
+      "size": 964,
+      "sha256": "dfa5bc14cfe1bb55927fc8465e522c05eb2d085a4af3e3d5640d65e6b786f12a"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\Microsoft.International.Converters.PinYinConverter\\CharUnitPredicate.cs",
+      "size": 296,
+      "sha256": "0276a41e7ca1245c2f7924a499bfe5dd1f7682a4c0ea465497f39efe8ee7094f"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\Microsoft.International.Converters.PinYinConverter\\ChineseChar.cs",
+      "size": 6548,
+      "sha256": "515ead7cffe3a9074b50f98fbd59674f4bc53d4010d8ed72033c57957c0cf544"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\Microsoft.International.Converters.PinYinConverter\\HomophoneDictionary.cs",
+      "size": 1815,
+      "sha256": "f458334bedc77ced7195daa98755416b525850f93e7656074e8fa5ba4f55bc9f"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\Microsoft.International.Converters.PinYinConverter\\HomophoneUnit.cs",
+      "size": 756,
+      "sha256": "baefe3fbac180b1f3b8d26ed2e9da0d9e4e4642793e62fac046a74f598cb670b"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\Microsoft.International.Converters.PinYinConverter\\PinyinDictionary.cs",
+      "size": 1982,
+      "sha256": "66a2dd6e1b0aadf9301ab9af6192025e72726324262f8095972bde74a7d3833a"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\Microsoft.International.Converters.PinYinConverter\\PinyinUnit.cs",
+      "size": 700,
+      "sha256": "45f06032f0a600b50fc080a6cebaaef573f428a3c27ba0d072866aba80814cf0"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\Microsoft.International.Converters.PinYinConverter\\PinyinUnitPredicate.cs",
+      "size": 422,
+      "sha256": "2620409cb69c819b41aba97c852dd02ac235ffe14db95f4fb222a699287892a3"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\Microsoft.International.Converters.PinYinConverter\\StrokeDictionary.cs",
+      "size": 1936,
+      "sha256": "e6cfade7882deaf81a6532710bc9789c29e40af4051cf373f670bdb5fab56897"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\Microsoft.International.Converters.PinYinConverter\\StrokeUnit.cs",
+      "size": 833,
+      "sha256": "6a4f47683efaaedd24f3056b4c2178007091d8383a1e19b760e79234da630b57"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\Microsoft.International.Converters.PinYinConverter\\StrokeUnitPredicate.cs",
+      "size": 341,
+      "sha256": "b673580bfc398722d1fee61a380b4ddcc993749e655e4780a4ca5c28d2a66135"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\Microsoft.International.Converters.PinYinConverter.AssemblyResource.resx",
+      "size": 2344,
+      "sha256": "be3c25e98ef7359131280c66102695013e9daf764509ef61872f6bfe653a7e1f"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\Microsoft.International.Converters.PinYinConverter.CharDictionary.resx",
+      "size": 236462,
+      "sha256": "96eb93ec4feb516c00661d73ffd990bfc47089af9829081f28045e1bdd65000a"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\Microsoft.International.Converters.PinYinConverter.HomophoneDictionary.resx",
+      "size": 146877,
+      "sha256": "a607e178d40d533d3b333e309e746c3d43db3319685c3ab522fe077c2ddbe620"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\Microsoft.International.Converters.PinYinConverter.PinyinDictionary.resx",
+      "size": 18064,
+      "sha256": "760e64701cdeed696c7f4e46f8875d8f4cda7fe89e6fe6510f35ed7fd0bbea66"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\Microsoft.International.Converters.PinYinConverter.StrokeDictionary.resx",
+      "size": 86770,
+      "sha256": "3a433d4c5195945db8dd3920ed1519489290f21fe3c336929119f476decb7077"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\PinYinConverterCore.csproj",
+      "size": 536,
+      "sha256": "2a8f70ee0c4936b0803203a62437dcc47a9a2ab81c6c77d4903b5c9d291eb40a"
+    },
+    {
+      "path": "io_storage/PinYinConverterCore\\Properties\\AssemblyInfo.cs",
+      "size": 613,
+      "sha256": "2448de25d131a17265e5e5a36972297c3b025c1723defe0c843588464a32a44b"
+    }
+  ]
+}

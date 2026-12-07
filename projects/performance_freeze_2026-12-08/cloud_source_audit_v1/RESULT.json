@@ -1,14 +1,24 @@
 {
-  "generated_utc": "2026-12-07T17:13:47.460811+00:00",
+  "generated_utc": "2026-12-07T17:23:23.282111+00:00",
   "labels": [
     "enhanced_loading",
+    "entity_disable_distance",
+    "io_storage",
     "item_optimizer",
+    "network_tweaks_legacy",
+    "no_more_rubberbanding",
+    "performance_enhancement",
+    "performance_fix_legacy",
+    "project_ep",
     "rebound_guard",
-    "shadow_culling"
+    "render_culling_deprecated",
+    "shadow_culling",
+    "vanilla_release_1_15_34_1"
   ],
-  "missing": [
-    "vanilla_game_assembly"
-  ],
+  "missing": [],
+  "errors": {
+    "render_culling_deprecated": "Workshop package missing after SteamCMD download"
+  },
   "summaries": {
     "enhanced_loading": {
       "file_count": 7,
@@ -36,6 +46,62 @@
         "parallel": 0,
         "network": 0,
         "lifecycle": 16
+      }
+    },
+    "entity_disable_distance": {
+      "file_count": 19,
+      "dll_count": 3,
+      "contentpackages": [
+        {
+          "path": "3617551399/filelist.xml",
+          "name": "EntityDisableDistance",
+          "modversion": "1.92.3",
+          "gameversion": "1.15.33.2",
+          "steamworkshopid": "3617551399",
+          "corepackage": "False"
+        }
+      ],
+      "metadata_files": [],
+      "targets": {
+        "mapentity_updateall": 0,
+        "item_update": 1,
+        "start_round": 1,
+        "end_round": 1,
+        "client_write_ingame": 0,
+        "server_peer_update": 0,
+        "harmony": 11,
+        "return_false": 17,
+        "parallel": 0,
+        "network": 0,
+        "lifecycle": 2
+      }
+    },
+    "io_storage": {
+      "file_count": 169,
+      "dll_count": 9,
+      "contentpackages": [
+        {
+          "path": "3646358075/filelist.xml",
+          "name": "IO Storage",
+          "modversion": "2.1.2",
+          "gameversion": "1.15.34.1",
+          "steamworkshopid": "3646358075",
+          "corepackage": "False"
+        }
+      ],
+      "metadata_files": [],
+      "targets": {
+        "mapentity_updateall": 0,
+        "item_update": 0,
+        "start_round": 0,
+        "end_round": 0,
+        "client_write_ingame": 0,
+        "server_peer_update": 0,
+        "harmony": 119,
+        "return_false": 580,
+        "parallel": 0,
+        "network": 19,
+        "lifecycle": 14
       }
     },
     "item_optimizer": {
@@ -66,6 +132,146 @@
         "lifecycle": 36
       }
     },
+    "network_tweaks_legacy": {
+      "file_count": 2,
+      "dll_count": 0,
+      "contentpackages": [
+        {
+          "path": "3329396988/filelist.xml",
+          "name": "NetworkTweaks",
+          "modversion": "1.3",
+          "gameversion": "1.5.9.2",
+          "steamworkshopid": "3329396988",
+          "corepackage": "False"
+        }
+      ],
+      "metadata_files": [],
+      "targets": {
+        "mapentity_updateall": 0,
+        "item_update": 0,
+        "start_round": 0,
+        "end_round": 0,
+        "client_write_ingame": 0,
+        "server_peer_update": 0,
+        "harmony": 0,
+        "return_false": 0,
+        "parallel": 0,
+        "network": 0,
+        "lifecycle": 0
+      }
+    },
+    "no_more_rubberbanding": {
+      "file_count": 80,
+      "dll_count": 6,
+      "contentpackages": [
+        {
+          "path": "3818688419/filelist.xml",
+          "name": "NoMoreRubberbanding",
+          "modversion": "0.3.2",
+          "gameversion": "1.15.33.2",
+          "steamworkshopid": "3818688419",
+          "corepackage": "False"
+        }
+      ],
+      "metadata_files": [],
+      "targets": {
+        "mapentity_updateall": 0,
+        "item_update": 0,
+        "start_round": 0,
+        "end_round": 0,
+        "client_write_ingame": 0,
+        "server_peer_update": 0,
+        "harmony": 54,
+        "return_false": 44,
+        "parallel": 0,
+        "network": 173,
+        "lifecycle": 12
+      }
+    },
+    "performance_enhancement": {
+      "file_count": 35,
+      "dll_count": 3,
+      "contentpackages": [
+        {
+          "path": "3618710101/filelist.xml",
+          "name": "PerformanceEnhancement",
+          "modversion": "0.89.4",
+          "gameversion": "1.15.34.1",
+          "steamworkshopid": "3618710101",
+          "corepackage": "False"
+        }
+      ],
+      "metadata_files": [],
+      "targets": {
+        "mapentity_updateall": 4,
+        "item_update": 1,
+        "start_round": 0,
+        "end_round": 0,
+        "client_write_ingame": 0,
+        "server_peer_update": 0,
+        "harmony": 11,
+        "return_false": 76,
+        "parallel": 2,
+        "network": 0,
+        "lifecycle": 21
+      }
+    },
+    "performance_fix_legacy": {
+      "file_count": 8,
+      "dll_count": 0,
+      "contentpackages": [
+        {
+          "path": "2701251094/filelist.xml",
+          "name": "Performance Fix",
+          "modversion": "1.0.15",
+          "gameversion": "1.7.7.0",
+          "steamworkshopid": "2701251094",
+          "corepackage": "False"
+        }
+      ],
+      "metadata_files": [],
+      "targets": {
+        "mapentity_updateall": 0,
+        "item_update": 0,
+        "start_round": 0,
+        "end_round": 0,
+        "client_write_ingame": 0,
+        "server_peer_update": 0,
+        "harmony": 0,
+        "return_false": 0,
+        "parallel": 0,
+        "network": 0,
+        "lifecycle": 0
+      }
+    },
+    "project_ep": {
+      "file_count": 12413,
+      "dll_count": 203,
+      "contentpackages": [
+        {
+          "path": "3629459376/filelist.xml",
+          "name": "Barotrauma Performance Enhanced(ProjectEP)",
+          "modversion": "OBT/2.0.1",
+          "gameversion": "1.15.34.1",
+          "steamworkshopid": "3629459376",
+          "corepackage": "False"
+        }
+      ],
+      "metadata_files": [],
+      "targets": {
+        "mapentity_updateall": 3,
+        "item_update": 23,
+        "start_round": 2,
+        "end_round": 4,
+        "client_write_ingame": 5,
+        "server_peer_update": 3,
+        "harmony": 539,
+        "return_false": 10320,
+        "parallel": 945,
+        "network": 617,
+        "lifecycle": 2841
+      }
+    },
     "rebound_guard": {
       "file_count": 64,
       "dll_count": 0,
@@ -94,6 +300,13 @@
         "lifecycle": 15
       }
     },
+    "render_culling_deprecated": {
+      "file_count": null,
+      "dll_count": null,
+      "contentpackages": [],
+      "metadata_files": [],
+      "targets": {}
+    },
     "shadow_culling": {
       "file_count": 32,
       "dll_count": 3,
@@ -120,6 +333,35 @@
         "parallel": 0,
         "network": 0,
         "lifecycle": 4
+      }
+    },
+    "vanilla_release_1_15_34_1": {
+      "file_count": 787,
+      "dll_count": 0,
+      "contentpackages": [],
+      "metadata_files": [
+        {
+          "path": "SharedSource/audit_metadata.json",
+          "data": {
+            "source": "FakeFishGames/Barotrauma official source",
+            "release_commit": "96009eaeff8668247ee5667aa008f7cd41f6fc3c",
+            "release_message": "v1.15.34.1 (DLC release)",
+            "gameversion": "1.15.34.1"
+          }
+        }
+      ],
+      "targets": {
+        "mapentity_updateall": 3,
+        "item_update": 20,
+        "start_round": 1,
+        "end_round": 3,
+        "client_write_ingame": 0,
+        "server_peer_update": 0,
+        "harmony": 38,
+        "return_false": 1663,
+        "parallel": 69,
+        "network": 351,
+        "lifecycle": 266
       }
     }
   },

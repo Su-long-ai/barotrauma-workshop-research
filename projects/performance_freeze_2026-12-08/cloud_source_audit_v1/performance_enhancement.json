@@ -1,0 +1,728 @@
+{
+  "label": "performance_enhancement",
+  "roots": [
+    "D:\\a\\_temp\\workshop\\steamapps\\workshop\\content\\602960\\3618710101",
+    "D:\\a\\_temp\\decompiled\\performance_enhancement"
+  ],
+  "file_count": 35,
+  "dll_count": 3,
+  "contentpackages": [
+    {
+      "path": "3618710101/filelist.xml",
+      "name": "PerformanceEnhancement",
+      "modversion": "0.89.4",
+      "gameversion": "1.15.34.1",
+      "steamworkshopid": "3618710101",
+      "corepackage": "False"
+    }
+  ],
+  "metadata_files": [],
+  "summary": {
+    "mapentity_updateall": 4,
+    "item_update": 1,
+    "start_round": 0,
+    "end_round": 0,
+    "client_write_ingame": 0,
+    "server_peer_update": 0,
+    "harmony": 11,
+    "return_false": 76,
+    "parallel": 2,
+    "network": 0,
+    "lifecycle": 21
+  },
+  "target_hits": {
+    "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\FrameLimiter.cs": {
+      "parallel": [
+        {
+          "line": 51,
+          "text": "Thread.Sleep(1);"
+        },
+        {
+          "line": 55,
+          "text": "Thread.SpinWait(30);"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 77,
+          "text": "public void Dispose()"
+        }
+      ]
+    },
+    "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\JsonParser.cs": {
+      "return_false": [
+        {
+          "line": 19,
+          "text": "return false;"
+        },
+        {
+          "line": 26,
+          "text": "return false;"
+        },
+        {
+          "line": 35,
+          "text": "return false;"
+        },
+        {
+          "line": 49,
+          "text": "return false;"
+        },
+        {
+          "line": 54,
+          "text": "return false;"
+        },
+        {
+          "line": 59,
+          "text": "return false;"
+        },
+        {
+          "line": 70,
+          "text": "return false;"
+        },
+        {
+          "line": 78,
+          "text": "return false;"
+        },
+        {
+          "line": 92,
+          "text": "return false;"
+        },
+        {
+          "line": 103,
+          "text": "return false;"
+        },
+        {
+          "line": 112,
+          "text": "return false;"
+        },
+        {
+          "line": 120,
+          "text": "return false;"
+        },
+        {
+          "line": 129,
+          "text": "return false;"
+        },
+        {
+          "line": 138,
+          "text": "return false;"
+        },
+        {
+          "line": 168,
+          "text": "return false;"
+        },
+        {
+          "line": 186,
+          "text": "return false;"
+        },
+        {
+          "line": 215,
+          "text": "return false;"
+        },
+        {
+          "line": 219,
+          "text": "return false;"
+        },
+        {
+          "line": 226,
+          "text": "return false;"
+        },
+        {
+          "line": 232,
+          "text": "return false;"
+        },
+        {
+          "line": 273,
+          "text": "return false;"
+        },
+        {
+          "line": 286,
+          "text": "return false;"
+        },
+        {
+          "line": 293,
+          "text": "return false;"
+        },
+        {
+          "line": 299,
+          "text": "return false;"
+        },
+        {
+          "line": 313,
+          "text": "return false;"
+        }
+      ]
+    },
+    "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\PerformanceEnhancementCommands.cs": {
+      "return_false": [
+        {
+          "line": 61,
+          "text": "return false;"
+        },
+        {
+          "line": 516,
+          "text": "return false;"
+        },
+        {
+          "line": 541,
+          "text": "return false;"
+        },
+        {
+          "line": 551,
+          "text": "return false;"
+        },
+        {
+          "line": 560,
+          "text": "return false;"
+        },
+        {
+          "line": 568,
+          "text": "return false;"
+        }
+      ]
+    },
+    "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\PerformanceEnhancementConfig.cs": {
+      "return_false": [
+        {
+          "line": 186,
+          "text": "return false;"
+        },
+        {
+          "line": 203,
+          "text": "return false;"
+        },
+        {
+          "line": 208,
+          "text": "return false;"
+        }
+      ]
+    },
+    "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\PerformanceEnhancementMenu.cs": {
+      "lifecycle": [
+        {
+          "line": 1505,
+          "text": "internal static void Dispose()"
+        }
+      ]
+    },
+    "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\PerformanceEnhancementPlugin.cs": {
+      "harmony": [
+        {
+          "line": 10,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 20,
+          "text": "private static readonly IHarmonyProvider HarmonyProvider = PluginServiceProvider.GetService<IHarmonyProvider>();"
+        },
+        {
+          "line": 28,
+          "text": "private Harmony harmony;"
+        },
+        {
+          "line": 41,
+          "text": "harmony = HarmonyProvider.GetHarmony();"
+        },
+        {
+          "line": 58,
+          "text": "int num = harmony.GetPatchedMethods().Count();"
+        },
+        {
+          "line": 75,
+          "text": "harmony = null;"
+        },
+        {
+          "line": 97,
+          "text": "PatchOptionalPrefixByName(\"Barotrauma.LuaCs.HarmonyEventPatchesService\", \"Affliction_Update_Post\", \"LuaCsAfflictionUpdatePostPrefix\", new Type[4]"
+        },
+        {
+          "line": 201,
+          "text": "harmony.Patch(original, (methodInfo == null) ? ((HarmonyMethod)null) : new HarmonyMethod(methodInfo), (methodInfo2 == null) ? ((HarmonyMethod)null) : new HarmonyMethod(methodInfo2), (HarmonyMethod)null, (HarmonyMethod)null, (HarmonyMethod)null);"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 247,
+          "text": "return false;"
+        },
+        {
+          "line": 285,
+          "text": "return false;"
+        },
+        {
+          "line": 338,
+          "text": "return false;"
+        },
+        {
+          "line": 390,
+          "text": "return false;"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 67,
+          "text": "public void Dispose()"
+        },
+        {
+          "line": 70,
+          "text": "PerformanceEnhancementMenu.Dispose();"
+        },
+        {
+          "line": 73,
+          "text": "runtime?.Dispose();"
+        },
+        {
+          "line": 76,
+          "text": "Log.NewMessage(\"unloaded.\", (Nullable)Color.Orange);"
+        }
+      ]
+    },
+    "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\PerformanceEnhancementRuntime.cs": {
+      "mapentity_updateall": [
+        {
+          "line": 3188,
+          "text": "PeLog.Warning(\"LuaCs also patches MapEntity.UpdateAll (owner \" + prefix.owner + \"). If another LuaCs mod sets update intervals, items may update twice. Uninstall LuaCs or set clientMapEntityUpdateInterval to 1.\");"
+        },
+        {
+          "line": 3195,
+          "text": "PeLog.Warning(\"Failed to inspect MapEntity.UpdateAll patches: \" + ex.Message);"
+        }
+      ],
+      "harmony": [
+        {
+          "line": 15,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 3179,
+          "text": "Patches val = ((methodInfo == null) ? null : Harmony.GetPatchInfo((MethodBase)methodInfo));"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 447,
+          "text": "return false;"
+        },
+        {
+          "line": 467,
+          "text": "return false;"
+        },
+        {
+          "line": 479,
+          "text": "return false;"
+        },
+        {
+          "line": 491,
+          "text": "return false;"
+        },
+        {
+          "line": 503,
+          "text": "return false;"
+        },
+        {
+          "line": 515,
+          "text": "return false;"
+        },
+        {
+          "line": 527,
+          "text": "return false;"
+        },
+        {
+          "line": 539,
+          "text": "return false;"
+        },
+        {
+          "line": 551,
+          "text": "return false;"
+        },
+        {
+          "line": 563,
+          "text": "return false;"
+        },
+        {
+          "line": 575,
+          "text": "return false;"
+        },
+        {
+          "line": 587,
+          "text": "return false;"
+        },
+        {
+          "line": 599,
+          "text": "return false;"
+        },
+        {
+          "line": 641,
+          "text": "return false;"
+        },
+        {
+          "line": 665,
+          "text": "return false;"
+        },
+        {
+          "line": 696,
+          "text": "return false;"
+        },
+        {
+          "line": 704,
+          "text": "return false;"
+        },
+        {
+          "line": 802,
+          "text": "return false;"
+        },
+        {
+          "line": 839,
+          "text": "return false;"
+        },
+        {
+          "line": 847,
+          "text": "return false;"
+        },
+        {
+          "line": 1027,
+          "text": "return false;"
+        },
+        {
+          "line": 1056,
+          "text": "return false;"
+        },
+        {
+          "line": 1090,
+          "text": "return false;"
+        },
+        {
+          "line": 1112,
+          "text": "return false;"
+        },
+        {
+          "line": 1121,
+          "text": "return false;"
+        },
+        {
+          "line": 1128,
+          "text": "return false;"
+        },
+        {
+          "line": 1145,
+          "text": "return false;"
+        },
+        {
+          "line": 1152,
+          "text": "return false;"
+        },
+        {
+          "line": 1188,
+          "text": "return false;"
+        },
+        {
+          "line": 1276,
+          "text": "return false;"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 3146,
+          "text": "public void Dispose()"
+        },
+        {
+          "line": 3230,
+          "text": "PerformanceEnhancementPlugin.Hooks.RegisterHook<PluginRoundStartedDelegate>((PluginRoundStartedDelegate)OnRoundStarted);"
+        },
+        {
+          "line": 3231,
+          "text": "PerformanceEnhancementPlugin.Hooks.RegisterHook<PluginRoundEndedDelegate>((PluginRoundEndedDelegate)OnRoundEnded);"
+        },
+        {
+          "line": 3250,
+          "text": "PerformanceEnhancementPlugin.Hooks.DeregisterHook<PluginRoundStartedDelegate>((PluginRoundStartedDelegate)OnRoundStarted);"
+        },
+        {
+          "line": 3251,
+          "text": "PerformanceEnhancementPlugin.Hooks.DeregisterHook<PluginRoundEndedDelegate>((PluginRoundEndedDelegate)OnRoundEnded);"
+        },
+        {
+          "line": 3273,
+          "text": "private void OnRoundStarted(GameSession gameSession)"
+        },
+        {
+          "line": 3279,
+          "text": "OnRoundStart();"
+        },
+        {
+          "line": 3283,
+          "text": "PeLog.ErrorOnce(\"OnRoundStarted\", \"Round start handling failed.\", exception);"
+        },
+        {
+          "line": 3287,
+          "text": "private void OnRoundEnded(GameSession gameSession)"
+        },
+        {
+          "line": 3295,
+          "text": "PeLog.ErrorOnce(\"OnRoundEnded\", \"Round end handling failed.\", exception);"
+        },
+        {
+          "line": 3556,
+          "text": "private void OnRoundStart()"
+        },
+        {
+          "line": 3572,
+          "text": "PeLog.Debug($\"OnRoundStart: time={Timing.TotalTime:F2}\");"
+        },
+        {
+          "line": 4506,
+          "text": "frameLimiter.Dispose();"
+        },
+        {
+          "line": 4996,
+          "text": "((GraphicsResource)val).Dispose();"
+        },
+        {
+          "line": 5014,
+          "text": "((GraphicsResource)val).Dispose();"
+        }
+      ]
+    },
+    "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\SimpleJson.cs": {
+      "return_false": [
+        {
+          "line": 67,
+          "text": "return false;"
+        },
+        {
+          "line": 71,
+          "text": "return false;"
+        },
+        {
+          "line": 495,
+          "text": "return false;"
+        },
+        {
+          "line": 526,
+          "text": "return false;"
+        },
+        {
+          "line": 549,
+          "text": "return false;"
+        }
+      ]
+    },
+    "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\UpdateScheduler.cs": {
+      "mapentity_updateall": [
+        {
+          "line": 230,
+          "text": "GameAnalyticsManager.AddErrorEventOnce(\"MapEntity.UpdateAll:ItemUpdateInvalidOperation\", (ErrorSeverity)5, \"Error while updating item \" + (((val != null) ? ((MapEntity)val).Name : null) ?? \"null\") + \": \" + ex.Message);"
+        },
+        {
+          "line": 258,
+          "text": "MapEntity.UpdateAllProjSpecific(deltaTime);"
+        }
+      ],
+      "item_update": [
+        {
+          "line": 213,
+          "text": "Item.UpdatePendingConditionUpdates(deltaTime);"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 75,
+          "text": "return false;"
+        },
+        {
+          "line": 162,
+          "text": "return false;"
+        },
+        {
+          "line": 272,
+          "text": "return false;"
+        }
+      ]
+    },
+    "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancementClient.csproj": {
+      "harmony": [
+        {
+          "line": 20,
+          "text": "<Reference Include=\"0Harmony\" />"
+        }
+      ]
+    }
+  },
+  "inventory": [
+    {
+      "path": "3618710101/bin\\Linux\\Client\\PerformanceEnhancementClient.dll",
+      "size": 173568,
+      "sha256": "ad387629c44efe88a200f88464ce9e56a55449eae1fc26c69b29add6bc07f408"
+    },
+    {
+      "path": "3618710101/bin\\Linux\\Client\\PerformanceEnhancementClient.pdb",
+      "size": 65404,
+      "sha256": "99ca721d3def8c1b448e3c6a0354b32e0d2122d7a5534d1afc43bfb7d8c1465d"
+    },
+    {
+      "path": "3618710101/bin\\Mac\\Client\\PerformanceEnhancementClient.dll",
+      "size": 173568,
+      "sha256": "b55511b0e5e931d5c86500f48e2211601e6c8a857c84c1ff12f8c709c02a8e1e"
+    },
+    {
+      "path": "3618710101/bin\\Mac\\Client\\PerformanceEnhancementClient.pdb",
+      "size": 65400,
+      "sha256": "be8a1c50b072bea506ca0bce235bcf2790d344c792ac90ec05847856765e56c3"
+    },
+    {
+      "path": "3618710101/bin\\Windows\\Client\\PerformanceEnhancementClient.dll",
+      "size": 173568,
+      "sha256": "172cde5bb0f1210ccf2d5346716fe3e51bd04996b966a0f879ddfc86f1802897"
+    },
+    {
+      "path": "3618710101/bin\\Windows\\Client\\PerformanceEnhancementClient.pdb",
+      "size": 65404,
+      "sha256": "0fceb1a06026c7a4c7a73ba4268b0dad0567290a486df6776fe4fd17155f284c"
+    },
+    {
+      "path": "3618710101/filelist.xml",
+      "size": 446,
+      "sha256": "62be173b3279c40c242c05e21a25008e346781389dda4844e31396f64451372a"
+    },
+    {
+      "path": "3618710101/PluginInfo.xml",
+      "size": 559,
+      "sha256": "916f6068e2aecbfe1478851b0810815063c31ef1835b85e57b421d1fded38d5a"
+    },
+    {
+      "path": "3618710101/Presets\\balanced.json",
+      "size": 1781,
+      "sha256": "24f5d9774e07714581d79d4ab207973e5efa45e232a583cf7ffda9e52f483f50"
+    },
+    {
+      "path": "3618710101/Presets\\compatibility.json",
+      "size": 2172,
+      "sha256": "a76f5410984fc3eb07e9b4debcc4f850fd74a70cb3a99d70a820aeb8e954bbff"
+    },
+    {
+      "path": "3618710101/Presets\\extreme.json",
+      "size": 1780,
+      "sha256": "460f13cd1268dbe4e7b423277829ba68d9371514ea73177425c8f13677892e10"
+    },
+    {
+      "path": "3618710101/Presets\\performance.json",
+      "size": 1778,
+      "sha256": "e260abc2886f381ae4bf4148d91cd60966cddb93d9e703c1526107aa953bb5c1"
+    },
+    {
+      "path": "3618710101/XML\\Text\\English.xml",
+      "size": 18866,
+      "sha256": "8f116902702db49b249e8472b52708604d6f0f49fa0712179c8ad41e7b464ec4"
+    },
+    {
+      "path": "3618710101/XML\\Text\\SimplifiedChinese.xml",
+      "size": 17630,
+      "sha256": "269b373c23cc27f28052d67cdbaaa44819bbe635a6f528b3c20b63f29d7563a1"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\-PrivateImplementationDetails-.cs",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\CharacterDrawStats.cs",
+      "size": 428,
+      "sha256": "7bcdbabe8be628041176355136dda5b2ef5c858ac01a4dc47ccdc07b95217031"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\CharacterUpdateTraceState.cs",
+      "size": 476,
+      "sha256": "87e17b0ef86232c938dc863fd07c78ef050643590ba666db42a4de0061a474cb"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\FrameLimiter.cs",
+      "size": 1818,
+      "sha256": "2f3b4b0b83bfde4b99d484a3a788f69c42c3e7c74b7000d6aa704dbd33947a7f"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\ItemCountEntry.cs",
+      "size": 155,
+      "sha256": "a259f3dbef3846e156ce8ba2140d60dd6abb5ea52612114f40f2d06e036a8cd1"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\ItemUpdateStats.cs",
+      "size": 1255,
+      "sha256": "0844526712e77b96e0cf5774d0cd5babfe9cef9d4765480cbaeb3d920c1b2894"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\ItemUpdateTopStats.cs",
+      "size": 298,
+      "sha256": "f9e6290aa3df53a284201551b9ba41309def5bcd6a4b168562b79936b2dde1eb"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\JsonParser.cs",
+      "size": 6819,
+      "sha256": "da1d9bd9600d50176ff7b5433deaf7d33df75b30b36171404b07e43c3b421777"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\PeLog.cs",
+      "size": 1080,
+      "sha256": "9a8191823865e6deec75c75657e2056948e7e2a5cc7bccf295aee117a667343b"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\PerformanceEnhancementBridge.cs",
+      "size": 1073,
+      "sha256": "51e263c12b5a3ee9031ce068c9150243c6bb37940a622dd98210879cbdfa2b2e"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\PerformanceEnhancementCommands.cs",
+      "size": 22292,
+      "sha256": "c3a13d08e41fca2d4dfa39fe941998265ebab63e42eeefad2e5573497e26d2ed"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\PerformanceEnhancementConfig.cs",
+      "size": 7642,
+      "sha256": "25acacba3a8c9ad4794b051fb3531a72fda8b85a2453239be0b42ae321f32f4e"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\PerformanceEnhancementMenu.cs",
+      "size": 73369,
+      "sha256": "95b0356c5bf81fde42a7c05c778ac4837df6ec03b1a71dd5734facd2b81b86dc"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\PerformanceEnhancementPlugin.cs",
+      "size": 18984,
+      "sha256": "76f3411a3df50566ca0a0bdaad2ae8b70c828c4eef616259f33fc7b0d9ad0779"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\PerformanceEnhancementRuntime.cs",
+      "size": 155342,
+      "sha256": "fbffd4626acc0a857f23e42ff62ade733ca7edc7299037b80edce72e39b26680"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\ShadowCullingMenuGate.cs",
+      "size": 375,
+      "sha256": "69ca1d70e36a1f85ad31b492e3ebc72628895197484ebc95fee4786db0ac8d93"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\SimpleJson.cs",
+      "size": 18634,
+      "sha256": "10b6d78a0201c20e4bee3be682fe9fef78a72c5018a93af5037d1435ea7f581b"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\ThreeDMenuGate.cs",
+      "size": 1326,
+      "sha256": "5eee7e0e21ebd65aca193aae6133aa351dcabe9094740368839b916e187ac388"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\UpdateScheduler.cs",
+      "size": 6077,
+      "sha256": "d4fa55e6dffc57cc3dde059920ad3a0d8b06df00cfffab8c970d57f21a823e64"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancementClient.csproj",
+      "size": 830,
+      "sha256": "19b0dcb104c5831275cea4abcf6ab57404b26f8eab1fab35b1751e793a7604bb"
+    },
+    {
+      "path": "performance_enhancement/PerformanceEnhancementClient\\Properties\\AssemblyInfo.cs",
+      "size": 797,
+      "sha256": "a9cbae2360271bf30e6ed284f71b409b93efbfdf3c79e01f715151be0b2d44c7"
+    }
+  ]
+}
