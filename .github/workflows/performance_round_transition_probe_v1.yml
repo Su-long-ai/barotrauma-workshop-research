@@ -23,6 +23,7 @@ jobs:
           path: profile-source
           sparse-checkout: |
             projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml
+            projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_SERVERSETTINGS.xml
           sparse-checkout-cone-mode: false
 
       - uses: actions/setup-python@v5
@@ -68,6 +69,7 @@ jobs:
             test "$got" = 1
           done
 
+          cp "profile-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_SERVERSETTINGS.xml" "$SV/serversettings.xml"
           echo "SERVER=$SV" >> "$GITHUB_ENV"
           echo "LIB=$LIB" >> "$GITHUB_ENV"
 
