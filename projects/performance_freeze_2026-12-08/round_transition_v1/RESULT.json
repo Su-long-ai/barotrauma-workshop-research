@@ -1,67 +1,90 @@
 {
-  "generated_utc": "2026-12-07T18:52:09.706706+00:00",
+  "generated_utc": "2026-12-07T18:58:06.186037+00:00",
   "target_game_version": "1.15.34.1-current-linux-dedicated-server",
   "driver": "pexpect PTY; no redirected-input mode",
   "profiles": {
     "T00_VANILLA": {
       "skipped": false,
       "server_started": true,
-      "two_rounds_started_and_ended": false,
-      "all_version_barriers_responsive": false,
-      "no_level_after_each_end": false,
+      "two_rounds_started_and_ended": true,
+      "all_version_barriers_responsive": true,
+      "no_level_after_each_end": true,
       "material_error_count": 0,
-      "transition_ok": false,
-      "elapsed_seconds": 239.249,
+      "transition_ok": true,
+      "elapsed_seconds": 38.541,
       "step_latencies": {
-        "ROUND_1_START": 150.001
+        "ROUND_1_START": 8.338,
+        "ROUND_1_END": 0.577,
+        "ROUND_2_START": 3.367,
+        "ROUND_2_END": 0.434
       }
     },
     "T01_FRAMEWORK": {
-      "skipped": true,
-      "server_started": null,
-      "two_rounds_started_and_ended": null,
-      "all_version_barriers_responsive": null,
-      "no_level_after_each_end": null,
-      "material_error_count": null,
-      "transition_ok": null,
-      "elapsed_seconds": null,
-      "step_latencies": {}
+      "skipped": false,
+      "server_started": true,
+      "two_rounds_started_and_ended": true,
+      "all_version_barriers_responsive": true,
+      "no_level_after_each_end": true,
+      "material_error_count": 0,
+      "transition_ok": true,
+      "elapsed_seconds": 44.983,
+      "step_latencies": {
+        "ROUND_1_START": 8.894,
+        "ROUND_1_END": 0.537,
+        "ROUND_2_START": 5.644,
+        "ROUND_2_END": 0.497
+      }
     },
     "T02_ENHANCED_LOADING": {
-      "skipped": true,
-      "server_started": null,
-      "two_rounds_started_and_ended": null,
-      "all_version_barriers_responsive": null,
-      "no_level_after_each_end": null,
-      "material_error_count": null,
-      "transition_ok": null,
-      "elapsed_seconds": null,
-      "step_latencies": {}
+      "skipped": false,
+      "server_started": true,
+      "two_rounds_started_and_ended": true,
+      "all_version_barriers_responsive": true,
+      "no_level_after_each_end": true,
+      "material_error_count": 0,
+      "transition_ok": true,
+      "elapsed_seconds": 41.442,
+      "step_latencies": {
+        "ROUND_1_START": 7.256,
+        "ROUND_1_END": 0.532,
+        "ROUND_2_START": 1.86,
+        "ROUND_2_END": 0.356
+      }
     },
     "T03_REBOUND": {
-      "skipped": true,
-      "server_started": null,
-      "two_rounds_started_and_ended": null,
-      "all_version_barriers_responsive": null,
-      "no_level_after_each_end": null,
-      "material_error_count": null,
-      "transition_ok": null,
-      "elapsed_seconds": null,
-      "step_latencies": {}
+      "skipped": false,
+      "server_started": true,
+      "two_rounds_started_and_ended": true,
+      "all_version_barriers_responsive": true,
+      "no_level_after_each_end": true,
+      "material_error_count": 0,
+      "transition_ok": true,
+      "elapsed_seconds": 43.221,
+      "step_latencies": {
+        "ROUND_1_START": 8.011,
+        "ROUND_1_END": 0.594,
+        "ROUND_2_START": 2.887,
+        "ROUND_2_END": 0.481
+      }
     },
     "T04_ENHANCED_REBOUND": {
-      "skipped": true,
-      "server_started": null,
-      "two_rounds_started_and_ended": null,
-      "all_version_barriers_responsive": null,
-      "no_level_after_each_end": null,
-      "material_error_count": null,
-      "transition_ok": null,
-      "elapsed_seconds": null,
-      "step_latencies": {}
+      "skipped": false,
+      "server_started": true,
+      "two_rounds_started_and_ended": true,
+      "all_version_barriers_responsive": true,
+      "no_level_after_each_end": true,
+      "material_error_count": 0,
+      "transition_ok": true,
+      "elapsed_seconds": 44.713,
+      "step_latencies": {
+        "ROUND_1_START": 7.971,
+        "ROUND_1_END": 0.675,
+        "ROUND_2_START": 3.5,
+        "ROUND_2_END": 0.758
+      }
     }
   },
-  "control_pass": false,
-  "all_executed_transition_ok": false,
+  "control_pass": true,
+  "all_executed_transition_ok": true,
   "note": "Round started/ended are authoritative GameServer log signals. gameversion after each transition proves the command/main loop became responsive again; showseed -> No level loaded proves unload after EndGame."
 }
