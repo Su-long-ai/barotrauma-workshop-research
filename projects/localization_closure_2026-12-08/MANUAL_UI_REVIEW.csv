@@ -1,0 +1,8 @@
+WorkshopId,ReviewState,Reason
+2852411866,CN_HARDCODED_OK,"T.S.M narrowed code hits are Chinese player-facing UI strings; no untranslated English code UI found in manual review."
+3848036735,CN_BILINGUAL_OK,"Performance & Anti-Rubberband narrowed code hits are Chinese/bilingual status and option labels; not an English-only localization blocker."
+3702794488,DIAGNOSTIC_ONLY,"The sole narrowed English literal is a developer/layout warning, not normal gameplay UX."
+3783463427,CN_HARDCODED_OK,"Item detail display narrowed hard-coded strings are Chinese."
+3231293294,DYNAMIC_OR_TRANSLATED_OK,"BetterHealthUI remaining narrowed code strings are dynamic values/quick-use paths; external CN patch plus local delta covers static text."
+3810738450,DIAGNOSTIC_ONLY,"Multiplayer Crew Manager has native 351/351 Chinese Text coverage; remaining narrowed code hits are GUID/internal diagnostic paths rather than normal untranslated UX."
+3822006749,ENGLISH_CODE_UI_BLOCKER,"Advanced AI/Kubek has substantial hard-coded English guide/settings/host/task UI beyond Text XML; pure-text support cannot close it."

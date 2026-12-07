@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import gzip
 import html
 import json
 import pathlib
@@ -107,7 +108,17 @@ CODE_NON_UI = re.compile(
     r"(?:DebugConsole|Console[.]|print|logger|logging|session log|diagnostic|telemetry|io[.]|File[.])", re.I
 )
 ASCII_WORDS = re.compile(r"[A-Za-z]{3,}")
-PLACEHOLDER = re.compile(r"(?:\{[^{}\n]+\}|\[[^\[\]\n]+\]|%[^%\n]+%|\$\{?[_A-Za-z]\w*\}?|~[^~\n]+~)")
+HAN = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
+PLACEHOLDER = re.compile(
+    r"(?:"
+    r"\{[A-Za-z_][A-Za-z0-9_.:-]*(?::[^{}\n]+)?\}"
+    r"|\[[A-Za-z_][A-Za-z0-9_.:-]*\]"
+    r"|%(?:\d+\$)?[-+#0-9.]*[sdif]"
+    r"|%\([A-Za-z_][A-Za-z0-9_.:-]*\)[sdif]"
+    r"|\$\{?[_A-Za-z]\w*\}?"
+    r"|~[_A-Za-z][^~\n]*~"
+    r")"
+)
 QUOTED = re.compile(r"""(?P<q>["'])(?P<s>(?:\\.|(?!\1).){2,400}?)(?P=q)""")
 FILELIKE = re.compile(r"(?:[/\\]|\.xml\b|\.png\b|\.jpg\b|\.ogg\b|\.wav\b|\.lua\b|\.cs\b|^[A-Za-z0-9_.:-]+$)", re.I)
 LOCALIZATION_KEYLIKE = re.compile(r"^(?:[a-z0-9_.:-]+|\[[a-z0-9_.:-]+\]|@[a-z0-9_.:-]+)$", re.I)
@@ -168,6 +179,28 @@ def likely_visible_literal(s: str) -> bool:
         return False
     alpha = sum(c.isalpha() for c in s)
     return alpha >= 4
+
+def likely_visible_any_language(s: str) -> bool:
+    s = html.unescape((s or "").strip())
+    if len(s) < 2 or len(s) > 500:
+        return False
+    if FILELIKE.search(s) and " " not in s:
+        return False
+    if HAN.search(s):
+        return True
+    return likely_visible_literal(s)
+
+def version_state(value: str) -> str:
+    value = (value or "").strip()
+    if not value:
+        return "UNKNOWN"
+    if value == GAME_VERSION:
+        return "EXACT"
+    nums = [int(x) for x in re.findall(r"\d+", value)]
+    target = [int(x) for x in GAME_VERSION.split(".")]
+    if len(nums) >= 2 and nums[:2] == target[:2]:
+        return "CURRENT_1_15_LINE"
+    return "LEGACY_HEADER_RUNTIME_GATE"
 
 def collect_text_maps(moddir: pathlib.Path, filelist):
     langs = defaultdict(dict)
@@ -230,10 +263,60 @@ def scan_code_literals(moddir: pathlib.Path):
                 if not CODE_UI_MARKERS.search(line) or CODE_NON_UI.search(line):
                     continue
                 for m in QUOTED.finditer(line):
-                    s = m.group("s")
-                    if likely_visible_literal(s):
-                        hits.append({"file": rel, "line": i, "kind": p.suffix.lower()[1:], "text": s[:500]})
+                    literal = m.group("s")
+                    if likely_visible_literal(literal):
+                        hits.append({"file": rel, "line": i, "kind": p.suffix.lower()[1:], "text": literal[:500]})
     return hits
+
+SUB_VISIBLE_ATTRS = {
+    "text", "displayname", "description", "tooltip", "label", "message",
+    "title", "header", "help", "hint", "buttontext", "prompt", "warning",
+}
+
+def scan_sub_literals(moddir: pathlib.Path):
+    english = []
+    chinese = []
+    parse_errors = []
+    parsed = 0
+    for p in moddir.rglob("*.sub"):
+        rel = str(p.relative_to(moddir)).replace("\\", "/")
+        try:
+            raw = p.read_bytes()
+            if raw[:2] == b"\x1f\x8b":
+                raw = gzip.decompress(raw)
+            root = ET.fromstring(raw.decode("utf-8", "replace"))
+            parsed += 1
+        except Exception as exc:
+            parse_errors.append({"file": rel, "error": repr(exc)[:300]})
+            continue
+        values = []
+        root_name = (root.attrib.get("name") or "").strip()
+        if root_name:
+            values.append(("submarine_name", root_name))
+        for el in root.iter():
+            for key, value in el.attrib.items():
+                if key.lower() in SUB_VISIBLE_ATTRS:
+                    values.append(("sub_attr:" + key, value))
+        seen = set()
+        for kind, value in values:
+            value = html.unescape((value or "").strip())
+            token = (kind, value)
+            if token in seen or not likely_visible_any_language(value):
+                continue
+            seen.add(token)
+            hit = {"file": rel, "kind": kind, "text": value[:500]}
+            if HAN.search(value):
+                chinese.append(hit)
+            elif ASCII_WORDS.search(value):
+                english.append(hit)
+    return {
+        "parsed": parsed,
+        "parse_errors": parse_errors[:300],
+        "english_hits": english[:1000],
+        "english_count": len(english),
+        "chinese_hits": chinese[:1000],
+        "chinese_count": len(chinese),
+    }
 
 def extract_filelist_metadata(filelist):
     if filelist is None:
@@ -288,11 +371,12 @@ def load_local_support_sources():
             for lang in ("zh-Hans", "zh", "zh-Hant"):
                 if langs.get(lang):
                     zh.update(langs[lang])
+            zh_nonempty = {k: v for k, v in zh.items() if (v or "").strip()}
             meta = extract_filelist_metadata(filelist)
             src = {
                 "workshop_id": label,
-                "chinese_key_names": sorted(zh),
-                "chinese_key_placeholders": {k: normalized_placeholders(v) for k, v in zh.items()},
+                "chinese_key_names": sorted(zh_nonempty),
+                "chinese_key_placeholders": {k: normalized_placeholders(v) for k, v in zh_nonempty.items()},
                 "local_support_path": rel,
             }
             out[root_id].append(src)
@@ -305,7 +389,7 @@ def load_local_support_sources():
                 "PackageName": meta.get("title", ""),
                 "GameVersion": meta.get("gameversion", ""),
                 "ModVersion": meta.get("modversion", ""),
-                "ChineseKeys": len(zh),
+                "ChineseKeys": len(zh_nonempty),
                 "TextFiles": len(text_files),
                 "Dependencies": ";".join(
                     "%s:%s:%s" % (",".join(d.get("ids", [])), d.get("order", ""), d.get("names", ""))
@@ -374,15 +458,17 @@ def audit_one(rootdir: pathlib.Path, target):
             zh.update(langs[k])
     en_keys = set(en)
     zh_keys = set(zh)
+    zh_nonempty = {k for k, v in zh.items() if (v or "").strip()}
     visible_en = {k for k, v in en.items() if (v or "").strip()}
-    missing = sorted(visible_en - zh_keys)
+    missing = sorted(visible_en - zh_nonempty)
     placeholder_mismatch = []
-    for k in sorted(visible_en & zh_keys):
+    for k in sorted(visible_en & zh_nonempty):
         a, b = normalized_placeholders(en.get(k, "")), normalized_placeholders(zh.get(k, ""))
         if a != b:
             placeholder_mismatch.append({"key": k, "english": a, "chinese": b, "en_value": en.get(k, "")[:250], "zh_value": zh.get(k, "")[:250]})
     xml_hits, parse_errors = scan_xml_literals(moddir)
     code_hits = scan_code_literals(moddir)
+    sub_scan = scan_sub_literals(moddir)
     steam = fetch_steam_page(wid)
     rec.update({
         "status": "AUDITED",
@@ -391,11 +477,13 @@ def audit_one(rootdir: pathlib.Path, target):
         "english_keys": len(en_keys),
         "visible_english_keys": len(visible_en),
         "chinese_keys": len(zh_keys),
+        "chinese_nonempty_keys": len(zh_nonempty),
+        "blank_chinese_keys": sorted(k for k in zh_keys if k not in zh_nonempty),
         "visible_english_key_names": sorted(visible_en),
-        "chinese_key_names": sorted(zh_keys),
+        "chinese_key_names": sorted(zh_nonempty),
         "visible_english_placeholders": {k: normalized_placeholders(en.get(k, "")) for k in sorted(visible_en)},
-        "chinese_key_placeholders": {k: normalized_placeholders(zh.get(k, "")) for k in sorted(zh_keys)},
-        "visible_key_coverage": round(len(visible_en & zh_keys) / len(visible_en), 6) if visible_en else None,
+        "chinese_key_placeholders": {k: normalized_placeholders(zh.get(k, "")) for k in sorted(zh_nonempty)},
+        "visible_key_coverage": round(len(visible_en & zh_nonempty) / len(visible_en), 6) if visible_en else None,
         "missing_visible_keys": missing,
         "missing_visible_english": {k: en.get(k, "")[:700] for k in missing[:500]},
         "placeholder_mismatches": placeholder_mismatch[:300],
@@ -404,6 +492,12 @@ def audit_one(rootdir: pathlib.Path, target):
         "code_visible_literal_hits": code_hits[:1000],
         "code_visible_literal_count": len(code_hits),
         "xml_parse_errors": parse_errors[:300],
+        "sub_files_parsed": sub_scan["parsed"],
+        "sub_parse_errors": sub_scan["parse_errors"],
+        "sub_visible_english_hits": sub_scan["english_hits"],
+        "sub_visible_english_count": sub_scan["english_count"],
+        "sub_visible_chinese_hits": sub_scan["chinese_hits"],
+        "sub_visible_chinese_count": sub_scan["chinese_count"],
         "override_entries": scan_filelist_overrides(filelist)[:300],
         "filelist_dependencies": scan_filelist_dependencies(filelist),
         "required_ids": steam["required_ids"],
@@ -411,8 +505,9 @@ def audit_one(rootdir: pathlib.Path, target):
         "steam_page_error": steam["error"],
         "game_version_target": GAME_VERSION,
         "gameversion_exact": rec.get("gameversion", "") == GAME_VERSION,
+        "version_state": version_state(rec.get("gameversion", "")),
     })
-    if zh_keys and not missing and not placeholder_mismatch and not code_hits:
+    if zh_nonempty and not missing and not placeholder_mismatch and not code_hits:
         rec["closure_state"] = "TEXT_CLOSED"
     elif missing and not code_hits:
         rec["closure_state"] = "PURE_TEXT_PATCHABLE"
@@ -485,6 +580,65 @@ def cmd_merge(args):
         recs.extend(doc.get("targets", []))
     byid = {r["workshop_id"]: r for r in recs}
     recs = sorted(byid.values(), key=lambda r: (r.get("activation", ""), r.get("group", ""), r.get("manifest_title", ""), r["workshop_id"]))
+
+    manual_path = BASE / "MANUAL_UI_REVIEW.csv"
+    manual_rows = read_csv(manual_path) if manual_path.exists() else []
+    manual_ui = {r.get("WorkshopId", ""): r for r in manual_rows if r.get("WorkshopId")}
+    manual_code_ok = {"CN_HARDCODED_OK", "CN_BILINGUAL_OK", "DIAGNOSTIC_ONLY", "DYNAMIC_OR_TRANSLATED_OK"}
+
+    mandatory_gap_by_root = defaultdict(list)
+    steam_gap_by_root = defaultdict(list)
+    dep_graph = defaultdict(set)
+    for rec in recs:
+        root_id = rec["workshop_id"]
+        for dep in rec.get("filelist_dependencies", []):
+            optional = str(dep.get("optional", "")).strip().lower() in {"true", "1", "yes"}
+            for rid in dep.get("ids", []):
+                if not optional:
+                    dep_graph[root_id].add(rid)
+                    dep_rec = byid.get(rid)
+                    if dep_rec is None or dep_rec.get("status") != "AUDITED":
+                        mandatory_gap_by_root[root_id].append(rid)
+        for rid in rec.get("required_ids", []):
+            dep_rec = byid.get(rid)
+            if dep_rec is None or dep_rec.get("status") != "AUDITED":
+                steam_gap_by_root[root_id].append(rid)
+
+    index = 0
+    stack = []
+    onstack = set()
+    indices = {}
+    lowlink = {}
+    cycles = []
+    def strongconnect(v):
+        nonlocal index
+        indices[v] = index
+        lowlink[v] = index
+        index += 1
+        stack.append(v)
+        onstack.add(v)
+        for w in dep_graph.get(v, set()):
+            if w not in dep_graph and w not in byid:
+                continue
+            if w not in indices:
+                strongconnect(w)
+                lowlink[v] = min(lowlink[v], lowlink[w])
+            elif w in onstack:
+                lowlink[v] = min(lowlink[v], indices[w])
+        if lowlink[v] == indices[v]:
+            component = []
+            while stack:
+                w = stack.pop()
+                onstack.discard(w)
+                component.append(w)
+                if w == v:
+                    break
+            if len(component) > 1 or (len(component) == 1 and component[0] in dep_graph.get(component[0], set())):
+                cycles.append(sorted(component))
+    for node in sorted(set(dep_graph) | {x for vs in dep_graph.values() for x in vs}):
+        if node not in indices:
+            strongconnect(node)
+
     out = pathlib.Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
     summary_rows = []
@@ -536,6 +690,9 @@ def cmd_merge(args):
 
     for r in recs:
         composed = composed_text_state(r)
+        manual = manual_ui.get(r["workshop_id"], {})
+        manual_state = manual.get("ReviewState", "")
+        effective_code_review = bool(r.get("code_visible_literal_count", 0)) and manual_state not in manual_code_ok
         row = {
             "WorkshopId": r["workshop_id"],
             "Title": r.get("title") or r.get("manifest_title", ""),
@@ -546,12 +703,21 @@ def cmd_merge(args):
             "ChineseStatus": classify_cn(r),
             "GameVersion": r.get("gameversion", ""),
             "GameVersionExact": r.get("gameversion_exact", ""),
+            "VersionState": r.get("version_state", version_state(r.get("gameversion", ""))),
             "EnglishKeys": r.get("english_keys", ""),
             "ChineseKeys": r.get("chinese_keys", ""),
+            "ChineseNonemptyKeys": r.get("chinese_nonempty_keys", ""),
             "MissingVisibleKeys": len(r.get("missing_visible_keys", [])),
             "PlaceholderMismatches": len(r.get("placeholder_mismatches", [])),
             "XMLVisibleLiterals": r.get("xml_visible_literal_count", ""),
             "CodeVisibleLiterals": r.get("code_visible_literal_count", ""),
+            "SubFilesParsed": r.get("sub_files_parsed", ""),
+            "SubVisibleEnglish": r.get("sub_visible_english_count", ""),
+            "SubVisibleChinese": r.get("sub_visible_chinese_count", ""),
+            "HardDependencyGaps": ";".join(sorted(set(mandatory_gap_by_root.get(r["workshop_id"], [])))),
+            "SteamRequiredGaps": ";".join(sorted(set(steam_gap_by_root.get(r["workshop_id"], [])))),
+            "ManualUIReview": manual_state,
+            "ManualUIReason": manual.get("Reason", ""),
             "RequiredIds": ";".join(sorted(set(
                 r.get("required_ids", [])
                 + [rid for dep in r.get("filelist_dependencies", []) for rid in dep.get("ids", [])]
@@ -566,7 +732,7 @@ def cmd_merge(args):
             row["ComposedChineseStatus"] = classify_cn(r)
         elif r.get("status") != "AUDITED":
             row["ComposedChineseStatus"] = "DOWNLOAD_FAILED"
-        elif r.get("code_visible_literal_count", 0):
+        elif effective_code_review:
             row["ComposedChineseStatus"] = "COMPOSED_CODE_UI_REVIEW"
         elif composed["missing_keys"] or composed["placeholder_mismatches"]:
             row["ComposedChineseStatus"] = "COMPOSED_PATCHABLE_TEXT"
@@ -574,12 +740,29 @@ def cmd_merge(args):
             row["ComposedChineseStatus"] = "COMPOSED_TEXT_CLOSED_XML_REVIEW"
         else:
             row["ComposedChineseStatus"] = "COMPOSED_CLOSED"
+
+        if r.get("status") != "AUDITED":
+            row["FinalStaticGate"] = "DOWNLOAD_RETRY_REQUIRED"
+        elif mandatory_gap_by_root.get(r["workshop_id"]):
+            row["FinalStaticGate"] = "HARD_DEPENDENCY_GAP"
+        elif manual_state == "ENGLISH_CODE_UI_BLOCKER":
+            row["FinalStaticGate"] = "CODE_UI_BLOCKER"
+        elif effective_code_review:
+            row["FinalStaticGate"] = "CODE_UI_REVIEW"
+        elif composed["missing_keys"] or composed["placeholder_mismatches"]:
+            row["FinalStaticGate"] = "TEXT_GAP"
+        elif r.get("sub_visible_english_count", 0) and not r.get("sub_visible_chinese_count", 0):
+            row["FinalStaticGate"] = "SUB_TEXT_REVIEW"
+        elif row["VersionState"] == "LEGACY_HEADER_RUNTIME_GATE":
+            row["FinalStaticGate"] = "VERSION_RUNTIME_GATE"
+        else:
+            row["FinalStaticGate"] = "STATIC_CLOSED"
         summary_rows.append(row)
         for h in r.get("code_visible_literal_hits", []):
             code_rows.append({"WorkshopId": r["workshop_id"], "Title": row["Title"], **h})
         if (r.get("activation") != "WITH_ROOT"
                 and r.get("status") == "AUDITED"
-                and not r.get("code_visible_literal_count", 0)
+                and not effective_code_review
                 and (composed["missing_keys"] or composed["placeholder_mismatches"])):
             missing_values = r.get("missing_visible_english", {})
             patchable.append({
@@ -607,10 +790,23 @@ def cmd_merge(args):
                     "Source": "FilelistDependency", "Names": dep.get("names", ""),
                     "Order": dep.get("order", ""), "Optional": dep.get("optional", ""),
                 })
-    fields = ["WorkshopId","Title","Activation","Group","PriorChineseState","ClosureState","ChineseStatus","ComposedChineseStatus","GameVersion","GameVersionExact","EnglishKeys","ChineseKeys","MissingVisibleKeys","PlaceholderMismatches","XMLVisibleLiterals","CodeVisibleLiterals","RequiredIds","LoadOrderNotes","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","ComposedPlaceholderConflicts"]
+    fields = ["WorkshopId","Title","Activation","Group","PriorChineseState","ClosureState","ChineseStatus","ComposedChineseStatus","FinalStaticGate","GameVersion","GameVersionExact","VersionState","EnglishKeys","ChineseKeys","ChineseNonemptyKeys","MissingVisibleKeys","PlaceholderMismatches","XMLVisibleLiterals","CodeVisibleLiterals","SubFilesParsed","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","SteamRequiredGaps","ManualUIReview","ManualUIReason","RequiredIds","LoadOrderNotes","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","ComposedPlaceholderConflicts"]
     write_csv(out / "LOCALIZATION_CLOSURE.csv", summary_rows, fields)
     write_csv(out / "HARD_CODED_UI_REVIEW.csv", code_rows, ["WorkshopId","Title","file","line","kind","text"])
     write_csv(out / "DEPENDENCY_EDGES.csv", dep_edges, ["RootWorkshopId","RootTitle","RequiredWorkshopId","PresentInAuditSet","Source","Names","Order","Optional"])
+    dep_gap_rows = []
+    for root_id in sorted(set(mandatory_gap_by_root) | set(steam_gap_by_root)):
+        dep_gap_rows.append({
+            "RootWorkshopId": root_id,
+            "Title": (byid.get(root_id, {}).get("title") or byid.get(root_id, {}).get("manifest_title", "")),
+            "MandatoryFilelistGaps": ";".join(sorted(set(mandatory_gap_by_root.get(root_id, [])))),
+            "SteamRequiredGaps": ";".join(sorted(set(steam_gap_by_root.get(root_id, [])))),
+        })
+    write_csv(out / "DEPENDENCY_GAPS.csv", dep_gap_rows, ["RootWorkshopId","Title","MandatoryFilelistGaps","SteamRequiredGaps"])
+    (out / "DEPENDENCY_CYCLES.json").write_text(
+        json.dumps({"generated_utc": utcnow(), "mandatory_filelist_cycles": cycles}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
     write_csv(
         out / "LOCAL_SUPPORT_PACKAGES.csv",
         local_support_rows,
@@ -620,7 +816,8 @@ def cmd_merge(args):
     (out / "LOCALIZATION_CLOSURE.json").write_text(json.dumps({"generated_utc": utcnow(), "target_count": len(recs), "targets": recs}, ensure_ascii=False, indent=2), encoding="utf-8")
     counts = Counter(row["ChineseStatus"] for row in summary_rows)
     composed_counts = Counter(row["ComposedChineseStatus"] for row in summary_rows if row["Activation"] != "WITH_ROOT")
-    version_drift = [row for row in summary_rows if row["GameVersion"] and str(row["GameVersionExact"]).lower() != "true"]
+    gate_counts = Counter(row["FinalStaticGate"] for row in summary_rows if row["Activation"] != "WITH_ROOT")
+    version_drift = [row for row in summary_rows if row["VersionState"] == "LEGACY_HEADER_RUNTIME_GATE"]
     external_deps = sorted({e["RequiredWorkshopId"] for e in dep_edges if e["PresentInAuditSet"] != "True"})
     md = [
         "# Localization / version / dependency closure",
@@ -633,13 +830,18 @@ def cmd_merge(args):
     ]
     for k, v in sorted(counts.items()):
         md.append("- **%s**: %s" % (k, v))
-    md += ["", "## Composed root + WITH_ROOT states", ""]
+    md += ["", "## Composed root + explicit support states", ""]
     for k, v in sorted(composed_counts.items()):
+        md.append("- **%s**: %s" % (k, v))
+    md += ["", "## Final static gates", ""]
+    for k, v in sorted(gate_counts.items()):
         md.append("- **%s**: %s" % (k, v))
     md += [
         "",
-        "- Version-drift declarations vs %s: **%s**" % (GAME_VERSION, len(version_drift)),
-        "- External Steam required-item IDs not present in this audit set: **%s**" % len(external_deps),
+        "- Legacy-version headers requiring runtime gate: **%s**" % len(version_drift),
+        "- Mandatory filelist dependency roots with unavailable dependencies: **%s**" % len(mandatory_gap_by_root),
+        "- Mandatory filelist dependency cycles: **%s**" % len(cycles),
+        "- External Steam required-item IDs not present/available in this audit set: **%s**" % len(external_deps),
         "- Pure-text patch candidates: **%s**" % len(patchable),
         "- Potential hard-coded Lua/C# UI literals: **%s**" % len(code_rows),
         "",
@@ -647,7 +849,7 @@ def cmd_merge(args):
         "",
     ]
     (out / "STATUS.md").write_text("\n".join(md), encoding="utf-8")
-    print(json.dumps({"targets": len(recs), "states": dict(counts), "composed_states": dict(composed_counts), "patchable": len(patchable), "code_hits": len(code_rows), "version_drift": len(version_drift), "external_deps": external_deps}, ensure_ascii=False))
+    print(json.dumps({"targets": len(recs), "states": dict(counts), "composed_states": dict(composed_counts), "final_gates": dict(gate_counts), "patchable": len(patchable), "code_hits": len(code_rows), "legacy_version_headers": len(version_drift), "mandatory_dependency_gap_roots": len(mandatory_gap_by_root), "dependency_cycles": cycles, "external_deps": external_deps}, ensure_ascii=False))
 
 def main():
     ap = argparse.ArgumentParser()
