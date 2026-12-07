@@ -26,3 +26,6 @@ AId,BId,Status,Risk,Reason,RequiredTest
 2518816103,3146260597,HOLD,HIGH,BT-EW-T.S.M directly replaces Barotraumatic event topology and overrides EventManagerSettings,Do not layer on MAIN; reference-only extraction
 2518816103,3776732396,ISOLATE,HIGH,Time of Sins is a broad faction-war and mission expansion overlapping existing T.S.M and hostile ecology events,Build a separate faction-war profile before any combination
 3790825866,2810462005,PROMISING,MEDIUM,Enhanced Pirates supplies hostile vessels while Sellable Pirates supplies post-combat capture and sale,Hostile-sub ownership state Lua synchronization and reward duplication smoke
+3006663408,3790825866,ALTERNATIVE,HIGH,Reconstructed is explicitly based on the older suppression mission expansion and duplicates pirate faction ships NPCs and missions,Never stack; compare isolated profiles and choose one
+2518816103,3006663408,GATED,MEDIUM,Original pirate expansion is simpler but still adds combat missions enemy ships and stronger NPCs beside Barotraumatic,Definition diff plus campaign mission and enemy-sub smoke
+3822006749,3006663408,GATED,MEDIUM,Original pirate expansion mostly changes enemy content rather than AI code but hostile humans still rely on vanilla NPC combat behavior,Kubek mixed hostile-human combat smoke
