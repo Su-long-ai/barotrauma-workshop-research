@@ -7,11 +7,6 @@ on:
         description: Continuation round (1 = roots after initial 4x40 broad V4)
         required: true
         default: "1"
-  push:
-    branches:
-      - fleet/super-submarines-2026-12-08
-    paths:
-      - .github/workflows/fleet_broad_continuation.yml
 
 permissions:
   contents: write
