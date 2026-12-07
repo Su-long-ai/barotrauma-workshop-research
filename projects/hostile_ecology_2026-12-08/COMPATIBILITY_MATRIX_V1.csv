@@ -1,24 +1,24 @@
 AId,BId,Status,Risk,Reason,RequiredTest
 2518816103,3822006749,BASELINE_ACCEPTED,LOW,Existing project dedicated runtime already starts Barotraumatic and Kubek stack,Retain regression smoke
-2518816103,3790825866,GATED,MEDIUM,Barotraumatic owns global creature/event pressure while Enhanced Pirates adds hostile missions and human enemies,Event mission identifier collision plus server mission spawn smoke
-3822006749,3790825866,GATED,HIGH,Kubek installs combat crew aim turret gates while Enhanced Pirates adds Lua hostile-human behaviors,Extract exact Lua/CSharp hook targets and run hostile-sub AI behavior smoke
+2518816103,3790825866,PATCHED_STARTUP_AND_ROUND_LOADABILITY_PROVEN,MEDIUM,Four-site compatibility recipe applies cleanly; patched stack reaches a real Linux round and clean Windows server startup with zero hard errors,Hostile mission/enemy-sub behavior smoke remains required
+3822006749,3790825866,GATED,HIGH,Exact package diff proves shared patches on AIObjectiveLoadItem.IsValidContainable and Turret.CrewAIOperate across Kubek CSharp and Enhanced Pirates Lua,Patch-order/return-value audit plus hostile-sub reload and turret-crew runtime smoke
 3790825866,3786423733,METADATA_CYCLE_NOT_RUNTIME_BOUND,MEDIUM,Steam pages mutually declare required items but both package manifests omit the other; Better is a separate upgrade/sight sync layer,Test Enhanced Pirates standalone first then add Better and compare scaling/performance
 2518816103,3428506670,ISOLATE,HIGH,XCOM is a WIP total-conversion-scale campaign and changes map rules while Barotraumatic owns global event pressure,Separate profile first then collision audit before any experiment
-3822006749,3797834409,GATED,HIGH,Both are CSharp/Lua AI extensions even though one targets crew combat and the other targets intelligent aliens,Method hook signature diff and XCOM combat smoke
+3822006749,3797834409,ISOLATE,HIGH,Exact package diff proves shared CSharp targets AIObjectiveCombat.Attack AIObjectiveCombat.Move and HumanAIController.Update,Kubek baseline and XCOM AI must not default-stack; XCOM isolated profile only unless explicit patch coexistence proof
 3428506670,3797834409,REQUIRED,MEDIUM,XCOM root lists the Alien Intelligence Patch as a prerequisite,Isolated XCOM startup pathfinding and cover behavior smoke
 3428506670,3561979908,REQUIRED,MEDIUM,XCOM root lists Affliction Resistance Rework(Cs) as a prerequisite,Dependency load and combat damage smoke
 3428506670,3606054332,REQUIRED,MEDIUM,XCOM root lists Vanilla_Components_Expanded as a prerequisite,Framework initialization smoke
-2518816103,2510534927,PROMISING,MEDIUM,AVP-Aliens is designed to add missions/map spawns while retaining base fauna,Identifier collision and aggregate spawn-pressure smoke
-2518816103,2542258497,PROMISING,MEDIUM,AVP-Predators is a compact elite-enemy layer and author reports expected compatibility,Identifier event and loot collision audit
-2510534927,2542258497,PROMISING,LOW,Same AVP theme with complementary alien and predator roles,Combined event density and loot progression smoke
-2518816103,2750789266,GATED,MEDIUM,High-difficulty hunting adds missions/events and adjusts combat strength,RandomEvents/Missions identifier diff and reward balance smoke
-2518816103,3637873201,GATED,LOW,Single boss candidate has a narrow content surface compared with ecosystem overhauls,MonsterEvent identifier and difficulty-50 spawn smoke
+2518816103,2510534927,WINDOWS_STARTUP_PASS,LOW,AVP-Aliens has zero exact Barotraumatic top-level definition collisions zero code patch surface and now a clean Windows baseline-add startup,Aggregate spawn-pressure and mission completion smoke
+2518816103,2542258497,WINDOWS_STARTUP_PASS,LOW,Full AVP stack including the old-manifest Predators package starts cleanly on 1.15.34.1 with no hard errors,Predator mission and Yautja loot behavior smoke
+2510534927,2542258497,WINDOWS_STARTUP_PASS,LOW,Aliens plus Predators load together cleanly in the full AVP Windows profile,Combined event density and loot progression smoke
+2518816103,2750789266,WINDOWS_STARTUP_PASS,LOW,High Difficulty Hunting is current-version pure content with zero exact top-level Barotraumatic definition collisions and a clean Windows baseline-add startup,Reward balance mission-board pacing and aggregate pressure smoke
+2518816103,3637873201,WINDOWS_STARTUP_PASS_SEMANTIC_GATED,MEDIUM,Evil Fish starts cleanly beside Barotraumatic despite one exact Item::fishscale definition collision so the collision is not a hard load blocker,Resolve fishscale winner/semantics then difficulty-50 boss mission and reward smoke
 2518816103,3745737955,PROMISING,LOW,Astrobiology explicitly uses separate spawn events and reports Barotraumatic compatibility,Aggregate actor-count and CPU smoke
 2538084355,2518816103,STRESS_ONLY,HIGH,Nightmare intentionally cranks Barotraumatic event manager and must load above Barotraumatic,Keep out of MAIN and test only as stress profile
 2518816103,2902324647,HOLD,HIGH,EuropaWar broadly adds human enemies monsters and events and only claims compatibility seems okay,Current package diff before any runtime
 2085783214,3101033027,MUTUALLY_EXCLUSIVE,HIGH,Enhanced Husks lineage explicitly says do not enable both with Improved Husks,Do not stack
-2518816103,3810623890,GATED,MEDIUM,Barotraumatic controls encounter pressure while Adaptive Europa changes how species respond across the campaign,Monster-behavior persistence and aggregate CPU smoke
-3822006749,3810623890,GATED,MEDIUM,Kubek targets crew combat while Adaptive Europa targets monsters but both are server-side AI extensions,Exact hook-target diff plus mixed combat smoke
+2518816103,3810623890,STARTUP_PASS_PERF_GATED,MEDIUM,Windows composed startup passes; 30-Crawler 60s A-B measured about +34.9% mean CPU and +40.0% p95 CPU while Adaptive adds distinct campaign-persistent tactical pressure,Long mixed-hostile soak plus campaign persistence and modded-monster behavior smoke
+3822006749,3810623890,STARTUP_PASS_BEHAVIOR_GATED,MEDIUM,Composed Kubek baseline plus Adaptive reaches clean Windows server startup; remaining risk is behavior/performance rather than loadability,Mixed crew-versus-adapted-monster combat soak and CPU/AI behavior review
 2518816103,3169653196,PROMISING,LOW,Anomalous Artefacts concentrates threats in wrecks and ruins rather than replacing the open-water spawn baseline,Wreck mission generation prefab and loot smoke
 2518816103,3844806077,GATED,MEDIUM,Fake Mission alters contract and faction event flow while Barotraumatic also expands mission/event pressure,Mission/event identifier diff and campaign board generation smoke
 3790825866,3844806077,GATED,HIGH,Both add hostile faction missions and can compete for faction combat pacing,Contract identifiers reputation conditions and reward flow smoke

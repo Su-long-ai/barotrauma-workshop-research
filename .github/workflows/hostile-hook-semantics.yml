@@ -1,0 +1,85 @@
+name: Hostile Ecology Shared Hook Semantic Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-hook-semantics.yml
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download three AI packages
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for id in 3790825866 3822006749 3810623890; do
+            ok=0
+            for n in 1 2 3 4; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit || true
+              test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml" && ok=1 && break
+              sleep $((n*2))
+            done
+            test "$ok" = 1
+          done
+
+      - name: Extract exact shared-hook contexts
+        run: |
+          python - <<'PY'
+          import json,pathlib,re
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          names={"3790825866":"Enhanced Pirates","3822006749":"Kubek","3810623890":"Adaptive Europa"}
+          needles=[
+            "AIObjectiveLoadItem","IsValidContainable",
+            "CrewAIOperate","UpdateNavigation",
+            "ShipCommandManager","Turret"
+          ]
+          out=[]
+          for wid,name in names.items():
+              base=root/wid
+              for p in base.rglob("*"):
+                  if not p.is_file() or p.suffix.lower() not in {".lua",".cs",".luacs"}:continue
+                  try: lines=p.read_text(encoding="utf-8",errors="ignore").splitlines()
+                  except Exception:continue
+                  hitlines=[]
+                  for i,line in enumerate(lines):
+                      if any(n in line for n in needles):
+                          lo=max(0,i-8);hi=min(len(lines),i+9)
+                          hitlines.append({
+                            "line":i+1,
+                            "needle_hits":[n for n in needles if n in line],
+                            "context":[{"line":j+1,"text":lines[j]} for j in range(lo,hi)]
+                          })
+                  if hitlines:
+                      out.append({"workshop_id":wid,"mod":name,"path":str(p.relative_to(base)),"hits":hitlines})
+          target=pathlib.Path("projects/hostile_ecology_2026-12-08/hook_semantics")
+          target.mkdir(parents=True,exist_ok=True)
+          (target/"SHARED_HOOK_CONTEXTS.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+          summary=[]
+          for rec in out:
+              for h in rec["hits"]:
+                  line=h["context"][8 if len(h["context"])>8 else -1]["text"]
+                  summary.append({"mod":rec["mod"],"path":rec["path"],"line":h["line"],"hits":h["needle_hits"],"source_line":line})
+          (target/"SHARED_HOOK_INDEX.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(summary,ensure_ascii=False,indent=2))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hostile-shared-hook-semantics
+          path: projects/hostile_ecology_2026-12-08/hook_semantics
