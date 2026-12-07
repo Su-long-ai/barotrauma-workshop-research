@@ -31,13 +31,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin hostile-ecology-2026-12-08
-          git rebase origin/hostile-ecology-2026-12-08
           git add projects/hostile_ecology_2026-12-08/package_audit
           if git diff --cached --quiet; then
             echo "No audit changes"
           else
             git commit -m "hostile ecology: refresh cloud package audit"
+            git pull --rebase origin hostile-ecology-2026-12-08
             git push origin HEAD:hostile-ecology-2026-12-08
           fi
       - name: Upload audit reports
