@@ -1,0 +1,118 @@
+name: QOL wave 5 alternatives audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['agent/qol-*']
+    paths: ['.github/workflows/qol_wave5_static.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install SteamCMD
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/qol-wave5/reports
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+
+      - name: Download and analyze current alternatives
+        shell: bash
+        run: |
+          set -u
+          ids=(3651612324 3574385658 2778526865 2962582697 3725585101 3786457288 3788673654 3406279065 3755568522 3476781710 3189828754)
+          : > /tmp/qol-wave5/missing.txt
+          for id in "${ids[@]}"; do
+            ok=0
+            for n in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/qol-wave5 +login anonymous +workshop_download_item 602960 "$id" validate +quit >"/tmp/qol-wave5/$id.log" 2>&1 || true
+              root="/tmp/qol-wave5/steamapps/workshop/content/602960/$id"
+              if test -f "$root/filelist.xml"; then ok=1; break; fi
+              sleep $((n*2))
+            done
+            if test "$ok" = 1; then
+              python scripts/analyze_baro_mod_package.py --root "$root" --workshop-id "$id" --out "/tmp/qol-wave5/reports/$id.json"
+            else
+              echo "$id" >> /tmp/qol-wave5/missing.txt
+            fi
+          done
+
+      - name: Summarize current package surfaces
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, xml.etree.ElementTree as ET
+          names={
+            "3651612324":"XP Catchup",
+            "3574385658":"Gain XP for doing your job [Lua NOT required]",
+            "2778526865":"More XP",
+            "2962582697":"ExtraXP (MoreXP Lua Remake)",
+            "3725585101":"Level Catchup Crew",
+            "3786457288":"Grid Inventory",
+            "3788673654":"Advanced Personnal Inventory",
+            "3406279065":"ItemIO BetterMergeStack",
+            "3755568522":"Extra Info Repair Markers",
+            "3476781710":"Duffelbag Locator(遗物袋信号)",
+            "3189828754":"Unconscious Healthbars",
+          }
+          base=Path("/tmp/qol-wave5/steamapps/workshop/content/602960")
+          reports=Path("/tmp/qol-wave5/reports")
+          rows=[]
+          for wid,name in names.items():
+              rp=reports/f"{wid}.json"
+              if not rp.exists():
+                  rows.append({"id":wid,"name":name,"download":"MISSING"}); continue
+              d=json.loads(rp.read_text(encoding="utf-8"))
+              m=(d.get("manifests") or [{}])[0].get("attributes",{})
+              root=base/wid
+              langs=set(); deps=[]; roots=[]; ovs=[]
+              try:mf=ET.parse(root/"filelist.xml").getroot()
+              except Exception:mf=None
+              if mf is not None:
+                  deps=[dict(e.attrib) for e in mf.findall("Dependency")]
+              for p in root.rglob("*.xml"):
+                  try:r=ET.parse(p).getroot()
+                  except Exception:continue
+                  roots.append((p.relative_to(root).as_posix(),r.tag))
+                  for e in r.iter():
+                      for k,v in e.attrib.items():
+                          if k.lower() in {"language","lang"} and v:langs.add(v)
+                  nodes=list(r) if r.tag.lower()=="override" else [c for ov in r.iter() if ov.tag.lower()=="override" for c in list(ov)]
+                  for e in nodes:
+                      ovs.append((e.tag,e.attrib.get("identifier") or e.attrib.get("id") or e.attrib.get("name")))
+              rows.append({
+                  "id":wid,"name":name,"download":"OK",
+                  "modversion":m.get("modversion",""),"gameversion":m.get("gameversion",""),
+                  "files":d.get("file_count",0),"bytes":d.get("total_bytes",0),
+                  "definitions":d.get("definition_candidate_count",0),
+                  "override_nodes":ovs[:120],
+                  "lua_hooks":d.get("lua_hook_count",0),
+                  "lua_patch_targets":d.get("lua_patch_target_count",0),
+                  "harmony":d.get("harmony_patch_count",0),
+                  "dlls":d.get("dll_count",0),
+                  "languages":sorted(langs),"dependencies":deps,"xml_roots":roots[:80],
+                  "xml_errors":d.get("xml_parse_errors",[]),
+              })
+          out=Path("/tmp/qol-wave5/QOL_WAVE5_SUMMARY.json")
+          out.write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(out.read_text(encoding="utf-8"))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qol-wave5-static
+          path: |
+            /tmp/qol-wave5/QOL_WAVE5_SUMMARY.json
+            /tmp/qol-wave5/reports
+            /tmp/qol-wave5/missing.txt
+          if-no-files-found: error
