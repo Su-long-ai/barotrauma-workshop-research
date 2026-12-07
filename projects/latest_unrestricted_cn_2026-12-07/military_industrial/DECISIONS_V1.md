@@ -4,9 +4,15 @@ Branch: `agent/military-industrial-2026-12-08`
 
 ## Current route topology
 
-**MAIN**
+**MAIN V1**
 - Enhanced Armaments 1.45 remains the base armory.
-- S.A.F.S is promoted to MAIN extension. Current Workshop payload: 51 items, 11 Repairable components, native Simplified Chinese, no Lua/C# dependency, zero exact EA Item-ID overlap, zero exact EA Override-target overlap. Isolated and EA-pair current 1.15.34.1 Dedicated Server profiles both pass.
+- S.A.F.S remains the powered-infantry/exosuit MAIN extension.
+- AdvancedArmor is promoted into the MAIN V1 protection layer after exact 1.15.34.1 static 0/0 collision evidence and EA+SAFS+AdvancedArmor runtime PASS.
+- Ssparky's Gunnery is promoted into the MAIN V1 ship-gunnery layer after EA and EK runtime PASS and 0/0 exact collision evidence against EA/EK Gunnery/Tidebreaker.
+- Ammo Storage is promoted into the MAIN V1 logistics layer.
+- The full EA+SAFS+AdvancedArmor+Ssparky+Ammo Storage composition passes current 1.15.34.1 Dedicated Server strict startup with 0 material errors and has 639 combined unique top-level item IDs with no cross-package duplicate IDs or shared concrete Override targets.
+
+S.A.F.S evidence: Current Workshop payload: 51 items, 11 Repairable components, native Simplified Chinese, no Lua/C# dependency, zero exact EA Item-ID overlap, zero exact EA Override-target overlap. Isolated and EA-pair current 1.15.34.1 Dedicated Server profiles both pass.
 - BetterFabricatorUI remains industrial support rather than armament content.
 
 **OPTIONAL promoted / technically cleared**
