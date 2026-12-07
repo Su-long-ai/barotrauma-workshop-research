@@ -4,6 +4,7 @@ import hashlib
 import json
 import pathlib
 import re
+import xml.etree.ElementTree as ET
 
 TARGET_PATTERNS = {
     "mapentity_updateall": re.compile(r"MapEntity\s*\.\s*UpdateAll|nameof\s*\(\s*MapEntity\.UpdateAll", re.I),
@@ -64,6 +65,7 @@ def main():
 
     inventory = []
     target_hits = {}
+    contentpackages = []
     for root in roots:
         if not root.exists():
             continue
@@ -75,6 +77,19 @@ def main():
             except Exception:
                 continue
             inventory.append({"path": rel, "size": size, "sha256": digest})
+            if path.name.lower() == "filelist.xml":
+                try:
+                    node = ET.parse(path).getroot()
+                    contentpackages.append({
+                        "path": rel,
+                        "name": node.attrib.get("name"),
+                        "modversion": node.attrib.get("modversion"),
+                        "gameversion": node.attrib.get("gameversion"),
+                        "steamworkshopid": node.attrib.get("steamworkshopid"),
+                        "corepackage": node.attrib.get("corepackage"),
+                    })
+                except Exception as e:
+                    contentpackages.append({"path": rel, "parse_error": str(e)})
             if path.suffix.lower() in TEXT_SUFFIXES:
                 hits = scan_text(path)
                 if hits:
@@ -90,6 +105,7 @@ def main():
         "roots": [str(r) for r in roots],
         "file_count": len(inventory),
         "dll_count": sum(1 for x in inventory if x["path"].lower().endswith(".dll")),
+        "contentpackages": contentpackages,
         "summary": summary,
         "target_hits": target_hits,
         "inventory": inventory,
