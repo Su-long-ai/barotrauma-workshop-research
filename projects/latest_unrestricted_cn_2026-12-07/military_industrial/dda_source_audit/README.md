@@ -9,7 +9,7 @@
 - Weapon-like: 945; ammo-like: 493; armor/suit-like: 167
 - Fabricate recipe edges: 1921; deconstruct edges: 634; store rows: 1547 across 8 named stores
 - Items with fabrication: 708; deconstruction: 719; repairable: 3; upgrades: 399
-- Override blocks: 5
+- Override blocks: 5; direct override target rows: 278
 - C# source files: 67; Lua files: 239
 
 ## Category counts
