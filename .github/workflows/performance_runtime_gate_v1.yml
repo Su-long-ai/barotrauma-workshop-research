@@ -1,0 +1,64 @@
+name: Performance runtime lifecycle gate V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/freeze-diagnostics-2026-12-08
+    paths:
+      - ".github/workflows/performance_runtime_gate_v1.yml"
+      - "scripts/check_performance_runtime_gate.py"
+      - "projects/performance_freeze_2026-12-08/runtime_probe_v1/**"
+      - "projects/performance_freeze_2026-12-08/round_transition_v1/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: performance-runtime-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/freeze-diagnostics-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Evaluate exact runtime and lifecycle evidence
+        run: |
+          python scripts/check_performance_runtime_gate.py             --out projects/performance_freeze_2026-12-08/runtime_gate_v1/RESULT.json
+
+      - name: Persist gate
+        if: always()
+        run: |
+          set -euo pipefail
+          test -f projects/performance_freeze_2026-12-08/runtime_gate_v1/RESULT.json || exit 0
+          cp projects/performance_freeze_2026-12-08/runtime_gate_v1/RESULT.json /tmp/performance_runtime_gate.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin performance/freeze-diagnostics-2026-12-08
+            git reset --hard origin/performance/freeze-diagnostics-2026-12-08
+            mkdir -p projects/performance_freeze_2026-12-08/runtime_gate_v1
+            cp /tmp/performance_runtime_gate.json projects/performance_freeze_2026-12-08/runtime_gate_v1/RESULT.json
+            git add projects/performance_freeze_2026-12-08/runtime_gate_v1/RESULT.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Record performance runtime lifecycle gate"
+            if git push origin HEAD:performance/freeze-diagnostics-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-runtime-gate-v1
+          path: projects/performance_freeze_2026-12-08/runtime_gate_v1/RESULT.json
+          if-no-files-found: warn
