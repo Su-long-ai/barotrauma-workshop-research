@@ -15,7 +15,13 @@ def n(r,k):
     except:return 0.0
 def read(path):
     with Path(path).open("r",encoding="utf-8-sig",newline="") as f:return list(csv.DictReader(f))
-def role(r):
+def read_overrides(path):
+    p=Path(path)
+    if not p.exists(): return {}
+    return {r["WorkshopId"]:r for r in read(p) if r.get("WorkshopId")}
+def role(r, override=None):
+    if override and override.get("ForceRole"):
+        return override["ForceRole"]
     name=" ".join((r.get("PackageName",""),r.get("SubName",""),r.get("SubClass","")))
     sh=int(n(r,"PackageShuttleCount")); docks=int(n(r,"DockingPortCount")); tur=int(n(r,"TurretCount"))
     if CARRIER.search(name) or (sh>=2 and docks>=2):return "CARRIER"
@@ -38,15 +44,24 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--scan-dir",required=True)
     ap.add_argument("--out-dir",required=True)
+    ap.add_argument("--overrides",default="projects/latest_unrestricted_cn_2026-12-07/fleet/EXTERNAL_COMPAT_OVERRIDES_V1.csv")
     a=ap.parse_args()
     scan=Path(a.scan_dir);out=Path(a.out_dir);out.mkdir(parents=True,exist_ok=True)
+    overrides=read_overrides(a.overrides)
     rs=read(scan/"FLEET_PLAYER_SUBS_V1.csv")
     for r in rs:
-        r["FleetRoleV2"]=role(r)
+        ov=overrides.get(r.get("WorkshopId",""),{})
+        r["ExternalOverrideReason"]=ov.get("Reason","")
+        r["ExternalRequiredWorkshopIds"]=ov.get("RequiredWorkshopIds","")
+        if ov.get("ForceEnvironment"):
+            r["FleetEnvironment"]=ov["ForceEnvironment"]
+        r["FleetRoleV2"]=role(r,ov)
         r["RoleScoreV2"]=round(role_score(r,r["FleetRoleV2"]),2)
         r["StaticRuntimeGate"]="NOT_RUNTIME_VALIDATED"
         r["LocalizationGate"]="PASS_CN_EVIDENCE" if r.get("LocalizationStatus")=="CHINESE_PRESENT" else "REVIEW_VISIBLE_TEXT"
-        if r.get("VersionCompat")=="OLDER_LINE":r["FinalBucket"]="HOLD_VERSION"
+        if ov.get("ForceBucket"):
+            r["FinalBucket"]=ov["ForceBucket"]
+        elif r.get("VersionCompat")=="OLDER_LINE":r["FinalBucket"]="HOLD_VERSION"
         elif r.get("FleetEnvironment")=="MILITARY_CONFLICT":r["FinalBucket"]="HOLD_MILITARY_CONFLICT"
         elif r.get("FleetEnvironment")=="EK_REMASTERED":r["FinalBucket"]="HOLD_EK_RUNTIME" if current(r) else "HOLD_EK_VERSION"
         elif default_ok(r):r["FinalBucket"]="OPTIONAL"
@@ -93,6 +108,7 @@ def main():
          "- MAIN/OPTIONAL requires exact 1.15.34.1 or current 1.15.x-line static metadata and no detected EK/EA military-route conflict.",
          "- REVIEW_VISIBLE_TEXT is not automatic rejection; internal English identifiers are not treated as player-visible English.",
          "- HOLD_VERSION is a compatibility hold, not proof that a ship fails on 1.15.34.1.",
+         "- External Workshop dependency and recent runtime-bug evidence can force a stricter HOLD than the embedded filelist alone.",
          "- Runtime gameplay, pathfinding and performance acceptance still require an actual Barotrauma client pass.",
          "","## Counts","",
          f"- parsed player candidates: **{len(rs)}**",
