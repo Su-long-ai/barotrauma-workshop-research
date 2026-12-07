@@ -1,0 +1,116 @@
+name: Military VCE Source Rebuild V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/military-industrial-2026-12-08
+    paths:
+      - .github/workflows/military_vce_source_rebuild_v1.yml
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Fetch pinned VCE source
+        run: |
+          set -euo pipefail
+          git clone https://github.com/NotAlwaysTrue/Vanilla-Components-Expanded.git /tmp/vce
+          cd /tmp/vce
+          git checkout cb4a0fa1fbbb2f5f05ca02627489ca11bd3b030a
+          git rev-parse HEAD
+
+      - name: Align immutable runtime dependency
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("/tmp/vce/CsProjectSource/References.props")
+          s=p.read_text()
+          assert 'System.Collections.Immutable" Version="9.0.0"' in s
+          s=s.replace('System.Collections.Immutable" Version="9.0.0"',
+                      'System.Collections.Immutable" Version="8.0.0"')
+          p.write_text(s)
+          print(p.read_text())
+          PY
+
+      - name: Restore and build Windows server target
+        run: |
+          set -euo pipefail
+          cd /tmp/vce
+          dotnet restore CsProjectSource/ServerProject/WindowsServer.csproj --force --no-cache
+          dotnet build CsProjectSource/ServerProject/WindowsServer.csproj -c Release --no-restore
+          test -f bin/Windows/Server/VanillaComponentsExpandedServer.dll
+          test -f bin/Windows/Server/VanillaComponentsExpandedServer.deps.json
+
+      - name: Inspect resolved dependency identity
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,pathlib,re,subprocess
+          root=pathlib.Path("/tmp/vce")
+          deps=json.loads((root/"bin/Windows/Server/VanillaComponentsExpandedServer.deps.json").read_text())
+          libs=deps.get("libraries",{})
+          versions={}
+          for name in (
+              "System.Collections.Immutable",
+              "Barotrauma.ReferenceAssemblies.Libraries",
+              "Barotrauma.ReferenceAssemblies.Vanilla.Publicized"):
+              matches=[k for k in libs if k.startswith(name+"/")]
+              versions[name]=matches
+          assets=json.loads((root/"CsProjectSource/obj/WindowsServer/project.assets.json").read_text())
+          targets=assets.get("libraries",{})
+          resolved={
+              "source_commit":"cb4a0fa1fbbb2f5f05ca02627489ca11bd3b030a",
+              "deps_matches":versions,
+              "asset_matches":sorted(k for k in targets if
+                  k.startswith("System.Collections.Immutable/") or
+                  k.startswith("Barotrauma.ReferenceAssemblies."))
+          }
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"RESOLVED.json").write_text(json.dumps(resolved,indent=2),encoding="utf-8")
+          print(json.dumps(resolved,indent=2))
+          PY
+
+      - name: Archive rebuilt server output
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/vce-out
+          cp /tmp/vce/bin/Windows/Server/VanillaComponentsExpandedServer.dll /tmp/vce-out/
+          cp /tmp/vce/bin/Windows/Server/VanillaComponentsExpandedServer.deps.json /tmp/vce-out/
+          cp /tmp/vce/bin/Windows/Server/VanillaComponentsExpandedServer.pdb /tmp/vce-out/ 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vce-source-rebuild-windows-server
+          path: /tmp/vce-out
+          if-no-files-found: error
+
+      - name: Commit build identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Build VCE source against Immutable8 for current runtime"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
