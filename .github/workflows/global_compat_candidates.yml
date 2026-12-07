@@ -120,42 +120,46 @@ jobs:
 
           # CI-only probe: verify the New Wrecks runtime CN support changed actual ItemLabel.Text objects.
           probe=lm/"QYZ_NewWrecks_Runtime_Probe";(probe/"Lua"/"Autorun").mkdir(parents=True,exist_ok=True)
-          (probe/"filelist.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
-<contentpackage name="QYZ New Wrecks Runtime Probe" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">
-  <Lua file="%ModDir%/Lua/Autorun/probe.lua" />
-</contentpackage>
-""",encoding="utf-8")
-          (probe/"Lua"/"Autorun"/"probe.lua").write_text("""local TARGET = "50L1-TUD3_Wrecked"
-local EXPECTED = {
-    ["电池"] = true,
-    ["反应堆"] = true,
-    ["放电线圈"] = true,
-    ["制作：Kaileris"] = true,
-    ["跟随小丑"] = true
-}
-Hook.Add("roundStart", "qyz.newwrecks.runtimeprobe", function()
-    Timer.Wait(function()
-        local seen = {}
-        for _, item in pairs(Item.ItemList) do
-            if item ~= nil and item.Submarine ~= nil and item.Submarine.Info ~= nil
-                and tostring(item.Submarine.Info.Name) == TARGET then
-                local label = item:GetComponentString("ItemLabel")
-                if label ~= nil then
-                    local value = tostring(label.Text)
-                    if EXPECTED[value] then seen[value] = true end
-                end
-            end
-        end
-        local matched = 0
-        local missing = {}
-        for value, _ in pairs(EXPECTED) do
-            if seen[value] then matched = matched + 1 else table.insert(missing, value) end
-        end
-        print("[QYZ New Wrecks Probe] target=" .. TARGET .. " matched=" .. tostring(matched)
-            .. " missing=" .. tostring(#missing) .. " missing_values=" .. table.concat(missing, "|"))
-    end, 1000)
-end)
-""",encoding="utf-8")
+          probe_filelist = "\n".join([
+              '<?xml version="1.0" encoding="utf-8"?>',
+              '<contentpackage name="QYZ New Wrecks Runtime Probe" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">',
+              '  <Lua file="%ModDir%/Lua/Autorun/probe.lua" />',
+              '</contentpackage>',
+              ''
+          ])
+          (probe/"filelist.xml").write_text(probe_filelist,encoding="utf-8")
+          probe_lua = "\n".join([
+              'local TARGET = "50L1-TUD3_Wrecked"',
+              'local EXPECTED = {',
+              '    ["电池"] = true,',
+              '    ["反应堆"] = true,',
+              '    ["放电线圈"] = true,',
+              '    ["制作：Kaileris"] = true,',
+              '    ["跟随小丑"] = true',
+              '}',
+              'Hook.Add("roundStart", "qyz.newwrecks.runtimeprobe", function()',
+              '    Timer.Wait(function()',
+              '        local seen = {}',
+              '        for _, item in pairs(Item.ItemList) do',
+              '            if item ~= nil and item.Submarine ~= nil and item.Submarine.Info ~= nil and tostring(item.Submarine.Info.Name) == TARGET then',
+              '                local label = item:GetComponentString("ItemLabel")',
+              '                if label ~= nil then',
+              '                    local value = tostring(label.Text)',
+              '                    if EXPECTED[value] then seen[value] = true end',
+              '                end',
+              '            end',
+              '        end',
+              '        local matched = 0',
+              '        local missing = {}',
+              '        for value, _ in pairs(EXPECTED) do',
+              '            if seen[value] then matched = matched + 1 else table.insert(missing, value) end',
+              '        end',
+              '        print("[QYZ New Wrecks Probe] target=" .. TARGET .. " matched=" .. tostring(matched) .. " missing=" .. tostring(#missing) .. " missing_values=" .. table.concat(missing, "|"))',
+              '    end, 1000)',
+              'end)',
+              ''
+          ])
+          (probe/"Lua"/"Autorun"/"probe.lua").write_text(probe_lua,encoding="utf-8")
           PY
       - name: Probe selected candidates sequentially
         run: |
