@@ -42,5 +42,10 @@ jobs:
           git add global_compat/generated global_compat/results
           if ! git diff --cached --quiet; then
             git commit -m "Run global compatibility static gate"
-            git push origin HEAD:compat/global-adversarial-2026-12-08
+            for i in 1 2 3 4; do
+              git pull --rebase origin compat/global-adversarial-2026-12-08 || exit 1
+              if git push origin HEAD:compat/global-adversarial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
           fi
