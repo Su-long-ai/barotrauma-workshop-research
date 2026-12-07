@@ -41,6 +41,9 @@ WORKSHOP_SUPPORT_LINKS = {    "3847199015": ["3850639038"],  # Barotrauma 3D <- 
 }
 
 LOCAL_SUPPORT_LINKS = {
+    "3169653196": [
+        ("local:QYZ_AA_CN_Delta_1.0", "projects/localization_closure_2026-12-08/support/QYZ_AA_CN_Delta_1.0"),
+    ],
     "3797834409": [
         ("local:QYZ_XCOM_AlienAI_CN_Delta_1.0", "projects/localization_closure_2026-12-08/support/QYZ_XCOM_AlienAI_CN_Delta_1.0"),
     ],
