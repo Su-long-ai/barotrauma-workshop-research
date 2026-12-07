@@ -16,6 +16,16 @@ def git(*args, check=True):
         raise RuntimeError("git "+" ".join(args)+" failed: "+p.stderr[-2000:])
     return p.stdout
 
+
+def semantic_profile_sha256(path):
+    root=ET.parse(path).getroot()
+    payload={
+        "root":{"tag":tn(root.tag),"attrs":sorted(root.attrib.items())},
+        "entries":[{"tag":tn(e.tag),"attrs":sorted(e.attrib.items())} for e in list(root)]
+    }
+    raw=json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
 def entry_key(e):
     t=tn(e.tag)
     if t=="Vanilla": return "V:Vanilla"
@@ -365,7 +375,7 @@ def main():
     for name,rec in combos.items():
         if "variants" in rec: continue
         pp=ROOT/rec["generated_profile"]
-        if pp.exists(): current_profile_hashes[name]=hashlib.sha256(pp.read_bytes()).hexdigest()
+        if pp.exists(): current_profile_hashes[name]=semantic_profile_sha256(pp)
 
     composed_runtime_path=ROOT/"global_compat"/"runtime_results"/"RESULT.json"
     composed_runtime=json.loads(composed_runtime_path.read_text(encoding="utf-8")) if composed_runtime_path.exists() else {}
@@ -438,7 +448,7 @@ def main():
             variant_states={}
             for vn,vr in rec.get("variants",{}).items():
                 pp=ROOT/vr.get("generated_profile","")
-                ph=hashlib.sha256(pp.read_bytes()).hexdigest() if pp.exists() else None
+                ph=semantic_profile_sha256(pp) if pp.exists() else None
                 cr=candidate_records.get(vn)
                 if cr and cr.get("profile_sha256")==ph:
                     runtime_status="PASS" if cr.get("pass") else "FAIL"
