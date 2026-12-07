@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-07T17:39:53.853750+00:00",
+  "generated_utc": "2026-12-07T17:40:50.092327+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -187,15 +187,30 @@
         "KUBEK",
         "TACTICAL_SONAR"
       ],
-      "workshop_additions": [],
+      "workshop_additions": [
+        {
+          "id": "3341377109",
+          "name": "S.A.F.S",
+          "route": "military-industrial",
+          "decision": "MAIN_EXTENSION",
+          "evidence": "EA pair: 0 exact Item-ID/Override collision; Dedicated Server PASS; native Simplified Chinese"
+        },
+        {
+          "id": "3745737955",
+          "name": "Astrobiology",
+          "route": "world-exploration",
+          "decision": "MAIN",
+          "evidence": "1.15.34.1 exact; separate spawn events; Barotraumatic-compatible additive ecology"
+        }
+      ],
       "source_paths": [
         "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_BETTERHEALTHUI_V4.xml",
         "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml",
         "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_TACTICAL_SONAR_V4.xml"
       ],
       "generated_profile": "global_compat/generated/FULL.xml",
-      "entry_count": 27,
-      "workshop_count": 20,
+      "entry_count": 29,
+      "workshop_count": 22,
       "local_count": 6,
       "workshop_ids": [
         "3073925793",
@@ -217,7 +232,9 @@
         "2764968387",
         "2559634234",
         "3848036735",
-        "2852411866"
+        "2852411866",
+        "3341377109",
+        "3745737955"
       ],
       "local_packages": [
         "QYZ BetterHealthUI CN Delta 2.3.0.2",
@@ -422,14 +439,22 @@
         "KUBEK",
         "TACTICAL_SONAR"
       ],
-      "workshop_additions": [],
+      "workshop_additions": [
+        {
+          "id": "3341377109",
+          "name": "S.A.F.S",
+          "route": "military-industrial",
+          "decision": "MAIN_EXTENSION",
+          "evidence": "EA pair: 0 exact Item-ID/Override collision; Dedicated Server PASS; native Simplified Chinese"
+        }
+      ],
       "source_paths": [
         "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml",
         "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_TACTICAL_SONAR_V4.xml"
       ],
       "generated_profile": "global_compat/generated/COMBAT.xml",
-      "entry_count": 24,
-      "workshop_count": 18,
+      "entry_count": 25,
+      "workshop_count": 19,
       "local_count": 5,
       "workshop_ids": [
         "3073925793",
@@ -449,7 +474,8 @@
         "2764968387",
         "2559634234",
         "3848036735",
-        "2852411866"
+        "2852411866",
+        "3341377109"
       ],
       "local_packages": [
         "QYZ Kubek CN Full 3.5.4",
@@ -1867,11 +1893,11 @@
       "branch": "agent/military-industrial-2026-12-08",
       "ref": "origin/agent/military-industrial-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 87,
+      "ahead_of_base": 90,
       "behind_base": 0,
-      "changed_files": 414,
+      "changed_files": 495,
       "status_mentions": {
-        "MAIN": 38,
+        "MAIN": 44,
         "OPTIONAL": 21,
         "HOLD": 17
       },
@@ -2156,6 +2182,48 @@
           "workshop_ids": []
         },
         {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/support_static_v1/BETTER_DECON/README.md",
+          "statuses": [
+            "MAIN"
+          ],
+          "workshop_ids": []
+        },
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/support_static_v1/BETTER_FAB_UI/README.md",
+          "statuses": [
+            "MAIN"
+          ],
+          "workshop_ids": []
+        },
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/support_static_v1/CRAFT_FROM_CONTAINERS/README.md",
+          "statuses": [
+            "MAIN"
+          ],
+          "workshop_ids": []
+        },
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/support_static_v1/FAB_STOCK_DISPLAY/README.md",
+          "statuses": [
+            "MAIN"
+          ],
+          "workshop_ids": []
+        },
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/support_static_v1/IMMERSIVE_REPAIRS/README.md",
+          "statuses": [
+            "MAIN"
+          ],
+          "workshop_ids": []
+        },
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/support_static_v1/NG_LINKING_PIN/README.md",
+          "statuses": [
+            "MAIN"
+          ],
+          "workshop_ids": []
+        },
+        {
           "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/AMMO_STORAGE/README.md",
           "statuses": [
             "MAIN"
@@ -2245,14 +2313,14 @@
       "branch": "agent/world-exploration-ecosystem-20261208",
       "ref": "origin/agent/world-exploration-ecosystem-20261208",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 88,
+      "ahead_of_base": 90,
       "behind_base": 0,
-      "changed_files": 107,
+      "changed_files": 108,
       "status_mentions": {
         "EXPERIMENTAL": 40,
-        "HOLD": 41,
-        "MAIN": 38,
-        "OPTIONAL": 40
+        "HOLD": 46,
+        "MAIN": 43,
+        "OPTIONAL": 41
       },
       "candidate_workshop_ids": [
         "2005463692",
@@ -2623,6 +2691,18 @@
           "workshop_ids": []
         },
         {
+          "path": "projects/world_exploration_2026-12-08/RUIN_FALLBACK_DECISIONS_V1.md",
+          "statuses": [
+            "HOLD",
+            "HOLD_ALTERNATE",
+            "HOLD_LEGACY",
+            "HOLD_SUPPORT",
+            "MAIN",
+            "OPTIONAL_CROSS_LANE"
+          ],
+          "workshop_ids": []
+        },
+        {
           "path": "projects/world_exploration_2026-12-08/SHORTLIST_CROSS_AUDIT_DECISIONS_V1.md",
           "statuses": [
             "EXPERIMENTAL",
@@ -2703,7 +2783,7 @@
             "EXPERIMENTAL_CANDIDATE",
             "EXPERIMENTAL_CROSS_LANE",
             "EXPERIMENTAL_DLC_FIX_PENDING",
-            "EXPERIMENTAL_MAJOR",
+            "EXPERIMENTAL_MAJOR_ALTERNATE",
             "EXPERIMENTAL_SUPPORT",
             "HOLD",
             "HOLD_ALTERNATE",
@@ -2801,7 +2881,7 @@
       "branch": "fleet/super-submarines-2026-12-08",
       "ref": "origin/fleet/super-submarines-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 27,
+      "ahead_of_base": 29,
       "behind_base": 0,
       "changed_files": 63,
       "status_mentions": {
@@ -6211,9 +6291,9 @@
       "branch": "integration/cloud-continuation-2026-12-08",
       "ref": "origin/integration/cloud-continuation-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 44,
+      "ahead_of_base": 46,
       "behind_base": 0,
-      "changed_files": 136,
+      "changed_files": 138,
       "status_mentions": {},
       "candidate_workshop_ids": [],
       "observed_workshop_ids": [
@@ -11257,7 +11337,7 @@
       "branch": "performance/freeze-diagnostics-2026-12-08",
       "ref": "origin/performance/freeze-diagnostics-2026-12-08",
       "relation_to_base": "DIVERGED",
-      "ahead_of_base": 156,
+      "ahead_of_base": 159,
       "behind_base": 370,
       "changed_files": 118,
       "status_mentions": {
@@ -11687,14 +11767,14 @@
     {
       "kind": "ROUTE_BRANCH_DIVERGED",
       "branch": "performance/freeze-diagnostics-2026-12-08",
-      "ahead": 156,
+      "ahead": 159,
       "behind": 370,
       "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"
     },
     {
       "kind": "STALE_WINDOWS_RUNTIME",
       "combination": "FULL",
-      "expected_profile_sha256": "1de0ae2f6b0696cf191f888304ffb59c9571bed90ae3becb0fca1ce15f7c4765",
+      "expected_profile_sha256": "8025933b3064fbfc69e7a36f1986f0c45ca8f472eb0f5390e8b63907d3192906",
       "evidence_profile_sha256": null
     },
     {
@@ -11704,7 +11784,7 @@
     {
       "kind": "STALE_WINDOWS_RUNTIME",
       "combination": "COMBAT",
-      "expected_profile_sha256": "4828742ec85dec362ddfcce4d549888355b7409e8a083be04a8d5b24d014589e",
+      "expected_profile_sha256": "389be3be8324dd6aa08b4dd64f804d6bc1ccb80403410b9326ae83e64924dcb9",
       "evidence_profile_sha256": null
     },
     {
@@ -11738,8 +11818,8 @@
   "evidence": {
     "current_profile_hashes": {
       "CORE": "ca9f9a6a43ded76ab553954161c7118adcb38e1ad1b9aaf8840025791302825a",
-      "FULL": "1de0ae2f6b0696cf191f888304ffb59c9571bed90ae3becb0fca1ce15f7c4765",
-      "COMBAT": "4828742ec85dec362ddfcce4d549888355b7409e8a083be04a8d5b24d014589e",
+      "FULL": "8025933b3064fbfc69e7a36f1986f0c45ca8f472eb0f5390e8b63907d3192906",
+      "COMBAT": "389be3be8324dd6aa08b4dd64f804d6bc1ccb80403410b9326ae83e64924dcb9",
       "FLEET": "c6c92646c55cf0df10d91a12e3f07cc575b5c015ef7516201d5a57d8f0c39d2f"
     },
     "configured_blockers": {

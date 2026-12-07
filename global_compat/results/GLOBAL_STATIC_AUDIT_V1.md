@@ -1,14 +1,14 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-07T17:39:53.853750+00:00
+Generated: 2026-12-07T17:40:50.092327+00:00
 
 Overall static gate: **PASS**
 
 ## Combination matrix
 
 - **CORE**: PASS; 15 Workshop + 4 local packages; sources=NEUTRAL
-- **FULL**: PASS; 20 Workshop + 6 local packages; sources=BETTER_HEALTH_UI,KUBEK,TACTICAL_SONAR
-- **COMBAT**: PASS; 18 Workshop + 5 local packages; sources=KUBEK,TACTICAL_SONAR
+- **FULL**: PASS; 22 Workshop + 6 local packages; sources=BETTER_HEALTH_UI,KUBEK,TACTICAL_SONAR
+- **COMBAT**: PASS; 19 Workshop + 5 local packages; sources=KUBEK,TACTICAL_SONAR
 - **FLEET**: PASS; 20 Workshop + 4 local packages; sources=NEUTRAL
 - **EXPERIMENTAL**: REAL_SONAR=PASS, NTCS=PASS, EK_REMASTERED=PASS, VWO=PASS, BAROVERHAUL=PASS, COL=PASS, BAROTRAUMA_3D=PASS
 
@@ -22,24 +22,24 @@ Overall static gate: **PASS**
 
 ## Route branch intake
 
-- agent/military-industrial-2026-12-08: ahead=87, changed_files=414, candidate_ids=14, statuses={"MAIN": 38, "OPTIONAL": 21, "HOLD": 17}
-- agent/world-exploration-ecosystem-20261208: ahead=88, changed_files=107, candidate_ids=67, statuses={"EXPERIMENTAL": 40, "HOLD": 41, "MAIN": 38, "OPTIONAL": 40}
-- fleet/super-submarines-2026-12-08: ahead=27, changed_files=63, candidate_ids=234, statuses={"HOLD": 899, "MAIN": 97, "OPTIONAL": 195}
+- agent/military-industrial-2026-12-08: ahead=90, changed_files=495, candidate_ids=14, statuses={"MAIN": 44, "OPTIONAL": 21, "HOLD": 17}
+- agent/world-exploration-ecosystem-20261208: ahead=90, changed_files=108, candidate_ids=67, statuses={"EXPERIMENTAL": 40, "HOLD": 46, "MAIN": 43, "OPTIONAL": 41}
+- fleet/super-submarines-2026-12-08: ahead=29, changed_files=63, candidate_ids=234, statuses={"HOLD": 899, "MAIN": 97, "OPTIONAL": 195}
 - hostile-ecology-2026-12-08: ahead=51, changed_files=40, candidate_ids=27, statuses={"HOLD": 11, "MAIN": 7, "OPTIONAL": 15}
-- integration/cloud-continuation-2026-12-08: ahead=44, changed_files=136, candidate_ids=0, statuses={}
+- integration/cloud-continuation-2026-12-08: ahead=46, changed_files=138, candidate_ids=0, statuses={}
 - integration/performance-selective-2026-12-08: ahead=20, changed_files=90, candidate_ids=0, statuses={}
 - localization/closure-2026-12-08: ahead=18, changed_files=41, candidate_ids=0, statuses={}
-- performance/freeze-diagnostics-2026-12-08: ahead=156, changed_files=118, candidate_ids=14, statuses={"MAIN": 10, "HOLD": 12, "EXPERIMENTAL": 6, "OPTIONAL": 4}
+- performance/freeze-diagnostics-2026-12-08: ahead=159, changed_files=118, candidate_ids=14, statuses={"MAIN": 10, "HOLD": 12, "EXPERIMENTAL": 6, "OPTIONAL": 4}
 
 ## Open adversarial gates
 
 - {"kind": "FLEET_LOCALIZATION_REVIEW", "combination": "FLEET", "workshop_id": "2888671244", "detail": "Localization closure: SUB_TEXT_REVIEW; 53 visible English .sub strings, current 1.15.x-line metadata"}
 - {"kind": "FLEET_LOCALIZATION_REVIEW", "combination": "FLEET", "workshop_id": "3839366454", "detail": "Fleet final_v3: REVIEW_VISIBLE_TEXT"}
 - {"kind": "FLEET_LOCALIZATION_REVIEW", "combination": "FLEET", "workshop_id": "3055500324", "detail": "Localization closure: SUB_TEXT_REVIEW; 11 visible English .sub strings"}
-- {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 156, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
-- {"kind": "STALE_WINDOWS_RUNTIME", "combination": "FULL", "expected_profile_sha256": "1de0ae2f6b0696cf191f888304ffb59c9571bed90ae3becb0fca1ce15f7c4765", "evidence_profile_sha256": null}
+- {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 159, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
+- {"kind": "STALE_WINDOWS_RUNTIME", "combination": "FULL", "expected_profile_sha256": "8025933b3064fbfc69e7a36f1986f0c45ca8f472eb0f5390e8b63907d3192906", "evidence_profile_sha256": null}
 - {"kind": "NO_ROUND_START_RUNTIME", "combination": "FULL"}
-- {"kind": "STALE_WINDOWS_RUNTIME", "combination": "COMBAT", "expected_profile_sha256": "4828742ec85dec362ddfcce4d549888355b7409e8a083be04a8d5b24d014589e", "evidence_profile_sha256": null}
+- {"kind": "STALE_WINDOWS_RUNTIME", "combination": "COMBAT", "expected_profile_sha256": "389be3be8324dd6aa08b4dd64f804d6bc1ccb80403410b9326ae83e64924dcb9", "evidence_profile_sha256": null}
 - {"kind": "NO_ROUND_START_RUNTIME", "combination": "COMBAT"}
 - {"kind": "STALE_WINDOWS_RUNTIME", "combination": "FLEET", "expected_profile_sha256": "c6c92646c55cf0df10d91a12e3f07cc575b5c015ef7516201d5a57d8f0c39d2f", "evidence_profile_sha256": null}
 - {"kind": "NO_ROUND_START_RUNTIME", "combination": "FLEET"}
