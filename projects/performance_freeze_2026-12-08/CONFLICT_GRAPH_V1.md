@@ -41,12 +41,9 @@ P00 Vanilla
 Each P02/P03/P04 is isolated first. P05 is promoted only if those gates pass.
 
 ### I — ItemOptimizer compatibility route
-I00 package compile/load/registration
--> I01 verify takeover fallback/off state
--> I02 takeover ON only if it can validly register against 1.15.34.1
--> I03 feature-group A/B
+I00 package compile/load/registration = FAILED on current 1.0.30 against 1.15.34.1 (missing MapEntityUpdateInterval, PoweredUpdateInterval, Item.IsLayerHidden).
 
-No I profile enters MAIN without resolving the exact API mismatch.
+I01+ are suspended. No performance or conflict A/B is meaningful until a source-compatible ItemOptimizer update/fork exists.
 
 ### N — alternate movement route
 N00 NoMoreRubberbanding alone
