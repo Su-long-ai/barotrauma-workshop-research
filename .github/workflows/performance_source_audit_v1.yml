@@ -151,9 +151,13 @@ jobs:
           path: artifact/*.json
           if-no-files-found: error
 
+  runtime-probe:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    uses: ./.github/workflows/performance_runtime_probe_v1.yml
+
   aggregate:
     if: ${{ always() }}
-    needs: [packages, vanilla]
+    needs: [packages, vanilla, runtime-probe]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -167,6 +171,12 @@ jobs:
           pattern: performance-source-*
           merge-multiple: true
           path: /tmp/perf-source
+
+      - uses: actions/download-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        with:
+          name: performance-runtime-probe-v1
+          path: /tmp/perf-runtime
 
       - name: Persist source audit results
         run: |
@@ -213,6 +223,21 @@ jobs:
           print(json.dumps(summary,ensure_ascii=False,indent=2))
           PY
 
+      - name: Persist runtime probe results
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          python - <<'PY'
+          import json, pathlib, shutil
+          src=pathlib.Path("/tmp/perf-runtime")
+          dst=pathlib.Path("projects/performance_freeze_2026-12-08/runtime_probe_v1")
+          dst.mkdir(parents=True,exist_ok=True)
+          for old in dst.glob("*.json"):
+              old.unlink()
+          for p in src.glob("*.json"):
+              data=json.loads(p.read_text(encoding="utf-8-sig"))
+              (dst/p.name).write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
+          PY
+
       - name: Generate machine-readable hotpath matrix
         run: |
           python scripts/generate_performance_matrix.py \
@@ -232,7 +257,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/performance_freeze_2026-12-08/cloud_source_audit_v1
+          git add projects/performance_freeze_2026-12-08/cloud_source_audit_v1 projects/performance_freeze_2026-12-08/runtime_probe_v1
           if ! git diff --cached --quiet; then
             git commit -m "Expand exact performance candidate source audit"
             git pull --rebase origin "$BRANCH"
