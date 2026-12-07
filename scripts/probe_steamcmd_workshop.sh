@@ -32,6 +32,9 @@ for id in "${IDS[@]}"; do
     find "$dir" -type f -printf '%P\t%s\n' | sort > "$OUT/$id.files.tsv"
   fi
   printf "%s\t%s\t%s\t%s\t%s\n" "$id" "$code" "$exists" "$count" "$bytes" >> "$OUT/summary.tsv"
+  echo "===== steamcmd log tail: $id ====="
+  tail -n 120 "$log" || true
+  echo "===== end log tail: $id ====="
 done
 
 cat "$OUT/summary.tsv"
