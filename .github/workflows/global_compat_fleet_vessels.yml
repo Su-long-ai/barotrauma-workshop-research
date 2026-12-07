@@ -1,4 +1,8 @@
 name: FLEET actual vessel round-start probes
+concurrency:
+  group: global-compat-fleet-vessels-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
