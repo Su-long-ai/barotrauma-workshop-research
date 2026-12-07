@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-07T17:42:41.777827+00:00",
+  "generated_utc": "2026-12-07T17:44:08.880284+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -2604,8 +2604,8 @@
           "pass": true,
           "known_blockers": [
             {
-              "kind": "NEW_SUPPORT_RUNTIME_GATE",
-              "detail": "published support depends on LuaCs + Shadow Culling; pass content and round-start before MAIN support"
+              "kind": "STEAMCMD_ACCESS_DENIED",
+              "detail": "Workshop 3852323337 returned Access Denied to anonymous SteamCMD on four consecutive attempts; cannot enter reproducible cloud validation until publicly downloadable"
             }
           ]
         },
@@ -3044,8 +3044,8 @@
           ],
           "known_blockers": [
             {
-              "kind": "NEW_SUPPORT_RUNTIME_GATE",
-              "detail": "published support depends on LuaCs + Shadow Culling; pass content and round-start before MAIN support"
+              "kind": "STEAMCMD_ACCESS_DENIED",
+              "detail": "Workshop 3852323337 returned Access Denied to anonymous SteamCMD on four consecutive attempts; cannot enter reproducible cloud validation until publicly downloadable"
             }
           ],
           "generated_profile": "global_compat/generated/EXPERIMENTAL__MODSETTINGS_CN.xml"
@@ -3085,29 +3085,36 @@
       "branch": "agent/military-industrial-2026-12-08",
       "ref": "origin/agent/military-industrial-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 93,
+      "ahead_of_base": 99,
       "behind_base": 0,
-      "changed_files": 497,
+      "changed_files": 500,
       "status_mentions": {
-        "MAIN": 45,
-        "OPTIONAL": 26,
-        "HOLD": 19
+        "MAIN": 47,
+        "OPTIONAL": 28,
+        "HOLD": 22
       },
       "candidate_workshop_ids": [
         "2764968387",
+        "2895083880",
+        "2964069479",
         "2995424153",
         "3000949045",
         "3008781099",
         "3012187347",
         "3028141718",
         "3091183545",
+        "3102890068",
         "3114087512",
         "3159849099",
         "3169653196",
         "3341377109",
         "3454053631",
+        "3480198793",
         "3516482057",
+        "3530165514",
+        "3702761515",
         "3721049839",
+        "3747653439",
         "3844031126",
         "3847821021",
         "3848126967"
@@ -3168,19 +3175,26 @@
       ],
       "workshop_ids": [
         "2764968387",
+        "2895083880",
+        "2964069479",
         "2995424153",
         "3000949045",
         "3008781099",
         "3012187347",
         "3028141718",
         "3091183545",
+        "3102890068",
         "3114087512",
         "3159849099",
         "3169653196",
         "3341377109",
         "3454053631",
+        "3480198793",
         "3516482057",
+        "3530165514",
+        "3702761515",
         "3721049839",
+        "3747653439",
         "3844031126",
         "3847821021",
         "3848126967"
@@ -3190,29 +3204,42 @@
           "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/CANDIDATES_V1.csv",
           "statuses": [
             "HOLD_ALTERNATIVE",
+            "HOLD_CN_BALANCE",
+            "HOLD_CN_OVERLAP",
             "HOLD_CONFLICT",
             "HOLD_RUNTIME_BLOCKED",
             "HOLD_WITH_DDA",
             "MAIN",
             "MAIN_EXTENSION",
+            "MAIN_GUNNERY_CANDIDATE",
+            "MAIN_PROTECTION_CANDIDATE",
             "OPTIONAL",
             "OPTIONAL_ADDON",
             "OPTIONAL_ALTERNATIVE",
-            "OPTIONAL_PROMOTED"
+            "OPTIONAL_NICHE",
+            "OPTIONAL_PROMOTED",
+            "OPTIONAL_RESEARCH"
           ],
           "workshop_ids": [
             "2764968387",
+            "2895083880",
+            "2964069479",
             "2995424153",
             "3000949045",
             "3008781099",
             "3012187347",
             "3028141718",
             "3091183545",
+            "3102890068",
             "3159849099",
             "3169653196",
             "3341377109",
             "3454053631",
+            "3480198793",
             "3516482057",
+            "3530165514",
+            "3702761515",
+            "3747653439",
             "3847821021",
             "3848126967"
           ]
@@ -3526,9 +3553,9 @@
       "branch": "agent/world-exploration-ecosystem-20261208",
       "ref": "origin/agent/world-exploration-ecosystem-20261208",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 93,
+      "ahead_of_base": 94,
       "behind_base": 0,
-      "changed_files": 109,
+      "changed_files": 110,
       "status_mentions": {
         "EXPERIMENTAL": 40,
         "HOLD": 49,
@@ -4106,9 +4133,9 @@
       "branch": "fleet/super-submarines-2026-12-08",
       "ref": "origin/fleet/super-submarines-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 30,
+      "ahead_of_base": 31,
       "behind_base": 0,
-      "changed_files": 63,
+      "changed_files": 65,
       "status_mentions": {
         "HOLD": 899,
         "MAIN": 97,
@@ -7516,9 +7543,9 @@
       "branch": "integration/cloud-continuation-2026-12-08",
       "ref": "origin/integration/cloud-continuation-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 48,
+      "ahead_of_base": 49,
       "behind_base": 0,
-      "changed_files": 140,
+      "changed_files": 141,
       "status_mentions": {},
       "candidate_workshop_ids": [],
       "observed_workshop_ids": [
@@ -12954,8 +12981,10 @@
       "evidence_profile_sha256": null
     },
     {
-      "kind": "NO_ROUND_START_RUNTIME",
-      "combination": "FULL"
+      "kind": "STALE_ROUND_START_RUNTIME",
+      "combination": "FULL",
+      "expected_profile_sha256": "8025933b3064fbfc69e7a36f1986f0c45ca8f472eb0f5390e8b63907d3192906",
+      "evidence_profile_sha256": "76b3d5d4726624af3df3637e21f6ce49f65eec6b6b9428e046403ce716a15ed4"
     },
     {
       "kind": "STALE_WINDOWS_RUNTIME",
@@ -12964,18 +12993,22 @@
       "evidence_profile_sha256": null
     },
     {
-      "kind": "NO_ROUND_START_RUNTIME",
-      "combination": "COMBAT"
+      "kind": "STALE_ROUND_START_RUNTIME",
+      "combination": "COMBAT",
+      "expected_profile_sha256": "389be3be8324dd6aa08b4dd64f804d6bc1ccb80403410b9326ae83e64924dcb9",
+      "evidence_profile_sha256": "68dece420444e005802fe52f829332d16184c4dd5e69594b04f2e099dc1519ef"
     },
     {
       "kind": "STALE_WINDOWS_RUNTIME",
       "combination": "FLEET",
       "expected_profile_sha256": "c6c92646c55cf0df10d91a12e3f07cc575b5c015ef7516201d5a57d8f0c39d2f",
-      "evidence_profile_sha256": null
+      "evidence_profile_sha256": "51bb80513270be881b02801010cbe1869235132b38b408f4e80cffb97855a32a"
     },
     {
-      "kind": "NO_ROUND_START_RUNTIME",
-      "combination": "FLEET"
+      "kind": "STALE_ROUND_START_RUNTIME",
+      "combination": "FLEET",
+      "expected_profile_sha256": "c6c92646c55cf0df10d91a12e3f07cc575b5c015ef7516201d5a57d8f0c39d2f",
+      "evidence_profile_sha256": "31c55522fdddad79fdf76863c4926fd1e06c5b9508eff1aaafef272086e94117"
     },
     {
       "kind": "NO_CONTENT_PROFILE_ORDER_AUDIT",
@@ -13100,25 +13133,54 @@
       "pass": true
     },
     "composed_runtime": {
-      "generated_utc": "2026-12-07T17:22:44.247177+00:00",
+      "generated_utc": "2026-12-07T17:43:03.579847+00:00",
       "records": [
         {
-          "profile": "FLEET",
+          "profile": "COMBAT",
+          "kind": "round_start",
           "pass": true,
-          "kind": "windows"
-        },
-        {
-          "profile": "FULL",
-          "pass": true,
-          "kind": "windows"
+          "tested_commit": "ab51f05d70e29f07776737c4b648a8e49d4b93c8",
+          "profile_sha256": "68dece420444e005802fe52f829332d16184c4dd5e69594b04f2e099dc1519ef"
         },
         {
           "profile": "COMBAT",
+          "kind": "windows",
           "pass": true,
-          "kind": "windows"
+          "tested_commit": null,
+          "profile_sha256": null
+        },
+        {
+          "profile": "FLEET",
+          "kind": "round_start",
+          "pass": true,
+          "tested_commit": "ab51f05d70e29f07776737c4b648a8e49d4b93c8",
+          "profile_sha256": "31c55522fdddad79fdf76863c4926fd1e06c5b9508eff1aaafef272086e94117"
+        },
+        {
+          "profile": "FLEET",
+          "kind": "windows",
+          "pass": true,
+          "tested_commit": "ab51f05d70e29f07776737c4b648a8e49d4b93c8",
+          "profile_sha256": "51bb80513270be881b02801010cbe1869235132b38b408f4e80cffb97855a32a"
+        },
+        {
+          "profile": "FULL",
+          "kind": "round_start",
+          "pass": true,
+          "tested_commit": "ab51f05d70e29f07776737c4b648a8e49d4b93c8",
+          "profile_sha256": "76b3d5d4726624af3df3637e21f6ce49f65eec6b6b9428e046403ce716a15ed4"
+        },
+        {
+          "profile": "FULL",
+          "kind": "windows",
+          "pass": true,
+          "tested_commit": null,
+          "profile_sha256": null
         }
       ],
-      "pass": false
+      "pass": true,
+      "missing": [],
+      "unexpected": []
     },
     "content_audit_generated_utc": "2026-12-07T17:30:44.149489+00:00",
     "content_blockers": []

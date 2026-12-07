@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-07T17:42:41.777827+00:00
+Generated: 2026-12-07T17:44:08.880284+00:00
 
 Overall static gate: **PASS**
 
@@ -22,11 +22,11 @@ Overall static gate: **PASS**
 
 ## Route branch intake
 
-- agent/military-industrial-2026-12-08: ahead=93, changed_files=497, candidate_ids=17, statuses={"MAIN": 45, "OPTIONAL": 26, "HOLD": 19}
-- agent/world-exploration-ecosystem-20261208: ahead=93, changed_files=109, candidate_ids=71, statuses={"EXPERIMENTAL": 40, "HOLD": 49, "MAIN": 43, "OPTIONAL": 42}
-- fleet/super-submarines-2026-12-08: ahead=30, changed_files=63, candidate_ids=234, statuses={"HOLD": 899, "MAIN": 97, "OPTIONAL": 195}
+- agent/military-industrial-2026-12-08: ahead=99, changed_files=500, candidate_ids=24, statuses={"MAIN": 47, "OPTIONAL": 28, "HOLD": 22}
+- agent/world-exploration-ecosystem-20261208: ahead=94, changed_files=110, candidate_ids=71, statuses={"EXPERIMENTAL": 40, "HOLD": 49, "MAIN": 43, "OPTIONAL": 42}
+- fleet/super-submarines-2026-12-08: ahead=31, changed_files=65, candidate_ids=234, statuses={"HOLD": 899, "MAIN": 97, "OPTIONAL": 195}
 - hostile-ecology-2026-12-08: ahead=51, changed_files=40, candidate_ids=27, statuses={"HOLD": 11, "MAIN": 7, "OPTIONAL": 15}
-- integration/cloud-continuation-2026-12-08: ahead=48, changed_files=140, candidate_ids=0, statuses={}
+- integration/cloud-continuation-2026-12-08: ahead=49, changed_files=141, candidate_ids=0, statuses={}
 - integration/performance-selective-2026-12-08: ahead=20, changed_files=90, candidate_ids=0, statuses={}
 - localization/closure-2026-12-08: ahead=19, changed_files=42, candidate_ids=0, statuses={}
 - performance/freeze-diagnostics-2026-12-08: ahead=160, changed_files=118, candidate_ids=14, statuses={"MAIN": 10, "HOLD": 12, "EXPERIMENTAL": 6, "OPTIONAL": 4}
@@ -39,11 +39,11 @@ Overall static gate: **PASS**
 - {"kind": "ROUTE_BRANCH_NOT_PUBLISHED", "route": "qol", "patterns": ["qol/*", "agent/qol-*"]}
 - {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 160, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
 - {"kind": "STALE_WINDOWS_RUNTIME", "combination": "FULL", "expected_profile_sha256": "8025933b3064fbfc69e7a36f1986f0c45ca8f472eb0f5390e8b63907d3192906", "evidence_profile_sha256": null}
-- {"kind": "NO_ROUND_START_RUNTIME", "combination": "FULL"}
+- {"kind": "STALE_ROUND_START_RUNTIME", "combination": "FULL", "expected_profile_sha256": "8025933b3064fbfc69e7a36f1986f0c45ca8f472eb0f5390e8b63907d3192906", "evidence_profile_sha256": "76b3d5d4726624af3df3637e21f6ce49f65eec6b6b9428e046403ce716a15ed4"}
 - {"kind": "STALE_WINDOWS_RUNTIME", "combination": "COMBAT", "expected_profile_sha256": "389be3be8324dd6aa08b4dd64f804d6bc1ccb80403410b9326ae83e64924dcb9", "evidence_profile_sha256": null}
-- {"kind": "NO_ROUND_START_RUNTIME", "combination": "COMBAT"}
-- {"kind": "STALE_WINDOWS_RUNTIME", "combination": "FLEET", "expected_profile_sha256": "c6c92646c55cf0df10d91a12e3f07cc575b5c015ef7516201d5a57d8f0c39d2f", "evidence_profile_sha256": null}
-- {"kind": "NO_ROUND_START_RUNTIME", "combination": "FLEET"}
+- {"kind": "STALE_ROUND_START_RUNTIME", "combination": "COMBAT", "expected_profile_sha256": "389be3be8324dd6aa08b4dd64f804d6bc1ccb80403410b9326ae83e64924dcb9", "evidence_profile_sha256": "68dece420444e005802fe52f829332d16184c4dd5e69594b04f2e099dc1519ef"}
+- {"kind": "STALE_WINDOWS_RUNTIME", "combination": "FLEET", "expected_profile_sha256": "c6c92646c55cf0df10d91a12e3f07cc575b5c015ef7516201d5a57d8f0c39d2f", "evidence_profile_sha256": "51bb80513270be881b02801010cbe1869235132b38b408f4e80cffb97855a32a"}
+- {"kind": "STALE_ROUND_START_RUNTIME", "combination": "FLEET", "expected_profile_sha256": "c6c92646c55cf0df10d91a12e3f07cc575b5c015ef7516201d5a57d8f0c39d2f", "evidence_profile_sha256": "31c55522fdddad79fdf76863c4926fd1e06c5b9508eff1aaafef272086e94117"}
 - {"kind": "NO_CONTENT_PROFILE_ORDER_AUDIT", "combination": "FULL"}
 - {"kind": "NO_CONTENT_PROFILE_ORDER_AUDIT", "combination": "COMBAT"}
 - {"kind": "NO_CONTENT_PROFILE_ORDER_AUDIT", "combination": "FLEET"}
