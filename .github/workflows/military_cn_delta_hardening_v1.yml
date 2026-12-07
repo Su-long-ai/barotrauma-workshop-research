@@ -1,0 +1,86 @@
+name: Military CN Delta Hardening V1
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - scripts/military_cn_delta_hardening.py
+      - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_FFE_CN_Delta_1.6.12/**
+      - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Tidebreaker_CN_Delta_1.0.59/**
+      - .github/workflows/military_cn_delta_hardening_v1.yml
+permissions: {contents: write}
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - name: Download current FFE and Tide
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/sc"; LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$ROOT" "$LIB"
+          curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz -o "$ROOT/sc.tar.gz"
+          tar -xzf "$ROOT/sc.tar.gz" -C "$ROOT"
+          cat > "$RUNNER_TEMP/dl.txt" <<EOF
+          @ShutdownOnFailedCommand 0
+          force_install_dir $LIB
+          login anonymous
+          workshop_download_item 602960 2976013863 validate
+          workshop_download_item 602960 3516482057 validate
+          quit
+          EOF
+          for i in 1 2 3; do
+            set +e
+            "$ROOT/steamcmd.sh" +runscript "$RUNNER_TEMP/dl.txt"
+            set -e
+            [[ -d "$LIB/steamapps/workshop/content/602960/2976013863" && -d "$LIB/steamapps/workshop/content/602960/3516482057" ]] && break
+            sleep $((i*3))
+          done
+          test -d "$LIB/steamapps/workshop/content/602960/2976013863"
+          test -d "$LIB/steamapps/workshop/content/602960/3516482057"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+      - name: Validate version pins and text formatting
+        run: |
+          set -euo pipefail
+          OUT=projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/cn_delta_v1
+          mkdir -p "$OUT"
+          python scripts/military_cn_delta_hardening.py \
+            --label FFE \
+            --workshop-root "$LIB/steamapps/workshop/content/602960/2976013863" \
+            --delta-root projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_FFE_CN_Delta_1.6.12 \
+            --expected-mod-version 1.6.12 \
+            --expected-game-version 1.15.34.1 \
+            --out "$OUT/FFE.json"
+          python scripts/military_cn_delta_hardening.py \
+            --label TIDEBREAKER \
+            --workshop-root "$LIB/steamapps/workshop/content/602960/3516482057" \
+            --delta-root projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Tidebreaker_CN_Delta_1.0.59 \
+            --expected-mod-version 1.0.59 \
+            --expected-game-version 1.15.34.1 \
+            --out "$OUT/TIDEBREAKER.json"
+          python - <<'PY'
+          import json,pathlib
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/cn_delta_v1")
+          data={p.stem:json.loads(p.read_text(encoding="utf-8")) for p in out.glob("*.json")}
+          s={"packages":{k:{"pass":v["pass"],"version_ok":v["version_ok"],"text_key_count":v["text_key_count"],"duplicate_keys":len(v["duplicate_keys"]),"empty_keys":len(v["empty_keys"]),"color_balance_errors":len(v["color_balance_errors"])} for k,v in data.items()}}
+          s["pass"]=all(v["pass"] for v in data.values())
+          (out/"RESULT.json").write_text(json.dumps(s,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(s,ensure_ascii=False,indent=2))
+          if not s["pass"]: raise SystemExit(2)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/cn_delta_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Harden FFE and Tidebreaker Chinese deltas V1"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
