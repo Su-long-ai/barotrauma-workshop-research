@@ -415,11 +415,21 @@ def main():
         if affected:
             gaps.append({"kind":"CONTENT_AUDIT_BLOCKER","finding":finding.get("kind"),"mods":sorted(ids),"affected_combinations":affected})
 
+    fleet_runtime_path=ROOT/"global_compat"/"fleet_runtime"/"RESULT.json"
+    fleet_runtime=json.loads(fleet_runtime_path.read_text(encoding="utf-8")) if fleet_runtime_path.exists() else {}
+    fleet_expected=list(cfg.get("combinations",{}).get("FLEET",{}).get("fleet_sub_probes",[]) or [])
+    fleet_hash=current_profile_hashes.get("FLEET")
+    fleet_records={x.get("submarine"):x for x in fleet_runtime.get("results",[]) if x.get("submarine")}
+    fleet_runtime_ready=bool(
+        fleet_expected and fleet_runtime.get("profile_sha256")==fleet_hash
+        and all(name in fleet_records and fleet_records[name].get("pass") for name in fleet_expected)
+    )
+
     candidate_runtime_path=ROOT/"global_compat"/"candidate_runtime"/"RESULT.json"
     candidate_runtime=json.loads(candidate_runtime_path.read_text(encoding="utf-8")) if candidate_runtime_path.exists() else {}
     candidate_records={x.get("variant"):x for x in candidate_runtime.get("results",[]) if x.get("variant")}
 
-    evidence={"current_profile_hashes":current_profile_hashes,"configured_blockers":configured_blockers,"route_publication":route_publication,"baseline_windows_runtime":runtime,"composed_runtime":composed_runtime,"candidate_runtime":candidate_runtime,
+    evidence={"current_profile_hashes":current_profile_hashes,"configured_blockers":configured_blockers,"route_publication":route_publication,"baseline_windows_runtime":runtime,"composed_runtime":composed_runtime,"candidate_runtime":candidate_runtime,"fleet_runtime":fleet_runtime,"fleet_runtime_ready":fleet_runtime_ready,
               "content_audit_generated_utc":content_audit.get("generated_utc"),"content_blockers":content_blockers}
 
     promotion={}
@@ -469,6 +479,7 @@ def main():
         content_fresh=bool(content_order and content_order.get("profile_sha256")==current_profile_hashes.get(name))
         if blockers: reasons.append("CONTENT_BLOCKER")
         if known_blockers: reasons.append("KNOWN_ROUTE_BLOCKER")
+        if name=="FLEET" and not fleet_runtime_ready: reasons.append("FLEET_VESSEL_ROUND_PROBES_MISSING_OR_STALE")
         if name in ("FULL","COMBAT","FLEET") and not content_fresh: reasons.append("CONTENT_ORDER_AUDIT_MISSING_OR_STALE")
         promotion[name]={
             "state":"READY" if not reasons else "BLOCKED",
