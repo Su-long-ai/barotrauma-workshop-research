@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-07T18:13:15.281811+00:00
+Generated: 2026-12-07T18:14:57.491811+00:00
 
 Overall static gate: **PASS**
 
