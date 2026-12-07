@@ -1,0 +1,96 @@
+name: Discover Deep Sea Warfare CN Patch
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/military-industrial-2026-12-08
+    paths:
+      - .github/workflows/military_industrial_discover_dsw_cn.yml
+
+permissions:
+  contents: write
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+
+      - name: Resolve collection children and titles
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, urllib.parse, urllib.request
+          from pathlib import Path
+
+          def post(url, data):
+              req=urllib.request.Request(
+                  url,
+                  data=urllib.parse.urlencode(data).encode(),
+                  headers={"User-Agent":"barotrauma-workshop-research/1.0"}
+              )
+              with urllib.request.urlopen(req,timeout=30) as r:
+                  return json.loads(r.read().decode("utf-8"))
+
+          collection_id="3662572464"
+          c=post(
+              "https://api.steampowered.com/ISteamRemoteStorage/GetCollectionDetails/v1/",
+              {"collectioncount":"1","publishedfileids[0]":collection_id}
+          )
+          children=c["response"]["collectiondetails"][0].get("children",[])
+          ids=[str(x["publishedfileid"]) for x in children]
+          details=[]
+          # Steam endpoint accepts many ids per request; keep chunks moderate.
+          for start in range(0,len(ids),100):
+              chunk=ids[start:start+100]
+              data={"itemcount":str(len(chunk))}
+              for i,pid in enumerate(chunk):
+                  data[f"publishedfileids[{i}]"]=pid
+              d=post(
+                  "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/",
+                  data
+              )
+              details += d["response"].get("publishedfiledetails",[])
+          hits=[x for x in details if "deep sea warfare" in (x.get("title") or "").lower()]
+          out=Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/dsw_cn_discovery")
+          out.mkdir(parents=True,exist_ok=True)
+          result={
+              "collection_id":collection_id,
+              "child_count":len(ids),
+              "hits":[{
+                  "publishedfileid":x.get("publishedfileid"),
+                  "title":x.get("title"),
+                  "time_created":x.get("time_created"),
+                  "time_updated":x.get("time_updated"),
+                  "file_size":x.get("file_size"),
+                  "description":(x.get("description") or "")[:3000],
+                  "tags":x.get("tags",[])
+              } for x in hits]
+          }
+          (out/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(result,ensure_ascii=False,indent=2))
+          if not hits:
+              raise SystemExit("No Deep sea Warfare hit found in collection")
+          PY
+
+      - name: Commit discovery
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/dsw_cn_discovery
+          if ! git diff --cached --quiet; then
+            git commit -m "Discover Deep sea Warfare Chinese patch ID"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
