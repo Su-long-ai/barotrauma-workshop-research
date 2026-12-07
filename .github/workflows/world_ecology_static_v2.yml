@@ -1,0 +1,64 @@
+name: World ecology static audit v2
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_ecology_static_v2.yml'
+      - 'scripts/analyze_world_ecology_v2.py'
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install SteamCMD
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/steamlib /tmp/worldlogs
+          curl -L --retry 3 --retry-delay 2 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+      - name: Download every world package independently
+        shell: bash
+        run: |
+          ids=(2852411866 3218219821 3745737955 2518816103 2184257427 2772926011 2532991202 2907491279 2911529819 3449453992 2020332046 3696204435 2948537269 2936642208 2936649429 2544952900 2389600483 3245057161 2095211492 3245829510 3022590499 2814493175)
+          for id in "${ids[@]}"; do
+            echo "===== $id =====" | tee -a /tmp/worldlogs/downloads.txt
+            set +e
+            /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous +workshop_download_item 602960 "$id" validate +quit 2>&1 | tee -a /tmp/worldlogs/downloads.txt
+            code=${PIPESTATUS[0]}
+            set -e
+            echo "EXIT $id $code" | tee -a /tmp/worldlogs/downloads.txt
+          done
+      - name: Analyze definitions and true override roots
+        run: python scripts/analyze_world_ecology_v2.py /tmp/steamlib | tee /tmp/worldlogs/audit_console.txt
+      - name: Preserve evidence
+        if: always()
+        run: |
+          mkdir -p projects/world_exploration_2026-12-08/cloud_static_v2
+          tail -2000 /tmp/worldlogs/downloads.txt > projects/world_exploration_2026-12-08/cloud_static_v2/STEAMCMD_TAIL.txt || true
+          cp /tmp/worldlogs/audit_console.txt projects/world_exploration_2026-12-08/cloud_static_v2/AUDIT_CONSOLE.txt || true
+      - name: Commit evidence
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_static_v2
+          if ! git diff --cached --quiet; then
+            git commit -m "Refine world ecology audit with independent downloads and semantic overrides"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208 || exit 1
+              if git push origin HEAD:agent/world-exploration-ecosystem-20261208; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
