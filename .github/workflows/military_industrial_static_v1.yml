@@ -1,0 +1,192 @@
+name: Military Industrial Static Workshop Audit V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/military-industrial-2026-12-08
+    paths:
+      - .github/workflows/military_industrial_static_v1.yml
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download current Workshop payloads
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sc=Join-Path $env:RUNNER_TEMP "sc";$lib=Join-Path $env:RUNNER_TEMP "lib"
+          New-Item -ItemType Directory -Force -Path $sc,$lib|Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\sc.zip"
+          Expand-Archive "$sc\sc.zip" $sc -Force
+          $ids=@(
+            "2764968387", # EA
+            "3341377109", # SAFS
+            "3516482057", # Tidebreaker
+            "3159849099", # DDA
+            "3847821021", # DDA Supporter
+            "2995424153", # EK Armory
+            "3000949045", # EK Gunnery
+            "3008781099", # EK Utilities
+            "3012187347", # EK Dockyard
+            "3454053631", # EK Definitive
+            "3028141718", # COL
+            "3732248096"  # Ammo Storage
+          )
+          $s=Join-Path $env:RUNNER_TEMP "dl.txt"
+          "@ShutdownOnFailedCommand 0"|Set-Content $s
+          "force_install_dir $lib"|Add-Content $s
+          "login anonymous"|Add-Content $s
+          foreach($id in $ids){"workshop_download_item 602960 $id validate"|Add-Content $s}
+          "quit"|Add-Content $s
+          $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+          & "$sc\steamcmd.exe" +runscript $s
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+          $missing=@()
+          foreach($id in $ids){if(-not(Test-Path "$lib\steamapps\workshop\content\602960\$id")){$missing+=$id}}
+          if($missing.Count){throw "missing workshop: $($missing -join ',')"}
+          "LIB=$lib"|Out-File $env:GITHUB_ENV -Append
+
+      - name: Audit all military packages
+        shell: pwsh
+        run: |
+          @'
+          import json,os,pathlib,subprocess,sys
+          base=pathlib.Path(os.environ["LIB"])/"steamapps"/"workshop"/"content"/"602960"
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1")
+          mods={
+            "EA":("2764968387","Enhanced Armaments"),
+            "SAFS":("3341377109","S.A.F.S"),
+            "TIDEBREAKER":("3516482057","Tidebreaker Arsenals"),
+            "DDA":("3159849099","Deep Diving Armory"),
+            "DDA_SUPPORTER":("3847821021","DDA Supporter Pack"),
+            "EK_ARMORY":("2995424153","EK Armory Remastered"),
+            "EK_GUNNERY":("3000949045","EK Gunnery Remastered"),
+            "EK_UTILITIES":("3008781099","EK Utilities Remastered"),
+            "EK_DOCKYARD":("3012187347","EK Dockyard Remastered"),
+            "EK_DEFINITIVE":("3454053631","EK Mods - Definitive Edition"),
+            "COL":("3028141718","Combat Overhaul Legacy"),
+            "AMMO_STORAGE":("3732248096","Ammo Storage"),
+          }
+          roots={}
+          for key,(wid,name) in mods.items():
+              raw=base/wid
+              direct=raw/"filelist.xml"
+              if direct.exists():
+                  root=raw
+              else:
+                  files=sorted(raw.rglob("filelist.xml"),key=lambda p:(len(p.parts),str(p).lower()))
+                  if not files: raise SystemExit(f"{key}: no filelist.xml")
+                  root=files[0].parent
+              roots[key]={"id":wid,"name":name,"root":str(root)}
+              subprocess.run([sys.executable,"scripts/military_industrial_audit.py",str(root),str(out/key),"--name",name,"--workshop-id",wid],check=True)
+          (out/"ROOTS.json").write_text(json.dumps(roots,ensure_ascii=False,indent=2),encoding="utf-8")
+          '@ | Set-Content -Encoding UTF8 batch.py
+          python batch.py
+
+      - name: Pairwise collision/economy matrix
+        shell: pwsh
+        run: |
+          @'
+          import csv,json,pathlib,subprocess,sys
+          root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1")
+          pairs=[
+            ("EA","SAFS"),("EA","TIDEBREAKER"),("EA","DDA"),("EA","EK_ARMORY"),
+            ("EA","EK_GUNNERY"),("EA","EK_UTILITIES"),("EA","EK_DOCKYARD"),
+            ("EA","EK_DEFINITIVE"),("EA","COL"),("EA","AMMO_STORAGE"),
+            ("TIDEBREAKER","EK_ARMORY"),("TIDEBREAKER","EK_GUNNERY"),
+            ("TIDEBREAKER","EK_UTILITIES"),("TIDEBREAKER","EK_DOCKYARD"),
+            ("DDA","SAFS"),("DDA","TIDEBREAKER"),
+            ("EK_ARMORY","EK_GUNNERY"),("EK_ARMORY","EK_UTILITIES"),
+            ("EK_GUNNERY","EK_UTILITIES"),("EK_UTILITIES","EK_DOCKYARD")
+          ]
+          pdir=root/"pairs";pdir.mkdir(exist_ok=True)
+          rows=[]
+          for a,b in pairs:
+              dst=pdir/f"{a}__{b}.json"
+              subprocess.run([sys.executable,"scripts/military_pairwise_compare.py",str(root/a),str(root/b),str(dst),"--name-a",a,"--name-b",b],check=True)
+              j=json.loads(dst.read_text(encoding="utf-8"))
+              rows.append({
+                "A":a,"B":b,"StaticRisk":j["static_risk"],
+                "ExactItemIdOverlap":j["exact_item_id_overlap_count"],
+                "ExactOverrideTargetOverlap":j["exact_override_target_overlap_count"],
+                "AItemsOverriddenByB":j["a_item_ids_overridden_by_b_count"],
+                "BItemsOverriddenByA":j["b_item_ids_overridden_by_a_count"],
+                "SharedStores":j["shared_store_identifier_count"],
+                "SharedRecipeIngredients":j["shared_recipe_ingredient_identifier_count"],
+              })
+          with (root/"PAIR_MATRIX.csv").open("w",newline="",encoding="utf-8-sig") as f:
+              w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+          '@ | Set-Content -Encoding UTF8 pairs.py
+          python pairs.py
+
+      - name: Build package summary table
+        shell: pwsh
+        run: |
+          @'
+          import csv,json,pathlib
+          root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1")
+          rows=[]
+          for d in sorted(root.iterdir()):
+              if not d.is_dir() or d.name=="pairs": continue
+              p=d/"SUMMARY.json"
+              if not p.exists(): continue
+              j=json.loads(p.read_text(encoding="utf-8"))
+              rows.append({
+                "Key":d.name,
+                "WorkshopId":j.get("workshop_id",""),
+                "ModVersion":j.get("package",{}).get("modversion",""),
+                "GameVersion":j.get("package",{}).get("gameversion",""),
+                "RegisteredFiles":j.get("registered_files",0),
+                "Items":j.get("top_level_item_prefabs",0),
+                "UniqueItemIds":j.get("unique_item_identifiers",0),
+                "OverrideBlocks":j.get("override_blocks",0),
+                "OverrideTargets":j.get("override_target_rows",0),
+                "FabricateEdges":j.get("fabricate_recipe_edges",0),
+                "DeconstructEdges":j.get("deconstruct_recipe_edges",0),
+                "StoreRows":j.get("store_price_rows",0),
+                "Stores":j.get("distinct_store_identifiers",0),
+                "FabricableItems":j.get("items_with_fabricate",0),
+                "UpgradeItems":j.get("items_with_upgrade",0),
+                "RepairableItems":j.get("items_with_repairable",0),
+                "WeaponLike":j.get("weapon_like_prefabs",0),
+                "AmmoLike":j.get("ammo_like_prefabs",0),
+                "ArmorLike":j.get("armor_like_prefabs",0),
+                "CSharpFiles":j.get("csharp_files",0),
+                "LuaFiles":j.get("lua_files",0),
+                "MissingRegisteredPaths":len(j.get("registered_missing",[])),
+                "CaseMismatches":len(j.get("registered_case_mismatches",[])),
+              })
+          with (root/"PACKAGE_MATRIX.csv").open("w",newline="",encoding="utf-8-sig") as f:
+              w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+          '@ | Set-Content -Encoding UTF8 summary.py
+          python summary.py
+
+      - name: Commit static artifacts
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit current military Workshop packages V1"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
