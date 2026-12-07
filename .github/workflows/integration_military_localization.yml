@@ -1,0 +1,108 @@
+name: Integration military localization audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/cloud-continuation-2026-12-08
+    paths:
+      - '.github/workflows/integration_military_localization.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/cloud-continuation-2026-12-08
+      - name: Install SteamCMD
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+      - name: Download current military localization targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          ids=(3516482057 3676125725 3147664299 2976013863 3341377109)
+          for id in "${ids[@]}"; do
+            root="/tmp/lib/steamapps/workshop/content/602960/$id"
+            for n in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit >/tmp/"$id".log 2>&1 || true
+              test -f "$root/filelist.xml" && break
+              sleep $((n*2))
+            done
+            test -f "$root/filelist.xml"
+          done
+      - name: Analyze language/key parity
+        shell: bash
+        run: |
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET,json,re,collections
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          targets={
+            "3516482057":"Tidebreaker Arsenals",
+            "3676125725":"Tidebreaker Arsenals CN",
+            "3147664299":"Deep sea Warfare",
+            "2976013863":"Enhanced Armaments Fuel for the Fire Expansion",
+            "3341377109":"S.A.F.S",
+          }
+          def localname(x): return str(x).split("}")[-1]
+          def inspect(wid):
+              base=root/wid
+              langs=collections.defaultdict(set); manifests=[]; text_files=[]
+              for p in base.rglob("*.xml"):
+                  try:r=ET.parse(p).getroot()
+                  except Exception:continue
+                  if p.name.lower()=="filelist.xml":
+                      manifests.append(dict(r.attrib))
+                  lang=(r.attrib.get("language") or r.attrib.get("Language") or "").strip()
+                  lowpath=p.as_posix().lower()
+                  looks_text=bool(lang) or any(x in lowpath for x in ("/text","/localization","/localisation"))
+                  if not looks_text: continue
+                  lang=lang or "UNSPECIFIED"
+                  keys=set()
+                  for e in list(r):
+                      tag=localname(e.tag)
+                      if tag.lower() in {"override","overrides"}:
+                          for x in list(e):
+                              keys.add(localname(x.tag))
+                      else:
+                          keys.add(tag)
+                      ident=e.attrib.get("identifier") or e.attrib.get("Identifier")
+                      if ident: keys.add("identifier:"+ident)
+                  if keys:
+                      langs[lang].update(keys)
+                      text_files.append({"path":str(p.relative_to(base)),"language":lang,"keys":len(keys)})
+              return {"id":wid,"name":targets[wid],"manifests":manifests,"languages":{k:sorted(v) for k,v in langs.items()},"text_files":text_files}
+          rec={wid:inspect(wid) for wid in targets}
+          def langkeys(d,needles):
+              out=set()
+              for k,v in d["languages"].items():
+                  lk=k.lower().replace(" ","")
+                  if any(n in lk for n in needles): out.update(v)
+              return out
+          summary=[]
+          for wid,d in rec.items():
+              en=langkeys(d,["english"])
+              zh=langkeys(d,["simplifiedchinese","schinese","简体中文"])
+              summary.append({"id":wid,"name":d["name"],"english_keys":len(en),"simplified_chinese_keys":len(zh),
+                              "languages":sorted(d["languages"]),"manifest":d["manifests"][:1]})
+          tide_en=langkeys(rec["3516482057"],["english"])
+          tide_zh=langkeys(rec["3516482057"],["simplifiedchinese","schinese","简体中文"])|langkeys(rec["3676125725"],["simplifiedchinese","schinese","简体中文"])
+          tide={"english_keys":len(tide_en),"cn_union_keys":len(tide_zh),
+                "missing":sorted(tide_en-tide_zh),"extra":sorted(tide_zh-tide_en)}
+          out={"packages":rec,"summary":summary,"tidebreaker_parity":tide}
+          pathlib.Path("/tmp/MILITARY_LOCALIZATION_AUDIT_V1.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"summary":summary,"tidebreaker_parity":{k:(v if k not in ("missing","extra") else len(v)) for k,v in tide.items()}},ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-military-localization
+          path: /tmp/MILITARY_LOCALIZATION_AUDIT_V1.json
+          if-no-files-found: error
