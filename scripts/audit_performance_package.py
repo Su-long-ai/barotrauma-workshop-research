@@ -6,17 +6,17 @@ import pathlib
 import re
 
 TARGET_PATTERNS = {
-    "mapentity_updateall": re.compile(r"MapEntity\\s*\\.\\s*UpdateAll|nameof\\s*\\(\\s*MapEntity\\.UpdateAll", re.I),
-    "item_update": re.compile(r"Item\\s*\\.\\s*Update|nameof\\s*\\(\\s*Item\\.Update", re.I),
-    "start_round": re.compile(r"GameSession\\s*\\.\\s*StartRound|nameof\\s*\\(\\s*GameSession\\.StartRound", re.I),
-    "end_round": re.compile(r"GameSession\\s*\\.\\s*EndRound|nameof\\s*\\(\\s*GameSession\\.EndRound", re.I),
+    "mapentity_updateall": re.compile(r"MapEntity\s*\.\s*UpdateAll|nameof\s*\(\s*MapEntity\.UpdateAll", re.I),
+    "item_update": re.compile(r"Item\s*\.\s*Update|nameof\s*\(\s*Item\.Update", re.I),
+    "start_round": re.compile(r"GameSession\s*\.\s*StartRound|nameof\s*\(\s*GameSession\.StartRound", re.I),
+    "end_round": re.compile(r"GameSession\s*\.\s*EndRound|nameof\s*\(\s*GameSession\.EndRound", re.I),
     "client_write_ingame": re.compile(r"ClientWriteIngame", re.I),
-    "server_peer_update": re.compile(r"ServerPeer\\s*\\.\\s*Update|nameof\\s*\\(\\s*ServerPeer\\.Update", re.I),
+    "server_peer_update": re.compile(r"ServerPeer\s*\.\s*Update|nameof\s*\(\s*ServerPeer\.Update", re.I),
     "harmony": re.compile(r"Harmony(?:Patch|Method|Provider|Lib|X)?", re.I),
-    "return_false": re.compile(r"return\\s+false\\s*;", re.I),
-    "parallel": re.compile(r"Parallel\\.(?:Invoke|For|ForEach)|Task\\.(?:Run|WhenAll|WaitAll)|Thread\\b|Semaphore|Monitor\\.", re.I),
+    "return_false": re.compile(r"return\s+false\s*;", re.I),
+    "parallel": re.compile(r"Parallel\.(?:Invoke|For|ForEach)|Task\.(?:Run|WhenAll|WaitAll)|Thread\b|Semaphore|Monitor\.", re.I),
     "network": re.compile(r"IGameNetwork|RegisterHandler|NetworkSerialize|EntityEvent|ClientWrite|ServerWrite", re.I),
-    "lifecycle": re.compile(r"PluginRoundStarted|PluginRoundEnded|OnLoadCompleted|Dispose\\s*\\(|Unload|OnRoundStart|OnRoundEnd", re.I),
+    "lifecycle": re.compile(r"PluginRoundStarted|PluginRoundEnded|OnLoadCompleted|Dispose\s*\(|Unload|OnRoundStart|OnRoundEnd", re.I),
 }
 
 TEXT_SUFFIXES = {
