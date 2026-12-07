@@ -41,11 +41,19 @@ jobs:
           test -f /tmp/fleet-recovery/broad_complete/FLEET_PLAYER_SUBS_V1.csv
           rm -rf "$root/broad_complete"
           cp -a /tmp/fleet-recovery/broad_complete "$root/broad_complete"
-          rm -rf "$root/final_complete"
-          python -m py_compile scripts/fleet_finalize.py scripts/fleet_validate_final.py
+          rm -rf "$root/final_complete" "$root/steam_deps_complete" /tmp/fleet-predep
+          python -m py_compile scripts/fleet_finalize.py scripts/fleet_validate_final.py scripts/fleet_fetch_steam_dependencies.py
           python scripts/fleet_finalize.py \
             --scan-dir "$root/broad_complete" \
-            --out-dir "$root/final_complete"
+            --out-dir /tmp/fleet-predep
+          python scripts/fleet_fetch_steam_dependencies.py \
+            --ranking /tmp/fleet-predep/FLEET_STATIC_RANKING_V3.csv \
+            --out-dir "$root/steam_deps_complete" \
+            --top-per-role 25
+          python scripts/fleet_finalize.py \
+            --scan-dir "$root/broad_complete" \
+            --out-dir "$root/final_complete" \
+            --steam-dependency-flags "$root/steam_deps_complete/STEAM_DEPENDENCY_FLAGS_V1.csv"
           python scripts/fleet_validate_final.py --final-dir "$root/final_complete"
           cat "$root/broad_complete/BROAD_MERGE_STATUS_V4.json"
           cat "$root/final_complete/FLEET_MANIFEST_STATUS_V3.json"
@@ -78,7 +86,7 @@ jobs:
           set -euxo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/latest_unrestricted_cn_2026-12-07/fleet/broad_complete projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete
+          git add projects/latest_unrestricted_cn_2026-12-07/fleet/broad_complete projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete projects/latest_unrestricted_cn_2026-12-07/fleet/steam_deps_complete
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Recover and finalize complete fleet entity sweep"
           for i in 1 2 3 4; do
@@ -95,4 +103,5 @@ jobs:
           path: |
             projects/latest_unrestricted_cn_2026-12-07/fleet/broad_complete
             projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete
+            projects/latest_unrestricted_cn_2026-12-07/fleet/steam_deps_complete
           if-no-files-found: warn
