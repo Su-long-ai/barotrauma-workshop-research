@@ -281,5 +281,29 @@
       "state": "EXPERIMENTAL",
       "reason": "DLC incompatibility, new-campaign/removal risk, broad map/world overrides"
     }
-  ]
+  ],
+  "expected_route_branches": {
+    "military": [
+      "agent/military-industrial-*"
+    ],
+    "world": [
+      "agent/world-exploration-*"
+    ],
+    "hostile": [
+      "hostile-ecology-*"
+    ],
+    "fleet": [
+      "fleet/*"
+    ],
+    "localization": [
+      "localization/*"
+    ],
+    "performance": [
+      "performance/*"
+    ],
+    "qol": [
+      "qol/*",
+      "agent/qol-*"
+    ]
+  }
 }
