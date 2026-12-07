@@ -9,8 +9,8 @@ on:
     branches:
       - integration/cloud-continuation-2026-12-08
     paths:
+      - global_compat/generated/FLEET.xml
       - global_compat/COMBINATION_MATRIX_V1.json
-      - scripts/global_compat_gate.py
       - projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/**
       - projects/latest_unrestricted_cn_2026-12-07/local_support/**
       - .github/workflows/integration_fleet_vessels.yml
@@ -29,10 +29,6 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install pexpect
-      - name: Generate exact current profiles
-        run: |
-          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
-          python scripts/global_compat_gate.py --generate-only --out /tmp/fleet-static
       - name: Resolve exact FLEET profile and expected vessels
         run: |
           python - <<'PY'
