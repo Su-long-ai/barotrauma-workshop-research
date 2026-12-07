@@ -2,7 +2,18 @@ name: Performance runtime compile/load probe V1
 
 on:
   workflow_dispatch:
+    inputs:
+      profiles:
+        description: "Comma-separated runtime profile IDs; empty means all"
+        required: false
+        default: ""
+        type: string
   workflow_call:
+    inputs:
+      profiles:
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
@@ -11,6 +22,8 @@ jobs:
   runtime-probe:
     runs-on: windows-latest
     timeout-minutes: 30
+    env:
+      PROFILE_FILTER: ${{ inputs.profiles }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -114,6 +127,14 @@ jobs:
               {"id":"C05_NG_LOGGER_DEFAULT","mods":["2559634234","3742831029"],"hard_gate":False},
               {"id":"C06_MAIN_TRIO_LOAD","mods":["2559634234","3623124595","3621263586","3848036735"],"hard_gate":True},
           ]
+
+          requested = {x.strip() for x in os.environ.get("PROFILE_FILTER","").split(",") if x.strip()}
+          if requested:
+              known = {p["id"] for p in profiles}
+              unknown = sorted(requested - known)
+              if unknown:
+                  raise SystemExit("unknown runtime profiles: " + ",".join(unknown))
+              profiles = [p for p in profiles if p["id"] in requested]
 
           base_cfg = pathlib.Path("profile-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml")
           if not base_cfg.exists():
