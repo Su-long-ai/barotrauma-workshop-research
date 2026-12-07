@@ -12,7 +12,7 @@ on:
       - 'projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml'
       - 'projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Kubek_CN_Full_3.5.4/**'
 permissions:
-  contents: read
+  contents: write
 jobs:
   audit:
     runs-on: ubuntu-latest
@@ -121,6 +121,60 @@ jobs:
         id: audit
         continue-on-error: true
         run: python scripts/workshop_crossroute_audit.py /tmp/lib --targets /tmp/targets.txt --out /tmp/content_results
+      - name: Attach fresh profile-order evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p global_compat/content_results
+          cp -f /tmp/content_results/* global_compat/content_results/
+          python scripts/global_compat_gate.py --generate-only --out /tmp/content_gate_generate
+          python - <<'PY'
+          import importlib.util,json,pathlib
+          spec=importlib.util.spec_from_file_location("gate","scripts/global_compat_gate.py")
+          gate=importlib.util.module_from_spec(spec); spec.loader.exec_module(gate)
+          report_path=pathlib.Path("global_compat/content_results/CROSSROUTE_CONTENT_AUDIT_V1.json")
+          report=json.loads(report_path.read_text(encoding="utf-8"))
+          profile_order={}
+          for name in ("FULL","COMBAT","FLEET"):
+              p=pathlib.Path("global_compat/generated")/(name+".xml")
+              seq,meta=gate.parse_profile(p)
+              normalized,edges,adjustments=gate.stable_apply_dependency_order(seq,meta)
+              profile_order[str(p).replace("\\","/")]={
+                  "profile":name,
+                  "profile_sha256":gate.semantic_profile_sha256(p),
+                  "pass":normalized==seq,
+                  "entry_count":len(seq),
+                  "dependency_edges":edges,
+                  "required_adjustments_if_any":adjustments if normalized!=seq else []
+              }
+          report["profile_order"]=profile_order
+          report["profile_order_pass"]=all(x["pass"] for x in profile_order.values())
+          report["pass"]=bool(report.get("pass") and report["profile_order_pass"])
+          report_path.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          pathlib.Path("/tmp/content_results/CROSSROUTE_CONTENT_AUDIT_V1.json").write_text(
+              report_path.read_text(encoding="utf-8"),encoding="utf-8")
+          print(json.dumps(profile_order,ensure_ascii=False,indent=2))
+          PY
+          python scripts/global_compat_gate.py --out global_compat/results
+
+      - name: Persist content/profile-order evidence
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add global_compat/content_results global_compat/generated global_compat/results
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh integration cross-route content evidence"
+            for i in 1 2 3 4; do
+              git pull --rebase origin integration/cloud-continuation-2026-12-08 || exit 1
+              if git push origin HEAD:integration/cloud-continuation-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
+
       - name: Show summary
         if: always()
         shell: bash
