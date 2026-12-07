@@ -269,9 +269,13 @@ jobs:
 
           var server=Environment.GetEnvironmentVariable("SERVER")!;
           var serverDll=Path.Combine(server,"DedicatedServer.dll");
-          var vceDll=Directory.GetFiles(Path.Combine(server,"LocalMods","3606054332"),
-              "VanillaComponentsExpandedServer.dll",SearchOption.AllDirectories).FirstOrDefault()
-              ?? throw new Exception("VCE server dll not found");
+          var vceRoot=Path.Combine(server,"LocalMods","3606054332");
+          var candidates=Directory.GetFiles(vceRoot,"VanillaComponentsExpandedServer.dll",SearchOption.AllDirectories);
+          var vceDll=candidates.FirstOrDefault(p=>
+                  p.Replace('\\','/').Contains("/bin/Windows/Server/",StringComparison.OrdinalIgnoreCase))
+              ?? candidates.FirstOrDefault(p=>
+                  p.Replace('\\','/').Contains("/Windows/",StringComparison.OrdinalIgnoreCase))
+              ?? throw new Exception("Windows VCE server dll not found; candidates="+string.Join(",",candidates));
 
           var resolver=new DefaultAssemblyResolver();
           resolver.AddSearchDirectory(server);
