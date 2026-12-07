@@ -53,8 +53,12 @@ jobs:
             [pscustomobject]@{ label="entity_disable_distance"; id="3617551399" },
             [pscustomobject]@{ label="network_tweaks_legacy"; id="3329396988" },
             [pscustomobject]@{ label="no_more_rubberbanding"; id="3818688419" },
-            [pscustomobject]@{ label="render_culling_deprecated"; id="3617553039" },
-            [pscustomobject]@{ label="io_storage"; id="3646358075" }
+            [pscustomobject]@{ label="io_storage"; id="3646358075" },
+            [pscustomobject]@{ label="ng_logger"; id="3742831029" },
+            [pscustomobject]@{ label="ng_network_tweaks"; id="3742709838" },
+            [pscustomobject]@{ label="store_optimizer"; id="3761728882" },
+            [pscustomobject]@{ label="multithread_optimizer_pro"; id="3643634344" },
+            [pscustomobject]@{ label="neurotrauma_optimizer"; id="3622155470" }
           )
 
           foreach ($entry in $packages) {
@@ -178,7 +182,9 @@ jobs:
               "rebound_guard","enhanced_loading","shadow_culling","item_optimizer",
               "performance_fix_legacy","project_ep","performance_enhancement",
               "entity_disable_distance","network_tweaks_legacy","no_more_rubberbanding",
-              "render_culling_deprecated","io_storage","vanilla_release_1_15_34_1"
+              "io_storage","ng_logger","ng_network_tweaks","store_optimizer",
+              "multithread_optimizer_pro","neurotrauma_optimizer",
+              "vanilla_release_1_15_34_1"
           }
           summary={
               "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
