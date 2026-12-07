@@ -1,0 +1,179 @@
+name: Hostile Ecology XCOM 1.15.34.1 Compat Probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-xcom-compat-probe.yml
+      - scripts/patch_xcom_11534.py
+
+permissions:
+  contents: read
+
+jobs:
+  xcom-compat:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install current dedicated server and XCOM dependency closure
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $env:SERVER=Join-Path $env:RUNNER_TEMP "sv"
+          $env:LIB=Join-Path $env:RUNNER_TEMP "lib"
+          $env:STEAMCMD=Join-Path $env:RUNNER_TEMP "sc\steamcmd.exe"
+          "SERVER=$env:SERVER" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "LIB=$env:LIB" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "STEAMCMD=$env:STEAMCMD" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          New-Item -ItemType Directory -Force -Path $env:SERVER,$env:LIB,(Split-Path $env:STEAMCMD)|Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile "$env:RUNNER_TEMP\steamcmd.zip"
+          Expand-Archive "$env:RUNNER_TEMP\steamcmd.zip" -DestinationPath (Split-Path $env:STEAMCMD) -Force
+          & $env:STEAMCMD +force_install_dir $env:SERVER +login anonymous +app_update 1026340 validate +quit
+          @'
+          import os,pathlib,re,subprocess,time,xml.etree.ElementTree as ET
+          roots="3428506670 3797834409 3561979908 3606054332".split()
+          lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"; steam=os.environ["STEAMCMD"]
+          q=list(roots);seen=[]
+          while q:
+              w=q.pop(0)
+              if w in seen:continue
+              fl=lib/w/"filelist.xml"
+              for n in range(1,5):
+                  if fl.exists():break
+                  subprocess.run([steam,"+force_install_dir",os.environ["LIB"],"+login","anonymous","+workshop_download_item","602960",w,"validate","+quit"],check=False)
+                  time.sleep(n)
+              if not fl.exists():raise SystemExit("download failed "+w)
+              seen.append(w)
+              r=ET.parse(fl).getroot()
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()=="dependency" and str(e.attrib.get("isoptional","False")).lower()!="true":
+                      for d in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                          if d not in seen and d not in q:q.append(d)
+          pathlib.Path("targets.txt").write_text("\n".join(seen)+"\n")
+          print(seen)
+          '@ | Set-Content -Encoding UTF8 deps.py
+          python deps.py
+
+      - name: Make isolated patched copies
+        shell: pwsh
+        run: |
+          $base="$env:LIB\steamapps\workshop\content\602960"
+          python scripts/patch_xcom_11534.py "$base\3428506670" "$env:RUNNER_TEMP\xcom-patched" --report "projects\hostile_ecology_2026-12-08\XCOM_PATCH_AUDIT.json"
+          Copy-Item "$base\3606054332" "$env:RUNNER_TEMP\vce-patched" -Recurse -Force
+
+      - name: Retarget VCE Immutable 9 reference to current server Immutable 8
+        shell: pwsh
+        run: |
+          $proj=Join-Path $env:RUNNER_TEMP "cecil"
+          dotnet new console -n CecilPatch -o $proj --framework net8.0
+          dotnet add $proj package Mono.Cecil --version 0.11.6
+          @'
+          using Mono.Cecil;
+          var path = args[0];
+          var asm = AssemblyDefinition.ReadAssembly(path, new ReaderParameters { ReadWrite = true });
+          int n = 0;
+          foreach (var r in asm.MainModule.AssemblyReferences)
+          {
+              if (r.Name == "System.Collections.Immutable" && r.Version == new Version(9,0,0,0))
+              {
+                  r.Version = new Version(8,0,0,0);
+                  n++;
+              }
+          }
+          if (n != 1) throw new Exception($"expected one Immutable 9 reference, got {n}");
+          asm.Write();
+          Console.WriteLine($"retargeted {n}: {path}");
+          '@ | Set-Content -Encoding UTF8 "$proj\Program.cs"
+          dotnet run --project $proj -- "$env:RUNNER_TEMP\vce-patched\bin\Windows\Server\VanillaComponentsExpandedServer.dll"
+          # deps metadata is advisory for this plugin layout, but keep its declared runtime coherent when present.
+          $deps="$env:RUNNER_TEMP\vce-patched\bin\Windows\Server\VanillaComponentsExpandedServer.deps.json"
+          if(Test-Path $deps){
+            $s=Get-Content $deps -Raw
+            $s=$s.Replace('"System.Collections.Immutable/9.0.0"','"System.Collections.Immutable/8.0.0"')
+            $s=$s.Replace('"System.Collections.Immutable": "9.0.0"','"System.Collections.Immutable": "8.0.0"')
+            Set-Content -Encoding utf8 $deps $s
+          }
+
+      - name: Materialize patched isolated profile
+        shell: pwsh
+        run: |
+          @'
+          import os,pathlib,re,shutil,xml.etree.ElementTree as ET
+          repo=pathlib.Path(".");sv=pathlib.Path(os.environ["SERVER"]);lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
+          ids=pathlib.Path("targets.txt").read_text().split();roots="3428506670 3797834409 3561979908 3606054332".split();deps={}
+          for w in ids:
+              r=ET.parse(lib/w/"filelist.xml").getroot();ds=[]
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()=="dependency" and str(e.attrib.get("isoptional","False")).lower()!="true":
+                      ds+=re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""))
+              deps[w]=[d for d in ds if d in ids]
+          order=[];done=set();vis=set()
+          def go(w):
+              if w in done or w in vis:return
+              vis.add(w)
+              for d in deps.get(w,[]):go(d)
+              vis.remove(w);done.add(w);order.append(w)
+          for w in roots:go(w)
+          for w in ids:go(w)
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          for w in order:
+              if w=="3428506670":src=pathlib.Path(os.environ["RUNNER_TEMP"])/"xcom-patched"
+              elif w=="3606054332":src=pathlib.Path(os.environ["RUNNER_TEMP"])/"vce-patched"
+              else:src=lib/w
+              shutil.copytree(src,lm/w,dirs_exist_ok=True)
+          t=ET.parse(repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for w in order:ET.SubElement(regs,"package",{"path":f"LocalMods/{w}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          pathlib.Path("order.txt").write_text("\n".join(order)+"\n")
+          '@ | Set-Content -Encoding UTF8 materialize.py
+          python materialize.py
+
+      - name: Windows compile-load-startup gate
+        shell: pwsh
+        run: |
+          @'
+          import datetime,json,os,pathlib,re,subprocess,time
+          sv=pathlib.Path(os.environ["SERVER"]);tmp=pathlib.Path(os.environ["RUNNER_TEMP"])
+          out=tmp/"xcom-compat.out.txt";err=tmp/"xcom-compat.err.txt";started=False
+          with out.open("w",encoding="utf-8") as fo,err.open("w",encoding="utf-8") as fe:
+              p=subprocess.Popen([str(sv/"DedicatedServer.exe")],cwd=sv,stdout=fo,stderr=fe,text=True)
+              deadline=time.time()+110
+              while time.time()<deadline and p.poll() is None:
+                  time.sleep(2)
+                  try:txt=out.read_text(errors="ignore")
+                  except Exception:txt=""
+                  if "Server started" in txt:started=True;break
+              if p.poll() is None:
+                  p.terminate()
+                  try:p.wait(5)
+                  except subprocess.TimeoutExpired:p.kill()
+          text="\n".join(x.read_text(errors="ignore") for x in (out,err) if x.exists());lines=text.splitlines()
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|Could not load file or assembly|duplicate identifier",x,re.I)]
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"server_started":started,"hard_errors":hard,"load_order":pathlib.Path("order.txt").read_text().splitlines(),"tail":lines[-900:]}
+          rec["pass"]=started and not hard
+          d=pathlib.Path("projects/hostile_ecology_2026-12-08/xcom_compat_probe");d.mkdir(parents=True,exist_ok=True)
+          (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]:raise SystemExit(2)
+          '@ | Set-Content -Encoding UTF8 run.py
+          python run.py
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostile-xcom-compat-probe
+          path: |
+            projects/hostile_ecology_2026-12-08/XCOM_PATCH_AUDIT.json
+            projects/hostile_ecology_2026-12-08/xcom_compat_probe
+            ${{ runner.temp }}\xcom-compat.out.txt
+            ${{ runner.temp }}\xcom-compat.err.txt
+          if-no-files-found: warn
