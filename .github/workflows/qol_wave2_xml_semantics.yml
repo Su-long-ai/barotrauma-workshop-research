@@ -1,0 +1,76 @@
+name: QOL wave2 XML semantic audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'agent/qol-*'
+    paths:
+      - '.github/workflows/qol_wave2_xml_semantics.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  xml-semantic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install SteamCMD
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/qol-xml
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+
+      - name: Download tiny XML candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          for id in 3169182250 2767049553; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/qol-xml +login anonymous +workshop_download_item 602960 "$id" validate +quit >/tmp/qol-xml/"$id".log 2>&1
+          done
+
+      - name: Print exact semantic XML
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=/tmp/qol-xml/steamapps/workshop/content/602960
+          for id in 3169182250 2767049553; do
+            echo "===== $id ====="
+            find "$base/$id" -type f -name '*.xml' -print | sort | while read -r f; do
+              echo "----- ${f#$base/$id/} -----"
+              cat "$f"
+              echo
+            done
+          done
+
+      - name: Semantic summary
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET, json
+          base=Path("/tmp/qol-xml/steamapps/workshop/content/602960")
+          for wid in ("3169182250","2767049553"):
+              print("==",wid)
+              for p in sorted((base/wid).rglob("*.xml")):
+                  try:r=ET.parse(p).getroot()
+                  except Exception as e:
+                      print(p.name,"PARSE_ERROR",e);continue
+                  counts={}
+                  ids=[]
+                  for e in r.iter():
+                      counts[e.tag]=counts.get(e.tag,0)+1
+                      for k in ("identifier","id","name","job","jobs","targetitem"):
+                          if k in e.attrib: ids.append((e.tag,k,e.attrib[k]))
+                  print(json.dumps({
+                      "file":p.relative_to(base/wid).as_posix(),
+                      "root":r.tag,
+                      "counts":counts,
+                      "identifiers":ids[:200],
+                  },ensure_ascii=False))
+          PY
