@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-07T17:40:50.092327+00:00
+Generated: 2026-12-07T17:41:15.317151+00:00
 
 Overall static gate: **PASS**
 
@@ -22,9 +22,9 @@ Overall static gate: **PASS**
 
 ## Route branch intake
 
-- agent/military-industrial-2026-12-08: ahead=90, changed_files=495, candidate_ids=14, statuses={"MAIN": 44, "OPTIONAL": 21, "HOLD": 17}
-- agent/world-exploration-ecosystem-20261208: ahead=90, changed_files=108, candidate_ids=67, statuses={"EXPERIMENTAL": 40, "HOLD": 46, "MAIN": 43, "OPTIONAL": 41}
-- fleet/super-submarines-2026-12-08: ahead=29, changed_files=63, candidate_ids=234, statuses={"HOLD": 899, "MAIN": 97, "OPTIONAL": 195}
+- agent/military-industrial-2026-12-08: ahead=91, changed_files=496, candidate_ids=14, statuses={"MAIN": 44, "OPTIONAL": 21, "HOLD": 17}
+- agent/world-exploration-ecosystem-20261208: ahead=92, changed_files=108, candidate_ids=71, statuses={"EXPERIMENTAL": 40, "HOLD": 49, "MAIN": 43, "OPTIONAL": 42}
+- fleet/super-submarines-2026-12-08: ahead=30, changed_files=63, candidate_ids=234, statuses={"HOLD": 899, "MAIN": 97, "OPTIONAL": 195}
 - hostile-ecology-2026-12-08: ahead=51, changed_files=40, candidate_ids=27, statuses={"HOLD": 11, "MAIN": 7, "OPTIONAL": 15}
 - integration/cloud-continuation-2026-12-08: ahead=46, changed_files=138, candidate_ids=0, statuses={}
 - integration/performance-selective-2026-12-08: ahead=20, changed_files=90, candidate_ids=0, statuses={}
