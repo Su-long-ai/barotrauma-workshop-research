@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-07T17:28:14.830127+00:00
+Generated: 2026-12-07T17:33:10.188249+00:00
 
 Overall static gate: **PASS**
 
@@ -15,26 +15,25 @@ Overall static gate: **PASS**
 ## Promotion state
 
 - **CORE**: READY; reasons=none
-- **FULL**: BLOCKED; reasons=ROUND_START_NOT_PASSING,CONTENT_BLOCKER
-- **COMBAT**: BLOCKED; reasons=ROUND_START_NOT_PASSING,CONTENT_BLOCKER
+- **FULL**: BLOCKED; reasons=ROUND_START_NOT_PASSING
+- **COMBAT**: BLOCKED; reasons=ROUND_START_NOT_PASSING
 - **FLEET**: BLOCKED; reasons=ROUND_START_NOT_PASSING
 - **EXPERIMENTAL**: ISOLATED_EXPERIMENTAL
 
 ## Route branch intake
 
-- agent/military-industrial-2026-12-08: ahead=56, changed_files=304, candidate_ids=14, statuses={"MAIN": 28, "OPTIONAL": 10, "HOLD": 9}
-- agent/world-exploration-ecosystem-20261208: ahead=53, changed_files=69, candidate_ids=66, statuses={"EXPERIMENTAL": 27, "HOLD": 40, "MAIN": 28, "OPTIONAL": 39}
-- fleet/super-submarines-2026-12-08: ahead=17, changed_files=52, candidate_ids=77, statuses={"HOLD": 264, "MAIN": 29, "OPTIONAL": 73}
-- hostile-ecology-2026-12-08: ahead=45, changed_files=29, candidate_ids=27, statuses={"HOLD": 11, "MAIN": 7, "OPTIONAL": 15}
-- integration/cloud-continuation-2026-12-08: ahead=35, changed_files=123, candidate_ids=0, statuses={}
+- agent/military-industrial-2026-12-08: ahead=68, changed_files=400, candidate_ids=14, statuses={"MAIN": 35, "OPTIONAL": 20, "HOLD": 13}
+- agent/world-exploration-ecosystem-20261208: ahead=68, changed_files=88, candidate_ids=66, statuses={"EXPERIMENTAL": 37, "HOLD": 40, "MAIN": 33, "OPTIONAL": 40}
+- fleet/super-submarines-2026-12-08: ahead=21, changed_files=52, candidate_ids=77, statuses={"HOLD": 264, "MAIN": 29, "OPTIONAL": 73}
+- hostile-ecology-2026-12-08: ahead=51, changed_files=40, candidate_ids=27, statuses={"HOLD": 11, "MAIN": 7, "OPTIONAL": 15}
+- integration/cloud-continuation-2026-12-08: ahead=39, changed_files=132, candidate_ids=0, statuses={}
 - integration/performance-selective-2026-12-08: ahead=20, changed_files=90, candidate_ids=0, statuses={}
-- localization/closure-2026-12-08: ahead=14, changed_files=23, candidate_ids=0, statuses={}
-- performance/freeze-diagnostics-2026-12-08: ahead=137, changed_files=106, candidate_ids=11, statuses={"MAIN": 10, "HOLD": 7, "EXPERIMENTAL": 6, "OPTIONAL": 5}
+- localization/closure-2026-12-08: ahead=15, changed_files=32, candidate_ids=0, statuses={}
+- performance/freeze-diagnostics-2026-12-08: ahead=144, changed_files=114, candidate_ids=12, statuses={"MAIN": 10, "HOLD": 10, "EXPERIMENTAL": 6, "OPTIONAL": 4}
 
 ## Open adversarial gates
 
-- {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 137, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
+- {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 144, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
 - {"kind": "NO_ROUND_START_RUNTIME", "combination": "FULL"}
 - {"kind": "NO_ROUND_START_RUNTIME", "combination": "COMBAT"}
 - {"kind": "NO_ROUND_START_RUNTIME", "combination": "FLEET"}
-- {"kind": "CONTENT_AUDIT_BLOCKER", "finding": "TRANSLATION_BINDING_UNREVALIDATED_DRIFT", "mods": ["3822006749"], "affected_combinations": ["COMBAT", "FULL"]}

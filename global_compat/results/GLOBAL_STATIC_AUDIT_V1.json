@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-07T17:28:14.830127+00:00",
+  "generated_utc": "2026-12-07T17:33:10.188249+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -19,7 +19,6 @@
       "workshop_ids": [
         "3073925793",
         "3736991687",
-        "3848036735",
         "3621263586",
         "3623124595",
         "2811300302",
@@ -30,12 +29,138 @@
         "2389600483",
         "2544952900",
         "2764968387",
-        "2852411866",
-        "2559634234"
+        "2559634234",
+        "3848036735",
+        "2852411866"
       ],
       "local_packages": [
         "QYZ Barotraumatic CN Delta 1.0.282",
         "QYZ EA CN Delta 1.45"
+      ],
+      "dependency_order_edges": [
+        {
+          "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "W:2518816103",
+          "order": "Below",
+          "resolved_by": "id:2518816103"
+        },
+        {
+          "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "W:3073925793",
+          "order": "Below",
+          "resolved_by": "id:3073925793"
+        },
+        {
+          "owner": "L:QYZ EA CN Delta 1.45",
+          "dependency": "W:2764968387",
+          "order": "Below",
+          "resolved_by": "id:2764968387"
+        },
+        {
+          "owner": "L:QYZ EA CN Delta 1.45",
+          "dependency": "W:3736991687",
+          "order": "Below",
+          "resolved_by": "id:3736991687"
+        },
+        {
+          "owner": "W:3848036735",
+          "dependency": "W:2559634234",
+          "order": "Below",
+          "resolved_by": "id:2559634234"
+        },
+        {
+          "owner": "W:2852411866",
+          "dependency": "W:2559634234",
+          "order": "Below",
+          "resolved_by": "id:2559634234"
+        }
+      ],
+      "dependency_order_adjustments": [
+        {
+          "package": "W:3073925793",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "package": "W:3736991687",
+          "from": 4,
+          "to": 2
+        },
+        {
+          "package": "W:3621263586",
+          "from": 6,
+          "to": 3
+        },
+        {
+          "package": "W:3623124595",
+          "from": 7,
+          "to": 4
+        },
+        {
+          "package": "W:2811300302",
+          "from": 8,
+          "to": 5
+        },
+        {
+          "package": "W:3783463427",
+          "from": 9,
+          "to": 6
+        },
+        {
+          "package": "W:2518816103",
+          "from": 10,
+          "to": 7
+        },
+        {
+          "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+          "from": 1,
+          "to": 8
+        },
+        {
+          "package": "W:3218219821",
+          "from": 11,
+          "to": 9
+        },
+        {
+          "package": "W:2772926011",
+          "from": 12,
+          "to": 10
+        },
+        {
+          "package": "W:2389600483",
+          "from": 13,
+          "to": 11
+        },
+        {
+          "package": "W:2544952900",
+          "from": 14,
+          "to": 12
+        },
+        {
+          "package": "W:2764968387",
+          "from": 15,
+          "to": 13
+        },
+        {
+          "package": "L:QYZ EA CN Delta 1.45",
+          "from": 3,
+          "to": 14
+        },
+        {
+          "package": "W:2559634234",
+          "from": 17,
+          "to": 15
+        },
+        {
+          "package": "W:3848036735",
+          "from": 5,
+          "to": 16
+        },
+        {
+          "package": "W:2852411866",
+          "from": 16,
+          "to": 17
+        }
       ],
       "hard_findings": [],
       "warnings": [],
@@ -66,7 +191,6 @@
         "3822006749",
         "3816533832",
         "3755729681",
-        "3848036735",
         "3621263586",
         "3623124595",
         "2811300302",
@@ -77,14 +201,188 @@
         "2389600483",
         "2544952900",
         "2764968387",
-        "2852411866",
-        "2559634234"
+        "2559634234",
+        "3848036735",
+        "2852411866"
       ],
       "local_packages": [
-        "QYZ Barotraumatic CN Delta 1.0.282",
-        "QYZ EA CN Delta 1.45",
         "QYZ BetterHealthUI CN Delta 2.3.0.2",
-        "QYZ Kubek CN Full 3.5.4"
+        "QYZ Kubek CN Full 3.5.4",
+        "QYZ Barotraumatic CN Delta 1.0.282",
+        "QYZ EA CN Delta 1.45"
+      ],
+      "dependency_order_edges": [
+        {
+          "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "W:2518816103",
+          "order": "Below",
+          "resolved_by": "id:2518816103"
+        },
+        {
+          "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "W:3073925793",
+          "order": "Below",
+          "resolved_by": "id:3073925793"
+        },
+        {
+          "owner": "L:QYZ EA CN Delta 1.45",
+          "dependency": "W:2764968387",
+          "order": "Below",
+          "resolved_by": "id:2764968387"
+        },
+        {
+          "owner": "L:QYZ EA CN Delta 1.45",
+          "dependency": "W:3736991687",
+          "order": "Below",
+          "resolved_by": "id:3736991687"
+        },
+        {
+          "owner": "L:QYZ BetterHealthUI CN Delta 2.3.0.2",
+          "dependency": "W:3231293294",
+          "order": "Below",
+          "resolved_by": "id:3231293294"
+        },
+        {
+          "owner": "L:QYZ BetterHealthUI CN Delta 2.3.0.2",
+          "dependency": "W:3638836658",
+          "order": "Below",
+          "resolved_by": "id:3638836658"
+        },
+        {
+          "owner": "L:QYZ Kubek CN Full 3.5.4",
+          "dependency": "W:3822006749",
+          "order": "Below",
+          "resolved_by": "id:3822006749"
+        },
+        {
+          "owner": "W:3848036735",
+          "dependency": "W:2559634234",
+          "order": "Below",
+          "resolved_by": "id:2559634234"
+        },
+        {
+          "owner": "W:2852411866",
+          "dependency": "W:2559634234",
+          "order": "Below",
+          "resolved_by": "id:2559634234"
+        }
+      ],
+      "dependency_order_adjustments": [
+        {
+          "package": "W:3073925793",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "package": "W:3736991687",
+          "from": 4,
+          "to": 2
+        },
+        {
+          "package": "W:3638836658",
+          "from": 6,
+          "to": 3
+        },
+        {
+          "package": "W:3231293294",
+          "from": 7,
+          "to": 4
+        },
+        {
+          "package": "W:3822006749",
+          "from": 9,
+          "to": 6
+        },
+        {
+          "package": "L:QYZ Kubek CN Full 3.5.4",
+          "from": 8,
+          "to": 7
+        },
+        {
+          "package": "W:3816533832",
+          "from": 10,
+          "to": 8
+        },
+        {
+          "package": "W:3755729681",
+          "from": 11,
+          "to": 9
+        },
+        {
+          "package": "W:3621263586",
+          "from": 13,
+          "to": 10
+        },
+        {
+          "package": "W:3623124595",
+          "from": 14,
+          "to": 11
+        },
+        {
+          "package": "W:2811300302",
+          "from": 15,
+          "to": 12
+        },
+        {
+          "package": "W:3783463427",
+          "from": 16,
+          "to": 13
+        },
+        {
+          "package": "W:2518816103",
+          "from": 17,
+          "to": 14
+        },
+        {
+          "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+          "from": 1,
+          "to": 15
+        },
+        {
+          "package": "W:3218219821",
+          "from": 18,
+          "to": 16
+        },
+        {
+          "package": "W:2772926011",
+          "from": 19,
+          "to": 17
+        },
+        {
+          "package": "W:2389600483",
+          "from": 20,
+          "to": 18
+        },
+        {
+          "package": "W:2544952900",
+          "from": 21,
+          "to": 19
+        },
+        {
+          "package": "W:2764968387",
+          "from": 22,
+          "to": 20
+        },
+        {
+          "package": "L:QYZ EA CN Delta 1.45",
+          "from": 3,
+          "to": 21
+        },
+        {
+          "package": "W:2559634234",
+          "from": 24,
+          "to": 22
+        },
+        {
+          "package": "W:3848036735",
+          "from": 12,
+          "to": 23
+        },
+        {
+          "package": "W:2852411866",
+          "from": 23,
+          "to": 24
+        }
       ],
       "hard_findings": [],
       "warnings": [],
@@ -111,7 +409,6 @@
         "3822006749",
         "3816533832",
         "3755729681",
-        "3848036735",
         "3621263586",
         "3623124595",
         "2811300302",
@@ -122,13 +419,165 @@
         "2389600483",
         "2544952900",
         "2764968387",
-        "2852411866",
-        "2559634234"
+        "2559634234",
+        "3848036735",
+        "2852411866"
       ],
       "local_packages": [
+        "QYZ Kubek CN Full 3.5.4",
         "QYZ Barotraumatic CN Delta 1.0.282",
-        "QYZ EA CN Delta 1.45",
-        "QYZ Kubek CN Full 3.5.4"
+        "QYZ EA CN Delta 1.45"
+      ],
+      "dependency_order_edges": [
+        {
+          "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "W:2518816103",
+          "order": "Below",
+          "resolved_by": "id:2518816103"
+        },
+        {
+          "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "W:3073925793",
+          "order": "Below",
+          "resolved_by": "id:3073925793"
+        },
+        {
+          "owner": "L:QYZ EA CN Delta 1.45",
+          "dependency": "W:2764968387",
+          "order": "Below",
+          "resolved_by": "id:2764968387"
+        },
+        {
+          "owner": "L:QYZ EA CN Delta 1.45",
+          "dependency": "W:3736991687",
+          "order": "Below",
+          "resolved_by": "id:3736991687"
+        },
+        {
+          "owner": "L:QYZ Kubek CN Full 3.5.4",
+          "dependency": "W:3822006749",
+          "order": "Below",
+          "resolved_by": "id:3822006749"
+        },
+        {
+          "owner": "W:3848036735",
+          "dependency": "W:2559634234",
+          "order": "Below",
+          "resolved_by": "id:2559634234"
+        },
+        {
+          "owner": "W:2852411866",
+          "dependency": "W:2559634234",
+          "order": "Below",
+          "resolved_by": "id:2559634234"
+        }
+      ],
+      "dependency_order_adjustments": [
+        {
+          "package": "W:3073925793",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "package": "W:3736991687",
+          "from": 4,
+          "to": 2
+        },
+        {
+          "package": "W:3822006749",
+          "from": 6,
+          "to": 3
+        },
+        {
+          "package": "L:QYZ Kubek CN Full 3.5.4",
+          "from": 5,
+          "to": 4
+        },
+        {
+          "package": "W:3816533832",
+          "from": 7,
+          "to": 5
+        },
+        {
+          "package": "W:3755729681",
+          "from": 8,
+          "to": 6
+        },
+        {
+          "package": "W:3621263586",
+          "from": 10,
+          "to": 7
+        },
+        {
+          "package": "W:3623124595",
+          "from": 11,
+          "to": 8
+        },
+        {
+          "package": "W:2811300302",
+          "from": 12,
+          "to": 9
+        },
+        {
+          "package": "W:3783463427",
+          "from": 13,
+          "to": 10
+        },
+        {
+          "package": "W:2518816103",
+          "from": 14,
+          "to": 11
+        },
+        {
+          "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+          "from": 1,
+          "to": 12
+        },
+        {
+          "package": "W:3218219821",
+          "from": 15,
+          "to": 13
+        },
+        {
+          "package": "W:2772926011",
+          "from": 16,
+          "to": 14
+        },
+        {
+          "package": "W:2389600483",
+          "from": 17,
+          "to": 15
+        },
+        {
+          "package": "W:2544952900",
+          "from": 18,
+          "to": 16
+        },
+        {
+          "package": "W:2764968387",
+          "from": 19,
+          "to": 17
+        },
+        {
+          "package": "L:QYZ EA CN Delta 1.45",
+          "from": 3,
+          "to": 18
+        },
+        {
+          "package": "W:2559634234",
+          "from": 21,
+          "to": 19
+        },
+        {
+          "package": "W:3848036735",
+          "from": 9,
+          "to": 20
+        },
+        {
+          "package": "W:2852411866",
+          "from": 20,
+          "to": 21
+        }
       ],
       "hard_findings": [],
       "warnings": [],
@@ -181,7 +630,6 @@
       "workshop_ids": [
         "3073925793",
         "3736991687",
-        "3848036735",
         "3621263586",
         "3623124595",
         "2811300302",
@@ -192,8 +640,9 @@
         "2389600483",
         "2544952900",
         "2764968387",
-        "2852411866",
         "2559634234",
+        "3848036735",
+        "2852411866",
         "3055500324",
         "3849615256",
         "3247598120",
@@ -203,6 +652,131 @@
       "local_packages": [
         "QYZ Barotraumatic CN Delta 1.0.282",
         "QYZ EA CN Delta 1.45"
+      ],
+      "dependency_order_edges": [
+        {
+          "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "W:2518816103",
+          "order": "Below",
+          "resolved_by": "id:2518816103"
+        },
+        {
+          "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "W:3073925793",
+          "order": "Below",
+          "resolved_by": "id:3073925793"
+        },
+        {
+          "owner": "L:QYZ EA CN Delta 1.45",
+          "dependency": "W:2764968387",
+          "order": "Below",
+          "resolved_by": "id:2764968387"
+        },
+        {
+          "owner": "L:QYZ EA CN Delta 1.45",
+          "dependency": "W:3736991687",
+          "order": "Below",
+          "resolved_by": "id:3736991687"
+        },
+        {
+          "owner": "W:3848036735",
+          "dependency": "W:2559634234",
+          "order": "Below",
+          "resolved_by": "id:2559634234"
+        },
+        {
+          "owner": "W:2852411866",
+          "dependency": "W:2559634234",
+          "order": "Below",
+          "resolved_by": "id:2559634234"
+        }
+      ],
+      "dependency_order_adjustments": [
+        {
+          "package": "W:3073925793",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "package": "W:3736991687",
+          "from": 4,
+          "to": 2
+        },
+        {
+          "package": "W:3621263586",
+          "from": 6,
+          "to": 3
+        },
+        {
+          "package": "W:3623124595",
+          "from": 7,
+          "to": 4
+        },
+        {
+          "package": "W:2811300302",
+          "from": 8,
+          "to": 5
+        },
+        {
+          "package": "W:3783463427",
+          "from": 9,
+          "to": 6
+        },
+        {
+          "package": "W:2518816103",
+          "from": 10,
+          "to": 7
+        },
+        {
+          "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+          "from": 1,
+          "to": 8
+        },
+        {
+          "package": "W:3218219821",
+          "from": 11,
+          "to": 9
+        },
+        {
+          "package": "W:2772926011",
+          "from": 12,
+          "to": 10
+        },
+        {
+          "package": "W:2389600483",
+          "from": 13,
+          "to": 11
+        },
+        {
+          "package": "W:2544952900",
+          "from": 14,
+          "to": 12
+        },
+        {
+          "package": "W:2764968387",
+          "from": 15,
+          "to": 13
+        },
+        {
+          "package": "L:QYZ EA CN Delta 1.45",
+          "from": 3,
+          "to": 14
+        },
+        {
+          "package": "W:2559634234",
+          "from": 17,
+          "to": 15
+        },
+        {
+          "package": "W:3848036735",
+          "from": 5,
+          "to": 16
+        },
+        {
+          "package": "W:2852411866",
+          "from": 16,
+          "to": 17
+        }
       ],
       "hard_findings": [],
       "warnings": [],
@@ -228,7 +802,6 @@
             "3073925793",
             "3736991687",
             "3846673823",
-            "3848036735",
             "3621263586",
             "3623124595",
             "2811300302",
@@ -239,12 +812,143 @@
             "2389600483",
             "2544952900",
             "2764968387",
-            "2852411866",
-            "2559634234"
+            "2559634234",
+            "3848036735",
+            "2852411866"
           ],
           "local_packages": [
             "QYZ Barotraumatic CN Delta 1.0.282",
             "QYZ EA CN Delta 1.45"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3846673823",
+              "from": 5,
+              "to": 3
+            },
+            {
+              "package": "W:3621263586",
+              "from": 7,
+              "to": 4
+            },
+            {
+              "package": "W:3623124595",
+              "from": 8,
+              "to": 5
+            },
+            {
+              "package": "W:2811300302",
+              "from": 9,
+              "to": 6
+            },
+            {
+              "package": "W:3783463427",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "W:2518816103",
+              "from": 11,
+              "to": 8
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 9
+            },
+            {
+              "package": "W:3218219821",
+              "from": 12,
+              "to": 10
+            },
+            {
+              "package": "W:2772926011",
+              "from": 13,
+              "to": 11
+            },
+            {
+              "package": "W:2389600483",
+              "from": 14,
+              "to": 12
+            },
+            {
+              "package": "W:2544952900",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "W:2764968387",
+              "from": 16,
+              "to": 14
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.45",
+              "from": 3,
+              "to": 15
+            },
+            {
+              "package": "W:2559634234",
+              "from": 18,
+              "to": 16
+            },
+            {
+              "package": "W:3848036735",
+              "from": 6,
+              "to": 17
+            },
+            {
+              "package": "W:2852411866",
+              "from": 17,
+              "to": 18
+            }
           ],
           "hard_findings": [],
           "warnings": [],
@@ -266,15 +970,82 @@
           "workshop_ids": [
             "3850130219",
             "3744761298",
-            "3848036735",
             "3621263586",
             "3623124595",
             "2811300302",
             "3783463427",
-            "2559634234"
+            "2559634234",
+            "3848036735"
           ],
           "local_packages": [
             "QYZ NTCS CN Delta 2.0.18"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ NTCS CN Delta 2.0.18",
+              "dependency": "W:3744761298",
+              "order": "Below",
+              "resolved_by": "id:3744761298"
+            },
+            {
+              "owner": "L:QYZ NTCS CN Delta 2.0.18",
+              "dependency": "W:3850130219",
+              "order": "Below",
+              "resolved_by": "id:3850130219"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3850130219",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3744761298",
+              "from": 3,
+              "to": 2
+            },
+            {
+              "package": "L:QYZ NTCS CN Delta 2.0.18",
+              "from": 1,
+              "to": 3
+            },
+            {
+              "package": "W:3621263586",
+              "from": 5,
+              "to": 4
+            },
+            {
+              "package": "W:3623124595",
+              "from": 6,
+              "to": 5
+            },
+            {
+              "package": "W:2811300302",
+              "from": 7,
+              "to": 6
+            },
+            {
+              "package": "W:3783463427",
+              "from": 8,
+              "to": 7
+            },
+            {
+              "package": "W:2559634234",
+              "from": 9,
+              "to": 8
+            },
+            {
+              "package": "W:3848036735",
+              "from": 4,
+              "to": 9
+            }
           ],
           "hard_findings": [],
           "warnings": [],
@@ -298,7 +1069,6 @@
             "2995424153",
             "3000949045",
             "3008781099",
-            "3848036735",
             "3621263586",
             "3623124595",
             "2811300302",
@@ -308,14 +1078,156 @@
             "2772926011",
             "2389600483",
             "2544952900",
-            "2852411866",
-            "2559634234"
+            "2559634234",
+            "3848036735",
+            "2852411866"
           ],
           "local_packages": [
-            "QYZ Barotraumatic CN Delta 1.0.282",
             "QYZ EK Armory CN Delta 1.0.83",
             "QYZ EK Gunnery CN Delta 1.0.39",
-            "QYZ EK Utilities CN Delta 1.0.50"
+            "QYZ EK Utilities CN Delta 1.0.50",
+            "QYZ Barotraumatic CN Delta 1.0.282"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EK Armory CN Delta 1.0.83",
+              "dependency": "W:2995424153",
+              "order": "Below",
+              "resolved_by": "id:2995424153"
+            },
+            {
+              "owner": "L:QYZ EK Gunnery CN Delta 1.0.39",
+              "dependency": "W:3000949045",
+              "order": "Below",
+              "resolved_by": "id:3000949045"
+            },
+            {
+              "owner": "L:QYZ EK Utilities CN Delta 1.0.50",
+              "dependency": "W:3008781099",
+              "order": "Below",
+              "resolved_by": "id:3008781099"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:2995424153",
+              "from": 6,
+              "to": 2
+            },
+            {
+              "package": "W:3000949045",
+              "from": 7,
+              "to": 4
+            },
+            {
+              "package": "L:QYZ EK Gunnery CN Delta 1.0.39",
+              "from": 4,
+              "to": 5
+            },
+            {
+              "package": "W:3008781099",
+              "from": 8,
+              "to": 6
+            },
+            {
+              "package": "L:QYZ EK Utilities CN Delta 1.0.50",
+              "from": 5,
+              "to": 7
+            },
+            {
+              "package": "W:3621263586",
+              "from": 10,
+              "to": 8
+            },
+            {
+              "package": "W:3623124595",
+              "from": 11,
+              "to": 9
+            },
+            {
+              "package": "W:2811300302",
+              "from": 12,
+              "to": 10
+            },
+            {
+              "package": "W:3783463427",
+              "from": 13,
+              "to": 11
+            },
+            {
+              "package": "W:2518816103",
+              "from": 14,
+              "to": 12
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 13
+            },
+            {
+              "package": "W:3218219821",
+              "from": 15,
+              "to": 14
+            },
+            {
+              "package": "W:2772926011",
+              "from": 16,
+              "to": 15
+            },
+            {
+              "package": "W:2389600483",
+              "from": 17,
+              "to": 16
+            },
+            {
+              "package": "W:2544952900",
+              "from": 18,
+              "to": 17
+            },
+            {
+              "package": "W:2559634234",
+              "from": 20,
+              "to": 18
+            },
+            {
+              "package": "W:3848036735",
+              "from": 9,
+              "to": 19
+            },
+            {
+              "package": "W:2852411866",
+              "from": 19,
+              "to": 20
+            }
           ],
           "hard_findings": [],
           "warnings": [],
@@ -336,14 +1248,54 @@
           "local_count": 0,
           "workshop_ids": [
             "2954637344",
-            "3848036735",
             "3621263586",
             "3623124595",
             "2811300302",
             "3783463427",
-            "2559634234"
+            "2559634234",
+            "3848036735"
           ],
           "local_packages": [],
+          "dependency_order_edges": [
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3621263586",
+              "from": 3,
+              "to": 2
+            },
+            {
+              "package": "W:3623124595",
+              "from": 4,
+              "to": 3
+            },
+            {
+              "package": "W:2811300302",
+              "from": 5,
+              "to": 4
+            },
+            {
+              "package": "W:3783463427",
+              "from": 6,
+              "to": 5
+            },
+            {
+              "package": "W:2559634234",
+              "from": 7,
+              "to": 6
+            },
+            {
+              "package": "W:3848036735",
+              "from": 2,
+              "to": 7
+            }
+          ],
           "hard_findings": [],
           "warnings": [],
           "pass": true
@@ -364,14 +1316,54 @@
           "workshop_ids": [
             "3272104490",
             "3279470465",
-            "3848036735",
             "3621263586",
             "3623124595",
             "2811300302",
             "3783463427",
-            "2559634234"
+            "2559634234",
+            "3848036735"
           ],
           "local_packages": [],
+          "dependency_order_edges": [
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3621263586",
+              "from": 4,
+              "to": 3
+            },
+            {
+              "package": "W:3623124595",
+              "from": 5,
+              "to": 4
+            },
+            {
+              "package": "W:2811300302",
+              "from": 6,
+              "to": 5
+            },
+            {
+              "package": "W:3783463427",
+              "from": 7,
+              "to": 6
+            },
+            {
+              "package": "W:2559634234",
+              "from": 8,
+              "to": 7
+            },
+            {
+              "package": "W:3848036735",
+              "from": 3,
+              "to": 8
+            }
+          ],
           "hard_findings": [],
           "warnings": [],
           "pass": true
@@ -392,15 +1384,82 @@
           "workshop_ids": [
             "3775883833",
             "3028141718",
-            "3848036735",
             "3621263586",
             "3623124595",
             "2811300302",
             "3783463427",
-            "2559634234"
+            "2559634234",
+            "3848036735"
           ],
           "local_packages": [
             "QYZ COL CN Delta 1.2"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ COL CN Delta 1.2",
+              "dependency": "W:3028141718",
+              "order": "Below",
+              "resolved_by": "id:3028141718"
+            },
+            {
+              "owner": "L:QYZ COL CN Delta 1.2",
+              "dependency": "W:3775883833",
+              "order": "Below",
+              "resolved_by": "id:3775883833"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3775883833",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3028141718",
+              "from": 3,
+              "to": 2
+            },
+            {
+              "package": "L:QYZ COL CN Delta 1.2",
+              "from": 1,
+              "to": 3
+            },
+            {
+              "package": "W:3621263586",
+              "from": 5,
+              "to": 4
+            },
+            {
+              "package": "W:3623124595",
+              "from": 6,
+              "to": 5
+            },
+            {
+              "package": "W:2811300302",
+              "from": 7,
+              "to": 6
+            },
+            {
+              "package": "W:3783463427",
+              "from": 8,
+              "to": 7
+            },
+            {
+              "package": "W:2559634234",
+              "from": 9,
+              "to": 8
+            },
+            {
+              "package": "W:3848036735",
+              "from": 4,
+              "to": 9
+            }
           ],
           "hard_findings": [],
           "warnings": [],
@@ -422,7 +1481,6 @@
           "workshop_ids": [
             "3073925793",
             "3736991687",
-            "3848036735",
             "3621263586",
             "3623124595",
             "2811300302",
@@ -433,14 +1491,150 @@
             "2389600483",
             "2544952900",
             "2764968387",
-            "2852411866",
             "3847199015",
             "3850639038",
-            "2559634234"
+            "2559634234",
+            "3848036735",
+            "2852411866"
           ],
           "local_packages": [
             "QYZ Barotraumatic CN Delta 1.0.282",
             "QYZ EA CN Delta 1.45"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3621263586",
+              "from": 6,
+              "to": 3
+            },
+            {
+              "package": "W:3623124595",
+              "from": 7,
+              "to": 4
+            },
+            {
+              "package": "W:2811300302",
+              "from": 8,
+              "to": 5
+            },
+            {
+              "package": "W:3783463427",
+              "from": 9,
+              "to": 6
+            },
+            {
+              "package": "W:2518816103",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 8
+            },
+            {
+              "package": "W:3218219821",
+              "from": 11,
+              "to": 9
+            },
+            {
+              "package": "W:2772926011",
+              "from": 12,
+              "to": 10
+            },
+            {
+              "package": "W:2389600483",
+              "from": 13,
+              "to": 11
+            },
+            {
+              "package": "W:2544952900",
+              "from": 14,
+              "to": 12
+            },
+            {
+              "package": "W:2764968387",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.45",
+              "from": 3,
+              "to": 14
+            },
+            {
+              "package": "W:3847199015",
+              "from": 17,
+              "to": 15
+            },
+            {
+              "package": "W:3850639038",
+              "from": 18,
+              "to": 16
+            },
+            {
+              "package": "W:2559634234",
+              "from": 19,
+              "to": 17
+            },
+            {
+              "package": "W:3848036735",
+              "from": 5,
+              "to": 18
+            },
+            {
+              "package": "W:2852411866",
+              "from": 16,
+              "to": 19
+            }
           ],
           "hard_findings": [],
           "warnings": [],
@@ -464,26 +1658,9 @@
       "static_pass": true,
       "windows_runtime_pass": true,
       "round_start_pass": false,
-      "content_blockers": [
-        {
-          "severity": "ERROR",
-          "kind": "TRANSLATION_BINDING_UNREVALIDATED_DRIFT",
-          "key": "3822006749",
-          "mods": [
-            "3822006749"
-          ],
-          "root_version": "3.5.4",
-          "local_support": "QYZ Kubek CN Full 3.5.2",
-          "bound_version": "3.5.2",
-          "affected_combinations": [
-            "COMBAT",
-            "FULL"
-          ]
-        }
-      ],
+      "content_blockers": [],
       "reasons": [
-        "ROUND_START_NOT_PASSING",
-        "CONTENT_BLOCKER"
+        "ROUND_START_NOT_PASSING"
       ]
     },
     "COMBAT": {
@@ -491,26 +1668,9 @@
       "static_pass": true,
       "windows_runtime_pass": true,
       "round_start_pass": false,
-      "content_blockers": [
-        {
-          "severity": "ERROR",
-          "kind": "TRANSLATION_BINDING_UNREVALIDATED_DRIFT",
-          "key": "3822006749",
-          "mods": [
-            "3822006749"
-          ],
-          "root_version": "3.5.4",
-          "local_support": "QYZ Kubek CN Full 3.5.2",
-          "bound_version": "3.5.2",
-          "affected_combinations": [
-            "COMBAT",
-            "FULL"
-          ]
-        }
-      ],
+      "content_blockers": [],
       "reasons": [
-        "ROUND_START_NOT_PASSING",
-        "CONTENT_BLOCKER"
+        "ROUND_START_NOT_PASSING"
       ]
     },
     "FLEET": {
@@ -576,13 +1736,13 @@
       "branch": "agent/military-industrial-2026-12-08",
       "ref": "origin/agent/military-industrial-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 56,
+      "ahead_of_base": 68,
       "behind_base": 0,
-      "changed_files": 304,
+      "changed_files": 400,
       "status_mentions": {
-        "MAIN": 28,
-        "OPTIONAL": 10,
-        "HOLD": 9
+        "MAIN": 35,
+        "OPTIONAL": 20,
+        "HOLD": 13
       },
       "candidate_workshop_ids": [
         "2764968387",
@@ -605,7 +1765,9 @@
         "2559634234",
         "2764968387",
         "2811300302",
+        "2895083880",
         "2954637344",
+        "2964069479",
         "2976013863",
         "2995424153",
         "3000949045",
@@ -615,6 +1777,7 @@
         "3089776991",
         "3089781423",
         "3091183545",
+        "3102890068",
         "3147664299",
         "3159849099",
         "3169653196",
@@ -626,13 +1789,18 @@
         "3480198793",
         "3516482057",
         "3527132073",
+        "3530165514",
         "3606054332",
         "3676125725",
+        "3702761515",
         "3732248096",
         "3736991687",
+        "3747653439",
         "3827696145",
         "3847821021",
-        "3848126967"
+        "3848126967",
+        "461162869",
+        "463006799"
       ],
       "workshop_ids": [
         "2764968387",
@@ -690,7 +1858,7 @@
           "workshop_ids": []
         },
         {
-          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/DECISIONS_V1.md",
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/COMPAT_MATRIX_V2.csv",
           "statuses": [
             "HOLD",
             "MAIN",
@@ -699,7 +1867,79 @@
           "workshop_ids": []
         },
         {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/DECISIONS_V1.md",
+          "statuses": [
+            "HOLD",
+            "HOLD_DUPLICATE",
+            "HOLD_RUNTIME_BLOCKED",
+            "HOLD_SYSTEMIC",
+            "MAIN",
+            "OPTIONAL",
+            "OPTIONAL_CN_GATE",
+            "OPTIONAL_HIGH_VALUE_CN_GATE",
+            "OPTIONAL_SCOPE_CN_GATE"
+          ],
+          "workshop_ids": []
+        },
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/PROFILE_INDEX_V1.md",
+          "statuses": [
+            "MAIN",
+            "OPTIONAL"
+          ],
+          "workshop_ids": []
+        },
+        {
           "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/dda_source_audit/README.md",
+          "statuses": [
+            "MAIN"
+          ],
+          "workshop_ids": []
+        },
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1/ADVANCED_ARMOR/README.md",
+          "statuses": [
+            "MAIN"
+          ],
+          "workshop_ids": []
+        },
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1/LECRAZYY_ITEMS/README.md",
+          "statuses": [
+            "MAIN"
+          ],
+          "workshop_ids": []
+        },
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1/POLYCORP/README.md",
+          "statuses": [
+            "MAIN"
+          ],
+          "workshop_ids": []
+        },
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1/SSPARKY_GUNNERY/README.md",
+          "statuses": [
+            "MAIN"
+          ],
+          "workshop_ids": []
+        },
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1/UNUSUAL_GUNS/README.md",
+          "statuses": [
+            "MAIN"
+          ],
+          "workshop_ids": []
+        },
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1/URSA/README.md",
+          "statuses": [
+            "MAIN"
+          ],
+          "workshop_ids": []
+        },
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1/VGM/README.md",
           "statuses": [
             "MAIN"
           ],
@@ -858,14 +2098,14 @@
       "branch": "agent/world-exploration-ecosystem-20261208",
       "ref": "origin/agent/world-exploration-ecosystem-20261208",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 53,
+      "ahead_of_base": 68,
       "behind_base": 0,
-      "changed_files": 69,
+      "changed_files": 88,
       "status_mentions": {
-        "EXPERIMENTAL": 27,
+        "EXPERIMENTAL": 37,
         "HOLD": 40,
-        "MAIN": 28,
-        "OPTIONAL": 39
+        "MAIN": 33,
+        "OPTIONAL": 40
       },
       "candidate_workshop_ids": [
         "2005463692",
@@ -1192,6 +2432,17 @@
           ]
         },
         {
+          "path": "projects/world_exploration_2026-12-08/PROFILE_INDEX_V2.md",
+          "statuses": [
+            "EXPERIMENTAL",
+            "EXPERIMENTAL_MAJOR",
+            "MAIN",
+            "MAIN_CANDIDATE",
+            "OPTIONAL"
+          ],
+          "workshop_ids": []
+        },
+        {
           "path": "projects/world_exploration_2026-12-08/PUBLIC_EVIDENCE_DECISIONS_V1.md",
           "statuses": [
             "EXPERIMENTAL",
@@ -1304,7 +2555,7 @@
             "HOLD_TO_EXPERIMENTAL",
             "MAIN",
             "MAIN_CANDIDATE",
-            "MAIN_SUPPORT",
+            "MAIN_SUPPORT_WITH_NEW_WRECKS",
             "OPTIONAL_CANDIDATE",
             "OPTIONAL_CROSS_LANE",
             "OPTIONAL_EXISTING"
@@ -1379,7 +2630,7 @@
       "branch": "fleet/super-submarines-2026-12-08",
       "ref": "origin/fleet/super-submarines-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 17,
+      "ahead_of_base": 21,
       "behind_base": 0,
       "changed_files": 52,
       "status_mentions": {
@@ -2606,6 +3857,7 @@
         "3543057181",
         "3543668043",
         "3544838746",
+        "3546732070",
         "3548569485",
         "3548986535",
         "3549943922",
@@ -3397,6 +4649,7 @@
         "3849567147",
         "3849614622",
         "3849615256",
+        "3849616650",
         "3849650272",
         "3849667142",
         "3849672026",
@@ -3980,9 +5233,9 @@
       "branch": "hostile-ecology-2026-12-08",
       "ref": "origin/hostile-ecology-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 45,
+      "ahead_of_base": 51,
       "behind_base": 0,
-      "changed_files": 29,
+      "changed_files": 40,
       "status_mentions": {
         "HOLD": 11,
         "MAIN": 7,
@@ -4019,7 +5272,9 @@
       ],
       "observed_workshop_ids": [
         "107210985",
+        "1402133097",
         "2085783214",
+        "210711982",
         "2510534927",
         "2518816103",
         "2538084355",
@@ -4049,6 +5304,7 @@
         "3810623890",
         "3822006749",
         "3844806077",
+        "402361671",
         "501215603"
       ],
       "workshop_ids": [
@@ -4138,9 +5394,9 @@
       "branch": "integration/cloud-continuation-2026-12-08",
       "ref": "origin/integration/cloud-continuation-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 35,
+      "ahead_of_base": 39,
       "behind_base": 0,
-      "changed_files": 123,
+      "changed_files": 132,
       "status_mentions": {},
       "candidate_workshop_ids": [],
       "observed_workshop_ids": [
@@ -9019,9 +10275,9 @@
       "branch": "localization/closure-2026-12-08",
       "ref": "origin/localization/closure-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 14,
+      "ahead_of_base": 15,
       "behind_base": 0,
-      "changed_files": 23,
+      "changed_files": 32,
       "status_mentions": {},
       "candidate_workshop_ids": [],
       "observed_workshop_ids": [
@@ -9046,6 +10302,7 @@
         "2941124988",
         "2954637344",
         "2954718814",
+        "2976013863",
         "2995424153",
         "3000949045",
         "3006663408",
@@ -9162,20 +10419,21 @@
       "branch": "performance/freeze-diagnostics-2026-12-08",
       "ref": "origin/performance/freeze-diagnostics-2026-12-08",
       "relation_to_base": "DIVERGED",
-      "ahead_of_base": 137,
+      "ahead_of_base": 144,
       "behind_base": 370,
-      "changed_files": 106,
+      "changed_files": 114,
       "status_mentions": {
         "MAIN": 10,
-        "HOLD": 7,
+        "HOLD": 10,
         "EXPERIMENTAL": 6,
-        "OPTIONAL": 5
+        "OPTIONAL": 4
       },
       "candidate_workshop_ids": [
         "3617551399",
         "3617553039",
         "3618710101",
         "3621263586",
+        "3622155470",
         "3623124595",
         "3629459376",
         "3643634344",
@@ -9205,6 +10463,7 @@
         "069133988",
         "0711795930",
         "074024458",
+        "074879753",
         "075235703",
         "0810815063",
         "0844526712",
@@ -9280,6 +10539,7 @@
         "3000949045",
         "3005709845",
         "3008781099",
+        "300970307",
         "302744994",
         "3028141718",
         "3073925793",
@@ -9298,6 +10558,7 @@
         "336929119",
         "3383170126",
         "3385639477",
+        "3387366853",
         "338772859",
         "345139817",
         "3454053631",
@@ -9320,6 +10581,7 @@
         "3632330160",
         "3638836658",
         "3641798627",
+        "3643626495",
         "3643634344",
         "3646358075",
         "3670770154",
@@ -9401,6 +10663,7 @@
         "595216784",
         "5953158595",
         "595536114",
+        "6067410729",
         "606896872",
         "609205866",
         "611371064",
@@ -9451,6 +10714,7 @@
         "794979389",
         "797020232",
         "8003215462",
+        "801447527",
         "8105935810",
         "814259473",
         "8159885661",
@@ -9498,6 +10762,7 @@
         "3617553039",
         "3618710101",
         "3621263586",
+        "3622155470",
         "3623124595",
         "3629459376",
         "3643634344",
@@ -9520,6 +10785,7 @@
             "3617553039",
             "3618710101",
             "3621263586",
+            "3622155470",
             "3623124595",
             "3629459376",
             "3643634344",
@@ -9553,7 +10819,7 @@
     {
       "kind": "ROUTE_BRANCH_DIVERGED",
       "branch": "performance/freeze-diagnostics-2026-12-08",
-      "ahead": 137,
+      "ahead": 144,
       "behind": 370,
       "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"
     },
@@ -9568,17 +10834,6 @@
     {
       "kind": "NO_ROUND_START_RUNTIME",
       "combination": "FLEET"
-    },
-    {
-      "kind": "CONTENT_AUDIT_BLOCKER",
-      "finding": "TRANSLATION_BINDING_UNREVALIDATED_DRIFT",
-      "mods": [
-        "3822006749"
-      ],
-      "affected_combinations": [
-        "COMBAT",
-        "FULL"
-      ]
     }
   ],
   "build_failures": [],
@@ -9665,24 +10920,8 @@
       ],
       "pass": false
     },
-    "content_audit_generated_utc": "2026-12-07T17:19:56.992504+00:00",
-    "content_blockers": [
-      {
-        "severity": "ERROR",
-        "kind": "TRANSLATION_BINDING_UNREVALIDATED_DRIFT",
-        "key": "3822006749",
-        "mods": [
-          "3822006749"
-        ],
-        "root_version": "3.5.4",
-        "local_support": "QYZ Kubek CN Full 3.5.2",
-        "bound_version": "3.5.2",
-        "affected_combinations": [
-          "COMBAT",
-          "FULL"
-        ]
-      }
-    ]
+    "content_audit_generated_utc": "2026-12-07T17:30:44.149489+00:00",
+    "content_blockers": []
   },
   "pass": true
 }
