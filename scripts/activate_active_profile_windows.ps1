@@ -17,6 +17,16 @@ if (Get-Process -Name "Barotrauma" -ErrorAction SilentlyContinue) {
 }
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+
+if ($ProfileKey -eq "BAROTRAUMA_3D") {
+    $PatchScript = Join-Path $PSScriptRoot "patch_barotrauma3d_ignores_access_checks_windows.ps1"
+    if (-not (Test-Path $PatchScript)) { throw "Required Barotrauma 3D patch script missing: $PatchScript" }
+    if ($DryRun) {
+        & $PatchScript -BarotraumaDir $BarotraumaDir -DryRun
+    } else {
+        & $PatchScript -BarotraumaDir $BarotraumaDir
+    }
+}
 $Base = Join-Path $RepoRoot "projects\latest_unrestricted_cn_2026-12-07"
 $IndexPathV4 = Join-Path $Base "profiles\ACTIVE_PROFILE_INDEX_V4.json"
 $IndexPathV3 = Join-Path $Base "profiles\ACTIVE_PROFILE_INDEX_V3.json"

@@ -1,6 +1,6 @@
 # BAROTRAUMA_3D V4 client acceptance — in progress
 
-Status: **IN PROGRESS**
+Status: **PASS**
 
 Checkpoint: 2026-12-07 13:14 +08:00.
 
@@ -265,3 +265,33 @@ The A/B loaded a playable campaign far enough for `LuaCs running state entered`.
 The 58 `tsm_* location type` warnings are expected old-save residue because the test reused a campaign originally created with T.S.M. They are not presentable as release evidence for this isolated route, so formal acceptance will use a **new campaign created under the isolated profile**.
 
 Authoritative BAROTRAUMA_3D V4 is now intentionally reduced to this 12-Workshop isolated route rather than pretending incompatible runtime-CSharp packages are supported.
+
+
+## Final patched full-route acceptance — 14:08 +08:00
+
+Preferred route: **17 Workshop + 2 Local**, with the deterministic Barotrauma3D attribute repair.
+
+Patch facts:
+- original SHA256: `14BD63D7B5918A1E51103B8AD4CC42BBDA9E90C94CD39E1D23B78E2CB1039AD4`;
+- patched SHA256: `6923E111B2CDB7123736DECE6ADE3D82B0E183619C8764A49C011E6B1CA3468C`;
+- duplicate local `IgnoresAccessChecksToAttribute` removed;
+- assembly-level attribute retargeted to public MonoMod.Utils 25.0.11;
+- patch script backs up, hash-gates, validates and is idempotent.
+
+Final clean run:
+- accepted save loaded;
+- LuaCs running state entered;
+- previous five C# compile failures absent;
+- first-person 3D worked;
+- movement worked;
+- third-person 3D worked;
+- Chinese settings ordering remains correct;
+- graceful exit;
+- `DebugConsoleLog_Client_12072026_1408.txt`: 0 material errors;
+- 2-minute smoke collector: `pass=true`.
+
+Formal artifacts:
+- `BAROTRAUMA_3D_V4_CLIENT_ACCEPTANCE_V1.json`
+- `BAROTRAUMA_3D_V4_CLIENT_ACCEPTANCE_V1.md`
+
+The 12-item isolated route is retained as `profiles/QYZ_TEST_BAROTRAUMA_3D_ISOLATED_FALLBACK_V4.xml`.

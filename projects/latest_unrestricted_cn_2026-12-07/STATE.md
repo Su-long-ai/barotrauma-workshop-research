@@ -174,6 +174,46 @@ Evidence:
 - client_acceptance/BETTER_HEALTH_UI_V4_CLIENT_ACCEPTANCE_V1.md
 - client_acceptance/evidence/BETTER_HEALTH_UI_V4_*.jpg
 
+## BAROTRAUMA_3D V4 client acceptance
+
+Windows client **PASS** on Barotrauma 1.15.34.1, Simplified Chinese.
+
+The preferred full route is restored to **17 Workshop items + 2 Local support packages**.
+
+Barotrauma 3D 0.1.5 required a reproducible local assembly repair because its embedded `IgnoresAccessChecksToAttribute` duplicated the public type in MonoMod.Utils 25.0.11 and polluted later LuaCs runtime compilation.
+
+Accepted repair:
+- script: `scripts/patch_barotrauma3d_ignores_access_checks_windows.ps1`;
+- verifies the exact original DLL SHA256 and modversion;
+- backs up the original DLL;
+- retargets the sole assembly-level attribute to the public MonoMod.Utils implementation;
+- removes the duplicate embedded type;
+- validates the output and is idempotent;
+- `activate_active_profile_windows.ps1` applies/verifies it automatically for BAROTRAUMA_3D.
+
+Accepted patched SHA256:
+- `6923E111B2CDB7123736DECE6ADE3D82B0E183619C8764A49C011E6B1CA3468C`.
+
+Full patched-route validation:
+- accepted save loaded into a playable round;
+- LuaCs entered gameplay CSharp running state;
+- the five previously failing runtime-CSharp packages compiled without CS0433;
+- F8 first-person 3D: PASS;
+- live movement in 3D: PASS;
+- F7 third-person 3D: PASS;
+- root-before-patch Chinese settings behavior remains verified;
+- graceful exit: PASS;
+- latest complete log `DebugConsoleLog_Client_12072026_1408.txt`: **0 material errors**;
+- tight post-smoke collector: **materialErrorCount=0, pass=true**.
+
+The previously proven 12-Workshop no-binary-patch route is retained only as:
+- `profiles/QYZ_TEST_BAROTRAUMA_3D_ISOLATED_FALLBACK_V4.xml`.
+
+Evidence:
+- `client_acceptance/BAROTRAUMA_3D_V4_CLIENT_ACCEPTANCE_V1.json`
+- `client_acceptance/BAROTRAUMA_3D_V4_CLIENT_ACCEPTANCE_V1.md`
+- `client_acceptance/evidence/BAROTRAUMA_3D_PATCHED_V4_*.jpg`
+
 ## Windows handoff tooling
 
 Validated:
@@ -190,12 +230,12 @@ SteamCMD must **not** be used for Barotrauma Workshop synchronization: the curre
 
 ## Remaining client gates
 
-Do not restart research. NEUTRAL V4 and BETTER_HEALTH_UI V4 are accepted.
+Do not restart research. NEUTRAL V4, BETTER_HEALTH_UI V4 and BAROTRAUMA_3D V4 are accepted.
 
 Next client work:
-1. BAROTRAUMA_3D client/render smoke.
-2. promote remaining profile routes in active-index priority as needed.
-3. validate Home & Harbor owned/enabled behavior.
+1. promote KUBEK, TACTICAL_SONAR and REAL_SONAR through client smoke in active-index priority;
+2. promote the isolated medical/weapon/overhaul routes as needed;
+3. validate Home & Harbor owned/enabled behavior;
 4. perform deeper subjective FPS/performance judgment after the functional profile set is accepted.
 
-The remaining work is profile/client/DLC/performance acceptance, not discovery, Chinese-key closure, dependency syntax, server initialization, NEUTRAL campaign viability, or BetterHealthUI client/UI viability.
+The remaining work is profile/client/DLC/performance acceptance, not discovery, Chinese-key closure, dependency syntax, server initialization, NEUTRAL campaign viability, BetterHealthUI client/UI viability, or Barotrauma 3D render/runtime viability.

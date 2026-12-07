@@ -1,0 +1,60 @@
+{
+  "schema": "qyz.barotrauma.client-acceptance.v1",
+  "generated_utc": "2026-12-07T06:08:40Z",
+  "game_version": "1.15.34.1",
+  "language": "Simplified Chinese",
+  "profile": "BAROTRAUMA_3D",
+  "profile_version": "V4",
+  "status": "PASS",
+  "route": {
+    "workshop_items": 17,
+    "local_packages": 2,
+    "full_content_preserved": true,
+    "isolated_fallback": "profiles/QYZ_TEST_BAROTRAUMA_3D_ISOLATED_FALLBACK_V4.xml"
+  },
+  "required_patch": {
+    "script": "scripts/patch_barotrauma3d_ignores_access_checks_windows.ps1",
+    "workshop_id": "3847199015",
+    "modversion": "0.1.5",
+    "original_sha256": "14BD63D7B5918A1E51103B8AD4CC42BBDA9E90C94CD39E1D23B78E2CB1039AD4",
+    "patched_sha256": "6923E111B2CDB7123736DECE6ADE3D82B0E183619C8764A49C011E6B1CA3468C",
+    "change": "Retarget assembly-level IgnoresAccessChecksToAttribute to public MonoMod.Utils 25.0.11 implementation and remove the duplicate embedded type.",
+    "backup_before_write": true,
+    "idempotent": true,
+    "activation_auto_applies": true
+  },
+  "checks": {
+    "main_menu": true,
+    "accepted_save_loaded": true,
+    "playable_round": true,
+    "lua_cs_running_state": true,
+    "runtime_csharp_conflicts_cleared": true,
+    "first_person_3d": true,
+    "movement_in_3d": true,
+    "third_person_3d": true,
+    "chinese_settings_order_verified": true,
+    "graceful_exit": true,
+    "material_runtime_errors": 0,
+    "smoke_collector_pass": true
+  },
+  "latest_log": {
+    "basename": "DebugConsoleLog_Client_12072026_1408.txt",
+    "material_error_count": 0
+  },
+  "smoke": {
+    "lookback_minutes": 2,
+    "material_error_count": 0,
+    "pass": true
+  },
+  "evidence": [
+    "client_acceptance/evidence/BAROTRAUMA_3D_PATCHED_V4_FIRST_PERSON_CLEAN.jpg",
+    "client_acceptance/evidence/BAROTRAUMA_3D_PATCHED_V4_MOVEMENT.jpg",
+    "client_acceptance/evidence/BAROTRAUMA_3D_PATCHED_V4_THIRD_PERSON.jpg",
+    "client_acceptance/evidence/BAROTRAUMA_3D_V4_SETTINGS_CN.jpg"
+  ],
+  "notes": [
+    "Load-order-only A/B variants both failed at full LuaCs gameplay compilation.",
+    "The 12-item isolated profile remains as a no-binary-patch fallback.",
+    "The first patched launch shows Barotrauma's expected custom-code trust warning because the Workshop DLL hash changes."
+  ]
+}

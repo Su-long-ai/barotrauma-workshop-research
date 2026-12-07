@@ -1,6 +1,6 @@
 # Barotrauma 3D C# reference-pollution decision — V1
 
-Status: **ISOLATED ROUTE PROVEN / NEW-CAMPAIGN ACCEPTANCE PENDING**
+Status: **RESOLVED / FULL 17-ITEM ROUTE ACCEPTED WITH REPRODUCIBLE PATCH**
 
 Date: 2026-12-07.
 
@@ -136,3 +136,28 @@ Removed conflict set:
 This is an isolation decision, not a global rejection of those mods: they remain in NEUTRAL/other profiles and in the curated collection. The 3D route keeps high-value non-conflicting world, weapon, ruin, beacon, performance/visual and QOL content.
 
 Formal PASS still requires a fresh campaign created under this isolated profile so no T.S.M save residue contaminates the smoke.
+
+
+## Final resolution — 14:08 +08:00
+
+The preferred solution is no longer package removal.
+
+A reproducible Mono.Cecil repair preserves the full 17-Workshop route:
+- exact original Barotrauma3D.Workshop.dll SHA256 is required;
+- the original DLL is backed up;
+- the sole assembly-level `IgnoresAccessChecksToAttribute("Barotrauma")` is retargeted to the public MonoMod.Utils 25.0.11 implementation;
+- the duplicate embedded Barotrauma3D type is removed;
+- output structure and SHA256 are verified.
+
+Accepted patched SHA256:
+`6923E111B2CDB7123736DECE6ADE3D82B0E183619C8764A49C011E6B1CA3468C`.
+
+Full gameplay validation after the repair:
+- LuaCs gameplay running state reached;
+- all five previously failing runtime-CSharp packages remained enabled;
+- latest complete log has 0 Package Error, 0 compilation failure, 0 CS0433, 0 unhandled/fatal errors;
+- F8 first-person 3D, movement and F7 third-person 3D all worked;
+- client exited gracefully;
+- tight smoke collector returned `materialErrorCount=0, pass=true`.
+
+The 12-item isolation result remains valuable as a fallback, but is not the preferred route because it unnecessarily drops five high-value packages once the deterministic repair is available.
