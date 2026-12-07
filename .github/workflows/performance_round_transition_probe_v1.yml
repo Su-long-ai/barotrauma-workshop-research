@@ -3,6 +3,12 @@ name: Performance round transition probe V1
 on:
   workflow_dispatch:
   workflow_call:
+  push:
+    branches:
+      - performance/freeze-diagnostics-2026-12-08
+    paths:
+      - ".github/workflows/performance_round_transition_probe_v1.yml"
+      - "tools/round_transition_probe/**"
   pull_request:
     paths:
       - ".github/workflows/performance_round_transition_probe_v1.yml"
