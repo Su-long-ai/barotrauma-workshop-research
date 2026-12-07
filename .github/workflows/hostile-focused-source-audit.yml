@@ -1,0 +1,94 @@
+name: Hostile Ecology Focused Source Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-focused-source-audit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download focused packages
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for id in 3790825866 3822006749 3810623890 3428506670 3606054332; do
+            ok=0
+            for n in 1 2 3 4; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit || true
+              test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml" && ok=1 && break
+              sleep $((n*2))
+            done
+            test "$ok" = 1
+          done
+
+      - name: Extract exact semantic windows and XCOM blockers
+        run: |
+          python - <<'PY'
+          import json,pathlib,re,hashlib
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          outdir=pathlib.Path("projects/hostile_ecology_2026-12-08/focused_source_audit")
+          outdir.mkdir(parents=True,exist_ok=True)
+
+          requests=[
+            ("3790825866","Enhanced Pirates","Lua/PirateAI/LoadItems.lua",["IsValidContainable","function LoadItems.Enable"],35),
+            ("3822006749","Kubek","Lua/SBAI/Server/Modules/SmarterLoadItems.lua",["IsValidContainable"],45),
+            ("3790825866","Enhanced Pirates","Lua/PirateAI/TurretGuard.lua",["CrewAIOperate","function TurretGuard.Enable"],45),
+            ("3822006749","Kubek","CSharp/Shared/KAIOGates.cs",["CrewOperatePostfix","InstallTopUp","crewOperateTarget"],65),
+            ("3790825866","Enhanced Pirates","Lua/PirateAI/EnemyScaling.lua",["local function navBefore","local function navAfter","UpdateNavigation"],55),
+            ("3810623890","Adaptive Europa","Lua/ae_pirates.lua",["local function navigation","AdaptiveEuropa.Pirates.Navigation"],55),
+            ("3810623890","Adaptive Europa","Lua/ae_raiders.lua",["AdaptiveEuropa.Raiders.Navigation"],55),
+            ("3428506670","XCOM","CSharp/Shared/CosmeticProstheticPrototype.cs",["IsLimbIntactForSlot",".Any(","using System"],45),
+          ]
+          records=[]
+          for wid,mod,rel,needles,radius in requests:
+            p=root/wid/rel
+            rec={"workshop_id":wid,"mod":mod,"path":rel,"exists":p.exists(),"matches":[]}
+            if p.exists():
+              lines=p.read_text(encoding="utf-8",errors="ignore").splitlines()
+              for i,line in enumerate(lines):
+                if any(n in line for n in needles):
+                  lo=max(0,i-radius);hi=min(len(lines),i+radius+1)
+                  rec["matches"].append({"line":i+1,"source":line,"start":lo+1,"end":hi,
+                    "context":[{"line":j+1,"text":lines[j]} for j in range(lo,hi)]})
+            records.append(rec)
+
+          vc=root/"3606054332"
+          dlls=[]
+          for p in vc.rglob("*.dll"):
+            b=p.read_bytes()
+            dlls.append({"path":str(p.relative_to(vc)),"size":len(b),
+              "sha256":hashlib.sha256(b).hexdigest(),
+              "contains_immutable_name":b"System.Collections.Immutable" in b,
+              "contains_net9":b"net9.0" in b or b".NETCoreApp,Version=v9.0" in b})
+          filelist=(vc/"filelist.xml").read_text(encoding="utf-8",errors="ignore")
+          vcmeta={"filelist":filelist,"dlls":dlls,
+            "has_system_collections_immutable_dll":any(pathlib.Path(x["path"]).name.lower()=="system.collections.immutable.dll" for x in dlls)}
+          (outdir/"FOCUSED_CONTEXTS.json").write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding="utf-8")
+          (outdir/"VANILLA_COMPONENTS_ASSEMBLIES.json").write_text(json.dumps(vcmeta,ensure_ascii=False,indent=2),encoding="utf-8")
+
+          summary=[]
+          for rec in records:
+            summary.append({"mod":rec["mod"],"path":rec["path"],"matches":[{"line":m["line"],"source":m["source"]} for m in rec["matches"]]})
+          print(json.dumps({"contexts":summary,"vanilla_components":vcmeta},ensure_ascii=False,indent=2))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hostile-focused-source-audit
+          path: projects/hostile_ecology_2026-12-08/focused_source_audit
