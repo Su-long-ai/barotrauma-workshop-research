@@ -71,7 +71,7 @@ def harmony_semantics(txt,start):
 
 def scan_mod(moddir,wid):
     meta=filelist_meta(moddir)
-    defs=[]; hooks=[]; harmony=[]; hotkeys=[]; shims=[]; parse_errors=[]; code_files=collections.Counter(); textlangs=set()
+    defs=[]; hooks=[]; lua_patches=[]; harmony=[]; hotkeys=[]; shims=[]; parse_errors=[]; code_files=collections.Counter(); textlangs=set()
     for p in moddir.rglob("*"):
         if not p.is_file(): continue
         ext=p.suffix.lower(); rel=str(p.relative_to(moddir)).replace("\\","/")
@@ -92,6 +92,16 @@ def scan_mod(moddir,wid):
             if ext==".lua":
                 for m in re.finditer(r'Hook\.Add\s*\(\s*["\']([^"\']+)["\']\s*,\s*["\']([^"\']+)["\']',txt,re.I):
                     hooks.append({"event":m.group(1),"id":m.group(2),"file":rel})
+                for m in re.finditer(r'Hook\.Patch\s*\(\s*["\']([^"\']+)["\']\s*,\s*["\']([^"\']+)["\']\s*,\s*["\']([^"\']+)["\']',txt,re.I):
+                    window=txt[m.start():min(len(txt),m.start()+2200)]
+                    hm=re.search(r'Hook\.HookMethodType\.([A-Za-z]+)',window)
+                    method_type=hm.group(1) if hm else "Unknown"
+                    lua_patches.append({
+                        "id":m.group(1),"type":m.group(2),"method":m.group(3),
+                        "target":m.group(2)+"."+m.group(3),
+                        "hook_method_type":method_type,"file":rel,
+                        "snippet":window[:1200]
+                    })
                 for line_no,line in enumerate(txt.splitlines(),1):
                     if not re.search(r"(keybind|hotkey|input|control|bind|shortcut)",line,re.I): continue
                     for km in re.finditer(r"Keys?\.([A-Za-z0-9_]+)",line):
@@ -110,7 +120,7 @@ def scan_mod(moddir,wid):
                 for name in SUSPICIOUS_TYPES:
                     if re.search(r'\b(class|struct)\s+'+re.escape(name)+r'\b',txt):
                         shims.append({"type":name,"file":rel})
-    return {"id":wid,"meta":meta,"definitions":defs,"lua_hooks":hooks,"harmony_targets":harmony,"hotkey_tokens":hotkeys[:200],
+    return {"id":wid,"meta":meta,"definitions":defs,"lua_hooks":hooks,"lua_patches":lua_patches,"harmony_targets":harmony,"hotkey_tokens":hotkeys[:200],
             "suspicious_shims":shims,"parse_errors":parse_errors,"code_files":dict(code_files),"text_languages":sorted(textlangs)}
 
 
@@ -241,10 +251,13 @@ def main():
         if not d.exists(): missing.append(wid);continue
         mods[wid]=scan_mod(d,wid)
 
-    defs=collections.defaultdict(list); hooks=collections.defaultdict(list); harmonies=collections.defaultdict(list); shims=collections.defaultdict(list)
+    defs=collections.defaultdict(list); hooks=collections.defaultdict(list); lua_patch_ids=collections.defaultdict(list); lua_patch_targets=collections.defaultdict(list); harmonies=collections.defaultdict(list); shims=collections.defaultdict(list)
     for wid,m in mods.items():
         for d in m["definitions"]: defs[(d["identifier"],d["tag"])].append({"mod":wid,**d})
         for h in m["lua_hooks"]: hooks[(h["event"].lower(),h["id"].lower())].append({"mod":wid,**h})
+        for h in m.get("lua_patches",[]):
+            lua_patch_ids[h["id"].lower()].append({"mod":wid,**h})
+            lua_patch_targets[h["target"].lower()].append({"mod":wid,**h})
         for h in m["harmony_targets"]: harmonies[h["target"].lower()].append({"mod":wid,**h})
         for x in m["suspicious_shims"]: shims[x["type"]].append({"mod":wid,**x})
 
@@ -265,6 +278,16 @@ def main():
         owners=sorted(set(x["mod"] for x in rows))
         if len(owners)>1:
             findings.append({"severity":"WARN","kind":"LUA_HOOK_ID_COLLISION","key":key[0]+"::"+key[1],"mods":owners,"evidence":rows[:12]})
+    for key,rows in lua_patch_ids.items():
+        owners=sorted(set(x["mod"] for x in rows))
+        if len(owners)>1:
+            findings.append({"severity":"WARN","kind":"LUA_PATCH_ID_COLLISION","key":key,"mods":owners,"evidence":rows[:12]})
+    for key,rows in lua_patch_targets.items():
+        owners=sorted(set(x["mod"] for x in rows))
+        if len(owners)>1:
+            findings.append({"severity":"WARN","kind":"LUA_PATCH_SHARED_TARGET","key":key,"mods":owners,
+                             "hook_method_types":sorted(set(x.get("hook_method_type","Unknown") for x in rows)),
+                             "evidence":rows[:12]})
     for key,rows in harmonies.items():
         # Only concrete Harmony registrations count as active owners. AccessTools/MethodInfo
         # references with no Prefix/Postfix/Transpiler/Finalizer are still retained as INFO
