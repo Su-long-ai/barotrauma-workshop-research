@@ -124,7 +124,7 @@ jobs:
                   return started if wait else True
               try:
                   if not pump(100,True):raise RuntimeError("server did not start")
-                  for cmd,sec in [("gamemode sandbox",2),("sub Dugong",2),("start",40),("campaigninfo",3)]:
+                  for cmd,sec in [("sub Dugong",2),("start",40),("campaigninfo",3)]:
                       c.sendline(cmd);pump(sec)
               except Exception as e:err=repr(e)
               finally:
