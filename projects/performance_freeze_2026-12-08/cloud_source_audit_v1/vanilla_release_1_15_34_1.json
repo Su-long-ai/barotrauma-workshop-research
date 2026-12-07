@@ -28,7 +28,18 @@
     "return_false": 1663,
     "parallel": 69,
     "network": 351,
-    "lifecycle": 266
+    "lifecycle": 266,
+    "mapentity_tick_field": 0,
+    "mapentity_interval": 0,
+    "powered_interval": 0,
+    "gamescreen_update": 25,
+    "character_update_all": 2,
+    "character_update": 1,
+    "gameserver_update": 0,
+    "server_read_input": 0,
+    "round_hooks": 50,
+    "harmony_prefix": 0,
+    "harmony_transpiler": 0
   },
   "target_hits": {
     "SharedSource/AchievementManager.cs": {
@@ -45,6 +56,26 @@
         }
       ],
       "lifecycle": [
+        {
+          "line": 150,
+          "text": "SteamTimelineManager.OnRoundStarted();"
+        },
+        {
+          "line": 579,
+          "text": "public static void OnRoundEnded(GameSession gameSession, bool roundInterrupted = false)"
+        },
+        {
+          "line": 582,
+          "text": "SteamTimelineManager.OnRoundEnded();"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 195,
+          "text": "if (Level.Loaded != null && roundData != null && Screen.Selected == GameMain.GameScreen)"
+        }
+      ],
+      "round_hooks": [
         {
           "line": 150,
           "text": "SteamTimelineManager.OnRoundStarted();"
@@ -1051,6 +1082,16 @@
           "line": 85,
           "text": "if (GameMain.GameSession is not { RoundDuration: > DelayOnRoundStart })"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 20,
+          "text": "private const float DelayOnRoundStart = 30.0f;"
+        },
+        {
+          "line": 85,
+          "text": "if (GameMain.GameSession is not { RoundDuration: > DelayOnRoundStart })"
+        }
       ]
     },
     "SharedSource/Characters/AI/Objectives/AIObjectiveFixLeak.cs": {
@@ -1829,6 +1870,12 @@
           "line": 471,
           "text": "public void ServerEventWrite(IWriteMessage msg, Client client, NetEntityEvent.IData extraData = null)"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 256,
+          "text": "if (IsCloseEnough(GameMain.GameScreen.Cam.Position, minDist))"
+        }
       ]
     },
     "SharedSource/Characters/AI/Wreck/WreckAIConfig.cs": {
@@ -2092,6 +2139,34 @@
         {
           "line": 6350,
           "text": "GameMain.NetworkMember.CreateEntityEvent(this, new UpdateTalentsEventData());"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 3185,
+          "text": "if (wire.HiddenInGame && Screen.Selected == GameMain.GameScreen) { return false; }"
+        },
+        {
+          "line": 3729,
+          "text": "distSqr = Math.Min(distSqr, Vector2.DistanceSquared(GameMain.GameScreen.Cam.GetPosition(), c.WorldPosition));"
+        },
+        {
+          "line": 4200,
+          "text": "distSqr = Math.Min(distSqr, Vector2.DistanceSquared(GameMain.GameScreen.Cam.Position, WorldPosition));"
+        },
+        {
+          "line": 5256,
+          "text": "if (Screen.Selected != GameMain.GameScreen) { return; }"
+        },
+        {
+          "line": 5660,
+          "text": "if (GameMain.GameSession != null && Screen.Selected == GameMain.GameScreen)"
+        }
+      ],
+      "character_update": [
+        {
+          "line": 3751,
+          "text": "character.Update(deltaTime, cam);"
         }
       ]
     },
@@ -2819,11 +2894,27 @@
         }
       ]
     },
+    "SharedSource/Characters/Talents/Abilities/CharacterAbilityPutItem.cs": {
+      "round_hooks": [
+        {
+          "line": 37,
+          "text": "if (GameMain.GameSession?.RoundEnding ?? true)"
+        }
+      ]
+    },
     "SharedSource/Characters/Talents/Abilities/CustomAbilities/CharacterAbilityUnlockApprenticeshipTalentTree.cs": {
       "return_false": [
         {
           "line": 81,
           "text": "return false;"
+        }
+      ]
+    },
+    "SharedSource/Characters/Talents/Abilities/CustomAbilities/CharacterAbilityWarStories.cs": {
+      "round_hooks": [
+        {
+          "line": 55,
+          "text": "if (GameMain.GameSession?.RoundEnding ?? true)"
         }
       ]
     },
@@ -3399,6 +3490,20 @@
           "line": 2444,
           "text": "DebugConsole.NewMessage($\" - {unloadedPlugin.PluginInfoFile.ContentPackage.Name} (Unload hinted {age.Hours:00}:{age.Minutes:00}:{age.Seconds:00} ago)\", Color.MediumPurple);"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 1127,
+          "text": "GameMain.GameScreen.Cam.TargetPos = Vector2.Zero;"
+        },
+        {
+          "line": 3253,
+          "text": "if (Screen.Selected != GameMain.GameScreen)"
+        },
+        {
+          "line": 3455,
+          "text": "float dist = Vector2.Distance(wp.WorldPosition, GameMain.GameScreen.Cam.WorldViewCenter);"
+        }
       ]
     },
     "SharedSource/Decals/DecalManager.cs": {
@@ -3431,6 +3536,12 @@
           "line": 12,
           "text": "public override void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine teamSubmarine)"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 12,
+          "text": "public override void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine teamSubmarine)"
+        }
       ]
     },
     "SharedSource/DisembarkPerks/PerkBehaviors/PerkBase.cs": {
@@ -3449,10 +3560,22 @@
           "line": 59,
           "text": "public abstract void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine? teamSubmarine);"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 59,
+          "text": "public abstract void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine? teamSubmarine);"
+        }
       ]
     },
     "SharedSource/DisembarkPerks/PerkBehaviors/SpawnItemPerk.cs": {
       "lifecycle": [
+        {
+          "line": 42,
+          "text": "public override void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine teamSubmarine)"
+        }
+      ],
+      "round_hooks": [
         {
           "line": 42,
           "text": "public override void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine teamSubmarine)"
@@ -3471,6 +3594,12 @@
           "line": 38,
           "text": "public override void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine teamSubmarine)"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 38,
+          "text": "public override void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine teamSubmarine)"
+        }
       ]
     },
     "SharedSource/DisembarkPerks/PerkBehaviors/UpgradeSubmarinePerk.cs": {
@@ -3479,10 +3608,22 @@
           "line": 21,
           "text": "public override void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine teamSubmarine)"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 21,
+          "text": "public override void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine teamSubmarine)"
+        }
       ]
     },
     "SharedSource/Enums.cs": {
       "lifecycle": [
+        {
+          "line": 185,
+          "text": "OnRoundEnd,"
+        }
+      ],
+      "round_hooks": [
         {
           "line": 185,
           "text": "OnRoundEnd,"
@@ -3843,6 +3984,16 @@
           "line": 42,
           "text": "DebugConsole.ThrowError($\"Error in event prefab \\\"{scriptedEvent.Prefab.Identifier}\\\". {nameof(OnRoundEndAction)} configured as a sub action. Please configure it as an action at the end of the event.\","
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 40,
+          "text": "else if (e.NameAsIdentifier().Equals(nameof(OnRoundEndAction)))"
+        },
+        {
+          "line": 42,
+          "text": "DebugConsole.ThrowError($\"Error in event prefab \\\"{scriptedEvent.Prefab.Identifier}\\\". {nameof(OnRoundEndAction)} configured as a sub action. Please configure it as an action at the end of the event.\","
+        }
       ]
     },
     "SharedSource/Events/EventActions/MessageBoxAction.cs": {
@@ -3905,6 +4056,20 @@
         }
       ],
       "lifecycle": [
+        {
+          "line": 8,
+          "text": "public class OnRoundEndAction : EventAction"
+        },
+        {
+          "line": 12,
+          "text": "public OnRoundEndAction(ScriptedEvent parentEvent, ContentXElement element) : base(parentEvent, element)"
+        },
+        {
+          "line": 42,
+          "text": "return nameof(OnRoundEndAction);"
+        }
+      ],
+      "round_hooks": [
         {
           "line": 8,
           "text": "public class OnRoundEndAction : EventAction"
@@ -4117,6 +4282,16 @@
           "line": 499,
           "text": "(ev as ScriptedEvent)?.OnRoundEndAction?.Update(1.0f);"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 499,
+          "text": "(ev as ScriptedEvent)?.OnRoundEndAction?.Update(1.0f);"
+        },
+        {
+          "line": 525,
+          "text": "public void StoreEventDataAtRoundEnd(bool onlyRegisterFinishedEvents = false)"
+        }
       ]
     },
     "SharedSource/Events/EventManagerSettings.cs": {
@@ -4198,6 +4373,14 @@
         {
           "line": 55,
           "text": "if (sub == null || sub.Loading || sub.Removed || Submarine.Unloading || !Submarine.Loaded.Contains(sub))"
+        }
+      ]
+    },
+    "SharedSource/Events/Missions/CombatMission.cs": {
+      "round_hooks": [
+        {
+          "line": 203,
+          "text": "roundEndTimer = RoundEndDuration;"
         }
       ]
     },
@@ -4381,6 +4564,20 @@
         }
       ],
       "lifecycle": [
+        {
+          "line": 46,
+          "text": "public readonly OnRoundEndAction OnRoundEndAction;"
+        },
+        {
+          "line": 88,
+          "text": "if (elementId == nameof(Barotrauma.OnRoundEndAction))"
+        },
+        {
+          "line": 90,
+          "text": "OnRoundEndAction = EventAction.Instantiate(this, element) as OnRoundEndAction;"
+        }
+      ],
+      "round_hooks": [
         {
           "line": 46,
           "text": "public readonly OnRoundEndAction OnRoundEndAction;"
@@ -4589,6 +4786,26 @@
         }
       ]
     },
+    "SharedSource/GameSession/Data/Reputation.cs": {
+      "round_hooks": [
+        {
+          "line": 42,
+          "text": "public float ReputationAtRoundStart { get; set; }"
+        },
+        {
+          "line": 121,
+          "text": "newValue = ReputationAtRoundStart + maxReputationChangePerRound * Math.Sign(reputationChange);"
+        },
+        {
+          "line": 128,
+          "text": "float totalReputationChange = newValue - ReputationAtRoundStart;"
+        },
+        {
+          "line": 160,
+          "text": "ReputationAtRoundStart = initialReputation;"
+        }
+      ]
+    },
     "SharedSource/GameSession/Data/Wallet.cs": {
       "return_false": [
         {
@@ -4686,6 +4903,16 @@
         {
           "line": 1171,
           "text": "OnMoneyChanged.Dispose();"
+        }
+      ],
+      "round_hooks": [
+        {
+          "line": 403,
+          "text": "faction.Reputation.ReputationAtRoundStart = faction.Reputation.Value;"
+        },
+        {
+          "line": 1162,
+          "text": "GameMain.GameSession.EventManager?.StoreEventDataAtRoundEnd(onlyRegisterFinishedEvents: true);"
         }
       ]
     },
@@ -4947,6 +5174,70 @@
           "line": 1448,
           "text": "foreach (var hook in PluginData.GetHooks<PluginRoundEndedDelegate>())"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 930,
+          "text": "GameMain.GameScreen.Cam.Position = Character.Controlled?.WorldPosition ?? Submarine.MainSub?.WorldPosition ?? Submarine.Loaded.First().WorldPosition;"
+        }
+      ],
+      "round_hooks": [
+        {
+          "line": 40,
+          "text": "behavior.ApplyOnRoundStart(team1Characters, behavior.AppliesToSpawnLocation ? team1SpawnLocation : team1Sub);"
+        },
+        {
+          "line": 57,
+          "text": "behavior.ApplyOnRoundStart(team2Characters, behavior.AppliesToSpawnLocation ? team2SpawnLocation : team2Sub);"
+        },
+        {
+          "line": 125,
+          "text": "public bool RoundEnding { get; private set; }"
+        },
+        {
+          "line": 422,
+          "text": "AchievementManager.OnRoundEnded(this, roundInterrupted: true);"
+        },
+        {
+          "line": 792,
+          "text": "HintManager.OnRoundStarted();"
+        },
+        {
+          "line": 833,
+          "text": "foreach (var hook in PluginData.GetHooks<PluginRoundStartedDelegate>())"
+        },
+        {
+          "line": 1314,
+          "text": "RoundEnding = true;"
+        },
+        {
+          "line": 1342,
+          "text": "character.CheckTalents(AbilityEffectType.OnRoundEnd);"
+        },
+        {
+          "line": 1371,
+          "text": "if (GameMain.NetLobbyScreen != null) { GameMain.NetLobbyScreen.OnRoundEnded(); }"
+        },
+        {
+          "line": 1372,
+          "text": "TabMenu.OnRoundEnded();"
+        },
+        {
+          "line": 1377,
+          "text": "AchievementManager.OnRoundEnded(this);"
+        },
+        {
+          "line": 1415,
+          "text": "HintManager.OnRoundEnded();"
+        },
+        {
+          "line": 1434,
+          "text": "RoundEnding = false;"
+        },
+        {
+          "line": 1448,
+          "text": "foreach (var hook in PluginData.GetHooks<PluginRoundEndedDelegate>())"
+        }
       ]
     },
     "SharedSource/GameSession/MedicalClinic.cs": {
@@ -5144,6 +5435,12 @@
         {
           "line": 1373,
           "text": "if (item.Removed || GameMain.Client == null) { return false; }"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 273,
+          "text": "GameMain.GameScreen.Cam.Shake = Vector2.Distance(DockingTarget.item.Submarine.Velocity, item.Submarine.Velocity);"
         }
       ]
     },
@@ -6292,6 +6589,14 @@
         {
           "line": 208,
           "text": "private void SharedEventWrite(IWriteMessage msg, NetEntityEvent.IData? extraData = null)"
+        }
+      ]
+    },
+    "SharedSource/Items/Components/Power/Powered.cs": {
+      "round_hooks": [
+        {
+          "line": 463,
+          "text": "if (GameMain.GameSession != null && GameMain.GameSession.RoundEnding)"
         }
       ]
     },
@@ -7755,6 +8060,16 @@
           "line": 446,
           "text": "GameMain.NetworkMember.CreateEntityEvent(item, new Item.ApplyStatusEffectEventData(ActionType.OnFire));"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 318,
+          "text": "Vector2 cameraPos = GameMain.GameScreen.Cam.Position;"
+        },
+        {
+          "line": 320,
+          "text": "GameMain.GameScreen.Cam.Shake = CameraShake * Math.Max((CameraShakeRange - cameraDist) / CameraShakeRange, 0.0f);"
+        }
       ]
     },
     "SharedSource/Map/FireSource.cs": {
@@ -8229,6 +8544,12 @@
           "line": 854,
           "text": "public void ServerWrite(IWriteMessage msg, Client c)"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 669,
+          "text": "GameMain.GameScreen.Cam.Shake = Math.Max(GameMain.GameScreen.Cam.Shake, cameraShake);"
+        }
       ]
     },
     "SharedSource/Map/Levels/LevelWall.cs": {
@@ -8569,6 +8890,12 @@
           "line": 631,
           "text": "GameMain.Server.EntityEventManager.UniqueEvents.RemoveRange(uniqueEventCount, GameMain.Server.EntityEventManager.UniqueEvents.Count - uniqueEventCount);"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 2924,
+          "text": "item.Update((float)Timing.Step, GameMain.GameScreen.Cam);"
+        }
       ]
     },
     "SharedSource/Map/Structure.cs": {
@@ -8787,6 +9114,12 @@
           "line": 2397,
           "text": "public void Dispose()"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 2323,
+          "text": "if (GameMain.GameScreen.Cam != null) { GameMain.GameScreen.Cam.TargetPos = Vector2.Zero; }"
+        }
       ]
     },
     "SharedSource/Map/SubmarineBody.cs": {
@@ -8802,6 +9135,24 @@
         {
           "line": 766,
           "text": "return false;"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 407,
+          "text": "GameMain.GameScreen.Cam.Shake = Math.Max(GameMain.GameScreen.Cam.Shake, Math.Min(force * 0.0001f, 5.0f));"
+        },
+        {
+          "line": 650,
+          "text": "GameMain.GameScreen.Cam.Shake = Math.Max(GameMain.GameScreen.Cam.Shake, MathHelper.Lerp(MinCameraShake, MaxCameraShake, pastCrushDepthRatio));"
+        },
+        {
+          "line": 1035,
+          "text": "GameMain.GameScreen.Cam.Shake = Math.Max(impact * 10.0f, GameMain.GameScreen.Cam.Shake);"
+        },
+        {
+          "line": 1041,
+          "text": "GameMain.GameScreen.Cam.AngularVelocity = MathHelper.Clamp(angularVelocity * 0.1f, -1.0f, 1.0f);"
         }
       ]
     },
@@ -9457,6 +9808,12 @@
           "line": 139,
           "text": "if (b is not Enum eb) { return false; }"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 1058,
+          "text": "public float RoundStartSyncDuration"
+        }
       ]
     },
     "SharedSource/Networking/Voip/VoipQueue.cs": {
@@ -9897,6 +10254,20 @@
           "line": 32,
           "text": "public delegate void PluginRoundEndedDelegate(GameSession gameSession);"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 27,
+          "text": "public delegate void PluginRoundStartedDelegate(GameSession gameSession);"
+        },
+        {
+          "line": 32,
+          "text": "public delegate void PluginRoundEndedDelegate(GameSession gameSession);"
+        },
+        {
+          "line": 105,
+          "text": "public delegate void PluginMultiplayerRoundStartedDelegate(GameSession gameSession);"
+        }
       ]
     },
     "SharedSource/Plugins/Services/IPluginService.cs": {
@@ -10066,6 +10437,12 @@
         {
           "line": 29,
           "text": "public void Dispose()"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 7,
+          "text": "internal sealed class ImplGameScreen : IGameScreen, ITransientService"
         }
       ]
     },
@@ -10292,6 +10669,16 @@
         {
           "line": 49,
           "text": "/// when the plugin is unloaded. However, it is still good practice to deregister them manually"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 28,
+          "text": "///         GameScreen.RegisterResolutionChangeEvent(eventIdentifier, OnResolutionChanged);"
+        },
+        {
+          "line": 37,
+          "text": "///         => GameScreen.DeregisterResolutionChangeEvent(eventIdentifier);"
         }
       ]
     },
@@ -10531,6 +10918,22 @@
           "line": 331,
           "text": "#if RUN_PHYSICS_IN_SEPARATE_THREAD"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 319,
+          "text": "GameAnalyticsManager.AddErrorEventOnce(\"GameScreen.Update:WorldLockedException\" + e.Message, GameAnalyticsManager.ErrorSeverity.Critical, errorMsg);"
+        }
+      ],
+      "character_update_all": [
+        {
+          "line": 206,
+          "text": "Character.UpdateAll((float)deltaTime, cam);"
+        },
+        {
+          "line": 209,
+          "text": "Character.UpdateAll((float)deltaTime, Camera.Instance);"
+        }
       ]
     },
     "SharedSource/Screens/NetLobbyScreen.cs": {
@@ -10538,6 +10941,12 @@
         {
           "line": 8,
           "text": "[NetworkSerialize]"
+        }
+      ],
+      "round_hooks": [
+        {
+          "line": 9,
+          "text": "public readonly record struct RoundStartWarningData(float RoundStartsAnywaysTimeInSeconds, string Team1Sub, ImmutableArray<uint> Team1IncompatiblePerks, string Team2Sub, ImmutableArray<uint> Team2IncompatiblePerks) : INetSerializableStruct;"
         }
       ]
     },

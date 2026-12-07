@@ -28,7 +28,18 @@
     "return_false": 52,
     "parallel": 66,
     "network": 9,
-    "lifecycle": 36
+    "lifecycle": 36,
+    "mapentity_tick_field": 2,
+    "mapentity_interval": 1,
+    "powered_interval": 1,
+    "gamescreen_update": 0,
+    "character_update_all": 4,
+    "character_update": 8,
+    "gameserver_update": 1,
+    "server_read_input": 0,
+    "round_hooks": 22,
+    "harmony_prefix": 26,
+    "harmony_transpiler": 26
   },
   "target_hits": {
     "3706355579/CSharp\\Client\\Core\\ItemOptimizerPlugin.Client.cs": {
@@ -111,6 +122,12 @@
           "line": 126,
           "text": "return false; // skip original"
         }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 45,
+          "text": "prefix: new HarmonyMethod(typeof(AnimLODPatch), nameof(Prefix)));"
+        }
       ]
     },
     "3706355579/CSharp\\Client\\Patches\\InteractionLabelPatch.cs": {
@@ -173,6 +190,16 @@
           "line": 292,
           "text": "return false;"
         }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 71,
+          "text": "prefix: new HarmonyMethod(typeof(LadderFixPatch), nameof(Prefix)),"
+        },
+        {
+          "line": 86,
+          "text": "/// Prefix: capture state before reconciliation."
+        }
       ]
     },
     "3706355579/CSharp\\Client\\UI\\StatsOverlay.cs": {
@@ -211,6 +238,12 @@
     },
     "3706355579/CSharp\\Client\\World\\NativeRuntimeBridge.Client.cs": {
       "lifecycle": [
+        {
+          "line": 9,
+          "text": "/// into the Zone system during OnRoundStart and for hot-loaded zones."
+        }
+      ],
+      "round_hooks": [
         {
           "line": 9,
           "text": "/// into the Zone system during OnRoundStart and for hot-loaded zones."
@@ -295,6 +328,16 @@
           "line": 48,
           "text": "var target = AccessTools.Method(typeof(GameServer), \"ClientWriteIngame\");"
         }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 39,
+          "text": "transpiler: new HarmonyMethod(AccessTools.Method(typeof(ServerOptimizer), nameof(Transpiler))));"
+        },
+        {
+          "line": 121,
+          "text": "LuaCsLogger.Log($\"[ItemOptimizer] ServerOptimizer transpiler: replaced {containsReplaced} Contains + {enqueueReplaced} Enqueue calls\");"
+        }
       ]
     },
     "3706355579/CSharp\\Server\\Diagnostics\\ServerPerfTracker.cs": {
@@ -376,6 +419,36 @@
         {
           "line": 151,
           "text": "? new HarmonyMethod(AccessTools.Method(typeof(ServerPerfTracker), postfixName))"
+        },
+        {
+          "line": 154,
+          "text": "harmony.Patch(original, prefix: prefix, postfix: postfix);"
+        }
+      ],
+      "character_update_all": [
+        {
+          "line": 46,
+          "text": "// Character.UpdateAll(float, Camera)"
+        },
+        {
+          "line": 47,
+          "text": "PatchPair(harmony, typeof(Character), \"UpdateAll\","
+        }
+      ],
+      "gameserver_update": [
+        {
+          "line": 72,
+          "text": "// GameServer.Update(float)"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 147,
+          "text": "HarmonyMethod prefix = prefixName != null"
+        },
+        {
+          "line": 148,
+          "text": "? new HarmonyMethod(AccessTools.Method(typeof(ServerPerfTracker), prefixName))"
         },
         {
           "line": 154,
@@ -647,6 +720,128 @@
           "line": 391,
           "text": "World.NativeRuntimeBridge.OnRoundEnd();"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 106,
+          "text": "// Round lifecycle — own Harmony patches instead of LuaCs IEventRoundStarted/Ended"
+        },
+        {
+          "line": 144,
+          "text": "// Signal graph: set mode early, but defer Compile() to OnRoundStart()"
+        },
+        {
+          "line": 155,
+          "text": "// LuaCs IEventRoundStarted/IEventRoundEnded dispatch is unreliable"
+        },
+        {
+          "line": 166,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(ItemOptimizerPlugin), nameof(OnRoundStartPostfix))));"
+        },
+        {
+          "line": 179,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(ItemOptimizerPlugin), nameof(OnRoundEndPrefix))));"
+        },
+        {
+          "line": 188,
+          "text": "private static void OnRoundStartPostfix()"
+        },
+        {
+          "line": 190,
+          "text": "DebugConsole.NewMessage($\"[ItemOptimizer] OnRoundStart (initialized={_roundInitialized})\", Color.Cyan);"
+        },
+        {
+          "line": 213,
+          "text": "World.NativeRuntimeBridge.OnRoundStart();"
+        },
+        {
+          "line": 216,
+          "text": "private static void OnRoundEndPrefix()"
+        },
+        {
+          "line": 218,
+          "text": "DebugConsole.NewMessage($\"[ItemOptimizer] OnRoundEnd (initialized={_roundInitialized})\", Color.Cyan);"
+        },
+        {
+          "line": 225,
+          "text": "World.NativeRuntimeBridge.OnRoundEnd();"
+        },
+        {
+          "line": 233,
+          "text": "World.NativeRuntimeBridge.OnRoundEnd();"
+        },
+        {
+          "line": 386,
+          "text": "World.NativeRuntimeBridge.OnRoundStart();"
+        },
+        {
+          "line": 391,
+          "text": "World.NativeRuntimeBridge.OnRoundEnd();"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 179,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(ItemOptimizerPlugin), nameof(OnRoundEndPrefix))));"
+        }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 26,
+          "text": "private static HarmonyMethod hasStatusTagTranspiler;"
+        },
+        {
+          "line": 27,
+          "text": "private static HarmonyMethod pumpUpdateTranspiler;"
+        },
+        {
+          "line": 29,
+          "text": "private static HarmonyMethod itemUpdateTranspiler;"
+        },
+        {
+          "line": 30,
+          "text": "private static HarmonyMethod componentDispatchTranspiler;"
+        },
+        {
+          "line": 259,
+          "text": "hasStatusTagTranspiler = new HarmonyMethod(AccessTools.Method(typeof(HasStatusTagCachePatch), nameof(HasStatusTagCachePatch.Transpiler)));"
+        },
+        {
+          "line": 262,
+          "text": "pumpUpdateTranspiler = new HarmonyMethod(AccessTools.Method(typeof(PumpPatch), nameof(PumpPatch.Transpiler)));"
+        },
+        {
+          "line": 267,
+          "text": "itemUpdateTranspiler = new HarmonyMethod(AccessTools.Method(typeof(ItemUpdateTranspiler), nameof(ItemUpdateTranspiler.Transpiler)));"
+        },
+        {
+          "line": 270,
+          "text": "componentDispatchTranspiler = new HarmonyMethod(AccessTools.Method(typeof(ComponentDispatchTranspiler), nameof(ComponentDispatchTranspiler.Transpiler)));"
+        },
+        {
+          "line": 278,
+          "text": "harmony.Patch(hasStatusTagOriginal, transpiler: hasStatusTagTranspiler);"
+        },
+        {
+          "line": 281,
+          "text": "harmony.Patch(pumpUpdateOriginal, transpiler: pumpUpdateTranspiler);"
+        },
+        {
+          "line": 282,
+          "text": "// Item.Update transpiler: wraps ApplyStatusEffects with hasStatusEffectsOfType[] check."
+        },
+        {
+          "line": 285,
+          "text": "harmony.Patch(itemUpdateOriginal, transpiler: itemUpdateTranspiler);"
+        },
+        {
+          "line": 286,
+          "text": "// Component dispatch transpiler: replaces component.Update/UpdateBroken callvirts"
+        },
+        {
+          "line": 290,
+          "text": "harmony.Patch(itemUpdateOriginal, transpiler: componentDispatchTranspiler);"
+        }
       ]
     },
     "3706355579/CSharp\\Shared\\Core\\OptimizerConfig.cs": {
@@ -720,6 +915,20 @@
         {
           "line": 1112,
           "text": "\"Unloaded\" => Color.DarkGray,"
+        }
+      ],
+      "round_hooks": [
+        {
+          "line": 944,
+          "text": "World.NativeRuntimeBridge.OnRoundEnd();"
+        },
+        {
+          "line": 945,
+          "text": "World.NativeRuntimeBridge.OnRoundStart();"
+        },
+        {
+          "line": 950,
+          "text": "World.NativeRuntimeBridge.OnRoundEnd();"
         }
       ]
     },
@@ -815,6 +1024,20 @@
           "line": 29,
           "text": "// Lock for thread-safe access when parallel dispatch is active during recording"
         }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 53,
+          "text": "private static HarmonyMethod _itemPrefixMethod;"
+        },
+        {
+          "line": 63,
+          "text": "_itemPrefixMethod = new HarmonyMethod(typeof(PerfProfiler), nameof(ItemUpdatePrefix));"
+        },
+        {
+          "line": 74,
+          "text": "_harmony.Patch(_itemUpdateMethod, prefix: _itemPrefixMethod, postfix: _itemPostfixMethod);"
+        }
       ]
     },
     "3706355579/CSharp\\Shared\\Diagnostics\\SpikeDetector.cs": {
@@ -899,6 +1122,20 @@
           "line": 115,
           "text": "// ── Harmony callbacks on Item.Update (only attached when Enabled) ──"
         }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 45,
+          "text": "private static HarmonyMethod _itemPrefix;"
+        },
+        {
+          "line": 56,
+          "text": "_itemPrefix = new HarmonyMethod(typeof(SpikeDetector), nameof(ItemPrefix));"
+        },
+        {
+          "line": 70,
+          "text": "_harmony.Patch(_itemUpdateMethod, prefix: _itemPrefix, postfix: _itemPostfix);"
+        }
       ]
     },
     "3706355579/CSharp\\Shared\\Patches\\Character\\CharacterStaggerPatch.cs": {
@@ -932,6 +1169,22 @@
         {
           "line": 78,
           "text": "return false;"
+        }
+      ],
+      "character_update": [
+        {
+          "line": 12,
+          "text": "/// runs the full AI update. The others skip AI but still run Character.Update"
+        },
+        {
+          "line": 54,
+          "text": "/// Character.Update (health/status/oxygen) and physics/animation are unaffected."
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 34,
+          "text": "prefix: new HarmonyMethod(typeof(CharacterStaggerPatch), nameof(Prefix)));"
         }
       ]
     },
@@ -973,6 +1226,30 @@
           "line": 8,
           "text": "/// Skips Character.Update for characters in Dormant/Unloaded zones."
         }
+      ],
+      "character_update": [
+        {
+          "line": 8,
+          "text": "/// Skips Character.Update for characters in Dormant/Unloaded zones."
+        },
+        {
+          "line": 18,
+          "text": "var method = AccessTools.Method(typeof(Character), \"Update\","
+        },
+        {
+          "line": 22,
+          "text": "LuaCsLogger.LogError(\"[CharZoneSkip] Could not find Character.Update(float, Camera)\");"
+        },
+        {
+          "line": 32,
+          "text": "var method = AccessTools.Method(typeof(Character), \"Update\","
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 26,
+          "text": "prefix: new HarmonyMethod(typeof(CharacterZoneSkipPatch), nameof(Prefix)));"
+        }
       ]
     },
     "3706355579/CSharp\\Shared\\Patches\\Item\\Component\\ButtonTerminalPatch.cs": {
@@ -998,6 +1275,12 @@
         {
           "line": 7,
           "text": "using HarmonyLib;"
+        }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 41,
+          "text": "/// Transpiler: replace callvirt Item::GetComponent&lt;Repairable&gt;()"
         }
       ]
     },
@@ -1155,6 +1438,24 @@
           "line": 21,
           "text": "/// IL-level interception point — zero per-component Harmony trampoline overhead."
         }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 53,
+          "text": "///   call ComponentDispatchTranspiler::DispatchUpdate(ItemComponent, float, Camera, Item)"
+        },
+        {
+          "line": 61,
+          "text": "LuaCsLogger.LogError(\"[ItemOptimizer] ComponentDispatchTranspiler: reflection failed, skipping\");"
+        },
+        {
+          "line": 98,
+          "text": "LuaCsLogger.Log($\"[ItemOptimizer] ComponentDispatchTranspiler: replaced {replacedUpdate} Update + {replacedBroken} UpdateBroken call(s)\");"
+        },
+        {
+          "line": 100,
+          "text": "LuaCsLogger.LogError(\"[ItemOptimizer] ComponentDispatchTranspiler: no component Update/UpdateBroken calls found in Item.Update IL\");"
+        }
       ]
     },
     "3706355579/CSharp\\Shared\\Patches\\MapEntity\\GapSafetyPatch.cs": {
@@ -1239,6 +1540,24 @@
           "line": 122,
           "text": "return false; // skip original on worker thread"
         }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 39,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(GapSafetyPatch),"
+        },
+        {
+          "line": 48,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(GapSafetyPatch),"
+        },
+        {
+          "line": 70,
+          "text": "//  Prefix: SimulateWaterFlowFromOutsideToConnectedHulls"
+        },
+        {
+          "line": 108,
+          "text": "//  Prefix: RefreshOutsideCollider"
+        }
       ]
     },
     "3706355579/CSharp\\Shared\\Patches\\MapEntity\\HasStatusTagCachePatch.cs": {
@@ -1261,6 +1580,26 @@
           "line": 58,
           "text": "/// all TryGetCached calls are pure dictionary reads (thread-safe, no locks needed)."
         }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 13,
+          "text": "/// - Prefix: ~0.3-1.0us overhead on EVERY PropertyConditional.Matches call (thousands/frame)"
+        }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 14,
+          "text": "/// - Transpiler: inserts a branch at the start of the IL; non-HasStatusTag calls pay only"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Patches\\MapEntity\\HullCharacterTracker.cs": {
+      "character_update_all": [
+        {
+          "line": 26,
+          "text": "/// after Character.UpdateAll has set CurrentHull on all characters."
+        }
       ]
     },
     "3706355579/CSharp\\Shared\\Patches\\MapEntity\\ItemUpdateTranspiler.cs": {
@@ -1282,6 +1621,24 @@
         {
           "line": 6,
           "text": "using HarmonyLib;"
+        }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 17,
+          "text": "///          with     call ItemUpdateTranspiler::FastApplyStatusEffects(...)"
+        },
+        {
+          "line": 45,
+          "text": "LuaCsLogger.LogError(\"[ItemOptimizer] ItemUpdateTranspiler: reflection failed, skipping\");"
+        },
+        {
+          "line": 69,
+          "text": "LuaCsLogger.Log($\"[ItemOptimizer] ItemUpdateTranspiler: replaced {replaced} ApplyStatusEffects call(s) in Item.Update\");"
+        },
+        {
+          "line": 71,
+          "text": "LuaCsLogger.LogError(\"[ItemOptimizer] ItemUpdateTranspiler: no ApplyStatusEffects calls found in Item.Update IL\");"
         }
       ]
     },
@@ -1451,6 +1808,40 @@
           "line": 132,
           "text": "Enabled = false;  // await OnLoadCompleted"
         }
+      ],
+      "mapentity_tick_field": [
+        {
+          "line": 92,
+          "text": "_tickField = typeof(MapEntity).GetField(\"mapEntityUpdateTick\","
+        },
+        {
+          "line": 119,
+          "text": "LuaCsLogger.Log(\"[ItemOptimizer] UpdateAllTakeover: FAILED to find mapEntityUpdateTick — fallback to vanilla.\");"
+        }
+      ],
+      "mapentity_interval": [
+        {
+          "line": 204,
+          "text": "int mapInterval = MapEntity.MapEntityUpdateInterval;"
+        }
+      ],
+      "powered_interval": [
+        {
+          "line": 208,
+          "text": "int powerInterval = MapEntity.PoweredUpdateInterval;"
+        }
+      ],
+      "character_update_all": [
+        {
+          "line": 293,
+          "text": "// Rebuild hull→character spatial index (Character.UpdateAll already ran)"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 128,
+          "text": "prefix: new HarmonyMethod(typeof(UpdateAllTakeover), nameof(UpdateAllPrefix))"
+        }
       ]
     },
     "3706355579/CSharp\\Shared\\Patches\\SubmarineZonePatch.cs": {
@@ -1500,6 +1891,12 @@
         {
           "line": 18,
           "text": "// Deferred queues — postfix/prefix enqueue, Tick drains on main thread"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 41,
+          "text": "prefix: new HarmonyMethod(typeof(SubmarineZonePatch), nameof(RemovePrefix)));"
         }
       ]
     },
@@ -1654,6 +2051,12 @@
         {
           "line": 141,
           "text": "return false;"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 45,
+          "text": "prefix: new HarmonyMethod(typeof(SignalGraphPatches), nameof(SendSignalIntoConnectionPrefix))"
         }
       ]
     },
@@ -1847,6 +2250,24 @@
           "line": 30,
           "text": "/// Value = (byte)ZoneTier (0=Active..4=Unloaded), default 0."
         },
+        {
+          "line": 40,
+          "text": "internal static void OnRoundStart()"
+        },
+        {
+          "line": 42,
+          "text": "// Clean up stale state from previous round (OnRoundEnd may not have been called)"
+        },
+        {
+          "line": 43,
+          "text": "if (IsEnabled) OnRoundEnd();"
+        },
+        {
+          "line": 158,
+          "text": "internal static void OnRoundEnd()"
+        }
+      ],
+      "round_hooks": [
         {
           "line": 40,
           "text": "internal static void OnRoundStart()"
@@ -2113,6 +2534,20 @@
           "line": 371,
           "text": "return false; // skip original"
         }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 79,
+          "text": "harmony.Patch(original, prefix: new HarmonyMethod(prefix));"
+        },
+        {
+          "line": 160,
+          "text": "harmony.Patch(original, prefix: new HarmonyMethod(prefix));"
+        },
+        {
+          "line": 268,
+          "text": "harmony.Patch(original, prefix: new HarmonyMethod(prefix));"
+        }
       ]
     },
     "3706355579/CSharp_Archived\\StatusHUDPatch.cs": {
@@ -2260,6 +2695,16 @@
         {
           "line": 13,
           "text": "- **Zone Dispatch** — dynamic loading for wrecks, ruins, outposts etc. Distant zones are frozen with tier-based LOD (Active > Nearby > Passive > Dormant > Unloaded)"
+        }
+      ],
+      "character_update": [
+        {
+          "line": 116,
+          "text": "| `Character.Update` | Prefix | Character zone skip |"
+        },
+        {
+          "line": 249,
+          "text": "| `Character.Update` | Prefix | 角色区域跳过 |"
         }
       ]
     }

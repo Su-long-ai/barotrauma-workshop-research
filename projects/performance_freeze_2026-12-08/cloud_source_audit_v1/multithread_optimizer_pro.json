@@ -1,0 +1,161 @@
+{
+  "label": "multithread_optimizer_pro",
+  "roots": [
+    "D:\\a\\_temp\\workshop\\steamapps\\workshop\\content\\602960\\3643634344",
+    "D:\\a\\_temp\\decompiled\\multithread_optimizer_pro"
+  ],
+  "file_count": 7,
+  "dll_count": 0,
+  "contentpackages": [
+    {
+      "path": "3643634344/filelist.xml",
+      "name": "🚀 Multithread Optimizer",
+      "modversion": "1.0.5",
+      "gameversion": "1.11.5.0",
+      "steamworkshopid": "3643626495",
+      "corepackage": "False"
+    }
+  ],
+  "metadata_files": [],
+  "summary": {
+    "mapentity_updateall": 0,
+    "item_update": 3,
+    "start_round": 0,
+    "end_round": 0,
+    "client_write_ingame": 0,
+    "server_peer_update": 0,
+    "harmony": 0,
+    "return_false": 0,
+    "parallel": 12,
+    "network": 0,
+    "lifecycle": 0,
+    "mapentity_tick_field": 0,
+    "mapentity_interval": 0,
+    "powered_interval": 0,
+    "gamescreen_update": 0,
+    "character_update_all": 0,
+    "character_update": 0,
+    "gameserver_update": 0,
+    "server_read_input": 0,
+    "round_hooks": 0,
+    "harmony_prefix": 0,
+    "harmony_transpiler": 0
+  },
+  "target_hits": {
+    "3643634344/filelist.xml": {
+      "parallel": [
+        {
+          "line": 2,
+          "text": "<contentpackage name=\"🚀 Multithread Optimizer\" modversion=\"1.0.5\" corepackage=\"False\" steamworkshopid=\"3643626495\" gameversion=\"1.11.5.0\" expectedhash=\"D2144F298C9FFFFC3B0C49A47E680B54\" />"
+        }
+      ]
+    },
+    "3643634344/FPSOptimizer.lua": {
+      "item_update": [
+        {
+          "line": 309,
+          "text": "item.UpdateInterval = 2.0 -- Реже обновления"
+        }
+      ],
+      "parallel": [
+        {
+          "line": 1,
+          "text": "-- Barotrauma Multithread Optimizer Lite"
+        },
+        {
+          "line": 21,
+          "text": "print(\"Multithread Optimizer Lite v1.0\")"
+        },
+        {
+          "line": 29,
+          "text": "print(\"[Multithread] Мод отключен в конфигурации\")"
+        },
+        {
+          "line": 35,
+          "text": "print(string.format(\"[Multithread] Обнаружено ядер CPU: %d\", cpuCores))"
+        },
+        {
+          "line": 44,
+          "text": "print(\"[Multithread] Многопоточный оптимизатор активирован\")"
+        },
+        {
+          "line": 112,
+          "text": "print(string.format(\"[Multithread] Настроено потоков: Физика=%d, ИИ=%d, Предметы=%d\","
+        },
+        {
+          "line": 140,
+          "text": "print(\"[Multithread] Хуки установлены\")"
+        },
+        {
+          "line": 167,
+          "text": "print(string.format(\"[Multithread] Долгий кадр: %.1fms\", frameTime))"
+        },
+        {
+          "line": 425,
+          "text": "print(\"[Multithread] Мод активирован. Используйте команды:\")"
+        }
+      ]
+    },
+    "3643634344/MultithreadCore.lua": {
+      "item_update": [
+        {
+          "line": 103,
+          "text": "if item.Update then"
+        },
+        {
+          "line": 104,
+          "text": "item.Update(deltaTime)"
+        }
+      ]
+    },
+    "3643634344/workshop_description.txt.txt": {
+      "parallel": [
+        {
+          "line": 1,
+          "text": "🚀 MULTITHREAD OPTIMIZER PRO для Barotrauma"
+        },
+        {
+          "line": 23,
+          "text": "4. Активируйте \"Multithread Optimizer PRO\""
+        }
+      ]
+    }
+  },
+  "inventory": [
+    {
+      "path": "3643634344/Config.xml",
+      "size": 1470,
+      "sha256": "2d6932de2c68affd839f9ecddfc571a1ee239f342d66a80e8eb8c821954f5d5b"
+    },
+    {
+      "path": "3643634344/filelist.xml",
+      "size": 234,
+      "sha256": "aa61b51c85667a961227c1c3ca2c07f07402b9ff93bcb8ce799554c0e3541242"
+    },
+    {
+      "path": "3643634344/FPSOptimizer.lua",
+      "size": 16562,
+      "sha256": "7ac87b5ff435de43d3b1bad0c44de300e36cd86c962eee88b152fbfa9016db3d"
+    },
+    {
+      "path": "3643634344/MultithreadCore.lua",
+      "size": 5151,
+      "sha256": "7dd1993e7e83adbc69772f63a1704f565aacccaf4f2c587b300970307a0d17e5"
+    },
+    {
+      "path": "3643634344/preview.PNG",
+      "size": 546239,
+      "sha256": "d441e7c895724f18b662c5afd5f15c51a4ecf4eb47de273169879204ece1d813"
+    },
+    {
+      "path": "3643634344/README.txt",
+      "size": 2141,
+      "sha256": "4d840ea0f6ed829564a28cf70d61c82673dbec56f03962d542a951fbbb35de07"
+    },
+    {
+      "path": "3643634344/workshop_description.txt.txt",
+      "size": 2125,
+      "sha256": "8e97c78a7e93e2c25ca8a358e14f84a198048bea6653b44ac8d6f3563704ffb8"
+    }
+  ]
+}

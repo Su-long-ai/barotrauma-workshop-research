@@ -28,7 +28,18 @@
     "return_false": 44,
     "parallel": 0,
     "network": 173,
-    "lifecycle": 12
+    "lifecycle": 12,
+    "mapentity_tick_field": 0,
+    "mapentity_interval": 0,
+    "powered_interval": 0,
+    "gamescreen_update": 2,
+    "character_update_all": 2,
+    "character_update": 1,
+    "gameserver_update": 0,
+    "server_read_input": 1,
+    "round_hooks": 8,
+    "harmony_prefix": 2,
+    "harmony_transpiler": 0
   },
   "target_hits": {
     "3818688419/Linux\\Client\\NoMoreRubberbandingClient.deps.json": {
@@ -743,6 +754,42 @@
           "line": 800,
           "text": "public void Dispose()"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 164,
+          "text": "Patch(typeof(GameScreen), \"Update\", \"BeforeWorldUpdate\", \"AfterWorldUpdate\");"
+        }
+      ],
+      "character_update_all": [
+        {
+          "line": 166,
+          "text": "Patch(typeof(Character), \"UpdateAll\", null, \"AfterCharacters\");"
+        }
+      ],
+      "round_hooks": [
+        {
+          "line": 753,
+          "text": "Hooks.RegisterHook<PluginRoundStartedDelegate>((PluginRoundStartedDelegate)OnRoundStart);"
+        },
+        {
+          "line": 754,
+          "text": "Hooks.RegisterHook<PluginRoundEndedDelegate>((PluginRoundEndedDelegate)OnRoundEnd);"
+        },
+        {
+          "line": 768,
+          "text": "private void OnRoundStart(GameSession gameSession)"
+        },
+        {
+          "line": 773,
+          "text": "private void OnRoundEnd(GameSession gameSession)"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 824,
+          "text": "_harmony.Patch((MethodBase)methodInfo, (prefix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), prefix, (Type[])null), (postfix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), postfix, (Type[])null), (HarmonyMethod)null, (finalizer == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), finalizer, (Type[])null), (HarmonyMethod)null);"
+        }
       ]
     },
     "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\PoseMessage.cs": {
@@ -1328,6 +1375,54 @@
         {
           "line": 988,
           "text": "public void Dispose()"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 179,
+          "text": "Patch(typeof(GameScreen), \"Update\", \"BeforeWorldUpdate\", \"AfterWorldUpdate\");"
+        }
+      ],
+      "character_update_all": [
+        {
+          "line": 181,
+          "text": "Patch(typeof(Character), \"UpdateAll\", null, \"AfterCharacters\");"
+        }
+      ],
+      "character_update": [
+        {
+          "line": 180,
+          "text": "Patch(typeof(Character), \"Update\", \"BeforeCharacterUpdate\");"
+        }
+      ],
+      "server_read_input": [
+        {
+          "line": 183,
+          "text": "Patch(typeof(Character), \"ServerReadInput\", null, \"AfterNativeInput\");"
+        }
+      ],
+      "round_hooks": [
+        {
+          "line": 931,
+          "text": "Hooks.RegisterHook<PluginRoundStartedDelegate>((PluginRoundStartedDelegate)OnRoundStart);"
+        },
+        {
+          "line": 932,
+          "text": "Hooks.RegisterHook<PluginRoundEndedDelegate>((PluginRoundEndedDelegate)OnRoundEnd);"
+        },
+        {
+          "line": 946,
+          "text": "private void OnRoundStart(GameSession gameSession)"
+        },
+        {
+          "line": 951,
+          "text": "private void OnRoundEnd(GameSession gameSession)"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 1012,
+          "text": "_harmony.Patch((MethodBase)methodInfo, (prefix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), prefix, (Type[])null), (postfix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), postfix, (Type[])null), (HarmonyMethod)null, (finalizer == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), finalizer, (Type[])null), (HarmonyMethod)null);"
         }
       ]
     },

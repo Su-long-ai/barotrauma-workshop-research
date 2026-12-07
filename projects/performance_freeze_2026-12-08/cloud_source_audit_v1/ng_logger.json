@@ -1,0 +1,1315 @@
+{
+  "label": "ng_logger",
+  "roots": [
+    "D:\\a\\_temp\\workshop\\steamapps\\workshop\\content\\602960\\3742831029",
+    "D:\\a\\_temp\\decompiled\\ng_logger"
+  ],
+  "file_count": 25,
+  "dll_count": 0,
+  "contentpackages": [
+    {
+      "path": "3742831029/filelist.xml",
+      "name": "NG Logger And Optimizations",
+      "modversion": "1.3.5",
+      "gameversion": "1.15.34.1",
+      "steamworkshopid": "3742831029",
+      "corepackage": "False"
+    }
+  ],
+  "metadata_files": [],
+  "summary": {
+    "mapentity_updateall": 0,
+    "item_update": 49,
+    "start_round": 6,
+    "end_round": 0,
+    "client_write_ingame": 0,
+    "server_peer_update": 0,
+    "harmony": 74,
+    "return_false": 42,
+    "parallel": 12,
+    "network": 10,
+    "lifecycle": 19,
+    "mapentity_tick_field": 0,
+    "mapentity_interval": 0,
+    "powered_interval": 0,
+    "gamescreen_update": 8,
+    "character_update_all": 0,
+    "character_update": 0,
+    "gameserver_update": 0,
+    "server_read_input": 0,
+    "round_hooks": 10,
+    "harmony_prefix": 17,
+    "harmony_transpiler": 0
+  },
+  "target_hits": {
+    "3742831029/CSharp\\Client\\ClientOptNet.cs": {
+      "item_update": [
+        {
+          "line": 306,
+          "text": "(Loc.Ru ? $\"ТОП предметов по серверному Item.Update ({grandMs:F0}мс / {grandCalls:N0} вызовов):\""
+        },
+        {
+          "line": 307,
+          "text": ": $\"TOP items by server Item.Update ({grandMs:F0}ms / {grandCalls:N0} calls):\", Color.White),"
+        },
+        {
+          "line": 310,
+          "text": "lines.Add((Loc.T(\"По модам (суммарно серверный Item.Update):\", \"By MOD (total server Item.Update):\"), Color.White));"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 50,
+          "text": "public static bool InMP { get { try { return GameMain.Client != null; } catch { return false; } } }"
+        },
+        {
+          "line": 64,
+          "text": "if (i == 0) { try { return ClientPerf.AutoLog; } catch { return false; } }"
+        },
+        {
+          "line": 75,
+          "text": "if (c == null) { return false; }"
+        },
+        {
+          "line": 79,
+          "text": "catch { return false; }"
+        }
+      ]
+    },
+    "3742831029/CSharp\\Client\\ClientPerfLogger.cs": {
+      "item_update": [
+        {
+          "line": 410,
+          "text": "Log(Loc.T(\"clientperf items    — топ ПРЕДМЕТОВ/МОДОВ по времени Item.Update (сначала: clientperf items on)\","
+        },
+        {
+          "line": 411,
+          "text": "\"clientperf items    — top ITEMS/MODS by Item.Update time (first: clientperf items on)\"), Color.White);"
+        },
+        {
+          "line": 460,
+          "text": "//  Per-item profiling: which items/mods eat time in Item.Update."
+        },
+        {
+          "line": 461,
+          "text": "//  Enabled via `clientperf items on` (then a Harmony patch is placed on Item.Update)."
+        },
+        {
+          "line": 463,
+          "text": "//  RUS: Пер-предметный замер: кто из предметов/модов ест время в Item.Update."
+        },
+        {
+          "line": 464,
+          "text": "//  RUS: Включается командой `clientperf items on` (тогда ставится Harmony-патч на Item.Update)."
+        },
+        {
+          "line": 484,
+          "text": "// 1) Item.Update — total time of the item (for the top list and for \"total\" in the breakdown)."
+        },
+        {
+          "line": 485,
+          "text": "// RUS: 1) Item.Update — суммарное время предмета (для топа и для \"всего\" в разбивке)."
+        },
+        {
+          "line": 487,
+          "text": "if (m == null) { ClientPerf.Log(Loc.T(\"Item.Update не найден — замер недоступен.\", \"Item.Update not found — profiling unavailable.\"), Color.Orange); return; }"
+        },
+        {
+          "line": 503,
+          "text": "// 3) ItemComponent.UpdateSounds — client-side sound update (called in the Item.Update loop; the [Sounds] part)."
+        },
+        {
+          "line": 504,
+          "text": "// RUS: 3) ItemComponent.UpdateSounds — клиентское обновление звуков (вызов в цикле Item.Update; часть [Sounds])."
+        },
+        {
+          "line": 582,
+          "text": "? $\"===== ТОП предметов по суммарному Item.Update (замерено {grandMs:F0} мс / {grandCalls:N0} вызовов; замер {(Enabled ? \"ВКЛ\" : \"ВЫКЛ\")}) =====\""
+        },
+        {
+          "line": 583,
+          "text": ": $\"===== TOP items by total Item.Update (measured {grandMs:F0} ms / {grandCalls:N0} calls; profiling {(Enabled ? \"ON\" : \"OFF\")}) =====\", Color.Cyan));"
+        },
+        {
+          "line": 598,
+          "text": "lines.Add((Loc.T(\"--- По МОДАМ (суммарно Item.Update) ---\", \"--- By MOD (total Item.Update) ---\"), Color.White));"
+        },
+        {
+          "line": 792,
+          "text": "// Lighting/Particles/…), so the report can explain FPS drops that are NOT caused by Item.Update."
+        },
+        {
+          "line": 796,
+          "text": "// RUS: Lighting/Particles/…), чтобы отчёт объяснял просадки FPS, которых НЕТ в Item.Update."
+        },
+        {
+          "line": 822,
+          "text": "ClientPerf.Log(Loc.T(\"Бенчмарк начат: замер Item.Update.\", \"Benchmark started: Item.Update profiling.\"), Color.Cyan);"
+        },
+        {
+          "line": 895,
+          "text": "// --- frame subsystems (engine PerformanceCounter): explains drops NOT caused by Item.Update ---"
+        },
+        {
+          "line": 896,
+          "text": "// RUS: --- подсистемы кадра (движковый PerformanceCounter): объясняет просадки НЕ от Item.Update ---"
+        },
+        {
+          "line": 898,
+          "text": "lines.Add((Loc.T(\"===== Подсистемы кадра (средн. мс/кадр; рендер/физика/частицы и пр., не только Item.Update) =====\","
+        },
+        {
+          "line": 899,
+          "text": "\"===== Frame subsystems (avg ms/frame; render/physics/particles etc., not just Item.Update) =====\"), Color.Cyan));"
+        }
+      ],
+      "harmony": [
+        {
+          "line": 8,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 32,
+          "text": "private static Harmony _harmony;"
+        },
+        {
+          "line": 41,
+          "text": "if (_harmony == null)"
+        },
+        {
+          "line": 43,
+          "text": "_harmony = new Harmony(\"com.ng.clientperflogger\");"
+        },
+        {
+          "line": 49,
+          "text": "_harmony.Patch(update, postfix: new HarmonyMethod(typeof(ClientPerfPatch).GetMethod("
+        },
+        {
+          "line": 64,
+          "text": "_harmony.Patch(guiUpdate, prefix: new HarmonyMethod(typeof(GuiUpdatePatch).GetMethod("
+        },
+        {
+          "line": 83,
+          "text": "try { _harmony?.UnpatchSelf(); } catch { }"
+        },
+        {
+          "line": 84,
+          "text": "_harmony = null;"
+        },
+        {
+          "line": 132,
+          "text": "//  Per-frame tick (called from the Harmony postfix of GameMain.Update)."
+        },
+        {
+          "line": 133,
+          "text": "//  RUS: Покадровый тик (зовётся из Harmony-постфикса GameMain.Update)."
+        },
+        {
+          "line": 461,
+          "text": "//  Enabled via `clientperf items on` (then a Harmony patch is placed on Item.Update)."
+        },
+        {
+          "line": 464,
+          "text": "//  RUS: Включается командой `clientperf items on` (тогда ставится Harmony-патч на Item.Update)."
+        },
+        {
+          "line": 469,
+          "text": "private static Harmony _h;"
+        },
+        {
+          "line": 481,
+          "text": "Harmony h = new Harmony(\"com.ng.clientperflogger.items\");"
+        },
+        {
+          "line": 489,
+          "text": "prefix:  new HarmonyMethod(typeof(ItemUpdatePatch).GetMethod(nameof(ItemUpdatePatch.Prefix),  sp)),"
+        },
+        {
+          "line": 490,
+          "text": "postfix: new HarmonyMethod(typeof(ItemUpdatePatch).GetMethod(nameof(ItemUpdatePatch.Postfix), sp)));"
+        },
+        {
+          "line": 499,
+          "text": "prefix:  new HarmonyMethod(typeof(StatusFxPatch).GetMethod(nameof(StatusFxPatch.Prefix),  sp)),"
+        },
+        {
+          "line": 500,
+          "text": "postfix: new HarmonyMethod(typeof(StatusFxPatch).GetMethod(nameof(StatusFxPatch.Postfix), sp)));"
+        },
+        {
+          "line": 509,
+          "text": "prefix:  new HarmonyMethod(typeof(SoundsPatch).GetMethod(nameof(SoundsPatch.Prefix),  sp)),"
+        },
+        {
+          "line": 510,
+          "text": "postfix: new HarmonyMethod(typeof(SoundsPatch).GetMethod(nameof(SoundsPatch.Postfix), sp)));"
+        },
+        {
+          "line": 515,
+          "text": "HarmonyMethod cpre  = new HarmonyMethod(typeof(CompUpdatePatch).GetMethod(nameof(CompUpdatePatch.Prefix),  sp));"
+        },
+        {
+          "line": 516,
+          "text": "HarmonyMethod cpost = new HarmonyMethod(typeof(CompUpdatePatch).GetMethod(nameof(CompUpdatePatch.Postfix), sp));"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 79,
+          "text": "public void OnLoadCompleted() { }"
+        },
+        {
+          "line": 81,
+          "text": "public void Dispose()"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 64,
+          "text": "_harmony.Patch(guiUpdate, prefix: new HarmonyMethod(typeof(GuiUpdatePatch).GetMethod("
+        },
+        {
+          "line": 454,
+          "text": "// GUI.Update prefix: insert the menu window into the GUI list right before input handling + drawing."
+        },
+        {
+          "line": 489,
+          "text": "prefix:  new HarmonyMethod(typeof(ItemUpdatePatch).GetMethod(nameof(ItemUpdatePatch.Prefix),  sp)),"
+        },
+        {
+          "line": 499,
+          "text": "prefix:  new HarmonyMethod(typeof(StatusFxPatch).GetMethod(nameof(StatusFxPatch.Prefix),  sp)),"
+        },
+        {
+          "line": 509,
+          "text": "prefix:  new HarmonyMethod(typeof(SoundsPatch).GetMethod(nameof(SoundsPatch.Prefix),  sp)),"
+        },
+        {
+          "line": 515,
+          "text": "HarmonyMethod cpre  = new HarmonyMethod(typeof(CompUpdatePatch).GetMethod(nameof(CompUpdatePatch.Prefix),  sp));"
+        },
+        {
+          "line": 528,
+          "text": "try { h.Patch(upd, prefix: cpre, postfix: cpost); patched++; } catch { }"
+        }
+      ]
+    },
+    "3742831029/CSharp\\Client\\ClientPerfMenu.cs": {
+      "return_false": [
+        {
+          "line": 533,
+          "text": "return false;"
+        }
+      ]
+    },
+    "3742831029/CSharp\\Client\\OptConfig.cs": {
+      "harmony": [
+        {
+          "line": 5,
+          "text": "using HarmonyLib;"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 112,
+          "text": "if (s == \"false\" || s == \"0\" || s == \"off\") { return false; }"
+        },
+        {
+          "line": 276,
+          "text": "catch { return false; }"
+        },
+        {
+          "line": 292,
+          "text": "if (string.IsNullOrEmpty(json)) { return false; }"
+        },
+        {
+          "line": 305,
+          "text": "if (i < 0) { return false; }"
+        },
+        {
+          "line": 307,
+          "text": "if (i < 0) { return false; }"
+        },
+        {
+          "line": 314,
+          "text": "catch { return false; }"
+        }
+      ]
+    },
+    "3742831029/CSharp\\Server\\NetEventLogger.cs": {
+      "harmony": [
+        {
+          "line": 7,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 20,
+          "text": "private static Harmony _harmony;"
+        },
+        {
+          "line": 54,
+          "text": "if (_harmony != null)"
+        },
+        {
+          "line": 60,
+          "text": "_harmony = new Harmony(\"com.debug.neteventlogger\");"
+        },
+        {
+          "line": 79,
+          "text": "HarmonyMethod prefix  = prefixName  != null ? new HarmonyMethod(typeof(Patches).GetMethod(prefixName,  BindingFlags.Static | BindingFlags.Public)) : null;"
+        },
+        {
+          "line": 80,
+          "text": "HarmonyMethod postfix = postfixName != null ? new HarmonyMethod(typeof(Patches).GetMethod(postfixName, BindingFlags.Static | BindingFlags.Public)) : null;"
+        },
+        {
+          "line": 82,
+          "text": "_harmony.Patch(original, prefix: prefix, postfix: postfix);"
+        },
+        {
+          "line": 95,
+          "text": "try { _harmony?.UnpatchSelf(); } catch { }"
+        },
+        {
+          "line": 96,
+          "text": "_harmony = null;"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 222,
+          "text": "if (server == null || server.ServerSettings == null) { return false; }"
+        },
+        {
+          "line": 225,
+          "text": "if (gs == null) { return false; }   // no active round   // RUS: раунд не идёт"
+        },
+        {
+          "line": 229,
+          "text": "catch { return false; }"
+        }
+      ],
+      "network": [
+        {
+          "line": 24,
+          "text": "typeof(ServerEntityEventManager).GetField(\"events\","
+        },
+        {
+          "line": 28,
+          "text": "typeof(ServerEntityEventManager).GetField(\"uniqueEvents\","
+        },
+        {
+          "line": 32,
+          "text": "typeof(ServerEntityEventManager).GetField(\"ID\","
+        },
+        {
+          "line": 36,
+          "text": "typeof(ServerEntityEventManager).GetField(\"lastSentToAll\","
+        },
+        {
+          "line": 74,
+          "text": "var original = typeof(ServerEntityEventManager)"
+        },
+        {
+          "line": 101,
+          "text": "internal static List<ServerEntityEvent> GetEvents(object instance)"
+        },
+        {
+          "line": 102,
+          "text": "=> FieldEvents?.GetValue(instance) as List<ServerEntityEvent>;"
+        },
+        {
+          "line": 167,
+          "text": "_piLastRecv = typeof(Client).GetProperty(\"LastRecvEntityEventID\");"
+        },
+        {
+          "line": 168,
+          "text": "if (_piLastRecv == null) { _fiLastRecv = typeof(Client).GetField(\"LastRecvEntityEventID\"); }"
+        },
+        {
+          "line": 206,
+          "text": "// (ServerEntityEventManager.CreateEvent gates events.RemoveAll on RoundDuration > RoundStartSyncDuration),"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 91,
+          "text": "public void OnLoadCompleted() { Log(Loc.T(\"OnLoadCompleted() — готов.\", \"OnLoadCompleted() — ready.\"), Color.LightGreen); }"
+        },
+        {
+          "line": 93,
+          "text": "public void Dispose()"
+        },
+        {
+          "line": 98,
+          "text": "Log(Loc.T(\"Выгружен.\", \"Unloaded.\"), Color.Gray);"
+        }
+      ],
+      "round_hooks": [
+        {
+          "line": 205,
+          "text": "// While RoundDuration <= RoundStartSyncDuration the engine SKIPS pruning acked events from the queue"
+        },
+        {
+          "line": 206,
+          "text": "// (ServerEntityEventManager.CreateEvent gates events.RemoveAll on RoundDuration > RoundStartSyncDuration),"
+        },
+        {
+          "line": 211,
+          "text": "// RUS: Пока RoundDuration <= RoundStartSyncDuration движок НЕ удаляет подтверждённые события из очереди"
+        },
+        {
+          "line": 212,
+          "text": "// RUS: (events.RemoveAll в CreateEvent включается только при RoundDuration > RoundStartSyncDuration),"
+        },
+        {
+          "line": 223,
+          "text": "syncDuration = server.ServerSettings.RoundStartSyncDuration;"
+        },
+        {
+          "line": 338,
+          "text": "? $\"ВЕРОЯТНО: большая очередь ({count}, span {span}) — это старт раунда: удалятор пройденных событий ещё НЕ запущен (включается, когда время раунда > RoundStartSyncDuration={syncDuration:F0}с; осталось ~{syncRemaining:F0}с). Это ожидаемо — после окна очередь резко очистится.\""
+        },
+        {
+          "line": 339,
+          "text": ": $\"LIKELY: large queue ({count}, span {span}) — it's round start: the passed-event remover hasn't started yet (it activates once round time > RoundStartSyncDuration={syncDuration:F0}s; ~{syncRemaining:F0}s left). Expected — the queue will drop sharply after the window.\","
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 79,
+          "text": "HarmonyMethod prefix  = prefixName  != null ? new HarmonyMethod(typeof(Patches).GetMethod(prefixName,  BindingFlags.Static | BindingFlags.Public)) : null;"
+        },
+        {
+          "line": 82,
+          "text": "_harmony.Patch(original, prefix: prefix, postfix: postfix);"
+        }
+      ]
+    },
+    "3742831029/CSharp\\Server\\ServerBenchmark.cs": {
+      "return_false": [
+        {
+          "line": 45,
+          "text": "if (_running) { return false; }"
+        },
+        {
+          "line": 58,
+          "text": "catch { _running = false; return false; }"
+        }
+      ],
+      "parallel": [
+        {
+          "line": 38,
+          "text": "// net handlers run single-threaded on the main thread, so this guard fully serialises concurrent"
+        },
+        {
+          "line": 82,
+          "text": "// Per server sim tick (called from ServerPerfMonitor.Postfix with the tick's Stopwatch ticks)."
+        },
+        {
+          "line": 83,
+          "text": "// RUS: На каждый серверный тик симуляции (зовётся из ServerPerfMonitor.Postfix со Stopwatch-тиками тика)."
+        },
+        {
+          "line": 183,
+          "text": "if (!ServerPerfMonitor.IsPrivileged(c)) { continue; }"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 14,
+          "text": "//  measures every server sim tick (via ServerPerfMonitor's GameScreen.Update hook) for 60s, then"
+        },
+        {
+          "line": 19,
+          "text": "//  RUS: меряет каждый серверный тик симуляции (через хук ServerPerfMonitor на GameScreen.Update) 60с,"
+        }
+      ]
+    },
+    "3742831029/CSharp\\Server\\ServerItemProfiler.cs": {
+      "item_update": [
+        {
+          "line": 13,
+          "text": "//  Opt-in (patches Item.Update only while enabled -> zero overhead when off). Aggregates total"
+        },
+        {
+          "line": 14,
+          "text": "//  Item.Update time per prefab (+ owning content package) so the server benchmark can report the"
+        },
+        {
+          "line": 15,
+          "text": "//  top items/mods eating the server's single-threaded item phase. Item.Update is a SHARED method,"
+        },
+        {
+          "line": 18,
+          "text": "//  RUS: Opt-in (патчит Item.Update только пока включён -> ноль накладных в выключенном состоянии)."
+        },
+        {
+          "line": 19,
+          "text": "//  RUS: Агрегирует суммарное время Item.Update по префабу (+ контент-пакет), чтобы серверный бенчмарк"
+        },
+        {
+          "line": 20,
+          "text": "//  RUS: показал топ предметов/модов, жрущих однопоточную предметную фазу сервера. Item.Update — общий"
+        }
+      ],
+      "harmony": [
+        {
+          "line": 7,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 25,
+          "text": "private static Harmony _h;"
+        },
+        {
+          "line": 36,
+          "text": "Harmony h = new Harmony(\"ng.serveritemprofiler\");"
+        },
+        {
+          "line": 41,
+          "text": "prefix:  new HarmonyMethod(typeof(ServerItemPatch).GetMethod(nameof(ServerItemPatch.Prefix),  sp)),"
+        },
+        {
+          "line": 42,
+          "text": "postfix: new HarmonyMethod(typeof(ServerItemPatch).GetMethod(nameof(ServerItemPatch.Postfix), sp)));"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 41,
+          "text": "prefix:  new HarmonyMethod(typeof(ServerItemPatch).GetMethod(nameof(ServerItemPatch.Prefix),  sp)),"
+        }
+      ]
+    },
+    "3742831029/CSharp\\Server\\ServerOptControl.cs": {
+      "start_round": [
+        {
+          "line": 45,
+          "text": "// round-start ForceReapplyToWorld. Patch every GameSession.StartRound overload (idempotent)."
+        },
+        {
+          "line": 49,
+          "text": "// RUS: все перегрузки GameSession.StartRound (идемпотентно)."
+        },
+        {
+          "line": 85,
+          "text": "// Postfix on GameSession.StartRound (all overloads): once the round's submarine + items are loaded,"
+        },
+        {
+          "line": 87,
+          "text": "// RUS: Постфикс на GameSession.StartRound (все перегрузки): когда сабмарина + предметы раунда загружены —"
+        },
+        {
+          "line": 362,
+          "text": "// and the round itself is handled by the GameSession.StartRound postfix above."
+        },
+        {
+          "line": 364,
+          "text": "// RUS: а сам раунд обрабатывается постфиксом GameSession.StartRound выше."
+        }
+      ],
+      "harmony": [
+        {
+          "line": 6,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 27,
+          "text": "private static Harmony _h;"
+        },
+        {
+          "line": 54,
+          "text": "_h = new Harmony(\"ng.serveroptcontrol\");"
+        },
+        {
+          "line": 55,
+          "text": "var post = new HarmonyMethod(typeof(ServerRoundStartPatch).GetMethod("
+        }
+      ],
+      "return_false": [
+        {
+          "line": 174,
+          "text": "if (c == null) { return false; }"
+        },
+        {
+          "line": 178,
+          "text": "catch { return false; }"
+        },
+        {
+          "line": 233,
+          "text": "case 1: try { return NetEventLoggerPlugin.LogEnabled; } catch { return false; }"
+        },
+        {
+          "line": 234,
+          "text": "case 2: try { return ServerPerfMonitor.AutoPush;     } catch { return false; }"
+        },
+        {
+          "line": 235,
+          "text": "default: return false;"
+        }
+      ],
+      "parallel": [
+        {
+          "line": 120,
+          "text": "if (HasControlPermission(client)) { ServerPerfMonitor.SendSnapshotTo(client?.Connection); }"
+        },
+        {
+          "line": 234,
+          "text": "case 2: try { return ServerPerfMonitor.AutoPush;     } catch { return false; }"
+        },
+        {
+          "line": 243,
+          "text": "case 2: try { ServerPerfMonitor.AutoPush     = on; } catch { } break;"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 75,
+          "text": "public void OnLoadCompleted() { }"
+        },
+        {
+          "line": 77,
+          "text": "public void Dispose()"
+        }
+      ],
+      "round_hooks": [
+        {
+          "line": 55,
+          "text": "var post = new HarmonyMethod(typeof(ServerRoundStartPatch).GetMethod("
+        },
+        {
+          "line": 56,
+          "text": "nameof(ServerRoundStartPatch.Postfix), BindingFlags.Static | BindingFlags.Public));"
+        },
+        {
+          "line": 89,
+          "text": "public static class ServerRoundStartPatch"
+        }
+      ]
+    },
+    "3742831029/CSharp\\Server\\ServerPerfMonitor.cs": {
+      "harmony": [
+        {
+          "line": 6,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 27,
+          "text": "private static Harmony _h;"
+        },
+        {
+          "line": 36,
+          "text": "_h = new Harmony(\"ng.serverperfmonitor\");"
+        },
+        {
+          "line": 46,
+          "text": "prefix:  new HarmonyMethod(typeof(ServerPerfMonitor).GetMethod(nameof(ServerPerfMonitor.Prefix),  sp)),"
+        },
+        {
+          "line": 47,
+          "text": "postfix: new HarmonyMethod(typeof(ServerPerfMonitor).GetMethod(nameof(ServerPerfMonitor.Postfix), sp)));"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 167,
+          "text": "if (c == null) { return false; }"
+        },
+        {
+          "line": 171,
+          "text": "catch { return false; }"
+        }
+      ],
+      "parallel": [
+        {
+          "line": 12,
+          "text": "//  SERVER-side frame/tick load monitor. Times the server's per-tick simulation (GameScreen.Update,"
+        },
+        {
+          "line": 46,
+          "text": "prefix:  new HarmonyMethod(typeof(ServerPerfMonitor).GetMethod(nameof(ServerPerfMonitor.Prefix),  sp)),"
+        },
+        {
+          "line": 47,
+          "text": "postfix: new HarmonyMethod(typeof(ServerPerfMonitor).GetMethod(nameof(ServerPerfMonitor.Postfix), sp)));"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 59,
+          "text": "public void OnLoadCompleted() { }"
+        },
+        {
+          "line": 61,
+          "text": "public void Dispose() { try { _h?.UnpatchSelf(); } catch { } _h = null; }"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 12,
+          "text": "//  SERVER-side frame/tick load monitor. Times the server's per-tick simulation (GameScreen.Update,"
+        },
+        {
+          "line": 17,
+          "text": "//  Read-only metrics; collection is a cheap Stopwatch around GameScreen.Update."
+        },
+        {
+          "line": 19,
+          "text": "//  RUS: (GameScreen.Update — главная стоимость) и считает тики → эффективная частота апдейтов (движок"
+        },
+        {
+          "line": 23,
+          "text": "//  RUS: Метрики только на чтение; сбор = дешёвый Stopwatch вокруг GameScreen.Update."
+        },
+        {
+          "line": 39,
+          "text": "MethodInfo upd = AccessTools.Method(typeof(GameScreen), \"Update\", new[] { typeof(double) });"
+        },
+        {
+          "line": 42,
+          "text": "DebugConsole.NewMessage(Loc.Tag + Loc.T(\"Монитор сервера: GameScreen.Update не найден.\", \"Server monitor: GameScreen.Update not found.\"), Color.Orange);"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 46,
+          "text": "prefix:  new HarmonyMethod(typeof(ServerPerfMonitor).GetMethod(nameof(ServerPerfMonitor.Prefix),  sp)),"
+        }
+      ]
+    },
+    "3742831029/CSharp\\Shared\\ContainedEffectsOptimization.cs": {
+      "item_update": [
+        {
+          "line": 91,
+          "text": "// FIX 1b: throttle Item.Update of \"water ammo\" lying in WORLD containers (floor/shelf/cabinet,"
+        },
+        {
+          "line": 93,
+          "text": "// RUS: ФИКС 1б: троттлим Item.Update «водных патронов», лежащих в МИРОВЫХ контейнерах (пол/полка/"
+        },
+        {
+          "line": 311,
+          "text": "//  FIX 1b: \"water ammo\" lying in a WORLD container ticks Item.Update every frame for nothing."
+        },
+        {
+          "line": 316,
+          "text": "//  magazine runs Item.Update 60x/sec. With big ammo stockpiles that's a big chunk of the tick."
+        },
+        {
+          "line": 319,
+          "text": "//  fired while the weapon is in a player's hands/inventory. So we throttle Item.Update ONLY for"
+        },
+        {
+          "line": 331,
+          "text": "//  RUS: ФИКС 1б: «водные патроны» в МИРОВОМ контейнере зря крутят Item.Update каждый кадр."
+        },
+        {
+          "line": 350,
+          "text": "// PREFIX on Item.Update(float, Camera): return false to SKIP the original this frame."
+        },
+        {
+          "line": 351,
+          "text": "// RUS: ПРЕФИКС на Item.Update: вернуть false = пропустить оригинал в этом кадре."
+        }
+      ],
+      "harmony": [
+        {
+          "line": 9,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 57,
+          "text": "private static Harmony _h;"
+        },
+        {
+          "line": 70,
+          "text": "_h = new Harmony(\"ng.containedeffectsopt\");"
+        },
+        {
+          "line": 79,
+          "text": "_h.Patch(onContained, postfix: new HarmonyMethod(typeof(TrimSpentEffectsPatch).GetMethod("
+        },
+        {
+          "line": 87,
+          "text": "_h.Patch(onRemoved, postfix: new HarmonyMethod(typeof(TrimSpentEffectsPatch).GetMethod("
+        },
+        {
+          "line": 98,
+          "text": "_h.Patch(itemUpdate, prefix: new HarmonyMethod(typeof(ContainedAmmoThrottle).GetMethod("
+        }
+      ],
+      "return_false": [
+        {
+          "line": 179,
+          "text": "if (_statusEffectProp == null) { _failed = true; return false; } // engine structure changed — don't interfere   // RUS: структура движка изменилась — не вмешиваемся"
+        },
+        {
+          "line": 366,
+          "text": "return false;                                           // skip this frame"
+        },
+        {
+          "line": 373,
+          "text": "if (prefab == null) { return false; }"
+        },
+        {
+          "line": 385,
+          "text": "if (root == null) { return false; }"
+        },
+        {
+          "line": 403,
+          "text": "if (!IsInert(el)) { return false; } // stateful water effect (e.g. sodium condition=0) -> NEVER touch"
+        },
+        {
+          "line": 415,
+          "text": "if (a.Name.LocalName.Equals(\"condition\", StringComparison.OrdinalIgnoreCase)) { return false; }"
+        },
+        {
+          "line": 419,
+          "text": "if (!IsConditional(child.Name.LocalName)) { return false; }"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 111,
+          "text": "public void OnLoadCompleted() { }"
+        },
+        {
+          "line": 113,
+          "text": "public void Dispose()"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 98,
+          "text": "_h.Patch(itemUpdate, prefix: new HarmonyMethod(typeof(ContainedAmmoThrottle).GetMethod("
+        }
+      ]
+    },
+    "3742831029/CSharp\\Shared\\LightTriggerThrottleOptimization.cs": {
+      "item_update": [
+        {
+          "line": 124,
+          "text": "// Keep the auto-tool's looping OnUse sound alive while we skip the update. Item.Update"
+        },
+        {
+          "line": 129,
+          "text": "// RUS: Держим луп-звук OnUse живым на пропущенных кадрах. Item.Update глушит OnUse, когда"
+        }
+      ],
+      "harmony": [
+        {
+          "line": 7,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 46,
+          "text": "private static Harmony _h;"
+        },
+        {
+          "line": 55,
+          "text": "_h = new Harmony(\"ng.lighttriggerthrottleopt\");"
+        },
+        {
+          "line": 66,
+          "text": "_h.Patch(upd, prefix: new HarmonyMethod(typeof(LightTriggerThrottlePatch).GetMethod(nameof(LightTriggerThrottlePatch.Prefix), sp)));"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 102,
+          "text": "if (item?.Prefab == null) { return false; }"
+        },
+        {
+          "line": 105,
+          "text": "if (_notTrigger.Contains(id)) { return false; }"
+        },
+        {
+          "line": 133,
+          "text": "return false; // skip this frame's whole update (incl. the UseItem -> spray)"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 77,
+          "text": "public void OnLoadCompleted() { }"
+        },
+        {
+          "line": 79,
+          "text": "public void Dispose()"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 66,
+          "text": "_h.Patch(upd, prefix: new HarmonyMethod(typeof(LightTriggerThrottlePatch).GetMethod(nameof(LightTriggerThrottlePatch.Prefix), sp)));"
+        }
+      ]
+    },
+    "3742831029/CSharp\\Shared\\LogChecks.cs": {
+      "parallel": [
+        {
+          "line": 8,
+          "text": "//  (NetEventLoggerPlugin.LogEnabled, ServerPerfMonitor.AutoPush). So this Shared registry only holds"
+        },
+        {
+          "line": 14,
+          "text": "//  RUS: ServerPerfMonitor.AutoPush). Поэтому здесь только метаданные (имена/тултипы/сторона) + id"
+        }
+      ]
+    },
+    "3742831029/CSharp\\Shared\\NearbyTargetsOptimization.cs": {
+      "harmony": [
+        {
+          "line": 6,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 54,
+          "text": "private static Harmony _h;"
+        },
+        {
+          "line": 64,
+          "text": "_h = new Harmony(\"ng.nearbytargetsopt\");"
+        },
+        {
+          "line": 73,
+          "text": "_h.Patch(addNearby, prefix: new HarmonyMethod(typeof(NearbyTargetsPatch).GetMethod(nameof(NearbyTargetsPatch.Prefix), sp)));"
+        },
+        {
+          "line": 81,
+          "text": "_h.Patch(ctor, postfix: new HarmonyMethod(typeof(NearbyTargetsIndex).GetMethod(nameof(NearbyTargetsIndex.ItemCreated), sp)));"
+        },
+        {
+          "line": 87,
+          "text": "_h.Patch(remove, postfix: new HarmonyMethod(typeof(NearbyTargetsIndex).GetMethod(nameof(NearbyTargetsIndex.ItemRemoved), sp)));"
+        },
+        {
+          "line": 93,
+          "text": "_h.Patch(addTag, postfix: new HarmonyMethod(typeof(NearbyTargetsIndex).GetMethod(nameof(NearbyTargetsIndex.TagAdded), sp)));"
+        },
+        {
+          "line": 99,
+          "text": "_h.Patch(replaceTag, postfix: new HarmonyMethod(typeof(NearbyTargetsIndex).GetMethod(nameof(NearbyTargetsIndex.TagReplaced), sp)));"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 145,
+          "text": "return false;"
+        },
+        {
+          "line": 249,
+          "text": "return false; // no matching item in the world -> the full Item.ItemList scan isn't needed   // RUS: подходящего предмета нет -> полный скан не нужен"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 112,
+          "text": "public void OnLoadCompleted() { }"
+        },
+        {
+          "line": 114,
+          "text": "public void Dispose()"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 73,
+          "text": "_h.Patch(addNearby, prefix: new HarmonyMethod(typeof(NearbyTargetsPatch).GetMethod(nameof(NearbyTargetsPatch.Prefix), sp)));"
+        }
+      ]
+    },
+    "3742831029/CSharp\\Shared\\OptFixes.cs": {
+      "return_false": [
+        {
+          "line": 154,
+          "text": "if (s == \"off\" || s == \"0\" || s == \"false\" || s == \"выкл\") { return false; }"
+        }
+      ]
+    },
+    "3742831029/CSharp\\Shared\\OptNet.cs": {
+      "harmony": [
+        {
+          "line": 5,
+          "text": "using HarmonyLib;"
+        }
+      ]
+    },
+    "3742831029/CSharp\\Shared\\RepairToolThrottleOptimization.cs": {
+      "item_update": [
+        {
+          "line": 121,
+          "text": "// the OnUse looping sound alive — Item.Update calls StopSounds(OnUse) every frame WasUsed is false"
+        },
+        {
+          "line": 127,
+          "text": "// RUS: OnUse живым — Item.Update зовёт StopSounds(OnUse) каждый кадр, пока WasUsed=false (Item.cs ~2495),"
+        }
+      ],
+      "harmony": [
+        {
+          "line": 6,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 64,
+          "text": "private static Harmony _h;"
+        },
+        {
+          "line": 73,
+          "text": "_h = new Harmony(\"ng.repairtoolthrottleopt\");"
+        },
+        {
+          "line": 84,
+          "text": "_h.Patch(use, prefix: new HarmonyMethod(typeof(RepairToolThrottlePatch).GetMethod(nameof(RepairToolThrottlePatch.Prefix), sp)));"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 145,
+          "text": "return false;      // skip the expensive Use body   // RUS: пропускаем дорогое тело Use"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 95,
+          "text": "public void OnLoadCompleted() { }"
+        },
+        {
+          "line": 97,
+          "text": "public void Dispose()"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 84,
+          "text": "_h.Patch(use, prefix: new HarmonyMethod(typeof(RepairToolThrottlePatch).GetMethod(nameof(RepairToolThrottlePatch.Prefix), sp)));"
+        }
+      ]
+    },
+    "3742831029/CSharp\\Shared\\WearableTurretThrottleOptimization.cs": {
+      "item_update": [
+        {
+          "line": 24,
+          "text": "//   (2) Skip Item.Update ENTIRELY for such gear worn/held by a DEAD character — a corpse needs no"
+        },
+        {
+          "line": 26,
+          "text": "//       cost. (When Item.Update is skipped, the Turret isn't updated either — no double work.)"
+        },
+        {
+          "line": 28,
+          "text": "//  We deliberately do NOT throttle a LIVING wearer's Item.Update: its oxygen-supply StatusEffect"
+        },
+        {
+          "line": 37,
+          "text": "//  RUS: чистая косметика. (2) Полностью пропускаем Item.Update для такого снаряжения на МЁРТВОМ носителе"
+        },
+        {
+          "line": 38,
+          "text": "//  RUS: (трупу не нужны кислород/HUD). Item.Update ЖИВОГО носителя НЕ троттлим (кислород подаётся каждый"
+        },
+        {
+          "line": 115,
+          "text": "// (2) Skip the whole Item.Update for tactical gear on a DEAD wearer (corpse needs nothing)."
+        },
+        {
+          "line": 116,
+          "text": "// RUS: (2) Полностью пропускаем Item.Update для тактического снаряжения на МЁРТВОМ носителе."
+        }
+      ],
+      "harmony": [
+        {
+          "line": 7,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 45,
+          "text": "private static Harmony _h;"
+        },
+        {
+          "line": 54,
+          "text": "_h = new Harmony(\"ng.gearthrottleopt\");"
+        },
+        {
+          "line": 62,
+          "text": "_h.Patch(turretUpd, prefix: new HarmonyMethod(typeof(GearThrottlePatch).GetMethod(nameof(GearThrottlePatch.TurretPrefix), sp)));"
+        },
+        {
+          "line": 66,
+          "text": "_h.Patch(itemUpd, prefix: new HarmonyMethod(typeof(GearThrottlePatch).GetMethod(nameof(GearThrottlePatch.ItemPrefix), sp)));"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 105,
+          "text": "if (item?.Prefab == null) { return false; }"
+        },
+        {
+          "line": 108,
+          "text": "if (_notGear.Contains(id)) { return false; }"
+        },
+        {
+          "line": 124,
+          "text": "if (owner != null && owner.IsDead) { return false; } // corpse gear -> skip"
+        },
+        {
+          "line": 151,
+          "text": "if (owner == null || owner.IsDead) { return false; } // not worn by a living character -> skip the turret entirely"
+        },
+        {
+          "line": 156,
+          "text": "if (a.Count < RunEvery) { return false; } // skip this frame's (cosmetic) turret update"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 79,
+          "text": "public void OnLoadCompleted() { }"
+        },
+        {
+          "line": 81,
+          "text": "public void Dispose()"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 62,
+          "text": "_h.Patch(turretUpd, prefix: new HarmonyMethod(typeof(GearThrottlePatch).GetMethod(nameof(GearThrottlePatch.TurretPrefix), sp)));"
+        },
+        {
+          "line": 66,
+          "text": "_h.Patch(itemUpd, prefix: new HarmonyMethod(typeof(GearThrottlePatch).GetMethod(nameof(GearThrottlePatch.ItemPrefix), sp)));"
+        }
+      ]
+    }
+  },
+  "inventory": [
+    {
+      "path": "3742831029/CSharp\\Client\\BenchHistory.cs",
+      "size": 2819,
+      "sha256": "0bfab041043f79fe012f78e604f29921b16af0765e9e8f26925043e1975c8446"
+    },
+    {
+      "path": "3742831029/CSharp\\Client\\ClientOptNet.cs",
+      "size": 31625,
+      "sha256": "a63ee5827f1ffc56987218d6ae9e3af702c186e08737443c874e010cce9a94e7"
+    },
+    {
+      "path": "3742831029/CSharp\\Client\\ClientPerfLogger.cs",
+      "size": 66364,
+      "sha256": "7cd83de170b9c7d4372c304fac40651606da53013b398eed5cee60476a7bf2c2"
+    },
+    {
+      "path": "3742831029/CSharp\\Client\\ClientPerfMenu.cs",
+      "size": 43762,
+      "sha256": "1795bd89908a26911bad6b4967745cf99f958bf6fab83d629478f14ee5b16c1f"
+    },
+    {
+      "path": "3742831029/CSharp\\Client\\OptConfig.cs",
+      "size": 22067,
+      "sha256": "17539f07addfe37ca92685e24702819802803fbdadf8a71429ecbc8635cfb9af"
+    },
+    {
+      "path": "3742831029/CSharp\\RunConfig.xml",
+      "size": 126,
+      "sha256": "f3846326ea47deaf14f4b7323eea967adca3bf9cbf2800994be88f6818775879"
+    },
+    {
+      "path": "3742831029/CSharp\\Server\\NetEventLogger.cs",
+      "size": 23385,
+      "sha256": "bfb690e3d53aee1a2cfed5d09f4da475e4b3973d5c809846d866bda4a7046779"
+    },
+    {
+      "path": "3742831029/CSharp\\Server\\ServerBenchmark.cs",
+      "size": 10813,
+      "sha256": "9cab2c19b3387366853c245d4f248a4dde0a9f7a5ad9864d4942ab94cca0d0d6"
+    },
+    {
+      "path": "3742831029/CSharp\\Server\\ServerItemProfiler.cs",
+      "size": 6077,
+      "sha256": "09627c0ffc74408943199018c8d89d4fc2db710e6aad30d95ba5e584fc6f7711"
+    },
+    {
+      "path": "3742831029/CSharp\\Server\\ServerOptControl.cs",
+      "size": 29520,
+      "sha256": "8c7da2b86b2ae6c5afe0f15c4ce74a40d85e13302cf0866be2d37aa2472b0c87"
+    },
+    {
+      "path": "3742831029/CSharp\\Server\\ServerPerfMonitor.cs",
+      "size": 10211,
+      "sha256": "b1d64add8b342e5b8acb781ab6ee6e74bdaf6501314fbce0e95223e67b112803"
+    },
+    {
+      "path": "3742831029/CSharp\\Shared\\ContainedEffectsOptimization.cs",
+      "size": 26703,
+      "sha256": "3b634d48cf863791c46a55fcf0b8304fd21ce7bb1c1ab8a54b76af85bb42d5da"
+    },
+    {
+      "path": "3742831029/CSharp\\Shared\\LightTriggerThrottleOptimization.cs",
+      "size": 8782,
+      "sha256": "832817e248e9fb3ab84e56aa84ed49a43b2306ae9b801447527b288ba76f9b52"
+    },
+    {
+      "path": "3742831029/CSharp\\Shared\\Loc.cs",
+      "size": 11351,
+      "sha256": "52cf83a37aeed22c350af07f3804303da1ee1fd9cf7dc186533f9dda3b4cf3ca"
+    },
+    {
+      "path": "3742831029/CSharp\\Shared\\LogChecks.cs",
+      "size": 4579,
+      "sha256": "ac129eaca60293965c210ba6a7ea32a32b2acf6af452265e94444e19bb55d823"
+    },
+    {
+      "path": "3742831029/CSharp\\Shared\\NearbyTargetsOptimization.cs",
+      "size": 14979,
+      "sha256": "d7d43546e8482c12c320c6d169b32cf1c64838d87c009812e38aefeeedfa7877"
+    },
+    {
+      "path": "3742831029/CSharp\\Shared\\OptFixes.cs",
+      "size": 10174,
+      "sha256": "947967c6cb95683ba88857361d4a67920f3a8dd1b41b3a15c1215fddbed1554a"
+    },
+    {
+      "path": "3742831029/CSharp\\Shared\\OptNet.cs",
+      "size": 6959,
+      "sha256": "2fbd29597026ab360df60663cb3bf5434cac4a237ca63f248a1bdf6e7de05cfb"
+    },
+    {
+      "path": "3742831029/CSharp\\Shared\\RepairToolThrottleOptimization.cs",
+      "size": 13770,
+      "sha256": "17311a481e2864018c4877392c7db8b5c708f1fad27edfcab6af41d8a8a08f0e"
+    },
+    {
+      "path": "3742831029/CSharp\\Shared\\WearableTurretThrottleOptimization.cs",
+      "size": 9495,
+      "sha256": "d6067410729ab89cc4302f9fb2bc1678a5ce32e949a91566c9f12c487b9c4f2b"
+    },
+    {
+      "path": "3742831029/filelist.xml",
+      "size": 391,
+      "sha256": "1d1306bbd7206c0fa30b72eda463054be128d2cecc07183a9c46148ec1aeb12f"
+    },
+    {
+      "path": "3742831029/ngopt_config.txt",
+      "size": 67,
+      "sha256": "e1cabdf58beec33714a883b2c09918fe4796ffdd5e407e91427cd63d695c9d3a"
+    },
+    {
+      "path": "3742831029/ngopt_server_config.txt",
+      "size": 69,
+      "sha256": "b97c68a7e7a1e227b9043eaa78ace2814d2717a4b12b10cf9518b4a4aef81059"
+    },
+    {
+      "path": "3742831029/XML\\Text\\English.xml",
+      "size": 3691,
+      "sha256": "daa13dccd1a14147ce08a458a131783f1e375385c266a75639cad7ed24522272"
+    },
+    {
+      "path": "3742831029/XML\\Text\\Russian.xml",
+      "size": 5940,
+      "sha256": "1a074879753dd3e2020d01d3dad3d5e3fb2a2a15a8d273685ad71c62ef05b209"
+    }
+  ]
+}

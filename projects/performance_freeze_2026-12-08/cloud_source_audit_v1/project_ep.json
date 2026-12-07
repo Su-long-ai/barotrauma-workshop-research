@@ -28,7 +28,18 @@
     "return_false": 10320,
     "parallel": 945,
     "network": 617,
-    "lifecycle": 2841
+    "lifecycle": 2841,
+    "mapentity_tick_field": 0,
+    "mapentity_interval": 0,
+    "powered_interval": 0,
+    "gamescreen_update": 29,
+    "character_update_all": 2,
+    "character_update": 0,
+    "gameserver_update": 1,
+    "server_read_input": 2,
+    "round_hooks": 96,
+    "harmony_prefix": 42,
+    "harmony_transpiler": 12
   },
   "target_hits": {
     "3629459376/Binary\\changelog.txt": {
@@ -92,6 +103,12 @@
         {
           "line": 6765,
           "text": "- Fixed occasional crashes at the end of the round due to a race condition where SteamManager tries to check for damaged walls while the sub is being unloaded."
+        }
+      ],
+      "round_hooks": [
+        {
+          "line": 2493,
+          "text": "- New actions for scripted events: CheckVisibilityAction, CountTargetsAction, WaitForItemUsedAction, WaitForItemFabricatedAction, OnRoundEndAction, EventLogAction."
         }
       ]
     },
@@ -501,6 +518,62 @@
           "line": 15188,
           "text": "This way we can prevent unload errors due to the way collectible assemblies work."
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 14682,
+          "text": "<member name=\"T:Barotrauma.Plugins.IGameScreen\">"
+        },
+        {
+          "line": 14687,
+          "text": "<member name=\"M:Barotrauma.Plugins.IGameScreen.RegisterResolutionChangeEvent(Barotrauma.Identifier,System.Action)\">"
+        },
+        {
+          "line": 14706,
+          "text": "GameScreen.RegisterResolutionChangeEvent(eventIdentifier, OnResolutionChanged);"
+        },
+        {
+          "line": 14715,
+          "text": "=> GameScreen.DeregisterResolutionChangeEvent(eventIdentifier);"
+        },
+        {
+          "line": 14720,
+          "text": "<member name=\"M:Barotrauma.Plugins.IGameScreen.DeregisterResolutionChangeEvent(Barotrauma.Identifier)\">"
+        },
+        {
+          "line": 15639,
+          "text": "<member name=\"M:Barotrauma.GameScreen.Update(System.Double)\">"
+        }
+      ],
+      "round_hooks": [
+        {
+          "line": 1136,
+          "text": "<member name=\"M:Barotrauma.EventManager.StoreEventDataAtRoundEnd(System.Boolean)\">"
+        },
+        {
+          "line": 5232,
+          "text": "<member name=\"P:Barotrauma.Networking.ServerSettings.RoundStartSyncDuration\">"
+        },
+        {
+          "line": 6524,
+          "text": "<member name=\"F:Barotrauma.AIObjectiveFindThieves.DelayOnRoundStart\">"
+        },
+        {
+          "line": 10219,
+          "text": "<member name=\"T:Barotrauma.OnRoundEndAction\">"
+        },
+        {
+          "line": 15247,
+          "text": "<member name=\"T:Barotrauma.PluginRoundStartedDelegate\">"
+        },
+        {
+          "line": 15252,
+          "text": "<member name=\"T:Barotrauma.PluginRoundEndedDelegate\">"
+        },
+        {
+          "line": 15318,
+          "text": "<member name=\"T:Barotrauma.PluginMultiplayerRoundStartedDelegate\">"
+        }
       ]
     },
     "3629459376/Binary\\Facepunch.Steamworks.Win64.xml": {
@@ -534,6 +607,16 @@
         {
           "line": 52,
           "text": "<gunloader tags=\"coilgunammosource,railgunammosource\"/>"
+        }
+      ],
+      "round_hooks": [
+        {
+          "line": 25,
+          "text": "<onroundstarted>"
+        },
+        {
+          "line": 27,
+          "text": "</onroundstarted>"
         }
       ]
     },
@@ -798,6 +881,18 @@
         {
           "line": 83,
           "text": "return false;"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 12,
+          "text": "HarmonyPatchType.Prefix,"
+        }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 14,
+          "text": "HarmonyPatchType.Transpiler,"
         }
       ]
     },
@@ -1206,6 +1301,34 @@
         {
           "line": 187,
           "text": "void IDisposable.Dispose()"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 150,
+          "text": "public MethodInfo Patch(MethodBase original, HarmonyMethod prefix = null, HarmonyMethod postfix = null, HarmonyMethod transpiler = null, HarmonyMethod finalizer = null, HarmonyMethod ilmanipulator = null)"
+        },
+        {
+          "line": 162,
+          "text": "public MethodInfo Patch(MethodBase original, HarmonyMethod prefix, HarmonyMethod postfix, HarmonyMethod transpiler, HarmonyMethod finalizer)"
+        }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 150,
+          "text": "public MethodInfo Patch(MethodBase original, HarmonyMethod prefix = null, HarmonyMethod postfix = null, HarmonyMethod transpiler = null, HarmonyMethod finalizer = null, HarmonyMethod ilmanipulator = null)"
+        },
+        {
+          "line": 162,
+          "text": "public MethodInfo Patch(MethodBase original, HarmonyMethod prefix, HarmonyMethod postfix, HarmonyMethod transpiler, HarmonyMethod finalizer)"
+        },
+        {
+          "line": 167,
+          "text": "public static MethodInfo ReversePatch(MethodBase original, HarmonyMethod standin, MethodInfo transpiler = null, MethodInfo ilmanipulator = null)"
+        },
+        {
+          "line": 173,
+          "text": "public static MethodInfo ReversePatch(MethodBase original, HarmonyMethod standin, MethodInfo transpiler)"
         }
       ]
     },
@@ -1907,6 +2030,12 @@
           "line": 6,
           "text": "public class HarmonyPrefix : Attribute"
         }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 6,
+          "text": "public class HarmonyPrefix : Attribute"
+        }
       ]
     },
     "project_ep/0Harmony\\HarmonyLib\\HarmonyPrepare.cs": {
@@ -1995,6 +2124,12 @@
           "line": 3,
           "text": "namespace HarmonyLib;"
         },
+        {
+          "line": 6,
+          "text": "public class HarmonyTranspiler : Attribute"
+        }
+      ],
+      "harmony_transpiler": [
         {
           "line": 6,
           "text": "public class HarmonyTranspiler : Attribute"
@@ -2369,6 +2504,12 @@
           "line": 137,
           "text": "throw HarmonyException.Create(ex, patchBody);"
         }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 50,
+          "text": "internal static MethodInfo ReversePatch(HarmonyMethod standin, MethodBase original, MethodInfo postTranspiler, MethodInfo postManipulator)"
+        }
       ]
     },
     "project_ep/0Harmony\\HarmonyLib\\PatchInfo.cs": {
@@ -2484,6 +2625,26 @@
         {
           "line": 47,
           "text": "case HarmonyPatchType.ReversePatch:"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 15,
+          "text": "internal List<HarmonyMethod> prefixes = new List<HarmonyMethod>();"
+        },
+        {
+          "line": 32,
+          "text": "case HarmonyPatchType.Prefix:"
+        }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 19,
+          "text": "internal List<HarmonyMethod> transpilers = new List<HarmonyMethod>();"
+        },
+        {
+          "line": 38,
+          "text": "case HarmonyPatchType.Transpiler:"
         }
       ]
     },
@@ -2616,6 +2777,34 @@
         {
           "line": 141,
           "text": "if (type == HarmonyPatchType.All || type == HarmonyPatchType.ILManipulator)"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 18,
+          "text": "private HarmonyMethod prefix;"
+        },
+        {
+          "line": 30,
+          "text": "public PatchProcessor AddPrefix(HarmonyMethod prefix)"
+        },
+        {
+          "line": 125,
+          "text": "if (type == HarmonyPatchType.All || type == HarmonyPatchType.Prefix)"
+        }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 22,
+          "text": "private HarmonyMethod transpiler;"
+        },
+        {
+          "line": 54,
+          "text": "public PatchProcessor AddTranspiler(HarmonyMethod transpiler)"
+        },
+        {
+          "line": 133,
+          "text": "if (type == HarmonyPatchType.All || type == HarmonyPatchType.Transpiler)"
         }
       ]
     },
@@ -3677,6 +3866,12 @@
           "line": 23,
           "text": "OnRoundEnd,"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 23,
+          "text": "OnRoundEnd,"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma\\AchievementManager.cs": {
@@ -3687,6 +3882,18 @@
         }
       ],
       "lifecycle": [
+        {
+          "line": 443,
+          "text": "public static void OnRoundEnded(GameSession gameSession, bool roundInterrupted = false)"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 113,
+          "text": "if (Level.Loaded != null && roundData != null && Screen.Selected == GameMain.GameScreen)"
+        }
+      ],
+      "round_hooks": [
         {
           "line": 443,
           "text": "public static void OnRoundEnded(GameSession gameSession, bool roundInterrupted = false)"
@@ -4465,6 +4672,12 @@
         }
       ],
       "lifecycle": [
+        {
+          "line": 12,
+          "text": "public const float DelayOnRoundStart = 30f;"
+        }
+      ],
+      "round_hooks": [
         {
           "line": 12,
           "text": "public const float DelayOnRoundStart = 30f;"
@@ -5485,6 +5698,16 @@
           "line": 1147,
           "text": "OnMoneyChanged.Dispose();"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 459,
+          "text": "value.Reputation.ReputationAtRoundStart = value.Reputation.Value;"
+        },
+        {
+          "line": 1142,
+          "text": "GameMain.GameSession.EventManager?.StoreEventDataAtRoundEnd(onlyRegisterFinishedEvents: true);"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma\\CampaignModePresets.cs": {
@@ -5920,6 +6143,26 @@
         {
           "line": 3494,
           "text": "GameMain.NetworkMember.CreateEntityEvent(this, default(TeamChangeEventData));"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 5334,
+          "text": "if (component2.HiddenInGame && Screen.Selected == GameMain.GameScreen)"
+        },
+        {
+          "line": 5764,
+          "text": "val = ((Controlled == null) ? Math.Min(val, Vector2.DistanceSquared(GameMain.GameScreen.Cam.GetPosition(), character.WorldPosition)) : Math.Min(val, Vector2.DistanceSquared(Controlled.WorldPosition, character.WorldPosition)));"
+        },
+        {
+          "line": 7592,
+          "text": "if (GameMain.GameSession != null && Screen.Selected == GameMain.GameScreen)"
+        }
+      ],
+      "server_read_input": [
+        {
+          "line": 2742,
+          "text": "public void ServerReadInput(IReadMessage msg, Client c)"
         }
       ]
     },
@@ -6631,6 +6874,28 @@
           "line": 323,
           "text": "base.ServerWrite(msg);"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 46,
+          "text": "public const float RoundEndDuration = 5f;"
+        },
+        {
+          "line": 58,
+          "text": "public float roundEndTimer;"
+        },
+        {
+          "line": 167,
+          "text": "roundEndTimer -= deltaTime;"
+        },
+        {
+          "line": 168,
+          "text": "if (!(roundEndTimer > 0f))"
+        },
+        {
+          "line": 455,
+          "text": "roundEndTimer = 5f;"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma\\ConcatLString.cs": {
@@ -7177,6 +7442,20 @@
           "line": 4783,
           "text": "NewMessage($\" - {unloadedPlugin.PluginInfoFile.ContentPackage.Name} (Unload hinted {timeSpan.Hours:00}:{timeSpan.Minutes:00}:{timeSpan.Seconds:00} ago)\", Color.MediumPurple);"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 1654,
+          "text": "if (Screen.Selected != GameMain.GameScreen)"
+        },
+        {
+          "line": 5470,
+          "text": "if (Screen.Selected != GameMain.GameScreen)"
+        },
+        {
+          "line": 5654,
+          "text": "float num3 = Vector2.Distance(wayPoint.WorldPosition, GameMain.GameScreen.Cam.WorldViewCenter);"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma\\Decal.cs": {
@@ -7521,6 +7800,16 @@
           "line": 43,
           "text": "DebugConsole.ThrowError($\"Error in event prefab \\\"{scriptedEvent.Prefab.Identifier}\\\". {\"OnRoundEndAction\"} configured as a sub action. Please configure it as an action at the end of the event.\", null, element.ContentPackage);"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 41,
+          "text": "if (item.NameAsIdentifier().Equals(\"OnRoundEndAction\"))"
+        },
+        {
+          "line": 43,
+          "text": "DebugConsole.ThrowError($\"Error in event prefab \\\"{scriptedEvent.Prefab.Identifier}\\\". {\"OnRoundEndAction\"} configured as a sub action. Please configure it as an action at the end of the event.\", null, element.ContentPackage);"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma\\EventLog.cs": {
@@ -7659,6 +7948,16 @@
           "line": 659,
           "text": "(activeEvent as ScriptedEvent)?.OnRoundEndAction?.Update(1f);"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 659,
+          "text": "(activeEvent as ScriptedEvent)?.OnRoundEndAction?.Update(1f);"
+        },
+        {
+          "line": 680,
+          "text": "public void StoreEventDataAtRoundEnd(bool onlyRegisterFinishedEvents = false)"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma\\EventManagerSettings.cs": {
@@ -7702,6 +8001,16 @@
         {
           "line": 372,
           "text": "GameMain.NetworkMember.CreateEntityEvent(item5, new Item.ApplyStatusEffectEventData(ActionType.OnFire));"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 267,
+          "text": "Vector2 position = GameMain.GameScreen.Cam.Position;"
+        },
+        {
+          "line": 269,
+          "text": "GameMain.GameScreen.Cam.Shake = CameraShake * Math.Max((CameraShakeRange - num2) / CameraShakeRange, 0f);"
         }
       ]
     },
@@ -7897,6 +8206,12 @@
           "line": 100,
           "text": "Interlocked.Exchange(ref performanceMonitor, null)?.Dispose();"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 122,
+          "text": "Console.WriteLine(\"Initializing GameScreen\");"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma\\GameScreen.cs": {
@@ -7904,6 +8219,18 @@
         {
           "line": 99,
           "text": "MapEntity.UpdateAll((float)deltaTime, Cam);"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 124,
+          "text": "GameAnalyticsManager.AddErrorEventOnce(\"GameScreen.Update:WorldLockedException\" + ((Exception)(object)ex2).Message, GameAnalyticsManager.ErrorSeverity.Critical, text);"
+        }
+      ],
+      "character_update_all": [
+        {
+          "line": 83,
+          "text": "Character.UpdateAll((float)deltaTime, Cam);"
         }
       ]
     },
@@ -8022,6 +8349,42 @@
         {
           "line": 1209,
           "text": "AchievementManager.OnRoundEnded(this);"
+        },
+        {
+          "line": 1248,
+          "text": "foreach (PluginRoundEndedDelegate hook in PluginData.GetHooks<PluginRoundEndedDelegate>())"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 799,
+          "text": "GameMain.GameScreen.Cam.Position = Character.Controlled?.WorldPosition ?? Barotrauma.Submarine.MainSub?.WorldPosition ?? Barotrauma.Submarine.Loaded.First().WorldPosition;"
+        }
+      ],
+      "round_hooks": [
+        {
+          "line": 82,
+          "text": "public bool RoundEnding"
+        },
+        {
+          "line": 381,
+          "text": "AchievementManager.OnRoundEnded(this, roundInterrupted: true);"
+        },
+        {
+          "line": 1191,
+          "text": "RoundEnding = true;"
+        },
+        {
+          "line": 1207,
+          "text": "item.CheckTalents(AbilityEffectType.OnRoundEnd);"
+        },
+        {
+          "line": 1209,
+          "text": "AchievementManager.OnRoundEnded(this);"
+        },
+        {
+          "line": 1246,
+          "text": "RoundEnding = false;"
         },
         {
           "line": 1248,
@@ -9239,6 +9602,12 @@
           "line": 354,
           "text": "public void OnRoundEnded()"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 354,
+          "text": "public void OnRoundEnded()"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma\\LatchOntoAI.cs": {
@@ -9578,6 +9947,12 @@
         {
           "line": 992,
           "text": "public void ServerWrite(IWriteMessage msg, Client c)"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 721,
+          "text": "GameMain.GameScreen.Cam.Shake = Math.Max(GameMain.GameScreen.Cam.Shake, cameraShake);"
         }
       ]
     },
@@ -10349,6 +10724,12 @@
           "line": 1658,
           "text": "item4.ServerWrite(writeMessage);"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 543,
+          "text": "GameMain.GameSession.EventManager.StoreEventDataAtRoundEnd();"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma\\NestMission.cs": {
@@ -10719,6 +11100,20 @@
           "line": 40,
           "text": "return \"OnRoundEndAction\";"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 6,
+          "text": "public class OnRoundEndAction : EventAction"
+        },
+        {
+          "line": 11,
+          "text": "public OnRoundEndAction(ScriptedEvent parentEvent, ContentXElement element)"
+        },
+        {
+          "line": 40,
+          "text": "return \"OnRoundEndAction\";"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma\\Order.cs": {
@@ -10901,6 +11296,12 @@
           "line": 255,
           "text": "GameMain.Server.EntityEventManager.UniqueEvents.RemoveRange(num2, GameMain.Server.EntityEventManager.UniqueEvents.Count - num2);"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 2884,
+          "text": "item2.Update(1f / 60f, GameMain.GameScreen.Cam);"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma\\OutpostModuleInfo.cs": {
@@ -10991,6 +11392,16 @@
     },
     "project_ep/DedicatedServer\\Barotrauma\\PerkCollection.cs": {
       "lifecycle": [
+        {
+          "line": 24,
+          "text": "perkBehavior.ApplyOnRoundStart(team1Characters, perkBehavior.AppliesToSpawnLocation ? submarine2 : submarine);"
+        },
+        {
+          "line": 41,
+          "text": "perkBehavior2.ApplyOnRoundStart(team2Characters, perkBehavior2.AppliesToSpawnLocation ? submarine4 : submarine3);"
+        }
+      ],
+      "round_hooks": [
         {
           "line": 24,
           "text": "perkBehavior.ApplyOnRoundStart(team1Characters, perkBehavior.AppliesToSpawnLocation ? submarine2 : submarine);"
@@ -11157,8 +11568,22 @@
         }
       ]
     },
+    "project_ep/DedicatedServer\\Barotrauma\\PluginMultiplayerRoundStartedDelegate.cs": {
+      "round_hooks": [
+        {
+          "line": 3,
+          "text": "public delegate void PluginMultiplayerRoundStartedDelegate(GameSession gameSession);"
+        }
+      ]
+    },
     "project_ep/DedicatedServer\\Barotrauma\\PluginRoundEndedDelegate.cs": {
       "lifecycle": [
+        {
+          "line": 3,
+          "text": "public delegate void PluginRoundEndedDelegate(GameSession gameSession);"
+        }
+      ],
+      "round_hooks": [
         {
           "line": 3,
           "text": "public delegate void PluginRoundEndedDelegate(GameSession gameSession);"
@@ -11167,6 +11592,12 @@
     },
     "project_ep/DedicatedServer\\Barotrauma\\PluginRoundStartedDelegate.cs": {
       "lifecycle": [
+        {
+          "line": 3,
+          "text": "public delegate void PluginRoundStartedDelegate(GameSession gameSession);"
+        }
+      ],
+      "round_hooks": [
         {
           "line": 3,
           "text": "public delegate void PluginRoundStartedDelegate(GameSession gameSession);"
@@ -11579,6 +12010,24 @@
           "line": 129,
           "text": "return false;"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 54,
+          "text": "public float ReputationAtRoundStart { get; set; }"
+        },
+        {
+          "line": 118,
+          "text": "num = ReputationAtRoundStart + maxReputationChangePerRound * (float)Math.Sign(reputationChange);"
+        },
+        {
+          "line": 124,
+          "text": "float value2 = newValue - ReputationAtRoundStart;"
+        },
+        {
+          "line": 151,
+          "text": "ReputationAtRoundStart = initialReputation;"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma\\RoundStartWarningData.cs": {
@@ -11586,6 +12035,12 @@
         {
           "line": 5,
           "text": "[NetworkSerialize(8)]"
+        }
+      ],
+      "round_hooks": [
+        {
+          "line": 6,
+          "text": "public readonly record struct RoundStartWarningData(float RoundStartsAnywaysTimeInSeconds, string Team1Sub, ImmutableArray<uint> Team1IncompatiblePerks, string Team2Sub, ImmutableArray<uint> Team2IncompatiblePerks) : INetSerializableStruct;"
         }
       ]
     },
@@ -11777,6 +12232,20 @@
           "line": 137,
           "text": "OnRoundEndAction = EventAction.Instantiate(this, item2) as OnRoundEndAction;"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 67,
+          "text": "public readonly OnRoundEndAction OnRoundEndAction;"
+        },
+        {
+          "line": 135,
+          "text": "if (identifier == \"OnRoundEndAction\")"
+        },
+        {
+          "line": 137,
+          "text": "OnRoundEndAction = EventAction.Instantiate(this, item2) as OnRoundEndAction;"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma\\SerializableDateTime.cs": {
@@ -11937,6 +12406,28 @@
           "line": 1120,
           "text": "return false;"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 614,
+          "text": "if (server.GameStarted || server.RoundStartInProgress || Screen.Selected != lobby)"
+        },
+        {
+          "line": 789,
+          "text": "if (!server.GameStarted && !server.RoundStartInProgress)"
+        },
+        {
+          "line": 818,
+          "text": "if (server.GameStarted || server.RoundStartInProgress || Screen.Selected != lobby)"
+        }
+      ]
+    },
+    "project_ep/DedicatedServer\\Barotrauma\\ServerManagementOptions.cs": {
+      "round_hooks": [
+        {
+          "line": 216,
+          "text": "new Setting(\"RoundStartSyncDuration\", \"Round start sync duration (seconds)\", 1.0, 86400.0),"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma\\ServerPerformanceHttpServer.cs": {
@@ -12000,6 +12491,24 @@
         {
           "line": 159,
           "text": "process.Dispose();"
+        }
+      ],
+      "round_hooks": [
+        {
+          "line": 135,
+          "text": "bool roundStarted = server?.GameStarted ?? false;"
+        },
+        {
+          "line": 152,
+          "text": "LatestSnapshot = new ServerPerformanceSnapshot(utcNow, uptimeSeconds, serverName, onlinePlayers, roundStarted, valueOrDefault, roundSeconds, 60, networkTickRate, updatesPerSecond, cpuCores, cpuPercent, workingSetBytes, totalMemory, gcCollections, modules, null, null, null, roundStatus);"
+        }
+      ]
+    },
+    "project_ep/DedicatedServer\\Barotrauma\\ServerPerformanceSnapshot.cs": {
+      "round_hooks": [
+        {
+          "line": 10,
+          "text": "public sealed record ServerPerformanceSnapshot(DateTimeOffset SampledAtUtc, double UptimeSeconds, string ServerName, int OnlinePlayers, bool RoundStarted, bool Paused, double RoundSeconds, int TargetUpdateRate, int NetworkTickRate, double UpdatesPerSecond, double? CpuCores, double? CpuPercent, long? WorkingSetBytes, long ManagedHeapBytes, int[] GcCollections, ServerModuleTiming[] Modules, double? Spike5mMilliseconds = null, double? Mean5mMilliseconds = null, IReadOnlyDictionary<string, ServerRol"
         }
       ]
     },
@@ -12583,6 +13092,16 @@
           "line": 3192,
           "text": "public void Dispose()"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 3125,
+          "text": "if (GameMain.GameScreen.Cam != null)"
+        },
+        {
+          "line": 3127,
+          "text": "GameMain.GameScreen.Cam.TargetPos = Vector2.Zero;"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma\\SubmarineBody.cs": {
@@ -12598,6 +13117,16 @@
         {
           "line": 1042,
           "text": "return false;"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 670,
+          "text": "GameMain.GameScreen.Cam.Shake = Math.Max(GameMain.GameScreen.Cam.Shake, Math.Min(num2 * 0.0001f, 5f));"
+        },
+        {
+          "line": 904,
+          "text": "GameMain.GameScreen.Cam.Shake = Math.Max(GameMain.GameScreen.Cam.Shake, MathHelper.Lerp(10f, 50f, num3));"
         }
       ]
     },
@@ -13845,6 +14374,14 @@
         }
       ]
     },
+    "project_ep/DedicatedServer\\Barotrauma.Abilities\\CharacterAbilityPutItem.cs": {
+      "round_hooks": [
+        {
+          "line": 46,
+          "text": "if (gameSession == null || gameSession.RoundEnding)"
+        }
+      ]
+    },
     "project_ep/DedicatedServer\\Barotrauma.Abilities\\CharacterAbilityTandemFire.cs": {
       "return_false": [
         {
@@ -13858,6 +14395,14 @@
         {
           "line": 95,
           "text": "return false;"
+        }
+      ]
+    },
+    "project_ep/DedicatedServer\\Barotrauma.Abilities\\CharacterAbilityWarStories.cs": {
+      "round_hooks": [
+        {
+          "line": 73,
+          "text": "if (gameSession == null || gameSession.RoundEnding)"
         }
       ]
     },
@@ -14238,6 +14783,12 @@
         {
           "line": 191,
           "text": "public void ServerEventWrite(IWriteMessage msg, Client c, NetEntityEvent.IData extraData = null)"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 343,
+          "text": "GameMain.GameScreen.Cam.Shake = Vector2.Distance(DockingTarget.item.Submarine.Velocity, item.Submarine.Velocity);"
         }
       ]
     },
@@ -15180,6 +15731,12 @@
         {
           "line": 552,
           "text": "return false;"
+        }
+      ],
+      "round_hooks": [
+        {
+          "line": 378,
+          "text": "if (GameMain.GameSession != null && GameMain.GameSession.RoundEnding)"
         }
       ]
     },
@@ -16847,6 +17404,142 @@
           "line": 4585,
           "text": "ModSender?.Dispose();"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 3029,
+          "text": "GameMain.GameScreen.Select();"
+        },
+        {
+          "line": 3290,
+          "text": "GameMain.GameScreen.Cam.TargetPos = Vector2.Zero;"
+        }
+      ],
+      "gameserver_update": [
+        {
+          "line": 850,
+          "text": "GameAnalyticsManager.AddErrorEventOnce(\"GameServer.Update:ClientWriteFailed\" + ex.StackTrace.CleanupStackTrace(), GameAnalyticsManager.ErrorSeverity.Error, text);"
+        }
+      ],
+      "server_read_input": [
+        {
+          "line": 1562,
+          "text": "c.Character.ServerReadInput(readMessage, c);"
+        }
+      ],
+      "round_hooks": [
+        {
+          "line": 44,
+          "text": "public int roundStartSeed;"
+        },
+        {
+          "line": 62,
+          "text": "public DateTime roundStartTime;"
+        },
+        {
+          "line": 107,
+          "text": "public bool isRoundStartWarningActive;"
+        },
+        {
+          "line": 196,
+          "text": "public bool RoundStartInProgress"
+        },
+        {
+          "line": 202,
+          "text": "return isRoundStartWarningActive;"
+        },
+        {
+          "line": 215,
+          "text": "if (!RoundStartInProgress)"
+        },
+        {
+          "line": 767,
+          "text": "if (flag8 && !isRoundStartWarningActive)"
+        },
+        {
+          "line": 961,
+          "text": "SendStartMessage(roundStartSeed, GameMain.GameSession.Level.Seed, GameMain.GameSession, client, includesFinalize: true);"
+        },
+        {
+          "line": 966,
+          "text": "if (!isRoundStartWarningActive)"
+        },
+        {
+          "line": 988,
+          "text": "SendRoundStartFinalize(client);"
+        },
+        {
+          "line": 2059,
+          "text": "if (GameStarted && c.Character != null && (float)(DateTime.Now - roundStartTime).Seconds > 30f)"
+        },
+        {
+          "line": 2511,
+          "text": "if (RoundStartInProgress || GameStarted)"
+        },
+        {
+          "line": 2578,
+          "text": "isRoundStartWarningActive = true;"
+        },
+        {
+          "line": 2621,
+          "text": "isRoundStartWarningActive = false;"
+        },
+        {
+          "line": 2642,
+          "text": "INetSerializableStruct serializableStruct = new RoundStartWarningData(15f, selectedSub.Name, ToolBox.PrefabCollectionToUintIdentifierArray(incompatiblePerks.Team1Perks), selectedEnemySub.Fallback(selectedSub).Name, ToolBox.PrefabCollectionToUintIdentifierArray(incompatiblePerks.Team2Perks));"
+        },
+        {
+          "line": 2660,
+          "text": "isRoundStartWarningActive = false;"
+        },
+        {
+          "line": 2725,
+          "text": "roundStartSeed = DateTime.Now.Millisecond;"
+        },
+        {
+          "line": 2726,
+          "text": "Rand.SetSyncedSeed(roundStartSeed);"
+        },
+        {
+          "line": 2793,
+          "text": "SendStartMessage(roundStartSeed, campaign.NextLevel.Seed, GameMain.GameSession, connectedClients, includesFinalize: false);"
+        },
+        {
+          "line": 2803,
+          "text": "SendStartMessage(roundStartSeed, GameMain.NetLobbyScreen.LevelSeed, GameMain.GameSession, connectedClients, includesFinalize: false);"
+        },
+        {
+          "line": 3031,
+          "text": "foreach (PluginRoundStartedDelegate hook in PluginData.GetHooks<PluginRoundStartedDelegate>())"
+        },
+        {
+          "line": 3039,
+          "text": "roundStartTime = DateTime.Now;"
+        },
+        {
+          "line": 3041,
+          "text": "foreach (PluginMultiplayerRoundStartedDelegate hook2 in PluginData.GetHooks<PluginMultiplayerRoundStartedDelegate>())"
+        },
+        {
+          "line": 3136,
+          "text": "WriteRoundStartFinalize(writeMessage, client);"
+        },
+        {
+          "line": 3178,
+          "text": "public void SendRoundStartFinalize(Client client)"
+        },
+        {
+          "line": 3182,
+          "text": "WriteRoundStartFinalize(writeMessage, client);"
+        },
+        {
+          "line": 3187,
+          "text": "public void WriteRoundStartFinalize(IWriteMessage msg, Client client)"
+        },
+        {
+          "line": 3298,
+          "text": "KarmaManager.OnRoundEnded();"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma.Networking\\IServerPositionSync.cs": {
@@ -17425,6 +18118,20 @@
           "line": 213,
           "text": "ServerEntityEvent firstEventToResend = events.Find((ServerEntityEvent e) => e.ID == (ushort)(lastSentToAll + 1));"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 99,
+          "text": "if (GameMain.GameSession.RoundDuration > server.ServerSettings.RoundStartSyncDuration)"
+        },
+        {
+          "line": 195,
+          "text": "if (Timing.TotalTime - lastWarningTime > 5.0 && Timing.TotalTime - lastSentToAnyoneTime > 10.0 && GameMain.GameSession.RoundDuration > server.ServerSettings.RoundStartSyncDuration)"
+        },
+        {
+          "line": 214,
+          "text": "if (firstEventToResend != null && GameMain.GameSession.RoundDuration > server.ServerSettings.RoundStartSyncDuration && (lastSentToAnyoneTime - firstEventToResend.CreateTime > (double)server.ServerSettings.OldReceivedEventKickTime || Timing.TotalTime - firstEventToResend.CreateTime > (double)server.ServerSettings.OldEventKickTime))"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma.Networking\\ServerNetSegment.cs": {
@@ -17515,6 +18222,12 @@
           "line": 1365,
           "text": "public void ServerWrite(IWriteMessage outMsg, Client c)"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 1108,
+          "text": "public float RoundStartSyncDuration"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma.Networking\\SteamAuthTicketForSteamHostAuthenticator.cs": {
@@ -17573,10 +18286,22 @@
           "line": 114,
           "text": "return false;"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 95,
+          "text": "if (Screen.Selected != GameMain.GameScreen)"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma.PerkBehaviors\\GiveTalentPointPerk.cs": {
       "lifecycle": [
+        {
+          "line": 18,
+          "text": "public override void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine teamSubmarine)"
+        }
+      ],
+      "round_hooks": [
         {
           "line": 18,
           "text": "public override void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine teamSubmarine)"
@@ -17603,10 +18328,22 @@
           "line": 39,
           "text": "public abstract void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine? teamSubmarine);"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 39,
+          "text": "public abstract void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine? teamSubmarine);"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma.PerkBehaviors\\SpawnItemPerk.cs": {
       "lifecycle": [
+        {
+          "line": 52,
+          "text": "public override void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine teamSubmarine)"
+        }
+      ],
+      "round_hooks": [
         {
           "line": 52,
           "text": "public override void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine teamSubmarine)"
@@ -17625,10 +18362,22 @@
           "line": 35,
           "text": "public override void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine teamSubmarine)"
         }
+      ],
+      "round_hooks": [
+        {
+          "line": 35,
+          "text": "public override void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine teamSubmarine)"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma.PerkBehaviors\\UpgradeSubmarinePerk.cs": {
       "lifecycle": [
+        {
+          "line": 26,
+          "text": "public override void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine teamSubmarine)"
+        }
+      ],
+      "round_hooks": [
         {
           "line": 26,
           "text": "public override void ApplyOnRoundStart(IReadOnlyCollection<Character> teamCharacters, Submarine teamSubmarine)"
@@ -17851,6 +18600,12 @@
           "line": 32,
           "text": "public void Dispose()"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 8,
+          "text": "public sealed class ImplGameScreen : IGameScreen, IPluginService, ITransientService, IDisposable"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma.Plugins\\ImplHarmonyProvider.cs": {
@@ -17940,6 +18695,12 @@
         {
           "line": 49,
           "text": "FindActiveService(type)?.Dispose();"
+        }
+      ],
+      "character_update_all": [
+        {
+          "line": 36,
+          "text": "AccessTools.DeclaredMethod(typeof(Character), \"UpdateAll\", new Type[2]"
         }
       ]
     },
@@ -25197,6 +25958,22 @@
         }
       ]
     },
+    "project_ep/MonoMod.Iced\\Iced.Intel.DecoderInternal\\LegacyOpCodeHandlerReader.cs": {
+      "harmony_prefix": [
+        {
+          "line": 76,
+          "text": "case LegacyOpCodeHandlerKind.MandatoryPrefix:"
+        }
+      ]
+    },
+    "project_ep/MonoMod.Iced\\Iced.Intel.DecoderInternal\\OpCodeHandler_MandatoryPrefix.cs": {
+      "harmony_prefix": [
+        {
+          "line": 5,
+          "text": "internal sealed class OpCodeHandler_MandatoryPrefix : OpCodeHandlerModRM"
+        }
+      ]
+    },
     "project_ep/MonoMod.Iced\\Iced.Intel.EncoderInternal\\EvexHandler.cs": {
       "return_false": [
         {
@@ -30224,6 +31001,24 @@
         {
           "line": 95,
           "text": "return false;"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 189,
+          "text": "string prefix = ((table.Namespace.Length != 0) ? table.Prefix : string.Empty);"
+        },
+        {
+          "line": 210,
+          "text": "string prefix2 = ((dataColumn.Namespace.Length != 0) ? dataColumn.Prefix : string.Empty);"
+        },
+        {
+          "line": 262,
+          "text": "string prefix = ((table.Namespace.Length != 0) ? table.Prefix : string.Empty);"
+        },
+        {
+          "line": 303,
+          "text": "string prefix = ((col.Namespace.Length != 0) ? col.Prefix : string.Empty);"
         }
       ]
     },
@@ -40208,6 +41003,16 @@
         {
           "line": 1743,
           "text": "safeLocalFreeChannelBinding.Dispose();"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 403,
+          "text": "NetEventSource.Info(this, $\"mapped uriPrefix: {uriPrefix} to registeredPrefix: {text}\", \"AddPrefix\");"
+        },
+        {
+          "line": 471,
+          "text": "NetEventSource.Info(this, $\"uriPrefix: {uriPrefix}\", \"RemovePrefix\");"
         }
       ]
     },
@@ -60139,6 +60944,84 @@
           "line": 5463,
           "text": "return false;"
         }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 384,
+          "text": "_schemaInfo.DocTypeName = GetNameQualified(canHavePrefix: true);"
+        },
+        {
+          "line": 548,
+          "text": "XmlQualifiedName nameQualified = GetNameQualified(canHavePrefix: true);"
+        },
+        {
+          "line": 561,
+          "text": "XmlQualifiedName nameQualified2 = GetNameQualified(canHavePrefix: true);"
+        },
+        {
+          "line": 773,
+          "text": "XmlQualifiedName nameQualified = GetNameQualified(canHavePrefix: true);"
+        },
+        {
+          "line": 870,
+          "text": "pcv.AddName(GetNameQualified(canHavePrefix: true), null);"
+        },
+        {
+          "line": 988,
+          "text": "XmlQualifiedName nameQualified = GetNameQualified(canHavePrefix: true);"
+        },
+        {
+          "line": 1027,
+          "text": "XmlQualifiedName nameQualified = GetNameQualified(canHavePrefix: false);"
+        },
+        {
+          "line": 1072,
+          "text": "schemaEntity.NData = GetNameQualified(canHavePrefix: false);"
+        },
+        {
+          "line": 1096,
+          "text": "XmlQualifiedName nameQualified = GetNameQualified(canHavePrefix: false);"
+        },
+        {
+          "line": 2342,
+          "text": "XmlQualifiedName nameQualified = GetNameQualified(canHavePrefix: false);"
+        },
+        {
+          "line": 3199,
+          "text": "_schemaInfo.DocTypeName = GetNameQualified(canHavePrefix: true);"
+        },
+        {
+          "line": 3365,
+          "text": "XmlQualifiedName nameQualified = GetNameQualified(canHavePrefix: true);"
+        },
+        {
+          "line": 3378,
+          "text": "XmlQualifiedName nameQualified2 = GetNameQualified(canHavePrefix: true);"
+        },
+        {
+          "line": 3592,
+          "text": "XmlQualifiedName nameQualified = GetNameQualified(canHavePrefix: true);"
+        },
+        {
+          "line": 3689,
+          "text": "pcv.AddName(GetNameQualified(canHavePrefix: true), null);"
+        },
+        {
+          "line": 3807,
+          "text": "XmlQualifiedName nameQualified = GetNameQualified(canHavePrefix: true);"
+        },
+        {
+          "line": 3846,
+          "text": "XmlQualifiedName nameQualified = GetNameQualified(canHavePrefix: false);"
+        },
+        {
+          "line": 3895,
+          "text": "entity.NData = GetNameQualified(canHavePrefix: false);"
+        },
+        {
+          "line": 3919,
+          "text": "XmlQualifiedName nameQualified = GetNameQualified(canHavePrefix: false);"
+        }
       ]
     },
     "project_ep/System.Private.Xml\\System.Xml\\EmptyEnumerator.cs": {
@@ -60476,6 +61359,12 @@
         {
           "line": 1418,
           "text": "disposable.Dispose();"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 823,
+          "text": "XmlQualifiedName key = new XmlQualifiedName(elem.LocalName, (dtdSchemaInfo.SchemaType == SchemaType.DTD) ? elem.Prefix : elem.NamespaceURI);"
         }
       ]
     },
@@ -61330,6 +62219,12 @@
         {
           "line": 8551,
           "text": "stream.Dispose();"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 6906,
+          "text": "return AddAttribute(prefix: _lastPrefix = _nameTable.Add(_ps.chars, charPos, num), localName: _nameTable.Add(_ps.chars, colonPos + 1, endNamePos - colonPos - 1), nameWPrefix: null);"
         }
       ]
     },
@@ -63717,6 +64612,16 @@
           "line": 3139,
           "text": "return false;"
         }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 942,
+          "text": "VisitStrParseQName(ndParsedTagName, preservePrefix: false);"
+        },
+        {
+          "line": 2616,
+          "text": "VisitStrParseQName(ndName as QilBinary, preservePrefix: true);"
+        }
       ]
     },
     "project_ep/System.Private.Xml\\System.Xml.Xsl.Qil\\QilName.cs": {
@@ -63964,6 +64869,12 @@
         {
           "line": 595,
           "text": "return false;"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 882,
+          "text": "prefix = RemapPrefix(prefix, ns, isElemPrefix: false);"
         }
       ]
     },
@@ -72694,6 +73605,12 @@
         {
           "line": 4582,
           "text": "((IDisposable)tempLocal/*cast due to constrained. prefix*/).Dispose();"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 1255,
+          "text": "Ldstr(flag ? findOptimizations.LeadingPrefix : findOptimizations.FixedDistanceLiteral.String);"
         }
       ]
     },

@@ -28,7 +28,18 @@
     "return_false": 580,
     "parallel": 0,
     "network": 19,
-    "lifecycle": 14
+    "lifecycle": 14,
+    "mapentity_tick_field": 0,
+    "mapentity_interval": 0,
+    "powered_interval": 0,
+    "gamescreen_update": 1,
+    "character_update_all": 0,
+    "character_update": 0,
+    "gameserver_update": 0,
+    "server_read_input": 0,
+    "round_hooks": 0,
+    "harmony_prefix": 2,
+    "harmony_transpiler": 1
   },
   "target_hits": {
     "io_storage/IOStorageClient\\IOStorage.Client\\IOStorageClientPatches.cs": {
@@ -218,6 +229,12 @@
         {
           "line": 1573,
           "text": "return false;"
+        }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 1799,
+          "text": "[HarmonyTranspiler]"
         }
       ]
     },
@@ -494,6 +511,12 @@
         {
           "line": 10885,
           "text": "Log.NewMessage(\"unloaded (client).\", (Nullable)Color.Orange);"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 6458,
+          "text": "defaultInterpolatedStringHandler.AppendLiteral(\"RemoveItem Prefix: slot=\");"
         }
       ]
     },
@@ -820,6 +843,12 @@
         {
           "line": 5070,
           "text": "PluginNetwork.RegisterHandler<TerminalRowsDirectMessage>(IOStorageNetHeader.TerminalRowsDirect, (ClientNetworkHandlerDelegate<TerminalRowsDirectMessage>)HandleDirectRowsNetworkReceive);"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 4189,
+          "text": "Camera val = ((gameScreen != null) ? ((Screen)gameScreen).Cam : null);"
         }
       ]
     },
@@ -2156,6 +2185,12 @@
         {
           "line": 9387,
           "text": "Log.NewMessage(\"unloaded (server).\", (Nullable)Color.Orange);"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 4926,
+          "text": "defaultInterpolatedStringHandler.AppendLiteral(\"RemoveItem Prefix: slot=\");"
         }
       ]
     },

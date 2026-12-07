@@ -1,0 +1,66 @@
+{
+  "label": "ng_network_tweaks",
+  "roots": [
+    "D:\\a\\_temp\\workshop\\steamapps\\workshop\\content\\602960\\3742709838",
+    "D:\\a\\_temp\\decompiled\\ng_network_tweaks"
+  ],
+  "file_count": 2,
+  "dll_count": 0,
+  "contentpackages": [
+    {
+      "path": "3742709838/filelist.xml",
+      "name": "NG Network Tweaks",
+      "modversion": "1.2.0",
+      "gameversion": "1.12.7.0",
+      "steamworkshopid": "3742709838",
+      "corepackage": "False"
+    }
+  ],
+  "metadata_files": [],
+  "summary": {
+    "mapentity_updateall": 0,
+    "item_update": 0,
+    "start_round": 0,
+    "end_round": 0,
+    "client_write_ingame": 0,
+    "server_peer_update": 0,
+    "harmony": 0,
+    "return_false": 0,
+    "parallel": 0,
+    "network": 0,
+    "lifecycle": 0,
+    "mapentity_tick_field": 0,
+    "mapentity_interval": 0,
+    "powered_interval": 0,
+    "gamescreen_update": 0,
+    "character_update_all": 0,
+    "character_update": 0,
+    "gameserver_update": 0,
+    "server_read_input": 0,
+    "round_hooks": 1,
+    "harmony_prefix": 0,
+    "harmony_transpiler": 0
+  },
+  "target_hits": {
+    "3742709838/Lua\\Autorun\\networktweaks.lua": {
+      "round_hooks": [
+        {
+          "line": 118,
+          "text": "Hook.Add(\"roundStart\", \"NetworkTweaks.Apply\", function()"
+        }
+      ]
+    }
+  },
+  "inventory": [
+    {
+      "path": "3742709838/filelist.xml",
+      "size": 225,
+      "sha256": "b7a9925745e32b14fd1a2506a06b93d0881a34db99f23be6aac7588bdd3f2b3f"
+    },
+    {
+      "path": "3742709838/Lua\\Autorun\\networktweaks.lua",
+      "size": 7771,
+      "sha256": "712a027417db3ad48913331e03a03862ea4ccd04bec0e939c2d4b3aec534e315"
+    }
+  ]
+}

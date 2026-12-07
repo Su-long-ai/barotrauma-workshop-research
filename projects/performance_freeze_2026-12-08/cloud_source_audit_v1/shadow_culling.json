@@ -28,7 +28,18 @@
     "return_false": 25,
     "parallel": 0,
     "network": 0,
-    "lifecycle": 4
+    "lifecycle": 4,
+    "mapentity_tick_field": 0,
+    "mapentity_interval": 0,
+    "powered_interval": 0,
+    "gamescreen_update": 6,
+    "character_update_all": 0,
+    "character_update": 0,
+    "gameserver_update": 0,
+    "server_read_input": 0,
+    "round_hooks": 0,
+    "harmony_prefix": 4,
+    "harmony_transpiler": 3
   },
   "target_hits": {
     "3621263586/bin\\Linux\\ShadowCullingClient.deps.json": {
@@ -236,6 +247,64 @@
         {
           "line": 612,
           "text": "return false;"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 26,
+          "text": "[HarmonyPatch(typeof(GameScreen), \"DrawMap\")]"
+        },
+        {
+          "line": 35,
+          "text": "Camera cam = ((Screen)GameMain.GameScreen).Cam;"
+        },
+        {
+          "line": 356,
+          "text": "[HarmonyPatch(typeof(GameScreen), \"Draw\")]"
+        },
+        {
+          "line": 387,
+          "text": "new CodeMatch((OpCode?)OpCodes.Call, (object)AccessTools.Method(typeof(GameScreen), \"DrawMap\", (Type[])null, (Type[])null), (string)null)"
+        },
+        {
+          "line": 389,
+          "text": "val.ThrowIfInvalid(\"Not found instructions for GameScreen.DrawMap call!\");"
+        },
+        {
+          "line": 396,
+          "text": "new CodeMatch((OpCode?)OpCodes.Call, (object)AccessTools.Method(typeof(GameScreen), \"DrawMap\", (Type[])null, (Type[])null), (string)null)"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 422,
+          "text": "[HarmonyPrefix]"
+        },
+        {
+          "line": 429,
+          "text": "[HarmonyPrefix]"
+        },
+        {
+          "line": 436,
+          "text": "[HarmonyPrefix]"
+        },
+        {
+          "line": 452,
+          "text": "[HarmonyPrefix]"
+        }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 357,
+          "text": "[HarmonyTranspiler]"
+        },
+        {
+          "line": 470,
+          "text": "[HarmonyTranspiler]"
+        },
+        {
+          "line": 536,
+          "text": "[HarmonyTranspiler]"
         }
       ]
     },

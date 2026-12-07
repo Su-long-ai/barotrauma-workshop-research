@@ -28,7 +28,18 @@
     "return_false": 86,
     "parallel": 30,
     "network": 69,
-    "lifecycle": 15
+    "lifecycle": 15,
+    "mapentity_tick_field": 0,
+    "mapentity_interval": 0,
+    "powered_interval": 0,
+    "gamescreen_update": 16,
+    "character_update_all": 1,
+    "character_update": 0,
+    "gameserver_update": 7,
+    "server_read_input": 1,
+    "round_hooks": 0,
+    "harmony_prefix": 29,
+    "harmony_transpiler": 18
   },
   "target_hits": {
     "3848036735/CSharp\\Client\\ClientFrameProfiler.cs": {
@@ -81,6 +92,26 @@
           "line": 66,
           "text": "finalizer: new HarmonyMethod(typeof(ClientFrameProfiler), after));"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 14,
+          "text": "GameMain.NetworkMember != null && GameMain.GameSession != null && ReferenceEquals(Screen.Selected, GameMain.GameScreen) &&"
+        },
+        {
+          "line": 22,
+          "text": "Add(harmony, AccessTools.DeclaredMethod(typeof(GameScreen), \"Draw\"), nameof(BeforeGameDraw), nameof(AfterGameDraw));"
+        },
+        {
+          "line": 31,
+          "text": "(typeof(GameScreen), \"DrawMap\"), (typeof(GUI), \"Draw\"),"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 65,
+          "text": "harmony.Patch(method, prefix: new HarmonyMethod(typeof(ClientFrameProfiler), before),"
+        }
       ]
     },
     "3848036735/CSharp\\Client\\CorrectionMath.cs": {
@@ -113,6 +144,12 @@
           "line": 15,
           "text": "static partial void InstallClientPatch(Harmony patcher)"
         },
+        {
+          "line": 33,
+          "text": "transpiler: new HarmonyMethod(typeof(Plugin), nameof(TranspileCorrection))));"
+        }
+      ],
+      "harmony_transpiler": [
         {
           "line": 33,
           "text": "transpiler: new HarmonyMethod(typeof(Plugin), nameof(TranspileCorrection))));"
@@ -151,6 +188,12 @@
           "line": 55,
           "text": "try { instance.Dispose(); }"
         }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 27,
+          "text": "harmony.Patch(Original, transpiler: new HarmonyMethod(typeof(ExitLifetimePatch), nameof(Transpiler)),"
+        }
       ]
     },
     "3848036735/CSharp\\Client\\FpsTradeoffs.cs": {
@@ -184,6 +227,16 @@
         {
           "line": 89,
           "text": "return false;"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 39,
+          "text": "harmony.Patch(apply, prefix: new HarmonyMethod(typeof(FpsTradeoffs), nameof(BeforeApply)), finalizer: new HarmonyMethod(typeof(FpsTradeoffs), nameof(AfterApply)));"
+        },
+        {
+          "line": 40,
+          "text": "harmony.Patch(emit, prefix: new HarmonyMethod(typeof(FpsTradeoffs), nameof(BeforeEmit)));"
         }
       ]
     },
@@ -225,6 +278,12 @@
           "line": 128,
           "text": "if (state == 1 || state == 2) inner.Dispose();"
         }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 53,
+          "text": "harmony.Patch(method, transpiler: new HarmonyMethod(typeof(LimbWearablesFastPath), nameof(Transpiler)));"
+        }
       ]
     },
     "3848036735/CSharp\\Client\\RenderAllocationFixes.cs": {
@@ -237,6 +296,12 @@
           "line": 40,
           "text": "internal static void Install(Harmony harmony)"
         },
+        {
+          "line": 52,
+          "text": "try { harmony.Patch(target, transpiler: new HarmonyMethod(typeof(RenderAllocationFixes), transpiler)); parts.Add(name); }"
+        }
+      ],
+      "harmony_transpiler": [
         {
           "line": 52,
           "text": "try { harmony.Patch(target, transpiler: new HarmonyMethod(typeof(RenderAllocationFixes), transpiler)); parts.Add(name); }"
@@ -367,6 +432,12 @@
           "line": 193,
           "text": "\"; rebuilds=\" + rebuilds + \"; largest_bucket=\" + Largest() + (Settings.VerifyEntityEventIndex ? \"; verify_mismatches=\" + mismatches : \"\");"
         }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 85,
+          "text": "harmony.Patch(target, transpiler: new HarmonyMethod(typeof(EntityEventIndex), nameof(Transpiler)));"
+        }
       ]
     },
     "3848036735/CSharp\\Server\\InputBacklogMonitor.cs": {
@@ -390,6 +461,18 @@
         {
           "line": 20,
           "text": "postfix:new HarmonyMethod(typeof(InputBacklogMonitor),nameof(AfterRead)));"
+        }
+      ],
+      "server_read_input": [
+        {
+          "line": 18,
+          "text": "harmony.Patch(AccessTools.Method(typeof(Character),\"ServerReadInput\"),"
+        }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 19,
+          "text": "transpiler:new HarmonyMethod(typeof(InputBacklogMonitor),nameof(Transpiler)),"
         }
       ]
     },
@@ -420,6 +503,32 @@
         {
           "line": 10,
           "text": "// Measured with 32 protocol-level clients: GameServer.Update ~31% of the main thread."
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 8,
+          "text": "// chat writing out). The simulation step timer (avg_update_ms) covers GameScreen.Update only, so"
+        }
+      ],
+      "gameserver_update": [
+        {
+          "line": 7,
+          "text": "// Observation only: time spent in GameServer.Update (client packets in, per-client position/event/"
+        },
+        {
+          "line": 10,
+          "text": "// Measured with 32 protocol-level clients: GameServer.Update ~31% of the main thread."
+        },
+        {
+          "line": 17,
+          "text": "harmony.Patch(AccessTools.Method(typeof(GameServer), \"Update\", new[] { typeof(float) }),"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 18,
+          "text": "prefix: new HarmonyMethod(typeof(NetUpdateTimer), nameof(Before)),"
         }
       ]
     },
@@ -490,6 +599,22 @@
         {
           "line": 39,
           "text": "harmony.Patch(AccessTools.Method(typeof(GameServer), \"ClientWriteIngame\"),"
+        }
+      ],
+      "gameserver_update": [
+        {
+          "line": 22,
+          "text": "if (Settings.DetailedProfiling) SubsystemProfiler.Add(patcher,AccessTools.Method(typeof(GameServer),\"Update\",new[]{typeof(float)}));"
+        },
+        {
+          "line": 67,
+          "text": "// index bookkeeping cost more than the linear Contains it replaced (+7% GameServer.Update)."
+        }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 40,
+          "text": "transpiler: new HarmonyMethod(typeof(NetworkQueuePatch), nameof(Transpiler)),"
         }
       ]
     },
@@ -635,6 +760,12 @@
           "line": 221,
           "text": "public static void Append(List<ServerEntityEvent> events, ServerEntityEvent e)"
         }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 87,
+          "text": "harmony.Patch(target, transpiler: new HarmonyMethod(typeof(PendingEventIndex), nameof(Transpiler)));"
+        }
       ]
     },
     "3848036735/CSharp\\Server\\PositionIntervalShortcut.cs": {
@@ -701,6 +832,12 @@
           "line": 70,
           "text": "if (slot < 0 || reads != 1) throw new InvalidOperationException(\"Unknown ClientWriteIngame IL (interval local read \" + reads + \" times)\");"
         }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 52,
+          "text": "harmony.Patch(target, transpiler: new HarmonyMethod(typeof(PositionIntervalShortcut), nameof(Transpiler)));"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\ActiveBodyIndex.cs": {
@@ -730,6 +867,18 @@
         {
           "line": 103,
           "text": "if (degraded) { Rebuild(list); if (degraded) return false; }"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 42,
+          "text": "harmony.Patch(update, prefix: new HarmonyMethod(typeof(ActiveBodyIndex), nameof(BeforeAddOrRemove)));"
+        }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 43,
+          "text": "harmony.Patch(remove, transpiler: new HarmonyMethod(typeof(ActiveBodyIndex), nameof(RemoveTranspiler)));"
         }
       ]
     },
@@ -783,6 +932,16 @@
           "line": 19,
           "text": "// landing pods (红松石): GetTargetingTags = 5.8% of the server main thread, a third of it in MaxBy."
         }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 50,
+          "text": "harmony.Patch(byCharacterMethod, prefix: new HarmonyMethod(typeof(AiTargetPriorityFastPath), nameof(BeforeByCharacter)));"
+        },
+        {
+          "line": 51,
+          "text": "harmony.Patch(byTagsMethod, prefix: new HarmonyMethod(typeof(AiTargetPriorityFastPath), nameof(BeforeByTags)));"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\AutoItemPlacerFastPath.cs": {
@@ -799,6 +958,12 @@
           "line": 43,
           "text": "harmony.Patch(target, transpiler: new HarmonyMethod(typeof(AutoItemPlacerFastPath), nameof(Transpiler)));"
         }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 43,
+          "text": "harmony.Patch(target, transpiler: new HarmonyMethod(typeof(AutoItemPlacerFastPath), nameof(Transpiler)));"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\BinaryEvidence.cs": {
@@ -810,6 +975,12 @@
         {
           "line": 20,
           "text": "foreach (Assembly assembly in new[] { typeof(Item).Assembly, typeof(ContactSolver).Assembly, typeof(Harmony).Assembly })"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 32,
+          "text": "foreach (MethodBase method in new[] { AccessTools.Method(typeof(GameScreen), \"Update\", new[] { typeof(double) }),"
         }
       ]
     },
@@ -837,6 +1008,22 @@
           "line": 178,
           "text": "Parallel.For(0, work.Chunks, work.Options, work.Chunk);"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 61,
+          "text": "target = AccessTools.Method(typeof(GameScreen), \"Update\", new[] { typeof(double) });"
+        },
+        {
+          "line": 79,
+          "text": "MethodInfo loop = AccessTools.Method(typeof(GameScreen), \"Update\", new[] { typeof(double) });"
+        }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 68,
+          "text": "harmony.Patch(target, transpiler: new HarmonyMethod(typeof(BodyMaintenance), nameof(Transpiler)));"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\CleanableItemIndex.cs": {
@@ -863,6 +1050,16 @@
           "line": 106,
           "text": "if (!counts.TryGetValue(item, out int n)) { scansAvoided++; return false; }"
         }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 43,
+          "text": "harmony.Patch(check, transpiler: new HarmonyMethod(typeof(CleanableItemIndex), nameof(CheckTranspiler)));"
+        },
+        {
+          "line": 44,
+          "text": "harmony.Patch(removeFromLists, transpiler: new HarmonyMethod(typeof(CleanableItemIndex), nameof(RemoveTranspiler)));"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\ColliderUpdateFix.cs": {
@@ -879,6 +1076,32 @@
           "line": 37,
           "text": "harmony.Patch(target, prefix: new HarmonyMethod(typeof(ColliderUpdateFix), nameof(BeginStep)),"
         },
+        {
+          "line": 38,
+          "text": "transpiler: new HarmonyMethod(typeof(ColliderUpdateFix), nameof(Transpiler)));"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 11,
+          "text": "// 1.15 GameScreen.Update:"
+        },
+        {
+          "line": 34,
+          "text": "MethodInfo target = AccessTools.Method(typeof(GameScreen), \"Update\", new[] { typeof(double) });"
+        },
+        {
+          "line": 53,
+          "text": "throw new InvalidOperationException(\"Unknown GameScreen.Update body/collider loops: \" + calls.Length + \" PhysicsBody.Update calls\");"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 37,
+          "text": "harmony.Patch(target, prefix: new HarmonyMethod(typeof(ColliderUpdateFix), nameof(BeginStep)),"
+        }
+      ],
+      "harmony_transpiler": [
         {
           "line": 38,
           "text": "transpiler: new HarmonyMethod(typeof(ColliderUpdateFix), nameof(Transpiler)));"
@@ -924,6 +1147,12 @@
         {
           "line": 147,
           "text": "{fallbackCalls++;return false;}"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 45,
+          "text": "harmony.Patch(solve,prefix:new HarmonyMethod(typeof(ConstraintSolverResearch),nameof(BeforeSolve)));"
         }
       ]
     },
@@ -975,6 +1204,24 @@
           "line": 140,
           "text": "return false;"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 33,
+          "text": "harmony.Patch(AccessTools.Method(typeof(GameScreen), \"Update\", new[] { typeof(double) }),"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 34,
+          "text": "prefix: new HarmonyMethod(typeof(ContainerEffectFastPath), nameof(BeginSimulation)),"
+        }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 32,
+          "text": "harmony.Patch(update, transpiler: new HarmonyMethod(typeof(ContainerEffectFastPath), nameof(Transpiler)));"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\DiagnosticLog.cs": {
@@ -1014,6 +1261,12 @@
         {
           "line": 13,
           "text": "// Measured with 32 protocol-level clients: 1.8% of the server main thread, plus the allocations."
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 31,
+          "text": "harmony.Patch(target, prefix: new HarmonyMethod(typeof(EnumRangeCache), nameof(Before)), postfix: new HarmonyMethod(typeof(EnumRangeCache), nameof(After)));"
         }
       ]
     },
@@ -1055,6 +1308,12 @@
           "line": 15,
           "text": "// Stopwatch.Start/Stop = 1.6% of the main thread, 98.6% of it from Island.Solve."
         }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 38,
+          "text": "harmony.Patch(solve, transpiler: new HarmonyMethod(typeof(IslandTimerFix), nameof(Transpiler)));"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\LoadingLifecyclePatch.cs": {
@@ -1084,6 +1343,12 @@
         {
           "line": 51,
           "text": "private static void AfterDispose(AssemblyLoader __state)"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 38,
+          "text": "harmony.Patch(dispose, prefix: new HarmonyMethod(typeof(LoadingLifecyclePatch), nameof(BeforeDispose)),"
         }
       ]
     },
@@ -1150,6 +1415,12 @@
         {
           "line": 35,
           "text": "if (!service.registeredPatches.TryGetValue((LuaPatcherService.MethodKey)Key, out var entry)) return false;"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 179,
+          "text": "if (state.Prefix) service.harmony.Patch(state.Target, prefix: restore);"
         }
       ]
     },
@@ -1269,6 +1540,40 @@
           "line": 58,
           "text": "public void Dispose() => Owner.ReleaseReaderLock();"
         }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 118,
+          "text": "harmony.Patch(acquire, prefix: Method(nameof(BeforeAcquireReader)));"
+        },
+        {
+          "line": 119,
+          "text": "harmony.Patch(signal, prefix: Method(nameof(BeforeSignalPost)));"
+        },
+        {
+          "line": 120,
+          "text": "harmony.Patch(apply, prefix: Method(nameof(BeforeApplyPre)));"
+        },
+        {
+          "line": 121,
+          "text": "harmony.Patch(update, prefix: Method(nameof(BeforeUpdatePost)));"
+        },
+        {
+          "line": 122,
+          "text": "harmony.Patch(gap, prefix: Method(nameof(BeforeGapPre)));"
+        },
+        {
+          "line": 123,
+          "text": "harmony.Patch(affliction, prefix: Method(nameof(BeforeAfflictionPost)));"
+        }
+      ]
+    },
+    "3848036735/CSharp\\Shared\\MetricsCsv.cs": {
+      "gameserver_update": [
+        {
+          "line": 43,
+          "text": "// Server only: GameServer.Update duration per frame (see NetUpdateTimer)."
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\ModWorkScope.cs": {
@@ -1336,6 +1641,16 @@
         {
           "line": 68,
           "text": "result = 0f; Interlocked.Increment(ref prevented); return false;"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 39,
+          "text": "Patcher.Patch(movement, prefix: new HarmonyMethod(typeof(NativeModHotPaths), nameof(BeforeMovement)));"
+        },
+        {
+          "line": 40,
+          "text": "Patcher.Patch(aim, prefix: new HarmonyMethod(typeof(NativeModHotPaths), nameof(BeforeAim)));"
         }
       ]
     },
@@ -1477,6 +1792,22 @@
           "line": 435,
           "text": "Parallel.For(0, auditWorkers, AuditOptions, AuditChunk);"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 161,
+          "text": "harmony.Patch(AccessTools.Method(typeof(GameScreen), \"Update\", new[] { typeof(double) }),"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 160,
+          "text": "harmony.Patch(Original, prefix: new HarmonyMethod(typeof(NearbyItemIndex), nameof(BeforeQuery)));"
+        },
+        {
+          "line": 162,
+          "text": "prefix: new HarmonyMethod(typeof(NearbyItemIndex), nameof(BeginSimulation)),"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\OrderedConstraintSchedule.cs": {
@@ -1542,6 +1873,22 @@
         {
           "line": 102,
           "text": "Parallel.For(0, work.Workers, work.Options, work.Chunk);"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 74,
+          "text": "harmony.Patch(AccessTools.Method(typeof(Barotrauma.GameScreen), \"Update\", new[] { typeof(double) }),"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 73,
+          "text": "harmony.Patch(Original, prefix: new HarmonyMethod(typeof(ParallelConstraintPreparation), nameof(Before)));"
+        },
+        {
+          "line": 75,
+          "text": "prefix: new HarmonyMethod(typeof(ParallelConstraintPreparation), nameof(BeginStep)));"
         }
       ]
     },
@@ -1721,6 +2068,22 @@
           "line": 301,
           "text": "m.StartsWith(\"loaded;\", StringComparison.Ordinal) || m.StartsWith(\"unloaded;\", StringComparison.Ordinal) ||"
         }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 69,
+          "text": "harmony.Patch(AccessTools.Method(typeof(GameScreen), \"Update\", new[] { typeof(double) }),"
+        },
+        {
+          "line": 183,
+          "text": "if (__exception != null) CrashEvidence.Record(\"GameScreen.Update exception (not suppressed)\", __exception);"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 70,
+          "text": "prefix: new HarmonyMethod(typeof(Plugin), nameof(BeforeStep)),"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\ProjectEpCompat.cs": {
@@ -1799,6 +2162,12 @@
           "line": 21,
           "text": "// event writes dominated the main thread (~45%) and allocation reached ~460 MB/s."
         }
+      ],
+      "harmony_transpiler": [
+        {
+          "line": 67,
+          "text": "harmony.Patch(target, transpiler: new HarmonyMethod(typeof(PropertyListCache), nameof(Transpiler)));"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\QueueMembership.cs": {
@@ -1822,6 +2191,12 @@
         {
           "line": 103,
           "text": "public static bool VerifyEntityEventIndex = false;"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 50,
+          "text": "// 1.15+: GameScreen.Update updates enabled character colliders twice per tick"
         }
       ]
     },
@@ -1863,6 +2238,12 @@
           "line": 45,
           "text": "new Feature(\"待发事件索引\", \"服务器每产生一个网络事件，原版都要把最近十几秒的全部待发事件扫两遍（清理+查重）；射弹/弹幕暴增时事件成千上万，变成平方级卡顿。现在清理每帧最多做一次、查重只看同一实体\", \"PendingEventIndex\", \"Installed\", nameof(Settings.IndexPendingEntityEvents), \"server\"),"
         }
+      ],
+      "gameserver_update": [
+        {
+          "line": 92,
+          "text": "Add($\"网络收发（服务端 GameServer.Update，不含在上面的 tick 里）：平均 {N(last, \"avg_net_ms\")} ms · P99 {N(last, \"p99_net_ms\")} ms · 最慢 {N(last, \"max_net_ms\")} ms · 每秒合计 {N(last, \"net_ms_per_s\", \"0\")} ms\");"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\SubsystemProfiler.cs": {
@@ -1901,6 +2282,18 @@
           "line": 52,
           "text": "Record(__originalMethod,Stopwatch.GetTimestamp()-__state.Ticks, GC.GetAllocatedBytesForCurrentThread()-__state.Allocated);"
         }
+      ],
+      "character_update_all": [
+        {
+          "line": 23,
+          "text": "foreach (var pair in new[] { Tuple.Create(typeof(Character),\"UpdateAll\"), Tuple.Create(typeof(Character),\"UpdateAnimAll\"),"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 41,
+          "text": "harmony.Patch(method,prefix:new HarmonyMethod(typeof(SubsystemProfiler),nameof(Before)),finalizer:new HarmonyMethod(typeof(SubsystemProfiler),nameof(After)));"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\UpgradeSanityFastPath.cs": {
@@ -1922,6 +2315,12 @@
         {
           "line": 100,
           "text": "return false;"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 70,
+          "text": "harmony.Patch(target, prefix: new HarmonyMethod(typeof(UpgradeSanityFastPath), nameof(Before)));"
         }
       ]
     },
@@ -1960,6 +2359,12 @@
         {
           "line": 66,
           "text": "return false;"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 35,
+          "text": "harmony.Patch(getter, prefix: new HarmonyMethod(typeof(VoltageFastPath), nameof(BeforeVoltage)));"
         }
       ]
     },

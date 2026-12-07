@@ -28,9 +28,76 @@
     "return_false": 76,
     "parallel": 2,
     "network": 0,
-    "lifecycle": 21
+    "lifecycle": 21,
+    "mapentity_tick_field": 0,
+    "mapentity_interval": 27,
+    "powered_interval": 21,
+    "gamescreen_update": 13,
+    "character_update_all": 2,
+    "character_update": 2,
+    "gameserver_update": 0,
+    "server_read_input": 0,
+    "round_hooks": 13,
+    "harmony_prefix": 0,
+    "harmony_transpiler": 0
   },
   "target_hits": {
+    "3618710101/Presets\\balanced.json": {
+      "mapentity_interval": [
+        {
+          "line": 3,
+          "text": "\"clientMapEntityUpdateInterval\": 4,"
+        }
+      ],
+      "powered_interval": [
+        {
+          "line": 7,
+          "text": "\"poweredUpdateInterval\": 1,"
+        }
+      ]
+    },
+    "3618710101/Presets\\compatibility.json": {
+      "mapentity_interval": [
+        {
+          "line": 3,
+          "text": "\"clientMapEntityUpdateInterval\": 4,"
+        }
+      ],
+      "powered_interval": [
+        {
+          "line": 7,
+          "text": "\"poweredUpdateInterval\": 1,"
+        }
+      ]
+    },
+    "3618710101/Presets\\extreme.json": {
+      "mapentity_interval": [
+        {
+          "line": 3,
+          "text": "\"clientMapEntityUpdateInterval\": 4,"
+        }
+      ],
+      "powered_interval": [
+        {
+          "line": 7,
+          "text": "\"poweredUpdateInterval\": 1,"
+        }
+      ]
+    },
+    "3618710101/Presets\\performance.json": {
+      "mapentity_interval": [
+        {
+          "line": 3,
+          "text": "\"clientMapEntityUpdateInterval\": 4,"
+        }
+      ],
+      "powered_interval": [
+        {
+          "line": 7,
+          "text": "\"poweredUpdateInterval\": 1,"
+        }
+      ]
+    },
     "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\FrameLimiter.cs": {
       "parallel": [
         {
@@ -195,6 +262,34 @@
           "line": 208,
           "text": "return false;"
         }
+      ],
+      "mapentity_interval": [
+        {
+          "line": 24,
+          "text": "public int clientMapEntityUpdateInterval { get; set; }"
+        },
+        {
+          "line": 103,
+          "text": "clientMapEntityUpdateInterval = 4,"
+        },
+        {
+          "line": 150,
+          "text": "clientMapEntityUpdateInterval = Math.Max(1, clientMapEntityUpdateInterval);"
+        }
+      ],
+      "powered_interval": [
+        {
+          "line": 32,
+          "text": "public int poweredUpdateInterval { get; set; }"
+        },
+        {
+          "line": 107,
+          "text": "poweredUpdateInterval = 1,"
+        },
+        {
+          "line": 153,
+          "text": "poweredUpdateInterval = Math.Max(1, poweredUpdateInterval);"
+        }
       ]
     },
     "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\PerformanceEnhancementMenu.cs": {
@@ -202,6 +297,24 @@
         {
           "line": 1505,
           "text": "internal static void Dispose()"
+        }
+      ],
+      "mapentity_interval": [
+        {
+          "line": 149,
+          "text": "return c.clientMapEntityUpdateInterval;"
+        },
+        {
+          "line": 154,
+          "text": "c.clientMapEntityUpdateInterval = v;"
+        },
+        {
+          "line": 609,
+          "text": "AddIntField(\"pe.field.map_entity_interval\", (PerformanceEnhancementConfig c) => c.clientMapEntityUpdateInterval, (PerformanceEnhancementConfig c, int v) =>"
+        },
+        {
+          "line": 611,
+          "text": "c.clientMapEntityUpdateInterval = v;"
         }
       ]
     },
@@ -274,6 +387,28 @@
         {
           "line": 76,
           "text": "Log.NewMessage(\"unloaded.\", (Nullable)Color.Orange);"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 158,
+          "text": "PatchPrefixPostfix(typeof(GameScreen), \"Draw\", \"GameScreenDrawPrefix\", \"GameScreenDrawPostfix\", new Type[3]"
+        },
+        {
+          "line": 164,
+          "text": "PatchPrefix(typeof(GameScreen), \"DrawMap\", \"GameScreenDrawMapPrefix\", new Type[3]"
+        }
+      ],
+      "character_update_all": [
+        {
+          "line": 128,
+          "text": "PatchPrefixPostfix(typeof(Character), \"UpdateAll\", \"CharacterUpdateAllPrefix\", \"CharacterUpdateAllPostfix\", new Type[2]"
+        }
+      ],
+      "character_update": [
+        {
+          "line": 118,
+          "text": "PatchPrefixPostfix(typeof(Character), \"Update\", \"CharacterUpdatePrefix\", \"CharacterUpdatePostfix\", new Type[2]"
         }
       ]
     },
@@ -481,6 +616,150 @@
           "line": 5014,
           "text": "((GraphicsResource)val).Dispose();"
         }
+      ],
+      "mapentity_interval": [
+        {
+          "line": 3162,
+          "text": "PeLog.Error(\"Update scheduler disabled: private member access failed (IgnoresAccessChecksTo not honoured?). clientMapEntityUpdateInterval and poweredUpdateInterval have no effect.\", error);"
+        },
+        {
+          "line": 3188,
+          "text": "PeLog.Warning(\"LuaCs also patches MapEntity.UpdateAll (owner \" + prefix.owner + \"). If another LuaCs mod sets update intervals, items may update twice. Uninstall LuaCs or set clientMapEntityUpdateInterval to 1.\");"
+        },
+        {
+          "line": 3447,
+          "text": "int num2 = Math.Max(1, Config.clientMapEntityUpdateInterval);"
+        },
+        {
+          "line": 3449,
+          "text": "if (Scheduler.MapEntityUpdateInterval != num3)"
+        },
+        {
+          "line": 3451,
+          "text": "Scheduler.MapEntityUpdateInterval = num3;"
+        }
+      ],
+      "powered_interval": [
+        {
+          "line": 3162,
+          "text": "PeLog.Error(\"Update scheduler disabled: private member access failed (IgnoresAccessChecksTo not honoured?). clientMapEntityUpdateInterval and poweredUpdateInterval have no effect.\", error);"
+        },
+        {
+          "line": 3670,
+          "text": "Scheduler.PoweredUpdateInterval = ((!GameMain.IsMultiplayer) ? 1 : Math.Max(1, Config.poweredUpdateInterval));"
+        }
+      ],
+      "gamescreen_update": [
+        {
+          "line": 1358,
+          "text": "Camera cam = ((gameScreen != null) ? ((Screen)gameScreen).Cam : null);"
+        },
+        {
+          "line": 1499,
+          "text": "Camera cam = ((gameScreen != null) ? ((Screen)gameScreen).Cam : null);"
+        },
+        {
+          "line": 1867,
+          "text": "Camera cam = ((gameScreen != null) ? ((Screen)gameScreen).Cam : null);"
+        },
+        {
+          "line": 2132,
+          "text": "obj = ((gameScreen != null) ? ((Screen)gameScreen).Cam : null);"
+        },
+        {
+          "line": 2444,
+          "text": "obj = ((gameScreen != null) ? ((Screen)gameScreen).Cam : null);"
+        },
+        {
+          "line": 2650,
+          "text": "Camera cam = ((gameScreen != null) ? ((Screen)gameScreen).Cam : null);"
+        },
+        {
+          "line": 4255,
+          "text": "num18 = (ShouldSkipOffscreenItem(val, (gameScreen != null) ? ((Screen)gameScreen).Cam : null) ? 1 : 0);"
+        },
+        {
+          "line": 4447,
+          "text": "Camera cam = ((gameScreen != null) ? ((Screen)gameScreen).Cam : null);"
+        },
+        {
+          "line": 4715,
+          "text": "if ((object)Screen.Selected != screen || screen != GameMain.GameScreen)"
+        },
+        {
+          "line": 5041,
+          "text": "MethodInfo method = typeof(GameScreen).GetMethod(\"DrawPositionIndicators\", BindingFlags.Instance | BindingFlags.NonPublic);"
+        },
+        {
+          "line": 5044,
+          "text": "PeLog.Warning(\"GameScreen.DrawPositionIndicators not found; HUD limiter will not draw position indicators.\");"
+        }
+      ],
+      "character_update_all": [
+        {
+          "line": 3942,
+          "text": "PeLog.Info(\"Character.UpdateAll spike: \" + $\"elapsed={FormatMs(elapsedMs)}, threshold={FormatMs(thresholdMs)}, avg={FormatMs(characterUpdateTraceFrameAverageMs)}, \" + $\"updated={characterUpdateTraceFrameUpdated}, skipped={characterUpdateTraceFrameSkipped}, singleSpikes={characterUpdateTraceFrameSingleSpikes}, \" + $\"items=({updateTraceFrameItemUpdated}/{updateTraceFrameItemSkipped}), afflictions={updateTraceFrameAfflictionUpdated}, allocated={FormatBytes(bytes)}, \" + $\"characters={Character.Chara"
+        }
+      ],
+      "character_update": [
+        {
+          "line": 3960,
+          "text": "PeLog.Info(\"Character.Update spike: \" + $\"{FormatCharacterUpdateEntry(entry)}, gc=({value},{value2},{value3}){value4}\");"
+        }
+      ],
+      "round_hooks": [
+        {
+          "line": 3230,
+          "text": "PerformanceEnhancementPlugin.Hooks.RegisterHook<PluginRoundStartedDelegate>((PluginRoundStartedDelegate)OnRoundStarted);"
+        },
+        {
+          "line": 3231,
+          "text": "PerformanceEnhancementPlugin.Hooks.RegisterHook<PluginRoundEndedDelegate>((PluginRoundEndedDelegate)OnRoundEnded);"
+        },
+        {
+          "line": 3250,
+          "text": "PerformanceEnhancementPlugin.Hooks.DeregisterHook<PluginRoundStartedDelegate>((PluginRoundStartedDelegate)OnRoundStarted);"
+        },
+        {
+          "line": 3251,
+          "text": "PerformanceEnhancementPlugin.Hooks.DeregisterHook<PluginRoundEndedDelegate>((PluginRoundEndedDelegate)OnRoundEnded);"
+        },
+        {
+          "line": 3273,
+          "text": "private void OnRoundStarted(GameSession gameSession)"
+        },
+        {
+          "line": 3279,
+          "text": "OnRoundStart();"
+        },
+        {
+          "line": 3283,
+          "text": "PeLog.ErrorOnce(\"OnRoundStarted\", \"Round start handling failed.\", exception);"
+        },
+        {
+          "line": 3287,
+          "text": "private void OnRoundEnded(GameSession gameSession)"
+        },
+        {
+          "line": 3295,
+          "text": "PeLog.ErrorOnce(\"OnRoundEnded\", \"Round end handling failed.\", exception);"
+        },
+        {
+          "line": 3395,
+          "text": "DelayedRoundStartInitialization();"
+        },
+        {
+          "line": 3556,
+          "text": "private void OnRoundStart()"
+        },
+        {
+          "line": 3572,
+          "text": "PeLog.Debug($\"OnRoundStart: time={Timing.TotalTime:F2}\");"
+        },
+        {
+          "line": 3575,
+          "text": "private void DelayedRoundStartInitialization()"
+        }
       ]
     },
     "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\SimpleJson.cs": {
@@ -504,6 +783,34 @@
         {
           "line": 549,
           "text": "return false;"
+        }
+      ],
+      "mapentity_interval": [
+        {
+          "line": 19,
+          "text": "AppendInt(stringBuilder, \"clientMapEntityUpdateInterval\", config.clientMapEntityUpdateInterval);"
+        },
+        {
+          "line": 77,
+          "text": "ApplyInt(result, \"clientMapEntityUpdateInterval\", (int value) =>"
+        },
+        {
+          "line": 79,
+          "text": "parsedConfig.clientMapEntityUpdateInterval = value;"
+        }
+      ],
+      "powered_interval": [
+        {
+          "line": 23,
+          "text": "AppendInt(stringBuilder, \"poweredUpdateInterval\", config.poweredUpdateInterval);"
+        },
+        {
+          "line": 93,
+          "text": "ApplyInt(result, \"poweredUpdateInterval\", (int value) =>"
+        },
+        {
+          "line": 95,
+          "text": "parsedConfig.poweredUpdateInterval = value;"
         }
       ]
     },
@@ -536,6 +843,78 @@
         {
           "line": 272,
           "text": "return false;"
+        }
+      ],
+      "mapentity_interval": [
+        {
+          "line": 25,
+          "text": "private int mapEntityUpdateInterval = 1;"
+        },
+        {
+          "line": 35,
+          "text": "public int MapEntityUpdateInterval"
+        },
+        {
+          "line": 39,
+          "text": "return mapEntityUpdateInterval;"
+        },
+        {
+          "line": 43,
+          "text": "mapEntityUpdateInterval = Math.Max(1, value);"
+        },
+        {
+          "line": 65,
+          "text": "MapEntityUpdateInterval = 1;"
+        },
+        {
+          "line": 147,
+          "text": "if (!Enabled || (mapEntityUpdateInterval == 1 && poweredUpdateInterval == 1))"
+        },
+        {
+          "line": 167,
+          "text": "int num = mapEntityUpdateInterval;"
+        },
+        {
+          "line": 278,
+          "text": "return $\"enabled={Enabled}, mapEntityInterval={mapEntityUpdateInterval}, poweredInterval={poweredUpdateInterval}, priorityItems={priorityItems.Count}, replacedFrames={ReplacedFrames}\";"
+        }
+      ],
+      "powered_interval": [
+        {
+          "line": 27,
+          "text": "private int poweredUpdateInterval = 1;"
+        },
+        {
+          "line": 47,
+          "text": "public int PoweredUpdateInterval"
+        },
+        {
+          "line": 51,
+          "text": "return poweredUpdateInterval;"
+        },
+        {
+          "line": 55,
+          "text": "poweredUpdateInterval = Math.Max(1, value);"
+        },
+        {
+          "line": 66,
+          "text": "PoweredUpdateInterval = 1;"
+        },
+        {
+          "line": 147,
+          "text": "if (!Enabled || (mapEntityUpdateInterval == 1 && poweredUpdateInterval == 1))"
+        },
+        {
+          "line": 209,
+          "text": "if (tick % poweredUpdateInterval == 0)"
+        },
+        {
+          "line": 211,
+          "text": "Powered.UpdatePower(deltaTime * (float)poweredUpdateInterval);"
+        },
+        {
+          "line": 278,
+          "text": "return $\"enabled={Enabled}, mapEntityInterval={mapEntityUpdateInterval}, poweredInterval={poweredUpdateInterval}, priorityItems={priorityItems.Count}, replacedFrames={ReplacedFrames}\";"
         }
       ]
     },

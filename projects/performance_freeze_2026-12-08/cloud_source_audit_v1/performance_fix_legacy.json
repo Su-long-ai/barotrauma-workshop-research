@@ -28,9 +28,145 @@
     "return_false": 0,
     "parallel": 0,
     "network": 0,
-    "lifecycle": 0
+    "lifecycle": 0,
+    "mapentity_tick_field": 0,
+    "mapentity_interval": 17,
+    "powered_interval": 8,
+    "gamescreen_update": 0,
+    "character_update_all": 0,
+    "character_update": 0,
+    "gameserver_update": 0,
+    "server_read_input": 0,
+    "round_hooks": 1,
+    "harmony_prefix": 0,
+    "harmony_transpiler": 0
   },
-  "target_hits": {},
+  "target_hits": {
+    "2701251094/Lua\\defaultconfig.lua": {
+      "mapentity_interval": [
+        {
+          "line": 7,
+          "text": "config.clientMapEntityUpdateInterval = 4"
+        },
+        {
+          "line": 8,
+          "text": "config.serverMapEntityUpdateInterval = 1"
+        }
+      ],
+      "powered_interval": [
+        {
+          "line": 13,
+          "text": "config.poweredUpdateInterval = 1"
+        }
+      ]
+    },
+    "2701251094/Lua\\performancefix.lua": {
+      "mapentity_interval": [
+        {
+          "line": 8,
+          "text": "Game.mapEntityUpdateInterval = PerformanceFix.Config.serverMapEntityUpdateInterval"
+        },
+        {
+          "line": 27,
+          "text": "Game.mapEntityUpdateInterval = PerformanceFix.Config.clientMapEntityUpdateInterval"
+        },
+        {
+          "line": 61,
+          "text": "value.SendSignal(tostring(Game.mapEntityUpdateInterval), \"signal_out\")"
+        }
+      ],
+      "powered_interval": [
+        {
+          "line": 31,
+          "text": "Game.poweredUpdateInterval = PerformanceFix.Config.poweredUpdateInterval or 1"
+        }
+      ],
+      "round_hooks": [
+        {
+          "line": 146,
+          "text": "Hook.Add(\"roundStart\", \"initRoundStart\", function()"
+        }
+      ]
+    },
+    "2701251094/Lua\\performancefix_gui.lua": {
+      "mapentity_interval": [
+        {
+          "line": 129,
+          "text": "local clientMapEntityUpdateInterval = GUI.NumberInput(GUI.RectTransform(Vector2(1, 0.1), config.Content.RectTransform), NumberType.Int)"
+        },
+        {
+          "line": 131,
+          "text": "clientMapEntityUpdateInterval.MinValueInt = 1"
+        },
+        {
+          "line": 132,
+          "text": "clientMapEntityUpdateInterval.MaxValueInt = 60"
+        },
+        {
+          "line": 134,
+          "text": "clientMapEntityUpdateInterval.IntValue = PerformanceFix.Config.clientMapEntityUpdateInterval"
+        },
+        {
+          "line": 136,
+          "text": "clientMapEntityUpdateInterval.OnValueChanged = function ()"
+        },
+        {
+          "line": 137,
+          "text": "PerformanceFix.Config.clientMapEntityUpdateInterval = clientMapEntityUpdateInterval.IntValue"
+        },
+        {
+          "line": 142,
+          "text": "local serverMapEntityUpdateInterval = GUI.NumberInput(GUI.RectTransform(Vector2(1, 0.1), config.Content.RectTransform), NumberType.Int)"
+        },
+        {
+          "line": 144,
+          "text": "serverMapEntityUpdateInterval.MinValueInt = 1"
+        },
+        {
+          "line": 145,
+          "text": "serverMapEntityUpdateInterval.MaxValueInt = 60"
+        },
+        {
+          "line": 147,
+          "text": "serverMapEntityUpdateInterval.IntValue = PerformanceFix.Config.serverMapEntityUpdateInterval"
+        },
+        {
+          "line": 149,
+          "text": "serverMapEntityUpdateInterval.OnValueChanged = function ()"
+        },
+        {
+          "line": 150,
+          "text": "PerformanceFix.Config.serverMapEntityUpdateInterval = serverMapEntityUpdateInterval.IntValue"
+        }
+      ],
+      "powered_interval": [
+        {
+          "line": 155,
+          "text": "local poweredUpdateInterval = GUI.NumberInput(GUI.RectTransform(Vector2(1, 0.1), config.Content.RectTransform), NumberType.Int)"
+        },
+        {
+          "line": 157,
+          "text": "poweredUpdateInterval.MinValueInt = 1"
+        },
+        {
+          "line": 158,
+          "text": "poweredUpdateInterval.MaxValueInt = 60"
+        },
+        {
+          "line": 160,
+          "text": "poweredUpdateInterval.IntValue = PerformanceFix.Config.poweredUpdateInterval or 1"
+        },
+        {
+          "line": 162,
+          "text": "poweredUpdateInterval.OnValueChanged = function ()"
+        },
+        {
+          "line": 163,
+          "text": "PerformanceFix.Config.poweredUpdateInterval = poweredUpdateInterval.IntValue"
+        }
+      ]
+    }
+  },
   "inventory": [
     {
       "path": "2701251094/filelist.xml",

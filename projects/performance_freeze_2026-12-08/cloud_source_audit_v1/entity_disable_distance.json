@@ -28,7 +28,18 @@
     "return_false": 17,
     "parallel": 0,
     "network": 0,
-    "lifecycle": 2
+    "lifecycle": 2,
+    "mapentity_tick_field": 0,
+    "mapentity_interval": 0,
+    "powered_interval": 0,
+    "gamescreen_update": 0,
+    "character_update_all": 1,
+    "character_update": 1,
+    "gameserver_update": 0,
+    "server_read_input": 0,
+    "round_hooks": 0,
+    "harmony_prefix": 1,
+    "harmony_transpiler": 0
   },
   "target_hits": {
     "entity_disable_distance/EntityDisableDistanceServer\\EntityDisableDistance\\Plugin.cs": {
@@ -190,6 +201,24 @@
         {
           "line": 240,
           "text": "return false;"
+        }
+      ],
+      "character_update_all": [
+        {
+          "line": 43,
+          "text": "TryPatch(\"Character.UpdateAll\", () => typeof(Character).GetMethod(\"UpdateAll\", BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, new Type[2]"
+        }
+      ],
+      "character_update": [
+        {
+          "line": 48,
+          "text": "TryPatch(\"Character.Update\", () => typeof(Character).GetMethod(\"Update\", BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, new Type[2]"
+        }
+      ],
+      "harmony_prefix": [
+        {
+          "line": 140,
+          "text": "harmony.Patch(methodBase, (prefix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(HarmonyPatches), prefix, (Type[])null), (postfix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(HarmonyPatches), postfix, (Type[])null), (HarmonyMethod)null, (finalizer == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(HarmonyPatches), finalizer, (Type[])null), (HarmonyMethod)null);"
         }
       ]
     },
