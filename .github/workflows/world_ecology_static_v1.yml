@@ -1,0 +1,83 @@
+name: World ecology static audit v1
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install SteamCMD
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/steamlib
+          curl -L --retry 3 --retry-delay 2 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+      - name: Build targeted world download script
+        run: |
+          cat > /tmp/world_download.txt <<'EOF'
+          @ShutdownOnFailedCommand 0
+          @NoPromptForPassword 1
+          force_install_dir /tmp/steamlib
+          login anonymous
+          workshop_download_item 602960 2852411866 validate
+          workshop_download_item 602960 3218219821 validate
+          workshop_download_item 602960 3745737955 validate
+          workshop_download_item 602960 2518816103 validate
+          workshop_download_item 602960 2184257427 validate
+          workshop_download_item 602960 2772926011 validate
+          workshop_download_item 602960 2532991202 validate
+          workshop_download_item 602960 2907491279 validate
+          workshop_download_item 602960 2911529819 validate
+          workshop_download_item 602960 3449453992 validate
+          workshop_download_item 602960 2020332046 validate
+          workshop_download_item 602960 3696204435 validate
+          workshop_download_item 602960 2948537269 validate
+          workshop_download_item 602960 2936642208 validate
+          workshop_download_item 602960 2936649429 validate
+          workshop_download_item 602960 2544952900 validate
+          workshop_download_item 602960 2389600483 validate
+          workshop_download_item 602960 3245057161 validate
+          workshop_download_item 602960 2095211492 validate
+          workshop_download_item 602960 3245829510 validate
+          workshop_download_item 602960 3022590499 validate
+          workshop_download_item 602960 2814493175 validate
+          quit
+          EOF
+      - name: Download targeted world packages
+        run: |
+          set -o pipefail
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/world_download.txt 2>&1 | tee /tmp/world-steamcmd.log
+        continue-on-error: true
+      - name: Analyze actual downloaded package files
+        run: |
+          python scripts/analyze_world_ecology_v1.py /tmp/steamlib | tee /tmp/world-audit-console.txt
+      - name: Preserve concise download evidence
+        if: always()
+        run: |
+          mkdir -p projects/world_exploration_2026-12-08/cloud_static_v1
+          tail -1000 /tmp/world-steamcmd.log > projects/world_exploration_2026-12-08/cloud_static_v1/STEAMCMD_TAIL.log || true
+          cp /tmp/world-audit-console.txt projects/world_exploration_2026-12-08/cloud_static_v1/AUDIT_CONSOLE.txt || true
+      - name: Commit audit evidence
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_static_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit world exploration Workshop packages at file level"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208 || exit 1
+              if git push origin HEAD:agent/world-exploration-ecosystem-20261208; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
