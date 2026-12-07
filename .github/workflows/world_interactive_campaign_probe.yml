@@ -90,6 +90,10 @@ jobs:
           }
           $rows | ConvertTo-Json -Depth 4 | Set-Content projects\world_exploration_2026-12-08\cloud_interactive_campaign\CAMPAIGN_SAVE_ARTIFACTS.json
           Get-Content projects\world_exploration_2026-12-08\cloud_interactive_campaign\CAMPAIGN_SAVE_ARTIFACTS.json
+      - name: Reload the newly created campaign in a second server process
+        shell: pwsh
+        run: |
+          python scripts/probe_campaign_reload.py C:\interactive-main-trial projects\world_exploration_2026-12-08\cloud_interactive_campaign\PTY_CAMPAIGN_RELOAD.txt
       - name: Commit PTY evidence
         if: always()
         shell: pwsh
