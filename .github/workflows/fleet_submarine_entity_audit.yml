@@ -1,4 +1,4 @@
-name: Fleet submarine entity audit
+name: Fleet final Steam dependency audit
 
 on:
   workflow_dispatch:
@@ -7,124 +7,76 @@ permissions:
   contents: write
 
 jobs:
-  fleet-audit:
+  dependency-audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: fleet/super-submarines-2026-12-08
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: Build three audit batches
+      - name: Validate final fleet inputs
         run: |
           set -euxo pipefail
-          python -m py_compile scripts/fleet_build_targets.py scripts/fleet_build_successor.py scripts/fleet_build_third_batch.py scripts/fleet_scan_subs.py scripts/fleet_finalize.py
-          python scripts/fleet_build_targets.py --max-items 28 --max-bytes 3000000000
-          python scripts/fleet_build_successor.py --max-items 36 --max-bytes 1500000000
-          python scripts/fleet_build_third_batch.py --max-items 48 --max-bytes 1500000000
-          cat projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/FLEET_DOWNLOAD_BATCH_03.md
-          cat projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/FLEET_DOWNLOAD_BATCH_01.txt \
-              projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/FLEET_DOWNLOAD_BATCH_02.txt \
-              projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/FLEET_DOWNLOAD_BATCH_03.txt \
-            | awk 'NF && !seen[$0]++' \
-            > projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/FLEET_DOWNLOAD_BATCH_01_02_03.txt
-          wc -l projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/FLEET_DOWNLOAD_BATCH_01_02_03.txt
-
-      - name: Install SteamCMD
+          test -f projects/latest_unrestricted_cn_2026-12-07/fleet/broad_complete/FLEET_PLAYER_SUBS_V1.csv
+          test -f projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_STATIC_RANKING_V3.csv
+          python -m py_compile scripts/fleet_fetch_steam_dependencies.py scripts/fleet_finalize.py
+      - name: Fetch Steam required-item evidence
         run: |
           set -euxo pipefail
-          mkdir -p /tmp/steamcmd /tmp/steamlib /tmp/fleetlogs
-          curl -L --retry 3 --retry-delay 2 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
-          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
-
-      - name: Download each Workshop root with reconnect retries
-        run: |
-          set -uo pipefail
-          target=projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/FLEET_DOWNLOAD_BATCH_01_02_03.txt
-          : > /tmp/download_success.txt
-          : > /tmp/download_failed.txt
-          while IFS= read -r wid; do
-            [ -n "$wid" ] || continue
-            ok=0
-            for attempt in 1 2 3; do
-              echo "=== $wid attempt $attempt ==="
-              timeout 180 /tmp/steamcmd/steamcmd.sh \
-                +force_install_dir /tmp/steamlib \
-                +login anonymous \
-                +workshop_download_item 602960 "$wid" validate \
-                +quit 2>&1 | tee "/tmp/fleetlogs/$wid.attempt$attempt.log"
-              if [ -f "/tmp/steamlib/steamapps/workshop/content/602960/$wid/filelist.xml" ]; then
-                echo "$wid" >> /tmp/download_success.txt
-                ok=1
-                break
-              fi
-              sleep $((attempt*2))
-            done
-            if [ "$ok" -eq 0 ]; then echo "$wid" >> /tmp/download_failed.txt; fi
-          done < "$target"
-          sort -u /tmp/download_success.txt -o /tmp/download_success.txt
-          sort -u /tmp/download_failed.txt -o /tmp/download_failed.txt
-          echo "SUCCESS $(wc -l < /tmp/download_success.txt) / REQUESTED $(wc -l < "$target")"
-          echo "FAILED:"
-          cat /tmp/download_failed.txt || true
-          exit 0
-
-      - name: Parse union and finalize role-aware fleet
+          out=projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/steam_dependency
+          rm -rf "$out"
+          python scripts/fleet_fetch_steam_dependencies.py \
+            --ranking projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_STATIC_RANKING_V3.csv \
+            --out-dir "$out" \
+            --top-per-role 25
+          cat "$out/STEAM_DEPENDENCY_STATUS_V1.json"
+      - name: Re-finalize with Steam dependency routing
         run: |
           set -euxo pipefail
-          out=projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v3
-          python scripts/fleet_scan_subs.py \
-            --steamlib /tmp/steamlib \
-            --targets projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/FLEET_DOWNLOAD_BATCH_01_02_03.txt \
-            --output-dir "$out"
-          cp /tmp/download_success.txt "$out/DOWNLOADED_WORKSHOP_IDS_V3.txt"
-          cp /tmp/download_failed.txt "$out/FAILED_WORKSHOP_IDS_V3.txt"
-          python scripts/fleet_finalize.py --scan-dir "$out" --out-dir projects/latest_unrestricted_cn_2026-12-07/fleet/final_v3
-          cat "$out/STATUS_V1.json"
-          cat projects/latest_unrestricted_cn_2026-12-07/fleet/final_v3/FLEET_STATIC_MANIFEST_V3.md
-
-      - name: Validate fleet V3 evidence
+          python scripts/fleet_finalize.py \
+            --scan-dir projects/latest_unrestricted_cn_2026-12-07/fleet/broad_complete \
+            --out-dir projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete \
+            --steam-dependency-flags projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/steam_dependency/STEAM_DEPENDENCY_FLAGS_V1.csv
+          cat projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_MANIFEST_STATUS_V3.json
+          cat projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_STATIC_MANIFEST_V3.md
+      - name: Validate dependency evidence
         run: |
           set -euxo pipefail
           python - <<'PY'
           import csv,json
           from pathlib import Path
-          scan=Path("projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v3")
-          final=Path("projects/latest_unrestricted_cn_2026-12-07/fleet/final_v3")
-          s=json.loads((scan/"STATUS_V1.json").read_text())
-          m=json.loads((final/"FLEET_MANIFEST_STATUS_V3.json").read_text())
-          assert s["guanwai_resolved"],s
-          assert s["downloaded_roots"] >= 45,s
-          assert s["player_candidates"] >= 45,s
+          root=Path("projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete")
+          s=json.loads((root/"steam_dependency/STEAM_DEPENDENCY_STATUS_V1.json").read_text())
+          m=json.loads((root/"FLEET_MANIFEST_STATUS_V3.json").read_text())
+          assert s["selected_workshop_roots"] >= 40,s
+          assert s["parent_details_resolved"] >= 35,s
           assert m["default_main"] >= 5,m
-          assert {"BATTLESHIP","CARRIER","ATTACK","SUPPORT"} <= set(m["roles"]),m
-          with (scan/"FLEET_PLAYER_SUBS_V1.csv").open(encoding="utf-8-sig") as f: rows=list(csv.DictReader(f))
-          assert any(r["WorkshopId"]=="3849615256" for r in rows)
-          assert max(int(float(r["TurretCount"])) for r in rows) < 150
-          print("V3 fleet evidence PASS",s,m)
+          with (root/"steam_dependency/STEAM_DEPENDENCY_FLAGS_V1.csv").open(encoding="utf-8-sig") as f:
+              rows=list(csv.DictReader(f))
+          assert len(rows)==s["selected_workshop_roots"]
+          print("final Steam dependency audit PASS",s,m)
           PY
-
-      - name: Commit V3 fleet evidence
+      - name: Commit dependency-aware final fleet
         run: |
           set -euxo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/latest_unrestricted_cn_2026-12-07/fleet
+          git add projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Retry fleet downloads and publish role-aware V3 manifest"
+          git commit -m "Apply Steam required-item evidence to final fleet ranking"
           for i in 1 2 3 4; do
             git pull --rebase origin fleet/super-submarines-2026-12-08 || exit 1
             if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
             sleep $((i*2))
           done
           exit 1
-
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fleet-submarine-entity-audit-v3
-          path: projects/latest_unrestricted_cn_2026-12-07/fleet
+          name: fleet-final-steam-dependency-audit
+          path: projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete
           if-no-files-found: warn
