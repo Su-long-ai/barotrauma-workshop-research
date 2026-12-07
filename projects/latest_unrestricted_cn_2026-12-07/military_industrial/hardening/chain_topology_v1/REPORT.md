@@ -73,3 +73,48 @@ Internal edge = fabrication ingredient whose identifier is defined by the same p
 - Fabricators: [('fabricator', 389)].
 - Top internal ingredients: [('Universal_Toolkits', 26), ('Universal_Part_Kits', 20), ('Advanced_Part_Kits', 10), ('Armors_Kits', 8), ('AtlasHeavyHelm', 2), ('Autocannon_ASFA_Magazine', 2), ('Tactical_Pistol_ALB', 2), ('Clatter_Carbine_Magazine', 2), ('Caseless_Magazine_ASFA', 2), ('XLR94magazine', 1), ('TESTLMGmagazine', 1), ('Chemrailmagazine', 1)].
 - Top external ingredients: [('carbon', 47), ('steel', 38), ('rubber', 27), ('flashpowder', 25), ('titaniumaluminiumalloy', 22), ('lead', 21), ('fpgacircuit', 19), ('ballisticfiber', 18), ('titanium', 10), ('magnesium', 7), ('physicorium', 7), ('zinc', 7)].
+
+## SAFS
+- Fabrication edges 160: internal 0 / external 160 (internal ratio 0.0).
+- Products with internal dependencies 0; max internal chain depth 1; P90 depth 1.
+- Store coverage 34/51 = 0.6667.
+- Weapon price median/P90/max 3150.0 / 5145.0 / 5250.0; ammo None / None / None.
+- Fabricators: [('fabricator', 160)].
+- Top internal ingredients: [].
+- Top external ingredients: [('fpgacircuit', 32), ('bluewire', 32), ('redwire', 32), ('silicon', 21), ('physicorium', 18), ('copper', 14), ('titaniumaluminiumalloy', 11)].
+
+## AMMO_STORAGE
+- Fabrication edges 0: internal 0 / external 0 (internal ratio 0).
+- Products with internal dependencies 0; max internal chain depth 1; P90 depth 1.0.
+- Store coverage 0/7 = 0.0.
+- Weapon price median/P90/max None / None / None; ammo None / None / None.
+- Fabricators: [].
+- Top internal ingredients: [].
+- Top external ingredients: [].
+
+## FFE
+- Fabrication edges 205: internal 17 / external 188 (internal ratio 0.0829).
+- Products with internal dependencies 17; max internal chain depth 3; P90 depth 1.0.
+- Store coverage 95/112 = 0.8482.
+- Weapon price median/P90/max 480.0 / 1350.0 / 3000.0; ammo 128.5 / 175.0 / 275.0.
+- Fabricators: [('fabricator', 112), ('weaponfabricator', 51), ('ammofabricator', 19), ('chemstation', 16), ('advweaponfabricator', 15)].
+- Top internal ingredients: [('sgt_fieldcap', 2), ('sgt_m90t', 1), ('sgt_chemthrowerspitter', 1), ('sgt_hpp', 1), ('sgt_usp', 1), ('sgt_apc', 1), ('sgt_asmd', 1), ('sgt_blaster', 1), ('sgt_napalm', 1), ('sgt_10mmmagext', 1), ('sgt_ext', 1), ('sgt_medgas', 1)].
+- Top external ingredients: [('steel', 21), ('plastic', 18), ('aluminium', 11), ('scp_durasteel', 10), ('titaniumaluminiumalloy', 9), ('fpgacircuit', 8), ('scp_basicparts', 7), ('rubber', 6), ('titanium', 4), ('fulgurium', 4), ('organicfiber', 4), ('scp_prototypeusb', 3)].
+
+## ADVANCED_ARMOR
+- Fabrication edges 78: internal 5 / external 73 (internal ratio 0.0641).
+- Products with internal dependencies 5; max internal chain depth 2; P90 depth 2.0.
+- Store coverage 19/38 = 0.5.
+- Weapon price median/P90/max None / None / None; ammo None / None / None.
+- Fabricators: [('fabricator', 78)].
+- Top internal ingredients: [('advancedarmor_armor_repairpatch', 1), ('advancedarmor_helmet_repairpatch', 1), ('advancedarmor_diving_repairpatch', 1), ('advancedarmor_exosuit_repairpatch', 1), ('advancedarmor_exosuit_emfieldgenerator', 1)].
+- Top external ingredients: [('ballisticfiber', 14), ('plastic', 11), ('silicon', 9), ('steel', 8), ('rubber', 6), ('titaniumaluminiumalloy', 5), ('carbon', 4), ('aliencircuitry', 4), ('aluminium', 2), ('fulgurium', 2), ('organicfiber', 1), ('elastin', 1)].
+
+## SSPARKY
+- Fabrication edges 235: internal 4 / external 231 (internal ratio 0.017).
+- Products with internal dependencies 2; max internal chain depth 2; P90 depth 1.0.
+- Store coverage 40/119 = 0.3361.
+- Weapon price median/P90/max 275.0 / 500.0 / 600.0; ammo 287.5 / 500.0 / 600.0.
+- Fabricators: [('fabricator', 235)].
+- Top internal ingredients: [('nitroglycerin', 4)].
+- Top external ingredients: [('aluminium', 56), ('titaniumaluminiumalloy', 14), ('silicon', 14), ('lithium', 12), ('zinc', 12), ('titanium', 10), ('c4block', 8), ('phosphorus', 7), ('ethanol', 7), ('weldingfueltank', 7), ('incendiumfueltank', 7), ('depletedfuel', 4)].

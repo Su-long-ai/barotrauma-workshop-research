@@ -487,35 +487,7 @@
           1
         ],
         [
-          "10mmsmgammo",
-          1
-        ],
-        [
-          "revolverround",
-          1
-        ],
-        [
-          "10mmpistolammo",
-          1
-        ],
-        [
           "ks23ammo",
-          1
-        ],
-        [
-          "heavyshotshell",
-          1
-        ],
-        [
-          "assaultrifleammo",
-          1
-        ],
-        [
-          "smgammo",
-          1
-        ],
-        [
-          "hmgammo",
           1
         ],
         [
@@ -523,15 +495,39 @@
           1
         ],
         [
-          "valammo",
-          1
-        ],
-        [
           "handcannonammo",
           1
         ],
         [
-          "scp_tankgunammosource",
+          "assaultrifleammo",
+          1
+        ],
+        [
+          "heavyshotshell",
+          1
+        ],
+        [
+          "smgammo",
+          1
+        ],
+        [
+          "valammo",
+          1
+        ],
+        [
+          "hmgammo",
+          1
+        ],
+        [
+          "revolverround",
+          1
+        ],
+        [
+          "10mmsmgammo",
+          1
+        ],
+        [
+          "10mmpistolammo",
           1
         ],
         [
@@ -539,11 +535,15 @@
           1
         ],
         [
-          "scp_autocannonammoloader",
+          "scp_tankgunammosource",
           1
         ],
         [
           "scp_autocannonammosource",
+          1
+        ],
+        [
+          "scp_autocannonammoloader",
           1
         ]
       ]
@@ -842,15 +842,15 @@
       },
       "ammo_family_tokens": [
         [
+          "deep_virtual_ammo_package",
+          168
+        ],
+        [
           "deep_ammopackage",
           168
         ],
         [
           "deep_ammo",
-          168
-        ],
-        [
-          "deep_virtual_ammo_package",
           168
         ],
         [
@@ -862,10 +862,6 @@
           80
         ],
         [
-          "deep_shotgun_ammo",
-          12
-        ],
-        [
           "shotgunammo",
           12
         ],
@@ -874,15 +870,19 @@
           12
         ],
         [
+          "deep_shotgun_ammo",
+          12
+        ],
+        [
           "deep_ammobox",
           10
         ],
         [
-          "deep_special_ammo",
+          "deep_sniper_round",
           7
         ],
         [
-          "deep_sniper_round",
+          "deep_special_ammo",
           7
         ],
         [
@@ -1006,11 +1006,11 @@
           3
         ],
         [
-          "deep_m2_ammobox",
+          "ammobox",
           3
         ],
         [
-          "ammobox",
+          "deep_m2_ammobox",
           3
         ],
         [
@@ -1038,7 +1038,7 @@
           1
         ],
         [
-          "turretammosource",
+          "coilgunammosource",
           1
         ],
         [
@@ -1046,7 +1046,7 @@
           1
         ],
         [
-          "coilgunammosource",
+          "turretammosource",
           1
         ],
         [
@@ -1667,11 +1667,11 @@
           8
         ],
         [
-          "coilgunammocontainer",
+          "ammocontainer",
           7
         ],
         [
-          "ammocontainer",
+          "coilgunammocontainer",
           7
         ],
         [
@@ -1819,11 +1819,11 @@
           1
         ],
         [
-          "ek_flare_rounds",
+          "smallarmsammo",
           1
         ],
         [
-          "smallarmsammo",
+          "ek_flare_rounds",
           1
         ],
         [
@@ -2178,7 +2178,7 @@
           2
         ],
         [
-          "23x75shell",
+          "shotgunammo",
           2
         ],
         [
@@ -2190,7 +2190,7 @@
           2
         ],
         [
-          "shotgunammo",
+          "23x75shell",
           2
         ],
         [
@@ -2254,6 +2254,809 @@
           1
         ]
       ]
+    },
+    "SAFS": {
+      "item_count": 51,
+      "fabrication_edges": 160,
+      "internal_fabrication_edges": 0,
+      "external_fabrication_edges": 160,
+      "internal_edge_ratio": 0.0,
+      "fabricable_products": 32,
+      "products_with_internal_dependencies": 0,
+      "max_internal_chain_depth": 1,
+      "p90_internal_chain_depth": 1,
+      "cycle_nodes": [],
+      "top_internal_ingredients": [],
+      "top_external_ingredients": [
+        [
+          "fpgacircuit",
+          32
+        ],
+        [
+          "bluewire",
+          32
+        ],
+        [
+          "redwire",
+          32
+        ],
+        [
+          "silicon",
+          21
+        ],
+        [
+          "physicorium",
+          18
+        ],
+        [
+          "copper",
+          14
+        ],
+        [
+          "titaniumaluminiumalloy",
+          11
+        ]
+      ],
+      "fabricators": [
+        [
+          "fabricator",
+          160
+        ]
+      ],
+      "store_items": 34,
+      "store_coverage_ratio": 0.6667,
+      "price": {
+        "median": 4525.0,
+        "p90": 6000.0,
+        "max": 6000.0
+      },
+      "weapon_price": {
+        "median": 3150.0,
+        "p90": 5145.0,
+        "max": 5250.0
+      },
+      "ammo_price": {
+        "median": null,
+        "p90": null,
+        "max": null
+      },
+      "ammo_family_tokens": [
+        [
+          "handheldammo",
+          5
+        ],
+        [
+          "gravitygunammo",
+          4
+        ],
+        [
+          "harpoonammo",
+          1
+        ],
+        [
+          "smground",
+          1
+        ]
+      ]
+    },
+    "AMMO_STORAGE": {
+      "item_count": 7,
+      "fabrication_edges": 0,
+      "internal_fabrication_edges": 0,
+      "external_fabrication_edges": 0,
+      "internal_edge_ratio": 0,
+      "fabricable_products": 0,
+      "products_with_internal_dependencies": 0,
+      "max_internal_chain_depth": 1,
+      "p90_internal_chain_depth": 1.0,
+      "cycle_nodes": [],
+      "top_internal_ingredients": [],
+      "top_external_ingredients": [],
+      "fabricators": [],
+      "store_items": 0,
+      "store_coverage_ratio": 0.0,
+      "price": {
+        "median": null,
+        "p90": null,
+        "max": null
+      },
+      "weapon_price": {
+        "median": null,
+        "p90": null,
+        "max": null
+      },
+      "ammo_price": {
+        "median": null,
+        "p90": null,
+        "max": null
+      },
+      "ammo_family_tokens": [
+        [
+          "ammoboxcontainer",
+          5
+        ],
+        [
+          "railgunammocontainer",
+          2
+        ]
+      ]
+    },
+    "FFE": {
+      "item_count": 112,
+      "fabrication_edges": 205,
+      "internal_fabrication_edges": 17,
+      "external_fabrication_edges": 188,
+      "internal_edge_ratio": 0.0829,
+      "fabricable_products": 64,
+      "products_with_internal_dependencies": 17,
+      "max_internal_chain_depth": 3,
+      "p90_internal_chain_depth": 1.0,
+      "cycle_nodes": [
+        "sgt_10mmmagext",
+        "sgt_bobag",
+        "sgt_ext",
+        "sgt_longrangeradio",
+        "sgt_medgas",
+        "sgt_napalm"
+      ],
+      "top_internal_ingredients": [
+        [
+          "sgt_fieldcap",
+          2
+        ],
+        [
+          "sgt_m90t",
+          1
+        ],
+        [
+          "sgt_chemthrowerspitter",
+          1
+        ],
+        [
+          "sgt_hpp",
+          1
+        ],
+        [
+          "sgt_usp",
+          1
+        ],
+        [
+          "sgt_apc",
+          1
+        ],
+        [
+          "sgt_asmd",
+          1
+        ],
+        [
+          "sgt_blaster",
+          1
+        ],
+        [
+          "sgt_napalm",
+          1
+        ],
+        [
+          "sgt_10mmmagext",
+          1
+        ],
+        [
+          "sgt_ext",
+          1
+        ],
+        [
+          "sgt_medgas",
+          1
+        ],
+        [
+          "sgt_longrangeradio",
+          1
+        ],
+        [
+          "sgt_bobag",
+          1
+        ],
+        [
+          "sgt_fieldcap2",
+          1
+        ],
+        [
+          "scp_heavymechanicsuit1",
+          1
+        ]
+      ],
+      "top_external_ingredients": [
+        [
+          "steel",
+          21
+        ],
+        [
+          "plastic",
+          18
+        ],
+        [
+          "aluminium",
+          11
+        ],
+        [
+          "scp_durasteel",
+          10
+        ],
+        [
+          "titaniumaluminiumalloy",
+          9
+        ],
+        [
+          "fpgacircuit",
+          8
+        ],
+        [
+          "scp_basicparts",
+          7
+        ],
+        [
+          "rubber",
+          6
+        ],
+        [
+          "titanium",
+          4
+        ],
+        [
+          "fulgurium",
+          4
+        ],
+        [
+          "organicfiber",
+          4
+        ],
+        [
+          "scp_prototypeusb",
+          3
+        ],
+        [
+          "scp_riflekit",
+          3
+        ],
+        [
+          "scp_firelatex",
+          3
+        ],
+        [
+          "silicon",
+          3
+        ],
+        [
+          "alienblood",
+          3
+        ],
+        [
+          "sodium",
+          3
+        ],
+        [
+          "ballisticfiber",
+          3
+        ],
+        [
+          "scp_shotgunkit",
+          2
+        ],
+        [
+          "physicorium",
+          2
+        ],
+        [
+          "scp_pistolkit",
+          2
+        ],
+        [
+          "ethanol",
+          2
+        ],
+        [
+          "sulphuricacidsyringe",
+          2
+        ],
+        [
+          "zinc",
+          2
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "europabrew",
+          2
+        ],
+        [
+          "headset",
+          2
+        ],
+        [
+          "piratebandana",
+          2
+        ],
+        [
+          "scp_combathelmet",
+          2
+        ],
+        [
+          "scope",
+          2
+        ]
+      ],
+      "fabricators": [
+        [
+          "fabricator",
+          112
+        ],
+        [
+          "weaponfabricator",
+          51
+        ],
+        [
+          "ammofabricator",
+          19
+        ],
+        [
+          "chemstation",
+          16
+        ],
+        [
+          "advweaponfabricator",
+          15
+        ]
+      ],
+      "store_items": 95,
+      "store_coverage_ratio": 0.8482,
+      "price": {
+        "median": 500.0,
+        "p90": 1520.0000000000018,
+        "max": 3000.0
+      },
+      "weapon_price": {
+        "median": 480.0,
+        "p90": 1350.0,
+        "max": 3000.0
+      },
+      "ammo_price": {
+        "median": 128.5,
+        "p90": 175.0,
+        "max": 275.0
+      },
+      "ammo_family_tokens": [
+        [
+          "handheldammo",
+          12
+        ],
+        [
+          "ehaammo",
+          12
+        ],
+        [
+          "heavyshotshell",
+          4
+        ],
+        [
+          "10mmpistolammo",
+          4
+        ],
+        [
+          "pistolammoitem",
+          2
+        ],
+        [
+          "10mmsmgammo",
+          1
+        ]
+      ]
+    },
+    "ADVANCED_ARMOR": {
+      "item_count": 38,
+      "fabrication_edges": 78,
+      "internal_fabrication_edges": 5,
+      "external_fabrication_edges": 73,
+      "internal_edge_ratio": 0.0641,
+      "fabricable_products": 24,
+      "products_with_internal_dependencies": 5,
+      "max_internal_chain_depth": 2,
+      "p90_internal_chain_depth": 2.0,
+      "cycle_nodes": [],
+      "top_internal_ingredients": [
+        [
+          "advancedarmor_armor_repairpatch",
+          1
+        ],
+        [
+          "advancedarmor_helmet_repairpatch",
+          1
+        ],
+        [
+          "advancedarmor_diving_repairpatch",
+          1
+        ],
+        [
+          "advancedarmor_exosuit_repairpatch",
+          1
+        ],
+        [
+          "advancedarmor_exosuit_emfieldgenerator",
+          1
+        ]
+      ],
+      "top_external_ingredients": [
+        [
+          "ballisticfiber",
+          14
+        ],
+        [
+          "plastic",
+          11
+        ],
+        [
+          "silicon",
+          9
+        ],
+        [
+          "steel",
+          8
+        ],
+        [
+          "rubber",
+          6
+        ],
+        [
+          "titaniumaluminiumalloy",
+          5
+        ],
+        [
+          "carbon",
+          4
+        ],
+        [
+          "aliencircuitry",
+          4
+        ],
+        [
+          "aluminium",
+          2
+        ],
+        [
+          "fulgurium",
+          2
+        ],
+        [
+          "organicfiber",
+          1
+        ],
+        [
+          "elastin",
+          1
+        ],
+        [
+          "copper",
+          1
+        ],
+        [
+          "titanium",
+          1
+        ],
+        [
+          "fpgacircuit",
+          1
+        ],
+        [
+          "phosphorus",
+          1
+        ],
+        [
+          "alienblood",
+          1
+        ],
+        [
+          "watchershell",
+          1
+        ]
+      ],
+      "fabricators": [
+        [
+          "fabricator",
+          78
+        ]
+      ],
+      "store_items": 19,
+      "store_coverage_ratio": 0.5,
+      "price": {
+        "median": 520.0,
+        "p90": 1800.0,
+        "max": 3200.0
+      },
+      "weapon_price": {
+        "median": null,
+        "p90": null,
+        "max": null
+      },
+      "ammo_price": {
+        "median": null,
+        "p90": null,
+        "max": null
+      },
+      "ammo_family_tokens": []
+    },
+    "SSPARKY": {
+      "item_count": 119,
+      "fabrication_edges": 235,
+      "internal_fabrication_edges": 4,
+      "external_fabrication_edges": 231,
+      "internal_edge_ratio": 0.017,
+      "fabricable_products": 38,
+      "products_with_internal_dependencies": 2,
+      "max_internal_chain_depth": 2,
+      "p90_internal_chain_depth": 1.0,
+      "cycle_nodes": [],
+      "top_internal_ingredients": [
+        [
+          "nitroglycerin",
+          4
+        ]
+      ],
+      "top_external_ingredients": [
+        [
+          "aluminium",
+          56
+        ],
+        [
+          "titaniumaluminiumalloy",
+          14
+        ],
+        [
+          "silicon",
+          14
+        ],
+        [
+          "lithium",
+          12
+        ],
+        [
+          "zinc",
+          12
+        ],
+        [
+          "titanium",
+          10
+        ],
+        [
+          "c4block",
+          8
+        ],
+        [
+          "phosphorus",
+          7
+        ],
+        [
+          "ethanol",
+          7
+        ],
+        [
+          "weldingfueltank",
+          7
+        ],
+        [
+          "incendiumfueltank",
+          7
+        ],
+        [
+          "depletedfuel",
+          4
+        ],
+        [
+          "physicorium",
+          4
+        ],
+        [
+          "calcium",
+          4
+        ],
+        [
+          "carbon",
+          4
+        ],
+        [
+          "potassium",
+          4
+        ],
+        [
+          "iron",
+          3
+        ],
+        [
+          "morbusine",
+          3
+        ],
+        [
+          "fpgacircuit",
+          3
+        ],
+        [
+          "fraggrenade",
+          3
+        ],
+        [
+          "copper",
+          3
+        ],
+        [
+          "uranium",
+          3
+        ],
+        [
+          "ic4block",
+          3
+        ],
+        [
+          "fuelrod",
+          3
+        ],
+        [
+          "uex",
+          3
+        ],
+        [
+          "sufforin",
+          2
+        ],
+        [
+          "UEX",
+          2
+        ],
+        [
+          "organicfiber",
+          2
+        ],
+        [
+          "empgrenade",
+          2
+        ],
+        [
+          "dementonite",
+          2
+        ]
+      ],
+      "fabricators": [
+        [
+          "fabricator",
+          235
+        ]
+      ],
+      "store_items": 40,
+      "store_coverage_ratio": 0.3361,
+      "price": {
+        "median": 300.0,
+        "p90": 600.0,
+        "max": 5000.0
+      },
+      "weapon_price": {
+        "median": 275.0,
+        "p90": 500.0,
+        "max": 600.0
+      },
+      "ammo_price": {
+        "median": 287.5,
+        "p90": 500.0,
+        "max": 600.0
+      },
+      "ammo_family_tokens": [
+        [
+          "ammobox",
+          30
+        ],
+        [
+          "turretammosource",
+          11
+        ],
+        [
+          "gausscannonammo",
+          7
+        ],
+        [
+          "minigunammo",
+          6
+        ],
+        [
+          "arcgunammo",
+          6
+        ],
+        [
+          "plasmaammo",
+          6
+        ],
+        [
+          "mlrsammo",
+          6
+        ],
+        [
+          "subguns_trashcannonammo",
+          5
+        ],
+        [
+          "railgunammocontainer",
+          4
+        ],
+        [
+          "ammocontainer",
+          3
+        ],
+        [
+          "coilgunammocontainer",
+          3
+        ],
+        [
+          "ammoboxcontainer",
+          3
+        ],
+        [
+          "gausscannonammosource",
+          1
+        ],
+        [
+          "subweapons_minigunammosource",
+          1
+        ],
+        [
+          "arcgunammosource",
+          1
+        ],
+        [
+          "subguns_trashcannonammosource",
+          1
+        ],
+        [
+          "plasmaammosource",
+          1
+        ],
+        [
+          "mlrsammocontainer",
+          1
+        ],
+        [
+          "coilgunammosource",
+          1
+        ],
+        [
+          "coilgunammoloader",
+          1
+        ],
+        [
+          "chaingunammosource",
+          1
+        ],
+        [
+          "pulselaserammosource",
+          1
+        ],
+        [
+          "flakcannonammosource",
+          1
+        ],
+        [
+          "flakcannonammoloader",
+          1
+        ],
+        [
+          "railgunammoloader",
+          1
+        ],
+        [
+          "railgunammosource",
+          1
+        ],
+        [
+          "mlrsammosource",
+          1
+        ]
+      ]
     }
   },
   "comparisons": [
@@ -2293,6 +3096,31 @@
       "exact_item_overlap": 0
     },
     {
+      "a": "EA",
+      "b": "SAFS",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EA",
+      "b": "AMMO_STORAGE",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EA",
+      "b": "FFE",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EA",
+      "b": "ADVANCED_ARMOR",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EA",
+      "b": "SSPARKY",
+      "exact_item_overlap": 0
+    },
+    {
       "a": "DDA",
       "b": "EK_ARMORY",
       "exact_item_overlap": 0
@@ -2323,6 +3151,31 @@
       "exact_item_overlap": 0
     },
     {
+      "a": "DDA",
+      "b": "SAFS",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "DDA",
+      "b": "AMMO_STORAGE",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "DDA",
+      "b": "FFE",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "DDA",
+      "b": "ADVANCED_ARMOR",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "DDA",
+      "b": "SSPARKY",
+      "exact_item_overlap": 0
+    },
+    {
       "a": "EK_ARMORY",
       "b": "EK_GUNNERY",
       "exact_item_overlap": 0
@@ -2348,6 +3201,31 @@
       "exact_item_overlap": 0
     },
     {
+      "a": "EK_ARMORY",
+      "b": "SAFS",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_ARMORY",
+      "b": "AMMO_STORAGE",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_ARMORY",
+      "b": "FFE",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_ARMORY",
+      "b": "ADVANCED_ARMOR",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_ARMORY",
+      "b": "SSPARKY",
+      "exact_item_overlap": 0
+    },
+    {
       "a": "EK_GUNNERY",
       "b": "EK_UTILITIES",
       "exact_item_overlap": 0
@@ -2368,6 +3246,31 @@
       "exact_item_overlap": 0
     },
     {
+      "a": "EK_GUNNERY",
+      "b": "SAFS",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_GUNNERY",
+      "b": "AMMO_STORAGE",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_GUNNERY",
+      "b": "FFE",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_GUNNERY",
+      "b": "ADVANCED_ARMOR",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_GUNNERY",
+      "b": "SSPARKY",
+      "exact_item_overlap": 0
+    },
+    {
       "a": "EK_UTILITIES",
       "b": "EK_DOCKYARD",
       "exact_item_overlap": 0
@@ -2383,6 +3286,31 @@
       "exact_item_overlap": 0
     },
     {
+      "a": "EK_UTILITIES",
+      "b": "SAFS",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_UTILITIES",
+      "b": "AMMO_STORAGE",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_UTILITIES",
+      "b": "FFE",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_UTILITIES",
+      "b": "ADVANCED_ARMOR",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_UTILITIES",
+      "b": "SSPARKY",
+      "exact_item_overlap": 0
+    },
+    {
       "a": "EK_DOCKYARD",
       "b": "EK_DEFINITIVE",
       "exact_item_overlap": 323
@@ -2393,8 +3321,133 @@
       "exact_item_overlap": 0
     },
     {
+      "a": "EK_DOCKYARD",
+      "b": "SAFS",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_DOCKYARD",
+      "b": "AMMO_STORAGE",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_DOCKYARD",
+      "b": "FFE",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_DOCKYARD",
+      "b": "ADVANCED_ARMOR",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_DOCKYARD",
+      "b": "SSPARKY",
+      "exact_item_overlap": 0
+    },
+    {
       "a": "EK_DEFINITIVE",
       "b": "TIDEBREAKER",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_DEFINITIVE",
+      "b": "SAFS",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_DEFINITIVE",
+      "b": "AMMO_STORAGE",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_DEFINITIVE",
+      "b": "FFE",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_DEFINITIVE",
+      "b": "ADVANCED_ARMOR",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "EK_DEFINITIVE",
+      "b": "SSPARKY",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "TIDEBREAKER",
+      "b": "SAFS",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "TIDEBREAKER",
+      "b": "AMMO_STORAGE",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "TIDEBREAKER",
+      "b": "FFE",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "TIDEBREAKER",
+      "b": "ADVANCED_ARMOR",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "TIDEBREAKER",
+      "b": "SSPARKY",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "SAFS",
+      "b": "AMMO_STORAGE",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "SAFS",
+      "b": "FFE",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "SAFS",
+      "b": "ADVANCED_ARMOR",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "SAFS",
+      "b": "SSPARKY",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "AMMO_STORAGE",
+      "b": "FFE",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "AMMO_STORAGE",
+      "b": "ADVANCED_ARMOR",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "AMMO_STORAGE",
+      "b": "SSPARKY",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "FFE",
+      "b": "ADVANCED_ARMOR",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "FFE",
+      "b": "SSPARKY",
+      "exact_item_overlap": 0
+    },
+    {
+      "a": "ADVANCED_ARMOR",
+      "b": "SSPARKY",
       "exact_item_overlap": 0
     }
   ]
