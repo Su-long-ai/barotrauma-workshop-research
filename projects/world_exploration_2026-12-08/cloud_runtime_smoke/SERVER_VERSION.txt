@@ -1,0 +1,32 @@
+Barotrauma Dedicated Server 1.15.34.1 (ReleaseLinux, branch release/dlc, revision 1db88e75e2)
+Output redirection detected; colored text and command input will be disabled.
+Redirected input is detected but is not supported by this application. Input will be ignored.
+Loading game settings
+Initializing SteamManager
+Initializing GameScreen
+dlopen failed trying to load:
+steamclient.so
+with error:
+steamclient.so: cannot open shared object file: No such file or directory
+dlopen failed trying to load:
+/home/runner/.steam/sdk64/steamclient.so
+with error:
+/home/runner/.steam/sdk64/steamclient.so: cannot open shared object file: No such file or directory
+[S_API] SteamAPI_Init(): Failed to load module '/home/runner/.steam/sdk64/steamclient.so'
+Selected sub: Azimuth
+Selected shuttle: Hemulen
+Couldn't load xml document "serversettings.xml"! {Could not find file '/tmp/baroserver/serversettings.xml'.}
+   at Interop.ThrowExceptionForIoErrno(ErrorInfo errorInfo, String path, Boolean isDirError)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, UnixFileMode openPermissions, Int64& fileLength, UnixFileMode& filePermissions, Boolean failForSymlink, Boolean& wasSymlink, Func`4 createOpenException)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.Open(String path, FileMode mode, FileAccess access, FileShare share)
+   at Barotrauma.IO.File.Open(String path, FileMode mode, FileAccess access, Nullable`1 share, Boolean catchUnauthorizedAccessExceptions) in <DEV>\Barotrauma\BarotraumaShared\SharedSource\Utils\SafeIO.cs:line 556
+   at Barotrauma.XMLExtensions.TryLoadXml(String filePath, Exception& exception) in <DEV>\Barotrauma\BarotraumaShared\SharedSource\Serialization\XMLExtensions.cs:line 214
+WARNING: File "serversettings.xml" not found. Starting the server with default settings.
+[12/07/2026 17:19:36]
+  Starting the server...
+[12/07/2026 17:19:36]
+  Using Lidgren networking. Manual port forwarding may be required. If players cannot connect to the server, you may want to use the in-game hosting menu (which uses Steamworks networking and does not require port forwarding).
+Steam registering skipped due to error (and probably more of it was printed above): InitGameServer(0,27015,0,NoAuthentication,"1.0.0.0") returned false - error: Failed to load module '/home/runner/.steam/sdk64/steamclient.so'
+[12/07/2026 17:19:36]
+  Server started
