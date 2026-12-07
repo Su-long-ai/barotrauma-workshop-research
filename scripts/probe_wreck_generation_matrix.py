@@ -20,7 +20,7 @@ def send(s,delay):
     p.write(s+"\r\n");time.sleep(delay)
 
 time.sleep(12)
-send("gamemode sandbox",2);send("sub Azimuth",2)
+send("sub Azimuth",2)
 for seed in seeds:
     if not p.isalive():break
     send("seed "+seed,1)
