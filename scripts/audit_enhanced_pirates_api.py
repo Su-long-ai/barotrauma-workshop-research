@@ -5,8 +5,11 @@ SYMBOLS=[
     "IsEnemySubmarine",
     "ActiveUser",
     "PirateMission",
+    "InitPirates",
+    "GUIStyle",
+    "SetLevel",
 ]
-def context(lines,i,radius=6):
+def context(lines,i,radius=10):
     lo=max(0,i-radius); hi=min(len(lines),i+radius+1)
     return {
         "line":i+1,
@@ -35,10 +38,27 @@ def main():
                     h={"symbol":sym,"file":rel,**context(lines,i)}
                     hits.append(h); symhits.append(h)
         if symhits: files.append({"file":rel,"hits":len(symhits)})
+    exact_patterns={
+        "quoted_pirate_type":'"Barotrauma.PirateMission"',
+        "quoted_gui_style_type":'"Barotrauma.GUIStyle"',
+        "quoted_init_pirates":'"InitPirates"',
+        "quoted_set_level":'"SetLevel"'
+    }
+    exact_counts={}
+    for key,needle in exact_patterns.items():
+        per_file={}
+        for p in a.moddir.rglob("*"):
+            if not p.is_file() or p.suffix.lower() not in {".cs",".lua"}: continue
+            try: txt=p.read_text(encoding="utf-8",errors="replace")
+            except Exception: continue
+            n=txt.count(needle)
+            if n: per_file[str(p.relative_to(a.moddir)).replace("\\","/")]=n
+        exact_counts[key]=per_file
     report={
         "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "package":"3790825866",
         "symbols":SYMBOLS,
+        "exact_counts":exact_counts,
         "files":files,
         "hits":hits
     }
