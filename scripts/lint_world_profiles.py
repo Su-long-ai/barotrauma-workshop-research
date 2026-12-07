@@ -39,11 +39,16 @@ for p in sorted(P.glob("*.xml")):
     if IDS["DE"] in s and "DE_" not in p.stem.upper() and "DYNAMIC" not in p.stem.upper():
         warn("DynamicEuropa present in profile whose name does not advertise DE isolation")
     if p.name=="QYZ_WORLD_MAIN_V2.xml":
-        req={IDS["TSM"],IDS["ARE"],IDS["ASTRO"],IDS["BT"],IDS["ADV"]}
-        if not req.issubset(s): err("strict MAIN V2 is missing a required world baseline")
-        if IDS["BEACONS_EXT"] in s: err("strict MAIN V2 must keep Beacons Extended optional")
+        warn("superseded by MAIN V3 after current DLC evidence against Artifacts and Ruins Enhanced")
+    if p.name=="QYZ_WORLD_MAIN_V3.xml":
+        req={IDS["TSM"],IDS["ASTRO"],IDS["BT"],IDS["ADV"]}
+        if not req.issubset(s): err("strict MAIN V3 is missing a required current world baseline")
+        if IDS["ARE"] in s: err("strict MAIN V3 must isolate Artifacts and Ruins Enhanced until its DLC fix lands")
+        if IDS["BEACONS_EXT"] in s: err("strict MAIN V3 must keep Beacons Extended optional")
         if IDS["DE"] in s or IDS["MORE_CONTENT"] in s or IDS["NW"] in s:
-            err("strict MAIN V2 contains candidate/experimental world content")
+            err("strict MAIN V3 contains candidate/experimental world content")
+    if p.name=="QYZ_WORLD_ARE_DLC_FIX_PENDING_V1.xml":
+        if IDS["ARE"] not in s: err("ARE fix-pending profile must contain Artifacts and Ruins Enhanced")
     rows.append({"profile":p.name,"mods":len(mods),"ids":mods})
 
 report={"profiles":rows,"errors":errors,"warnings":warnings}
