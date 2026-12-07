@@ -82,7 +82,7 @@ def branch_inventory(cfg):
                 return False
             if pathlib.Path(path).suffix.lower() not in {".md",".csv",".json",".xml",".txt"}:
                 return False
-            explicit=bool(re.search(r"(candidate|recommend|rank|profile|status|summary|decision|matrix)",name))
+            explicit=bool(re.search(r"(candidate|recommend|rank|profile|status|summary|decision|matrix|player_subs|route_matrix)",name))
             small_readme=(name=="readme.md" and len(text)<120000)
             return explicit or small_readme
 
@@ -97,6 +97,10 @@ def branch_inventory(cfg):
             observed_ids.update(found)
             if not authoritative_path(path):
                 continue
+            if name.startswith("integration/"):
+                # Aggregation branches intentionally carry other routes' artifacts; inventory them
+                # but never double-count their copied decisions as independent promotion authority.
+                continue
 
             selected_ids=set(); selected_statuses=[]
             suffix=pathlib.Path(path).suffix.lower()
@@ -106,7 +110,7 @@ def branch_inventory(cfg):
                     if rows:
                         keys={k.lower():k for k in rows[0].keys() if k}
                         idkey=next((keys[x] for x in ("workshopid","workshop_id","steamworkshopid","steam_workshop_id") if x in keys),None)
-                        skeys=[keys[x] for x in ("decision","initialtier","recommendation","state","tier","status") if x in keys]
+                        skeys=[keys[x] for x in ("decision","disposition","initialtier","recommendation","finalbucket","state","tier","status") if x in keys]
                         for row in rows:
                             status=" ".join(str(row.get(k,"")) for k in skeys)
                             m=re.search(r"\b(MAIN(?:_[A-Z_]+)?|OPTIONAL(?:_[A-Z_]+)?|EXPERIMENTAL(?:_[A-Z_]+)?|HOLD(?:_[A-Z_]+)?)\b",status,re.I)
