@@ -6,11 +6,9 @@ concurrency:
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - fleet/super-submarines-2026-12-08
-    paths:
-      - .github/workflows/fleet_dependency_parser_probe.yml
+
+permissions:
+  contents: write
 
 jobs:
   probe:
