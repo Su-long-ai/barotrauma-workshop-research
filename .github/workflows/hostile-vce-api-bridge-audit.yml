@@ -54,6 +54,7 @@ jobs:
           <Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework></PropertyGroup><ItemGroup><PackageReference Include="Mono.Cecil" Version="0.11.6" /></ItemGroup></Project>
           EOF
           cat > /tmp/Program.cs <<'EOF'
+          using System;
           using Mono.Cecil;
           using Mono.Cecil.Cil;
           var asm=AssemblyDefinition.ReadAssembly(args[0]);
@@ -64,7 +65,7 @@ jobs:
               foreach(var ins in m.Body.Instructions)
               {
                   if(ins.Operand is FieldReference fr && fr.DeclaringType.FullName=="Barotrauma.ItemPrefab")
-                      Console.WriteLine($"FIELD\t{t.FullName}::{m.Name}\t{ins.OpCode}\t{fr.FullName}");
+                      Console.WriteLine($"FIELD\t{t.FullName}::{m.Name}\t{ins.OpCode}\t{fr.FullName}\tTYPE_SCOPE={fr.FieldType.Scope}");
                   if(ins.Operand is MethodReference mr && mr.DeclaringType.FullName=="Barotrauma.ItemPrefab")
                       Console.WriteLine($"METHOD\t{t.FullName}::{m.Name}\t{ins.OpCode}\t{mr.FullName}");
               }
