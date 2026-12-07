@@ -57,26 +57,31 @@ local LABELS = {
     }
 }
 
+local function patchItem(item)
+    if item == nil or item.Submarine == nil or item.Submarine.Info == nil then return false end
+    local byText = LABELS[tostring(item.Submarine.Info.Name)]
+    if byText == nil then return false end
+
+    local label = item:GetComponentString("ItemLabel")
+    if label == nil then return false end
+
+    local replacement = byText[tostring(label.Text)]
+    if replacement == nil then return false end
+
+    label.Text = replacement
+    return true
+end
+
 local function patchLabels()
     local changed = 0
     for _, item in pairs(Item.ItemList) do
-        local sub = item.Submarine
-        if sub ~= nil and sub.Info ~= nil then
-            local byText = LABELS[tostring(sub.Info.Name)]
-            if byText ~= nil then
-                local label = item:GetComponentString("ItemLabel")
-                if label ~= nil then
-                    local replacement = byText[tostring(label.Text)]
-                    if replacement ~= nil then
-                        label.Text = replacement
-                        changed = changed + 1
-                    end
-                end
-            end
-        end
+        if patchItem(item) then changed = changed + 1 end
     end
     print("[QYZ New Wrecks CN] patched ItemLabel count=" .. tostring(changed))
 end
 
 print("[QYZ New Wrecks CN] runtime support loaded")
 Hook.Add("roundStart", "qyz.newwrecks.cn.roundstart", patchLabels)
+Hook.Add("item.created", "qyz.newwrecks.cn.itemcreated", function(item)
+    patchItem(item)
+end)
