@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-07T17:07:59.363285+00:00
+Generated: 2026-12-07T17:08:37.176440+00:00
 
 Overall static gate: **PASS**
 
@@ -16,9 +16,9 @@ Overall static gate: **PASS**
 
 - agent/military-industrial-2026-12-08: ahead=14, changed_files=22, candidate_ids=19, statuses={"MAIN": 8, "OPTIONAL": 3, "EXPERIMENTAL": 1, "HOLD": 2}
 - agent/world-exploration-ecosystem-20261208: ahead=8, changed_files=11, candidate_ids=22, statuses={"EXPERIMENTAL": 2, "HOLD": 2, "MAIN": 2, "OPTIONAL": 2}
-- fleet/super-submarines-2026-12-08: ahead=4, changed_files=4, candidate_ids=9, statuses={"EXPERIMENTAL": 1, "MAIN": 3, "HOLD": 1, "OPTIONAL": 1}
+- fleet/super-submarines-2026-12-08: ahead=6, changed_files=16, candidate_ids=2096, statuses={"HOLD": 2, "MAIN": 8, "OPTIONAL": 4, "EXPERIMENTAL": 2}
 - hostile-ecology-2026-12-08: ahead=6, changed_files=6, candidate_ids=18, statuses={"HOLD": 3, "MAIN": 3, "OPTIONAL": 2, "EXPERIMENTAL": 1}
-- integration/cloud-continuation-2026-12-08: ahead=4, changed_files=32, candidate_ids=64, statuses={"EXPERIMENTAL": 6, "MAIN": 11, "HOLD": 6, "OPTIONAL": 6}
+- integration/cloud-continuation-2026-12-08: ahead=6, changed_files=42, candidate_ids=140, statuses={"EXPERIMENTAL": 8, "MAIN": 14, "HOLD": 8, "OPTIONAL": 11}
 - localization/closure-2026-12-08: ahead=5, changed_files=10, candidate_ids=89, statuses={"EXPERIMENTAL": 2, "MAIN": 3, "OPTIONAL": 5, "HOLD": 2}
 - performance/freeze-diagnostics-2026-12-08: ahead=114, changed_files=85, candidate_ids=44, statuses={"OPTIONAL": 7, "MAIN": 5, "EXPERIMENTAL": 1, "HOLD": 1}
 
