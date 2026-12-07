@@ -1,0 +1,169 @@
+name: Military Industrial Second Wave Static V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/military-industrial-2026-12-08
+    paths:
+      - .github/workflows/military_industrial_second_wave_static_v1.yml
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download second-wave candidates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sc=Join-Path $env:RUNNER_TEMP "sc"; $lib=Join-Path $env:RUNNER_TEMP "lib"
+          New-Item -ItemType Directory -Force -Path $sc,$lib|Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\sc.zip"
+          Expand-Archive "$sc\sc.zip" $sc -Force
+          $ids=@(
+            "2895083880", # Ssparky's Gunnery
+            "3530165514", # VGM
+            "2964069479", # AdvancedArmor
+            "3747653439", # Ursa Industry
+            "3480198793", # PolyCorp
+            "3102890068", # LeCrazyy Item Variety
+            "3702761515"  # Unusual guns
+          )
+          $s=Join-Path $env:RUNNER_TEMP "dl.txt"
+          "@ShutdownOnFailedCommand 0"|Set-Content $s
+          "force_install_dir $lib"|Add-Content $s
+          "login anonymous"|Add-Content $s
+          foreach($id in $ids){"workshop_download_item 602960 $id validate"|Add-Content $s}
+          "quit"|Add-Content $s
+          $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+          & "$sc\steamcmd.exe" +runscript $s
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+          $missing=@();foreach($id in $ids){if(-not(Test-Path "$lib\steamapps\workshop\content\602960\$id")){$missing+=$id}}
+          if($missing.Count){throw "missing workshop: $($missing -join ',')"}
+          "LIB=$lib"|Out-File $env:GITHUB_ENV -Append
+
+      - name: Audit packages
+        shell: pwsh
+        run: |
+          @'
+          import json,os,pathlib,subprocess,sys
+          base=pathlib.Path(os.environ["LIB"])/"steamapps"/"workshop"/"content"/"602960"
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1")
+          mods={
+            "SSPARKY_GUNNERY":("2895083880","Ssparky's Gunnery"),
+            "VGM":("3530165514","Vanilla Gun Modify (VGM)"),
+            "ADVANCED_ARMOR":("2964069479","先进装甲AdvancedArmor"),
+            "URSA":("3747653439","Ursa Industry"),
+            "POLYCORP":("3480198793","PolyCorp Content Expansion"),
+            "LECRAZYY_ITEMS":("3102890068","LeCrazyy's Item Variety Pack"),
+            "UNUSUAL_GUNS":("3702761515","Unusual guns"),
+          }
+          roots={}
+          for key,(wid,name) in mods.items():
+              raw=base/wid
+              if (raw/"filelist.xml").exists(): root=raw
+              else:
+                  fs=sorted(raw.rglob("filelist.xml"),key=lambda p:(len(p.parts),str(p).lower()))
+                  if not fs: raise SystemExit(f"{key}: no filelist.xml")
+                  root=fs[0].parent
+              roots[key]={"id":wid,"name":name,"root":str(root)}
+              subprocess.run([sys.executable,"scripts/military_industrial_audit.py",str(root),str(out/key),"--name",name,"--workshop-id",wid,"--source-label",f"Steam Workshop current payload {wid}"],check=True)
+          (out/"ROOTS.json").write_text(json.dumps(roots,ensure_ascii=False,indent=2),encoding="utf-8")
+          '@ | Set-Content -Encoding UTF8 batch.py
+          python batch.py
+
+      - name: Compare against current routes
+        shell: pwsh
+        run: |
+          @'
+          import csv,json,pathlib,subprocess,sys
+          root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1")
+          core=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1")
+          pairs=[
+            (core/"EA",root/"SSPARKY_GUNNERY","EA","SSPARKY_GUNNERY"),
+            (core/"EK_GUNNERY",root/"SSPARKY_GUNNERY","EK_GUNNERY","SSPARKY_GUNNERY"),
+            (core/"TIDEBREAKER",root/"SSPARKY_GUNNERY","TIDEBREAKER","SSPARKY_GUNNERY"),
+            (core/"EA",root/"VGM","EA","VGM"),
+            (core/"EA",root/"ADVANCED_ARMOR","EA","ADVANCED_ARMOR"),
+            (core/"SAFS",root/"ADVANCED_ARMOR","SAFS","ADVANCED_ARMOR"),
+            (core/"EA",root/"URSA","EA","URSA"),
+            (core/"SAFS",root/"URSA","SAFS","URSA"),
+            (core/"EA",root/"POLYCORP","EA","POLYCORP"),
+            (core/"EA",root/"LECRAZYY_ITEMS","EA","LECRAZYY_ITEMS"),
+            (core/"EA",root/"UNUSUAL_GUNS","EA","UNUSUAL_GUNS")
+          ]
+          pdir=root/"pairs";pdir.mkdir(exist_ok=True)
+          rows=[]
+          for a,b,an,bn in pairs:
+              dst=pdir/f"{an}__{bn}.json"
+              subprocess.run([sys.executable,"scripts/military_pairwise_compare.py",str(a),str(b),str(dst),"--name-a",an,"--name-b",bn],check=True)
+              j=json.loads(dst.read_text(encoding="utf-8"))
+              rows.append({
+                "A":an,"B":bn,"StaticRisk":j["static_risk"],
+                "ExactItemIdOverlap":j["exact_item_id_overlap_count"],
+                "ExactOverrideTargetOverlap":j["exact_override_target_overlap_count"],
+                "AItemsOverriddenByB":j["a_item_ids_overridden_by_b_count"],
+                "BItemsOverriddenByA":j["b_item_ids_overridden_by_a_count"],
+                "SharedStores":j["shared_store_identifier_count"],
+                "SharedRecipeIngredients":j["shared_recipe_ingredient_identifier_count"]
+              })
+          with (root/"PAIR_MATRIX.csv").open("w",newline="",encoding="utf-8-sig") as f:
+              w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+          '@ | Set-Content -Encoding UTF8 pairs.py
+          python pairs.py
+
+      - name: Build second-wave matrix
+        shell: pwsh
+        run: |
+          @'
+          import csv,json,pathlib
+          root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1")
+          rows=[]
+          for d in sorted(root.iterdir()):
+              if not d.is_dir() or d.name=="pairs": continue
+              p=d/"SUMMARY.json"
+              if not p.exists(): continue
+              j=json.loads(p.read_text(encoding="utf-8"))
+              rows.append({
+                "Key":d.name,"WorkshopId":j.get("workshop_id",""),
+                "ModVersion":j.get("package",{}).get("modversion",""),"GameVersion":j.get("package",{}).get("gameversion",""),
+                "Items":j.get("unique_item_identifiers",0),"OverrideTargets":j.get("override_target_rows",0),
+                "FabricableItems":j.get("items_with_fabricate",0),"StoreRows":j.get("store_price_rows",0),
+                "WeaponLike":j.get("weapon_like_prefabs",0),"AmmoLike":j.get("ammo_like_prefabs",0),"ArmorLike":j.get("armor_like_prefabs",0),
+                "RepairableItems":j.get("items_with_repairable",0),"UpgradeItems":j.get("items_with_upgrade",0),
+                "CSharpFiles":j.get("csharp_files",0),"LuaFiles":j.get("lua_files",0),"DllFiles":j.get("dll_files",0),
+                "Localization":json.dumps(j.get("localization_languages",{}),ensure_ascii=False,sort_keys=True),
+                "ChineseCoverage":json.dumps(j.get("localization_coverage",{}).get("Simplified Chinese",{}),ensure_ascii=False,sort_keys=True)
+              })
+          with (root/"PACKAGE_MATRIX.csv").open("w",newline="",encoding="utf-8-sig") as f:
+              w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+          '@ | Set-Content -Encoding UTF8 summary.py
+          python summary.py
+
+      - name: Commit
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit military second-wave candidates V1"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
