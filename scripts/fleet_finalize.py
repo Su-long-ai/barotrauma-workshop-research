@@ -86,8 +86,16 @@ def main():
             r["LocalizationGate"]="HOLD_VISIBLE_ENGLISH_REVIEW"
         else:
             r["LocalizationGate"]="REVIEW_VISIBLE_TEXT"
+        micro_or_assembly=(
+            n(r,"HullCount") <= 2
+            and n(r,"TurretCount") == 0
+            and n(r,"DockingPortCount") == 0
+            and n(r,"FabricatorCount")+n(r,"DeconstructorCount")+n(r,"MedicalFacilityCount") == 0
+        )
         if ov.get("ForceBucket"):
             r["FinalBucket"]=ov["ForceBucket"]
+        elif micro_or_assembly:
+            r["FinalBucket"]="HOLD_NON_FLEET_MICRO_OR_ASSEMBLY"
         elif r.get("VersionCompat")=="OLDER_LINE":r["FinalBucket"]="HOLD_VERSION"
         elif r.get("FleetEnvironment")=="MILITARY_CONFLICT":r["FinalBucket"]="HOLD_MILITARY_CONFLICT"
         elif r.get("FleetEnvironment")=="EK_REMASTERED":r["FinalBucket"]="HOLD_EK_RUNTIME" if current(r) else "HOLD_EK_VERSION"
@@ -98,7 +106,11 @@ def main():
 
     groups=defaultdict(list)
     for r in rs:
-        if r["FinalBucket"]=="OPTIONAL" and r.get("LocalizationGate") in {"PASS_CN_EVIDENCE","PASS_LOW_VISIBLE_TEXT"}:
+        if (
+            r["FinalBucket"]=="OPTIONAL"
+            and r.get("FleetRoleV2") in {"BATTLESHIP","CARRIER","ATTACK","SUPPORT"}
+            and r.get("LocalizationGate") in {"PASS_CN_EVIDENCE","PASS_LOW_VISIBLE_TEXT"}
+        ):
             groups[r["FleetRoleV2"]].append(r)
     main=[]
     for rr,arr in groups.items():
@@ -141,6 +153,7 @@ def main():
     for r in ek[:15]:
         md.append(f"| {r['FinalBucket']} | {r['FleetRoleV2']} | {r['WorkshopId']} | {r['SubName'].replace('|','/')} | {r['RoleScoreV2']} | {r['GameVersion']} | {r.get('DependencyIds','')} |")
     md+=["","## Gates","",
+         "- MAIN is restricted to BATTLESHIP / CARRIER / ATTACK / SUPPORT. GENERAL remains optional evidence, and tiny assembly-like .sub payloads are held out of the super-fleet ranking.",
          "- MAIN/OPTIONAL requires exact 1.15.34.1 or current 1.15.x-line static metadata and no detected EK/EA military-route conflict.",
          "- Only explicit player-visible English evidence can trigger HOLD_LOCALIZATION_REVIEW. Legacy rows without visible-text evidence remain OPTIONAL/REVIEW rather than being rejected, but cannot take a MAIN slot until reviewed; internal identifiers do not count as player-visible English.",
          "- HOLD_VERSION is a compatibility hold, not proof that a ship fails on 1.15.34.1.",
