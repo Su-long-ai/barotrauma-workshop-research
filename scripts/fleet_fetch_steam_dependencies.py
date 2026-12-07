@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Fetch Steam Workshop required-item/child metadata for top fleet candidates.
+
+Uses the public ISteamRemoteStorage/GetPublishedFileDetails endpoint (no API key) so dependency
+evidence is independent of whatever the mod author embedded in filelist.xml.
+"""
+from __future__ import annotations
+import argparse,csv,json,re,time,urllib.parse,urllib.request
+from collections import defaultdict
+from datetime import datetime,timezone
+from pathlib import Path
+
+EK_RE=re.compile(r"\bEK\b.*(Armory|Gunnery|Utilities|Dockyard)|EK\s+(Armory|Gunnery|Utilities|Dockyard)",re.I)
+EA_RE=re.compile(r"Enhanced\s+Armaments",re.I)
+TSM_RE=re.compile(r"T\.?S\.?M|问君此去几时还",re.I)
+
+def read_csv(path):
+    with Path(path).open("r",encoding="utf-8-sig",newline="") as f:
+        return list(csv.DictReader(f))
+
+def num(v):
+    try:return float(v or 0)
+    except:return 0.0
+
+def fetch_details(ids,attempts=4):
+    ids=list(dict.fromkeys(str(x) for x in ids if str(x)))
+    out={}
+    for start in range(0,len(ids),100):
+        batch=ids[start:start+100]
+        data={"itemcount":str(len(batch))}
+        for i,wid in enumerate(batch):
+            data[f"publishedfileids[{i}]"]=wid
+        body=urllib.parse.urlencode(data).encode()
+        last=None
+        for attempt in range(1,attempts+1):
+            try:
+                req=urllib.request.Request(
+                    "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/",
+                    data=body,
+                    headers={"User-Agent":"qyz-barotrauma-fleet-audit/1.0"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req,timeout=45) as resp:
+                    payload=json.load(resp)
+                for d in payload.get("response",{}).get("publishedfiledetails",[]):
+                    out[str(d.get("publishedfileid",""))]=d
+                last=None
+                break
+            except Exception as e:
+                last=e
+                time.sleep(attempt*2)
+        if last is not None:
+            raise RuntimeError(f"Steam details batch {start} failed: {last}")
+    return out
+
+def env_from_titles(titles):
+    has_ek=any(EK_RE.search(t or "") for t in titles)
+    has_ea=any(EA_RE.search(t or "") for t in titles)
+    if has_ek and has_ea:return "MILITARY_CONFLICT"
+    if has_ek:return "EK_REMASTERED"
+    if has_ea:return "NEUTRAL_EA"
+    return "GENERIC"
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--ranking",required=True)
+    ap.add_argument("--out-dir",required=True)
+    ap.add_argument("--top-per-role",type=int,default=20)
+    args=ap.parse_args()
+    out=Path(args.out_dir);out.mkdir(parents=True,exist_ok=True)
+    rows=read_csv(args.ranking)
+    wanted_roles={"BATTLESHIP","CARRIER","ATTACK","SUPPORT"}
+
+    selected=[]
+    seen=set()
+    by_role=defaultdict(list)
+    for r in rows:
+        if r.get("FleetRoleV2") not in wanted_roles:continue
+        if str(r.get("FinalBucket","")).startswith("HOLD_VERSION"):continue
+        by_role[r["FleetRoleV2"]].append(r)
+    for role,arr in by_role.items():
+        arr.sort(key=lambda r:num(r.get("MainSelectionScore") or r.get("RoleScoreV2")),reverse=True)
+        mains=[r for r in arr if str(r.get("FinalBucket","")).startswith("MAIN")]
+        pool=mains+arr
+        count=0
+        for r in pool:
+            wid=r.get("WorkshopId","")
+            if not wid or wid in seen:continue
+            selected.append(r);seen.add(wid);count+=1
+            if count>=args.top_per_role:break
+
+    parent_details=fetch_details([r["WorkshopId"] for r in selected])
+    child_ids=[]
+    for d in parent_details.values():
+        for ch in d.get("children") or []:
+            cid=str(ch.get("publishedfileid",""))
+            if cid:child_ids.append(cid)
+    child_details=fetch_details(child_ids)
+
+    edges=[]
+    flags=[]
+    raw={"parents":parent_details,"children":child_details}
+    for r in selected:
+        wid=r["WorkshopId"]
+        d=parent_details.get(wid,{})
+        children=d.get("children") or []
+        child_titles=[]
+        child_wids=[]
+        for ch in children:
+            cid=str(ch.get("publishedfileid",""))
+            if not cid:continue
+            cd=child_details.get(cid,{})
+            title=cd.get("title","")
+            child_wids.append(cid);child_titles.append(title)
+            edges.append({
+                "ParentWorkshopId":wid,
+                "ParentSteamTitle":d.get("title",""),
+                "ParentSubmarine":r.get("SubName",""),
+                "FleetRole":r.get("FleetRoleV2",""),
+                "FinalBucket":r.get("FinalBucket",""),
+                "ChildWorkshopId":cid,
+                "ChildTitle":title,
+                "ChildResult":cd.get("result",""),
+                "ChildTimeUpdatedUTC":datetime.fromtimestamp(int(cd.get("time_updated") or 0),tz=timezone.utc).isoformat() if cd.get("time_updated") else "",
+            })
+        env=env_from_titles(child_titles)
+        flags.append({
+            "WorkshopId":wid,
+            "SteamTitle":d.get("title",""),
+            "SteamResult":d.get("result",""),
+            "SteamTimeUpdatedUTC":datetime.fromtimestamp(int(d.get("time_updated") or 0),tz=timezone.utc).isoformat() if d.get("time_updated") else "",
+            "NumChildrenReported":d.get("num_children",len(children)),
+            "ResolvedChildCount":len(child_wids),
+            "RequiredWorkshopIds":";".join(child_wids),
+            "RequiredTitles":";".join(child_titles),
+            "DetectedMilitaryEnvironment":env,
+            "HasTSMChild":"YES" if any(TSM_RE.search(x or "") for x in child_titles) else "NO",
+            "FleetRole":r.get("FleetRoleV2",""),
+            "StaticBucketBeforeSteam":r.get("FinalBucket",""),
+        })
+
+    def write(name,data,fields):
+        with (out/name).open("w",encoding="utf-8-sig",newline="") as f:
+            w=csv.DictWriter(f,fieldnames=fields,extrasaction="ignore");w.writeheader();w.writerows(data)
+    flag_fields=["WorkshopId","SteamTitle","SteamResult","SteamTimeUpdatedUTC","NumChildrenReported","ResolvedChildCount",
+                 "RequiredWorkshopIds","RequiredTitles","DetectedMilitaryEnvironment","HasTSMChild","FleetRole","StaticBucketBeforeSteam"]
+    edge_fields=["ParentWorkshopId","ParentSteamTitle","ParentSubmarine","FleetRole","FinalBucket","ChildWorkshopId",
+                 "ChildTitle","ChildResult","ChildTimeUpdatedUTC"]
+    write("STEAM_DEPENDENCY_FLAGS_V1.csv",flags,flag_fields)
+    write("STEAM_REQUIRED_ITEM_EDGES_V1.csv",edges,edge_fields)
+    (out/"STEAM_DETAILS_RAW_V1.json").write_text(json.dumps(raw,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+
+    summary={
+        "selected_workshop_roots":len(selected),
+        "parent_details_resolved":sum(1 for r in selected if r["WorkshopId"] in parent_details),
+        "required_item_edges":len(edges),
+        "parents_with_children":sum(1 for x in flags if int(x["ResolvedChildCount"] or 0)>0),
+        "ek_route":sum(1 for x in flags if x["DetectedMilitaryEnvironment"]=="EK_REMASTERED"),
+        "ea_route":sum(1 for x in flags if x["DetectedMilitaryEnvironment"]=="NEUTRAL_EA"),
+        "military_conflicts":sum(1 for x in flags if x["DetectedMilitaryEnvironment"]=="MILITARY_CONFLICT"),
+    }
+    (out/"STEAM_DEPENDENCY_STATUS_V1.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps(summary,ensure_ascii=False))
+
+if __name__=="__main__":main()
