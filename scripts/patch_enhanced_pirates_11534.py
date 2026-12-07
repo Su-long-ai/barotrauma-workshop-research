@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
-import argparse,datetime,hashlib,json,pathlib,shutil
+import argparse,datetime,hashlib,json,pathlib,shutil,xml.etree.ElementTree as ET
+
+EXPECTED_PACKAGE={
+    "name":"Enhanced Pirates and Faction Bounty - Reconstructed 增强海盗与派系清剿_重构版",
+    "modversion":"1.0.1.38",
+    "gameversion":"1.13.4.0"
+}
+
+EXPECTED_SOURCE_SHA256={
+    "Lua/PirateAI/BlockadeMap.lua":"528c95094ba40877896351b0812fc456094a2ce3b68c6c9f9f7b01a6d24d1774",
+    "Lua/PirateAI/CrewInject.lua":"065639a36880016da7868a7735eb80423b50a8f3bd11c21c1997c4678b7695fc",
+    "Lua/PirateAI/SaveRyan.lua":"1a6f6a6073c69a60a3bd5b482ca745f7d7b4bd33b130e8449149a5fe746cdc4a",
+    "CSharp/Server/PirateAiCore.cs":"8c12f4dcb7fe0849d8e5fdbd6a3eecab331fb44334c8f67dde5d90d9d301b5bb",
+    "CSharp/Server/TurretPatches.cs":"75a0122a2a3a1fa2fbb5206b3a8ca4398631f6cc7daad60fa715b9ed082a176c",
+    "Lua/PirateAI/RandomAppearance.lua":"552f527f2e1383053b086aad42f779873bdb6691a180574cdcfb171bb8cae71e"
+}
 
 PATCHES=[
     {
@@ -94,6 +109,31 @@ def main():
     ap.add_argument("dst",type=pathlib.Path)
     ap.add_argument("--report",type=pathlib.Path,required=True)
     a=ap.parse_args()
+    filelist=a.src/"filelist.xml"
+    if not filelist.exists():
+        raise SystemExit("fail-closed: source filelist.xml missing")
+    try:
+        root=ET.parse(filelist).getroot()
+    except Exception as e:
+        raise SystemExit("fail-closed: source filelist.xml is unreadable: "+repr(e))
+    observed_package={
+        "name":root.attrib.get("name",""),
+        "modversion":root.attrib.get("modversion",""),
+        "gameversion":root.attrib.get("gameversion","")
+    }
+    if observed_package!=EXPECTED_PACKAGE:
+        raise SystemExit("fail-closed: unsupported Enhanced Pirates package metadata: "+json.dumps(observed_package,ensure_ascii=False))
+
+    source_fingerprints={}
+    for rel,expected in EXPECTED_SOURCE_SHA256.items():
+        p=a.src/rel
+        if not p.exists():
+            raise SystemExit("fail-closed: expected source file missing: "+rel)
+        observed=sha(p)
+        source_fingerprints[rel]={"expected":expected,"observed":observed,"pass":observed==expected}
+        if observed!=expected:
+            raise SystemExit(f"fail-closed: source drift in {rel}: expected {expected}, got {observed}")
+
     if a.dst.exists(): shutil.rmtree(a.dst)
     shutil.copytree(a.src,a.dst)
     evidence=[]
@@ -113,6 +153,8 @@ def main():
       "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
       "source_workshop_id":"3790825866",
       "target_gameversion":"1.15.34.1",
+      "source_package":observed_package,
+      "source_fingerprints":source_fingerprints,
       "patches":evidence,
       "pass":len(evidence)==len(PATCHES)
     }
