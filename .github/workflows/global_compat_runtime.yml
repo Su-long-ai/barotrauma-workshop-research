@@ -81,7 +81,7 @@ jobs:
               for fl in support_root.glob("*/filelist.xml"):
                   try: localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
                   except Exception: pass
-          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese")
+          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
           regs=r.find("contentpackages").find("regularpackages");regs.clear()
           for e in entries:
               if e["type"]=="Workshop":
@@ -179,7 +179,7 @@ jobs:
               for fl in support_root.glob("*/filelist.xml"):
                   try: localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
                   except Exception: pass
-          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");rr=t.getroot();rr.set("language","Simplified Chinese")
+          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");rr=t.getroot();rr.set("language","Simplified Chinese");rr.set("autoordermodlist","false")
           regs=rr.find("contentpackages").find("regularpackages");regs.clear()
           for e in profile:
               typ=e.tag.split("}")[-1]
