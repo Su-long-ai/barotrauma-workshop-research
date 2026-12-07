@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+import argparse, collections, datetime, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
+
+ROOT=pathlib.Path(__file__).resolve().parents[1]
+CFG_PATH=ROOT/"global_compat"/"COMBINATION_MATRIX_V1.json"
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+def tn(tag):
+    return str(tag).split("}")[-1]
+
+def git(*args, check=True):
+    p=subprocess.run(["git",*args],cwd=ROOT,text=True,encoding="utf-8",errors="replace",stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+    if check and p.returncode:
+        raise RuntimeError("git "+" ".join(args)+" failed: "+p.stderr[-2000:])
+    return p.stdout
+
+def entry_key(e):
+    t=tn(e.tag)
+    if t=="Vanilla": return "V:Vanilla"
+    if t=="Workshop": return "W:"+e.attrib.get("id","")
+    if t=="Local": return "L:"+e.attrib.get("name","")
+    return None
+
+def parse_profile(path):
+    root=ET.parse(path).getroot()
+    seq=[]; meta={}
+    for e in list(root):
+        k=entry_key(e)
+        if not k: continue
+        seq.append(k)
+        meta.setdefault(k,{"tag":tn(e.tag),"attrs":dict(e.attrib)})
+    return seq,meta
+
+def topo_merge(sequences):
+    graph=collections.defaultdict(set); indeg=collections.Counter(); rank={}; n=0
+    for seq in sequences:
+        for x in seq:
+            if x not in rank: rank[x]=n; n+=1
+            indeg.setdefault(x,0)
+        for a,b in zip(seq,seq[1:]):
+            if b not in graph[a]:
+                graph[a].add(b); indeg[b]+=1
+    ready=sorted((x for x in indeg if indeg[x]==0),key=lambda x:rank[x])
+    out=[]
+    while ready:
+        x=ready.pop(0); out.append(x)
+        for y in sorted(graph[x],key=lambda z:rank[z]):
+            indeg[y]-=1
+            if indeg[y]==0:
+                ready.append(y); ready.sort(key=lambda z:rank[z])
+    if len(out)!=len(indeg):
+        stuck=sorted((x for x,d in indeg.items() if d>0),key=lambda x:rank[x])
+        raise ValueError("ORDER_CONSTRAINT_CYCLE:"+",".join(stuck))
+    return out
+
+def branch_inventory(cfg):
+    base=cfg["base_branch"]; ignored=set(cfg.get("route_branch_ignore",[]))
+    refs=git("for-each-ref","--format=%(refname:short)","refs/remotes/origin/").splitlines()
+    branches=[]
+    for ref in refs:
+        if ref=="origin/HEAD": continue
+        name=ref[7:] if ref.startswith("origin/") else ref
+        if name in ignored: continue
+        ahead=int((git("rev-list","--count",f"origin/{base}..{ref}",check=False).strip() or "0"))
+        behind=int((git("rev-list","--count",f"{ref}..origin/{base}",check=False).strip() or "0"))
+        changed=git("diff","--name-only",f"origin/{base}...{ref}",check=False).splitlines() if ahead else []
+        status_counts=collections.Counter(); ids=set(); evidence=[]
+        for path in changed[:400]:
+            low=path.lower()
+            if pathlib.Path(path).suffix.lower() not in {".md",".csv",".json",".xml",".txt",".yml",".yaml",".py",".ps1"}: continue
+            if not re.search(r"(main|optional|experimental|hold|candidate|profile|matrix|rank|compat|fleet|weapon|arm|world|enemy|qol|local|performance|test)",low): continue
+            text=git("show",f"{ref}:{path}",check=False)
+            if not text or len(text)>700000: continue
+            toks=sorted(set(re.findall(r"\b(MAIN|OPTIONAL|EXPERIMENTAL|HOLD)\b",text,re.I)))
+            for t in toks: status_counts[t.upper()]+=1
+            found=sorted(set(re.findall(r"(?<!\d)(\d{9,10})(?!\d)",text)))
+            ids.update(found)
+            if toks or found:
+                evidence.append({"path":path,"statuses":[x.upper() for x in toks],"workshop_ids":found[:80]})
+        branches.append({
+            "branch":name,"ref":ref,"ahead_of_base":ahead,"behind_base":behind,
+            "changed_files":len(changed),"status_mentions":dict(status_counts),
+            "workshop_ids":sorted(ids),"evidence_files":evidence[:80]
+        })
+    return sorted(branches,key=lambda x:x["branch"])
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--out",default="global_compat/results")
+    args=ap.parse_args()
+    cfg=json.loads(CFG_PATH.read_text(encoding="utf-8"))
+    base=ROOT/cfg["base_dir"]
+    idx=json.loads((base/cfg["profile_index"]).read_text(encoding="utf-8"))
+    profiles={x["Key"]:x for x in idx["profiles"]}
+    generated=ROOT/"global_compat"/"generated"; generated.mkdir(parents=True,exist_ok=True)
+    outdir=ROOT/args.out; outdir.mkdir(parents=True,exist_ok=True)
+
+    combos={}; failures=[]
+    def build(name,sources):
+        seqs=[]; allmeta={}; source_paths=[]
+        for key in sources:
+            if key not in profiles: raise KeyError("UNKNOWN_PROFILE:"+key)
+            p=base/profiles[key]["Profile"]
+            seq,meta=parse_profile(p); seqs.append(seq); source_paths.append(str(p.relative_to(ROOT)))
+            for k,v in meta.items(): allmeta.setdefault(k,v)
+        order=topo_merge(seqs)
+        root=ET.Element("mods",{"name":"QYZ Global Compat "+name})
+        for k in order:
+            m=allmeta[k]; ET.SubElement(root,m["tag"],m["attrs"])
+        tree=ET.ElementTree(root); ET.indent(tree,space="  ")
+        fn=re.sub(r"[^A-Za-z0-9_.-]+","_",name)+".xml"
+        tree.write(generated/fn,encoding="utf-8",xml_declaration=True)
+        ids=[k[2:] for k in order if k.startswith("W:")]
+        locals_=[k[2:] for k in order if k.startswith("L:")]
+        hard=[]; warns=[]; s=set(ids)
+        for a,b,why in cfg.get("forbidden_pairs",[]):
+            if a in s and b in s: hard.append({"kind":"FORBIDDEN_PAIR","ids":[a,b],"reason":why})
+        for a,why in cfg.get("forbidden_singletons",[]):
+            if a in s: hard.append({"kind":"FORBIDDEN_SINGLETON","ids":[a],"reason":why})
+        for a,b,why in cfg.get("warning_pairs",[]):
+            if a in s and b in s: warns.append({"kind":"WARNING_PAIR","ids":[a,b],"reason":why})
+        return {
+            "name":name,"sources":sources,"source_paths":source_paths,"generated_profile":str((generated/fn).relative_to(ROOT)),
+            "entry_count":len(order),"workshop_count":len(ids),"local_count":len(locals_),
+            "workshop_ids":ids,"local_packages":locals_,"hard_findings":hard,"warnings":warns,"pass":not hard
+        }
+
+    for name,spec in cfg["combinations"].items():
+        try:
+            if "sources" in spec:
+                combos[name]=build(name,spec["sources"])
+            else:
+                variants={}
+                for vn,sources in spec.get("variants",{}).items():
+                    variants[vn]=build(name+"__"+vn,sources)
+                combos[name]={"name":name,"variants":variants,"pass":all(x["pass"] for x in variants.values())}
+        except Exception as e:
+            failures.append({"combination":name,"error":repr(e)})
+            combos[name]={"name":name,"pass":False,"error":repr(e)}
+
+    inventory=branch_inventory(cfg)
+    fleet=next((x for x in inventory if x["branch"].startswith("fleet/")),None)
+    gaps=[]
+    if fleet and fleet["ahead_of_base"]==0:
+        gaps.append({"kind":"ROUTE_NOT_PUBLISHED","route":"FLEET","branch":fleet["branch"],"detail":"branch exists but is still identical to base"})
+    runtime_path=base/"windows_runtime_v4"/"RESULT.json"
+    runtime=json.loads(runtime_path.read_text(encoding="utf-8")) if runtime_path.exists() else {}
+    accepted=set(runtime.get("profiles",{}))
+    for key in profiles:
+        if key not in accepted and key not in {"BETTER_HEALTH_UI","BAROTRAUMA_3D"}:
+            gaps.append({"kind":"NO_STRICT_WINDOWS_RUNTIME","profile":key})
+    for name in ("FULL","COMBAT"):
+        gaps.append({"kind":"NO_COMPOSED_RUNTIME_YET","combination":name,"detail":"new multi-profile composition needs fresh runtime evidence"})
+
+    report={"schema":1,"generated_utc":now(),"base_branch":cfg["base_branch"],"combinations":combos,
+            "route_branches":inventory,"gaps":gaps,"build_failures":failures}
+    report["pass"]=not failures and all(v.get("pass",False) for v in combos.values())
+    (outdir/"GLOBAL_STATIC_AUDIT_V1.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    (outdir/"ROUTE_BRANCH_INVENTORY_V1.json").write_text(json.dumps({"generated_utc":report["generated_utc"],"branches":inventory},ensure_ascii=False,indent=2),encoding="utf-8")
+
+    lines=["# Global compatibility static audit v1","",f"Generated: {report['generated_utc']}","",
+           f"Overall static gate: **{'PASS' if report['pass'] else 'FAIL'}**","","## Combination matrix",""]
+    for name,rec in combos.items():
+        if "variants" in rec:
+            lines.append("- **"+name+"**: "+", ".join(k+"="+("PASS" if v["pass"] else "FAIL") for k,v in rec["variants"].items()))
+        else:
+            lines.append("- **"+name+"**: "+("PASS" if rec.get("pass") else "FAIL")+"; "+str(rec.get("workshop_count",0))+" Workshop + "+str(rec.get("local_count",0))+" local packages; sources="+",".join(rec.get("sources",[])))
+    lines += ["","## Route branch intake",""]
+    if inventory:
+        for b in inventory:
+            lines.append("- "+b["branch"]+": ahead="+str(b["ahead_of_base"])+", changed_files="+str(b["changed_files"])+", candidate_ids="+str(len(b["workshop_ids"]))+", statuses="+json.dumps(b["status_mentions"],ensure_ascii=False))
+    else:
+        lines.append("- No route branches discovered beyond ignored baseline branches.")
+    lines += ["","## Open adversarial gates",""]
+    for g in gaps: lines.append("- "+json.dumps(g,ensure_ascii=False))
+    (outdir/"GLOBAL_STATIC_AUDIT_V1.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+    print(json.dumps({"pass":report["pass"],"combinations":{k:v.get("pass") for k,v in combos.items()},"route_branches":len(inventory),"gaps":gaps},ensure_ascii=False,indent=2))
+    return 0 if report["pass"] else 2
+
+if __name__=="__main__":
+    raise SystemExit(main())
