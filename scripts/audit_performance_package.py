@@ -18,6 +18,17 @@ TARGET_PATTERNS = {
     "parallel": re.compile(r"Parallel\.(?:Invoke|For|ForEach)|Task\.(?:Run|WhenAll|WaitAll)|Thread\b|Semaphore|Monitor\.", re.I),
     "network": re.compile(r"IGameNetwork|RegisterHandler|NetworkSerialize|EntityEvent|ClientWrite|ServerWrite", re.I),
     "lifecycle": re.compile(r"PluginRoundStarted|PluginRoundEnded|OnLoadCompleted|Dispose\s*\(|Unload|OnRoundStart|OnRoundEnd", re.I),
+    "mapentity_tick_field": re.compile(r"mapEntityUpdateTick", re.I),
+    "mapentity_interval": re.compile(r"MapEntityUpdateInterval", re.I),
+    "powered_interval": re.compile(r"PoweredUpdateInterval", re.I),
+    "gamescreen_update": re.compile(r"GameScreen\s*[,.)\"']|typeof\s*\(\s*GameScreen\s*\).*Update|GameScreen\.Update", re.I),
+    "character_update_all": re.compile(r"Character\s*\.\s*UpdateAll|nameof\s*\(\s*Character\.UpdateAll|typeof\s*\(\s*Character\s*\).*UpdateAll", re.I),
+    "character_update": re.compile(r"Character\s*\.\s*Update\b|nameof\s*\(\s*Character\.Update\b|typeof\s*\(\s*Character\s*\).*[\"']Update[\"']", re.I),
+    "gameserver_update": re.compile(r"GameServer\s*\.\s*Update\b|nameof\s*\(\s*GameServer\.Update\b|typeof\s*\(\s*GameServer\s*\).*[\"']Update[\"']", re.I),
+    "server_read_input": re.compile(r"ServerReadInput", re.I),
+    "round_hooks": re.compile(r"PluginRoundStartedDelegate|PluginRoundEndedDelegate|roundStart|roundEnd", re.I),
+    "harmony_prefix": re.compile(r"HarmonyMethod.*prefix|prefix\s*:|\[HarmonyPrefix\]|PatchType\.Prefix", re.I),
+    "harmony_transpiler": re.compile(r"HarmonyMethod.*transpiler|transpiler\s*:|\[HarmonyTranspiler\]|PatchType\.Transpiler", re.I),
 }
 
 TEXT_SUFFIXES = {
