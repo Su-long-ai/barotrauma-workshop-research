@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, collections, datetime, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
+import argparse, collections, csv, datetime, io, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 CFG_PATH=ROOT/"global_compat"/"COMBINATION_MATRIX_V1.json"
@@ -97,14 +97,45 @@ def branch_inventory(cfg):
             observed_ids.update(found)
             if not authoritative_path(path):
                 continue
-            toks=sorted(set(re.findall(r"\b(MAIN(?:_CANDIDATE|_BASELINE)?|OPTIONAL(?:_CANDIDATE|_SUPPORT)?|EXPERIMENTAL(?:_SUPPORT)?|HOLD(?:_[A-Z_]+)?)\b",text,re.I)))
-            for t in toks:
-                base_status=t.upper().split("_",1)[0]
-                status_counts[base_status]+=1
-            # Candidate IDs only come from route-owned evidence/results, never workflows/scripts/test fixtures.
-            candidate_ids.update(found)
-            if toks or found:
-                evidence.append({"path":path,"statuses":[x.upper() for x in toks],"workshop_ids":sorted(found)[:120]})
+
+            selected_ids=set(); selected_statuses=[]
+            suffix=pathlib.Path(path).suffix.lower()
+            if suffix==".csv":
+                try:
+                    rows=list(csv.DictReader(io.StringIO(text.lstrip("\ufeff"))))
+                    if rows:
+                        keys={k.lower():k for k in rows[0].keys() if k}
+                        idkey=next((keys[x] for x in ("workshopid","workshop_id","steamworkshopid","steam_workshop_id") if x in keys),None)
+                        skeys=[keys[x] for x in ("decision","initialtier","recommendation","state","tier","status") if x in keys]
+                        for row in rows:
+                            status=" ".join(str(row.get(k,"")) for k in skeys)
+                            m=re.search(r"\b(MAIN(?:_[A-Z_]+)?|OPTIONAL(?:_[A-Z_]+)?|EXPERIMENTAL(?:_[A-Z_]+)?|HOLD(?:_[A-Z_]+)?)\b",status,re.I)
+                            if not m: continue
+                            st=m.group(1).upper(); selected_statuses.append(st)
+                            if idkey:
+                                wid=str(row.get(idkey,"")).strip()
+                                if re.fullmatch(r"\d{9,10}",wid): selected_ids.add(wid)
+                except Exception:
+                    pass
+            elif suffix==".md":
+                for line in text.splitlines():
+                    m=re.search(r"\b(MAIN(?:_[A-Z_]+)?|OPTIONAL(?:_[A-Z_]+)?|EXPERIMENTAL(?:_[A-Z_]+)?|HOLD(?:_[A-Z_]+)?)\b",line,re.I)
+                    if not m: continue
+                    selected_statuses.append(m.group(1).upper())
+                    selected_ids.update(re.findall(r"(?<!\d)(\d{9,10})(?!\d)",line))
+            elif suffix==".json":
+                # JSON summaries are evidence, not candidate promotion authority unless they carry explicit
+                # status tokens near an ID; avoid treating large snapshots as decisions.
+                for m in re.finditer(r'.{0,180}\b(MAIN(?:_[A-Z_]+)?|OPTIONAL(?:_[A-Z_]+)?|EXPERIMENTAL(?:_[A-Z_]+)?|HOLD(?:_[A-Z_]+)?)\b.{0,180}',text,re.I|re.S):
+                    frag=m.group(0); selected_statuses.append(m.group(1).upper())
+                    selected_ids.update(re.findall(r"(?<!\d)(\d{9,10})(?!\d)",frag))
+
+            for st in selected_statuses:
+                status_counts[st.split("_",1)[0]]+=1
+            candidate_ids.update(selected_ids)
+            if selected_statuses or selected_ids:
+                evidence.append({"path":path,"statuses":sorted(set(selected_statuses)),"workshop_ids":sorted(selected_ids)[:120]})
+
         branches.append({
             "branch":name,"ref":ref,"relation_to_base":relation,
             "ahead_of_base":ahead,"behind_base":behind,"changed_files":len(changed),
