@@ -1,0 +1,65 @@
+name: QOL targeted source capture
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['agent/qol-*']
+    paths: ['.github/workflows/qol_targeted_source_capture.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install SteamCMD
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/qol-src
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+      - name: Download current source-bearing candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          for id in 3647060108 3574799606 3603749650; do
+            ok=0
+            for n in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/qol-src +login anonymous +workshop_download_item 602960 "$id" validate +quit >"/tmp/qol-src/$id.log" 2>&1 || true
+              root="/tmp/qol-src/steamapps/workshop/content/602960/$id"
+              if test -f "$root/filelist.xml"; then ok=1; break; fi
+              sleep $((n*2))
+            done
+            test "$ok" = 1
+          done
+      - name: Capture exact source and manifests
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=/tmp/qol-src/steamapps/workshop/content/602960
+          out=/tmp/qol-src/capture
+          mkdir -p "$out"
+          for id in 3647060108 3574799606 3603749650; do
+            mkdir -p "$out/$id"
+            cp "$base/$id/filelist.xml" "$out/$id/"
+            find "$base/$id" -type f \( -iname '*.cs' -o -iname '*.lua' -o -iname '*.xml' -o -iname '*.json' \) -print0 |
+              while IFS= read -r -d '' f; do
+                rel="${f#$base/$id/}"
+                mkdir -p "$out/$id/$(dirname "$rel")"
+                cp "$f" "$out/$id/$rel"
+              done
+          done
+          echo "=== filelists ==="
+          for id in 3647060108 3574799606 3603749650; do
+            echo "--- $id ---"; cat "$out/$id/filelist.xml"; echo
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qol-targeted-source-capture
+          path: /tmp/qol-src/capture
+          if-no-files-found: error
