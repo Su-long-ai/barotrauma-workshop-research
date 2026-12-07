@@ -82,6 +82,18 @@ LOCAL_SUPPORT_LINKS = {
     "3744761298": [
         ("local:QYZ_NTCS_CN_Delta_2.0.18", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_NTCS_CN_Delta_2.0.18"),
     ],
+    "3822006749": [
+        ("local:QYZ_Kubek_CN_Full_3.5.2", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Kubek_CN_Full_3.5.2"),
+    ],
+    "2852411866": [
+        ("local:QYZ_TSM_CN_Delta_1.0", "projects/localization_closure_2026-12-08/support/QYZ_TSM_CN_Delta_1.0"),
+    ],
+    "3385888221": [
+        ("local:QYZ_U1211_CN_Delta_1.0", "projects/localization_closure_2026-12-08/support/QYZ_U1211_CN_Delta_1.0"),
+    ],
+    "3012187347": [
+        ("local:QYZ_EK_Dockyard_CN_Delta_1.0", "projects/localization_closure_2026-12-08/support/QYZ_EK_Dockyard_CN_Delta_1.0"),
+    ],
 }
 
 PRIORITY_OPTIONAL_GROUPS = {
@@ -111,7 +123,7 @@ ASCII_WORDS = re.compile(r"[A-Za-z]{3,}")
 HAN = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
 PLACEHOLDER = re.compile(
     r"(?:"
-    r"\{[A-Za-z_][A-Za-z0-9_.:-]*(?::[^{}\n]+)?\}"
+    r"\{(?:[A-Za-z_][A-Za-z0-9_.:-]*|\d+)(?::[^{}\n]+)?\}"
     r"|\[[A-Za-z_][A-Za-z0-9_.:-]*\]"
     r"|%(?:\d+\$)?[-+#0-9.]*[sdif]"
     r"|%\([A-Za-z_][A-Za-z0-9_.:-]*\)[sdif]"
@@ -119,6 +131,13 @@ PLACEHOLDER = re.compile(
     r"|~[_A-Za-z][^~\n]*~"
     r")"
 )
+RUNTIME_BRACKET_NAMES = {
+    "amount", "attacker", "character", "choices", "container", "count", "crewmember",
+    "current", "displayname", "dist", "identifier", "item", "limb", "location",
+    "location1", "location2", "name", "n", "number", "order", "page", "patient",
+    "percentage", "place", "player", "range", "reward", "room", "side", "species",
+    "submarine", "target", "time", "value", "victim",
+}
 QUOTED = re.compile(r"""(?P<q>["'])(?P<s>(?:\\.|(?!\1).){2,400}?)(?P=q)""")
 FILELIKE = re.compile(r"(?:[/\\]|\.xml\b|\.png\b|\.jpg\b|\.ogg\b|\.wav\b|\.lua\b|\.cs\b|^[A-Za-z0-9_.:-]+$)", re.I)
 LOCALIZATION_KEYLIKE = re.compile(r"^(?:[a-z0-9_.:-]+|\[[a-z0-9_.:-]+\]|@[a-z0-9_.:-]+)$", re.I)
@@ -165,7 +184,15 @@ def lang_of(root) -> str:
     return "unknown"
 
 def normalized_placeholders(s: str):
-    return sorted(set(PLACEHOLDER.findall(s or "")))
+    out = []
+    for token in PLACEHOLDER.findall(s or ""):
+        if token.startswith("[") and token.endswith("]"):
+            inner = token[1:-1]
+            low = inner.lower()
+            if low not in RUNTIME_BRACKET_NAMES and not re.fullmatch(r"location\d+", low):
+                continue
+        out.append(token)
+    return sorted(set(out))
 
 def likely_visible_literal(s: str) -> bool:
     s = html.unescape((s or "").strip())
@@ -523,19 +550,48 @@ def cmd_targets(args):
     rows = read_csv(MANIFEST)
     external = BASE / "EXTERNAL_TARGETS.csv"
     extra = read_csv(external) if external.exists() else []
-    selected = []
+
+    merged = {}
+    order = []
     for r in rows:
+        wid = r.get("WorkshopId", "")
+        if not wid:
+            continue
+        merged[wid] = dict(r)
+        order.append(wid)
+
+    external_ids = set()
+    for r in extra:
+        wid = r.get("WorkshopId", "")
+        if not wid:
+            continue
+        external_ids.add(wid)
+        if wid not in merged:
+            merged[wid] = {}
+            order.append(wid)
+        for k, v in r.items():
+            if v not in (None, ""):
+                merged[wid][k] = v
+
+    selected = []
+    finalized_prefixes = ("MAIN", "OPTIONAL", "EXPERIMENTAL", "DEPENDENCY")
+    for wid in order:
+        r = merged[wid]
         act = r.get("Activation", "")
         group = r.get("Group", "")
-        include = args.scope == "all" or act in {"DEFAULT", "DEFAULT_TEST", "WITH_ROOT", "WATCH_CN"} or (act.startswith("OPTIONAL") and group in PRIORITY_OPTIONAL_GROUPS)
+        external_finalized = (
+            wid in external_ids
+            and (act.startswith(finalized_prefixes) or act == "WITH_ROOT")
+            and not act.startswith(("HOLD", "REJECT"))
+        )
+        include = (
+            args.scope == "all"
+            or act in {"DEFAULT", "DEFAULT_TEST", "WITH_ROOT", "WATCH_CN"}
+            or external_finalized
+            or (act.startswith("OPTIONAL") and group in PRIORITY_OPTIONAL_GROUPS)
+        )
         if include:
             selected.append(r)
-    seen = {r.get("WorkshopId") for r in selected}
-    for r in extra:
-        wid = r.get("WorkshopId")
-        if wid and wid not in seen:
-            selected.append(r)
-            seen.add(wid)
     selected.sort(key=lambda r: (r.get("Activation", ""), r.get("Group", ""), r.get("FinalTitle", ""), r.get("WorkshopId", "")))
     out = pathlib.Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
