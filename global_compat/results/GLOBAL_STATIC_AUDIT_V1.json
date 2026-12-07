@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-07T18:35:23.691726+00:00",
+  "generated_utc": "2026-12-07T18:36:45.538929+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -2454,7 +2454,7 @@
           "known_blockers": [
             {
               "kind": "VISIBLE_SUB_TEXT",
-              "detail": "Runtime/round-start passes, but adversarial .sub audit found 6 high-confidence player-visible English TextDisplay/interaction literals in current wreck files (including Turret control, Airlock, Docking Port, Drone Controls and Drone). Keep gated until translated or proven non-player-visible."
+              "detail": "Runtime/round-start passes, but current-key-resolved .sub audit still finds 22 unresolved raw ItemLabel.Text fallbacks across wrecks (e.g. Ballast Level, Battery, Reactor, Discharge Coil, EXTERIOR LIGHTS, HANDLE WITH CARE, EXPLOSIVES). Keep gated until translated or explicitly accepted."
             }
           ]
         },
@@ -4032,10 +4032,28 @@
       "content_blockers": [],
       "known_blockers": [
         {
-          "kind": "FLEET_VISIBLE_ENGLISH_TEXT",
+          "kind": "FLEET_VISIBLE_ENGLISH_FALLBACK",
+          "workshop_id": "3113876886",
+          "submarine": "Typhoon class 台风级战略核潜艇",
+          "detail": "Current .sub audit resolved ItemLabel.Text through 12,012 actual Simplified-Chinese keys and still found 520 unresolved raw ItemLabel fallbacks (e.g. Electrical, Navigation, Medical, Guns, Fabrication, Welcome aboard). Route PASS_CN_EVIDENCE is insufficient for Chinese-first MAIN."
+        },
+        {
+          "kind": "FLEET_VISIBLE_ENGLISH_FALLBACK",
+          "workshop_id": "2888671244",
+          "submarine": "Humpback Großreinigung",
+          "detail": "84 unresolved raw ItemLabel.Text fallbacks remain after current Simplified-Chinese key resolution; 17 explicitly IgnoreLocalization. Examples include Welcome, Railgun loader, Lights control, Total session and launch/detonation labels."
+        },
+        {
+          "kind": "FLEET_VISIBLE_ENGLISH_FALLBACK",
+          "workshop_id": "3055500324",
+          "submarine": "DA-Maelstrom (Remade)",
+          "detail": "11 unresolved raw ItemLabel.Text fallbacks remain after current Simplified-Chinese key resolution, including Docked, ATTACK DRONE and Diable Avoincs Maelstrom."
+        },
+        {
+          "kind": "FLEET_VISIBLE_ENGLISH_FALLBACK",
           "workshop_id": "3850064789",
           "submarine": "君王不朽号",
-          "detail": "Adversarial .sub audit found 4 high-confidence player-visible TextDisplay.text literals despite route final_v4 PASS_CN_EVIDENCE: Welcome to / Command terminal / Remote weapon station / Turret control."
+          "detail": "3 unresolved raw ItemLabel.Text fallbacks remain after current Simplified-Chinese key resolution: research station / medical fabricator, AMMUNITION RACK, RAILGUN AMMO. Special [Current*] tags are excluded from this count."
         }
       ],
       "reasons": [
@@ -4210,7 +4228,7 @@
           "known_blockers": [
             {
               "kind": "VISIBLE_SUB_TEXT",
-              "detail": "Runtime/round-start passes, but adversarial .sub audit found 6 high-confidence player-visible English TextDisplay/interaction literals in current wreck files (including Turret control, Airlock, Docking Port, Drone Controls and Drone). Keep gated until translated or proven non-player-visible."
+              "detail": "Runtime/round-start passes, but current-key-resolved .sub audit still finds 22 unresolved raw ItemLabel.Text fallbacks across wrecks (e.g. Ballast Level, Battery, Reactor, Discharge Coil, EXTERIOR LIGHTS, HANDLE WITH CARE, EXPLOSIVES). Keep gated until translated or explicitly accepted."
             }
           ],
           "generated_profile": "global_compat/generated/EXPERIMENTAL__NEW_WRECKS.xml"
@@ -5599,9 +5617,9 @@
       "branch": "fleet/super-submarines-2026-12-08",
       "ref": "origin/fleet/super-submarines-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 62,
+      "ahead_of_base": 64,
       "behind_base": 0,
-      "changed_files": 89,
+      "changed_files": 90,
       "status_mentions": {
         "HOLD": 1899,
         "OPTIONAL": 405,
@@ -5978,8 +5996,6 @@
         "3851625915"
       ],
       "observed_workshop_ids": [
-        "0024585609",
-        "100000000",
         "100001000",
         "100001500",
         "100002000",
@@ -6002,7 +6018,6 @@
         "100012060",
         "100012580",
         "100012600",
-        "100012700",
         "100015000",
         "100016010",
         "100017150",
@@ -6035,7 +6050,6 @@
         "108157680",
         "109548705",
         "112003600",
-        "114335055",
         "115786190",
         "116006000",
         "1175872512",
@@ -6050,15 +6064,12 @@
         "120004600",
         "120005000",
         "120005100",
-        "120005200",
         "120006000",
-        "120006560",
         "120007000",
         "120007400",
         "120008000",
         "120009600",
         "120012000",
-        "120012050",
         "120013000",
         "120015000",
         "120015040",
@@ -6072,7 +6083,6 @@
         "120028000",
         "120029000",
         "120031000",
-        "120032020",
         "120033030",
         "120040000",
         "120044000",
@@ -6083,7 +6093,6 @@
         "120090400",
         "120100000",
         "120126000",
-        "120212000",
         "121160000",
         "121741067",
         "122017050",
@@ -6099,9 +6108,7 @@
         "140000200",
         "140001000",
         "140001710",
-        "140002000",
         "140003000",
-        "140004000",
         "140005000",
         "140006000",
         "140006050",
@@ -6130,7 +6137,6 @@
         "140112000",
         "140150000",
         "140222000",
-        "140800000",
         "144334153",
         "1478259550",
         "149894560",
@@ -6191,12 +6197,10 @@
         "180004050",
         "180005000",
         "180006060",
-        "180007000",
         "180010000",
         "180011860",
         "180012000",
         "180014983",
-        "180015033",
         "180016020",
         "180017000",
         "180022000",
@@ -6219,7 +6223,6 @@
         "187277791",
         "188518376",
         "189972556",
-        "190006910",
         "1919997587",
         "192008610",
         "192755692",
@@ -6233,13 +6236,9 @@
         "200000020",
         "200002000",
         "200003000",
-        "200004010",
         "200005000",
         "200006170",
-        "200008000",
         "200010000",
-        "200012000",
-        "200013040",
         "200016050",
         "200023515",
         "200023525",
@@ -6292,7 +6291,6 @@
         "2190578190",
         "2192404984",
         "220008000",
-        "220018010",
         "220024020",
         "220040000",
         "220052810",
@@ -6372,7 +6370,6 @@
         "240050000",
         "240059600",
         "240084600",
-        "240101000",
         "240111000",
         "2402059736",
         "2406245209",
@@ -6454,7 +6451,6 @@
         "2593367538",
         "2596067950",
         "2599040776",
-        "260012450",
         "2602920829",
         "2604622496",
         "2605405713",
@@ -6827,7 +6823,6 @@
         "2996397915",
         "2997308156",
         "2997727444",
-        "300016590",
         "3000265220",
         "300031110",
         "300038040",
@@ -7889,7 +7884,6 @@
         "3799111403",
         "3799645270",
         "380009090",
-        "380013040",
         "380029000",
         "3800355423",
         "3800395097",
@@ -8243,7 +8237,6 @@
         "3850555210",
         "3850558675",
         "3850571945",
-        "3850582074",
         "3850583753",
         "3850583832",
         "3850592597",
@@ -8376,7 +8369,6 @@
         "440036001",
         "440038030",
         "460010800",
-        "460060010",
         "480008120",
         "500000000",
         "520020500",
@@ -9604,9 +9596,9 @@
       "branch": "hostile-ecology-2026-12-08",
       "ref": "origin/hostile-ecology-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 63,
+      "ahead_of_base": 66,
       "behind_base": 0,
-      "changed_files": 43,
+      "changed_files": 45,
       "status_mentions": {
         "HOLD": 11,
         "MAIN": 7,
@@ -17291,10 +17283,12 @@
       "branch": "localization/closure-2026-12-08",
       "ref": "origin/localization/closure-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 23,
+      "ahead_of_base": 25,
       "behind_base": 0,
-      "changed_files": 47,
-      "status_mentions": {},
+      "changed_files": 53,
+      "status_mentions": {
+        "MAIN": 1
+      },
       "candidate_workshop_ids": [],
       "observed_workshop_ids": [
         "2020332046",
@@ -17523,17 +17517,25 @@
         "3852323337"
       ],
       "workshop_ids": [],
-      "evidence_files": []
+      "evidence_files": [
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Tidebreaker_CN_Delta_1.0.59/README.md",
+          "statuses": [
+            "MAIN"
+          ],
+          "workshop_ids": []
+        }
+      ]
     },
     {
       "branch": "performance/freeze-diagnostics-2026-12-08",
       "ref": "origin/performance/freeze-diagnostics-2026-12-08",
       "relation_to_base": "DIVERGED",
-      "ahead_of_base": 182,
+      "ahead_of_base": 183,
       "behind_base": 370,
-      "changed_files": 135,
+      "changed_files": 136,
       "status_mentions": {
-        "MAIN": 10,
+        "MAIN": 11,
         "HOLD": 13,
         "EXPERIMENTAL": 6,
         "OPTIONAL": 4
@@ -17999,6 +18001,13 @@
       ],
       "evidence_files": [
         {
+          "path": "projects/performance_freeze_2026-12-08/ACTIVE_FEATURE_MATRIX_V1.md",
+          "statuses": [
+            "MAIN"
+          ],
+          "workshop_ids": []
+        },
+        {
           "path": "projects/performance_freeze_2026-12-08/CANDIDATE_POOL_V1.md",
           "statuses": [
             "EXPERIMENTAL",
@@ -18045,16 +18054,37 @@
   ],
   "gaps": [
     {
-      "kind": "FLEET_VISIBLE_ENGLISH_TEXT",
+      "kind": "FLEET_VISIBLE_ENGLISH_FALLBACK",
+      "combination": "FLEET",
+      "workshop_id": "3113876886",
+      "submarine": "Typhoon class 台风级战略核潜艇",
+      "detail": "Current .sub audit resolved ItemLabel.Text through 12,012 actual Simplified-Chinese keys and still found 520 unresolved raw ItemLabel fallbacks (e.g. Electrical, Navigation, Medical, Guns, Fabrication, Welcome aboard). Route PASS_CN_EVIDENCE is insufficient for Chinese-first MAIN."
+    },
+    {
+      "kind": "FLEET_VISIBLE_ENGLISH_FALLBACK",
+      "combination": "FLEET",
+      "workshop_id": "2888671244",
+      "submarine": "Humpback Großreinigung",
+      "detail": "84 unresolved raw ItemLabel.Text fallbacks remain after current Simplified-Chinese key resolution; 17 explicitly IgnoreLocalization. Examples include Welcome, Railgun loader, Lights control, Total session and launch/detonation labels."
+    },
+    {
+      "kind": "FLEET_VISIBLE_ENGLISH_FALLBACK",
+      "combination": "FLEET",
+      "workshop_id": "3055500324",
+      "submarine": "DA-Maelstrom (Remade)",
+      "detail": "11 unresolved raw ItemLabel.Text fallbacks remain after current Simplified-Chinese key resolution, including Docked, ATTACK DRONE and Diable Avoincs Maelstrom."
+    },
+    {
+      "kind": "FLEET_VISIBLE_ENGLISH_FALLBACK",
       "combination": "FLEET",
       "workshop_id": "3850064789",
       "submarine": "君王不朽号",
-      "detail": "Adversarial .sub audit found 4 high-confidence player-visible TextDisplay.text literals despite route final_v4 PASS_CN_EVIDENCE: Welcome to / Command terminal / Remote weapon station / Turret control."
+      "detail": "3 unresolved raw ItemLabel.Text fallbacks remain after current Simplified-Chinese key resolution: research station / medical fabricator, AMMUNITION RACK, RAILGUN AMMO. Special [Current*] tags are excluded from this count."
     },
     {
       "kind": "ROUTE_BRANCH_DIVERGED",
       "branch": "performance/freeze-diagnostics-2026-12-08",
-      "ahead": 182,
+      "ahead": 183,
       "behind": 370,
       "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"
     },
@@ -18088,10 +18118,28 @@
     "configured_blockers": {
       "FLEET": [
         {
-          "kind": "FLEET_VISIBLE_ENGLISH_TEXT",
+          "kind": "FLEET_VISIBLE_ENGLISH_FALLBACK",
+          "workshop_id": "3113876886",
+          "submarine": "Typhoon class 台风级战略核潜艇",
+          "detail": "Current .sub audit resolved ItemLabel.Text through 12,012 actual Simplified-Chinese keys and still found 520 unresolved raw ItemLabel fallbacks (e.g. Electrical, Navigation, Medical, Guns, Fabrication, Welcome aboard). Route PASS_CN_EVIDENCE is insufficient for Chinese-first MAIN."
+        },
+        {
+          "kind": "FLEET_VISIBLE_ENGLISH_FALLBACK",
+          "workshop_id": "2888671244",
+          "submarine": "Humpback Großreinigung",
+          "detail": "84 unresolved raw ItemLabel.Text fallbacks remain after current Simplified-Chinese key resolution; 17 explicitly IgnoreLocalization. Examples include Welcome, Railgun loader, Lights control, Total session and launch/detonation labels."
+        },
+        {
+          "kind": "FLEET_VISIBLE_ENGLISH_FALLBACK",
+          "workshop_id": "3055500324",
+          "submarine": "DA-Maelstrom (Remade)",
+          "detail": "11 unresolved raw ItemLabel.Text fallbacks remain after current Simplified-Chinese key resolution, including Docked, ATTACK DRONE and Diable Avoincs Maelstrom."
+        },
+        {
+          "kind": "FLEET_VISIBLE_ENGLISH_FALLBACK",
           "workshop_id": "3850064789",
           "submarine": "君王不朽号",
-          "detail": "Adversarial .sub audit found 4 high-confidence player-visible TextDisplay.text literals despite route final_v4 PASS_CN_EVIDENCE: Welcome to / Command terminal / Remote weapon station / Turret control."
+          "detail": "3 unresolved raw ItemLabel.Text fallbacks remain after current Simplified-Chinese key resolution: research station / medical fabricator, AMMUNITION RACK, RAILGUN AMMO. Special [Current*] tags are excluded from this count."
         }
       ]
     },
@@ -18180,48 +18228,48 @@
       "pass": true
     },
     "composed_runtime": {
-      "generated_utc": "2026-12-07T18:30:16.800688+00:00",
+      "generated_utc": "2026-12-07T18:36:11.236054+00:00",
       "records": [
         {
           "profile": "COMBAT",
           "kind": "round_start",
           "pass": true,
-          "tested_commit": "c05a2cab0a04ebd5a70e67a46ec7fb183a0cb7e9",
+          "tested_commit": "4909c7af35d30ed4c566880fa723e48609d72127",
           "profile_sha256": "389be3be8324dd6aa08b4dd64f804d6bc1ccb80403410b9326ae83e64924dcb9"
         },
         {
           "profile": "COMBAT",
           "kind": "windows",
           "pass": true,
-          "tested_commit": "c05a2cab0a04ebd5a70e67a46ec7fb183a0cb7e9",
+          "tested_commit": "4909c7af35d30ed4c566880fa723e48609d72127",
           "profile_sha256": "af1e02a2f0ae8651d816e0e28fe0c85b947113a835b4d6d88ef61319205a905c"
         },
         {
           "profile": "FLEET",
           "kind": "round_start",
           "pass": true,
-          "tested_commit": "c05a2cab0a04ebd5a70e67a46ec7fb183a0cb7e9",
+          "tested_commit": "4909c7af35d30ed4c566880fa723e48609d72127",
           "profile_sha256": "8f9917efc113e7cc34b59ca42372c9d99fb66b411a30c6748f0ecd4df3327b0e"
         },
         {
           "profile": "FLEET",
           "kind": "windows",
           "pass": true,
-          "tested_commit": "c05a2cab0a04ebd5a70e67a46ec7fb183a0cb7e9",
+          "tested_commit": "4909c7af35d30ed4c566880fa723e48609d72127",
           "profile_sha256": "0cb98c61658f805ac6c7c679132f1f993afe8230ef16653bc4884a8369d7c6f3"
         },
         {
           "profile": "FULL",
           "kind": "round_start",
           "pass": true,
-          "tested_commit": "c05a2cab0a04ebd5a70e67a46ec7fb183a0cb7e9",
+          "tested_commit": "4909c7af35d30ed4c566880fa723e48609d72127",
           "profile_sha256": "8025933b3064fbfc69e7a36f1986f0c45ca8f472eb0f5390e8b63907d3192906"
         },
         {
           "profile": "FULL",
           "kind": "windows",
           "pass": true,
-          "tested_commit": "c05a2cab0a04ebd5a70e67a46ec7fb183a0cb7e9",
+          "tested_commit": "4909c7af35d30ed4c566880fa723e48609d72127",
           "profile_sha256": "21d459c374ec81067c6e7463fe11a1c163f033488f1b7b6b61bd4314be5cf40b"
         }
       ],
