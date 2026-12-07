@@ -60,6 +60,47 @@ jobs:
             done
           fi
 
+      - name: Extract localization keys and structural patch targets
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re, xml.etree.ElementTree as ET
+          base=Path("/tmp/qol-primary/steamapps/workshop/content/602960")
+          cb=base/"3847124130"
+          print("=== ConditionBars text keys ===")
+          tx=cb/"text.xml"
+          if tx.exists():
+              root=ET.parse(tx).getroot()
+              for e in root.iter():
+                  if e is root: continue
+                  val=(e.text or "").strip()
+                  if val or e.attrib:
+                      print({"tag":e.tag,"attrs":e.attrib,"text":val})
+          print("=== ConditionBars structural source references ===")
+          cs=cb/"CSharp/Client/condition_bars_for_interaction_labels.cs"
+          if cs.exists():
+              t=cs.read_text(encoding="utf-8",errors="replace")
+              for pat in [
+                  r"[^\n]{0,120}DrawLabelForItem[^\n]{0,180}",
+                  r"[^\n]{0,120}(?:AccessTools|GetMethod|HarmonyMethod|Patch)\s*[^\n]{0,180}",
+                  r"[^\n]{0,120}(?:Growable|Planter|Water|Fertilizer)[^\n]{0,180}",
+              ]:
+                  for m in re.finditer(pat,t,re.I):
+                      print(" ".join(m.group(0).split()))
+          print("=== Crew Health hard-coded visible literals ===")
+          d=Path("/tmp/qol-primary/decompiled/3715230190")
+          wanted=re.compile(r"(Crew Health|Settings|Alt\+U|Hide AI|Hide dead|Hide crew|Always show|Healthy threshold|DEAD|LOADING|DISTANT|DOWN|Unknown)",re.I)
+          seen=set()
+          if d.exists():
+              for q in d.rglob("*.cs"):
+                  t=q.read_text(encoding="utf-8",errors="replace")
+                  for m in re.finditer(r'"([^"\n]{3,140})"',t):
+                      s=m.group(1).strip()
+                      if wanted.search(s) and s not in seen:
+                          seen.add(s); print(s)
+          PY
+
       - name: Build deep audit report
         shell: bash
         run: |
