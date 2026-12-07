@@ -1,35 +1,74 @@
-# Cloud validation ledger V1
+# Cloud validation ledger V2
 
-## Completed successfully
+Target: Barotrauma 1.15.34.1.
+
+## Completed semantic / package validation
 
 | Run | Workflow | Result | Main evidence |
 | --- | --- | --- | --- |
-| 47874594044 | World ecology static audit v2 | SUCCESS | 22/22 packages downloaded; true Override roots + semantic top-level collisions |
-| 47875635837 | World ecology candidate wave 2 | SUCCESS | 26/26 second-wave packages |
-| 47876026333 | World collision semantics probe | SUCCESS | exact New Wrecks/M&S, New Wrecks/Derelicts, DE/Frith and More-* collision definitions |
-| 47876336199 | World shortlist cross-stack audit | SUCCESS | baseline + EA + additive wreck/beacon shortlist; only NW↔M&S docking overlap |
-| 47877458330 | World bridge comparison | SUCCESS | EA-DE, DE-SFB, Baroverhaul-DE and DE mission-offer alternatives compared from actual package trees |
-| 47877574827 | World ecology candidate wave 3 | SUCCESS | 19/19 third-wave packages |
-| 47878924226 | Europa Ember cross-stack audit | SUCCESS | 450-file Ember manifest + initial top-level cross-stack scan |
-| 47879489801 | Europa Ember deep semantic probe | SUCCESS | intentionally broad reference-sensitive scan; exposed need for reference-safe V2 |
+| 47874594044 | World ecology static audit v2 | SUCCESS | 22/22 primary packages; true Override roots + semantic top-level collisions |
+| 47875635837 | Candidate wave 2 | SUCCESS | 26/26 second-wave packages |
+| 47876026333 | Collision semantics | SUCCESS | exact New Wrecks/M&S, New Wrecks/Derelicts, DE/Frith and More-* definitions |
+| 47876336199 | Shortlist cross-stack | SUCCESS | only New Wrecks↔M&S intended docking overlap in shortlist |
+| 47877458330 | DE bridge comparison | SUCCESS | EA-DE / DE-SFB / Baroverhaul-DE / mission-offer alternatives |
+| 47877574827 | Candidate wave 3 | SUCCESS | 19/19 third-wave packages |
+| 47878924226 | Europa Ember cross-stack | SUCCESS | 450-file Ember package and cross-stack scan |
+| 47879489801 | Ember broad semantic probe | SUCCESS | exposed nested-reference overcount; diagnostic only |
+| 47880075554 | Ember outermost-definition V2 | SUCCESS | real Ember collision surface: 9 unique identifiers |
+| 47882752262 | World profile lint | SUCCESS | dependency closure / exclusions after MAIN V3 + lab profiles |
+| 47880979707 | Ruin fallback audit | SUCCESS | 6/6 fallback packages; no safe modern ARE substitute |
+| 47883318562 | DE × T.S.M support audit | SUCCESS | T.S.M-compatible/generic abandoned-site variants compared |
 
-## Runtime infrastructure attempts
+## Runtime architecture diagnostics
 
-| Run | Result | Interpretation |
+| Run | Classification | Meaning |
 | --- | --- | --- |
-| 47876797969 | FAILURE | SteamCMD dedicated-server install failed at `Missing configuration` before any mod load; not a mod compatibility failure |
-| 47877189294 | CANCELLED | bounded replacement had a long-running server install step; cancelled to avoid indefinite runner consumption |
-| 47879197278 | IN PROGRESS at ledger write | third version: Ubuntu 24.04, app-info refresh, per-attempt hard timeout, max 3 attempts |
+| 47876797969 | INFRA_FAILURE | Linux SteamCMD server install hit Missing configuration before any mod load |
+| 47877189294 | INFRA_CANCELLED | Linux server-install retry remained stuck; no mod judgement |
+| 47879197278 | INFRA_CANCELLED | bounded Linux retry still failed to provide a useful current runtime |
+| 47882140919 | INVALID_RUNTIME | preloaded Docker image was Barotrauma server 1.7.7.0, not target 1.15.34.1 |
+| 47882993608 | INVALID_RUNTIME_FOR_MOD_JUDGEMENT | proved current Windows server 1.15.34.1 availability, but then used obsolete pre-Companion LuaCs binary overwrite |
+| 47883996299 | INFRA_FAILURE | SteamCMD cold-cache server install failed before current plugin runtime |
+| 47884323211 | SUPERSEDED | first hybrid run used slow Windows SteamCMD Workshop path and was cancelled |
+| 47884668833 | **VALID STARTUP EVIDENCE** | current server + current Workshop LuaCs plugin + MAIN V3 + New Wrecks/M&S all loaded and started |
 
-## Queued at ledger write
+## Authoritative current runtime result — 47884668833
 
-- 47880075554 — Europa Ember reference-safe outermost-definition overlap V2.
-- World profile lint — dependency closure / mutual-exclusion check for repository profiles.
+Server:
+- Barotrauma Dedicated Server **1.15.34.1**
+- release/dlc revision `1db88e75e2`
 
-## Interpretation rules
+LuaCs Workshop plugin:
+- id 2559634234
+- modversion **1.0.122**
+- gameversion **1.15.34.1**
+- `PluginInfo` architecture
+- server log: `LuaCsForBarotraumaPluginServer ... loaded`
+- LuaCs running state entered; CSharp enabled; Lua sandbox enabled
 
-- A stale `gameversion` attribute is evidence, not an automatic rejection. Current Workshop maintenance and actual file/runtime behavior can supersede stale metadata.
-- Static identifier cleanliness is necessary but not sufficient for MAIN. Lua/C# lifecycle, campaign generation and performance can still fail.
-- Infrastructure failures before the game executable loads are never classified as mod failures.
-- Runtime validation of New Wrecks + M&S without an actual LuaCs-enabled game/server is only a content-package startup check, not proof of Lua gameplay behavior.
-- DynamicEuropa and More Content for Europa retain current DLC gates even if static XML is clean.
+MAIN V3:
+- `Server started`
+- severe startup/content errors: **0**
+- T.S.M assembly/plugins/Lua executed
+
+MAIN V3 + New Wrecks + Movable and Sellable Wrecks:
+- `Server started`
+- severe startup/content errors: **0**
+- M&S assembly compiled
+- `movablewrecks.lua` executed
+- `sellablewrecks.lua` executed
+- `unlockedwrecks.lua` executed
+
+Tier consequence:
+- New Wrecks dependency closure promoted from MAIN_CANDIDATE to **MAIN_TRIAL**.
+
+## Remaining campaign-functional gate
+
+Runtime startup is not the same as complete campaign validation. Still exercise:
+- wreck generation;
+- ordinary and Thalamus wreck behavior;
+- move/recovery/sale;
+- level transition;
+- save/reload.
+
+See `RUNTIME_VALIDATION_V2.md` and `CURRENT_RUNTIME_ARCHITECTURE_V2.md`.
