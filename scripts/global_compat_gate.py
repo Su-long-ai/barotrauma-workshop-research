@@ -226,11 +226,44 @@ def main():
     for key in profiles:
         if key not in accepted and key not in {"BETTER_HEALTH_UI","BAROTRAUMA_3D"}:
             gaps.append({"kind":"NO_STRICT_WINDOWS_RUNTIME","profile":key})
-    for name in ("FULL","COMBAT"):
-        gaps.append({"kind":"NO_COMPOSED_RUNTIME_YET","combination":name,"detail":"new multi-profile composition needs fresh runtime evidence"})
 
+    composed_runtime_path=ROOT/"global_compat"/"runtime_results"/"RESULT.json"
+    composed_runtime=json.loads(composed_runtime_path.read_text(encoding="utf-8")) if composed_runtime_path.exists() else {}
+    runtime_records={(x.get("profile"),x.get("kind")):x for x in composed_runtime.get("records",[]) if x.get("profile") and x.get("kind")}
+    for name in ("FULL","COMBAT","FLEET"):
+        wr=runtime_records.get((name,"windows"))
+        rr=runtime_records.get((name,"round_start"))
+        if not wr:
+            gaps.append({"kind":"NO_WINDOWS_RUNTIME","combination":name})
+        elif not wr.get("pass"):
+            gaps.append({"kind":"WINDOWS_RUNTIME_FAILED","combination":name})
+        if not rr:
+            gaps.append({"kind":"NO_ROUND_START_RUNTIME","combination":name})
+        elif not rr.get("pass"):
+            gaps.append({"kind":"ROUND_START_FAILED","combination":name})
+
+    content_path=ROOT/"global_compat"/"content_results"/"CROSSROUTE_CONTENT_AUDIT_V1.json"
+    content_audit=json.loads(content_path.read_text(encoding="utf-8")) if content_path.exists() else {}
+    hard_content=[x for x in content_audit.get("findings",[]) if x.get("severity")=="ERROR"]
+    combo_ids={}
+    for name,rec in combos.items():
+        if "variants" not in rec:
+            combo_ids[name]=set(rec.get("workshop_ids",[]))
+    content_blockers=[]
+    for finding in hard_content:
+        ids=set(finding.get("mods",[]))
+        key=str(finding.get("key",""))
+        if re.fullmatch(r"\\d{9,10}",key): ids.add(key)
+        affected=sorted(name for name,mids in combo_ids.items() if ids & mids)
+        item=dict(finding); item["affected_combinations"]=affected
+        content_blockers.append(item)
+        if affected:
+            gaps.append({"kind":"CONTENT_AUDIT_BLOCKER","finding":finding.get("kind"),"mods":sorted(ids),"affected_combinations":affected})
+
+    evidence={"baseline_windows_runtime":runtime,"composed_runtime":composed_runtime,
+              "content_audit_generated_utc":content_audit.get("generated_utc"),"content_blockers":content_blockers}
     report={"schema":1,"generated_utc":now(),"base_branch":cfg["base_branch"],"combinations":combos,
-            "route_branches":inventory,"gaps":gaps,"build_failures":failures}
+            "route_branches":inventory,"gaps":gaps,"build_failures":failures,"evidence":evidence}
     report["pass"]=not failures and all(v.get("pass",False) for v in combos.values())
     (outdir/"GLOBAL_STATIC_AUDIT_V1.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     (outdir/"ROUTE_BRANCH_INVENTORY_V1.json").write_text(json.dumps({"generated_utc":report["generated_utc"],"branches":inventory},ensure_ascii=False,indent=2),encoding="utf-8")
