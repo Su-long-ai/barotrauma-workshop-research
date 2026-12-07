@@ -27,7 +27,7 @@ def read_json(path):
 def rebound_feature_state(lines):
     state=set()
     for raw in lines or []:
-        line=re.sub(r"^\\S+Z\\s+","",str(raw)).strip()
+        line=re.sub(r"^\S+Z\s+","",str(raw)).strip()
         if re.search(r"\\binstalled\\b|not installed",line,re.I):
             state.add(line)
     return state
