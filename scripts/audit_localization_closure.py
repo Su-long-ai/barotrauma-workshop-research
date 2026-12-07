@@ -28,6 +28,18 @@ BASE = ROOT / "projects" / "localization_closure_2026-12-08"
 SOURCE = ROOT / "projects" / "latest_unrestricted_cn_2026-12-07"
 MANIFEST = SOURCE / "collection" / "COLLECTION_MANIFEST_FINAL_V1.csv"
 
+WORKSHOP_SUPPORT_LINKS = {
+    "3847199015": ["3850639038"],  # Barotrauma 3D <- CN patch
+    "3231293294": ["3638836658"],  # BetterHealthUI <- CN patch
+    "3744761298": ["3850130219"],  # Neurotrauma CS <- addons CN patch
+    "3279470465": ["3272104490"],  # Baroverhaul <- CN localization
+    "3755729681": ["3816533832"],  # Tactical Sonar <- CN patch
+    "2510534927": ["3659141035"],  # AVP <- CN patch
+    "2764968387": ["3736991687"],  # Enhanced Armaments <- CN patch
+    "3028141718": ["3775883833"],  # Combat Overhaul Legacy <- CN patch
+    "2518816103": ["3073925793"],  # Barotraumatic <- CN patch
+}
+
 LOCAL_SUPPORT_LINKS = {
     "2559634234": [
         ("workshop:3852323337", "projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging/QYZ_ModSettings_CN_Delta_1.0"),
@@ -470,16 +482,18 @@ def cmd_merge(args):
     patchable = []
     dep_edges = []
 
-    supports_by_group = defaultdict(list)
-    for support in recs:
-        if support.get("activation") == "WITH_ROOT" and support.get("group"):
-            supports_by_group[support["group"]].append(support)
+    workshop_supports_by_root = defaultdict(list)
+    for root_id, support_ids in WORKSHOP_SUPPORT_LINKS.items():
+        for support_id in support_ids:
+            support = byid.get(support_id)
+            if support:
+                workshop_supports_by_root[root_id].append(support)
     local_supports_by_root, local_support_rows = load_local_support_sources()
 
     def composed_text_state(r):
         visible = set(r.get("visible_english_key_names", []))
         sources = ([r]
-                   + supports_by_group.get(r.get("group", ""), [])
+                   + workshop_supports_by_root.get(r.get("workshop_id", ""), [])
                    + local_supports_by_root.get(r.get("workshop_id", ""), []))
         covered = set()
         source_ids = []
