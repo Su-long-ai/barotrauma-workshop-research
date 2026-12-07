@@ -1,0 +1,90 @@
+name: Fleet refinalize from committed evidence
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refinalize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Rebuild final fleet without redownload
+        run: |
+          set -euxo pipefail
+          root=projects/latest_unrestricted_cn_2026-12-07/fleet
+          test -f "$root/broad_complete/FLEET_PLAYER_SUBS_V1.csv"
+          test -f "$root/steam_deps_complete/STEAM_DEPENDENCY_FLAGS_V1.csv"
+          test -f "$root/EXTERNAL_RUNTIME_EVIDENCE_V1.csv"
+          rm -rf "$root/final_complete" "$root/successor_frontier"
+          python -m py_compile scripts/fleet_finalize.py scripts/fleet_validate_final.py scripts/fleet_build_successor_frontier.py
+          python scripts/fleet_finalize.py \
+            --scan-dir "$root/broad_complete" \
+            --out-dir "$root/final_complete" \
+            --steam-dependency-flags "$root/steam_deps_complete/STEAM_DEPENDENCY_FLAGS_V1.csv" \
+            --runtime-evidence "$root/EXTERNAL_RUNTIME_EVIDENCE_V1.csv"
+          python scripts/fleet_validate_final.py --final-dir "$root/final_complete"
+          python scripts/fleet_build_successor_frontier.py \
+            --ranking "$root/final_complete/FLEET_STATIC_RANKING_V3.csv" \
+            --main "$root/final_complete/FLEET_DEFAULT_MAIN_V3.csv" \
+            --out-dir "$root/successor_frontier" \
+            --per-role 15
+          cat "$root/final_complete/FLEET_MANIFEST_STATUS_V3.json"
+          cat "$root/final_complete/FLEET_FINAL_VALIDATION_V1.json"
+          cat "$root/successor_frontier/FLEET_SUCCESSOR_STATUS_V1.json"
+
+      - name: Strong final invariants
+        run: |
+          python - <<'PY'
+          import csv,json
+          from pathlib import Path
+          root=Path("projects/latest_unrestricted_cn_2026-12-07/fleet")
+          with (root/"final_complete/FLEET_DEFAULT_MAIN_V3.csv").open(encoding="utf-8-sig",newline="") as f:
+              main=list(csv.DictReader(f))
+          assert any(r["WorkshopId"]=="2852411866" and "关外" in r["SubName"] for r in main)
+          assert all(r.get("VisibleEnglishUIGate")!="HOLD" for r in main)
+          assert all(r.get("MainEligibilityGate")=="PASS" or r.get("FinalBucket")=="MAIN_BASELINE" for r in main)
+          assert all(float(r.get("FleetVesselEvidenceScore") or 0)>=4 for r in main)
+          assert all(r["WorkshopId"] not in {"2947218169","3850064789","3055500324","3774257277"} for r in main)
+          nonbase=[r for r in main if r.get("FinalBucket")=="MAIN"]
+          assert len({r["WorkshopId"] for r in nonbase})==len(nonbase)
+          assert len({r.get("VesselFamilyKey") for r in nonbase})==len(nonbase)
+          roles={x:sum(r.get("FleetRoleV2")==x for r in main) for x in ("BATTLESHIP","CARRIER","ATTACK","SUPPORT")}
+          assert roles["BATTLESHIP"]>=2 and roles["CARRIER"]>=1 and roles["ATTACK"]>=1 and roles["SUPPORT"]>=1,roles
+          print("fleet final invariants PASS",roles)
+          PY
+
+      - name: Commit final fleet and successor queue
+        run: |
+          set -euxo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete projects/latest_unrestricted_cn_2026-12-07/fleet/successor_frontier
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Refinalize super fleet from complete evidence"
+          for i in 1 2 3 4; do
+            git pull --rebase origin fleet/super-submarines-2026-12-08 || exit 1
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-refinalized
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete
+            projects/latest_unrestricted_cn_2026-12-07/fleet/successor_frontier
+          if-no-files-found: warn
