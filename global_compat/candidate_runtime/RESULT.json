@@ -1,0 +1,64 @@
+{
+  "generated_utc": "2026-12-07T17:52:16.860420+00:00",
+  "tested_commit": "aa35e5a8032cf7dfa567b4be47853200e3877ea0",
+  "results": [
+    {
+      "variant": "HOSTILE_PIRATES",
+      "profile": "EXPERIMENTAL__HOSTILE_PIRATES",
+      "tested_commit": "aa35e5a8032cf7dfa567b4be47853200e3877ea0",
+      "profile_sha256": "e8e42fc68ce99fe1f41d989b66c765d784b3327e5bcd0e66455446cc92e83672",
+      "generated_utc": "2026-12-07T17:49:53.118078+00:00",
+      "server_started": true,
+      "round_started": true,
+      "terminal_cursor_queries_answered": 34,
+      "probe_error": null,
+      "compile_or_package_errors": [
+        "[SV] FluentResults::IError: Package Error: Enhanced Pirates and Faction Bounty - Reconstructed 增强海盗与派系清剿_重构版: Compilation failed for assembly Enhanced_Pirates_and_Faction_Bounty_Reconstructed_!",
+        "/tmp/sv/LocalMods/3790825866/CSharp/Server/PirateAiCore.cs(93,39): error CS1061: 'SubmarineInfo' does not contain a definition for 'IsEnemySubmarine' and no accessible extension method 'IsEnemySubmarine' accepting a first argument of type 'SubmarineInfo' could be found (are you missing a using directive or an assembly reference?)",
+        "/tmp/sv/LocalMods/3790825866/CSharp/Server/TurretPatches.cs(33,45): error CS1061: 'Turret' does not contain a definition for 'ActiveUser' and no accessible extension method 'ActiveUser' accepting a first argument of type 'Turret' could be found (are you missing a using directive or an assembly reference?)"
+      ],
+      "start_rejections": [
+        "[SV] [Lua] [PirateAI][RandomAppearance] Hook StartMissionSpecific 失败: LocalMods/3790825866/Lua/PirateAI/RandomAppearance.lua:(325,18-329,38): invalid class name 'Barotrauma.PirateMission'                                                    "
+      ],
+      "round_signals": [
+        "  Round started.                                         "
+      ],
+      "pass": false
+    },
+    {
+      "variant": "ADAPTIVE_EUROPA",
+      "profile": "EXPERIMENTAL__ADAPTIVE_EUROPA",
+      "tested_commit": "aa35e5a8032cf7dfa567b4be47853200e3877ea0",
+      "profile_sha256": "80ab763737f901227c06655f9de3f23105ca01ca96df248f4fb8454727ffd5a4",
+      "generated_utc": "2026-12-07T17:51:06.044244+00:00",
+      "server_started": true,
+      "round_started": true,
+      "terminal_cursor_queries_answered": 36,
+      "probe_error": null,
+      "compile_or_package_errors": [],
+      "start_rejections": [],
+      "round_signals": [
+        "  Round started.                                         "
+      ],
+      "pass": true
+    },
+    {
+      "variant": "NEW_WRECKS",
+      "profile": "EXPERIMENTAL__NEW_WRECKS",
+      "tested_commit": "aa35e5a8032cf7dfa567b4be47853200e3877ea0",
+      "profile_sha256": "e46e459712cd9ea47d3f56e213578d1869932d8815d885a133ad9e014966653d",
+      "generated_utc": "2026-12-07T17:52:14.859948+00:00",
+      "server_started": true,
+      "round_started": true,
+      "terminal_cursor_queries_answered": 34,
+      "probe_error": null,
+      "compile_or_package_errors": [],
+      "start_rejections": [],
+      "round_signals": [
+        "  Round started.                                         "
+      ],
+      "pass": true
+    }
+  ],
+  "all_pass": false
+}
