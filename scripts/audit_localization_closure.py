@@ -933,6 +933,14 @@ def cmd_merge(args):
             row["EffectiveCompatibilityGate"] = "HOLD_RUNTIME_BLOCKED"
         elif runtime_state == "PATCH_REQUIRED_ROUND_PASS":
             row["EffectiveCompatibilityGate"] = "PATCH_REQUIRED_RUNTIME_GATE"
+        elif runtime_state == "CLIENT_ONLY_GATE":
+            row["EffectiveCompatibilityGate"] = "CLIENT_ACCEPTANCE_GATE"
+        elif runtime_state == "TRANSITION_GATE":
+            row["EffectiveCompatibilityGate"] = "TRANSITION_RUNTIME_GATE"
+        elif runtime_state == "PARTIAL_FEATURE_GATE":
+            row["EffectiveCompatibilityGate"] = "FEATURE_NETWORK_TRANSITION_GATE"
+        elif runtime_state == "ALTERNATIVE_RUNTIME_GATE":
+            row["EffectiveCompatibilityGate"] = "ALTERNATIVE_ROUTE_GATE"
         elif runtime_state == "PERFORMANCE_GATED_STARTUP_PASS":
             row["EffectiveCompatibilityGate"] = "PERFORMANCE_GATE"
         elif runtime_state == "SUB_TEXT_SUPPORT_VALIDATED_STARTUP_PASS" and row["FinalStaticGate"] in {"SUB_TEXT_REVIEW", "STATIC_CLOSED", "VERSION_RUNTIME_GATE"}:
