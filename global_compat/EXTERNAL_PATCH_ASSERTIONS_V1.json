@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "assertions": [
+    {
+      "kind": "SHARED_METHOD_TARGET",
+      "target": "Barotrauma.Inventory.UpdateSlot",
+      "mods": [
+        "3603749650",
+        "3447054878"
+      ],
+      "severity": "WARN",
+      "relationship": "ALTERNATIVES_UNTIL_COMBO_TEST",
+      "evidence": [
+        "agent/qol-ui-campaign-2026-12-08 QOL_WAVE2_DEEP_AUDIT_V1: QuickInventoryKeys patches Barotrauma.Inventory.UpdateSlot",
+        "agent/qol-ui-campaign-2026-12-08 QOL_WAVE2_DEEP_AUDIT_V1: toomanybaro Harmony-patches Inventory.UpdateSlot"
+      ]
+    },
+    {
+      "kind": "SHARED_METHOD_TARGET",
+      "target": "Barotrauma.Fabricator.DrawInputOverLay",
+      "mods": [
+        "2811300302",
+        "3721049839"
+      ],
+      "severity": "WARN",
+      "relationship": "ALTERNATIVES_BEFORE_COMBO_STRESS",
+      "evidence": [
+        "QOL_WAVE4_DEEP_AUDIT_V1: BetterFabricatorUI Prefix",
+        "QOL_WAVE4_DEEP_AUDIT_V1: Fabricator Stock Display Prefix"
+      ]
+    },
+    {
+      "kind": "SHARED_METHOD_TARGET",
+      "target": "Barotrauma.Fabricator.DrawInputOverLay",
+      "mods": [
+        "2811300302",
+        "3406279065"
+      ],
+      "severity": "WARN",
+      "relationship": "HOLD_SHARED_FABRICATOR_TARGET",
+      "evidence": [
+        "QOL_WAVE5_DEEP_AUDIT_V1: ItemIO BetterMergeStack is a third Fabricator.DrawInputOverLay participant"
+      ]
+    },
+    {
+      "kind": "BEHAVIOR_OWNERSHIP_OVERLAP",
+      "target": "AIObjectiveLoadItem.IsValidContainable battery/oxygen refill domains",
+      "mods": [
+        "3790825866",
+        "3822006749"
+      ],
+      "severity": "WARN",
+      "relationship": "PATCHED_OWNERSHIP_KUBEK",
+      "evidence": [
+        "hostile-ecology ROUND_08_AI_OWNERSHIP: Kubek owns battery/oxygen refill; EP activeLoadTypes for those domains are cleared"
+      ]
+    },
+    {
+      "kind": "BEHAVIOR_OWNERSHIP_OVERLAP",
+      "target": "ShipCommandManager.UpdateNavigation special Adaptive raider",
+      "mods": [
+        "3790825866",
+        "3810623890"
+      ],
+      "severity": "WARN",
+      "relationship": "PATCHED_OWNERSHIP_ADAPTIVE_SPECIAL_RAIDER",
+      "evidence": [
+        "hostile-ecology ROUND_08_AI_OWNERSHIP: EP navigation returns early only when AdaptiveEuropaRaiders.Owns(sub)"
+      ]
+    }
+  ]
+}
