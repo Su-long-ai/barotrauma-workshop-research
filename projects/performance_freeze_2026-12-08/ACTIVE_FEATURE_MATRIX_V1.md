@@ -29,10 +29,16 @@ The same three guarded Rebound paths declined with the same reasons/fingerprints
 
 No additional Rebound install failure was observed after adding Enhanced Loading + Shadow Culling.
 
+Direct diagnostic comparison:
+- C01 and C06 each expose 23 normalized Rebound diagnostic state lines;
+- the two normalized sets are exactly identical: 23/23 common, 0 only-C01, 0 only-C06;
+- 18 optimization paths are explicitly reported as installed in both;
+- exactly three paths are explicitly reported as not installed in both: Lua bridge optimization, reference-enumeration lifetime fix, and Lua event fast paths.
+
 Interpretation:
-- the current trio does not provide evidence of a new Rebound-vs-Enhanced/Shadow patch suppression at startup;
-- this does **not** prove all Rebound features are active or that multiplayer behavior is correct;
-- active/fallback state must be retained alongside performance measurements, otherwise a silent fallback could look like a successful optimization profile.
+- adding Enhanced Loading + Shadow Culling does not shrink Rebound's startup installed-feature set;
+- this is stronger than a clean package load because it records the actual ReboundGuardReports state;
+- real multiplayer behavior and actual FULL-stack runtime safety still remain separate gates.
 
 ### Actual FULL stack evidence
 
@@ -63,10 +69,27 @@ The same three components were instantiated and logged as hooked/working.
 
 No extra Enhanced Loading startup failure was observed in the combination.
 
+Server lifecycle evidence:
+- T02 Enhanced Loading: two StartRound -> EndRound cycles PASS;
+- T04 Enhanced Loading + Rebound Guard: two cycles PASS;
+- command-loop responsiveness survived every transition;
+- showseed confirmed no level remained loaded after every EndRound;
+- zero material errors.
+
 Remaining evidence gap:
-- repeated StartRound -> EndRound/unload -> second StartRound;
-- client-specific loading/generation timing;
-- stale worker/state detection after repeated transitions.
+- client-specific loading/generation timing and efficacy;
+- client-side stale worker/task/state detection after repeated transitions.
+
+## Repeated server lifecycle
+
+Real-PTY Barotrauma 1.15.34.1 evidence:
+- T00 vanilla PASS;
+- T01 LuaCs framework PASS;
+- T02 Enhanced Loading PASS;
+- T03 Rebound Guard PASS;
+- T04 Enhanced Loading + Rebound Guard PASS.
+
+Every profile completed two full StartRound -> EndRound cycles, remained command-responsive after each transition, and reported "No level loaded." after each EndRound. This clears the isolated server round lifecycle for Enhanced Loading and Rebound Guard, but not the actual FULL stack or client rendering/loading behavior.
 
 ## Shadow Culling 3.2.3
 
