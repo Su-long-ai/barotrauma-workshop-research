@@ -25,8 +25,20 @@ jobs:
           for fn in ("global_compat/generated/FULL.xml","global_compat/generated/COMBAT.xml","global_compat/generated/FLEET.xml"):
               r=ET.parse(fn).getroot()
               ids += [e.attrib["id"] for e in r if e.tag.split("}")[-1]=="Workshop"]
-          # First adversarial intake: DDA + required VCE; world MAIN candidate + high-value wreck candidate.
-          ids += ["3159849099","3606054332","3827696145","3745737955","2184257427"]
+          # Cross-route adversarial roots. Required dependencies are auto-closed below.
+          ids += [
+              "3159849099", # Deep Diving Armory
+              "3745737955", # Astrobiology
+              "2184257427", # New Wrecks
+              "3341377109", # S.A.F.S
+              "3516482057", # Tidebreaker Arsenals
+              "3169653196", # Anomalous Artefacts
+              "3790825866", # Enhanced Pirates reconstructed
+              "3786423733", # Better Submarine Upgrades
+              "3810623890", # Adaptive Europa
+              "2510534927", # AVP-Aliens
+              "3659141035", # AVP-Aliens CN
+          ]
           ids=list(dict.fromkeys(ids))
           pathlib.Path("/tmp/targets.txt").write_text("\n".join(ids)+"\n")
           print("targets",len(ids),ids)
@@ -66,13 +78,16 @@ jobs:
                   for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",raw):
                       if dep not in have:
                           have.add(dep);new.append(dep);targets.append(dep)
+          missing=[wid for wid in targets if not (root/wid/"filelist.xml").exists()]
+          pending=list(dict.fromkeys(new+missing))
           pathlib.Path("/tmp/targets.txt").write_text("\n".join(targets)+"\n")
-          pathlib.Path("/tmp/pending.txt").write_text("\n".join(new)+("\n" if new else ""))
-          print("new required dependencies",new)
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(pending)+("\n" if pending else ""))
+          print("new required dependencies",new,"missing retry",missing)
           PY
           done
           if test -s /tmp/pending.txt; then
-            echo "dependency closure exceeded four rounds" >&2
+            echo "dependency/download closure exceeded four rounds; pending:" >&2
+            cat /tmp/pending.txt >&2
             exit 2
           fi
           echo "closed target count: $(wc -l </tmp/targets.txt)"
@@ -98,10 +113,8 @@ jobs:
           git add global_compat/content_results
           if ! git diff --cached --quiet; then
             git commit -m "Audit cross-route Workshop content collisions"
-            for i in 1 2 3 4; do
-              git pull --rebase origin compat/global-adversarial-2026-12-08 || exit 1
-              if git push origin HEAD:compat/global-adversarial-2026-12-08; then exit 0; fi
-              sleep $((i*2))
-            done
-            exit 1
+            if ! git push origin HEAD:compat/global-adversarial-2026-12-08; then
+              echo "::warning::audit verdict is preserved in the artifact; a newer concurrent report won the branch persistence race"
+              exit 0
+            fi
           fi
