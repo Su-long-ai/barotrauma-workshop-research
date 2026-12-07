@@ -1,0 +1,57 @@
+name: Movable Sellable Wrecks API surface audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_msw_api_surface.yml'
+      - 'scripts/audit_msw_api_surface.py'
+permissions:
+  contents: write
+concurrency:
+  group: world-msw-api-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download current M&S Workshop package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force C:\depot,C:\msw,projects\world_exploration_2026-12-08\cloud_msw_api | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 602960 -pubfile 2772926011 -dir C:\msw -validate 2>&1 |
+            Tee-Object projects\world_exploration_2026-12-08\cloud_msw_api\DOWNLOAD.log
+          if (-not (Test-Path C:\msw\filelist.xml)) { throw "M&S package missing" }
+      - name: Extract API surface only
+        shell: pwsh
+        run: |
+          python scripts/audit_msw_api_surface.py C:\msw projects\world_exploration_2026-12-08\cloud_msw_api\MSW_API_SURFACE_V1.json
+      - name: Commit evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_msw_api
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "Audit Movable Sellable Wrecks API surface"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
