@@ -308,9 +308,12 @@ jobs:
               records.append({"profile":key[0],"kind":key[1],"pass":x.get("pass"),
                               "tested_commit":x.get("tested_commit"),"profile_sha256":x.get("profile_sha256")})
           summary={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"records":records}
-          summary["pass"]=set(records_by_key)==expected and all(records_by_key[k].get("pass") for k in expected)
+          summary["pass"]=set(records_by_key)==expected and all(records_by_key[k].get("pass") and records_by_key[k].get("tested_commit") and records_by_key[k].get("profile_sha256") for k in expected)
           summary["missing"]=sorted([list(x) for x in expected-set(records_by_key)])
           summary["unexpected"]=sorted([list(x) for x in set(records_by_key)-expected])
+          summary["invalid_evidence"]=sorted([list(k) for k in expected if k in records_by_key and (
+              not records_by_key[k].get("tested_commit") or not records_by_key[k].get("profile_sha256")
+          )])
           (dst/"RESULT.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps(summary,ensure_ascii=False,indent=2))
           if not summary["pass"]: raise SystemExit(2)
