@@ -163,14 +163,19 @@ def main():
     outdir=ROOT/args.out; outdir.mkdir(parents=True,exist_ok=True)
 
     combos={}; failures=[]
-    def build(name,sources):
-        seqs=[]; allmeta={}; source_paths=[]
+    def build(name,sources,additions=None):
+        seqs=[]; allmeta={}; source_paths=[]; additions=additions or []
         for key in sources:
             if key not in profiles: raise KeyError("UNKNOWN_PROFILE:"+key)
             p=base/profiles[key]["Profile"]
             seq,meta=parse_profile(p); seqs.append(seq); source_paths.append(str(p.relative_to(ROOT)))
             for k,v in meta.items(): allmeta.setdefault(k,v)
         order=topo_merge(seqs)
+        for add in additions:
+            wid=str(add["id"]); k="W:"+wid
+            if k not in allmeta:
+                allmeta[k]={"tag":"Workshop","attrs":{"id":wid,"name":add.get("name",wid)}}
+                order.append(k)
         root=ET.Element("mods",{"name":"QYZ Global Compat "+name})
         for k in order:
             m=allmeta[k]; ET.SubElement(root,m["tag"],m["attrs"])
@@ -187,7 +192,7 @@ def main():
         for a,b,why in cfg.get("warning_pairs",[]):
             if a in s and b in s: warns.append({"kind":"WARNING_PAIR","ids":[a,b],"reason":why})
         return {
-            "name":name,"sources":sources,"source_paths":source_paths,"generated_profile":str((generated/fn).relative_to(ROOT)),
+            "name":name,"sources":sources,"workshop_additions":additions,"source_paths":source_paths,"generated_profile":str((generated/fn).relative_to(ROOT)),
             "entry_count":len(order),"workshop_count":len(ids),"local_count":len(locals_),
             "workshop_ids":ids,"local_packages":locals_,"hard_findings":hard,"warnings":warns,"pass":not hard
         }
@@ -195,7 +200,7 @@ def main():
     for name,spec in cfg["combinations"].items():
         try:
             if "sources" in spec:
-                combos[name]=build(name,spec["sources"])
+                combos[name]=build(name,spec["sources"],spec.get("workshop_additions",[]))
             else:
                 variants={}
                 for vn,sources in spec.get("variants",{}).items():
