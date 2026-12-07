@@ -123,8 +123,11 @@ def main():
     ap.add_argument("--out-dir",required=True)
     ap.add_argument("--overrides",default="projects/latest_unrestricted_cn_2026-12-07/fleet/EXTERNAL_COMPAT_OVERRIDES_V1.csv")
     ap.add_argument("--steam-dependency-flags",default="")
+    ap.add_argument("--runtime-evidence",default="projects/latest_unrestricted_cn_2026-12-07/fleet/EXTERNAL_RUNTIME_EVIDENCE_V1.csv")
     a=ap.parse_args()
     scan=Path(a.scan_dir);out=Path(a.out_dir);out.mkdir(parents=True,exist_ok=True)
+    runtime_rows=read(a.runtime_evidence) if a.runtime_evidence and Path(a.runtime_evidence).exists() else []
+    runtime_by_exact={(r.get("WorkshopId",""),r.get("SubName","")):r for r in runtime_rows}
     overrides=read_overrides(a.overrides)
     steam_flags=read_overrides(a.steam_dependency_flags) if a.steam_dependency_flags else {}
     rs=read(scan/"FLEET_PLAYER_SUBS_V1.csv")
@@ -158,7 +161,10 @@ def main():
         r["PerformanceLoadProxy"]=round(load,2)
         r["PerformanceRisk"]=performance_risk(load)
         r["MainSelectionScore"]=round(r["RoleScoreV2"]-selection_penalty(load),2)
-        r["StaticRuntimeGate"]="NOT_RUNTIME_VALIDATED"
+        ev=runtime_by_exact.get((wid,r.get("SubName","")))
+        r["StaticRuntimeGate"]=ev.get("RuntimeGate","NOT_RUNTIME_VALIDATED") if ev else "NOT_RUNTIME_VALIDATED"
+        r["RuntimeEvidenceCommit"]=ev.get("EvidenceCommit","") if ev else ""
+        r["RuntimeEvidenceFile"]=ev.get("EvidenceFile","") if ev else ""
         loc=r.get("LocalizationStatus","")
         if visible_english_ui(r):
             r["LocalizationGate"]="HOLD_VISIBLE_ENGLISH_REVIEW"
@@ -346,6 +352,7 @@ def main():
          "- LinkedSubmarine is split into craft vs payload/structural child (missiles, mines, armor plates, bay doors, elevators/colliders, etc.). Automatic CARRIER classification requires an explicit carrier/mothership name or at least 3 actual linked craft.",
          "- Mega content roots that also inject missions/factions/characters/world systems remain OPTIONAL for fleet purposes instead of taking default MAIN slots; the fleet route should not drag in an unrelated overhaul just to obtain one embedded ship.",
          "- PerformanceLoadProxy is a static complexity proxy, not measured FPS. It only applies a moderate MAIN-selection penalty; strong ships are retained as OPTIONAL/HOLD rather than discarded.",
+         "- PASS_GLOBAL_FLEET_SELECTED_ROUND means a separate global FLEET profile proved exact selection plus real Round started with no hard server error. It is reusable evidence, but it does not replace the final default-fleet dedicated/client gate.",
          "- Runtime gameplay, pathfinding and performance acceptance still require an actual Barotrauma client pass.",
          "","## Counts","",
          f"- parsed player candidates: **{len(rs)}**",
