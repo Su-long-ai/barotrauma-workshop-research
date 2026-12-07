@@ -1,0 +1,138 @@
+name: Military Industrial Translation Audit V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/military-industrial-2026-12-08
+    paths:
+      - .github/workflows/military_industrial_translation_audit_v1.yml
+      - scripts/military_translation_compare.py
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download current translation packages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sc=Join-Path $env:RUNNER_TEMP "sc";$lib=Join-Path $env:RUNNER_TEMP "lib"
+          New-Item -ItemType Directory -Force -Path $sc,$lib|Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\sc.zip"
+          Expand-Archive "$sc\sc.zip" $sc -Force
+          $ids=@(
+            "3676125725", # Tidebreaker Arsenals CN
+            "3736991687"  # Enhanced Armaments 中文补丁 (also claims Anomalous support)
+          )
+          $s=Join-Path $env:RUNNER_TEMP "dl.txt"
+          "@ShutdownOnFailedCommand 0"|Set-Content $s
+          "force_install_dir $lib"|Add-Content $s
+          "login anonymous"|Add-Content $s
+          foreach($id in $ids){"workshop_download_item 602960 $id validate"|Add-Content $s}
+          "quit"|Add-Content $s
+          $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+          & "$sc\steamcmd.exe" +runscript $s
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+          $missing=@()
+          foreach($id in $ids){if(-not(Test-Path "$lib\steamapps\workshop\content\602960\$id")){$missing+=$id}}
+          if($missing.Count){throw "missing workshop: $($missing -join ',')"}
+          "LIB=$lib"|Out-File $env:GITHUB_ENV -Append
+
+      - name: Resolve package roots and compare translations
+        shell: pwsh
+        run: |
+          @'
+          import json,os,pathlib,subprocess,sys
+          base=pathlib.Path(os.environ["LIB"])/"steamapps"/"workshop"/"content"/"602960"
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/translation_audit_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          def root(wid):
+              raw=base/wid
+              if (raw/"filelist.xml").exists(): return raw
+              fs=sorted(raw.rglob("filelist.xml"),key=lambda p:(len(p.parts),str(p).lower()))
+              if not fs: raise SystemExit(f"{wid}: no filelist.xml")
+              return fs[0].parent
+          tidecn=root("3676125725")
+          eacn=root("3736991687")
+          roots={"TIDE_CN":str(tidecn),"EA_CN":str(eacn)}
+          (out/"ROOTS.json").write_text(json.dumps(roots,ensure_ascii=False,indent=2),encoding="utf-8")
+
+          targets=[
+            (
+              "TIDEBREAKER",
+              pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/TIDEBREAKER/ITEM_CATALOG.csv"),
+              tidecn,
+              "Tidebreaker Arsenals CN"
+            ),
+            (
+              "EA",
+              pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EA/ITEM_CATALOG.csv"),
+              eacn,
+              "Enhanced Armaments 中文补丁"
+            ),
+            (
+              "ANOMALOUS_ARTEFACTS",
+              pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/supplement_static_v1/ANOMALOUS_ARTEFACTS/ITEM_CATALOG.csv"),
+              eacn,
+              "Enhanced Armaments 中文补丁"
+            ),
+            (
+              "FFE",
+              pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/supplement_static_v1/FFE/ITEM_CATALOG.csv"),
+              eacn,
+              "Enhanced Armaments 中文补丁"
+            )
+          ]
+          for key,catalog,patch,pname in targets:
+              subprocess.run([
+                sys.executable,"scripts/military_translation_compare.py",
+                str(catalog),str(patch),str(out/f"{key}.json"),
+                "--target-name",key,"--patch-name",pname
+              ],check=True)
+          '@ | Set-Content -Encoding UTF8 compare.py
+          python compare.py
+
+      - name: Record translation package metadata
+        shell: pwsh
+        run: |
+          @'
+          import json,os,pathlib,xml.etree.ElementTree as ET
+          base=pathlib.Path(os.environ["LIB"])/"steamapps"/"workshop"/"content"/"602960"
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/translation_audit_v1")
+          roots=json.loads((out/"ROOTS.json").read_text(encoding="utf-8"))
+          data={}
+          for key,p in roots.items():
+              r=ET.parse(pathlib.Path(p)/"filelist.xml").getroot()
+              data[key]=dict(r.attrib)
+          (out/"PACKAGE_METADATA.json").write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
+          '@ | Set-Content -Encoding UTF8 metadata.py
+          python metadata.py
+
+      - name: Commit translation audit
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/translation_audit_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit military translation coverage V1"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
