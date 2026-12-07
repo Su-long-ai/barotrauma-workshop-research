@@ -67,6 +67,7 @@ def main():
     ap.add_argument("--decompiled")
     ap.add_argument("--out", required=True)
     ap.add_argument("--label", default="")
+    ap.add_argument("--expected-workshop-id", default="")
     args = ap.parse_args()
 
     roots = [pathlib.Path(args.root)]
@@ -118,8 +119,21 @@ def main():
         for name, hits in file_hits.items():
             summary[name] += len(hits)
 
+    identity_checks = []
+    if args.expected_workshop_id:
+        ids = [str(x.get("steamworkshopid") or "") for x in contentpackages if x.get("steamworkshopid")]
+        identity_checks.append({
+            "kind": "steamworkshopid",
+            "expected": str(args.expected_workshop_id),
+            "observed": ids,
+            "match": (not ids) or str(args.expected_workshop_id) in ids,
+            "note": "Missing internal steamworkshopid is unknown, not a mismatch."
+        })
+
     result = {
         "label": args.label,
+        "expected_workshop_id": str(args.expected_workshop_id) if args.expected_workshop_id else None,
+        "identity_checks": identity_checks,
         "roots": [str(r) for r in roots],
         "file_count": len(inventory),
         "dll_count": sum(1 for x in inventory if x["path"].lower().endswith(".dll")),
