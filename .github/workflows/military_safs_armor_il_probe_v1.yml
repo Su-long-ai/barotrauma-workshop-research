@@ -1,0 +1,116 @@
+name: Military SAFS AdvancedArmor IL Probe V1
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - .github/workflows/military_safs_armor_il_probe_v1.yml
+permissions: {contents: write}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - name: Download AdvancedArmor
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/sc"; LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$ROOT" "$LIB"
+          curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz -o "$ROOT/sc.tar.gz"
+          tar -xzf "$ROOT/sc.tar.gz" -C "$ROOT"
+          cat > "$RUNNER_TEMP/dl.txt" <<EOF
+          @ShutdownOnFailedCommand 0
+          force_install_dir $LIB
+          login anonymous
+          workshop_download_item 602960 2964069479 validate
+          quit
+          EOF
+          for i in 1 2 3; do
+            set +e
+            "$ROOT/steamcmd.sh" +runscript "$RUNNER_TEMP/dl.txt"
+            set -e
+            [[ -d "$LIB/steamapps/workshop/content/602960/2964069479" ]] && break
+            sleep $((i*3))
+          done
+          test -d "$LIB/steamapps/workshop/content/602960/2964069479"
+          echo "ARMOR_ROOT=$LIB/steamapps/workshop/content/602960/2964069479" >> "$GITHUB_ENV"
+      - name: Build IL probe
+        run: |
+          set -euo pipefail
+          PROJ="$RUNNER_TEMP/ilprobe"
+          mkdir -p "$PROJ"
+          cd "$PROJ"
+          dotnet new console --framework net8.0 --force >/dev/null
+          dotnet add package Mono.Cecil --version 0.11.6 >/dev/null
+          cat > Program.cs <<'CS'
+          using System.Text.Json;
+          using Mono.Cecil;
+          using Mono.Cecil.Cil;
+
+          var root=Environment.GetEnvironmentVariable("ARMOR_ROOT")!;
+          var needles=new[]{"safs","deepdiving","exosuit","advancedarmorplate","divingsuit"};
+          var results=new List<object>();
+          foreach(var dll in Directory.GetFiles(root,"AdvancedArmor.dll",SearchOption.AllDirectories)){
+              try{
+                  using var asm=AssemblyDefinition.ReadAssembly(dll,new ReaderParameters{ReadSymbols=false});
+                  foreach(var type in asm.MainModule.Types.SelectMany(t=>t.NestedTypes.Prepend(t))){
+                      foreach(var method in type.Methods){
+                          if(!method.HasBody) continue;
+                          var hits=new List<object>();
+                          var il=method.Body.Instructions;
+                          for(int i=0;i<il.Count;i++){
+                              var ins=il[i];
+                              if(ins.OpCode.Code!=Code.Ldstr || ins.Operand is not string s) continue;
+                              var low=s.ToLowerInvariant();
+                              if(!needles.Any(low.Contains)) continue;
+                              var start=Math.Max(0,i-5); var end=Math.Min(il.Count-1,i+7);
+                              var window=il.Skip(start).Take(end-start+1).Select(x=>new {
+                                  offset=x.Offset,
+                                  op=x.OpCode.Code.ToString(),
+                                  operand=x.Operand switch{
+                                      null=>null,
+                                      string ss=>ss,
+                                      FieldReference fr=>fr.FullName,
+                                      MethodReference mr=>mr.FullName,
+                                      TypeReference tr=>tr.FullName,
+                                      _=>x.Operand.ToString()
+                                  }
+                              }).ToArray();
+                              hits.Add(new {literal=s,index=i,window});
+                          }
+                          if(hits.Count>0) results.Add(new {
+                              dll=Path.GetRelativePath(root,dll),
+                              type=type.FullName,
+                              method=method.FullName,
+                              hits
+                          });
+                      }
+                  }
+              }catch(Exception ex){
+                  results.Add(new {dll=Path.GetRelativePath(root,dll),error=ex.ToString()});
+              }
+          }
+          var output=new {needles,results};
+          var outPath=Path.Combine(Environment.GetEnvironmentVariable("GITHUB_WORKSPACE")!,
+              "projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_armor_il_probe_v1/RESULT.json");
+          Directory.CreateDirectory(Path.GetDirectoryName(outPath)!);
+          File.WriteAllText(outPath,JsonSerializer.Serialize(output,new JsonSerializerOptions{WriteIndented=true}));
+          Console.WriteLine(JsonSerializer.Serialize(new {methodHits=results.Count},new JsonSerializerOptions{WriteIndented=true}));
+          CS
+          dotnet run --configuration Release
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_armor_il_probe_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Inspect AdvancedArmor SAFS interop IL V1"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
