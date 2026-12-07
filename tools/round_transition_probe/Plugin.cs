@@ -10,14 +10,16 @@ public sealed class Plugin : IBarotraumaPlugin
     private Task? worker;
     private static readonly object fileLock = new();
 
-    public void Init()
+    public void Initialize()
     {
         cancellation = new CancellationTokenSource();
         Mark("PLUGIN_INIT");
         worker = Task.Run(() => RunAsync(cancellation.Token));
     }
 
-    public void OnContentLoaded() => Mark("CONTENT_LOADED");
+    public void OnLoadCompleted() => Mark("LOAD_COMPLETED");
+
+    public void PreInitPatching() => Mark("PRE_INIT_PATCHING");
 
     public void Dispose()
     {
@@ -109,7 +111,8 @@ public sealed class Plugin : IBarotraumaPlugin
         if (session is null) { return false; }
 
         PropertyInfo? isRunning = session.GetType().GetProperty("IsRunning", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-        return isRunning?.GetValue(session) as bool?;
+        object? value = isRunning?.GetValue(session);
+        return value is bool b ? b : null;
     }
 
     private static void EnqueueCommand(string command)
