@@ -518,6 +518,93 @@
               "detail": "EA+Tidebreaker 1.0.59 + current QYZ CN delta is route-runtime and language closed; this variant verifies the complete global stack before optional promotion, with final client weapon/armor balance and visuals still pending."
             }
           ]
+        },
+        "QOL_MORE_ORDERS": {
+          "sources": [
+            "KUBEK"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3574799606",
+              "name": "More Orders"
+            }
+          ],
+          "localization_state": "CLOSED_STATIC_32_KEYS",
+          "localization_evidence": "global_compat/generated_support/QYZ_More_Orders_CN_Delta_1.2.2/VALIDATION.json",
+          "known_blockers": [
+            {
+              "kind": "CLIENT_ORDER_UI_ACCEPTANCE_REQUIRED",
+              "detail": "Current 1.2.2 payload is order-capacity/broadcast/UI only and no longer patches AIController/AIObjective. Global test uses the Kubek stack; client order-strip layout, LeftAlt broadcast input and multiplayer permission/rate-limit behavior still need acceptance."
+            }
+          ]
+        },
+        "QOL_REMOVE_GUI": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3157899228",
+              "name": "Remove GUI Window Position Restrictions"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "CLIENT_UI_PERSISTENCE_ACCEPTANCE_REQUIRED",
+              "detail": "Static scope is narrow and uses existing localization keys. Require Windows client drag/restart/save-load proof for sonar, steering and item-component frame offsets before promotion."
+            }
+          ]
+        },
+        "QOL_QUICK_INVENTORY": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3603749650",
+              "name": "QuickInventoryKeys"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "CLIENT_INPUT_ACCEPTANCE_REQUIRED",
+              "detail": "High-value small Lua layer; verify Alt+LMB, 1-0 and ~ bindings against current collection. Keep isolated from toomanybaro until shared Inventory.UpdateSlot semantics are proven."
+            }
+          ]
+        },
+        "QOL_TOOMANYBARO": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3447054878",
+              "name": "toomanybaro"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "LEGACY_BUILD_AND_SHARED_TARGET_GATE",
+              "detail": "Native Simplified Chinese and bounded recipe-search behavior, but old declared gameversion and direct Inventory.UpdateSlot overlap with QuickInventoryKeys require isolated client proof."
+            }
+          ]
+        },
+        "QOL_WRECK_LOCATOR": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "2767049553",
+              "name": "Wreck Locator"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "GAMEPLAY_SPAWN_ACCEPTANCE_REQUIRED",
+              "detail": "Pure additive XML + native Simplified Chinese + no Override. Require campaign proof that the locator consistently spawns in intended wreck reactor cabinets, including multiplayer/smaller wrecks."
+            }
+          ]
         }
       },
       "runtime": "selected_variant",
@@ -582,6 +669,11 @@
       "3028141718",
       "2764968387",
       "Combat Overhaul Legacy with Enhanced Armaments requires intentional combo validation"
+    ],
+    [
+      "3603749650",
+      "3447054878",
+      "QuickInventoryKeys and toomanybaro both patch Inventory.UpdateSlot; test as alternatives before any combined profile"
     ]
   ],
   "route_branch_ignore": [
@@ -602,6 +694,7 @@
     "3218219821": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
     "3231293294": "QYZ BetterHealthUI CN Delta 2.3.0.2",
     "3516482057": "QYZ Tidebreaker CN Delta 1.0.59",
+    "3574799606": "QYZ More Orders CN Delta 1.2.2",
     "3744761298": "QYZ NTCS CN Delta 2.0.18",
     "3822006749": "QYZ Kubek CN Full 3.5.4",
     "3847124130": "QYZ ConditionBars Fixed CN Delta 1.1"
@@ -614,6 +707,7 @@
     "2852411866": "global_compat/generated_support/QYZ_TSM_CN_Delta_1.0/VALIDATION.json",
     "3218219821": "global_compat/generated_support/QYZ_ARE_CN_Delta_1.0/VALIDATION.json",
     "3516482057": "global_compat/generated_support/QYZ_Tidebreaker_CN_Delta_1.0.59/VALIDATION.json",
+    "3574799606": "global_compat/generated_support/QYZ_More_Orders_CN_Delta_1.2.2/VALIDATION.json",
     "3822006749": "global_compat/kubek_rebind/AUDIT_3_5_4.json",
     "3847124130": "global_compat/generated_support/QYZ_ConditionBars_Fixed_CN_Delta_1.1/VALIDATION.json"
   },
@@ -642,6 +736,11 @@
       "root_id": "2184257427",
       "name": "QYZ New Wrecks CN Runtime 1.0",
       "evidence": "agent/world-exploration-ecosystem-20261208 NEW_WRECKS_CN_SUPPORT_STATIC_V1 pass"
+    },
+    {
+      "root_id": "3574799606",
+      "name": "QYZ More Orders CN Delta 1.2.2",
+      "evidence": "agent/qol-ui-campaign-2026-12-08 QOL_WAVE2_DEEP_AUDIT_V1 + QOL_DECISIONS_V1"
     }
   ],
   "route_holds": [
@@ -705,6 +804,7 @@
     "2852411866": "1.1.333",
     "3218219821": "1.0.19",
     "3516482057": "1.0.59",
+    "3574799606": "1.2.2",
     "3822006749": "3.5.4",
     "3847124130": "1.1"
   }
