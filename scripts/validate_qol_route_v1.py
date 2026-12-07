@@ -26,6 +26,9 @@ IO_STORAGE = "3646358075"
 MORE_ORDERS = "3574799606"
 MO_CN_NAME = "QYZ More Orders CN Delta 1.2.2"
 MO_CN = BASE / "local_support" / "QYZ_More_Orders_CN_Delta_1.2.2"
+MEDICAL_ICONS = "3748775860"
+MI_CN_NAME = "QYZ Medical Icons CN Delta 2.1.1"
+MI_CN = BASE / "local_support" / "QYZ_Medical_Icons_CN_Delta_2.1.1"
 CB_CN_NAME = "QYZ ConditionBars Fixed CN Delta 1.1"
 CB_CN = BASE / "local_support" / "QYZ_ConditionBars_Fixed_CN_Delta_1.1"
 BASE_REQUIRED = {
@@ -57,6 +60,8 @@ for path in PROFILES:
         errors.append(f"{path.name}: fixed ConditionBars must carry exactly one {CB_CN_NAME}")
     if MORE_ORDERS in ids and locals_.count(MO_CN_NAME) != 1:
         errors.append(f"{path.name}: More Orders must carry exactly one {MO_CN_NAME}")
+    if MEDICAL_ICONS in ids and locals_.count(MI_CN_NAME) != 1:
+        errors.append(f"{path.name}: Medical Icons must carry exactly one {MI_CN_NAME}")
     if IQI in ids:
         errors.append(f"{path.name}: IQI {IQI} is forbidden by V4 C# isolation")
     if SORT_CONTAINER in ids:
@@ -112,9 +117,39 @@ mo_present = {e.tag for e in list(mo_override or [])}
 if mo_present != mo_required:
     errors.append(f"More Orders CN keys mismatch: missing={sorted(mo_required-mo_present)} extra={sorted(mo_present-mo_required)}")
 
+mi_manifest = ET.parse(MI_CN / "filelist.xml").getroot()
+mi_deps = [e.attrib.get("ids") for e in mi_manifest.findall("Dependency")]
+if MEDICAL_ICONS not in mi_deps:
+    errors.append("Medical Icons CN delta must depend on Workshop ID 3748775860")
+mi_root = ET.parse(MI_CN / "Texts" / "SimplifiedChinese.xml").getroot()
+mi_override = mi_root.find("Override")
+mi_required = {
+    "medicalicons.ui.title","medicalicons.ui.subtitle","medicalicons.ui.workshop_title",
+    "medicalicons.ui.workshop_hint","medicalicons.ui.workshop","medicalicons.ui.texturepack",
+    "medicalicons.ui.item_count","medicalicons.ui.support_hint","medicalicons.ui.discussion",
+    "medicalicons.ui.overlays","medicalicons.ui.overlay_count","medicalicons.ui.add",
+    "medicalicons.ui.layer_pack","medicalicons.ui.layer_position","medicalicons.ui.remove",
+    "medicalicons.ui.remove_hint","medicalicons.ui.preview","medicalicons.ui.sample_hint",
+    "medicalicons.ui.apply","medicalicons.ui.cancel","medicalicons.ui.reset",
+    "medicalicons.ui.scale_value","medicalicons.ui.x_value","medicalicons.ui.y_value",
+    "medicalicons.ui.position_top_left","medicalicons.ui.position_top_right",
+    "medicalicons.ui.position_bottom_left","medicalicons.ui.position_bottom_right",
+    "medicalicons.ui.position_custom","medicalicons.ui.applied","medicalicons.ui.reset_done",
+    "medicalicons.ui.startup_warning","medicalicons.ui.apply_failed",
+    "medicalicons.ui.menu_unavailable","medicalicons.ui.command_help",
+    "medicalicons.ui.startup_failed","medicalicons.ui.empty",
+}
+mi_present = {e.tag for e in list(mi_override or [])}
+if mi_present != mi_required:
+    errors.append(f"Medical Icons CN keys mismatch: missing={sorted(mi_required-mi_present)} extra={sorted(mi_present-mi_required)}")
+mi_text = (MI_CN / "Texts" / "SimplifiedChinese.xml").read_text(encoding="utf-8")
+for token in ("[count]", "[value]", "[error]"):
+    if token not in mi_text:
+        errors.append(f"Medical Icons CN delta lost placeholder {token}")
+
 decisions = list(csv.DictReader((QOL / "QOL_DECISIONS_V1.csv").open(encoding="utf-8")))
 by_id = {r["WorkshopId"]: r for r in decisions}
-for required in ["2811300302","3231293294",FIXED,ORIGINAL,"3715230190",IQI,QUICKINV,"3157899228",SORT_CONTAINER,ALL_JOBS_OLD,ALL_JOBS_LUA,MORE_ORDERS,JANITOR,IO_STORAGE,"2652506080","3732248096",FSD,QUICK_SWAP,RICHER_MERCHANT,ORDER_TO_REST,REPAIR_KEY,"3748775860","2920200449"]:
+for required in ["2811300302","3231293294",FIXED,ORIGINAL,"3715230190",IQI,QUICKINV,"3157899228",SORT_CONTAINER,ALL_JOBS_OLD,ALL_JOBS_LUA,MORE_ORDERS,JANITOR,IO_STORAGE,"2652506080","3732248096",FSD,QUICK_SWAP,RICHER_MERCHANT,ORDER_TO_REST,REPAIR_KEY,MEDICAL_ICONS,"2920200449"]:
     if required not in by_id:
         errors.append(f"decision ledger missing {required}")
 
@@ -141,4 +176,4 @@ if not by_id.get(IO_STORAGE, {}).get("Decision", "").startswith("HOLD_DEFAULT_OP
 
 if errors:
     raise SystemExit("\n".join(errors))
-print(f"QOL route static validation PASS: {len(PROFILES)} profiles, {len(decisions)} decisions; ConditionBars CN 4/4; More Orders CN 32/32")
+print(f"QOL route static validation PASS: {len(PROFILES)} profiles, {len(decisions)} decisions; ConditionBars CN 4/4; More Orders CN 32/32; Medical Icons CN 37/37")

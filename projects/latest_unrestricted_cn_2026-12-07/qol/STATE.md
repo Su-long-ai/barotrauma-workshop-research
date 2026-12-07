@@ -48,6 +48,7 @@ See `evidence/QOL_WAVE2_DEEP_AUDIT_V1.md`, `QOL_CONFLICT_MATRIX_V1.md`, and `QOL
 - accepted BHUI/Condition/Crew combined stress
 - Remove GUI isolated
 - QuickInventoryKeys isolated
+- Medical Icons 2.1.1 + QYZ 37-key CN delta isolated
 
 ## Work in flight
 
@@ -60,7 +61,7 @@ See `evidence/QOL_WAVE2_DEEP_AUDIT_V1.md`, `QOL_CONFLICT_MATRIX_V1.md`, and `QOL
 - JanitorPlus is HOLD_DEFAULT_LOW_VALUE_CN_OVERRIDE;
 - wave 4 live-package audit **47896121769 PASS** and deep audit **47897268857 PASS** completed;
 - All Jobs See Reports (Lua) is the preferred near-MAIN replacement candidate for the old XML version;
-- Medical Icons live payload is 2.1.1 / game 1.15.34.1 and is waiting only for exact live-key CN support + client smoke;
+- Medical Icons live payload is 2.1.1 / game 1.15.34.1; exact live text capture **47899039505 PASS** found 37 keys and `QYZ Medical Icons CN Delta 2.1.1` now closes **37/37** without logic changes; only Windows client menu/icon/persistence smoke remains;
 - Fabricator Stock Display is native-CN/current but shares the exact `Fabricator.DrawInputOverLay` Prefix target with BetterFabricatorUI, so it is an alternative/combo-stress candidate rather than a second MAIN;
 - Storage Icons, Repair Key, Order to Rest, Richer Merchant and Quick Swap Hand~Bag are default HOLD after deep audit;
 - wave 5 alternatives audit **47897621149 PASS** completed structurally; deep comparison of XP/inventory/repair alternatives is next;
