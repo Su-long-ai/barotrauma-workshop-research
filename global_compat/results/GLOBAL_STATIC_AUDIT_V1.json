@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-07T19:12:44.818408+00:00",
+  "generated_utc": "2026-12-07T19:35:34.156720+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -4046,6 +4046,1079 @@
               "detail": "EA+Tidebreaker 1.0.59 + current QYZ CN delta is route-runtime and language closed; this variant verifies the complete global stack before optional promotion, with final client weapon/armor balance and visuals still pending."
             }
           ]
+        },
+        "QOL_MORE_ORDERS": {
+          "name": "EXPERIMENTAL__QOL_MORE_ORDERS",
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3574799606",
+              "name": "More Orders"
+            }
+          ],
+          "source_paths": [
+            "projects/latest_unrestricted_cn_2026-12-07/decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V4.xml"
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_MORE_ORDERS.xml",
+          "entry_count": 22,
+          "workshop_count": 16,
+          "local_count": 5,
+          "workshop_ids": [
+            "3073925793",
+            "3736991687",
+            "3621263586",
+            "3623124595",
+            "2811300302",
+            "3783463427",
+            "2518816103",
+            "3218219821",
+            "2772926011",
+            "2389600483",
+            "2544952900",
+            "2764968387",
+            "2559634234",
+            "3848036735",
+            "2852411866",
+            "3574799606"
+          ],
+          "local_packages": [
+            "QYZ Barotraumatic CN Delta 1.0.282",
+            "QYZ EA CN Delta 1.45",
+            "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+            "QYZ T.S.M CN Delta 1.0",
+            "QYZ More Orders CN Delta 1.2.2"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "L:QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+              "dependency": "W:3218219821",
+              "order": "Below",
+              "resolved_by": "id:3218219821"
+            },
+            {
+              "owner": "L:QYZ T.S.M CN Delta 1.0",
+              "dependency": "W:2852411866",
+              "order": "Below",
+              "resolved_by": "id:2852411866"
+            },
+            {
+              "owner": "L:QYZ More Orders CN Delta 1.2.2",
+              "dependency": "W:3574799606",
+              "order": "Below",
+              "resolved_by": "id:3574799606"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3621263586",
+              "from": 6,
+              "to": 3
+            },
+            {
+              "package": "W:3623124595",
+              "from": 7,
+              "to": 4
+            },
+            {
+              "package": "W:2811300302",
+              "from": 8,
+              "to": 5
+            },
+            {
+              "package": "W:3783463427",
+              "from": 9,
+              "to": 6
+            },
+            {
+              "package": "W:2518816103",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 8
+            },
+            {
+              "package": "W:3218219821",
+              "from": 11,
+              "to": 9
+            },
+            {
+              "package": "W:2772926011",
+              "from": 12,
+              "to": 10
+            },
+            {
+              "package": "W:2389600483",
+              "from": 13,
+              "to": 11
+            },
+            {
+              "package": "W:2544952900",
+              "from": 14,
+              "to": 12
+            },
+            {
+              "package": "W:2764968387",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.45",
+              "from": 3,
+              "to": 14
+            },
+            {
+              "package": "W:2559634234",
+              "from": 17,
+              "to": 15
+            },
+            {
+              "package": "W:3848036735",
+              "from": 5,
+              "to": 16
+            },
+            {
+              "package": "W:2852411866",
+              "from": 16,
+              "to": 17
+            }
+          ],
+          "hard_findings": [],
+          "warnings": [],
+          "pass": true,
+          "known_blockers": []
+        },
+        "QOL_MORE_ORDERS_KUBEK": {
+          "name": "EXPERIMENTAL__QOL_MORE_ORDERS_KUBEK",
+          "sources": [
+            "KUBEK"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3574799606",
+              "name": "More Orders"
+            }
+          ],
+          "source_paths": [
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml"
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_MORE_ORDERS_KUBEK.xml",
+          "entry_count": 24,
+          "workshop_count": 17,
+          "local_count": 6,
+          "workshop_ids": [
+            "3073925793",
+            "3736991687",
+            "3822006749",
+            "3621263586",
+            "3623124595",
+            "2811300302",
+            "3783463427",
+            "2518816103",
+            "3218219821",
+            "2772926011",
+            "2389600483",
+            "2544952900",
+            "2764968387",
+            "2559634234",
+            "3848036735",
+            "2852411866",
+            "3574799606"
+          ],
+          "local_packages": [
+            "QYZ Kubek CN Full 3.5.4",
+            "QYZ Barotraumatic CN Delta 1.0.282",
+            "QYZ EA CN Delta 1.45",
+            "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+            "QYZ T.S.M CN Delta 1.0",
+            "QYZ More Orders CN Delta 1.2.2"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "L:QYZ Kubek CN Full 3.5.4",
+              "dependency": "W:3822006749",
+              "order": "Below",
+              "resolved_by": "id:3822006749"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "L:QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+              "dependency": "W:3218219821",
+              "order": "Below",
+              "resolved_by": "id:3218219821"
+            },
+            {
+              "owner": "L:QYZ T.S.M CN Delta 1.0",
+              "dependency": "W:2852411866",
+              "order": "Below",
+              "resolved_by": "id:2852411866"
+            },
+            {
+              "owner": "L:QYZ More Orders CN Delta 1.2.2",
+              "dependency": "W:3574799606",
+              "order": "Below",
+              "resolved_by": "id:3574799606"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3822006749",
+              "from": 6,
+              "to": 3
+            },
+            {
+              "package": "L:QYZ Kubek CN Full 3.5.4",
+              "from": 5,
+              "to": 4
+            },
+            {
+              "package": "W:3621263586",
+              "from": 8,
+              "to": 5
+            },
+            {
+              "package": "W:3623124595",
+              "from": 9,
+              "to": 6
+            },
+            {
+              "package": "W:2811300302",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "W:3783463427",
+              "from": 11,
+              "to": 8
+            },
+            {
+              "package": "W:2518816103",
+              "from": 12,
+              "to": 9
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 10
+            },
+            {
+              "package": "W:3218219821",
+              "from": 13,
+              "to": 11
+            },
+            {
+              "package": "W:2772926011",
+              "from": 14,
+              "to": 12
+            },
+            {
+              "package": "W:2389600483",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "W:2544952900",
+              "from": 16,
+              "to": 14
+            },
+            {
+              "package": "W:2764968387",
+              "from": 17,
+              "to": 15
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.45",
+              "from": 3,
+              "to": 16
+            },
+            {
+              "package": "W:2559634234",
+              "from": 19,
+              "to": 17
+            },
+            {
+              "package": "W:3848036735",
+              "from": 7,
+              "to": 18
+            },
+            {
+              "package": "W:2852411866",
+              "from": 18,
+              "to": 19
+            }
+          ],
+          "hard_findings": [],
+          "warnings": [],
+          "pass": true,
+          "known_blockers": []
+        },
+        "QOL_MEDICAL_ICONS": {
+          "name": "EXPERIMENTAL__QOL_MEDICAL_ICONS",
+          "sources": [
+            "BETTER_HEALTH_UI"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3748775860",
+              "name": "QoL - Medical Icons"
+            }
+          ],
+          "source_paths": [
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_BETTERHEALTHUI_V4.xml"
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_MEDICAL_ICONS.xml",
+          "entry_count": 25,
+          "workshop_count": 18,
+          "local_count": 6,
+          "workshop_ids": [
+            "3073925793",
+            "3736991687",
+            "3638836658",
+            "3231293294",
+            "3621263586",
+            "3623124595",
+            "2811300302",
+            "3783463427",
+            "2518816103",
+            "3218219821",
+            "2772926011",
+            "2389600483",
+            "2544952900",
+            "2764968387",
+            "2559634234",
+            "3848036735",
+            "2852411866",
+            "3748775860"
+          ],
+          "local_packages": [
+            "QYZ BetterHealthUI CN Delta 2.3.0.2",
+            "QYZ Barotraumatic CN Delta 1.0.282",
+            "QYZ EA CN Delta 1.45",
+            "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+            "QYZ T.S.M CN Delta 1.0",
+            "QYZ Medical Icons CN Delta 2.1.1"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "L:QYZ BetterHealthUI CN Delta 2.3.0.2",
+              "dependency": "W:3231293294",
+              "order": "Below",
+              "resolved_by": "id:3231293294"
+            },
+            {
+              "owner": "L:QYZ BetterHealthUI CN Delta 2.3.0.2",
+              "dependency": "W:3638836658",
+              "order": "Below",
+              "resolved_by": "id:3638836658"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "L:QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+              "dependency": "W:3218219821",
+              "order": "Below",
+              "resolved_by": "id:3218219821"
+            },
+            {
+              "owner": "L:QYZ T.S.M CN Delta 1.0",
+              "dependency": "W:2852411866",
+              "order": "Below",
+              "resolved_by": "id:2852411866"
+            },
+            {
+              "owner": "L:QYZ Medical Icons CN Delta 2.1.1",
+              "dependency": "W:3748775860",
+              "order": "Below",
+              "resolved_by": "id:3748775860"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3638836658",
+              "from": 6,
+              "to": 3
+            },
+            {
+              "package": "W:3231293294",
+              "from": 7,
+              "to": 4
+            },
+            {
+              "package": "W:3621263586",
+              "from": 9,
+              "to": 6
+            },
+            {
+              "package": "W:3623124595",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "W:2811300302",
+              "from": 11,
+              "to": 8
+            },
+            {
+              "package": "W:3783463427",
+              "from": 12,
+              "to": 9
+            },
+            {
+              "package": "W:2518816103",
+              "from": 13,
+              "to": 10
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 11
+            },
+            {
+              "package": "W:3218219821",
+              "from": 14,
+              "to": 12
+            },
+            {
+              "package": "W:2772926011",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "W:2389600483",
+              "from": 16,
+              "to": 14
+            },
+            {
+              "package": "W:2544952900",
+              "from": 17,
+              "to": 15
+            },
+            {
+              "package": "W:2764968387",
+              "from": 18,
+              "to": 16
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.45",
+              "from": 3,
+              "to": 17
+            },
+            {
+              "package": "W:2559634234",
+              "from": 20,
+              "to": 18
+            },
+            {
+              "package": "W:3848036735",
+              "from": 8,
+              "to": 19
+            },
+            {
+              "package": "W:2852411866",
+              "from": 19,
+              "to": 20
+            }
+          ],
+          "hard_findings": [],
+          "warnings": [],
+          "pass": true,
+          "known_blockers": []
+        },
+        "HOSTILE_PIRATES_PATCHED": {
+          "name": "EXPERIMENTAL__HOSTILE_PIRATES_PATCHED",
+          "sources": [
+            "KUBEK",
+            "TACTICAL_SONAR"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3341377109",
+              "name": "S.A.F.S"
+            },
+            {
+              "id": "3790825866",
+              "name": "Enhanced Pirates and Faction Bounty - Reconstructed"
+            },
+            {
+              "id": "3786423733",
+              "name": "Better Submarine Upgrades"
+            }
+          ],
+          "source_paths": [
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml",
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_TACTICAL_SONAR_V4.xml"
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_PIRATES_PATCHED.xml",
+          "entry_count": 27,
+          "workshop_count": 21,
+          "local_count": 5,
+          "workshop_ids": [
+            "3073925793",
+            "3736991687",
+            "3822006749",
+            "3816533832",
+            "3755729681",
+            "3621263586",
+            "3623124595",
+            "2811300302",
+            "3783463427",
+            "2518816103",
+            "3218219821",
+            "2772926011",
+            "2389600483",
+            "2544952900",
+            "2764968387",
+            "2559634234",
+            "3848036735",
+            "2852411866",
+            "3341377109",
+            "3790825866",
+            "3786423733"
+          ],
+          "local_packages": [
+            "QYZ Kubek CN Full 3.5.4",
+            "QYZ Barotraumatic CN Delta 1.0.282",
+            "QYZ EA CN Delta 1.45",
+            "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+            "QYZ T.S.M CN Delta 1.0"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "L:QYZ Kubek CN Full 3.5.4",
+              "dependency": "W:3822006749",
+              "order": "Below",
+              "resolved_by": "id:3822006749"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "L:QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+              "dependency": "W:3218219821",
+              "order": "Below",
+              "resolved_by": "id:3218219821"
+            },
+            {
+              "owner": "L:QYZ T.S.M CN Delta 1.0",
+              "dependency": "W:2852411866",
+              "order": "Below",
+              "resolved_by": "id:2852411866"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3822006749",
+              "from": 6,
+              "to": 3
+            },
+            {
+              "package": "L:QYZ Kubek CN Full 3.5.4",
+              "from": 5,
+              "to": 4
+            },
+            {
+              "package": "W:3816533832",
+              "from": 7,
+              "to": 5
+            },
+            {
+              "package": "W:3755729681",
+              "from": 8,
+              "to": 6
+            },
+            {
+              "package": "W:3621263586",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "W:3623124595",
+              "from": 11,
+              "to": 8
+            },
+            {
+              "package": "W:2811300302",
+              "from": 12,
+              "to": 9
+            },
+            {
+              "package": "W:3783463427",
+              "from": 13,
+              "to": 10
+            },
+            {
+              "package": "W:2518816103",
+              "from": 14,
+              "to": 11
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 12
+            },
+            {
+              "package": "W:3218219821",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "W:2772926011",
+              "from": 16,
+              "to": 14
+            },
+            {
+              "package": "W:2389600483",
+              "from": 17,
+              "to": 15
+            },
+            {
+              "package": "W:2544952900",
+              "from": 18,
+              "to": 16
+            },
+            {
+              "package": "W:2764968387",
+              "from": 19,
+              "to": 17
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.45",
+              "from": 3,
+              "to": 18
+            },
+            {
+              "package": "W:2559634234",
+              "from": 21,
+              "to": 19
+            },
+            {
+              "package": "W:3848036735",
+              "from": 9,
+              "to": 20
+            },
+            {
+              "package": "W:2852411866",
+              "from": 20,
+              "to": 21
+            }
+          ],
+          "hard_findings": [],
+          "warnings": [],
+          "pass": true,
+          "known_blockers": []
+        },
+        "HOSTILE_PIRATES_PATCHED_ADAPTIVE": {
+          "name": "EXPERIMENTAL__HOSTILE_PIRATES_PATCHED_ADAPTIVE",
+          "sources": [
+            "KUBEK",
+            "TACTICAL_SONAR"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3341377109",
+              "name": "S.A.F.S"
+            },
+            {
+              "id": "3790825866",
+              "name": "Enhanced Pirates and Faction Bounty - Reconstructed"
+            },
+            {
+              "id": "3786423733",
+              "name": "Better Submarine Upgrades"
+            },
+            {
+              "id": "3810623890",
+              "name": "Adaptive Europa"
+            }
+          ],
+          "source_paths": [
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml",
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_TACTICAL_SONAR_V4.xml"
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_PIRATES_PATCHED_ADAPTIVE.xml",
+          "entry_count": 28,
+          "workshop_count": 22,
+          "local_count": 5,
+          "workshop_ids": [
+            "3073925793",
+            "3736991687",
+            "3822006749",
+            "3816533832",
+            "3755729681",
+            "3621263586",
+            "3623124595",
+            "2811300302",
+            "3783463427",
+            "2518816103",
+            "3218219821",
+            "2772926011",
+            "2389600483",
+            "2544952900",
+            "2764968387",
+            "2559634234",
+            "3848036735",
+            "2852411866",
+            "3341377109",
+            "3790825866",
+            "3786423733",
+            "3810623890"
+          ],
+          "local_packages": [
+            "QYZ Kubek CN Full 3.5.4",
+            "QYZ Barotraumatic CN Delta 1.0.282",
+            "QYZ EA CN Delta 1.45",
+            "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+            "QYZ T.S.M CN Delta 1.0"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "L:QYZ Kubek CN Full 3.5.4",
+              "dependency": "W:3822006749",
+              "order": "Below",
+              "resolved_by": "id:3822006749"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "L:QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+              "dependency": "W:3218219821",
+              "order": "Below",
+              "resolved_by": "id:3218219821"
+            },
+            {
+              "owner": "L:QYZ T.S.M CN Delta 1.0",
+              "dependency": "W:2852411866",
+              "order": "Below",
+              "resolved_by": "id:2852411866"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3822006749",
+              "from": 6,
+              "to": 3
+            },
+            {
+              "package": "L:QYZ Kubek CN Full 3.5.4",
+              "from": 5,
+              "to": 4
+            },
+            {
+              "package": "W:3816533832",
+              "from": 7,
+              "to": 5
+            },
+            {
+              "package": "W:3755729681",
+              "from": 8,
+              "to": 6
+            },
+            {
+              "package": "W:3621263586",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "W:3623124595",
+              "from": 11,
+              "to": 8
+            },
+            {
+              "package": "W:2811300302",
+              "from": 12,
+              "to": 9
+            },
+            {
+              "package": "W:3783463427",
+              "from": 13,
+              "to": 10
+            },
+            {
+              "package": "W:2518816103",
+              "from": 14,
+              "to": 11
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 12
+            },
+            {
+              "package": "W:3218219821",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "W:2772926011",
+              "from": 16,
+              "to": 14
+            },
+            {
+              "package": "W:2389600483",
+              "from": 17,
+              "to": 15
+            },
+            {
+              "package": "W:2544952900",
+              "from": 18,
+              "to": 16
+            },
+            {
+              "package": "W:2764968387",
+              "from": 19,
+              "to": 17
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.45",
+              "from": 3,
+              "to": 18
+            },
+            {
+              "package": "W:2559634234",
+              "from": 21,
+              "to": 19
+            },
+            {
+              "package": "W:3848036735",
+              "from": 9,
+              "to": 20
+            },
+            {
+              "package": "W:2852411866",
+              "from": 20,
+              "to": 21
+            }
+          ],
+          "hard_findings": [],
+          "warnings": [],
+          "pass": true,
+          "known_blockers": []
         }
       },
       "pass": true
@@ -4188,7 +5261,7 @@
         "HOSTILE_PIRATES": {
           "state": "EXPERIMENTAL",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "STALE",
           "profile_sha256": "4e98653e0adf422e0f8483e7e72c273671cc48a1b35c38c27c0e895f939834a0",
           "sources": [
             "KUBEK",
@@ -4231,7 +5304,7 @@
         "ADAPTIVE_EUROPA": {
           "state": "EXPERIMENTAL",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "STALE",
           "profile_sha256": "80ac86493aeca544caefdb4f680a8f7ff60d63564032e0ab496b06f4db715f4a",
           "sources": [
             "KUBEK",
@@ -4262,7 +5335,7 @@
         "NEW_WRECKS": {
           "state": "EXPERIMENTAL",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "STALE",
           "profile_sha256": "7a59944c90e75fe7f0ba9e99711b7d1e474487943c7a4d19fc8cfe1955158480",
           "sources": [
             "NEUTRAL"
@@ -4336,7 +5409,7 @@
         "QOL_CONDITIONBARS": {
           "state": "EXPERIMENTAL",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "STALE",
           "profile_sha256": "2dd0789db845c03666374c89b82f1dabba491378f1427c2cede41eedc471bf4b",
           "sources": [
             "NEUTRAL"
@@ -4358,7 +5431,7 @@
         "QOL_CREW_HEALTH": {
           "state": "EXPERIMENTAL",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "STALE",
           "profile_sha256": "d04432f49bec241ffd4490565ca308663ad00d7f6ef05b4ff2c312c440c3523b",
           "sources": [
             "NEUTRAL"
@@ -4380,7 +5453,7 @@
         "QOL_COMBINED": {
           "state": "EXPERIMENTAL",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "STALE",
           "profile_sha256": "cc3d34daad9d944635cf60783ee1c81df3d2148f208e005d5a3b1e8d2460c83e",
           "sources": [
             "BETTER_HEALTH_UI"
@@ -4406,7 +5479,7 @@
         "MIL_MAIN_GLOBAL": {
           "state": "EXPERIMENTAL",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "STALE",
           "profile_sha256": "d11129eadaeb968743169fcb2af9499c1c5e8ab74f83075ddbe1a2682f235b8b",
           "sources": [
             "BETTER_HEALTH_UI",
@@ -4446,7 +5519,7 @@
         "TIDEBREAKER_GLOBAL": {
           "state": "EXPERIMENTAL",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "STALE",
           "profile_sha256": "fe0a0d7a2afe969a7f07b1393529c418d66aefc95b6ae93cac83151682aed2da",
           "sources": [
             "BETTER_HEALTH_UI",
@@ -4474,6 +5547,113 @@
             }
           ],
           "generated_profile": "global_compat/generated/EXPERIMENTAL__TIDEBREAKER_GLOBAL.xml"
+        },
+        "QOL_MORE_ORDERS": {
+          "state": "EXPERIMENTAL",
+          "static_pass": true,
+          "runtime_status": "NOT_TESTED",
+          "profile_sha256": "95f863bda5b37ed21601fbd076ddc14b533563e4a168737911042ee7baaad28e",
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3574799606",
+              "name": "More Orders"
+            }
+          ],
+          "known_blockers": [],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_MORE_ORDERS.xml"
+        },
+        "QOL_MORE_ORDERS_KUBEK": {
+          "state": "EXPERIMENTAL",
+          "static_pass": true,
+          "runtime_status": "NOT_TESTED",
+          "profile_sha256": "7c2a23148ad424b043983ed6c0b056430f1a6a6ee4e53c896ac80099b3bf44a4",
+          "sources": [
+            "KUBEK"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3574799606",
+              "name": "More Orders"
+            }
+          ],
+          "known_blockers": [],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_MORE_ORDERS_KUBEK.xml"
+        },
+        "QOL_MEDICAL_ICONS": {
+          "state": "EXPERIMENTAL",
+          "static_pass": true,
+          "runtime_status": "NOT_TESTED",
+          "profile_sha256": "371d0f50b99bd7670bf427a89f99ff0654d19df17e1cdb6fcc1a1cd7aa452c1b",
+          "sources": [
+            "BETTER_HEALTH_UI"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3748775860",
+              "name": "QoL - Medical Icons"
+            }
+          ],
+          "known_blockers": [],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_MEDICAL_ICONS.xml"
+        },
+        "HOSTILE_PIRATES_PATCHED": {
+          "state": "EXPERIMENTAL",
+          "static_pass": true,
+          "runtime_status": "NOT_TESTED",
+          "profile_sha256": "6128deac74a9b092ca54b8dd24c527ce4ab0bb96fecc27d3d7e4ea73fad8c0ab",
+          "sources": [
+            "KUBEK",
+            "TACTICAL_SONAR"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3341377109",
+              "name": "S.A.F.S"
+            },
+            {
+              "id": "3790825866",
+              "name": "Enhanced Pirates and Faction Bounty - Reconstructed"
+            },
+            {
+              "id": "3786423733",
+              "name": "Better Submarine Upgrades"
+            }
+          ],
+          "known_blockers": [],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_PIRATES_PATCHED.xml"
+        },
+        "HOSTILE_PIRATES_PATCHED_ADAPTIVE": {
+          "state": "EXPERIMENTAL",
+          "static_pass": true,
+          "runtime_status": "NOT_TESTED",
+          "profile_sha256": "91788d7290ab91ad088319620d3381c91abeba2008d8abff373af0e154a841a9",
+          "sources": [
+            "KUBEK",
+            "TACTICAL_SONAR"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3341377109",
+              "name": "S.A.F.S"
+            },
+            {
+              "id": "3790825866",
+              "name": "Enhanced Pirates and Faction Bounty - Reconstructed"
+            },
+            {
+              "id": "3786423733",
+              "name": "Better Submarine Upgrades"
+            },
+            {
+              "id": "3810623890",
+              "name": "Adaptive Europa"
+            }
+          ],
+          "known_blockers": [],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_PIRATES_PATCHED_ADAPTIVE.xml"
         }
       }
     }
@@ -4483,12 +5663,12 @@
       "branch": "agent/military-industrial-2026-12-08",
       "ref": "origin/agent/military-industrial-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 205,
+      "ahead_of_base": 225,
       "behind_base": 0,
-      "changed_files": 603,
+      "changed_files": 614,
       "status_mentions": {
+        "OPTIONAL": 30,
         "MAIN": 47,
-        "OPTIONAL": 29,
         "HOLD": 23
       },
       "candidate_workshop_ids": [
@@ -4581,6 +5761,7 @@
         "3744612923",
         "3747653439",
         "3790825866",
+        "3810623890",
         "3822006749",
         "3827696145",
         "3834071696",
@@ -4621,6 +5802,14 @@
         "3848126967"
       ],
       "evidence_files": [
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Hostile_Military_Bridge_V1/README.md",
+          "statuses": [
+            "MAIN",
+            "OPTIONAL"
+          ],
+          "workshop_ids": []
+        },
         {
           "path": "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Tidebreaker_CN_Delta_1.0.59/README.md",
           "statuses": [
@@ -4927,13 +6116,6 @@
             "MAIN"
           ],
           "workshop_ids": []
-        },
-        {
-          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EA/README.md",
-          "statuses": [
-            "MAIN"
-          ],
-          "workshop_ids": []
         }
       ]
     },
@@ -4941,66 +6123,27 @@
       "branch": "agent/qol-ui-campaign-2026-12-08",
       "ref": "origin/agent/qol-ui-campaign-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 24,
+      "ahead_of_base": 34,
       "behind_base": 0,
-      "changed_files": 36,
+      "changed_files": 48,
       "status_mentions": {
-        "MAIN": 6,
-        "OPTIONAL": 16,
-        "HOLD": 21
+        "MAIN": 7,
+        "OPTIONAL": 22,
+        "HOLD": 34
       },
       "candidate_workshop_ids": [
         "2652506080",
         "2754680120",
         "2767049553",
-        "2811300302",
-        "2891181800",
-        "2920200449",
-        "2954442228",
-        "3157899228",
-        "3169182250",
-        "3231293294",
-        "3342076717",
-        "3420322034",
-        "3447054878",
-        "3461739344",
-        "3471496395",
-        "3497161557",
-        "3574799606",
-        "3603749650",
-        "3622045010",
-        "3646358075",
-        "3647060108",
-        "3702794488",
-        "3715230190",
-        "3721049839",
-        "3732248096",
-        "3748775860",
-        "3783463427",
-        "3847124130"
-      ],
-      "observed_workshop_ids": [
-        "2389600483",
-        "2518816103",
-        "2544952900",
-        "2559634234",
-        "2652506080",
-        "2754680120",
-        "2764968387",
-        "2767049553",
-        "2772926011",
         "2778526865",
         "2811300302",
-        "2852411866",
         "2891181800",
         "2920200449",
         "2954442228",
         "2962582697",
-        "3073925793",
         "3157899228",
         "3169182250",
         "3189828754",
-        "3218219821",
         "3231293294",
         "3342076717",
         "3406279065",
@@ -5013,10 +6156,7 @@
         "3574385658",
         "3574799606",
         "3603749650",
-        "3621263586",
         "3622045010",
-        "3623124595",
-        "3638836658",
         "3646358075",
         "3647060108",
         "3651612324",
@@ -5025,9 +6165,74 @@
         "3721049839",
         "3725585101",
         "3732248096",
-        "3736991687",
         "3748775860",
         "3755568522",
+        "3783463427",
+        "3786457288",
+        "3788673654",
+        "3847124130"
+      ],
+      "observed_workshop_ids": [
+        "2389600483",
+        "2499918466",
+        "2518816103",
+        "2544952900",
+        "2559634234",
+        "2652506080",
+        "2754680120",
+        "2764968387",
+        "2767049553",
+        "2772926011",
+        "2778526865",
+        "2811300302",
+        "2852411866",
+        "2887170458",
+        "2891181800",
+        "2916504564",
+        "2920200449",
+        "2954442228",
+        "2962582697",
+        "2968120662",
+        "3073925793",
+        "3157899228",
+        "3169182250",
+        "3189828754",
+        "3218219821",
+        "3231293294",
+        "3342076717",
+        "3356750073",
+        "3406279065",
+        "3420322034",
+        "3447054878",
+        "3461739344",
+        "3471496395",
+        "3476781710",
+        "3497161557",
+        "3522626080",
+        "3539579595",
+        "3574385658",
+        "3574799606",
+        "3586526700",
+        "3603749650",
+        "3621263586",
+        "3622045010",
+        "3623124595",
+        "3638836658",
+        "3646358075",
+        "3647060108",
+        "3651612324",
+        "3702794488",
+        "3708348126",
+        "3715230190",
+        "3721049839",
+        "3725585101",
+        "3732248096",
+        "3736991687",
+        "3741216694",
+        "3748775860",
+        "3755568522",
+        "3768475510",
+        "3775764508",
         "3783463427",
         "3786457288",
         "3788673654",
@@ -5038,30 +6243,41 @@
         "2652506080",
         "2754680120",
         "2767049553",
+        "2778526865",
         "2811300302",
         "2891181800",
         "2920200449",
         "2954442228",
+        "2962582697",
         "3157899228",
         "3169182250",
+        "3189828754",
         "3231293294",
         "3342076717",
+        "3406279065",
         "3420322034",
         "3447054878",
         "3461739344",
         "3471496395",
+        "3476781710",
         "3497161557",
+        "3574385658",
         "3574799606",
         "3603749650",
         "3622045010",
         "3646358075",
         "3647060108",
+        "3651612324",
         "3702794488",
         "3715230190",
         "3721049839",
+        "3725585101",
         "3732248096",
         "3748775860",
+        "3755568522",
         "3783463427",
+        "3786457288",
+        "3788673654",
         "3847124130"
       ],
       "evidence_files": [
@@ -5076,30 +6292,46 @@
           "workshop_ids": [
             "2754680120",
             "2767049553",
+            "2778526865",
             "2811300302",
             "2891181800",
             "2920200449",
             "2954442228",
+            "2962582697",
             "3157899228",
             "3169182250",
+            "3189828754",
             "3231293294",
             "3342076717",
+            "3406279065",
             "3420322034",
+            "3476781710",
             "3497161557",
+            "3574385658",
             "3622045010",
-            "3646358075"
+            "3646358075",
+            "3651612324",
+            "3755568522",
+            "3786457288"
           ]
         },
         {
           "path": "projects/latest_unrestricted_cn_2026-12-07/qol/QOL_DECISIONS_V1.csv",
           "statuses": [
+            "HOLD_BROAD_OVERRIDE_PROGRESSION",
+            "HOLD_BROKEN_BALANCE_MP",
             "HOLD_BROKEN_OLD_API_CN",
             "HOLD_CSHARP_POLLUTION",
             "HOLD_DEFAULT_CN_BROAD_PATCH_SURFACE",
             "HOLD_DEFAULT_CN_OLD_API",
+            "HOLD_DEFAULT_LEGACY_HEALTH_OVERLAP",
             "HOLD_DEFAULT_LOW_VALUE_CN_OVERRIDE",
+            "HOLD_DEFAULT_MAJOR_INVENTORY_CN",
+            "HOLD_DEFAULT_OPTIONAL_MAJOR_PROFILE",
             "HOLD_DEFAULT_OPTIONAL_MAJOR_SERVER_PROFILE",
+            "HOLD_DEFAULT_SHARED_FABRICATOR_TARGET",
             "HOLD_GLOBAL_LOCATIONTYPE_OVERRIDE",
+            "HOLD_GLOBAL_SKILLSETTINGS_OVERRIDE",
             "HOLD_HOTKEY_COLLISION",
             "HOLD_INCOMPATIBLE",
             "HOLD_ORDER_OVERRIDE_CN_SCOPE",
@@ -5110,11 +6342,13 @@
             "OPTIONAL_TEST_ARSENAL_CLIENT_GATE",
             "OPTIONAL_TEST_CLIENT_GATE",
             "OPTIONAL_TEST_CN_BLOCKED",
-            "OPTIONAL_TEST_CN_SUPPORT_BUILD",
             "OPTIONAL_TEST_COMMAND_LAYER",
             "OPTIONAL_TEST_CONTENT",
+            "OPTIONAL_TEST_CONTENT_LEGACY",
+            "OPTIONAL_TEST_CONTENT_OVERRIDE",
             "OPTIONAL_TEST_HOTKEY_COLLISION",
             "OPTIONAL_TEST_NEAR_MAIN",
+            "OPTIONAL_TEST_PREFERRED_PROGRESSION_CN",
             "OPTIONAL_TEST_SHARED_INVENTORY_TARGET",
             "OPTIONAL_VERIFIED"
           ],
@@ -5122,30 +6356,41 @@
             "2652506080",
             "2754680120",
             "2767049553",
+            "2778526865",
             "2811300302",
             "2891181800",
             "2920200449",
             "2954442228",
+            "2962582697",
             "3157899228",
             "3169182250",
+            "3189828754",
             "3231293294",
             "3342076717",
+            "3406279065",
             "3420322034",
             "3447054878",
             "3461739344",
             "3471496395",
+            "3476781710",
             "3497161557",
+            "3574385658",
             "3574799606",
             "3603749650",
             "3622045010",
             "3646358075",
             "3647060108",
+            "3651612324",
             "3702794488",
             "3715230190",
             "3721049839",
+            "3725585101",
             "3732248096",
             "3748775860",
+            "3755568522",
             "3783463427",
+            "3786457288",
+            "3788673654",
             "3847124130"
           ]
         }
@@ -5858,9 +7103,9 @@
       "branch": "fleet/super-submarines-2026-12-08",
       "ref": "origin/fleet/super-submarines-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 99,
+      "ahead_of_base": 102,
       "behind_base": 0,
-      "changed_files": 107,
+      "changed_files": 110,
       "status_mentions": {
         "HOLD": 1899,
         "OPTIONAL": 405,
@@ -10081,13 +11326,13 @@
       "branch": "hostile-ecology-2026-12-08",
       "ref": "origin/hostile-ecology-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 114,
+      "ahead_of_base": 131,
       "behind_base": 0,
-      "changed_files": 75,
+      "changed_files": 79,
       "status_mentions": {
-        "HOLD": 8,
-        "MAIN": 7,
-        "OPTIONAL": 17
+        "HOLD": 9,
+        "OPTIONAL": 18,
+        "MAIN": 7
       },
       "candidate_workshop_ids": [
         "2085783214",
@@ -10203,6 +11448,14 @@
           "workshop_ids": []
         },
         {
+          "path": "projects/hostile_ecology_2026-12-08/HOSTILE_PROFILES_V1.md",
+          "statuses": [
+            "HOLD",
+            "OPTIONAL"
+          ],
+          "workshop_ids": []
+        },
+        {
           "path": "projects/hostile_ecology_2026-12-08/HOSTILE_ROUTE_MATRIX_V1.csv",
           "statuses": [
             "HOLD",
@@ -10252,9 +11505,9 @@
       "branch": "integration/cloud-continuation-2026-12-08",
       "ref": "origin/integration/cloud-continuation-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 82,
+      "ahead_of_base": 109,
       "behind_base": 0,
-      "changed_files": 229,
+      "changed_files": 260,
       "status_mentions": {},
       "candidate_workshop_ids": [],
       "observed_workshop_ids": [
@@ -10287,6 +11540,7 @@
         "046827661",
         "050643590",
         "0530407713",
+        "056682118",
         "056739528",
         "065584976",
         "0659846469",
@@ -10811,6 +12065,7 @@
         "1926205360",
         "192755692",
         "1939741235",
+        "1955158480",
         "1957968168",
         "1961014336",
         "1961710299",
@@ -11075,6 +12330,7 @@
         "2544952900",
         "2545054951",
         "254667413",
+        "2547888957",
         "2548711871",
         "2549952404",
         "2552778989",
@@ -11190,6 +12446,7 @@
         "2725630988",
         "2727852468",
         "2727989243",
+        "2728646394",
         "2730677355",
         "2730777341",
         "2731339444",
@@ -11306,6 +12563,7 @@
         "2847437196",
         "2848419704",
         "2850143473",
+        "2850994195",
         "2852411866",
         "285252149",
         "2853409367",
@@ -11373,6 +12631,7 @@
         "2896851111",
         "2898192017",
         "2899389674",
+        "2900856197",
         "2902324647",
         "2902513329",
         "2902938090",
@@ -11607,6 +12866,7 @@
         "3045539408",
         "3050033928",
         "3050882025",
+        "3052093612",
         "3053320878",
         "3054212839",
         "3055500324",
@@ -11633,6 +12893,7 @@
         "3090613170",
         "3091183545",
         "309191689",
+        "3100128373",
         "3101033027",
         "3102890068",
         "310381225",
@@ -11668,9 +12929,12 @@
         "3146260597",
         "3146664815",
         "3147664299",
+        "3151699889",
         "315202942",
         "3152933185",
         "3153399405",
+        "3153498101",
+        "3153737715",
         "3154004028",
         "3154014301",
         "3154215987",
@@ -11721,6 +12985,7 @@
         "3213085067",
         "3215414702",
         "3217314530",
+        "3217556378",
         "3218219821",
         "321881002",
         "3219426863",
@@ -11759,6 +13024,7 @@
         "3253644971",
         "3255753995",
         "3257672591",
+        "3258325564",
         "3258620434",
         "3260877479",
         "3261485108",
@@ -11815,6 +13081,7 @@
         "3311249538",
         "3311404285",
         "3312367640",
+        "331267965",
         "3313096822",
         "3313168955",
         "3313645355",
@@ -11899,16 +13166,19 @@
         "3368094922",
         "3368559590",
         "3368975567",
+        "3369216550",
         "336929119",
         "3371111639",
         "3371544485",
         "3371706959",
         "3371925534",
         "3372780025",
+        "3372844565",
         "3373150160",
         "3373237497",
         "3373528050",
         "3376271528",
+        "3378929372",
         "3382233309",
         "3382275716",
         "3382800929",
@@ -11929,6 +13199,7 @@
         "3392056708",
         "3392359709",
         "3393519245",
+        "3393808508",
         "3393878161",
         "3393955640",
         "3394666162",
@@ -12001,6 +13272,7 @@
         "3439040391",
         "3439052125",
         "3440205458",
+        "3440315368",
         "3440376113",
         "3440572897",
         "3441055254",
@@ -12013,6 +13285,7 @@
         "3445970446",
         "3446270468",
         "3447009588",
+        "3447049360",
         "3447054878",
         "3448276676",
         "3449300947",
@@ -12089,6 +13362,7 @@
         "3478463395",
         "3479536751",
         "3479547982",
+        "3479693949",
         "3480198793",
         "348127118",
         "3481427102",
@@ -12148,6 +13422,7 @@
         "3521261414",
         "3521805121",
         "3522666941",
+        "3524333015",
         "3524823337",
         "3525022249",
         "3525794482",
@@ -12213,6 +13488,7 @@
         "3569189589",
         "3569440159",
         "3569590288",
+        "3570312560",
         "3570552357",
         "3570612556",
         "3571648143",
@@ -12348,6 +13624,7 @@
         "3643587240",
         "3643626495",
         "3643634344",
+        "3644141414",
         "3644306491",
         "3644318234",
         "3645153594",
@@ -12372,6 +13649,7 @@
         "3652550927",
         "3653028890",
         "3653392593",
+        "3653611883",
         "3653684206",
         "3654658250",
         "3654678868",
@@ -12544,6 +13822,7 @@
         "3725805322",
         "3725855685",
         "3726204949",
+        "3726361404",
         "3726376023",
         "3726430779",
         "3726833052",
@@ -12579,6 +13858,7 @@
         "3736950931",
         "3736991687",
         "3737709023",
+        "3737903001",
         "3738373245",
         "3738915239",
         "3739055263",
@@ -12697,6 +13977,7 @@
         "3768218430",
         "3768329102",
         "3770284095",
+        "3770586707",
         "3770653656",
         "3770988514",
         "3771610988",
@@ -12750,10 +14031,12 @@
         "3783463427",
         "3783470476",
         "3783558360",
+        "3784584133",
         "3784855990",
         "3785058447",
         "3785493781",
         "3785564385",
+        "3785777064",
         "3786387127",
         "3786423733",
         "3786457288",
@@ -12766,11 +14049,13 @@
         "3788915537",
         "3789027149",
         "3789905638",
+        "3790339422",
         "3790539521",
         "3790825866",
         "3791286544",
         "3791663862",
         "3791977913",
+        "3792099006",
         "3792165596",
         "3792196781",
         "3792478909",
@@ -12792,6 +14077,7 @@
         "3799111403",
         "3799645270",
         "380009090",
+        "3800111304",
         "380029000",
         "3800355423",
         "3800395097",
@@ -12802,6 +14088,7 @@
         "3802617374",
         "3802690487",
         "3802724285",
+        "3803213301",
         "3803539813",
         "3804098089",
         "3804378948",
@@ -12861,6 +14148,7 @@
         "3815284534",
         "3815907690",
         "3816001248",
+        "3816030968",
         "3816279425",
         "3816338177",
         "3816371705",
@@ -12888,6 +14176,7 @@
         "3819343610",
         "3819350890",
         "3819642221",
+        "3819670743",
         "3820671210",
         "3820723882",
         "3820738363",
@@ -12907,6 +14196,7 @@
         "3825112937",
         "3825207859",
         "3825296267",
+        "3826207609",
         "3826273094",
         "3826516561",
         "3826760024",
@@ -12922,6 +14212,7 @@
         "3829027274",
         "3829416722",
         "3830044341",
+        "3830243682",
         "3830268045",
         "3830363853",
         "3830495761",
@@ -12936,6 +14227,7 @@
         "3833441066",
         "3833534947",
         "3834071696",
+        "3834196212",
         "3834427051",
         "3834607705",
         "3834806359",
@@ -12948,6 +14240,7 @@
         "3836395087",
         "3836532726",
         "3837153845",
+        "3837569889",
         "3837706400",
         "3837754889",
         "3837756930",
@@ -13105,6 +14398,7 @@
         "3849614622",
         "3849615256",
         "3849616650",
+        "3849625858",
         "3849650272",
         "3849667142",
         "3849672026",
@@ -13146,6 +14440,7 @@
         "3850019353",
         "3850041083",
         "3850043448",
+        "3850056821",
         "3850060942",
         "3850064614",
         "3850064789",
@@ -13220,6 +14515,7 @@
         "3850729252",
         "3850756593",
         "3850778534",
+        "3850785647",
         "3850792747",
         "3850799355",
         "3850823524",
@@ -13380,6 +14676,7 @@
         "4652886423",
         "467023999",
         "4738683073",
+        "474487943",
         "476081651",
         "477834621",
         "478142584",
@@ -13420,6 +14717,7 @@
         "546733977",
         "5489279954",
         "549061869",
+        "5549269790",
         "555975465",
         "559255022",
         "5595568579",
@@ -13552,6 +14850,7 @@
         "785695380",
         "788295092",
         "7911679521",
+        "7924530200",
         "793315816",
         "7944693775",
         "794979389",
@@ -13637,6 +14936,7 @@
         "965005843",
         "968006953",
         "968709359",
+        "968743169",
         "9720411860",
         "9740143392",
         "980019002",
@@ -30297,11 +31597,11 @@
       "branch": "performance/freeze-diagnostics-2026-12-08",
       "ref": "origin/performance/freeze-diagnostics-2026-12-08",
       "relation_to_base": "DIVERGED",
-      "ahead_of_base": 225,
+      "ahead_of_base": 245,
       "behind_base": 370,
-      "changed_files": 155,
+      "changed_files": 163,
       "status_mentions": {
-        "MAIN": 12,
+        "MAIN": 13,
         "HOLD": 13,
         "EXPERIMENTAL": 6,
         "OPTIONAL": 4
@@ -30390,6 +31690,7 @@
         "1268031174",
         "129275282",
         "1297593213",
+        "1335583413",
         "1339068489",
         "1355161753",
         "139384979",
@@ -30428,6 +31729,7 @@
         "218703700",
         "2218972227",
         "2250679902",
+        "2274590163",
         "229086025",
         "230078675",
         "2302911241",
@@ -30564,6 +31866,7 @@
         "393213461",
         "394028986",
         "404277780",
+        "406779661",
         "408339791",
         "410272341",
         "410575200",
@@ -30605,6 +31908,7 @@
         "5249483147",
         "526575237",
         "527287460",
+        "5294117648",
         "532419241",
         "5362705082",
         "5379718225",
@@ -30646,6 +31950,7 @@
         "643436178",
         "645770060",
         "6468261400",
+        "647834275",
         "6513794428",
         "6572267907",
         "661702982",
@@ -30665,6 +31970,7 @@
         "699287892",
         "7029715741",
         "703544142",
+        "7049180327",
         "713543052",
         "714139922",
         "7145999657",
@@ -30675,6 +31981,7 @@
         "7290435542",
         "7328304667",
         "7359131280",
+        "737704918",
         "742874416",
         "745297502",
         "745775252",
@@ -30726,6 +32033,7 @@
         "875895320",
         "884616000",
         "8881345003",
+        "888888889",
         "889451753",
         "8917074924",
         "891838173",
@@ -30820,6 +32128,13 @@
           "workshop_ids": []
         },
         {
+          "path": "projects/performance_freeze_2026-12-08/SHADOW_CULLING_AB_PROFILE_V1.md",
+          "statuses": [
+            "MAIN"
+          ],
+          "workshop_ids": []
+        },
+        {
           "path": "projects/performance_freeze_2026-12-08/STATIC_RISK_MATRIX_V1.md",
           "statuses": [
             "EXPERIMENTAL",
@@ -30836,33 +32151,45 @@
     {
       "kind": "ROUTE_BRANCH_DIVERGED",
       "branch": "performance/freeze-diagnostics-2026-12-08",
-      "ahead": 225,
+      "ahead": 245,
       "behind": 370,
       "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"
     },
     {
-      "kind": "NO_WINDOWS_RUNTIME",
-      "combination": "FULL"
+      "kind": "STALE_WINDOWS_RUNTIME",
+      "combination": "FULL",
+      "expected_profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9",
+      "evidence_profile_sha256": "c96dea6f4cf380e9488405848eb36fb45c6449d21b7130ae256bf1a3a269dd54"
     },
     {
-      "kind": "NO_ROUND_START_RUNTIME",
-      "combination": "FULL"
+      "kind": "STALE_ROUND_START_RUNTIME",
+      "combination": "FULL",
+      "expected_profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9",
+      "evidence_profile_sha256": "c96dea6f4cf380e9488405848eb36fb45c6449d21b7130ae256bf1a3a269dd54"
     },
     {
-      "kind": "NO_WINDOWS_RUNTIME",
-      "combination": "COMBAT"
+      "kind": "STALE_WINDOWS_RUNTIME",
+      "combination": "COMBAT",
+      "expected_profile_sha256": "c6de2fdfd7c095b09e5a5b59ea070c56ce2547ec2a2bec4fac056538fc5c28dd",
+      "evidence_profile_sha256": "19efa3cb79c24e6c4b2c94fd7b6ed277207b2f46ea415ebdc85c1223dda8617b"
     },
     {
-      "kind": "NO_ROUND_START_RUNTIME",
-      "combination": "COMBAT"
+      "kind": "STALE_ROUND_START_RUNTIME",
+      "combination": "COMBAT",
+      "expected_profile_sha256": "c6de2fdfd7c095b09e5a5b59ea070c56ce2547ec2a2bec4fac056538fc5c28dd",
+      "evidence_profile_sha256": "19efa3cb79c24e6c4b2c94fd7b6ed277207b2f46ea415ebdc85c1223dda8617b"
     },
     {
-      "kind": "NO_WINDOWS_RUNTIME",
-      "combination": "FLEET"
+      "kind": "STALE_WINDOWS_RUNTIME",
+      "combination": "FLEET",
+      "expected_profile_sha256": "60a2e40e74fb5d0a91058ba056682118d929b749f3b6fa1ccc3b85a13df21904",
+      "evidence_profile_sha256": "f08c1c0b8a01e6fdbe6784533fcc93466b1790f7d36c2831e17dbcae2f77d3ef"
     },
     {
-      "kind": "NO_ROUND_START_RUNTIME",
-      "combination": "FLEET"
+      "kind": "STALE_ROUND_START_RUNTIME",
+      "combination": "FLEET",
+      "expected_profile_sha256": "60a2e40e74fb5d0a91058ba056682118d929b749f3b6fa1ccc3b85a13df21904",
+      "evidence_profile_sha256": "f08c1c0b8a01e6fdbe6784533fcc93466b1790f7d36c2831e17dbcae2f77d3ef"
     }
   ],
   "build_failures": [],
@@ -30958,11 +32285,209 @@
       "missing_profiles": [],
       "pass": true
     },
-    "composed_runtime": {},
-    "candidate_runtime": {},
+    "composed_runtime": {
+      "generated_utc": "2026-12-07T19:13:38.100102+00:00",
+      "records": [
+        {
+          "profile": "COMBAT",
+          "kind": "round_start",
+          "pass": true,
+          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+          "profile_sha256": "19efa3cb79c24e6c4b2c94fd7b6ed277207b2f46ea415ebdc85c1223dda8617b"
+        },
+        {
+          "profile": "COMBAT",
+          "kind": "windows",
+          "pass": true,
+          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+          "profile_sha256": "19efa3cb79c24e6c4b2c94fd7b6ed277207b2f46ea415ebdc85c1223dda8617b"
+        },
+        {
+          "profile": "FLEET",
+          "kind": "round_start",
+          "pass": true,
+          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+          "profile_sha256": "f08c1c0b8a01e6fdbe6784533fcc93466b1790f7d36c2831e17dbcae2f77d3ef"
+        },
+        {
+          "profile": "FLEET",
+          "kind": "windows",
+          "pass": true,
+          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+          "profile_sha256": "f08c1c0b8a01e6fdbe6784533fcc93466b1790f7d36c2831e17dbcae2f77d3ef"
+        },
+        {
+          "profile": "FULL",
+          "kind": "round_start",
+          "pass": true,
+          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+          "profile_sha256": "c96dea6f4cf380e9488405848eb36fb45c6449d21b7130ae256bf1a3a269dd54"
+        },
+        {
+          "profile": "FULL",
+          "kind": "windows",
+          "pass": true,
+          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+          "profile_sha256": "c96dea6f4cf380e9488405848eb36fb45c6449d21b7130ae256bf1a3a269dd54"
+        }
+      ],
+      "pass": true,
+      "missing": [],
+      "unexpected": [],
+      "invalid_evidence": []
+    },
+    "candidate_runtime": {
+      "generated_utc": "2026-12-07T19:17:49.251867+00:00",
+      "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+      "results": [
+        {
+          "variant": "HOSTILE_PIRATES",
+          "profile": "EXPERIMENTAL__HOSTILE_PIRATES",
+          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+          "profile_sha256": "559ff2afc332cad1d4bb6e6858f02a2a60328888c52311a91f05356a141cd86b",
+          "generated_utc": "2026-12-07T19:09:27.072712+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 25,
+          "probe_error": null,
+          "compile_or_package_errors": [
+            "[SV] FluentResults::IError: Package Error: Enhanced Pirates and Faction Bounty - Reconstructed 增强海盗与派系清剿_重构版: Compilation failed for assembly Enhanced_Pirates_and_Faction_Bounty_Reconstructed_!",
+            "/tmp/sv/LocalMods/3790825866/CSharp/Server/PirateAiCore.cs(93,39): error CS1061: 'SubmarineInfo' does not contain a definition for 'IsEnemySubmarine' and no accessible extension method 'IsEnemySubmarine' accepting a first argument of type 'SubmarineInfo' could be found (are you missing a using directive or an assembly reference?)",
+            "/tmp/sv/LocalMods/3790825866/CSharp/Server/TurretPatches.cs(33,45): error CS1061: 'Turret' does not contain a definition for 'ActiveUser' and no accessible extension method 'ActiveUser' accepting a first argument of type 'Turret' could be found (are you missing a using directive or an assembly reference?)"
+          ],
+          "start_rejections": [
+            "[SV] [Lua] [PirateAI][RandomAppearance] Hook StartMissionSpecific 失败: LocalMods/3790825866/Lua/PirateAI/RandomAppearance.lua:(325,18-329,38): invalid class name 'Barotrauma.PirateMission'                                                    "
+          ],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": false
+        },
+        {
+          "variant": "ADAPTIVE_EUROPA",
+          "profile": "EXPERIMENTAL__ADAPTIVE_EUROPA",
+          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+          "profile_sha256": "245bca2aee2605950e43e9caf2e9bac8fc6bec059e9a831c7725373560ced2fa",
+          "generated_utc": "2026-12-07T19:10:41.073826+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 36,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "NEW_WRECKS",
+          "profile": "EXPERIMENTAL__NEW_WRECKS",
+          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+          "profile_sha256": "26f9d32990ceb27451a83ee4df83e6be001c3f0341d8d0b6a418550053089739",
+          "generated_utc": "2026-12-07T19:11:51.045158+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 24,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "QOL_CONDITIONBARS",
+          "profile": "EXPERIMENTAL__QOL_CONDITIONBARS",
+          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+          "profile_sha256": "ac985cb2369c88c40f2ecd983cc156284563b43006c645e0718337b5c40b498d",
+          "generated_utc": "2026-12-07T19:13:00.591761+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 32,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "QOL_CREW_HEALTH",
+          "profile": "EXPERIMENTAL__QOL_CREW_HEALTH",
+          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+          "profile_sha256": "227e7d9b84a7ebefe52351a409ca0c55f007aa683d099d7d86c564728e01d8a2",
+          "generated_utc": "2026-12-07T19:14:12.023308+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 28,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "QOL_COMBINED",
+          "profile": "EXPERIMENTAL__QOL_COMBINED",
+          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+          "profile_sha256": "ed2da238a800dbf565a56ebe404c0a1ee9503176d72ae32b12fefabc580fb973",
+          "generated_utc": "2026-12-07T19:15:21.349514+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 26,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "MIL_MAIN_GLOBAL",
+          "profile": "EXPERIMENTAL__MIL_MAIN_GLOBAL",
+          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+          "profile_sha256": "cb515a8afa03e37fa2931273e6c905dd3fd7fbe99158f5f16772d2af3d61240b",
+          "generated_utc": "2026-12-07T19:16:34.682883+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 29,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "TIDEBREAKER_GLOBAL",
+          "profile": "EXPERIMENTAL__TIDEBREAKER_GLOBAL",
+          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+          "profile_sha256": "0978f3b61f8ca1a7b92be70a1096ef725c4b785ddd0a4c3a9a9b354f2dad8299",
+          "generated_utc": "2026-12-07T19:17:47.251500+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 34,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        }
+      ],
+      "all_pass": false
+    },
     "fleet_runtime": {},
     "fleet_runtime_ready": false,
-    "content_audit_generated_utc": "2026-12-07T19:12:34.647361+00:00",
+    "content_audit_generated_utc": "2026-12-07T19:35:26.419092+00:00",
     "content_blockers": []
   },
   "pass": true
