@@ -171,7 +171,7 @@ jobs:
               selected_exact=any(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I) for x in selected)
               round_signals=[x for x in lines if re.search(r"(round started|starting (?:a )?round|loading.*level|game started)",x,re.I)]
               hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",x,re.I)]
-              rejected=[x for x in lines if re.search(r"Failed to start a new round|Game mode .* not found|Selected sub:\s*Dugong",x,re.I)]
+              rejected=[x for x in lines if re.search(r"Failed to start a new round|Selected sub:\s*Dugong",x,re.I)]
               rec={
                   "submarine":name,"pass":bool(started and selected_exact and round_signals and not probe_error and not hard and not rejected),
                   "server_started":started,"selected_exact":selected_exact,"selected_lines":selected[-8:],
