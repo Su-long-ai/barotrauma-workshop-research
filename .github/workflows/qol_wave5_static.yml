@@ -1,7 +1,16 @@
-name: QOL wave 5 alternatives audit
+name: QOL rolling candidate package audit
 
 on:
   workflow_dispatch:
+    inputs:
+      batch:
+        description: Candidate batch to audit
+        required: true
+        default: wave5
+        type: choice
+        options:
+          - wave5
+          - wave6
   push:
     branches: ['agent/qol-*']
     paths: ['.github/workflows/qol_wave5_static.yml']
@@ -15,33 +24,46 @@ jobs:
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
+      - name: Select batch
+        shell: bash
+        run: |
+          set -euo pipefail
+          batch="${{ inputs.batch || 'wave5' }}"
+          mkdir -p /tmp/qol-rolling/reports
+          echo "$batch" > /tmp/qol-rolling/batch.txt
+          case "$batch" in
+            wave5) echo "3651612324 3574385658 2778526865 2962582697 3725585101 3786457288 3788673654 3406279065 3755568522 3476781710 3189828754" > /tmp/qol-rolling/ids.txt ;;
+            wave6) echo "3356750073 2887170458 2916504564 3775764508 3522626080 3586526700 2499918466 3741216694 2968120662 3539579595 3768475510 3708348126" > /tmp/qol-rolling/ids.txt ;;
+            *) echo "unsupported batch: $batch" >&2; exit 2 ;;
+          esac
+
       - name: Install SteamCMD
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p /tmp/sc /tmp/qol-wave5/reports
+          mkdir -p /tmp/sc
           curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
           tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
           /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
 
-      - name: Download and analyze current alternatives
+      - name: Download and analyze current batch
         shell: bash
         run: |
           set -u
-          ids=(3651612324 3574385658 2778526865 2962582697 3725585101 3786457288 3788673654 3406279065 3755568522 3476781710 3189828754)
-          : > /tmp/qol-wave5/missing.txt
+          read -ra ids < /tmp/qol-rolling/ids.txt
+          : > /tmp/qol-rolling/missing.txt
           for id in "${ids[@]}"; do
             ok=0
             for n in 1 2 3; do
-              /tmp/sc/steamcmd.sh +force_install_dir /tmp/qol-wave5 +login anonymous +workshop_download_item 602960 "$id" validate +quit >"/tmp/qol-wave5/$id.log" 2>&1 || true
-              root="/tmp/qol-wave5/steamapps/workshop/content/602960/$id"
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/qol-rolling +login anonymous +workshop_download_item 602960 "$id" validate +quit >"/tmp/qol-rolling/$id.log" 2>&1 || true
+              root="/tmp/qol-rolling/steamapps/workshop/content/602960/$id"
               if test -f "$root/filelist.xml"; then ok=1; break; fi
               sleep $((n*2))
             done
             if test "$ok" = 1; then
-              python scripts/analyze_baro_mod_package.py --root "$root" --workshop-id "$id" --out "/tmp/qol-wave5/reports/$id.json"
+              python scripts/analyze_baro_mod_package.py --root "$root" --workshop-id "$id" --out "/tmp/qol-rolling/reports/$id.json"
             else
-              echo "$id" >> /tmp/qol-wave5/missing.txt
+              echo "$id" >> /tmp/qol-rolling/missing.txt
             fi
           done
 
@@ -51,21 +73,41 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import json, xml.etree.ElementTree as ET
-          names={
-            "3651612324":"XP Catchup",
-            "3574385658":"Gain XP for doing your job [Lua NOT required]",
-            "2778526865":"More XP",
-            "2962582697":"ExtraXP (MoreXP Lua Remake)",
-            "3725585101":"Level Catchup Crew",
-            "3786457288":"Grid Inventory",
-            "3788673654":"Advanced Personnal Inventory",
-            "3406279065":"ItemIO BetterMergeStack",
-            "3755568522":"Extra Info Repair Markers",
-            "3476781710":"Duffelbag Locator(遗物袋信号)",
-            "3189828754":"Unconscious Healthbars",
+
+          batches={
+            "wave5":{
+              "3651612324":"XP Catchup",
+              "3574385658":"Gain XP for doing your job [Lua NOT required]",
+              "2778526865":"More XP",
+              "2962582697":"ExtraXP (MoreXP Lua Remake)",
+              "3725585101":"Level Catchup Crew",
+              "3786457288":"Grid Inventory",
+              "3788673654":"Advanced Personnal Inventory",
+              "3406279065":"ItemIO BetterMergeStack",
+              "3755568522":"Extra Info Repair Markers",
+              "3476781710":"Duffelbag Locator(遗物袋信号)",
+              "3189828754":"Unconscious Healthbars",
+            },
+            "wave6":{
+              "3356750073":"Lootbag | Fast looting",
+              "2887170458":"Hotkey Reload-Swap",
+              "2916504564":"Stack Size 62x Lua",
+              "3775764508":"63 Stack | Jenga Champion",
+              "3522626080":"ItemIO BetterDeconstructorPush",
+              "3586526700":"Let Me Craft It!",
+              "2499918466":"BaroCraftables (No Overrides)",
+              "3741216694":"Human Recycling | Better Deconstruction Yield",
+              "2968120662":"More Buyable Exp Medals",
+              "3539579595":"QoL - More Distinguishable Textures",
+              "3768475510":"All Crew Suit Up",
+              "3708348126":"More hat and helmet slots",
+            },
           }
-          base=Path("/tmp/qol-wave5/steamapps/workshop/content/602960")
-          reports=Path("/tmp/qol-wave5/reports")
+          work=Path("/tmp/qol-rolling")
+          batch=work.joinpath("batch.txt").read_text().strip()
+          names=batches[batch]
+          base=work/"steamapps/workshop/content/602960"
+          reports=work/"reports"
           rows=[]
           for wid,name in names.items():
               rp=reports/f"{wid}.json"
@@ -75,8 +117,8 @@ jobs:
               m=(d.get("manifests") or [{}])[0].get("attributes",{})
               root=base/wid
               langs=set(); deps=[]; roots=[]; ovs=[]
-              try:mf=ET.parse(root/"filelist.xml").getroot()
-              except Exception:mf=None
+              try: mf=ET.parse(root/"filelist.xml").getroot()
+              except Exception: mf=None
               if mf is not None:
                   deps=[dict(e.attrib) for e in mf.findall("Dependency")]
               for p in root.rglob("*.xml"):
@@ -94,15 +136,15 @@ jobs:
                   "modversion":m.get("modversion",""),"gameversion":m.get("gameversion",""),
                   "files":d.get("file_count",0),"bytes":d.get("total_bytes",0),
                   "definitions":d.get("definition_candidate_count",0),
-                  "override_nodes":ovs[:120],
+                  "override_nodes":ovs[:160],
                   "lua_hooks":d.get("lua_hook_count",0),
                   "lua_patch_targets":d.get("lua_patch_target_count",0),
                   "harmony":d.get("harmony_patch_count",0),
                   "dlls":d.get("dll_count",0),
-                  "languages":sorted(langs),"dependencies":deps,"xml_roots":roots[:80],
+                  "languages":sorted(langs),"dependencies":deps,"xml_roots":roots[:100],
                   "xml_errors":d.get("xml_parse_errors",[]),
               })
-          out=Path("/tmp/qol-wave5/QOL_WAVE5_SUMMARY.json")
+          out=work/f"QOL_{batch.upper()}_SUMMARY.json"
           out.write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
           print(out.read_text(encoding="utf-8"))
           PY
@@ -110,9 +152,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: qol-wave5-static
+          name: qol-rolling-${{ inputs.batch || 'wave5' }}
           path: |
-            /tmp/qol-wave5/QOL_WAVE5_SUMMARY.json
-            /tmp/qol-wave5/reports
-            /tmp/qol-wave5/missing.txt
+            /tmp/qol-rolling/QOL_*_SUMMARY.json
+            /tmp/qol-rolling/reports
+            /tmp/qol-rolling/missing.txt
+            /tmp/qol-rolling/batch.txt
           if-no-files-found: error
