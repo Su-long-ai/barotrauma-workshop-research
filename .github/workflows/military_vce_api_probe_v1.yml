@@ -87,20 +87,41 @@ jobs:
 
           var server=Environment.GetEnvironmentVariable("SERVER")!;
           var vce=Environment.GetEnvironmentVariable("VCE")!;
-          var baro=Directory.GetFiles(server,"Barotrauma.dll",SearchOption.AllDirectories).FirstOrDefault();
-          if(baro is null) throw new Exception("Barotrauma.dll not found");
           var vceDll=Directory.GetFiles(vce,"VanillaComponentsExpandedServer.dll",SearchOption.AllDirectories).FirstOrDefault();
           if(vceDll is null) throw new Exception("VCE server dll not found");
+
+          string? baro=null;
+          AssemblyDefinition? baroAsm=null;
+          TypeDefinition? itemPrefab=null;
+          var probeErrors=new List<object>();
+          foreach(var candidate in Directory.GetFiles(server,"*.dll",SearchOption.AllDirectories)){
+              try{
+                  var asm=AssemblyDefinition.ReadAssembly(candidate,new ReaderParameters{ReadSymbols=false});
+                  var hit=asm.MainModule.Types.SelectMany(t=>t.NestedTypes.Prepend(t))
+                      .FirstOrDefault(t=>t.FullName=="Barotrauma.ItemPrefab");
+                  if(hit is not null){
+                      baro=candidate;
+                      baroAsm=asm;
+                      itemPrefab=hit;
+                      break;
+                  }
+                  asm.Dispose();
+              }catch(Exception ex){
+                  if(probeErrors.Count<40) probeErrors.Add(new {candidate,error=ex.GetType().Name,message=ex.Message});
+              }
+          }
+          if(baro is null || baroAsm is null || itemPrefab is null){
+              var names=Directory.GetFiles(server,"*.dll",SearchOption.AllDirectories)
+                  .Select(Path.GetFileName).Distinct().OrderBy(x=>x).Take(200).ToArray();
+              throw new Exception("Assembly containing Barotrauma.ItemPrefab not found. DLLs="+string.Join(",",names));
+          }
 
           var resolver=new DefaultAssemblyResolver();
           resolver.AddSearchDirectory(Path.GetDirectoryName(baro)!);
           resolver.AddSearchDirectory(Path.GetDirectoryName(vceDll)!);
+          foreach(var dir in Directory.GetDirectories(server,"*",SearchOption.AllDirectories).Take(200))
+              resolver.AddSearchDirectory(dir);
           var rp=new ReaderParameters{AssemblyResolver=resolver,ReadSymbols=false};
-
-          var baroAsm=AssemblyDefinition.ReadAssembly(baro,rp);
-          var itemPrefab=baroAsm.MainModule.Types.SelectMany(t=>t.NestedTypes.Prepend(t))
-              .FirstOrDefault(t=>t.FullName=="Barotrauma.ItemPrefab");
-          if(itemPrefab is null) throw new Exception("ItemPrefab type not found");
 
           var vceAsm=AssemblyDefinition.ReadAssembly(vceDll,rp);
           var refs=new List<object>();
@@ -135,6 +156,7 @@ jobs:
           var result=new {
               barotraumaDll=baro,
               vceDll,
+              assemblyProbeErrors=probeErrors,
               itemPrefab=T(itemPrefab),
               vceTagReferences=refs,
               vceAssembly=vceAsm.Name.FullName,
