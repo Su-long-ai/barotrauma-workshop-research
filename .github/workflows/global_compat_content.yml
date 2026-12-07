@@ -39,9 +39,10 @@ jobs:
               "3810623890", # Adaptive Europa
               "2510534927", # AVP-Aliens
               "3659141035", # AVP-Aliens CN
-              "3852323337", # QYZ Mod Settings CN candidate (LuaCs + Shadow Culling)
           ]
           ids=list(dict.fromkeys(ids))
+          if "3852323337" in ids:
+              raise SystemExit("mandatory content audit must not include inaccessible ModSettings support 3852323337")
           pathlib.Path("/tmp/targets.txt").write_text("\n".join(ids)+"\n")
           print("targets",len(ids),ids)
           PY
