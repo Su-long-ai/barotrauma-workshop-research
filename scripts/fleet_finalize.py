@@ -212,15 +212,20 @@ def main():
     write("FLEET_DEFAULT_MAIN_V3.csv",sorted(main,key=lambda x:(x["FleetRoleV2"],-n(x,"RoleScoreV2"))))
     ek=sorted([r for r in rs if r.get("FleetEnvironment")=="EK_REMASTERED"],key=lambda x:-n(x,"RoleScoreV2"))
     write("FLEET_EK_ROUTE_V3.csv",ek)
+    write("FLEET_OPTIONAL_V3.csv",[r for r in rs if r["FinalBucket"]=="OPTIONAL"])
     write("FLEET_HOLD_V3.csv",[r for r in rs if r["FinalBucket"].startswith("HOLD")])
+    for rr in ("BATTLESHIP","CARRIER","ATTACK","SUPPORT"):
+        write(f"FLEET_MAIN_{rr}_V3.csv",[r for r in main if r["FleetRoleV2"]==rr])
 
     md=["# Static fleet manifest V3","",
         "Scope: actual .sub entity evidence for Barotrauma 1.15.34.1. This is a static/cloud gate, not a claim of in-client runtime validation.",
         "","## Default EA + T.S.M fleet","",
-        "| Bucket | Role | Workshop | Submarine | Raw role | MAIN score | Perf | Game | Turrets | Large | Craft | Payload | Docks | Chinese gate |",
-        "|---|---|---:|---|---:|---:|---|---|---:|---:|---:|---:|---:|---|"]
+        "| Bucket | Role | Workshop | Submarine | Raw role | MAIN | Perf | Crew | Armor | Mobility | Logic | Guns | Large | Craft | Fab/Decon/Med | Game | Chinese gate |",
+        "|---|---|---:|---|---:|---:|---|---|---:|---:|---:|---:|---:|---:|---|---|---|"]
     for r in sorted(main,key=lambda x:(x["FleetRoleV2"],-n(x,"RoleScoreV2"))):
-        md.append(f"| {r['FinalBucket']} | {r['FleetRoleV2']} | {r['WorkshopId']} | {r['SubName'].replace('|','/')} | {r['RoleScoreV2']} | {r['MainSelectionScore']} | {r['PerformanceRisk']} | {r['GameVersion']} | {r['TurretCount']} | {r['LargeTurretCount']} | {r.get('LinkedCraftCountV2','')} | {r.get('LinkedPayloadCountV2','')} | {r['DockingPortCount']} | {r['LocalizationGate']} |")
+        crew=f"{r.get('CrewMin','')}-{r.get('CrewMax','')}"
+        facilities=f"{r.get('FabricatorCount','')}/{r.get('DeconstructorCount','')}/{r.get('MedicalFacilityCount','')}"
+        md.append(f"| {r['FinalBucket']} | {r['FleetRoleV2']} | {r['WorkshopId']} | {r['SubName'].replace('|','/')} | {r['RoleScoreV2']} | {r['MainSelectionScore']} | {r['PerformanceRisk']} | {crew} | {r.get('ArmorScore','')} | {r.get('MobilityIndex','')} | {r.get('LogicItemCount','')} | {r['TurretCount']} | {r['LargeTurretCount']} | {r.get('LinkedCraftCountV2','')} | {facilities} | {r['GameVersion']} | {r['LocalizationGate']} |")
     md+=["","## EK isolated route","",
          "EK candidates are separate from the default Enhanced Armaments fleet. Old saved game-version metadata remains HOLD until a client/runtime acceptance pass.",
          "","| Bucket | Role | Workshop | Submarine | Score | Game | Dependencies |","|---|---|---:|---|---:|---|---|"]
@@ -240,7 +245,9 @@ def main():
          f"- default MAIN (including baseline): **{len(main)}**",
          f"- OPTIONAL: **{sum(r['FinalBucket']=='OPTIONAL' for r in rs)}**",
          f"- HOLD: **{sum(r['FinalBucket'].startswith('HOLD') for r in rs)}**",
-         f"- EK-route candidates: **{len(ek)}**"]
+         f"- EK-route candidates: **{len(ek)}**",
+         "",
+         "Files emitted: full ranking, default MAIN, per-role MAIN, OPTIONAL, HOLD, and isolated EK-route CSVs."]
     (out/"FLEET_STATIC_MANIFEST_V3.md").write_text("\n".join(md)+"\n",encoding="utf-8")
     status={"player_candidates":len(rs),"default_main":len(main),"optional":sum(r["FinalBucket"]=="OPTIONAL" for r in rs),
             "hold":sum(r["FinalBucket"].startswith("HOLD") for r in rs),"ek_candidates":len(ek),
