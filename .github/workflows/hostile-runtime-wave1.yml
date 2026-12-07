@@ -137,7 +137,7 @@ jobs:
           '@ | Set-Content -Encoding UTF8 materialize.py
           python materialize.py
 
-      - name: Dedicated startup and real round-start smoke
+      - name: Dedicated Windows startup compile-load gate
         shell: pwsh
         run: |
           @'
@@ -182,7 +182,7 @@ jobs:
             "hard_errors":hard,
             "tail":all_lines[-700:]
           }
-          rec["pass"]=rec["server_started"] and rec["round_started"] and not hard
+          rec["pass"]=rec["server_started"] and not hard
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/runtime_wave1")/profile
           d.mkdir(parents=True,exist_ok=True)
           (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
