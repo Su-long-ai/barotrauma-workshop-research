@@ -7,6 +7,15 @@ import json
 from pathlib import Path
 
 
+def canonical_type(value: str) -> str:
+    value = str(value or "").strip()
+    if value.lower().startswith("barotrauma."):
+        value = value[len("Barotrauma."):]
+    if value.lower().startswith("items.components."):
+        value = value[len("Items.Components."):]
+    return value.lower()
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("reports", nargs="+", type=Path)
@@ -26,16 +35,16 @@ def main() -> int:
                 method = str(p.get("method", "")).strip()
                 patch_id = str(p.get("patch_id", "")).strip()
                 if typ:
-                    domains[typ.lower()].append((wid, src, patch_id, typ, method, "Lua"))
+                    domains[canonical_type(typ)].append((wid, src, patch_id, typ, method, "Lua"))
                 if typ and method:
-                    exact[f"{typ.lower()}::{method.lower()}"].append((wid, src, patch_id, typ, method, "Lua"))
+                    exact[f"{canonical_type(typ)}::{method.lower()}"].append((wid, src, patch_id, typ, method, "Lua"))
             for p in hf.get("csharp_method_targets", []):
                 typ = str(p.get("type", "")).strip()
                 method = str(p.get("method", "")).strip()
                 if typ:
-                    domains[typ.lower()].append((wid, src, "", typ, method, "C#"))
+                    domains[canonical_type(typ)].append((wid, src, "", typ, method, "C#"))
                 if typ and method:
-                    exact[f"{typ.lower()}::{method.lower()}"].append((wid, src, "", typ, method, "C#"))
+                    exact[f"{canonical_type(typ)}::{method.lower()}"].append((wid, src, "", typ, method, "C#"))
 
     rows = []
     for level, mapping in (("exact_method", exact), ("type_domain", domains)):
