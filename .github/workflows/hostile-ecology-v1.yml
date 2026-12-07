@@ -1,0 +1,19 @@
+name: Hostile Ecology V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - "projects/hostile_ecology_2026-12-08/**"
+      - "scripts/validate_hostile_ecology_v1.py"
+      - ".github/workflows/hostile-ecology-v1.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate hostile ecology matrices
+        run: python3 scripts/validate_hostile_ecology_v1.py
