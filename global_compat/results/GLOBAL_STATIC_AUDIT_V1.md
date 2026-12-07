@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-07T17:53:27.238636+00:00
+Generated: 2026-12-07T17:56:37.204593+00:00
 
 Overall static gate: **PASS**
 
@@ -22,20 +22,20 @@ Overall static gate: **PASS**
 
 ## Route branch intake
 
-- agent/military-industrial-2026-12-08: ahead=124, changed_files=530, candidate_ids=24, statuses={"MAIN": 52, "OPTIONAL": 28, "HOLD": 23}
-- agent/world-exploration-ecosystem-20261208: ahead=109, changed_files=140, candidate_ids=73, statuses={"EXPERIMENTAL": 42, "HOLD": 49, "MAIN": 55, "OPTIONAL": 42}
-- fleet/super-submarines-2026-12-08: ahead=46, changed_files=65, candidate_ids=234, statuses={"HOLD": 901, "MAIN": 97, "OPTIONAL": 195}
+- agent/military-industrial-2026-12-08: ahead=131, changed_files=540, candidate_ids=24, statuses={"MAIN": 51, "OPTIONAL": 28, "HOLD": 23}
+- agent/world-exploration-ecosystem-20261208: ahead=111, changed_files=141, candidate_ids=73, statuses={"EXPERIMENTAL": 42, "HOLD": 49, "MAIN": 55, "OPTIONAL": 42}
+- fleet/super-submarines-2026-12-08: ahead=48, changed_files=73, candidate_ids=368, statuses={"HOLD": 1898, "OPTIONAL": 405, "MAIN": 223}
 - hostile-ecology-2026-12-08: ahead=51, changed_files=40, candidate_ids=27, statuses={"HOLD": 11, "MAIN": 7, "OPTIONAL": 15}
 - integration/cloud-continuation-2026-12-08: ahead=54, changed_files=142, candidate_ids=0, statuses={}
 - integration/performance-selective-2026-12-08: ahead=20, changed_files=90, candidate_ids=0, statuses={}
-- integration/tidebreaker-cn-1.0.59: ahead=56, changed_files=146, candidate_ids=0, statuses={}
+- integration/tidebreaker-cn-1.0.59: ahead=57, changed_files=146, candidate_ids=0, statuses={}
 - localization/closure-2026-12-08: ahead=21, changed_files=46, candidate_ids=0, statuses={}
-- performance/freeze-diagnostics-2026-12-08: ahead=176, changed_files=135, candidate_ids=14, statuses={"MAIN": 10, "HOLD": 13, "EXPERIMENTAL": 6, "OPTIONAL": 4}
+- performance/freeze-diagnostics-2026-12-08: ahead=180, changed_files=135, candidate_ids=14, statuses={"MAIN": 10, "HOLD": 13, "EXPERIMENTAL": 6, "OPTIONAL": 4}
 
 ## Open adversarial gates
 
 - {"kind": "ROUTE_BRANCH_NOT_PUBLISHED", "route": "qol", "patterns": ["qol/*", "agent/qol-*"]}
-- {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 176, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
+- {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 180, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
 - {"kind": "STALE_WINDOWS_RUNTIME", "combination": "FULL", "expected_profile_sha256": "8025933b3064fbfc69e7a36f1986f0c45ca8f472eb0f5390e8b63907d3192906", "evidence_profile_sha256": null}
 - {"kind": "STALE_ROUND_START_RUNTIME", "combination": "FULL", "expected_profile_sha256": "8025933b3064fbfc69e7a36f1986f0c45ca8f472eb0f5390e8b63907d3192906", "evidence_profile_sha256": "76b3d5d4726624af3df3637e21f6ce49f65eec6b6b9428e046403ce716a15ed4"}
 - {"kind": "STALE_WINDOWS_RUNTIME", "combination": "COMBAT", "expected_profile_sha256": "389be3be8324dd6aa08b4dd64f804d6bc1ccb80403410b9326ae83e64924dcb9", "evidence_profile_sha256": null}
