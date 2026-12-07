@@ -30,10 +30,10 @@ jobs:
           set -u
           mkdir -p projects/world_exploration_2026-12-08/cloud_runtime_smoke
           ok=0
-          for i in 1 2 3 4 5; do
+          for i in 1 2 3; do
             echo "=== server install attempt $i ===" | tee -a projects/world_exploration_2026-12-08/cloud_runtime_smoke/SERVER_INSTALL.log
             set +e
-            /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 | tee -a projects/world_exploration_2026-12-08/cloud_runtime_smoke/SERVER_INSTALL.log
+            timeout --signal=TERM --kill-after=10s 180s /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_info_update 1 +app_update 1026340 validate +quit 2>&1 | tee -a projects/world_exploration_2026-12-08/cloud_runtime_smoke/SERVER_INSTALL.log
             rc=${PIPESTATUS[0]}
             set -e
             if [ "$rc" -eq 0 ] && [ -x /tmp/baroserver/DedicatedServer ]; then ok=1; break; fi
