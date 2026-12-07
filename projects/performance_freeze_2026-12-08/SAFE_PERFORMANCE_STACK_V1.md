@@ -1,0 +1,96 @@
+# Safe Performance Stack V1
+
+Target: Barotrauma 1.15.34.1.
+
+This is the current promotion plan, not a claim that every combination is already runtime-proven.
+
+## MAIN candidate stack
+
+Performance-only subset:
+
+1. LuaCsForBarotrauma / required C# framework
+2. Enhanced Loading 2.2 (3623124595)
+3. Rebound Guard / Barotrauma Performance & Anti-Rubberband 0.4.17 (3848036735)
+4. Shadow Culling 3.2.3 (3621263586)
+
+Why this is the current best default hypothesis:
+- Enhanced Loading owns load/generation/memory transitions, not MapEntity.UpdateAll or Item.Update.
+- Rebound Guard owns targeted network/entity-event/physics/loader hotpaths, not MapEntity.UpdateAll or Item.Update.
+- Shadow Culling owns client draw/render paths and has no network/MapEntity/Item ownership.
+- all three exact current packages declare 1.15.34.1.
+
+The order above is a test-profile ordering only. Final content-package load order is promoted only after Harmony-owner/runtime logs confirm no order-sensitive patch failure.
+
+## Promotion gates
+
+P02 Shadow Culling:
+- no draw/UI stall;
+- no stale render worker after unload;
+- repeated load -> draw -> end -> reload clean;
+- client p95 frame time no worse than control.
+
+P03 Enhanced Loading:
+- initial campaign load;
+- mission level generation;
+- StartRound;
+- EndRound / unload;
+- second StartRound;
+- no stale load/generation state or task.
+
+P04 Rebound Guard:
+- exact patch/fingerprint checks install or explicitly fall back;
+- no correction/input backlog regression;
+- no entity-event queue regression;
+- ClientWriteIngame and server update metrics improve or stay neutral;
+- plugin/LuaCs unload work drains within its bounded lifetime policy.
+
+P05 composition:
+- only after P02/P03/P04 pass in isolation;
+- repeat all transition + network + client draw gates;
+- compare active-feature logs with isolated profiles so a "pass" caused by silent fallback is not mistaken for optimization success.
+
+## OPTIONAL / scoped
+
+### NG Logger 1.3.5
+DIAGNOSTIC only in D00/D01/D02 profiles.
+
+Default package settings are not neutral; all optimization fixes are disabled for diagnostic profiles before measurement.
+
+### IO Storage 2.1.2
+SCOPED OPTIONAL only when item/storage/entity count is measured as a major bottleneck.
+
+It is current-version compatible but has a broad storage/network/UI Harmony surface. It should be evaluated as an architectural entity-count reduction, not as a generic FPS mod.
+
+## ALTERNATIVES
+
+### NoMoreRubberbanding 0.3.2
+Alternative movement/network route. Package still declares 1.15.33.2.
+
+Never default-stack with Rebound Guard. Compare N00 against P04 under the same multiplayer scenario.
+
+### ProjectEP OBT/2.0.1
+Alternative runtime route.
+
+ProjectEP changes the game runtime itself and uses conservative Hull/Gap parallel batching with Harmony-owner fallbacks. Test it as EP00 and build its own stack; do not mix its results into the normal P baseline.
+
+### PerformanceEnhancement 0.89.4
+Aggressive client scheduler intended for the ProjectEP ecosystem.
+
+It is current-version compatible but owns MapEntity update scheduling/throttling semantics. Keep in EP/experimental profiles, not P MAIN.
+
+## HOLD / reject
+
+- ItemOptimizer 1.0.30 — HOLD: current package declares 1.12.6.2 and expects MapEntity members absent from exact 1.15.34.1.
+- EntityDisableDistance 1.92.3 — EXPERIMENTAL/HOLD: 1.15.33.2 and directly alters Item.Update plus round lifecycle.
+- NG Network Tweaks 1.2.0 — reject for 1.15 baseline: 1.12.7.0.
+- Multithread Optimizer 1.0.5 — reject/hold: downloaded package declares 1.11.5.0 and package metadata identity does not match requested Workshop ID.
+- Performance Fix 1.0.15 — reject: 1.7.7.0.
+- NetworkTweaks 1.3 — reject: 1.5.9.2.
+- deprecated RenderCulling — hold/unavailable; replaced by Shadow Culling.
+- Store Optimizer / NeurotraumaOptimization candidate IDs — hold until canonical current Workshop item can be rediscovered; anonymous SteamCMD returned no package.
+
+## Previous freeze
+
+No item above is marked as the cause of the user's previous complete freeze.
+
+That incident stays F0 / UNATTRIBUTED until A->B->A reproduction or a captured hang/stack/progress marker gives causal evidence.
