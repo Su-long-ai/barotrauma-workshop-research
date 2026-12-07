@@ -44,7 +44,8 @@ def scan_mod(moddir,wid):
         if ext==".xml":
             try:
                 root=ET.parse(p).getroot()
-                defs.extend(direct_definitions(root,rel))
+                if rel.lower()!="filelist.xml":
+                    defs.extend(direct_definitions(root,rel))
                 if tn(root.tag).lower() in {"infotexts","text","texts"}:
                     lang=(root.attrib.get("language") or root.attrib.get("Language") or "").strip()
                     if lang: textlangs.add(lang)
