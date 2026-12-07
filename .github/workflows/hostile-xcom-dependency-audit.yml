@@ -1,0 +1,80 @@
+name: Hostile Ecology XCOM Dependency Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-xcom-dependency-audit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Prepare current server and packages
+        shell: pwsh
+        run: |
+          $env:SERVER=Join-Path $env:RUNNER_TEMP "sv"
+          $env:LIB=Join-Path $env:RUNNER_TEMP "lib"
+          $env:STEAMCMD=Join-Path $env:RUNNER_TEMP "sc\steamcmd.exe"
+          "SERVER=$env:SERVER" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "LIB=$env:LIB" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "STEAMCMD=$env:STEAMCMD" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          New-Item -ItemType Directory -Force -Path $env:SERVER,$env:LIB,(Split-Path $env:STEAMCMD)|Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile "$env:RUNNER_TEMP\steamcmd.zip"
+          Expand-Archive "$env:RUNNER_TEMP\steamcmd.zip" -DestinationPath (Split-Path $env:STEAMCMD) -Force
+          & $env:STEAMCMD +force_install_dir $env:SERVER +login anonymous +app_update 1026340 validate +quit
+          foreach($id in 3428506670,3606054332){
+            & $env:STEAMCMD +force_install_dir $env:LIB +login anonymous +workshop_download_item 602960 $id validate +quit
+          }
+
+      - name: Inspect CLR assembly references and source availability
+        shell: pwsh
+        run: |
+          python -m pip install --quiet dnfile
+          @'
+          import json,os,pathlib,dnfile
+          sv=pathlib.Path(os.environ["SERVER"])
+          lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
+          out=pathlib.Path("projects/hostile_ecology_2026-12-08/xcom_dependency_audit");out.mkdir(parents=True,exist_ok=True)
+          result={"server_immutable":[],"vce_files":[],"vce_assembly_refs":[],"xcom_cs":[]}
+          for p in sv.rglob("System.Collections.Immutable.dll"):
+              try:
+                  pe=dnfile.dnPE(str(p)); asm=pe.net.mdtables.Assembly.rows[0]
+                  result["server_immutable"].append({"path":str(p.relative_to(sv)),"version":f"{asm.MajorVersion}.{asm.MinorVersion}.{asm.BuildNumber}.{asm.RevisionNumber}"})
+              except Exception as e:
+                  result["server_immutable"].append({"path":str(p.relative_to(sv)),"error":str(e)})
+          vce=lib/"3606054332"
+          for p in vce.rglob("*"):
+              if p.is_file(): result["vce_files"].append(str(p.relative_to(vce)))
+          for p in vce.rglob("*.dll"):
+              refs=[]
+              try:
+                  pe=dnfile.dnPE(str(p))
+                  for row in pe.net.mdtables.AssemblyRef.rows:
+                      name=str(row.Name)
+                      refs.append({"name":name,"version":f"{row.MajorVersion}.{row.MinorVersion}.{row.BuildNumber}.{row.RevisionNumber}"})
+              except Exception as e:
+                  refs=[{"error":str(e)}]
+              result["vce_assembly_refs"].append({"path":str(p.relative_to(vce)),"refs":refs})
+          xcom=lib/"3428506670"
+          result["xcom_cs"]=[str(p.relative_to(xcom)) for p in xcom.rglob("*.cs")]
+          (out/"AUDIT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(result,ensure_ascii=False,indent=2))
+          '@ | Set-Content -Encoding UTF8 audit.py
+          python audit.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hostile-xcom-dependency-audit
+          path: projects/hostile_ecology_2026-12-08/xcom_dependency_audit
