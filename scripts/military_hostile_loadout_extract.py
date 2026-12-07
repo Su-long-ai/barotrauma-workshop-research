@@ -52,17 +52,44 @@ contexts=collections.Counter()
 context_samples={}
 for x in rows:
     chosen=None
+    preferred={"npc","human","character","npcset","characterprefab","humanprefab"}
     for anc in reversed(x["ancestor_chain"]):
         attrs=anc["attrs"]
-        if attrs.get("identifier") or attrs.get("Identifier"):
-            chosen=(anc["tag"],attrs.get("identifier") or attrs.get("Identifier"))
+        ident=attrs.get("identifier") or attrs.get("Identifier")
+        if ident and anc["tag"].lower() in preferred:
+            chosen=(anc["tag"],ident)
             break
+    if chosen is None:
+        for anc in reversed(x["ancestor_chain"]):
+            attrs=anc["attrs"]
+            ident=attrs.get("identifier") or attrs.get("Identifier")
+            if ident and anc["tag"].lower() not in {"item","spawnitem","itemset","inventory"}:
+                chosen=(anc["tag"],ident)
+                break
     if chosen:
         key=f"{chosen[0]}::{chosen[1]}"
         contexts[key]+=1
         context_samples.setdefault(key,[])
         if len(context_samples[key])<30:
             context_samples[key].append({"item":x["identifier"],"path":x["path"],"attributes":x["attributes"]})
+
+context_summaries=[]
+for key,n in contexts.most_common():
+    sample=context_samples.get(key,[])
+    all_items=[x for x in rows if any(
+        ((anc["tag"]+"::"+str(anc["attrs"].get("identifier") or anc["attrs"].get("Identifier") or ""))==key)
+        for anc in x["ancestor_chain"]
+    )]
+    counts_by_id=collections.Counter(x["identifier"] for x in all_items)
+    weaponish_context={k:v for k,v in counts_by_id.items() if any(t in k.lower() for t in weaponish_tokens)}
+    armorish_context={k:v for k,v in counts_by_id.items() if any(t in k.lower() for t in ("armor","helmet","suit","vest"))}
+    context_summaries.append({
+        "context":key,
+        "item_rows":n,
+        "weaponish":sorted(weaponish_context.items(),key=lambda kv:(-kv[1],kv[0])),
+        "armorish":sorted(armorish_context.items(),key=lambda kv:(-kv[1],kv[0])),
+        "sample":sample,
+    })
 
 result={
     "package_root":str(a.root),
@@ -72,10 +99,7 @@ result={
     "top_items":counts.most_common(200),
     "weaponish_items":sorted(weaponish.items(),key=lambda kv:(-kv[1],kv[0])),
     "path_counts":path_counts.most_common(),
-    "identified_loadout_contexts":[
-        {"context":k,"item_rows":n,"sample":context_samples.get(k,[])}
-        for k,n in contexts.most_common()
-    ],
+    "identified_loadout_contexts":context_summaries,
 }
 a.out.parent.mkdir(parents=True,exist_ok=True)
 a.out.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
