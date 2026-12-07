@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-07T17:41:52.624656+00:00",
+  "generated_utc": "2026-12-07T17:42:41.777827+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -1769,6 +1769,1056 @@
           "hard_findings": [],
           "warnings": [],
           "pass": true
+        },
+        "HOSTILE_PIRATES": {
+          "name": "EXPERIMENTAL__HOSTILE_PIRATES",
+          "sources": [
+            "KUBEK",
+            "TACTICAL_SONAR"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3341377109",
+              "name": "S.A.F.S"
+            },
+            {
+              "id": "3790825866",
+              "name": "Enhanced Pirates and Faction Bounty - Reconstructed"
+            },
+            {
+              "id": "3786423733",
+              "name": "Better Submarine Upgrades"
+            }
+          ],
+          "source_paths": [
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml",
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_TACTICAL_SONAR_V4.xml"
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_PIRATES.xml",
+          "entry_count": 27,
+          "workshop_count": 21,
+          "local_count": 5,
+          "workshop_ids": [
+            "3073925793",
+            "3736991687",
+            "3822006749",
+            "3816533832",
+            "3755729681",
+            "3621263586",
+            "3623124595",
+            "2811300302",
+            "3783463427",
+            "2518816103",
+            "3218219821",
+            "2772926011",
+            "2389600483",
+            "2544952900",
+            "2764968387",
+            "2559634234",
+            "3848036735",
+            "2852411866",
+            "3341377109",
+            "3790825866",
+            "3786423733"
+          ],
+          "local_packages": [
+            "QYZ Kubek CN Full 3.5.4",
+            "QYZ Barotraumatic CN Delta 1.0.282",
+            "QYZ EA CN Delta 1.45",
+            "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+            "QYZ T.S.M CN Delta 1.0"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "L:QYZ Kubek CN Full 3.5.4",
+              "dependency": "W:3822006749",
+              "order": "Below",
+              "resolved_by": "id:3822006749"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "L:QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+              "dependency": "W:3218219821",
+              "order": "Below",
+              "resolved_by": "id:3218219821"
+            },
+            {
+              "owner": "L:QYZ T.S.M CN Delta 1.0",
+              "dependency": "W:2852411866",
+              "order": "Below",
+              "resolved_by": "id:2852411866"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3822006749",
+              "from": 6,
+              "to": 3
+            },
+            {
+              "package": "L:QYZ Kubek CN Full 3.5.4",
+              "from": 5,
+              "to": 4
+            },
+            {
+              "package": "W:3816533832",
+              "from": 7,
+              "to": 5
+            },
+            {
+              "package": "W:3755729681",
+              "from": 8,
+              "to": 6
+            },
+            {
+              "package": "W:3621263586",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "W:3623124595",
+              "from": 11,
+              "to": 8
+            },
+            {
+              "package": "W:2811300302",
+              "from": 12,
+              "to": 9
+            },
+            {
+              "package": "W:3783463427",
+              "from": 13,
+              "to": 10
+            },
+            {
+              "package": "W:2518816103",
+              "from": 14,
+              "to": 11
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 12
+            },
+            {
+              "package": "W:3218219821",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "W:2772926011",
+              "from": 16,
+              "to": 14
+            },
+            {
+              "package": "W:2389600483",
+              "from": 17,
+              "to": 15
+            },
+            {
+              "package": "W:2544952900",
+              "from": 18,
+              "to": 16
+            },
+            {
+              "package": "W:2764968387",
+              "from": 19,
+              "to": 17
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.45",
+              "from": 3,
+              "to": 18
+            },
+            {
+              "package": "W:2559634234",
+              "from": 21,
+              "to": 19
+            },
+            {
+              "package": "W:3848036735",
+              "from": 9,
+              "to": 20
+            },
+            {
+              "package": "W:2852411866",
+              "from": 20,
+              "to": 21
+            }
+          ],
+          "hard_findings": [],
+          "warnings": [],
+          "pass": true,
+          "known_blockers": [
+            {
+              "kind": "AI_PATCH_ORDER_GATE",
+              "detail": "Enhanced Pirates shares hostile-human AI domain with Kubek; exact behavior remains gated"
+            },
+            {
+              "kind": "WORKSHOP_REQUIREMENT_CYCLE",
+              "detail": "Steam pages mutually declare Enhanced Pirates / Better Submarine Upgrades requirements despite package manifests omitting the edge"
+            }
+          ]
+        },
+        "ADAPTIVE_EUROPA": {
+          "name": "EXPERIMENTAL__ADAPTIVE_EUROPA",
+          "sources": [
+            "KUBEK",
+            "TACTICAL_SONAR"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3341377109",
+              "name": "S.A.F.S"
+            },
+            {
+              "id": "3810623890",
+              "name": "Adaptive Europa"
+            }
+          ],
+          "source_paths": [
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml",
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_TACTICAL_SONAR_V4.xml"
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__ADAPTIVE_EUROPA.xml",
+          "entry_count": 26,
+          "workshop_count": 20,
+          "local_count": 5,
+          "workshop_ids": [
+            "3073925793",
+            "3736991687",
+            "3822006749",
+            "3816533832",
+            "3755729681",
+            "3621263586",
+            "3623124595",
+            "2811300302",
+            "3783463427",
+            "2518816103",
+            "3218219821",
+            "2772926011",
+            "2389600483",
+            "2544952900",
+            "2764968387",
+            "2559634234",
+            "3848036735",
+            "2852411866",
+            "3341377109",
+            "3810623890"
+          ],
+          "local_packages": [
+            "QYZ Kubek CN Full 3.5.4",
+            "QYZ Barotraumatic CN Delta 1.0.282",
+            "QYZ EA CN Delta 1.45",
+            "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+            "QYZ T.S.M CN Delta 1.0"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "L:QYZ Kubek CN Full 3.5.4",
+              "dependency": "W:3822006749",
+              "order": "Below",
+              "resolved_by": "id:3822006749"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "L:QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+              "dependency": "W:3218219821",
+              "order": "Below",
+              "resolved_by": "id:3218219821"
+            },
+            {
+              "owner": "L:QYZ T.S.M CN Delta 1.0",
+              "dependency": "W:2852411866",
+              "order": "Below",
+              "resolved_by": "id:2852411866"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3822006749",
+              "from": 6,
+              "to": 3
+            },
+            {
+              "package": "L:QYZ Kubek CN Full 3.5.4",
+              "from": 5,
+              "to": 4
+            },
+            {
+              "package": "W:3816533832",
+              "from": 7,
+              "to": 5
+            },
+            {
+              "package": "W:3755729681",
+              "from": 8,
+              "to": 6
+            },
+            {
+              "package": "W:3621263586",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "W:3623124595",
+              "from": 11,
+              "to": 8
+            },
+            {
+              "package": "W:2811300302",
+              "from": 12,
+              "to": 9
+            },
+            {
+              "package": "W:3783463427",
+              "from": 13,
+              "to": 10
+            },
+            {
+              "package": "W:2518816103",
+              "from": 14,
+              "to": 11
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 12
+            },
+            {
+              "package": "W:3218219821",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "W:2772926011",
+              "from": 16,
+              "to": 14
+            },
+            {
+              "package": "W:2389600483",
+              "from": 17,
+              "to": 15
+            },
+            {
+              "package": "W:2544952900",
+              "from": 18,
+              "to": 16
+            },
+            {
+              "package": "W:2764968387",
+              "from": 19,
+              "to": 17
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.45",
+              "from": 3,
+              "to": 18
+            },
+            {
+              "package": "W:2559634234",
+              "from": 21,
+              "to": 19
+            },
+            {
+              "package": "W:3848036735",
+              "from": 9,
+              "to": 20
+            },
+            {
+              "package": "W:2852411866",
+              "from": 20,
+              "to": 21
+            }
+          ],
+          "hard_findings": [],
+          "warnings": [],
+          "pass": true,
+          "known_blockers": [
+            {
+              "kind": "PERFORMANCE_AND_PERSISTENCE_GATE",
+              "detail": "38 Lua scripts with repeated think/round hooks; needs mixed-combat CPU and campaign persistence proof"
+            }
+          ]
+        },
+        "NEW_WRECKS": {
+          "name": "EXPERIMENTAL__NEW_WRECKS",
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "2184257427",
+              "name": "New Wrecks For Barotrauma (With sellable wrecks)"
+            }
+          ],
+          "source_paths": [
+            "projects/latest_unrestricted_cn_2026-12-07/decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V4.xml"
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__NEW_WRECKS.xml",
+          "entry_count": 21,
+          "workshop_count": 16,
+          "local_count": 4,
+          "workshop_ids": [
+            "3073925793",
+            "3736991687",
+            "3621263586",
+            "3623124595",
+            "2811300302",
+            "3783463427",
+            "2518816103",
+            "3218219821",
+            "2772926011",
+            "2389600483",
+            "2544952900",
+            "2764968387",
+            "2559634234",
+            "3848036735",
+            "2852411866",
+            "2184257427"
+          ],
+          "local_packages": [
+            "QYZ Barotraumatic CN Delta 1.0.282",
+            "QYZ EA CN Delta 1.45",
+            "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+            "QYZ T.S.M CN Delta 1.0"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "L:QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+              "dependency": "W:3218219821",
+              "order": "Below",
+              "resolved_by": "id:3218219821"
+            },
+            {
+              "owner": "L:QYZ T.S.M CN Delta 1.0",
+              "dependency": "W:2852411866",
+              "order": "Below",
+              "resolved_by": "id:2852411866"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3621263586",
+              "from": 6,
+              "to": 3
+            },
+            {
+              "package": "W:3623124595",
+              "from": 7,
+              "to": 4
+            },
+            {
+              "package": "W:2811300302",
+              "from": 8,
+              "to": 5
+            },
+            {
+              "package": "W:3783463427",
+              "from": 9,
+              "to": 6
+            },
+            {
+              "package": "W:2518816103",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 8
+            },
+            {
+              "package": "W:3218219821",
+              "from": 11,
+              "to": 9
+            },
+            {
+              "package": "W:2772926011",
+              "from": 12,
+              "to": 10
+            },
+            {
+              "package": "W:2389600483",
+              "from": 13,
+              "to": 11
+            },
+            {
+              "package": "W:2544952900",
+              "from": 14,
+              "to": 12
+            },
+            {
+              "package": "W:2764968387",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.45",
+              "from": 3,
+              "to": 14
+            },
+            {
+              "package": "W:2559634234",
+              "from": 17,
+              "to": 15
+            },
+            {
+              "package": "W:3848036735",
+              "from": 5,
+              "to": 16
+            },
+            {
+              "package": "W:2852411866",
+              "from": 16,
+              "to": 17
+            }
+          ],
+          "hard_findings": [],
+          "warnings": [],
+          "pass": true,
+          "known_blockers": [
+            {
+              "kind": "SUB_CONTENT_REVIEW",
+              "detail": "world route marks MAIN_CANDIDATE; prove current wreck package/runtime and visible-text quality"
+            }
+          ]
+        },
+        "MODSETTINGS_CN": {
+          "name": "EXPERIMENTAL__MODSETTINGS_CN",
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3852323337",
+              "name": "QYZ Mod Settings 简体中文补充包"
+            }
+          ],
+          "source_paths": [
+            "projects/latest_unrestricted_cn_2026-12-07/decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V4.xml"
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__MODSETTINGS_CN.xml",
+          "entry_count": 21,
+          "workshop_count": 16,
+          "local_count": 4,
+          "workshop_ids": [
+            "3073925793",
+            "3736991687",
+            "3621263586",
+            "3623124595",
+            "2811300302",
+            "3783463427",
+            "2518816103",
+            "3218219821",
+            "2772926011",
+            "2389600483",
+            "2544952900",
+            "2764968387",
+            "2559634234",
+            "3848036735",
+            "2852411866",
+            "3852323337"
+          ],
+          "local_packages": [
+            "QYZ Barotraumatic CN Delta 1.0.282",
+            "QYZ EA CN Delta 1.45",
+            "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+            "QYZ T.S.M CN Delta 1.0"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "L:QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+              "dependency": "W:3218219821",
+              "order": "Below",
+              "resolved_by": "id:3218219821"
+            },
+            {
+              "owner": "L:QYZ T.S.M CN Delta 1.0",
+              "dependency": "W:2852411866",
+              "order": "Below",
+              "resolved_by": "id:2852411866"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3621263586",
+              "from": 6,
+              "to": 3
+            },
+            {
+              "package": "W:3623124595",
+              "from": 7,
+              "to": 4
+            },
+            {
+              "package": "W:2811300302",
+              "from": 8,
+              "to": 5
+            },
+            {
+              "package": "W:3783463427",
+              "from": 9,
+              "to": 6
+            },
+            {
+              "package": "W:2518816103",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 8
+            },
+            {
+              "package": "W:3218219821",
+              "from": 11,
+              "to": 9
+            },
+            {
+              "package": "W:2772926011",
+              "from": 12,
+              "to": 10
+            },
+            {
+              "package": "W:2389600483",
+              "from": 13,
+              "to": 11
+            },
+            {
+              "package": "W:2544952900",
+              "from": 14,
+              "to": 12
+            },
+            {
+              "package": "W:2764968387",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.45",
+              "from": 3,
+              "to": 14
+            },
+            {
+              "package": "W:2559634234",
+              "from": 17,
+              "to": 15
+            },
+            {
+              "package": "W:3848036735",
+              "from": 5,
+              "to": 16
+            },
+            {
+              "package": "W:2852411866",
+              "from": 16,
+              "to": 17
+            }
+          ],
+          "hard_findings": [],
+          "warnings": [],
+          "pass": true,
+          "known_blockers": [
+            {
+              "kind": "NEW_SUPPORT_RUNTIME_GATE",
+              "detail": "published support depends on LuaCs + Shadow Culling; pass content and round-start before MAIN support"
+            }
+          ]
+        },
+        "DDA_BLOCKED": {
+          "name": "EXPERIMENTAL__DDA_BLOCKED",
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3159849099",
+              "name": "Deep-Diving-Armory"
+            },
+            {
+              "id": "3606054332",
+              "name": "Vanilla_Components_Expanded"
+            },
+            {
+              "id": "3827696145",
+              "name": "GunsmithFramework"
+            }
+          ],
+          "source_paths": [
+            "projects/latest_unrestricted_cn_2026-12-07/decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V4.xml"
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__DDA_BLOCKED.xml",
+          "entry_count": 23,
+          "workshop_count": 18,
+          "local_count": 4,
+          "workshop_ids": [
+            "3073925793",
+            "3736991687",
+            "3621263586",
+            "3623124595",
+            "2811300302",
+            "3783463427",
+            "2518816103",
+            "3218219821",
+            "2772926011",
+            "2389600483",
+            "2544952900",
+            "2764968387",
+            "2559634234",
+            "3848036735",
+            "2852411866",
+            "3159849099",
+            "3606054332",
+            "3827696145"
+          ],
+          "local_packages": [
+            "QYZ Barotraumatic CN Delta 1.0.282",
+            "QYZ EA CN Delta 1.45",
+            "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+            "QYZ T.S.M CN Delta 1.0"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.45",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:3159849099",
+              "dependency": "W:3606054332",
+              "order": "Above",
+              "resolved_by": "id:3606054332"
+            },
+            {
+              "owner": "W:3159849099",
+              "dependency": "W:3827696145",
+              "order": "Above",
+              "resolved_by": "id:3827696145"
+            },
+            {
+              "owner": "L:QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+              "dependency": "W:3218219821",
+              "order": "Below",
+              "resolved_by": "id:3218219821"
+            },
+            {
+              "owner": "L:QYZ T.S.M CN Delta 1.0",
+              "dependency": "W:2852411866",
+              "order": "Below",
+              "resolved_by": "id:2852411866"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3621263586",
+              "from": 6,
+              "to": 3
+            },
+            {
+              "package": "W:3623124595",
+              "from": 7,
+              "to": 4
+            },
+            {
+              "package": "W:2811300302",
+              "from": 8,
+              "to": 5
+            },
+            {
+              "package": "W:3783463427",
+              "from": 9,
+              "to": 6
+            },
+            {
+              "package": "W:2518816103",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 8
+            },
+            {
+              "package": "W:3218219821",
+              "from": 11,
+              "to": 9
+            },
+            {
+              "package": "W:2772926011",
+              "from": 12,
+              "to": 10
+            },
+            {
+              "package": "W:2389600483",
+              "from": 13,
+              "to": 11
+            },
+            {
+              "package": "W:2544952900",
+              "from": 14,
+              "to": 12
+            },
+            {
+              "package": "W:2764968387",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.45",
+              "from": 3,
+              "to": 14
+            },
+            {
+              "package": "W:2559634234",
+              "from": 17,
+              "to": 15
+            },
+            {
+              "package": "W:3848036735",
+              "from": 5,
+              "to": 16
+            },
+            {
+              "package": "W:2852411866",
+              "from": 16,
+              "to": 17
+            }
+          ],
+          "hard_findings": [],
+          "warnings": [],
+          "pass": true,
+          "known_blockers": [
+            {
+              "kind": "KNOWN_RUNTIME_BLOCKER",
+              "detail": "current VCE fails 1.15.34.1 server binary/API compatibility in military-route controlled tests"
+            }
+          ]
         }
       },
       "pass": true
@@ -1847,43 +2897,185 @@
           "static_pass": true,
           "sources": [
             "REAL_SONAR"
-          ]
+          ],
+          "workshop_additions": [],
+          "known_blockers": [],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__REAL_SONAR.xml"
         },
         "NTCS": {
           "static_pass": true,
           "sources": [
             "NTCS_ISOLATED"
-          ]
+          ],
+          "workshop_additions": [],
+          "known_blockers": [],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__NTCS.xml"
         },
         "EK_REMASTERED": {
           "static_pass": true,
           "sources": [
             "EK_REMASTERED"
-          ]
+          ],
+          "workshop_additions": [],
+          "known_blockers": [],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__EK_REMASTERED.xml"
         },
         "VWO": {
           "static_pass": true,
           "sources": [
             "VWO_ISOLATED"
-          ]
+          ],
+          "workshop_additions": [],
+          "known_blockers": [],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__VWO.xml"
         },
         "BAROVERHAUL": {
           "static_pass": true,
           "sources": [
             "BAROVERHAUL_ISOLATED"
-          ]
+          ],
+          "workshop_additions": [],
+          "known_blockers": [],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__BAROVERHAUL.xml"
         },
         "COL": {
           "static_pass": true,
           "sources": [
             "COL_ISOLATED"
-          ]
+          ],
+          "workshop_additions": [],
+          "known_blockers": [],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__COL.xml"
         },
         "BAROTRAUMA_3D": {
           "static_pass": true,
           "sources": [
             "BAROTRAUMA_3D"
-          ]
+          ],
+          "workshop_additions": [],
+          "known_blockers": [],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__BAROTRAUMA_3D.xml"
+        },
+        "HOSTILE_PIRATES": {
+          "static_pass": true,
+          "sources": [
+            "KUBEK",
+            "TACTICAL_SONAR"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3341377109",
+              "name": "S.A.F.S"
+            },
+            {
+              "id": "3790825866",
+              "name": "Enhanced Pirates and Faction Bounty - Reconstructed"
+            },
+            {
+              "id": "3786423733",
+              "name": "Better Submarine Upgrades"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "AI_PATCH_ORDER_GATE",
+              "detail": "Enhanced Pirates shares hostile-human AI domain with Kubek; exact behavior remains gated"
+            },
+            {
+              "kind": "WORKSHOP_REQUIREMENT_CYCLE",
+              "detail": "Steam pages mutually declare Enhanced Pirates / Better Submarine Upgrades requirements despite package manifests omitting the edge"
+            }
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_PIRATES.xml"
+        },
+        "ADAPTIVE_EUROPA": {
+          "static_pass": true,
+          "sources": [
+            "KUBEK",
+            "TACTICAL_SONAR"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3341377109",
+              "name": "S.A.F.S"
+            },
+            {
+              "id": "3810623890",
+              "name": "Adaptive Europa"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "PERFORMANCE_AND_PERSISTENCE_GATE",
+              "detail": "38 Lua scripts with repeated think/round hooks; needs mixed-combat CPU and campaign persistence proof"
+            }
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__ADAPTIVE_EUROPA.xml"
+        },
+        "NEW_WRECKS": {
+          "static_pass": true,
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "2184257427",
+              "name": "New Wrecks For Barotrauma (With sellable wrecks)"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "SUB_CONTENT_REVIEW",
+              "detail": "world route marks MAIN_CANDIDATE; prove current wreck package/runtime and visible-text quality"
+            }
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__NEW_WRECKS.xml"
+        },
+        "MODSETTINGS_CN": {
+          "static_pass": true,
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3852323337",
+              "name": "QYZ Mod Settings 简体中文补充包"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "NEW_SUPPORT_RUNTIME_GATE",
+              "detail": "published support depends on LuaCs + Shadow Culling; pass content and round-start before MAIN support"
+            }
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__MODSETTINGS_CN.xml"
+        },
+        "DDA_BLOCKED": {
+          "static_pass": true,
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3159849099",
+              "name": "Deep-Diving-Armory"
+            },
+            {
+              "id": "3606054332",
+              "name": "Vanilla_Components_Expanded"
+            },
+            {
+              "id": "3827696145",
+              "name": "GunsmithFramework"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "KNOWN_RUNTIME_BLOCKER",
+              "detail": "current VCE fails 1.15.34.1 server binary/API compatibility in military-route controlled tests"
+            }
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__DDA_BLOCKED.xml"
         }
       }
     }
@@ -6324,9 +7516,9 @@
       "branch": "integration/cloud-continuation-2026-12-08",
       "ref": "origin/integration/cloud-continuation-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 47,
+      "ahead_of_base": 48,
       "behind_base": 0,
-      "changed_files": 139,
+      "changed_files": 140,
       "status_mentions": {},
       "candidate_workshop_ids": [],
       "observed_workshop_ids": [
@@ -11207,38 +12399,27 @@
       "branch": "localization/closure-2026-12-08",
       "ref": "origin/localization/closure-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 18,
+      "ahead_of_base": 19,
       "behind_base": 0,
-      "changed_files": 41,
+      "changed_files": 42,
       "status_mentions": {},
       "candidate_workshop_ids": [],
       "observed_workshop_ids": [
         "2020332046",
         "2184257427",
         "2352476042",
-        "2389600483",
-        "2428833422",
         "2510534927",
         "2518816103",
-        "2526236489",
-        "2532991202",
         "2542258497",
-        "2544952900",
         "2559634234",
         "2750789266",
         "2764968387",
         "2772926011",
         "2796815695",
-        "2810462005",
-        "2811300302",
         "2821633054",
         "2852411866",
         "2888671244",
-        "2907491279",
         "2911529819",
-        "2941124988",
-        "2954637344",
-        "2954718814",
         "2976013863",
         "2995424153",
         "3000949045",
@@ -11246,71 +12427,50 @@
         "3006663408",
         "3008781099",
         "3012187347",
-        "3014307661",
         "3022590499",
         "3028141718",
-        "3031160176",
         "3055500324",
         "3073925793",
-        "3102890068",
         "3113876886",
-        "3147664299",
         "3159849099",
         "3162647473",
         "3169653196",
-        "3211134748",
         "3218219821",
-        "3227816257",
         "3231293294",
         "3245057161",
         "3245829510",
         "3247598120",
-        "3260877479",
         "3272104490",
         "3279470465",
         "3330701878",
         "3341377109",
         "3385888221",
         "3404628764",
-        "3413495302",
         "3428506670",
         "3439052125",
         "3441055254",
         "3449453992",
         "3449626520",
-        "3454053631",
         "3463800949",
         "3466332623",
-        "3480198793",
         "3492526661",
         "3511345861",
         "3516482057",
         "3546732070",
         "3561979908",
-        "3574799606",
-        "3578631758",
         "3606054332",
-        "3617551399",
-        "3618710101",
         "3621263586",
-        "3623124595",
-        "3629459376",
         "3637873201",
         "3638836658",
-        "3647060108",
         "3659141035",
         "3659708320",
         "3676125725",
         "3696204435",
         "3702794488",
         "3732248096",
-        "3736256518",
         "3736991687",
         "3744761298",
-        "3745737955",
         "3755729681",
-        "3756485107",
-        "3767128024",
         "3775883833",
         "3776732396",
         "3780470642",
@@ -11318,37 +12478,15 @@
         "3786423733",
         "3790825866",
         "3797834409",
-        "3804378948",
-        "3809954794",
         "3810623890",
         "3810738450",
-        "3816467889",
-        "3816468450",
-        "3816468932",
-        "3816469440",
-        "3816469939",
-        "3816471654",
-        "3816472416",
         "3816533832",
-        "3819343610",
-        "3820738363",
-        "3821023763",
         "3821498755",
         "3822006749",
         "3827696145",
-        "3828455887",
-        "3830044341",
-        "3834866983",
-        "3835893756",
-        "3839021763",
         "3839366454",
-        "3841415005",
         "3844806077",
         "3845510546",
-        "3845935453",
-        "3846673823",
-        "3846835191",
-        "3847166934",
         "3847199015",
         "3847333999",
         "3847821021",
@@ -11356,10 +12494,7 @@
         "3848126967",
         "3849615256",
         "3849616650",
-        "3849987876",
-        "3850064789",
         "3850130219",
-        "3850406123",
         "3850639038",
         "3852323337"
       ],

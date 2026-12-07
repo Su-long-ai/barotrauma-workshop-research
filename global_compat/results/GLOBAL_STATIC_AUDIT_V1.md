@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-07T17:41:52.624656+00:00
+Generated: 2026-12-07T17:42:41.777827+00:00
 
 Overall static gate: **PASS**
 
@@ -10,7 +10,7 @@ Overall static gate: **PASS**
 - **FULL**: PASS; 22 Workshop + 6 local packages; sources=BETTER_HEALTH_UI,KUBEK,TACTICAL_SONAR
 - **COMBAT**: PASS; 19 Workshop + 5 local packages; sources=KUBEK,TACTICAL_SONAR
 - **FLEET**: PASS; 20 Workshop + 4 local packages; sources=NEUTRAL
-- **EXPERIMENTAL**: REAL_SONAR=PASS, NTCS=PASS, EK_REMASTERED=PASS, VWO=PASS, BAROVERHAUL=PASS, COL=PASS, BAROTRAUMA_3D=PASS
+- **EXPERIMENTAL**: REAL_SONAR=PASS, NTCS=PASS, EK_REMASTERED=PASS, VWO=PASS, BAROVERHAUL=PASS, COL=PASS, BAROTRAUMA_3D=PASS, HOSTILE_PIRATES=PASS, ADAPTIVE_EUROPA=PASS, NEW_WRECKS=PASS, MODSETTINGS_CN=PASS, DDA_BLOCKED=PASS
 
 ## Promotion state
 
@@ -26,9 +26,9 @@ Overall static gate: **PASS**
 - agent/world-exploration-ecosystem-20261208: ahead=93, changed_files=109, candidate_ids=71, statuses={"EXPERIMENTAL": 40, "HOLD": 49, "MAIN": 43, "OPTIONAL": 42}
 - fleet/super-submarines-2026-12-08: ahead=30, changed_files=63, candidate_ids=234, statuses={"HOLD": 899, "MAIN": 97, "OPTIONAL": 195}
 - hostile-ecology-2026-12-08: ahead=51, changed_files=40, candidate_ids=27, statuses={"HOLD": 11, "MAIN": 7, "OPTIONAL": 15}
-- integration/cloud-continuation-2026-12-08: ahead=47, changed_files=139, candidate_ids=0, statuses={}
+- integration/cloud-continuation-2026-12-08: ahead=48, changed_files=140, candidate_ids=0, statuses={}
 - integration/performance-selective-2026-12-08: ahead=20, changed_files=90, candidate_ids=0, statuses={}
-- localization/closure-2026-12-08: ahead=18, changed_files=41, candidate_ids=0, statuses={}
+- localization/closure-2026-12-08: ahead=19, changed_files=42, candidate_ids=0, statuses={}
 - performance/freeze-diagnostics-2026-12-08: ahead=160, changed_files=118, candidate_ids=14, statuses={"MAIN": 10, "HOLD": 12, "EXPERIMENTAL": 6, "OPTIONAL": 4}
 
 ## Open adversarial gates
