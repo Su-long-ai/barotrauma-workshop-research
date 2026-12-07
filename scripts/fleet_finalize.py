@@ -39,6 +39,23 @@ def role(r, override=None):
     if ATTACK.search(name) or tur>=8:return "ATTACK"
     if n(r,"FabricatorCount")+n(r,"DeconstructorCount")+n(r,"MedicalFacilityCount")>=3:return "SUPPORT"
     return "GENERAL"
+def role_reason(r, override=None):
+    if override and override.get("ForceRole"):
+        return "external_role_override"
+    name=" ".join((r.get("PackageName",""),r.get("SubName",""),r.get("SubClass","")))
+    linked,_=linked_entity_breakdown(r)
+    tur=int(n(r,"TurretCount"))
+    if CARRIER.search(name): return "explicit_carrier_or_mothership_name"
+    if linked>=3: return f"linked_craft_count={linked}"
+    if BATTLE.search(name): return "explicit_battleship_or_dreadnought_name"
+    if tur>=20: return f"heavy_turret_count={tur}"
+    if SUPPORT.search(name): return "explicit_support_research_logistics_name"
+    if ATTACK.search(name): return "explicit_attack_cruiser_destroyer_name"
+    if tur>=8: return f"attack_turret_count={tur}"
+    facilities=int(n(r,"FabricatorCount")+n(r,"DeconstructorCount")+n(r,"MedicalFacilityCount"))
+    if facilities>=3: return f"support_facilities={facilities}"
+    return "balanced_or_unclassified_general"
+
 def current(r):return r.get("VersionCompat") in {"EXACT","CURRENT_LINE"}
 def default_ok(r):return current(r) and r.get("FleetEnvironment") in {"GENERIC","NEUTRAL_EA"}
 def performance_load(r):
@@ -99,6 +116,7 @@ def main():
         r["LinkedCraftCountV2"]=linked_craft
         r["LinkedPayloadCountV2"]=linked_payload
         r["FleetRoleV2"]=role(r,ov)
+        r["FleetRoleReason"]=role_reason(r,ov)
         r["RoleScoreV2"]=round(role_score(r,r["FleetRoleV2"]),2)
         load=performance_load(r)
         r["PerformanceLoadProxy"]=round(load,2)
@@ -122,15 +140,28 @@ def main():
         )
         if ov.get("ForceBucket"):
             r["FinalBucket"]=ov["ForceBucket"]
+            r["FinalBucketReason"]="external_runtime_or_compatibility_override"
         elif micro_or_assembly:
             r["FinalBucket"]="HOLD_NON_FLEET_MICRO_OR_ASSEMBLY"
-        elif r.get("VersionCompat")=="OLDER_LINE":r["FinalBucket"]="HOLD_VERSION"
-        elif r.get("FleetEnvironment")=="MILITARY_CONFLICT":r["FinalBucket"]="HOLD_MILITARY_CONFLICT"
-        elif r.get("FleetEnvironment")=="EK_REMASTERED":r["FinalBucket"]="HOLD_EK_RUNTIME" if current(r) else "HOLD_EK_VERSION"
+            r["FinalBucketReason"]="tiny_or_assembly_like_sub_payload"
+        elif r.get("VersionCompat")=="OLDER_LINE":
+            r["FinalBucket"]="HOLD_VERSION"
+            r["FinalBucketReason"]="saved_gameversion_outside_current_1.15_line"
+        elif r.get("FleetEnvironment")=="MILITARY_CONFLICT":
+            r["FinalBucket"]="HOLD_MILITARY_CONFLICT"
+            r["FinalBucketReason"]="EK_and_Enhanced_Armaments_route_conflict"
+        elif r.get("FleetEnvironment")=="EK_REMASTERED":
+            r["FinalBucket"]="HOLD_EK_RUNTIME" if current(r) else "HOLD_EK_VERSION"
+            r["FinalBucketReason"]="isolated_EK_fleet_route_requires_separate_runtime_gate"
         elif default_ok(r) and r.get("LocalizationGate")=="HOLD_VISIBLE_ENGLISH_REVIEW":
             r["FinalBucket"]="HOLD_LOCALIZATION_REVIEW"
-        elif default_ok(r):r["FinalBucket"]="OPTIONAL"
-        else:r["FinalBucket"]="HOLD_REVIEW"
+            r["FinalBucketReason"]="explicit_player_visible_English_requires_CN_patch_or_review"
+        elif default_ok(r):
+            r["FinalBucket"]="OPTIONAL"
+            r["FinalBucketReason"]="current_static_candidate_pending_role_selection_or_runtime_gate"
+        else:
+            r["FinalBucket"]="HOLD_REVIEW"
+            r["FinalBucketReason"]="unresolved_static_compatibility_or_version_evidence"
 
     groups=defaultdict(list)
     for r in rs:
@@ -149,12 +180,15 @@ def main():
             wid=r.get("WorkshopId","")
             if wid in chosen_workshops:
                 continue
-            r["FinalBucket"]="MAIN";main.append(r);chosen_workshops.add(wid)
+            r["FinalBucket"]="MAIN"
+            r["FinalBucketReason"]="top_distinct_workshop_for_role_by_performance_adjusted_selection_score"
+            main.append(r);chosen_workshops.add(wid)
             if len(chosen_workshops)>=take:
                 break
     for r in rs:
         if r.get("WorkshopId")=="2852411866" and "关外" in r.get("SubName",""):
             r["FinalBucket"]="MAIN_BASELINE"
+            r["FinalBucketReason"]="authoritative_TSM_Guanwai_comparison_baseline"
             if r not in main:main.append(r)
 
     rs.sort(key=lambda x:(x["FinalBucket"].startswith("HOLD"),x["FleetRoleV2"],-n(x,"RoleScoreV2")))
