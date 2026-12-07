@@ -1,0 +1,69 @@
+name: QOL Medical Icons live text capture
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['agent/qol-*']
+    paths: ['.github/workflows/qol_medical_icons_text_capture.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install SteamCMD
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/medicons
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+      - name: Download current Medical Icons
+        shell: bash
+        run: |
+          set -euo pipefail
+          ok=0
+          for n in 1 2 3; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/medicons +login anonymous +workshop_download_item 602960 3748775860 validate +quit >/tmp/medicons/steam.log 2>&1 || true
+            root=/tmp/medicons/steamapps/workshop/content/602960/3748775860
+            if test -f "$root/filelist.xml" && test -f "$root/assets/texts/medical_icons_en.xml"; then ok=1; break; fi
+            sleep $((n*2))
+          done
+          test "$ok" = 1
+      - name: Validate and capture exact live keys
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET, json, shutil
+          root=Path('/tmp/medicons/steamapps/workshop/content/602960/3748775860')
+          mf=ET.parse(root/'filelist.xml').getroot()
+          tx=root/'assets/texts/medical_icons_en.xml'
+          tr=ET.parse(tx).getroot()
+          keys=[e.tag for e in list(tr)]
+          dup=sorted({k for k in keys if keys.count(k)>1})
+          assert not dup, dup
+          assert mf.attrib.get('modversion') == '2.1.1', mf.attrib
+          assert mf.attrib.get('gameversion') == '1.15.34.1', mf.attrib
+          out=Path('/tmp/medicons/capture');out.mkdir(parents=True,exist_ok=True)
+          shutil.copy2(root/'filelist.xml',out/'filelist.xml')
+          shutil.copy2(tx,out/'medical_icons_en.xml')
+          (out/'key_manifest.json').write_text(json.dumps({
+            'modversion':mf.attrib.get('modversion'),
+            'gameversion':mf.attrib.get('gameversion'),
+            'key_count':len(keys),
+            'keys':keys
+          },ensure_ascii=False,indent=2),encoding='utf-8')
+          print((out/'key_manifest.json').read_text(encoding='utf-8'))
+          print(tx.read_text(encoding='utf-8'))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: medical-icons-live-2.1.1-text
+          path: /tmp/medicons/capture
+          if-no-files-found: error
