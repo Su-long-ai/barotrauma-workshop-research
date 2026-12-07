@@ -76,38 +76,27 @@ jobs:
           python scripts/patch_xcom_11534.py "$base\3428506670" "$env:RUNNER_TEMP\xcom-patched" --report "projects\hostile_ecology_2026-12-08\XCOM_PATCH_AUDIT.json"
           Copy-Item "$base\3606054332" "$env:RUNNER_TEMP\vce-patched" -Recurse -Force
 
-      - name: Retarget VCE Immutable 9 reference to current server Immutable 8
+      - name: Supply VCE's declared Immutable 9 runtime dependency
         shell: pwsh
         run: |
-          $proj=Join-Path $env:RUNNER_TEMP "cecil"
-          dotnet new console -n CecilPatch -o $proj --framework net8.0
-          dotnet add $proj package Mono.Cecil --version 0.11.6
+          $pkg="$env:RUNNER_TEMP\immutable9.nupkg"
+          $dir="$env:RUNNER_TEMP\immutable9"
+          Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/system.collections.immutable/9.0.0/system.collections.immutable.9.0.0.nupkg" -OutFile $pkg
+          Expand-Archive $pkg -DestinationPath $dir -Force
+          $dll=Join-Path $dir "lib\net8.0\System.Collections.Immutable.dll"
+          if(-not(Test-Path $dll)){throw "NuGet System.Collections.Immutable 9.0.0 net8.0 DLL missing"}
+          Copy-Item $dll "$env:RUNNER_TEMP\vce-patched\bin\Windows\Server\System.Collections.Immutable.dll" -Force
+          Copy-Item $dll "$env:RUNNER_TEMP\vce-patched\bin\Windows\Client\System.Collections.Immutable.dll" -Force
+          python -m pip install --quiet dnfile
           @'
-          using Mono.Cecil;
-          var path = args[0];
-          var asm = AssemblyDefinition.ReadAssembly(path, new ReaderParameters { ReadWrite = true });
-          int n = 0;
-          foreach (var r in asm.MainModule.AssemblyReferences)
-          {
-              if (r.Name == "System.Collections.Immutable" && r.Version == new Version(9,0,0,0))
-              {
-                  r.Version = new Version(8,0,0,0);
-                  n++;
-              }
-          }
-          if (n != 1) throw new Exception($"expected one Immutable 9 reference, got {n}");
-          asm.Write();
-          Console.WriteLine($"retargeted {n}: {path}");
-          '@ | Set-Content -Encoding UTF8 "$proj\Program.cs"
-          dotnet run --project $proj -- "$env:RUNNER_TEMP\vce-patched\bin\Windows\Server\VanillaComponentsExpandedServer.dll"
-          # deps metadata is advisory for this plugin layout, but keep its declared runtime coherent when present.
-          $deps="$env:RUNNER_TEMP\vce-patched\bin\Windows\Server\VanillaComponentsExpandedServer.deps.json"
-          if(Test-Path $deps){
-            $s=Get-Content $deps -Raw
-            $s=$s.Replace('"System.Collections.Immutable/9.0.0"','"System.Collections.Immutable/8.0.0"')
-            $s=$s.Replace('"System.Collections.Immutable": "9.0.0"','"System.Collections.Immutable": "8.0.0"')
-            Set-Content -Encoding utf8 $deps $s
-          }
+          import dnfile,os,pathlib,json
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"vce-patched/bin/Windows/Server/System.Collections.Immutable.dll"
+          pe=dnfile.dnPE(str(p));a=pe.net.mdtables.Assembly.rows[0]
+          v=f"{a.MajorVersion}.{a.MinorVersion}.{a.BuildNumber}.{a.RevisionNumber}"
+          print(json.dumps({"path":str(p),"assembly_version":v},indent=2))
+          if v!="9.0.0.0": raise SystemExit("unexpected Immutable assembly version "+v)
+          '@ | Set-Content -Encoding UTF8 verify_immutable.py
+          python verify_immutable.py
 
       - name: Materialize patched isolated profile
         shell: pwsh
