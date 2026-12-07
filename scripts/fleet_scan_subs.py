@@ -106,6 +106,10 @@ def parse_filelist(moddir: Path):
         "modversion": "",
         "gameversion": "",
         "steamworkshopid": moddir.name,
+        "declared_workshopid": "",
+        "source_moddir": str(moddir),
+        "dependency_ids": "",
+        "dependency_names": "",
         "content_types": "",
         "declared_sub_entries": 0,
         "cn_text_files": 0,
@@ -121,12 +125,15 @@ def parse_filelist(moddir: Path):
             "package_name": a.get("name", ""),
             "modversion": a.get("modversion", ""),
             "gameversion": a.get("gameversion", ""),
-            "steamworkshopid": a.get("steamworkshopid", moddir.name),
+            "steamworkshopid": moddir.name,
+            "declared_workshopid": a.get("steamworkshopid", ""),
         })
         types = Counter()
         cn = 0
         itemdefs = 0
         subs = 0
+        dependency_ids = []
+        dependency_names = []
         for e in list(root):
             t = local(e.tag)
             types[t] += 1
@@ -136,12 +143,22 @@ def parse_filelist(moddir: Path):
                 subs += 1
             if t == "item":
                 itemdefs += 1
+            if t == "dependency":
+                ea = attrs_ci(e)
+                depid = ea.get("steamworkshopid", "") or ea.get("workshopid", "")
+                depname = ea.get("name", "") or ea.get("modname", "")
+                if depid:
+                    dependency_ids.append(depid)
+                if depname:
+                    dependency_names.append(depname)
             if t == "text" and any(x in fl for x in ("chinese", "simplified", "schinese", "zh-cn", "zh_hans", "zh-hans")):
                 cn += 1
         meta["content_types"] = ";".join(f"{k}:{v}" for k, v in sorted(types.items()))
         meta["declared_sub_entries"] = subs
         meta["cn_text_files"] = cn
         meta["item_definition_entries"] = itemdefs
+        meta["dependency_ids"] = ";".join(dict.fromkeys(dependency_ids))
+        meta["dependency_names"] = ";".join(dict.fromkeys(dependency_names))
     except Exception:
         pass
     return meta
@@ -193,6 +210,11 @@ def scan_sub(path: Path, meta):
     ra = attrs_ci(root)
     sub_name = ra.get("name") or ra.get("displayname") or path.stem
     classification, class_reason = classify_sub(root, path)
+    source_moddir = Path(meta.get("source_moddir", path.parent))
+    try:
+        subfile_display = str(path.relative_to(source_moddir))
+    except Exception:
+        subfile_display = path.name
 
     items = [e for e in root.iter() if local(e.tag) == "item"]
     structures = [e for e in root.iter() if local(e.tag) == "structure"]
@@ -200,6 +222,7 @@ def scan_sub(path: Path, meta):
 
     turret_ids = []
     large_turrets = []
+    weapon_related_ids = []
     engines = []
     pumps = []
     reactors = []
@@ -218,7 +241,9 @@ def scan_sub(path: Path, meta):
         ident = ia.get("identifier", "") or ia.get("name", "")
         il = ident.lower()
         has_turret_component = any(local(x.tag) == "turret" for x in it.iter())
-        if has_turret_component or WEAPON_RE.search(il):
+        if WEAPON_RE.search(il):
+            weapon_related_ids.append(ident or "(unnamed)")
+        if has_turret_component:
             turret_ids.append(ident or "(unnamed)")
             if LARGE_WEAPON_RE.search(il):
                 large_turrets.append(ident or "(unnamed)")
@@ -288,8 +313,23 @@ def scan_sub(path: Path, meta):
         if token in lower_xml and label not in military_refs:
             military_refs.append(label)
 
+    dep_ids = {x for x in meta.get("dependency_ids", "").split(";") if x}
+    ek_ids = {"2995424153", "3000949045", "3008781099"}
+    ea_id = "2764968387"
+    has_ek = bool(dep_ids & ek_ids) or "EK" in military_refs
+    has_ea = ea_id in dep_ids or "EA" in military_refs
+    if has_ek and has_ea:
+        fleet_environment = "MILITARY_CONFLICT"
+    elif has_ek:
+        fleet_environment = "EK_REMASTERED"
+    elif has_ea:
+        fleet_environment = "NEUTRAL_EA"
+    else:
+        fleet_environment = "GENERIC"
     if modrefs:
         military_compat = "EXTERNAL_MOD_REFS_REVIEW"
+    elif dep_ids:
+        military_compat = "DECLARED_DEPENDENCIES"
     elif meta.get("item_definition_entries", 0):
         military_compat = "CUSTOM_SELF_CONTAINED_OR_MIXED"
     else:
@@ -300,8 +340,8 @@ def scan_sub(path: Path, meta):
         denom = max(1.0, math.sqrt(max(area, 1.0)) / 100.0)
         mobility_index = sum(abs(x) for x in engines) / denom
 
-    combat_score = len(turret_ids) * 12 + len(large_turrets) * 10 + min(30, len(set(turret_ids)) * 4)
-    combat_score += min(25, sum(struct_health) / 5000.0)
+    combat_score = len(turret_ids) * 30 + len(large_turrets) * 18 + min(36, len(set(turret_ids)) * 3)
+    combat_score += min(35, sum(struct_health) / 5000.0)
     automation_score = min(60, logic_count * 1.5 + docking_ports * 2)
     support_score = min(60, support_count * 1.2 + fabricators * 5 + deconstructors * 4 + medical * 4 + min(storage, 20))
     carrier_score = docking_ports * 8
@@ -312,10 +352,11 @@ def scan_sub(path: Path, meta):
 
     return {
         "WorkshopId": meta.get("steamworkshopid", path.parent.name),
+        "DeclaredWorkshopId": meta.get("declared_workshopid", ""),
         "PackageName": meta.get("package_name", ""),
         "ModVersion": meta.get("modversion", ""),
         "GameVersion": meta.get("gameversion", ""),
-        "SubFile": str(path),
+        "SubFile": subfile_display,
         "SubName": sub_name,
         "Decode": encoding,
         "Classification": classification,
@@ -336,6 +377,8 @@ def scan_sub(path: Path, meta):
         "TurretCount": len(turret_ids),
         "LargeTurretCount": len(large_turrets),
         "TurretIds": ";".join(sorted(Counter(turret_ids))),
+        "WeaponRelatedItemCount": len(weapon_related_ids),
+        "WeaponRelatedIds": ";".join(sorted(Counter(weapon_related_ids))),
         "EngineCount": len(engines),
         "EngineForceTotal": round(sum(abs(x) for x in engines), 2),
         "MobilityIndex": round(mobility_index, 3),
@@ -357,6 +400,9 @@ def scan_sub(path: Path, meta):
         "ExternalModRefs": ";".join(modrefs),
         "MilitaryRefs": ";".join(military_refs),
         "MilitaryCompat": military_compat,
+        "FleetEnvironment": fleet_environment,
+        "DependencyIds": meta.get("dependency_ids", ""),
+        "DependencyNames": meta.get("dependency_names", ""),
         "ContentTypes": meta.get("content_types", ""),
         "DeclaredSubEntries": meta.get("declared_sub_entries", 0),
         "CNTextFiles": meta.get("cn_text_files", 0),
@@ -372,6 +418,27 @@ def scan_sub(path: Path, meta):
     }
 
 
+def version_compat(game_version):
+    gv = str(game_version or "").strip()
+    if not gv:
+        return "UNKNOWN"
+    if gv == TARGET_VERSION:
+        return "EXACT"
+    g = gv.split(".")
+    t = TARGET_VERSION.split(".")
+    if len(g) >= 2 and len(t) >= 2 and g[:2] == t[:2]:
+        return "CURRENT_LINE"
+    return "OLDER_LINE"
+
+
+def localization_status(r):
+    if int(float(r.get("CNTextFiles", 0))) > 0 or int(float(r.get("CJKChars", 0))) >= 20:
+        return "CHINESE_PRESENT"
+    if int(float(r.get("AsciiLetters", 0))) < 500:
+        return "LOW_TEXT_OR_UNKNOWN"
+    return "NO_CHINESE_EVIDENCE"
+
+
 def role_for(r, package_shuttles):
     turrets = int(float(r["TurretCount"]))
     large = int(float(r["LargeTurretCount"]))
@@ -380,7 +447,7 @@ def role_for(r, package_shuttles):
     area = float(r["AreaProxy"])
     if package_shuttles > 0 and docks >= 2:
         return "CARRIER"
-    if turrets >= 6 and (large >= 2 or area >= 20_000_000):
+    if turrets >= 8 or (turrets >= 5 and (large >= 2 or area >= 20_000_000)):
         return "BATTLESHIP"
     if turrets >= 4:
         return "ATTACK"
@@ -450,6 +517,8 @@ def main():
         rr = dict(r)
         rr["PackageShuttleCount"] = package_shuttles[r["WorkshopId"]]
         rr["Role"] = role_for(rr, rr["PackageShuttleCount"])
+        rr["VersionCompat"] = version_compat(rr.get("GameVersion", ""))
+        rr["LocalizationStatus"] = localization_status(rr)
         rr["FleetScore"] = round(
             float(rr["CombatScore"]) * 1.25 +
             float(rr["ArmorScore"]) * 0.85 +
@@ -477,24 +546,34 @@ def main():
     base_score = float(baseline["FleetScore"]) if baseline else 0.0
     for r in players:
         r["VsGuanwaiScore"] = round(float(r["FleetScore"]) - base_score, 2) if baseline else ""
-        current_version = (not r["GameVersion"]) or r["GameVersion"] == TARGET_VERSION
         if r is baseline:
             r["Recommendation"] = "MAIN_BASELINE"
-        elif not current_version:
+        elif r["VersionCompat"] == "OLDER_LINE":
             r["Recommendation"] = "HOLD_VERSION"
-        elif r["MilitaryCompat"] == "EXTERNAL_MOD_REFS_REVIEW":
+        elif r["FleetEnvironment"] == "MILITARY_CONFLICT":
+            r["Recommendation"] = "HOLD_MILITARY_CONFLICT"
+        elif r["MilitaryCompat"] == "EXTERNAL_MOD_REFS_REVIEW" and r["FleetEnvironment"] == "GENERIC":
             r["Recommendation"] = "HOLD_DEPENDENCY_REVIEW"
+        elif r["FleetEnvironment"] == "EK_REMASTERED":
+            r["Recommendation"] = "OPTIONAL_EK"
         else:
             r["Recommendation"] = "OPTIONAL"
 
     by_role = defaultdict(list)
+    by_role_ek = defaultdict(list)
     for r in players:
         if r["Recommendation"] == "OPTIONAL":
             by_role[r["Role"]].append(r)
+        elif r["Recommendation"] == "OPTIONAL_EK":
+            by_role_ek[r["Role"]].append(r)
     for role, rs in by_role.items():
         rs.sort(key=lambda x: float(x["FleetScore"]), reverse=True)
         for r in rs[:2]:
             r["Recommendation"] = "MAIN"
+    for role, rs in by_role_ek.items():
+        rs.sort(key=lambda x: float(x["FleetScore"]), reverse=True)
+        for r in rs[:2]:
+            r["Recommendation"] = "MAIN_EK"
 
     players.sort(key=lambda x: float(x["FleetScore"]), reverse=True)
     pfields = list(players[0].keys()) if players else fields + ["PackageShuttleCount","Role","FleetScore","VsGuanwaiScore","Recommendation"]
@@ -562,14 +641,15 @@ def main():
     report += [
         "## Highest-scoring player candidates",
         "",
-        "| Rec | Role | Workshop | Submarine | Score | vs 关外 | Turrets | Large | Docks | Logic | Game | Military compatibility |",
-        "|---|---|---:|---|---:|---:|---:|---:|---:|---:|---|---|",
+        "| Rec | Role | Workshop | Submarine | Score | vs 关外 | Turrets | Large | Docks | Logic | Game | Version | Env | 中文 |",
+        "|---|---|---:|---|---:|---:|---:|---:|---:|---:|---|---|---|---|",
     ]
     for r in players[:30]:
         report.append(
             f"| {r['Recommendation']} | {r['Role']} | {r['WorkshopId']} | {r['SubName'].replace('|','/')} | "
             f"{r['FleetScore']} | {r['VsGuanwaiScore']} | {r['TurretCount']} | {r['LargeTurretCount']} | "
-            f"{r['DockingPortCount']} | {r['LogicItemCount']} | {r['GameVersion']} | {r['MilitaryCompat']} |"
+            f"{r['DockingPortCount']} | {r['LogicItemCount']} | {r['GameVersion']} | {r['VersionCompat']} | "
+            f"{r['FleetEnvironment']} | {r['LocalizationStatus']} |"
         )
 
     report += [
@@ -578,7 +658,8 @@ def main():
         "",
         "- MAIN is a first-pass entity-backed fleet slot, not a final gameplay acceptance.",
         "- OPTIONAL is entity-valid but currently redundant or lower-scoring within its role.",
-        "- HOLD_VERSION and HOLD_DEPENDENCY_REVIEW require explicit compatibility work before activation.",
+        "- HOLD_VERSION / HOLD_DEPENDENCY_REVIEW / HOLD_MILITARY_CONFLICT require explicit compatibility work before activation.",
+        "- GameVersion 1.15.33.x is treated as the current 1.15 line for static audit; exact 1.15.34.1 remains separately marked.",
         "- Speed is represented by engine-force and a size-normalized mobility index; no fake km/h is inferred without runtime physics.",
         "- Military compatibility is conservative: external ModDir references are held for dependency review; sub-only packages are low override risk.",
         "",
@@ -597,7 +678,7 @@ def main():
         "guanwai_name": baseline["SubName"] if baseline else None,
         "guanwai_score": baseline["FleetScore"] if baseline else None,
         "main_count": sum(str(r["Recommendation"]).startswith("MAIN") for r in players),
-        "optional_count": sum(r["Recommendation"] == "OPTIONAL" for r in players),
+        "optional_count": sum(str(r["Recommendation"]).startswith("OPTIONAL") for r in players),
         "hold_count": sum(str(r["Recommendation"]).startswith("HOLD") for r in players),
     }
     (out / "STATUS_V1.json").write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

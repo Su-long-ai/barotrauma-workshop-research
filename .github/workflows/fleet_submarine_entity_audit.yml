@@ -7,6 +7,7 @@ on:
       - fleet/super-submarines-2026-12-08
     paths:
       - scripts/fleet_build_targets.py
+      - scripts/fleet_build_successor.py
       - scripts/fleet_scan_subs.py
       - .github/workflows/fleet_submarine_entity_audit.yml
 
@@ -16,7 +17,7 @@ permissions:
 jobs:
   fleet-audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,12 +27,18 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Validate fleet tooling and build bounded batch
+      - name: Build entity audit batches
         run: |
           set -euxo pipefail
-          python -m py_compile scripts/fleet_build_targets.py scripts/fleet_scan_subs.py
+          python -m py_compile scripts/fleet_build_targets.py scripts/fleet_build_successor.py scripts/fleet_scan_subs.py
           python scripts/fleet_build_targets.py --max-items 28 --max-bytes 3000000000
-          cat projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/FLEET_CANDIDATES_V1.md
+          python scripts/fleet_build_successor.py --max-items 36 --max-bytes 1500000000
+          cat projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/FLEET_DOWNLOAD_BATCH_02.md
+          cat projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/FLEET_DOWNLOAD_BATCH_01.txt \
+              projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/FLEET_DOWNLOAD_BATCH_02.txt \
+            | awk 'NF && !seen[$0]++' \
+            > projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/FLEET_DOWNLOAD_BATCH_01_02.txt
+          wc -l projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/FLEET_DOWNLOAD_BATCH_01_02.txt
 
       - name: Install SteamCMD
         run: |
@@ -40,12 +47,13 @@ jobs:
           curl -L --retry 3 --retry-delay 2 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
           tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
 
-      - name: Download fleet batch from Workshop
+      - name: Download fleet batches from Workshop
         run: |
           set -euxo pipefail
           python - <<'PY'
           from pathlib import Path
-          ids=[x.strip() for x in Path("projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/FLEET_DOWNLOAD_BATCH_01.txt").read_text().splitlines() if x.strip()]
+          target=Path("projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/FLEET_DOWNLOAD_BATCH_01_02.txt")
+          ids=[x.strip() for x in target.read_text().splitlines() if x.strip()]
           lines=[
               "@ShutdownOnFailedCommand 0",
               "@NoPromptForPassword 1",
@@ -59,36 +67,41 @@ jobs:
           PY
           set +e
           /tmp/steamcmd/steamcmd.sh +runscript /tmp/fleet_download.txt 2>&1 | tee /tmp/steamcmd-fleet.log
-          STEAM_RC=${PIPESTATUS[0]}
           set -e
-          echo "SteamCMD exit code: $STEAM_RC"
           find /tmp/steamlib/steamapps/workshop/content/602960 -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | sort | tee /tmp/downloaded_ids.txt || true
-          tail -400 /tmp/steamcmd-fleet.log > /tmp/steamcmd-fleet-tail.log || true
+          tail -500 /tmp/steamcmd-fleet.log > /tmp/steamcmd-fleet-tail.log || true
 
-      - name: Parse actual submarine entities and rank fleet
+      - name: Parse actual submarine entities and rank fleet V2
         run: |
           set -euxo pipefail
-          python scripts/fleet_scan_subs.py --steamlib /tmp/steamlib
-          cat projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v1/STATUS_V1.json
-          sed -n '1,120p' projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v1/FLEET_REPORT_V1.md
-          cp /tmp/downloaded_ids.txt projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v1/DOWNLOADED_WORKSHOP_IDS_V1.txt || true
-          cp /tmp/steamcmd-fleet-tail.log projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v1/STEAMCMD_BATCH01_TAIL.log || true
+          python scripts/fleet_scan_subs.py \
+            --steamlib /tmp/steamlib \
+            --targets projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/FLEET_DOWNLOAD_BATCH_01_02.txt \
+            --output-dir projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v2
+          cat projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v2/STATUS_V1.json
+          sed -n '1,150p' projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v2/FLEET_REPORT_V1.md
+          cp /tmp/downloaded_ids.txt projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v2/DOWNLOADED_WORKSHOP_IDS_V2.txt || true
+          cp /tmp/steamcmd-fleet-tail.log projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v2/STEAMCMD_BATCH02_TAIL.log || true
 
-      - name: Validate generated evidence
+      - name: Validate calibrated evidence
         run: |
           set -euxo pipefail
           python - <<'PY'
-          import csv,json
+          import csv, json
           from pathlib import Path
-          base=Path("projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v1")
+          base=Path("projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v2")
           status=json.loads((base/"STATUS_V1.json").read_text())
-          assert status["requested_roots"] > 0
-          assert (base/"FLEET_SUB_SCAN_RAW_V1.csv").exists()
-          assert (base/"FLEET_PLAYER_SUBS_V1.csv").exists()
-          with (base/"FLEET_WORKSHOP_SUMMARY_V1.csv").open(encoding="utf-8-sig") as f:
+          assert status["requested_roots"] >= 50, status
+          assert status["guanwai_resolved"], status
+          with (base/"FLEET_PLAYER_SUBS_V1.csv").open(encoding="utf-8-sig") as f:
               rows=list(csv.DictReader(f))
-          assert len(rows)==status["requested_roots"]
-          print("fleet evidence validation PASS", status)
+          assert rows
+          assert all("/tmp/steamlib/" not in r["SubFile"] for r in rows)
+          assert all(r["WorkshopId"] for r in rows)
+          assert any(r["VersionCompat"] == "CURRENT_LINE" for r in rows)
+          # Calibration guard: ammunition/loaders may be weapon-related, never counted as mounted turrets.
+          assert max(int(r["TurretCount"]) for r in rows) < 150
+          print("fleet calibrated evidence PASS", status)
           PY
 
       - name: Commit fleet evidence to independent branch
@@ -101,7 +114,7 @@ jobs:
             echo "No generated changes"
             exit 0
           fi
-          git commit -m "Audit first fleet batch from actual submarine files"
+          git commit -m "Calibrate fleet scan and audit second entity batch"
           for i in 1 2 3 4; do
             git pull --rebase origin fleet/super-submarines-2026-12-08 || exit 1
             if git push origin HEAD:fleet/super-submarines-2026-12-08; then
@@ -114,6 +127,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fleet-submarine-entity-audit-v1
+          name: fleet-submarine-entity-audit-v2
           path: projects/latest_unrestricted_cn_2026-12-07/fleet
           if-no-files-found: warn
