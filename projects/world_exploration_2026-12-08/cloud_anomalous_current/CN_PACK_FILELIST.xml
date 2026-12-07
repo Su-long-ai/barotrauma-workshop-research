@@ -1,0 +1,90 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<contentpackage name="（老虎脱粒机汉化组整合）潜渊症模组汉化补丁整合包" modversion="1.4.0.8" corepackage="False" steamworkshopid="2861028841" gameversion="1.15.34.1" expectedhash="AECC4A78D99ECF77E86D4E079550C366" AccentColor="{R:147 G:112 B:219 A:255}">
+  <Dependency identifier="ab" names="Abnormalities" ids="3434408634" SteamAppIds="" isoptional="True" order="None" />
+  <Dependency identifier="aa" names="Anomalous Artefacts" ids="3169653196" SteamAppIds="" isoptional="True" order="None" />
+  <Dependency identifier="ea" names="Enhanced Armaments" ids="2764968387" SteamAppIds="" isoptional="True" order="None" />
+  <Dependency identifier="aocs" names="More Arts (AOCS)" ids="2776026770" SteamAppIds="" isoptional="True" order="None" />
+  <Dependency identifier="nt" names="Neurotrauma,Neurotrauma CS" ids="3190189044,3744761298" SteamAppIds="" isoptional="True" order="None" />
+  <FileGroup>
+    <Conditional dependencies="ab" operator="Or" />
+    <Text file="%ModDir%/Common/Abnormalities/AbnormalitiesSC.xml" />
+  </FileGroup>
+  <FileGroup>
+    <Conditional dependencies="aa" operator="Or" />
+    <Text file="%ModDir%/Common/EnhancedArmaments/AASC.xml" />
+    <Text file="%ModDir%/Common/EnhancedArmaments/AATC.xml" />
+  </FileGroup>
+  <FileGroup>
+    <Conditional dependencies="ea" operator="Or" />
+    <Text file="%ModDir%/Common/EnhancedArmaments/EASC.xml" />
+    <Text file="%ModDir%/Common/EnhancedArmaments/EATC.xml" />
+    <Text file="%ModDir%/Common/EnhancedArmaments/OverrideEASC.xml" />
+    <Text file="%ModDir%/Common/EnhancedArmaments/OverrideEATC.xml" />
+  </FileGroup>
+  <FileGroup>
+    <Conditional dependencies="aocs" operator="Or" />
+    <Text file="%ModDir%/Common/MA(AOCS)/AOCSSC.xml" />
+  </FileGroup>
+  <FileGroup>
+    <Text file="%ModDir%/Common/EKModsDefinitiveEdition/EkArmorySC.xml" />
+    <Text file="%ModDir%/Common/EKModsDefinitiveEdition/EkBlueprintsSC.xml" />
+    <Text file="%ModDir%/Common/EKModsDefinitiveEdition/EkDockyardSC.xml" />
+    <Text file="%ModDir%/Common/EKModsDefinitiveEdition/EkGunnerySC.xml" />
+    <Text file="%ModDir%/Common/EKModsDefinitiveEdition/EKUtilitiesSC.xml" />
+  </FileGroup>
+  <FileGroup>
+    <Conditional dependencies="nt" operator="Or" />
+    <Text file="%ModDir%/Common/Neurotrauma/[override]NeurotraumaSC.xml" />
+    <Text file="%ModDir%/Common/Neurotrauma/NeurotraumaSC.xml" />
+    <Text file="%ModDir%/Common/Neurotrauma/CyberneticsSC.xml" />
+    <Text file="%ModDir%/Common/Neurotrauma/SurgeryPlusSC.xml" />
+    <Text file="%ModDir%/Common/Neurotrauma/PharmacySC.xml" />
+    <Text file="%ModDir%/Common/Neurotrauma/SurgicalArsenalSC.xml" />
+    <Text file="%ModDir%/Common/Neurotrauma/EyesSC.xml" />
+    <Text file="%ModDir%/Common/Neurotrauma/SymbioteSC.xml" />
+    <Text file="%ModDir%/Common/Neurotrauma/ThermalSC.xml" />
+    <Text file="%ModDir%/Common/Neurotrauma/InfectionsSC.xml" />
+    <Text file="%ModDir%/Common/Neurotrauma/LobotomySC.xml" />
+    <Text file="%ModDir%/Common/Neurotrauma/NaniteIntegrationSC.xml" />
+    <Text file="%ModDir%/Common/Neurotrauma/GraftingSC.xml" />
+    <Text file="%ModDir%/Common/Neurotrauma/PsychiatrySC.xml" />
+    <Text file="%ModDir%/Common/Neurotrauma/SandevistanSC.xml" />
+    <Text file="%ModDir%/Common/Neurotrauma/ImplantsSC.xml" />
+    <Text file="%ModDir%/Common/Neurotrauma/DyslexiaSC.xml" />
+    <Text file="%ModDir%/Common/Neurotrauma/MissionExpansionSC.xml" />
+    <Text file="%ModDir%/Common/Neurotrauma/CasualtiesMedicalOverhaulSC.xml" />
+    <Text file="%ModDir%/Common/Neurotrauma/GeneAdaptationSC.xml" />
+  </FileGroup>
+  <FileGroup>
+    <Text file="%ModDir%/Common/EnhancedArmaments/Text_EAFFE.xml" />
+    <Text file="%ModDir%/Common/EnhancedArmaments/Text_EAFFE_TC.xml" />
+  </FileGroup>
+  <FileGroup>
+    <Text file="%ModDir%/Common/SmarterBotAI/GUIMiscSC.xml" />
+    <Text file="%ModDir%/Common/SmarterBotAI/OrdersSC.xml" />
+    <Text file="%ModDir%/Common/SmarterBotAI/TooltipsSC.xml" />
+  </FileGroup>
+  <FileGroup>
+    <Text file="%ModDir%/Common/HungryEuropans/SimplifiedChinese.xml" />
+    <Text file="%ModDir%/Common/HungryEuropans/NpcConversations_SimplifiedChinese.xml" />
+    <Text file="%ModDir%/Common/HungryEuropans/TraditionalChinese.xml" />
+    <Text file="%ModDir%/Common/HungryEuropans/SChinese_Tutorials.xml" />
+  </FileGroup>
+  <FileGroup>
+    <Text file="%ModDir%/Inactive/AmmoModSC.xml" />
+    <Text file="%ModDir%/Inactive/BackpacksSC.xml" />
+    <Text file="%ModDir%/Inactive/LOASSC.xml" />
+    <Text file="%ModDir%/Inactive/NOATUNSC.xml" />
+    <Text file="%ModDir%/Inactive/PMJ(Magenta Mix)SC.xml" />
+    <Text file="%ModDir%/Inactive/TheBackroom2.0SC.xml" />
+    <Text file="%ModDir%/Inactive/T.I.T.A.N.2.0SC.xml" />
+    <Text file="%ModDir%/Inactive/VanillaArsenalSC.xml" />
+    <Text file="%ModDir%/Inactive/baroplusSC.xml" />
+    <Text file="%ModDir%/NotWorking/NEEDSSC.xml" />
+  </FileGroup>
+  <Text file="%ModDir%/Common/MA(AOCS)/StorySC.xml" />
+  <Text file="%ModDir%/Common/Hazardreactor/HazardreactorSC.xml" />
+  <Text file="%ModDir%/Common/LethalCompanyGamemode/LCGSC.xml" />
+  <Text file="%ModDir%/Common/Nosophobia/SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Common/LFB/LFBSC.xml" />
+</contentpackage>
