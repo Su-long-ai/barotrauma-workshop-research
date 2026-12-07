@@ -1,0 +1,260 @@
+{
+  "generated_utc": "2026-12-07T18:58:40.676395+00:00",
+  "files": [
+    {
+      "path": "CSharp/Client/ClientMain.cs",
+      "size": 376,
+      "sha256": "50276b6e631bb8447f7afb23ae0bb71276ec41ddfbec52f08c1ce3272158de82",
+      "language": "cs"
+    },
+    {
+      "path": "CSharp/Shared/Plugin.cs",
+      "size": 8030,
+      "sha256": "dc23fdbcf6c80b910347fe7f6d858b799520352b386b4b4f354604cc9e876ced",
+      "language": "cs"
+    },
+    {
+      "path": "CSharp/Shared/SalvageWreckLift.cs",
+      "size": 6398,
+      "sha256": "a8b71669c8e04f81f2589b3b0fe59583a5e28b6439805b4e2b75bddc326d8095",
+      "language": "cs"
+    },
+    {
+      "path": "CSharp/Shared/SubmarineMakeWreckPatch.cs",
+      "size": 4322,
+      "sha256": "1d81ece0aef5a2a8a8ede11f4c6584ca67e2606bd46879168392e7d638ed1658",
+      "language": "cs"
+    },
+    {
+      "path": "CSharp/Shared/WreckRescue.cs",
+      "size": 12663,
+      "sha256": "aaf3541e59679703b131f37091be9e29ed27ff4c1a4cfc3fd109848b0b795c3d",
+      "language": "cs"
+    },
+    {
+      "path": "Lua/Autorun/movablewrecks.lua",
+      "size": 2047,
+      "sha256": "284bca05852f8c795a7bd0b29e82dfa1df65e7bd0cd2e6b05458fcde69c447c3",
+      "language": "lua"
+    },
+    {
+      "path": "Lua/Autorun/sellablewrecks.lua",
+      "size": 4850,
+      "sha256": "d79e24cdaf33127c9d66bff9a0fe906d7c069beeec648cf2df3ffe134b7e3073",
+      "language": "lua"
+    },
+    {
+      "path": "Lua/Autorun/unlockedwrecks.lua",
+      "size": 6957,
+      "sha256": "38247097c1faa4b1e9144db993b74d5653a93ff129c3840f3d855717709c4b77",
+      "language": "lua"
+    },
+    {
+      "path": "Missions/Missions.xml",
+      "size": 2386,
+      "sha256": "2cb9e08335626a0fb52d97c9234d78771fb79bdd9b2aeded23ceda2c5593ed62"
+    },
+    {
+      "path": "NPCPrefabs/DistressNPCs.xml",
+      "size": 12418,
+      "sha256": "64ac69bde607ace88a508d48be79c83a0f89cc94959e8dc7b9671f6ad9a05254"
+    },
+    {
+      "path": "Texts/BrazilianPortuguese/BrazilianPortugueseVanilla.xml",
+      "size": 4724,
+      "sha256": "cba36318ffd9547a8855927051b23dfe98084d063a515b9b8087d8de6bfc9c9a"
+    },
+    {
+      "path": "Texts/English/EnglishVanilla.xml",
+      "size": 4465,
+      "sha256": "bdeda7a9f146acfa0e9d23e80a71b47f5cd9d37c0cb0986885b132a844e9a431"
+    },
+    {
+      "path": "Texts/Russian/RussianVanilla.xml",
+      "size": 6176,
+      "sha256": "17500e4b41b5fdffc8143c5da44c0ee192f9fff937f648afcb246a77f2b76a89"
+    },
+    {
+      "path": "Texts/SimplifiedChinese/SimplifiedChineseVanilla.xml",
+      "size": 4246,
+      "sha256": "30fe474c717369a0ce422eb59f2aa718e67d19c3948a5147ff2a72bf11601782"
+    },
+    {
+      "path": "UI/MWMissionIcons.png",
+      "size": 174042,
+      "sha256": "468a2de2a23d09700a0b789b024ea1d2be2eca279ae1819d8d68225f499d5655"
+    },
+    {
+      "path": "Weapons/depthgrapple.xml",
+      "size": 8814,
+      "sha256": "8271ace6a96a897db6d7f5850754af48f8b809810af2e609480427bca68fd933"
+    },
+    {
+      "path": "Weapons/weapons_grapple.png",
+      "size": 56357,
+      "sha256": "2296b2192b8239590b6f310bb2b351e56efb36dd11a6d47a96c3beb0ad483e53"
+    },
+    {
+      "path": "filelist.xml",
+      "size": 969,
+      "sha256": "16ac9622bc43eab855c0b429a0fc9718197d73c453b3d5219d68309a6e400ebe"
+    },
+    {
+      "path": "wreckeditems.xml",
+      "size": 3447,
+      "sha256": "d354896e909c5ccadc1f3bdc907264e7a270735bf0c49fa4d20924d81f32fbfc"
+    }
+  ],
+  "hooks": [
+    {
+      "file": "Lua/Autorun/movablewrecks.lua",
+      "event": "roundStart",
+      "id": "makeWrecksMovable"
+    },
+    {
+      "file": "Lua/Autorun/sellablewrecks.lua",
+      "event": "wreckNearEnd",
+      "id": "sellWreck"
+    },
+    {
+      "file": "Lua/Autorun/sellablewrecks.lua",
+      "event": "roundEnd",
+      "id": "clearSoldSubs"
+    },
+    {
+      "file": "Lua/Autorun/unlockedwrecks.lua",
+      "event": "roundStart",
+      "id": "makeInteractable"
+    }
+  ],
+  "harmony_targets": [
+    {
+      "file": "CSharp/Shared/SubmarineMakeWreckPatch.cs",
+      "type": "Submarine",
+      "method": "MakeWreck"
+    }
+  ],
+  "identifiers": [
+    {
+      "file": "CSharp/Shared/Plugin.cs",
+      "kind": "cs_method",
+      "name": "ThinkHook"
+    },
+    {
+      "file": "CSharp/Shared/Plugin.cs",
+      "kind": "cs_method",
+      "name": "IsWreckRescueActive"
+    },
+    {
+      "file": "CSharp/Shared/Plugin.cs",
+      "kind": "cs_method",
+      "name": "RunSellCheck"
+    },
+    {
+      "file": "CSharp/Shared/SubmarineMakeWreckPatch.cs",
+      "kind": "cs_method",
+      "name": "RunSellCheck"
+    },
+    {
+      "file": "CSharp/Shared/WreckRescue.cs",
+      "kind": "cs_method",
+      "name": "RoundEndHook"
+    },
+    {
+      "file": "Lua/Autorun/movablewrecks.lua",
+      "kind": "lua_function",
+      "name": "ApplyWreckPhysics"
+    },
+    {
+      "file": "Lua/Autorun/movablewrecks.lua",
+      "kind": "lua_function",
+      "name": "MakeWrecksMovable"
+    },
+    {
+      "file": "Lua/Autorun/sellablewrecks.lua",
+      "kind": "lua_function",
+      "name": "GiveExperience"
+    },
+    {
+      "file": "Lua/Autorun/sellablewrecks.lua",
+      "kind": "lua_function",
+      "name": "RewardSubmarine"
+    },
+    {
+      "file": "Lua/Autorun/unlockedwrecks.lua",
+      "kind": "lua_function",
+      "name": "UnlockWreckItems"
+    }
+  ],
+  "keywords": {
+    "CSharp/Client/ClientMain.cs": {
+      "wreck": 2,
+      "client": 3
+    },
+    "CSharp/Shared/Plugin.cs": {
+      "sell": 5,
+      "wreck": 23,
+      "level": 2,
+      "hook": 12,
+      "client": 7,
+      "server": 3,
+      "position": 5,
+      "move": 3
+    },
+    "CSharp/Shared/SalvageWreckLift.cs": {
+      "sell": 1,
+      "wreck": 26,
+      "transition": 4,
+      "hook": 2
+    },
+    "CSharp/Shared/SubmarineMakeWreckPatch.cs": {
+      "sell": 8,
+      "wreck": 21,
+      "level": 3,
+      "hook": 2,
+      "position": 2
+    },
+    "CSharp/Shared/WreckRescue.cs": {
+      "sell": 1,
+      "wreck": 31,
+      "dock": 3,
+      "level": 3,
+      "hook": 4,
+      "position": 1,
+      "move": 3
+    },
+    "Lua/Autorun/movablewrecks.lua": {
+      "wreck": 15,
+      "level": 3,
+      "hook": 5,
+      "move": 5
+    },
+    "Lua/Autorun/sellablewrecks.lua": {
+      "sell": 6,
+      "wreck": 15,
+      "level": 2,
+      "hook": 4,
+      "client": 1,
+      "server": 2,
+      "move": 5,
+      "reward": 2,
+      "experience": 3
+    },
+    "Lua/Autorun/unlockedwrecks.lua": {
+      "wreck": 70,
+      "dock": 3,
+      "hook": 1,
+      "client": 1,
+      "server": 1,
+      "move": 6
+    }
+  },
+  "summary": {
+    "file_count": 19,
+    "lua_files": 3,
+    "cs_files": 5,
+    "hook_count": 4,
+    "harmony_target_count": 1,
+    "interesting_identifier_count": 10
+  }
+}
