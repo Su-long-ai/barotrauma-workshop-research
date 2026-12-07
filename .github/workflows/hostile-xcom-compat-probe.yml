@@ -116,8 +116,9 @@ jobs:
 
           Get-ChildItem "$env:RUNNER_TEMP\vce-patched" -Recurse -Filter *.deps.json | ForEach-Object {
             $s=Get-Content $_.FullName -Raw
-            $s=$s.Replace('"System.Collections.Immutable/9.0.0"','"System.Collections.Immutable/8.0.0"')
-            $s=$s.Replace('"System.Collections.Immutable": "9.0.0"','"System.Collections.Immutable": "8.0.0"')
+            $s=$s.Replace('System.Collections.Immutable/9.0.0.0','System.Collections.Immutable/8.0.0.0')
+            $s=$s.Replace('System.Collections.Immutable/9.0.0','System.Collections.Immutable/8.0.0')
+            $s=[regex]::Replace($s,'("System\.Collections\.Immutable"\s*:\s*")9\.0\.0(?:\.0)?(")','$18.0.0$2')
             Set-Content -Encoding utf8 $_.FullName $s
           }
 
@@ -156,6 +157,37 @@ jobs:
           pathlib.Path("order.txt").write_text("\n".join(order)+"\n")
           '@ | Set-Content -Encoding UTF8 materialize.py
           python materialize.py
+
+      - name: Verify immutable references across the materialized dependency closure
+        shell: pwsh
+        run: |
+          python -m pip install --quiet dnfile
+          @'
+          import json,os,pathlib,dnfile,re
+          root=pathlib.Path(os.environ["SERVER"])/"LocalMods"
+          refs=[]
+          deps=[]
+          for p in root.rglob("*.dll"):
+              try:
+                  pe=dnfile.dnPE(str(p))
+                  if not pe.net or not pe.net.mdtables.AssemblyRef: continue
+                  for row in pe.net.mdtables.AssemblyRef.rows:
+                      if str(row.Name)=="System.Collections.Immutable":
+                          refs.append({"path":str(p.relative_to(root)),"version":f"{row.MajorVersion}.{row.MinorVersion}.{row.BuildNumber}.{row.RevisionNumber}"})
+              except Exception as e:
+                  pass
+          for p in root.rglob("*.deps.json"):
+              s=p.read_text(encoding="utf-8",errors="ignore")
+              vals=sorted(set(re.findall(r"System\.Collections\.Immutable[^\r\n]{0,120}",s)))
+              if vals: deps.append({"path":str(p.relative_to(root)),"matches":vals[:20]})
+          out={"assembly_refs":refs,"deps_metadata":deps}
+          pathlib.Path("projects/hostile_ecology_2026-12-08/XCOM_IMMUTABLE_CLOSURE_AUDIT.json").write_text(json.dumps(out,indent=2),encoding="utf-8")
+          print(json.dumps(out,indent=2))
+          bad=[x for x in refs if x["version"].startswith("9.")]
+          if bad:
+              raise SystemExit("Immutable 9 AssemblyRefs remain: "+json.dumps(bad))
+          '@ | Set-Content -Encoding UTF8 verify_closure.py
+          python verify_closure.py
 
       - name: Windows compile-load-startup gate
         shell: pwsh
