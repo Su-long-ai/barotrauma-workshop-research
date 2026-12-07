@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-07T18:58:40.676395+00:00",
+  "generated_utc": "2026-12-07T19:00:27.591520+00:00",
   "files": [
     {
       "path": "CSharp/Client/ClientMain.cs",
@@ -249,12 +249,157 @@
       "move": 6
     }
   },
+  "assignment_targets": {
+    "CSharp/Shared/Plugin.cs": [
+      "Identifier",
+      "Info",
+      "Prefab"
+    ],
+    "CSharp/Shared/SalvageWreckLift.cs": [
+      "Prefab",
+      "State",
+      "WreckDelivered"
+    ],
+    "CSharp/Shared/SubmarineMakeWreckPatch.cs": [
+      "Campaign",
+      "Loaded"
+    ],
+    "CSharp/Shared/WreckRescue.cs": [
+      "Count",
+      "HumanPrefab",
+      "Identifier",
+      "Inventory",
+      "NetworkMember",
+      "Prefab",
+      "State",
+      "Submarine",
+      "TeamID"
+    ],
+    "Lua/Autorun/movablewrecks.lua": [
+      "BodyType",
+      "FarseerBody",
+      "Loaded",
+      "MainSub",
+      "PhysicsBody"
+    ],
+    "Lua/Autorun/sellablewrecks.lua": [
+      "Campaign",
+      "Color",
+      "GameSession",
+      "SpeciesName"
+    ],
+    "Lua/Autorun/unlockedwrecks.lua": [
+      "Info",
+      "NonInteractable",
+      "Prefab",
+      "Submarine"
+    ]
+  },
+  "member_calls": {
+    "CSharp/Client/ClientMain.cs": [
+      "NewMessage"
+    ],
+    "CSharp/Shared/Plugin.cs": [
+      "Add",
+      "AddCharacterInfo",
+      "AddItemToSpawnQueue",
+      "Any",
+      "Call",
+      "Clear",
+      "Contains",
+      "Distance",
+      "GetMethod",
+      "IsInstanceOfType",
+      "Patch",
+      "Register",
+      "Remove",
+      "StartCoroutine",
+      "TypeByName",
+      "UnpatchSelf"
+    ],
+    "CSharp/Shared/SalvageWreckLift.cs": [
+      "Add",
+      "EvaluateRoundEnd",
+      "Field",
+      "GetValue",
+      "IsInstanceOfType",
+      "Method",
+      "Patch",
+      "SetValue",
+      "TypeByName"
+    ],
+    "CSharp/Shared/SubmarineMakeWreckPatch.cs": [
+      "Call",
+      "Distance",
+      "Fallback",
+      "Get",
+      "GetProperty",
+      "GetType",
+      "GetValue",
+      "Invoke",
+      "NewMessage",
+      "SetValue",
+      "ToList",
+      "Where"
+    ],
+    "CSharp/Shared/WreckRescue.cs": [
+      "Add",
+      "AddCharacterToSpawnQueue",
+      "AddItemToSpawnQueue",
+      "All",
+      "Any",
+      "Contains",
+      "Count",
+      "EvaluateRoundEnd",
+      "FirstOrDefault",
+      "Get",
+      "GiveItems",
+      "Int",
+      "IsInstanceOfType",
+      "Method",
+      "Patch",
+      "ToList",
+      "TypeByName",
+      "Where"
+    ],
+    "Lua/Autorun/movablewrecks.lua": [
+      "Add",
+      "HookMethod",
+      "SetCrushDepth",
+      "Wait",
+      "max"
+    ],
+    "Lua/Autorun/sellablewrecks.lua": [
+      "Add",
+      "AddMessage",
+      "CalculateBasePrice",
+      "Call",
+      "Create",
+      "Get",
+      "GetItems",
+      "Give",
+      "GiveExperience",
+      "RegisterType",
+      "SendMessage",
+      "floor",
+      "format",
+      "min"
+    ],
+    "Lua/Autorun/unlockedwrecks.lua": [
+      "Add",
+      "ChangePropertyEventData",
+      "CreateEntityEvent",
+      "Wait"
+    ]
+  },
   "summary": {
     "file_count": 19,
     "lua_files": 3,
     "cs_files": 5,
     "hook_count": 4,
     "harmony_target_count": 1,
-    "interesting_identifier_count": 10
+    "interesting_identifier_count": 10,
+    "assignment_target_count": 30,
+    "member_call_count": 79
   }
 }
