@@ -17,3 +17,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate hostile ecology matrices
         run: python3 scripts/validate_hostile_ecology_v1.py
+      - name: Package analyzer smoke test
+        run: python3 scripts/test_analyze_baro_mod_package.py
