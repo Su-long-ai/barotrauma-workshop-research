@@ -39,6 +39,11 @@ jobs:
               "3810623890", # Adaptive Europa
               "2510534927", # AVP-Aliens
               "3659141035", # AVP-Aliens CN
+              "2964069479", # AdvancedArmor
+              "2895083880", # Ssparky's Gunnery
+              "3732248096", # Ammo Storage
+              "3847124130", # ConditionBars fixed
+              "3715230190", # Crew Health Display
           ]
           ids=list(dict.fromkeys(ids))
           if "3852323337" in ids:
@@ -101,7 +106,15 @@ jobs:
         run: >-
           python scripts/workshop_crossroute_audit.py /tmp/lib
           --targets /tmp/targets.txt
-          --profiles global_compat/generated/FULL.xml global_compat/generated/COMBAT.xml global_compat/generated/FLEET.xml
+          --profiles
+          global_compat/generated/FULL.xml
+          global_compat/generated/COMBAT.xml
+          global_compat/generated/FLEET.xml
+          global_compat/generated/EXPERIMENTAL__QOL_CONDITIONBARS.xml
+          global_compat/generated/EXPERIMENTAL__QOL_CREW_HEALTH.xml
+          global_compat/generated/EXPERIMENTAL__QOL_COMBINED.xml
+          global_compat/generated/EXPERIMENTAL__MIL_MAIN_GLOBAL.xml
+          global_compat/generated/EXPERIMENTAL__TIDEBREAKER_GLOBAL.xml
           --out global_compat/content_results
       - name: Upload evidence
         if: always()
