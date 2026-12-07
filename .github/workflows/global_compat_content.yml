@@ -95,7 +95,11 @@ jobs:
         with:
           python-version: '3.11'
       - name: Scan XML definitions, dependencies, Lua hooks and Harmony targets
-        run: python scripts/workshop_crossroute_audit.py /tmp/lib --targets /tmp/targets.txt --out global_compat/content_results
+        run: >-
+          python scripts/workshop_crossroute_audit.py /tmp/lib
+          --targets /tmp/targets.txt
+          --profiles global_compat/generated/FULL.xml global_compat/generated/COMBAT.xml global_compat/generated/FLEET.xml
+          --out global_compat/content_results
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
