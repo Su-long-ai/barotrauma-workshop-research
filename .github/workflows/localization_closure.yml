@@ -1,0 +1,156 @@
+name: Localization closure audit
+
+on:
+  push:
+    branches:
+      - localization/closure-2026-12-08
+    paths-ignore:
+      - 'projects/localization_closure_2026-12-08/results/**'
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Audit scope
+        required: true
+        default: priority
+        type: choice
+        options:
+          - priority
+          - all
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      scope: ${{ steps.scope.outputs.value }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - id: scope
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "value=${{ inputs.scope }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=priority" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build target set
+        run: |
+          mkdir -p /tmp/loc
+          python scripts/audit_localization_closure.py targets \
+            --scope "${{ steps.scope.outputs.value }}" \
+            --output /tmp/loc/targets.json
+          python - <<'PY'
+          import json
+          p=json.load(open('/tmp/loc/targets.json',encoding='utf-8'))
+          print('target_count=',p['count'])
+          for x in p['targets']:
+              print(x.get('WorkshopId'),x.get('Activation'),x.get('Group'),x.get('FinalTitle'))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: localization-targets
+          path: /tmp/loc/targets.json
+          retention-days: 7
+
+  audit:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: localization-targets
+          path: /tmp/loc
+      - name: Install SteamCMD
+        run: |
+          mkdir -p /tmp/steamcmd
+          curl -L --retry 3 --retry-delay 2 \
+            -o /tmp/steamcmd/steamcmd_linux.tar.gz \
+            https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+      - name: Build shard download script
+        run: |
+          python - <<'PY'
+          import json
+          shard=int("${{ matrix.shard }}")
+          shards=5
+          p=json.load(open('/tmp/loc/targets.json',encoding='utf-8'))
+          selected=[x for i,x in enumerate(p['targets']) if i%shards==shard]
+          with open('/tmp/download.txt','w',encoding='utf-8') as f:
+              f.write('@ShutdownOnFailedCommand 0\n@NoPromptForPassword 1\n')
+              f.write('force_install_dir /tmp/steamlib\nlogin anonymous\n')
+              for x in selected:
+                  f.write('workshop_download_item 602960 %s validate\n'%x['WorkshopId'])
+              f.write('quit\n')
+          print('shard',shard,'targets',len(selected))
+          for x in selected:
+              print(x['WorkshopId'],x.get('FinalTitle',''))
+          PY
+      - name: Download Workshop packages
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/steamlib
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/download.txt 2>&1 | tee /tmp/steamcmd.log
+      - name: Audit actual files
+        run: |
+          mkdir -p /tmp/out
+          python scripts/audit_localization_closure.py audit \
+            --targets /tmp/loc/targets.json \
+            --steamlib /tmp/steamlib \
+            --shard "${{ matrix.shard }}" \
+            --shards 5 \
+            --output "/tmp/out/shard-${{ matrix.shard }}.json"
+          cp /tmp/steamcmd.log "/tmp/out/steamcmd-${{ matrix.shard }}.log" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: loc-shard-${{ matrix.shard }}
+          path: /tmp/out
+          retention-days: 7
+
+  aggregate:
+    needs: [prepare, audit]
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: loc-shard-*
+          path: /tmp/shards
+          merge-multiple: true
+      - name: Merge closure report
+        run: |
+          rm -rf projects/localization_closure_2026-12-08/results
+          python scripts/audit_localization_closure.py merge \
+            --input /tmp/shards \
+            --output projects/localization_closure_2026-12-08/results
+          find projects/localization_closure_2026-12-08/results -maxdepth 1 -type f -print
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/localization_closure_2026-12-08/results
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit localization version and dependency closure"
+            git pull --rebase origin localization/closure-2026-12-08
+            git push origin HEAD:localization/closure-2026-12-08
+          fi
