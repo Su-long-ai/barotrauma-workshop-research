@@ -42,7 +42,9 @@ def main():
             "name": meta.get("name"),
             "modversion": meta.get("modversion"),
             "gameversion": meta.get("gameversion"),
+            "expected_workshop_id": data.get("expected_workshop_id"),
             "steamworkshopid": meta.get("steamworkshopid"),
+            "identity_match": all(x.get("match", True) for x in (data.get("identity_checks") or [])),
             "file_count": data.get("file_count"),
             "dll_count": data.get("dll_count"),
             "audit_error": data.get("audit_error"),
@@ -54,8 +56,8 @@ def main():
     csv_path = pathlib.Path(args.csv)
     csv_path.parent.mkdir(parents=True, exist_ok=True)
     cols = [
-        "label", "name", "modversion", "gameversion", "steamworkshopid",
-        "file_count", "dll_count", "audit_error", *FIELDS
+        "label", "name", "modversion", "gameversion", "expected_workshop_id", "steamworkshopid",
+        "identity_match", "file_count", "dll_count", "audit_error", *FIELDS
     ]
     with csv_path.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols)
