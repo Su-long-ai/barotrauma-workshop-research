@@ -406,20 +406,41 @@ def main():
         if affected:
             gaps.append({"kind":"CONTENT_AUDIT_BLOCKER","finding":finding.get("kind"),"mods":sorted(ids),"affected_combinations":affected})
 
-    evidence={"current_profile_hashes":current_profile_hashes,"configured_blockers":configured_blockers,"route_publication":route_publication,"baseline_windows_runtime":runtime,"composed_runtime":composed_runtime,
+    evidence={"current_profile_hashes":current_profile_hashes,"configured_blockers":configured_blockers,"route_publication":route_publication,"baseline_windows_runtime":runtime,"composed_runtime":composed_runtime,"candidate_runtime":candidate_runtime,
               "content_audit_generated_utc":content_audit.get("generated_utc"),"content_blockers":content_blockers}
+
+    candidate_runtime_path=ROOT/"global_compat"/"candidate_runtime"/"RESULT.json"
+    candidate_runtime=json.loads(candidate_runtime_path.read_text(encoding="utf-8")) if candidate_runtime_path.exists() else {}
+    candidate_records={x.get("variant"):x for x in candidate_runtime.get("results",[]) if x.get("variant")}
 
     promotion={}
     for name,rec in combos.items():
         if "variants" in rec:
-            promotion[name]={
-                "state":"ISOLATED_EXPERIMENTAL",
-                "variants":{vn:{"static_pass":vr.get("pass",False),"sources":vr.get("sources",[]),
-                                "workshop_additions":vr.get("workshop_additions",[]),
-                                "known_blockers":vr.get("known_blockers",[]),
-                                "generated_profile":vr.get("generated_profile")}
-                            for vn,vr in rec.get("variants",{}).items()}
-            }
+            variant_states={}
+            for vn,vr in rec.get("variants",{}).items():
+                pp=ROOT/vr.get("generated_profile","")
+                ph=hashlib.sha256(pp.read_bytes()).hexdigest() if pp.exists() else None
+                cr=candidate_records.get(vn)
+                if cr and cr.get("profile_sha256")==ph:
+                    runtime_status="PASS" if cr.get("pass") else "FAIL"
+                elif cr:
+                    runtime_status="STALE"
+                else:
+                    runtime_status="NOT_TESTED"
+                blockers=vr.get("known_blockers",[])
+                if vr.get("pass",False) and runtime_status=="PASS" and not blockers:
+                    state="PROMOTABLE"
+                elif vr.get("pass",False) and runtime_status=="PASS":
+                    state="RUNTIME_PASS_GATED"
+                else:
+                    state="EXPERIMENTAL"
+                variant_states[vn]={
+                    "state":state,"static_pass":vr.get("pass",False),"runtime_status":runtime_status,
+                    "profile_sha256":ph,"sources":vr.get("sources",[]),
+                    "workshop_additions":vr.get("workshop_additions",[]),
+                    "known_blockers":blockers,"generated_profile":vr.get("generated_profile")
+                }
+            promotion[name]={"state":"ISOLATED_EXPERIMENTAL","variants":variant_states}
             continue
         reasons=[]
         if not rec.get("pass",False): reasons.append("STATIC_FAIL")
