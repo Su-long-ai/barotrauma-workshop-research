@@ -166,6 +166,9 @@ jobs:
 
               out_path = artifact / f"{prof['id']}.stdout.txt"
               err_path = artifact / f"{prof['id']}.stderr.txt"
+              rebound_report_dir = server / "ReboundGuardReports"
+              if "3848036735" in prof["mods"] and rebound_report_dir.exists():
+                  shutil.rmtree(rebound_report_dir, ignore_errors=True)
               with out_path.open("w", encoding="utf-8", errors="replace") as out, err_path.open("w", encoding="utf-8", errors="replace") as err:
                   proc = subprocess.Popen(
                       [str(server / "DedicatedServer.exe")],
@@ -210,6 +213,23 @@ jobs:
               cs_errors = [line for line in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|assembly compilation failed", line, re.I)]
 
               itemoptimizer_lines = [line for line in lines if re.search(r"ItemOptimizer|UpdateAllTakeover|mapEntityUpdateTick|MapEntityUpdateInterval|PoweredUpdateInterval", line, re.I)]
+
+              rebound_report_files = []
+              rebound_report_lines = []
+              rebound_metrics_files = []
+              if "3848036735" in prof["mods"] and rebound_report_dir.exists():
+                  for report in sorted(rebound_report_dir.glob("*.log")):
+                      rebound_report_files.append(report.name)
+                      body = report.read_text(encoding="utf-8", errors="ignore")
+                      for line in body.splitlines():
+                          if re.search(
+                              r"installed|not installed|fallback|disabled|failed|ReboundGuard|EntityEvent|PendingEvent|PositionInterval|NearbyItem|Constraint|Lua|reference enumeration|lifecycle|network|queue|index",
+                              line,
+                              re.I,
+                          ):
+                              rebound_report_lines.append(line)
+                  rebound_metrics_files = [p.name for p in sorted(rebound_report_dir.glob("*_metrics.csv"))]
+
               rebound_status_lines = [line for line in lines if re.search(
                   r"ReboundGuard|实体事件|待发事件|网络收发|并行|附近|索引|补丁|Installed|Fallback|fallback|未安装|关闭|启用|状态",
                   line,
@@ -230,6 +250,9 @@ jobs:
                   "itemoptimizer_lines": itemoptimizer_lines[:300],
                   "rebound_status_command_sent": rebound_status_command_sent if "3848036735" in prof["mods"] else False,
                   "rebound_status_lines": rebound_status_lines[:500],
+                  "rebound_report_files": rebound_report_files,
+                  "rebound_report_lines": rebound_report_lines[:1000],
+                  "rebound_metrics_files": rebound_metrics_files,
                   "tail": lines[-500:],
               }
               rec["clean_load"] = server_started and not errors
