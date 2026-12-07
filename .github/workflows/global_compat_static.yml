@@ -1,0 +1,46 @@
+name: Global compatibility static gate
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - compat/global-adversarial-2026-12-08
+    paths:
+      - global_compat/COMBINATION_MATRIX_V1.json
+      - scripts/global_compat_gate.py
+      - .github/workflows/global_compat_static.yml
+permissions:
+  contents: write
+jobs:
+  static-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch all route branches
+        run: git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build combination profiles and audit route intake
+        run: python scripts/global_compat_gate.py
+      - name: Upload audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: global-compat-static
+          path: |
+            global_compat/generated
+            global_compat/results
+          if-no-files-found: error
+      - name: Persist generated profiles and report
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add global_compat/generated global_compat/results
+          if ! git diff --cached --quiet; then
+            git commit -m "Run global compatibility static gate"
+            git push origin HEAD:compat/global-adversarial-2026-12-08
+          fi
