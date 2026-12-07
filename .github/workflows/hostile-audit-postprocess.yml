@@ -1,0 +1,45 @@
+name: Hostile Ecology Audit Postprocess
+
+on:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - "projects/hostile_ecology_2026-12-08/package_audit/reports/**"
+
+concurrency:
+  group: hostile-ecology-audit-postprocess
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  postprocess:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: hostile-ecology-2026-12-08
+      - name: Recompute definition and hook collision reports
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="projects/hostile_ecology_2026-12-08/package_audit"
+          mapfile -t reports < <(find "$out/reports" -maxdepth 1 -name '*.json' -type f | sort)
+          python3 scripts/diff_baro_mod_reports.py "${reports[@]}" --mode definitions --out "$out/CROSS_MOD_DEFINITION_COLLISIONS.csv"
+          python3 scripts/diff_baro_hook_targets.py "${reports[@]}" --out "$out/CROSS_MOD_HOOK_OVERLAPS.csv"
+          python3 scripts/summarize_hostile_package_audit.py "$out/reports" --out "$out/PACKAGE_AUDIT_SUMMARY.md"
+      - name: Commit normalized postprocess reports
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add             projects/hostile_ecology_2026-12-08/package_audit/CROSS_MOD_DEFINITION_COLLISIONS.csv             projects/hostile_ecology_2026-12-08/package_audit/CROSS_MOD_HOOK_OVERLAPS.csv             projects/hostile_ecology_2026-12-08/package_audit/PACKAGE_AUDIT_SUMMARY.md
+          if git diff --cached --quiet; then
+            echo "No postprocess changes"
+          else
+            git commit -m "hostile ecology: normalize package audit collision reports"
+            git push origin HEAD:hostile-ecology-2026-12-08
+          fi
