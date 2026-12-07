@@ -1,0 +1,94 @@
+{
+  "label": "dynamic_europa_optimized2",
+  "expected_workshop_id": "3430063294",
+  "identity_checks": [
+    {
+      "kind": "steamworkshopid",
+      "expected": "3430063294",
+      "observed": [
+        "3430063294"
+      ],
+      "match": true,
+      "note": "Missing internal steamworkshopid is unknown, not a mismatch."
+    }
+  ],
+  "roots": [
+    "D:\\a\\_temp\\workshop\\steamapps\\workshop\\content\\602960\\3430063294",
+    "D:\\a\\_temp\\decompiled\\dynamic_europa_optimized2"
+  ],
+  "file_count": 5,
+  "dll_count": 0,
+  "contentpackages": [
+    {
+      "path": "3430063294/filelist.xml",
+      "name": "DynamicEuropa Optimized 2",
+      "modversion": "1.0.7",
+      "gameversion": "1.11.5.0",
+      "steamworkshopid": "3430063294",
+      "corepackage": "False"
+    }
+  ],
+  "metadata_files": [],
+  "summary": {
+    "mapentity_updateall": 0,
+    "item_update": 0,
+    "start_round": 0,
+    "end_round": 0,
+    "client_write_ingame": 0,
+    "server_peer_update": 0,
+    "harmony": 0,
+    "return_false": 0,
+    "parallel": 0,
+    "network": 0,
+    "lifecycle": 0,
+    "mapentity_tick_field": 0,
+    "mapentity_interval": 0,
+    "powered_interval": 0,
+    "gamescreen_update": 0,
+    "character_update_all": 0,
+    "character_update": 0,
+    "gameserver_update": 0,
+    "server_read_input": 0,
+    "round_hooks": 1,
+    "harmony_prefix": 0,
+    "harmony_transpiler": 0,
+    "patch_declaration": 0
+  },
+  "target_hits": {
+    "3430063294/Lua\\Autorun\\itemculling.lua": {
+      "round_hooks": [
+        {
+          "line": 46,
+          "text": "Hook.Add(\"roundStart\", \"disable wrecked items\", function()"
+        }
+      ]
+    }
+  },
+  "inventory": [
+    {
+      "path": "3430063294/changes.txt",
+      "size": 765,
+      "sha256": "a8f5b15041137b17c4f478142584bd7c1ff45ac8d57c5114db1491854b22ffac"
+    },
+    {
+      "path": "3430063294/diff.xml",
+      "size": 60146,
+      "sha256": "8bbfc338caa9bd06a08b83fb864279358564a55c485799da0024def07d1dae46"
+    },
+    {
+      "path": "3430063294/filelist.xml",
+      "size": 319,
+      "sha256": "bac1382252be62399356d0ca656a3b71326b9c5065fc451f5daabd8643ae3aa6"
+    },
+    {
+      "path": "3430063294/Lua\\Autorun\\itemculling.lua",
+      "size": 1186,
+      "sha256": "01caa8255596cc65b32fed25bf55770f205a096b6bb68577edf7cb273b65e740"
+    },
+    {
+      "path": "3430063294/OutpostGenerationParameters.xml",
+      "size": 60488,
+      "sha256": "ab05cba54fc9377df5d6a070073bf46be692cd93266ca380cb77a9328399f959"
+    }
+  ]
+}
