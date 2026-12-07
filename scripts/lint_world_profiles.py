@@ -61,6 +61,13 @@ for p in sorted(P.glob("*.xml")):
     if p.name=="QYZ_WORLD_MAIN_TRIAL_V4.xml":
         if IDS["ARE"] in s or IDS["DE"] in s or IDS["MORE_CONTENT"] in s:
             err("MAIN_TRIAL V4 must not pull DLC-blocked world roots")
+    if p.name=="QYZ_WORLD_MAIN_READY_V5.xml":
+        req={IDS["TSM"],IDS["ASTRO"],IDS["BT"],IDS["ADV"],IDS["NW"],IDS["MSW"],IDS["LUA"]}
+        if not req.issubset(s): err("MAIN_READY V5 is missing strict baseline or New Wrecks dependency closure")
+        if IDS["ARE"] in s or IDS["DE"] in s or IDS["MORE_CONTENT"] in s or IDS["AA"] in s:
+            err("MAIN_READY V5 contains experimental/DLC-blocked world roots")
+        if "QYZ New Wrecks CN Runtime 1.0" not in local_names:
+            err("MAIN_READY V5 must include QYZ New Wrecks CN Runtime 1.0")
     rows.append({"profile":p.name,"mods":len(mods),"ids":mods})
 
 report={"profiles":rows,"errors":errors,"warnings":warnings}
