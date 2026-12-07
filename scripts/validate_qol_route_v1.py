@@ -21,6 +21,15 @@ QUICK_SWAP = "3420322034"
 RICHER_MERCHANT = "2754680120"
 ORDER_TO_REST = "3497161557"
 REPAIR_KEY = "2954442228"
+GAIN_XP_JOB = "3574385658"
+MORE_XP = "2778526865"
+EXTRAXP = "2962582697"
+LEVEL_CATCHUP = "3725585101"
+GRID_INV = "3786457288"
+ADV_INV = "3788673654"
+BETTER_MERGE = "3406279065"
+REPAIR_MARKERS = "3755568522"
+UNCONSCIOUS_HB = "3189828754"
 JANITOR = "3622045010"
 IO_STORAGE = "3646358075"
 MORE_ORDERS = "3574799606"
@@ -74,12 +83,17 @@ for path in PROFILES:
         errors.append(f"{path.name}: Quick Swap Hand~Bag is held for LeftAlt collision")
     if RICHER_MERCHANT in ids or ORDER_TO_REST in ids or REPAIR_KEY in ids:
         errors.append(f"{path.name}: held Wave4 candidate entered active profile")
+    if any(x in ids for x in (GAIN_XP_JOB, MORE_XP, EXTRAXP, GRID_INV, ADV_INV, BETTER_MERGE, UNCONSCIOUS_HB)):
+        errors.append(f"{path.name}: held/major-profile Wave5 candidate entered active default profile")
     if JANITOR in ids:
         errors.append(f"{path.name}: held JanitorPlus must not enter active profiles")
     if IO_STORAGE in ids:
         errors.append(f"{path.name}: IO Storage is major-profile-only and must not enter default QOL profiles")
     if QUICKINV in ids and TMB in ids:
         errors.append(f"{path.name}: QuickInventoryKeys and toomanybaro share Inventory.UpdateSlot; no first-pass combined profile")
+    progression = [x for x in (LEVEL_CATCHUP, "3651612324", "2652506080", GAIN_XP_JOB, MORE_XP, EXTRAXP) if x in ids]
+    if len(progression) > 1:
+        errors.append(f"{path.name}: first-pass profile stacks progression/XP candidates {progression}")
     if (FIXED in ids or "3715230190" in ids or "3231293294" in ids or QUICKINV in ids or "3574799606" in ids or TMB in ids) and LUACS not in ids:
         errors.append(f"{path.name}: LuaCs missing")
     if ids.count(LUACS) != 1:
@@ -149,7 +163,7 @@ for token in ("[count]", "[value]", "[error]"):
 
 decisions = list(csv.DictReader((QOL / "QOL_DECISIONS_V1.csv").open(encoding="utf-8")))
 by_id = {r["WorkshopId"]: r for r in decisions}
-for required in ["2811300302","3231293294",FIXED,ORIGINAL,"3715230190",IQI,QUICKINV,"3157899228",SORT_CONTAINER,ALL_JOBS_OLD,ALL_JOBS_LUA,MORE_ORDERS,JANITOR,IO_STORAGE,"2652506080","3732248096",FSD,QUICK_SWAP,RICHER_MERCHANT,ORDER_TO_REST,REPAIR_KEY,MEDICAL_ICONS,"2920200449"]:
+for required in ["2811300302","3231293294",FIXED,ORIGINAL,"3715230190",IQI,QUICKINV,"3157899228",SORT_CONTAINER,ALL_JOBS_OLD,ALL_JOBS_LUA,MORE_ORDERS,JANITOR,IO_STORAGE,"2652506080","3732248096",FSD,QUICK_SWAP,RICHER_MERCHANT,ORDER_TO_REST,REPAIR_KEY,MEDICAL_ICONS,"2920200449","3651612324",GAIN_XP_JOB,MORE_XP,EXTRAXP,LEVEL_CATCHUP,GRID_INV,ADV_INV,BETTER_MERGE,REPAIR_MARKERS,"3476781710",UNCONSCIOUS_HB]:
     if required not in by_id:
         errors.append(f"decision ledger missing {required}")
 
@@ -173,7 +187,14 @@ if not by_id.get(JANITOR, {}).get("Decision", "").startswith("HOLD"):
     errors.append("JanitorPlus must remain HOLD")
 if not by_id.get(IO_STORAGE, {}).get("Decision", "").startswith("HOLD_DEFAULT_OPTIONAL_MAJOR_SERVER_PROFILE"):
     errors.append("IO Storage must remain default-HOLD/major-profile-only")
+for held in (GAIN_XP_JOB, MORE_XP, EXTRAXP, GRID_INV, BETTER_MERGE, UNCONSCIOUS_HB):
+    if not by_id.get(held, {}).get("Decision", "").startswith("HOLD"):
+        errors.append(f"Wave5 held candidate {held} must remain HOLD")
+if not by_id.get(LEVEL_CATCHUP, {}).get("Decision", "").startswith("OPTIONAL_TEST"):
+    errors.append("Level Catchup Crew must remain isolated before promotion")
+if not by_id.get(REPAIR_MARKERS, {}).get("Decision", "").startswith("OPTIONAL_TEST"):
+    errors.append("Extra Info Repair Markers must remain isolated before promotion")
 
 if errors:
     raise SystemExit("\n".join(errors))
-print(f"QOL route static validation PASS: {len(PROFILES)} profiles, {len(decisions)} decisions; ConditionBars CN 4/4; More Orders CN 32/32; Medical Icons CN 37/37")
+print(f"QOL route static validation PASS: {len(PROFILES)} profiles, {len(decisions)} decisions; ConditionBars CN 4/4; More Orders CN 32/32; Medical Icons CN 37/37; Wave5 holds/progression isolation OK")

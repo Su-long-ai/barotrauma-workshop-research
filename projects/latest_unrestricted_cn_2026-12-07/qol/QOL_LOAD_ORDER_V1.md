@@ -18,6 +18,8 @@ Derived from current V4, never from historical LOAD_ORDER_V2.
 - Do not put QuickInventoryKeys and toomanybaro into the same first-pass profile because both touch Inventory.UpdateSlot.
 - Preserve BetterFabricatorUI as MAIN. Fabricator Stock Display must first be tested in an **alternative profile that removes BetterFabricatorUI**, because both Prefix `Fabricator.DrawInputOverLay`. A separate explicit stress profile may contain both only for collision testing.
 - Quick Swap Hand~Bag is HOLD while More Orders retains LeftAlt as its default broadcast modifier.
+- Extra Info Repair Markers is independently testable with its default LeftAlt, but **must be rebound away from LeftAlt before a combined More Orders profile**.
+- Level Catchup Crew is a progression/catch-up layer and may use the normal V4 QOL ordering; do not combine it with other XP/catch-up mods in the first pass.
 
 ## Isolated progression
 
@@ -31,7 +33,9 @@ Derived from current V4, never from historical LOAD_ORDER_V2.
 8. NEUTRAL V4 with BetterFabricatorUI replaced by Fabricator Stock Display.
 9. Only after FSD alternative passes: explicit BetterFabricatorUI + FSD collision stress.
 10. NEUTRAL V4 + QYZ Medical Icons CN Delta 2.1.1 + Medical Icons 2.1.1.
-11. Only after individual passes: combined HUD/inventory/command stress profiles.
+11. NEUTRAL V4 + Extra Info Repair Markers.
+12. NEUTRAL V4 + Level Catchup Crew.
+13. Only after individual passes: combined HUD/inventory/command/progression stress profiles.
 
 ## Candidate relative order for later combined QOL stress
 

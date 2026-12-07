@@ -64,5 +64,11 @@ See `evidence/QOL_WAVE2_DEEP_AUDIT_V1.md`, `QOL_CONFLICT_MATRIX_V1.md`, and `QOL
 - Medical Icons live payload is 2.1.1 / game 1.15.34.1; exact live text capture **47899039505 PASS** found 37 keys and `QYZ Medical Icons CN Delta 2.1.1` now closes **37/37** without logic changes; only Windows client menu/icon/persistence smoke remains;
 - Fabricator Stock Display is native-CN/current but shares the exact `Fabricator.DrawInputOverLay` Prefix target with BetterFabricatorUI, so it is an alternative/combo-stress candidate rather than a second MAIN;
 - Storage Icons, Repair Key, Order to Rest, Richer Merchant and Quick Swap Hand~Bag are default HOLD after deep audit;
-- wave 5 alternatives audit **47897621149 PASS** completed structurally; deep comparison of XP/inventory/repair alternatives is next;
+- wave 5 alternatives audit **47897621149 PASS** and deep audit **47899041352 PASS** completed;
+- Extra Info Repair Markers 3755568522 is the strongest new low-interference candidate: 1.15.34.1, native Simplified Chinese, no content Override; **OPTIONAL_TEST_NEAR_MAIN** with isolated profile; rebind its configurable default LeftAlt before combining with More Orders;
+- Level Catchup Crew 3725585101 is **OPTIONAL_TEST_PREFERRED_PROGRESSION_CN**: 2.0.6/1.15.34.1, native Simplified Chinese, no XML Override; it wins the default Chinese-first catch-up comparison but does not replace Better XP Rates when raw multiplier semantics are explicitly desired;
+- ExtraXP / More XP / Gain XP / Grid Inventory / ItemIO BetterMergeStack / Unconscious Healthbars are default HOLD after deeper global-value comparison;
+- Advanced Personnal Inventory remains a major-profile-only candidate, not default QOL;
+- Duffelbag Locator remains optional but behind additive Wreck Locator because it owns the vanilla duffelbag definition;
+- active isolated profiles now also include Extra Info Repair Markers and Level Catchup Crew;
 - Windows client acceptance remains required before promoting newly-added client plugins to MAIN.

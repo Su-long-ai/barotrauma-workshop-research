@@ -26,6 +26,17 @@
 | IO Storage 3646358075 | Ctrl+click / Alt interactions | Store/CargoManager, Inventory, Fabricator, Deconstructor, upgrades, cross-sub transfer | HOLD default; major server-profile only |
 | Better XP Rates 2652506080 | none | CharacterInfo skill/XP + talent XP settings sync | narrow but hard-coded-English settings; compare XP alternatives |
 | JanitorPlus 3622045010 | none | additive mop/decal + root `scr` Override | HOLD low-value/CN/Override |
+| XP Catchup 3651612324 | none | additive afflictions/events/talents | optional legacy low-interference catch-up |
+| Gain XP for doing your job 3574385658 | none | navterminal/shuttle/event/talent Overrides | HOLD broad progression ownership |
+| More XP 2778526865 | none | global SkillSettings Override + C# | HOLD old/global |
+| ExtraXP 2962582697 | none | CharacterInfo.GiveExperience Lua patch | HOLD current behavioral/balance reports |
+| Level Catchup Crew 3725585101 | none | round/mission/think catch-up logic | preferred CN/current catch-up test; no first-pass stacking with other XP mods |
+| Grid Inventory 3786457288 | inventory UI | broad inventory UI reflection/Harmony | HOLD major replacement |
+| Advanced Personnal Inventory 3788673654 | R/F + inventory keys | broad Item/Inventory/Character/UI client-server hooks | major-profile only |
+| ItemIO BetterMergeStack 3406279065 | none | Fabricator.DrawInputOverLay + ItemContainer merge/GUI | HOLD; **third participant on fabricator overlay target** |
+| Extra Info Repair Markers 3755568522 | LeftAlt default, configurable | repair-marker GameScreen/GUI/CharacterHUD draw | near-MAIN isolated; rebind before More Orders combined |
+| Duffelbag Locator 3476781710 | none | full Override vanilla duffelbag | optional content override; behind Wreck Locator |
+| Unconscious Healthbars 3189828754 | none | think + Character.DrawFront | HOLD legacy/medical HUD overlap |
 
 ## Modifier collisions
 
@@ -39,8 +50,11 @@ The use of Alt by multiple mods is mostly contextual, not automatically a collis
 The high-confidence patch-target collisions now include:
 - QuickInventoryKeys + toomanybaro: both participate in `Inventory.UpdateSlot`.
 - BetterFabricatorUI + Fabricator Stock Display: both Prefix `Fabricator.DrawInputOverLay`.
+- ItemIO BetterMergeStack also touches `Fabricator.DrawInputOverLay`, creating a three-way fabricator overlay collision family.
 
-The strongest new semantic-key collision is Quick Swap Hand~Bag firing on bare LeftAlt while More Orders uses LeftAlt as its default broadcast modifier.
+The strongest semantic-key collisions are:
+- Quick Swap Hand~Bag fires on bare LeftAlt while More Orders uses LeftAlt as its default broadcast modifier.
+- Extra Info Repair Markers defaults to LeftAlt too, but unlike Quick Swap its key is configurable, so it stays eligible after rebinding.
 
 ## Test ordering
 
@@ -54,3 +68,5 @@ The strongest new semantic-key collision is Quick Swap Hand~Bag firing on bare L
 8. IO Storage, Better XP Rates and JanitorPlus do not enter the first combined QOL stack.
 9. All Jobs Lua may be isolated with the normal BetterFabricatorUI baseline; old XML All Jobs is forbidden.
 10. Fabricator Stock Display must first replace BetterFabricatorUI; only then run the explicit shared-target stress profile.
+11. Extra Info Repair Markers alone; if it passes, rebind away from LeftAlt before any More Orders combined test.
+12. Level Catchup Crew alone across save/reload/late-join/bot/mission progression; do not stack other XP mods initially.
