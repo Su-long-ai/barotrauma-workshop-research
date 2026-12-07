@@ -163,10 +163,10 @@ World/content:
 
 The older `World/content` list above is provenance, not the current 1.15.34.1 world recommendation.
 
-Current world authority is `projects/world_exploration_2026-12-08/FINAL_WORLD_TIERS_V4.md` + `PROFILE_INDEX_V3.md`:
+Current world authority is `projects/world_exploration_2026-12-08/FINAL_WORLD_TIERS_V5.md` + `PROFILE_INDEX_V4.md`:
 
 - **MAIN:** T.S.M MISSIONS, Astrobiology, Barotraumatic, ADV Beacon Stations; vanilla ruins/artifacts for now.
-- **MAIN_TRIAL:** New Wrecks + Movable and Sellable Wrecks + Workshop-plugin LuaCs. Current 1.15.34.1 server startup, LuaCs initialization, M&S C# assembly activation and M&S Lua execution pass. Campaign-functional smoke and confirmed visible-English closure remain before final promotion.
+- **MAIN_READY:** New Wrecks + Movable and Sellable Wrecks + Workshop-plugin LuaCs + QYZ New Wrecks CN Runtime. Current 1.15.34.1 startup/Lua, fresh campaign, real round, save creation, 10/10 description-key and 26/26 high-value ItemLabel support gates pass. Generated-wreck positive label hit and M&S client interaction/sync remain before unconditional MAIN.
 - **Artifacts and Ruins Enhanced:** `EXPERIMENTAL_DLC_FIX_PENDING`; current Home & Harbor break is being repaired upstream, so it is not strict MAIN.
 - **Anomalous Artefacts:** `EXPERIMENTAL_HIGH_VALUE / CURRENT_STARTUP_PASS / LOCALIZATION_GATED`; current-stack startup passes, but current aggregate Chinese support leaves 47 absent keys + 5 overlapping non-Han values and gameplay is not yet proven.
 - **DynamicEuropa:** `EXPERIMENTAL_DLC_BLOCKED`; fresh disposable campaigns only.
