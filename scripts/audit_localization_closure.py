@@ -925,6 +925,12 @@ def cmd_merge(args):
         row["RuntimeEvidenceReason"] = runtime.get("Reason", "")
         if runtime_state in {"BLOCKED", "KNOWN_RUNTIME_BLOCKER"}:
             row["EffectiveCompatibilityGate"] = "HOLD_RUNTIME_BLOCKED"
+        elif runtime_state == "PATCH_REQUIRED_ROUND_PASS":
+            row["EffectiveCompatibilityGate"] = "PATCH_REQUIRED_RUNTIME_GATE"
+        elif runtime_state == "PERFORMANCE_GATED_STARTUP_PASS":
+            row["EffectiveCompatibilityGate"] = "PERFORMANCE_GATE"
+        elif runtime_state == "CURRENT_STARTUP_PASS" and row["FinalStaticGate"] in {"STATIC_CLOSED", "VERSION_RUNTIME_GATE"}:
+            row["EffectiveCompatibilityGate"] = "STARTUP_PROVEN_FUNCTIONAL_GATE"
         elif runtime_state in {"PASS", "CURRENT_RUNTIME_PASS", "PAIR_RUNTIME_PASS"} and row["FinalStaticGate"] in {"STATIC_CLOSED", "VERSION_RUNTIME_GATE"}:
             row["EffectiveCompatibilityGate"] = "CLOSED_RUNTIME_PROVEN"
         else:
