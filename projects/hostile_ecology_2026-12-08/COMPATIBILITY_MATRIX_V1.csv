@@ -7,7 +7,7 @@ AId,BId,Status,Risk,Reason,RequiredTest
 3822006749,3797834409,ISOLATE,HIGH,Exact package diff proves shared CSharp targets AIObjectiveCombat.Attack AIObjectiveCombat.Move and HumanAIController.Update,Kubek baseline and XCOM AI must not default-stack; XCOM isolated profile only unless explicit patch coexistence proof
 3428506670,3797834409,REQUIRED,MEDIUM,XCOM root lists the Alien Intelligence Patch as a prerequisite,Isolated XCOM startup pathfinding and cover behavior smoke
 3428506670,3561979908,REQUIRED,MEDIUM,XCOM root lists Affliction Resistance Rework(Cs) as a prerequisite,Dependency load and combat damage smoke
-3428506670,3606054332,REQUIRED,MEDIUM,XCOM root lists Vanilla_Components_Expanded as a prerequisite,Framework initialization smoke
+3428506670,3606054332,REQUIRED_FRAMEWORK_BLOCKED,HIGH,XCOM requires Vanilla_Components_Expanded; XCOM root source compatibility now patches cleanly but VCE server DLL is built against Immutable 9 and an obsolete ItemPrefab.tags field on 1.15.34.1,Audit current ItemPrefab replacement and prove a narrow VCE bridge before isolated XCOM startup can pass
 2518816103,2510534927,WINDOWS_STARTUP_PASS,LOW,AVP-Aliens has zero exact Barotraumatic top-level definition collisions zero code patch surface and now a clean Windows baseline-add startup,Aggregate spawn-pressure and mission completion smoke
 2518816103,2542258497,WINDOWS_STARTUP_PASS,LOW,Full AVP stack including the old-manifest Predators package starts cleanly on 1.15.34.1 with no hard errors,Predator mission and Yautja loot behavior smoke
 2510534927,2542258497,WINDOWS_STARTUP_PASS,LOW,Aliens plus Predators load together cleanly in the full AVP Windows profile,Combined event density and loot progression smoke
