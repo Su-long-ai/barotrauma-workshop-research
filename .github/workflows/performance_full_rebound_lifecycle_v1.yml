@@ -1,0 +1,310 @@
+name: Performance FULL Rebound lifecycle V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/freeze-diagnostics-2026-12-08
+    paths:
+      - ".github/workflows/performance_full_rebound_lifecycle_v1.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: performance-full-rebound-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  full-rebound:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/freeze-diagnostics-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          ref: compat/global-adversarial-2026-12-08
+          path: compat-source
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install --disable-pip-version-check pexpect
+
+      - name: Resolve exact current FULL profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd compat-source
+          python scripts/global_compat_gate.py --generate-only --out /tmp/global-static-ignore
+          test -f global_compat/generated/FULL.xml
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET,json
+          p=pathlib.Path("global_compat/generated/FULL.xml")
+          r=ET.parse(p).getroot()
+          entries=[]
+          for e in r:
+              typ=e.tag.split("}")[-1]
+              if typ=="Workshop":
+                  entries.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif typ=="Local":
+                  entries.append({"type":"Local","name":e.attrib["name"]})
+          assert any(x.get("id")=="3848036735" for x in entries), "FULL missing Rebound Guard"
+          assert any(x.get("id")=="2852411866" for x in entries), "FULL missing T.S.M"
+          pathlib.Path("/tmp/full_profile.json").write_text(json.dumps(entries,ensure_ascii=False),encoding="utf-8")
+          pathlib.Path("/tmp/full_ids.txt").write_text("\n".join(x["id"] for x in entries if x["type"]=="Workshop")+"\n")
+          PY
+
+      - name: Install Linux server and FULL Workshop set
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc";SV="$RUNNER_TEMP/sv";LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*4))
+          done
+          test "$ok" = 1
+          {
+            echo '@ShutdownOnFailedCommand 0'
+            echo "force_install_dir $LIB"
+            echo 'login anonymous'
+            while read -r id; do echo "workshop_download_item 602960 $id validate"; done < /tmp/full_ids.txt
+            echo quit
+          } > /tmp/full_dl.txt
+          "$SC/steamcmd.sh" +runscript /tmp/full_dl.txt
+          while read -r id; do test -f "$LIB/steamapps/workshop/content/602960/$id/filelist.xml"; done < /tmp/full_ids.txt
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+
+      - name: Materialize exact FULL profile
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json,os,pathlib,shutil,xml.etree.ElementTree as ET
+          src=pathlib.Path("compat-source")
+          base=src/"projects/latest_unrestricted_cn_2026-12-07"
+          sv=pathlib.Path(os.environ["SERVER"])
+          lib=pathlib.Path(os.environ["LIB"])
+          lm=sv/"LocalMods"
+          shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          entries=json.loads(pathlib.Path("/tmp/full_profile.json").read_text(encoding="utf-8"))
+          localmap={}
+          for root in (base/"local_support",src/"global_compat/generated_support"):
+              if not root.exists():continue
+              for fl in root.glob("*/filelist.xml"):
+                  try:localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+                  except Exception:pass
+          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml")
+          r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for e in entries:
+              if e["type"]=="Workshop":
+                  wid=e["id"];srcp=lib/"steamapps"/"workshop"/"content"/"602960"/wid;dst=lm/wid
+                  shutil.copytree(srcp,dst,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
+              else:
+                  srcp=localmap.get(e["name"])
+                  if not srcp:raise SystemExit("missing local package: "+e["name"])
+                  dst=lm/srcp.name;shutil.copytree(srcp,dst,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{srcp.name}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          PY
+
+      - name: Run FULL double-round lifecycle and Rebound status
+        shell: bash
+        run: |
+          cat > /tmp/full_rebound_probe.py <<'PY'
+          import datetime,hashlib,json,os,pathlib,pexpect,re,signal,time,xml.etree.ElementTree as ET
+
+          sv=pathlib.Path(os.environ["SERVER"])
+          outdir=pathlib.Path("projects/performance_freeze_2026-12-08/full_rebound_lifecycle_v1")
+          outdir.mkdir(parents=True,exist_ok=True)
+          log=outdir/"FULL.stdout.txt"
+          reportdir=sv/"ReboundGuardReports"
+          if reportdir.exists():
+              import shutil;shutil.rmtree(reportdir,ignore_errors=True)
+
+          round_started=0
+          round_ended=0
+          no_level=0
+          server_started=False
+          rg_snapshots=[]
+          command_barriers=[]
+          probe_error=None
+
+          with log.open("w",encoding="utf-8",errors="replace") as lf:
+              c=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),env={**os.environ,"TERM":"xterm"},encoding="utf-8",codec_errors="replace",timeout=5)
+              c.logfile_read=lf
+
+              def pump(seconds,need_server=False):
+                  nonlocal_vars=None
+                  global server_started,round_started,round_ended,no_level
+                  deadline=time.monotonic()+seconds
+                  while time.monotonic()<deadline:
+                      try:
+                          i=c.expect(
+                              [r"\x1b\[6n",r"Server started",r"Round started\.",r"Round ended\.",r"No level loaded\.",pexpect.EOF,pexpect.TIMEOUT],
+                              timeout=min(1,max(.05,deadline-time.monotonic()))
+                          )
+                      except Exception:
+                          continue
+                      if i==0:c.send("\x1b[1;1R")
+                      elif i==1:server_started=True
+                      elif i==2:round_started+=1
+                      elif i==3:round_ended+=1
+                      elif i==4:no_level+=1
+                      elif i==5:return False
+                      if need_server and server_started:return True
+                  return server_started if need_server else True
+
+              def barrier(label):
+                  before=time.monotonic()
+                  c.sendline("gameversion")
+                  deadline=time.monotonic()+12
+                  ok=False
+                  while time.monotonic()<deadline:
+                      try:
+                          i=c.expect([r"\x1b\[6n",r"1\.15\.34\.1",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,deadline-time.monotonic())))
+                      except Exception:continue
+                      if i==0:c.send("\x1b[1;1R")
+                      elif i==1:ok=True;break
+                      elif i==2:break
+                  command_barriers.append({"label":label,"responsive":ok,"seconds":round(time.monotonic()-before,3)})
+                  return ok
+
+              try:
+                  if not pump(100,need_server=True):raise RuntimeError("server did not start")
+                  if not barrier("PRE_START"):raise RuntimeError("pre-start command barrier failed")
+                  for n in (1,2):
+                      c.sendline("sub Dugong");pump(.8)
+                      c.sendline(f"seed qyz-full-rebound-{n}");pump(.5)
+                      before_start=round_started
+                      c.sendline("start")
+                      deadline=time.monotonic()+180
+                      while time.monotonic()<deadline and round_started==before_start:
+                          pump(.5)
+                      if round_started==before_start:raise RuntimeError(f"round {n} did not start")
+                      if not barrier(f"ROUND_{n}_START"):raise RuntimeError(f"round {n} start barrier failed")
+
+                      c.sendline("rg");pump(2.5)
+                      rg_snapshots.append({"round":n,"captured_after_start":True})
+
+                      before_end=round_ended
+                      c.sendline("end")
+                      deadline=time.monotonic()+100
+                      while time.monotonic()<deadline and round_ended==before_end:
+                          pump(.4)
+                      if round_ended==before_end:raise RuntimeError(f"round {n} did not end")
+                      if not barrier(f"ROUND_{n}_END"):raise RuntimeError(f"round {n} end barrier failed")
+
+                      before_no=no_level
+                      c.sendline("showseed")
+                      deadline=time.monotonic()+12
+                      while time.monotonic()<deadline and no_level==before_no:
+                          pump(.25)
+                      if no_level==before_no:raise RuntimeError(f"round {n} did not unload level")
+
+                  try:c.sendline("quit");c.expect(pexpect.EOF,timeout=8)
+                  except Exception:pass
+              except Exception as e:
+                  probe_error=repr(e)
+              finally:
+                  if c.isalive():
+                      try:c.sendcontrol("c");pump(1);c.close(force=True)
+                      except Exception:
+                          try:c.kill(signal.SIGKILL)
+                          except Exception:pass
+
+          lines=log.read_text(encoding="utf-8",errors="ignore").splitlines()
+          hard=[x for x in lines if re.search(r"error CS\d{4}|Compilation failed|Package Error:|Unhandled Exception|Fatal Error|plugin failed|failed to load content",x,re.I)]
+          rebound_console=[x for x in lines if re.search(r"ReboundGuard|fallback|not installed|installed|foreign patch|nearby item|position queue|entity event|constraint|body maintenance|container no-op|collider double|reference enumeration|Lua bridge",x,re.I)]
+
+          report_files=[]
+          report_lines=[]
+          if reportdir.exists():
+              for p in sorted(reportdir.glob("*.log")):
+                  report_files.append(p.name)
+                  for line in p.read_text(encoding="utf-8",errors="ignore").splitlines():
+                      if re.search(r"installed|not installed|fallback|disabled|failed|foreign patch|EntityEvent|PendingEvent|PositionInterval|Nearby|Constraint|Lua|reference enumeration|network|queue|index|body maintenance|container|collider",line,re.I):
+                          report_lines.append(re.sub(r"^\S+Z\s+","",line))
+
+          installed=[x for x in report_lines if re.search(r"\binstalled\b",x,re.I) and not re.search(r"not installed",x,re.I)]
+          not_installed=[x for x in report_lines if re.search(r"not installed|fallback",x,re.I)]
+          profile=pathlib.Path("compat-source/global_compat/generated/FULL.xml")
+          pr=ET.parse(profile).getroot()
+          payload={"root":{"tag":pr.tag.split("}")[-1],"attrs":sorted(pr.attrib.items())},
+                   "entries":[{"tag":e.tag.split("}")[-1],"attrs":sorted(e.attrib.items())} for e in list(pr)]}
+          profile_sha=hashlib.sha256(json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+
+          result={
+              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "target_game_version":"1.15.34.1-current-linux-dedicated-server",
+              "profile":"FULL",
+              "profile_sha256":profile_sha,
+              "tested_performance_commit":os.environ.get("GITHUB_SHA",""),
+              "compat_source_branch":"compat/global-adversarial-2026-12-08",
+              "server_started":server_started,
+              "round_started_count":round_started,
+              "round_ended_count":round_ended,
+              "no_level_after_end_count":no_level,
+              "command_barriers":command_barriers,
+              "rg_snapshots":rg_snapshots,
+              "material_errors":hard,
+              "probe_error":probe_error,
+              "rebound_report_files":report_files,
+              "rebound_installed_lines":installed,
+              "rebound_fallback_lines":not_installed,
+              "rebound_report_lines":report_lines,
+              "rebound_console_lines":rebound_console[-500:],
+          }
+          result["transition_ok"]=(server_started and round_started==2 and round_ended==2 and no_level>=2 and all(x["responsive"] for x in command_barriers) and not hard and probe_error is None)
+          result["rebound_report_present"]=bool(report_files and report_lines)
+          result["pass"]=result["transition_ok"] and result["rebound_report_present"]
+          (outdir/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in result.items() if k not in ("rebound_report_lines","rebound_console_lines")},ensure_ascii=False,indent=2))
+          if not result["pass"]:raise SystemExit(2)
+          PY
+          python /tmp/full_rebound_probe.py
+
+      - name: Persist FULL lifecycle evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="projects/performance_freeze_2026-12-08/full_rebound_lifecycle_v1"
+          test -f "$src/RESULT.json" || exit 0
+          cp -a "$src" /tmp/full_rebound_lifecycle_v1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin performance/freeze-diagnostics-2026-12-08
+            git reset --hard origin/performance/freeze-diagnostics-2026-12-08
+            rm -rf "$src"
+            cp -a /tmp/full_rebound_lifecycle_v1 "$src"
+            git add "$src"
+            git commit -m "Record FULL Rebound double-round lifecycle" || exit 0
+            if git push origin HEAD:performance/freeze-diagnostics-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-full-rebound-lifecycle-v1
+          path: projects/performance_freeze_2026-12-08/full_rebound_lifecycle_v1
+          if-no-files-found: warn
