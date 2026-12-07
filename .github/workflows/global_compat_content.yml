@@ -22,7 +22,7 @@ jobs:
           python - <<'PY'
           import pathlib,xml.etree.ElementTree as ET
           ids=[]
-          for fn in ("global_compat/generated/FULL.xml","global_compat/generated/COMBAT.xml"):
+          for fn in ("global_compat/generated/FULL.xml","global_compat/generated/COMBAT.xml","global_compat/generated/FLEET.xml"):
               r=ET.parse(fn).getroot()
               ids += [e.attrib["id"] for e in r if e.tag.split("}")[-1]=="Workshop"]
           # First adversarial intake: DDA + required VCE; world MAIN candidate + high-value wreck candidate.
