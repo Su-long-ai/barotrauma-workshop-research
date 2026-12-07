@@ -35,7 +35,8 @@ jobs:
           Expand-Archive "$sc\sc.zip" $sc -Force
           $ids=@(
             "3676125725", # Tidebreaker Arsenals CN
-            "3736991687"  # Enhanced Armaments 中文补丁 (also claims Anomalous support)
+            "3736991687", # Enhanced Armaments 中文补丁
+            "3392359709"  # Deep sea Warfare 中文汉化补丁
           )
           $s=Join-Path $env:RUNNER_TEMP "dl.txt"
           "@ShutdownOnFailedCommand 0"|Set-Content $s
@@ -67,7 +68,8 @@ jobs:
               return fs[0].parent
           tidecn=root("3676125725")
           eacn=root("3736991687")
-          roots={"TIDE_CN":str(tidecn),"EA_CN":str(eacn)}
+          dswcn=root("3392359709")
+          roots={"TIDE_CN":str(tidecn),"EA_CN":str(eacn),"DSW_CN":str(dswcn)}
           (out/"ROOTS.json").write_text(json.dumps(roots,ensure_ascii=False,indent=2),encoding="utf-8")
 
           targets=[
@@ -94,6 +96,12 @@ jobs:
               pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/supplement_static_v1/FFE/ITEM_CATALOG.csv"),
               eacn,
               "Enhanced Armaments 中文补丁"
+            ),
+            (
+              "DEEP_SEA_WARFARE",
+              pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/supplement_static_v1/DEEP_SEA_WARFARE/ITEM_CATALOG.csv"),
+              dswcn,
+              "Deep sea Warfare 中文汉化补丁"
             )
           ]
           for key,catalog,patch,pname in targets:
