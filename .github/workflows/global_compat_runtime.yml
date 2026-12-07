@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [FULL, COMBAT]
+        profile: [FULL, COMBAT, FLEET]
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -135,7 +135,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [FULL, COMBAT]
+        profile: [FULL, COMBAT, FLEET]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -262,7 +262,7 @@ jobs:
                   (d/p.name).write_text(json.dumps(j,ensure_ascii=False,indent=2),encoding="utf-8")
               except Exception: pass
           summary={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"records":[{"profile":x.get("profile"),"pass":x.get("pass"),"kind":"round_start" if "round_signals" in x else "windows"} for x in records]}
-          summary["pass"]=len(records)==4 and all(x.get("pass") for x in records)
+          summary["pass"]=len(records)==6 and all(x.get("pass") for x in records)
           (dst/"RESULT.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps(summary,ensure_ascii=False,indent=2))
           PY
