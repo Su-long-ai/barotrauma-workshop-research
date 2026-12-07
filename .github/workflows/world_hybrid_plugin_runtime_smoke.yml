@@ -25,15 +25,13 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Prepare DepotDownloader SteamCMD and evidence
+      - name: Prepare DepotDownloader and evidence
         shell: pwsh
         run: |
           $ErrorActionPreference="Stop"
-          New-Item -ItemType Directory -Force C:\depot,C:\steamcmd,C:\baroserver,C:\steamlib,projects\world_exploration_2026-12-08\cloud_hybrid_plugin_runtime | Out-Null
+          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop,projects\world_exploration_2026-12-08\cloud_hybrid_plugin_runtime | Out-Null
           Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
           Expand-Archive C:\depot.zip C:\depot -Force
-          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
-          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
 
       - name: Download current public Windows dedicated-server depot
         shell: pwsh
@@ -54,25 +52,23 @@ jobs:
           if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
           Get-Process | Where-Object { $_.ProcessName -match "DedicatedServer|dotnet" } | Stop-Process -Force -ErrorAction SilentlyContinue
 
-      - name: Download current Workshop packages
+      - name: Download current Workshop packages directly
         shell: pwsh
         run: |
           $ErrorActionPreference="Stop"
           $ids=@("2559634234","2852411866","3745737955","2518816103","2544952900","2184257427","2772926011")
           $summary="projects\world_exploration_2026-12-08\cloud_hybrid_plugin_runtime\WORKSHOP_DOWNLOAD.log"
           foreach($id in $ids) {
-            $o="C:\steamcmd\ws-$id.stdout.log"; $e="C:\steamcmd\ws-$id.stderr.log"
-            $args=@("+force_install_dir","C:\steamlib","+login","anonymous","+workshop_download_item","602960",$id,"validate","+quit")
-            $p=Start-Process C:\steamcmd\steamcmd.exe -ArgumentList $args -PassThru -NoNewWindow -RedirectStandardOutput $o -RedirectStandardError $e
-            try { Wait-Process -Id $p.Id -Timeout 180 -ErrorAction Stop } catch { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
             "===== $id =====" | Add-Content $summary
-            Get-Content $o -ErrorAction SilentlyContinue | Add-Content $summary
-            Get-Content $e -ErrorAction SilentlyContinue | Add-Content $summary
-            if (-not (Test-Path "C:\steamlib\steamapps\workshop\content\602960\$id\filelist.xml")) { throw "Missing Workshop package $id" }
+            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
+            & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate 2>&1 |
+              Tee-Object -FilePath "projects\world_exploration_2026-12-08\cloud_hybrid_plugin_runtime\WORKSHOP_$id.log" |
+              Add-Content $summary
+            if (-not (Test-Path "C:\workshop\$id\filelist.xml")) { throw "Missing Workshop package $id" }
           }
-          Copy-Item "C:\steamlib\steamapps\workshop\content\602960\2559634234\filelist.xml" "projects\world_exploration_2026-12-08\cloud_hybrid_plugin_runtime\LUACS_PLUGIN_FILELIST.xml"
-          Get-ChildItem "C:\steamlib\steamapps\workshop\content\602960\2559634234" -Recurse -File |
-            ForEach-Object { $_.FullName.Substring("C:\steamlib\steamapps\workshop\content\602960\2559634234\".Length) } |
+          Copy-Item "C:\workshop\2559634234\filelist.xml" "projects\world_exploration_2026-12-08\cloud_hybrid_plugin_runtime\LUACS_PLUGIN_FILELIST.xml"
+          Get-ChildItem "C:\workshop\2559634234" -Recurse -File |
+            ForEach-Object { $_.FullName.Substring("C:\workshop\2559634234\".Length) } |
             Sort-Object | Set-Content projects\world_exploration_2026-12-08\cloud_hybrid_plugin_runtime\LUACS_PLUGIN_FILES.txt
 
       - name: Build isolated current-server profiles
@@ -81,7 +77,7 @@ jobs:
           @'
           import pathlib,shutil
           server=pathlib.Path("C:/baroserver")
-          ws=pathlib.Path("C:/steamlib/steamapps/workshop/content/602960")
+          ws=pathlib.Path("C:/workshop")
           profiles={
               "MAIN_V3_WORLD":["2559634234","2852411866","3745737955","2518816103","2544952900"],
               "MAIN_V3_NEW_WRECKS":["2559634234","2852411866","3745737955","2518816103","2544952900","2184257427","2772926011"],
