@@ -48,3 +48,11 @@ The next quality gate is no longer generic compatibility scanning. It is Chinese
 - Unusual Guns: 9 top-level items but 774 concrete Override targets; **44 exact shared Override targets with EA**, so it is rejected from additive stacking.
 
 - Full composed runtime: `MAIN_COMPOSED_V1` PASS, server started, material_error_count=0.
+
+## Post-MAIN runtime closure
+
+- FFE local CN delta runtime: PASS.
+- Tidebreaker local CN delta runtime: PASS.
+- Expanded MAIN + FFE + Tide stack runtime: PASS.
+- Expanded static stack: 868 unique Item IDs, 0 duplicate Item IDs; only the three intentional EA↔FFE Job Override targets are shared.
+- Local FFE and Tide translation static closure: PASS, 0 English-visible current items missing Chinese in both generated current-version text layers.
