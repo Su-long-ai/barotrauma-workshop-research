@@ -213,21 +213,24 @@ jobs:
           var rp=new ReaderParameters{ReadSymbols=false,AssemblyResolver=resolver};
           foreach(var candidate in Directory.GetFiles(server,"*.dll",SearchOption.AllDirectories)){
               try{
-                  using var asm=AssemblyDefinition.ReadAssembly(candidate,rp);
-                  var itemPrefab=asm.MainModule.Types.SelectMany(t=>t.NestedTypes.Prepend(t))
-                      .FirstOrDefault(t=>t.FullName=="Barotrauma.ItemPrefab");
-                  if(itemPrefab is null) continue;
-                  var field=itemPrefab.Fields.FirstOrDefault(f=>
-                      f.Name=="tags" &&
-                      f.FieldType.FullName=="System.Collections.Immutable.ImmutableHashSet`1<Barotrauma.Identifier>");
-                  if(field is null) throw new Exception("ItemPrefab.tags exact field not found");
-                  target=candidate;
-                  typeName=field.FieldType.FullName;
-                  before=field.Attributes.ToString();
-                  field.Attributes=(field.Attributes & ~FieldAttributes.FieldAccessMask) | FieldAttributes.Public;
-                  after=field.Attributes.ToString();
-                  var tmp=candidate+".vcecompat";
-                  asm.Write(tmp);
+                  string? tmp=null;
+                  using(var asm=AssemblyDefinition.ReadAssembly(candidate,rp)){
+                      var itemPrefab=asm.MainModule.Types.SelectMany(t=>t.NestedTypes.Prepend(t))
+                          .FirstOrDefault(t=>t.FullName=="Barotrauma.ItemPrefab");
+                      if(itemPrefab is null) continue;
+                      var field=itemPrefab.Fields.FirstOrDefault(f=>
+                          f.Name=="tags" &&
+                          f.FieldType.FullName=="System.Collections.Immutable.ImmutableHashSet`1<Barotrauma.Identifier>");
+                      if(field is null) throw new Exception("ItemPrefab.tags exact field not found");
+                      target=candidate;
+                      typeName=field.FieldType.FullName;
+                      before=field.Attributes.ToString();
+                      field.Attributes=(field.Attributes & ~FieldAttributes.FieldAccessMask) | FieldAttributes.Public;
+                      after=field.Attributes.ToString();
+                      tmp=candidate+".vcecompat";
+                      asm.Write(tmp);
+                  }
+                  if(tmp is null) continue;
                   File.Copy(tmp,candidate,true);
                   File.Delete(tmp);
                   break;
