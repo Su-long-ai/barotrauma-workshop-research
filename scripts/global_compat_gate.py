@@ -262,8 +262,36 @@ def main():
 
     evidence={"baseline_windows_runtime":runtime,"composed_runtime":composed_runtime,
               "content_audit_generated_utc":content_audit.get("generated_utc"),"content_blockers":content_blockers}
+
+    promotion={}
+    for name,rec in combos.items():
+        if "variants" in rec:
+            promotion[name]={
+                "state":"ISOLATED_EXPERIMENTAL",
+                "variants":{vn:{"static_pass":vr.get("pass",False),"sources":vr.get("sources",[])}
+                            for vn,vr in rec.get("variants",{}).items()}
+            }
+            continue
+        reasons=[]
+        if not rec.get("pass",False): reasons.append("STATIC_FAIL")
+        if name=="CORE":
+            windows_ok=("NEUTRAL" in accepted); round_ok=True
+            if not windows_ok: reasons.append("BASELINE_WINDOWS_EVIDENCE_MISSING")
+        else:
+            wr=runtime_records.get((name,"windows")); rr=runtime_records.get((name,"round_start"))
+            windows_ok=bool(wr and wr.get("pass")); round_ok=bool(rr and rr.get("pass"))
+            if not windows_ok: reasons.append("WINDOWS_RUNTIME_NOT_PASSING")
+            if not round_ok: reasons.append("ROUND_START_NOT_PASSING")
+        blockers=[x for x in content_blockers if name in x.get("affected_combinations",[])]
+        if blockers: reasons.append("CONTENT_BLOCKER")
+        promotion[name]={
+            "state":"READY" if not reasons else "BLOCKED",
+            "static_pass":rec.get("pass",False),"windows_runtime_pass":windows_ok,
+            "round_start_pass":round_ok,"content_blockers":blockers,"reasons":reasons
+        }
+
     report={"schema":1,"generated_utc":now(),"base_branch":cfg["base_branch"],"combinations":combos,
-            "route_branches":inventory,"gaps":gaps,"build_failures":failures,"evidence":evidence}
+            "promotion":promotion,"route_branches":inventory,"gaps":gaps,"build_failures":failures,"evidence":evidence}
     report["pass"]=not failures and all(v.get("pass",False) for v in combos.values())
     (outdir/"GLOBAL_STATIC_AUDIT_V1.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     (outdir/"ROUTE_BRANCH_INVENTORY_V1.json").write_text(json.dumps({"generated_utc":report["generated_utc"],"branches":inventory},ensure_ascii=False,indent=2),encoding="utf-8")
@@ -275,6 +303,12 @@ def main():
             lines.append("- **"+name+"**: "+", ".join(k+"="+("PASS" if v["pass"] else "FAIL") for k,v in rec["variants"].items()))
         else:
             lines.append("- **"+name+"**: "+("PASS" if rec.get("pass") else "FAIL")+"; "+str(rec.get("workshop_count",0))+" Workshop + "+str(rec.get("local_count",0))+" local packages; sources="+",".join(rec.get("sources",[])))
+    lines += ["","## Promotion state",""]
+    for name,p in promotion.items():
+        if p.get("state")=="ISOLATED_EXPERIMENTAL":
+            lines.append("- **"+name+"**: ISOLATED_EXPERIMENTAL")
+        else:
+            lines.append("- **"+name+"**: "+p["state"]+"; reasons="+(",".join(p.get("reasons",[])) or "none"))
     lines += ["","## Route branch intake",""]
     if inventory:
         for b in inventory:
