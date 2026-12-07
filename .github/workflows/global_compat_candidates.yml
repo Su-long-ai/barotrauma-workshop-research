@@ -37,7 +37,7 @@ jobs:
         run: |
           python - <<'PY'
           import pathlib,xml.etree.ElementTree as ET
-          variants=["HOSTILE_PIRATES","ADAPTIVE_EUROPA","NEW_WRECKS","QOL_CONDITIONBARS","QOL_CREW_HEALTH","QOL_COMBINED","MIL_MAIN_GLOBAL","TIDEBREAKER_GLOBAL","QOL_MORE_ORDERS","QOL_REMOVE_GUI","QOL_QUICK_INVENTORY","QOL_TOOMANYBARO","QOL_WRECK_LOCATOR"]
+          variants=json.loads(pathlib.Path("global_compat/CANDIDATE_RUNTIME_VARIANTS_V1.json").read_text(encoding="utf-8"))["variants"]
           ids=[]
           for v in variants:
               p=pathlib.Path("global_compat/generated")/("EXPERIMENTAL__"+v+".xml")
@@ -301,6 +301,12 @@ jobs:
               payload={"root":{"tag":root.tag.split("}")[-1],"attrs":sorted(root.attrib.items())},
                        "entries":[{"tag":e.tag.split("}")[-1],"attrs":sorted(e.attrib.items())} for e in list(root)]}
               return hashlib.sha256(json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
+
+          expected_variants=json.loads(pathlib.Path("global_compat/CANDIDATE_RUNTIME_VARIANTS_V1.json").read_text(encoding="utf-8"))["variants"]
+          incoming_variants=[x.get("variant") for x in incoming.get("results",[])]
+          if incoming_variants!=expected_variants:
+              print("CAS_STALE_VARIANT_SET",json.dumps({"incoming":incoming_variants,"expected":expected_variants},ensure_ascii=False))
+              raise SystemExit(42)
 
           stale=[]
           for rec in incoming.get("results",[]):
