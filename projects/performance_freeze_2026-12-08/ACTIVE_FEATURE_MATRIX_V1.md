@@ -51,7 +51,14 @@ Observed:
 - no additional Rebound fallback message was observed in the available FULL startup/round tail;
 - the global Harmony audit nevertheless detects MEDIUM_HIGH shared targets with T.S.M on `GameScreen.Update` (T.S.M Postfix + Rebound Transpiler) and `GameSession.EndRound` (T.S.M Prefix + Rebound lifecycle/transpiler-owned cleanup).
 
-Therefore FULL is currently **package/runtime-start compatible**, but Rebound feature equivalence with C01/C06 is not yet assumed. Its runtime safety checks may change state only after simulation starts; a direct FULL `rg`/diagnostic report remains the strongest status proof.
+FULL is now **server lifecycle + Rebound feature-state compatible**:
+- two FULL StartRound -> EndRound cycles passed;
+- Level unloaded after both rounds;
+- rg was captured after both starts;
+- ReboundGuardReports show 18 installed paths and exactly the same 3 known fail-closed paths as C01/C06;
+- installed/fallback state is exactly equal to C06, so T.S.M did not trigger an additional Rebound fallback in this run.
+
+This remains server evidence; client-only and real multiplayer behavior are separate gates.
 
 ## Enhanced Loading 2.2
 
