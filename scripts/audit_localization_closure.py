@@ -125,8 +125,8 @@ PLACEHOLDER = re.compile(
     r"(?:"
     r"\{(?:[A-Za-z_][A-Za-z0-9_.:-]*|\d+)(?::[^{}\n]+)?\}"
     r"|\[[A-Za-z_][A-Za-z0-9_.:-]*\]"
-    r"|%(?:\d+\$)?[-+#0-9.]*[sdif]"
-    r"|%\([A-Za-z_][A-Za-z0-9_.:-]*\)[sdif]"
+    r"|%(?:\d+\$)?[-+#0-9.]*[sdif](?![A-Za-z])"
+    r"|%\([A-Za-z_][A-Za-z0-9_.:-]*\)[sdif](?![A-Za-z])"
     r"|\$\{?[_A-Za-z]\w*\}?"
     r"|~[_A-Za-z][^~\n]*~"
     r")"
@@ -642,6 +642,13 @@ def cmd_merge(args):
     manual_ui = {r.get("WorkshopId", ""): r for r in manual_rows if r.get("WorkshopId")}
     manual_code_ok = {"CN_HARDCODED_OK", "CN_BILINGUAL_OK", "DIAGNOSTIC_ONLY", "DYNAMIC_OR_TRANSLATED_OK"}
 
+    runtime_path = BASE / "RUNTIME_EVIDENCE.csv"
+    runtime_rows = read_csv(runtime_path) if runtime_path.exists() else []
+    runtime_evidence = {r.get("WorkshopId", ""): r for r in runtime_rows if r.get("WorkshopId")}
+
+    manual_order_path = BASE / "MANUAL_LOAD_ORDER.csv"
+    manual_order_rows = read_csv(manual_order_path) if manual_order_path.exists() else []
+
     mandatory_gap_by_root = defaultdict(list)
     steam_gap_by_root = defaultdict(list)
     dep_graph = defaultdict(set)
@@ -712,42 +719,53 @@ def cmd_merge(args):
 
     def composed_text_state(r):
         visible = set(r.get("visible_english_key_names", []))
+        # Effective load order: root first, mapped Workshop translation next,
+        # repo-local delta last. Later Chinese values intentionally override earlier ones.
         sources = ([r]
                    + workshop_supports_by_root.get(r.get("workshop_id", ""), [])
                    + local_supports_by_root.get(r.get("workshop_id", ""), []))
-        covered = set()
+        effective_keys = set()
+        effective_placeholders = {}
         source_ids = []
-        ph_by_key = defaultdict(set)
+        override_history = defaultdict(list)
         for src in sources:
-            if src is not r:
-                source_ids.append(src.get("workshop_id", ""))
-            covered.update(src.get("chinese_key_names", []))
+            label = src.get("workshop_id", "")
+            if src is not r and label:
+                source_ids.append(label)
+            for key in src.get("chinese_key_names", []):
+                if key in effective_keys:
+                    override_history[key].append(label or "root")
+                effective_keys.add(key)
             for key, vals in src.get("chinese_key_placeholders", {}).items():
-                ph_by_key[key].add(tuple(vals))
-        missing = sorted(visible - covered)
+                vals_tuple = tuple(vals)
+                previous = effective_placeholders.get(key)
+                if previous is not None and previous != vals_tuple:
+                    override_history[key].append(label or "root")
+                effective_placeholders[key] = vals_tuple
+        missing = sorted(visible - effective_keys)
         expected = r.get("visible_english_placeholders", {})
         bad_placeholders = []
-        conflicts = []
-        for key in sorted(visible & covered):
-            variants = ph_by_key.get(key, set())
-            if len(variants) > 1:
-                conflicts.append(key)
+        for key in sorted(visible & effective_keys):
             exp = tuple(expected.get(key, []))
-            if variants and all(v != exp for v in variants):
+            actual = effective_placeholders.get(key, ())
+            if actual != exp:
                 bad_placeholders.append(key)
         return {
             "support_ids": [x for x in source_ids if x],
             "visible_keys": len(visible),
-            "covered_keys": len(visible & covered),
+            "covered_keys": len(visible & effective_keys),
             "missing_keys": missing,
             "placeholder_mismatches": bad_placeholders,
-            "placeholder_conflicts": conflicts,
+            "placeholder_conflicts": [],
+            "override_keys": sorted(override_history),
         }
 
     for r in recs:
         composed = composed_text_state(r)
         manual = manual_ui.get(r["workshop_id"], {})
         manual_state = manual.get("ReviewState", "")
+        runtime = runtime_evidence.get(r["workshop_id"], {})
+        runtime_state = runtime.get("RuntimeState", "")
         effective_code_review = bool(r.get("code_visible_literal_count", 0)) and manual_state not in manual_code_ok
         row = {
             "WorkshopId": r["workshop_id"],
@@ -783,6 +801,7 @@ def cmd_merge(args):
             "ComposedMissingKeys": len(composed["missing_keys"]),
             "ComposedPlaceholderMismatches": len(composed["placeholder_mismatches"]),
             "ComposedPlaceholderConflicts": len(composed["placeholder_conflicts"]),
+            "ComposedOverrideKeys": len(composed.get("override_keys", [])),
         }
         if r.get("activation") == "WITH_ROOT":
             row["ComposedChineseStatus"] = classify_cn(r)
@@ -813,6 +832,15 @@ def cmd_merge(args):
             row["FinalStaticGate"] = "VERSION_RUNTIME_GATE"
         else:
             row["FinalStaticGate"] = "STATIC_CLOSED"
+
+        row["RuntimeEvidence"] = runtime_state
+        row["RuntimeEvidenceReason"] = runtime.get("Reason", "")
+        if runtime_state in {"BLOCKED", "KNOWN_RUNTIME_BLOCKER"}:
+            row["EffectiveCompatibilityGate"] = "HOLD_RUNTIME_BLOCKED"
+        elif runtime_state in {"PASS", "CURRENT_RUNTIME_PASS", "PAIR_RUNTIME_PASS"} and row["FinalStaticGate"] in {"STATIC_CLOSED", "VERSION_RUNTIME_GATE"}:
+            row["EffectiveCompatibilityGate"] = "CLOSED_RUNTIME_PROVEN"
+        else:
+            row["EffectiveCompatibilityGate"] = row["FinalStaticGate"]
         summary_rows.append(row)
         for h in r.get("code_visible_literal_hits", []):
             code_rows.append({"WorkshopId": r["workshop_id"], "Title": row["Title"], **h})
@@ -846,10 +874,84 @@ def cmd_merge(args):
                     "Source": "FilelistDependency", "Names": dep.get("names", ""),
                     "Order": dep.get("order", ""), "Optional": dep.get("optional", ""),
                 })
-    fields = ["WorkshopId","Title","Activation","Group","PriorChineseState","ClosureState","ChineseStatus","ComposedChineseStatus","FinalStaticGate","GameVersion","GameVersionExact","VersionState","EnglishKeys","ChineseKeys","ChineseNonemptyKeys","MissingVisibleKeys","PlaceholderMismatches","XMLVisibleLiterals","CodeVisibleLiterals","SubFilesParsed","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","SteamRequiredGaps","ManualUIReview","ManualUIReason","RequiredIds","LoadOrderNotes","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","ComposedPlaceholderConflicts"]
+    fields = ["WorkshopId","Title","Activation","Group","PriorChineseState","ClosureState","ChineseStatus","ComposedChineseStatus","FinalStaticGate","EffectiveCompatibilityGate","RuntimeEvidence","RuntimeEvidenceReason","GameVersion","GameVersionExact","VersionState","EnglishKeys","ChineseKeys","ChineseNonemptyKeys","MissingVisibleKeys","PlaceholderMismatches","XMLVisibleLiterals","CodeVisibleLiterals","SubFilesParsed","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","SteamRequiredGaps","ManualUIReview","ManualUIReason","RequiredIds","LoadOrderNotes","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","ComposedPlaceholderConflicts","ComposedOverrideKeys"]
     write_csv(out / "LOCALIZATION_CLOSURE.csv", summary_rows, fields)
     write_csv(out / "HARD_CODED_UI_REVIEW.csv", code_rows, ["WorkshopId","Title","file","line","kind","text"])
     write_csv(out / "DEPENDENCY_EDGES.csv", dep_edges, ["RootWorkshopId","RootTitle","RequiredWorkshopId","PresentInAuditSet","Source","Names","Order","Optional"])
+    load_order_rows = []
+    seen_constraints = set()
+    for edge in dep_edges:
+        order = (edge.get("Order") or "").strip()
+        if not order:
+            continue
+        token = (edge["RootWorkshopId"], edge["RequiredWorkshopId"], order, edge["Source"])
+        if token in seen_constraints:
+            continue
+        seen_constraints.add(token)
+        load_order_rows.append({
+            "PackageWorkshopId": edge["RootWorkshopId"],
+            "PackageTitle": edge["RootTitle"],
+            "RelatedWorkshopId": edge["RequiredWorkshopId"],
+            "Order": order,
+            "Source": edge["Source"],
+            "Constraint": (
+                "dependency loads above package" if order.lower() == "above"
+                else "dependency/support loads below package" if order.lower() == "below"
+                else order
+            ),
+            "Reason": "",
+        })
+    for root_id, supports in WORKSHOP_SUPPORT_LINKS.items():
+        root = byid.get(root_id, {})
+        for support_id in supports:
+            token = (root_id, support_id, "Below", "ExplicitTranslationMap")
+            if token not in seen_constraints:
+                seen_constraints.add(token)
+                load_order_rows.append({
+                    "PackageWorkshopId": root_id,
+                    "PackageTitle": root.get("title") or root.get("manifest_title", ""),
+                    "RelatedWorkshopId": support_id,
+                    "Order": "Below",
+                    "Source": "ExplicitTranslationMap",
+                    "Constraint": "translation/support loads below root",
+                    "Reason": "",
+                })
+    for root_id, supports in local_supports_by_root.items():
+        root = byid.get(root_id, {})
+        for support in supports:
+            support_id = support.get("workshop_id", "")
+            token = (root_id, support_id, "Below", "LocalSupportMap")
+            if token not in seen_constraints:
+                seen_constraints.add(token)
+                load_order_rows.append({
+                    "PackageWorkshopId": root_id,
+                    "PackageTitle": root.get("title") or root.get("manifest_title", ""),
+                    "RelatedWorkshopId": support_id,
+                    "Order": "Below",
+                    "Source": "LocalSupportMap",
+                    "Constraint": "repo-local translation delta loads below root and prior translations",
+                    "Reason": "",
+                })
+    for manual_order in manual_order_rows:
+        token = (
+            manual_order.get("PackageWorkshopId", ""),
+            manual_order.get("RelatedWorkshopId", ""),
+            manual_order.get("Order", ""),
+            "ManualRouteEvidence",
+        )
+        if token in seen_constraints:
+            continue
+        seen_constraints.add(token)
+        load_order_rows.append({
+            "PackageWorkshopId": manual_order.get("PackageWorkshopId", ""),
+            "PackageTitle": manual_order.get("PackageTitle", ""),
+            "RelatedWorkshopId": manual_order.get("RelatedWorkshopId", ""),
+            "Order": manual_order.get("Order", ""),
+            "Source": "ManualRouteEvidence",
+            "Constraint": manual_order.get("Constraint", ""),
+            "Reason": manual_order.get("Reason", ""),
+        })
+    write_csv(out / "LOAD_ORDER_CONSTRAINTS.csv", load_order_rows, ["PackageWorkshopId","PackageTitle","RelatedWorkshopId","Order","Source","Constraint","Reason"])
     dep_gap_rows = []
     for root_id in sorted(set(mandatory_gap_by_root) | set(steam_gap_by_root)):
         dep_gap_rows.append({
@@ -873,6 +975,7 @@ def cmd_merge(args):
     counts = Counter(row["ChineseStatus"] for row in summary_rows)
     composed_counts = Counter(row["ComposedChineseStatus"] for row in summary_rows if row["Activation"] != "WITH_ROOT")
     gate_counts = Counter(row["FinalStaticGate"] for row in summary_rows if row["Activation"] != "WITH_ROOT")
+    effective_gate_counts = Counter(row["EffectiveCompatibilityGate"] for row in summary_rows if row["Activation"] != "WITH_ROOT")
     version_drift = [row for row in summary_rows if row["VersionState"] == "LEGACY_HEADER_RUNTIME_GATE"]
     external_deps = sorted({e["RequiredWorkshopId"] for e in dep_edges if e["PresentInAuditSet"] != "True"})
     md = [
@@ -892,6 +995,9 @@ def cmd_merge(args):
     md += ["", "## Final static gates", ""]
     for k, v in sorted(gate_counts.items()):
         md.append("- **%s**: %s" % (k, v))
+    md += ["", "## Effective compatibility gates", ""]
+    for k, v in sorted(effective_gate_counts.items()):
+        md.append("- **%s**: %s" % (k, v))
     md += [
         "",
         "- Legacy-version headers requiring runtime gate: **%s**" % len(version_drift),
@@ -905,7 +1011,7 @@ def cmd_merge(args):
         "",
     ]
     (out / "STATUS.md").write_text("\n".join(md), encoding="utf-8")
-    print(json.dumps({"targets": len(recs), "states": dict(counts), "composed_states": dict(composed_counts), "final_gates": dict(gate_counts), "patchable": len(patchable), "code_hits": len(code_rows), "legacy_version_headers": len(version_drift), "mandatory_dependency_gap_roots": len(mandatory_gap_by_root), "dependency_cycles": cycles, "external_deps": external_deps}, ensure_ascii=False))
+    print(json.dumps({"targets": len(recs), "states": dict(counts), "composed_states": dict(composed_counts), "final_gates": dict(gate_counts), "effective_gates": dict(effective_gate_counts), "patchable": len(patchable), "code_hits": len(code_rows), "legacy_version_headers": len(version_drift), "mandatory_dependency_gap_roots": len(mandatory_gap_by_root), "dependency_cycles": cycles, "external_deps": external_deps}, ensure_ascii=False))
 
 def main():
     ap = argparse.ArgumentParser()
