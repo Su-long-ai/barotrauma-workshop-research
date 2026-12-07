@@ -94,3 +94,26 @@ It is current-version compatible but owns MapEntity update scheduling/throttling
 No item above is marked as the cause of the user's previous complete freeze.
 
 That incident stays F0 / UNATTRIBUTED until A->B->A reproduction or a captured hang/stack/progress marker gives causal evidence.
+
+
+## Runtime load gate V1
+
+Windows Dedicated Server 1.15.34.1 isolated compile/load probe results:
+
+| Profile | Result | Important qualification |
+|---|---|---|
+| LuaCs framework control | CLEAN | no material/C# compile errors |
+| Rebound Guard 0.4.17 | CLEAN LOAD | three guarded Lua/LuaCs fast paths deliberately did not install because their fingerprints/code were unaudited/unsupported |
+| Enhanced Loading 2.2 | CLEAN LOAD | GenerationOptimizer, MemoryManager and ParallelLoader all instantiated |
+| NoMoreRubberbanding 0.3.2 | CLEAN LOAD | movement authority loaded, protocol 4 |
+| NG Logger 1.3.5 default | CLEAN LOAD | package visibly enables optimization behavior by default; not diagnostic-neutral |
+| MAIN trio server subset | CLEAN LOAD | Enhanced Loading + Rebound Guard compile/instantiate; Shadow Culling has no server-side performance benefit to clear here |
+| ItemOptimizer 1.0.30 | FAIL | actual C# API compile failure on 1.15.34.1 |
+
+Rebound Guard's three non-installed fast paths occur in the isolated Rebound profile with the same fingerprints as in the MAIN-trio profile. Therefore they are not evidence that Enhanced Loading or Shadow Culling caused a new conflict. Rebound Guard is fail-closing those paths against the current LuaCs build by itself.
+
+This gate clears only server startup / source compilation / plugin activation. It does not yet clear:
+- StartRound/EndRound repeated lifecycle;
+- real multiplayer correction behavior;
+- client rendering;
+- performance efficacy of Rebound Guard paths that remained active.
