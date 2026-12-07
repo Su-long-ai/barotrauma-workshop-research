@@ -142,7 +142,7 @@ jobs:
               and "Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma" in x
               and "MoonSharp.Interpreter.NetRuntimeException" in x
           )]
-          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier",x,re.I)
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier|invalid class name|hook 注册失败",x,re.I)
                 and x not in known_environment_errors]
           rounds=[x for x in lines if re.search(r"(round started|starting (?:a )?round|loading.*level|game started)",x,re.I)]
           rec={
