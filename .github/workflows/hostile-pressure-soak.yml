@@ -2,6 +2,11 @@ name: Hostile Ecology Mission Pressure Soak
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-pressure-soak.yml
 
 permissions:
   contents: read
