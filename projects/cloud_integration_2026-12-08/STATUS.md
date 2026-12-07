@@ -66,11 +66,11 @@ Target: Barotrauma **1.15.34.1**, Simplified-Chinese-first curated collection.
 
 ## World / exploration
 
-- Astrobiology remains MAIN world/ecology candidate.
-- New Wrecks remains gated because of its legacy override surface; cloud runtime smoke is the next promotion boundary.
+- **Astrobiology is now a GLOBAL FULL world MAIN extension.** WORLD_MAIN_V3 Windows startup PASS; after staging Workshop 3745737955 into FULL, static gate PASS, cross-route content closure PASS, and composed Windows FULL runtime PASS with 3745737955 actually downloaded/enabled.
+- New Wrecks remains gated by its legacy override/gameplay surface, but it has crossed the server-start boundary: pinned WORLD_MAIN+New Wrecks V3 Windows Dedicated startup PASS with 0 material errors. Remaining gates are actual wreck generation/thalamus behavior, campaign transition, save/reload and client play.
 - DynamicEuropa remains EXPERIMENTAL / isolated.
 - 22/22 first world target packages were acquired with per-package reconnect and semantic collision analysis.
-- World dedicated-server smoke run 47879197278 is currently running on the hardened cold-cache/install path.
+- Stable pinned Windows world runtime run 47881633679: WORLD_MAIN_V3 PASS and WORLD_MAIN+New Wrecks V3 PASS, both server_started=true with material_errors=[].
 - Europa Ember and later world waves are being cross-audited rather than directly promoted.
 
 ## Fleet
