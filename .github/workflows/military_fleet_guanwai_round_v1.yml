@@ -1,0 +1,195 @@
+name: Military Expanded + Guanwai Round V1
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - .github/workflows/military_fleet_guanwai_round_v1.yml
+      - projects/latest_unrestricted_cn_2026-12-07/military_industrial/profiles/QYZ_TEST_MIL_EXPANDED_OPTIONAL_V1.xml
+permissions: {contents: write}
+jobs:
+  round:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Resolve profile
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          profile=base/"military_industrial"/"profiles"/"QYZ_TEST_MIL_EXPANDED_OPTIONAL_V1.xml"
+          root=ET.parse(profile).getroot()
+          entries=[]
+          for e in root:
+              tag=e.tag.split("}")[-1]
+              if tag=="Workshop": entries.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif tag=="Local": entries.append({"type":"Local","name":e.attrib["name"]})
+          entries.append({"type":"Workshop","id":"2852411866","name":"T.S.M MISSIONS-问君此去几时还"})
+          ids=[]
+          for e in entries:
+              if e["type"]=="Workshop" and e["id"] not in ids: ids.append(e["id"])
+          pathlib.Path("profile.json").write_text(json.dumps(entries,ensure_ascii=False,indent=2),encoding="utf-8")
+          pathlib.Path("ids.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          '@ | Set-Content -Encoding UTF8 resolve.py
+          python resolve.py
+      - name: Install server and packages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sc=Join-Path $env:RUNNER_TEMP "sc";$sv=Join-Path $env:RUNNER_TEMP "sv";$lib=Join-Path $env:RUNNER_TEMP "lib"
+          New-Item -ItemType Directory -Force -Path $sc,$sv,$lib|Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\sc.zip"
+          Expand-Archive "$sc\sc.zip" $sc -Force
+          foreach($i in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path "$sv\DedicatedServer.exe"){break}
+            Start-Sleep -Seconds ($i*4)
+          }
+          if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "server install failed"}
+          $s=Join-Path $env:RUNNER_TEMP "dl.txt"
+          "@ShutdownOnFailedCommand 0"|Set-Content $s
+          "force_install_dir $lib"|Add-Content $s
+          "login anonymous"|Add-Content $s
+          Get-Content ids.txt|Where-Object{$_.Trim()}|ForEach-Object{"workshop_download_item 602960 $($_.Trim()) validate"|Add-Content $s}
+          "quit"|Add-Content $s
+          $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+          & "$sc\steamcmd.exe" +runscript $s
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+          $missing=@()
+          Get-Content ids.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim(); if(-not(Test-Path "$lib\steamapps\workshop\content\602960\$id")){$missing+=$id}
+          }
+          if($missing.Count){throw "missing workshop: $($missing -join ',')"}
+          "SERVER=$sv"|Out-File $env:GITHUB_ENV -Append
+          "LIB=$lib"|Out-File $env:GITHUB_ENV -Append
+      - name: Materialize exact profile
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,json,xml.etree.ElementTree as ET,shutil,os
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          sv=pathlib.Path(os.environ["SERVER"]); lib=pathlib.Path(os.environ["LIB"])
+          lm=sv/"LocalMods"; lm.mkdir(exist_ok=True)
+          entries=json.loads(pathlib.Path("profile.json").read_text(encoding="utf-8"))
+          localmap={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+              try: localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+              except: pass
+          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml")
+          rr=t.getroot(); rr.set("language","Simplified Chinese"); rr.set("autoordermodlist","false")
+          regs=rr.find("contentpackages").find("regularpackages"); regs.clear()
+          for e in entries:
+              if e["type"]=="Workshop":
+                  src=lib/"steamapps"/"workshop"/"content"/"602960"/e["id"]; dst=lm/e["id"]
+                  shutil.copytree(src,dst,dirs_exist_ok=True)
+                  fl=dst/"filelist.xml"
+                  if not fl.exists():
+                      xs=list(dst.rglob("filelist.xml"))
+                      if len(xs)!=1: raise SystemExit(f"{e['id']} filelist count {len(xs)}")
+                      fl=xs[0]
+                  ET.SubElement(regs,"package",{"path":fl.relative_to(sv).as_posix()})
+              else:
+                  src=localmap.get(e["name"])
+                  if not src: raise SystemExit("missing local "+e["name"])
+                  dst=lm/src.name; shutil.copytree(src,dst,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":(dst/"filelist.xml").relative_to(sv).as_posix()})
+          ET.indent(t,space="  "); t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          '@ | Set-Content -Encoding UTF8 prepare.py
+          python prepare.py
+      - name: Start Guanwai in a real round
+        shell: pwsh
+        run: |
+          $proj=Join-Path $env:RUNNER_TEMP "roundrunner"
+          New-Item -ItemType Directory -Force -Path $proj|Out-Null
+          Push-Location $proj
+          dotnet new console --framework net8.0 --force|Out-Null
+          @'
+          using System.Diagnostics;
+          using System.Text;
+          using System.Text.Json;
+          using System.Text.RegularExpressions;
+
+          var server=Environment.GetEnvironmentVariable("SERVER")!;
+          var exe=Path.Combine(server,"DedicatedServer.exe");
+          var target="【TSM】重型火力支援舰 '关外'";
+          var psi=new ProcessStartInfo(exe){
+              WorkingDirectory=server,
+              RedirectStandardOutput=true,
+              RedirectStandardError=true,
+              RedirectStandardInput=true,
+              UseShellExecute=false,
+              CreateNoWindow=true,
+              StandardOutputEncoding=Encoding.UTF8,
+              StandardErrorEncoding=Encoding.UTF8
+          };
+          using var p=new Process{StartInfo=psi};
+          var lines=new List<string>();
+          var gate=new object();
+          p.OutputDataReceived+=(s,e)=>{if(e.Data is not null){lock(gate)lines.Add(e.Data);Console.WriteLine(e.Data);}};
+          p.ErrorDataReceived+=(s,e)=>{if(e.Data is not null){lock(gate)lines.Add(e.Data);Console.Error.WriteLine(e.Data);}};
+          p.Start();p.BeginOutputReadLine();p.BeginErrorReadLine();
+          bool Has(string s){lock(gate)return lines.Any(x=>x.Contains(s,StringComparison.OrdinalIgnoreCase));}
+          async Task<bool> Wait(string s,int sec){
+              var end=DateTime.UtcNow.AddSeconds(sec);
+              while(DateTime.UtcNow<end){
+                  if(Has(s))return true;
+                  if(p.HasExited)return false;
+                  await Task.Delay(250);
+              }
+              return Has(s);
+          }
+          var started=await Wait("Server started",110);
+          if(started){
+              await p.StandardInput.WriteLineAsync("gamemode sandbox");
+              await Task.Delay(1000);
+              await p.StandardInput.WriteLineAsync("sub "+target);
+              await Task.Delay(1000);
+              await p.StandardInput.WriteLineAsync("sub \""+target+"\"");
+              await Task.Delay(1000);
+              await p.StandardInput.WriteLineAsync("start");
+          }
+          var round=started && await Wait("Round started",75);
+          await Task.Delay(1500);
+          try{if(!p.HasExited)p.Kill(true);}catch{}
+          string[] snap; lock(gate)snap=lines.ToArray();
+          var selected=snap.Where(x=>x.Contains("Selected sub:",StringComparison.OrdinalIgnoreCase)).ToArray();
+          var exact=selected.Any(x=>x.Contains(target,StringComparison.OrdinalIgnoreCase));
+          var hard=snap.Where(x=>Regex.IsMatch(x,@"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",RegexOptions.IgnoreCase)).ToArray();
+          var rec=new{
+              target,server_started=started,selected_exact=exact,round_started=round,
+              selected_lines=selected,material_errors=hard,
+              pass=started&&exact&&round&&hard.Length==0,
+              tail=snap.TakeLast(700).ToArray()
+          };
+          var outDir=Path.Combine(Environment.GetEnvironmentVariable("GITHUB_WORKSPACE")!,"projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/fleet_guanwai_round_v1");
+          Directory.CreateDirectory(outDir);
+          File.WriteAllText(Path.Combine(outDir,"RESULT.json"),JsonSerializer.Serialize(rec,new JsonSerializerOptions{WriteIndented=true}));
+          Console.WriteLine(JsonSerializer.Serialize(new{rec.target,rec.server_started,rec.selected_exact,rec.round_started,material_error_count=hard.Length,rec.pass},new JsonSerializerOptions{WriteIndented=true}));
+          if(!rec.pass)Environment.Exit(2);
+          '@ | Set-Content -Encoding UTF8 Program.cs
+          dotnet run --configuration Release
+          Pop-Location
+      - name: Commit evidence
+        if: always()
+        shell: bash
+        run: |
+          test -d projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/fleet_guanwai_round_v1 || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/fleet_guanwai_round_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Probe expanded military Guanwai real round start V1"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
