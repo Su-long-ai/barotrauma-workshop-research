@@ -521,6 +521,10 @@ def audit_one(rootdir: pathlib.Path, target):
         "visible_english_placeholders": {k: normalized_placeholders(en.get(k, "")) for k in sorted(visible_en)},
         "chinese_key_placeholders": {k: normalized_placeholders(zh.get(k, "")) for k in sorted(zh_nonempty)},
         "visible_key_coverage": round(len(visible_en & zh_nonempty) / len(visible_en), 6) if visible_en else None,
+        "visible_english_values": ({k: en.get(k, "") for k in sorted(visible_en)}
+                                   if wid in REFERENCE_TRANSLATION_LINKS else {}),
+        "chinese_values": ({k: zh.get(k, "") for k in sorted(zh_nonempty)}
+                           if target.get("Activation", "") == "REFERENCE_TRANSLATION" else {}),
         "missing_visible_keys": missing,
         "missing_visible_english": {k: en.get(k, "")[:700] for k in missing[:500]},
         "placeholder_mismatches": placeholder_mismatch[:300],
@@ -771,7 +775,15 @@ def cmd_merge(args):
                 "MissingKeySample": ";".join(missing[:30]),
             }
             reference_translation_rows.append(row)
-            reference_translation_detail.append({**row, "missing_keys": missing, "placeholder_mismatches": placeholder_mismatches})
+            ref_values = ref_rec.get("chinese_values", {}) if ref_rec else {}
+            root_values = root_rec.get("visible_english_values", {}) if root_rec else {}
+            reference_translation_detail.append({
+                **row,
+                "missing_keys": missing,
+                "placeholder_mismatches": placeholder_mismatches,
+                "covered_values": {k: ref_values.get(k, "") for k in covered if ref_values.get(k, "")},
+                "missing_english": {k: root_values.get(k, "") for k in missing if root_values.get(k, "")},
+            })
 
     def composed_text_state(r):
         visible = set(r.get("visible_english_key_names", []))
