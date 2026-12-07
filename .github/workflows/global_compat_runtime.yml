@@ -1,4 +1,8 @@
 name: Global composed FULL and COMBAT runtime regression
+concurrency:
+  group: global-compat-runtime-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
