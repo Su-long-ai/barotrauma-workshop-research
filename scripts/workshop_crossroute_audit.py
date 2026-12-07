@@ -120,13 +120,34 @@ def main():
             findings.append({"severity":"ERROR","kind":"DUPLICATE_CSHARP_COMPAT_SHIM","key":key,"mods":owners,"evidence":rows[:12]})
 
     targetset=set(ids)
-    dep_findings=[]
+    dep_findings=[]; dep_edges=[]
     for wid,m in mods.items():
         for d in m["meta"].get("dependencies",[]):
             if str(d.get("isoptional","False")).lower()=="true": continue
-            dep=(d.get("ids") or "").strip()
-            if dep and dep not in targetset:
-                dep_findings.append({"severity":"ERROR","kind":"MISSING_REQUIRED_DEPENDENCY","owner":wid,"dependency":dep,"order":d.get("order","None")})
+            raw=(d.get("ids") or "").strip()
+            deps=re.findall(r"(?<!\\d)\\d{9,10}(?!\\d)",raw)
+            for dep in deps:
+                dep_edges.append({"owner":wid,"dependency":dep,"order":d.get("order","None")})
+                if dep not in targetset:
+                    dep_findings.append({"severity":"ERROR","kind":"MISSING_REQUIRED_DEPENDENCY","owner":wid,"dependency":dep,"order":d.get("order","None")})
+
+    graph=collections.defaultdict(set)
+    for e in dep_edges:
+        if e["dependency"] in mods: graph[e["owner"]].add(e["dependency"])
+    cycles=[]; state={}; stack=[]
+    def dfs(v):
+        state[v]=1; stack.append(v)
+        for y in sorted(graph.get(v,())):
+            if state.get(y,0)==0: dfs(y)
+            elif state.get(y)==1:
+                i=stack.index(y); cyc=stack[i:]+[y]
+                key=tuple(cyc)
+                if key not in cycles: cycles.append(key)
+        stack.pop(); state[v]=2
+    for v in sorted(mods):
+        if state.get(v,0)==0: dfs(v)
+    for cyc in cycles:
+        dep_findings.append({"severity":"ERROR","kind":"REQUIRED_DEPENDENCY_CYCLE","key":" -> ".join(cyc),"mods":sorted(set(cyc))})
     findings.extend(dep_findings)
 
     # Compare current downloaded package metadata with the last accepted active snapshot.
@@ -171,7 +192,7 @@ def main():
 
     summary=collections.Counter(x["severity"] for x in findings)
     report={"schema":1,"generated_utc":now(),"targets":ids,"downloaded":sorted(mods),"missing_downloads":missing,
-            "mods":mods,"findings":findings,"summary":dict(summary)}
+            "mods":mods,"dependency_edges":dep_edges,"dependency_cycles":[list(x) for x in cycles],"findings":findings,"summary":dict(summary)}
     report["pass"]=not missing and summary["ERROR"]==0
     (outdir/"CROSSROUTE_CONTENT_AUDIT_V1.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 
