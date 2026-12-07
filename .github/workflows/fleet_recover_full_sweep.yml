@@ -1,0 +1,93 @@
+name: Fleet recover completed full sweep
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download already-completed full-sweep merge artifact
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47884357158
+          name: fleet-full-remaining-merged
+          path: /tmp/fleet-recovery
+
+      - name: Restore complete broad evidence and finalize
+        run: |
+          set -euxo pipefail
+          root=projects/latest_unrestricted_cn_2026-12-07/fleet
+          test -f /tmp/fleet-recovery/broad_complete/FLEET_PLAYER_SUBS_V1.csv
+          rm -rf "$root/broad_complete"
+          cp -a /tmp/fleet-recovery/broad_complete "$root/broad_complete"
+          rm -rf "$root/final_complete"
+          python -m py_compile scripts/fleet_finalize.py scripts/fleet_validate_final.py
+          python scripts/fleet_finalize.py \
+            --scan-dir "$root/broad_complete" \
+            --out-dir "$root/final_complete"
+          python scripts/fleet_validate_final.py --final-dir "$root/final_complete"
+          cat "$root/broad_complete/BROAD_MERGE_STATUS_V4.json"
+          cat "$root/final_complete/FLEET_MANIFEST_STATUS_V3.json"
+          cat "$root/final_complete/FLEET_FINAL_VALIDATION_V1.json"
+
+      - name: Validate recovered scale and baseline
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import csv,json
+          from pathlib import Path
+          root=Path("projects/latest_unrestricted_cn_2026-12-07/fleet")
+          b=json.loads((root/"broad_complete/BROAD_MERGE_STATUS_V4.json").read_text())
+          m=json.loads((root/"final_complete/FLEET_MANIFEST_STATUS_V3.json").read_text())
+          v=json.loads((root/"final_complete/FLEET_FINAL_VALIDATION_V1.json").read_text())
+          assert b["dedup_player_rows"] >= 2500,b
+          assert b["shard_files"] == 43,b
+          assert v["pass"],v
+          with (root/"final_complete/FLEET_DEFAULT_MAIN_V3.csv").open(encoding="utf-8-sig",newline="") as f:
+              main=list(csv.DictReader(f))
+          assert any(r["WorkshopId"]=="2852411866" and "关外" in r["SubName"] for r in main)
+          assert all(float(r.get("FleetVesselEvidenceScore") or 0) >= 4 for r in main)
+          nonbase=[r for r in main if r["WorkshopId"]!="2852411866"]
+          assert len({r["WorkshopId"] for r in nonbase}) == len(nonbase)
+          print("recovered full sweep PASS",b,m)
+          PY
+
+      - name: Commit recovered full sweep
+        run: |
+          set -euxo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/fleet/broad_complete projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Recover and finalize complete fleet entity sweep"
+          for i in 1 2 3 4; do
+            git pull --rebase origin fleet/super-submarines-2026-12-08 || exit 1
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-recovered-full-sweep
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/fleet/broad_complete
+            projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete
+          if-no-files-found: warn
