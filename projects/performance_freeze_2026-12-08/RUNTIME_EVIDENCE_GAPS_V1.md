@@ -109,3 +109,17 @@ EP01 then measures whether PerformanceEnhancement adds value or only overlaps Pr
 A candidate can move from static MAIN/OPTIONAL to runtime-cleared only when the exact profile, toggles, game version and active-patch/fallback state are recorded.
 
 No source-only result is labelled as a runtime pass.
+
+
+## RUNTIME-1 resolved: ItemOptimizer current package
+
+Status: RESOLVED as incompatible with the current 1.15.34.1 Windows dedicated server compile/load gate.
+
+Observed source compilation errors:
+- MapEntity.MapEntityUpdateInterval missing;
+- MapEntity.PoweredUpdateInterval missing;
+- Item.IsLayerHidden missing.
+
+No further ItemOptimizer performance benchmarking is scheduled for the current package. Successor work is to watch for a source-compatible update/fork, not to force the obsolete takeover to run.
+
+This result remains non-causal with respect to the earlier full freeze.
