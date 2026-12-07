@@ -9,7 +9,10 @@ CARRIER=re.compile(r"(carrier|mothership|航母|母舰)",re.I)
 BATTLE=re.compile(r"(battleship|battlecruiser|dreadnought|战列|无畏|战巡)",re.I)
 ATTACK=re.compile(r"(attack|assault|cruiser|destroyer|frigate|攻击|突击|巡洋|驱逐|护卫)",re.I)
 SUPPORT=re.compile(r"(transport|support|science|research|mining|civilian|cargo|运输|支援|科研|研究|采矿|民用|货运)",re.I)
-LINKED_PAYLOAD=re.compile(r"(icbm|missile|torpedo|rocket|container|signal.?tower|decoy.?pod|mine|depth.?charge|p-39|核弹|导弹|鱼雷|货柜|集装箱|诱饵)",re.I)
+LINKED_PAYLOAD=re.compile(r"(icbm|missile|torpedo|rocket|container|signal.?tower|decoy.?pod|mine|depth.?charge|p-39|shells?[\\/].*plate|(?:armor|armour).?plate|bay.?door|hatch|elevator|lift|collider|plate[_ -]?\d|核弹|导弹|鱼雷|货柜|集装箱|诱饵|外甲|装甲板|舱门|闸门|升降|电梯|轿厢|对撞机)",re.I)
+NON_VESSEL_SEMANTIC=re.compile(r"(circuit|logic.?collection|component.?collection|assembly|template|example|demo|reactor|junction.?box|电路|逻辑组件|组件合集|模板|示例|演示|反应堆|配电箱|电梯轿厢|轨道电梯|对撞机)",re.I)
+VISIBLE_ENGLISH_UI=re.compile(r"\b(undocking|docking|close\s+hatch|open\s+hatch|ammunition|railgun\s+ammo|medical\s+fabricator|research\s+station|navigation\s+terminal|ballast|reactor\s+room|battery\s+level|engine\s+room|automatic\s+door|manual\s+door|warning)\b",re.I)
+CROSS_ROUTE_CONTENT=re.compile(r"(?:^|;)(?:character|missions?|randomevents?|factions?|npcsets?|npcconversations?|locationtypes?|outpostmodules?):",re.I)
 
 def n(r,k):
     try:return float(r.get(k) or 0)
@@ -27,6 +30,24 @@ def linked_entity_breakdown(r):
         return max(0,len(refs)-payload),payload
     total=int(n(r,"LinkedSubmarineCount"))
     return total,0
+
+def visible_english_ui(r):
+    samples=str(r.get("VisibleTextSamples","") or "")
+    return bool(samples and VISIBLE_ENGLISH_UI.search(samples))
+
+def vessel_fingerprint(r):
+    keys=("Width","Height","HullCount","StructureCount","ItemCount","TurretCount","LargeTurretCount",
+          "EngineCount","DockingPortCount","LogicItemCount","FabricatorCount","DeconstructorCount",
+          "MedicalFacilityCount","LinkedSubmarineRefs")
+    return "|".join(str(r.get(k,"") or "") for k in keys)
+
+def vessel_family_key(r):
+    s=str(r.get("SubName","") or "").lower()
+    s=re.sub(r"\[[^\]]*(?:fps|version|ver\.?)[^\]]*\]"," ",s,flags=re.I)
+    s=re.sub(r"\b(?:mk|mark|ver(?:sion)?|v)\s*[-_. ]*[a-z0-9ivx]+\b"," ",s,flags=re.I)
+    s=re.sub(r"\b(?:pro|plus|remade|fixed?|fix|dlc|fps)\b"," ",s,flags=re.I)
+    s=re.sub(r"[\s_\-–—:：/\\()（）\[\]{}]+","",s)
+    return s[:160]
 
 def role(r, override=None):
     if override and override.get("ForceRole"):
@@ -126,7 +147,9 @@ def main():
         r["MainSelectionScore"]=round(r["RoleScoreV2"]-selection_penalty(load),2)
         r["StaticRuntimeGate"]="NOT_RUNTIME_VALIDATED"
         loc=r.get("LocalizationStatus","")
-        if loc in {"CHINESE_PRESENT","CHINESE_VISIBLE_OR_PACKAGE"}:
+        if visible_english_ui(r):
+            r["LocalizationGate"]="HOLD_VISIBLE_ENGLISH_REVIEW"
+        elif loc in {"CHINESE_PRESENT","CHINESE_VISIBLE_OR_PACKAGE"}:
             r["LocalizationGate"]="PASS_CN_EVIDENCE"
         elif loc=="LOW_VISIBLE_TEXT":
             r["LocalizationGate"]="PASS_LOW_VISIBLE_TEXT"
@@ -134,6 +157,9 @@ def main():
             r["LocalizationGate"]="HOLD_VISIBLE_ENGLISH_REVIEW"
         else:
             r["LocalizationGate"]="REVIEW_VISIBLE_TEXT"
+        r["VisibleEnglishUIGate"]="HOLD" if visible_english_ui(r) else "PASS"
+        r["VesselFingerprint"]=vessel_fingerprint(r)
+        r["VesselFamilyKey"]=vessel_family_key(r)
         no_vessel_core=(
             n(r,"HullCount") == 0
             and n(r,"EngineCount") == 0
@@ -157,6 +183,20 @@ def main():
         ))
         r["FleetVesselEvidenceScore"]=int(vessel_evidence)
         incomplete_fleet_vessel = vessel_evidence < 4
+        semantic_blob=" ".join((r.get("PackageName",""),r.get("SubName",""),r.get("SubClass","")))
+        semantic_non_vessel=bool(
+            NON_VESSEL_SEMANTIC.search(semantic_blob)
+            and (n(r,"CrewMax") <= 2 or str(r.get("SubClass","")).lower() in {"","undefined"})
+        )
+        cross_route_mega=bool(CROSS_ROUTE_CONTENT.search(str(r.get("ContentTypes","") or ""))) and wid != "2852411866"
+        if semantic_non_vessel:
+            r["MainEligibilityGate"]="HOLD_NON_VESSEL_SEMANTIC"
+        elif cross_route_mega:
+            r["MainEligibilityGate"]="OPTIONAL_CROSS_ROUTE_MEGA_ROOT"
+        elif n(r,"CrewMax") < 3:
+            r["MainEligibilityGate"]="OPTIONAL_SMALL_CREW"
+        else:
+            r["MainEligibilityGate"]="PASS"
         if ov.get("ForceBucket"):
             r["FinalBucket"]=ov["ForceBucket"]
             r["FinalBucketReason"]="external_runtime_or_compatibility_override"
@@ -166,6 +206,9 @@ def main():
         elif micro_or_assembly:
             r["FinalBucket"]="HOLD_NON_FLEET_MICRO_OR_ASSEMBLY"
             r["FinalBucketReason"]="tiny_or_assembly_like_sub_payload"
+        elif semantic_non_vessel:
+            r["FinalBucket"]="HOLD_NON_FLEET_SEMANTIC"
+            r["FinalBucketReason"]="package_or_sub_name_indicates_saved_circuit_module_template_or_other_non_vessel_payload"
         elif incomplete_fleet_vessel:
             r["FinalBucket"]="HOLD_NON_FLEET_INCOMPLETE_VESSEL_EVIDENCE"
             r["FinalBucketReason"]="insufficient_complete_vessel_evidence_for_super_fleet"
@@ -194,10 +237,13 @@ def main():
             r["FinalBucket"]=="OPTIONAL"
             and r.get("FleetRoleV2") in {"BATTLESHIP","CARRIER","ATTACK","SUPPORT"}
             and r.get("LocalizationGate") in {"PASS_CN_EVIDENCE","PASS_LOW_VISIBLE_TEXT"}
+            and r.get("MainEligibilityGate")=="PASS"
         ):
             groups[r["FleetRoleV2"]].append(r)
     main=[]
     chosen_global=set()
+    chosen_fingerprints=set()
+    chosen_families=set()
     for rr in ("BATTLESHIP","CARRIER","ATTACK","SUPPORT"):
         arr=groups.get(rr,[])
         arr.sort(key=lambda x:n(x,"MainSelectionScore"),reverse=True)
@@ -205,13 +251,17 @@ def main():
         chosen_workshops=set()
         for r in arr:
             wid=r.get("WorkshopId","")
-            if wid in chosen_workshops or wid in chosen_global:
+            fp=r.get("VesselFingerprint","")
+            family=r.get("VesselFamilyKey","")
+            if wid in chosen_workshops or wid in chosen_global or (fp and fp in chosen_fingerprints) or (family and family in chosen_families):
                 continue
             r["FinalBucket"]="MAIN"
             r["FinalBucketReason"]="top_globally_distinct_workshop_for_role_by_performance_adjusted_selection_score"
             main.append(r)
             chosen_workshops.add(wid)
             chosen_global.add(wid)
+            if fp: chosen_fingerprints.add(fp)
+            if family: chosen_families.add(family)
             if len(chosen_workshops)>=take:
                 break
     for r in rs:
@@ -275,12 +325,13 @@ def main():
     for r in ek[:15]:
         md.append(f"| {r['FinalBucket']} | {r['FleetRoleV2']} | {r['WorkshopId']} | {r['SubName'].replace('|','/')} | {r['RoleScoreV2']} | {r['GameVersion']} | {r.get('DependencyIds','')} |")
     md+=["","## Gates","",
-         "- MAIN is restricted to BATTLESHIP / CARRIER / ATTACK / SUPPORT and globally deduplicated by Workshop root across role slots. A .sub must also pass a complete-vessel evidence gate (hulls, engine, crew, item/structure scale, physical area); saved assemblies/modules are held out even if Barotrauma can technically serialize them as Player submarines.",
+         "- MAIN is restricted to BATTLESHIP / CARRIER / ATTACK / SUPPORT, requires crew capacity >=3, and is deduplicated by Workshop root, exact vessel fingerprint, and normalized vessel family. Saved circuits/modules/templates are held out even when serialized as Player submarines.",
          "- MAIN/OPTIONAL requires exact 1.15.34.1 or current 1.15.x-line static metadata and no detected EK/EA military-route conflict.",
-         "- Only explicit player-visible English evidence can trigger HOLD_LOCALIZATION_REVIEW. Legacy rows without visible-text evidence remain OPTIONAL/REVIEW rather than being rejected, but cannot take a MAIN slot until reviewed; internal identifiers do not count as player-visible English.",
+         "- Explicit high-confidence English UI literals (for example Docking/Undocking, hatch controls, ammunition/fabricator labels) force HOLD_LOCALIZATION_REVIEW even when the same .sub also contains Chinese. Branding/internal identifiers alone do not trigger this gate.",
          "- HOLD_VERSION is a compatibility hold, not proof that a ship fails on 1.15.34.1.",
          "- External Workshop dependency and recent runtime-bug evidence can force a stricter HOLD than the embedded filelist alone. Steam PublishedFileDetails required-item evidence is merged when available; detected EK vs Enhanced Armaments disagreement becomes MILITARY_CONFLICT.",
-         "- LinkedSubmarine is split into craft vs obvious payload (ICBM/missile/torpedo/container/signal/decoy/mine). Automatic CARRIER classification requires an explicit carrier/mothership name or at least 3 linked craft; 1-2 auxiliary craft do not turn a battleship/attack ship into a carrier. Performance load still counts every linked entity.",
+         "- LinkedSubmarine is split into craft vs payload/structural child (missiles, mines, armor plates, bay doors, elevators/colliders, etc.). Automatic CARRIER classification requires an explicit carrier/mothership name or at least 3 actual linked craft.",
+         "- Mega content roots that also inject missions/factions/characters/world systems remain OPTIONAL for fleet purposes instead of taking default MAIN slots; the fleet route should not drag in an unrelated overhaul just to obtain one embedded ship.",
          "- PerformanceLoadProxy is a static complexity proxy, not measured FPS. It only applies a moderate MAIN-selection penalty; strong ships are retained as OPTIONAL/HOLD rather than discarded.",
          "- Runtime gameplay, pathfinding and performance acceptance still require an actual Barotrauma client pass.",
          "","## Counts","",
