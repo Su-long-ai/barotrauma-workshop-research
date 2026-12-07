@@ -118,7 +118,7 @@ jobs:
           errors=[x for x in lines if any(re.search(p,x,re.I) for p in pats)]
           profile_path=pathlib.Path("global_compat/generated")/(os.environ["PROFILE"]+".xml")
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profile":os.environ["PROFILE"],
-               "tested_commit":os.environ.get("GITHUB_SHA",""),"profile_sha256":hashlib.sha256(profile_path.read_bytes()).hexdigest(),
+               "tested_commit":os.environ.get("GITHUB_SHA",""),"profile_sha256":hashlib.sha256(profile_path.read_bytes().replace(b"\\r\\n",b"\\n")).hexdigest(),
                "server_started":any("Server started" in x for x in lines),"material_errors":errors,
                "compile_sequence":[x for x in lines if re.search(r"Compiling assembly|Activating IAssemblyPlugin|error CS\d{4}|Package Error",x,re.I)],
                "tail":lines[-500:]}
