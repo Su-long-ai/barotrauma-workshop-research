@@ -74,7 +74,7 @@
           "decision": "MAIN",
           "role": "ATTACK",
           "gameversion": "1.15.34.1",
-          "localization_gate": "PASS_CN_EVIDENCE"
+          "localization_gate": "PASS_WITH_FLEET_RUNTIME_CN"
         },
         {
           "id": "3851110956",
@@ -95,17 +95,8 @@
           "localization_gate": "PASS_CN_EVIDENCE"
         },
         {
-          "id": "3774257277",
-          "name": "Remora Plus",
-          "route": "fleet/final_complete",
-          "decision": "MAIN",
-          "role": "CARRIER",
-          "gameversion": "1.15.34.1",
-          "localization_gate": "PASS_CN_EVIDENCE"
-        },
-        {
           "id": "3330701878",
-          "name": "海夜曲级洋誓歌号",
+          "name": "海夜曲护航型无人机母舰",
           "route": "fleet/final_complete",
           "decision": "MAIN",
           "role": "CARRIER",
@@ -113,17 +104,26 @@
           "localization_gate": "PASS_CN_EVIDENCE"
         },
         {
-          "id": "2947218169",
-          "name": "The Patchwork Minelayer [FPS+]",
+          "id": "2888671244",
+          "name": "Humpback Großreinigung",
           "route": "fleet/final_complete",
           "decision": "MAIN",
-          "role": "SUPPORT",
+          "role": "CARRIER",
           "gameversion": "1.15.33.2",
-          "localization_gate": "PASS_CN_EVIDENCE"
+          "localization_gate": "PASS_WITH_FLEET_RUNTIME_CN"
         },
         {
           "id": "3113876886",
           "name": "Typhoon class 台风级战略核潜艇",
+          "route": "fleet/final_complete",
+          "decision": "MAIN",
+          "role": "SUPPORT",
+          "gameversion": "1.15.34.1",
+          "localization_gate": "PASS_WITH_FLEET_RUNTIME_CN"
+        },
+        {
+          "id": "2911269447",
+          "name": "奇点级Singularity",
           "route": "fleet/final_complete",
           "decision": "MAIN",
           "role": "SUPPORT",
@@ -142,29 +142,39 @@
         "CRUX  欧若拉号  MK-X",
         "[LRSS] D-15歼星舰",
         "【TSM】重型火力支援舰 '关外'",
-        "Remora Plus",
         "海夜曲级洋誓歌号",
-        "The Patchwork Minelayer [FPS+]",
-        "Typhoon-Is-C -100th-"
+        "Humpback Großreinigung",
+        "Typhoon-Is-C -100th-",
+        "奇点级"
       ],
       "known_warnings": [
         {
           "kind": "FLEET_PERFORMANCE_GATE",
-          "workshop_id": "3774257277",
-          "detail": "Remora Plus is EXTREME on the static load proxy; retain because carrier value is high, but require client FPS/pathfinding acceptance."
-        },
-        {
-          "kind": "FLEET_PERFORMANCE_GATE",
           "workshop_id": "3330701878",
-          "detail": "海夜曲级洋誓歌号 is EXTREME on the static load proxy; require client FPS/AI/drone acceptance."
+          "detail": "海夜曲级洋誓歌号 is EXTREME on the static load proxy; retain for its six-craft carrier role, but require client FPS/AI/drone acceptance."
         },
         {
           "kind": "CURRENT_LINE_NOT_EXACT",
-          "workshop_id": "2947218169",
-          "detail": "Patchwork Minelayer declares 1.15.33.2; current-line static acceptance only until client/runtime vessel proof."
+          "workshop_id": "2888671244",
+          "detail": "Humpback Großreinigung declares 1.15.33.2; selected because it reduces carrier-route performance pressure versus Remora Plus, but still requires current-client acceptance."
+        },
+        {
+          "kind": "FLEET_CN_RUNTIME_SUPPORT",
+          "workshop_id": "2888671244",
+          "detail": "Fresh all-field selected-vessel audit exposed 18 player-visible English labels; QYZ Fleet MAIN CN Runtime 1.0 maps them without editing the submarine package."
+        },
+        {
+          "kind": "FLEET_CN_RUNTIME_SUPPORT",
+          "workshop_id": "3113876886",
+          "detail": "Fresh selected-vessel audit exposed 15 player-visible English labels on Typhoon-Is-C -100th-; narrow runtime CN support is required."
+        },
+        {
+          "kind": "FLEET_CN_RUNTIME_SUPPORT",
+          "workshop_id": "3724580862",
+          "detail": "Fresh selected-vessel audit exposed 4 docking/hatch labels on 双鱼座~Pisces; narrow runtime CN support is required."
         }
       ],
-      "purpose": "fleet final_complete: role-balanced 9-vessel MAIN including T.S.M 关外 baseline; selected from 2,601 parsed player candidates with exact/current-line, Chinese, semantic-role and performance-adjusted gates"
+      "purpose": "fleet final_complete latest role-balanced 9-vessel MAIN including T.S.M 关外 baseline; selected from 2,601 parsed player candidates with performance-adjusted, semantic-vessel, version and Chinese-first gates"
     },
     "EXPERIMENTAL": {
       "variants": {
@@ -626,6 +636,11 @@
       "root_id": "2184257427",
       "name": "QYZ New Wrecks CN Runtime 1.0",
       "evidence": "world static + Windows runtime support PASS"
+    },
+    {
+      "root_id": "2888671244",
+      "name": "QYZ Fleet MAIN CN Runtime 1.0",
+      "evidence": "fresh selected-vessel all-field gate 47896430859; exact four-vessel 40-label runtime closure pending confirmation"
     }
   ],
   "route_holds": [
