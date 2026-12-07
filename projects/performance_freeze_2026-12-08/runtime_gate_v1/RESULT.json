@@ -1,0 +1,237 @@
+{
+  "schema_version": 2,
+  "policy": "performance-runtime-lifecycle-v2",
+  "passed": true,
+  "main_server_lifecycle_ready": true,
+  "full_stack_server_lifecycle_ready": true,
+  "failures": [],
+  "warnings": [],
+  "checks": [
+    {
+      "check": "runtime.C00_FRAMEWORK.clean_load",
+      "ok": true,
+      "record": {
+        "mods": [
+          "2559634234"
+        ],
+        "server_started": true,
+        "clean_load": true,
+        "material_error_count": 0,
+        "csharp_compile_error_count": 0
+      }
+    },
+    {
+      "check": "runtime.C01_REBOUND.clean_load",
+      "ok": true,
+      "record": {
+        "mods": [
+          "2559634234",
+          "3848036735"
+        ],
+        "server_started": true,
+        "clean_load": true,
+        "material_error_count": 0,
+        "csharp_compile_error_count": 0
+      }
+    },
+    {
+      "check": "runtime.C02_ENHANCED_LOADING.clean_load",
+      "ok": true,
+      "record": {
+        "mods": [
+          "2559634234",
+          "3623124595"
+        ],
+        "server_started": true,
+        "clean_load": true,
+        "material_error_count": 0,
+        "csharp_compile_error_count": 0
+      }
+    },
+    {
+      "check": "runtime.C04_NMR.clean_load",
+      "ok": true,
+      "record": {
+        "mods": [
+          "3818688419"
+        ],
+        "server_started": true,
+        "clean_load": true,
+        "material_error_count": 0,
+        "csharp_compile_error_count": 0
+      }
+    },
+    {
+      "check": "runtime.C05_NG_LOGGER_DEFAULT.clean_load",
+      "ok": true,
+      "record": {
+        "mods": [
+          "2559634234",
+          "3742831029"
+        ],
+        "server_started": true,
+        "clean_load": true,
+        "material_error_count": 0,
+        "csharp_compile_error_count": 0
+      }
+    },
+    {
+      "check": "runtime.C06_MAIN_TRIO_LOAD.clean_load",
+      "ok": true,
+      "record": {
+        "mods": [
+          "2559634234",
+          "3623124595",
+          "3621263586",
+          "3848036735"
+        ],
+        "server_started": true,
+        "clean_load": true,
+        "material_error_count": 0,
+        "csharp_compile_error_count": 0
+      }
+    },
+    {
+      "check": "runtime.C03_ITEMOPTIMIZER.expected_incompatibility",
+      "ok": true,
+      "record": {
+        "mods": [
+          "2559634234",
+          "3706355579"
+        ],
+        "server_started": true,
+        "clean_load": false,
+        "material_error_count": 4,
+        "csharp_compile_error_count": 4
+      }
+    },
+    {
+      "check": "transition.control_pass",
+      "ok": true
+    },
+    {
+      "check": "transition.T00_VANILLA.two_round_cycle",
+      "ok": true,
+      "record": {
+        "skipped": false,
+        "server_started": true,
+        "two_rounds_started_and_ended": true,
+        "all_version_barriers_responsive": true,
+        "no_level_after_each_end": true,
+        "material_error_count": 0,
+        "transition_ok": true,
+        "elapsed_seconds": 38.541,
+        "step_latencies": {
+          "ROUND_1_START": 8.338,
+          "ROUND_1_END": 0.577,
+          "ROUND_2_START": 3.367,
+          "ROUND_2_END": 0.434
+        }
+      }
+    },
+    {
+      "check": "transition.T01_FRAMEWORK.two_round_cycle",
+      "ok": true,
+      "record": {
+        "skipped": false,
+        "server_started": true,
+        "two_rounds_started_and_ended": true,
+        "all_version_barriers_responsive": true,
+        "no_level_after_each_end": true,
+        "material_error_count": 0,
+        "transition_ok": true,
+        "elapsed_seconds": 44.983,
+        "step_latencies": {
+          "ROUND_1_START": 8.894,
+          "ROUND_1_END": 0.537,
+          "ROUND_2_START": 5.644,
+          "ROUND_2_END": 0.497
+        }
+      }
+    },
+    {
+      "check": "transition.T02_ENHANCED_LOADING.two_round_cycle",
+      "ok": true,
+      "record": {
+        "skipped": false,
+        "server_started": true,
+        "two_rounds_started_and_ended": true,
+        "all_version_barriers_responsive": true,
+        "no_level_after_each_end": true,
+        "material_error_count": 0,
+        "transition_ok": true,
+        "elapsed_seconds": 41.442,
+        "step_latencies": {
+          "ROUND_1_START": 7.256,
+          "ROUND_1_END": 0.532,
+          "ROUND_2_START": 1.86,
+          "ROUND_2_END": 0.356
+        }
+      }
+    },
+    {
+      "check": "transition.T03_REBOUND.two_round_cycle",
+      "ok": true,
+      "record": {
+        "skipped": false,
+        "server_started": true,
+        "two_rounds_started_and_ended": true,
+        "all_version_barriers_responsive": true,
+        "no_level_after_each_end": true,
+        "material_error_count": 0,
+        "transition_ok": true,
+        "elapsed_seconds": 43.221,
+        "step_latencies": {
+          "ROUND_1_START": 8.011,
+          "ROUND_1_END": 0.594,
+          "ROUND_2_START": 2.887,
+          "ROUND_2_END": 0.481
+        }
+      }
+    },
+    {
+      "check": "transition.T04_ENHANCED_REBOUND.two_round_cycle",
+      "ok": true,
+      "record": {
+        "skipped": false,
+        "server_started": true,
+        "two_rounds_started_and_ended": true,
+        "all_version_barriers_responsive": true,
+        "no_level_after_each_end": true,
+        "material_error_count": 0,
+        "transition_ok": true,
+        "elapsed_seconds": 44.713,
+        "step_latencies": {
+          "ROUND_1_START": 7.971,
+          "ROUND_1_END": 0.675,
+          "ROUND_2_START": 3.5,
+          "ROUND_2_END": 0.758
+        }
+      }
+    },
+    {
+      "check": "full.two_round_rebound_lifecycle",
+      "ok": true,
+      "record": {
+        "profile": "FULL",
+        "profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9",
+        "round_started_count": 2,
+        "round_ended_count": 2,
+        "no_level_after_end_count": 2,
+        "installed_count": 18,
+        "fallback_count": 3
+      }
+    },
+    {
+      "check": "full.rebound_feature_state_matches_C06",
+      "ok": true,
+      "record": {
+        "c06_state_count": 3,
+        "full_state_count": 3,
+        "only_c06": [],
+        "only_full": []
+      }
+    }
+  ],
+  "scope_note": "This gate covers exact server compile/load, isolated repeated two-round lifecycle, actual FULL repeated lifecycle, and FULL-vs-C06 Rebound installed/fallback feature-state equality. It does not clear client rendering, client loading performance, real multiplayer correction behavior, generation semantic equivalence, or causality for the prior complete freeze."
+}
