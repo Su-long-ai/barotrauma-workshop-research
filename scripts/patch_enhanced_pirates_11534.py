@@ -3,6 +3,27 @@ import argparse,datetime,hashlib,json,pathlib,shutil
 
 PATCHES=[
     {
+      "file":"Lua/PirateAI/BlockadeMap.lua",
+      "old":"    Util.EnsureRegistered(\"Barotrauma.GUIStyle\")\n",
+      "new":"    if CLIENT then Util.EnsureRegistered(\"Barotrauma.GUIStyle\") end\n",
+      "count":1,
+      "reason":"GUIStyle is compiled only into the client target; do not register the client static class on Dedicated Server."
+    },
+    {
+      "file":"Lua/PirateAI/BlockadeMap.lua",
+      "old":"    local guiStyleDesc = Util.EnsureRegistered(\"Barotrauma.GUIStyle\")\n",
+      "new":"    local guiStyleDesc = CLIENT and Util.EnsureRegistered(\"Barotrauma.GUIStyle\") or nil\n",
+      "count":1,
+      "reason":"Expose GUIStyle.GetComponentStyle only when the Lua script is running in a client target."
+    },
+    {
+      "file":"Lua/PirateAI/BlockadeMap.lua",
+      "old":"    local styleOk, styleErr = pcall(function()\n        Hook.Patch(\"PirateAI.BlockadeMap.StyleSwap\", \"Barotrauma.GUIStyle\", \"GetComponentStyle\",\n            { \"System.String\" },\n            function(instance, ptable)\n                local name = ptable ~= nil and ptable[\"styleName\"] or nil\n                -- 2026-10-18：UI 每帧查询，先做零分配的字符串比较（原实现每次都 tostring）\n                if name == \"HuntingGrounds\" then\n                    -- 注意：GUIStyle 全局在 LuaCs 中为 nil，改用 GUI.GUIStyle（已验证可用的静态引用）\n                    local lockStyle = GUI.GUIStyle.GetComponentStyle(\"LockedLocationConnection\")\n                    if lockStyle ~= nil then\n                        ptable.PreventExecution = true\n                        return lockStyle\n                    end\n                end\n            end,\n            Hook.HookMethodType.Before)\n    end)\n    if styleOk then\n        Diagnostics.Info(\"[PirateAI][BlockadeMap] GetComponentStyle hook 注册成功（猎场图标→锁图标）\")\n    else\n        print(\"[PirateAI][BlockadeMap] GetComponentStyle hook 注册失败: \" .. tostring(styleErr))\n    end\n",
+      "new":"    if CLIENT then\n        local styleOk, styleErr = pcall(function()\n            Hook.Patch(\"PirateAI.BlockadeMap.StyleSwap\", \"Barotrauma.GUIStyle\", \"GetComponentStyle\",\n                { \"System.String\" },\n                function(instance, ptable)\n                    local name = ptable ~= nil and ptable[\"styleName\"] or nil\n                    -- 2026-10-18：UI 每帧查询，先做零分配的字符串比较（原实现每次都 tostring）\n                    if name == \"HuntingGrounds\" then\n                        local lockStyle = GUI.GUIStyle.GetComponentStyle(\"LockedLocationConnection\")\n                        if lockStyle ~= nil then\n                            ptable.PreventExecution = true\n                            return lockStyle\n                        end\n                    end\n                end,\n                Hook.HookMethodType.Before)\n        end)\n        if styleOk then\n            Diagnostics.Info(\"[PirateAI][BlockadeMap] GetComponentStyle hook 注册成功（猎场图标→锁图标）\")\n        else\n            print(\"[PirateAI][BlockadeMap] GetComponentStyle hook 注册失败: \" .. tostring(styleErr))\n        end\n    end\n",
+      "count":1,
+      "reason":"The map icon style swap is a client-only UI hook; preserve it on clients and skip it on Dedicated Server."
+    },
+    {
       "file":"Lua/PirateAI/CrewInject.lua",
       "old":"\"Barotrauma.PirateMission\"",
       "new":"\"Barotrauma.SubmarineEncounterMission\"",
