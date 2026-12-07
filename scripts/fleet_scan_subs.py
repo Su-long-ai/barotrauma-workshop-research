@@ -39,6 +39,7 @@ AUTOMATION_RE = re.compile(r"(component|relay|memory|signal|regex|wifi|detector|
 SUPPORT_RE = re.compile(r"(fabricator|deconstructor|medicalfabricator|research|cabinet|locker|crate|cargo|autodoc|genetic|terminal)", re.I)
 ARMOR_RE = re.compile(r"(armor|armour|heavywall|reinforced|blastdoor|wall)", re.I)
 SHUTTLE_RE = re.compile(r"(shuttle|drone|fighter|艇载|穿梭|无人机|舰载机)", re.I)
+LINKED_PAYLOAD_RE = re.compile(r"(icbm|missile|torpedo|rocket|container|signal.?tower|decoy.?pod|mine|depth.?charge|p-39|核弹|导弹|鱼雷|货柜|集装箱|诱饵)", re.I)
 NONPLAYER_RE = re.compile(r"(wreck|outpost|beacon|ruin|module|enemy|pirate)", re.I)
 
 
@@ -338,6 +339,9 @@ def scan_sub(path: Path, meta):
         if len(visible_samples) >= 12:
             break
 
+    linked_payloads = [x for x in linked_subs if LINKED_PAYLOAD_RE.search(x)]
+    linked_crafts = [x for x in linked_subs if not LINKED_PAYLOAD_RE.search(x)]
+
     cjk_chars = len(CJK_RE.findall(xml_text))
     ascii_letters = sum(ch.isascii() and ch.isalpha() for ch in xml_text)
     modrefs = sorted(set(MODREF_RE.findall(xml_text)))
@@ -424,6 +428,10 @@ def scan_sub(path: Path, meta):
         "DockingPortCount": docking_ports,
         "LinkedSubmarineCount": len(linked_subs),
         "LinkedSubmarineRefs": ";".join(linked_subs),
+        "LinkedCraftCount": len(linked_crafts),
+        "LinkedCraftRefs": ";".join(linked_crafts),
+        "LinkedPayloadCount": len(linked_payloads),
+        "LinkedPayloadRefs": ";".join(linked_payloads),
         "LogicItemCount": logic_count,
         "SupportItemCount": support_count,
         "FabricatorCount": fabricators,
