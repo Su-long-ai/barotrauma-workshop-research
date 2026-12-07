@@ -39,7 +39,8 @@
     "server_read_input": 0,
     "round_hooks": 0,
     "harmony_prefix": 0,
-    "harmony_transpiler": 0
+    "harmony_transpiler": 0,
+    "patch_declaration": 3
   },
   "target_hits": {
     "3643634344/filelist.xml": {
@@ -93,6 +94,20 @@
         {
           "line": 425,
           "text": "print(\"[Multithread] Мод активирован. Используйте команды:\")"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 119,
+          "text": "Hook.Patch(\"Barotrauma.GameMain\", \"Update\","
+        },
+        {
+          "line": 126,
+          "text": "Hook.Patch(\"Barotrauma.PhysicsWorld\", \"Step\","
+        },
+        {
+          "line": 134,
+          "text": "Hook.Patch(\"Barotrauma.AIController\", \"Update\","
         }
       ]
     },

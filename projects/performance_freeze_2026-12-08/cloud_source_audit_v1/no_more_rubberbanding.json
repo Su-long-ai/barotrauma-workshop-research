@@ -39,7 +39,8 @@
     "server_read_input": 1,
     "round_hooks": 8,
     "harmony_prefix": 2,
-    "harmony_transpiler": 0
+    "harmony_transpiler": 0,
+    "patch_declaration": 4
   },
   "target_hits": {
     "3818688419/Linux\\Client\\NoMoreRubberbandingClient.deps.json": {
@@ -790,6 +791,16 @@
           "line": 824,
           "text": "_harmony.Patch((MethodBase)methodInfo, (prefix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), prefix, (Type[])null), (postfix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), postfix, (Type[])null), (HarmonyMethod)null, (finalizer == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), finalizer, (Type[])null), (HarmonyMethod)null);"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 823,
+          "text": "MethodInfo methodInfo = AccessTools.DeclaredMethod(type, name, (Type[])null, (Type[])null) ?? throw new MissingMethodException(type.FullName, name);"
+        },
+        {
+          "line": 824,
+          "text": "_harmony.Patch((MethodBase)methodInfo, (prefix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), prefix, (Type[])null), (postfix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), postfix, (Type[])null), (HarmonyMethod)null, (finalizer == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), finalizer, (Type[])null), (HarmonyMethod)null);"
+        }
       ]
     },
     "no_more_rubberbanding/NoMoreRubberbandingClient\\NoMoreRubberbanding\\PoseMessage.cs": {
@@ -1420,6 +1431,16 @@
         }
       ],
       "harmony_prefix": [
+        {
+          "line": 1012,
+          "text": "_harmony.Patch((MethodBase)methodInfo, (prefix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), prefix, (Type[])null), (postfix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), postfix, (Type[])null), (HarmonyMethod)null, (finalizer == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), finalizer, (Type[])null), (HarmonyMethod)null);"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 1011,
+          "text": "MethodInfo methodInfo = AccessTools.DeclaredMethod(type, name, (Type[])null, (Type[])null) ?? throw new MissingMethodException(type.FullName, name);"
+        },
         {
           "line": 1012,
           "text": "_harmony.Patch((MethodBase)methodInfo, (prefix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), prefix, (Type[])null), (postfix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), postfix, (Type[])null), (HarmonyMethod)null, (finalizer == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(Plugin), finalizer, (Type[])null), (HarmonyMethod)null);"

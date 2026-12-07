@@ -39,7 +39,8 @@
     "server_read_input": 0,
     "round_hooks": 0,
     "harmony_prefix": 31,
-    "harmony_transpiler": 0
+    "harmony_transpiler": 0,
+    "patch_declaration": 77
   },
   "target_hits": {
     "3623124595/CSharp\\Client\\LoadOptimizer.cs": {
@@ -182,6 +183,56 @@
         }
       ],
       "harmony_prefix": [
+        {
+          "line": 114,
+          "text": "if (method.Name == \"Generate\") { harmony.Patch(method, prefix: forceTurboProbe, postfix: endTurboProbe); hookCount++; }"
+        },
+        {
+          "line": 119,
+          "text": "if (method.Name == \"Load\") { harmony.Patch(method, prefix: forceTurboProbe, postfix: endTurboProbe); hookCount++; }"
+        },
+        {
+          "line": 120,
+          "text": "else if (method.Name == \"Unload\") { harmony.Patch(method, prefix: forceTurboProbe); hookCount++; }"
+        },
+        {
+          "line": 128,
+          "text": "if (method.Name == \"LoadGame\") { harmony.Patch(method, prefix: forceTurboProbe, postfix: endTurboProbe); hookCount++; }"
+        },
+        {
+          "line": 134,
+          "text": "if (method.Name == \"StartRound\") { harmony.Patch(method, prefix: forceTurboProbe, postfix: endTurboProbe); hookCount++; }"
+        },
+        {
+          "line": 139,
+          "text": "if (method.Name == \"Select\") { harmony.Patch(method, prefix: forceTurboProbe); hookCount++; }"
+        },
+        {
+          "line": 147,
+          "text": "if (method.Name == \"LoadNewLevel\") { harmony.Patch(method, prefix: forceTurboProbe, postfix: endTurboProbe); hookCount++; }"
+        },
+        {
+          "line": 156,
+          "text": "if (method.Name == \"StartGameCore\") { harmony.Patch(method, prefix: forceTurboProbe, postfix: endTurboProbe); hookCount++; }"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 99,
+          "text": "harmony.Patch(updateMethod, new HarmonyMethod(AccessTools.Method(typeof(LoadOptimizer), \"CheckLoadingState\")));"
+        },
+        {
+          "line": 105,
+          "text": "harmony.Patch(consoleMethod, new HarmonyMethod(AccessTools.Method(typeof(LoadOptimizer), \"InterceptConsoleCommand\")));"
+        },
+        {
+          "line": 108,
+          "text": "var forceTurboProbe = new HarmonyMethod(AccessTools.Method(typeof(LoadOptimizer), \"ProbeLoadSession\"));"
+        },
+        {
+          "line": 109,
+          "text": "var endTurboProbe = new HarmonyMethod(AccessTools.Method(typeof(LoadOptimizer), \"EndLoadSession\"));"
+        },
         {
           "line": 114,
           "text": "if (method.Name == \"Generate\") { harmony.Patch(method, prefix: forceTurboProbe, postfix: endTurboProbe); hookCount++; }"
@@ -373,6 +424,124 @@
         {
           "line": 150,
           "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PrefixItems\")),"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 95,
+          "text": "harmony.Patch(generateMethod,"
+        },
+        {
+          "line": 96,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PrefixMasterGenerate\")),"
+        },
+        {
+          "line": 97,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PostfixMasterGenerate\")));"
+        },
+        {
+          "line": 100,
+          "text": "var stageMethod = AccessTools.Method(typeof(Level), \"GenerateEqualityCheckValue\");"
+        },
+        {
+          "line": 103,
+          "text": "harmony.Patch(stageMethod, prefix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PrefixStageMilestone\")));"
+        },
+        {
+          "line": 106,
+          "text": "var distFieldMethod = AccessTools.Method(typeof(Level), \"CalculateTunnelDistanceField\");"
+        },
+        {
+          "line": 109,
+          "text": "harmony.Patch(distFieldMethod,"
+        },
+        {
+          "line": 110,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PrefixDistanceField\")),"
+        },
+        {
+          "line": 111,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PostfixDistanceField\")));"
+        },
+        {
+          "line": 114,
+          "text": "var voronoiSitesMethod = AccessTools.Method(typeof(Level), \"GenerateVoronoiSites\");"
+        },
+        {
+          "line": 117,
+          "text": "harmony.Patch(voronoiSitesMethod,"
+        },
+        {
+          "line": 118,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PrefixVoronoiSites\")),"
+        },
+        {
+          "line": 119,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PostfixVoronoiSites\")));"
+        },
+        {
+          "line": 122,
+          "text": "var cavesMethod = AccessTools.Method(typeof(Level), \"GenerateCaves\");"
+        },
+        {
+          "line": 125,
+          "text": "harmony.Patch(cavesMethod,"
+        },
+        {
+          "line": 126,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PrefixCaves\")),"
+        },
+        {
+          "line": 127,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PostfixCaves\")));"
+        },
+        {
+          "line": 130,
+          "text": "var outpostsMethod = AccessTools.Method(typeof(Level), \"CreateOutposts\");"
+        },
+        {
+          "line": 133,
+          "text": "harmony.Patch(outpostsMethod,"
+        },
+        {
+          "line": 134,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PrefixOutposts\")),"
+        },
+        {
+          "line": 135,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PostfixOutposts\")));"
+        },
+        {
+          "line": 138,
+          "text": "var wrecksMethod = AccessTools.Method(typeof(Level), \"CreateWrecks\");"
+        },
+        {
+          "line": 141,
+          "text": "harmony.Patch(wrecksMethod,"
+        },
+        {
+          "line": 142,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PrefixWrecks\")),"
+        },
+        {
+          "line": 143,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PostfixWrecks\")));"
+        },
+        {
+          "line": 146,
+          "text": "var itemsMethod = AccessTools.Method(typeof(Level), \"GenerateItems\");"
+        },
+        {
+          "line": 149,
+          "text": "harmony.Patch(itemsMethod,"
+        },
+        {
+          "line": 150,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PrefixItems\")),"
+        },
+        {
+          "line": 151,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PostfixItems\")));"
         }
       ]
     },
@@ -616,6 +785,96 @@
           "line": 152,
           "text": "harmony.Patch(cameraTransitionConstructor, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixCameraTransition))));"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 53,
+          "text": "var powerUpMethod = AccessTools.Method(typeof(OutpostGenerator), \"PowerUpOutpost\");"
+        },
+        {
+          "line": 56,
+          "text": "harmony.Patch(powerUpMethod, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixPowerUpOutpost))));"
+        },
+        {
+          "line": 59,
+          "text": "var refreshConnectedMethod = AccessTools.Method(typeof(Submarine), \"RefreshConnectedSubs\");"
+        },
+        {
+          "line": 62,
+          "text": "harmony.Patch(refreshConnectedMethod, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixRefreshConnectedSubs))));"
+        },
+        {
+          "line": 88,
+          "text": "var createPathMethod = AccessTools.Method(typeof(Level), \"CreatePathToClosestTunnel\", new Type[] { typeof(Point) });"
+        },
+        {
+          "line": 92,
+          "text": "harmony.Patch(createPathMethod, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixCreatePathToClosestTunnel))));"
+        },
+        {
+          "line": 95,
+          "text": "var setCrushDepthMethod = AccessTools.Method(typeof(Level), \"SetLinkedSubCrushDepth\", new Type[] { typeof(Submarine) });"
+        },
+        {
+          "line": 101,
+          "text": "var generateRuinMethod = AccessTools.Method(typeof(Level), \"GenerateRuin\", new Type[] { typeof(Point), typeof(bool), typeof(bool) });"
+        },
+        {
+          "line": 104,
+          "text": "harmony.Patch(generateRuinMethod, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixGenerateRuin))));"
+        },
+        {
+          "line": 107,
+          "text": "var spawnSubOnPathMethod = AccessTools.Method(typeof(Level), \"SpawnSubOnPath\", new Type[] { typeof(string), typeof(ContentFile), typeof(SubmarineType), typeof(LevelData.ThalamusSpawn), typeof(bool) });"
+        },
+        {
+          "line": 110,
+          "text": "harmony.Patch(spawnSubOnPathMethod, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixSpawnSubOnPath))));"
+        },
+        {
+          "line": 114,
+          "text": "var calcDistanceFieldMethod = AccessTools.Method(typeof(Level), \"CalculateTunnelDistanceField\", new Type[] { typeof(List<Point>) });"
+        },
+        {
+          "line": 117,
+          "text": "harmony.Patch(calcDistanceFieldMethod, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixCalculateTunnelDistanceField))));"
+        },
+        {
+          "line": 120,
+          "text": "var getAllValidClustersMethod = AccessTools.Method(typeof(Level), \"GetAllValidClusterLocations\");"
+        },
+        {
+          "line": 121,
+          "text": "var placeResourcesMethod = AccessTools.Method(typeof(Level), \"PlaceResources\");"
+        },
+        {
+          "line": 122,
+          "text": "var generateItemsMethod = AccessTools.Method(typeof(Level), \"GenerateItems\");"
+        },
+        {
+          "line": 128,
+          "text": "harmony.Patch(generateItemsMethod, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixGenerateItems))));"
+        },
+        {
+          "line": 131,
+          "text": "var getTooCloseCellsMethod = AccessTools.Method(typeof(Level), \"GetTooCloseCells\", new Type[] { typeof(List<VoronoiCell>), typeof(float) });"
+        },
+        {
+          "line": 134,
+          "text": "harmony.Patch(getTooCloseCellsMethod, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixGetTooCloseCells))));"
+        },
+        {
+          "line": 138,
+          "text": "var insertToListMethod = AccessTools.Method(typeof(MapEntity), \"InsertToList\");"
+        },
+        {
+          "line": 141,
+          "text": "harmony.Patch(insertToListMethod, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixInsertToList))));"
+        },
+        {
+          "line": 152,
+          "text": "harmony.Patch(cameraTransitionConstructor, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixCameraTransition))));"
+        }
       ]
     },
     "3623124595/CSharp\\Shared\\MemoryManager.cs": {
@@ -679,6 +938,32 @@
         {
           "line": 45,
           "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(MemoryManager), \"StartCleanup\")),"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 31,
+          "text": "harmony.Patch(updateMethod, postfix: new HarmonyMethod(AccessTools.Method(typeof(MemoryManager), \"PacemakerUpdate\")));"
+        },
+        {
+          "line": 34,
+          "text": "var updateMethod = AccessTools.Method(typeof(Barotrauma.Networking.GameServer), \"Update\");"
+        },
+        {
+          "line": 37,
+          "text": "harmony.Patch(updateMethod, postfix: new HarmonyMethod(AccessTools.Method(typeof(MemoryManager), \"PacemakerUpdate\")));"
+        },
+        {
+          "line": 44,
+          "text": "harmony.Patch(generateMethod,"
+        },
+        {
+          "line": 45,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(MemoryManager), \"StartCleanup\")),"
+        },
+        {
+          "line": 46,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(MemoryManager), \"EndCleanup\")));"
         }
       ]
     },
@@ -777,6 +1062,40 @@
         {
           "line": 58,
           "text": "harmony.Patch(loadAllMethod, new HarmonyMethod(AccessTools.Method(typeof(ParallelLoader), nameof(PrefixLoadAll))));"
+        },
+        {
+          "line": 65,
+          "text": "harmony.Patch(initProjMethod, new HarmonyMethod(AccessTools.Method(typeof(ParallelLoader), nameof(PrefixInitProjectSpecific))));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 39,
+          "text": "var openFileMethod = AccessTools.Method(typeof(SubmarineInfo), \"OpenFile\", new Type[] { typeof(string), typeof(Exception).MakeByRefType() });"
+        },
+        {
+          "line": 42,
+          "text": "harmony.Patch(openFileMethod, new HarmonyMethod(AccessTools.Method(typeof(ParallelLoader), nameof(PrefixOpenFile))));"
+        },
+        {
+          "line": 45,
+          "text": "var startHashMethod = AccessTools.Method(typeof(SubmarineInfo), \"StartHashDocTask\", new Type[] { typeof(XDocument) });"
+        },
+        {
+          "line": 52,
+          "text": "harmony.Patch(startHashMethod, new HarmonyMethod(AccessTools.Method(typeof(ParallelLoader), nameof(PrefixStartHashDocTask))));"
+        },
+        {
+          "line": 55,
+          "text": "var loadAllMethod = AccessTools.Method(typeof(MapEntity), \"LoadAll\", new Type[] { typeof(Submarine), typeof(XElement), typeof(string), typeof(int) });"
+        },
+        {
+          "line": 58,
+          "text": "harmony.Patch(loadAllMethod, new HarmonyMethod(AccessTools.Method(typeof(ParallelLoader), nameof(PrefixLoadAll))));"
+        },
+        {
+          "line": 62,
+          "text": "var initProjMethod = AccessTools.Method(typeof(SubmarineInfo), \"InitProjectSpecific\");"
         },
         {
           "line": 65,

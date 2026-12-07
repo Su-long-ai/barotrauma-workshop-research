@@ -39,7 +39,8 @@
     "server_read_input": 2,
     "round_hooks": 96,
     "harmony_prefix": 42,
-    "harmony_transpiler": 12
+    "harmony_transpiler": 12,
+    "patch_declaration": 68
   },
   "target_hits": {
     "3629459376/Binary\\changelog.txt": {
@@ -574,6 +575,20 @@
           "line": 15318,
           "text": "<member name=\"T:Barotrauma.PluginMultiplayerRoundStartedDelegate\">"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 14758,
+          "text": "[HarmonyPatch(typeof(Character), nameof(Character.Kill))]"
+        },
+        {
+          "line": 14787,
+          "text": "harmony.Patch("
+        },
+        {
+          "line": 14788,
+          "text": "original: AccessTools.Method(typeof(Character), nameof(Character.Kill)),"
+        }
       ]
     },
     "3629459376/Binary\\Facepunch.Steamworks.Win64.xml": {
@@ -633,6 +648,12 @@
         {
           "line": 5,
           "text": "namespace HarmonyLib;"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 108,
+          "text": "methodBase = Get(inheritedMethods, type, name, arguments, () => AccessTools.Method(type, name, arguments));"
         }
       ]
     },
@@ -739,6 +760,16 @@
         {
           "line": 6,
           "text": "namespace HarmonyLib;"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 102,
+          "text": "return AccessTools.DeclaredMethod(type, name, parameters, generics);"
+        },
+        {
+          "line": 107,
+          "text": "return AccessTools.Method(type, name, parameters, generics);"
         }
       ]
     },
@@ -909,6 +940,16 @@
         {
           "line": 8,
           "text": "namespace HarmonyLib;"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 63,
+          "text": "MethodInfo methodInfo = AccessTools.Method(type, name, parameters, generics);"
+        },
+        {
+          "line": 73,
+          "text": "MethodInfo methodInfo = AccessTools.Method(typeColonMethodname, parameters, generics);"
         }
       ]
     },
@@ -1330,6 +1371,28 @@
           "line": 173,
           "text": "public static MethodInfo ReversePatch(MethodBase original, HarmonyMethod standin, MethodInfo transpiler)"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 105,
+          "text": "CreateClassProcessor(type).Patch();"
+        },
+        {
+          "line": 111,
+          "text": "CreateClassProcessor(type, allowUnannotatedType: true).Patch();"
+        },
+        {
+          "line": 126,
+          "text": "patchClass.Patch();"
+        },
+        {
+          "line": 146,
+          "text": "CreateClassProcessor(type).Patch();"
+        },
+        {
+          "line": 158,
+          "text": "return patchProcessor.Patch();"
+        }
       ]
     },
     "project_ep/0Harmony\\HarmonyLib\\HarmonyAfter.cs": {
@@ -1750,6 +1813,12 @@
           "line": 177,
           "text": "public static implicit operator HarmonyMethod(Delegate @delegate)"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 96,
+          "text": "MethodInfo methodInfo = AccessTools.Method(methodType, methodName, argumentTypes);"
+        }
       ]
     },
     "project_ep/0Harmony\\HarmonyLib\\HarmonyMethodExtensions.cs": {
@@ -1878,6 +1947,96 @@
           "line": 7,
           "text": "public class HarmonyPatch : HarmonyAttribute"
         },
+        {
+          "line": 9,
+          "text": "public HarmonyPatch()"
+        },
+        {
+          "line": 13,
+          "text": "public HarmonyPatch(Type declaringType)"
+        },
+        {
+          "line": 18,
+          "text": "public HarmonyPatch(Type declaringType, Type[] argumentTypes)"
+        },
+        {
+          "line": 24,
+          "text": "public HarmonyPatch(Type declaringType, string methodName)"
+        },
+        {
+          "line": 30,
+          "text": "public HarmonyPatch(Type declaringType, string methodName, params Type[] argumentTypes)"
+        },
+        {
+          "line": 37,
+          "text": "public HarmonyPatch(Type declaringType, string methodName, Type[] argumentTypes, ArgumentType[] argumentVariations)"
+        },
+        {
+          "line": 44,
+          "text": "public HarmonyPatch(string typeName, string methodName)"
+        },
+        {
+          "line": 50,
+          "text": "public HarmonyPatch(string typeName, string methodName, MethodType methodType, Type[] argumentTypes = null, ArgumentType[] argumentVariations = null)"
+        },
+        {
+          "line": 61,
+          "text": "public HarmonyPatch(Type declaringType, MethodType methodType)"
+        },
+        {
+          "line": 67,
+          "text": "public HarmonyPatch(Type declaringType, MethodType methodType, params Type[] argumentTypes)"
+        },
+        {
+          "line": 74,
+          "text": "public HarmonyPatch(Type declaringType, MethodType methodType, Type[] argumentTypes, ArgumentType[] argumentVariations)"
+        },
+        {
+          "line": 81,
+          "text": "public HarmonyPatch(Type declaringType, string methodName, MethodType methodType)"
+        },
+        {
+          "line": 88,
+          "text": "public HarmonyPatch(string methodName)"
+        },
+        {
+          "line": 93,
+          "text": "public HarmonyPatch(string methodName, params Type[] argumentTypes)"
+        },
+        {
+          "line": 99,
+          "text": "public HarmonyPatch(string methodName, Type[] argumentTypes, ArgumentType[] argumentVariations)"
+        },
+        {
+          "line": 105,
+          "text": "public HarmonyPatch(string methodName, MethodType methodType)"
+        },
+        {
+          "line": 111,
+          "text": "public HarmonyPatch(MethodType methodType)"
+        },
+        {
+          "line": 116,
+          "text": "public HarmonyPatch(MethodType methodType, params Type[] argumentTypes)"
+        },
+        {
+          "line": 122,
+          "text": "public HarmonyPatch(MethodType methodType, Type[] argumentTypes, ArgumentType[] argumentVariations)"
+        },
+        {
+          "line": 128,
+          "text": "public HarmonyPatch(Type[] argumentTypes)"
+        },
+        {
+          "line": 133,
+          "text": "public HarmonyPatch(Type[] argumentTypes, ArgumentType[] argumentVariations)"
+        },
+        {
+          "line": 138,
+          "text": "public HarmonyPatch(string typeName, string methodName, MethodType methodType = MethodType.Normal)"
+        }
+      ],
+      "patch_declaration": [
         {
           "line": 9,
           "text": "public HarmonyPatch()"
@@ -2440,6 +2599,12 @@
           "line": 305,
           "text": "if (containerType.GetCustomAttributes(inherit: true).Any((object a) => a.GetType().FullName == PatchTools.harmonyPatchAllFullName))"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 160,
+          "text": "reversePatcher.Patch();"
+        }
       ]
     },
     "project_ep/0Harmony\\HarmonyLib\\Patches.cs": {
@@ -2868,6 +3033,20 @@
           "line": 128,
           "text": "throw new HarmonyException(\"Ambiguous match for HarmonyMethod[\" + attr.Description() + \"]\", ex.InnerException ?? ex);"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 94,
+          "text": "return AccessTools.DeclaredMethod(attr.declaringType, attr.methodName, attr.argumentTypes);"
+        },
+        {
+          "line": 116,
+          "text": "return AccessTools.EnumeratorMoveNext(AccessTools.DeclaredMethod(attr.declaringType, attr.methodName, attr.argumentTypes));"
+        },
+        {
+          "line": 122,
+          "text": "return AccessTools.AsyncMoveNext(AccessTools.DeclaredMethod(attr.declaringType, attr.methodName, attr.argumentTypes));"
+        }
       ]
     },
     "project_ep/0Harmony\\HarmonyLib\\Priority.cs": {
@@ -2936,6 +3115,20 @@
           "line": 10,
           "text": "namespace HarmonyLib;"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 34,
+          "text": "MethodInfo meth = AccessTools.Method(typeof(Dictionary<int, Delegate>), \"get_Item\");"
+        },
+        {
+          "line": 60,
+          "text": "iLGenerator.Emit(OpCodes.Callvirt, AccessTools.Method(typeof(T), \"Invoke\"));"
+        },
+        {
+          "line": 112,
+          "text": "yield return new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(Logger), \"LogText\"));"
+        }
       ]
     },
     "project_ep/0Harmony\\HarmonyLib\\Traverse.cs": {
@@ -3001,6 +3194,12 @@
         {
           "line": 58,
           "text": "return Harmony.GetMethodFromStackframe(self) ?? self.GetMethod();"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 22,
+          "text": "private static readonly MethodInfo GetMethod_MethodInfo = AccessTools.DeclaredMethod(typeof(StackFrame), \"GetMethod\", Type.EmptyTypes);"
         }
       ]
     },
@@ -3159,6 +3358,16 @@
         {
           "line": 736,
           "text": "return false;"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 65,
+          "text": "private static readonly MethodInfo LogPatchExceptionMethod = AccessTools.Method(typeof(HarmonyManipulator), \"LogPatchException\");"
+        },
+        {
+          "line": 974,
+          "text": "resultRefInvoke = AccessTools.Method(type2, \"Invoke\");"
         }
       ]
     },
@@ -8507,6 +8716,12 @@
         {
           "line": 82,
           "text": "return false;"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 56,
+          "text": "harmony.Patch((MethodBase)constructorInfo, (HarmonyMethod)null, new HarmonyMethod(PostFixMethod), (HarmonyMethod)null, (HarmonyMethod)null, (HarmonyMethod)null);"
         }
       ]
     },
@@ -18702,6 +18917,16 @@
           "line": 36,
           "text": "AccessTools.DeclaredMethod(typeof(Character), \"UpdateAll\", new Type[2]"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 31,
+          "text": "AccessTools.DeclaredMethod(typeof(MapEntity), \"UpdateAll\", new Type[2]"
+        },
+        {
+          "line": 36,
+          "text": "AccessTools.DeclaredMethod(typeof(Character), \"UpdateAll\", new Type[2]"
+        }
       ]
     },
     "project_ep/DedicatedServer\\Barotrauma.Plugins\\ModCompability.cs": {
@@ -18727,6 +18952,80 @@
         {
           "line": 122,
           "text": "return false;"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 30,
+          "text": "AccessTools.DeclaredMethod(typeof(Hull), \"Update\", new Type[2]"
+        },
+        {
+          "line": 35,
+          "text": "AccessTools.DeclaredMethod(typeof(Hull), \"UpdateBeforeWater\", (Type[])null, (Type[])null),"
+        },
+        {
+          "line": 36,
+          "text": "AccessTools.DeclaredMethod(typeof(Hull), \"UpdateProjSpecific\", (Type[])null, (Type[])null),"
+        },
+        {
+          "line": 37,
+          "text": "AccessTools.DeclaredMethod(typeof(Hull), \"UpdateWater\", (Type[])null, (Type[])null),"
+        },
+        {
+          "line": 46,
+          "text": "AccessTools.DeclaredMethod(typeof(Gap), \"Update\", new Type[2]"
+        },
+        {
+          "line": 51,
+          "text": "AccessTools.DeclaredMethod(typeof(Gap), \"UpdateWaterAndAir\", (Type[])null, (Type[])null),"
+        },
+        {
+          "line": 52,
+          "text": "AccessTools.DeclaredMethod(typeof(Gap), \"UpdateFlow\", (Type[])null, (Type[])null),"
+        },
+        {
+          "line": 53,
+          "text": "AccessTools.DeclaredMethod(typeof(Gap), \"UpdateOxygen\", (Type[])null, (Type[])null),"
+        },
+        {
+          "line": 54,
+          "text": "AccessTools.DeclaredMethod(typeof(Gap), \"UpdateRoomToRoom\", (Type[])null, (Type[])null),"
+        },
+        {
+          "line": 55,
+          "text": "AccessTools.DeclaredMethod(typeof(Gap), \"UpdateRoomToOut\", (Type[])null, (Type[])null),"
+        },
+        {
+          "line": 56,
+          "text": "AccessTools.DeclaredMethod(typeof(Gap), \"GetWaterFlowFromOutside\", (Type[])null, (Type[])null),"
+        },
+        {
+          "line": 57,
+          "text": "AccessTools.DeclaredMethod(typeof(Gap), \"SimulateWaterFlowFromOutsideToConnectedHulls\", (Type[])null, (Type[])null),"
+        },
+        {
+          "line": 58,
+          "text": "AccessTools.DeclaredMethod(typeof(Gap), \"SimulateWaterFlowFromOutsideToConnectedHullsRecursive\", (Type[])null, (Type[])null),"
+        },
+        {
+          "line": 59,
+          "text": "AccessTools.DeclaredMethod(typeof(Gap), \"RefreshOverlappingGaps\", (Type[])null, (Type[])null),"
+        },
+        {
+          "line": 60,
+          "text": "AccessTools.DeclaredMethod(typeof(Gap), \"RefreshOutsideCollider\", (Type[])null, (Type[])null),"
+        },
+        {
+          "line": 61,
+          "text": "AccessTools.DeclaredMethod(typeof(Gap), \"GetOtherLinkedHull\", (Type[])null, (Type[])null),"
+        },
+        {
+          "line": 62,
+          "text": "AccessTools.DeclaredMethod(typeof(Gap), \"ResetWaterFlowThisFrame\", (Type[])null, (Type[])null),"
+        },
+        {
+          "line": 73,
+          "text": "AccessTools.DeclaredMethod(typeof(Hull), \"GetWaveIndex\", new Type[1] { typeof(float) }, (Type[])null),"
         }
       ]
     },
@@ -18885,6 +19184,12 @@
         {
           "line": 480,
           "text": "string message = $\"Plugin was successfully unloaded after {Math.Round(timeSpan.TotalSeconds, 2)} seconds\";"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 287,
+          "text": "GCHelperAssemblyPatcher.Patch(assembly);"
         }
       ]
     },

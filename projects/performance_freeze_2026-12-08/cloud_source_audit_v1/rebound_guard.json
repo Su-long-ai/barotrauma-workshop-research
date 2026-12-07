@@ -39,7 +39,8 @@
     "server_read_input": 1,
     "round_hooks": 0,
     "harmony_prefix": 29,
-    "harmony_transpiler": 18
+    "harmony_transpiler": 18,
+    "patch_declaration": 165
   },
   "target_hits": {
     "3848036735/CSharp\\Client\\ClientFrameProfiler.cs": {
@@ -112,6 +113,24 @@
           "line": 65,
           "text": "harmony.Patch(method, prefix: new HarmonyMethod(typeof(ClientFrameProfiler), before),"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 20,
+          "text": "Add(harmony, AccessTools.DeclaredMethod(typeof(GameMain), \"Update\", new[] { typeof(GameTime) }), nameof(BeforeUpdate), nameof(AfterUpdate));"
+        },
+        {
+          "line": 21,
+          "text": "Add(harmony, AccessTools.DeclaredMethod(typeof(GameMain), \"Draw\", new[] { typeof(GameTime) }), nameof(BeforeDraw), nameof(AfterDraw));"
+        },
+        {
+          "line": 22,
+          "text": "Add(harmony, AccessTools.DeclaredMethod(typeof(GameScreen), \"Draw\"), nameof(BeforeGameDraw), nameof(AfterGameDraw));"
+        },
+        {
+          "line": 65,
+          "text": "harmony.Patch(method, prefix: new HarmonyMethod(typeof(ClientFrameProfiler), before),"
+        }
       ]
     },
     "3848036735/CSharp\\Client\\CorrectionMath.cs": {
@@ -154,6 +173,16 @@
           "line": 33,
           "text": "transpiler: new HarmonyMethod(typeof(Plugin), nameof(TranspileCorrection))));"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 32,
+          "text": "patcher.Patch(AccessTools.Method(typeof(Ragdoll), \"UpdateNetPlayerPositionProjSpecific\"),"
+        },
+        {
+          "line": 78,
+          "text": "new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(Plugin), nameof(ChooseCorrectionTarget)))"
+        }
       ]
     },
     "3848036735/CSharp\\Client\\ExitLifetimePatch.cs": {
@@ -193,6 +222,24 @@
         {
           "line": 27,
           "text": "harmony.Patch(Original, transpiler: new HarmonyMethod(typeof(ExitLifetimePatch), nameof(Transpiler)),"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 18,
+          "text": "private static readonly MethodInfo Original = AccessTools.Method(typeof(GameMain), \"OnExiting\");"
+        },
+        {
+          "line": 27,
+          "text": "harmony.Patch(Original, transpiler: new HarmonyMethod(typeof(ExitLifetimePatch), nameof(Transpiler)),"
+        },
+        {
+          "line": 43,
+          "text": "code[dispose[0]].operand = AccessTools.Method(typeof(ExitLifetimePatch), nameof(DeferDispose));"
+        },
+        {
+          "line": 44,
+          "text": "var flush = new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(ExitLifetimePatch), nameof(FlushDeferred)));"
         }
       ]
     },
@@ -237,6 +284,28 @@
         {
           "line": 40,
           "text": "harmony.Patch(emit, prefix: new HarmonyMethod(typeof(FpsTradeoffs), nameof(BeforeEmit)));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 34,
+          "text": "MethodInfo apply = AccessTools.Method(typeof(StatusEffect), \"ApplyProjSpecific\");"
+        },
+        {
+          "line": 36,
+          "text": "MethodInfo lightUpdate = AccessTools.Method(typeof(LightComponent), \"Update\", new[] { typeof(float), typeof(Camera) });"
+        },
+        {
+          "line": 39,
+          "text": "harmony.Patch(apply, prefix: new HarmonyMethod(typeof(FpsTradeoffs), nameof(BeforeApply)), finalizer: new HarmonyMethod(typeof(FpsTradeoffs), nameof(AfterApply)));"
+        },
+        {
+          "line": 40,
+          "text": "harmony.Patch(emit, prefix: new HarmonyMethod(typeof(FpsTradeoffs), nameof(BeforeEmit)));"
+        },
+        {
+          "line": 41,
+          "text": "harmony.Patch(lightUpdate, postfix: new HarmonyMethod(typeof(FpsTradeoffs), nameof(AfterLightUpdate)));"
         }
       ]
     },
@@ -284,6 +353,16 @@
           "line": 53,
           "text": "harmony.Patch(method, transpiler: new HarmonyMethod(typeof(LimbWearablesFastPath), nameof(Transpiler)));"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 53,
+          "text": "harmony.Patch(method, transpiler: new HarmonyMethod(typeof(LimbWearablesFastPath), nameof(Transpiler)));"
+        },
+        {
+          "line": 70,
+          "text": "instruction.operand = AccessTools.Method(typeof(LimbWearablesFastPath), nameof(Active));"
+        }
       ]
     },
     "3848036735/CSharp\\Client\\RenderAllocationFixes.cs": {
@@ -306,6 +385,28 @@
           "line": 52,
           "text": "try { harmony.Patch(target, transpiler: new HarmonyMethod(typeof(RenderAllocationFixes), transpiler)); parts.Add(name); }"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 45,
+          "text": "MethodInfo los = AccessTools.Method(typeof(Barotrauma.Lights.LightManager), \"UpdateObstructVision\");"
+        },
+        {
+          "line": 52,
+          "text": "try { harmony.Patch(target, transpiler: new HarmonyMethod(typeof(RenderAllocationFixes), transpiler)); parts.Add(name); }"
+        },
+        {
+          "line": 95,
+          "text": "code[i].operand = AccessTools.Method(typeof(RenderAllocationFixes), nameof(VertexArray)).MakeGenericMethod(element);"
+        },
+        {
+          "line": 128,
+          "text": "code[site].opcode = OpCodes.Call; code[site].operand = AccessTools.Method(typeof(RenderAllocationFixes), nameof(DrawJoints));"
+        },
+        {
+          "line": 158,
+          "text": "code[i + 1].opcode = OpCodes.Call; code[i + 1].operand = AccessTools.Method(typeof(RenderAllocationFixes), nameof(SetFloat));"
+        }
       ]
     },
     "3848036735/CSharp\\Client\\StatusWindow.cs": {
@@ -317,6 +418,16 @@
         {
           "line": 27,
           "text": "static partial void InstallWindowImpl(Harmony harmony)"
+        },
+        {
+          "line": 32,
+          "text": "harmony.Patch(target, postfix: new HarmonyMethod(typeof(StatusReport), nameof(EveryFrame)));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 29,
+          "text": "var target = AccessTools.Method(typeof(DebugConsole), \"AddToGUIUpdateList\");"
         },
         {
           "line": 32,
@@ -438,6 +549,24 @@
           "line": 85,
           "text": "harmony.Patch(target, transpiler: new HarmonyMethod(typeof(EntityEventIndex), nameof(Transpiler)));"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 83,
+          "text": "MethodInfo target = AccessTools.Method(typeof(ServerEntityEventManager), \"CreateEvent\");"
+        },
+        {
+          "line": 85,
+          "text": "harmony.Patch(target, transpiler: new HarmonyMethod(typeof(EntityEventIndex), nameof(Transpiler)));"
+        },
+        {
+          "line": 90,
+          "text": "private static readonly MethodInfo IsDuplicate = AccessTools.Method(typeof(NetEntityEvent), nameof(NetEntityEvent.IsDuplicate));"
+        },
+        {
+          "line": 123,
+          "text": "code[i].opcode = OpCodes.Call; code[i].operand = AccessTools.Method(typeof(EntityEventIndex), nameof(ContainsDuplicate));"
+        }
       ]
     },
     "3848036735/CSharp\\Server\\InputBacklogMonitor.cs": {
@@ -473,6 +602,16 @@
         {
           "line": 19,
           "text": "transpiler:new HarmonyMethod(typeof(InputBacklogMonitor),nameof(Transpiler)),"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 18,
+          "text": "harmony.Patch(AccessTools.Method(typeof(Character),\"ServerReadInput\"),"
+        },
+        {
+          "line": 36,
+          "text": "instruction.operand=AccessTools.Method(typeof(InputBacklogMonitor),nameof(ObserveTrim));"
         }
       ]
     },
@@ -529,6 +668,12 @@
         {
           "line": 18,
           "text": "prefix: new HarmonyMethod(typeof(NetUpdateTimer), nameof(Before)),"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 17,
+          "text": "harmony.Patch(AccessTools.Method(typeof(GameServer), \"Update\", new[] { typeof(float) }),"
         }
       ]
     },
@@ -615,6 +760,24 @@
         {
           "line": 40,
           "text": "transpiler: new HarmonyMethod(typeof(NetworkQueuePatch), nameof(Transpiler)),"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 22,
+          "text": "if (Settings.DetailedProfiling) SubsystemProfiler.Add(patcher,AccessTools.Method(typeof(GameServer),\"Update\",new[]{typeof(float)}));"
+        },
+        {
+          "line": 39,
+          "text": "harmony.Patch(AccessTools.Method(typeof(GameServer), \"ClientWriteIngame\"),"
+        },
+        {
+          "line": 42,
+          "text": "harmony.Patch(AccessTools.Method(typeof(GameSession), \"EndRound\"),"
+        },
+        {
+          "line": 60,
+          "text": "instruction.operand = AccessTools.Method(typeof(NetworkQueuePatch), replacement);"
         }
       ]
     },
@@ -766,6 +929,40 @@
           "line": 87,
           "text": "harmony.Patch(target, transpiler: new HarmonyMethod(typeof(PendingEventIndex), nameof(Transpiler)));"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 78,
+          "text": "MethodInfo target = AccessTools.Method(typeof(ServerEntityEventManager), \"CreateEvent\");"
+        },
+        {
+          "line": 87,
+          "text": "harmony.Patch(target, transpiler: new HarmonyMethod(typeof(PendingEventIndex), nameof(Transpiler)));"
+        },
+        {
+          "line": 114,
+          "text": "MethodInfo removeAll = AccessTools.Method(typeof(List<ServerEntityEvent>), nameof(List<ServerEntityEvent>.RemoveAll));"
+        },
+        {
+          "line": 116,
+          "text": "MethodInfo add = AccessTools.Method(typeof(List<ServerEntityEvent>), nameof(List<ServerEntityEvent>.Add));"
+        },
+        {
+          "line": 117,
+          "text": "MethodInfo isDuplicate = AccessTools.Method(typeof(NetEntityEvent), nameof(NetEntityEvent.IsDuplicate));"
+        },
+        {
+          "line": 126,
+          "text": "code[r].opcode = OpCodes.Call; code[r].operand = AccessTools.Method(typeof(PendingEventIndex), nameof(RemoveAll));"
+        },
+        {
+          "line": 139,
+          "text": "code[addSites[0]].opcode = OpCodes.Call; code[addSites[0]].operand = AccessTools.Method(typeof(PendingEventIndex), nameof(Append));"
+        },
+        {
+          "line": 140,
+          "text": "code[c].opcode = OpCodes.Call; code[c].operand = AccessTools.Method(typeof(PendingEventIndex), nameof(LoopCount));"
+        }
       ]
     },
     "3848036735/CSharp\\Server\\PositionIntervalShortcut.cs": {
@@ -838,6 +1035,24 @@
           "line": 52,
           "text": "harmony.Patch(target, transpiler: new HarmonyMethod(typeof(PositionIntervalShortcut), nameof(Transpiler)));"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 43,
+          "text": "MethodInfo target = AccessTools.Method(typeof(GameServer), \"ClientWriteIngame\");"
+        },
+        {
+          "line": 44,
+          "text": "itemInterval = AccessTools.Method(typeof(Item), \"GetPositionUpdateInterval\", new[] { typeof(Client) });"
+        },
+        {
+          "line": 52,
+          "text": "harmony.Patch(target, transpiler: new HarmonyMethod(typeof(PositionIntervalShortcut), nameof(Transpiler)));"
+        },
+        {
+          "line": 72,
+          "text": "code[site].operand = AccessTools.Method(typeof(PositionIntervalShortcut), nameof(Interval));"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\ActiveBodyIndex.cs": {
@@ -879,6 +1094,24 @@
         {
           "line": 43,
           "text": "harmony.Patch(remove, transpiler: new HarmonyMethod(typeof(ActiveBodyIndex), nameof(RemoveTranspiler)));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 37,
+          "text": "MethodInfo update = AccessTools.Method(typeof(PhysicsBody), \"AddOrRemoveToActiveBodyList\"), remove = AccessTools.Method(typeof(PhysicsBody), \"Remove\");"
+        },
+        {
+          "line": 42,
+          "text": "harmony.Patch(update, prefix: new HarmonyMethod(typeof(ActiveBodyIndex), nameof(BeforeAddOrRemove)));"
+        },
+        {
+          "line": 43,
+          "text": "harmony.Patch(remove, transpiler: new HarmonyMethod(typeof(ActiveBodyIndex), nameof(RemoveTranspiler)));"
+        },
+        {
+          "line": 69,
+          "text": "code[at + 2].opcode = OpCodes.Call; code[at + 2].operand = AccessTools.Method(typeof(ActiveBodyIndex), nameof(RemoveFromList));"
         }
       ]
     },
@@ -942,6 +1175,28 @@
           "line": 51,
           "text": "harmony.Patch(byTagsMethod, prefix: new HarmonyMethod(typeof(AiTargetPriorityFastPath), nameof(BeforeByTags)));"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 37,
+          "text": "MethodInfo byCharacterMethod = AccessTools.Method(ai, \"GetHighestPriorityTarget\", new[] { typeof(Character) });"
+        },
+        {
+          "line": 38,
+          "text": "MethodInfo getTargets = AccessTools.Method(ai, \"GetTargets\", new[] { typeof(Character) });"
+        },
+        {
+          "line": 39,
+          "text": "MethodInfo byTagsMethod = AccessTools.Method(ai, \"TryGetHighestPriorityTarget\", new[] { typeof(IEnumerable<Identifier>), typeof(CharacterParams.TargetParams).MakeByRefType() });"
+        },
+        {
+          "line": 50,
+          "text": "harmony.Patch(byCharacterMethod, prefix: new HarmonyMethod(typeof(AiTargetPriorityFastPath), nameof(BeforeByCharacter)));"
+        },
+        {
+          "line": 51,
+          "text": "harmony.Patch(byTagsMethod, prefix: new HarmonyMethod(typeof(AiTargetPriorityFastPath), nameof(BeforeByTags)));"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\AutoItemPlacerFastPath.cs": {
@@ -964,6 +1219,20 @@
           "line": 43,
           "text": "harmony.Patch(target, transpiler: new HarmonyMethod(typeof(AutoItemPlacerFastPath), nameof(Transpiler)));"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 36,
+          "text": "MethodInfo target = AccessTools.Method(typeof(AutoItemPlacer), \"CreateAndPlace\");"
+        },
+        {
+          "line": 43,
+          "text": "harmony.Patch(target, transpiler: new HarmonyMethod(typeof(AutoItemPlacerFastPath), nameof(Transpiler)));"
+        },
+        {
+          "line": 70,
+          "text": "code[i].operand = AccessTools.Method(typeof(AutoItemPlacerFastPath), nameof(AnyCanSpawnIn));"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\BinaryEvidence.cs": {
@@ -981,6 +1250,36 @@
         {
           "line": 32,
           "text": "foreach (MethodBase method in new[] { AccessTools.Method(typeof(GameScreen), \"Update\", new[] { typeof(double) }),"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 32,
+          "text": "foreach (MethodBase method in new[] { AccessTools.Method(typeof(GameScreen), \"Update\", new[] { typeof(double) }),"
+        },
+        {
+          "line": 33,
+          "text": "AccessTools.Method(typeof(PhysicsBody), \"Update\"), AccessTools.Method(typeof(StatusEffect), \"AddNearbyTargets\"),"
+        },
+        {
+          "line": 34,
+          "text": "AccessTools.Method(typeof(ContactSolver), \"InitializeVelocityConstraints\"),"
+        },
+        {
+          "line": 35,
+          "text": "AccessTools.Method(typeof(Barotrauma.Items.Components.ItemContainer), \"Update\"),"
+        },
+        {
+          "line": 36,
+          "text": "AccessTools.Method(typeof(Barotrauma.Items.Components.ItemContainer), \"ShouldApplyEffects\"),"
+        },
+        {
+          "line": 39,
+          "text": "AccessTools.Method(typeof(Item), \"GetTags\"),"
+        },
+        {
+          "line": 40,
+          "text": "AccessTools.Method(typeof(PhysicsBody), \"AddOrRemoveToActiveBodyList\"), AccessTools.Method(typeof(PhysicsBody), \"Remove\") }"
         }
       ]
     },
@@ -1024,6 +1323,44 @@
           "line": 68,
           "text": "harmony.Patch(target, transpiler: new HarmonyMethod(typeof(BodyMaintenance), nameof(Transpiler)));"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 61,
+          "text": "target = AccessTools.Method(typeof(GameScreen), \"Update\", new[] { typeof(double) });"
+        },
+        {
+          "line": 68,
+          "text": "harmony.Patch(target, transpiler: new HarmonyMethod(typeof(BodyMaintenance), nameof(Transpiler)));"
+        },
+        {
+          "line": 79,
+          "text": "MethodInfo loop = AccessTools.Method(typeof(GameScreen), \"Update\", new[] { typeof(double) });"
+        },
+        {
+          "line": 86,
+          "text": "return Fingerprint(AccessTools.Method(typeof(PhysicsBody), \"Update\")) == expectedBody && knownLoop;"
+        },
+        {
+          "line": 106,
+          "text": "AccessTools.Method(typeof(PhysicsBody), \"Update\"),"
+        },
+        {
+          "line": 115,
+          "text": "methods.Add(AccessTools.Method(config, \"InterpolateSimPositionError\"));"
+        },
+        {
+          "line": 116,
+          "text": "methods.Add(AccessTools.Method(config, \"InterpolateRotationError\"));"
+        },
+        {
+          "line": 138,
+          "text": "MethodInfo update = AccessTools.Method(typeof(PhysicsBody), \"Update\", Type.EmptyTypes);"
+        },
+        {
+          "line": 152,
+          "text": "code[candidate].operand = AccessTools.Method(typeof(BodyMaintenance), nameof(RunOrEnumerate));"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\CleanableItemIndex.cs": {
@@ -1059,6 +1396,28 @@
         {
           "line": 44,
           "text": "harmony.Patch(removeFromLists, transpiler: new HarmonyMethod(typeof(CleanableItemIndex), nameof(RemoveTranspiler)));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 37,
+          "text": "MethodInfo check = AccessTools.Method(typeof(Item), \"CheckCleanable\");"
+        },
+        {
+          "line": 38,
+          "text": "MethodInfo removeFromLists = AccessTools.Method(typeof(Item), \"RemoveFromLists\");"
+        },
+        {
+          "line": 43,
+          "text": "harmony.Patch(check, transpiler: new HarmonyMethod(typeof(CleanableItemIndex), nameof(CheckTranspiler)));"
+        },
+        {
+          "line": 44,
+          "text": "harmony.Patch(removeFromLists, transpiler: new HarmonyMethod(typeof(CleanableItemIndex), nameof(RemoveTranspiler)));"
+        },
+        {
+          "line": 65,
+          "text": "code[i].operand = AccessTools.Method(typeof(CleanableItemIndex), helper);"
         }
       ]
     },
@@ -1105,6 +1464,24 @@
         {
           "line": 38,
           "text": "transpiler: new HarmonyMethod(typeof(ColliderUpdateFix), nameof(Transpiler)));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 34,
+          "text": "MethodInfo target = AccessTools.Method(typeof(GameScreen), \"Update\", new[] { typeof(double) });"
+        },
+        {
+          "line": 37,
+          "text": "harmony.Patch(target, prefix: new HarmonyMethod(typeof(ColliderUpdateFix), nameof(BeginStep)),"
+        },
+        {
+          "line": 47,
+          "text": "MethodInfo update = AccessTools.Method(typeof(PhysicsBody), \"Update\", Type.EmptyTypes);"
+        },
+        {
+          "line": 64,
+          "text": "instruction.operand = AccessTools.Method(typeof(ColliderUpdateFix), method);"
         }
       ]
     },
@@ -1153,6 +1530,28 @@
         {
           "line": 45,
           "text": "harmony.Patch(solve,prefix:new HarmonyMethod(typeof(ConstraintSolverResearch),nameof(BeforeSolve)));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 44,
+          "text": "harmony.Patch(reset,postfix:new HarmonyMethod(typeof(ConstraintSolverResearch),nameof(MarkReset)));"
+        },
+        {
+          "line": 45,
+          "text": "harmony.Patch(solve,prefix:new HarmonyMethod(typeof(ConstraintSolverResearch),nameof(BeforeSolve)));"
+        },
+        {
+          "line": 63,
+          "text": "solve=AccessTools.Method(solverType,\"SolveVelocityConstraints\",Type.EmptyTypes);"
+        },
+        {
+          "line": 64,
+          "text": "range=AccessTools.Method(solverType,\"SolveVelocityConstraints\",new[]{typeof(int),typeof(int)});"
+        },
+        {
+          "line": 65,
+          "text": "reset=AccessTools.Method(solverType,\"Reset\");"
         }
       ]
     },
@@ -1222,6 +1621,36 @@
           "line": 32,
           "text": "harmony.Patch(update, transpiler: new HarmonyMethod(typeof(ContainerEffectFastPath), nameof(Transpiler)));"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 32,
+          "text": "harmony.Patch(update, transpiler: new HarmonyMethod(typeof(ContainerEffectFastPath), nameof(Transpiler)));"
+        },
+        {
+          "line": 33,
+          "text": "harmony.Patch(AccessTools.Method(typeof(GameScreen), \"Update\", new[] { typeof(double) }),"
+        },
+        {
+          "line": 43,
+          "text": "update = AccessTools.Method(typeof(ItemContainer), \"Update\");"
+        },
+        {
+          "line": 44,
+          "text": "predicate = AccessTools.Method(typeof(ItemContainer), \"ShouldApplyEffects\");"
+        },
+        {
+          "line": 48,
+          "text": "AccessTools.Method(typeof(StatusEffect), \"AddNearbyTargets\"),"
+        },
+        {
+          "line": 49,
+          "text": "AccessTools.Method(typeof(StatusEffect), \"HasTargetType\"),"
+        },
+        {
+          "line": 155,
+          "text": "instruction.operand = AccessTools.Method(typeof(ContainerEffectFastPath), nameof(ShouldApplyDuringUpdate));"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\DiagnosticLog.cs": {
@@ -1264,6 +1693,16 @@
         }
       ],
       "harmony_prefix": [
+        {
+          "line": 31,
+          "text": "harmony.Patch(target, prefix: new HarmonyMethod(typeof(EnumRangeCache), nameof(Before)), postfix: new HarmonyMethod(typeof(EnumRangeCache), nameof(After)));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 27,
+          "text": "MethodInfo target = AccessTools.Method(typeof(NetSerializableProperties), \"GetEnumRange\", new[] { typeof(Type) });"
+        },
         {
           "line": 31,
           "text": "harmony.Patch(target, prefix: new HarmonyMethod(typeof(EnumRangeCache), nameof(Before)), postfix: new HarmonyMethod(typeof(EnumRangeCache), nameof(After)));"
@@ -1314,6 +1753,20 @@
           "line": 38,
           "text": "harmony.Patch(solve, transpiler: new HarmonyMethod(typeof(IslandTimerFix), nameof(Transpiler)));"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 33,
+          "text": "MethodInfo solve = AccessTools.Method(typeof(Island), \"Solve\");"
+        },
+        {
+          "line": 38,
+          "text": "harmony.Patch(solve, transpiler: new HarmonyMethod(typeof(IslandTimerFix), nameof(Transpiler)));"
+        },
+        {
+          "line": 54,
+          "text": "code[i].opcode = OpCodes.Call; code[i].operand = AccessTools.Method(typeof(IslandTimerFix), m == StartMethod ? nameof(TimerStart) : nameof(TimerStop));"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\LoadingLifecyclePatch.cs": {
@@ -1346,6 +1799,20 @@
         }
       ],
       "harmony_prefix": [
+        {
+          "line": 38,
+          "text": "harmony.Patch(dispose, prefix: new HarmonyMethod(typeof(LoadingLifecyclePatch), nameof(BeforeDispose)),"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 19,
+          "text": "MethodInfo move = iterator == null ? null : AccessTools.Method(iterator, \"MoveNext\");"
+        },
+        {
+          "line": 21,
+          "text": "MethodInfo dispose = AccessTools.Method(iterator, \"System.IDisposable.Dispose\");"
+        },
         {
           "line": 38,
           "text": "harmony.Patch(dispose, prefix: new HarmonyMethod(typeof(LoadingLifecyclePatch), nameof(BeforeDispose)),"
@@ -1421,6 +1888,32 @@
         {
           "line": 179,
           "text": "if (state.Prefix) service.harmony.Patch(state.Target, prefix: restore);"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 50,
+          "text": "private static readonly MethodInfo Factory = AccessTools.Method(typeof(LuaPatcherService), \"CreateDynamicHarmonyPatch\");"
+        },
+        {
+          "line": 51,
+          "text": "private static readonly MethodInfo ClearAll = AccessTools.Method(typeof(LuaPatcherService), \"ClearAll\");"
+        },
+        {
+          "line": 65,
+          "text": "harmony.Patch(Factory, postfix: new HarmonyMethod(typeof(LuaBridgeOptimizer), nameof(AfterFactory)));"
+        },
+        {
+          "line": 66,
+          "text": "harmony.Patch(ClearAll, postfix: new HarmonyMethod(typeof(LuaBridgeOptimizer), nameof(AfterClear)));"
+        },
+        {
+          "line": 179,
+          "text": "if (state.Prefix) service.harmony.Patch(state.Target, prefix: restore);"
+        },
+        {
+          "line": 180,
+          "text": "else service.harmony.Patch(state.Target, postfix: restore);"
         }
       ]
     },
@@ -1566,6 +2059,60 @@
           "line": 123,
           "text": "harmony.Patch(affliction, prefix: Method(nameof(BeforeAfflictionPost)));"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 81,
+          "text": "MethodInfo signal = AccessTools.Method(patches, \"Connection_SendSignal_Post\"), apply = AccessTools.Method(patches, \"StatusEffect_Apply_Pre\"),"
+        },
+        {
+          "line": 82,
+          "text": "update = AccessTools.Method(patches, \"CoroutineManager_Update_Post\"), gap = AccessTools.Method(patches, \"Gap_UpdateOxygen_Pre\"),"
+        },
+        {
+          "line": 83,
+          "text": "affliction = AccessTools.Method(patches, \"Affliction_Update_Post\"), acquire = AccessTools.Method(typeof(AsyncReaderWriterLock), \"AcquireReaderLock\");"
+        },
+        {
+          "line": 85,
+          "text": "AccessTools.Method(typeof(AsyncReaderWriterLock), \"ReleaseReaderLock\"), AccessTools.Method(typeof(AsyncReaderWriterLock), \"AcquireWriterLock\"),"
+        },
+        {
+          "line": 86,
+          "text": "AccessTools.Method(typeof(AsyncReaderWriterLock), \"ReleaseWriterLock\") };"
+        },
+        {
+          "line": 87,
+          "text": "foreach (MethodInfo method in new[] { acquire, AccessTools.Method(typeof(AsyncReaderWriterLock), \"AcquireWriterLock\") })"
+        },
+        {
+          "line": 90,
+          "text": "audited.Add(machine == null ? null : AccessTools.Method(machine, \"MoveNext\"));"
+        },
+        {
+          "line": 118,
+          "text": "harmony.Patch(acquire, prefix: Method(nameof(BeforeAcquireReader)));"
+        },
+        {
+          "line": 119,
+          "text": "harmony.Patch(signal, prefix: Method(nameof(BeforeSignalPost)));"
+        },
+        {
+          "line": 120,
+          "text": "harmony.Patch(apply, prefix: Method(nameof(BeforeApplyPre)));"
+        },
+        {
+          "line": 121,
+          "text": "harmony.Patch(update, prefix: Method(nameof(BeforeUpdatePost)));"
+        },
+        {
+          "line": 122,
+          "text": "harmony.Patch(gap, prefix: Method(nameof(BeforeGapPre)));"
+        },
+        {
+          "line": 123,
+          "text": "harmony.Patch(affliction, prefix: Method(nameof(BeforeAfflictionPost)));"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\MetricsCsv.cs": {
@@ -1651,6 +2198,32 @@
         {
           "line": 40,
           "text": "Patcher.Patch(aim, prefix: new HarmonyMethod(typeof(NativeModHotPaths), nameof(BeforeAim)));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 33,
+          "text": "MethodInfo movement = AccessTools.Method(typeof(Character), \"CalculateMovementPenalty\");"
+        },
+        {
+          "line": 34,
+          "text": "MethodInfo aim = AccessTools.Method(typeof(AnimController), \"GetAimWobble\");"
+        },
+        {
+          "line": 39,
+          "text": "Patcher.Patch(movement, prefix: new HarmonyMethod(typeof(NativeModHotPaths), nameof(BeforeMovement)));"
+        },
+        {
+          "line": 40,
+          "text": "Patcher.Patch(aim, prefix: new HarmonyMethod(typeof(NativeModHotPaths), nameof(BeforeAim)));"
+        },
+        {
+          "line": 44,
+          "text": "Patcher.Unpatch(movement, AccessTools.Method(typeof(NativeModHotPaths), nameof(BeforeMovement)));"
+        },
+        {
+          "line": 45,
+          "text": "Patcher.Unpatch(aim, AccessTools.Method(typeof(NativeModHotPaths), nameof(BeforeAim)));"
         }
       ]
     },
@@ -1808,6 +2381,52 @@
           "line": 162,
           "text": "prefix: new HarmonyMethod(typeof(NearbyItemIndex), nameof(BeginSimulation)),"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 81,
+          "text": "private static readonly MethodInfo Original = AccessTools.Method(typeof(StatusEffect), \"AddNearbyTargets\");"
+        },
+        {
+          "line": 122,
+          "text": "var methods = new List<MethodBase> { Original, AccessTools.Method(typeof(Item), \"GetTags\") };"
+        },
+        {
+          "line": 141,
+          "text": "var protect = new List<MethodBase> { Original, AccessTools.Method(typeof(Item), \"GetTags\"),"
+        },
+        {
+          "line": 143,
+          "text": "AccessTools.Method(typeof(StatusEffect), \"HasTargetType\") };"
+        },
+        {
+          "line": 145,
+          "text": "protect.Add(AccessTools.Method(typeof(HashSet<Identifier>), \"Contains\", new[] { typeof(Identifier) }));"
+        },
+        {
+          "line": 146,
+          "text": "protect.Add(AccessTools.Method(typeof(ImmutableHashSet<Identifier>), \"Contains\", new[] { typeof(Identifier) }));"
+        },
+        {
+          "line": 147,
+          "text": "protect.Add(AccessTools.Method(typeof(HashSet<Identifier>), \"GetEnumerator\"));"
+        },
+        {
+          "line": 148,
+          "text": "protect.Add(AccessTools.Method(typeof(HashSet<Identifier>.Enumerator), \"MoveNext\"));"
+        },
+        {
+          "line": 160,
+          "text": "harmony.Patch(Original, prefix: new HarmonyMethod(typeof(NearbyItemIndex), nameof(BeforeQuery)));"
+        },
+        {
+          "line": 161,
+          "text": "harmony.Patch(AccessTools.Method(typeof(GameScreen), \"Update\", new[] { typeof(double) }),"
+        },
+        {
+          "line": 166,
+          "text": "harmony.Patch(AccessTools.Method(typeof(GameSession), \"EndRound\"),"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\OrderedConstraintSchedule.cs": {
@@ -1889,6 +2508,24 @@
         {
           "line": 75,
           "text": "prefix: new HarmonyMethod(typeof(ParallelConstraintPreparation), nameof(BeginStep)));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 31,
+          "text": "private static readonly MethodInfo Original = AccessTools.Method(typeof(ContactSolver), \"InitializeVelocityConstraints\");"
+        },
+        {
+          "line": 64,
+          "text": "protectedMethods = protectedMethods.Concat(new[] { AccessTools.Method(typeof(ContactSolver), \"Reset\") })"
+        },
+        {
+          "line": 73,
+          "text": "harmony.Patch(Original, prefix: new HarmonyMethod(typeof(ParallelConstraintPreparation), nameof(Before)));"
+        },
+        {
+          "line": 74,
+          "text": "harmony.Patch(AccessTools.Method(typeof(Barotrauma.GameScreen), \"Update\", new[] { typeof(double) }),"
         }
       ]
     },
@@ -2084,6 +2721,12 @@
           "line": 70,
           "text": "prefix: new HarmonyMethod(typeof(Plugin), nameof(BeforeStep)),"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 69,
+          "text": "harmony.Patch(AccessTools.Method(typeof(GameScreen), \"Update\", new[] { typeof(double) }),"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\ProjectEpCompat.cs": {
@@ -2167,6 +2810,28 @@
         {
           "line": 67,
           "text": "harmony.Patch(target, transpiler: new HarmonyMethod(typeof(PropertyListCache), nameof(Transpiler)));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 53,
+          "text": "target = AccessTools.Method(typeof(Item), \"WritePropertyChange\");"
+        },
+        {
+          "line": 54,
+          "text": "inGameMethod = AccessTools.Method(typeof(Item), \"GetInGameEditableProperties\", new[] { typeof(bool) });"
+        },
+        {
+          "line": 67,
+          "text": "harmony.Patch(target, transpiler: new HarmonyMethod(typeof(PropertyListCache), nameof(Transpiler)));"
+        },
+        {
+          "line": 79,
+          "text": "if (m == inGameMethod) { instruction.opcode = OpCodes.Call; instruction.operand = AccessTools.Method(typeof(PropertyListCache), nameof(InGameEditable)); inGame++; }"
+        },
+        {
+          "line": 80,
+          "text": "else if (m == editableMethod) { instruction.opcode = OpCodes.Call; instruction.operand = AccessTools.Method(typeof(PropertyListCache), nameof(Editable)); editable++; }"
         }
       ]
     },
@@ -2294,6 +2959,20 @@
           "line": 41,
           "text": "harmony.Patch(method,prefix:new HarmonyMethod(typeof(SubsystemProfiler),nameof(Before)),finalizer:new HarmonyMethod(typeof(SubsystemProfiler),nameof(After)));"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 27,
+          "text": "MethodInfo method=AccessTools.Method(pair.Item1,pair.Item2);"
+        },
+        {
+          "line": 31,
+          "text": "MethodInfo step=world==null?null:AccessTools.Method(world,\"Step\",new[]{typeof(float)});"
+        },
+        {
+          "line": 41,
+          "text": "harmony.Patch(method,prefix:new HarmonyMethod(typeof(SubsystemProfiler),nameof(Before)),finalizer:new HarmonyMethod(typeof(SubsystemProfiler),nameof(After)));"
+        }
       ]
     },
     "3848036735/CSharp\\Shared\\UpgradeSanityFastPath.cs": {
@@ -2318,6 +2997,44 @@
         }
       ],
       "harmony_prefix": [
+        {
+          "line": 70,
+          "text": "harmony.Patch(target, prefix: new HarmonyMethod(typeof(UpgradeSanityFastPath), nameof(Before)));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 43,
+          "text": "target = AccessTools.Method(typeof(UpgradeManager), \"SanityCheckUpgrades\");"
+        },
+        {
+          "line": 46,
+          "text": "canBeApplied = AccessTools.Method(typeof(UpgradeCategory), \"CanBeApplied\", new[] { typeof(MapEntity), typeof(UpgradePrefab) });"
+        },
+        {
+          "line": 47,
+          "text": "getMaxLevel = AccessTools.Method(typeof(UpgradePrefab), \"GetMaxLevel\", new[] { typeof(SubmarineInfo) });"
+        },
+        {
+          "line": 48,
+          "text": "realLevel = AccessTools.Method(typeof(UpgradeManager), \"GetRealUpgradeLevel\", new[] { typeof(UpgradePrefab), typeof(UpgradeCategory) });"
+        },
+        {
+          "line": 49,
+          "text": "fixOnItem = AccessTools.Method(typeof(UpgradeManager), \"FixUpgradeOnItem\");"
+        },
+        {
+          "line": 65,
+          "text": "AccessTools.Method(typeof(UpgradePrefab), \"IsDisallowed\"), AccessTools.Method(typeof(UpgradePrefab), \"IsApplicable\"),"
+        },
+        {
+          "line": 66,
+          "text": "AccessTools.PropertyGetter(typeof(UpgradePrefab), \"IsWallUpgrade\"), AccessTools.Method(typeof(MapEntity), \"GetUpgrade\"),"
+        },
+        {
+          "line": 67,
+          "text": "AccessTools.Method(typeof(UpgradeManager), \"DebugLog\"),"
+        },
         {
           "line": 70,
           "text": "harmony.Patch(target, prefix: new HarmonyMethod(typeof(UpgradeSanityFastPath), nameof(Before)));"
@@ -2365,6 +3082,24 @@
         {
           "line": 35,
           "text": "harmony.Patch(getter, prefix: new HarmonyMethod(typeof(VoltageFastPath), nameof(BeforeVoltage)));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 35,
+          "text": "harmony.Patch(getter, prefix: new HarmonyMethod(typeof(VoltageFastPath), nameof(BeforeVoltage)));"
+        }
+      ]
+    },
+    "3848036735/Optional\\compat\\TSM-accessoriesbuff.lua": {
+      "patch_declaration": [
+        {
+          "line": 13,
+          "text": "Hook.Patch(\"tsm_remove_aim_wobble\", \"Barotrauma.AnimController\", \"GetAimWobble\", function(instance, ptable)"
+        },
+        {
+          "line": 16,
+          "text": "Hook.Patch(\"tsm_remove_movement_penalty\", \"Barotrauma.Character\", \"CalculateMovementPenalty\", function(instance, ptable)"
         }
       ]
     },

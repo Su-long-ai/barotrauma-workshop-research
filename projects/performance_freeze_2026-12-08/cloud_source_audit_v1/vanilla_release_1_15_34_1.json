@@ -39,7 +39,8 @@
     "server_read_input": 0,
     "round_hooks": 50,
     "harmony_prefix": 0,
-    "harmony_transpiler": 0
+    "harmony_transpiler": 0,
+    "patch_declaration": 5
   },
   "target_hits": {
     "SharedSource/AchievementManager.cs": {
@@ -10120,6 +10121,12 @@
           "line": 586,
           "text": "return unloadedPlugins.Any(u => u.PluginInfoFile.MainPluginInfo.AssemblyPath == pluginInfoFile.MainPluginInfo.AssemblyPath && u.IsUnloading);"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 390,
+          "text": "GCHelperAssemblyPatcher.Patch(mainPluginAssembly);"
+        }
       ]
     },
     "SharedSource/Plugins/Loader/PluginServiceProvider.cs": {
@@ -10769,6 +10776,20 @@
         {
           "line": 55,
           "text": "/// through it are removed automatically when the plugin is unloaded."
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 32,
+          "text": "/// [HarmonyPatch(typeof(Character), nameof(Character.Kill))]"
+        },
+        {
+          "line": 61,
+          "text": "/// harmony.Patch("
+        },
+        {
+          "line": 62,
+          "text": "///     original: AccessTools.Method(typeof(Character), nameof(Character.Kill)),"
         }
       ]
     },
@@ -11711,6 +11732,12 @@
         {
           "line": 82,
           "text": "return false;"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 56,
+          "text": "harmony.Patch(info, postfix: new HarmonyMethod(PostFixMethod));"
         }
       ]
     },

@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "policy": "baseline-static-regression-v1",
+  "passed": true,
+  "failures": [],
+  "warnings": [
+    "item_optimizer remains compatibility-isolated: package gameversion=1.12.6.2",
+    "item_optimizer owns/references MapEntity.UpdateAll; keep isolated",
+    "no_more_rubberbanding package gameversion=1.15.33.2; keep as alternative until runtime-cleared"
+  ],
+  "checks": [
+    {
+      "check": "exact_vanilla_anchor",
+      "ok": true,
+      "metadata": {
+        "source": "FakeFishGames/Barotrauma official source",
+        "release_commit": "96009eaeff8668247ee5667aa008f7cd41f6fc3c",
+        "release_message": "v1.15.34.1 (DLC release)",
+        "gameversion": "1.15.34.1"
+      }
+    },
+    {
+      "check": "shadow_culling.gameversion",
+      "ok": true,
+      "actual": "1.15.34.1",
+      "expected": "1.15.34.1"
+    },
+    {
+      "check": "shadow_culling.mapentity_updateall_zero",
+      "ok": true,
+      "actual": 0
+    },
+    {
+      "check": "shadow_culling.item_update_zero",
+      "ok": true,
+      "actual": 0
+    },
+    {
+      "check": "shadow_culling.network_zero",
+      "ok": true,
+      "actual": 0
+    },
+    {
+      "check": "enhanced_loading.gameversion",
+      "ok": true,
+      "actual": "1.15.34.1",
+      "expected": "1.15.34.1"
+    },
+    {
+      "check": "enhanced_loading.mapentity_updateall_zero",
+      "ok": true,
+      "actual": 0
+    },
+    {
+      "check": "enhanced_loading.item_update_zero",
+      "ok": true,
+      "actual": 0
+    },
+    {
+      "check": "rebound_guard.gameversion",
+      "ok": true,
+      "actual": "1.15.34.1",
+      "expected": "1.15.34.1"
+    },
+    {
+      "check": "rebound_guard.mapentity_updateall_zero",
+      "ok": true,
+      "actual": 0
+    },
+    {
+      "check": "rebound_guard.item_update_zero",
+      "ok": true,
+      "actual": 0
+    }
+  ]
+}

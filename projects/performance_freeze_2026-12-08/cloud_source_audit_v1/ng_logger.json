@@ -39,7 +39,8 @@
     "server_read_input": 0,
     "round_hooks": 10,
     "harmony_prefix": 17,
-    "harmony_transpiler": 0
+    "harmony_transpiler": 0,
+    "patch_declaration": 46
   },
   "target_hits": {
     "3742831029/CSharp\\Client\\ClientOptNet.cs": {
@@ -292,6 +293,52 @@
           "line": 528,
           "text": "try { h.Patch(upd, prefix: cpre, postfix: cpost); patched++; } catch { }"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 46,
+          "text": "MethodInfo update = AccessTools.Method(typeof(GameMain), \"Update\", new[] { typeof(GameTime) });"
+        },
+        {
+          "line": 49,
+          "text": "_harmony.Patch(update, postfix: new HarmonyMethod(typeof(ClientPerfPatch).GetMethod("
+        },
+        {
+          "line": 61,
+          "text": "MethodInfo guiUpdate = AccessTools.Method(typeof(GUI), \"Update\", new[] { typeof(float) });"
+        },
+        {
+          "line": 64,
+          "text": "_harmony.Patch(guiUpdate, prefix: new HarmonyMethod(typeof(GuiUpdatePatch).GetMethod("
+        },
+        {
+          "line": 486,
+          "text": "MethodInfo m = AccessTools.Method(typeof(Item), \"Update\", new[] { typeof(float), typeof(Camera) });"
+        },
+        {
+          "line": 488,
+          "text": "h.Patch(m,"
+        },
+        {
+          "line": 494,
+          "text": "MethodInfo se = AccessTools.Method(typeof(Item), \"ApplyStatusEffects\","
+        },
+        {
+          "line": 498,
+          "text": "h.Patch(se,"
+        },
+        {
+          "line": 505,
+          "text": "MethodInfo us = AccessTools.Method(typeof(ItemComponent), \"UpdateSounds\");"
+        },
+        {
+          "line": 508,
+          "text": "h.Patch(us,"
+        },
+        {
+          "line": 528,
+          "text": "try { h.Patch(upd, prefix: cpre, postfix: cpost); patched++; } catch { }"
+        }
       ]
     },
     "3742831029/CSharp\\Client\\ClientPerfMenu.cs": {
@@ -333,6 +380,16 @@
         {
           "line": 314,
           "text": "catch { return false; }"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 271,
+          "text": "if (t != null) { _peStats = AccessTools.Method(t, \"GetItemUpdateStatsJson\"); }"
+        },
+        {
+          "line": 287,
+          "text": "if (t != null) { _peStats = AccessTools.Method(t, \"GetItemUpdateStatsJson\"); }"
         }
       ]
     },
@@ -484,6 +541,12 @@
           "line": 82,
           "text": "_harmony.Patch(original, prefix: prefix, postfix: postfix);"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 82,
+          "text": "_harmony.Patch(original, prefix: prefix, postfix: postfix);"
+        }
       ]
     },
     "3742831029/CSharp\\Server\\ServerBenchmark.cs": {
@@ -579,6 +642,16 @@
         {
           "line": 41,
           "text": "prefix:  new HarmonyMethod(typeof(ServerItemPatch).GetMethod(nameof(ServerItemPatch.Prefix),  sp)),"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 38,
+          "text": "MethodInfo m = AccessTools.Method(typeof(Item), \"Update\", new[] { typeof(float), typeof(Camera) });"
+        },
+        {
+          "line": 40,
+          "text": "h.Patch(m,"
         }
       ]
     },
@@ -686,6 +759,12 @@
           "line": 89,
           "text": "public static class ServerRoundStartPatch"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 60,
+          "text": "try { _h.Patch(m, postfix: post); } catch { }"
+        }
       ]
     },
     "3742831029/CSharp\\Server\\ServerPerfMonitor.cs": {
@@ -775,6 +854,16 @@
         {
           "line": 46,
           "text": "prefix:  new HarmonyMethod(typeof(ServerPerfMonitor).GetMethod(nameof(ServerPerfMonitor.Prefix),  sp)),"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 39,
+          "text": "MethodInfo upd = AccessTools.Method(typeof(GameScreen), \"Update\", new[] { typeof(double) });"
+        },
+        {
+          "line": 45,
+          "text": "_h.Patch(upd,"
         }
       ]
     },
@@ -884,6 +973,32 @@
           "line": 98,
           "text": "_h.Patch(itemUpdate, prefix: new HarmonyMethod(typeof(ContainedAmmoThrottle).GetMethod("
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 73,
+          "text": "MethodInfo onContained = AccessTools.Method(typeof(ItemContainer), \"OnItemContained\");"
+        },
+        {
+          "line": 79,
+          "text": "_h.Patch(onContained, postfix: new HarmonyMethod(typeof(TrimSpentEffectsPatch).GetMethod("
+        },
+        {
+          "line": 84,
+          "text": "MethodInfo onRemoved = AccessTools.Method(typeof(ItemContainer), \"OnItemRemoved\");"
+        },
+        {
+          "line": 87,
+          "text": "_h.Patch(onRemoved, postfix: new HarmonyMethod(typeof(TrimSpentEffectsPatch).GetMethod("
+        },
+        {
+          "line": 95,
+          "text": "MethodInfo itemUpdate = AccessTools.Method(typeof(Item), \"Update\", new[] { typeof(float), typeof(Camera) });"
+        },
+        {
+          "line": 98,
+          "text": "_h.Patch(itemUpdate, prefix: new HarmonyMethod(typeof(ContainedAmmoThrottle).GetMethod("
+        }
       ]
     },
     "3742831029/CSharp\\Shared\\LightTriggerThrottleOptimization.cs": {
@@ -940,6 +1055,16 @@
         }
       ],
       "harmony_prefix": [
+        {
+          "line": 66,
+          "text": "_h.Patch(upd, prefix: new HarmonyMethod(typeof(LightTriggerThrottlePatch).GetMethod(nameof(LightTriggerThrottlePatch.Prefix), sp)));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 58,
+          "text": "MethodInfo upd = AccessTools.Method(typeof(LightComponent), \"Update\", new[] { typeof(float), typeof(Camera) });"
+        },
         {
           "line": 66,
           "text": "_h.Patch(upd, prefix: new HarmonyMethod(typeof(LightTriggerThrottlePatch).GetMethod(nameof(LightTriggerThrottlePatch.Prefix), sp)));"
@@ -1018,6 +1143,44 @@
           "line": 73,
           "text": "_h.Patch(addNearby, prefix: new HarmonyMethod(typeof(NearbyTargetsPatch).GetMethod(nameof(NearbyTargetsPatch.Prefix), sp)));"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 67,
+          "text": "MethodInfo addNearby = AccessTools.Method(typeof(StatusEffect), \"AddNearbyTargets\");"
+        },
+        {
+          "line": 73,
+          "text": "_h.Patch(addNearby, prefix: new HarmonyMethod(typeof(NearbyTargetsPatch).GetMethod(nameof(NearbyTargetsPatch.Prefix), sp)));"
+        },
+        {
+          "line": 81,
+          "text": "_h.Patch(ctor, postfix: new HarmonyMethod(typeof(NearbyTargetsIndex).GetMethod(nameof(NearbyTargetsIndex.ItemCreated), sp)));"
+        },
+        {
+          "line": 84,
+          "text": "MethodInfo remove = AccessTools.Method(typeof(Item), \"Remove\");"
+        },
+        {
+          "line": 87,
+          "text": "_h.Patch(remove, postfix: new HarmonyMethod(typeof(NearbyTargetsIndex).GetMethod(nameof(NearbyTargetsIndex.ItemRemoved), sp)));"
+        },
+        {
+          "line": 90,
+          "text": "MethodInfo addTag = AccessTools.Method(typeof(Item), \"AddTag\", new[] { typeof(Identifier) });"
+        },
+        {
+          "line": 93,
+          "text": "_h.Patch(addTag, postfix: new HarmonyMethod(typeof(NearbyTargetsIndex).GetMethod(nameof(NearbyTargetsIndex.TagAdded), sp)));"
+        },
+        {
+          "line": 96,
+          "text": "MethodInfo replaceTag = AccessTools.Method(typeof(Item), \"ReplaceTag\", new[] { typeof(Identifier), typeof(Identifier) });"
+        },
+        {
+          "line": 99,
+          "text": "_h.Patch(replaceTag, postfix: new HarmonyMethod(typeof(NearbyTargetsIndex).GetMethod(nameof(NearbyTargetsIndex.TagReplaced), sp)));"
+        }
       ]
     },
     "3742831029/CSharp\\Shared\\OptFixes.cs": {
@@ -1033,6 +1196,24 @@
         {
           "line": 5,
           "text": "using HarmonyLib;"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 49,
+          "text": "_start   = AccessTools.Method(nt, \"Start\",   new[] { typeof(string) });"
+        },
+        {
+          "line": 50,
+          "text": "_receive = AccessTools.Method(nt, \"Receive\", new[] { typeof(string), typeof(LuaCsAction) });"
+        },
+        {
+          "line": 53,
+          "text": "_send = AccessTools.Method(nt, \"Send\", new[] { typeof(IWriteMessage), typeof(NetworkConnection), typeof(DeliveryMethod) });"
+        },
+        {
+          "line": 55,
+          "text": "else { _send = AccessTools.Method(nt, \"Send\", new[] { typeof(IWriteMessage), typeof(DeliveryMethod) }); _serverSend = false; }"
         }
       ]
     },
@@ -1082,6 +1263,16 @@
         }
       ],
       "harmony_prefix": [
+        {
+          "line": 84,
+          "text": "_h.Patch(use, prefix: new HarmonyMethod(typeof(RepairToolThrottlePatch).GetMethod(nameof(RepairToolThrottlePatch.Prefix), sp)));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 76,
+          "text": "MethodInfo use = AccessTools.Method(typeof(RepairTool), \"Use\", new[] { typeof(float), typeof(Character) });"
+        },
         {
           "line": 84,
           "text": "_h.Patch(use, prefix: new HarmonyMethod(typeof(RepairToolThrottlePatch).GetMethod(nameof(RepairToolThrottlePatch.Prefix), sp)));"
@@ -1174,6 +1365,24 @@
         }
       ],
       "harmony_prefix": [
+        {
+          "line": 62,
+          "text": "_h.Patch(turretUpd, prefix: new HarmonyMethod(typeof(GearThrottlePatch).GetMethod(nameof(GearThrottlePatch.TurretPrefix), sp)));"
+        },
+        {
+          "line": 66,
+          "text": "_h.Patch(itemUpd, prefix: new HarmonyMethod(typeof(GearThrottlePatch).GetMethod(nameof(GearThrottlePatch.ItemPrefix), sp)));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 57,
+          "text": "MethodInfo turretUpd = AccessTools.Method(typeof(Turret), \"Update\", new[] { typeof(float), typeof(Camera) });"
+        },
+        {
+          "line": 58,
+          "text": "MethodInfo itemUpd   = AccessTools.Method(typeof(Item), \"Update\", new[] { typeof(float), typeof(Camera) });"
+        },
         {
           "line": 62,
           "text": "_h.Patch(turretUpd, prefix: new HarmonyMethod(typeof(GearThrottlePatch).GetMethod(nameof(GearThrottlePatch.TurretPrefix), sp)));"

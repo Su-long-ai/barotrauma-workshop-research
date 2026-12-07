@@ -39,7 +39,8 @@
     "server_read_input": 0,
     "round_hooks": 22,
     "harmony_prefix": 26,
-    "harmony_transpiler": 26
+    "harmony_transpiler": 26,
+    "patch_declaration": 119
   },
   "target_hits": {
     "3706355579/CSharp\\Client\\Core\\ItemOptimizerPlugin.Client.cs": {
@@ -88,6 +89,32 @@
           "line": 67,
           "text": "// ── Harmony Postfixes ──"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 19,
+          "text": "harmony.Patch("
+        },
+        {
+          "line": 20,
+          "text": "AccessTools.Method(typeof(GUI), nameof(GUI.TogglePauseMenu), new Type[] { }),"
+        },
+        {
+          "line": 21,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method("
+        },
+        {
+          "line": 25,
+          "text": "harmony.Patch("
+        },
+        {
+          "line": 26,
+          "text": "AccessTools.Method(typeof(GUI), nameof(GUI.Draw),"
+        },
+        {
+          "line": 28,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method("
+        }
       ]
     },
     "3706355579/CSharp\\Client\\Patches\\Character\\AnimLODPatch.cs": {
@@ -128,6 +155,20 @@
           "line": 45,
           "text": "prefix: new HarmonyMethod(typeof(AnimLODPatch), nameof(Prefix)));"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 37,
+          "text": "_originalMethod = AccessTools.Method(typeof(Character), \"UpdateAnimAll\");"
+        },
+        {
+          "line": 44,
+          "text": "harmony.Patch(_originalMethod,"
+        },
+        {
+          "line": 53,
+          "text": "harmony.Unpatch(_originalMethod, AccessTools.Method(typeof(AnimLODPatch), nameof(Prefix)));"
+        }
       ]
     },
     "3706355579/CSharp\\Client\\Patches\\InteractionLabelPatch.cs": {
@@ -139,6 +180,20 @@
         {
           "line": 20,
           "text": "internal static void Register(Harmony harmony)"
+        },
+        {
+          "line": 41,
+          "text": "harmony.Patch(original, postfix: new HarmonyMethod(postfix));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 32,
+          "text": "var original = AccessTools.Method(targetType, \"RefreshInteractablesInRange\");"
+        },
+        {
+          "line": 40,
+          "text": "var postfix = AccessTools.Method(typeof(InteractionLabelPatch), nameof(Postfix));"
         },
         {
           "line": 41,
@@ -199,6 +254,24 @@
         {
           "line": 86,
           "text": "/// Prefix: capture state before reconciliation."
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 60,
+          "text": "_originalMethod = AccessTools.Method("
+        },
+        {
+          "line": 70,
+          "text": "harmony.Patch(_originalMethod,"
+        },
+        {
+          "line": 80,
+          "text": "harmony.Unpatch(_originalMethod, AccessTools.Method(typeof(LadderFixPatch), nameof(Prefix)));"
+        },
+        {
+          "line": 81,
+          "text": "harmony.Unpatch(_originalMethod, AccessTools.Method(typeof(LadderFixPatch), nameof(Postfix)));"
         }
       ]
     },
@@ -338,6 +411,36 @@
           "line": 121,
           "text": "LuaCsLogger.Log($\"[ItemOptimizer] ServerOptimizer transpiler: replaced {containsReplaced} Contains + {enqueueReplaced} Enqueue calls\");"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 31,
+          "text": "var target = AccessTools.Method(typeof(GameServer), \"ClientWriteIngame\");"
+        },
+        {
+          "line": 38,
+          "text": "harmony.Patch(target,"
+        },
+        {
+          "line": 39,
+          "text": "transpiler: new HarmonyMethod(AccessTools.Method(typeof(ServerOptimizer), nameof(Transpiler))));"
+        },
+        {
+          "line": 48,
+          "text": "var target = AccessTools.Method(typeof(GameServer), \"ClientWriteIngame\");"
+        },
+        {
+          "line": 50,
+          "text": "harmony.Unpatch(target, AccessTools.Method(typeof(ServerOptimizer), nameof(Transpiler)));"
+        },
+        {
+          "line": 88,
+          "text": "AccessTools.Method(typeof(ServerOptimizer), nameof(FastContains));"
+        },
+        {
+          "line": 90,
+          "text": "AccessTools.Method(typeof(ServerOptimizer), nameof(FastEnqueue));"
+        }
       ]
     },
     "3706355579/CSharp\\Server\\Diagnostics\\ServerPerfTracker.cs": {
@@ -449,6 +552,24 @@
         {
           "line": 148,
           "text": "? new HarmonyMethod(AccessTools.Method(typeof(ServerPerfTracker), prefixName))"
+        },
+        {
+          "line": 154,
+          "text": "harmony.Patch(original, prefix: prefix, postfix: postfix);"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 140,
+          "text": "var original = AccessTools.Method(type, methodName, paramTypes);"
+        },
+        {
+          "line": 148,
+          "text": "? new HarmonyMethod(AccessTools.Method(typeof(ServerPerfTracker), prefixName))"
+        },
+        {
+          "line": 151,
+          "text": "? new HarmonyMethod(AccessTools.Method(typeof(ServerPerfTracker), postfixName))"
         },
         {
           "line": 154,
@@ -842,6 +963,76 @@
           "line": 290,
           "text": "harmony.Patch(itemUpdateOriginal, transpiler: componentDispatchTranspiler);"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 161,
+          "text": "var startRound = AccessTools.Method(typeof(GameSession), nameof(GameSession.StartRound),"
+        },
+        {
+          "line": 165,
+          "text": "harmony.Patch(startRound,"
+        },
+        {
+          "line": 166,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(ItemOptimizerPlugin), nameof(OnRoundStartPostfix))));"
+        },
+        {
+          "line": 175,
+          "text": "var endRound = AccessTools.Method(typeof(GameSession), nameof(GameSession.EndRound));"
+        },
+        {
+          "line": 178,
+          "text": "harmony.Patch(endRound,"
+        },
+        {
+          "line": 179,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(ItemOptimizerPlugin), nameof(OnRoundEndPrefix))));"
+        },
+        {
+          "line": 257,
+          "text": "hasStatusTagOriginal = AccessTools.Method(typeof(PropertyConditional), nameof(PropertyConditional.Matches));"
+        },
+        {
+          "line": 259,
+          "text": "hasStatusTagTranspiler = new HarmonyMethod(AccessTools.Method(typeof(HasStatusTagCachePatch), nameof(HasStatusTagCachePatch.Transpiler)));"
+        },
+        {
+          "line": 261,
+          "text": "pumpUpdateOriginal = AccessTools.Method(typeof(Pump), nameof(Pump.Update));"
+        },
+        {
+          "line": 262,
+          "text": "pumpUpdateTranspiler = new HarmonyMethod(AccessTools.Method(typeof(PumpPatch), nameof(PumpPatch.Transpiler)));"
+        },
+        {
+          "line": 264,
+          "text": "itemUpdateOriginal = AccessTools.Method(typeof(Item), nameof(Item.Update),"
+        },
+        {
+          "line": 267,
+          "text": "itemUpdateTranspiler = new HarmonyMethod(AccessTools.Method(typeof(ItemUpdateTranspiler), nameof(ItemUpdateTranspiler.Transpiler)));"
+        },
+        {
+          "line": 270,
+          "text": "componentDispatchTranspiler = new HarmonyMethod(AccessTools.Method(typeof(ComponentDispatchTranspiler), nameof(ComponentDispatchTranspiler.Transpiler)));"
+        },
+        {
+          "line": 278,
+          "text": "harmony.Patch(hasStatusTagOriginal, transpiler: hasStatusTagTranspiler);"
+        },
+        {
+          "line": 281,
+          "text": "harmony.Patch(pumpUpdateOriginal, transpiler: pumpUpdateTranspiler);"
+        },
+        {
+          "line": 285,
+          "text": "harmony.Patch(itemUpdateOriginal, transpiler: itemUpdateTranspiler);"
+        },
+        {
+          "line": 290,
+          "text": "harmony.Patch(itemUpdateOriginal, transpiler: componentDispatchTranspiler);"
+        }
       ]
     },
     "3706355579/CSharp\\Shared\\Core\\OptimizerConfig.cs": {
@@ -1038,6 +1229,16 @@
           "line": 74,
           "text": "_harmony.Patch(_itemUpdateMethod, prefix: _itemPrefixMethod, postfix: _itemPostfixMethod);"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 62,
+          "text": "_itemUpdateMethod = AccessTools.Method(typeof(Item), nameof(Item.Update));"
+        },
+        {
+          "line": 74,
+          "text": "_harmony.Patch(_itemUpdateMethod, prefix: _itemPrefixMethod, postfix: _itemPostfixMethod);"
+        }
       ]
     },
     "3706355579/CSharp\\Shared\\Diagnostics\\SpikeDetector.cs": {
@@ -1136,6 +1337,16 @@
           "line": 70,
           "text": "_harmony.Patch(_itemUpdateMethod, prefix: _itemPrefix, postfix: _itemPostfix);"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 55,
+          "text": "_itemUpdateMethod = AccessTools.Method(typeof(Item), nameof(Item.Update));"
+        },
+        {
+          "line": 70,
+          "text": "_harmony.Patch(_itemUpdateMethod, prefix: _itemPrefix, postfix: _itemPostfix);"
+        }
       ]
     },
     "3706355579/CSharp\\Shared\\Patches\\Character\\CharacterStaggerPatch.cs": {
@@ -1185,6 +1396,20 @@
         {
           "line": 34,
           "text": "prefix: new HarmonyMethod(typeof(CharacterStaggerPatch), nameof(Prefix)));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 24,
+          "text": "_originalMethod = AccessTools.Method(typeof(EnemyAIController), \"Update\","
+        },
+        {
+          "line": 33,
+          "text": "harmony.Patch(_originalMethod,"
+        },
+        {
+          "line": 43,
+          "text": "AccessTools.Method(typeof(CharacterStaggerPatch), nameof(Prefix)));"
         }
       ]
     },
@@ -1250,6 +1475,24 @@
           "line": 26,
           "text": "prefix: new HarmonyMethod(typeof(CharacterZoneSkipPatch), nameof(Prefix)));"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 18,
+          "text": "var method = AccessTools.Method(typeof(Character), \"Update\","
+        },
+        {
+          "line": 25,
+          "text": "harmony.Patch(method,"
+        },
+        {
+          "line": 32,
+          "text": "var method = AccessTools.Method(typeof(Character), \"Update\","
+        },
+        {
+          "line": 36,
+          "text": "AccessTools.Method(typeof(CharacterZoneSkipPatch), nameof(Prefix)));"
+        }
       ]
     },
     "3706355579/CSharp\\Shared\\Patches\\Item\\Component\\ButtonTerminalPatch.cs": {
@@ -1282,6 +1525,12 @@
           "line": 41,
           "text": "/// Transpiler: replace callvirt Item::GetComponent&lt;Repairable&gt;()"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 38,
+          "text": "AccessTools.Method(typeof(PumpPatch), nameof(GetCachedRepairable));"
+        }
       ]
     },
     "3706355579/CSharp\\Shared\\Patches\\Item\\Power\\PowerContainerRewrite.cs": {
@@ -1302,6 +1551,16 @@
           "line": 7,
           "text": "using HarmonyLib;"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 75,
+          "text": "var refreshMethod = AccessTools.Method(typeof(PowerTransfer), \"RefreshConnections\");"
+        },
+        {
+          "line": 76,
+          "text": "var dirtyMethod = AccessTools.Method(typeof(PowerTransfer), \"SetAllConnectionsDirty\");"
+        }
       ]
     },
     "3706355579/CSharp\\Shared\\Patches\\Item\\Power\\RelayRewrite.cs": {
@@ -1313,6 +1572,16 @@
         {
           "line": 11,
           "text": "/// Complete replacement for RelayComponent.Update() via Harmony Prefix."
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 67,
+          "text": "var refreshMethod = AccessTools.Method(typeof(PowerTransfer), \"RefreshConnections\");"
+        },
+        {
+          "line": 68,
+          "text": "var dirtyMethod = AccessTools.Method(typeof(PowerTransfer), \"SetAllConnectionsDirty\");"
         }
       ]
     },
@@ -1456,6 +1725,24 @@
           "line": 100,
           "text": "LuaCsLogger.LogError(\"[ItemOptimizer] ComponentDispatchTranspiler: no component Update/UpdateBroken calls found in Item.Update IL\");"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 26,
+          "text": "private static readonly MethodInfo _originalUpdate = AccessTools.Method("
+        },
+        {
+          "line": 30,
+          "text": "private static readonly MethodInfo _originalUpdateBroken = AccessTools.Method("
+        },
+        {
+          "line": 34,
+          "text": "private static readonly MethodInfo _dispatchUpdate = AccessTools.Method("
+        },
+        {
+          "line": 37,
+          "text": "private static readonly MethodInfo _dispatchUpdateBroken = AccessTools.Method("
+        }
       ]
     },
     "3706355579/CSharp\\Shared\\Patches\\MapEntity\\GapSafetyPatch.cs": {
@@ -1558,6 +1845,36 @@
           "line": 108,
           "text": "//  Prefix: RefreshOutsideCollider"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 33,
+          "text": "var simWaterFlow = AccessTools.Method(typeof(Gap),"
+        },
+        {
+          "line": 38,
+          "text": "harmony.Patch(simWaterFlow,"
+        },
+        {
+          "line": 39,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(GapSafetyPatch),"
+        },
+        {
+          "line": 44,
+          "text": "var refreshCollider = AccessTools.Method(typeof(Gap), \"RefreshOutsideCollider\");"
+        },
+        {
+          "line": 47,
+          "text": "harmony.Patch(refreshCollider,"
+        },
+        {
+          "line": 48,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(GapSafetyPatch),"
+        },
+        {
+          "line": 92,
+          "text": "_recursiveMethod ??= AccessTools.Method(typeof(Gap),"
+        }
       ]
     },
     "3706355579/CSharp\\Shared\\Patches\\MapEntity\\HasStatusTagCachePatch.cs": {
@@ -1591,6 +1908,12 @@
         {
           "line": 14,
           "text": "/// - Transpiler: inserts a branch at the start of the IL; non-HasStatusTag calls pay only"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 130,
+          "text": "AccessTools.Method(typeof(HasStatusTagCachePatch), nameof(TryGetCached)));"
         }
       ]
     },
@@ -1639,6 +1962,16 @@
         {
           "line": 71,
           "text": "LuaCsLogger.LogError(\"[ItemOptimizer] ItemUpdateTranspiler: no ApplyStatusEffects calls found in Item.Update IL\");"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 27,
+          "text": "private static readonly MethodInfo _originalApply = AccessTools.Method("
+        },
+        {
+          "line": 32,
+          "text": "private static readonly MethodInfo _fastApply = AccessTools.Method("
         }
       ]
     },
@@ -1842,6 +2175,40 @@
           "line": 128,
           "text": "prefix: new HarmonyMethod(typeof(UpdateAllTakeover), nameof(UpdateAllPrefix))"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 96,
+          "text": "_updateProjSpecific = AccessTools.Method(typeof(MapEntity), \"UpdateAllProjSpecific\","
+        },
+        {
+          "line": 98,
+          "text": "_hullUpdateCheats = AccessTools.Method(typeof(Hull), \"UpdateCheats\","
+        },
+        {
+          "line": 108,
+          "text": "var netPosMethod = AccessTools.Method(typeof(Item), \"UpdateNetPosition\", new[] { typeof(float) });"
+        },
+        {
+          "line": 112,
+          "text": "var waterForcesMethod = AccessTools.Method(typeof(Item), \"ApplyWaterForces\");"
+        },
+        {
+          "line": 126,
+          "text": "var updateAll = AccessTools.Method(typeof(MapEntity), nameof(MapEntity.UpdateAll));"
+        },
+        {
+          "line": 127,
+          "text": "harmony.Patch(updateAll,"
+        },
+        {
+          "line": 149,
+          "text": "var updateAll = AccessTools.Method(typeof(MapEntity), nameof(MapEntity.UpdateAll));"
+        },
+        {
+          "line": 151,
+          "text": "AccessTools.Method(typeof(UpdateAllTakeover), nameof(UpdateAllPrefix)));"
+        }
       ]
     },
     "3706355579/CSharp\\Shared\\Patches\\SubmarineZonePatch.cs": {
@@ -1897,6 +2264,28 @@
         {
           "line": 41,
           "text": "prefix: new HarmonyMethod(typeof(SubmarineZonePatch), nameof(RemovePrefix)));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 33,
+          "text": "harmony.Patch(_ctorOriginal,"
+        },
+        {
+          "line": 37,
+          "text": "_removeOriginal = AccessTools.Method(typeof(Submarine), nameof(Submarine.Remove));"
+        },
+        {
+          "line": 40,
+          "text": "harmony.Patch(_removeOriginal,"
+        },
+        {
+          "line": 52,
+          "text": "var ctorPostfix = AccessTools.Method(typeof(SubmarineZonePatch), nameof(CtorPostfix));"
+        },
+        {
+          "line": 53,
+          "text": "var removePrefix = AccessTools.Method(typeof(SubmarineZonePatch), nameof(RemovePrefix));"
         }
       ]
     },
@@ -2057,6 +2446,72 @@
         {
           "line": 45,
           "text": "prefix: new HarmonyMethod(typeof(SignalGraphPatches), nameof(SendSignalIntoConnectionPrefix))"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 38,
+          "text": "_sendSignalIntoConnOriginal = AccessTools.Method("
+        },
+        {
+          "line": 44,
+          "text": "harmony.Patch(_sendSignalIntoConnOriginal,"
+        },
+        {
+          "line": 50,
+          "text": "_wireConnectOriginal = AccessTools.Method(typeof(Wire), nameof(Wire.Connect));"
+        },
+        {
+          "line": 51,
+          "text": "_wireTryConnectOriginal = AccessTools.Method(typeof(Wire), \"TryConnect\");"
+        },
+        {
+          "line": 52,
+          "text": "_wireRemoveConnItem = AccessTools.Method(typeof(Wire), \"RemoveConnection\", new[] { typeof(Item) });"
+        },
+        {
+          "line": 53,
+          "text": "_wireRemoveConnConn = AccessTools.Method(typeof(Wire), \"RemoveConnection\", new[] { typeof(Connection) });"
+        },
+        {
+          "line": 54,
+          "text": "_wireClearConns = AccessTools.Method(typeof(Wire), \"ClearConnections\");"
+        },
+        {
+          "line": 55,
+          "text": "_connDisconnectWire = AccessTools.Method(typeof(Connection), \"DisconnectWire\", new[] { typeof(Wire) });"
+        },
+        {
+          "line": 60,
+          "text": "harmony.Patch(_wireConnectOriginal, postfix: wirePostfix);"
+        },
+        {
+          "line": 62,
+          "text": "harmony.Patch(_wireTryConnectOriginal, postfix: wirePostfix);"
+        },
+        {
+          "line": 64,
+          "text": "harmony.Patch(_wireRemoveConnItem, postfix: wirePostfix);"
+        },
+        {
+          "line": 66,
+          "text": "harmony.Patch(_wireRemoveConnConn, postfix: wirePostfix);"
+        },
+        {
+          "line": 68,
+          "text": "harmony.Patch(_wireClearConns, postfix: wirePostfix);"
+        },
+        {
+          "line": 70,
+          "text": "harmony.Patch(_connDisconnectWire, postfix: wirePostfix);"
+        },
+        {
+          "line": 82,
+          "text": "AccessTools.Method(typeof(SignalGraphPatches), nameof(SendSignalIntoConnectionPrefix)));"
+        },
+        {
+          "line": 84,
+          "text": "var wirePostfixMethod = AccessTools.Method(typeof(SignalGraphPatches), nameof(OnWireChanged));"
         }
       ]
     },
@@ -2283,6 +2738,28 @@
         {
           "line": 158,
           "text": "internal static void OnRoundEnd()"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 288,
+          "text": "var updateAll = AccessTools.Method(typeof(MapEntity), nameof(MapEntity.UpdateAll),"
+        },
+        {
+          "line": 295,
+          "text": "harmony.Patch(updateAll,"
+        },
+        {
+          "line": 296,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(NativeRuntimeBridge), nameof(PostUpdateAllTick))));"
+        },
+        {
+          "line": 304,
+          "text": "var updateAll = AccessTools.Method(typeof(MapEntity), nameof(MapEntity.UpdateAll),"
+        },
+        {
+          "line": 308,
+          "text": "AccessTools.Method(typeof(NativeRuntimeBridge), nameof(PostUpdateAllTick)));"
         }
       ]
     },
@@ -2543,6 +3020,52 @@
         {
           "line": 160,
           "text": "harmony.Patch(original, prefix: new HarmonyMethod(prefix));"
+        },
+        {
+          "line": 268,
+          "text": "harmony.Patch(original, prefix: new HarmonyMethod(prefix));"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 55,
+          "text": "var refreshMethod = AccessTools.Method(typeof(PowerTransfer), \"RefreshConnections\");"
+        },
+        {
+          "line": 56,
+          "text": "var dirtyMethod = AccessTools.Method(typeof(PowerTransfer), \"SetAllConnectionsDirty\");"
+        },
+        {
+          "line": 70,
+          "text": "var original = AccessTools.Method(targetType, \"Update\","
+        },
+        {
+          "line": 78,
+          "text": "var prefix = AccessTools.Method(typeof(RelayOpt), nameof(Prefix));"
+        },
+        {
+          "line": 79,
+          "text": "harmony.Patch(original, prefix: new HarmonyMethod(prefix));"
+        },
+        {
+          "line": 151,
+          "text": "var original = AccessTools.Method(typeof(MotionSensor), \"TriggersOn\","
+        },
+        {
+          "line": 159,
+          "text": "var prefix = AccessTools.Method(typeof(MotionSensorOpt), nameof(Prefix));"
+        },
+        {
+          "line": 160,
+          "text": "harmony.Patch(original, prefix: new HarmonyMethod(prefix));"
+        },
+        {
+          "line": 259,
+          "text": "var original = AccessTools.Method(targetType, \"Update\","
+        },
+        {
+          "line": 267,
+          "text": "var prefix = AccessTools.Method(typeof(WaterDetectorOpt), nameof(Prefix));"
         },
         {
           "line": 268,

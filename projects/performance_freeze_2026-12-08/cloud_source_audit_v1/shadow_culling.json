@@ -39,7 +39,8 @@
     "server_read_input": 0,
     "round_hooks": 0,
     "harmony_prefix": 4,
-    "harmony_transpiler": 3
+    "harmony_transpiler": 3,
+    "patch_declaration": 18
   },
   "target_hits": {
     "3621263586/bin\\Linux\\ShadowCullingClient.deps.json": {
@@ -305,6 +306,80 @@
         {
           "line": 536,
           "text": "[HarmonyTranspiler]"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 15,
+          "text": "[HarmonyPatch(/*Could not decode attribute arguments.*/)]"
+        },
+        {
+          "line": 26,
+          "text": "[HarmonyPatch(typeof(GameScreen), \"DrawMap\")]"
+        },
+        {
+          "line": 356,
+          "text": "[HarmonyPatch(typeof(GameScreen), \"Draw\")]"
+        },
+        {
+          "line": 387,
+          "text": "new CodeMatch((OpCode?)OpCodes.Call, (object)AccessTools.Method(typeof(GameScreen), \"DrawMap\", (Type[])null, (Type[])null), (string)null)"
+        },
+        {
+          "line": 392,
+          "text": "new CodeInstruction(OpCodes.Call, (object)AccessTools.Method(typeof(Patches), \"MainViewportDrawStart\", (Type[])null, (Type[])null))"
+        },
+        {
+          "line": 396,
+          "text": "new CodeMatch((OpCode?)OpCodes.Call, (object)AccessTools.Method(typeof(GameScreen), \"DrawMap\", (Type[])null, (Type[])null), (string)null)"
+        },
+        {
+          "line": 400,
+          "text": "new CodeInstruction(OpCodes.Call, (object)AccessTools.Method(typeof(Patches), \"MainViewportDrawEnd\", (Type[])null, (Type[])null))"
+        },
+        {
+          "line": 411,
+          "text": "[HarmonyPatch(typeof(LightManager), \"UpdateObstructVision\")]"
+        },
+        {
+          "line": 421,
+          "text": "[HarmonyPatch(typeof(Submarine), \"DrawBack\")]"
+        },
+        {
+          "line": 428,
+          "text": "[HarmonyPatch(typeof(Submarine), \"DrawDamageable\")]"
+        },
+        {
+          "line": 435,
+          "text": "[HarmonyPatch(typeof(Submarine), \"DrawFront\")]"
+        },
+        {
+          "line": 451,
+          "text": "[HarmonyPatch(typeof(Character), \"Draw\")]"
+        },
+        {
+          "line": 462,
+          "text": "[HarmonyPatch(typeof(Entity), \"RemoveAll\")]"
+        },
+        {
+          "line": 469,
+          "text": "[HarmonyPatch(typeof(LightManager), \"UpdateObstructVision\")]"
+        },
+        {
+          "line": 510,
+          "text": "new CodeMatch((OpCode?)OpCodes.Call, (object)AccessTools.Method(typeof(ConvexHull), \"GetHullsInRange\", (Type[])null, (Type[])null), (string)null)"
+        },
+        {
+          "line": 535,
+          "text": "[HarmonyPatch(typeof(Structure), \"IsVisible\")]"
+        },
+        {
+          "line": 563,
+          "text": "new CodeMatch((OpCode?)OpCodes.Call, (object)AccessTools.Method(typeof(Vector2), \"op_Subtraction\", new Type[2]"
+        },
+        {
+          "line": 580,
+          "text": "new CodeInstruction(OpCodes.Call, (object)AccessTools.Method(typeof(Plugin), \"CacheStructureVisibleExtents\", (Type[])null, (Type[])null))"
         }
       ]
     },

@@ -39,7 +39,8 @@
     "server_read_input": 0,
     "round_hooks": 0,
     "harmony_prefix": 2,
-    "harmony_transpiler": 1
+    "harmony_transpiler": 1,
+    "patch_declaration": 83
   },
   "target_hits": {
     "io_storage/IOStorageClient\\IOStorage.Client\\IOStorageClientPatches.cs": {
@@ -235,6 +236,76 @@
         {
           "line": 1799,
           "text": "[HarmonyTranspiler]"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 25,
+          "text": "[HarmonyPatch(typeof(DebugConsole), \"IsCommandPermitted\", new Type[]"
+        },
+        {
+          "line": 64,
+          "text": "[HarmonyPatch(typeof(Inventory), \"DrawSlot\")]"
+        },
+        {
+          "line": 65,
+          "text": "[HarmonyPatch(typeof(Inventory), \"DrawSlot\")]"
+        },
+        {
+          "line": 66,
+          "text": "[HarmonyPatch(typeof(Inventory), \"DrawSlot\")]"
+        },
+        {
+          "line": 108,
+          "text": "private static readonly MethodInfo DrawItemStateIndicatorMethod = AccessTools.Method(typeof(Inventory), \"DrawItemStateIndicator\", (Type[])null, (Type[])null);"
+        },
+        {
+          "line": 702,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 703,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 708,
+          "text": "private static readonly MethodInfo GetDragDisplayCountMethod = AccessTools.Method(typeof(Patch_DrawDragRelated_StackCountPreview), \"GetDragDisplayCount\", (Type[])null, (Type[])null);"
+        },
+        {
+          "line": 895,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 1144,
+          "text": "[HarmonyPatch(typeof(Inventory), \"RemoveItem\", new Type[] { typeof(Item) })]"
+        },
+        {
+          "line": 1170,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 1428,
+          "text": "[HarmonyPatch(typeof(MiniMap), \"SearchItems\")]"
+        },
+        {
+          "line": 1620,
+          "text": "[HarmonyPatch(typeof(MiniMap), \"UpdateSearchTooltip\")]"
+        },
+        {
+          "line": 1741,
+          "text": "[HarmonyPatch(typeof(ItemContainer), \"MergeStacks\")]"
+        },
+        {
+          "line": 1790,
+          "text": "[HarmonyPatch(typeof(CharacterInventory), \"QuickUseItem\")]"
+        },
+        {
+          "line": 1943,
+          "text": "_getActiveEquippedSubInventoryMethod = AccessTools.Method(typeof(CharacterInventory), \"GetActiveEquippedSubInventory\", (Type[])null, (Type[])null);"
+        },
+        {
+          "line": 2282,
+          "text": "[HarmonyPatch(typeof(ItemContainer), \"SortItems\")]"
         }
       ]
     },
@@ -517,6 +588,104 @@
         {
           "line": 6458,
           "text": "defaultInterpolatedStringHandler.AppendLiteral(\"RemoveItem Prefix: slot=\");"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 72,
+          "text": "[HarmonyPatch(typeof(Deconstructor), \"ProcessItem\")]"
+        },
+        {
+          "line": 286,
+          "text": "[HarmonyPatch(typeof(Deconstructor), \"PutItemsToLinkedContainer\")]"
+        },
+        {
+          "line": 491,
+          "text": "private static readonly MethodInfo GetUsingClientMethod = AccessTools.Method(typeof(Fabricator), \"GetUsingClient\", (Type[])null, (Type[])null);"
+        },
+        {
+          "line": 493,
+          "text": "private static readonly MethodInfo CampaignGetBalanceMethod = AccessTools.Method(typeof(CampaignMode), \"GetBalance\", (Type[])null, (Type[])null);"
+        },
+        {
+          "line": 495,
+          "text": "private static readonly MethodInfo MissingRequiredRecipeMethod = AccessTools.Method(typeof(Fabricator), \"MissingRequiredRecipe\", new Type[2]"
+        },
+        {
+          "line": 503,
+          "text": "return AccessTools.Method(typeof(Fabricator), \"CanBeFabricated\", (Type[])null, (Type[])null);"
+        },
+        {
+          "line": 558,
+          "text": "return (AccessTools.Method(((object)campaign).GetType(), \"GetBalance\", (Type[])null, (Type[])null) ?? CampaignGetBalanceMethod).Invoke(campaign, new object[1] { client }) is int num && num >= cost;"
+        },
+        {
+          "line": 4534,
+          "text": "_startFabricatingMethod = AccessTools.Method(typeof(Fabricator), \"StartFabricating\", new Type[3]"
+        },
+        {
+          "line": 5025,
+          "text": "[HarmonyPatch(typeof(Fabricator), \"Fabricate\")]"
+        },
+        {
+          "line": 5057,
+          "text": "[HarmonyPatch(typeof(Fabricator), \"CancelFabricating\")]"
+        },
+        {
+          "line": 5194,
+          "text": "return AccessTools.Method(typeof(Fabricator), \"DrawInputOverLay\", (Type[])null, (Type[])null);"
+        },
+        {
+          "line": 6319,
+          "text": "[HarmonyPatch(typeof(ItemPrefab), \"GetMaxStackSize\")]"
+        },
+        {
+          "line": 6335,
+          "text": "[HarmonyPatch(typeof(ItemContainer), \"GetMaxStackSize\")]"
+        },
+        {
+          "line": 6352,
+          "text": "[HarmonyPatch(typeof(Item), \"Drop\")]"
+        },
+        {
+          "line": 6383,
+          "text": "[HarmonyPatch(typeof(Inventory), \"RemoveItem\")]"
+        },
+        {
+          "line": 6515,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 6990,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 7016,
+          "text": "return AccessTools.Method(typeof(Inventory), \"TrySwapping\", (Type[])null, (Type[])null);"
+        },
+        {
+          "line": 7242,
+          "text": "[HarmonyPatch(typeof(ItemInventory), \"CanBePutInSlot\", new Type[]"
+        },
+        {
+          "line": 7269,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 7270,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 7271,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 7272,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 10602,
+          "text": "harmony.CreateClassProcessor(type).Patch();"
         }
       ]
     },
@@ -1370,6 +1539,12 @@
           "line": 192,
           "text": "return false;"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 14,
+          "text": "[HarmonyPatch(typeof(CampaignMode), \"TransferItemsBetweenSubs\")]"
+        }
       ]
     },
     "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Mission\\MineralMissionPatches.cs": {
@@ -1378,6 +1553,16 @@
           "line": 4,
           "text": "using HarmonyLib;"
         },
+        {
+          "line": 9,
+          "text": "[HarmonyPatch(typeof(MineralMission), \"StartMissionSpecific\")]"
+        },
+        {
+          "line": 12,
+          "text": "[HarmonyPatch(typeof(MineralMission), \"ClientReadInitial\")]"
+        }
+      ],
+      "patch_declaration": [
         {
           "line": 9,
           "text": "[HarmonyPatch(typeof(MineralMission), \"StartMissionSpecific\")]"
@@ -1432,6 +1617,12 @@
           "line": 9,
           "text": "[HarmonyPatch(typeof(Item), \"UpdateHUD\")]"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 9,
+          "text": "[HarmonyPatch(typeof(Item), \"UpdateHUD\")]"
+        }
       ]
     },
     "io_storage/IOStorageClient\\IOStorage.Shared.Patches.StorageTerminal\\StorageTerminalUiHijackPatch.cs": {
@@ -1466,6 +1657,12 @@
           "line": 11,
           "text": "[HarmonyPatch(typeof(CargoManager), \"SellItems\", new Type[]"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 11,
+          "text": "[HarmonyPatch(typeof(CargoManager), \"SellItems\", new Type[]"
+        }
       ]
     },
     "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Store\\Patch_Store_RefreshItemsToSell_VirtualAugment.cs": {
@@ -1483,6 +1680,12 @@
         {
           "line": 100,
           "text": "return false;"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 12,
+          "text": "[HarmonyPatch(typeof(Store), \"RefreshItemsToSell\")]"
         }
       ]
     },
@@ -1502,6 +1705,12 @@
           "line": 73,
           "text": "return false;"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 13,
+          "text": "[HarmonyPatch(typeof(Store), \"RefreshItemsToSellFromSub\")]"
+        }
       ]
     },
     "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Store\\Patch_Store_UpdateOwnedItems_VirtualAugment.cs": {
@@ -1514,6 +1723,16 @@
           "line": 12,
           "text": "[HarmonyPatch(typeof(Store), \"UpdateOwnedItems\")]"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 12,
+          "text": "[HarmonyPatch(typeof(Store), \"UpdateOwnedItems\")]"
+        },
+        {
+          "line": 21,
+          "text": "private static readonly MethodInfo ItemQuantityAddMethod = AccessTools.Method(ItemQuantityType, \"Add\", new Type[2]"
+        }
       ]
     },
     "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Upgrade\\Patch_UpgradeResourceCost_HasResources_VirtualAugment.cs": {
@@ -1522,6 +1741,12 @@
           "line": 4,
           "text": "using HarmonyLib;"
         },
+        {
+          "line": 8,
+          "text": "[HarmonyPatch(typeof(UpgradeResourceCost), \"HasResources\", new Type[]"
+        }
+      ],
+      "patch_declaration": [
         {
           "line": 8,
           "text": "[HarmonyPatch(typeof(UpgradeResourceCost), \"HasResources\", new Type[]"
@@ -1544,6 +1769,12 @@
           "line": 27,
           "text": "return false;"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 7,
+          "text": "[HarmonyPatch(/*Could not decode attribute arguments.*/)]"
+        }
       ]
     },
     "io_storage/IOStorageClient\\IOStorage.Shared.Patches.Upgrade\\Patch_UpgradeStore_UpdateUpgradeEntry_VirtualMaterialColor.cs": {
@@ -1552,6 +1783,12 @@
           "line": 4,
           "text": "using HarmonyLib;"
         },
+        {
+          "line": 11,
+          "text": "[HarmonyPatch(typeof(UpgradeStore), \"UpdateUpgradeEntry\")]"
+        }
+      ],
+      "patch_declaration": [
         {
           "line": 11,
           "text": "[HarmonyPatch(typeof(UpgradeStore), \"UpdateUpgradeEntry\")]"
@@ -2191,6 +2428,108 @@
         {
           "line": 4926,
           "text": "defaultInterpolatedStringHandler.AppendLiteral(\"RemoveItem Prefix: slot=\");"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 70,
+          "text": "[HarmonyPatch(typeof(Deconstructor), \"ProcessItem\")]"
+        },
+        {
+          "line": 284,
+          "text": "[HarmonyPatch(typeof(Deconstructor), \"PutItemsToLinkedContainer\")]"
+        },
+        {
+          "line": 489,
+          "text": "private static readonly MethodInfo GetUsingClientMethod = AccessTools.Method(typeof(Fabricator), \"GetUsingClient\", (Type[])null, (Type[])null);"
+        },
+        {
+          "line": 491,
+          "text": "private static readonly MethodInfo CampaignGetBalanceMethod = AccessTools.Method(typeof(CampaignMode), \"GetBalance\", (Type[])null, (Type[])null);"
+        },
+        {
+          "line": 493,
+          "text": "private static readonly MethodInfo MissingRequiredRecipeMethod = AccessTools.Method(typeof(Fabricator), \"MissingRequiredRecipe\", new Type[2]"
+        },
+        {
+          "line": 501,
+          "text": "return AccessTools.Method(typeof(Fabricator), \"CanBeFabricated\", (Type[])null, (Type[])null);"
+        },
+        {
+          "line": 556,
+          "text": "return (AccessTools.Method(((object)campaign).GetType(), \"GetBalance\", (Type[])null, (Type[])null) ?? CampaignGetBalanceMethod).Invoke(campaign, new object[1] { client }) is int num && num >= cost;"
+        },
+        {
+          "line": 4166,
+          "text": "_startFabricatingMethod = AccessTools.Method(typeof(Fabricator), \"StartFabricating\", new Type[3]"
+        },
+        {
+          "line": 4657,
+          "text": "[HarmonyPatch(typeof(Fabricator), \"Fabricate\")]"
+        },
+        {
+          "line": 4689,
+          "text": "[HarmonyPatch(typeof(Fabricator), \"CancelFabricating\")]"
+        },
+        {
+          "line": 4770,
+          "text": "[HarmonyPatch(typeof(ItemPrefab), \"GetMaxStackSize\")]"
+        },
+        {
+          "line": 4786,
+          "text": "[HarmonyPatch(typeof(ItemContainer), \"GetMaxStackSize\")]"
+        },
+        {
+          "line": 4803,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 4808,
+          "text": "return AccessTools.Method(typeof(Inventory), \"CreateNetworkEvent\", Type.EmptyTypes, (Type[])null);"
+        },
+        {
+          "line": 4824,
+          "text": "[HarmonyPatch(typeof(Item), \"Drop\")]"
+        },
+        {
+          "line": 4855,
+          "text": "[HarmonyPatch(typeof(Inventory), \"RemoveItem\")]"
+        },
+        {
+          "line": 4977,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 5453,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 5479,
+          "text": "return AccessTools.Method(typeof(Inventory), \"TrySwapping\", (Type[])null, (Type[])null);"
+        },
+        {
+          "line": 5705,
+          "text": "[HarmonyPatch(typeof(ItemInventory), \"CanBePutInSlot\", new Type[]"
+        },
+        {
+          "line": 5732,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 5733,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 5734,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 5735,
+          "text": "[HarmonyPatch(typeof(Inventory))]"
+        },
+        {
+          "line": 9105,
+          "text": "harmony.CreateClassProcessor(type).Patch();"
         }
       ]
     },
@@ -2972,6 +3311,12 @@
           "line": 192,
           "text": "return false;"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 14,
+          "text": "[HarmonyPatch(typeof(CampaignMode), \"TransferItemsBetweenSubs\")]"
+        }
       ]
     },
     "io_storage/IOStorageServer\\IOStorage.Shared.Patches.Mission\\MineralMissionPatches.cs": {
@@ -2980,6 +3325,12 @@
           "line": 4,
           "text": "using HarmonyLib;"
         },
+        {
+          "line": 9,
+          "text": "[HarmonyPatch(typeof(MineralMission), \"StartMissionSpecific\")]"
+        }
+      ],
+      "patch_declaration": [
         {
           "line": 9,
           "text": "[HarmonyPatch(typeof(MineralMission), \"StartMissionSpecific\")]"
@@ -3018,6 +3369,12 @@
           "line": 43,
           "text": "return false;"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 10,
+          "text": "[HarmonyPatch(typeof(CargoManager), \"SellItems\", new Type[]"
+        }
       ]
     },
     "io_storage/IOStorageServer\\IOStorage.Shared.Patches.Upgrade\\Patch_UpgradeResourceCost_HasResources_VirtualAugment.cs": {
@@ -3026,6 +3383,12 @@
           "line": 4,
           "text": "using HarmonyLib;"
         },
+        {
+          "line": 8,
+          "text": "[HarmonyPatch(typeof(UpgradeResourceCost), \"HasResources\", new Type[]"
+        }
+      ],
+      "patch_declaration": [
         {
           "line": 8,
           "text": "[HarmonyPatch(typeof(UpgradeResourceCost), \"HasResources\", new Type[]"
@@ -3047,6 +3410,12 @@
         {
           "line": 27,
           "text": "return false;"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 7,
+          "text": "[HarmonyPatch(/*Could not decode attribute arguments.*/)]"
         }
       ]
     },

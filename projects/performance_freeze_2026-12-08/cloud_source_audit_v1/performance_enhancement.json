@@ -39,7 +39,8 @@
     "server_read_input": 0,
     "round_hooks": 13,
     "harmony_prefix": 0,
-    "harmony_transpiler": 0
+    "harmony_transpiler": 0,
+    "patch_declaration": 8
   },
   "target_hits": {
     "3618710101/Presets\\balanced.json": {
@@ -410,6 +411,36 @@
           "line": 118,
           "text": "PatchPrefixPostfix(typeof(Character), \"Update\", \"CharacterUpdatePrefix\", \"CharacterUpdatePostfix\", new Type[2]"
         }
+      ],
+      "patch_declaration": [
+        {
+          "line": 191,
+          "text": "MethodInfo methodInfo = ((prefixMethodName == null) ? null : AccessTools.Method(typeof(PerformanceEnhancementPlugin), prefixMethodName, (Type[])null, (Type[])null));"
+        },
+        {
+          "line": 192,
+          "text": "MethodInfo methodInfo2 = ((postfixMethodName == null) ? null : AccessTools.Method(typeof(PerformanceEnhancementPlugin), postfixMethodName, (Type[])null, (Type[])null));"
+        },
+        {
+          "line": 201,
+          "text": "harmony.Patch(original, (methodInfo == null) ? ((HarmonyMethod)null) : new HarmonyMethod(methodInfo), (methodInfo2 == null) ? ((HarmonyMethod)null) : new HarmonyMethod(methodInfo2), (HarmonyMethod)null, (HarmonyMethod)null, (HarmonyMethod)null);"
+        },
+        {
+          "line": 212,
+          "text": "Patch(AccessTools.DeclaredMethod(targetType, targetMethodName, parameterTypes, (Type[])null), targetType.Name + \".\" + targetMethodName, prefixMethodName, null);"
+        },
+        {
+          "line": 217,
+          "text": "Patch(AccessTools.DeclaredMethod(targetType, targetMethodName, parameterTypes, (Type[])null), targetType.Name + \".\" + targetMethodName, prefixMethodName, postfixMethodName);"
+        },
+        {
+          "line": 222,
+          "text": "Patch(AccessTools.DeclaredMethod(targetType, targetMethodName, parameterTypes, (Type[])null), targetType.Name + \".\" + targetMethodName, null, postfixMethodName);"
+        },
+        {
+          "line": 235,
+          "text": "Patch(AccessTools.Method(type, targetMethodName, parameterTypes, (Type[])null), targetTypeName + \".\" + targetMethodName, prefixMethodName, null);"
+        }
       ]
     },
     "performance_enhancement/PerformanceEnhancementClient\\PerformanceEnhancement\\PerformanceEnhancementRuntime.cs": {
@@ -759,6 +790,12 @@
         {
           "line": 3575,
           "text": "private void DelayedRoundStartInitialization()"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 3174,
+          "text": "MethodInfo methodInfo = AccessTools.DeclaredMethod(typeof(MapEntity), \"UpdateAll\", new Type[2]"
         }
       ]
     },

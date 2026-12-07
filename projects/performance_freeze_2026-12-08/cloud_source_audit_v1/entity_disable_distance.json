@@ -39,7 +39,8 @@
     "server_read_input": 0,
     "round_hooks": 0,
     "harmony_prefix": 1,
-    "harmony_transpiler": 0
+    "harmony_transpiler": 0,
+    "patch_declaration": 14
   },
   "target_hits": {
     "entity_disable_distance/EntityDisableDistanceServer\\EntityDisableDistance\\Plugin.cs": {
@@ -216,6 +217,64 @@
         }
       ],
       "harmony_prefix": [
+        {
+          "line": 140,
+          "text": "harmony.Patch(methodBase, (prefix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(HarmonyPatches), prefix, (Type[])null), (postfix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(HarmonyPatches), postfix, (Type[])null), (HarmonyMethod)null, (finalizer == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(HarmonyPatches), finalizer, (Type[])null), (HarmonyMethod)null);"
+        }
+      ],
+      "patch_declaration": [
+        {
+          "line": 43,
+          "text": "TryPatch(\"Character.UpdateAll\", () => typeof(Character).GetMethod(\"UpdateAll\", BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, new Type[2]"
+        },
+        {
+          "line": 48,
+          "text": "TryPatch(\"Character.Update\", () => typeof(Character).GetMethod(\"Update\", BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, new Type[2]"
+        },
+        {
+          "line": 53,
+          "text": "TryPatch(\"Character.set_Enabled\", () => typeof(Character).GetProperty(\"Enabled\", BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)?.GetSetMethod(nonPublic: true), \"Character_set_Enabled_Prefix\");"
+        },
+        {
+          "line": 54,
+          "text": "TryPatch(\"Submarine.Update\", () => typeof(Submarine).GetMethod(\"Update\", BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, new Type[1] { typeof(float) }, null), \"Submarine_Update_Prefix\");"
+        },
+        {
+          "line": 55,
+          "text": "TryPatch(\"Item.Update\", () => typeof(Item).GetMethod(\"Update\", BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, new Type[2]"
+        },
+        {
+          "line": 60,
+          "text": "TryPatch(\"Gap.Update\", () => typeof(Gap).GetMethod(\"Update\", BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, new Type[2]"
+        },
+        {
+          "line": 66,
+          "text": "TryPatch(\"GameSession.EndRound\", () => typeof(GameSession).GetMethod(\"EndRound\", BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic), \"GameSession_EndRound_Prefix\");"
+        },
+        {
+          "line": 73,
+          "text": "TryPatch(\"GameSession.StartRound(\" + target.GetParameters().FirstOrDefault()?.ParameterType.Name + \")\", () => target, null, \"GameSession_StartRound_Postfix\");"
+        },
+        {
+          "line": 76,
+          "text": "TryPatch(\"HumanAIController.Update\", () => typeof(HumanAIController).GetMethod(\"Update\", BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, new Type[1] { typeof(float) }, null), null, null, \"HumanAIController_Update_Finalizer\");"
+        },
+        {
+          "line": 77,
+          "text": "TryPatch(\"EnemyAIController.Update\", () => typeof(EnemyAIController).GetMethod(\"Update\", BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, new Type[1] { typeof(float) }, null), null, null, \"EnemyAIController_Update_Finalizer\");"
+        },
+        {
+          "line": 86,
+          "text": "TryPatch(\"Character..ctor\", () => target2, null, \"Character_Constructor_Postfix\");"
+        },
+        {
+          "line": 122,
+          "text": "TryPatch(\"Gap.UpdateFlow (EP)\", () => updateFlow, \"Gap_UpdateFlow_Prefix\");"
+        },
+        {
+          "line": 126,
+          "text": "private static void TryPatch(string label, Func<MethodBase> getTarget, string prefix = null, string postfix = null, string finalizer = null)"
+        },
         {
           "line": 140,
           "text": "harmony.Patch(methodBase, (prefix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(HarmonyPatches), prefix, (Type[])null), (postfix == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(HarmonyPatches), postfix, (Type[])null), (HarmonyMethod)null, (finalizer == null) ? ((HarmonyMethod)null) : new HarmonyMethod(typeof(HarmonyPatches), finalizer, (Type[])null), (HarmonyMethod)null);"
