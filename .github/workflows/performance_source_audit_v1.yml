@@ -11,21 +11,9 @@ permissions:
   contents: write
 
 jobs:
-  audit:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - label: rebound_guard
-            workshop_id: "3848036735"
-          - label: enhanced_loading
-            workshop_id: "3623124595"
-          - label: shadow_culling
-            workshop_id: "3621263586"
-          - label: item_optimizer
-            workshop_id: "3706355579"
+  packages:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
 
     steps:
       - uses: actions/checkout@v4
@@ -34,130 +22,130 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install ILSpy command line
+      - name: Install ILSpy and SteamCMD once
         shell: pwsh
         run: |
           dotnet tool install --global ilspycmd
           "$env:USERPROFILE\.dotnet\tools" | Out-File $env:GITHUB_PATH -Append
-
-      - name: Download exact Workshop package
-        shell: pwsh
-        env:
-          WID: ${{ matrix.workshop_id }}
-        run: |
-          $ErrorActionPreference = "Stop"
           $sc = Join-Path $env:RUNNER_TEMP "steamcmd"
-          $lib = Join-Path $env:RUNNER_TEMP "workshop"
-          New-Item -ItemType Directory -Force -Path $sc,$lib | Out-Null
+          New-Item -ItemType Directory -Force -Path $sc | Out-Null
           Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\steamcmd.zip"
           Expand-Archive "$sc\steamcmd.zip" $sc -Force
-          $old = $PSNativeCommandUseErrorActionPreference
-          $PSNativeCommandUseErrorActionPreference = $false
-          & "$sc\steamcmd.exe" +force_install_dir $lib +login anonymous +workshop_download_item 602960 $env:WID validate +quit
-          $PSNativeCommandUseErrorActionPreference = $old
-          $global:LASTEXITCODE = 0
-          $pkg = Join-Path $lib "steamapps\workshop\content\602960\$env:WID"
-          if (-not (Test-Path $pkg)) { throw "Workshop package missing: $env:WID" }
-          "PKG=$pkg" | Out-File $env:GITHUB_ENV -Append
+          "STEAMCMD=$sc\steamcmd.exe" | Out-File $env:GITHUB_ENV -Append
 
-      - name: Decompile managed assemblies
+      - name: Download and audit performance candidate pool
         shell: pwsh
         run: |
-          $out = Join-Path $env:RUNNER_TEMP "decompiled"
-          New-Item -ItemType Directory -Force -Path $out | Out-Null
-          $dlls = Get-ChildItem -Path $env:PKG -Recurse -File -Filter *.dll
-          foreach ($dll in $dlls) {
-            $safe = ($dll.BaseName -replace '[^A-Za-z0-9_.-]','_')
-            $dst = Join-Path $out $safe
-            New-Item -ItemType Directory -Force -Path $dst | Out-Null
-            try {
-              ilspycmd -p -o $dst $dll.FullName
-            } catch {
-              "ILSpy failed for $($dll.FullName): $($_.Exception.Message)" | Add-Content (Join-Path $out "DECOMPILE_ERRORS.txt")
-            }
-          }
-          "DECOMPILED=$out" | Out-File $env:GITHUB_ENV -Append
-
-      - name: Build patch and lifecycle inventory
-        shell: pwsh
-        env:
-          LABEL: ${{ matrix.label }}
-        run: |
+          $ErrorActionPreference = "Stop"
+          $lib = Join-Path $env:RUNNER_TEMP "workshop"
+          $decRoot = Join-Path $env:RUNNER_TEMP "decompiled"
           $artifact = Join-Path $pwd "artifact"
-          New-Item -ItemType Directory -Force -Path $artifact | Out-Null
-          python scripts/audit_performance_package.py --root "$env:PKG" --decompiled "$env:DECOMPILED" --label "$env:LABEL" --out "$artifact\$env:LABEL.json"
+          New-Item -ItemType Directory -Force -Path $lib,$decRoot,$artifact | Out-Null
+
+          $packages = @(
+            [pscustomobject]@{ label="rebound_guard"; id="3848036735" },
+            [pscustomobject]@{ label="enhanced_loading"; id="3623124595" },
+            [pscustomobject]@{ label="shadow_culling"; id="3621263586" },
+            [pscustomobject]@{ label="item_optimizer"; id="3706355579" },
+            [pscustomobject]@{ label="performance_fix_legacy"; id="2701251094" },
+            [pscustomobject]@{ label="project_ep"; id="3629459376" },
+            [pscustomobject]@{ label="performance_enhancement"; id="3618710101" },
+            [pscustomobject]@{ label="entity_disable_distance"; id="3617551399" },
+            [pscustomobject]@{ label="network_tweaks_legacy"; id="3329396988" },
+            [pscustomobject]@{ label="no_more_rubberbanding"; id="3818688419" },
+            [pscustomobject]@{ label="render_culling_deprecated"; id="3617553039" },
+            [pscustomobject]@{ label="io_storage"; id="3646358075" }
+          )
+
+          foreach ($entry in $packages) {
+            Write-Host "::group::Audit $($entry.label) / $($entry.id)"
+            $pkg = Join-Path $lib "steamapps\workshop\content\602960\$($entry.id)"
+            $dec = Join-Path $decRoot $entry.label
+            New-Item -ItemType Directory -Force -Path $dec | Out-Null
+
+            $old = $PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference = $false
+            & $env:STEAMCMD +force_install_dir $lib +login anonymous +workshop_download_item 602960 $entry.id validate +quit
+            $PSNativeCommandUseErrorActionPreference = $old
+            $global:LASTEXITCODE = 0
+
+            if (-not (Test-Path $pkg)) {
+              @{
+                label = $entry.label
+                workshop_id = $entry.id
+                audit_error = "Workshop package missing after SteamCMD download"
+              } | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $artifact "$($entry.label).json")
+              Write-Warning "Package missing: $($entry.id)"
+              Write-Host "::endgroup::"
+              continue
+            }
+
+            $dlls = Get-ChildItem -Path $pkg -Recurse -File -Filter *.dll
+            foreach ($dll in $dlls) {
+              $safe = ($dll.BaseName -replace '[^A-Za-z0-9_.-]','_')
+              $dst = Join-Path $dec $safe
+              New-Item -ItemType Directory -Force -Path $dst | Out-Null
+              try {
+                ilspycmd -p -o $dst $dll.FullName
+              } catch {
+                "ILSpy failed for $($dll.FullName): $($_.Exception.Message)" | Add-Content (Join-Path $dec "DECOMPILE_ERRORS.txt")
+              }
+            }
+
+            python scripts/audit_performance_package.py --root "$pkg" --decompiled "$dec" --label "$($entry.label)" --out "$artifact\$($entry.label).json"
+            Write-Host "::endgroup::"
+          }
 
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: performance-source-${{ matrix.label }}
+          name: performance-source-packages
           path: artifact/*.json
           if-no-files-found: error
 
   vanilla:
-    runs-on: windows-latest
-    timeout-minutes: 25
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: research
+
+      - uses: actions/checkout@v4
+        with:
+          repository: FakeFishGames/Barotrauma
+          ref: 96009eaeff8668247ee5667aa008f7cd41f6fc3c
+          path: vanilla-src
+          sparse-checkout: |
+            Barotrauma/BarotraumaShared/SharedSource
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install ILSpy command line
-        shell: pwsh
+      - name: Audit exact official v1.15.34.1 source
         run: |
-          dotnet tool install --global ilspycmd
-          "$env:USERPROFILE\.dotnet\tools" | Out-File $env:GITHUB_PATH -Append
-
-      - name: Install current dedicated server and extract exact Barotrauma assembly
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          $sc = Join-Path $env:RUNNER_TEMP "steamcmd"
-          $sv = Join-Path $env:RUNNER_TEMP "server"
-          $stage = Join-Path $env:RUNNER_TEMP "vanilla_stage"
-          $dec = Join-Path $env:RUNNER_TEMP "vanilla_decompiled"
-          New-Item -ItemType Directory -Force -Path $sc,$sv,$stage,$dec | Out-Null
-          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\steamcmd.zip"
-          Expand-Archive "$sc\steamcmd.zip" $sc -Force
-          $old = $PSNativeCommandUseErrorActionPreference
-          $PSNativeCommandUseErrorActionPreference = $false
-          & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_update 1026340 validate +quit
-          $PSNativeCommandUseErrorActionPreference = $old
-          $global:LASTEXITCODE = 0
-          $dll = Get-ChildItem -Path $sv -Recurse -File -Filter Barotrauma.dll | Sort-Object Length -Descending | Select-Object -First 1
-          if (-not $dll) { throw "Barotrauma.dll not found in dedicated server install" }
-          Copy-Item $dll.FullName (Join-Path $stage "Barotrauma.dll")
-          $asmVersion = [System.Reflection.AssemblyName]::GetAssemblyName($dll.FullName).Version.ToString()
-          $fv = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($dll.FullName)
-          @{
-            source = "Steam app 1026340 current dedicated server"
-            assembly_path = $dll.FullName
-            assembly_version = $asmVersion
-            file_version = $fv.FileVersion
-            product_version = $fv.ProductVersion
-            sha256 = (Get-FileHash $dll.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-          } | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $stage "audit_metadata.json")
-          ilspycmd -p -o $dec $dll.FullName
-          "VANILLA_STAGE=$stage" | Out-File $env:GITHUB_ENV -Append
-          "VANILLA_DEC=$dec" | Out-File $env:GITHUB_ENV -Append
-
-      - name: Build exact vanilla update inventory
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path artifact | Out-Null
-          python scripts/audit_performance_package.py --root "$env:VANILLA_STAGE" --decompiled "$env:VANILLA_DEC" --label "vanilla_game_assembly" --out "artifact\vanilla_game_assembly.json"
+          root="vanilla-src/Barotrauma/BarotraumaShared/SharedSource"
+          cat > "$root/audit_metadata.json" <<'JSON'
+          {
+            "source": "FakeFishGames/Barotrauma official source",
+            "release_commit": "96009eaeff8668247ee5667aa008f7cd41f6fc3c",
+            "release_message": "v1.15.34.1 (DLC release)",
+            "gameversion": "1.15.34.1"
+          }
+          JSON
+          mkdir -p artifact
+          python research/scripts/audit_performance_package.py --root "$root" --label "vanilla_release_1_15_34_1" --out "artifact/vanilla_release_1_15_34_1.json"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: performance-source-vanilla-game-assembly
+          name: performance-source-vanilla
           path: artifact/*.json
           if-no-files-found: error
 
   aggregate:
     if: ${{ always() }}
-    needs: [audit, vanilla]
+    needs: [packages, vanilla]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -182,22 +170,32 @@ jobs:
           records={}
           for p in sorted(src.glob("*.json")):
               data=json.loads(p.read_text(encoding="utf-8-sig"))
-              records[data.get("label",p.stem)]=data
+              label=data.get("label",p.stem)
+              records[label]=data
               shutil.copy2(p,dst/p.name)
-          expected={"rebound_guard","enhanced_loading","shadow_culling","item_optimizer","vanilla_game_assembly"}
+
+          expected={
+              "rebound_guard","enhanced_loading","shadow_culling","item_optimizer",
+              "performance_fix_legacy","project_ep","performance_enhancement",
+              "entity_disable_distance","network_tweaks_legacy","no_more_rubberbanding",
+              "render_culling_deprecated","io_storage","vanilla_release_1_15_34_1"
+          }
           summary={
               "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
               "labels":sorted(records),
               "missing":sorted(expected-set(records)),
-              "summaries":{k:{
+              "errors":{k:v.get("audit_error") for k,v in records.items() if v.get("audit_error")},
+              "summaries":{}
+          }
+          for k,v in records.items():
+              summary["summaries"][k]={
                   "file_count":v.get("file_count"),
                   "dll_count":v.get("dll_count"),
                   "contentpackages":v.get("contentpackages",[]),
                   "metadata_files":v.get("metadata_files",[]),
                   "targets":v.get("summary",{})
-              } for k,v in records.items()}
-          }
-          summary["complete"]=not summary["missing"]
+              }
+          summary["complete"]=not summary["missing"] and not summary["errors"]
           (dst/"RESULT.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps(summary,ensure_ascii=False,indent=2))
           PY
@@ -210,7 +208,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add projects/performance_freeze_2026-12-08/cloud_source_audit_v1
           if ! git diff --cached --quiet; then
-            git commit -m "Persist exact performance package source audit"
+            git commit -m "Expand exact performance candidate source audit"
             git pull --rebase origin "$BRANCH"
             git push origin HEAD:"$BRANCH"
           fi
