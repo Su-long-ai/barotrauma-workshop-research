@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Create role-aware static fleet manifests from calibrated entity evidence."""
+from __future__ import annotations
+import argparse,csv,json,re
+from collections import defaultdict
+from pathlib import Path
+
+CARRIER=re.compile(r"(carrier|mothership|航母|母舰)",re.I)
+BATTLE=re.compile(r"(battleship|battlecruiser|dreadnought|战列|无畏|战巡)",re.I)
+ATTACK=re.compile(r"(attack|assault|cruiser|destroyer|frigate|攻击|突击|巡洋|驱逐|护卫)",re.I)
+SUPPORT=re.compile(r"(transport|support|science|research|mining|civilian|cargo|运输|支援|科研|研究|采矿|民用|货运)",re.I)
+
+def n(r,k):
+    try:return float(r.get(k) or 0)
+    except:return 0.0
+def read(path):
+    with Path(path).open("r",encoding="utf-8-sig",newline="") as f:return list(csv.DictReader(f))
+def role(r):
+    name=" ".join((r.get("PackageName",""),r.get("SubName",""),r.get("SubClass","")))
+    sh=int(n(r,"PackageShuttleCount")); docks=int(n(r,"DockingPortCount")); tur=int(n(r,"TurretCount"))
+    if CARRIER.search(name) or (sh>=2 and docks>=2):return "CARRIER"
+    if BATTLE.search(name) or tur>=20:return "BATTLESHIP"
+    if SUPPORT.search(name):return "SUPPORT"
+    if ATTACK.search(name) or tur>=8:return "ATTACK"
+    if n(r,"FabricatorCount")+n(r,"DeconstructorCount")+n(r,"MedicalFacilityCount")>=3:return "SUPPORT"
+    return "GENERAL"
+def current(r):return r.get("VersionCompat") in {"EXACT","CURRENT_LINE"}
+def default_ok(r):return current(r) and r.get("FleetEnvironment") in {"GENERIC","NEUTRAL_EA"}
+def role_score(r,rr):
+    base=n(r,"FleetScore")
+    if rr=="CARRIER":return base+n(r,"PackageShuttleCount")*90+n(r,"DockingPortCount")*8
+    if rr=="BATTLESHIP":return base+n(r,"LargeTurretCount")*12+n(r,"ArmorScore")*2
+    if rr=="ATTACK":return base+n(r,"CombatScore")*.25+n(r,"MobilityScore")*3
+    if rr=="SUPPORT":return base+n(r,"SupportScore")*5+n(r,"StorageItemCount")*2+n(r,"FabricatorCount")*25+n(r,"DeconstructorCount")*20+n(r,"MedicalFacilityCount")*20
+    return base+n(r,"AutomationScore")*2
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--scan-dir",required=True)
+    ap.add_argument("--out-dir",required=True)
+    a=ap.parse_args()
+    scan=Path(a.scan_dir);out=Path(a.out_dir);out.mkdir(parents=True,exist_ok=True)
+    rs=read(scan/"FLEET_PLAYER_SUBS_V1.csv")
+    for r in rs:
+        r["FleetRoleV2"]=role(r)
+        r["RoleScoreV2"]=round(role_score(r,r["FleetRoleV2"]),2)
+        r["StaticRuntimeGate"]="NOT_RUNTIME_VALIDATED"
+        r["LocalizationGate"]="PASS_CN_EVIDENCE" if r.get("LocalizationStatus")=="CHINESE_PRESENT" else "REVIEW_VISIBLE_TEXT"
+        if r.get("VersionCompat")=="OLDER_LINE":r["FinalBucket"]="HOLD_VERSION"
+        elif r.get("FleetEnvironment")=="MILITARY_CONFLICT":r["FinalBucket"]="HOLD_MILITARY_CONFLICT"
+        elif r.get("FleetEnvironment")=="EK_REMASTERED":r["FinalBucket"]="HOLD_EK_RUNTIME" if current(r) else "HOLD_EK_VERSION"
+        elif default_ok(r):r["FinalBucket"]="OPTIONAL"
+        else:r["FinalBucket"]="HOLD_REVIEW"
+
+    groups=defaultdict(list)
+    for r in rs:
+        if r["FinalBucket"]=="OPTIONAL":groups[r["FleetRoleV2"]].append(r)
+    main=[]
+    for rr,arr in groups.items():
+        arr.sort(key=lambda x:n(x,"RoleScoreV2"),reverse=True)
+        take=2 if rr in {"BATTLESHIP","CARRIER","ATTACK","SUPPORT"} else 1
+        for r in arr[:take]:
+            r["FinalBucket"]="MAIN";main.append(r)
+    for r in rs:
+        if r.get("WorkshopId")=="2852411866" and "关外" in r.get("SubName",""):
+            r["FinalBucket"]="MAIN_BASELINE"
+            if r not in main:main.append(r)
+
+    rs.sort(key=lambda x:(x["FinalBucket"].startswith("HOLD"),x["FleetRoleV2"],-n(x,"RoleScoreV2")))
+    fields=list(rs[0].keys()) if rs else []
+    def write(name,data):
+        with (out/name).open("w",encoding="utf-8-sig",newline="") as f:
+            w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(data)
+    write("FLEET_STATIC_RANKING_V3.csv",rs)
+    write("FLEET_DEFAULT_MAIN_V3.csv",sorted(main,key=lambda x:(x["FleetRoleV2"],-n(x,"RoleScoreV2"))))
+    ek=sorted([r for r in rs if r.get("FleetEnvironment")=="EK_REMASTERED"],key=lambda x:-n(x,"RoleScoreV2"))
+    write("FLEET_EK_ROUTE_V3.csv",ek)
+    write("FLEET_HOLD_V3.csv",[r for r in rs if r["FinalBucket"].startswith("HOLD")])
+
+    md=["# Static fleet manifest V3","",
+        "Scope: actual .sub entity evidence for Barotrauma 1.15.34.1. This is a static/cloud gate, not a claim of in-client runtime validation.",
+        "","## Default EA + T.S.M fleet","",
+        "| Bucket | Role | Workshop | Submarine | Role score | Game | Turrets | Large | Shuttles | Docks | Chinese gate |",
+        "|---|---|---:|---|---:|---|---:|---:|---:|---:|---|"]
+    for r in sorted(main,key=lambda x:(x["FleetRoleV2"],-n(x,"RoleScoreV2"))):
+        md.append(f"| {r['FinalBucket']} | {r['FleetRoleV2']} | {r['WorkshopId']} | {r['SubName'].replace('|','/')} | {r['RoleScoreV2']} | {r['GameVersion']} | {r['TurretCount']} | {r['LargeTurretCount']} | {r['PackageShuttleCount']} | {r['DockingPortCount']} | {r['LocalizationGate']} |")
+    md+=["","## EK isolated route","",
+         "EK candidates are separate from the default Enhanced Armaments fleet. Old saved game-version metadata remains HOLD until a client/runtime acceptance pass.",
+         "","| Bucket | Role | Workshop | Submarine | Score | Game | Dependencies |","|---|---|---:|---|---:|---|---|"]
+    for r in ek[:15]:
+        md.append(f"| {r['FinalBucket']} | {r['FleetRoleV2']} | {r['WorkshopId']} | {r['SubName'].replace('|','/')} | {r['RoleScoreV2']} | {r['GameVersion']} | {r.get('DependencyIds','')} |")
+    md+=["","## Gates","",
+         "- MAIN/OPTIONAL requires exact 1.15.34.1 or current 1.15.x-line static metadata and no detected EK/EA military-route conflict.",
+         "- REVIEW_VISIBLE_TEXT is not automatic rejection; internal English identifiers are not treated as player-visible English.",
+         "- HOLD_VERSION is a compatibility hold, not proof that a ship fails on 1.15.34.1.",
+         "- Runtime gameplay, pathfinding and performance acceptance still require an actual Barotrauma client pass.",
+         "","## Counts","",
+         f"- parsed player candidates: **{len(rs)}**",
+         f"- default MAIN (including baseline): **{len(main)}**",
+         f"- OPTIONAL: **{sum(r['FinalBucket']=='OPTIONAL' for r in rs)}**",
+         f"- HOLD: **{sum(r['FinalBucket'].startswith('HOLD') for r in rs)}**",
+         f"- EK-route candidates: **{len(ek)}**"]
+    (out/"FLEET_STATIC_MANIFEST_V3.md").write_text("\n".join(md)+"\n",encoding="utf-8")
+    status={"player_candidates":len(rs),"default_main":len(main),"optional":sum(r["FinalBucket"]=="OPTIONAL" for r in rs),
+            "hold":sum(r["FinalBucket"].startswith("HOLD") for r in rs),"ek_candidates":len(ek),
+            "roles":{k:sum(r["FleetRoleV2"]==k for r in rs) for k in sorted({r["FleetRoleV2"] for r in rs})}}
+    (out/"FLEET_MANIFEST_STATUS_V3.json").write_text(json.dumps(status,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps(status,ensure_ascii=False))
+
+if __name__=="__main__":main()
