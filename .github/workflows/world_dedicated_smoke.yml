@@ -11,7 +11,7 @@ permissions:
   contents: write
 jobs:
   smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -24,8 +24,26 @@ jobs:
           mkdir -p /tmp/steamcmd /tmp/baroserver /tmp/steamlib
           curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
           tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
-      - name: Install current Barotrauma dedicated server
-        run: /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit
+      - name: Install current Barotrauma dedicated server with cold-cache retry
+        shell: bash
+        run: |
+          set -u
+          mkdir -p projects/world_exploration_2026-12-08/cloud_runtime_smoke
+          ok=0
+          for i in 1 2 3 4 5; do
+            echo "=== server install attempt $i ===" | tee -a projects/world_exploration_2026-12-08/cloud_runtime_smoke/SERVER_INSTALL.log
+            set +e
+            /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 | tee -a projects/world_exploration_2026-12-08/cloud_runtime_smoke/SERVER_INSTALL.log
+            rc=${PIPESTATUS[0]}
+            set -e
+            if [ "$rc" -eq 0 ] && [ -x /tmp/baroserver/DedicatedServer ]; then ok=1; break; fi
+            sleep $((i * 3))
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo "dedicated_server_install_failed" > projects/world_exploration_2026-12-08/cloud_runtime_smoke/INSTALL_FAILED.txt
+            exit 1
+          fi
+          /tmp/baroserver/DedicatedServer --version > projects/world_exploration_2026-12-08/cloud_runtime_smoke/SERVER_VERSION.txt 2>&1 || true
       - name: Download world smoke packages
         shell: bash
         run: |
@@ -50,6 +68,13 @@ jobs:
       - name: Install Workshop packages as server LocalMods
         run: |
           mkdir -p /tmp/baroserver/LocalMods
+          mkdir -p "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma"
+          mkdir -p "$HOME/.steam/sdk64"
+          if [ -f /tmp/baroserver/linux64/steamclient.so ]; then
+            cp /tmp/baroserver/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          elif [ -f /tmp/steamcmd/linux64/steamclient.so ]; then
+            cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          fi
           for d in /tmp/steamlib/steamapps/workshop/content/602960/*; do
             [ -d "$d" ] || continue
             id="$(basename "$d")"
@@ -80,6 +105,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p projects/world_exploration_2026-12-08/cloud_runtime_smoke
           git add projects/world_exploration_2026-12-08/cloud_runtime_smoke
           if ! git diff --cached --quiet; then
             git commit -m "Run dedicated-server world content startup smokes"
