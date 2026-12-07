@@ -33,7 +33,20 @@ def linked_entity_breakdown(r):
 
 def visible_english_ui(r):
     samples=str(r.get("VisibleTextSamples","") or "")
-    return bool(samples and VISIBLE_ENGLISH_UI.search(samples))
+    if not samples:
+        return False
+    if VISIBLE_ENGLISH_UI.search(samples):
+        return True
+    # A pure-English multiword literal in a visible text field is a review blocker.
+    # Bilingual labels remain allowed because the Chinese rendering is present alongside it.
+    for segment in samples.split("||"):
+        s=" ".join(segment.split()).strip()
+        if not s or re.search(r"[\u3400-\u9fff]",s):
+            continue
+        words=re.findall(r"[A-Za-z]{2,}",s)
+        if len(words)>=2 and sum(len(x) for x in words)>=8:
+            return True
+    return False
 
 def vessel_fingerprint(r):
     keys=("Width","Height","HullCount","StructureCount","ItemCount","TurretCount","LargeTurretCount",
