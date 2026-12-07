@@ -1,0 +1,172 @@
+name: QOL wave 3 deep audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['agent/qol-*']
+    paths: ['.github/workflows/qol_wave3_deep.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  deep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install SteamCMD and ILSpy
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/qol-wave3-deep /tmp/tools
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+          dotnet tool install ilspycmd --tool-path /tmp/tools || true
+
+      - name: Download live packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          for id in 3732248096 3646358075 2652506080 3622045010; do
+            ok=0
+            for n in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/qol-wave3-deep +login anonymous +workshop_download_item 602960 "$id" validate +quit >"/tmp/qol-wave3-deep/$id.steam.log" 2>&1 || true
+              root="/tmp/qol-wave3-deep/steamapps/workshop/content/602960/$id"
+              if test -f "$root/filelist.xml"; then ok=1; break; fi
+              sleep $((n*2))
+            done
+            test "$ok" = 1
+          done
+
+      - name: Decompile plugin DLLs
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=/tmp/qol-wave3-deep/steamapps/workshop/content/602960
+          mkdir -p /tmp/qol-wave3-deep/decompiled
+          test -x /tmp/tools/ilspycmd || exit 0
+          for id in 3646358075 2652506080; do
+            n=0
+            while IFS= read -r -d '' dll; do
+              n=$((n+1))
+              base_name="$(basename "$dll" .dll)"
+              out="/tmp/qol-wave3-deep/decompiled/$id/${n}_$base_name"
+              mkdir -p "$out"
+              /tmp/tools/ilspycmd -p -o "$out" "$dll" || true
+            done < <(find "$base/$id" -type f -iname '*.dll' -print0)
+          done
+
+      - name: Build exact behavior and XML report
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re, xml.etree.ElementTree as ET, json
+
+          names={
+            "3732248096":"Ammo Storage",
+            "3646358075":"IO Storage",
+            "2652506080":"Better XP Rates",
+            "3622045010":"JanitorPlus",
+          }
+          base=Path("/tmp/qol-wave3-deep/steamapps/workshop/content/602960")
+          dec=Path("/tmp/qol-wave3-deep/decompiled")
+          out=Path("/tmp/qol-wave3-deep/WAVE3_DEEP_AUDIT.md")
+          lines=["# QOL wave 3 deep audit",""]
+
+          for wid,name in names.items():
+              root=base/wid
+              mf=ET.parse(root/"filelist.xml").getroot()
+              files=[p for p in root.rglob("*") if p.is_file()]
+              lines += [
+                f"## {wid} — {name}","",
+                f"- manifest: modversion={mf.attrib.get('modversion','')!r}, gameversion={mf.attrib.get('gameversion','')!r}",
+                f"- files: {len(files)}",
+                "- file list: " + ", ".join(sorted(p.relative_to(root).as_posix() for p in files)),
+                ""
+              ]
+
+              # Exact XML roots and override semantics.
+              lines += ["### XML semantics"]
+              for p in sorted(root.rglob("*.xml")):
+                  try:r=ET.parse(p).getroot()
+                  except Exception as e:
+                      lines.append(f"- {p.relative_to(root)}: PARSE_ERROR {e}")
+                      continue
+                  overrides=[]
+                  if r.tag.lower()=="override":
+                      nodes=list(r)
+                  else:
+                      nodes=[]
+                      for ov in r.iter():
+                          if ov.tag.lower()=="override":
+                              nodes.extend(list(ov))
+                  for e in nodes:
+                      ident=e.attrib.get("identifier") or e.attrib.get("id") or e.attrib.get("name")
+                      overrides.append((e.tag,ident,dict(e.attrib)))
+                  lines.append(f"- {p.relative_to(root).as_posix()}: root=<{r.tag}> overrides={len(overrides)}")
+                  for tag,ident,attrs in overrides[:80]:
+                      lines.append(f"  - override {tag} id={ident!r} attrs={attrs}")
+              lines.append("")
+
+              # Decompile/source behavior.
+              texts=[]
+              for p in files:
+                  if p.suffix.lower() in {".cs",".lua",".xml",".json",".txt"} and p.stat().st_size < 3_000_000:
+                      texts.append((p.relative_to(root).as_posix(),p.read_text(encoding="utf-8",errors="replace")))
+              droot=dec/wid
+              if droot.exists():
+                  for p in droot.rglob("*.cs"):
+                      if p.stat().st_size < 3_000_000:
+                          texts.append(("DECOMPILED/"+p.relative_to(droot).as_posix(),p.read_text(encoding="utf-8",errors="replace")))
+              combined="\n".join(t for _,t in texts)
+
+              patterns={
+                "Harmony/reflection":r"(?:HarmonyPatch\s*\([^\)]{1,600}\)|AccessTools\.(?:Method|DeclaredMethod|Property|Field)\s*\([^\n]{1,600}|\.Patch\s*\([^\n]{1,500})",
+                "Hooks/events":r"(?i)(?:Hook\.(?:Add|Patch)|OnRoundStart|OnRoundEnd|StartRound|EndRound|Update\(|FixedUpdate\(|Draw\()[^\n]{0,260}",
+                "Settings/config":r"(?i)(?:Setting|Config|Multiplier|Experience|XP|Storage|DataCard)[^\n]{0,260}",
+                "Inputs":r"(?i)(?:Keys\.[A-Za-z0-9_]+|KeyDown|KeyHit|InputType\.[A-Za-z0-9_]+|Alt\+|Ctrl\+|Shift\+)[^\n]{0,220}",
+              }
+              for label,pat in patterns.items():
+                  hits=[]
+                  for m in re.finditer(pat,combined):
+                      s=" ".join(m.group(0).split())
+                      if s not in hits: hits.append(s)
+                      if len(hits)>=60: break
+                  lines += [f"### {label} ({len(hits)} shown)"]
+                  lines += [f"- {h}" for h in hits] or ["- none"]
+                  lines.append("")
+
+              # User-facing literal candidates.
+              lits=[]
+              wanted=re.compile(r"[A-Za-z]{3}|[\u3400-\u9fff]")
+              for fn,t in texts:
+                  if fn.endswith("filelist.xml") or fn.endswith("PluginInfo.xml"): continue
+                  for m in re.finditer(r'"([^"\n]{4,180})"',t):
+                      s=m.group(1).strip()
+                      if wanted.search(s) and not any(x in s for x in ("System.","Barotrauma.","Harmony","%ModDir%","http://","https://","xmlns")):
+                          item=(fn,s)
+                          if item not in lits:lits.append(item)
+                          if len(lits)>=120:break
+                  if len(lits)>=120:break
+              lines += [f"### Visible-literal candidates ({len(lits)} shown)"]
+              lines += [f"- {fn}: {s}" for fn,s in lits] or ["- none"]
+              lines += [""]
+
+          out.write_text("\n".join(lines)+"\n",encoding="utf-8")
+          print(out.read_text(encoding="utf-8"))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qol-wave3-deep
+          path: |
+            /tmp/qol-wave3-deep/WAVE3_DEEP_AUDIT.md
+            /tmp/qol-wave3-deep/decompiled
+            /tmp/qol-wave3-deep/steamapps/workshop/content/602960/3732248096
+            /tmp/qol-wave3-deep/steamapps/workshop/content/602960/3622045010
+          if-no-files-found: error
