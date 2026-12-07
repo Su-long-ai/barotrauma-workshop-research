@@ -1,0 +1,154 @@
+name: Integration cross-route content audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/cloud-continuation-2026-12-08
+    paths:
+      - '.github/workflows/integration_crossroute_content.yml'
+      - 'global_compat/COMBINATION_MATRIX_V1.json'
+      - 'scripts/global_compat_gate.py'
+      - 'scripts/workshop_crossroute_audit.py'
+      - 'projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml'
+      - 'projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Kubek_CN_Full_3.5.4/**'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/cloud-continuation-2026-12-08
+          fetch-depth: 0
+      - name: Fetch route refs and rebuild combinations
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
+          python scripts/global_compat_gate.py --out /tmp/global_gate
+      - name: Build target union
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET
+          out=set()
+          for name in ("CORE","FULL","COMBAT","FLEET"):
+              p=pathlib.Path("global_compat/generated")/(name+".xml")
+              r=ET.parse(p).getroot()
+              for e in r:
+                  if e.tag.split("}")[-1]=="Workshop":
+                      wid=e.attrib.get("id","").strip()
+                      if wid: out.add(wid)
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(sorted(out))+"\n")
+          print("initial targets",len(out))
+          PY
+      - name: Install SteamCMD
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/tmp/steamcmd-bootstrap.log 2>&1 || true
+      - name: Download targets and required dependency closure
+        shell: bash
+        run: |
+          set -euo pipefail
+          : >/tmp/download.log
+          download_one() {
+            id="$1"
+            if test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml"; then return 0; fi
+            for n in 1 2 3; do
+              echo "=== $id attempt $n ===" >>/tmp/download.log
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit >>/tmp/download.log 2>&1 || true
+              if test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml"; then return 0; fi
+              sleep $((n*2))
+            done
+            return 1
+          }
+          for round in 1 2 3 4; do
+            echo "dependency round $round"
+            failed=0
+            while read -r id; do
+              test -n "$id" || continue
+              download_one "$id" || failed=1
+            done </tmp/targets.txt
+            python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          t=pathlib.Path("/tmp/targets.txt")
+          ids={x.strip() for x in t.read_text().splitlines() if x.strip()}
+          add=set()
+          for wid in sorted(ids):
+              fl=root/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try:r=ET.parse(fl).getroot()
+              except Exception: continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency": continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true": continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in ids: add.add(dep)
+          if add:
+              ids.update(add)
+              t.write_text("\n".join(sorted(ids))+"\n")
+          print("new required dependencies",sorted(add))
+          PY
+            test "$(python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          ids={x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()}
+          miss=[]
+          for wid in ids:
+              if not (root/wid/"filelist.xml").exists(): miss.append(wid)
+          print(len(miss))
+          PY
+          )" = 0 && break
+          done
+          echo "targets:"
+          cat /tmp/targets.txt
+          echo "missing:"
+          while read -r id; do
+            test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml" || echo "$id"
+          done </tmp/targets.txt | tee /tmp/missing.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run cross-route content audit
+        id: audit
+        continue-on-error: true
+        run: python scripts/workshop_crossroute_audit.py /tmp/lib --targets /tmp/targets.txt --out /tmp/content_results
+      - name: Show summary
+        if: always()
+        shell: bash
+        run: |
+          cat /tmp/content_results/CROSSROUTE_CONTENT_AUDIT_V1.json | python -c 'import json,sys; d=json.load(sys.stdin); print(json.dumps({k:d.get(k) for k in ("pass","missing_downloads","summary")},indent=2,ensure_ascii=False))'
+          echo "--- errors ---"
+          python - <<'PY'
+          import csv
+          p="/tmp/content_results/FINDINGS_V1.csv"
+          for r in csv.DictReader(open(p,encoding="utf-8-sig")):
+              if r["severity"]=="ERROR": print(r)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-crossroute-content
+          path: |
+            /tmp/content_results
+            /tmp/targets.txt
+            /tmp/missing.txt
+            /tmp/download.log
+          if-no-files-found: error
+      - name: Enforce audit
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          d=json.load(open("/tmp/content_results/CROSSROUTE_CONTENT_AUDIT_V1.json",encoding="utf-8"))
+          if not d.get("pass"): raise SystemExit(2)
+          PY
