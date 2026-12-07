@@ -40,6 +40,23 @@ Current package has 11 Lua hooks and 9 patch targets. Even though the role is UI
 
 Disposition here: OPTIONAL / observation-noise gate.
 
+## Global MAIN shared hotpaths
+
+The latest global-compat Harmony audit finds two performance-relevant shared targets inside the actual MAIN/FULL content stack:
+
+| Target | Mods | Shape | Risk |
+|---|---|---|---|
+| `GameScreen.Update` | T.S.M MISSIONS 2852411866 + Rebound Guard 3848036735 | T.S.M Postfix + Rebound Transpiler | MEDIUM_HIGH |
+| `GameSession.EndRound` | T.S.M MISSIONS 2852411866 + Rebound Guard 3848036735 | T.S.M Prefix + Rebound Transpiler/finalizer-owned cleanup | MEDIUM_HIGH |
+
+Neither shared target currently has a Prefix owner proven to skip the original method, so this is not a hard conflict by itself.
+
+However, Rebound's current implementation deliberately checks for foreign patches around several protected fast paths and can fail closed to vanilla/original behavior. Therefore:
+- C01 Rebound-only and C06 performance-trio feature status cannot be assumed to equal the final FULL profile;
+- the actual FULL profile needs a Rebound status/report capture with T.S.M present;
+- any optimization that changes from Installed -> fallback in FULL is a compatibility/performance-capacity fact, not automatically a bug in either mod;
+- repeated EndRound testing must eventually be run with T.S.M + Rebound together, because the isolated T03/T04 lifecycle profile does not cover this shared MAIN target.
+
 ## Hostile ecology route
 
 ### Adaptive Europa — 3810623890
