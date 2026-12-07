@@ -24,3 +24,17 @@ Next:
 4. load accepted campaign save and confirm movement/camera/render stability;
 5. restart/reload and collect material-error evidence;
 6. promote to formal PASS/FAIL artifact.
+
+## Activation checkpoint — 13:19 +08:00
+
+- Barotrauma imported both new Workshop subscriptions into its own Installed cache.
+- Added reusable `scripts/activate_active_profile_windows.ps1` with dry-run, process guard, installed-package validation, config backup, exact profile-order activation and post-write verification.
+- First implementation exposed a PowerShell XML attribute/name collision; verification stopped the bad write and the pre-write backup restored the original config.
+- Fixed parser to use `LocalName/GetAttribute()`; dry-run then resolved exactly 19 regular packages.
+- BAROTRAUMA_3D V4 activation completed successfully: 17 Workshop + 2 Local.
+- 3847199015 root active: yes.
+- 3850639038 Chinese patch active: yes.
+- BetterHealthUI root 3231293294 active: no.
+- Activation backup: `_QYZ_Backup/activation-20261207-131906`.
+
+Next: launch the full 3D profile and perform render/camera/input/localization/save-reload/runtime-error smoke.
