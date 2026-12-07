@@ -29,6 +29,7 @@ TARGET_PATTERNS = {
     "round_hooks": re.compile(r"PluginRoundStartedDelegate|PluginRoundEndedDelegate|roundStart|roundEnd", re.I),
     "harmony_prefix": re.compile(r"HarmonyMethod.*prefix|prefix\s*:|\[HarmonyPrefix\]|PatchType\.Prefix", re.I),
     "harmony_transpiler": re.compile(r"HarmonyMethod.*transpiler|transpiler\s*:|\[HarmonyTranspiler\]|PatchType\.Transpiler", re.I),
+    "patch_declaration": re.compile(r"HarmonyPatch\s*\(|AccessTools\.(?:Method|DeclaredMethod)\s*\(|\.Patch\s*\(|TryPatch\s*\(", re.I),
 }
 
 TEXT_SUFFIXES = {
