@@ -1,30 +1,38 @@
 #!/usr/bin/env python3
-import argparse,hashlib,json,pathlib,shutil,datetime
+import argparse,datetime,hashlib,json,pathlib,shutil
 
 PATCHES=[
     {
-      "file":"CSharp/Shared/PirateAiCore.cs",
-      "old":"if (sub.Info.IsEnemySubmarine) return;",
-      "new":"if (sub.Info.Type == SubmarineType.EnemySubmarine) return;",
-      "reason":"SubmarineInfo.IsEnemySubmarine was removed; current SubmarineInfo exposes Type with SubmarineType.EnemySubmarine."
+      "file":"CSharp/Server/PirateAiCore.cs",
+      "old":"if (info == null || !info.IsEnemySubmarine) { return false; }",
+      "new":"if (info == null || info.Type != SubmarineType.AIControlled) { return false; }",
+      "count":1,
+      "reason":"1.15.34.1 removed SubmarineInfo.IsEnemySubmarine; old EnemySubmarine XML is migrated to SubmarineType.AIControlled by current game code."
     },
     {
       "file":"CSharp/Server/TurretPatches.cs",
-      "old":"turret.ActiveUser?.SelectedItem = null;",
-      "new":"turret.User?.SelectedItem = null;",
-      "reason":"Turret.ActiveUser was removed; current Turret exposes User and RemoveActiveUser is still invoked immediately before this cleanup."
+      "old":"Character user = __instance.ActiveUser;",
+      "new":"Character user = __instance.User;",
+      "count":1,
+      "reason":"1.15.34.1 Turret exposes User; ActiveUser no longer exists."
     },
     {
-      "file":"CSharp/Shared/PirateMissionDetector.cs",
-      "old":"Barotrauma.PirateMission",
-      "new":"Barotrauma.SubmarineEncounterMission",
-      "reason":"Current mission class carries TypePreviouslyKnownAs(\"PirateMission\")."
+      "file":"Lua/PirateAI/RandomAppearance.lua",
+      "old":"""    tryHook("PirateAI.RandomAppearance.InitPirates",
+        "Barotrauma.PirateMission", "InitPirates", "InitPirates")
+""",
+      "new":"""    -- 1.15.34.1: PirateMission became SubmarineEncounterMission and no longer exposes InitPirates.
+    -- StartMissionSpecific below is the mission-specific hook; Mission.Start remains the generic fallback.
+""",
+      "count":1,
+      "reason":"Do not retarget removed InitPirates to an invented API; the current mission-specific StartMissionSpecific hook and generic Mission.Start fallback remain."
     },
     {
-      "file":"Lua/Shared/RandomAppearance.lua",
+      "file":"Lua/PirateAI/RandomAppearance.lua",
       "old":"Barotrauma.PirateMission",
       "new":"Barotrauma.SubmarineEncounterMission",
-      "reason":"LuaCs type lookup does not expose the old TypePreviouslyKnownAs alias as a runtime CLR type."
+      "count":2,
+      "reason":"1.15.34.1 CLR class is SubmarineEncounterMission; TypePreviouslyKnownAs(PirateMission) is serialization compatibility, not a LuaCs CLR alias."
     }
 ]
 
@@ -42,22 +50,26 @@ def main():
     evidence=[]
     for spec in PATCHES:
         p=a.dst/spec["file"]
-        if not p.exists(): raise SystemExit("missing expected patch file: "+spec["file"])
+        if not p.exists():
+            raise SystemExit("missing expected patch file: "+spec["file"])
         before=sha(p)
         txt=p.read_text(encoding="utf-8",errors="strict")
         count=txt.count(spec["old"])
-        if count!=1:
-            raise SystemExit(f"fail-closed: {spec['file']} expected exactly one occurrence of {spec['old']!r}, got {count}")
-        txt=txt.replace(spec["old"],spec["new"],1)
+        if count!=spec["count"]:
+            raise SystemExit(f"fail-closed: {spec['file']} expected {spec['count']} occurrence(s) of {spec['old']!r}, got {count}")
+        txt=txt.replace(spec["old"],spec["new"],spec["count"])
         p.write_text(txt,encoding="utf-8")
-        evidence.append({**spec,"count":count,"sha256_before":before,"sha256_after":sha(p)})
+        evidence.append({**spec,"observed_count":count,"sha256_before":before,"sha256_after":sha(p)})
     report={
       "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
       "source_workshop_id":"3790825866",
+      "target_gameversion":"1.15.34.1",
       "patches":evidence,
       "pass":len(evidence)==len(PATCHES)
     }
     a.report.parent.mkdir(parents=True,exist_ok=True)
     a.report.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(report,ensure_ascii=False,indent=2))
-if __name__=="__main__":main()
+
+if __name__=="__main__":
+    main()
