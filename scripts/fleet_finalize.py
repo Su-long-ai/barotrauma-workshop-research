@@ -77,13 +77,21 @@ def main():
         r["PerformanceRisk"]=performance_risk(load)
         r["MainSelectionScore"]=round(r["RoleScoreV2"]-selection_penalty(load),2)
         r["StaticRuntimeGate"]="NOT_RUNTIME_VALIDATED"
-        r["LocalizationGate"]="PASS_CN_EVIDENCE" if r.get("LocalizationStatus")=="CHINESE_PRESENT" else "REVIEW_VISIBLE_TEXT"
+        loc=r.get("LocalizationStatus","")
+        if loc in {"CHINESE_PRESENT","CHINESE_VISIBLE_OR_PACKAGE"}:
+            r["LocalizationGate"]="PASS_CN_EVIDENCE"
+        elif loc=="LOW_VISIBLE_TEXT":
+            r["LocalizationGate"]="PASS_LOW_VISIBLE_TEXT"
+        elif loc=="VISIBLE_ENGLISH_REVIEW":
+            r["LocalizationGate"]="HOLD_VISIBLE_ENGLISH_REVIEW"
+        else:
+            r["LocalizationGate"]="REVIEW_VISIBLE_TEXT"
         if ov.get("ForceBucket"):
             r["FinalBucket"]=ov["ForceBucket"]
         elif r.get("VersionCompat")=="OLDER_LINE":r["FinalBucket"]="HOLD_VERSION"
         elif r.get("FleetEnvironment")=="MILITARY_CONFLICT":r["FinalBucket"]="HOLD_MILITARY_CONFLICT"
         elif r.get("FleetEnvironment")=="EK_REMASTERED":r["FinalBucket"]="HOLD_EK_RUNTIME" if current(r) else "HOLD_EK_VERSION"
-        elif default_ok(r) and r.get("LocalizationStatus")=="NO_CHINESE_EVIDENCE":
+        elif default_ok(r) and r.get("LocalizationGate")=="HOLD_VISIBLE_ENGLISH_REVIEW":
             r["FinalBucket"]="HOLD_LOCALIZATION_REVIEW"
         elif default_ok(r):r["FinalBucket"]="OPTIONAL"
         else:r["FinalBucket"]="HOLD_REVIEW"
@@ -133,7 +141,7 @@ def main():
         md.append(f"| {r['FinalBucket']} | {r['FleetRoleV2']} | {r['WorkshopId']} | {r['SubName'].replace('|','/')} | {r['RoleScoreV2']} | {r['GameVersion']} | {r.get('DependencyIds','')} |")
     md+=["","## Gates","",
          "- MAIN/OPTIONAL requires exact 1.15.34.1 or current 1.15.x-line static metadata and no detected EK/EA military-route conflict.",
-         "- NO_CHINESE_EVIDENCE is held from default MAIN until visible-text review; internal English identifiers alone are not treated as player-visible English.",
+         "- Only explicit player-visible English evidence can trigger HOLD_LOCALIZATION_REVIEW. Legacy rows without visible-text evidence remain REVIEW rather than being rejected; internal identifiers do not count as player-visible English.",
          "- HOLD_VERSION is a compatibility hold, not proof that a ship fails on 1.15.34.1.",
          "- External Workshop dependency and recent runtime-bug evidence can force a stricter HOLD than the embedded filelist alone.",
          "- PerformanceLoadProxy is a static complexity proxy, not measured FPS. It only applies a moderate MAIN-selection penalty; strong ships are retained as OPTIONAL/HOLD rather than discarded.",

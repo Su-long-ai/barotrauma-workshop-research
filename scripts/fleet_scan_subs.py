@@ -26,6 +26,11 @@ BASELINE_ID = "2852411866"
 BASELINE_NAME_TOKEN = "关外"
 
 CJK_RE = re.compile(r"[\u3400-\u9fff]")
+VISIBLE_TEXT_ATTRS = {
+    "text", "displayname", "description", "custominteracttext", "tooltip",
+    "header", "title", "label", "message", "prompt", "statustext",
+}
+INTERNAL_TEXT_RE = re.compile(r"^[A-Za-z0-9_.:/%{}+\-]+$")
 MODREF_RE = re.compile(r"%ModDir:([^%]+)%", re.I)
 NUM_RE = re.compile(r"[-+]?\d+(?:\.\d+)?")
 LARGE_WEAPON_RE = re.compile(r"(railgun|flak|large|heavy|doublecoil|chaingun|pulse.?laser|nuke|artillery|cannon)", re.I)
@@ -310,6 +315,29 @@ def scan_sub(path: Path, meta):
             ref = ea.get("filepath") or ea.get("file") or ea.get("shuttlename") or ea.get("name") or "(linked)"
             linked_subs.append(ref)
 
+    visible_texts = []
+    for e in root.iter():
+        for key, value in attrs_ci(e).items():
+            if key not in VISIBLE_TEXT_ATTRS:
+                continue
+            v = value.strip()
+            if not v:
+                continue
+            # Ignore obvious identifier/localization-key payloads; they are not literal UI prose.
+            if INTERNAL_TEXT_RE.fullmatch(v) and ("." in v or "_" in v or "%" in v):
+                continue
+            visible_texts.append(v)
+    visible_blob = "\n".join(visible_texts)
+    visible_cjk_chars = len(CJK_RE.findall(visible_blob))
+    visible_ascii_letters = sum(ch.isascii() and ch.isalpha() for ch in visible_blob)
+    visible_samples = []
+    for v in visible_texts:
+        compact = " ".join(v.split())
+        if compact and compact not in visible_samples:
+            visible_samples.append(compact[:180])
+        if len(visible_samples) >= 12:
+            break
+
     cjk_chars = len(CJK_RE.findall(xml_text))
     ascii_letters = sum(ch.isascii() and ch.isalpha() for ch in xml_text)
     modrefs = sorted(set(MODREF_RE.findall(xml_text)))
@@ -406,6 +434,10 @@ def scan_sub(path: Path, meta):
         "StructureHealthTotal": round(sum(struct_health), 2),
         "CJKChars": cjk_chars,
         "AsciiLetters": ascii_letters,
+        "VisibleTextCount": len(visible_texts),
+        "VisibleCJKChars": visible_cjk_chars,
+        "VisibleAsciiLetters": visible_ascii_letters,
+        "VisibleTextSamples": " || ".join(visible_samples),
         "ExternalModRefs": ";".join(modrefs),
         "MilitaryRefs": ";".join(military_refs),
         "MilitaryCompat": military_compat,
@@ -441,11 +473,12 @@ def version_compat(game_version):
 
 
 def localization_status(r):
-    if int(float(r.get("CNTextFiles", 0))) > 0 or int(float(r.get("CJKChars", 0))) >= 20:
-        return "CHINESE_PRESENT"
-    if int(float(r.get("AsciiLetters", 0))) < 500:
-        return "LOW_TEXT_OR_UNKNOWN"
-    return "NO_CHINESE_EVIDENCE"
+    if int(float(r.get("CNTextFiles", 0))) > 0 or int(float(r.get("VisibleCJKChars", 0))) >= 10:
+        return "CHINESE_VISIBLE_OR_PACKAGE"
+    visible_en = int(float(r.get("VisibleAsciiLetters", 0)))
+    if visible_en < 120:
+        return "LOW_VISIBLE_TEXT"
+    return "VISIBLE_ENGLISH_REVIEW"
 
 
 def role_for(r, package_shuttles):
