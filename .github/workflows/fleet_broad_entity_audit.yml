@@ -18,6 +18,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47881662820
+          pattern: fleet-continuation-r1-s-*
+          path: /tmp/round1
+      - name: Bootstrap cumulative fleet from completed round-1 artifacts
+        run: |
+          set -euxo pipefail
+          root=projects/latest_unrestricted_cn_2026-12-07/fleet
+          if [ ! -f "$root/broad_cumulative/FLEET_PLAYER_SUBS_V1.csv" ]; then
+            python scripts/fleet_merge_broad.py \
+              --base "$root/broad_v4" \
+              --shards-root /tmp/round1 \
+              --out "$root/broad_cumulative"
+            rm -rf "$root/final_cumulative"
+            python scripts/fleet_finalize.py \
+              --scan-dir "$root/broad_cumulative" \
+              --out-dir "$root/final_cumulative"
+          fi
+          cat "$root/broad_cumulative/BROAD_MERGE_STATUS_V4.json"
+          cat "$root/final_cumulative/FLEET_MANIFEST_STATUS_V3.json"
       - name: Build cumulative repair list
         run: |
           set -euxo pipefail
