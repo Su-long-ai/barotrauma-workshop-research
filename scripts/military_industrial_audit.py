@@ -62,9 +62,11 @@ def main():
     parse_errors=[]
     registered_missing=[]
     registered_case_mismatches=[]
+    localization_rows=[]
     xml_registered=0
     csharp_files=list(src.rglob("*.cs"))
     lua_files=list(src.rglob("*.lua"))
+    dll_files=list(src.rglob("*.dll"))
 
     for ref in refs:
         p, case_mismatch=resolve_registered(ref["path"])
@@ -81,6 +83,16 @@ def main():
         except Exception as e:
             parse_errors.append({"path":ref["path"],"error":repr(e)})
             continue
+
+        if ref["tag"].lower()=="text":
+            direct_tags=[strip_ns(x.tag) for x in list(xr)]
+            localization_rows.append({
+                "path":ref["path"],
+                "language":xr.attrib.get("language", xr.attrib.get("Language","")),
+                "translatedname":xr.attrib.get("translatedname", xr.attrib.get("TranslatedName","")),
+                "entry_count":len(direct_tags),
+                "unique_entry_tags":len(set(direct_tags)),
+            })
 
         direct=list(xr)
         for node in direct:
@@ -198,8 +210,12 @@ def main():
         "armor_like_prefabs":len(armor_like),
         "categories":dict(cats.most_common()),
         "top_tags":dict(tags.most_common(100)),
+        "localization_files":localization_rows,
+        "localization_languages":dict(Counter((x["language"] or "(unspecified)") for x in localization_rows)),
         "csharp_files":len(csharp_files),
         "lua_files":len(lua_files),
+        "dll_files":len(dll_files),
+        "dll_paths":[str(x.relative_to(src)).replace("\\\\","/") for x in dll_files],
     }
     (out/"SUMMARY.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
 
@@ -214,6 +230,7 @@ def main():
     write_csv("AMMO_LIKE.csv",ammo_like,fields)
     write_csv("ARMOR_LIKE.csv",armor_like,fields)
     write_csv("WEAPON_LIKE.csv",weapon_like,fields)
+    write_csv("LOCALIZATION.csv",localization_rows,["path","language","translatedname","entry_count","unique_entry_tags"])
 
     md=[]
     md.append(f"# {a.name} source audit")
@@ -228,7 +245,8 @@ def main():
     md.append(f"- Fabricate recipe edges: {summary['fabricate_recipe_edges']}; deconstruct edges: {summary['deconstruct_recipe_edges']}; store rows: {len(store_rows)} across {summary['distinct_store_identifiers']} named stores")
     md.append(f"- Items with fabrication: {summary['items_with_fabricate']}; deconstruction: {summary['items_with_deconstruct']}; repairable: {summary['items_with_repairable']}; upgrades: {summary['items_with_upgrade']}")
     md.append(f"- Override blocks: {override_blocks}; direct override target rows: {len(override_rows)}")
-    md.append(f"- C# source files: {len(csharp_files)}; Lua files: {len(lua_files)}")
+    md.append(f"- C# source files: {len(csharp_files)}; Lua files: {len(lua_files)}; DLL files: {len(dll_files)}")
+    md.append(f"- Localization files: {len(localization_rows)}; languages: {dict(Counter((x['language'] or '(unspecified)') for x in localization_rows))}")
     md.append("")
     md.append("## Category counts")
     for k,v in cats.most_common(): md.append(f"- {k}: {v}")
