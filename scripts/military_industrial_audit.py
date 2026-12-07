@@ -17,6 +17,7 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--name", default="Deep Diving Armory")
     ap.add_argument("--workshop-id", default="3159849099")
+    ap.add_argument("--source-label", default="Steam Workshop / local package")
     a=ap.parse_args()
     src=Path(a.source).resolve()
     out=Path(a.out).resolve()
@@ -168,7 +169,7 @@ def main():
     weapon_like=[r for r in rows if "Weapon" in r["category"].split(";") or r["projectile_count"]>0 or r["melee_count"]>0]
 
     summary={
-        "source_repo":"Sherdrom/Deep-Diving-Armory",
+        "source":a.source_label,
         "workshop_id":a.workshop_id,
         "package":pkg,
         "registered_files":len(refs),
@@ -217,7 +218,7 @@ def main():
     md=[]
     md.append(f"# {a.name} source audit")
     md.append("")
-    md.append(f"- Source: Sherdrom/Deep-Diving-Armory")
+    md.append(f"- Source: {a.source_label}")
     md.append(f"- Workshop: {a.workshop_id}")
     md.append(f"- Package modversion: {pkg.get('modversion','?')}")
     md.append(f"- Package gameversion: {pkg.get('gameversion','?')}")
