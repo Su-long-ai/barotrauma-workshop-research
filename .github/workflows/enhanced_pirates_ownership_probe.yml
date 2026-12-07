@@ -1,0 +1,233 @@
+name: Enhanced Pirates Adaptive AI ownership stack
+concurrency:
+  group: enhanced-pirates-adaptive-ownership-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - compat/global-adversarial-2026-12-08
+    paths:
+      - scripts/patch_enhanced_pirates_11534.py
+      - scripts/patch_hostile_ai_stack_11534.py
+      - global_compat/COMBINATION_MATRIX_V1.json
+      - .github/workflows/enhanced_pirates_ownership_probe.yml
+
+permissions:
+  contents: write
+
+jobs:
+  ownership-round:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pexpect
+
+      - name: Build exact HOSTILE + Adaptive ownership profile
+        run: |
+          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
+          python scripts/global_compat_gate.py --generate-only --out /tmp/ownership-static
+          python - <<'PY'
+          import json,pathlib,xml.etree.ElementTree as ET
+          src=pathlib.Path("global_compat/generated/EXPERIMENTAL__HOSTILE_PIRATES.xml")
+          root=ET.parse(src).getroot()
+          wid="3810623890"; name="Adaptive Europa"
+          if not any(e.tag.split("}")[-1]=="Workshop" and e.attrib.get("id")==wid for e in root):
+              pos=next((i for i,e in enumerate(list(root)) if e.tag.split("}")[-1]=="Local"),len(list(root)))
+              root.insert(pos,ET.Element("Workshop",{"id":wid,"name":name}))
+          root.set("name","QYZ Global Compat Hostile Pirates + Adaptive Ownership")
+          out=pathlib.Path("global_compat/enhanced_pirates_compat/OWNERSHIP_PROFILE.xml")
+          out.parent.mkdir(parents=True,exist_ok=True)
+          tree=ET.ElementTree(root);ET.indent(tree,space="  ");tree.write(out,encoding="utf-8",xml_declaration=True)
+          ids=[e.attrib["id"] for e in root if e.tag.split("}")[-1]=="Workshop"]
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(ids)+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(ids)+"\n")
+          print(json.dumps({"profile":str(out),"ids":ids},ensure_ascii=False))
+          PY
+
+      - name: Install server and close Workshop dependency graph
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          for round in 1 2 3 4; do
+            test -s /tmp/pending.txt || break
+            {
+              echo '@ShutdownOnFailedCommand 0'
+              echo 'force_install_dir /tmp/lib'
+              echo 'login anonymous'
+              while read id; do echo "workshop_download_item 602960 $id validate"; done </tmp/pending.txt
+              echo quit
+            } >/tmp/dl.txt
+            /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt 2>&1 | tee -a /tmp/ownership-steamcmd.log || true
+            python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          targets=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
+          have=set(targets);new=[]
+          for wid in list(targets):
+              fl=root/wid/"filelist.xml"
+              if not fl.exists():continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency":continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in have:have.add(dep);targets.append(dep);new.append(dep)
+          missing=[x for x in targets if not (root/x/"filelist.xml").exists()]
+          pending=list(dict.fromkeys(new+missing))
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(targets)+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(pending)+("\n" if pending else ""))
+          print("new dependencies",new,"missing retry",missing)
+          PY
+          done
+          test ! -s /tmp/pending.txt || { cat /tmp/pending.txt; exit 2; }
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+
+      - name: Apply exact API patch then narrow AI ownership patch
+        run: |
+          mkdir -p global_compat/enhanced_pirates_compat
+          python scripts/patch_enhanced_pirates_11534.py             /tmp/lib/steamapps/workshop/content/602960/3790825866             /tmp/enhanced-pirates-patched             --report global_compat/enhanced_pirates_compat/OWNERSHIP_API_PATCH_AUDIT.json
+          python scripts/patch_hostile_ai_stack_11534.py             /tmp/enhanced-pirates-patched             --report global_compat/enhanced_pirates_compat/OWNERSHIP_AI_PATCH_AUDIT.json
+          python - <<'PY'
+          import json,pathlib
+          root=pathlib.Path("/tmp/enhanced-pirates-patched")
+          checks={
+            "kubek_owns_refillers":"activeLoadTypes.battery" not in (root/"Lua/PirateAI/LoadItems.lua").read_text(encoding="utf-8"),
+            "adaptive_raider_guard_count":(root/"Lua/PirateAI/EnemyScaling.lua").read_text(encoding="utf-8").count("AdaptiveEuropaRaiders.Owns(sub)")
+          }
+          checks["pass"]=checks["kubek_owns_refillers"] and checks["adaptive_raider_guard_count"]==2
+          pathlib.Path("global_compat/enhanced_pirates_compat/OWNERSHIP_STATIC_CHECK.json").write_text(json.dumps(checks,indent=2),encoding="utf-8")
+          print(checks)
+          if not checks["pass"]:raise SystemExit(2)
+          PY
+
+      - name: Materialize patched ownership profile
+        run: |
+          python - <<'PY'
+          import pathlib,shutil,xml.etree.ElementTree as ET
+          root=pathlib.Path(".");base=root/"projects/latest_unrestricted_cn_2026-12-07";sv=pathlib.Path("/tmp/sv");lm=sv/"LocalMods"
+          shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          for wid in [x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]:
+              src=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")/wid
+              if wid=="3790825866":src=pathlib.Path("/tmp/enhanced-pirates-patched")
+              if src.exists():shutil.copytree(src,lm/wid,dirs_exist_ok=True)
+          localmap={}
+          for sr in (base/"local_support",root/"global_compat/generated_support"):
+              if not sr.exists():continue
+              for fl in sr.glob("*/filelist.xml"):
+                  try:localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+                  except Exception:pass
+          p=ET.parse(root/"global_compat/enhanced_pirates_compat/OWNERSHIP_PROFILE.xml").getroot()
+          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");rr=t.getroot()
+          rr.set("language","Simplified Chinese");rr.set("autoordermodlist","false")
+          regs=rr.find("contentpackages").find("regularpackages");regs.clear()
+          for e in p:
+              typ=e.tag.split("}")[-1]
+              if typ=="Workshop":ET.SubElement(regs,"package",{"path":f"LocalMods/{e.attrib['id']}/filelist.xml"})
+              elif typ=="Local":
+                  src=localmap.get(e.attrib["name"])
+                  if not src:raise SystemExit("missing local "+e.attrib["name"])
+                  shutil.copytree(src,lm/src.name,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          PY
+
+      - name: Strict real round-start ownership stack
+        run: |
+          python - <<'PY'
+          import datetime,hashlib,json,os,pathlib,pexpect,re,signal,time,xml.etree.ElementTree as ET
+          pp=pathlib.Path("global_compat/enhanced_pirates_compat/OWNERSHIP_PROFILE.xml")
+          log=pathlib.Path("/tmp/enhanced-pirates-ownership.log");started=False;cursor=0;err=None
+          with log.open("w",encoding="utf-8") as lf:
+              c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+              def pump(sec,wait=False):
+                  nonlocal started,cursor
+                  end=time.monotonic()+sec
+                  while time.monotonic()<end:
+                      try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,end-time.monotonic())))
+                      except Exception:continue
+                      if i==0:cursor+=1;c.send("\x1b[1;1R")
+                      elif i==1:started=True
+                      elif i==2:return False
+                      if wait and started:return True
+                  return started if wait else True
+              try:
+                  if not pump(100,True):raise RuntimeError("server did not start")
+                  for cmd,sec in [("sub Dugong",2),("start",45),("campaigninfo",3)]:
+                      c.sendline(cmd);pump(sec)
+              except Exception as e:err=repr(e)
+              finally:
+                  try:c.sendcontrol("c");pump(2);c.close(force=True)
+                  except Exception:
+                      try:c.kill(signal.SIGKILL)
+                      except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          known=[x for x in lines if (
+              "LocalMods/3822006749/Lua/SBAI/Shared/constants.lua" in x and
+              "Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma" in x and
+              "MoonSharp.Interpreter.NetRuntimeException" in x)]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier|invalid class name|hook 注册失败",x,re.I) and x not in known]
+          rounds=[x for x in lines if re.search(r"(round started|starting (?:a )?round|loading.*level|game started)",x,re.I)]
+          pr=ET.parse(pp).getroot()
+          payload={"root":{"tag":pr.tag.split("}")[-1],"attrs":sorted(pr.attrib.items())},
+                   "entries":[{"tag":e.tag.split("}")[-1],"attrs":sorted(e.attrib.items())} for e in list(pr)]}
+          ph=hashlib.sha256(json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+               "tested_commit":os.environ.get("GITHUB_SHA",""),"profile_sha256":ph,
+               "server_started":started,"round_started":bool(rounds),"probe_error":err,
+               "known_environment_errors":known,"hard_errors":hard,"round_signals":rounds[-30:],
+               "adaptive_loaded":any("Adaptive Europa" in x and "Loading content package" in x for x in lines),
+               "tail":lines[-800:]}
+          rec["pass"]=started and bool(rounds) and rec["adaptive_loaded"] and not err and not hard
+          out=pathlib.Path("global_compat/enhanced_pirates_compat")
+          (out/"ADAPTIVE_OWNERSHIP_RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]:raise SystemExit(2)
+          PY
+
+      - name: Persist ownership evidence
+        if: always()
+        run: |
+          test -f global_compat/enhanced_pirates_compat/ADAPTIVE_OWNERSHIP_RESULT.json || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -a global_compat/enhanced_pirates_compat /tmp/ownership_evidence
+          for i in 1 2 3 4; do
+            git fetch origin compat/global-adversarial-2026-12-08
+            git reset --hard origin/compat/global-adversarial-2026-12-08
+            cp -a /tmp/ownership_evidence/. global_compat/enhanced_pirates_compat/
+            git add global_compat/enhanced_pirates_compat
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Probe Enhanced Pirates Adaptive ownership stack"
+            if git push origin HEAD:compat/global-adversarial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: enhanced-pirates-adaptive-ownership
+          path: |
+            global_compat/enhanced_pirates_compat
+            /tmp/enhanced-pirates-ownership.log
+            /tmp/ownership-steamcmd.log
+          if-no-files-found: warn
