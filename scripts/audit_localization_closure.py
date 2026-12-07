@@ -694,6 +694,12 @@ def cmd_merge(args):
     conflict_path = BASE / "MANUAL_CONFLICT_RULES.csv"
     conflict_rows = read_csv(conflict_path) if conflict_path.exists() else []
 
+    fleet_subtext_path = BASE / "FLEET_SUB_TEXT_OVERRIDES.csv"
+    fleet_subtext_rows = read_csv(fleet_subtext_path) if fleet_subtext_path.exists() else []
+    fleet_subtext_overrides = {
+        r.get("WorkshopId", ""): r for r in fleet_subtext_rows if r.get("WorkshopId")
+    }
+
     external_path = BASE / "EXTERNAL_TARGETS.csv"
     external_rows = read_csv(external_path) if external_path.exists() else []
     external_ids = {r.get("WorkshopId", "") for r in external_rows if r.get("WorkshopId")}
@@ -863,6 +869,8 @@ def cmd_merge(args):
         composed = composed_text_state(r)
         manual = manual_ui.get(r["workshop_id"], {})
         manual_state = manual.get("ReviewState", "")
+        fleet_subtext = fleet_subtext_overrides.get(r["workshop_id"], {})
+        fleet_subtext_state = fleet_subtext.get("EffectiveState", "")
         runtime = runtime_evidence.get(r["workshop_id"], {})
         runtime_state = runtime.get("RuntimeState", "")
         effective_code_review = bool(r.get("code_visible_literal_count", 0)) and manual_state not in manual_code_ok
@@ -891,6 +899,8 @@ def cmd_merge(args):
             "SteamRequiredGaps": ";".join(sorted(set(steam_gap_by_root.get(r["workshop_id"], [])))),
             "ManualUIReview": manual_state,
             "ManualUIReason": manual.get("Reason", ""),
+            "FleetSubTextReview": fleet_subtext_state,
+            "FleetSubTextReason": fleet_subtext.get("Reason", ""),
             "RequiredIds": ";".join(sorted(set(
                 r.get("required_ids", [])
                 + [rid for dep in r.get("filelist_dependencies", []) for rid in dep.get("ids", [])]
@@ -923,6 +933,8 @@ def cmd_merge(args):
             row["FinalStaticGate"] = "CODE_UI_BLOCKER"
         elif effective_code_review:
             row["FinalStaticGate"] = "CODE_UI_REVIEW"
+        elif fleet_subtext_state in {"MAIN_CN_BLOCKER", "CN_REVIEW"}:
+            row["FinalStaticGate"] = "SUB_TEXT_REVIEW"
         elif composed["missing_keys"] or composed["placeholder_mismatches"]:
             row["FinalStaticGate"] = "TEXT_GAP"
         elif r.get("sub_visible_english_count", 0) and not r.get("sub_visible_chinese_count", 0):
@@ -989,7 +1001,7 @@ def cmd_merge(args):
                     "Source": "FilelistDependency", "Names": dep.get("names", ""),
                     "Order": dep.get("order", ""), "Optional": dep.get("optional", ""),
                 })
-    fields = ["WorkshopId","Title","Activation","Group","PriorChineseState","ClosureState","ChineseStatus","ComposedChineseStatus","FinalStaticGate","EffectiveCompatibilityGate","RuntimeEvidence","RuntimeEvidenceReason","GameVersion","GameVersionExact","VersionState","EnglishKeys","ChineseKeys","ChineseNonemptyKeys","MissingVisibleKeys","PlaceholderMismatches","XMLVisibleLiterals","CodeVisibleLiterals","SubFilesParsed","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","SteamRequiredGaps","ManualUIReview","ManualUIReason","RequiredIds","LoadOrderNotes","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","ComposedPlaceholderConflicts","ComposedOverrideKeys"]
+    fields = ["WorkshopId","Title","Activation","Group","PriorChineseState","ClosureState","ChineseStatus","ComposedChineseStatus","FinalStaticGate","EffectiveCompatibilityGate","RuntimeEvidence","RuntimeEvidenceReason","GameVersion","GameVersionExact","VersionState","EnglishKeys","ChineseKeys","ChineseNonemptyKeys","MissingVisibleKeys","PlaceholderMismatches","XMLVisibleLiterals","CodeVisibleLiterals","SubFilesParsed","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","SteamRequiredGaps","ManualUIReview","ManualUIReason","FleetSubTextReview","FleetSubTextReason","RequiredIds","LoadOrderNotes","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","ComposedPlaceholderConflicts","ComposedOverrideKeys"]
     write_csv(out / "LOCALIZATION_CLOSURE.csv", summary_rows, fields)
 
     final_rows = []
@@ -1029,9 +1041,10 @@ def cmd_merge(args):
             "HardDependencyGaps": row.get("HardDependencyGaps", ""),
             "SteamRequiredGaps": row.get("SteamRequiredGaps", ""),
             "ManualUIReview": row.get("ManualUIReview", ""),
+            "FleetSubTextReview": row.get("FleetSubTextReview", ""),
         })
     final_rows.sort(key=lambda r: ({"MAIN": 0, "OPTIONAL": 1, "EXPERIMENTAL": 2}[r["FinalTier"]], r["Title"], r["WorkshopId"]))
-    final_fields = ["FinalTier","WorkshopId","Title","Activation","Group","DeclaredChineseState","ComposedChineseStatus","EffectiveCompatibilityGate","FinalStaticGate","RuntimeEvidence","GameVersion","VersionState","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","SteamRequiredGaps","ManualUIReview"]
+    final_fields = ["FinalTier","WorkshopId","Title","Activation","Group","DeclaredChineseState","ComposedChineseStatus","EffectiveCompatibilityGate","FinalStaticGate","RuntimeEvidence","GameVersion","VersionState","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","SteamRequiredGaps","ManualUIReview","FleetSubTextReview"]
     write_csv(out / "FINAL_CANDIDATE_CLOSURE.csv", final_rows, final_fields)
 
     final_tier_counts = Counter(r["FinalTier"] for r in final_rows)
