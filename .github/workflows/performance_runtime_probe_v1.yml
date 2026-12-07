@@ -315,13 +315,47 @@ jobs:
         shell: pwsh
         run: |
           if(-not (Test-Path artifact)){ exit 0 }
-          $dst="projects/performance_freeze_2026-12-08/runtime_probe_v1"
-          New-Item -ItemType Directory -Force -Path $dst | Out-Null
-          Get-ChildItem $dst -File -ErrorAction SilentlyContinue | Remove-Item -Force
-          Copy-Item artifact\*.json $dst -Force
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin performance/freeze-diagnostics-2026-12-08
+          if($LASTEXITCODE -ne 0){ exit 1 }
+
+          $dst="projects/performance_freeze_2026-12-08/runtime_probe_v1"
+          New-Item -ItemType Directory -Force -Path $dst | Out-Null
+
+          if([string]::IsNullOrWhiteSpace($env:PROFILE_FILTER)){
+            Get-ChildItem $dst -File -ErrorAction SilentlyContinue | Remove-Item -Force
+            Copy-Item artifact\*.json $dst -Force
+          } else {
+            Get-ChildItem artifact -Filter "C*.json" | ForEach-Object {
+              Copy-Item $_.FullName (Join-Path $dst $_.Name) -Force
+            }
+            @'
+          import json,os,pathlib
+          dst=pathlib.Path("projects/performance_freeze_2026-12-08/runtime_probe_v1")
+          fresh=json.loads(pathlib.Path("artifact/RESULT.json").read_text(encoding="utf-8-sig"))
+          existing={}
+          p=dst/"RESULT.json"
+          if p.exists():
+              existing=json.loads(p.read_text(encoding="utf-8-sig"))
+          merged=dict(existing)
+          merged.update({k:v for k,v in fresh.items() if k!="profiles"})
+          old_profiles=dict(existing.get("profiles",{}))
+          old_profiles.update(fresh.get("profiles",{}))
+          merged["profiles"]=old_profiles
+          selected=sorted(fresh.get("profiles",{}))
+          merged["evidence_merge"]={
+              "mode":"targeted",
+              "refreshed_profiles":selected,
+              "preserved_profiles":sorted(set(old_profiles)-set(selected)),
+              "note":"Targeted runtime reruns replace only selected profile evidence."
+          }
+          p.write_text(json.dumps(merged,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          '@ | Set-Content -Encoding UTF8 merge_runtime_result.py
+            python merge_runtime_result.py
+          }
+
           git add $dst
           if(git diff --cached --quiet){ exit 0 }
           git commit -m "Record Windows performance runtime evidence"
