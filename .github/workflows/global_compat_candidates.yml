@@ -226,6 +226,46 @@ jobs:
           for i in 1 2 3 4; do
             git fetch origin compat/global-adversarial-2026-12-08
             git reset --hard origin/compat/global-adversarial-2026-12-08
+            python scripts/global_compat_gate.py --generate-only --out /tmp/candidate-cas-static >/tmp/candidate-cas-generate.log
+            set +e
+            python - <<'PY'
+          import datetime,hashlib,json,pathlib,sys,xml.etree.ElementTree as ET
+
+          incoming_path=pathlib.Path("/tmp/candidate_runtime_current/RESULT.json")
+          incoming=json.loads(incoming_path.read_text(encoding="utf-8"))
+          current_path=pathlib.Path("global_compat/candidate_runtime/RESULT.json")
+          if current_path.exists():
+              current=json.loads(current_path.read_text(encoding="utf-8"))
+              if str(current.get("generated_utc","")) >= str(incoming.get("generated_utc","")):
+                  print("CAS_STALE_TIMESTAMP current=",current.get("generated_utc")," incoming=",incoming.get("generated_utc"))
+                  raise SystemExit(42)
+
+          def semantic_hash(path):
+              root=ET.parse(path).getroot()
+              payload={"root":{"tag":root.tag.split("}")[-1],"attrs":sorted(root.attrib.items())},
+                       "entries":[{"tag":e.tag.split("}")[-1],"attrs":sorted(e.attrib.items())} for e in list(root)]}
+              return hashlib.sha256(json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
+
+          stale=[]
+          for rec in incoming.get("results",[]):
+              variant=rec.get("variant")
+              expected=rec.get("profile_sha256")
+              p=pathlib.Path("global_compat/generated")/("EXPERIMENTAL__"+str(variant)+".xml")
+              observed=semantic_hash(p) if p.exists() else None
+              if not expected or observed!=expected:
+                  stale.append({"variant":variant,"tested":expected,"current":observed})
+          if stale:
+              print("CAS_STALE_PROFILE",json.dumps(stale,ensure_ascii=False))
+              raise SystemExit(42)
+          print("CAS_OK",incoming.get("generated_utc"),len(incoming.get("results",[])))
+          PY
+            cas=$?
+            set -e
+            if [ "$cas" = 42 ]; then
+              echo "candidate evidence is stale relative to current branch; keep artifact only"
+              exit 0
+            fi
+            test "$cas" = 0 || exit "$cas"
             rm -rf global_compat/candidate_runtime
             cp -a /tmp/candidate_runtime_current global_compat/candidate_runtime
             git add global_compat/candidate_runtime
