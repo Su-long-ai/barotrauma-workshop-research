@@ -35,6 +35,10 @@ jobs:
           git add projects/world_exploration_2026-12-08/profile_lint
           if ! git diff --cached --quiet; then
             git commit -m "Record world profile dependency lint"
-            git pull --rebase origin agent/world-exploration-ecosystem-20261208
-            git push origin HEAD:agent/world-exploration-ecosystem-20261208
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208 || exit 1
+              if git push origin HEAD:agent/world-exploration-ecosystem-20261208; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
           fi
