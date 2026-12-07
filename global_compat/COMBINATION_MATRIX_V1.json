@@ -18,7 +18,35 @@
         "TACTICAL_SONAR"
       ],
       "runtime": true,
-      "purpose": "maximal currently composable non-overhaul stack"
+      "purpose": "maximal currently composable non-overhaul stack",
+      "workshop_additions": [
+        {
+          "id": "3341377109",
+          "name": "S.A.F.S",
+          "route": "military-industrial",
+          "decision": "MAIN_EXTENSION",
+          "evidence": "EA pair: 0 exact Item-ID/Override collision; Dedicated Server PASS; native Simplified Chinese"
+        },
+        {
+          "id": "3745737955",
+          "name": "Astrobiology",
+          "route": "world-exploration",
+          "decision": "MAIN",
+          "evidence": "1.15.34.1 exact; separate spawn events; Barotraumatic-compatible additive ecology"
+        }
+      ],
+      "known_warnings": [
+        {
+          "kind": "CLIENT_ACCEPTANCE_PENDING",
+          "workshop_id": "3341377109",
+          "detail": "final exosuit economy/visual/physical-fit remains client-only acceptance"
+        },
+        {
+          "kind": "AGGREGATE_EVENT_PRESSURE",
+          "workshop_id": "3745737955",
+          "detail": "additive ecology is structurally clean but actor-count/CPU under Barotraumatic+TSM remains a runtime/performance observation"
+        }
+      ]
     },
     "COMBAT": {
       "sources": [
@@ -26,7 +54,23 @@
         "TACTICAL_SONAR"
       ],
       "runtime": true,
-      "purpose": "combat/AI baseline until route branches publish overlays"
+      "purpose": "combat/AI baseline until route branches publish overlays",
+      "workshop_additions": [
+        {
+          "id": "3341377109",
+          "name": "S.A.F.S",
+          "route": "military-industrial",
+          "decision": "MAIN_EXTENSION",
+          "evidence": "EA pair: 0 exact Item-ID/Override collision; Dedicated Server PASS; native Simplified Chinese"
+        }
+      ],
+      "known_warnings": [
+        {
+          "kind": "CLIENT_ACCEPTANCE_PENDING",
+          "workshop_id": "3341377109",
+          "detail": "headless/runtime structural gates pass; final exosuit economy/visual/physical-fit remains client-only acceptance"
+        }
+      ]
     },
     "FLEET": {
       "sources": [
@@ -210,6 +254,32 @@
       "root_id": "2852411866",
       "name": "QYZ T.S.M CN Delta 1.0",
       "evidence": "localization/closure-2026-12-08"
+    }
+  ],
+  "route_holds": [
+    {
+      "id": "3159849099",
+      "name": "Deep Diving Armory",
+      "state": "HOLD_RUNTIME_BLOCKED",
+      "reason": "current VCE 2.1.0 binary incompatibility on 1.15.34.1 plus broad Job/world overrides and EA overlap"
+    },
+    {
+      "id": "3790825866",
+      "name": "Enhanced Pirates and Faction Bounty",
+      "state": "GATED",
+      "reason": "shared AI targets with Kubek; current Better Submarine Upgrades requirement/cycle and performance risk"
+    },
+    {
+      "id": "3810623890",
+      "name": "Adaptive Europa",
+      "state": "GATED",
+      "reason": "server-side AI/nav overlap with Enhanced Pirates/Kubek and persistent campaign behavior needs mixed-combat+CPU proof"
+    },
+    {
+      "id": "2532991202",
+      "name": "DynamicEuropa",
+      "state": "EXPERIMENTAL",
+      "reason": "DLC incompatibility, new-campaign/removal risk, broad map/world overrides"
     }
   ]
 }
