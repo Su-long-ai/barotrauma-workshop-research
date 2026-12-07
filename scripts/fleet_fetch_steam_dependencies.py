@@ -65,31 +65,36 @@ def fetch_required_items_html(workshop_id, attempts=3):
             })
             with urllib.request.urlopen(req,timeout=45) as resp:
                 raw=resp.read().decode("utf-8","replace")
-            # Required-items block precedes the author block on current Steam Workshop pages.
-            pos=raw.lower().find("required items")
-            if pos<0:
+            low=raw.lower()
+            # Steam localizes the visible "Required items" caption, but the container/class names
+            # remain stable enough to use as the primary boundary.
+            markers=("requireditemscontainer","required_items","required items")
+            positions=[low.find(m) for m in markers if low.find(m)>=0]
+            if not positions:
                 return []
+            pos=min(positions)
             end_candidates=[
                 x for x in (
-                    raw.lower().find("created by",pos),
-                    raw.lower().find("workshopitemauthor",pos),
-                    raw.lower().find("profile_small_header_name",pos),
+                    low.find("created by",pos),
+                    low.find("workshopitemauthor",pos),
+                    low.find("profile_small_header_name",pos),
+                    low.find("workshopitemauthorname",pos),
                 ) if x>pos
             ]
-            end=min(end_candidates) if end_candidates else min(len(raw),pos+30000)
+            end=min(end_candidates) if end_candidates else min(len(raw),pos+50000)
             block=raw[pos:end]
             found=[]
-            # Capture links and their anchor text. Steam currently uses both /sharedfiles/filedetails
-            # and /workshop/filedetails forms across pages.
-            pat=re.compile(
-                r'<a[^>]+href=["\'][^"\']*(?:sharedfiles|workshop)/filedetails/\?id=(\d+)[^"\']*["\'][^>]*>(.*?)</a>',
-                re.I|re.S,
-            )
-            for wid,inner in pat.findall(block):
-                title=html.unescape(re.sub(r"<[^>]+>"," ",inner))
-                title=" ".join(title.split())
-                if wid!=str(workshop_id) and wid not in {x["publishedfileid"] for x in found}:
-                    found.append({"publishedfileid":wid,"title":title,"source":"steam_html_required_items"})
+            seen=set()
+            # Do not depend on a specific anchor nesting. Steam has changed the Required Items
+            # markup multiple times; every actual dependency link still carries a filedetails id.
+            ids=re.findall(r'(?:sharedfiles|workshop)/filedetails/\?[^"\'<>]*?id=(\d{8,12})',block,re.I)
+            if not ids:
+                ids=re.findall(r'filedetails/\?[^"\'<>]*?id=(\d{8,12})',block,re.I)
+            for wid in ids:
+                if wid==str(workshop_id) or wid in seen:
+                    continue
+                seen.add(wid)
+                found.append({"publishedfileid":wid,"title":"","source":"steam_html_required_items"})
             return found
         except Exception as e:
             last=e
