@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+import argparse,csv,json,xml.etree.ElementTree as ET
+from pathlib import Path
+
+BASE_DEFAULT="projects/latest_unrestricted_cn_2026-12-07/decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V4.xml"
+MAIN_CSV="projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_DEFAULT_MAIN_V3.csv"
+S7_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/optional_s7_v1/RESULT.json"
+
+def rows(path):
+    with Path(path).open("r",encoding="utf-8-sig",newline="") as f:
+        return list(csv.DictReader(f))
+
+def clone_tree(path):
+    return ET.ElementTree(ET.fromstring(Path(path).read_text(encoding="utf-8")))
+
+def add_workshops(tree, additions, profile_name):
+    root=tree.getroot();root.set("name",profile_name)
+    existing={e.attrib.get("id","") for e in root if e.tag=="Workshop"}
+    # Keep foundation/core profile order untouched. Insert fleet hulls immediately
+    # before T.S.M/LuaCs tail so library/framework ordering remains stable.
+    children=list(root)
+    insert_at=len(children)
+    for i,e in enumerate(children):
+        if e.tag=="Workshop" and e.attrib.get("id") in {"2852411866","2559634234"}:
+            insert_at=min(insert_at,i)
+    for wid,name in additions:
+        if wid in existing: continue
+        el=ET.Element("Workshop",{"name":name,"id":wid})
+        root.insert(insert_at,el);insert_at+=1;existing.add(wid)
+    ET.indent(tree,space="  ")
+    return tree
+
+def write(tree,path):
+    Path(path).parent.mkdir(parents=True,exist_ok=True)
+    tree.write(path,encoding="utf-8",xml_declaration=True)
+
+def validate(path, expected):
+    tree=ET.parse(path);root=tree.getroot()
+    ids=[e.attrib.get("id") for e in root if e.tag=="Workshop"]
+    assert len(ids)==len(set(ids)),f"duplicate Workshop IDs in {path}"
+    for wid in expected: assert wid in ids,(path,wid)
+    assert "2764968387" in ids and "2852411866" in ids and "2559634234" in ids
+    return {"workshop_count":len(ids),"workshop_ids":ids}
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--base",default=BASE_DEFAULT)
+    ap.add_argument("--main",default=MAIN_CSV)
+    ap.add_argument("--out-dir",default="projects/latest_unrestricted_cn_2026-12-07/fleet/profiles")
+    a=ap.parse_args()
+    out=Path(a.out_dir);out.mkdir(parents=True,exist_ok=True)
+    fleet=[r for r in rows(a.main) if r.get("FinalBucket")=="MAIN"]
+    additions=[]
+    seen=set()
+    for r in fleet:
+        wid=r["WorkshopId"]
+        if wid in seen: continue
+        seen.add(wid);additions.append((wid,r.get("PackageName") or r.get("SubName") or wid))
+    default=add_workshops(clone_tree(a.base),additions,"QYZ Fleet Default V1")
+    default_path=out/"QYZ_FLEET_DEFAULT_V1.xml";write(default,default_path)
+    manifest={
+        "default":{
+            "profile":str(default_path),
+            "deployable_main_roots":[{"id":wid,"name":name} for wid,name in additions],
+            **validate(default_path,[x[0] for x in additions])
+        },
+        "baseline_reference":{
+            "id":"2852411866",
+            "submarine":"【TSM】重型火力支援舰 '关外'",
+            "deployable_main":False,
+            "note":"Comparison/reference baseline; package remains in foundation profile, but fresh all-field scan found residual English UI."
+        }
+    }
+    s7p=Path(S7_RESULT)
+    if s7p.exists():
+        data=json.loads(s7p.read_text(encoding="utf-8"))
+        if data.get("text_gate",{}).get("text_gate_pass") and data.get("runtime",{}).get("pass"):
+            s7=add_workshops(clone_tree(default_path),[("3506299288","RCP")],"QYZ Fleet Optional S7 Carrier V1")
+            s7_path=out/"QYZ_FLEET_OPTIONAL_S7_V1.xml";write(s7,s7_path)
+            manifest["optional_s7"]={
+                "profile":str(s7_path),
+                "classification":"OPTIONAL_CARRIER_ISOLATED_RCP_MEGA_ROOT",
+                **validate(s7_path,["3506299288"])
+            }
+    (out/"FLEET_PROFILE_MANIFEST_V1.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps(manifest,ensure_ascii=False,indent=2))
+
+if __name__=="__main__":
+    main()
