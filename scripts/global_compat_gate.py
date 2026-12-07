@@ -306,8 +306,15 @@ def main():
                 combos[name]=build(name,spec["sources"],spec.get("workshop_additions",[]))
             else:
                 variants={}
-                for vn,sources in spec.get("variants",{}).items():
-                    variants[vn]=build(name+"__"+vn,sources)
+                for vn,vspec in spec.get("variants",{}).items():
+                    if isinstance(vspec,dict):
+                        sources=vspec.get("sources",[])
+                        additions=vspec.get("workshop_additions",[])
+                        vr=build(name+"__"+vn,sources,additions)
+                        vr["known_blockers"]=list(vspec.get("known_blockers",[]) or [])
+                        variants[vn]=vr
+                    else:
+                        variants[vn]=build(name+"__"+vn,vspec)
                 combos[name]={"name":name,"variants":variants,"pass":all(x["pass"] for x in variants.values())}
         except Exception as e:
             failures.append({"combination":name,"error":repr(e)})
@@ -407,7 +414,10 @@ def main():
         if "variants" in rec:
             promotion[name]={
                 "state":"ISOLATED_EXPERIMENTAL",
-                "variants":{vn:{"static_pass":vr.get("pass",False),"sources":vr.get("sources",[])}
+                "variants":{vn:{"static_pass":vr.get("pass",False),"sources":vr.get("sources",[]),
+                                "workshop_additions":vr.get("workshop_additions",[]),
+                                "known_blockers":vr.get("known_blockers",[]),
+                                "generated_profile":vr.get("generated_profile")}
                             for vn,vr in rec.get("variants",{}).items()}
             }
             continue
