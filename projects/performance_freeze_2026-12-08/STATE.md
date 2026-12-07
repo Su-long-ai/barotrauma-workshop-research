@@ -61,6 +61,13 @@ Current evidence feeding the gate:
 
 The v2 gate additionally fails if FULL loses a Rebound feature or gains a new fallback.
 
+Current machine-gate result:
+- policy: performance-runtime-lifecycle-v2;
+- passed=true;
+- main_server_lifecycle_ready=true;
+- full_stack_server_lifecycle_ready=true;
+- FULL vs C06 Rebound feature state: 21/21 identical installed/not-installed state lines, no differences.
+
 ## Repeated lifecycle evidence
 
 All isolated profiles:
@@ -156,13 +163,16 @@ Corrected A/B/C workflow:
 - ADAPTIVE + Rebound;
 - real PTY;
 - main-sub godmode;
+- fixed level seed `qyz-adaptive-rebound-v2`;
 - 60 Crawlers;
-- 120 seconds;
+- 45-second measurement window (bounded before the no-player server's ~60-70s automatic EndRound);
 - two repetitions per arm;
 - symmetric ordering;
 - continuous Round-ended watchdog;
 - periodic Level-loaded watchdog;
 - raw per-second samples.
+
+The first corrected 120-second attempt is also invalidated: all six arms auto-ended around 59-68 samples, and that script had not fixed the level seed. Its pre-end samples are useful only for harness design, not promotion decisions.
 
 Accept no result unless workload liveness gates pass and the raw series shows no unexplained pressure collapse.
 
