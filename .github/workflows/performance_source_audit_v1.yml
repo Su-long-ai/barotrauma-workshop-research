@@ -18,6 +18,11 @@ on:
         required: false
         default: ""
         type: string
+      generation_only:
+        description: "Run only the Enhanced Loading fixed-seed generation equivalence probe"
+        required: false
+        default: false
+        type: boolean
   pull_request:
     paths:
       - ".github/workflows/performance_source_audit_v1.yml"
@@ -29,12 +34,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: performance-audit-${{ github.ref }}-${{ inputs.transition_only && 'transition' || inputs.runtime_only && 'runtime' || 'full' }}
+  group: performance-audit-${{ github.ref }}-${{ inputs.generation_only && 'generation' || inputs.transition_only && 'transition' || inputs.runtime_only && 'runtime' || 'full' }}
   cancel-in-progress: true
 
 jobs:
   packages:
-    if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.transition_only && !inputs.runtime_only) }}
+    if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.transition_only && !inputs.runtime_only && !inputs.generation_only) }}
     runs-on: windows-latest
     timeout-minutes: 35
 
@@ -133,7 +138,7 @@ jobs:
           if-no-files-found: error
 
   vanilla:
-    if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.transition_only && !inputs.runtime_only) }}
+    if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.transition_only && !inputs.runtime_only && !inputs.generation_only) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -174,17 +179,21 @@ jobs:
           if-no-files-found: error
 
   runtime-probe:
-    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.transition_only }}
+    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.transition_only && !inputs.generation_only }}
     uses: ./.github/workflows/performance_runtime_probe_v1.yml
     with:
       profiles: ${{ inputs.runtime_profiles }}
 
   transition-probe:
-    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.runtime_only }}
+    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.runtime_only && !inputs.generation_only }}
     uses: ./.github/workflows/performance_round_transition_probe_v1.yml
 
+  generation-equivalence:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.generation_only }}
+    uses: ./.github/workflows/performance_enhanced_generation_equivalence_v1.yml
+
   aggregate:
-    if: ${{ always() && (github.event_name != 'workflow_dispatch' || (!inputs.transition_only && !inputs.runtime_only)) }}
+    if: ${{ always() && (github.event_name != 'workflow_dispatch' || (!inputs.transition_only && !inputs.runtime_only && !inputs.generation_only)) }}
     needs: [packages, vanilla, runtime-probe, transition-probe]
     runs-on: ubuntu-latest
     timeout-minutes: 10
