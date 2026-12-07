@@ -1,0 +1,169 @@
+name: World DepotDownloader runtime smoke
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_depot_runtime_smoke.yml'
+permissions:
+  contents: write
+concurrency:
+  group: world-depot-runtime-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install DepotDownloader
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop,projects\world_exploration_2026-12-08\cloud_depot_runtime | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe --version | Tee-Object projects\world_exploration_2026-12-08\cloud_depot_runtime\DEPOTDOWNLOADER_VERSION.txt
+
+      - name: Download current public Windows server depot directly
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate 2>&1 | Tee-Object projects\world_exploration_2026-12-08\cloud_depot_runtime\SERVER_DEPOT.log
+          if (-not (Test-Path C:\baroserver\DedicatedServer.exe)) { throw "DedicatedServer.exe missing after DepotDownloader" }
+          Get-ChildItem C:\baroserver | Select-Object Name,Length,LastWriteTime | ConvertTo-Json | Set-Content projects\world_exploration_2026-12-08\cloud_depot_runtime\SERVER_FILE_INDEX.json
+
+      - name: Vanilla current depot startup probe
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Continue"
+          $out="projects\world_exploration_2026-12-08\cloud_depot_runtime\VANILLA.stdout.log"
+          $err="projects\world_exploration_2026-12-08\cloud_depot_runtime\VANILLA.stderr.log"
+          $p=Start-Process C:\baroserver\DedicatedServer.exe -WorkingDirectory C:\baroserver -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
+          Start-Sleep 18
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+          Get-Process | Where-Object { $_.ProcessName -match "DedicatedServer|dotnet" } | Stop-Process -Force -ErrorAction SilentlyContinue
+
+      - name: Download Workshop packages directly
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $ids=@("2852411866","3745737955","2518816103","2544952900","2184257427","2772926011")
+          foreach($id in $ids) {
+            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
+            & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate 2>&1 | Tee-Object -FilePath "projects\world_exploration_2026-12-08\cloud_depot_runtime\WORKSHOP_$id.log"
+            if (-not (Test-Path "C:\workshop\$id\filelist.xml")) { throw "filelist.xml missing for $id" }
+          }
+
+      - name: Apply current LuaCs Windows server patch
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          Copy-Item C:\baroserver C:\baroserver-luacs -Recurse -Force
+          Invoke-WebRequest -Uri "https://github.com/evilfactory/LuaCsForBarotrauma/releases/download/latest/luacsforbarotrauma_patch_windows_server.zip" -OutFile C:\luacs.zip
+          Expand-Archive C:\luacs.zip C:\luacs -Force
+          Copy-Item "C:\luacs\*" C:\baroserver-luacs -Recurse -Force
+          Get-ChildItem C:\luacs -Recurse -File | ForEach-Object { $_.FullName.Substring("C:\luacs\".Length) } | Sort-Object | Set-Content projects\world_exploration_2026-12-08\cloud_depot_runtime\LUACS_PATCH_FILES.txt
+
+      - name: Build isolated server trees and configs
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,shutil
+          base=pathlib.Path("C:/baroserver-luacs")
+          ws=pathlib.Path("C:/workshop")
+          profiles={
+              "MAIN_V3_WORLD":["2852411866","3745737955","2518816103","2544952900"],
+              "MAIN_V3_NEW_WRECKS":["2852411866","3745737955","2518816103","2544952900","2184257427","2772926011"],
+          }
+          for name,ids in profiles.items():
+              root=pathlib.Path("C:/runtime-depot")/name
+              if root.exists(): shutil.rmtree(root)
+              shutil.copytree(base,root)
+              lm=root/"LocalMods";lm.mkdir(exist_ok=True)
+              for wid in ids: shutil.copytree(ws/wid,lm/wid,dirs_exist_ok=True)
+              packages=[f'      <package path="LocalMods/{wid}/filelist.xml" enabled="true" />' for wid in ids]
+              if (lm/"LuaCsForBarotrauma"/"filelist.xml").exists():
+                  packages.append('      <package path="LocalMods/LuaCsForBarotrauma/filelist.xml" enabled="true" />')
+              (root/"config_player.xml").write_text(
+                  '<?xml version="1.0" encoding="utf-8"?>\n<config language="English" verboselogging="true" savedebugconsolelogs="true">\n'
+                  '  <contentpackages>\n    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n    <regularpackages>\n'
+                  + "\n".join(packages)
+                  + '\n    </regularpackages>\n  </contentpackages>\n</config>\n',encoding="utf-8")
+          '@ | python -
+
+      - name: Run MAIN V3 runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Continue"
+          $root="C:\runtime-depot\MAIN_V3_WORLD"
+          $out="projects\world_exploration_2026-12-08\cloud_depot_runtime\MAIN_V3_WORLD.stdout.log"
+          $err="projects\world_exploration_2026-12-08\cloud_depot_runtime\MAIN_V3_WORLD.stderr.log"
+          $p=Start-Process "$root\DedicatedServer.exe" -WorkingDirectory $root -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
+          Start-Sleep 25
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+          Get-Process | Where-Object { $_.ProcessName -match "DedicatedServer|dotnet" } | Stop-Process -Force -ErrorAction SilentlyContinue
+
+      - name: Run New Wrecks runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Continue"
+          $root="C:\runtime-depot\MAIN_V3_NEW_WRECKS"
+          $out="projects\world_exploration_2026-12-08\cloud_depot_runtime\MAIN_V3_NEW_WRECKS.stdout.log"
+          $err="projects\world_exploration_2026-12-08\cloud_depot_runtime\MAIN_V3_NEW_WRECKS.stderr.log"
+          $p=Start-Process "$root\DedicatedServer.exe" -WorkingDirectory $root -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
+          Start-Sleep 30
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+          Get-Process | Where-Object { $_.ProcessName -match "DedicatedServer|dotnet" } | Stop-Process -Force -ErrorAction SilentlyContinue
+
+      - name: Analyze runtime logs
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,re
+          d=pathlib.Path("projects/world_exploration_2026-12-08/cloud_depot_runtime")
+          rows=[]
+          for name in ["VANILLA","MAIN_V3_WORLD","MAIN_V3_NEW_WRECKS"]:
+              text="\n".join((d/(name+s)).read_text(encoding="utf-8",errors="replace") for s in [".stdout.log",".stderr.log"] if (d/(name+s)).exists())
+              lines=text.splitlines()
+              severe=[x for x in lines if re.search(r"(unhandled exception|fatal|error in content package|failed to load|duplicate identifier|could not find|not found in content package)",x,re.I)]
+              rows.append({
+                  "profile":name,
+                  "server_started":any("server started" in x.lower() for x in lines),
+                  "severe_count":len(severe),
+                  "severe":severe[:150],
+                  "version_lines":[x for x in lines if re.search(r"Barotrauma Dedicated Server|1\.15\.|1\.24\.",x,re.I)][:80],
+                  "lua_lines":[x for x in lines if re.search(r"LuaCs|LuaCsForBarotrauma|MoonSharp|Lua",x,re.I)][:120],
+                  "tail":lines[-120:]
+              })
+          (d/"SUMMARY.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(rows,ensure_ascii=False,indent=2))
+          '@ | python -
+
+      - name: Commit evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_depot_runtime
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "Run DepotDownloader current-server world runtime smokes"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
