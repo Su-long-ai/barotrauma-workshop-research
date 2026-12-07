@@ -1,7 +1,44 @@
 {
-  "generated_utc": "2026-12-07T18:49:42.418366+00:00",
+  "generated_utc": "2026-12-07T18:57:41.530806+00:00",
   "source_workshop_id": "3790825866",
   "target_gameversion": "1.15.34.1",
+  "source_package": {
+    "name": "Enhanced Pirates and Faction Bounty - Reconstructed 增强海盗与派系清剿_重构版",
+    "modversion": "1.0.1.38",
+    "gameversion": "1.13.4.0"
+  },
+  "source_fingerprints": {
+    "Lua/PirateAI/BlockadeMap.lua": {
+      "expected": "528c95094ba40877896351b0812fc456094a2ce3b68c6c9f9f7b01a6d24d1774",
+      "observed": "528c95094ba40877896351b0812fc456094a2ce3b68c6c9f9f7b01a6d24d1774",
+      "pass": true
+    },
+    "Lua/PirateAI/CrewInject.lua": {
+      "expected": "065639a36880016da7868a7735eb80423b50a8f3bd11c21c1997c4678b7695fc",
+      "observed": "065639a36880016da7868a7735eb80423b50a8f3bd11c21c1997c4678b7695fc",
+      "pass": true
+    },
+    "Lua/PirateAI/SaveRyan.lua": {
+      "expected": "1a6f6a6073c69a60a3bd5b482ca745f7d7b4bd33b130e8449149a5fe746cdc4a",
+      "observed": "1a6f6a6073c69a60a3bd5b482ca745f7d7b4bd33b130e8449149a5fe746cdc4a",
+      "pass": true
+    },
+    "CSharp/Server/PirateAiCore.cs": {
+      "expected": "8c12f4dcb7fe0849d8e5fdbd6a3eecab331fb44334c8f67dde5d90d9d301b5bb",
+      "observed": "8c12f4dcb7fe0849d8e5fdbd6a3eecab331fb44334c8f67dde5d90d9d301b5bb",
+      "pass": true
+    },
+    "CSharp/Server/TurretPatches.cs": {
+      "expected": "75a0122a2a3a1fa2fbb5206b3a8ca4398631f6cc7daad60fa715b9ed082a176c",
+      "observed": "75a0122a2a3a1fa2fbb5206b3a8ca4398631f6cc7daad60fa715b9ed082a176c",
+      "pass": true
+    },
+    "Lua/PirateAI/RandomAppearance.lua": {
+      "expected": "552f527f2e1383053b086aad42f779873bdb6691a180574cdcfb171bb8cae71e",
+      "observed": "552f527f2e1383053b086aad42f779873bdb6691a180574cdcfb171bb8cae71e",
+      "pass": true
+    }
+  },
   "patches": [
     {
       "file": "Lua/PirateAI/BlockadeMap.lua",
