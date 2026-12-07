@@ -79,3 +79,18 @@ This profile is the preferred world candidate for the next integrated build over
 - positive runtime ItemLabel hit on a generated mapped New Wrecks wreck;
 - M&S recover/move/sell interaction;
 - full cross-level progression with a living client (server campaign transition intentionally checks for a connected living client, so a no-client harness should not fake this).
+
+
+## Current Workshop caution
+
+Fresh public Workshop state on 2026-12-08 still marks both New Wrecks (2184257427) and Movable and Sellable Wrecks (2772926011) as incompatible with Barotrauma.
+
+This does not erase the stronger direct evidence above: the selected stack loads and creates a fresh 1.15.34.1 campaign successfully. It does mean the remaining interaction gate is material rather than ceremonial.
+
+For M&S specifically:
+- upstream change notes fixed the new game version on Nov 27;
+- multiplayer/hooks fixes landed Dec 1;
+- wreck-recovery / multi-hook fixes landed Dec 6;
+- the author is still responding to same-day reports where wreck connection can succeed but movement fails.
+
+Therefore MAIN_READY is the correct level: runtime/campaign proven, but recover/move/sell client interaction and synchronization still require evidence before unconditional MAIN.
