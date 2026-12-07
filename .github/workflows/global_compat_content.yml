@@ -26,7 +26,7 @@ jobs:
               r=ET.parse(fn).getroot()
               ids += [e.attrib["id"] for e in r if e.tag.split("}")[-1]=="Workshop"]
           # First adversarial intake: DDA + required VCE; world MAIN candidate + high-value wreck candidate.
-          ids += ["3159849099","3606054332","3745737955","2184257427"]
+          ids += ["3159849099","3606054332","3827696145","3745737955","2184257427"]
           ids=list(dict.fromkeys(ids))
           pathlib.Path("/tmp/targets.txt").write_text("\n".join(ids)+"\n")
           print("targets",len(ids),ids)
