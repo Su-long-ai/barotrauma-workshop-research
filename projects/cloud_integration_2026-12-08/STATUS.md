@@ -12,10 +12,14 @@ Target: Barotrauma **1.15.34.1**, Simplified-Chinese-first curated collection.
 ## Current cloud gates
 
 - Integration static/global composition gate: **PASS** after military, localization and hostile evidence integration.
-- Resilient cross-route content audit run 47878520038: **PASS**.
-  - CORE/FULL/COMBAT/FLEET union: **25/25 Workshop targets downloaded**.
-  - missing downloads: **0**.
-  - findings: **0 ERROR / 12 WARN / 1 INFO**.
+- Resilient cross-route content audit run 47878520038: **PASS** on the pre-SAFS union.
+  - CORE/FULL/COMBAT/FLEET union: **25/25 Workshop targets downloaded**; missing 0; ERROR 0.
+- After SAFS was staged into FULL + COMBAT, run 47880347121: **PASS**.
+  - union: **26/26 Workshop targets downloaded**; missing 0; ERROR 0.
+- Composed Windows runtime run 47880698161: **PASS**.
+  - FULL + SAFS: server_started=true, material_errors=[]
+  - COMBAT + SAFS: server_started=true, material_errors=[]
+  - FLEET regression: server_started=true, material_errors=[]
 - Current-snapshot cross-route rerun 47879185666: running; includes localization round 2.
 - Windows dedicated-server startup evidence:
   - FULL: PASS, server started, 0 material errors.
@@ -37,10 +41,10 @@ Target: Barotrauma **1.15.34.1**, Simplified-Chinese-first curated collection.
 ## Military / equipment
 
 - MAIN baseline: Enhanced Armaments.
-- **SAFS: promoted MAIN extension candidate** on current file/runtime evidence.
+- **SAFS: GLOBAL MAIN extension**. Current text closure is 55/55; isolated + EA-pair runtime PASS; FULL and COMBAT composed Windows runtime PASS with SAFS actually downloaded/enabled.
 - **Tidebreaker: OPTIONAL promoted candidate**; isolated, EA-pair and EK-pair server startup pass. Chinese replacement still needs re-audit against the current root.
 - **FFE: highest-value next EA-native promotion frontier**; EA+FFE server startup PASS.
-- Deep Sea Warfare: strong next frontier; EA pair startup PASS, localization remains a gate.
+- Deep Sea Warfare: strong next frontier; EA pair startup PASS, but current root exposes 1120 candidate visible literals (1086 English-like, 0 CJK), so Chinese-first promotion is blocked pending a current-source text layer.
 - Ammo Storage: focused logistics OPTIONAL; EA pair startup PASS, physical/editor behavior remains client-only.
 - **DDA: HOLD / isolated**.
   - Original runtime: VCE missing `System.Collections.Immutable 9.0.0.0`.
