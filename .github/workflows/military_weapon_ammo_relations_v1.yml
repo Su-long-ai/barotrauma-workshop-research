@@ -1,0 +1,69 @@
+name: Military Weapon Ammo Relations V1
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - scripts/military_weapon_ammo_relations.py
+      - .github/workflows/military_weapon_ammo_relations_v1.yml
+permissions: {contents: write}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - name: Download current EA FFE Tide
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/sc"
+          LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$ROOT" "$LIB"
+          curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz -o "$ROOT/sc.tar.gz"
+          tar -xzf "$ROOT/sc.tar.gz" -C "$ROOT"
+          cat > "$RUNNER_TEMP/dl.txt" <<EOF
+          @ShutdownOnFailedCommand 0
+          force_install_dir $LIB
+          login anonymous
+          workshop_download_item 602960 2764968387 validate
+          workshop_download_item 602960 2976013863 validate
+          workshop_download_item 602960 3516482057 validate
+          quit
+          EOF
+          for i in 1 2 3; do
+            set +e
+            "$ROOT/steamcmd.sh" +runscript "$RUNNER_TEMP/dl.txt"
+            set -e
+            ok=1
+            for id in 2764968387 2976013863 3516482057; do
+              [[ -d "$LIB/steamapps/workshop/content/602960/$id" ]] || ok=0
+            done
+            [[ "$ok" == 1 ]] && break
+            sleep $((i*3))
+          done
+          for id in 2764968387 2976013863 3516482057; do
+            test -d "$LIB/steamapps/workshop/content/602960/$id"
+          done
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+      - name: Extract relations
+        run: |
+          python scripts/military_weapon_ammo_relations.py \
+            --package EA="$LIB/steamapps/workshop/content/602960/2764968387" \
+            --package FFE="$LIB/steamapps/workshop/content/602960/2976013863" \
+            --package TIDE="$LIB/steamapps/workshop/content/602960/3516482057" \
+            --out projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/weapon_ammo_relations_v1/RESULT.json
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/weapon_ammo_relations_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract current military weapon-ammo relations V1"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
