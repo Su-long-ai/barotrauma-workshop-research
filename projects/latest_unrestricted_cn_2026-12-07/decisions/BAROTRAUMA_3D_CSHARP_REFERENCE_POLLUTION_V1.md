@@ -1,6 +1,6 @@
 # Barotrauma 3D C# reference-pollution decision — V1
 
-Status: **OPEN / LOAD-ORDER MITIGATION EXHAUSTED**
+Status: **ISOLATED ROUTE PROVEN / NEW-CAMPAIGN ACCEPTANCE PENDING**
 
 Date: 2026-12-07.
 
@@ -109,3 +109,30 @@ Next policy:
 Placing the Barotrauma 3D root/patch after LuaCs also fails. The client can eventually reach the accepted save and render first-person 3D, but `DebugConsoleLog_Client_12072026_1357.txt` still shows the same CS0433 reference pollution when LuaCs compiles the five InternalsAwareAssembly packages. Therefore package order is not a sufficient isolation mechanism.
 
 A reproducible Mono.Cecil repair is now the preferred high-value mitigation before dropping those five packages. Static prototype result: the local Barotrauma3D duplicate type can be removed while retargeting its sole assembly-level attribute to the public MonoMod.Utils 25.0.11 implementation.
+
+## A/B-3 result — isolated route removes the blocker
+
+Removing only the five empirically failing runtime-CSharp packages eliminates the reference-pollution failure while retaining the rest of the rich 3D route.
+
+Independent loaded-round log: `DebugConsoleLog_Client_12072026_1400.txt`.
+
+After `LuaCs running state entered`:
+- 0 Package Error;
+- 0 assembly-compilation failure;
+- 0 CS0433;
+- 0 other C# error;
+- 0 unhandled exception;
+- 0 fatal error.
+
+The authoritative BAROTRAUMA_3D V4 route is therefore changed from 17 Workshop items to **12 Workshop items + 2 Local support packages**.
+
+Removed conflict set:
+- Enhanced Loading;
+- item-details display mod;
+- Movable and Sellable Wrecks;
+- Rebound Guard;
+- T.S.M.
+
+This is an isolation decision, not a global rejection of those mods: they remain in NEUTRAL/other profiles and in the curated collection. The 3D route keeps high-value non-conflicting world, weapon, ruin, beacon, performance/visual and QOL content.
+
+Formal PASS still requires a fresh campaign created under this isolated profile so no T.S.M save residue contaminates the smoke.

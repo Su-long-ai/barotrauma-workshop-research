@@ -231,3 +231,37 @@ Latest log `DebugConsoleLog_Client_12072026_1357.txt` still reproduced the same 
 Conclusion: **A/B-2 FAIL**. Package ordering cannot isolate the duplicate type because the Barotrauma3D plugin assembly is already loaded before LuaCs compiles InternalsAwareAssembly packages.
 
 Next: preserve the full 17-item route by testing a reproducible Mono.Cecil repair that retargets Barotrauma3D's assembly-level IgnoresAccessChecksToAttribute to the public MonoMod.Utils implementation and removes the duplicate embedded type.
+
+## A/B-3 — minimal-loss isolated 3D route — PASS at runtime compiler boundary — 14:01 +08:00
+
+A/B-3 removed only the five packages empirically proven to fail once `Barotrauma3D.Workshop.dll` enters the LuaCs runtime compiler reference set:
+- 3623124595 — Enhanced Loading;
+- 3783463427 — 显示物品属性-可显示详细信息;
+- 2772926011 — Movable and Sellable Wrecks;
+- 3848036735 — Barotrauma Performance & Anti-Rubberband / Rebound Guard;
+- 2852411866 — T.S.M MISSIONS-问君此去几时还.
+
+Everything else was retained, including:
+- Barotraumatic + Chinese support;
+- Enhanced Armaments + Chinese support;
+- Shadow Culling;
+- BetterFabricatorUI;
+- Artifacts and Ruins Enhanced;
+- Beacons Extended;
+- ADV Beacon Stations;
+- LuaCs;
+- Barotrauma 3D + Simplified-Chinese patch.
+
+Resulting route: **12 Workshop + 2 Local**.
+
+The A/B loaded a playable campaign far enough for `LuaCs running state entered`. Independent log `DebugConsoleLog_Client_12072026_1400.txt` reports:
+- Package Error: **0**
+- Compilation failed for assembly: **0**
+- CS0433: **0**
+- error CS: **0**
+- Unhandled Exception: **0**
+- Fatal Error: **0**
+
+The 58 `tsm_* location type` warnings are expected old-save residue because the test reused a campaign originally created with T.S.M. They are not presentable as release evidence for this isolated route, so formal acceptance will use a **new campaign created under the isolated profile**.
+
+Authoritative BAROTRAUMA_3D V4 is now intentionally reduced to this 12-Workshop isolated route rather than pretending incompatible runtime-CSharp packages are supported.
