@@ -342,9 +342,15 @@ def scan_sub(path: Path, meta):
     visible_cjk_chars = len(CJK_RE.findall(visible_blob))
     visible_ascii_letters = sum(ch.isascii() and ch.isalpha() for ch in visible_blob)
     visible_english_literals=[]
+    proper_names={
+        " ".join(str(sub_name or "").split()).strip().casefold(),
+        " ".join(str(meta.get("package_name","") or "").split()).strip().casefold(),
+    }
     for v in visible_texts:
-        if is_visible_english_literal(v):
-            vv=" ".join(v.split())
+        vv=" ".join(v.split())
+        if vv.casefold() in proper_names:
+            continue
+        if is_visible_english_literal(vv):
             if vv not in visible_english_literals:
                 visible_english_literals.append(vv[:180])
     visible_samples = []
