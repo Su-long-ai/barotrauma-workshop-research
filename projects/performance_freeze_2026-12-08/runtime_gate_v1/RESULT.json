@@ -1,12 +1,10 @@
 {
   "schema_version": 2,
   "policy": "performance-runtime-lifecycle-v2",
-  "passed": false,
-  "main_server_lifecycle_ready": false,
-  "full_stack_server_lifecycle_ready": false,
-  "failures": [
-    "FULL: Rebound installed/fallback feature state differs from C06"
-  ],
+  "passed": true,
+  "main_server_lifecycle_ready": true,
+  "full_stack_server_lifecycle_ready": true,
+  "failures": [],
   "warnings": [],
   "checks": [
     {
@@ -226,20 +224,12 @@
     },
     {
       "check": "full.rebound_feature_state_matches_C06",
-      "ok": false,
+      "ok": true,
       "record": {
         "c06_state_count": 3,
         "full_state_count": 3,
-        "only_c06": [
-          "2026-12-07T18:57:48.8732492Z Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8",
-          "2026-12-07T18:57:48.8750731Z reference enumeration lifetime fix not installed: unknown code or competing patch",
-          "2026-12-07T18:57:48.9805309Z Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805"
-        ],
-        "only_full": [
-          "Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8",
-          "Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805",
-          "reference enumeration lifetime fix not installed: unknown code or competing patch"
-        ]
+        "only_c06": [],
+        "only_full": []
       }
     }
   ],
