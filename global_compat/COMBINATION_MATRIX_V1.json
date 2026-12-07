@@ -34,41 +34,65 @@
       ],
       "workshop_additions": [
         {
+          "id": "3113876886",
+          "name": "Typhoon class 台风级战略核潜艇",
+          "route": "fleet/final_v3",
+          "decision": "MAIN",
+          "localization_gate": "PASS_CN_EVIDENCE"
+        },
+        {
+          "id": "2888671244",
+          "name": "Humpback Großreinigung",
+          "route": "fleet/final_v3",
+          "decision": "MAIN",
+          "localization_gate": "SUB_TEXT_REVIEW",
+          "gameversion": "1.15.33.2"
+        },
+        {
+          "id": "3839366454",
+          "name": "Shellgrinder",
+          "route": "fleet/final_v3",
+          "decision": "MAIN",
+          "localization_gate": "REVIEW_VISIBLE_TEXT"
+        },
+        {
           "id": "3055500324",
           "name": "DA-Maelstrom (Remade)",
-          "route": "fleet",
-          "decision": "MAIN"
+          "route": "fleet/final_v3",
+          "decision": "MAIN",
+          "localization_gate": "SUB_TEXT_REVIEW"
         },
         {
-          "id": "3849615256",
-          "name": "【LY】Yamato 大和号",
-          "route": "fleet",
-          "decision": "MAIN"
-        },
-        {
-          "id": "3247598120",
-          "name": "新紫魅级战列舰",
-          "route": "fleet",
-          "decision": "MAIN"
-        },
-        {
-          "id": "3449626520",
-          "name": "NIDHOGGR 尼德霍格",
-          "route": "fleet",
-          "decision": "MAIN"
-        },
-        {
-          "id": "3466332623",
-          "name": "[KVR] PROTOCETUS 原鲸",
-          "route": "fleet",
-          "decision": "MAIN"
+          "id": "3463800949",
+          "name": "[KVR] BASILOSAURUS 龙王鲸",
+          "route": "fleet/final_v3",
+          "decision": "MAIN",
+          "localization_gate": "STATIC_CLOSED"
         }
       ],
       "runtime": true,
       "route_branch_globs": [
         "fleet/*"
       ],
-      "purpose": "default EA+TSM fleet: baseline plus current/current-line Chinese-evidence MAIN vessels"
+      "known_blockers": [
+        {
+          "kind": "FLEET_LOCALIZATION_REVIEW",
+          "workshop_id": "2888671244",
+          "detail": "Localization closure: SUB_TEXT_REVIEW; 53 visible English .sub strings, current 1.15.x-line metadata"
+        },
+        {
+          "kind": "FLEET_LOCALIZATION_REVIEW",
+          "workshop_id": "3839366454",
+          "detail": "Fleet final_v3: REVIEW_VISIBLE_TEXT"
+        },
+        {
+          "kind": "FLEET_LOCALIZATION_REVIEW",
+          "workshop_id": "3055500324",
+          "detail": "Localization closure: SUB_TEXT_REVIEW; 11 visible English .sub strings"
+        }
+      ],
+      "source_evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/final_v3/FLEET_DEFAULT_MAIN_V3.csv",
+      "purpose": "fleet final_v3 unique MAIN packages plus T.S.M baseline; runtime-tested as one stack but promotion remains blocked until Chinese-visible-text review closes"
     },
     "EXPERIMENTAL": {
       "variants": {
