@@ -38,3 +38,42 @@ Next:
 - Activation backup: `_QYZ_Backup/activation-20261207-131906`.
 
 Next: launch the full 3D profile and perform render/camera/input/localization/save-reload/runtime-error smoke.
+
+## Functional/render/localization checkpoint — 13:36 +08:00
+
+Confirmed in the live Windows client:
+- accepted campaign save loaded successfully under BAROTRAUMA_3D V4;
+- Barotrauma 3D plugin log reports renderer ready and first-person camera available;
+- physical-scan-code F8 switched the playable round from 2D to a true first-person 3D ship interior;
+- F7 switched the same live round to third-person 3D;
+- W/D movement and mouse look changed the live 3D scene, confirming this is not a static renderer-only path;
+- standard Chinese NPC/chat/task UI remained visible around the 3D view.
+
+Localization regression found and fixed:
+- original V4 profile placed Workshop 3850639038 (Barotrauma 3D Chinese patch) before root 3847199015;
+- live Mod Settings therefore showed English root strings such as MOVEMENT / Forward / Backward;
+- the Chinese patch itself contains the full Simplified-Chinese keys, including movement, camera, graphics, water and volumetric settings;
+- A/B test swapped the active order to root 3847199015 first, patch 3850639038 second;
+- after a complete client restart, Mod Settings rendered Chinese labels including 移动 / 向前移动 / 向后移动 / 向左横移 / 向右横移 / 攀爬或向上游 / 疾跑或离开梯子;
+- authoritative `profiles/QYZ_TEST_BAROTRAUMA_3D_V4.xml` has now been corrected to the empirically working root-then-patch order.
+
+Validation:
+- `validate_profiles_v4.py D:\steam` reports BAROTRAUMA_3D profile pass=true, 0 errors, 0 warnings;
+- all 6 dependency-order checks for this profile pass;
+- the validator's overall exit remains nonzero only because other optional profiles are not all downloaded to this Windows machine; its temporary global output was restored rather than committed.
+
+Evidence currently captured:
+- `evidence/BAROTRAUMA_3D_V4_MAIN_MENU.jpg`
+- `evidence/BAROTRAUMA_3D_V4_PLAYABLE_SCENE.jpg`
+- `evidence/BAROTRAUMA_3D_V4_3D_MODE.jpg`
+- `evidence/BAROTRAUMA_3D_V4_THIRD_PERSON.jpg`
+- `evidence/BAROTRAUMA_3D_V4_MOVEMENT_LOOK.jpg`
+- `evidence/BAROTRAUMA_3D_V4_SETTINGS_CN.jpg`
+
+Next:
+1. close the A/B client cleanly;
+2. re-activate the corrected authoritative V4 profile;
+3. full restart/reload;
+4. reconfirm true 3D toggle and Chinese Mod Settings;
+5. collect material-error evidence;
+6. promote to formal PASS/FAIL.
