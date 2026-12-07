@@ -61,6 +61,13 @@ jobs:
           pathlib.Path("/tmp/full_ids.txt").write_text("\n".join(x["id"] for x in entries if x["type"]=="Workshop")+"\n")
           PY
 
+      - name: Enforce default performance composition
+        shell: bash
+        run: |
+          python scripts/check_performance_profile_composition.py \
+            --profile compat-source/global_compat/generated/FULL.xml \
+            --out projects/performance_freeze_2026-12-08/full_rebound_lifecycle_v1/COMPOSITION.json
+
       - name: Install Linux server and FULL Workshop set
         shell: bash
         run: |
