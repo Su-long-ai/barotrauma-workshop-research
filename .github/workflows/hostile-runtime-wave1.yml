@@ -134,45 +134,59 @@ jobs:
           '@ | Set-Content -Encoding UTF8 materialize.py
           python materialize.py
 
-      - name: Dedicated startup and round-start smoke
+      - name: Dedicated startup and real round-start smoke
         shell: pwsh
         run: |
-          $out="$env:RUNNER_TEMP\hostile-$env:PROFILE-out.txt"
-          $err="$env:RUNNER_TEMP\hostile-$env:PROFILE-err.txt"
-          $p=Start-Process -FilePath "$env:SERVER\DedicatedServer.exe" -WorkingDirectory $env:SERVER -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
-          Start-Sleep -Seconds 75
-          if(-not $p.HasExited){
-            Add-Content -Path $out -Value ""
-            Stop-Process -Id $p.Id -Force
-          }
           @'
-          import datetime,json,os,pathlib,re
+          import datetime,json,os,pathlib,re,subprocess,time
           tmp=pathlib.Path(os.environ["RUNNER_TEMP"])
+          sv=pathlib.Path(os.environ["SERVER"])
           profile=os.environ["PROFILE"]
+          out=tmp/f"hostile-{profile}-out.txt"
+          err=tmp/f"hostile-{profile}-err.txt"
+          started=False
+          with out.open("w",encoding="utf-8",errors="ignore") as fo, err.open("w",encoding="utf-8",errors="ignore") as fe:
+              proc=subprocess.Popen([str(sv/"DedicatedServer.exe")],cwd=sv,stdin=subprocess.PIPE,stdout=fo,stderr=fe,text=True)
+              deadline=time.time()+110
+              while time.time()<deadline and proc.poll() is None:
+                  time.sleep(2)
+                  try: txt=out.read_text(errors="ignore")
+                  except Exception: txt=""
+                  if "Server started" in txt:
+                      started=True
+                      break
+              if started and proc.poll() is None:
+                  for cmd,delay in [("sub Dugong",3),("start",45),("campaigninfo",3)]:
+                      proc.stdin.write(cmd+"\n");proc.stdin.flush();time.sleep(delay)
+              if proc.poll() is None:
+                  proc.terminate()
+                  try: proc.wait(timeout=5)
+                  except subprocess.TimeoutExpired: proc.kill()
           text=""
-          for suffix in ("out","err"):
-              p=tmp/f"hostile-{profile}-{suffix}.txt"
+          for p in (out,err):
               if p.exists(): text+=p.read_text(errors="ignore")+"\n"
-          lines=text.splitlines()
-          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier",x,re.I)]
-          started=any("Server started" in x for x in lines)
+          all_lines=text.splitlines()
+          round_signals=[x for x in all_lines if re.search(r"(round started|starting (?:a )?round|loading.*level|game started)",x,re.I)]
+          hard=[x for x in all_lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier",x,re.I)]
           rec={
             "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "profile":profile,
             "roots":os.environ["ROOTS"].split(),
             "load_order":pathlib.Path("hostile_order.txt").read_text().splitlines(),
             "server_started":started,
+            "round_started":bool(round_signals),
+            "round_signals":round_signals[-30:],
             "hard_errors":hard,
-            "tail":lines[-600:]
+            "tail":all_lines[-700:]
           }
-          rec["pass"]=started and not hard
+          rec["pass"]=rec["server_started"] and rec["round_started"] and not hard
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/runtime_wave1")/profile
           d.mkdir(parents=True,exist_ok=True)
           (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
           if not rec["pass"]: raise SystemExit(2)
-          '@ | Set-Content -Encoding UTF8 analyze.py
-          python analyze.py
+          '@ | Set-Content -Encoding UTF8 runtime_smoke.py
+          python runtime_smoke.py
 
       - if: always()
         uses: actions/upload-artifact@v4
