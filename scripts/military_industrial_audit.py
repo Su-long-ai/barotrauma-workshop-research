@@ -63,6 +63,7 @@ def main():
     registered_missing=[]
     registered_case_mismatches=[]
     localization_rows=[]
+    localization_tags_by_language=defaultdict(set)
     xml_registered=0
     csharp_files=list(src.rglob("*.cs"))
     lua_files=list(src.rglob("*.lua"))
@@ -86,9 +87,11 @@ def main():
 
         if ref["tag"].lower()=="text":
             direct_tags=[strip_ns(x.tag) for x in list(xr)]
+            language=xr.attrib.get("language", xr.attrib.get("Language","")) or "(unspecified)"
+            localization_tags_by_language[language].update(direct_tags)
             localization_rows.append({
                 "path":ref["path"],
-                "language":xr.attrib.get("language", xr.attrib.get("Language","")),
+                "language":language,
                 "translatedname":xr.attrib.get("translatedname", xr.attrib.get("TranslatedName","")),
                 "entry_count":len(direct_tags),
                 "unique_entry_tags":len(set(direct_tags)),
@@ -180,6 +183,22 @@ def main():
     armor_like=[r for r in rows if any(x in (r["identifier"]+";"+r["tags"]+";"+r["subcategory"]).lower() for x in ("armor","armour","plate","helmet","vest","suit","shield"))]
     weapon_like=[r for r in rows if "Weapon" in r["category"].split(";") or r["projectile_count"]>0 or r["melee_count"]>0]
 
+    localization_coverage={}
+    item_ids=set(id_counts)
+    for language,loc_tags in localization_tags_by_language.items():
+        named={i for i in item_ids if ("entityname."+i) in loc_tags}
+        described={i for i in item_ids if ("entitydescription."+i) in loc_tags}
+        both=named & described
+        neither=item_ids-(named|described)
+        localization_coverage[language]={
+            "unique_entry_tags":len(loc_tags),
+            "item_name_count":len(named),
+            "item_description_count":len(described),
+            "item_both_count":len(both),
+            "item_neither_count":len(neither),
+            "item_neither_sample":sorted(neither,key=str.lower)[:100],
+        }
+
     summary={
         "source":a.source_label,
         "workshop_id":a.workshop_id,
@@ -212,6 +231,7 @@ def main():
         "top_tags":dict(tags.most_common(100)),
         "localization_files":localization_rows,
         "localization_languages":dict(Counter((x["language"] or "(unspecified)") for x in localization_rows)),
+        "localization_coverage":localization_coverage,
         "csharp_files":len(csharp_files),
         "lua_files":len(lua_files),
         "dll_files":len(dll_files),
@@ -247,6 +267,8 @@ def main():
     md.append(f"- Override blocks: {override_blocks}; direct override target rows: {len(override_rows)}")
     md.append(f"- C# source files: {len(csharp_files)}; Lua files: {len(lua_files)}; DLL files: {len(dll_files)}")
     md.append(f"- Localization files: {len(localization_rows)}; languages: {dict(Counter((x['language'] or '(unspecified)') for x in localization_rows))}")
+    for lang,cov in localization_coverage.items():
+        md.append(f"- {lang} direct current-item coverage: names {cov['item_name_count']}/{len(item_ids)}, descriptions {cov['item_description_count']}/{len(item_ids)}, both {cov['item_both_count']}/{len(item_ids)}")
     md.append("")
     md.append("## Category counts")
     for k,v in cats.most_common(): md.append(f"- {k}: {v}")
