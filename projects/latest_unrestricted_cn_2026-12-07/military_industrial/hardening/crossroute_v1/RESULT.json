@@ -1,9 +1,20 @@
 {
   "summary": {
     "hostile_package": "3790825866",
-    "hostile_exact_military_reference_counts": {
+    "hostile_unique_loadout_item_ids": 145,
+    "hostile_catalog_loadout_reference_counts": {
       "EA": 0,
       "DDA": 0,
+      "EK_ARMORY": 0,
+      "EK_GUNNERY": 0,
+      "TIDE": 0,
+      "SSPARKY": 0,
+      "ADVANCED_ARMOR": 0,
+      "FFE": 0
+    },
+    "hostile_override_loadout_reference_counts": {
+      "EA": 0,
+      "DDA": 1,
       "EK_ARMORY": 0,
       "EK_GUNNERY": 0,
       "TIDE": 0,
@@ -14,40 +25,472 @@
     "fleet_rows": 10,
     "fleet_with_native_military_refs": 0,
     "fleet_with_compatibility_surface_refs": 9,
+    "fleet_with_military_override_refs": 0,
     "fleet_with_generic_hardpoints": 1
   },
+  "hostile_loadout_top": [
+    [
+      "oxygentank",
+      121
+    ],
+    [
+      "idcard",
+      116
+    ],
+    [
+      "weldingfueltank",
+      111
+    ],
+    [
+      "weldingtool",
+      109
+    ],
+    [
+      "divingmask",
+      98
+    ],
+    [
+      "headset",
+      87
+    ],
+    [
+      "smgmagazine",
+      48
+    ],
+    [
+      "antibleeding1",
+      47
+    ],
+    [
+      "revolverround",
+      45
+    ],
+    [
+      "antibloodloss2",
+      35
+    ],
+    [
+      "antibloodloss1",
+      33
+    ],
+    [
+      "piratebodyarmor",
+      29
+    ],
+    [
+      "revolver",
+      27
+    ],
+    [
+      "antidama1",
+      25
+    ],
+    [
+      "autoinjectorheadset",
+      24
+    ],
+    [
+      "screwdriver",
+      24
+    ],
+    [
+      "piratehelmet",
+      21
+    ],
+    [
+      "antibleeding2",
+      21
+    ],
+    [
+      "smg",
+      20
+    ],
+    [
+      "wrench",
+      20
+    ],
+    [
+      "advancedgenesplicer",
+      19
+    ],
+    [
+      "piratebandana",
+      18
+    ],
+    [
+      "toolbelt",
+      18
+    ],
+    [
+      "repairpack",
+      18
+    ],
+    [
+      "geneticmaterialmoloch",
+      17
+    ],
+    [
+      "geneticmaterialhammerheadmatriarch",
+      16
+    ],
+    [
+      "bodyarmor",
+      16
+    ],
+    [
+      "boardingaxe",
+      15
+    ],
+    [
+      "shotgunshell",
+      15
+    ],
+    [
+      "pressurestabilizer",
+      14
+    ],
+    [
+      "geneticmaterialhammerhead",
+      13
+    ],
+    [
+      "divingknife",
+      12
+    ],
+    [
+      "spear",
+      12
+    ],
+    [
+      "combatstimulantsyringe",
+      12
+    ],
+    [
+      "securityseparatistsuniform1",
+      10
+    ],
+    [
+      "healthscanner",
+      10
+    ],
+    [
+      "captainspipe",
+      9
+    ],
+    [
+      "handcannonround",
+      9
+    ],
+    [
+      "securityseparatistsuniform2",
+      9
+    ],
+    [
+      "grenadelauncher",
+      9
+    ],
+    [
+      "40mmgrenade",
+      9
+    ],
+    [
+      "safetyharness",
+      9
+    ],
+    [
+      "antidama2",
+      9
+    ],
+    [
+      "batterycell",
+      8
+    ],
+    [
+      "crowbar",
+      8
+    ],
+    [
+      "heavywrench",
+      8
+    ],
+    [
+      "securityuniform1",
+      8
+    ],
+    [
+      "ballistichelmet3",
+      8
+    ],
+    [
+      "alienspear",
+      7
+    ],
+    [
+      "securityseparatistsuniform3",
+      7
+    ],
+    [
+      "shotgun",
+      7
+    ],
+    [
+      "captainseparatistsuniform1",
+      7
+    ],
+    [
+      "thermalgoggles",
+      7
+    ],
+    [
+      "geneticmaterialhunter",
+      7
+    ],
+    [
+      "combatdivingsuit",
+      7
+    ],
+    [
+      "securityuniform2",
+      7
+    ],
+    [
+      "harpoongun",
+      6
+    ],
+    [
+      "assaultriflemagazine",
+      6
+    ],
+    [
+      "revolverrounddepletedfuel",
+      6
+    ],
+    [
+      "baseballcap",
+      6
+    ],
+    [
+      "ultragenesplicer",
+      6
+    ],
+    [
+      "handcannon",
+      5
+    ],
+    [
+      "divingknifeunique",
+      5
+    ],
+    [
+      "shotgunslugexplosive",
+      5
+    ],
+    [
+      "underwaterscooter",
+      5
+    ],
+    [
+      "advancedsyringegun",
+      5
+    ],
+    [
+      "bluejumpsuit1",
+      5
+    ],
+    [
+      "antibleeding3",
+      5
+    ],
+    [
+      "slipsuit",
+      4
+    ],
+    [
+      "harpooncoilrifle",
+      4
+    ],
+    [
+      "explosivespear",
+      4
+    ],
+    [
+      "piratecaptainhat",
+      4
+    ],
+    [
+      "captainseparatistsuniform2",
+      4
+    ],
+    [
+      "mechanicseparatistsuniform1",
+      4
+    ],
+    [
+      "mechanicseparatistsuniform2",
+      4
+    ],
+    [
+      "syringegun",
+      4
+    ],
+    [
+      "ironhelmet",
+      4
+    ],
+    [
+      "coalitionmedal",
+      4
+    ],
+    [
+      "orangejumpsuit1",
+      4
+    ],
+    [
+      "electriciansgoggles",
+      4
+    ],
+    [
+      "deusizine",
+      4
+    ],
+    [
+      "shotgununique",
+      3
+    ],
+    [
+      "assaultrifle",
+      3
+    ],
+    [
+      "captainseparatistsuniform3",
+      3
+    ],
+    [
+      "fulguriumbatterycell",
+      3
+    ],
+    [
+      "flashlight",
+      3
+    ],
+    [
+      "fraggrenade",
+      3
+    ],
+    [
+      "engineerseparatistsuniform1",
+      3
+    ],
+    [
+      "engineerseparatistsuniform2",
+      3
+    ],
+    [
+      "makeshiftarmor",
+      3
+    ],
+    [
+      "captainscap3",
+      3
+    ],
+    [
+      "captainsuniform3",
+      3
+    ],
+    [
+      "ballistichelmet1",
+      3
+    ],
+    [
+      "orangejumpsuit2",
+      3
+    ],
+    [
+      "bluejumpsuit2",
+      3
+    ],
+    [
+      "doctorsuniform2",
+      3
+    ],
+    [
+      "medicalofficerclothes",
+      3
+    ],
+    [
+      "cultistrobes",
+      3
+    ],
+    [
+      "mutatedhuskextract",
+      3
+    ],
+    [
+      "huskeggs",
+      3
+    ]
+  ],
   "hostile": {
     "EA": {
-      "exact_reference_count": 0,
-      "exact_references": []
+      "all_exact_catalog_reference_count": 0,
+      "loadout_exact_catalog_reference_count": 0,
+      "loadout_exact_catalog_references": [],
+      "loadout_override_target_count": 0,
+      "loadout_override_targets": []
     },
     "DDA": {
-      "exact_reference_count": 0,
-      "exact_references": []
+      "all_exact_catalog_reference_count": 0,
+      "loadout_exact_catalog_reference_count": 0,
+      "loadout_exact_catalog_references": [],
+      "loadout_override_target_count": 1,
+      "loadout_override_targets": [
+        {
+          "id": "smg",
+          "loadout_refs": 20
+        }
+      ]
     },
     "EK_ARMORY": {
-      "exact_reference_count": 0,
-      "exact_references": []
+      "all_exact_catalog_reference_count": 0,
+      "loadout_exact_catalog_reference_count": 0,
+      "loadout_exact_catalog_references": [],
+      "loadout_override_target_count": 0,
+      "loadout_override_targets": []
     },
     "EK_GUNNERY": {
-      "exact_reference_count": 0,
-      "exact_references": []
+      "all_exact_catalog_reference_count": 0,
+      "loadout_exact_catalog_reference_count": 0,
+      "loadout_exact_catalog_references": [],
+      "loadout_override_target_count": 0,
+      "loadout_override_targets": []
     },
     "TIDE": {
-      "exact_reference_count": 0,
-      "exact_references": []
+      "all_exact_catalog_reference_count": 0,
+      "loadout_exact_catalog_reference_count": 0,
+      "loadout_exact_catalog_references": [],
+      "loadout_override_target_count": 0,
+      "loadout_override_targets": []
     },
     "SSPARKY": {
-      "exact_reference_count": 0,
-      "exact_references": []
+      "all_exact_catalog_reference_count": 0,
+      "loadout_exact_catalog_reference_count": 0,
+      "loadout_exact_catalog_references": [],
+      "loadout_override_target_count": 0,
+      "loadout_override_targets": []
     },
     "ADVANCED_ARMOR": {
-      "exact_reference_count": 0,
-      "exact_references": []
+      "all_exact_catalog_reference_count": 0,
+      "loadout_exact_catalog_reference_count": 0,
+      "loadout_exact_catalog_references": [],
+      "loadout_override_target_count": 0,
+      "loadout_override_targets": []
     },
     "FFE": {
-      "exact_reference_count": 0,
-      "exact_references": []
+      "all_exact_catalog_reference_count": 0,
+      "loadout_exact_catalog_reference_count": 0,
+      "loadout_exact_catalog_references": [],
+      "loadout_override_target_count": 0,
+      "loadout_override_targets": []
     }
   },
   "fleet": [
@@ -82,6 +525,7 @@
           }
         ]
       },
+      "military_override_target_refs": {},
       "generic_hardpoints": [],
       "retrofit_opportunity": false
     },
@@ -116,6 +560,7 @@
           }
         ]
       },
+      "military_override_target_refs": {},
       "generic_hardpoints": [],
       "retrofit_opportunity": false
     },
@@ -168,6 +613,7 @@
           }
         ]
       },
+      "military_override_target_refs": {},
       "generic_hardpoints": [],
       "retrofit_opportunity": false
     },
@@ -202,6 +648,7 @@
           }
         ]
       },
+      "military_override_target_refs": {},
       "generic_hardpoints": [],
       "retrofit_opportunity": false
     },
@@ -242,6 +689,7 @@
           }
         ]
       },
+      "military_override_target_refs": {},
       "generic_hardpoints": [
         "largeturrethardpoint",
         "turrethardpoint"
@@ -285,6 +733,7 @@
           }
         ]
       },
+      "military_override_target_refs": {},
       "generic_hardpoints": [],
       "retrofit_opportunity": false
     },
@@ -331,6 +780,7 @@
           }
         ]
       },
+      "military_override_target_refs": {},
       "generic_hardpoints": [],
       "retrofit_opportunity": false
     },
@@ -344,6 +794,7 @@
       "military_refs": "",
       "native_military_item_refs": {},
       "compatibility_surface_refs": {},
+      "military_override_target_refs": {},
       "generic_hardpoints": [],
       "retrofit_opportunity": false
     },
@@ -378,6 +829,7 @@
           }
         ]
       },
+      "military_override_target_refs": {},
       "generic_hardpoints": [],
       "retrofit_opportunity": false
     },
@@ -412,6 +864,7 @@
           }
         ]
       },
+      "military_override_target_refs": {},
       "generic_hardpoints": [],
       "retrofit_opportunity": false
     }
