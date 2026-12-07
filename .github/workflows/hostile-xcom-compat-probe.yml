@@ -35,7 +35,15 @@ jobs:
           New-Item -ItemType Directory -Force -Path $env:SERVER,$env:LIB,(Split-Path $env:STEAMCMD)|Out-Null
           Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile "$env:RUNNER_TEMP\steamcmd.zip"
           Expand-Archive "$env:RUNNER_TEMP\steamcmd.zip" -DestinationPath (Split-Path $env:STEAMCMD) -Force
-          & $env:STEAMCMD +force_install_dir $env:SERVER +login anonymous +app_update 1026340 validate +quit
+          $ok=$false
+          foreach($n in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & $env:STEAMCMD +force_install_dir $env:SERVER +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path "$env:SERVER\DedicatedServer.exe"){$ok=$true;break}
+            Start-Sleep -Seconds ($n*3)
+          }
+          if(-not $ok){throw "dedicated server install failed after retries"}
           @'
           import os,pathlib,re,subprocess,time,xml.etree.ElementTree as ET
           roots="3428506670 3797834409 3561979908 3606054332".split()
