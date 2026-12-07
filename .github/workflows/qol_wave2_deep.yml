@@ -1,0 +1,180 @@
+name: QOL wave 2 deep behavior audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'agent/qol-*'
+    paths:
+      - '.github/workflows/qol_wave2_deep.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  deep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install SteamCMD and ILSpy
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/qol-wave2-deep /tmp/tools
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+          dotnet tool install ilspycmd --tool-path /tmp/tools || true
+
+      - name: Download current candidate payloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          ids=(3647060108 3574799606 3447054878 2891181800 3603749650 3157899228 3461739344 3169182250 2767049553)
+          for id in "${ids[@]}"; do
+            ok=0
+            for n in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/qol-wave2-deep +login anonymous +workshop_download_item 602960 "$id" validate +quit >"/tmp/qol-wave2-deep/$id.steam.log" 2>&1 || true
+              root="/tmp/qol-wave2-deep/steamapps/workshop/content/602960/$id"
+              if test -f "$root/filelist.xml"; then ok=1; break; fi
+              sleep $((n*2))
+            done
+            test "$ok" = 1
+          done
+
+      - name: Decompile Windows DLL surfaces
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=/tmp/qol-wave2-deep/steamapps/workshop/content/602960
+          mkdir -p /tmp/qol-wave2-deep/decompiled
+          test -x /tmp/tools/ilspycmd || exit 0
+          for id in 3447054878 3157899228; do
+            n=0
+            while IFS= read -r -d '' dll; do
+              n=$((n+1))
+              base="$(basename "$dll" .dll)"
+              out="/tmp/qol-wave2-deep/decompiled/$id/${n}_$base"
+              mkdir -p "$out"
+              /tmp/tools/ilspycmd -p -o "$out" "$dll" || true
+            done < <(find "$root/$id" -type f -iname '*.dll' \( -path '*/Windows/*' -o -not -path '*/Linux/*' -a -not -path '*/Mac/*' \) -print0)
+          done
+
+      - name: Extract behavior, keys, text and XML surfaces
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re, xml.etree.ElementTree as ET
+
+          ids = {
+              "3647060108":"More Informative Descriptions",
+              "3574799606":"More Orders",
+              "3447054878":"toomanybaro",
+              "2891181800":"Sort Container UI",
+              "3603749650":"QuickInventoryKeys",
+              "3157899228":"Remove GUI Window Position Restrictions",
+              "3461739344":"Item Finder Mod",
+              "3169182250":"All Jobs See Reports",
+              "2767049553":"Wreck Locator",
+          }
+          root=Path("/tmp/qol-wave2-deep/steamapps/workshop/content/602960")
+          dec=Path("/tmp/qol-wave2-deep/decompiled")
+          out=Path("/tmp/qol-wave2-deep/WAVE2_DEEP_AUDIT.md")
+
+          hook_add=re.compile(r'''Hook\.Add\s*\(\s*["']([^"']+)["']''',re.I)
+          hook_patch3=re.compile(r'''Hook\.Patch\s*\(\s*["']([^"']+)["']\s*,\s*["']([^"']+)["']\s*,\s*["']([^"']+)["']''',re.I)
+          hook_patch2=re.compile(r'''Hook\.Patch\s*\(\s*["']([^"']+)["']\s*,\s*["']([^"']+)["']''',re.I)
+          harmony=re.compile(r'''(?:HarmonyPatch\s*\([^\)]{1,500}\)|AccessTools\.(?:Method|DeclaredMethod|Property|Field)\s*\([^\n]{1,500})''',re.I)
+          keypat=re.compile(r'''(?i)(?:KeyHit|KeyDown|KeyPressed|Keys\.[A-Za-z0-9_]+|InputType\.[A-Za-z0-9_]+|LeftAlt|RightAlt|LeftControl|RightControl|LeftShift|RightShift|Alt\s*\+\s*[A-Za-z0-9]|Ctrl\s*\+\s*[A-Za-z0-9])[^\n]{0,220}''')
+          cjk=re.compile(r'[\u3400-\u9fff]')
+          english=re.compile(r'[A-Za-z]{3,}')
+
+          lines=["# QOL wave 2 deep audit", ""]
+          for wid,name in ids.items():
+              base=root/wid
+              manifest=ET.parse(base/"filelist.xml").getroot()
+              files=[p for p in base.rglob("*") if p.is_file()]
+              texts=[]
+              for p in files:
+                  if p.suffix.lower() in {".lua",".cs",".xml",".json",".txt"} and p.stat().st_size < 3_000_000:
+                      texts.append((p.relative_to(base).as_posix(),p.read_text(encoding="utf-8",errors="replace")))
+              droot=dec/wid
+              if droot.exists():
+                  for p in droot.rglob("*.cs"):
+                      if p.stat().st_size < 3_000_000:
+                          texts.append(("DECOMPILED/"+p.relative_to(droot).as_posix(),p.read_text(encoding="utf-8",errors="replace")))
+
+              combined="\n".join(t for _,t in texts)
+              lines += [
+                  f"## {wid} — {name}", "",
+                  f"- manifest: modversion={manifest.attrib.get('modversion','')!r}, gameversion={manifest.attrib.get('gameversion','')!r}",
+                  f"- files: {len(files)}",
+                  "- file list: " + ", ".join(sorted(p.relative_to(base).as_posix() for p in files)),
+              ]
+
+              events=[]
+              patches=[]
+              for fn,t in texts:
+                  if fn.lower().endswith(".lua"):
+                      for m in hook_add.finditer(t): events.append((fn,m.group(1)))
+                      for m in hook_patch3.finditer(t): patches.append((fn,m.group(1),m.group(2),m.group(3)))
+                      for m in hook_patch2.finditer(t): patches.append((fn,m.group(1),m.group(2),""))
+              lines += ["", f"### Lua Hook.Add ({len(events)})"]
+              lines += [f"- {fn}: {event}" for fn,event in events] or ["- none"]
+              lines += ["", f"### Lua Hook.Patch ({len(patches)})"]
+              lines += [f"- {fn}: id={pid} target={typ}::{method}" for fn,pid,typ,method in patches] or ["- none"]
+
+              hh=[]
+              for m in harmony.finditer(combined):
+                  s=" ".join(m.group(0).split())
+                  if s not in hh: hh.append(s)
+                  if len(hh)>=50: break
+              lines += ["", f"### C#/Harmony/reflection surfaces ({len(hh)} shown)"]
+              lines += [f"- {x}" for x in hh] or ["- none"]
+
+              kh=[]
+              for m in keypat.finditer(combined):
+                  s=" ".join(m.group(0).split())
+                  if s not in kh: kh.append(s)
+                  if len(kh)>=50: break
+              lines += ["", f"### Input/hotkey surfaces ({len(kh)} shown)"]
+              lines += [f"- {x}" for x in kh] or ["- none"]
+
+              roots=[]
+              for p in base.rglob("*.xml"):
+                  try:r=ET.parse(p).getroot()
+                  except Exception:continue
+                  roots.append((p.relative_to(base).as_posix(),r.tag,dict(r.attrib)))
+              lines += ["", f"### XML roots ({len(roots)})"]
+              lines += [f"- {fn}: <{tag}> {attrs}" for fn,tag,attrs in roots] or ["- none"]
+
+              lits=[]
+              for fn,t in texts:
+                  if fn.endswith("filelist.xml") or fn.endswith("PluginInfo.xml") or fn.endswith("ModConfig.xml"):
+                      continue
+                  for m in re.finditer(r'''["']([^"'\n]{4,160})["']''',t):
+                      s=m.group(1).strip()
+                      if (english.search(s) or cjk.search(s)) and not any(x in s for x in ("System.","Barotrauma.","Harmony","%ModDir%","http://","https://","xmlns","Identifier(")):
+                          item=(fn,s)
+                          if item not in lits:lits.append(item)
+                          if len(lits)>=100:break
+                  if len(lits)>=100:break
+              lines += ["", f"### Visible-literal candidates ({len(lits)} shown)"]
+              lines += [f"- {fn}: {s}" for fn,s in lits] or ["- none"]
+              lines += [""]
+
+          out.write_text("\n".join(lines)+"\n",encoding="utf-8")
+          print(out.read_text(encoding="utf-8"))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qol-wave2-deep
+          path: |
+            /tmp/qol-wave2-deep/WAVE2_DEEP_AUDIT.md
+            /tmp/qol-wave2-deep/decompiled
+          if-no-files-found: error
