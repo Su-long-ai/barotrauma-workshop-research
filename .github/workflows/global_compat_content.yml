@@ -1,0 +1,72 @@
+name: Global cross-route Workshop content audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - compat/global-adversarial-2026-12-08
+    paths:
+      - scripts/workshop_crossroute_audit.py
+      - .github/workflows/global_compat_content.yml
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build focused cross-route target union
+        run: |
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET
+          ids=[]
+          for fn in ("global_compat/generated/FULL.xml","global_compat/generated/COMBAT.xml"):
+              r=ET.parse(fn).getroot()
+              ids += [e.attrib["id"] for e in r if e.tag.split("}")[-1]=="Workshop"]
+          # First adversarial intake: DDA + required VCE; world MAIN candidate + high-value wreck candidate.
+          ids += ["3159849099","3606054332","3745737955","2184257427"]
+          ids=list(dict.fromkeys(ids))
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(ids)+"\n")
+          print("targets",len(ids),ids)
+          PY
+      - name: Install SteamCMD and download target union
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          {
+            echo '@ShutdownOnFailedCommand 0'
+            echo 'force_install_dir /tmp/lib'
+            echo 'login anonymous'
+            while read id; do echo "workshop_download_item 602960 $id validate"; done </tmp/targets.txt
+            echo quit
+          } >/tmp/download.txt
+          /tmp/sc/steamcmd.sh +runscript /tmp/download.txt 2>&1 | tee /tmp/steamcmd.log
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Scan XML definitions, dependencies, Lua hooks and Harmony targets
+        run: python scripts/workshop_crossroute_audit.py /tmp/lib --targets /tmp/targets.txt --out global_compat/content_results
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: global-crossroute-content
+          path: |
+            global_compat/content_results
+            /tmp/steamcmd.log
+          if-no-files-found: warn
+      - name: Persist audit result
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add global_compat/content_results
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit cross-route Workshop content collisions"
+            git pull --rebase origin compat/global-adversarial-2026-12-08
+            git push origin HEAD:compat/global-adversarial-2026-12-08
+          fi
