@@ -1,0 +1,238 @@
+name: Hostile Ecology Interactive Behavior Wave 1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-behavior-wave1.yml
+      - scripts/patch_hostile_ai_stack_11534.py
+
+permissions:
+  contents: read
+
+jobs:
+  behavior:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pexpect
+
+      - name: Install current server and shared Workshop closure
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for n in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((n*3))
+          done
+          test "$ok" = 1
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+
+          cat > /tmp/roots.txt <<'EOF'
+          2518816103
+          3822006749
+          2510534927
+          3659141035
+          2750789266
+          3790825866
+          3810623890
+          EOF
+          cp /tmp/roots.txt /tmp/targets.txt
+          cp /tmp/roots.txt /tmp/pending.txt
+          for round in 1 2 3 4 5; do
+            test -s /tmp/pending.txt || break
+            { echo '@ShutdownOnFailedCommand 0'; echo 'force_install_dir /tmp/lib'; echo 'login anonymous'; while read id; do echo "workshop_download_item 602960 $id validate"; done </tmp/pending.txt; echo quit; } >/tmp/dl.txt
+            /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt || true
+            python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          targets=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
+          seen=set(targets); new=[]
+          for wid in list(targets):
+              fl=root/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency" or str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in seen: seen.add(dep);targets.append(dep);new.append(dep)
+          missing=[x for x in targets if not (root/x/"filelist.xml").exists()]
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(targets)+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(dict.fromkeys(new+missing))+("\n" if new or missing else ""))
+          PY
+          done
+          test ! -s /tmp/pending.txt
+
+      - name: Prepare patched Enhanced Pirates stack copy
+        run: |
+          git fetch origin compat/global-adversarial-2026-12-08:refs/remotes/origin/compat/global-adversarial-2026-12-08
+          git show origin/compat/global-adversarial-2026-12-08:scripts/patch_enhanced_pirates_11534.py > /tmp/patch_ep.py
+          python /tmp/patch_ep.py /tmp/lib/steamapps/workshop/content/602960/3790825866 /tmp/enhanced-pirates-patched --report projects/hostile_ecology_2026-12-08/BEHAVIOR_EP_PATCH_AUDIT.json
+          python scripts/patch_hostile_ai_stack_11534.py /tmp/enhanced-pirates-patched --report projects/hostile_ecology_2026-12-08/BEHAVIOR_AI_OWNERSHIP_AUDIT.json
+
+      - name: Discover exact mission and creature identifiers
+        run: |
+          python - <<'PY'
+          import json,pathlib,xml.etree.ElementTree as ET,re
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          def local(tag): return tag.split("}")[-1].lower()
+          def scan(wid):
+              missions=[];chars=[]
+              for p in (root/wid).rglob("*.xml"):
+                  try:r=ET.parse(p).getroot()
+                  except Exception:continue
+                  for e in r.iter():
+                      t=local(e.tag)
+                      ident=e.attrib.get("identifier") or e.attrib.get("Identifier")
+                      if "mission" in t and ident:
+                          missions.append({"tag":t,"id":ident,"path":str(p.relative_to(root/wid))})
+                      if t=="character":
+                          species=e.attrib.get("speciesname") or e.attrib.get("SpeciesName") or ident or e.attrib.get("name")
+                          if species:
+                              chars.append({"species":species,"path":str(p.relative_to(root/wid))})
+              return missions,chars
+          avpm,avpc=scan("2510534927"); hdm,_=scan("2750789266"); epm,_=scan("3790825866")
+          def choose_mission(xs,prefs):
+              for pref in prefs:
+                  for x in xs:
+                      if x["id"].lower()==pref.lower(): return x
+              for pref in prefs:
+                  for x in xs:
+                      if pref.lower() in x["id"].lower(): return x
+              return xs[0] if xs else None
+          def choose_char(xs):
+              for needle in ["queen","carrier","xeno"]:
+                  for x in xs:
+                      if needle in (x["species"]+" "+x["path"]).lower(): return x
+              return xs[0] if xs else None
+          out={
+            "avp_mission":choose_mission(avpm,["killxenoqueen","killxenocarrier","killEmpress1"]),
+            "avp_spawn":choose_char(avpc),
+            "hdh_mission":choose_mission(hdm,["killcrawlerswarm10DH","huntinggroundsnoreward10DH"]),
+            "ep_mission":choose_mission(epm,["pirate","blockade","boss"])
+          }
+          pathlib.Path("/tmp/behavior_targets.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Run three real PTY rounds
+        run: |
+          python - <<'PY'
+          import datetime,json,os,pathlib,pexpect,re,shutil,signal,time,xml.etree.ElementTree as ET
+          repo=pathlib.Path(".");lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960");sv=pathlib.Path("/tmp/sv")
+          targets=json.loads(pathlib.Path("/tmp/behavior_targets.json").read_text(encoding="utf-8"))
+          profiles=[
+            ("AVP_ALIENS_BEHAVIOR",["2518816103","3822006749","2510534927","3659141035"],targets.get("avp_mission"),targets.get("avp_spawn")),
+            ("HIGH_DIFFICULTY_BEHAVIOR",["2518816103","3822006749","2750789266"],targets.get("hdh_mission"),None),
+            ("AI_STACK_OWNERSHIP_BEHAVIOR",["2518816103","3822006749","3790825866","3810623890"],targets.get("ep_mission"),None),
+          ]
+          allids=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
+          deps={}
+          for wid in allids:
+              ds=[]
+              try:r=ET.parse(lib/wid/"filelist.xml").getroot()
+              except Exception:deps[wid]=[];continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()=="dependency" and str(e.attrib.get("isoptional","False")).lower()!="true":
+                      ds += re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""))
+              deps[wid]=[d for d in ds if d in allids]
+          base=repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1"
+          outroot=repo/"projects/hostile_ecology_2026-12-08/behavior_wave1";outroot.mkdir(parents=True,exist_ok=True)
+          def order_for(roots):
+              order=[];done=set();vis=set()
+              def go(w):
+                  if w in done or w in vis:return
+                  vis.add(w)
+                  for d in deps.get(w,[]):go(d)
+                  vis.remove(w);done.add(w);order.append(w)
+              for w in roots:go(w)
+              return order
+          def materialize(roots):
+              order=order_for(roots)
+              lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+              for w in order:
+                  src=pathlib.Path("/tmp/enhanced-pirates-patched") if w=="3790825866" else lib/w
+                  shutil.copytree(src,lm/w,dirs_exist_ok=True)
+              t=ET.parse(base/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+              regs=r.find("contentpackages").find("regularpackages");regs.clear()
+              for w in order:ET.SubElement(regs,"package",{"path":f"LocalMods/{w}/filelist.xml"})
+              ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+              shutil.copy(base/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+              return order
+          def run(name,roots,mission,spawn):
+              order=materialize(roots);log=pathlib.Path("/tmp")/(name+".log")
+              started=False;round_started=False;probe_error=None;commands=[]
+              with log.open("w",encoding="utf-8") as lf:
+                  c=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+                  def pump(sec,wait_server=False,wait_round=False):
+                      nonlocal started,round_started
+                      end=time.monotonic()+sec
+                      while time.monotonic()<end:
+                          try:i=c.expect([r"\x1b\[6n",r"Server started",r"Round started",r"Starting (?:a )?round",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,end-time.monotonic())))
+                          except Exception:continue
+                          if i==0:c.send("\x1b[1;1R")
+                          elif i==1:started=True
+                          elif i in (2,3):round_started=True
+                          elif i==4:return False
+                          if wait_server and started:return True
+                          if wait_round and round_started:return True
+                      return True
+                  try:
+                      if not pump(100,wait_server=True) or not started:raise RuntimeError("server did not start")
+                      for cmd,wait in [("enablecheats",1),("gamemode mission",1)]:
+                          commands.append(cmd);c.sendline(cmd);pump(wait)
+                      if mission and mission.get("id"):
+                          cmd="mission "+mission["id"];commands.append(cmd);c.sendline(cmd);pump(2)
+                      commands.append("sub Dugong");c.sendline("sub Dugong");pump(2)
+                      commands.append("start");c.sendline("start");pump(55,wait_round=True)
+                      if round_started and spawn and spawn.get("species"):
+                          cmd="spawn "+spawn["species"]+" near";commands.append(cmd);c.sendline(cmd);pump(12)
+                      if round_started:
+                          commands.append("eventmanager");c.sendline("eventmanager");pump(2)
+                  except Exception as e:probe_error=repr(e)
+                  finally:
+                      try:c.sendcontrol("c");pump(2);c.close(force=True)
+                      except Exception:
+                          try:c.kill(signal.SIGKILL)
+                          except Exception:pass
+              lines=log.read_text(errors="ignore").splitlines()
+              known=[x for x in lines if ("LocalMods/3822006749/Lua/SBAI/Shared/constants.lua" in x and "Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma" in x and "MoonSharp.Interpreter.NetRuntimeException" in x)]
+              hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier|invalid class name|hook 注册失败",x,re.I) and x not in known]
+              command_errors=[x for x in lines if re.search(r"(unknown command|could not find|not found|invalid mission|invalid character|no .*found)",x,re.I)]
+              rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profile":name,"roots":roots,"load_order":order,
+                   "mission":mission,"spawn":spawn,"commands":commands,"server_started":started,"round_started":round_started,
+                   "probe_error":probe_error,"known_environment_errors":known,"hard_errors":hard,"command_errors":command_errors[-60:],"tail":lines[-800:]}
+              rec["pass"]=started and round_started and probe_error is None and not hard
+              d=outroot/name;d.mkdir(parents=True,exist_ok=True)
+              (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+              print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+              return rec["pass"]
+          ok=True
+          for p in profiles:
+              ok=run(*p) and ok
+          if not ok:raise SystemExit(2)
+          PY
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostile-behavior-wave1
+          path: |
+            projects/hostile_ecology_2026-12-08/behavior_wave1
+            projects/hostile_ecology_2026-12-08/BEHAVIOR_EP_PATCH_AUDIT.json
+            projects/hostile_ecology_2026-12-08/BEHAVIOR_AI_OWNERSHIP_AUDIT.json
+            /tmp/*_BEHAVIOR.log
+          if-no-files-found: warn
