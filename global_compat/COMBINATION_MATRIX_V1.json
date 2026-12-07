@@ -227,12 +227,12 @@
           ],
           "known_blockers": [
             {
-              "kind": "AI_PATCH_ORDER_GATE",
-              "detail": "Enhanced Pirates shares hostile-human AI domain with Kubek; exact behavior remains gated"
+              "kind": "CURRENT_API_COMPILE_BLOCKER",
+              "detail": "Current 1.0.1.38 reconstruction declares gameversion 1.13.4.0 and fails on Barotrauma 1.15.34.1: SubmarineInfo.IsEnemySubmarine and Turret.ActiveUser no longer exist; Lua also resolves Barotrauma.PirateMission as invalid."
             },
             {
               "kind": "WORKSHOP_REQUIREMENT_CYCLE",
-              "detail": "Steam pages mutually declare Enhanced Pirates / Better Submarine Upgrades requirements despite package manifests omitting the edge"
+              "detail": "Steam metadata mutually links Enhanced Pirates and Better Submarine Upgrades despite package manifests not proving a hard dependency."
             }
           ]
         },
@@ -425,12 +425,6 @@
       "reason": "current VCE 2.1.0 binary incompatibility on 1.15.34.1 plus broad Job/world overrides and EA overlap"
     },
     {
-      "id": "3790825866",
-      "name": "Enhanced Pirates and Faction Bounty",
-      "state": "GATED",
-      "reason": "shared AI targets with Kubek; current Better Submarine Upgrades requirement/cycle and performance risk"
-    },
-    {
       "id": "3810623890",
       "name": "Adaptive Europa",
       "state": "GATED",
@@ -447,6 +441,12 @@
       "name": "最优功耗温控比例反应堆(配电箱)",
       "state": "GLOBAL_ROLE_REVIEW",
       "reason": "fleet final_v4 classifier marks it MAIN/GENERAL because it is stored as a Player .sub, but evidence is 1 hull / reactor-control module semantics rather than a fleet vessel; excluded from FLEET until semantic role review"
+    },
+    {
+      "id": "3790825866",
+      "name": "Enhanced Pirates and Faction Bounty - Reconstructed",
+      "state": "HOLD_RUNTIME_BLOCKED",
+      "reason": "candidate PTY/server probe reaches server but Enhanced Pirates C# compilation fails on removed 1.15.34.1 APIs (SubmarineInfo.IsEnemySubmarine, Turret.ActiveUser) and Lua references invalid Barotrauma.PirateMission; do not promote until compatibility patch/upstream update."
     }
   ],
   "expected_route_branches": {
