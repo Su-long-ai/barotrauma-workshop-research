@@ -270,6 +270,12 @@ def main():
             if k not in allmeta:
                 allmeta[k]={"tag":"Workshop","attrs":{"id":wid,"name":add.get("name",wid)}}
                 order.append(k)
+        for support in cfg.get("auto_local_support",[]):
+            root_key="W:"+str(support["root_id"])
+            local_key="L:"+support["name"]
+            if root_key in order and local_key not in order:
+                allmeta[local_key]={"tag":"Local","attrs":{"name":support["name"]}}
+                order.append(local_key)
         order,dependency_order_edges,dependency_order_adjustments=stable_apply_dependency_order(order,allmeta)
         root=ET.Element("mods",{"name":"QYZ Global Compat "+name})
         for k in order:
