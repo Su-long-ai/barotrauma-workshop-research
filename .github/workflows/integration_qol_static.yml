@@ -1,0 +1,98 @@
+name: Integration QOL static audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/cloud-continuation-2026-12-08
+    paths:
+      - '.github/workflows/integration_qol_static.yml'
+      - 'scripts/analyze_baro_mod_package.py'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/cloud-continuation-2026-12-08
+      - name: Install SteamCMD
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/qol
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+      - name: Download and analyze QOL packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          ids=(3231293294 3638836658 3847124130 3715230190 2811300302)
+          mkdir -p /tmp/qol/reports
+          for id in "${ids[@]}"; do
+            ok=0
+            for n in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/qol +login anonymous +workshop_download_item 602960 "$id" validate +quit >/tmp/qol/"$id".log 2>&1 || true
+              root="/tmp/qol/steamapps/workshop/content/602960/$id"
+              if test -f "$root/filelist.xml"; then ok=1; break; fi
+              sleep $((n*2))
+            done
+            test "$ok" = 1
+            python scripts/analyze_baro_mod_package.py --root "$root" --workshop-id "$id" --out "/tmp/qol/reports/$id.json"
+          done
+      - name: Build QOL summary
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json,pathlib,csv,xml.etree.ElementTree as ET
+          roots=pathlib.Path("/tmp/qol/steamapps/workshop/content/602960")
+          reports=pathlib.Path("/tmp/qol/reports")
+          names={
+            "3231293294":"BetterHealthUI Rework",
+            "3638836658":"BetterHealthUI CN",
+            "3847124130":"ConditionBars Fixed",
+            "3715230190":"Crew Health Display",
+            "2811300302":"BetterFabricatorUI",
+          }
+          rows=[]
+          for wid,name in names.items():
+              d=json.loads((reports/f"{wid}.json").read_text(encoding="utf-8"))
+              manifests=d.get("manifests") or []
+              attrs=(manifests[0].get("attributes",{}) if manifests else {})
+              langs=set()
+              for p in (roots/wid).rglob("*.xml"):
+                  try:r=ET.parse(p).getroot()
+                  except Exception:continue
+                  for e in r.iter():
+                      for k,v in e.attrib.items():
+                          if k.lower() in {"language","lang"} and v: langs.add(v)
+              rows.append({
+                "workshop_id":wid,"name":name,
+                "modversion":attrs.get("modversion",""),
+                "gameversion":attrs.get("gameversion",""),
+                "files":d["file_count"],
+                "definitions":d["definition_candidate_count"],
+                "overrides":d["override_identifier_count"],
+                "lua_hooks":d["lua_hook_count"],
+                "lua_patch_targets":d["lua_patch_target_count"],
+                "csharp_targets":d["csharp_method_target_count"],
+                "dlls":d["dll_count"],
+                "languages":";".join(sorted(langs)),
+                "xml_parse_errors":len(d.get("xml_parse_errors",[])),
+              })
+          out=pathlib.Path("/tmp/qol/QOL_STATIC_SUMMARY.csv")
+          with out.open("w",encoding="utf-8-sig",newline="") as f:
+              w=csv.DictWriter(f,fieldnames=rows[0].keys());w.writeheader();w.writerows(rows)
+          print(json.dumps(rows,ensure_ascii=False,indent=2))
+          if any(r["xml_parse_errors"] for r in rows): raise SystemExit(2)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-qol-static
+          path: |
+            /tmp/qol/QOL_STATIC_SUMMARY.csv
+            /tmp/qol/reports
+          if-no-files-found: error
