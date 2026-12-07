@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-07T17:14:37.017421+00:00",
+  "generated_utc": "2026-12-07T17:17:56.056268+00:00",
   "targets": [
     "3073925793",
     "3736991687",
@@ -425,13 +425,6 @@
       },
       "definitions": [
         {
-          "identifier": "homeandharbor",
-          "raw_identifier": "homeandharbor",
-          "tag": "dependency",
-          "override": false,
-          "file": "filelist.xml"
-        },
-        {
           "identifier": "descendantnavigationterminal",
           "raw_identifier": "descendantnavigationterminal",
           "tag": "item",
@@ -491,15 +484,7 @@
         ],
         "filelist_exists": true
       },
-      "definitions": [
-        {
-          "identifier": "luacs",
-          "raw_identifier": "luacs",
-          "tag": "dependency",
-          "override": false,
-          "file": "filelist.xml"
-        }
-      ],
+      "definitions": [],
       "lua_hooks": [],
       "harmony_targets": [],
       "hotkey_tokens": [],
@@ -8079,13 +8064,6 @@
         "filelist_exists": true
       },
       "definitions": [
-        {
-          "identifier": "luacs",
-          "raw_identifier": "luacs",
-          "tag": "dependency",
-          "override": false,
-          "file": "filelist.xml"
-        },
         {
           "identifier": "tsm_conversations",
           "raw_identifier": "tsm_conversations",
@@ -19080,20 +19058,6 @@
         "filelist_exists": true
       },
       "definitions": [
-        {
-          "identifier": "vce",
-          "raw_identifier": "vce",
-          "tag": "dependency",
-          "override": false,
-          "file": "filelist.xml"
-        },
-        {
-          "identifier": "gunsmithframework",
-          "raw_identifier": "GunsmithFramework",
-          "tag": "dependency",
-          "override": false,
-          "file": "filelist.xml"
-        },
         {
           "identifier": "deep_xm25_test",
           "raw_identifier": "deep_xm25_test",
@@ -35066,34 +35030,6 @@
       ]
     },
     {
-      "severity": "ERROR",
-      "kind": "DUPLICATE_NON_OVERRIDE_DEFINITION",
-      "key": "luacs",
-      "tag": "dependency",
-      "mods": [
-        "2852411866",
-        "3848036735"
-      ],
-      "evidence": [
-        {
-          "mod": "3848036735",
-          "identifier": "luacs",
-          "raw_identifier": "luacs",
-          "tag": "dependency",
-          "override": false,
-          "file": "filelist.xml"
-        },
-        {
-          "mod": "2852411866",
-          "identifier": "luacs",
-          "raw_identifier": "luacs",
-          "tag": "dependency",
-          "override": false,
-          "file": "filelist.xml"
-        }
-      ]
-    },
-    {
       "severity": "WARN",
       "kind": "MULTI_OVERRIDE_CHAIN",
       "key": "weapondroptier1_1",
@@ -36000,6 +35936,47 @@
     },
     {
       "severity": "WARN",
+      "kind": "SNAPSHOT_MODVERSION_DRIFT",
+      "key": "3822006749",
+      "mods": [
+        "3822006749"
+      ],
+      "old": "3.5.0",
+      "new": "3.5.4"
+    },
+    {
+      "severity": "ERROR",
+      "kind": "TRANSLATION_BINDING_UNREVALIDATED_DRIFT",
+      "key": "3822006749",
+      "mods": [
+        "3822006749"
+      ],
+      "root_version": "3.5.4",
+      "local_support": "QYZ Kubek CN Full 3.5.2",
+      "bound_version": "3.5.2"
+    },
+    {
+      "severity": "INFO",
+      "kind": "SNAPSHOT_GAMEVERSION_DRIFT",
+      "key": "3755729681",
+      "mods": [
+        "3755729681"
+      ],
+      "old": "1.15.33.2",
+      "new": "1.15.34.1"
+    },
+    {
+      "severity": "WARN",
+      "kind": "SNAPSHOT_MODVERSION_DRIFT",
+      "key": "3848036735",
+      "mods": [
+        "3848036735"
+      ],
+      "old": "0.4.16",
+      "new": "0.4.17"
+    },
+    {
+      "severity": "WARN",
       "kind": "MISSING_REGISTERED_CN_FILE",
       "key": "%ModDir%/text/Chinese.xml",
       "mods": [
@@ -36008,8 +35985,9 @@
     }
   ],
   "summary": {
-    "WARN": 34,
-    "ERROR": 1
+    "WARN": 36,
+    "ERROR": 1,
+    "INFO": 1
   },
   "pass": false
 }
