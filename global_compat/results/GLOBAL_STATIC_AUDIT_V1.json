@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-07T18:50:55.582210+00:00",
+  "generated_utc": "2026-12-07T18:52:23.865967+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -2288,9 +2288,9 @@
             "projects/latest_unrestricted_cn_2026-12-07/decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V4.xml"
           ],
           "generated_profile": "global_compat/generated/EXPERIMENTAL__NEW_WRECKS.xml",
-          "entry_count": 21,
+          "entry_count": 22,
           "workshop_count": 16,
-          "local_count": 4,
+          "local_count": 5,
           "workshop_ids": [
             "3073925793",
             "3736991687",
@@ -2313,7 +2313,8 @@
             "QYZ Barotraumatic CN Delta 1.0.282",
             "QYZ EA CN Delta 1.45",
             "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
-            "QYZ T.S.M CN Delta 1.0"
+            "QYZ T.S.M CN Delta 1.0",
+            "QYZ New Wrecks CN Runtime 1.0"
           ],
           "dependency_order_edges": [
             {
@@ -2363,6 +2364,18 @@
               "dependency": "W:2852411866",
               "order": "Below",
               "resolved_by": "id:2852411866"
+            },
+            {
+              "owner": "L:QYZ New Wrecks CN Runtime 1.0",
+              "dependency": "W:2184257427",
+              "order": "Below",
+              "resolved_by": "id:2184257427"
+            },
+            {
+              "owner": "L:QYZ New Wrecks CN Runtime 1.0",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
             }
           ],
           "dependency_order_adjustments": [
@@ -2457,8 +2470,8 @@
           "pass": true,
           "known_blockers": [
             {
-              "kind": "VISIBLE_SUB_TEXT",
-              "detail": "Runtime/round-start passes, but current-key-resolved .sub audit still finds 22 unresolved raw ItemLabel.Text fallbacks across wrecks (e.g. Ballast Level, Battery, Reactor, Discharge Coil, EXTERIOR LIGHTS, HANDLE WITH CARE, EXPLOSIVES). Keep gated until translated or explicitly accepted."
+              "kind": "RUNTIME_WRECK_LABEL_ACCEPTANCE",
+              "detail": "Route-generated support now statically closes 10/10 descriptions and 26/26 exact ItemLabel mappings with submarine-name scoping. Global stack must still verify Lua support loads without errors and a real spawned New Wreck exposes the intended replacements before promotion."
             }
           ]
         },
@@ -4232,7 +4245,7 @@
           "state": "EXPERIMENTAL",
           "static_pass": true,
           "runtime_status": "STALE",
-          "profile_sha256": "96380410f05158ef3e9eea04ec4ad9cb9378b3a1d67ae52b0441c340a8d27d44",
+          "profile_sha256": "7a59944c90e75fe7f0ba9e99711b7d1e474487943c7a4d19fc8cfe1955158480",
           "sources": [
             "NEUTRAL"
           ],
@@ -4244,8 +4257,8 @@
           ],
           "known_blockers": [
             {
-              "kind": "VISIBLE_SUB_TEXT",
-              "detail": "Runtime/round-start passes, but current-key-resolved .sub audit still finds 22 unresolved raw ItemLabel.Text fallbacks across wrecks (e.g. Ballast Level, Battery, Reactor, Discharge Coil, EXTERIOR LIGHTS, HANDLE WITH CARE, EXPLOSIVES). Keep gated until translated or explicitly accepted."
+              "kind": "RUNTIME_WRECK_LABEL_ACCEPTANCE",
+              "detail": "Route-generated support now statically closes 10/10 descriptions and 26/26 exact ItemLabel mappings with submarine-name scoping. Global stack must still verify Lua support loads without errors and a real spawned New Wreck exposes the intended replacements before promotion."
             }
           ],
           "generated_profile": "global_compat/generated/EXPERIMENTAL__NEW_WRECKS.xml"
@@ -4305,7 +4318,7 @@
         "QOL_CONDITIONBARS": {
           "state": "EXPERIMENTAL",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "STALE",
           "profile_sha256": "2dd0789db845c03666374c89b82f1dabba491378f1427c2cede41eedc471bf4b",
           "sources": [
             "NEUTRAL"
@@ -4327,7 +4340,7 @@
         "QOL_CREW_HEALTH": {
           "state": "EXPERIMENTAL",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "STALE",
           "profile_sha256": "d04432f49bec241ffd4490565ca308663ad00d7f6ef05b4ff2c312c440c3523b",
           "sources": [
             "NEUTRAL"
@@ -4349,7 +4362,7 @@
         "QOL_COMBINED": {
           "state": "EXPERIMENTAL",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "STALE",
           "profile_sha256": "cc3d34daad9d944635cf60783ee1c81df3d2148f208e005d5a3b1e8d2460c83e",
           "sources": [
             "BETTER_HEALTH_UI"
@@ -4375,7 +4388,7 @@
         "MIL_MAIN_GLOBAL": {
           "state": "EXPERIMENTAL",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "STALE",
           "profile_sha256": "d11129eadaeb968743169fcb2af9499c1c5e8ab74f83075ddbe1a2682f235b8b",
           "sources": [
             "BETTER_HEALTH_UI",
@@ -4415,7 +4428,7 @@
         "TIDEBREAKER_GLOBAL": {
           "state": "EXPERIMENTAL",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "STALE",
           "profile_sha256": "fe0a0d7a2afe969a7f07b1393529c418d66aefc95b6ae93cac83151682aed2da",
           "sources": [
             "BETTER_HEALTH_UI",
@@ -4915,9 +4928,9 @@
       "branch": "agent/qol-ui-campaign-2026-12-08",
       "ref": "origin/agent/qol-ui-campaign-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 16,
+      "ahead_of_base": 18,
       "behind_base": 0,
-      "changed_files": 23,
+      "changed_files": 27,
       "status_mentions": {
         "MAIN": 5,
         "OPTIONAL": 11,
@@ -5017,14 +5030,14 @@
           "path": "projects/latest_unrestricted_cn_2026-12-07/qol/QOL_DECISIONS_V1.csv",
           "statuses": [
             "HOLD_CSHARP_POLLUTION",
-            "HOLD_DEFAULT_PENDING_SOURCE_CAPTURE",
+            "HOLD_DEFAULT_CN_BROAD_PATCH_SURFACE",
             "HOLD_INCOMPATIBLE",
             "HOLD_STALE_CRASH_HISTORY",
             "HOLD_XML_OVERRIDE_CONFLICT",
             "MAIN",
             "OPTIONAL_TEST_CLIENT_GATE",
             "OPTIONAL_TEST_CN_BLOCKED",
-            "OPTIONAL_TEST_COMMAND_LAYER_CN_PENDING",
+            "OPTIONAL_TEST_COMMAND_LAYER",
             "OPTIONAL_TEST_CONTENT",
             "OPTIONAL_TEST_HOTKEY_COLLISION",
             "OPTIONAL_TEST_NEAR_MAIN",
@@ -5056,9 +5069,9 @@
       "branch": "agent/world-exploration-ecosystem-20261208",
       "ref": "origin/agent/world-exploration-ecosystem-20261208",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 161,
+      "ahead_of_base": 166,
       "behind_base": 0,
-      "changed_files": 193,
+      "changed_files": 196,
       "status_mentions": {
         "EXPERIMENTAL": 59,
         "MAIN": 70,
@@ -5741,7 +5754,7 @@
       "branch": "fleet/super-submarines-2026-12-08",
       "ref": "origin/fleet/super-submarines-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 82,
+      "ahead_of_base": 84,
       "behind_base": 0,
       "changed_files": 96,
       "status_mentions": {
@@ -9721,9 +9734,9 @@
       "branch": "hostile-ecology-2026-12-08",
       "ref": "origin/hostile-ecology-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 86,
+      "ahead_of_base": 88,
       "behind_base": 0,
-      "changed_files": 57,
+      "changed_files": 59,
       "status_mentions": {
         "HOLD": 11,
         "MAIN": 7,
@@ -9882,7 +9895,7 @@
       "branch": "integration/cloud-continuation-2026-12-08",
       "ref": "origin/integration/cloud-continuation-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 58,
+      "ahead_of_base": 59,
       "behind_base": 0,
       "changed_files": 200,
       "status_mentions": {},
@@ -26409,9 +26422,9 @@
       "branch": "performance/freeze-diagnostics-2026-12-08",
       "ref": "origin/performance/freeze-diagnostics-2026-12-08",
       "relation_to_base": "DIVERGED",
-      "ahead_of_base": 193,
+      "ahead_of_base": 194,
       "behind_base": 370,
-      "changed_files": 138,
+      "changed_files": 140,
       "status_mentions": {
         "MAIN": 11,
         "HOLD": 13,
@@ -26969,7 +26982,7 @@
     {
       "kind": "ROUTE_BRANCH_DIVERGED",
       "branch": "performance/freeze-diagnostics-2026-12-08",
-      "ahead": 193,
+      "ahead": 194,
       "behind": 370,
       "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"
     }
@@ -27146,18 +27159,18 @@
       "invalid_evidence": []
     },
     "candidate_runtime": {
-      "generated_utc": "2026-12-07T18:41:12.099851+00:00",
-      "tested_commit": "bfc59724bbb46c3362366cbd5a41a8ef5499607f",
+      "generated_utc": "2026-12-07T18:49:53.801235+00:00",
+      "tested_commit": "36da1dcd1de1076d9ef24aa0cf41e985fd1fe82b",
       "results": [
         {
           "variant": "HOSTILE_PIRATES",
           "profile": "EXPERIMENTAL__HOSTILE_PIRATES",
-          "tested_commit": "bfc59724bbb46c3362366cbd5a41a8ef5499607f",
+          "tested_commit": "36da1dcd1de1076d9ef24aa0cf41e985fd1fe82b",
           "profile_sha256": "e8e42fc68ce99fe1f41d989b66c765d784b3327e5bcd0e66455446cc92e83672",
-          "generated_utc": "2026-12-07T18:38:32.959323+00:00",
+          "generated_utc": "2026-12-07T18:40:55.861942+00:00",
           "server_started": true,
           "round_started": true,
-          "terminal_cursor_queries_answered": 38,
+          "terminal_cursor_queries_answered": 25,
           "probe_error": null,
           "compile_or_package_errors": [
             "[SV] FluentResults::IError: Package Error: Enhanced Pirates and Faction Bounty - Reconstructed 增强海盗与派系清剿_重构版: Compilation failed for assembly Enhanced_Pirates_and_Faction_Bounty_Reconstructed_!",
@@ -27175,9 +27188,9 @@
         {
           "variant": "ADAPTIVE_EUROPA",
           "profile": "EXPERIMENTAL__ADAPTIVE_EUROPA",
-          "tested_commit": "bfc59724bbb46c3362366cbd5a41a8ef5499607f",
+          "tested_commit": "36da1dcd1de1076d9ef24aa0cf41e985fd1fe82b",
           "profile_sha256": "80ab763737f901227c06655f9de3f23105ca01ca96df248f4fb8454727ffd5a4",
-          "generated_utc": "2026-12-07T18:39:52.766047+00:00",
+          "generated_utc": "2026-12-07T18:42:13.685479+00:00",
           "server_started": true,
           "round_started": true,
           "terminal_cursor_queries_answered": 34,
@@ -27192,12 +27205,97 @@
         {
           "variant": "NEW_WRECKS",
           "profile": "EXPERIMENTAL__NEW_WRECKS",
-          "tested_commit": "bfc59724bbb46c3362366cbd5a41a8ef5499607f",
+          "tested_commit": "36da1dcd1de1076d9ef24aa0cf41e985fd1fe82b",
           "profile_sha256": "e46e459712cd9ea47d3f56e213578d1869932d8815d885a133ad9e014966653d",
-          "generated_utc": "2026-12-07T18:41:10.099491+00:00",
+          "generated_utc": "2026-12-07T18:43:28.510089+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 33,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "QOL_CONDITIONBARS",
+          "profile": "EXPERIMENTAL__QOL_CONDITIONBARS",
+          "tested_commit": "36da1dcd1de1076d9ef24aa0cf41e985fd1fe82b",
+          "profile_sha256": "5f360fd05528fa3decc9bf9c8f4e89decfaea6e7d4ed22f91caf83f004b477c2",
+          "generated_utc": "2026-12-07T18:44:42.881583+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 28,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "QOL_CREW_HEALTH",
+          "profile": "EXPERIMENTAL__QOL_CREW_HEALTH",
+          "tested_commit": "36da1dcd1de1076d9ef24aa0cf41e985fd1fe82b",
+          "profile_sha256": "7bf5020aae4ab09d12bd1d63b646a1317337bd0af024239b961f5830c68244ee",
+          "generated_utc": "2026-12-07T18:45:57.602216+00:00",
           "server_started": true,
           "round_started": true,
           "terminal_cursor_queries_answered": 27,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "QOL_COMBINED",
+          "profile": "EXPERIMENTAL__QOL_COMBINED",
+          "tested_commit": "36da1dcd1de1076d9ef24aa0cf41e985fd1fe82b",
+          "profile_sha256": "db06d347fa2652c0507e27a4340ecfe3f143735e0f1b5ef4ffb4dfa63146a1a6",
+          "generated_utc": "2026-12-07T18:47:12.575578+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 28,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "MIL_MAIN_GLOBAL",
+          "profile": "EXPERIMENTAL__MIL_MAIN_GLOBAL",
+          "tested_commit": "36da1dcd1de1076d9ef24aa0cf41e985fd1fe82b",
+          "profile_sha256": "f97a19820990b743751ce0383c60d9fb1ad2fd2927cad436cc4757e699f6b3c5",
+          "generated_utc": "2026-12-07T18:48:33.508419+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 29,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "TIDEBREAKER_GLOBAL",
+          "profile": "EXPERIMENTAL__TIDEBREAKER_GLOBAL",
+          "tested_commit": "36da1dcd1de1076d9ef24aa0cf41e985fd1fe82b",
+          "profile_sha256": "5a3e6c57c256487d33e2ae7dd2fdf321741cdc820e4bc6506e254a8d56d61449",
+          "generated_utc": "2026-12-07T18:49:51.800904+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 30,
           "probe_error": null,
           "compile_or_package_errors": [],
           "start_rejections": [],
