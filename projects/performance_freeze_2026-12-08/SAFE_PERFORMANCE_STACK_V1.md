@@ -112,8 +112,31 @@ Windows Dedicated Server 1.15.34.1 isolated compile/load probe results:
 
 Rebound Guard's three non-installed fast paths occur in the isolated Rebound profile with the same fingerprints as in the MAIN-trio profile. Therefore they are not evidence that Enhanced Loading or Shadow Culling caused a new conflict. Rebound Guard is fail-closing those paths against the current LuaCs build by itself.
 
-This gate clears only server startup / source compilation / plugin activation. It does not yet clear:
-- StartRound/EndRound repeated lifecycle;
-- real multiplayer correction behavior;
-- client rendering;
-- performance efficacy of Rebound Guard paths that remained active.
+This gate now has a second server-side lifecycle layer.
+
+Real-PTY repeated lifecycle evidence on Barotrauma 1.15.34.1:
+- T00 vanilla: two StartRound -> EndRound cycles PASS;
+- T01 LuaCs framework: PASS;
+- T02 Enhanced Loading: PASS;
+- T03 Rebound Guard: PASS;
+- T04 Enhanced Loading + Rebound Guard: PASS;
+- after every EndRound, the command loop remained responsive and showseed returned "No level loaded.";
+- zero material errors across the five profiles.
+
+Rebound Guard feature-state evidence is also stronger than package activation:
+- C01 isolated Rebound and C06 MAIN trio produced the same normalized 23-line Rebound diagnostic state, with zero differences;
+- 18 targeted fast paths installed in both profiles;
+- exactly three Lua/LuaCs-sensitive paths failed closed in both profiles with the same reasons/fingerprints.
+
+Therefore the server-side promotion state is now:
+- Enhanced Loading: compile/load + repeated two-round lifecycle CLEAR;
+- Rebound Guard: compile/load + repeated two-round lifecycle CLEAR;
+- Enhanced Loading + Rebound Guard: repeated two-round lifecycle CLEAR;
+- MAIN trio: server compile/load CLEAR and Rebound startup feature set unchanged by adding Enhanced Loading + Shadow Culling.
+
+Still open:
+- Shadow Culling client rendering/frame-time/disposal;
+- Enhanced Loading real client load/generation efficacy and client worker cleanup;
+- Rebound Guard real multiplayer correction/input/entity-event behavior;
+- actual FULL-stack Rebound runtime feature equivalence with T.S.M present;
+- FULL-stack repeated EndRound with T.S.M and other lifecycle owners.
