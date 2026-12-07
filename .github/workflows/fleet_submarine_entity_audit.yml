@@ -2,16 +2,6 @@ name: Fleet submarine entity audit
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - fleet/super-submarines-2026-12-08
-    paths:
-      - scripts/fleet_build_targets.py
-      - scripts/fleet_build_successor.py
-      - scripts/fleet_build_third_batch.py
-      - scripts/fleet_scan_subs.py
-      - scripts/fleet_finalize.py
-      - .github/workflows/fleet_submarine_entity_audit.yml
 
 permissions:
   contents: write
