@@ -265,3 +265,12 @@ TACTICAL_SONAR, NTCS_ISOLATED, EK_REMASTERED, VWO_ISOLATED, BAROVERHAUL_ISOLATED
 - Kubek direct-UI and 3D assembly patches remain local/reproducible patch workflows, not repackaged as independent Workshop mods.
 
 See `WORKSHOP_PUBLISH_STATUS_V1.md` and `workshop_publish_staging/PUBLISH_RESULTS_PRIVATE.json`.
+
+## Steam Workshop V1.1 owner-created collection ? 17:10 +08:00
+
+- User-created collection 3852311895 (QYZ Barotrauma ?????? V1.1) is now the canonical collection; visibility Private.
+- Added/read back all 17 children via Steamworks Query.Collections.WithFileId(...).WithChildren(true).
+- User-uploaded preview retained; collection description update succeeded.
+- Owner selected the Items that work together type during web creation; final visual confirmation of the Subscribe All button remains pending.
+- Old API-created collection 3852298337 remains Private and untouched as superseded.
+- Evidence: workshop_publish_staging/PUBLISH_RESULTS_PRIVATE_V11.json; status: WORKSHOP_PUBLISH_STATUS_V1.md.
