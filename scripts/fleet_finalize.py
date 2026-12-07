@@ -2,7 +2,7 @@
 """Create role-aware static fleet manifests from calibrated entity evidence."""
 from __future__ import annotations
 import argparse,csv,json,re
-from collections import defaultdict
+from collections import defaultdict, Counter
 from pathlib import Path
 
 CARRIER=re.compile(r"(carrier|mothership|航母|母舰)",re.I)
@@ -147,6 +147,16 @@ def main():
             and n(r,"CrewMax") == 0
             and n(r,"FabricatorCount")+n(r,"DeconstructorCount")+n(r,"MedicalFacilityCount") == 0
         )
+        vessel_evidence = sum((
+            n(r,"HullCount") >= 6,
+            n(r,"EngineCount") >= 1,
+            n(r,"CrewMax") >= 3,
+            n(r,"ItemCount") >= 200,
+            n(r,"StructureCount") >= 50,
+            n(r,"AreaProxy") >= 1_000_000,
+        ))
+        r["FleetVesselEvidenceScore"]=int(vessel_evidence)
+        incomplete_fleet_vessel = vessel_evidence < 4
         if ov.get("ForceBucket"):
             r["FinalBucket"]=ov["ForceBucket"]
             r["FinalBucketReason"]="external_runtime_or_compatibility_override"
@@ -156,6 +166,9 @@ def main():
         elif micro_or_assembly:
             r["FinalBucket"]="HOLD_NON_FLEET_MICRO_OR_ASSEMBLY"
             r["FinalBucketReason"]="tiny_or_assembly_like_sub_payload"
+        elif incomplete_fleet_vessel:
+            r["FinalBucket"]="HOLD_NON_FLEET_INCOMPLETE_VESSEL_EVIDENCE"
+            r["FinalBucketReason"]="insufficient_complete_vessel_evidence_for_super_fleet"
         elif r.get("VersionCompat")=="OLDER_LINE":
             r["FinalBucket"]="HOLD_VERSION"
             r["FinalBucketReason"]="saved_gameversion_outside_current_1.15_line"
@@ -184,17 +197,21 @@ def main():
         ):
             groups[r["FleetRoleV2"]].append(r)
     main=[]
-    for rr,arr in groups.items():
+    chosen_global=set()
+    for rr in ("BATTLESHIP","CARRIER","ATTACK","SUPPORT"):
+        arr=groups.get(rr,[])
         arr.sort(key=lambda x:n(x,"MainSelectionScore"),reverse=True)
-        take=2 if rr in {"BATTLESHIP","CARRIER","ATTACK","SUPPORT"} else 1
+        take=2
         chosen_workshops=set()
         for r in arr:
             wid=r.get("WorkshopId","")
-            if wid in chosen_workshops:
+            if wid in chosen_workshops or wid in chosen_global:
                 continue
             r["FinalBucket"]="MAIN"
-            r["FinalBucketReason"]="top_distinct_workshop_for_role_by_performance_adjusted_selection_score"
-            main.append(r);chosen_workshops.add(wid)
+            r["FinalBucketReason"]="top_globally_distinct_workshop_for_role_by_performance_adjusted_selection_score"
+            main.append(r)
+            chosen_workshops.add(wid)
+            chosen_global.add(wid)
             if len(chosen_workshops)>=take:
                 break
     for r in rs:
@@ -258,7 +275,7 @@ def main():
     for r in ek[:15]:
         md.append(f"| {r['FinalBucket']} | {r['FleetRoleV2']} | {r['WorkshopId']} | {r['SubName'].replace('|','/')} | {r['RoleScoreV2']} | {r['GameVersion']} | {r.get('DependencyIds','')} |")
     md+=["","## Gates","",
-         "- MAIN is restricted to BATTLESHIP / CARRIER / ATTACK / SUPPORT. A .sub with no hull, no engine and no recommended crew is treated as a non-vessel host/module even when it links turrets or child entities; tiny assembly-like payloads are also held out.",
+         "- MAIN is restricted to BATTLESHIP / CARRIER / ATTACK / SUPPORT and globally deduplicated by Workshop root across role slots. A .sub must also pass a complete-vessel evidence gate (hulls, engine, crew, item/structure scale, physical area); saved assemblies/modules are held out even if Barotrauma can technically serialize them as Player submarines.",
          "- MAIN/OPTIONAL requires exact 1.15.34.1 or current 1.15.x-line static metadata and no detected EK/EA military-route conflict.",
          "- Only explicit player-visible English evidence can trigger HOLD_LOCALIZATION_REVIEW. Legacy rows without visible-text evidence remain OPTIONAL/REVIEW rather than being rejected, but cannot take a MAIN slot until reviewed; internal identifiers do not count as player-visible English.",
          "- HOLD_VERSION is a compatibility hold, not proof that a ship fails on 1.15.34.1.",
