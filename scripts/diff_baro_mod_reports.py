@@ -11,6 +11,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("reports", nargs="+", type=Path)
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--mode", choices=["all", "definitions"], default="all")
     args = ap.parse_args()
 
     rows = []
@@ -18,7 +19,8 @@ def main() -> int:
     for path in args.reports:
         data = json.loads(path.read_text(encoding="utf-8"))
         wid = str(data["workshop_id"])
-        for item in data.get("identifiers", []):
+        source = data.get("definitions", []) if args.mode == "definitions" else data.get("identifiers", [])
+        for item in source:
             key = (str(item.get("tag", "")).lower(), str(item.get("identifier", "")).lower())
             if key[1]:
                 by_key[key].append({
@@ -27,6 +29,7 @@ def main() -> int:
                     "identifier": item.get("identifier", ""),
                     "path": item.get("path", ""),
                     "override": item.get("override", ""),
+                    "depth": item.get("depth", ""),
                 })
 
     for (tag, ident), refs in sorted(by_key.items()):
@@ -39,7 +42,7 @@ def main() -> int:
             "workshop_ids": ";".join(mods),
             "occurrences": len(refs),
             "any_override": any(str(r["override"]).lower() in {"true", "1"} for r in refs),
-            "paths": " | ".join(f'{r["workshop_id"]}:{r["path"]}' for r in refs[:20]),
+            "paths": " | ".join(f'{r["workshop_id"]}:{r["path"]}@d{r["depth"]}' for r in refs[:30]),
         })
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -48,7 +51,7 @@ def main() -> int:
         w.writeheader()
         w.writerows(rows)
 
-    print(f"cross_mod_identifier_collisions={len(rows)}")
+    print(f"cross_mod_{args.mode}_collisions={len(rows)}")
     return 0
 
 
