@@ -1,0 +1,82 @@
+name: World shortlist cross-stack audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_shortlist_cross_audit.yml'
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install SteamCMD
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/steamlib /tmp/worldlogs
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+      - name: Download shortlist and current world baselines
+        shell: bash
+        run: |
+          ids=(
+            2852411866
+            3218219821
+            3745737955
+            2518816103
+            2184257427
+            2772926011
+            3696204435
+            2544952900
+            2389600483
+            2764968387
+            2776997644
+            2552778989
+            2497415213
+            3050033928
+            3138798239
+            2605405713
+            3166241648
+            2767049553
+            3426396486
+            2845322558
+          )
+          for id in "${ids[@]}"; do
+            set +e
+            /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous +workshop_download_item 602960 "$id" validate +quit >> /tmp/worldlogs/downloads.txt 2>&1
+            echo "EXIT $id $?" >> /tmp/worldlogs/downloads.txt
+            set -e
+          done
+      - name: Cross-audit top-level definitions
+        env:
+          WORLD_IDS: "2852411866,3218219821,3745737955,2518816103,2184257427,2772926011,3696204435,2544952900,2389600483,2764968387,2776997644,2552778989,2497415213,3050033928,3138798239,2605405713,3166241648,2767049553,3426396486,2845322558"
+          WORLD_OUT: "projects/world_exploration_2026-12-08/cloud_cross_shortlist"
+        run: python scripts/analyze_world_ecology_batch.py /tmp/steamlib | tee /tmp/worldlogs/audit_console.txt
+      - name: Preserve and commit
+        if: always()
+        run: |
+          mkdir -p projects/world_exploration_2026-12-08/cloud_cross_shortlist
+          cp /tmp/worldlogs/audit_console.txt projects/world_exploration_2026-12-08/cloud_cross_shortlist/AUDIT_CONSOLE.txt || true
+          tail -1600 /tmp/worldlogs/downloads.txt > projects/world_exploration_2026-12-08/cloud_cross_shortlist/STEAMCMD_TAIL.txt || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_cross_shortlist
+          if ! git diff --cached --quiet; then
+            git commit -m "Cross-audit world shortlist against current baseline stack"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208 || exit 1
+              if git push origin HEAD:agent/world-exploration-ecosystem-20261208; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
