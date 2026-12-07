@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "base_branch": "latest-unrestricted-cn-2026-12-07",
+  "base_dir": "projects/latest_unrestricted_cn_2026-12-07",
+  "profile_index": "profiles/ACTIVE_PROFILE_INDEX_V4.json",
+  "combinations": {
+    "CORE": {
+      "sources": [
+        "NEUTRAL"
+      ],
+      "runtime": true,
+      "purpose": "accepted neutral baseline"
+    },
+    "FULL": {
+      "sources": [
+        "BETTER_HEALTH_UI",
+        "KUBEK",
+        "TACTICAL_SONAR"
+      ],
+      "runtime": true,
+      "purpose": "maximal currently composable non-overhaul stack"
+    },
+    "COMBAT": {
+      "sources": [
+        "KUBEK",
+        "TACTICAL_SONAR"
+      ],
+      "runtime": true,
+      "purpose": "combat/AI baseline until route branches publish overlays"
+    },
+    "FLEET": {
+      "sources": [
+        "NEUTRAL"
+      ],
+      "runtime": true,
+      "route_branch_globs": [
+        "fleet/*"
+      ],
+      "purpose": "neutral baseline plus fleet-route overlays when published"
+    },
+    "EXPERIMENTAL": {
+      "variants": {
+        "REAL_SONAR": [
+          "REAL_SONAR"
+        ],
+        "NTCS": [
+          "NTCS_ISOLATED"
+        ],
+        "EK_REMASTERED": [
+          "EK_REMASTERED"
+        ],
+        "VWO": [
+          "VWO_ISOLATED"
+        ],
+        "BAROVERHAUL": [
+          "BAROVERHAUL_ISOLATED"
+        ],
+        "COL": [
+          "COL_ISOLATED"
+        ],
+        "BAROTRAUMA_3D": [
+          "BAROTRAUMA_3D"
+        ]
+      },
+      "runtime": "variant",
+      "purpose": "mutually exclusive or high-overlap routes remain isolated"
+    }
+  },
+  "forbidden_pairs": [
+    [
+      "3846673823",
+      "2936760984",
+      "original and community Real Sonar cannot coexist"
+    ],
+    [
+      "3846673823",
+      "3755729681",
+      "Real Sonar Community and Tactical Sonar are alternate routes"
+    ],
+    [
+      "3454053631",
+      "2764968387",
+      "EK Definitive conflicts with Enhanced Armaments"
+    ],
+    [
+      "3454053631",
+      "2995424153",
+      "EK Definitive conflicts with EK Remastered modules"
+    ],
+    [
+      "3454053631",
+      "3000949045",
+      "EK Definitive conflicts with EK Remastered modules"
+    ],
+    [
+      "3454053631",
+      "3008781099",
+      "EK Definitive conflicts with EK Remastered modules"
+    ],
+    [
+      "2954637344",
+      "2764968387",
+      "Vanilla Weapons Overhaul conflicts with Enhanced Armaments"
+    ],
+    [
+      "3744761298",
+      "3190189044",
+      "Neurotrauma CS supersedes old Neurotrauma"
+    ]
+  ],
+  "forbidden_singletons": [
+    [
+      "3702794488",
+      "Improved Quick Interactions currently pollutes later LuaCs C# compilation"
+    ]
+  ],
+  "warning_pairs": [
+    [
+      "3028141718",
+      "2764968387",
+      "Combat Overhaul Legacy with Enhanced Armaments requires intentional combo validation"
+    ]
+  ],
+  "route_branch_ignore": [
+    "main",
+    "latest-unrestricted-cn-2026-12-07",
+    "compat/global-adversarial-2026-12-08"
+  ],
+  "intent": "global cross-route compatibility and adversarial validation"
+}
