@@ -22,6 +22,23 @@ def main():
     out=Path(a.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
 
+    def resolve_registered(rel):
+        p=src/rel
+        if p.exists():
+            return p, None
+        cur=src
+        fixed=[]
+        for part in Path(rel).parts:
+            if not cur.is_dir():
+                return p, None
+            matches=[x for x in cur.iterdir() if x.name.lower()==part.lower()]
+            if len(matches)!=1:
+                return p, None
+            cur=matches[0]
+            fixed.append(cur.name)
+        fixed_rel=str(Path(*fixed)).replace("\\\\","/")
+        return cur, {"registered":rel,"actual":fixed_rel} if fixed_rel != rel.replace("\\\\","/") else None
+
     manifest=src/"filelist.xml"
     tree=ET.parse(manifest)
     root=tree.getroot()
@@ -42,12 +59,15 @@ def main():
     override_rows=[]
     parse_errors=[]
     registered_missing=[]
+    registered_case_mismatches=[]
     xml_registered=0
     csharp_files=list(src.rglob("*.cs"))
     lua_files=list(src.rglob("*.lua"))
 
     for ref in refs:
-        p=src/ref["path"]
+        p, case_mismatch=resolve_registered(ref["path"])
+        if case_mismatch:
+            registered_case_mismatches.append({"tag":ref["tag"], **case_mismatch})
         if not p.exists():
             registered_missing.append(ref)
             continue
@@ -138,7 +158,7 @@ def main():
 
     ammo_like=[r for r in rows if any(x in (r["identifier"]+";"+r["tags"]+";"+r["subcategory"]).lower() for x in ("ammo","mag","shell","round","bullet","grenade","rocket"))]
     armor_like=[r for r in rows if any(x in (r["identifier"]+";"+r["tags"]+";"+r["subcategory"]).lower() for x in ("armor","armour","plate","helmet","vest","suit","shield"))]
-    weapon_like=[r for r in rows if "Weapon" in r["category"].split(";") or r["projectile_count"]!="0" or r["melee_count"]!="0"]
+    weapon_like=[r for r in rows if "Weapon" in r["category"].split(";") or r["projectile_count"]>0 or r["melee_count"]>0]
 
     summary={
         "source_repo":"Sherdrom/Deep-Diving-Armory",
@@ -147,6 +167,7 @@ def main():
         "registered_files":len(refs),
         "registered_xml_files":xml_registered,
         "registered_missing":registered_missing,
+        "registered_case_mismatches":registered_case_mismatches,
         "xml_parse_errors":parse_errors,
         "dependencies":deps,
         "top_level_item_prefabs":len(rows),
@@ -185,7 +206,7 @@ def main():
     md.append(f"- Workshop: {a.workshop_id}")
     md.append(f"- Package modversion: {pkg.get('modversion','?')}")
     md.append(f"- Package gameversion: {pkg.get('gameversion','?')}")
-    md.append(f"- Registered files: {len(refs)}; XML: {xml_registered}; missing: {len(registered_missing)}; parse errors: {len(parse_errors)}")
+    md.append(f"- Registered files: {len(refs)}; XML: {xml_registered}; missing: {len(registered_missing)}; case mismatches: {len(registered_case_mismatches)}; parse errors: {len(parse_errors)}")
     md.append(f"- Top-level item prefabs: {len(rows)}; unique identifiers: {len(id_counts)}; duplicates: {len(duplicate_ids)}")
     md.append(f"- Weapon-like: {len(weapon_like)}; ammo-like: {len(ammo_like)}; armor/suit-like: {len(armor_like)}")
     md.append(f"- Fabricate recipe edges: {summary['fabricate_recipe_edges']}; deconstruct edges: {summary['deconstruct_recipe_edges']}; store rows: {len(store_rows)}")
