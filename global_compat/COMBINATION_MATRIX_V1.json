@@ -396,7 +396,9 @@
               "kind": "CLIENT_UI_ACCEPTANCE_REQUIRED",
               "detail": "Route marks current fixed fork OPTIONAL_TEST; package/runtime compatibility can be cloud-tested, but interaction-label rendering and fabricator-crash report require client UI acceptance before promotion."
             }
-          ]
+          ],
+          "localization_state": "CLOSED_STATIC_4_KEYS",
+          "localization_evidence": "global_compat/generated_support/QYZ_ConditionBars_Fixed_CN_Delta_1.1/VALIDATION.json"
         },
         "QOL_CREW_HEALTH": {
           "sources": [
@@ -434,7 +436,8 @@
               "kind": "CLIENT_UI_COMBINED_ACCEPTANCE_REQUIRED",
               "detail": "Only promote after both new QOL packages pass independently and combined BetterHealthUI/ConditionBars/Crew Health client UI smoke shows no overlap or hotkey/rendering regression."
             }
-          ]
+          ],
+          "localization_notes": "ConditionBars fixed settings are CN-closed by QYZ delta 1.1; Crew Health Display remains hard-coded-English DLL and therefore blocks Chinese-first promotion."
         },
         "MIL_MAIN_GLOBAL": {
           "sources": [
@@ -581,7 +584,8 @@
     "3231293294": "QYZ BetterHealthUI CN Delta 2.3.0.2",
     "3516482057": "QYZ Tidebreaker CN Delta 1.0.59",
     "3744761298": "QYZ NTCS CN Delta 2.0.18",
-    "3822006749": "QYZ Kubek CN Full 3.5.4"
+    "3822006749": "QYZ Kubek CN Full 3.5.4",
+    "3847124130": "QYZ ConditionBars Fixed CN Delta 1.1"
   },
   "local_replacements": {
     "QYZ Kubek CN Full 3.5.2": "QYZ Kubek CN Full 3.5.4"
@@ -590,7 +594,8 @@
     "2852411866": "global_compat/generated_support/QYZ_TSM_CN_Delta_1.0/VALIDATION.json",
     "3218219821": "global_compat/generated_support/QYZ_ARE_CN_Delta_1.0/VALIDATION.json",
     "3516482057": "global_compat/generated_support/QYZ_Tidebreaker_CN_Delta_1.0.59/VALIDATION.json",
-    "3822006749": "global_compat/kubek_rebind/AUDIT_3_5_4.json"
+    "3822006749": "global_compat/kubek_rebind/AUDIT_3_5_4.json",
+    "3847124130": "global_compat/generated_support/QYZ_ConditionBars_Fixed_CN_Delta_1.1/VALIDATION.json"
   },
   "auto_local_support": [
     {
@@ -607,6 +612,11 @@
       "root_id": "3516482057",
       "name": "QYZ Tidebreaker CN Delta 1.0.59",
       "evidence": "agent/military-industrial-2026-12-08 tide_cn_delta_validation_v1 + runtime_v1"
+    },
+    {
+      "root_id": "3847124130",
+      "name": "QYZ ConditionBars Fixed CN Delta 1.1",
+      "evidence": "agent/qol-ui-campaign-2026-12-08 PRIMARY_DEEP_AUDIT_V1 + QOL route static gates"
     }
   ],
   "route_holds": [
@@ -669,6 +679,7 @@
     "2852411866": "1.1.333",
     "3218219821": "1.0.19",
     "3516482057": "1.0.59",
-    "3822006749": "3.5.4"
+    "3822006749": "3.5.4",
+    "3847124130": "1.1"
   }
 }
