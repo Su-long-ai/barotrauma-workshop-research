@@ -1,0 +1,867 @@
+{
+  "generated_utc": "2026-12-07T06:20:03.523742+00:00",
+  "likely_visible_hardcoded_lines": 89,
+  "records": [
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "line": 5998,
+      "uses_localization_api": false,
+      "strings": [
+        "could not reach the button"
+      ],
+      "line_excerpt": "EndDoorHelp(\"could not reach the button\");"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "line": 6058,
+      "uses_localization_api": false,
+      "strings": [
+        "s, button"
+      ],
+      "line_excerpt": "+lockPresses+\" presses, \"+(int)(Now-lockCloseSince)+\" s, button \""
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "line": 6059,
+      "uses_localization_api": false,
+      "strings": [
+        "); goes on in"
+      ],
+      "line_excerpt": "+(lockButton==null?\"none\":lockButton.Name+\"#\"+lockButton.ID)+\"); goes on in\");"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "line": 6130,
+      "uses_localization_api": false,
+      "strings": [
+        "airlock: no button for the outer door"
+      ],
+      "line_excerpt": "OreRun.Log(character.Name+\" airlock: no button for the outer door \"+outer.Item.Name+\"#\"+outer.Item.ID"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthetic.cs",
+      "line": 607,
+      "uses_localization_api": false,
+      "strings": [
+        "not found"
+      ],
+      "line_excerpt": "failed.Add(label+\" not found\");"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthetic.cs",
+      "line": 615,
+      "uses_localization_api": false,
+      "strings": [
+        "patch method missing"
+      ],
+      "line_excerpt": "failed.Add(label+\" patch method missing\");"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReplenish.cs",
+      "line": 124,
+      "uses_localization_api": false,
+      "strings": [
+        "The refill",
+        "filter could not be installed: CheckItem was not found."
+      ],
+      "line_excerpt": "Log(\"The refill \"+label+\" filter could not be installed: CheckItem was not found.\");"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReplenish.cs",
+      "line": 132,
+      "uses_localization_api": false,
+      "strings": [
+        "The refill",
+        "filter could not be installed:"
+      ],
+      "line_excerpt": "Log(\"The refill \"+label+\" filter could not be installed: \"+b0f.Message);"
+    },
+    {
+      "file": "CSharp/Shared/KAIOScan.cs",
+      "line": 177,
+      "uses_localization_api": false,
+      "strings": [
+        "not found"
+      ],
+      "line_excerpt": "failed.Add(label+\" not found\");"
+    },
+    {
+      "file": "CSharp/Shared/KAIOScan.cs",
+      "line": 185,
+      "uses_localization_api": false,
+      "strings": [
+        "patch method missing"
+      ],
+      "line_excerpt": "failed.Add(label+\" patch method missing\");"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 55,
+      "uses_localization_api": false,
+      "strings": [
+        "Start here. Presets, how much CPU KAIO uses, the text under crew names, and where the crew start a round. Hover over any setting for help. Turn on Advanced settings at the top to see the fine-tuning numbers."
+      ],
+      "line_excerpt": "{id=\"Performance\",title=\"General\",tip=\"Start here. Presets, how much CPU KAIO uses, the text under crew names, and where the crew start a round. Hover over any setting for help. Turn on Advanced settings at the top to see the fine-tuning numbers.\",parts={\"Performance\",\"CrewStatus\",\"CrewStaysInSub\"}},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 56,
+      "uses_localization_api": false,
+      "strings": [
+        "Auto, mood, loadout, turret post and fights for each bot. Saved for each person in this campaign. The presets leave them alone."
+      ],
+      "line_excerpt": "{id=\"Crew\",title=\"Crew\",tip=\"Auto, mood, loadout, turret post and fights for each bot. Saved for each person in this campaign. The presets leave them alone.\"},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 57,
+      "uses_localization_api": false,
+      "strings": [
+        "Auto jobs",
+        "The main switch for KAIO's auto jobs: bots on Auto take leaks, fires, rescues, repairs and turrets by themselves. Turn on Advanced settings to tune how they pick jobs. Turret settings are on the Weapons and turrets page. Falling back when hurt is on the Combat page."
+      ],
+      "line_excerpt": "{id=\"CrewMorale\",title=\"Auto jobs\",tip=\"The main switch for KAIO's auto jobs: bots on Auto take leaks, fires, rescues, repairs and turrets by themselves. Turn on Advanced settings to tune how they pick jobs. Turret settings are on the Weapons and turrets page. Falling back when hurt is on the Combat page.\",parts={\"AutoControl\",\"AutoTask\"}},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 58,
+      "uses_localization_api": false,
+      "strings": [
+        "How much the crew talk, KAIO's radio reports, flood calls and the empty battery cell call. Flood reports cover KAIO's calls only."
+      ],
+      "line_excerpt": "{id=\"CrewRadio\",title=\"Radio\",tip=\"How much the crew talk, KAIO's radio reports, flood calls and the empty battery cell call. Flood reports cover KAIO's calls only.\",parts={\"CrewRadio\",\"MuteSingleplayerBotConversations\"}},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 59,
+      "uses_localization_api": false,
+      "strings": [
+        "The shopping list is for the singleplayer campaign and is off until you turn it on. List what your sub should always have. When you dock at an outpost, a crewmate buys what is missing with campaign money. At the bottom: the dock report on what is running low."
+      ],
+      "line_excerpt": "{id=\"ShoppingList\",title=\"Shopping\",tip=\"The shopping list is for the singleplayer campaign and is off until you turn it on. List what your sub should always have. When you dock at an outpost, a crewmate buys what is missing with campaign money. At the bottom: the dock report on what is running low.\",parts={\"ShoppingList\",\"MarketAmmo\"}},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 60,
+      "uses_localization_api": false,
+      "strings": [
+        "Weapons and turrets",
+        "Who mans the turrets and how, then the guns bots carry and whether they ask you first. Each bot's loadout and turret post are on the Crew page."
+      ],
+      "line_excerpt": "{id=\"WeaponAsk\",title=\"Weapons and turrets\",tip=\"Who mans the turrets and how, then the guns bots carry and whether they ask you first. Each bot's loadout and turret post are on the Crew page.\",parts={\"WeaponAsk\"},groups={\"Turrets\"}},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 61,
+      "uses_localization_api": false,
+      "strings": [
+        "How bots fight: friendly fire, aim by skill, arrests, and falling back when hurt. Each bot's mood is on the Crew page, and in fights it needs Hold fire for allies on."
+      ],
+      "line_excerpt": "{id=\"CombatTweaks\",title=\"Combat\",tip=\"How bots fight: friendly fire, aim by skill, arrests, and falling back when hurt. Each bot's mood is on the Crew page, and in fights it needs Hold fire for allies on.\",parts={\"CombatTweaks\",\"CrewMemory\"}},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 62,
+      "uses_localization_api": false,
+      "strings": [
+        "Armor, diving suits and suiting up at crush depth, the tools each bot keeps, and putting clothes back on. Medicine for doctors is on the Rescue page."
+      ],
+      "line_excerpt": "{id=\"EquipItems\",title=\"Equipment\",tip=\"Armor, diving suits and suiting up at crush depth, the tools each bot keeps, and putting clothes back on. Medicine for doctors is on the Rescue page.\",parts={\"EquipItems\",\"PressureSuitRescue\",\"CrewKit\",\"GearRecovery\"}},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 63,
+      "uses_localization_api": false,
+      "strings": [
+        "Tanks and batteries",
+        "Oxygen tanks, welding fuel and battery cells: what idle bots swap in their own pockets, what goes in a charger, and how many spare tanks each bot carries."
+      ],
+      "line_excerpt": "{id=\"ReplenishInventory\",title=\"Tanks and batteries\",tip=\"Oxygen tanks, welding fuel and battery cells: what idle bots swap in their own pockets, what goes in a charger, and how many spare tanks each bot carries.\",parts={\"ReplenishInventory\",\"SmarterLoadItems\"},groups={\"OxygenAndFuel\"}},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 64,
+      "uses_localization_api": false,
+      "strings": [
+        "Doctors and medicine: CPR, injuries that will not heal on their own, Neurotrauma treatment, and the medicine doctors carry. Diving suits are on the Equipment page."
+      ],
+      "line_excerpt": "{id=\"MedicRescuePass\",title=\"Rescue\",tip=\"Doctors and medicine: CPR, injuries that will not heal on their own, Neurotrauma treatment, and the medicine doctors carry. Diving suits are on the Equipment page.\",parts={\"MedicRescuePass\",\"NeurotraumaTreatment\",\"ProsthFit\"},groups={\"DoctorMedicine\"}},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 65,
+      "uses_localization_api": false,
+      "strings": [
+        "Who fixes broken machines, extra weight for dying systems, wet repairs, and the reactor."
+      ],
+      "line_excerpt": "{id=\"RepairTriage\",title=\"Repairs\",tip=\"Who fixes broken machines, extra weight for dying systems, wet repairs, and the reactor.\",parts={\"RepairTriage\",\"CriticalSystems\",\"WetRepairFix\",\"OperateReactorTweaks\"}},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 66,
+      "uses_localization_api": false,
+      "strings": [
+        "Better Clean Up Items and Deconstruct Items orders, on your own sub, and on your own outpost for deconstructing. Each switch below turns one part off. Cleaning up pet droppings is on the Pets page."
+      ],
+      "line_excerpt": "{id=\"CleaningAdditions\",title=\"Cleaning\",tip=\"Better Clean Up Items and Deconstruct Items orders, on your own sub, and on your own outpost for deconstructing. Each switch below turns one part off. Cleaning up pet droppings is on the Pets page.\"},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 67,
+      "uses_localization_api": false,
+      "strings": [
+        "Followers with a fueled plasma cutter help you dig ore. They keep your Follow order and bring the ore aboard. Ore Run is KAIO's own mining order on the command wheel: the bots you send swim out, bring ore and plants aboard, and put borrowed gear back."
+      ],
+      "line_excerpt": "{id=\"MiningCrew\",title=\"Mining\",tip=\"Followers with a fueled plasma cutter help you dig ore. They keep your Follow order and bring the ore aboard. Ore Run is KAIO's own mining order on the command wheel: the bots you send swim out, bring ore and plants aboard, and put borrowed gear back.\",parts={\"MiningCrew\",\"OreRun\"}},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 68,
+      "uses_localization_api": false,
+      "strings": [
+        "Idle time",
+        "What bots do with nothing to do: sit, lie down, rest when hurt, and use idle talents. None of it pulls a bot off your order or a fight."
+      ],
+      "line_excerpt": "{id=\"UseFurniture\",title=\"Idle time\",tip=\"What bots do with nothing to do: sit, lie down, rest when hurt, and use idle talents. None of it pulls a bot off your order or a fight.\",parts={\"UseFurniture\",\"UseTalents\"}},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 69,
+      "uses_localization_api": false,
+      "strings": [
+        "Pets eat food they carry, idle bots play with unhappy pets, and bots clean up pet droppings."
+      ],
+      "line_excerpt": "{id=\"SmarterPets\",title=\"Pets\",tip=\"Pets eat food they carry, idle bots play with unhappy pets, and bots clean up pet droppings.\"},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 70,
+      "uses_localization_api": false,
+      "strings": [
+        "Help for stuck bots. A walk to a repair, a leak or a rescue that stops gets a fresh path, and your order stays."
+      ],
+      "line_excerpt": "{id=\"StuckWatchdog\",title=\"Movement\",tip=\"Help for stuck bots. A walk to a repair, a leak or a rescue that stops gets a fresh path, and your order stays.\",parts={\"StuckWatchdog\",\"LadderFix\"}},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 71,
+      "uses_localization_api": false,
+      "strings": [
+        "Log and other mods",
+        "Extra detail for kubek-ai.log, and a check for other mods that also steer the bots. Type kaio_perf in the console to see what KAIO costs."
+      ],
+      "line_excerpt": "{id=\"Diagnostics\",title=\"Log and other mods\",tip=\"Extra detail for kubek-ai.log, and a check for other mods that also steer the bots. Type kaio_perf in the console to see what KAIO costs.\",parts={\"Diagnostics\",\"ConflictGuard\"}}"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 249,
+      "uses_localization_api": false,
+      "strings": [
+        "Oxygen and fuel"
+      ],
+      "line_excerpt": "title=\"Oxygen and fuel\","
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 276,
+      "uses_localization_api": false,
+      "strings": [
+        "Medicine doctors carry"
+      ],
+      "line_excerpt": "title=\"Medicine doctors carry\","
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 1558,
+      "uses_localization_api": false,
+      "strings": [
+        "Reset crew choices"
+      ],
+      "line_excerpt": "local b1v=tn5(wv2,Point(math.min(r7s,260),b2q),GUI.Anchor.TopLeft,\"Reset crew choices\",\"GUIButtonSmall\",false,function()"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 1585,
+      "uses_localization_api": false,
+      "strings": [
+        "You need the Manage Settings permission on this server."
+      ],
+      "line_excerpt": "b1v.ToolTip=mr4..\" You need the Manage Settings permission on this server.\""
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 1609,
+      "uses_localization_api": false,
+      "strings": [
+        "Auto on",
+        "This bot takes KAIO's extra jobs while it has no order from you."
+      ],
+      "line_excerpt": "{id=true,label=\"Auto on\",tip=\"This bot takes KAIO's extra jobs while it has no order from you.\"},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 1610,
+      "uses_localization_api": false,
+      "strings": [
+        "Auto off",
+        "This bot leaves the extra jobs to you. The game's own AI still fixes leaks and fights fires."
+      ],
+      "line_excerpt": "{id=false,label=\"Auto off\",tip=\"This bot leaves the extra jobs to you. The game's own AI still fixes leaks and fights fires.\"}"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 1626,
+      "uses_localization_api": false,
+      "strings": [
+        "This bot mans a turret only while a hostile is close, stays a few seconds after, then goes back to other work. A saved Off stays Off."
+      ],
+      "line_excerpt": "{id=\"off\",label=\"Off\",tip=\"This bot mans a turret only while a hostile is close, stays a few seconds after, then goes back to other work. A saved Off stays Off.\"},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 1627,
+      "uses_localization_api": false,
+      "strings": [
+        "When idle",
+        "This bot sits on a turret when it has nothing else to do. Leaks, repairs and other jobs can take it away. Security starts here."
+      ],
+      "line_excerpt": "{id=\"idle\",label=\"When idle\",tip=\"This bot sits on a turret when it has nothing else to do. Leaks, repairs and other jobs can take it away. Security starts here.\"},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 1628,
+      "uses_localization_api": false,
+      "strings": [
+        "This bot stays on its turret, in quiet water and in a fight. It leaves only to fetch ammo, repair its own broken gun, get a diving suit, escape a flooding or burning room, put out a fire in its room, fight a boarder, get treated or do a rescue nobody else can, then goes back. A broken gun it cannot repair, or one with no power or ammo, sends it to another free turret. Docked at a friendly outpost, or with no working turret free for it, it acts like When idle."
+      ],
+      "line_excerpt": "{id=\"always\",label=\"Always\",tip=\"This bot stays on its turret, in quiet water and in a fight. It leaves only to fetch ammo, repair its own broken gun, get a diving suit, escape a flooding or burning room, put out a fire in its room, fight a boarder, get treated or do a rescue nobody else can, then goes back. A broken gun it cannot repair, or one with no power or ammo, sends it to another free turret. Docked at a friendly outpost, or with no working turret free for it, it acts like When idle.\"}"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 1632,
+      "uses_localization_api": false,
+      "strings": [
+        "This bot joins fights the usual way, by its mood."
+      ],
+      "line_excerpt": "{id=t5w.NORMAL,label=\"Normal\",tip=\"This bot joins fights the usual way, by its mood.\"},"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 1633,
+      "uses_localization_api": false,
+      "strings": [
+        "Defend only",
+        "Defend only: this bot never starts or joins a fight with people or monsters. It fights back only at whoever hits it, backing away as it does. Your Fight Intruders or Assault order makes it fight as Normal. Turrets still count as work."
+      ],
+      "line_excerpt": "{id=t5w.DEFEND,label=\"Defend only\",tip=\"Defend only: this bot never starts or joins a fight with people or monsters. It fights back only at whoever hits it, backing away as it does. Your Fight Intruders or Assault order makes it fight as Normal. Turrets still count as work.\"}"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 1647,
+      "uses_localization_api": false,
+      "strings": [
+        "Saved for this person in this campaign."
+      ],
+      "line_excerpt": "b8w.ToolTip=\"Saved for this person in this campaign.\""
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 2013,
+      "uses_localization_api": false,
+      "strings": [
+        "). Keep"
+      ],
+      "line_excerpt": "y1h.ToolTip=pj0..\" (\"..p3q.id..\"). Keep \"..p3q.count..\" aboard.\""
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 2016,
+      "uses_localization_api": false,
+      "strings": [
+        "No item has this name or id, so the crew skip it. Remove it and add the item from the suggestions."
+      ],
+      "line_excerpt": "y1h.ToolTip=\"No item has this name or id, so the crew skip it. Remove it and add the item from the suggestions.\""
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 2047,
+      "uses_localization_api": false,
+      "strings": [
+        "Move up"
+      ],
+      "line_excerpt": "local y9t=tn5(s8y,Point(n3k,qc0),GUI.Anchor.CenterLeft,\"Move up\",\"GUIButtonSmall\",false,function()"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 2057,
+      "uses_localization_api": false,
+      "strings": [
+        "Rows higher on the list get the shopping money first."
+      ],
+      "line_excerpt": "y9t.ToolTip=\"Rows higher on the list get the shopping money first.\""
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 2071,
+      "uses_localization_api": false,
+      "strings": [
+        "off the list. Orders already placed stay."
+      ],
+      "line_excerpt": "z7s.ToolTip=\"Takes \"..pj0..\" off the list. Orders already placed stay.\""
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 2221,
+      "uses_localization_api": false,
+      "strings": [
+        "A preset sets a group of settings and saves them. Per-bot choices on the Crew page stay as they are."
+      ],
+      "line_excerpt": "z3x.ToolTip=\"A preset sets a group of settings and saves them. Per-bot choices on the Crew page stay as they are.\""
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 2231,
+      "uses_localization_api": false,
+      "strings": [
+        "Apply the",
+        "preset and save?\\n",
+        "Per-bot choices stay."
+      ],
+      "line_excerpt": "local ri8=n4f(\"Apply the \"..dc5.label..\" preset and save?\\n\"..(dc5.short or\"\")..\" Per-bot choices stay.\",{\"Apply\",\"Cancel\"},function(d9c)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 2238,
+      "uses_localization_api": false,
+      "strings": [
+        "preset saved. Changes apply now."
+      ],
+      "line_excerpt": "l0l(dc5.label..\" preset saved. Changes apply now.\")"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "line": 2592,
+      "uses_localization_api": false,
+      "strings": [
+        "the message box has"
+      ],
+      "line_excerpt": "error(\"the message box has \"..tostring(gj6)..\" buttons\")"
+    },
+    {
+      "file": "Lua/SBAI/Client/crewMiningNotice.lua",
+      "line": 29,
+      "uses_localization_api": false,
+      "strings": [
+        "Another mining mod is enabled"
+      ],
+      "line_excerpt": "title=\"Another mining mod is enabled\","
+    },
+    {
+      "file": "Lua/SBAI/Client/crewMiningNotice.lua",
+      "line": 163,
+      "uses_localization_api": false,
+      "strings": [
+        "the notice box has"
+      ],
+      "line_excerpt": "error(\"the notice box has \"..tostring(t2v)..\" buttons\")"
+    },
+    {
+      "file": "Lua/SBAI/Client/earlyAccessNotice.lua",
+      "line": 17,
+      "uses_localization_api": false,
+      "strings": [
+        "Get KAIO updates early"
+      ],
+      "line_excerpt": "title=\"Get KAIO updates early\","
+    },
+    {
+      "file": "Lua/SBAI/Client/earlyAccessNotice.lua",
+      "line": 278,
+      "uses_localization_api": false,
+      "strings": [
+        "the early access box has"
+      ],
+      "line_excerpt": "error(\"the early access box has \"..tostring(n27)..\" buttons\")"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "line": 34,
+      "uses_localization_api": false,
+      "strings": [
+        "Welcome to KAIO"
+      ],
+      "line_excerpt": "title=\"Welcome to KAIO\","
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "line": 41,
+      "uses_localization_api": false,
+      "strings": [
+        "Bots find work on their own"
+      ],
+      "line_excerpt": "title=\"Bots find work on their own\","
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "line": 48,
+      "uses_localization_api": false,
+      "strings": [
+        "Your orders come first"
+      ],
+      "line_excerpt": "title=\"Your orders come first\","
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "line": 50,
+      "uses_localization_api": false,
+      "strings": [
+        "On the command wheel, the Kubek's Advanced AI button has Enable auto and Disable auto, for one bot or the whole crew. A bot with Auto off works like a normal game bot.\\n\\n"
+      ],
+      "line_excerpt": "..\"On the command wheel, the Kubek's Advanced AI button has Enable auto and Disable auto, for one bot or the whole crew. A bot with Auto off works like a normal game bot.\\n\\n\""
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "line": 56,
+      "uses_localization_api": false,
+      "strings": [
+        "In a fight"
+      ],
+      "line_excerpt": "title=\"In a fight\","
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "line": 63,
+      "uses_localization_api": false,
+      "strings": [
+        "Your crew, one by one"
+      ],
+      "line_excerpt": "title=\"Your crew, one by one\","
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "line": 70,
+      "uses_localization_api": false,
+      "strings": [
+        "Watch and listen"
+      ],
+      "line_excerpt": "title=\"Watch and listen\","
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "line": 86,
+      "uses_localization_api": false,
+      "strings": [
+        "Settings worth a look"
+      ],
+      "line_excerpt": "title=\"Settings worth a look\","
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "line": 93,
+      "uses_localization_api": false,
+      "strings": [
+        "Settings you can leave alone"
+      ],
+      "line_excerpt": "title=\"Settings you can leave alone\","
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "line": 100,
+      "uses_localization_api": false,
+      "strings": [
+        "If something goes wrong"
+      ],
+      "line_excerpt": "title=\"If something goes wrong\","
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "line": 104,
+      "uses_localization_api": false,
+      "strings": [
+        "You can open this guide again any time with the Guide button in the KAIO settings."
+      ],
+      "line_excerpt": "..\"You can open this guide again any time with the Guide button in the KAIO settings.\""
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "line": 108,
+      "uses_localization_api": false,
+      "strings": [
+        "Thank you, supporters"
+      ],
+      "line_excerpt": "title=\"Thank you, supporters\","
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "line": 123,
+      "uses_localization_api": false,
+      "strings": [
+        "Opens the new-player guide again: what KAIO does, your orders, fights, the Crew page, mining, and the settings worth a look."
+      ],
+      "line_excerpt": "[\"button.tip\"]=\"Opens the new-player guide again: what KAIO does, your orders, fights, the Crew page, mining, and the settings worth a look.\""
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "line": 344,
+      "uses_localization_api": false,
+      "strings": [
+        "the guide box has"
+      ],
+      "line_excerpt": "error(\"the guide box has \"..tostring(td0)..\" buttons\")"
+    },
+    {
+      "file": "Lua/SBAI/Client/modWarningNotice.lua",
+      "line": 12,
+      "uses_localization_api": false,
+      "strings": [
+        "Performance Fix is slowing your bots"
+      ],
+      "line_excerpt": "[\"performancefix.title\"]=\"Performance Fix is slowing your bots\","
+    },
+    {
+      "file": "Lua/SBAI/Client/modWarningNotice.lua",
+      "line": 14,
+      "uses_localization_api": false,
+      "strings": [
+        "To fix it, press Esc, open Performance Fix, and set Client Character Update Interval to 1. Then press the button Save Config and Reload Client-Side Performance Fix.\\n\\n"
+      ],
+      "line_excerpt": "..\"To fix it, press Esc, open Performance Fix, and set Client Character Update Interval to 1. Then press the button Save Config and Reload Client-Side Performance Fix.\\n\\n\""
+    },
+    {
+      "file": "Lua/SBAI/Client/modWarningNotice.lua",
+      "line": 17,
+      "uses_localization_api": false,
+      "strings": [
+        "To fix it, press Esc, open Performance Fix, and set Server Character Update Interval to 1. Press the button Save Config and Reload Client-Side Performance Fix, then host the game again so the server uses it.\\n\\n"
+      ],
+      "line_excerpt": "..\"To fix it, press Esc, open Performance Fix, and set Server Character Update Interval to 1. Press the button Save Config and Reload Client-Side Performance Fix, then host the game again so the server uses it.\\n\\n\""
+    },
+    {
+      "file": "Lua/SBAI/Client/modWarningNotice.lua",
+      "line": 207,
+      "uses_localization_api": false,
+      "strings": [
+        "the warning box has"
+      ],
+      "line_excerpt": "error(\"the warning box has \"..tostring(nw6)..\" buttons\")"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoControl.lua",
+      "line": 257,
+      "uses_localization_api": false,
+      "strings": [
+        "Could not watch the auto buttons:"
+      ],
+      "line_excerpt": "b7r.Warn(\"Could not watch the auto buttons: \"..tostring(pq1))"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MarketAmmo.lua",
+      "line": 775,
+      "uses_localization_api": false,
+      "strings": [
+        "oxygen tanks"
+      ],
+      "line_excerpt": "{label=\"oxygen tanks\",job=\"assistant\",tank=true,ids={\"oxygentank\",\"oxygenitetank\",\"oxygensource\"}},"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MarketAmmo.lua",
+      "line": 776,
+      "uses_localization_api": false,
+      "strings": [
+        "welding fuel"
+      ],
+      "line_excerpt": "{label=\"welding fuel\",job=\"mechanic\",tank=true,ids={\"weldingfueltank\",\"weldingfuel\"}},"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 3549,
+      "uses_localization_api": false,
+      "strings": [
+        "put the empty",
+        ". The gun is in the bag slot."
+      ],
+      "line_excerpt": "z8n.Info(v9k..\" put the empty \"..d9i..\" in \"..xr8.lockerLabel(dt9)..\". The gun is in the bag slot.\")"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 3551,
+      "uses_localization_api": false,
+      "strings": [
+        "is taking the empty",
+        ". The gun is in the bag slot."
+      ],
+      "line_excerpt": "z8n.Info(v9k..\" is taking the empty \"..d9i..\" to \"..xr8.lockerLabel(dt9)..\". The gun is in the bag slot.\")"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 3727,
+      "uses_localization_api": false,
+      "strings": [
+        "put the",
+        "back in"
+      ],
+      "line_excerpt": "z8n.Info(h0z..\" put the \"..oy6(p2m)..\" back in \"..xr8.lockerLabel(g1l)..\".\")"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 3745,
+      "uses_localization_api": false,
+      "strings": [
+        "is taking the",
+        "back to"
+      ],
+      "line_excerpt": "z8n.Info(h0z..\" is taking the \"..oy6(p2m)..\" back to \"..xr8.lockerLabel(c8v)..\".\")"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 4154,
+      "uses_localization_api": false,
+      "strings": [
+        "moved the",
+        "its inventory",
+        "to make room for a gun."
+      ],
+      "line_excerpt": "z8n.Info((gh6.Name or\"Bot\")..\" moved the \"..oy6(i8l)..\" into \"..(ne3==\"cabinet\"and xr8.lockerLabel(n3y)or\"its inventory\")..\" to make room for a gun.\")"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "line": 4168,
+      "uses_localization_api": false,
+      "strings": [
+        "put the empty",
+        "away in"
+      ],
+      "line_excerpt": "z8n.Info((w9r.Name or\"Bot\")..\" put the empty \"..oy6(c1c)..\" away in \"..xr8.lockerLabel(z8u)..\".\")"
+    },
+    {
+      "file": "Lua/SBAI/Shared/config.lua",
+      "line": 334,
+      "uses_localization_api": false,
+      "strings": [
+        "Kubek's Advanced AI settings updated"
+      ],
+      "line_excerpt": "mu4.ResetTitle=\"Kubek's Advanced AI settings updated\""
+    },
+    {
+      "file": "Lua/SBAI/Shared/csharpCheck.lua",
+      "line": 66,
+      "uses_localization_api": false,
+      "strings": [
+        "Kubek's Advanced AI needs C#"
+      ],
+      "line_excerpt": "im7.Title=\"Kubek's Advanced AI needs C#\""
+    },
+    {
+      "file": "Lua/SBAI/Shared/hostWarn.lua",
+      "line": 15,
+      "uses_localization_api": false,
+      "strings": [
+        "Kubek's Advanced AI is not on the server"
+      ],
+      "line_excerpt": "w0f.Title=\"Kubek's Advanced AI is not on the server\""
+    },
+    {
+      "file": "Lua/SBAI/Shared/hostWarn.lua",
+      "line": 117,
+      "uses_localization_api": false,
+      "strings": [
+        "Kubek's Advanced AI"
+      ],
+      "line_excerpt": "local tn3=ChatMessage.Create(\"Kubek's Advanced AI\",t8h,gu6,nil,nil)"
+    },
+    {
+      "file": "Lua/SBAI/Shared/loadoutMode.lua",
+      "line": 15,
+      "uses_localization_api": false,
+      "strings": [
+        "Primary + Secondary"
+      ],
+      "line_excerpt": "label=\"Primary + Secondary\","
+    },
+    {
+      "file": "Lua/SBAI/Shared/loadoutMode.lua",
+      "line": 20,
+      "uses_localization_api": false,
+      "strings": [
+        "Two Primaries"
+      ],
+      "line_excerpt": "label=\"Two Primaries\","
+    },
+    {
+      "file": "Lua/SBAI/Shared/loadoutMode.lua",
+      "line": 25,
+      "uses_localization_api": false,
+      "strings": [
+        "Two Secondaries"
+      ],
+      "line_excerpt": "label=\"Two Secondaries\","
+    },
+    {
+      "file": "Lua/SBAI/Shared/morale.lua",
+      "line": 29,
+      "uses_localization_api": false,
+      "strings": [
+        "Risk Taker"
+      ],
+      "line_excerpt": "label=\"Risk Taker\","
+    },
+    {
+      "file": "Lua/SBAI/Shared/presets.lua",
+      "line": 90,
+      "uses_localization_api": false,
+      "strings": [
+        "Light CPU"
+      ],
+      "line_excerpt": "label=\"Light CPU\","
+    },
+    {
+      "file": "Lua/SBAI/Shared/presets.lua",
+      "line": 115,
+      "uses_localization_api": false,
+      "strings": [
+        "Normal CPU"
+      ],
+      "line_excerpt": "label=\"Normal CPU\","
+    }
+  ],
+  "localization_call_files": [
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "keys": [
+        "GUI.config.badmultiplayerpermissions",
+        "GUI.config.optionstitle",
+        "GUI.config.resetdefaults",
+        "GUI.config.sectiontitle",
+        "GUI.tooltips.",
+        "GUI.tooltips.config.resetcrewchoices",
+        "GUI.tooltips.config.resetdefaults",
+        "clientpermission.managesettings",
+        "editor.saveall",
+        "load"
+      ],
+      "count": 10
+    },
+    {
+      "file": "Lua/SBAI/Client/guiUtil.lua",
+      "keys": [
+        "close"
+      ],
+      "count": 1
+    },
+    {
+      "file": "Lua/SBAI/Client/Modules/AutoControl.lua",
+      "keys": [
+        "ordercategorytitle.sbai"
+      ],
+      "count": 1
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "keys": [
+        "DialogTargetArrested"
+      ],
+      "count": 3
+    }
+  ],
+  "localization_call_count": 15
+}

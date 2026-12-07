@@ -6,7 +6,7 @@ Authoritative candidate index after removing Improved Quick Interactions (370279
 |---|---|---:|---:|---|---|
 | A0 | NEUTRAL | 15 | 943 MiB (15/15 sized) | QYZ Barotraumatic CN Delta 1.0.282, QYZ EA CN Delta 1.45 | Neutral baseline; IQI removed for current LuaCs C# isolation |
 | A1 | BETTER_HEALTH_UI | 17 | 944 MiB (17/17 sized) | QYZ Barotraumatic CN Delta 1.0.282, QYZ EA CN Delta 1.45, QYZ BetterHealthUI CN Delta 2.3.0.2 | UI layer on IQI-free neutral base |
-| A1 | KUBEK | 16 | 950 MiB (16/16 sized) | QYZ Barotraumatic CN Delta 1.0.282, QYZ EA CN Delta 1.45, QYZ Kubek CN Full 3.5.0 | AI layer; pure-text current CN; IQI-free base |
+| A1 | KUBEK | 16 | 950 MiB (16/16 sized) | QYZ Barotraumatic CN Delta 1.0.282, QYZ EA CN Delta 1.45, QYZ Kubek CN Full 3.5.2 | AI layer; pure-text current CN; IQI-free base |
 | A1 | TACTICAL_SONAR | 17 | 950 MiB (17/17 sized) | QYZ Barotraumatic CN Delta 1.0.282, QYZ EA CN Delta 1.45 | Tactical sonar route; IQI-free base |
 | A1 | BAROTRAUMA_3D | 17 | 1.09 GiB (17/17 sized) | QYZ Barotraumatic CN Delta 1.0.282, QYZ EA CN Delta 1.45 | Client-only full 3D route; reproducible attribute patch required; 12-item isolated fallback retained; IQI-free |
 | B1 | REAL_SONAR | 16 | 993 MiB (16/16 sized) | QYZ Barotraumatic CN Delta 1.0.282, QYZ EA CN Delta 1.45 | Real Sonar route; IQI-free base |

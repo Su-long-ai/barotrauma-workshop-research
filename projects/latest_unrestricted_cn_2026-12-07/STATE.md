@@ -67,7 +67,7 @@ Current visible-key coverage:
 - EK Armory Remastered: **610/610**.
 - EK Gunnery Remastered: **405/405**.
 - EK Utilities Remastered: **563/563**.
-- Kubek Advanced AI 3.5.0: **298/298**.
+- Kubek Advanced AI 3.5.2: **309/309**.
 - Combat Overhaul Legacy 1.2: **1310/1310**.
 - Neurotrauma CS 2.0.18: **819/819**.
 
@@ -78,7 +78,7 @@ All active QYZ local packages pass:
 - no placeholder errors;
 - no material English residue.
 
-Kubek uses **QYZ Kubek CN Full 3.5.0**, a pure-text current-root package.
+Kubek uses **QYZ Kubek CN Full 3.5.2**, a pure-text current-root package.
 
 ## Active profiles V4
 

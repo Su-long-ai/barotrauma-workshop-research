@@ -1,0 +1,5355 @@
+{
+  "generated_utc": "2026-12-07T06:20:03.075310+00:00",
+  "root": {
+    "id": "3822006749",
+    "title": "Advanced AI - Smarter Bots (AI Mining Order)",
+    "gameversion": "1.15.34.1",
+    "modversion": "3.5.2",
+    "dependencies": [],
+    "text_files": [
+      {
+        "file": "Xml/Text/English/GUIMisc.xml",
+        "language": "en",
+        "entries": 16
+      },
+      {
+        "file": "Xml/Text/English/Orders.xml",
+        "language": "en",
+        "entries": 21
+      },
+      {
+        "file": "Xml/Text/English/OreRun.xml",
+        "language": "en",
+        "entries": 48
+      },
+      {
+        "file": "Xml/Text/English/Tooltips.xml",
+        "language": "en",
+        "entries": 161
+      },
+      {
+        "file": "Xml/Text/English/Guide.xml",
+        "language": "en",
+        "entries": 30
+      },
+      {
+        "file": "Xml/Text/English/ProsthFit.xml",
+        "language": "en",
+        "entries": 19
+      },
+      {
+        "file": "Xml/Text/English/AmmoSpot.xml",
+        "language": "en",
+        "entries": 5
+      },
+      {
+        "file": "Xml/Text/English/ModWarnings.xml",
+        "language": "en",
+        "entries": 5
+      },
+      {
+        "file": "Xml/Text/English/EarlyAccess.xml",
+        "language": "en",
+        "entries": 4
+      }
+    ],
+    "cs_files": [
+      "CSharp/Shared/KAIOAccessChecks.cs",
+      "CSharp/Shared/KAIOAccessGate.cs",
+      "CSharp/Shared/KAIOAim.cs",
+      "CSharp/Shared/KAIOAmmoSpot.cs",
+      "CSharp/Shared/KAIOAutoTask.cs",
+      "CSharp/Shared/KAIOClock.cs",
+      "CSharp/Shared/KAIOCombatGate.cs",
+      "CSharp/Shared/KAIOCrewFrame.cs",
+      "CSharp/Shared/KAIOCrewGate.cs",
+      "CSharp/Shared/KAIOFightGate.cs",
+      "CSharp/Shared/KAIOGates.cs",
+      "CSharp/Shared/KAIOGearGate.cs",
+      "CSharp/Shared/KAIOLogWriter.cs",
+      "CSharp/Shared/KAIOMining.cs",
+      "CSharp/Shared/KAIONative.cs",
+      "CSharp/Shared/KAIONeuro.cs",
+      "CSharp/Shared/KAIOOreRun.cs",
+      "CSharp/Shared/KAIOOreRunPlan.cs",
+      "CSharp/Shared/KAIOProsthetic.cs",
+      "CSharp/Shared/KAIOProsthFit.cs",
+      "CSharp/Shared/KAIOReplenish.cs",
+      "CSharp/Shared/KAIOReturn.cs",
+      "CSharp/Shared/KAIOScan.cs",
+      "CSharp/Shared/KAIOShop.cs",
+      "CSharp/Shared/KAIOSingularity.cs",
+      "CSharp/Shared/KAIOSingularityRules.cs",
+      "CSharp/Shared/KAIOSprint.cs",
+      "CSharp/Shared/KAIOTeams.cs",
+      "CSharp/Shared/KAIOTurretShot.cs"
+    ],
+    "lua_files": [
+      "Lua/SBAI.lua",
+      "Lua/Autorun/Init.lua",
+      "Lua/SBAI/Client/configGui.lua",
+      "Lua/SBAI/Client/crewMiningNotice.lua",
+      "Lua/SBAI/Client/earlyAccessNotice.lua",
+      "Lua/SBAI/Client/graphicalProbe.lua",
+      "Lua/SBAI/Client/guide.lua",
+      "Lua/SBAI/Client/guiUtil.lua",
+      "Lua/SBAI/Client/modWarningNotice.lua",
+      "Lua/SBAI/Client/Modules/AutoControl.lua",
+      "Lua/SBAI/Client/Modules/CombatTweaks.lua",
+      "Lua/SBAI/Client/Modules/CrewStatus.lua",
+      "Lua/SBAI/Client/Modules/MuteSingleplayerBotConversations.lua",
+      "Lua/SBAI/Server/CommonModules/AIObjectiveExpansion.lua",
+      "Lua/SBAI/Server/CommonModules/ModifyObjectiveProperties.lua",
+      "Lua/SBAI/Server/CommonModules/PerformInstruments.lua",
+      "Lua/SBAI/Server/CommonModules/XElementExpansion.lua",
+      "Lua/SBAI/Server/Modules/AutoControl.lua",
+      "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "Lua/SBAI/Server/Modules/CrewMemory.lua",
+      "Lua/SBAI/Server/Modules/CrewRadio.lua",
+      "Lua/SBAI/Server/Modules/CrewStaysInSub.lua",
+      "Lua/SBAI/Server/Modules/CriticalSystems.lua",
+      "Lua/SBAI/Server/Modules/Diagnostics.lua",
+      "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "Lua/SBAI/Server/Modules/GearRecovery.lua",
+      "Lua/SBAI/Server/Modules/LadderFix.lua",
+      "Lua/SBAI/Server/Modules/MarketAmmo.lua",
+      "Lua/SBAI/Server/Modules/MedicRescuePass.lua",
+      "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "Lua/SBAI/Server/Modules/NeurotraumaTreatment.lua",
+      "Lua/SBAI/Server/Modules/OperateReactorTweaks.lua",
+      "Lua/SBAI/Server/Modules/OperateWeapons.lua",
+      "Lua/SBAI/Server/Modules/OreRun.lua",
+      "Lua/SBAI/Server/Modules/Performance.lua",
+      "Lua/SBAI/Server/Modules/PressureSuitRescue.lua",
+      "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "Lua/SBAI/Server/Modules/RepairTriage.lua",
+      "Lua/SBAI/Server/Modules/ReplenishInventory.lua",
+      "Lua/SBAI/Server/Modules/ShoppingList.lua",
+      "Lua/SBAI/Server/Modules/SmarterLoadItems.lua",
+      "Lua/SBAI/Server/Modules/SmarterPets.lua",
+      "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "Lua/SBAI/Server/Modules/UseFurniture.lua",
+      "Lua/SBAI/Server/Modules/UseTalents.lua",
+      "Lua/SBAI/Server/Modules/VanillaScan.lua",
+      "Lua/SBAI/Server/Modules/VanillaWorldHotPath.lua",
+      "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "Lua/SBAI/Server/Modules/WetRepairFix.lua",
+      "Lua/SBAI/Shared/airlockHull.lua",
+      "Lua/SBAI/Shared/ammoSpot.lua",
+      "Lua/SBAI/Shared/autoDecide.lua",
+      "Lua/SBAI/Shared/autoOrder.lua",
+      "Lua/SBAI/Shared/autoSwitch.lua",
+      "Lua/SBAI/Shared/backupNeed.lua",
+      "Lua/SBAI/Shared/carriers.lua",
+      "Lua/SBAI/Shared/combatRisk.lua",
+      "Lua/SBAI/Shared/combatTarget.lua",
+      "Lua/SBAI/Shared/config.lua",
+      "Lua/SBAI/Shared/consciousHeal.lua",
+      "Lua/SBAI/Shared/constants.lua",
+      "Lua/SBAI/Shared/contactRadio.lua",
+      "Lua/SBAI/Shared/crewFlags.lua",
+      "Lua/SBAI/Shared/crewKitPlan.lua",
+      "Lua/SBAI/Shared/crewMemory.lua",
+      "Lua/SBAI/Shared/crewMiningCompat.lua",
+      "Lua/SBAI/Shared/crewTaskText.lua",
+      "Lua/SBAI/Shared/csharpCheck.lua",
+      "Lua/SBAI/Shared/cuffWalk.lua",
+      "Lua/SBAI/Shared/defendOnly.lua",
+      "Lua/SBAI/Shared/diagnostics.lua",
+      "Lua/SBAI/Shared/dockAnnounce.lua",
+      "Lua/SBAI/Shared/dockSupplyJob.lua",
+      "Lua/SBAI/Shared/errorReport.lua",
+      "Lua/SBAI/Shared/floodRadio.lua",
+      "Lua/SBAI/Shared/floraFetch.lua",
+      "Lua/SBAI/Shared/focusFire.lua",
+      "Lua/SBAI/Shared/gearPutBack.lua",
+      "Lua/SBAI/Shared/hostWarn.lua",
+      "Lua/SBAI/Shared/hotPath.lua",
+      "Lua/SBAI/Shared/idCache.lua",
+      "Lua/SBAI/Shared/instrumentChoice.lua",
+      "Lua/SBAI/Shared/inventoryWalk.lua",
+      "Lua/SBAI/Shared/jobScale.lua",
+      "Lua/SBAI/Shared/listAccess.lua",
+      "Lua/SBAI/Shared/listScope.lua",
+      "Lua/SBAI/Shared/loadoutMode.lua",
+      "Lua/SBAI/Shared/logFile.lua",
+      "Lua/SBAI/Shared/miningPlan.lua",
+      "Lua/SBAI/Shared/modWarnings.lua",
+      "Lua/SBAI/Shared/morale.lua",
+      "Lua/SBAI/Shared/nativeAim.lua",
+      "Lua/SBAI/Shared/nativeBoat.lua",
+      "Lua/SBAI/Shared/nativeLists.lua",
+      "Lua/SBAI/Shared/nativeMining.lua",
+      "Lua/SBAI/Shared/nativeOreRun.lua",
+      "Lua/SBAI/Shared/networking.lua",
+      "Lua/SBAI/Shared/neuroCompat.lua",
+      "Lua/SBAI/Shared/operateWeapons.lua",
+      "Lua/SBAI/Shared/oreRunRules.lua",
+      "Lua/SBAI/Shared/performance.lua",
+      "Lua/SBAI/Shared/presets.lua",
+      "Lua/SBAI/Shared/pressureBand.lua",
+      "Lua/SBAI/Shared/prosthetic.lua",
+      "Lua/SBAI/Shared/repairSkip.lua",
+      "Lua/SBAI/Shared/replenishNeed.lua",
+      "Lua/SBAI/Shared/scanWalk.lua",
+      "Lua/SBAI/Shared/settingsVersion.lua",
+      "Lua/SBAI/Shared/shoppingPlan.lua",
+      "Lua/SBAI/Shared/side.lua",
+      "Lua/SBAI/Shared/singularityPilot.lua",
+      "Lua/SBAI/Shared/slotRestriction.lua",
+      "Lua/SBAI/Shared/speech.lua",
+      "Lua/SBAI/Shared/stackFill.lua",
+      "Lua/SBAI/Shared/stayTurret.lua",
+      "Lua/SBAI/Shared/storageAccess.lua",
+      "Lua/SBAI/Shared/stuckRules.lua",
+      "Lua/SBAI/Shared/suitStow.lua",
+      "Lua/SBAI/Shared/supporters.lua",
+      "Lua/SBAI/Shared/supportersView.lua",
+      "Lua/SBAI/Shared/taskHold.lua",
+      "Lua/SBAI/Shared/taskSync.lua",
+      "Lua/SBAI/Shared/teams.lua",
+      "Lua/SBAI/Shared/transportSuit.lua",
+      "Lua/SBAI/Shared/types.lua",
+      "Lua/SBAI/Shared/util.lua",
+      "Lua/SBAI/Shared/weaponChoice.lua",
+      "Lua/SBAI/Shared/weaponClaim.lua",
+      "Lua/SBAI/Shared/Types/configTypes.lua"
+    ]
+  },
+  "patch": {
+    "id": "3831027736",
+    "title": "",
+    "gameversion": "",
+    "modversion": "",
+    "dependencies": [],
+    "text_files": []
+  },
+  "coverage": {
+    "root_en_keys": 309,
+    "root_builtin_zh_keys": 0,
+    "patch_zh_keys": 0,
+    "patch_covered_root_keys": 0,
+    "patch_coverage": 0.0,
+    "missing_count": 309,
+    "visible_missing_count": 309,
+    "visible_missing_english": {
+      "GUI.config.badmultiplayerpermissions": "Insufficient permissions to edit settings! The server must grant you the \"[setting]\" permission.",
+      "GUI.config.optionstitle": "Options",
+      "GUI.config.resetdefaults": "Reset",
+      "GUI.config.sectiontitle": "Section",
+      "GUI.tooltips.autocontrol": "On by default. Turn it off and the crew skip KAIO's extra jobs; the game's own AI still fixes leaks and fights fires. While it is on, the Auto orders on the command wheel turn one bot or the whole crew off",
+      "GUI.tooltips.autotask": "How auto bots pick their work. Saving a life comes before leaks, fires, the reactor and ordinary repairs. An order you give, including Follow, is never replaced",
+      "GUI.tooltips.autotask.emergencyboost": "Priority multiplier for leaks, fires, and rescue while danger is active",
+      "GUI.tooltips.autotask.gunnerholdseconds": "How long bots stay on the guns after the last monster leaves, so one that circles back finds them seated",
+      "GUI.tooltips.autotask.idleduringdangerpercent": "How much priority routine idle work keeps while the submarine is in danger",
+      "GUI.tooltips.autotask.maxonsameemergency": "Extra bots stand down once this many crewmates are already on the same emergency",
+      "GUI.tooltips.autotask.stickseconds": "How long a bot keeps its current emergency before a smaller job can pull it away",
+      "GUI.tooltips.autotask.supplycheckseconds": "How often docked bots check for a missing oxygen tank or welding fuel",
+      "GUI.tooltips.cleaningadditions": "Better Deconstruct Items and Clean Up Items orders: empty ammo boxes and empty bought crates are scrapped, and only the ship's deconstructor is used",
+      "GUI.tooltips.cleaningadditions.deconstructinbulk": "A bot taking an item to the deconstructor also picks up other marked items from the same stack or container",
+      "GUI.tooltips.cleaningadditions.deconstructinbulk.maxcheck": "How many extra items one trip looks at. A lower number is lighter on the game",
+      "GUI.tooltips.cleaningadditions.onlyuseshipdeconstructor": "Use only your submarine's deconstructor, never one on an outpost. This keeps bots out of hostile outposts",
+      "GUI.tooltips.cleaningadditions.purchaseditemcrates": "Bought crates are marked for scrapping only once they are empty. Your cargo stays safe",
+      "GUI.tooltips.cleaningadditions.purchaseditemcrates.autoorder": "Deconstruct a bought crate only once it is empty, or leave it alone",
+      "GUI.tooltips.combattweaks": "How the crew fight: friendly fire, cuffed people, arrests, and turret spin-up",
+      "GUI.tooltips.combattweaks.arresthumansinplayersub": "Bots with a stun weapon and handcuffs arrest hostile humans in your sub. Bots with cuffs also cuff downed humans anywhere, and a charged stun weapon is used first up close",
+      "GUI.tooltips.combattweaks.arresthumansinplayersub.minhealth": "The bot's own health must be at least this before they stun or cuff someone",
+      "GUI.tooltips.combattweaks.arresthumansinplayersub.onlypreviouslycuffed": "Only arrest people who were cuffed before, such as escaped prisoners",
+      "GUI.tooltips.combattweaks.holdfireforallies": "Bots and bot-manned turrets hold the shot when a crewmate or pet is in the way. A bot whose shot is blocked walks to a clear spot",
+      "GUI.tooltips.combattweaks.holdfireforallies.blastmargin": "A bot holds an explosive shot while it stands inside the blast plus this many pixels, or while a crewmate is near the target",
+      "GUI.tooltips.combattweaks.holdfireforallies.burstsbelowskill": "Bots under this weapons skill fire automatic guns in short bursts. 0 turns bursts off",
+      "GUI.tooltips.combattweaks.holdfireforallies.focusboost": "How much more a bot wants an intruder that a crewmate is fighting. 1 is off and 2 is the highest",
+      "GUI.tooltips.combattweaks.holdfireforallies.focusfire": "Bots prefer an intruder aboard that a crewmate is already fighting. It only sorts targets inside the sub",
+      "GUI.tooltips.combattweaks.holdfireforallies.humanaim": "Bots aim and react by their weapons skill. At 50 skill or more they shoot like vanilla",
+      "GUI.tooltips.combattweaks.holdfireforallies.minaimaccuracy": "Aim steadiness of a bot with 0 weapons skill, as a share of vanilla. Full accuracy at 50 skill",
+      "GUI.tooltips.combattweaks.holdfireforallies.minaimspeed": "Aim and reaction speed of a bot with 0 weapons skill, as a share of vanilla. Full speed at 50 skill",
+      "GUI.tooltips.combattweaks.prespinturrets": "A bot spins a turret such as a chaingun up before the shot, so it fires sooner",
+      "GUI.tooltips.combattweaks.prespinturrets.reducenoise": "The spin-up sound is almost muted while a bot is spinning a turret up. This only changes the sound on your own computer",
+      "GUI.tooltips.combattweaks.preventattackinghandcuffed": "Bots and their turrets leave anyone in handcuffs alone, so a prisoner stays alive for the ransom",
+      "GUI.tooltips.config.resetcrewchoices": "Sets mood, loadout, turret post and auto off back to the defaults for everyone in this campaign. Choices saved outside a campaign are cleared too. Outside a campaign it clears them for every campaign.",
+      "GUI.tooltips.config.resetdefaults": "Reset all KAIO settings to their current defaults and save them.",
+      "GUI.tooltips.conflictguard": "Warns in the console and the log when another AI mod is also steering the bots",
+      "GUI.tooltips.conflictguard.warnonconflictingai": "Write a warning when another crew AI mod is on at the same time. The other mod stays on",
+      "GUI.tooltips.crewkit": "Idle bots fetch a wrench, a screwdriver and a spare oxygen tank, plus welding tools or medicine for their job",
+      "GUI.tooltips.crewkit.giveeveryonebasics": "Every crew bot tries to keep a wrench, a screwdriver, and a spare oxygen tank. The tank count is under Oxygen and fuel on the Tanks and batteries page",
+      "GUI.tooltips.crewkit.givemedicalsupplies": "Doctors keep the medicines listed below in their own inventory. With Neurotrauma: they also keep the Neurotrauma medicines listed below",
+      "GUI.tooltips.crewkit.giveweldingtools": "Mechanics, engineers, and assistants also fetch a welding tool",
+      "GUI.tooltips.crewkit.timebetween": "Seconds between tool checks",
+      "GUI.tooltips.crewmemory": "Bots who nearly suffocate stay cautious about suits. Bots hurt while alone become less likely to start a fight without backup",
+      "GUI.tooltips.crewmemory.backupdistance": "Allies farther than this are treated as not nearby",
+      "GUI.tooltips.crewmemory.cautiouswaterpercentage": "Remembered bots look for a diving suit once water reaches this percent",
+      "GUI.tooltips.crewmemory.injurymark": "Health at or below this value while no ally is nearby is remembered as fighting alone",
+      "GUI.tooltips.crewmemory.oxygenmark": "Oxygen at or below this value is remembered as a close call",
+      "GUI.tooltips.crewmemory.woundedhealth": "Below this health a bot in a fight calls once for a medic. Coward, Careful and Normal bots also fall back from fights they picked themselves. A bot on your order keeps its post and does not call.",
+      "GUI.tooltips.crewradio": "The master switch for KAIO's radio reports: fires, threats, low supplies and floods. The game's own crew calls stay",
+      "GUI.tooltips.crewradio.cellreportsenabled": "Say when no spare battery cell aboard has charge left. The battery call itself only watches the sub's batteries",
+      "GUI.tooltips.crewradio.floodreportsenabled": "Call out a real flood. Turn this off to stop KAIO's flood calls. Vanilla crew still report hull breaches",
+      "GUI.tooltips.crewstatus": "A short status line under each name in the top-left crew list. The portraits stay",
+      "GUI.tooltips.crewstaysinsub": "Crew spawn inside your submarine instead of the outpost. Takes effect next round",
+      "GUI.tooltips.criticalsystems": "A broken pump, junction box, oxygen generator or reactor pulls bots off ordinary work to fix it",
+      "GUI.tooltips.criticalsystems.criticalcondition": "A machine under this condition pulls bots off ordinary work",
+      "GUI.tooltips.criticalsystems.prioritymultiplier": "How much extra priority critical devices receive while damaged",
+      "GUI.tooltips.equipitems": "Armor, diving suits, and masks",
+      "GUI.tooltips.equipitems.reequiparmor": "The armor a bot wore is set aside for a diving suit, then put back on once the suit comes off, so nobody forgets a helmet",
+      "GUI.tooltips.equipitems.timebetween": "Seconds between armor and suit checks",
+      "GUI.tooltips.gearrecovery": "Idle bots pick up the tools and clothes they dropped and put them back on",
+      "GUI.tooltips.gearrecovery.timebetween": "Seconds between checks for dropped gear",
+      "GUI.tooltips.ladderfix": "Bots stuck on a ladder get a fresh path. The checks use the Stuck bots settings",
+      "GUI.tooltips.medicrescuepass": "Medics start CPR on unconscious crew who are out of air, and skip minor injuries above the vitality cutoff. With Neurotrauma: cardiac arrest also starts CPR, and dangerous Neurotrauma injuries keep the medic",
+      "GUI.tooltips.medicrescuepass.cprrange": "How close a medic must be before CPR starts",
+      "GUI.tooltips.medicrescuepass.oxygenforcpr": "Patient oxygen at or below this value triggers CPR when they are unconscious. With Neurotrauma: cardiac arrest starts CPR at any oxygen",
+      "GUI.tooltips.miningcrew": "Followers with a fueled plasma cutter help you dig ore. They stay on your Follow order and come back with you",
+      "GUI.tooltips.miningcrew.collectore": "Bots pick up the ore they cut loose",
+      "GUI.tooltips.miningcrew.leash": "Swim farther than this from your last cut and the bots follow you again",
+      "GUI.tooltips.miningcrew.maxminers": "How many followers may dig at once. 0 lets every follower with a cutter dig",
+      "GUI.tooltips.miningcrew.minoxygen": "A bot stops digging and follows you back when its air drops under this percent",
+      "GUI.tooltips.miningcrew.searchradius": "How far from the dig a follower can be and still join",
+      "GUI.tooltips.miningcrew.sessionseconds": "How long bots keep digging after your last cut",
+      "GUI.tooltips.miningcrew.trigger": "Start when you cut ore with a plasma cutter, or as soon as you are near ore",
+      "GUI.tooltips.miningcrew.unloadaboard": "Back aboard, bots put their ore in a crate or ore box on your sub. Turrets, loaders and the deconstructor are never used",
+      "GUI.tooltips.mutesingleplayerbotconversations": "Singleplayer only. Turns off the game's own idle small talk between bots, like the server option Disable bot conversations. Orders, reports and KAIO's radio lines are not affected",
+      "GUI.tooltips.neurotraumatreatment": "With Neurotrauma: KAIO turns on Neurotrauma's bot treatment each round, so doctors treat with Neurotrauma's items. Your Neurotrauma settings file stays as it is. Saving Neurotrauma's own settings menu keeps this value. Without Neurotrauma this does nothing",
+      "GUI.tooltips.operatereactortweaks": "How bots on the Operate Reactor order handle fuel",
+      "GUI.tooltips.operatereactortweaks.behavior": "Mostly vanilla, refuel only while a bot is at the reactor controls, or keep the reactor fueled at all times",
+      "GUI.tooltips.operatereactortweaks.minimumcondition": "Swap a fuel rod when its condition is under this",
+      "GUI.tooltips.operatereactortweaks.numfuelrods": "How many fuel rods the reactor should hold",
+      "GUI.tooltips.orerun": "Ore Run, KAIO's own mining order: the bots you send swim out, bring ore and plants aboard, and put borrowed gear back",
+      "GUI.tooltips.orerun.airreserve": "Tank air, in percent, a diver keeps for the swim back",
+      "GUI.tooltips.orerun.collectplants": "Divers also pick plants by hand",
+      "GUI.tooltips.orerun.dropoff": "Where divers put what they bring back: storage, or your sub's deconstructor",
+      "GUI.tooltips.orerun.fetchgear": "Divers borrow a cutter and a scooter from your sub and put them back where they found them",
+      "GUI.tooltips.orerun.maxdivers": "How many bots on Ore Run may be outside at once. The rest wait aboard",
+      "GUI.tooltips.orerun.maxtripminutes": "The longest a diver stays outside on one trip, in minutes",
+      "GUI.tooltips.orerun.range": "How far from the airlock divers go for ore and plants, in metres",
+      "GUI.tooltips.orerun.returnhealth": "A diver comes back in below this health, in percent",
+      "GUI.tooltips.orerun.threatradius": "A monster this close, in metres, calls a diver back in. Scaled by each bot's mood",
+      "GUI.tooltips.performance": "How much CPU KAIO uses. The exact timers are in SBAI.json",
+      "GUI.tooltips.performance.cpuuse": "Normal is recommended. Light spaces out the crew's plans, ship scans, ammo counts and status text by half again. Lightest doubles them",
+      "GUI.tooltips.pressuresuitrescue": "Lets bots keep walking to a diving suit through dangerous pressure, and prefer suits over masks in deep water",
+      "GUI.tooltips.pressuresuitrescue.suitwaterpercentage": "Water percentage that makes bots look for a diving suit instead of a mask",
+      "GUI.tooltips.prosthfit": "A doctor bot asks in chat which prosthetic to fit when a crewmate or you lose an arm or a leg, then fetches the one you pick from its pockets or your sub's storage and fits it once the patient is stable",
+      "GUI.tooltips.repairtriage": "A bot steps back from an ordinary repair when a crewmate nearby is clearly better at it",
+      "GUI.tooltips.repairtriage.criticalcondition": "A machine under this condition is a critical repair, so the specialist rule is skipped",
+      "GUI.tooltips.repairtriage.skillleadthreshold": "How many skill points better the other bot must be before this one steps back",
+      "GUI.tooltips.repairtriage.specialistpenaltypercent": "How much of the priority a bot keeps for a repair while a better specialist is free",
+      "GUI.tooltips.replenishinventory": "Idle bots swap low tanks, fuel and battery cells in their own pockets",
+      "GUI.tooltips.replenishinventory.batterycells": "Swap battery cells in tools the bot carries",
+      "GUI.tooltips.replenishinventory.batterycells.minimumcondition": "Swap a cell in a tool the bot carries but is not holding when it is under this",
+      "GUI.tooltips.replenishinventory.batterycells.minimumequippedcondition": "Swap the cell in the tool the bot is holding when it is under this",
+      "GUI.tooltips.replenishinventory.fillempty": "A gun without ammo or a welding tool without fuel gets a fresh one too",
+      "GUI.tooltips.replenishinventory.forcequalitygeq": "The new item must be the same quality or better",
+      "GUI.tooltips.replenishinventory.forcesameitemtype": "Only use the same item that was in the slot. A plain battery cell does not replace a fulgurium one",
+      "GUI.tooltips.replenishinventory.idle": "Refill while the bot has no order from you",
+      "GUI.tooltips.replenishinventory.idle.onlyatfriendlyoutposts": "Only refill while docked at a friendly outpost",
+      "GUI.tooltips.replenishinventory.oxygentanks": "Swap oxygen tanks in masks and suits the bot carries",
+      "GUI.tooltips.replenishinventory.oxygentanks.minimumcondition": "An idle bot swaps the tank in a mask or suit it carries but is not wearing when the tank is under this",
+      "GUI.tooltips.replenishinventory.oxygentanks.minimumequippedcondition": "Swap the tank in the mask or suit the bot is wearing when it is under this",
+      "GUI.tooltips.replenishinventory.timebetween": "Seconds between refill checks. Higher is lighter on the game",
+      "GUI.tooltips.replenishinventory.weldingfuel": "Swap fuel in welding tools the bot carries",
+      "GUI.tooltips.replenishinventory.weldingfuel.minimumcondition": "Swap the fuel in a welding tool the bot carries but is not holding when it is under this",
+      "GUI.tooltips.replenishinventory.weldingfuel.minimumequippedcondition": "Swap the fuel in the welding tool the bot is holding when it is under this",
+      "GUI.tooltips.smarterloaditems": "A bot told to load a charger or a device brings a full item and takes the low one out, so your artifact case is never left without a battery",
+      "GUI.tooltips.smarterloaditems.batterycells": "Battery cells in chargers",
+      "GUI.tooltips.smarterloaditems.batterycells.minimumcondition": "Put a battery cell in a charger when it is under this",
+      "GUI.tooltips.smarterloaditems.oxygentanks": "Oxygen tanks in chargers",
+      "GUI.tooltips.smarterloaditems.oxygentanks.minimumcondition": "Put an oxygen tank in a charger when it is under this. It matches the swap mark",
+      "GUI.tooltips.smarterpets": "Pets eat, play with the crew, and their produce can be cleaned up",
+      "GUI.tooltips.smarterpets.botsplaywhenidle": "Idle bots walk over to play with an unhappy pet on your submarine",
+      "GUI.tooltips.smarterpets.botsplaywhenidle.timebetween": "Seconds between checks for unhappy pets",
+      "GUI.tooltips.smarterpets.cleanableproduce": "Pet droppings, chitin and mucus can be cleaned up. They go in the same containers as other cleaned items",
+      "GUI.tooltips.smarterpets.eatfoodininventory": "Pets will eat food items that are inside of their own inventory",
+      "GUI.tooltips.smarterpets.eatfoodininventory.overrideprotectowner": "Pets normally refuse to eat when their owner is nearby. This disables that for food in the pet's inventory",
+      "GUI.tooltips.smarterpets.eatfoodininventory.timebetween": "Seconds between a pet's food checks",
+      "GUI.tooltips.stuckwatchdog": "Resets a bot's path if they stand still on repair, leak, rescue, diving-gear, or movement objectives",
+      "GUI.tooltips.stuckwatchdog.minmovedistance": "Movement that counts as progress and clears the stuck timer",
+      "GUI.tooltips.stuckwatchdog.reporttoplayer": "Write a line to the console and kubek-ai.log when a stuck bot gets a fresh path",
+      "GUI.tooltips.stuckwatchdog.stuckseconds": "How long a bot can stay still before the path is reset",
+      "GUI.tooltips.usefurniture": "Idle bots sit in chairs and rest in beds",
+      "GUI.tooltips.usefurniture.autousewhenidle": "Which furniture idle bots use. Off is vanilla, which only uses chairs",
+      "GUI.tooltips.usefurniture.autousewhenidle.beds": "Bots will use beds when they idle",
+      "GUI.tooltips.usefurniture.autousewhenidle.chairs": "Bots will use chairs when they idle",
+      "GUI.tooltips.usefurniture.seekbedwhenhurt": "Injured idle bots can look for an available bed in a safe room instead of only staying in bed after they are already there. With Neurotrauma: this stays off, because Neurotrauma beds do not heal",
+      "GUI.tooltips.usefurniture.seekbedwhenhurt.healththreshold": "Bots below this health percentage may seek an available bed while idle",
+      "GUI.tooltips.usefurniture.seekbedwhenhurt.timebetween": "Seconds between checks for a free bed",
+      "GUI.tooltips.usefurniture.stayinbedifhurt": "If a bot is sleeping in a bed, the bot is injured, and the bed is in a safe location, then they will remain in the bed until healed",
+      "GUI.tooltips.usetalents": "Bots use some talents the game's AI never uses",
+      "GUI.tooltips.usetalents.assistant": "Assistant talents",
+      "GUI.tooltips.usetalents.assistant.inspiringtunes": "Assistants with Inspiring Tunes play an instrument they carry while idle. Every instrument works with this talent",
+      "GUI.tooltips.usetalents.assistant.inspiringtunes.idle": "Play while the bot has no order from you",
+      "GUI.tooltips.usetalents.assistant.inspiringtunes.stopafterbuffed": "Only play while a crewmate nearby is missing the buff",
+      "GUI.tooltips.usetalents.assistant.inspiringtunes.timebetween": "Seconds between buff checks. This is also how long a song lasts",
+      "GUI.tooltips.usetalents.assistant.inspiringtunes.wait": "Also play while the bot is on your Wait order",
+      "GUI.tooltips.usetalents.assistant.jengamaster": "Assistants with Jenga Master walk the ship and give containers the larger stack size while idle",
+      "GUI.tooltips.usetalents.assistant.jengamaster.timebetween": "Seconds between checks for containers that still need the bonus",
+      "GUI.tooltips.usetalents.captain": "Captain talents",
+      "GUI.tooltips.usetalents.captain.steadytune": "Captains play the harmonica while idle, which gives psychosis resistance",
+      "GUI.tooltips.usetalents.captain.steadytune.idle": "Play while the bot has no order from you",
+      "GUI.tooltips.usetalents.captain.steadytune.stopafterbuffed": "Only play while a crewmate nearby is missing the buff",
+      "GUI.tooltips.usetalents.captain.steadytune.timebetween": "Seconds between buff checks. This is also how long a song lasts",
+      "GUI.tooltips.usetalents.captain.steadytune.wait": "Also play while the bot is on your Wait order",
+      "GUI.tooltips.usetalents.engineer": "Engineer talents",
+      "GUI.tooltips.usetalents.engineer.melodicrespite": "Engineers play the guitar while idle, which speeds up repairs by 25%",
+      "GUI.tooltips.usetalents.engineer.melodicrespite.idle": "Play while the bot has no order from you",
+      "GUI.tooltips.usetalents.engineer.melodicrespite.stopafterbuffed": "Only play while a crewmate nearby is missing the buff",
+      "GUI.tooltips.usetalents.engineer.melodicrespite.timebetween": "Seconds between buff checks. This is also how long a song lasts",
+      "GUI.tooltips.usetalents.engineer.melodicrespite.wait": "Also play while the bot is on your Wait order",
+      "GUI.tooltips.weaponask": "Bots ask in chat before taking a gun. Reply y1, y2, or n. Stun batons and stun guns are offered as sidearms. Spare ammo for a carried gun is picked up on its own, up to the spare slot limit",
+      "GUI.tooltips.weaponask.askexpireseconds": "How long a weapon question stays open before the next bot may ask",
+      "GUI.tooltips.wetrepairfix": "Bots keep their mask or suit on while they repair in a flooded room or a wet room such as a ballast",
+      "GUI.tooltips.wetrepairfix.floodwaterthreshold": "Any room with more water than this needs diving gear for a repair",
+      "GUI.tooltips.wetrepairfix.wetroomwaterthreshold": "A ballast or other wet room with more water than this counts as wet. Bots keep diving gear on while they repair there, and idle bots walk out of it",
+      "kaio.ammospot.full": "The ammo spots are full. I'm putting the ammo somewhere else for now.",
+      "kaio.crewmining.notice.dontshow": "Don't show again",
+      "kaio.crewmining.notice.ok": "OK",
+      "kaio.crewmining.notice.text": "We can see you have \"[mod]\" enabled. You can keep using it, but we recommend turning it off and using KAIO's own Ore Run order instead, since it is made for KAIO.\n\nWhile \"[mod]\" is on, KAIO's Ore Run order stays switched off. Turn it off in the Mods menu, and Ore Run is back from the next round.",
+      "kaio.crewmining.notice.title": "Another mining mod is enabled",
+      "kaio.earlyaccess.close": "Close",
+      "kaio.earlyaccess.join": "Join the Discord",
+      "kaio.earlyaccess.text": "You're playing KAIO [current]. Supporters get [next] and new updates early, before they reach the Workshop.\n\nJoin our Discord to find out how. KAIO stays free for everyone.",
+      "kaio.earlyaccess.title": "Get KAIO updates early",
+      "kaio.guide.auto.text": "A bot on Auto finds work by itself whenever it has no order from you. It will:\\n\\n- fix leaks and put out fires\\n- drag hurt crewmates to safety and treat them\\n- repair broken machines and junction boxes\\n- run to a loaded turret when a monster comes close\\n- swap empty oxygen tanks and keep the reactor fueled\\n\\nThe worst problems come first: rescues, fires, floods and critical machines. Auto is on for every bot when you start.",
+      "kaio.guide.auto.title": "Bots find work on their own",
+      "kaio.guide.back": "Back",
+      "kaio.guide.button": "Guide",
+      "kaio.guide.button.tip": "Opens the new-player guide again: what KAIO does, your orders, fights, the Crew page, mining, and the settings worth a look.",
+      "kaio.guide.close": "Close",
+      "kaio.guide.crew.text": "Open the KAIO settings and pick the Crew page. Each bot has its own row:\\n\\n- Mood, from Coward to Insane. A braver bot fights on longer before it backs off.\\n- Auto, on or off.\\n- Loadout: the weapons it carries.\\n- Turret post: how much it sticks to the guns.\\n- Fights: Normal, or Defend only for a bot that stays out of fights and only hits back when attacked.\\n\\nThese choices are saved for each person in your campaign. The presets never change them.",
+      "kaio.guide.crew.title": "Your crew, one by one",
+      "kaio.guide.done": "Done",
+      "kaio.guide.dontshow": "Don't show again",
+      "kaio.guide.fights.text": "When a monster comes close, free bots run to loaded turrets. Security goes first, then the captain, then the rest.\\n\\nBots don't shoot through your crew. With a crewmate or pet in the line of fire, a bot holds fire and steps to a clear spot. Cuffed prisoners are safe too.\\n\\nA badly hurt bot backs off from a fight it started on its own and calls for a medic. Bots stay aboard. They only go outside to fight on your Fight Intruders order, or with you.",
+      "kaio.guide.fights.title": "In a fight",
+      "kaio.guide.help.text": "KAIO writes a log called kubek-ai.log. You'll find it in the KAIO mod folder, or in the ModConfigs folder in your Barotrauma save folder.\\n\\nCome to our Discord at discord.gg/RhUZ3SQc6D, tell us what happened and attach the log.\\n\\nOther mods that also control the crew AI can get in KAIO's way. If bots act odd, turn those mods off and try again. The Log and other mods page can warn you about them.\\n\\nYou can open this guide again any time with the Guide button in the KAIO settings.",
+      "kaio.guide.help.title": "If something goes wrong",
+      "kaio.guide.leave.text": "Everything else is already tuned. The Recommended values are the ones we play and test with, so you can leave them as they are.\\n\\nAdvanced settings at the top of the menu shows the fine-tuning numbers, like timers and limits. Most players never need them.\\n\\nIf you changed a lot and the crew act strange, press the Recommended preset on the General page. It puts every crew setting back, and each bot's own choices stay.",
+      "kaio.guide.leave.title": "Settings you can leave alone",
+      "kaio.guide.look.text": "The crew list shows a small line under each bot's name: Auto or Auto off, the bot's mood when it isn't Normal, and what it's doing right now.\\n\\nListen to the radio. Bots call out fires, floods, low air, boarders and creatures close by. They also tell you when they need something, like a medic or more ammo.\\n\\nWhen you dock, a crewmate tells you which ammo is running low and whether the outpost sells it.",
+      "kaio.guide.look.title": "Watch and listen",
+      "kaio.guide.mining.text": "There are two ways to mine with your crew.\\n\\nFollow: give bots the Follow order and start cutting ore yourself. Followers with a fueled plasma cutter swim to their own rocks and bring the ore aboard.\\n\\nOre Run: open Mining on the command wheel and pick Ore Run. The bot suits up, swims out, cuts ore and picks plants, then brings it all aboard and puts borrowed gear back. Pick One trip, or Keep going until you call it back.\\n\\nA bot that is already outside can take Ore Run too. It mines from where it is and comes home through the nearest hatch.\\n\\nBoth head home when it gets dangerous.",
+      "kaio.guide.mining.title": "Mining",
+      "kaio.guide.next": "Next",
+      "kaio.guide.orders.text": "Your orders always come first. KAIO never changes or cancels an order you give. A bot with an order does that order, and once you dismiss it, it goes back to finding work on its own.\\n\\nOn the command wheel, the Kubek's Advanced AI button has Enable auto and Disable auto, for one bot or the whole crew. A bot with Auto off works like a normal game bot.\\n\\nKAIO adds orders of its own too. Ore Run, under Mining on the wheel, sends a bot out for ore. The Mining page tells you more.\\n\\nRight-click a cabinet or rack and pick Store ammo here. Bots stow ammo there and take it from there first. You can mark several, and they stay saved with the sub. Stop storing ammo here takes the mark off.",
+      "kaio.guide.orders.title": "Your orders come first",
+      "kaio.guide.pageof": "[page] of [count]",
+      "kaio.guide.supporters.text": "Thank you to everyone who supports KAIO. You keep this mod going.\\n\\nYou can see this list any time under Supporters at the top of the KAIO settings.",
+      "kaio.guide.supporters.title": "Thank you, supporters",
+      "kaio.guide.welcome.text": "Kubek's Advanced AI (KAIO) makes your bots act more like real crewmates. They spot trouble, pick the right job, and look out for each other.\\n\\nThis guide shows what changes, what to watch for, and which settings matter. It takes a couple of minutes. Press Next to read on.\\n\\nYou don't have to set anything up. KAIO starts on the Recommended settings and works right away.",
+      "kaio.guide.welcome.title": "Welcome to KAIO",
+      "kaio.guide.worth.text": "Open the pause menu and press Kubek's Advanced AI. These are the settings most players change:\\n\\n- General: the presets, and CPU use if the game lags.\\n- Weapons and turrets: Most auto gunners, how many bots run to the turrets in a fight.\\n- Crew: each bot's mood, Auto, loadout, turret post and fights.\\n- Radio: Crew talk, for more or less chatter.\\n- Shopping: a list of things your sub should always have. A crewmate buys what's missing when you dock (singleplayer campaign, off until you turn it on).\\n- Mining: Ore Run and the mining crew.\\n\\nHover over any setting to see what it does.",
+      "kaio.guide.worth.title": "Settings worth a look",
+      "kaio.hostwarn.text": "The host's server is not running this mod.\\n\\nHosting from the game:\\n1. Enable Lua For Barotrauma and this mod (listed as Kubek's AI Overhaul) near the top of the mod list.\\n2. Open Settings, press \"Mod Gameplay Settings\", and set \"Are C# Mods Allowed\" to \"Enabled\".\\n3. Close the game fully and start it again.\\n4. Accept the custom code warning and the C# question, then host again.\\n\\nDedicated server (nobody can answer the C# question there):\\n1. List Lua For Barotrauma, then this mod, in the server's config_player.xml.\\n2. In the server's game folder, set CsRunPolicy to Enabled in Data/Mods/LuaCsForBarotrauma/SettingsData.xml. You can copy that file from a game where C# mods are allowed.\\n3. Restart the server. Its console should say \"Native list writes are available\".",
+      "kaio.hostwarn.title": "Kubek's Advanced AI is not on the server",
+      "kaio.modwarn.dontshow": "Don't show again",
+      "kaio.modwarn.ok": "OK",
+      "kaio.modwarn.performancefix.text": "Performance Fix only updates your bots every [n] frames, so they react slower and KAIO's crew features lag behind.\n\nTo fix it, press Esc, open Performance Fix, and set Client Character Update Interval to 1. Then press the button Save Config and Reload Client-Side Performance Fix.\n\nYou can also keep the interval and add Human to High Priority Characters there.",
+      "kaio.modwarn.performancefix.textmp": "Performance Fix on your server only updates your bots every [n] frames, so they react slower and KAIO's crew features lag behind.\n\nTo fix it, press Esc, open Performance Fix, and set Server Character Update Interval to 1. Press the button Save Config and Reload Client-Side Performance Fix, then host the game again so the server uses it.\n\nYou can also keep the interval and add Human to High Priority Characters there.",
+      "kaio.modwarn.performancefix.title": "Performance Fix is slowing your bots",
+      "kaio.needcsharp.text": "Kubek's Advanced AI is off because C# mods are not running.\\n\\nTo turn it on:\\n1. Open Settings and press \"Mod Gameplay Settings\".\\n2. Under General, set \"Are C# Mods Allowed\" to \"Enabled\".\\n3. Close the game fully and start it again.\\n4. If the game shows the custom code warning, press \"I understand the risks, enable the mods\".\\n5. If the game asks about mods with C# code, press \"Enable C# for this session\".\\n\\nIn multiplayer, the host and every player who wants KAIO's menu need these steps.\\n\\nIf C# mods are already enabled, KAIO's C# failed to load. The console (F3) says why. Please send it to our Discord: discord.gg/RhUZ3SQc6D",
+      "kaio.needcsharp.title": "Kubek's Advanced AI needs C#",
+      "kaio.orerun.compat.notice": "Crew Mining - AI Mining Order is enabled, so KAIO's Ore Run order is switched off. Use his Mine Nearby order, or turn his mod off to get Ore Run back.",
+      "kaio.orerun.compat.settings": "Switched off while Crew Mining - AI Mining Order is enabled.",
+      "kaio.orerun.defend": "It's on me! Fighting it off!",
+      "kaio.orerun.defend.clear": "Got it off me. Heading back in.",
+      "kaio.orerun.done": "That's the load. Gear's back where I found it.",
+      "kaio.orerun.done.near": "That's the load. Couldn't get all the gear back to its spot.",
+      "kaio.orerun.full": "Pockets are full. Bringing it in.",
+      "kaio.orerun.leftover": "No room for the last [count], so I'm still carrying them.",
+      "kaio.orerun.load": "That's a good load. Bringing it in.",
+      "kaio.orerun.missionore": "Got some of the mission ore.",
+      "kaio.orerun.noore": "That's all I can reach from here.",
+      "kaio.orerun.order.comein": "Coming back in first, then I'll get on it.",
+      "kaio.orerun.out": "Going out through the airlock.",
+      "kaio.orerun.recall.air": "Air's getting low. Coming back to swap tanks.",
+      "kaio.orerun.recall.boat": "Trouble aboard? I'm coming back in.",
+      "kaio.orerun.recall.depth": "The suit can't take this depth. Heading back!",
+      "kaio.orerun.recall.down": "[name] is down outside, [side] of the sub! Everyone back in!",
+      "kaio.orerun.recall.exit": "I'm still outside. Don't leave the level yet!",
+      "kaio.orerun.recall.far": "I've drifted too far from the sub. Coming back.",
+      "kaio.orerun.recall.hit": "I'm hit! Coming back in!",
+      "kaio.orerun.recall.hurt": "I'm hurt. Coming back in.",
+      "kaio.orerun.recall.moving": "I'm still outside. Hold the sub still!",
+      "kaio.orerun.recall.threat": "Contact out here! Heading back in.",
+      "kaio.orerun.recall.time": "Been out long enough. Coming back.",
+      "kaio.orerun.refuse.crewmining": "Crew Mining is handling mining on this sub, so I'll leave it to that.",
+      "kaio.orerun.refuse.docked": "We're docked. I'll go once we're in open water.",
+      "kaio.orerun.refuse.exit": "We're about to leave the level. No dive now.",
+      "kaio.orerun.refuse.hurt": "I'm too banged up to dive right now.",
+      "kaio.orerun.refuse.moving": "Stop the sub and I'll head out.",
+      "kaio.orerun.refuse.nocutter": "That ore needs a cutter, and I can't find one with fuel in it.",
+      "kaio.orerun.refuse.noexit": "There's no airlock I can use to get out safely.",
+      "kaio.orerun.refuse.noore": "I don't see any ore or plants I can reach within [range] m.",
+      "kaio.orerun.refuse.nosuit": "None of our suits can take the pressure at that ore.",
+      "kaio.orerun.refuse.off": "Ore runs are switched off in the KAIO settings.",
+      "kaio.orerun.refuse.outsidegear": "I need a proper suit and enough air before I mine out here.",
+      "kaio.orerun.refuse.pockets": "My pockets are full. Clear some room first.",
+      "kaio.orerun.resume": "Sub's stopped. Heading back out.",
+      "kaio.orerun.start": "On it. Suiting up for an ore run.",
+      "kaio.orerun.start.keep": "Heading out. I'll keep bringing ore in until you call me back.",
+      "kaio.orerun.start.mission": "Going for the mission ore first.",
+      "kaio.orerun.start.outside": "On it. I'll mine around here and bring it back in.",
+      "kaio.orerun.stuck": "I can't find a way back in. I'm [dist] m off the [side] side.",
+      "kaio.orerun.stuck.inside": "The inner door won't open. I'm holding in the airlock until it does.",
+      "kaio.orerun.unload": "Back aboard. Dropped [count] off in the [container].",
+      "kaio.orerun.unload.decon": "Back aboard. [count] went into the deconstructor.",
+      "kaio.orerun.wait.scare": "Give me a minute before I go back out.",
+      "kaio.orerun.wait.slot": "We already have [count] out there. I'll go when one's back.",
+      "kaio.orerun.wait.threat": "Something's prowling out there. I'll wait aboard until it's clear.",
+      "kaio.prosthfit.ask.crew": "[patient]'s [limb] is gone. Which prosthetic should I fit, captain? ([choices] or pn = none)",
+      "kaio.prosthfit.ask.self": "[patient], your [limb] is gone. Which prosthetic should I fit? ([choices] or pn = none)",
+      "kaio.prosthfit.done": "[patient]'s new [item] is on.",
+      "kaio.prosthfit.fail.gone": "Someone took the [item]. I'll ask again later.",
+      "kaio.prosthfit.fail.reach": "I couldn't get the [item] to [patient]. I'll ask again later.",
+      "kaio.prosthfit.fail.refused": "The [item] won't go on [patient]'s [limb] right now.",
+      "kaio.prosthfit.limb.leftarm": "left arm",
+      "kaio.prosthfit.limb.leftleg": "left leg",
+      "kaio.prosthfit.limb.rightarm": "right arm",
+      "kaio.prosthfit.limb.rightleg": "right leg",
+      "kaio.prosthfit.noneaboard": "[patient]'s [limb] is gone, and we have no prosthetic aboard that fits.",
+      "kaio.prosthfit.noneaboard.prep": "[patient]'s [limb] is gone. The stump needs surgery before a prosthetic will go on.",
+      "kaio.prosthfit.option": "[number] = [item] ([place])",
+      "kaio.prosthfit.place.floor": "on the floor",
+      "kaio.prosthfit.place.pockets": "my pockets",
+      "kaio.prosthfit.reply.busy": "I can't do that right now. I'll ask again later.",
+      "kaio.prosthfit.reply.gone": "The [item] isn't there anymore. I'll ask again in a bit.",
+      "kaio.prosthfit.reply.none": "Alright, no prosthetic for [patient].",
+      "kaio.prosthfit.reply.ok": "Got it. I'll fit the [item] on [patient].",
+      "kaio.settingsreset.text": "Version 3.4.0 has put every Kubek's Advanced AI setting on the recommended value, so everyone starts from the same tuned defaults.\\n\\nYour per-bot choices (auto, mood, loadout and turret post) are kept.\\n\\nYou can change any setting back in the pause menu under Kubek's Advanced AI.",
+      "kaio.settingsreset.title": "Kubek's Advanced AI settings updated",
+      "kaio.supporters.thanks": "Thank you to everyone who supports KAIO. You keep this mod going.",
+      "kaio.supporters.title": "Supporters",
+      "ordercategorydescription.40": "KAIO's Ore Run: divers go out and bring ore and plants back aboard.",
+      "ordercategorytitle.40": "Mining",
+      "ordercategorytitle.sbai": "Kubek's Advanced AI",
+      "orderdialog.dismissed.kaio_orerun": "[name], that's enough ore for now. Come back in.",
+      "orderdialog.kaio_ammospot": "Keep the ammo in here from now on.",
+      "orderdialog.kaio_noammospot": "Stop putting ammo in here.",
+      "orderdialog.kaio_orerun": "[name], go out and bring in some ore.",
+      "orderdialog.kaio_orerun.keepgoing": "[name], keep bringing ore in until I call you back.",
+      "orderdialog.kaio_orerun.onetrip": "[name], grab a load of ore and come back in.",
+      "orderdialog.sbai_disableauto": "I'll leave the extra jobs to you.",
+      "orderdialog.sbai_disableautoall": "The whole crew will leave the extra jobs to you.",
+      "orderdialog.sbai_enableauto": "I'll take on the extra jobs again.",
+      "orderdialog.sbai_enableautoall": "The whole crew is back on the extra jobs.",
+      "orderdialogself.kaio_orerun": "I'll go get some ore.",
+      "orderdialogself.kaio_orerun.keepgoing": "I'll keep bringing ore in for a while.",
+      "orderdialogself.kaio_orerun.onetrip": "I'll grab one load of ore and come back in.",
+      "ordername.kaio_ammospot": "Store ammo here",
+      "ordername.kaio_noammospot": "Stop storing ammo here",
+      "ordername.kaio_orerun": "Ore Run",
+      "ordername.sbai_disableauto": "Disable auto",
+      "ordername.sbai_disableautoall": "Disable auto for all",
+      "ordername.sbai_enableauto": "Enable auto",
+      "ordername.sbai_enableautoall": "Enable auto for all",
+      "ordernamecontextual.kaio_orerun": "Go on an ore run",
+      "orderoptions.kaio_orerun": "One trip,Keep going"
+    },
+    "patch_extra_count": 0
+  },
+  "code_string_candidates_count": 1828,
+  "code_string_candidates": [
+    {
+      "file": "CSharp/Shared/KAIOAccessGate.cs",
+      "text": "The crew access gate could not be installed: a game method was not found."
+    },
+    {
+      "file": "CSharp/Shared/KAIOAccessGate.cs",
+      "text": "The crew access gate could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAim.cs",
+      "text": "Crew fire safety could not be installed: UseWeapon was not found."
+    },
+    {
+      "file": "CSharp/Shared/KAIOAim.cs",
+      "text": "Crew fire safety on the gun itself is off: RangedWeapon.Use was not found."
+    },
+    {
+      "file": "CSharp/Shared/KAIOAim.cs",
+      "text": "Crew fire safety on the gun itself could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAim.cs",
+      "text": "Crew fire safety could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAim.cs",
+      "text": "Skill-based aim could not be installed: a combat method was not found."
+    },
+    {
+      "file": "CSharp/Shared/KAIOAim.cs",
+      "text": "Skill-based aim could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "text": "[KAIO] Ammo spots:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "text": "the item search index cannot be read:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "text": "the right-clicked item cannot be read:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "text": "some parts are off ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "text": "the mark could not be changed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "text": "every ammo spot on"
+    },
+    {
+      "file": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "text": "is full; the game"
+    },
+    {
+      "file": "CSharp/Shared/KAIOCombatGate.cs",
+      "text": "[KAIO] The fight crew gate could not be installed: a game method is missing."
+    },
+    {
+      "file": "CSharp/Shared/KAIOCombatGate.cs",
+      "text": "[KAIO] The fight crew gate could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOCrewGate.cs",
+      "text": "The crew patch"
+    },
+    {
+      "file": "CSharp/Shared/KAIOFightGate.cs",
+      "text": "Fight gate could not be installed: a game method was not found."
+    },
+    {
+      "file": "CSharp/Shared/KAIOFightGate.cs",
+      "text": "Fight gate could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOGates.cs",
+      "text": "Allied IsFriendly could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOGates.cs",
+      "text": "Handcuffed target rule could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOGates.cs",
+      "text": "Diving gear rule could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOGates.cs",
+      "text": "Turret post Always could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOGates.cs",
+      "text": "Torpedo loading and the nuclear ammo guard could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOGates.cs",
+      "text": "The torpedo top-up could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOGates.cs",
+      "text": "Turret rules could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOGearGate.cs",
+      "text": "[KAIO] The diving gear crew gate could not be installed: a game method is missing."
+    },
+    {
+      "file": "CSharp/Shared/KAIOGearGate.cs",
+      "text": "[KAIO] The diving gear crew gate could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOLogWriter.cs",
+      "text": "yyyy-MM-dd HH:mm:ss"
+    },
+    {
+      "file": "CSharp/Shared/KAIOLogWriter.cs",
+      "text": "log writes were dropped while the disk did not answer.\\n"
+    },
+    {
+      "file": "CSharp/Shared/KAIOLogWriter.cs",
+      "text": "the log got shorter while it was read"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "[KAIO] Mining cut watch could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "[KAIO] Mining drive not added: Update was not found."
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "[KAIO] Mining drive not added:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "[KAIO] Mining full body not added: the setter was not found."
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "[KAIO] Mining full body not added:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "[KAIO] Mining Follow hold not added: Act was not found."
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "[KAIO] Mining Follow hold not added:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "level path"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "any path"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": ", no path"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": ", unreachable path of"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": ", path of"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "from a"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "px away"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": ", vanilla wants level nodes"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": ", vanilla wants sub nodes"
+    },
+    {
+      "file": "CSharp/Shared/KAIOMining.cs",
+      "text": "note failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIONeuro.cs",
+      "text": "NTConfig.Set(string, object) is missing"
+    },
+    {
+      "file": "CSharp/Shared/KAIONeuro.cs",
+      "text": "NTConfig.Get(string, object) is missing"
+    },
+    {
+      "file": "CSharp/Shared/KAIONeuro.cs",
+      "text": "Neurotrauma has no"
+    },
+    {
+      "file": "CSharp/Shared/KAIONeuro.cs",
+      "text": "is not true or false"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "[KAIO] OreRun"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "installed with a missing patch; see the lines above."
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "patch not added:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "gate failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "watch failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "refused outside: suit"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", tank"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "% (needs"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "%), oxygen"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "took the order outside: works from"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", first piece"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "m away"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "refused ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "; first pick"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "dismiss failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "cleanup failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "objective(s) on"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "send home failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "pick failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "contain step not made:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ").Append(character.IsKeyDown(InputType.Right) ?"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ").Append(character.IsKeyDown(InputType.Down) ?"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "where failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "path none"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "paused in"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "before getting out: starts the trip again"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "at the stand point"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "transit: back aboard"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", walks out through the hatch again ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "stopped by the stand point"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "transit: stalled"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px from the stand point, the cut starts from here"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "but the piece is out of reach ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px, reach"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "transit: leg"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px away, swims straight"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "still at the hatch ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", door"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "): back to the exit walk ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "(vanilla gave up:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "transit step ended ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "after closing in from"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px: starts it again, no try counted ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "transit try"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "failed ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "swimming straight"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px from the hatch;"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "transit tries ran out aboard ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "): walks out through the hatch again ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ") after"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "walks out: ends the run, no way out"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "transit: vanilla"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "runs through the hull, the point is in clear view"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px away: swims straight"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "transit: the sub"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "gives up on the loose"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ": it kept moving off ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px away)"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "re-plans the loose"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ": it moved off,"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px away; a new stand point in clear view"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ": it moved off out of view,"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px away; picks again"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "cut: the hold at the stand point ended (step"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "), starts it again;"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px from it"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "none, the piece is left"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "another side"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "the same, swims back to it ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "cut made no progress (try"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ": frames fired"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", aiming"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", out of reach"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", crewmate in beam"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", other"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "; timer"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "+(cutTryFrom>=0f? (int)cutTryFrom+"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "start unknown"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "), aim"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px from the piece (reach"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "), aim error"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "deg, line to it"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "meets rock"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "; next stand point"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "cut stall line failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "could not pick up the"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "piece in time ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px away,"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px from the cut)"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px from where it was"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "knocked off"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "with the cut on"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "a piece"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ": picks it up before the next cut"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "a piece came off the wall after the last cut: goes back for it"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "goes for the knocked-off"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px away (try"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "has no way to the knocked-off"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "from here ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px, try"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "picked up"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "found no next piece from where it is ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "): plans again from the exit"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "found no next piece:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "ends the trip: the next piece ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px away ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px from the hatch, the diver"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "picked this trip"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "could not get in at the hatch (try"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "m from the inside point, door"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "walk to the hatch failed ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "hatch in view, not a body"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "return at the hatch:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "no walk"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "walk to"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", atExit"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", fails"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "return got no closer in"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "m from"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "of the way out"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "the inside point"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "the hatch"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", walk"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", scooter in hand"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "): tries another way"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "return got no closer to any way in for"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "m, walk"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "return stalled"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "s near the hatch: walks in from here"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "s: next walk"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "with outside pathing"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "straight when the hatch is in view"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "return: pressed"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "from outside (press"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "m from the hatch: swims back the way out ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "points);"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ": no clear straight legs to the hatch from here;"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ": swims"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "straight leg"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "to the point out of the hatch ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "home legs failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "no path"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "path unknown"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "return circled"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "s near the hatch ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "px from its outside point, door"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "): walks in from here"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "could not get in at the hatch in"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "s (try"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "m from the inside point,"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "s beside the sub: swims"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "beside the hull to the hatch;"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "the sub on the hatch"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "to the hatch;"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "the sub: swims around the"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "side;"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "around-hull failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "hatch run:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "hatch run: no clear way to the point out of the hatch;"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "hatch run failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "to the door"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "across first"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "over or under the hull"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "out to the near side and round"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "out to the far side and round"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "around the hull"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "around the hull: the swim to point"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "never started, back to vanilla"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "around the hull: point"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "not started ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "given up"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "return: point"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "of the way out is in clear view, skips"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "reenter stuck"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "s: walk"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", doors"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "; goes to"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "door open"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "gave up"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "pressed, door open"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "pressed, door still shut"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "could not reach the button"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "door help:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "left the airlock"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "airlock: the outer door"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "s, button"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "airlock: still"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "% water after"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "s of pumping; goes on in"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "%, pump"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", outer"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "airlock: no button for the outer door"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "inside the airlock; goes on in"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "airlock: done"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "unload timed out:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "no box"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "walk stopped"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "timed out"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "stow restart:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "on this deck,"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "stow: no container for"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", it stays with the bot"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "stow walk failed (restart"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "did not take"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "ladder help failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "walk let go of the ladder;"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "stood up straight aboard ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", turned"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "rad, climbing"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "where standing,"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "recall check skipped in"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ": current objective is"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "recall check failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "recalled: sub moving at"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "turns back hurt: health"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", bleeding"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", depth"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", last damage"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", attacker"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": ", afflictions"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "crew hold"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "boat danger"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "sub moving or docked (moving)"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "sub moving or docked (docked)"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "sub moving or docked (at a level exit)"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "sub moving or docked (outpost level)"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "sub still for under 10 s"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "diver slots full"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "facts stale"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "threat near the hatch"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "waits in standby:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "has no suit for the run:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "cutter fetch"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "ended without a cutter ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "not carried"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "waits up to"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "s for the suit room to clear ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "is flooded or open to the sea)"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "suit fetch"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "ended without a suit on ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "route failed"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "route ended inside"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "waits aboard before the hatch:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "sub moving or docked"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "exit try"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRun.cs",
+      "text": "m from the hatch, exit door"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "[KAIO] OreRunPlan"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": ", worn"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": ", suits aboard"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": ", takeable"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": ", holding"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "suit report failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "exits failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "mission ore not read:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "for this round ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "px from it"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "again, for good this round ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "again: left from"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "px, now"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "pick failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "pick of one piece failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "no stand point for"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": ": reach"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "no route to"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": ": exit"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": ", straight with subs"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": ", around the sub"
+    },
+    {
+      "file": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "text": "not tried"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthetic.cs",
+      "text": "Inventory.FindItemByTag not found"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthetic.cs",
+      "text": "AIObjectiveFixLeak.Act has no welder search"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthetic.cs",
+      "text": "Prosthetic arm rules:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthetic.cs",
+      "text": "not found"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthetic.cs",
+      "text": "patch method missing"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "ProsthFit doctor check failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "ProsthFit case search failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "ProsthFit start failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "ProsthFit cleanup failed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "ProsthFit removed"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "objective(s) on"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": ", enabled"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": ", invisible"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": ", sim"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": ", subs"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": ", hulls"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "interact error"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "is beside"
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "but cannot reach the arm ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "but cannot reach the arm yet ("
+    },
+    {
+      "file": "CSharp/Shared/KAIOProsthFit.cs",
+      "text": "could not put the"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReplenish.cs",
+      "text": "The refill item search filter cannot read the contain job"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReplenish.cs",
+      "text": "item search"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReplenish.cs",
+      "text": "The refill"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReplenish.cs",
+      "text": "filter could not be installed: CheckItem was not found."
+    },
+    {
+      "file": "CSharp/Shared/KAIOReplenish.cs",
+      "text": "filter could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReturn.cs",
+      "text": "Return fix: AIObjectiveReturn.FindAirlockHull was not found; the vanilla Return pick stays."
+    },
+    {
+      "file": "CSharp/Shared/KAIOReturn.cs",
+      "text": "Return fix could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReturn.cs",
+      "text": "Return fix: the suit check was not installed (a 1.15 method was not found)."
+    },
+    {
+      "file": "CSharp/Shared/KAIOReturn.cs",
+      "text": "a bot"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReturn.cs",
+      "text": "heads back to"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReturn.cs",
+      "text": "the sub"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReturn.cs",
+      "text": "instead of"
+    },
+    {
+      "file": "CSharp/Shared/KAIOReturn.cs",
+      "text": "another sub"
+    },
+    {
+      "file": "CSharp/Shared/KAIOScan.cs",
+      "text": "Vanilla scan narrowing:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOScan.cs",
+      "text": "not found"
+    },
+    {
+      "file": "CSharp/Shared/KAIOScan.cs",
+      "text": "patch method missing"
+    },
+    {
+      "file": "CSharp/Shared/KAIOSingularity.cs",
+      "text": "Singularity Reactor pilot is off: Home & Harbor"
+    },
+    {
+      "file": "CSharp/Shared/KAIOSingularity.cs",
+      "text": "Singularity Reactor pilot is off:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOSingularity.cs",
+      "text": "not found. Bots run that reactor the vanilla way."
+    },
+    {
+      "file": "CSharp/Shared/KAIOSingularity.cs",
+      "text": "SingularityReactor.UpdateAutoTemp(float, float, Character)"
+    },
+    {
+      "file": "CSharp/Shared/KAIOSingularity.cs",
+      "text": "ReactorBase.CrewAIOperate(float, Character, AIObjectiveOperateItem)"
+    },
+    {
+      "file": "CSharp/Shared/KAIOSingularity.cs",
+      "text": "a SingularityReactor property"
+    },
+    {
+      "file": "CSharp/Shared/KAIOSingularity.cs",
+      "text": "Singularity Reactor scoring is off:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOSprint.cs",
+      "text": "[KAIO] Gunner sprint could not be installed:"
+    },
+    {
+      "file": "CSharp/Shared/KAIOTurretShot.cs",
+      "text": "[KAIO] The turret ally check could not be installed: Turret.TryLaunch is missing."
+    },
+    {
+      "file": "CSharp/Shared/KAIOTurretShot.cs",
+      "text": "[KAIO] The turret ally check could not be installed:"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": "a name path only joins with text"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": "Could not load"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": "Could not start"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": "Could not stop"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": "Settings were saved, but applying them failed:"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": "Could not restore crew orders after a settings save:"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": "Settings applied to:"
+    },
+    {
+      "file": "Lua/SBAI.lua",
+      "text": "Could not apply the host"
+    },
+    {
+      "file": "Lua/Autorun/Init.lua",
+      "text": "[KAIO] Could not start at round start:"
+    },
+    {
+      "file": "Lua/Autorun/Init.lua",
+      "text": "[KAIO] Could not start after the reload:"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Auto, mood, loadout, turret post and fights for each bot. Saved for each person in this campaign. The presets leave them alone."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Auto jobs"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "The main switch for KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "How much the crew talk, KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Weapons and turrets"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Who mans the turrets and how, then the guns bots carry and whether they ask you first. Each bot"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "How bots fight: friendly fire, aim by skill, arrests, and falling back when hurt. Each bot"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Tanks and batteries"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Who fixes broken machines, extra weight for dying systems, wet repairs, and the reactor."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Followers with a fueled plasma cutter help you dig ore. They keep your Follow order and bring the ore aboard. Ore Run is KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Idle time"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "What bots do with nothing to do: sit, lie down, rest when hurt, and use idle talents. None of it pulls a bot off your order or a fight."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Pets eat food they carry, idle bots play with unhappy pets, and bots clean up pet droppings."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Help for stuck bots. A walk to a repair, a leak or a rescue that stops gets a fresh path, and your order stays."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Log and other mods"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Extra detail for kubek-ai.log, and a check for other mods that also steer the bots. Type kaio_perf in the console to see what KAIO costs."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "How auto bots pick jobs"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Fight rules"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Fear and backup"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "KAIO auto jobs"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Guns the crew carry"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Dock report: low supplies"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Crew shopping"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Armor and taking suits off"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Tools each bot keeps"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Put clothes back on"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Repair jobs"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Critical repairs"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Wet repairs"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "CPR and injuries"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Arrests and stun weapons"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Turret spin-up"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Diving suits on in danger"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "In their pockets"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "In chargers"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Radio reports"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Mute the game"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Mining crew"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Ore Run order"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Beds and chairs"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Stuck bots"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Ladders and doors"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Text under crew names"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Spawn in the sub"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Extra log detail"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Other AI mods"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: the fine-tuning numbers, such as timers and limits, are shown too. Click to hide them again. They keep their values and keep working."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Oxygen and fuel"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Medicine doctors carry"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Which medicines a doctor bot keeps in its own inventory, and how many. It fetches missing ones from your sub"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Swap oxygen tanks"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Swap tank below, gear carried (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Swap tank below, gear worn (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Swap welding fuel"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Swap fuel below, tool carried (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Swap fuel below, tool in hand (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Charge oxygen tanks"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Charge a tank below (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Swap battery cells"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Swap a carried cell below (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Swap a cell in hand below (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Refill while idle"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Charge battery cells"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Charge a cell below (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Any bot repairs at or below (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Critical boost at or below (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Ballast counts as wet at (% water)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Swap a fuel rod below (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Bots open ID-locked storage on your sub"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Leave the reactor for repairs"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Doctors treat with Neurotrauma"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Doctors fit prosthetics"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Ore Run order on the command wheel"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Ore Run range from the airlock (m)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Divers outside at once"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Divers borrow a cutter and scooter"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Where divers put the ore"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Collect plants too"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Divers come back below this health (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Air kept for the swim back (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Monster distance that calls divers back (m)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Longest time outside per trip (min)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Singleplayer only. On: bots stop the game"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Radio reports for fires, threats, low supplies, and floods. Flood calls have their own switch."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "How long a weapon question waits for your reply, in seconds. No reply counts as a no: that bot won"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "How many to keep aboard, from 1 to 99. The crew buy only the missing ones."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Type part of an item"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: armor goes back on after a dive, and diving gear comes off indoors once the room is safe. Off: both stop, and the game"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: mechanics, engineers and assistants also keep a welding tool and fetch a missing one. Off: they don"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: doctor bots fetch the medicines counted on this page from your sub"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: the bot plays when it has nothing else to do. Off: it does not play while idle."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: the bot also plays while it stands at the spot of your Wait order. Off: it stays quiet there."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: the bot plays only while a crewmate it can see, in the talent"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: a small line under each bot"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "How often KAIO checks on your crew. A lighter setting never turns the crew AI off."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "CPU use"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Seconds between plans"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Seconds between ship scans"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Seconds between ammo counts"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Seconds between status text"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Hold fire for allies"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Skill-based aim"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Aim speed at 0 skill (0.2-1)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Aim accuracy at 0 skill (0.2-1)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Short bursts below this weapons skill"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Extra blast safety distance (px)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Focus fire on boarders"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Focus fire strength (x, 1-2)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Stop attacking cuffed people"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Flood reports"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Empty battery cell report"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Gunners stay after a fight (s)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Most auto gunners (bots)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Talkative gap between lines (s)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Crew talk"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Ask before taking a weapon (recommended)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Look for weapons (recommended)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Spare ammo slots per bot"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Weapon question stays open (s)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Ammo is low below (stacks)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Supplies are low below (count)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Spend per stop at most (marks)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Never spend below (marks)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Keep a new job at least (s)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Operate weapons automatically"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Bots load nuclear ammo"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Who mans turrets automatically"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Emergency priority (times normal)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Bots per emergency (count)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Idle work kept during danger (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Spare oxygen tanks per bot"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Spare welding fuel tanks per mechanic"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Seconds between supply checks"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Wrench and screwdriver"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Welding tool for repair crew"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Put tools away in a toolkit or toolbelt"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Medical supplies"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Medicine for doctors (count each)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Blood pack"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Other medicines (name and count)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "With Neurotrauma: medicines (name and count)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Seconds between checks"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Skill gap before a bot steps back (points)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Repair weight kept when outskilled (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Critical below condition (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Critical repair weight (times)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Close call at air (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Want backup at health (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Fall-back health (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Backup range (px, 100 px = 1 m)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Close call: heavy suit at water (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "CPR start distance (px)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Start CPR at patient air (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Anyone treats injuries over (% health)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Take a suit over a mask at (% water)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Suit up at crush depth"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Quieter turret spin"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Only people cuffed before"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Bot health needed to arrest (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Stun weapons first"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Cuff downed humans"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Version line at round start"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Detailed log"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Put armor back on"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Take diving gear off when safe"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Remove masks indoors"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Air needed to take gear off (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Most water to take gear off (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Fill empty slots"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Only at friendly outposts"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Refill below (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Refill the one in use below (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Fuel rods kept in the reactor"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Spare fuel rods per engineer"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "When engineers run the reactor"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Leave the reactor at or below (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Go to bed below health (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Use beds"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Use chairs"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Stay in bed while hurt"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Furniture idle bots use"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Go to bed when hurt"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Stop once the buff lands"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Instrument to play"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "While idle"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "While waiting"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Pets eat food they carry"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Bots play with unhappy pets"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Clean up pet droppings"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Eat even while guarding"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Same item only"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Keep equal or better quality"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Seconds stopped before a new path"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Movement that counts (px)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Write it to the log"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Ladder and door skips before new path"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Any room needs gear above (% water)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Handle bought crates"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Carry more per deconstruct trip"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Use only your own deconstructors"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Scrap empty ammo boxes"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Extra items per trip (count)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Order for bought crates"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Warn about other AI mods"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Start mining"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Join distance from the dig (px)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Dig area radius (px)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Keep digging after your last cut (s)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Most bots digging at once (0 = all)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Pick up the ore"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Store the ore aboard"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Head back below tank air (%)"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Mostly the game"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Fuel only if wired to a controller"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Keep it fueled"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Deconstruct the crate"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Leave the crate alone"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "When you cut ore"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "When you are near ore"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Security and captain only"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Deconstructor input"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: idle bots also take off diving masks once the room is safe. Off: masks stay on and only suits come off. Recommended: on."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "For engineers on auto. Mostly the game"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "How many fuel rods bots keep in your sub"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "How many spare fuel rods an idle engineer with no order carries, fetched from your sub"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "The patient"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Only with the Neurotrauma mod enabled. On: when a round starts and when you turn this on, KAIO turns off Neurotrauma"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Disable bot treatment algorithms\\"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: these charger rules apply to battery cells. Off: battery chargers are loaded the game"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: these charger rules apply to oxygen tanks. Off: tank chargers are loaded the game"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: an engineer says"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Batteries are nearly empty"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Seconds between KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "How often KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Seconds between loadout and armor checks. Recommended: 60."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Seconds between scans for dropped tools. Recommended: 30."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Seconds between spare-tool checks. Recommended: 30."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "How many bandages a doctor bot keeps in its own inventory. It fetches more from your sub"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "How many saline a doctor bot keeps in its own inventory. It fetches more from your sub"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "How many morphine a doctor bot keeps in its own inventory. It fetches more from your sub"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "How many blood packs a doctor bot keeps in its own inventory. It fetches more from your sub"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "How many opium a doctor bot keeps in its own inventory. It fetches more from your sub"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "How many fentanyl a doctor bot keeps in its own inventory. It fetches more from your sub"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "How many deusizine a doctor bot keeps in its own inventory. It fetches more from your sub"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "How many naloxone a doctor bot keeps in its own inventory. It fetches more from your sub"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "How many stabilozine a doctor bot keeps in its own inventory. It fetches more from your sub"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "More medicines a doctor bot keeps, as the item"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Only with the Neurotrauma mod enabled. Neurotrauma medicines a doctor bot also keeps, as the item"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Seconds between inventory refill passes. Higher is lighter on the game. Recommended: 45."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "A bot"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: every crate the shop delivers to your sub gets the choice below. Off: bought crates are left to the game. Recommended: on."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "How many followers may dig at once. The rest keep following you. 0 lets every follower with a cutter dig. Recommended: 2."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: bots pick up and carry the ore they cut loose. Off: they leave it floating for you and move to the next rock. Recommended: on."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "In metres (1 m is 100 px), from the airlock"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "In metres. A monster or hostile diver this close to a bot on Ore Run calls it back in, and one near the airlock keeps it aboard. Each bot"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: idle bots follow the furniture rules below, for chairs, beds and resting when hurt. Off: the game"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: idle bots use the furniture switched on below. Off: the game"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: idle bots also lie down in beds and bunks. Off: they leave beds alone. Going to bed when hurt has its own switch. Recommended: on."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: idle bots sit in chairs. Off: they stop using chairs, even though bots normally sit in them. Recommended: on."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: bots use four talents the game"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: assistants use Inspiring Tunes and Jenga Master. Off: both stop. Recommended: on."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: captains with Steady Tune use it. Off: they don"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: engineers with Melodic Respite use it. Off: they don"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "On: a pet guarding its owner still eats food it carries. Off: it waits until it idles or follows again. Recommended: on."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "([%w_]+)%.enable$"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "SBAI%.(.+)$"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Takes effect next round."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "^SBAI%.(.+)$"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Settings menu:"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Could not store"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Could not save settings:"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Could not save. See the console."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Settings saved. Changes apply now."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Crew page:"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Reset crew choices"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Crew choices are back to their defaults."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Could not reset crew choices:"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Could not reset crew choices. See the console."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Reset mood, loadout, turret post, fights and auto for the whole crew?"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "You need the Manage Settings permission on this server."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": ")<(yi3.Name or"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "No crew aboard yet. Start a round, then open this page."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Auto on"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "This bot takes KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Auto off"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "This bot leaves the extra jobs to you. The game"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "This bot mans a turret only while a hostile is close, stays a few seconds after, then goes back to other work. A saved Off stays Off."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "When idle"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "This bot sits on a turret when it has nothing else to do. Leaks, repairs and other jobs can take it away. Security starts here."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "This bot joins fights the usual way, by its mood."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Defend only"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Saved for this person in this campaign."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Turret post"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Shopping page:"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Keep aboard ("
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "The list is empty. Type an item name below and press Add."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "No item has this name or id, so the crew skip it. Remove it and add the item from the suggestions."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Move up"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Rows higher on the list get the shopping money first."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "off the list. Orders already placed stay."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "The list is full ("
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "items). Remove one to add another."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Add an item: type part of its name, then click a suggestion"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Type an item name first."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "No item is called \\"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": ". Pick one of the suggestions."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "is already on the list. Change its count above."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Shopping suggestions:"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Thank you to everyone who supports KAIO. You keep this mod going."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "A preset sets a group of settings and saves them. Per-bot choices on the Crew page stay as they are."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Apply the"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "preset and save?\\n"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Per-bot choices stay."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "preset saved. Changes apply now."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Could not apply the preset:"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Could not apply the preset. See the console."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Could not open the preset question. Nothing was changed."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Saved settings loaded. Unsaved edits were dropped."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Every KAIO setting is back to its default. Changes apply now."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Could not reset settings:"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Could not reset. See the console."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Reset every KAIO setting to its default and save?"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Click Reset again to reset every setting."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "You have unsaved KAIO settings."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Your unsaved edits are kept. Press Save, or Load to drop them."
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "the message box has"
+    },
+    {
+      "file": "Lua/SBAI/Client/configGui.lua",
+      "text": "Your unsaved settings are kept. Open the KAIO menu to save or discard them."
+    },
+    {
+      "file": "Lua/SBAI/Client/crewMiningNotice.lua",
+      "text": "Another mining mod is enabled"
+    },
+    {
+      "file": "Lua/SBAI/Client/crewMiningNotice.lua",
+      "text": "We can see you have \\"
+    },
+    {
+      "file": "Lua/SBAI/Client/crewMiningNotice.lua",
+      "text": "enabled. You can keep using it, but we recommend turning it off and using KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Client/crewMiningNotice.lua",
+      "text": "While \\"
+    },
+    {
+      "file": "Lua/SBAI/Client/crewMiningNotice.lua",
+      "text": "is on, KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Client/crewMiningNotice.lua",
+      "text": "Crew Mining notice:"
+    },
+    {
+      "file": "Lua/SBAI/Client/crewMiningNotice.lua",
+      "text": "%[mod%]"
+    },
+    {
+      "file": "Lua/SBAI/Client/crewMiningNotice.lua",
+      "text": "the notice box has"
+    },
+    {
+      "file": "Lua/SBAI/Client/crewMiningNotice.lua",
+      "text": "could not save:"
+    },
+    {
+      "file": "Lua/SBAI/Client/earlyAccessNotice.lua",
+      "text": "Get KAIO updates early"
+    },
+    {
+      "file": "Lua/SBAI/Client/earlyAccessNotice.lua",
+      "text": "Join our Discord to find out how. KAIO stays free for everyone."
+    },
+    {
+      "file": "Lua/SBAI/Client/earlyAccessNotice.lua",
+      "text": "Join the Discord"
+    },
+    {
+      "file": "Lua/SBAI/Client/earlyAccessNotice.lua",
+      "text": "Early access notice:"
+    },
+    {
+      "file": "Lua/SBAI/Client/earlyAccessNotice.lua",
+      "text": "and qv7~="
+    },
+    {
+      "file": "Lua/SBAI/Client/earlyAccessNotice.lua",
+      "text": "%[current%]"
+    },
+    {
+      "file": "Lua/SBAI/Client/earlyAccessNotice.lua",
+      "text": "%[next%]"
+    },
+    {
+      "file": "Lua/SBAI/Client/earlyAccessNotice.lua",
+      "text": "no GameMain"
+    },
+    {
+      "file": "Lua/SBAI/Client/earlyAccessNotice.lua",
+      "text": "the early access box has"
+    },
+    {
+      "file": "Lua/SBAI/Client/earlyAccessNotice.lua",
+      "text": "could not open the Discord link:"
+    },
+    {
+      "file": "Lua/SBAI/Client/earlyAccessNotice.lua",
+      "text": "could not save:"
+    },
+    {
+      "file": "Lua/SBAI/Client/graphicalProbe.lua",
+      "text": "[KAIO Graphical]"
+    },
+    {
+      "file": "Lua/SBAI/Client/graphicalProbe.lua",
+      "text": "..tostring(e0l or"
+    },
+    {
+      "file": "Lua/SBAI/Client/graphicalProbe.lua",
+      "text": "probe loaded server="
+    },
+    {
+      "file": "Lua/SBAI/Client/graphicalProbe.lua",
+      "text": "round already running"
+    },
+    {
+      "file": "Lua/SBAI/Client/graphicalProbe.lua",
+      "text": "connected clients"
+    },
+    {
+      "file": "Lua/SBAI/Client/graphicalProbe.lua",
+      "text": "botcount 4"
+    },
+    {
+      "file": "Lua/SBAI/Client/graphicalProbe.lua",
+      "text": "submarine Orca"
+    },
+    {
+      "file": "Lua/SBAI/Client/graphicalProbe.lua",
+      "text": "gamemode sandbox"
+    },
+    {
+      "file": "Lua/SBAI/Client/graphicalProbe.lua",
+      "text": "client1 in round"
+    },
+    {
+      "file": "Lua/SBAI/Client/graphicalProbe.lua",
+      "text": "hello crew"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "Welcome to KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "This guide shows what changes, what to watch for, and which settings matter. It takes a couple of minutes. Press Next to read on.\\n\\n"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "You don"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "Bots find work on their own"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "A bot on Auto finds work by itself whenever it has no order from you. It will:\\n\\n"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "The worst problems come first: rescues, fires, floods and critical machines. Auto is on for every bot when you start."
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "Your orders come first"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "On the command wheel, the Kubek"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "KAIO adds orders of its own too. Ore Run, under Mining on the wheel, sends a bot out for ore. The Mining page tells you more.\\n\\n"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "In a fight"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "When a monster comes close, free bots run to loaded turrets. Security goes first, then the captain, then the rest.\\n\\n"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "Bots don"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "Your crew, one by one"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "Open the KAIO settings and pick the Crew page. Each bot has its own row:\\n\\n"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "These choices are saved for each person in your campaign. The presets never change them."
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "Watch and listen"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "The crew list shows a small line under each bot"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "When you dock, a crewmate tells you which ammo is running low and whether the outpost sells it."
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "There are two ways to mine with your crew.\\n\\n"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "A bot that is already outside can take Ore Run too. It mines from where it is and comes home through the nearest hatch.\\n\\n"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "Both head home when it gets dangerous."
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "Settings worth a look"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "Open the pause menu and press Kubek"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "Hover over any setting to see what it does."
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "Settings you can leave alone"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "Everything else is already tuned. The Recommended values are the ones we play and test with, so you can leave them as they are.\\n\\n"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "Advanced settings at the top of the menu shows the fine-tuning numbers, like timers and limits. Most players never need them.\\n\\n"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "If something goes wrong"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "KAIO writes a log called kubek-ai.log. You"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "Come to our Discord at discord.gg/RhUZ3SQc6D, tell us what happened and attach the log.\\n\\n"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "Other mods that also control the crew AI can get in KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "You can open this guide again any time with the Guide button in the KAIO settings."
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "Thank you, supporters"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "Thank you to everyone who supports KAIO. You keep this mod going.\\n\\n"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "You can see this list any time under Supporters at the top of the KAIO settings."
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "[page] of [count]"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "Opens the new-player guide again: what KAIO does, your orders, fights, the Crew page, mining, and the settings worth a look."
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "%[page%]"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "%[count%]"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "the guide box has"
+    },
+    {
+      "file": "Lua/SBAI/Client/guide.lua",
+      "text": "could not save:"
+    },
+    {
+      "file": "Lua/SBAI/Client/modWarningNotice.lua",
+      "text": "Performance Fix is slowing your bots"
+    },
+    {
+      "file": "Lua/SBAI/Client/modWarningNotice.lua",
+      "text": "Performance Fix only updates your bots every [n] frames, so they react slower and KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Client/modWarningNotice.lua",
+      "text": "You can also keep the interval and add Human to High Priority Characters there."
+    },
+    {
+      "file": "Lua/SBAI/Client/modWarningNotice.lua",
+      "text": "Performance Fix on your server only updates your bots every [n] frames, so they react slower and KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Client/modWarningNotice.lua",
+      "text": "Mod warning:"
+    },
+    {
+      "file": "Lua/SBAI/Client/modWarningNotice.lua",
+      "text": "the warning box has"
+    },
+    {
+      "file": "Lua/SBAI/Client/modWarningNotice.lua",
+      "text": "could not save:"
+    },
+    {
+      "file": "Lua/SBAI/Client/Modules/AutoControl.lua",
+      "text": "The auto category is on the command wheel, but its icon was not found."
+    },
+    {
+      "file": "Lua/SBAI/Client/Modules/AutoControl.lua",
+      "text": "Could not draw the auto category icon:"
+    },
+    {
+      "file": "Lua/SBAI/Client/Modules/AutoControl.lua",
+      "text": "The auto category was not placed on the command wheel:"
+    },
+    {
+      "file": "Lua/SBAI/Client/Modules/CombatTweaks.lua",
+      "text": "Turret windup mute runs in C#."
+    },
+    {
+      "file": "Lua/SBAI/Client/Modules/CombatTweaks.lua",
+      "text": "Turret windup mute did not start in C#. It stays off."
+    },
+    {
+      "file": "Lua/SBAI/Client/Modules/CrewStatus.lua",
+      "text": "Auto off"
+    },
+    {
+      "file": "Lua/SBAI/Client/Modules/CrewStatus.lua",
+      "text": "standing by"
+    },
+    {
+      "file": "Lua/SBAI/Client/Modules/CrewStatus.lua",
+      "text": "· critical"
+    },
+    {
+      "file": "Lua/SBAI/Client/Modules/CrewStatus.lua",
+      "text": "Crew status could not draw under the crew names."
+    },
+    {
+      "file": "Lua/SBAI/Server/CommonModules/ModifyObjectiveProperties.lua",
+      "text": "KAIO knows no objective class for"
+    },
+    {
+      "file": "Lua/SBAI/Server/CommonModules/ModifyObjectiveProperties.lua",
+      "text": "already has another value for"
+    },
+    {
+      "file": "Lua/SBAI/Server/CommonModules/PerformInstruments.lua",
+      "text": "Holdable[@slots]"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoControl.lua",
+      "text": "Could not remember the selected bot:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoControl.lua",
+      "text": "Could not watch the auto buttons:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "Mining crew could not load:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "Ore Run could not load:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "cleanup items"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "cleanup item"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "deconstruct items"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "deconstruct item"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "keeps repairing worn machines before the next job."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "load item"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "load items"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "contain item"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "Ballast flora is growing. One crew member will cut the root."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "Ballast flora could not be cut:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "The root is dead. I"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "Cutting the root on the ballast pump."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "is getting a"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "for the ballast flora."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "I can"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "cannot find a plasma cutter or welding tool for the ballast flora."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "My cutter needs fuel. I"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "Putting the plasma cutter back."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "keeps the borrowed plasma cutter. No clean-up walk could start."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "could not walk to the ballast flora:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "AutoTask.plan slice"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "AutoTask.plan loaders"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "AutoTask.plan crew"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "AutoTask.plan others"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "No vanilla order named"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "Operate Reactor was not given because the target has no reactor component."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "Operate Reactor could not be aimed at the reactor."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "Could not create the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "Could not assign the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "cleanup-outpost|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "was told to clean up. That waits until they are back aboard. Items in the outpost are left where they are."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "The reactor is low on fuel and we have no spare fuel rods, captain."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "Torpedo loading and the nuclear ammo guard run in C#."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "The nuclear ammo guard did not install in C#. KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "could not start"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": ". KAIO gives other jobs first and tries again in 30 seconds."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "a bot could not start the auto job"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "..tostring(o1k.orderId or o1k.kind).."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "Not offered by this LuaCs:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": ". KAIO uses its fallbacks for these."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "is stocking supplies before departure"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "Auto mode is on. Lives come first, then the boat, then each job. Player orders are left alone."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "left the turret"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "lost the reactor order. Giving it again."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "auto-ordered: operateweapons"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "is cutting the remaining ballast branches"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "is going to the ballast pump"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "stays free to swap a low battery, tank or fuel."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "text": "is loading a turret"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "text": "System.Collections.Generic.HashSet`1[Barotrauma.Item]"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "text": "Marked an emptied bought crate for deconstruction. A free bot gets the Deconstruct order for it."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "text": "A bought crate is empty, but the deconstruct list is not ready yet. It will be marked later."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "text": "A bought crate is empty, but adding it to the deconstruct list failed."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "text": "The crate tag check is unavailable. All bought cargo is handled as a crate."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "text": "crate-skip|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "text": "Bought cargo came in"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "text": ", which is not a crate. It is kept."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "text": "The deconstructor has no power. Items marked for deconstruction wait until it has power."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "text": "Clean-up could not read the loose-item list. Station items stay out of the crew list, and the next pass tries again."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "text": "Clean-up is still looking through every loose item in the session. A boat-only list could not be built."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "text": "The boat-only clean-up list was not installed."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "text": "ammo box"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "text": "Empty ammo box"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "text": "is eligible and was marked for deconstruction."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "text": "ammo-mark-fail|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "text": "is eligible, but it was not added to the deconstruct list."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "text": "Empty ammo scan ran, but the deconstruct list was not ready."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "Handcuffed target rule runs in C#."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "Handcuffed target rule did not install in C#. It stays off."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "Cuffed prisoner guard runs in C#."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "Cuffed prisoner guard did not install in C#. It stays off."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "Defend only did not install in C#. Bots set to Defend only fight as Normal."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "Defend only runs in C#."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "A bot could not switch to the stun gun for an armed target."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": ")),nil,nil,tostring(k3q.Name or"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "using stashed cuffs"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "goes to cuff"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "Could not send a bot to cuff someone."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "player order"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "auto off"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "no cuffs"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "hands busy"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "Nobody went to cuff"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "Turret pre-spin runs in C#."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "Turret pre-spin did not start in C#. It stays off."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "Turret ally check runs in C#."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "The turret ally check did not start in C#. It stays off."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "A bot could not back off, so the game"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "text": "Could not switch an empty weapon."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "animated arms"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "Animated Arms guard did not install:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "Animated Arms is enabled. Gun priority updates wait until the map finishes updating, so equipping a gun cannot crash the server."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "smarter bot ai"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "better bot ai"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "[^%w]nt bots?[^%w]"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "[^%w]ntai[^%w]"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "Another crew AI mod is enabled ("
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "). Turn that one off while using KAIO, or the two will fight over the same orders."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "more orders"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "More Orders is enabled. KAIO adds its own auto category and does not replace that mod"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "Animated Arms is enabled. Guns and magazines are recognized."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "ek gunnery"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "EK Gunnery is enabled. Its turret ammo is treated as turret supply, not as a handheld gun."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "CsForBarotrauma is enabled. That package is the empty 0.17 build and does not work beside LuaCs. Leave it off. This mod does not change it."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "enhanced autopilot"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "Enhanced Autopilot is enabled. Its steer orders are left alone. KAIO does not drive the helm."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "A Neurotrauma bot add-on is enabled ("
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "). It runs beside KAIO."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "Neurotrauma is enabled. Bots see its knocked-out and dangerous injuries, and doctors keep Neurotrauma medicines. While \\"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "is on (Rescue page), KAIO turns on Neurotrauma"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "co-op mining ai"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "Co-op Mining AI is enabled. Both mods make bots mine, so turn one of them off."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "NTAi is enabled ("
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "). Neurotrauma CS lists it as incompatible, so keep only one of the two on."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "text": "ConflictGuard could not enumerate enabled content packages."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "|toolorder|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "keeps the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "in front of the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "so repairs use the better"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "|stow|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "put the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "in its"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "|kit|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "stopped fetching"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "and d7o~=p4p)and("
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "is fetching kit item"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "|kit-miss|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "could not pick up a"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "text": "from storage the crew can open."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewMemory.lua",
+      "text": "learned a lesson and will now"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewMemory.lua",
+      "text": "take a heavier suit outside and in flooded rooms for the rest of the round"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewMemory.lua",
+      "text": "wait for backup before fighting alone while hurt"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewRadio.lua",
+      "text": "or string.find(a1c,"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewRadio.lua",
+      "text": "or db8:find("
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewRadio.lua",
+      "text": "a room"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewRadio.lua",
+      "text": "Fire in"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewRadio.lua",
+      "text": "is low on oxygen."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewRadio.lua",
+      "text": "Hostile aboard the submarine."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewRadio.lua",
+      "text": "hostiles aboard the submarine."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewRadio.lua",
+      "text": "is repaired."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewRadio.lua",
+      "text": "No oxygen tanks aboard."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewRadio.lua",
+      "text": "No welding fuel aboard."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewRadio.lua",
+      "text": "No bandages aboard."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewRadio.lua",
+      "text": "No blood packs aboard."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewRadio.lua",
+      "text": "Reactor has no fuel."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewRadio.lua",
+      "text": "Batteries are nearly empty."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewRadio.lua",
+      "text": "No charged battery cells aboard."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewStaysInSub.lua",
+      "text": "Spawn in the sub is on. The crew uses the submarine spawn points."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CrewStaysInSub.lua",
+      "text": "Spawn in the sub is on. Outpost crew spawn points are left unused."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/CriticalSystems.lua",
+      "text": "is leaving a flooded wet room while idle"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/Diagnostics.lua",
+      "text": "on Barotrauma"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "diving gear"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "put the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "in the suit locker."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "|suit-stay|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "kept the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "on. No suit locker had room."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "stowed the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "in inventory."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "armor-fetch|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "head-fetch|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "armor-gone|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "could not find the armor that was set aside for the dive."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "head-gone|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "could not find the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "that was set aside for the dive."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "is wearing the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "back on."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "set aside the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "while a diving mask is on."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "so a diving suit can be worn."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "removed diving suit in safe hull"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "removed diving mask in safe hull"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "A transported passenger could not take a diving suit off."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "keeps the underwater scooter from the ore run."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "dropped the underwater scooter back aboard."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "The walk to the diving locker failed."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "put the underwater scooter in the diving locker."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "is taking the underwater scooter to the diving locker."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "A player order is on and no diving locker in this room had room."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "No diving locker had room."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "picked the underwater scooter up off the floor. The diving locker did not take it."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "left the underwater scooter on the floor. The diving locker did not take it."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "text": "put the underwater scooter away."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/LadderFix.lua",
+      "text": "resetting ladder path for"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/LadderFix.lua",
+      "text": "stuck checks"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/LadderFix.lua",
+      "text": "skipping ladder path node for"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/LadderFix.lua",
+      "text": "at index"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/LadderFix.lua",
+      "text": "was clipped in a door. Skipped that door node."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/LadderFix.lua",
+      "text": "was clipped in a door. Reset that path after"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/LadderFix.lua",
+      "text": "stuck checks."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/LadderFix.lua",
+      "text": "door-clip-error|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/LadderFix.lua",
+      "text": "Door check failed for"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MarketAmmo.lua",
+      "text": "this place"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MarketAmmo.lua",
+      "text": "market stock"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MarketAmmo.lua",
+      "text": "oxygen tanks"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MarketAmmo.lua",
+      "text": "welding fuel"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MarketAmmo.lua",
+      "text": "MarketAmmo shopStock"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MarketAmmo.lua",
+      "text": "MarketAmmo shipFullness"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MarketAmmo.lua",
+      "text": "MarketAmmo supplyCounts"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MarketAmmo.lua",
+      "text": "Dock supply check at"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MarketAmmo.lua",
+      "text": "..tostring(#o71).."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MarketAmmo.lua",
+      "text": "The boat item scan did not finish at"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MarketAmmo.lua",
+      "text": "Could not read the shop stock at"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MedicRescuePass.lua",
+      "text": "room|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MedicRescuePass.lua",
+      "text": "wait|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MedicRescuePass.lua",
+      "text": "could not move"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MedicRescuePass.lua",
+      "text": "to safety and starts CPR there"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MedicRescuePass.lua",
+      "text": "skipped a minor rescue on"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MedicRescuePass.lua",
+      "text": "started CPR on"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "is not mining: it"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "is taking out its plasma cutter"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "is going to a deposit"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "is cutting ore"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "is picking up the ore"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "is looking for the next deposit"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "is heading back with Follow"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "is putting the ore away"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "has stopped mining"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "Danger out here. Heading back."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "This is too deep for my suit. I"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "Low on air. I"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "No room for ore. Heading back."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "it has another order"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "keeps its ore and takes the new order"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "Mining stays off for"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": ": the mining step could not be added under Follow ("
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "protection %s, depth %s"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "%s will cut deposit %s from %.0f, %.0f%s."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "no open water in front of deposit"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "%s away%s"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "the path to deposit"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "gave up:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": ", the barrel %d degrees off"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "no clear shot from there"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": ", trying another spot"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "no clear shot at deposit"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "the beam took nothing off deposit"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "nothing to put away"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "Follow ended"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "left the sub"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "took too long"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "no more room aboard"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "found no ore storage aboard. The ore stays in its inventory."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "no storage aboard"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "Ore is stowed."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "ore stowed"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "the leader is cutting that one"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "the dig is on again"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "others are mining"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "waits for a free deposit."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "Mining crew:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "has the Ore Run or Crew Mining order"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "Mining step failed for"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "in phase"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "text": "Mining crew stays off: player cuts cannot be watched."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateReactorTweaks.lua",
+      "text": "OperateReactorTweaks urgent"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateReactorTweaks.lua",
+      "text": "yielded reactor operation to urgent repairs"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateWeapons.lua",
+      "text": "the C# type did not answer"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateWeapons.lua",
+      "text": "Could not find the periscope of a gun ("
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateWeapons.lua",
+      "text": "). Ignoring a periscope does not take its gun out of the gunner plan."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateWeapons.lua",
+      "text": "and hm0~="
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateWeapons.lua",
+      "text": "Gun scan:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateWeapons.lua",
+      "text": "with a periscope found."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateWeapons.lua",
+      "text": "[OperateWeapons] Could not read the level walls. Gunners will not be sent to ice spires."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateWeapons.lua",
+      "text": "[OperateWeapons] Found 1 ice spire on this level."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateWeapons.lua",
+      "text": "[OperateWeapons] Found"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateWeapons.lua",
+      "text": "ice spires on this level."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateWeapons.lua",
+      "text": "Gunner sprint runs in C#."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateWeapons.lua",
+      "text": "Gunner sprint did not start in C# ("
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateWeapons.lua",
+      "text": "). Gunners walk at the vanilla speed."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateWeapons.lua",
+      "text": "Turret post Always runs in C#."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateWeapons.lua",
+      "text": "Turret post Always did not start in C#. The game"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OperateWeapons.lua",
+      "text": "Operate weapons was skipped."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OreRun.lua",
+      "text": "Ore Run sent an event KAIO does not know:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OreRun.lua",
+      "text": "Ore Run:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/OreRun.lua",
+      "text": "An Ore Run radio line failed:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/PressureSuitRescue.lua",
+      "text": "|no-free-suit"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/PressureSuitRescue.lua",
+      "text": "found no free diving suit and takes a mask."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/PressureSuitRescue.lua",
+      "text": "|suit-commit|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/PressureSuitRescue.lua",
+      "text": "is fetching a diving suit from"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/PressureSuitRescue.lua",
+      "text": "find diving gear"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/PressureSuitRescue.lua",
+      "text": "is on your orders without a suit."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/PressureSuitRescue.lua",
+      "text": "are on your orders without a suit."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/PressureSuitRescue.lua",
+      "text": "The pressure down here will crush us. Suits on, captain."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/PressureSuitRescue.lua",
+      "text": "Could not check crush-depth suits."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/PressureSuitRescue.lua",
+      "text": "the boat"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/PressureSuitRescue.lua",
+      "text": "their pockets"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/PressureSuitRescue.lua",
+      "text": "|transport-suit|"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/PressureSuitRescue.lua",
+      "text": "is allowed to keep fetching gear through dangerous pressure"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/PressureSuitRescue.lua",
+      "text": "Handcuffed passengers may not be able to pick up a diving suit."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/PressureSuitRescue.lua",
+      "text": "A transported passenger could not look for a diving suit."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "[patient], your [limb] is gone. Which prosthetic should I fit? ([choices] or pn = none)"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "[number] = [item] ([place])"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "my pockets"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "on the floor"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "right arm"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "left arm"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "right leg"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "left leg"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "Got it. I"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "Alright, no prosthetic for [patient]."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "The [item] isn"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "I can"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "I couldn"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "The [item] won"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "s [limb] right now."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "Someone took the [item]. I"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "p none"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "^yes%s*(%d+)$"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "Doctors fit prosthetics:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "is not reachable ("
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "). Doctors leave prostheses to you."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "failed ("
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "asks which prosthetic to fit on"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "answer none"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "fits the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "start refused"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "did not start the fit ("
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "got no answer about a prosthetic for"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": ". Asked again in about"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "Doctors fit prosthetics sent an event KAIO does not know:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "A prosthetic radio line failed:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "A prosthetic answer failed:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "text": "Doctors fit prosthetics: a check failed:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/RepairTriage.lua",
+      "text": "deferred low-fit repair target to a better specialist"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ReplenishInventory.lua",
+      "text": "//RequiredItem|//RequiredItems"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ReplenishInventory.lua",
+      "text": "The C# refill filter call"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ReplenishInventory.lua",
+      "text": "The any-kind tank and cell search failed in C#. That refill step is skipped."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ShoppingList.lua",
+      "text": "Shopping list: KAIO"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ShoppingList.lua",
+      "text": "Shopping list: no item is called"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ShoppingList.lua",
+      "text": ". It is skipped."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ShoppingList.lua",
+      "text": "Shopping list at"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ShoppingList.lua",
+      "text": ": ordered"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ShoppingList.lua",
+      "text": "mk. Wallet"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ShoppingList.lua",
+      "text": ", keep"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ShoppingList.lua",
+      "text": ", stop budget"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ShoppingList.lua",
+      "text": "the outpost"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/ShoppingList.lua",
+      "text": "Shopping list failed at"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/SmarterPets.lua",
+      "text": "System.Collections.Immutable.ImmutableArray`1[[Barotrauma.PreferredContainer,"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/SmarterPets.lua",
+      "text": "System.Collections.Generic.List`1[[Barotrauma.Item]]"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": "repair item"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": "repair items"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": "fix leak"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": "fix leaks"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": "rescue all"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": "looked stuck on"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": "for target"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": "already has diving gear on. The gear search was closed."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": "stopped searching for diving gear. The search was not getting anywhere."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": "stopped trying to repair"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": ". It was not getting fixed, so it will be left for a minute."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": "a repair"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": "could not reach"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": "to repair it. It will be left for a minute."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": "stopped moving on the way to"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": ". Path reset, the task stays."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": ". Path reset."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": "reset the path toward"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": ". The repair order stays."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "text": ". The straight swim was not getting closer."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/UseFurniture.lua",
+      "text": "UseFurniture chairs"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/UseFurniture.lua",
+      "text": "System.Collections.Generic.List`1[[Barotrauma.Item]]"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/UseFurniture.lua",
+      "text": "bed scan"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/UseFurniture.lua",
+      "text": "Neurotrauma is enabled, so hurt bots no longer go to bed (Neurotrauma beds do not heal)."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/UseFurniture.lua",
+      "text": "Controller[@canbeselected=true][@drawuserbehind=true]/RequiredItem[@items=deepdivinglarge][@requireempty=true]"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/UseTalents.lua",
+      "text": "Unable to find talentPrefab:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/UseTalents.lua",
+      "text": "AbilityGroupEffect[@abilityeffecttype=OnUseRangedWeapon]/Conditions/AbilityConditionItem"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/UseTalents.lua",
+      "text": "AbilityGroupEffect[@abilityeffecttype=OnUseRangedWeapon]/Abilities/CharacterAbilityApplyStatusEffectsToAllies"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/UseTalents.lua",
+      "text": "Unable to find afflictions for talent:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/UseTalents.lua",
+      "text": "Unable to find instruments for talent:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/VanillaScan.lua",
+      "text": "Could not narrow every vanilla crew scan:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/VanillaWorldHotPath.lua",
+      "text": "Distant light cull stopped:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/VanillaWorldHotPath.lua",
+      "text": "Distant light cull was not installed:"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "(%l)(ammo)$"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "(%l)(magazine)$"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "(%l)(round)$"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "(%l)(shell)$"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "and type(b5l)=="
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "I can"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": ". Sub type"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": ". Outpost flag"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "..(u4y.fetch.name or"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "aboard, captain."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": ", captain. It is still aboard."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "items out of the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "into its inventory."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "its inventory"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "is carrying the empty"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "in its hands to wear a gun in the bag slot. It goes into a locker once the gun is on."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "put the empty"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "to wear a gun in the bag slot."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": ". The gun is in the bag slot."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "is taking the empty"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "is holding the empty"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "until the player order ends, then puts it away."
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "put the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "back on. No locker on the boat takes it, so the"
+    },
+    {
+      "file": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "text": "goes back."
+    }
+  ]
+}
