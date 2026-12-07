@@ -12,6 +12,7 @@
 - Override blocks: 1; direct override target rows: 10
 - C# source files: 0; Lua files: 0; DLL files: 0
 - Localization files: 2; languages: {'English': 2}
+- English direct current-item coverage: names 196/235, descriptions 195/235, both 195/235
 
 ## Category counts
 - Alien: 82

@@ -12,6 +12,8 @@
 - Override blocks: 2; direct override target rows: 16
 - C# source files: 0; Lua files: 0; DLL files: 0
 - Localization files: 2; languages: {'English': 1, 'Latinamerican Spanish': 1}
+- English direct current-item coverage: names 0/21, descriptions 0/21, both 0/21
+- Latinamerican Spanish direct current-item coverage: names 0/21, descriptions 0/21, both 0/21
 
 ## Category counts
 - Weapon: 19

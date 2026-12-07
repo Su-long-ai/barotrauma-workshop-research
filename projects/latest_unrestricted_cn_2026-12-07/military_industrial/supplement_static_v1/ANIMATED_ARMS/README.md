@@ -12,6 +12,9 @@
 - Override blocks: 8; direct override target rows: 2842
 - C# source files: 8; Lua files: 55; DLL files: 0
 - Localization files: 15; languages: {'English': 5, 'Simplified Chinese': 5, 'Russian': 5}
+- English direct current-item coverage: names 197/203, descriptions 0/203, both 0/203
+- Simplified Chinese direct current-item coverage: names 196/203, descriptions 0/203, both 0/203
+- Russian direct current-item coverage: names 197/203, descriptions 0/203, both 0/203
 
 ## Category counts
 - Material: 3

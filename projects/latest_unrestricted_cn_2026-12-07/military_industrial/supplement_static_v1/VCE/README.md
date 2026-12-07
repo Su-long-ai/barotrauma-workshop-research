@@ -12,6 +12,8 @@
 - Override blocks: 0; direct override target rows: 0
 - C# source files: 0; Lua files: 0; DLL files: 6
 - Localization files: 2; languages: {'Simplified Chinese': 1, 'English': 1}
+- Simplified Chinese direct current-item coverage: names 0/3, descriptions 0/3, both 0/3
+- English direct current-item coverage: names 0/3, descriptions 0/3, both 0/3
 
 ## Category counts
 - Weapon: 2
