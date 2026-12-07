@@ -1,6 +1,6 @@
 # Deep Diving Armory source audit
 
-- Source: Sherdrom/Deep-Diving-Armory
+- Source: Steam Workshop / local package
 - Workshop: 3159849099
 - Package modversion: 0.5.197
 - Package gameversion: 1.15.33.2
