@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-07T17:38:29.501972+00:00",
+  "generated_utc": "2026-12-07T17:39:33.086712+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -632,34 +632,40 @@
       ],
       "workshop_additions": [
         {
+          "id": "3113876886",
+          "name": "Typhoon class 台风级战略核潜艇",
+          "route": "fleet/final_v3",
+          "decision": "MAIN",
+          "localization_gate": "PASS_CN_EVIDENCE"
+        },
+        {
+          "id": "2888671244",
+          "name": "Humpback Großreinigung",
+          "route": "fleet/final_v3",
+          "decision": "MAIN",
+          "localization_gate": "SUB_TEXT_REVIEW",
+          "gameversion": "1.15.33.2"
+        },
+        {
+          "id": "3839366454",
+          "name": "Shellgrinder",
+          "route": "fleet/final_v3",
+          "decision": "MAIN",
+          "localization_gate": "REVIEW_VISIBLE_TEXT"
+        },
+        {
           "id": "3055500324",
           "name": "DA-Maelstrom (Remade)",
-          "route": "fleet",
-          "decision": "MAIN"
+          "route": "fleet/final_v3",
+          "decision": "MAIN",
+          "localization_gate": "SUB_TEXT_REVIEW"
         },
         {
-          "id": "3849615256",
-          "name": "【LY】Yamato 大和号",
-          "route": "fleet",
-          "decision": "MAIN"
-        },
-        {
-          "id": "3247598120",
-          "name": "新紫魅级战列舰",
-          "route": "fleet",
-          "decision": "MAIN"
-        },
-        {
-          "id": "3449626520",
-          "name": "NIDHOGGR 尼德霍格",
-          "route": "fleet",
-          "decision": "MAIN"
-        },
-        {
-          "id": "3466332623",
-          "name": "[KVR] PROTOCETUS 原鲸",
-          "route": "fleet",
-          "decision": "MAIN"
+          "id": "3463800949",
+          "name": "[KVR] BASILOSAURUS 龙王鲸",
+          "route": "fleet/final_v3",
+          "decision": "MAIN",
+          "localization_gate": "STATIC_CLOSED"
         }
       ],
       "source_paths": [
@@ -685,11 +691,11 @@
         "2559634234",
         "3848036735",
         "2852411866",
+        "3113876886",
+        "2888671244",
+        "3839366454",
         "3055500324",
-        "3849615256",
-        "3247598120",
-        "3449626520",
-        "3466332623"
+        "3463800949"
       ],
       "local_packages": [
         "QYZ Barotraumatic CN Delta 1.0.282",
@@ -1749,6 +1755,7 @@
       "windows_runtime_pass": true,
       "round_start_pass": true,
       "content_blockers": [],
+      "known_blockers": [],
       "reasons": []
     },
     "FULL": {
@@ -1757,6 +1764,7 @@
       "windows_runtime_pass": false,
       "round_start_pass": false,
       "content_blockers": [],
+      "known_blockers": [],
       "reasons": [
         "WINDOWS_RUNTIME_NOT_PASSING_OR_STALE",
         "ROUND_START_NOT_PASSING_OR_STALE",
@@ -1769,6 +1777,7 @@
       "windows_runtime_pass": false,
       "round_start_pass": false,
       "content_blockers": [],
+      "known_blockers": [],
       "reasons": [
         "WINDOWS_RUNTIME_NOT_PASSING_OR_STALE",
         "ROUND_START_NOT_PASSING_OR_STALE",
@@ -1781,9 +1790,27 @@
       "windows_runtime_pass": false,
       "round_start_pass": false,
       "content_blockers": [],
+      "known_blockers": [
+        {
+          "kind": "FLEET_LOCALIZATION_REVIEW",
+          "workshop_id": "2888671244",
+          "detail": "Localization closure: SUB_TEXT_REVIEW; 53 visible English .sub strings, current 1.15.x-line metadata"
+        },
+        {
+          "kind": "FLEET_LOCALIZATION_REVIEW",
+          "workshop_id": "3839366454",
+          "detail": "Fleet final_v3: REVIEW_VISIBLE_TEXT"
+        },
+        {
+          "kind": "FLEET_LOCALIZATION_REVIEW",
+          "workshop_id": "3055500324",
+          "detail": "Localization closure: SUB_TEXT_REVIEW; 11 visible English .sub strings"
+        }
+      ],
       "reasons": [
         "WINDOWS_RUNTIME_NOT_PASSING_OR_STALE",
         "ROUND_START_NOT_PASSING_OR_STALE",
+        "KNOWN_ROUTE_BLOCKER",
         "CONTENT_ORDER_AUDIT_MISSING_OR_STALE"
       ]
     },
@@ -1840,9 +1867,9 @@
       "branch": "agent/military-industrial-2026-12-08",
       "ref": "origin/agent/military-industrial-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 84,
+      "ahead_of_base": 86,
       "behind_base": 0,
-      "changed_files": 411,
+      "changed_files": 413,
       "status_mentions": {
         "MAIN": 38,
         "OPTIONAL": 21,
@@ -2218,13 +2245,13 @@
       "branch": "agent/world-exploration-ecosystem-20261208",
       "ref": "origin/agent/world-exploration-ecosystem-20261208",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 83,
+      "ahead_of_base": 86,
       "behind_base": 0,
-      "changed_files": 99,
+      "changed_files": 105,
       "status_mentions": {
         "EXPERIMENTAL": 39,
         "HOLD": 41,
-        "MAIN": 37,
+        "MAIN": 38,
         "OPTIONAL": 40
       },
       "candidate_workshop_ids": [
@@ -2240,6 +2267,7 @@
         "2532991202",
         "2544952900",
         "2552778989",
+        "2559634234",
         "2605405713",
         "2732209820",
         "2736549126",
@@ -2488,6 +2516,7 @@
         "2532991202",
         "2544952900",
         "2552778989",
+        "2559634234",
         "2605405713",
         "2732209820",
         "2736549126",
@@ -2746,6 +2775,17 @@
             "3814842625",
             "3835893756",
             "3841415005"
+          ]
+        },
+        {
+          "path": "projects/world_exploration_2026-12-08/profile_lint/WORLD_PROFILE_LINT.json",
+          "statuses": [
+            "MAIN"
+          ],
+          "workshop_ids": [
+            "2184257427",
+            "2559634234",
+            "2772926011"
           ]
         }
       ]
@@ -11210,9 +11250,9 @@
       "branch": "performance/freeze-diagnostics-2026-12-08",
       "ref": "origin/performance/freeze-diagnostics-2026-12-08",
       "relation_to_base": "DIVERGED",
-      "ahead_of_base": 153,
+      "ahead_of_base": 155,
       "behind_base": 370,
-      "changed_files": 117,
+      "changed_files": 118,
       "status_mentions": {
         "MAIN": 10,
         "HOLD": 12,
@@ -11620,9 +11660,27 @@
   ],
   "gaps": [
     {
+      "kind": "FLEET_LOCALIZATION_REVIEW",
+      "combination": "FLEET",
+      "workshop_id": "2888671244",
+      "detail": "Localization closure: SUB_TEXT_REVIEW; 53 visible English .sub strings, current 1.15.x-line metadata"
+    },
+    {
+      "kind": "FLEET_LOCALIZATION_REVIEW",
+      "combination": "FLEET",
+      "workshop_id": "3839366454",
+      "detail": "Fleet final_v3: REVIEW_VISIBLE_TEXT"
+    },
+    {
+      "kind": "FLEET_LOCALIZATION_REVIEW",
+      "combination": "FLEET",
+      "workshop_id": "3055500324",
+      "detail": "Localization closure: SUB_TEXT_REVIEW; 11 visible English .sub strings"
+    },
+    {
       "kind": "ROUTE_BRANCH_DIVERGED",
       "branch": "performance/freeze-diagnostics-2026-12-08",
-      "ahead": 153,
+      "ahead": 155,
       "behind": 370,
       "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"
     },
@@ -11649,7 +11707,7 @@
     {
       "kind": "STALE_WINDOWS_RUNTIME",
       "combination": "FLEET",
-      "expected_profile_sha256": "75ce8995a9ea0facb509aa6a9a532adc177b6fed81a2790e212ab2df3d5e9cf8",
+      "expected_profile_sha256": "c6c92646c55cf0df10d91a12e3f07cc575b5c015ef7516201d5a57d8f0c39d2f",
       "evidence_profile_sha256": null
     },
     {
@@ -11675,7 +11733,26 @@
       "CORE": "ca9f9a6a43ded76ab553954161c7118adcb38e1ad1b9aaf8840025791302825a",
       "FULL": "1de0ae2f6b0696cf191f888304ffb59c9571bed90ae3becb0fca1ce15f7c4765",
       "COMBAT": "4828742ec85dec362ddfcce4d549888355b7409e8a083be04a8d5b24d014589e",
-      "FLEET": "75ce8995a9ea0facb509aa6a9a532adc177b6fed81a2790e212ab2df3d5e9cf8"
+      "FLEET": "c6c92646c55cf0df10d91a12e3f07cc575b5c015ef7516201d5a57d8f0c39d2f"
+    },
+    "configured_blockers": {
+      "FLEET": [
+        {
+          "kind": "FLEET_LOCALIZATION_REVIEW",
+          "workshop_id": "2888671244",
+          "detail": "Localization closure: SUB_TEXT_REVIEW; 53 visible English .sub strings, current 1.15.x-line metadata"
+        },
+        {
+          "kind": "FLEET_LOCALIZATION_REVIEW",
+          "workshop_id": "3839366454",
+          "detail": "Fleet final_v3: REVIEW_VISIBLE_TEXT"
+        },
+        {
+          "kind": "FLEET_LOCALIZATION_REVIEW",
+          "workshop_id": "3055500324",
+          "detail": "Localization closure: SUB_TEXT_REVIEW; 11 visible English .sub strings"
+        }
+      ]
     },
     "baseline_windows_runtime": {
       "generated_utc": "2026-12-06T20:01:53.033688+00:00",
