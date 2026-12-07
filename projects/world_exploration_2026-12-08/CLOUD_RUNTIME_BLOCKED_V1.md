@@ -37,3 +37,16 @@ For DynamicEuropa / More Content / Europa Ember:
 ## Policy
 
 Do not start a fourth identical GitHub-hosted SteamCMD server-install attempt. Resume runtime validation only through a materially different path: an already-installed runner/container/cache, an existing game installation, or user-controlled local testing. Static and semantic research continues independently.
+
+
+## Preloaded Docker detour — invalid as compatibility evidence
+
+Run 47882140919 successfully exercised the Docker workflow itself, but the pulled `yanwk/barotrauma-server:dockerful` image is stale for this project target:
+- image creation timestamp: 2025-02-14;
+- actual server banner: **Barotrauma Dedicated Server 1.7.7.0**;
+- current LuaCs Windows/Linux server patch targets the modern .NET 8 server runtime;
+- applying the current LuaCs patch over that old image aborts before content loading with `System.Runtime, Version=8.0.0.0` assembly mismatch.
+
+Therefore run 47882140919 is classified **INVALID_RUNTIME**, not a pass or fail for MAIN V3 / New Wrecks.
+
+A materially different Windows runner path now targets the current Windows dedicated-server depot, which SteamDB shows was updated on 2026-12-02.
