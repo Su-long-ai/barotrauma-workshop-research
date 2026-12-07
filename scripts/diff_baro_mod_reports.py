@@ -1,0 +1,56 @@
+from __future__ import annotations
+
+import argparse
+import collections
+import csv
+import json
+from pathlib import Path
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("reports", nargs="+", type=Path)
+    ap.add_argument("--out", required=True, type=Path)
+    args = ap.parse_args()
+
+    rows = []
+    by_key = collections.defaultdict(list)
+    for path in args.reports:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        wid = str(data["workshop_id"])
+        for item in data.get("identifiers", []):
+            key = (str(item.get("tag", "")).lower(), str(item.get("identifier", "")).lower())
+            if key[1]:
+                by_key[key].append({
+                    "workshop_id": wid,
+                    "tag": item.get("tag", ""),
+                    "identifier": item.get("identifier", ""),
+                    "path": item.get("path", ""),
+                    "override": item.get("override", ""),
+                })
+
+    for (tag, ident), refs in sorted(by_key.items()):
+        mods = sorted({r["workshop_id"] for r in refs})
+        if len(mods) < 2:
+            continue
+        rows.append({
+            "tag": tag,
+            "identifier": ident,
+            "workshop_ids": ";".join(mods),
+            "occurrences": len(refs),
+            "any_override": any(str(r["override"]).lower() in {"true", "1"} for r in refs),
+            "paths": " | ".join(f'{r["workshop_id"]}:{r["path"]}' for r in refs[:20]),
+        })
+
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with args.out.open("w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["tag", "identifier", "workshop_ids", "occurrences", "any_override", "paths"])
+        w.writeheader()
+        w.writerows(rows)
+
+    print(f"cross_mod_identifier_collisions={len(rows)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
