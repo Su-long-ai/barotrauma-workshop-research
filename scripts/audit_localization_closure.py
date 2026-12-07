@@ -45,9 +45,12 @@ VISIBLE_XML_ATTRS = {
     "successmessage", "failuremessage", "dialog", "dialogue", "question",
 }
 CODE_UI_MARKERS = re.compile(
-    r"(?:GUI|TextBlock|CreateText|AddMessage|ChatMessage|tooltip|message|label|"
-    r"button|title|description|warning|notification|LocalizedString|GameMain|"
-    r"GUIMessageBox|CreateMessageBox|SetText|\.Text\b)", re.I
+    r"(?:GUI(?:TextBlock|MessageBox|Button|Frame|ListBox|Canvas)?|TextBlock|CreateText|"
+    r"CreateMessageBox|CreateButton|AddMessage|ChatMessage|tooltip|SetText|\\.Text\\b)", re.I
+)
+CODE_NON_UI = re.compile(
+    r"(?:DebugConsole|Console\\.|print\\s*\\(|logger|logging|log\\s*\\(|"
+    r"write\\s*\\(|io\\.|File\\.|session log|diagnostic|telemetry)", re.I
 )
 ASCII_WORDS = re.compile(r"[A-Za-z]{3,}")
 PLACEHOLDER = re.compile(r"(?:\{[^{}\n]+\}|\[[^\[\]\n]+\]|%[^%\n]+%|\$\{?[_A-Za-z]\w*\}?|~[^~\n]+~)")
@@ -170,7 +173,7 @@ def scan_code_literals(moddir: pathlib.Path):
                 continue
             rel = str(p.relative_to(moddir)).replace("\\", "/")
             for i, line in enumerate(raw.splitlines(), 1):
-                if not CODE_UI_MARKERS.search(line):
+                if not CODE_UI_MARKERS.search(line) or CODE_NON_UI.search(line):
                     continue
                 for m in QUOTED.finditer(line):
                     s = m.group("s")
@@ -276,6 +279,10 @@ def audit_one(rootdir: pathlib.Path, target):
         "english_keys": len(en_keys),
         "visible_english_keys": len(visible_en),
         "chinese_keys": len(zh_keys),
+        "visible_english_key_names": sorted(visible_en),
+        "chinese_key_names": sorted(zh_keys),
+        "visible_english_placeholders": {k: normalized_placeholders(en.get(k, "")) for k in sorted(visible_en)},
+        "chinese_key_placeholders": {k: normalized_placeholders(zh.get(k, "")) for k in sorted(zh_keys)},
         "visible_key_coverage": round(len(visible_en & zh_keys) / len(visible_en), 6) if visible_en else None,
         "missing_visible_keys": missing,
         "missing_visible_english": {k: en.get(k, "")[:700] for k in missing[:500]},
@@ -371,7 +378,46 @@ def cmd_merge(args):
     code_rows = []
     patchable = []
     dep_edges = []
+
+    supports_by_group = defaultdict(list)
+    for support in recs:
+        if support.get("activation") == "WITH_ROOT" and support.get("group"):
+            supports_by_group[support["group"]].append(support)
+
+    def composed_text_state(r):
+        visible = set(r.get("visible_english_key_names", []))
+        sources = [r] + supports_by_group.get(r.get("group", ""), [])
+        covered = set()
+        source_ids = []
+        ph_by_key = defaultdict(set)
+        for src in sources:
+            if src is not r:
+                source_ids.append(src.get("workshop_id", ""))
+            covered.update(src.get("chinese_key_names", []))
+            for key, vals in src.get("chinese_key_placeholders", {}).items():
+                ph_by_key[key].add(tuple(vals))
+        missing = sorted(visible - covered)
+        expected = r.get("visible_english_placeholders", {})
+        bad_placeholders = []
+        conflicts = []
+        for key in sorted(visible & covered):
+            variants = ph_by_key.get(key, set())
+            if len(variants) > 1:
+                conflicts.append(key)
+            exp = tuple(expected.get(key, []))
+            if variants and all(v != exp for v in variants):
+                bad_placeholders.append(key)
+        return {
+            "support_ids": [x for x in source_ids if x],
+            "visible_keys": len(visible),
+            "covered_keys": len(visible & covered),
+            "missing_keys": missing,
+            "placeholder_mismatches": bad_placeholders,
+            "placeholder_conflicts": conflicts,
+        }
+
     for r in recs:
+        composed = composed_text_state(r)
         row = {
             "WorkshopId": r["workshop_id"],
             "Title": r.get("title") or r.get("manifest_title", ""),
@@ -390,29 +436,52 @@ def cmd_merge(args):
             "CodeVisibleLiterals": r.get("code_visible_literal_count", ""),
             "RequiredIds": ";".join(r.get("required_ids", [])),
             "LoadOrderNotes": " | ".join(r.get("load_order_notes", []))[:1600],
+            "SupportIds": ";".join(composed["support_ids"]),
+            "ComposedMissingKeys": len(composed["missing_keys"]),
+            "ComposedPlaceholderMismatches": len(composed["placeholder_mismatches"]),
+            "ComposedPlaceholderConflicts": len(composed["placeholder_conflicts"]),
         }
+        if r.get("activation") == "WITH_ROOT":
+            row["ComposedChineseStatus"] = classify_cn(r)
+        elif r.get("status") != "AUDITED":
+            row["ComposedChineseStatus"] = "DOWNLOAD_FAILED"
+        elif r.get("code_visible_literal_count", 0):
+            row["ComposedChineseStatus"] = "COMPOSED_CODE_UI_REVIEW"
+        elif composed["missing_keys"] or composed["placeholder_mismatches"]:
+            row["ComposedChineseStatus"] = "COMPOSED_PATCHABLE_TEXT"
+        elif r.get("xml_visible_literal_count", 0):
+            row["ComposedChineseStatus"] = "COMPOSED_TEXT_CLOSED_XML_REVIEW"
+        else:
+            row["ComposedChineseStatus"] = "COMPOSED_CLOSED"
         summary_rows.append(row)
         for h in r.get("code_visible_literal_hits", []):
             code_rows.append({"WorkshopId": r["workshop_id"], "Title": row["Title"], **h})
-        if r.get("closure_state") == "PURE_TEXT_PATCHABLE":
+        if (r.get("activation") != "WITH_ROOT"
+                and r.get("status") == "AUDITED"
+                and not r.get("code_visible_literal_count", 0)
+                and (composed["missing_keys"] or composed["placeholder_mismatches"])):
+            missing_values = r.get("missing_visible_english", {})
             patchable.append({
                 "workshop_id": r["workshop_id"],
                 "title": row["Title"],
                 "activation": r.get("activation", ""),
                 "group": r.get("group", ""),
-                "missing_visible_english": r.get("missing_visible_english", {}),
-                "placeholder_mismatches": r.get("placeholder_mismatches", []),
-                "note": "Pure Text XML candidate: no code-visible literal blockers detected by static scan. Translation still requires semantic review."
+                "support_ids": composed["support_ids"],
+                "missing_visible_english": {k: missing_values.get(k, "") for k in composed["missing_keys"]},
+                "placeholder_mismatches": composed["placeholder_mismatches"],
+                "placeholder_conflicts": composed["placeholder_conflicts"],
+                "note": "Gap remains after same-group WITH_ROOT packages are composed. No likely Lua/C# player-facing UI literal blockers detected by the refined static scan."
             })
         for rid in r.get("required_ids", []):
             dep_edges.append({"RootWorkshopId": r["workshop_id"], "RootTitle": row["Title"], "RequiredWorkshopId": rid, "PresentInAuditSet": str(rid in byid)})
-    fields = ["WorkshopId","Title","Activation","Group","PriorChineseState","ClosureState","ChineseStatus","GameVersion","GameVersionExact","EnglishKeys","ChineseKeys","MissingVisibleKeys","PlaceholderMismatches","XMLVisibleLiterals","CodeVisibleLiterals","RequiredIds","LoadOrderNotes"]
+    fields = ["WorkshopId","Title","Activation","Group","PriorChineseState","ClosureState","ChineseStatus","ComposedChineseStatus","GameVersion","GameVersionExact","EnglishKeys","ChineseKeys","MissingVisibleKeys","PlaceholderMismatches","XMLVisibleLiterals","CodeVisibleLiterals","RequiredIds","LoadOrderNotes","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","ComposedPlaceholderConflicts"]
     write_csv(out / "LOCALIZATION_CLOSURE.csv", summary_rows, fields)
     write_csv(out / "HARD_CODED_UI_REVIEW.csv", code_rows, ["WorkshopId","Title","file","line","kind","text"])
     write_csv(out / "DEPENDENCY_EDGES.csv", dep_edges, ["RootWorkshopId","RootTitle","RequiredWorkshopId","PresentInAuditSet"])
     (out / "PURE_TEXT_PATCH_QUEUE.json").write_text(json.dumps({"generated_utc": utcnow(), "candidates": patchable}, ensure_ascii=False, indent=2), encoding="utf-8")
     (out / "LOCALIZATION_CLOSURE.json").write_text(json.dumps({"generated_utc": utcnow(), "target_count": len(recs), "targets": recs}, ensure_ascii=False, indent=2), encoding="utf-8")
     counts = Counter(row["ChineseStatus"] for row in summary_rows)
+    composed_counts = Counter(row["ComposedChineseStatus"] for row in summary_rows if row["Activation"] != "WITH_ROOT")
     version_drift = [row for row in summary_rows if row["GameVersion"] and str(row["GameVersionExact"]).lower() != "true"]
     external_deps = sorted({e["RequiredWorkshopId"] for e in dep_edges if e["PresentInAuditSet"] != "True"})
     md = [
@@ -426,6 +495,9 @@ def cmd_merge(args):
     ]
     for k, v in sorted(counts.items()):
         md.append("- **%s**: %s" % (k, v))
+    md += ["", "## Composed root + WITH_ROOT states", ""]
+    for k, v in sorted(composed_counts.items()):
+        md.append("- **%s**: %s" % (k, v))
     md += [
         "",
         "- Version-drift declarations vs %s: **%s**" % (GAME_VERSION, len(version_drift)),
@@ -437,7 +509,7 @@ def cmd_merge(args):
         "",
     ]
     (out / "STATUS.md").write_text("\n".join(md), encoding="utf-8")
-    print(json.dumps({"targets": len(recs), "states": dict(counts), "patchable": len(patchable), "code_hits": len(code_rows), "version_drift": len(version_drift), "external_deps": external_deps}, ensure_ascii=False))
+    print(json.dumps({"targets": len(recs), "states": dict(counts), "composed_states": dict(composed_counts), "patchable": len(patchable), "code_hits": len(code_rows), "version_drift": len(version_drift), "external_deps": external_deps}, ensure_ascii=False))
 
 def main():
     ap = argparse.ArgumentParser()
