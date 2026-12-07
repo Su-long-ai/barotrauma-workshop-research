@@ -226,6 +226,32 @@ def main():
         crew=f"{r.get('CrewMin','')}-{r.get('CrewMax','')}"
         facilities=f"{r.get('FabricatorCount','')}/{r.get('DeconstructorCount','')}/{r.get('MedicalFacilityCount','')}"
         md.append(f"| {r['FinalBucket']} | {r['FleetRoleV2']} | {r['WorkshopId']} | {r['SubName'].replace('|','/')} | {r['RoleScoreV2']} | {r['MainSelectionScore']} | {r['PerformanceRisk']} | {crew} | {r.get('ArmorScore','')} | {r.get('MobilityIndex','')} | {r.get('LogicItemCount','')} | {r['TurretCount']} | {r['LargeTurretCount']} | {r.get('LinkedCraftCountV2','')} | {facilities} | {r['GameVersion']} | {r['LocalizationGate']} |")
+    md+=["","## Role shortlists (default route MAIN + OPTIONAL)","",
+         "These are static candidates ranked by performance-adjusted MAIN selection score; runtime acceptance remains a separate gate."]
+    for rr in ("BATTLESHIP","CARRIER","ATTACK","SUPPORT"):
+        shortlist=[
+            r for r in rs
+            if r.get("FleetRoleV2")==rr
+            and r.get("FinalBucket") in {"MAIN","MAIN_BASELINE","OPTIONAL"}
+            and r.get("FleetEnvironment") in {"GENERIC","NEUTRAL_EA"}
+        ]
+        shortlist.sort(key=lambda x:n(x,"MainSelectionScore"),reverse=True)
+        md += ["",f"### {rr}","",
+               "| Bucket | Workshop | Submarine | MAIN score | vs 关外 | Perf | Version | Language | Why role |",
+               "|---|---:|---|---:|---:|---|---|---|---|"]
+        for r in shortlist[:10]:
+            md.append(
+                f"| {r['FinalBucket']} | {r['WorkshopId']} | {r['SubName'].replace('|','/')} | "
+                f"{r.get('MainSelectionScore','')} | {r.get('VsGuanwaiScore','')} | {r.get('PerformanceRisk','')} | "
+                f"{r.get('VersionCompat','')} | {r.get('LocalizationGate','')} | {r.get('FleetRoleReason','')} |"
+            )
+
+    hold_counts=Counter(r.get("FinalBucket","") for r in rs if r.get("FinalBucket","").startswith("HOLD"))
+    md += ["","## HOLD distribution","",
+           "| HOLD bucket | Count |","|---|---:|"]
+    for bucket,count in sorted(hold_counts.items(),key=lambda x:(-x[1],x[0])):
+        md.append(f"| {bucket} | {count} |")
+
     md+=["","## EK isolated route","",
          "EK candidates are separate from the default Enhanced Armaments fleet. Old saved game-version metadata remains HOLD until a client/runtime acceptance pass.",
          "","| Bucket | Role | Workshop | Submarine | Score | Game | Dependencies |","|---|---|---:|---|---:|---|---|"]
