@@ -59,41 +59,39 @@
       ],
       "workshop_additions": [
         {
+          "id": "3113876886",
+          "name": "Typhoon Class package",
+          "route": "fleet",
+          "decision": "MAIN",
+          "evidence": "Fleet V3 role manifest: Typhoon Class + Typhoon Support; localization PASS"
+        },
+        {
+          "id": "2888671244",
+          "name": "Humpback Großreinigung J",
+          "route": "fleet",
+          "decision": "MAIN",
+          "evidence": "Fleet V3 role manifest; localization PASS"
+        },
+        {
           "id": "3055500324",
-          "name": "DA-Maelstrom (Remade)",
+          "name": "DA-Maelstrom package",
           "route": "fleet",
-          "decision": "MAIN"
+          "decision": "MAIN",
+          "evidence": "Fleet V3 role manifest: Remade/original/Multicam variants; localization PASS"
         },
         {
-          "id": "3849615256",
-          "name": "【LY】Yamato 大和号",
+          "id": "3463800949",
+          "name": "KVR Basilosaurus",
           "route": "fleet",
-          "decision": "MAIN"
-        },
-        {
-          "id": "3247598120",
-          "name": "新紫魅级战列舰",
-          "route": "fleet",
-          "decision": "MAIN"
-        },
-        {
-          "id": "3449626520",
-          "name": "NIDHOGGR 尼德霍格",
-          "route": "fleet",
-          "decision": "MAIN"
-        },
-        {
-          "id": "3466332623",
-          "name": "[KVR] PROTOCETUS 原鲸",
-          "route": "fleet",
-          "decision": "MAIN"
+          "decision": "MAIN",
+          "evidence": "Fleet V3 role manifest; localization PASS"
         }
       ],
       "runtime": true,
       "route_branch_globs": [
         "fleet/*"
       ],
-      "purpose": "default EA+TSM fleet: baseline plus current/current-line Chinese-evidence MAIN vessels"
+      "purpose": "role-balanced V3 default fleet: Guanwai baseline plus localization/compat-gated Typhoon, Humpback, Maelstrom and Basilosaurus families; Shellgrinder held for visible-text review"
     },
     "EXPERIMENTAL": {
       "variants": {
