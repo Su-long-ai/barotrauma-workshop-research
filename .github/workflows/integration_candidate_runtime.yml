@@ -30,14 +30,14 @@ jobs:
         run: |
           git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
           python scripts/global_compat_gate.py --generate-only --out /tmp/candidate-static
-          for v in HOSTILE_PIRATES ADAPTIVE_EUROPA NEW_WRECKS QOL_CONDITIONBARS QOL_CREW_HEALTH QOL_COMBINED MIL_MAIN_GLOBAL TIDEBREAKER_GLOBAL QOL_MORE_ORDERS QOL_MORE_ORDERS_KUBEK QOL_MEDICAL_ICONS; do
+          for v in HOSTILE_PIRATES HOSTILE_PIRATES_PATCHED HOSTILE_PIRATES_PATCHED_ADAPTIVE ADAPTIVE_EUROPA NEW_WRECKS QOL_CONDITIONBARS QOL_CREW_HEALTH QOL_COMBINED MIL_MAIN_GLOBAL TIDEBREAKER_GLOBAL QOL_MORE_ORDERS QOL_MORE_ORDERS_KUBEK QOL_MEDICAL_ICONS; do
             test -f "global_compat/generated/EXPERIMENTAL__${v}.xml"
           done
       - name: Build union and install server plus Workshop packages
         run: |
           python - <<'PY'
           import pathlib,xml.etree.ElementTree as ET
-          variants=["HOSTILE_PIRATES","ADAPTIVE_EUROPA","NEW_WRECKS","QOL_CONDITIONBARS","QOL_CREW_HEALTH","QOL_COMBINED","MIL_MAIN_GLOBAL","TIDEBREAKER_GLOBAL","QOL_MORE_ORDERS","QOL_MORE_ORDERS_KUBEK","QOL_MEDICAL_ICONS"]
+          variants=["HOSTILE_PIRATES","HOSTILE_PIRATES_PATCHED","HOSTILE_PIRATES_PATCHED_ADAPTIVE","ADAPTIVE_EUROPA","NEW_WRECKS","QOL_CONDITIONBARS","QOL_CREW_HEALTH","QOL_COMBINED","MIL_MAIN_GLOBAL","TIDEBREAKER_GLOBAL","QOL_MORE_ORDERS","QOL_MORE_ORDERS_KUBEK","QOL_MEDICAL_ICONS"]
           ids=[]
           for v in variants:
               p=pathlib.Path("global_compat/generated")/("EXPERIMENTAL__"+v+".xml")
@@ -121,9 +121,9 @@ jobs:
       - name: Probe selected candidates sequentially
         run: |
           python - <<'PY'
-          import datetime,hashlib,json,os,pathlib,pexpect,re,shutil,signal,time,xml.etree.ElementTree as ET
+          import datetime,hashlib,json,os,pathlib,pexpect,re,shutil,signal,subprocess,time,xml.etree.ElementTree as ET
           root=pathlib.Path(".");base=root/"projects/latest_unrestricted_cn_2026-12-07";sv=pathlib.Path("/tmp/sv")
-          variants=["HOSTILE_PIRATES","ADAPTIVE_EUROPA","NEW_WRECKS","QOL_CONDITIONBARS","QOL_CREW_HEALTH","QOL_COMBINED","MIL_MAIN_GLOBAL","TIDEBREAKER_GLOBAL","QOL_MORE_ORDERS","QOL_MORE_ORDERS_KUBEK","QOL_MEDICAL_ICONS"]
+          variants=["HOSTILE_PIRATES","HOSTILE_PIRATES_PATCHED","HOSTILE_PIRATES_PATCHED_ADAPTIVE","ADAPTIVE_EUROPA","NEW_WRECKS","QOL_CONDITIONBARS","QOL_CREW_HEALTH","QOL_COMBINED","MIL_MAIN_GLOBAL","TIDEBREAKER_GLOBAL","QOL_MORE_ORDERS","QOL_MORE_ORDERS_KUBEK","QOL_MEDICAL_ICONS"]
           localmap={}
           for sr in (base/"local_support",root/"global_compat/generated_support"):
               if not sr.exists():continue
@@ -135,6 +135,21 @@ jobs:
               profile_name="EXPERIMENTAL__"+variant
               pp=root/"global_compat/generated"/(profile_name+".xml")
               profile=ET.parse(pp).getroot()
+              patch_mode="raw"
+              ep_src=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960/3790825866")
+              ep_dst=sv/"LocalMods"/"3790825866"
+              if variant in {"HOSTILE_PIRATES","HOSTILE_PIRATES_PATCHED","HOSTILE_PIRATES_PATCHED_ADAPTIVE"}:
+                  if ep_dst.exists(): shutil.rmtree(ep_dst)
+                  if variant=="HOSTILE_PIRATES":
+                      shutil.copytree(ep_src,ep_dst)
+                  else:
+                      report=pathlib.Path("/tmp")/("enhanced_pirates_patch_"+variant+".json")
+                      subprocess.run(["python","scripts/patch_enhanced_pirates_11534.py",str(ep_src),str(ep_dst),"--report",str(report)],check=True)
+                      patch_mode="current_api_fail_closed"
+                      if variant=="HOSTILE_PIRATES_PATCHED_ADAPTIVE":
+                          stack_report=pathlib.Path("/tmp")/("enhanced_pirates_stack_"+variant+".json")
+                          subprocess.run(["python","scripts/patch_hostile_ai_stack_11534.py",str(ep_dst),"--report",str(stack_report)],check=True)
+                          patch_mode="current_api_plus_stack_ownership"
               t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");rr=t.getroot()
               rr.set("language","Simplified Chinese");rr.set("autoordermodlist","false")
               regs=rr.find("contentpackages").find("regularpackages");regs.clear()
@@ -197,6 +212,7 @@ jobs:
               profile_sha=hashlib.sha256(json.dumps(profile_payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
               rec={
                 "variant":variant,"profile":profile_name,"tested_commit":os.environ.get("GITHUB_SHA",""),
+                "patch_mode":patch_mode,
                 "profile_sha256":profile_sha,
                 "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 "server_started":started or any("Server started" in x for x in lines),
