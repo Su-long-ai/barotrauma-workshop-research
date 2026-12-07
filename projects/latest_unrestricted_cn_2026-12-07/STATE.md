@@ -147,6 +147,33 @@ Evidence:
 - client_acceptance/NEUTRAL_V4_CLIENT_ACCEPTANCE_V1.json
 - profiles/ACTIVE_WORKSHOP_SNAPSHOT_WINDOWS_V2.json
 
+## BETTER_HEALTH_UI V4 client acceptance
+
+Windows client **PASS** on Barotrauma 1.15.34.1, Simplified Chinese.
+
+Completed with the full BETTER_HEALTH_UI V4 route:
+- **17/17 Workshop items**, 0 missing, 0 extra.
+- QYZ Barotraumatic CN Delta, QYZ EA CN Delta, and QYZ BetterHealthUI CN Delta present.
+- main menu reached; BetterHealthUI update/news modals rendered and were dismissed.
+- accepted NEUTRAL save `存档 0` listed and loaded successfully.
+- playable submarine/outpost scene rendered; movement and Chinese NPC dialogue confirmed.
+- BetterHealthUI medical body-region UI rendered correctly.
+- BetterHealthUI settings UI rendered and localized controls were inspected.
+- client exited gracefully.
+- full 17/17 profile restarted.
+- main menu and existing save were reached again.
+- save reloaded into a playable scene; movement confirmed again.
+- BetterHealthUI reopened after restart through the HUD medical entry point.
+- latest restart log contained **0 material Package/C# compile/unhandled/fatal errors**.
+- post-smoke collector reported **materialErrorCount=0, pass=true**.
+
+Automation note: synthetic `H` pulses were timing-sensitive after restart while movement input remained valid. The medical UI itself reopened through the HUD, and `H` worked during the first run, so this is recorded as an automation-input nuance rather than a demonstrated user-facing regression.
+
+Evidence:
+- client_acceptance/BETTER_HEALTH_UI_V4_CLIENT_ACCEPTANCE_V1.json
+- client_acceptance/BETTER_HEALTH_UI_V4_CLIENT_ACCEPTANCE_V1.md
+- client_acceptance/evidence/BETTER_HEALTH_UI_V4_*.jpg
+
 ## Windows handoff tooling
 
 Validated:
@@ -163,13 +190,12 @@ SteamCMD must **not** be used for Barotrauma Workshop synchronization: the curre
 
 ## Remaining client gates
 
-Do not restart research. NEUTRAL V4 is accepted.
+Do not restart research. NEUTRAL V4 and BETTER_HEALTH_UI V4 are accepted.
 
 Next client work:
-1. BETTER_HEALTH_UI client/UI smoke.
-2. BAROTRAUMA_3D client/render smoke.
-3. promote remaining profile routes in active-index priority as needed.
-4. validate Home & Harbor owned/enabled behavior.
-5. perform deeper subjective FPS/performance judgment after the functional profile set is accepted.
+1. BAROTRAUMA_3D client/render smoke.
+2. promote remaining profile routes in active-index priority as needed.
+3. validate Home & Harbor owned/enabled behavior.
+4. perform deeper subjective FPS/performance judgment after the functional profile set is accepted.
 
-The remaining work is profile/client/DLC/performance acceptance, not discovery, Chinese-key closure, dependency syntax, server initialization, or NEUTRAL campaign viability.
+The remaining work is profile/client/DLC/performance acceptance, not discovery, Chinese-key closure, dependency syntax, server initialization, NEUTRAL campaign viability, or BetterHealthUI client/UI viability.

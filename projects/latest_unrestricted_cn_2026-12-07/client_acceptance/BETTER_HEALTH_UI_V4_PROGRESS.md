@@ -1,24 +1,14 @@
-﻿# BETTER_HEALTH_UI V4 client acceptance — in progress
+# BETTER_HEALTH_UI V4 client acceptance — completed
 
-Status: **IN PROGRESS**
+Status: **PASS**
 
-Checkpoint: 2026-12-07 13:01 +08:00.
+This file began as the in-progress checkpoint committed before the full smoke was complete. The route has now passed full Windows client/UI acceptance.
 
-Confirmed so far:
-- Barotrauma 1.15.34.1, Windows client, Simplified Chinese.
-- Current active Workshop set exactly matches BETTER_HEALTH_UI V4: 17/17 required IDs, 0 missing, 0 extra.
-- Main menu reached successfully.
-- BetterHealthUI update/news modal renders and accepts a cross-frame held mouse click.
-- NEUTRAL V4 baseline underneath this route is already accepted end-to-end.
-- Enhanced Loading remains enabled in this route; successful main-menu entry confirms no demonstrated startup deadlock.
+Formal evidence:
+- `BETTER_HEALTH_UI_V4_CLIENT_ACCEPTANCE_V1.json`
+- `BETTER_HEALTH_UI_V4_CLIENT_ACCEPTANCE_V1.md`
+- `evidence/BETTER_HEALTH_UI_V4_*.jpg`
 
-Evidence:
-- `evidence/BETTER_HEALTH_UI_V4_MAIN_MENU.png`
-
-Next checks:
-1. dismiss remaining BetterHealthUI news/update modals;
-2. load the accepted NEUTRAL campaign save under BETTER_HEALTH_UI V4;
-3. confirm playable scene and movement;
-4. open health UI in-game and inspect BetterHealthUI rendering/localization;
-5. save/reload and collect material-error evidence;
-6. promote to formal PASS/FAIL acceptance artifact.
+History preserved:
+- checkpoint confirmed exact 17/17 active Workshop set, main menu, and BetterHealthUI modal rendering;
+- final acceptance added playable save load, medical UI/settings, graceful exit, full restart, second save load, movement after restart, medical UI after restart, and 0 material runtime errors.

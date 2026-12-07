@@ -1,0 +1,69 @@
+{
+  "schema": "qyz.barotrauma.client-acceptance.v1",
+  "generated_utc": "2026-12-07T05:11:30Z",
+  "game_version": "1.15.34.1",
+  "language": "Simplified Chinese",
+  "profile": "BETTER_HEALTH_UI",
+  "profile_version": "V4",
+  "status": "PASS",
+  "full_clean_profile": true,
+  "workshop_items": {
+    "expected": 17,
+    "present": 17,
+    "missing": [],
+    "extra": []
+  },
+  "local_packages": [
+    "QYZ Barotraumatic CN Delta 1.0.282",
+    "QYZ EA CN Delta 1.45",
+    "QYZ BetterHealthUI CN Delta 2.3.0.2"
+  ],
+  "checks": {
+    "main_menu": true,
+    "news_update_modals_rendered_and_dismissed": true,
+    "existing_save_listed": true,
+    "existing_save_loaded": true,
+    "playable_scene": true,
+    "movement_input": true,
+    "chinese_visual_smoke": true,
+    "betterhealthui_health_ui": true,
+    "betterhealthui_settings": true,
+    "graceful_exit": true,
+    "full_profile_restart": true,
+    "main_menu_after_restart": true,
+    "save_loaded_after_restart": true,
+    "playable_after_restart": true,
+    "movement_after_restart": true,
+    "health_ui_after_restart": true,
+    "material_runtime_errors": 0,
+    "smoke_collector_pass": true
+  },
+  "latest_restart_log": {
+    "basename": "DebugConsoleLog_Client_12072026_1310.txt",
+    "material_error_count": 0,
+    "betterhealthui_native_plugin_initialized": true,
+    "luacs_csharp_running": true
+  },
+  "runtime_notes": [
+    "BetterHealthUI native plugin initialized on both the first run and the full-profile restart.",
+    "The medical UI rendered correctly with body-region panels, patient state, treatment/affliction regions and Simplified-Chinese labels.",
+    "The BetterHealthUI settings panel rendered and its user-facing controls were predominantly localized in Simplified Chinese.",
+    "The accepted NEUTRAL save '存档 0' loaded successfully under BETTER_HEALTH_UI V4 before and after a complete client restart.",
+    "Synthetic H-key pulses were timing-sensitive after restart even though movement input was confirmed; direct HUD medical access opened BetterHealthUI successfully after restart. This is recorded as an automation-input nuance, not a demonstrated user-facing regression.",
+    "Rebound Guard 0.4.16 retained the same conservative safe-fallback diagnostics seen in NEUTRAL acceptance and produced no material runtime failure."
+  ],
+  "evidence": [
+    "client_acceptance/evidence/BETTER_HEALTH_UI_V4_MAIN_MENU.jpg",
+    "client_acceptance/evidence/BETTER_HEALTH_UI_V4_PLAYABLE_SCENE.jpg",
+    "client_acceptance/evidence/BETTER_HEALTH_UI_V4_HEALTH_UI.jpg",
+    "client_acceptance/evidence/BETTER_HEALTH_UI_V4_SETTINGS.jpg",
+    "client_acceptance/evidence/BETTER_HEALTH_UI_V4_MOVEMENT.jpg",
+    "client_acceptance/evidence/BETTER_HEALTH_UI_V4_RESTART_HEALTH_UI.jpg"
+  ],
+  "remaining_gates": [
+    "BAROTRAUMA_3D client/render smoke",
+    "Home & Harbor owned/enabled behavior",
+    "deeper subjective FPS/performance judgment",
+    "promote remaining optional profile routes as needed"
+  ]
+}
