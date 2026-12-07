@@ -197,7 +197,7 @@ jobs:
           import os,pexpect,pathlib,time,json,datetime,re,signal
           profile=os.environ["PROFILE"];log=pathlib.Path("/tmp/pty.log")
           with log.open("w",encoding="utf-8") as f:
-              c=pexpect.spawn("./DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=90)
+              c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=90)
               c.logfile=f
               try:
                   c.expect("Server started",timeout=70)
