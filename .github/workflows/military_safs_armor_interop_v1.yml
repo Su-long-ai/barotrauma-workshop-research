@@ -1,0 +1,61 @@
+name: Military SAFS AdvancedArmor Interop V1
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - scripts/military_safs_armor_interop.py
+      - .github/workflows/military_safs_armor_interop_v1.yml
+permissions: {contents: write}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - name: Download current SAFS and AdvancedArmor
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/sc"; LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$ROOT" "$LIB"
+          curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz -o "$ROOT/sc.tar.gz"
+          tar -xzf "$ROOT/sc.tar.gz" -C "$ROOT"
+          cat > "$RUNNER_TEMP/dl.txt" <<EOF
+          @ShutdownOnFailedCommand 0
+          force_install_dir $LIB
+          login anonymous
+          workshop_download_item 602960 3341377109 validate
+          workshop_download_item 602960 2964069479 validate
+          quit
+          EOF
+          for i in 1 2 3; do
+            set +e
+            "$ROOT/steamcmd.sh" +runscript "$RUNNER_TEMP/dl.txt"
+            set -e
+            [[ -d "$LIB/steamapps/workshop/content/602960/3341377109" && -d "$LIB/steamapps/workshop/content/602960/2964069479" ]] && break
+            sleep $((i*3))
+          done
+          test -d "$LIB/steamapps/workshop/content/602960/3341377109"
+          test -d "$LIB/steamapps/workshop/content/602960/2964069479"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+      - name: Probe interop
+        run: |
+          python scripts/military_safs_armor_interop.py \
+            --safs "$LIB/steamapps/workshop/content/602960/3341377109" \
+            --armor "$LIB/steamapps/workshop/content/602960/2964069479" \
+            --out projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_armor_interop_v1/RESULT.json
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_armor_interop_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Probe SAFS and AdvancedArmor equipment interop V1"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
