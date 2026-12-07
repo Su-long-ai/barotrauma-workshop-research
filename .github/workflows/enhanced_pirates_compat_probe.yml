@@ -10,13 +10,20 @@ on:
       - compat/global-adversarial-2026-12-08
     paths:
       - scripts/patch_enhanced_pirates_11534.py
+      - scripts/patch_hostile_ai_stack_11534.py
       - .github/workflows/enhanced_pirates_compat_probe.yml
 permissions:
   contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [BASE, ADAPTIVE_OWNERSHIP]
+    env:
+      STACK: ${{ matrix.stack }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,8 +38,16 @@ jobs:
           python scripts/global_compat_gate.py --generate-only --out /tmp/ignore
           test -f global_compat/generated/EXPERIMENTAL__HOSTILE_PIRATES.xml
           python - <<'PY'
-          import pathlib,xml.etree.ElementTree as ET
-          r=ET.parse("global_compat/generated/EXPERIMENTAL__HOSTILE_PIRATES.xml").getroot()
+          import os,pathlib,xml.etree.ElementTree as ET
+          pp=pathlib.Path("global_compat/generated/EXPERIMENTAL__HOSTILE_PIRATES.xml")
+          r=ET.parse(pp).getroot()
+          if os.environ["STACK"]=="ADAPTIVE_OWNERSHIP":
+              wid="3810623890"
+              if not any(e.tag.split("}")[-1]=="Workshop" and e.attrib.get("id")==wid for e in r):
+                  pos=next((i for i,e in enumerate(list(r)) if e.tag.split("}")[-1]=="Local"),len(list(r)))
+                  r.insert(pos,ET.Element("Workshop",{"id":wid,"name":"Adaptive Europa"}))
+              r.set("name","QYZ Hostile Pirates + Adaptive Ownership")
+              t=ET.ElementTree(r);ET.indent(t,space="  ");t.write(pp,encoding="utf-8",xml_declaration=True)
           ids=[e.attrib["id"] for e in r if e.tag.split("}")[-1]=="Workshop"]
           pathlib.Path("/tmp/targets.txt").write_text("\n".join(ids)+"\n")
           pathlib.Path("/tmp/pending.txt").write_text("\n".join(ids)+"\n")
@@ -75,9 +90,24 @@ jobs:
           test ! -s /tmp/pending.txt
           cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
           chmod +x /tmp/sv/DedicatedServer
-      - name: Apply fail-closed compatibility patch to temporary package copy
+      - name: Apply fail-closed compatibility and ownership patches
         run: |
-          python scripts/patch_enhanced_pirates_11534.py             /tmp/lib/steamapps/workshop/content/602960/3790825866             /tmp/enhanced-pirates-patched             --report global_compat/enhanced_pirates_compat/PATCH_AUDIT.json
+          if [ "$STACK" = "ADAPTIVE_OWNERSHIP" ]; then
+            evidence="global_compat/enhanced_pirates_compat/ownership"
+          else
+            evidence="global_compat/enhanced_pirates_compat"
+          fi
+          mkdir -p "$evidence"
+          echo "EVIDENCE_DIR=$evidence" >> "$GITHUB_ENV"
+          python scripts/patch_enhanced_pirates_11534.py \
+            /tmp/lib/steamapps/workshop/content/602960/3790825866 \
+            /tmp/enhanced-pirates-patched \
+            --report "$evidence/PATCH_AUDIT.json"
+          if [ "$STACK" = "ADAPTIVE_OWNERSHIP" ]; then
+            python scripts/patch_hostile_ai_stack_11534.py \
+              /tmp/enhanced-pirates-patched \
+              --report "$evidence/AI_STACK_PATCH_AUDIT.json"
+          fi
       - name: Materialize isolated patched profile
         run: |
           python - <<'PY'
@@ -110,7 +140,8 @@ jobs:
       - name: Compile and real round-start patched hostile stack
         run: |
           python - <<'PY'
-          import datetime,hashlib,json,os,pathlib,pexpect,re,signal,time
+          import datetime,hashlib,json,os,pathlib,pexpect,re,signal,time,xml.etree.ElementTree as ET
+          stack=os.environ["STACK"]
           pp=pathlib.Path("global_compat/generated/EXPERIMENTAL__HOSTILE_PIRATES.xml")
           log=pathlib.Path("/tmp/enhanced-pirates-patched.log");started=False;cursor=0;err=None
           with log.open("w",encoding="utf-8") as lf:
@@ -145,15 +176,21 @@ jobs:
           hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier|invalid class name|hook 注册失败",x,re.I)
                 and x not in known_environment_errors]
           rounds=[x for x in lines if re.search(r"(round started|starting (?:a )?round|loading.*level|game started)",x,re.I)]
+          pr=ET.parse(pp).getroot()
+          payload={"root":{"tag":pr.tag.split("}")[-1],"attrs":sorted(pr.attrib.items())},
+                   "entries":[{"tag":e.tag.split("}")[-1],"attrs":sorted(e.attrib.items())} for e in list(pr)]}
+          profile_sha=hashlib.sha256(json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
+          adaptive_loaded=any("Adaptive Europa" in x and "Loading content package" in x for x in lines)
           rec={
             "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            "tested_commit":os.environ.get("GITHUB_SHA",""),"profile_sha256":hashlib.sha256(pp.read_bytes()).hexdigest(),
+            "stack":stack,"tested_commit":os.environ.get("GITHUB_SHA",""),"profile_sha256":profile_sha,
             "server_started":started,"round_started":bool(rounds),"probe_error":err,
             "known_environment_errors":known_environment_errors,"hard_errors":hard,
+            "adaptive_loaded":adaptive_loaded,
             "round_signals":rounds[-30:],"tail":lines[-700:]
           }
-          rec["pass"]=started and bool(rounds) and not err and not hard
-          out=pathlib.Path("global_compat/enhanced_pirates_compat");out.mkdir(parents=True,exist_ok=True)
+          rec["pass"]=started and bool(rounds) and not err and not hard and (stack!="ADAPTIVE_OWNERSHIP" or adaptive_loaded)
+          out=pathlib.Path(os.environ["EVIDENCE_DIR"]);out.mkdir(parents=True,exist_ok=True)
           (out/"RUNTIME_RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
           if not rec["pass"]:raise SystemExit(2)
@@ -161,16 +198,19 @@ jobs:
       - name: Persist patch recipe and runtime evidence
         if: always()
         run: |
-          test -d global_compat/enhanced_pirates_compat || exit 0
+          test -f "$EVIDENCE_DIR/RUNTIME_RESULT.json" || exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          cp -a global_compat/enhanced_pirates_compat /tmp/pirates_compat_current
+          mkdir -p /tmp/pirates_compat_current
+          cp "$EVIDENCE_DIR/RUNTIME_RESULT.json" /tmp/pirates_compat_current/
+          cp "$EVIDENCE_DIR/PATCH_AUDIT.json" /tmp/pirates_compat_current/
+          if [ -f "$EVIDENCE_DIR/AI_STACK_PATCH_AUDIT.json" ]; then cp "$EVIDENCE_DIR/AI_STACK_PATCH_AUDIT.json" /tmp/pirates_compat_current/; fi
           for i in 1 2 3 4; do
             git fetch origin compat/global-adversarial-2026-12-08
             git reset --hard origin/compat/global-adversarial-2026-12-08
-            rm -rf global_compat/enhanced_pirates_compat
-            cp -a /tmp/pirates_compat_current global_compat/enhanced_pirates_compat
-            git add global_compat/enhanced_pirates_compat
+            mkdir -p "$EVIDENCE_DIR"
+            cp /tmp/pirates_compat_current/* "$EVIDENCE_DIR/"
+            git add "$EVIDENCE_DIR"
             git commit -m "Probe current-API Enhanced Pirates compatibility patch" || exit 0
             if git push origin HEAD:compat/global-adversarial-2026-12-08; then exit 0; fi
             sleep $((i*2))
@@ -179,9 +219,9 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: enhanced-pirates-compat-probe
+          name: enhanced-pirates-compat-${{ matrix.stack }}
           path: |
-            global_compat/enhanced_pirates_compat
+            ${{ env.EVIDENCE_DIR }}
             /tmp/enhanced-pirates-patched.log
           if-no-files-found: warn
 
