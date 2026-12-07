@@ -1,0 +1,289 @@
+name: Military Industrial Expanded Optional Runtime V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/military-industrial-2026-12-08
+    paths:
+      - .github/workflows/military_industrial_expanded_optional_runtime_v1.yml
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: EXPANDED_OPTIONAL_V1
+            profile: QYZ_TEST_MIL_EXPANDED_OPTIONAL_V1.xml
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Resolve military profile
+        shell: pwsh
+        env:
+          PROFILE_KEY: ${{ matrix.key }}
+          PROFILE_FILE: ${{ matrix.profile }}
+        run: |
+          @'
+          import json, pathlib, xml.etree.ElementTree as ET, os, sys
+          try: sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+          except Exception: pass
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          profile=base/"military_industrial"/"profiles"/os.environ["PROFILE_FILE"]
+          root=ET.parse(profile).getroot()
+          entries=[]
+          for e in root:
+              tag=e.tag.split("}")[-1]
+              if tag=="Workshop":
+                  entries.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif tag=="Local":
+                  entries.append({"type":"Local","name":e.attrib["name"]})
+          pathlib.Path("profile.json").write_text(json.dumps({
+              "key":os.environ["PROFILE_KEY"],
+              "profile":str(profile),
+              "entries":entries
+          },ensure_ascii=False),encoding="utf-8")
+          ids=[]
+          for x in entries:
+              if x["type"]=="Workshop" and x["id"] not in ids: ids.append(x["id"])
+          pathlib.Path("ids.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          print(os.environ["PROFILE_KEY"], profile, len(entries), len(ids))
+          '@ | Set-Content -Encoding UTF8 resolve.py
+          python resolve.py
+
+      - name: Install current Windows server and Workshop set
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sc=Join-Path $env:RUNNER_TEMP "sc"
+          $sv=Join-Path $env:RUNNER_TEMP "sv"
+          $lib=Join-Path $env:RUNNER_TEMP "lib"
+          New-Item -ItemType Directory -Force -Path $sc,$sv,$lib|Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\sc.zip"
+          Expand-Archive "$sc\sc.zip" $sc -Force
+          foreach($i in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false
+            $ErrorActionPreference="Continue"
+            & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop"
+            $PSNativeCommandUseErrorActionPreference=$old
+            $global:LASTEXITCODE=0
+            if(Test-Path "$sv\DedicatedServer.exe"){break}
+            Start-Sleep -Seconds ($i*4)
+          }
+          if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "server install failed"}
+
+          $s=Join-Path $env:RUNNER_TEMP "dl.txt"
+          "@ShutdownOnFailedCommand 0"|Set-Content $s
+          "force_install_dir $lib"|Add-Content $s
+          "login anonymous"|Add-Content $s
+          Get-Content ids.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            "workshop_download_item 602960 $($_.Trim()) validate"|Add-Content $s
+          }
+          "quit"|Add-Content $s
+          $old=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false
+          $ErrorActionPreference="Continue"
+          & "$sc\steamcmd.exe" +runscript $s
+          $ErrorActionPreference="Stop"
+          $PSNativeCommandUseErrorActionPreference=$old
+          $global:LASTEXITCODE=0
+
+          $missing=@()
+          Get-Content ids.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim()
+            if(-not(Test-Path "$lib\steamapps\workshop\content\602960\$id")){$missing+=$id}
+          }
+          if($missing.Count){throw "missing workshop: $($missing -join ',')"}
+          "SERVER=$sv"|Out-File $env:GITHUB_ENV -Append
+          "LIB=$lib"|Out-File $env:GITHUB_ENV -Append
+
+      - name: Materialize military profile
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,json,xml.etree.ElementTree as ET,shutil,os
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          sv=pathlib.Path(os.environ["SERVER"])
+          lib=pathlib.Path(os.environ["LIB"])
+          lm=sv/"LocalMods"
+          lm.mkdir(exist_ok=True)
+          d=json.loads(pathlib.Path("profile.json").read_text(encoding="utf-8"))
+          localmap={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+              try:
+                  r=ET.parse(fl).getroot()
+                  localmap[r.attrib.get("name","")]=fl.parent
+              except Exception:
+                  pass
+          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml")
+          r=t.getroot()
+          r.set("language","Simplified Chinese")
+          regs=r.find("contentpackages").find("regularpackages")
+          regs.clear()
+          materialized=[]
+          for e in d["entries"]:
+              if e["type"]=="Workshop":
+                  src=lib/"steamapps"/"workshop"/"content"/"602960"/e["id"]
+                  dst=lm/e["id"]
+                  shutil.copytree(src,dst,dirs_exist_ok=True)
+                  fl=dst/"filelist.xml"
+                  if not fl.exists():
+                      matches=list(dst.rglob("filelist.xml"))
+                      if len(matches)!=1:
+                          raise SystemExit(f"Workshop {e['id']} filelist count={len(matches)}")
+                      fl=matches[0]
+                  rel=fl.relative_to(sv).as_posix()
+                  ET.SubElement(regs,"package",{"path":rel})
+                  materialized.append({"type":"Workshop","id":e["id"],"name":e["name"],"filelist":rel})
+              else:
+                  if e["name"] not in localmap:
+                      raise SystemExit(f"local package missing: {e['name']}")
+                  src=localmap[e["name"]]
+                  dst=lm/src.name
+                  shutil.copytree(src,dst,dirs_exist_ok=True)
+                  rel=(dst/"filelist.xml").relative_to(sv).as_posix()
+                  ET.SubElement(regs,"package",{"path":rel})
+                  materialized.append({"type":"Local","name":e["name"],"filelist":rel})
+          ET.indent(t,space="  ")
+          t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          pathlib.Path("materialized.json").write_text(json.dumps(materialized,ensure_ascii=False,indent=2),encoding="utf-8")
+          '@ | Set-Content -Encoding UTF8 prepare.py
+          python prepare.py
+
+      - name: Run server and strict analyze
+        shell: pwsh
+        env:
+          PROFILE_KEY: ${{ matrix.key }}
+        run: |
+          $out=Join-Path $env:RUNNER_TEMP "out.txt"
+          $err=Join-Path $env:RUNNER_TEMP "err.txt"
+          $p=Start-Process -FilePath "$env:SERVER\DedicatedServer.exe" -WorkingDirectory $env:SERVER -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
+          Start-Sleep -Seconds 105
+          $early=$p.HasExited
+          if(-not $early){Stop-Process -Id $p.Id -Force}
+          Start-Sleep -Seconds 3
+          @'
+          import pathlib,re,json,datetime,os,sys
+          try: sys.stdout.reconfigure(encoding="utf-8",errors="replace")
+          except Exception: pass
+          tmp=pathlib.Path(os.environ["RUNNER_TEMP"])
+          key=os.environ["PROFILE_KEY"]
+          txt=""
+          for n in ("out.txt","err.txt"):
+              p=tmp/n
+              if p.exists(): txt+=p.read_text(errors="ignore")+"\n"
+          lines=txt.splitlines()
+          fatal_patterns=[
+              r"\berror\s+CS\d{4}\b", r"Compilation failed for assembly",
+              r"Package Error:", r"assembly compilation failed",
+              r"Unhandled Exception", r"Fatal Error",
+              r"MoonSharp\.Interpreter\.NetRuntimeException",
+              r"ScriptStackOverflowException", r"DirectoryNotFoundException",
+              r"plugin failed", r"failed to load content", r"could not load content",
+              r"duplicate identifier", r"duplicate prefab"
+          ]
+          errors=[x for x in lines if any(re.search(p,x,re.I) for p in fatal_patterns)]
+          compile=[x for x in lines if re.search(r"LuaCs|CSharp|Compiling assembly|Activating IAssemblyPlugin|Instantiating |Package Error:|error CS\d{4}",x,re.I)]
+          override=[x for x in lines if re.search(r"Overriding .*identifier|override",x,re.I)]
+          warnings=[x for x in lines if re.search(r"warning|couldn't load|not found|missing",x,re.I)]
+          rec={
+              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "profile":key,
+              "server_started":any("Server started" in x for x in lines),
+              "material_error_count":len(errors),
+              "material_errors":errors,
+              "compile_sequence":compile,
+              "override_lines":override,
+              "warning_lines":warnings[-250:],
+              "materialized":json.loads(pathlib.Path("materialized.json").read_text(encoding="utf-8")),
+              "tail":lines[-700:]
+          }
+          rec["pass"]=rec["server_started"] and not errors
+          out=pathlib.Path("artifact");out.mkdir(exist_ok=True)
+          (out/f"{key}.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k not in ("tail","warning_lines")},ensure_ascii=False,indent=2))
+          if not rec["pass"]: raise SystemExit(2)
+          '@ | Set-Content -Encoding UTF8 analyze.py
+          python analyze.py
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: military-expanded-optional-${{ matrix.key }}
+          path: artifact/*.json
+          if-no-files-found: error
+
+  aggregate:
+    if: always()
+    needs: probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: military-expanded-optional-*
+          merge-multiple: true
+          path: /tmp/military-expanded-optional
+      - name: Aggregate
+        run: |
+          python - <<'PY'
+          import pathlib,json,datetime
+          src=pathlib.Path("/tmp/military-expanded-optional")
+          dst=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/expanded_optional_runtime_v1")
+          dst.mkdir(parents=True,exist_ok=True)
+          profiles={}
+          for p in sorted(src.glob("*.json")):
+              j=json.loads(p.read_text(encoding="utf-8-sig"))
+              profiles[j["profile"]]=j
+              (dst/p.name).write_text(json.dumps(j,ensure_ascii=False,indent=2),encoding="utf-8")
+          expected={"EXPANDED_OPTIONAL_V1"}
+          missing=sorted(expected-set(profiles))
+          result={
+              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "profiles":{k:{
+                  "pass":v["pass"],
+                  "server_started":v["server_started"],
+                  "material_error_count":v["material_error_count"],
+                  "material_errors":v["material_errors"],
+                  "override_line_count":len(v.get("override_lines",[]))
+              } for k,v in sorted(profiles.items())},
+              "missing_profiles":missing
+          }
+          result["pass"]=not missing and all(v["pass"] for v in profiles.values())
+          (dst/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(result,ensure_ascii=False,indent=2))
+          PY
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/expanded_optional_runtime_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Run expanded military optional runtime V1"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
