@@ -8,6 +8,11 @@ on:
         required: false
         default: false
         type: boolean
+      runtime_only:
+        description: "Run only the isolated Windows runtime probe"
+        required: false
+        default: false
+        type: boolean
   pull_request:
     paths:
       - ".github/workflows/performance_source_audit_v1.yml"
@@ -24,7 +29,7 @@ concurrency:
 
 jobs:
   packages:
-    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.transition_only }}
+    if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.transition_only && !inputs.runtime_only) }}
     runs-on: windows-latest
     timeout-minutes: 35
 
@@ -123,7 +128,7 @@ jobs:
           if-no-files-found: error
 
   vanilla:
-    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.transition_only }}
+    if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.transition_only && !inputs.runtime_only) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -168,11 +173,11 @@ jobs:
     uses: ./.github/workflows/performance_runtime_probe_v1.yml
 
   transition-probe:
-    if: ${{ github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.runtime_only }}
     uses: ./.github/workflows/performance_round_transition_probe_v1.yml
 
   aggregate:
-    if: ${{ always() && (github.event_name != 'workflow_dispatch' || !inputs.transition_only) }}
+    if: ${{ always() && (github.event_name != 'workflow_dispatch' || (!inputs.transition_only && !inputs.runtime_only)) }}
     needs: [packages, vanilla, runtime-probe, transition-probe]
     runs-on: ubuntu-latest
     timeout-minutes: 10
