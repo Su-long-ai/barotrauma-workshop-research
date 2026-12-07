@@ -20,9 +20,15 @@ jobs:
       - name: Download New Wrecks and final-v4 fleet packages
         run: |
           set -euxo pipefail
-          mkdir -p /tmp/sc /tmp/lib
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv
           curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
           tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
           cat >/tmp/ids.txt <<'EOF'
           2184257427
           2888671244
@@ -56,7 +62,12 @@ jobs:
         run: |
           args=""
           while read id; do args="$args /tmp/lib/steamapps/workshop/content/602960/$id"; done </tmp/ids.txt
-          python scripts/audit_sub_visible_text.py $args --out global_compat/sub_text/SUB_VISIBLE_TEXT_V1.json
+          python scripts/audit_sub_visible_text.py $args \
+            --localization-root /tmp/sv \
+            --localization-root /tmp/lib/steamapps/workshop/content/602960 \
+            --localization-root projects/latest_unrestricted_cn_2026-12-07/local_support \
+            --localization-root global_compat/generated_support \
+            --out global_compat/sub_text/SUB_VISIBLE_TEXT_V1.json
       - name: Persist evidence
         run: |
           git config user.name "github-actions[bot]"
