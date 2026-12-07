@@ -43,10 +43,11 @@ for p in text_files:
         text=n.text or ""
         keys.append(k)
         if not text.strip(): empty.append(k)
-        colors=len(re.findall(r"‖color:[^‖]+‖",text,flags=re.I))
-        ends=len(re.findall(r"‖end‖",text,flags=re.I))
-        if colors!=ends:
-            color_balance.append({"key":k,"color_tokens":colors,"end_tokens":ends,"text":text})
+        color_tokens=re.findall(r"‖color:([^‖]+)‖",text,flags=re.I)
+        opens=sum(1 for x in color_tokens if x.strip().lower()!="end")
+        closes=sum(1 for x in color_tokens if x.strip().lower()=="end") + len(re.findall(r"‖end‖",text,flags=re.I))
+        if opens!=closes:
+            color_balance.append({"key":k,"color_open_tokens":opens,"color_close_tokens":closes,"text":text})
 
 dups=sorted(k for k,n in collections.Counter(keys).items() if n>1)
 version_ok=(modv==a.expected_mod_version and gamev==a.expected_game_version)
