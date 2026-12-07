@@ -1,0 +1,48 @@
+{
+  "generated_utc": "2026-12-07T18:30:58.408493+00:00",
+  "source_workshop_id": "3790825866",
+  "target_gameversion": "1.15.34.1",
+  "patches": [
+    {
+      "file": "CSharp/Server/PirateAiCore.cs",
+      "old": "if (info == null || !info.IsEnemySubmarine) { return false; }",
+      "new": "if (info == null || info.Type != SubmarineType.AIControlled) { return false; }",
+      "count": 1,
+      "reason": "1.15.34.1 removed SubmarineInfo.IsEnemySubmarine; old EnemySubmarine XML is migrated to SubmarineType.AIControlled by current game code.",
+      "observed_count": 1,
+      "sha256_before": "8c12f4dcb7fe0849d8e5fdbd6a3eecab331fb44334c8f67dde5d90d9d301b5bb",
+      "sha256_after": "93df7a961a10e541d188e52fadd5e611d6a46a3587083b2994ef5ed402b4ea76"
+    },
+    {
+      "file": "CSharp/Server/TurretPatches.cs",
+      "old": "Character user = __instance.ActiveUser;",
+      "new": "Character user = __instance.User;",
+      "count": 1,
+      "reason": "1.15.34.1 Turret exposes User; ActiveUser no longer exists.",
+      "observed_count": 1,
+      "sha256_before": "75a0122a2a3a1fa2fbb5206b3a8ca4398631f6cc7daad60fa715b9ed082a176c",
+      "sha256_after": "ed64f5b6f9f64c14d6fb9a30fea24f3c254a97ec1fe39699bf303ae09b1ddd1c"
+    },
+    {
+      "file": "Lua/PirateAI/RandomAppearance.lua",
+      "old": "    tryHook(\"PirateAI.RandomAppearance.InitPirates\",\n        \"Barotrauma.PirateMission\", \"InitPirates\", \"InitPirates\")\n",
+      "new": "    -- 1.15.34.1: PirateMission became SubmarineEncounterMission and no longer exposes InitPirates.\n    -- StartMissionSpecific below is the mission-specific hook; Mission.Start remains the generic fallback.\n",
+      "count": 1,
+      "reason": "Do not retarget removed InitPirates to an invented API; the current mission-specific StartMissionSpecific hook and generic Mission.Start fallback remain.",
+      "observed_count": 1,
+      "sha256_before": "552f527f2e1383053b086aad42f779873bdb6691a180574cdcfb171bb8cae71e",
+      "sha256_after": "360beeaf02a772074120192d9f223f6fa198853a12a16c44aaed9f907e3b2d5f"
+    },
+    {
+      "file": "Lua/PirateAI/RandomAppearance.lua",
+      "old": "Barotrauma.PirateMission",
+      "new": "Barotrauma.SubmarineEncounterMission",
+      "count": 2,
+      "reason": "1.15.34.1 CLR class is SubmarineEncounterMission; TypePreviouslyKnownAs(PirateMission) is serialization compatibility, not a LuaCs CLR alias.",
+      "observed_count": 2,
+      "sha256_before": "360beeaf02a772074120192d9f223f6fa198853a12a16c44aaed9f907e3b2d5f",
+      "sha256_after": "dfc65510f7b1f3566159d17b3949ac79662090d5709554b498f5862c80e4dd7d"
+    }
+  ],
+  "pass": true
+}
