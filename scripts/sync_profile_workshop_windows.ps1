@@ -14,7 +14,10 @@ param(
 $ErrorActionPreference="Stop"
 $RepoRoot=(Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $Base=Join-Path $RepoRoot "projects\latest_unrestricted_cn_2026-12-07"
-$Index=Get-Content -Raw -Encoding UTF8 (Join-Path $Base "profiles\ACTIVE_PROFILE_INDEX_V3.json") | ConvertFrom-Json
+$IndexPathV4=Join-Path $Base "profiles\ACTIVE_PROFILE_INDEX_V4.json"
+$IndexPathV3=Join-Path $Base "profiles\ACTIVE_PROFILE_INDEX_V3.json"
+$IndexPath=if(Test-Path $IndexPathV4){$IndexPathV4}else{$IndexPathV3}
+$Index=Get-Content -Raw -Encoding UTF8 $IndexPath | ConvertFrom-Json
 $Profile=$Index.profiles | Where-Object { $_.Key -eq $ProfileKey }
 if(-not $Profile){throw "Profile not found: $ProfileKey"}
 

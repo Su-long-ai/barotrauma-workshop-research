@@ -1,4 +1,4 @@
-import argparse,datetime,json,pathlib,sys
+import argparse,datetime,json,pathlib,sys,xml.etree.ElementTree as ET
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -17,15 +17,27 @@ def main():
 
     repo=pathlib.Path(__file__).resolve().parents[1]
     base=repo/"projects"/"latest_unrestricted_cn_2026-12-07"
-    win_snap=base/"profiles"/"ACTIVE_WORKSHOP_SNAPSHOT_WINDOWS_V1.json"
-    snap_path=win_snap if win_snap.exists() else base/"profiles"/"ACTIVE_WORKSHOP_SNAPSHOT_V1.json"
+    win_snap_v2=base/"profiles"/"ACTIVE_WORKSHOP_SNAPSHOT_WINDOWS_V2.json"
+    win_snap_v1=base/"profiles"/"ACTIVE_WORKSHOP_SNAPSHOT_WINDOWS_V1.json"
+    generic_snap=base/"profiles"/"ACTIVE_WORKSHOP_SNAPSHOT_V1.json"
+    snap_path=win_snap_v2 if win_snap_v2.exists() else win_snap_v1 if win_snap_v1.exists() else generic_snap
     snap=json.loads(snap_path.read_text(encoding="utf-8"))
 
-    if args.profile not in snap["profiles"]:
-        raise SystemExit(f"unknown profile {args.profile}")
+    idx_v4=base/"profiles"/"ACTIVE_PROFILE_INDEX_V4.json"
+    if idx_v4.exists():
+        index=json.loads(idx_v4.read_text(encoding="utf-8"))
+        rec=next((r for r in index["profiles"] if r["Key"]==args.profile),None)
+        if rec is None:
+            raise SystemExit(f"unknown profile {args.profile}")
+        root=ET.parse(base/rec["Profile"]).getroot()
+        ids=[e.attrib["id"] for e in root if e.tag.split("}")[-1]=="Workshop"]
+    else:
+        if args.profile not in snap["profiles"]:
+            raise SystemExit(f"unknown profile {args.profile}")
+        ids=snap["profiles"][args.profile]
+
     game=pathlib.Path(args.game_dir)
     workshop=game.parent.parent/"workshop"/"content"/APPID
-    ids=snap["profiles"][args.profile]
 
     results={}; changed=[]; missing=[]
     for wid in ids:

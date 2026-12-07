@@ -1,0 +1,70 @@
+{
+  "schema": "qyz.barotrauma.client-acceptance.v1",
+  "generated_utc": "2026-12-07T04:25:00Z",
+  "game_version": "1.15.34.1",
+  "language": "Simplified Chinese",
+  "profile": "NEUTRAL",
+  "profile_version": "V4",
+  "status": "PASS",
+  "full_clean_profile": true,
+  "workshop_items": {
+    "expected": 15,
+    "present": 15,
+    "missing": []
+  },
+  "local_packages": [
+    "QYZ Barotraumatic CN Delta 1.0.282",
+    "QYZ EA CN Delta 1.45"
+  ],
+  "enhanced_loading_enabled": true,
+  "checks": {
+    "main_menu": true,
+    "new_campaign_created": true,
+    "campaign_generation": true,
+    "entered_playable_round": true,
+    "movement_input": true,
+    "chinese_visual_smoke": true,
+    "autosave_created": true,
+    "graceful_exit": true,
+    "full_profile_restart": true,
+    "existing_save_listed": true,
+    "existing_save_loaded": true,
+    "playable_after_reload": true,
+    "movement_after_reload": true,
+    "material_runtime_errors": 0,
+    "smoke_collector_pass": true
+  },
+  "save_evidence": {
+    "name": "存档 0",
+    "bytes": 77617,
+    "created_local": "2026-12-07 12:17:06"
+  },
+  "latest_full_v4_log": {
+    "basename": "DebugConsoleLog_Client_12072026_1224.txt",
+    "material_error_count": 0
+  },
+  "runtime_notes": [
+    "LuaCsForBarotrauma loaded and CSharp running state entered.",
+    "Enhanced Loading 2.2 compiled and initialized; completed loading screen proceeded with a cross-frame held mouse input.",
+    "Rebound Guard 0.4.16 loaded; changed/unaudited LuaCs optimization hooks were conservatively skipped without material error."
+  ],
+  "accepted_workshop_drift": {
+    "workshop_id": "2772926011",
+    "title": "Movable and Sellable Wrecks",
+    "previous_modversion": "1.6.9",
+    "accepted_modversion": "1.7",
+    "gameversion": "1.15.34.1",
+    "text_sha256_unchanged": true,
+    "behavior_sha256": "d1b6d5331a7e11aecc624ac457171881b88f0005bc986a8b7910f569b7611ca7",
+    "xml_sha256": "cd3d3ac89c74fb7890b0722d87547071dfd99db937c5045922a51bc3b351c4f2",
+    "code_sha256": "c036dec6189d30b07321ba98e2eb58070560fce014a9b64451c028b7f7e0ffc6",
+    "text_sha256": "6cbf5bc2dcfd72a67f85acbbdee23629d436a47ddb01adc60cf13cd8fe48ddf9"
+  },
+  "snapshot": "profiles/ACTIVE_WORKSHOP_SNAPSHOT_WINDOWS_V2.json",
+  "remaining_gates": [
+    "BETTER_HEALTH_UI client/UI smoke",
+    "BAROTRAUMA_3D client/render smoke",
+    "Home & Harbor owned/enabled behavior",
+    "deeper subjective FPS/performance judgment"
+  ]
+}

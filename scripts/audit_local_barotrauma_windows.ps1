@@ -12,7 +12,10 @@ param(
 $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $Base = Join-Path $RepoRoot "projects\latest_unrestricted_cn_2026-12-07"
-$Index = Get-Content -Raw -Encoding UTF8 (Join-Path $Base "profiles\ACTIVE_PROFILE_INDEX_V3.json") | ConvertFrom-Json
+$IndexPathV4 = Join-Path $Base "profiles\ACTIVE_PROFILE_INDEX_V4.json"
+$IndexPathV3 = Join-Path $Base "profiles\ACTIVE_PROFILE_INDEX_V3.json"
+$IndexPath = if (Test-Path $IndexPathV4) { $IndexPathV4 } else { $IndexPathV3 }
+$Index = Get-Content -Raw -Encoding UTF8 $IndexPath | ConvertFrom-Json
 $Profile = $Index.profiles | Where-Object { $_.Key -eq $ProfileKey }
 if (-not $Profile) { throw "Unknown active profile: $ProfileKey" }
 
@@ -30,7 +33,8 @@ foreach ($id in $Ids) {
     $p = Join-Path $WorkshopRoot $id
     if (Test-Path $p) {
         $bytes = (Get-ChildItem -Recurse -File -ErrorAction SilentlyContinue $p | Measure-Object -Property Length -Sum).Sum
-        $Installed += [ordered]@{ id=$id; path=$p; bytes=[int64]($bytes ?? 0) }
+        $byteValue = if ($null -eq $bytes) { [int64]0 } else { [int64]$bytes }
+        $Installed += [ordered]@{ id=$id; path=$p; bytes=$byteValue }
     } else {
         $Missing += $id
     }

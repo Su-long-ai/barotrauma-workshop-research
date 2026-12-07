@@ -6,7 +6,7 @@
 - Simplified-Chinese-first.
 - One focused workday; unrestricted Steam Workshop discovery.
 - No content preference: distinct high-quality directions survive as isolated profiles rather than being discarded.
-- Home & Harbor remains a separate DLC prerequisite and still needs final local client/campaign validation.
+- Home & Harbor remains a separate DLC prerequisite and still needs final owned/enabled client-campaign validation.
 
 ## Discovery / selection closed
 
@@ -20,49 +20,41 @@
 
 ## Curated Steam collection
 
-Current manifest:
-- **144 Workshop items**.
-- **144/144 live Steam API valid**.
+Current authoritative collection artifacts:
+- **145 Workshop items**.
+- **145/145 live Steam API valid**.
 - 0 invalid/missing IDs.
 - 0 duplicate IDs.
-- 8 intentionally unresolved-Chinese high-value items remain outside the active collection/watch path.
+- 8 unresolved-Chinese high-value watch items remain outside active routes.
 
-The count grew from 142 because two genuine hard dependencies were closed:
-- 3211134748 — 东方潜渊行动组测试4.3.
-- 3606054332 — Vanilla_Components_Expanded.
-
-Current files:
+Files:
 - collection/COLLECTION_MANIFEST_FINAL_V1.csv
+- collection/COLLECTION_VALIDATION_V1.json
+- collection/COLLECTION_SUMMARY_V1.json
 - collection/WORKSHOP_IDS_V1.txt
 - collection/STEAM_COLLECTION_DRAFT_V1.md
-- collection/COLLECTION_VALIDATION_V1.json
 
-A fresh **144-item filelist hard-dependency closure audit is currently running**. The previous missing-required findings are already represented in the 144-item manifest; the rerun is the final proof that no required Workshop dependency remains outside the collection.
-
-## Neutral V3
+## Neutral V4 — default route
 
 Authoritative neutral profile:
-- decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V3.xml
-- decisions/LOAD_ORDER_V3.md
-- decisions/V3_VALIDATION.json
+- decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V4.xml
+- profiles/ACTIVE_PROFILE_INDEX_V4.md
+- profiles/ACTIVE_PROFILE_INDEX_V4.json
+- profiles/PROFILE_VALIDATION_V4.json
 
-Neutral V3:
-- 16 Workshop items.
-- ~943 MiB current known Workshop file-size sum.
+Neutral V4:
+- **15 Workshop items**.
+- ~943 MiB known Workshop size.
 - 2 local text-only support packages:
   - QYZ Barotraumatic CN Delta 1.0.282
   - QYZ EA CN Delta 1.45
+- Improved Quick Interactions (3702794488) is intentionally absent from every V4 active profile because its embedded IgnoresAccessChecksToAttribute polluted later LuaCs C# compilations. It remains in the 145-item subscription collection as OPTIONAL_CSHARP_HOLD.
 
-All 16 Workshop items were actually downloaded through SteamCMD and inspected at file level.
-
-Definition-level neutral collision result:
-- only the expected Barotraumatic translation Override remains;
-- the earlier EA/TSM NPCSet suspicion was false after active-filelist inspection.
-
-Current dependency/order evidence:
-- Rebound Guard -> LuaCs, Below.
-- T.S.M -> LuaCs, Below.
-- Barotrauma loads enabled regular packages bottom-to-top; V3 ordering was validated against actual Dependency declarations.
+Current Windows Workshop snapshot:
+- profiles/ACTIVE_WORKSHOP_SNAPSHOT_WINDOWS_V2.json
+- NEUTRAL: **15/15 exact MATCH**.
+- Movable and Sellable Wrecks auto-updated from 1.6.9 to **1.7**; the 1.7 behavior/XML/C# fingerprint is now the accepted Windows V2 snapshot after a complete client new-campaign/save/reload smoke.
+- Its text fingerprint is unchanged from 1.6.9.
 
 ## Chinese closure
 
@@ -86,16 +78,15 @@ All active QYZ local packages pass:
 - no placeholder errors;
 - no material English residue.
 
-Kubek uses **QYZ Kubek CN Full 3.5.0**, a pure-text current-root package. Older code-bearing translations are not active dependencies.
+Kubek uses **QYZ Kubek CN Full 3.5.0**, a pure-text current-root package.
 
-## Active profiles V3
+## Active profiles V4
 
 Authoritative:
-- profiles/ACTIVE_PROFILE_INDEX_V3.md
-- profiles/ACTIVE_PROFILE_INDEX_V3.json
-- profiles/subscription_sets/
+- profiles/ACTIVE_PROFILE_INDEX_V4.md
+- profiles/ACTIVE_PROFILE_INDEX_V4.json
 
-First-choice profiles:
+Priority order:
 1. NEUTRAL
 2. BETTER_HEALTH_UI
 3. KUBEK
@@ -108,73 +99,77 @@ First-choice profiles:
 10. BAROVERHAUL_ISOLATED
 11. COL_ISOLATED
 
-The profile validator currently passes required Workshop dependencies, LocalMod resolution, load ordering and route-exclusivity sanity checks for the active V2/V3 files.
+V4 dependency/order/route validation: **PASS**.
 
 ## Runtime evidence
 
-Linux dedicated runtime matrix:
+Strict isolated Windows dedicated runtime matrix:
 - NEUTRAL: PASS.
-- NTCS: PASS.
+- KUBEK: PASS.
+- NTCS_ISOLATED: PASS.
 - REAL_SONAR: PASS.
+- TACTICAL_SONAR: PASS.
 - EK_REMASTERED: PASS.
-- VWO: PASS.
-- BAROVERHAUL: PASS.
-- COL: PASS.
-- KUBEK: Linux-only user-data-path failure in the unmodified probe.
+- VWO_ISOLATED: PASS.
+- BAROVERHAUL_ISOLATED: PASS.
+- COL_ISOLATED: PASS.
+- **9/9 server_started=true; 0 material errors; overall PASS**.
+- Evidence: windows_runtime_v4/RESULT.json.
 
-Kubek was then tested on **Windows dedicated server 1.15.34.1**:
-- server started;
-- LuaCs loaded;
-- C# enabled;
-- Kubek assembly compiled;
-- all KAIO IAssemblyPlugin instances activated;
-- Lua initialization completed;
-- AI bridges/rules initialized;
-- **0 material errors; PASS**.
+BAROTRAUMA_3D and BETTER_HEALTH_UI are client/UI-oriented routes and are not part of that dedicated-server matrix.
 
-This resolves the Linux-path failure as a platform/probe issue rather than a Windows blocker.
+## NEUTRAL V4 client acceptance
 
-A broader **Windows dedicated runtime matrix** for NEUTRAL/KUBEK/NTCS/Real Sonar/Tactical Sonar/EK Remastered/VWO/Baroverhaul/COL is currently running.
+Windows client **PASS** on Barotrauma 1.15.34.1, Simplified Chinese.
 
-Dedicated-server runtime evidence does not replace:
-- client UI/render validation;
-- Home & Harbor owned/enabled behavior;
-- campaign generation/playability;
-- in-game Chinese visual inspection;
-- FPS/tick/performance judgment.
+Completed with the full clean V4 profile, including Enhanced Loading:
+- 15/15 required Workshop items present.
+- both QYZ Chinese local packages present.
+- main menu reached.
+- new single-player campaign created.
+- default Dugong campaign generated and entered.
+- real round rendered; character movement input confirmed.
+- Chinese crew/task/chat/NPC dialogue rendered.
+- campaign autosave created.
+- game closed gracefully.
+- full V4 restarted.
+- existing campaign save was listed and loaded.
+- loaded save returned to the playable submarine/outpost scene.
+- movement input confirmed again after reload.
+- latest full-V4 client log contained **0 material Package/C# compile/unhandled/fatal errors**.
+- collect_smoke_evidence_windows.ps1 reported **materialErrorCount=0, pass=true**.
+
+Enhanced Loading remains enabled: its completed loading screen accepted a cross-frame held mouse input and proceeded normally. Earlier automation failures were caused by too-short synthetic input sampling, not a demonstrated game/mod deadlock.
+
+Rebound Guard 0.4.16 loads successfully on the client. On the current LuaCs build it conservatively declines three unaudited/changed optimization hooks; these are safe fallback messages, not runtime failures.
+
+Evidence:
+- client_acceptance/NEUTRAL_V4_CLIENT_ACCEPTANCE_V1.json
+- profiles/ACTIVE_WORKSHOP_SNAPSHOT_WINDOWS_V2.json
 
 ## Windows handoff tooling
 
 Validated:
 - scripts/install_active_profile_windows.ps1
-  - dry-runs every active profile;
-  - installs only selected LocalMods/ModList;
-  - records exact install state;
-  - preserves replaced files in _QYZ_Backup.
 - scripts/rollback_last_profile_windows.ps1
-  - removes the last QYZ-installed local packages/profile;
-  - restores the exact replaced LocalMods/ModList from backup.
-- Install -> verify -> rollback -> verify has passed on a Windows GitHub Runner.
 - scripts/audit_local_barotrauma_windows.ps1
-  - read-only game/profile/cache/process/disk audit.
+- scripts/preflight_active_profile_windows.ps1
+- scripts/sync_profile_workshop_windows.ps1
 - scripts/collect_smoke_evidence_windows.ps1
-  - scans recent logs/config evidence after a smoke run;
-  - classifies material runtime failures;
-  - clean/failing fixtures pass Windows CI.
 
-## Local boundary
+Local fixes now make audit/sync/snapshot verification V4-aware and Windows PowerShell 5.1-compatible.
 
-The user's Windows Local Operator tunnel is still offline.
+SteamCMD must **not** be used for Barotrauma Workshop synchronization: the current app returns `No workshop depot defined`. Use the logged-in Steam client for missing Workshop content.
 
-When it reconnects, do **not** restart research. The first local sequence is:
-1. read-only environment audit;
-2. NEUTRAL installer dry-run;
-3. ensure its 16 Workshop IDs are locally present;
-4. install NEUTRAL;
-5. launch client and run the smoke checklist;
-6. collect post-smoke evidence;
-7. fix only concrete failures;
-8. promote profiles in active-index order;
-9. use one-click rollback whenever a route fails.
+## Remaining client gates
 
-The only gates that genuinely require the user's Windows client are now client/campaign/visual/performance/DLC behavior, not basic package discovery, dependency syntax, Chinese key coverage or server-side initialization.
+Do not restart research. NEUTRAL V4 is accepted.
+
+Next client work:
+1. BETTER_HEALTH_UI client/UI smoke.
+2. BAROTRAUMA_3D client/render smoke.
+3. promote remaining profile routes in active-index priority as needed.
+4. validate Home & Harbor owned/enabled behavior.
+5. perform deeper subjective FPS/performance judgment after the functional profile set is accepted.
+
+The remaining work is profile/client/DLC/performance acceptance, not discovery, Chinese-key closure, dependency syntax, server initialization, or NEUTRAL campaign viability.
