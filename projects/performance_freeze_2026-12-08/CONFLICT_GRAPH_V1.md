@@ -1,46 +1,67 @@
 # Performance Conflict Graph V1
 
-Legend: HARD = never in default stack; HIGH = isolate before combination; MEDIUM = shared lifecycle/threading or incomplete evidence; LOW = currently orthogonal but still smoke test.
+Legend:
+- HARD — same authority/control point; never default-stack.
+- HIGH — substantial semantic/thread/network overlap; isolated conflict profile only.
+- MEDIUM — bounded shared lifecycle or secondary overlap.
+- LOW — currently orthogonal by source/package evidence, still smoke test.
 
-| A | B | Edge | Reason / gate |
+| A | B | Edge | Exact reason / gate |
 |---|---|---|---|
-| ItemOptimizer | any other MapEntity.UpdateAll full replacement | HARD | ItemOptimizer takes over the full method and returns false |
-| ItemOptimizer | PerformanceEnhancement / ProjectEP | HIGH | external maintainer crash report plus broad performance-rewrite overlap |
-| ItemOptimizer | Rebound Guard | HIGH pending S2 | exact Rebound Guard patch graph unknown |
-| ItemOptimizer | Shadow Culling | MEDIUM | main surfaces differ, but both execute parallel/client hooks |
-| ItemOptimizer | Enhanced Loading | MEDIUM | steady-state vs transition paths differ, but plugin/lifecycle state can interact |
-| Rebound Guard | NoMoreRubberbanding | HIGH | both alter anti-rubberband / movement synchronization semantics |
-| Shadow Culling | Enhanced Loading | LOW-MEDIUM | primary surfaces differ; validate repeated load -> draw -> end -> reload |
-| Shadow Culling | Rebound Guard | LOW-MEDIUM pending S2 | likely orthogonal; Rebound Guard exact code pending |
-| Enhanced Loading | Rebound Guard | MEDIUM pending S2 | transition and client/server hooks need package inspection |
-| EntityDisableDistance | ItemOptimizer | HARD/HIGH | both suppress or change entity/item update cadence |
-| NG Logger optimizations | ItemOptimizer | MEDIUM-HIGH pending S2 | Item.Update instrumentation may perturb or collide with IO instrumentation |
+| ItemOptimizer | PerformanceEnhancement | HARD | both can replace/schedule MapEntity.UpdateAll semantics; IO also targets an obsolete 1.12 API |
+| ItemOptimizer | ProjectEP | HIGH | IO takeover can bypass ProjectEP fork-level Hull/Gap batching; IO target API absent in ProjectEP 1.15 tree |
+| ItemOptimizer | EntityDisableDistance | HIGH | Item.Update suppression/throttling semantics overlap |
+| ItemOptimizer | Rebound Guard | HIGH | not UpdateAll-vs-UpdateAll; overlap is server network, ClientWriteIngame, parallel/physics and lifetime |
+| ItemOptimizer | Enhanced Loading | MEDIUM | lifecycle/load state plus source-plugin compilation/unload |
+| ItemOptimizer | Shadow Culling | MEDIUM | main surfaces differ; shared plugin/client lifetime only |
+| PerformanceEnhancement | Shadow Culling | HIGH client probe | PE performs client update/culling scheduling and current package detects foreign UpdateAll; render/update culling interaction must be measured |
+| PerformanceEnhancement | Rebound Guard | HIGH | aggressive client scheduler plus RG network/physics/correction paths; no default stacking |
+| PerformanceEnhancement | ProjectEP | MEDIUM-HIGH intended companion | Workshop route is intended, but still requires exact client A/B because both are broad runtime/perf changes |
+| ProjectEP | Rebound Guard | HIGH experimental | both touch physics/parallel/network/loader; ProjectEP may fallback when it sees Harmony owners, reducing benefit |
+| ProjectEP | Shadow Culling | MEDIUM-HIGH | fork changes client rendering/light paths; Shadow Culling patches draw paths |
+| ProjectEP | Enhanced Loading | MEDIUM | fork loader/lifecycle changes plus aggressive generation/load patches |
+| Rebound Guard | NoMoreRubberbanding | HARD semantic alternative | both own anti-rubberband/movement authority; compare A/B, do not default-stack |
+| Rebound Guard | Shadow Culling | LOW-MEDIUM | exact RG has no UpdateAll/Item takeover; primary surfaces differ |
+| Rebound Guard | Enhanced Loading | MEDIUM | loader lifetime plus transition/network state |
+| Shadow Culling | Enhanced Loading | LOW-MEDIUM | render vs load/generation; repeated load->draw->end->reload gate |
+| EntityDisableDistance | Rebound Guard | MEDIUM-HIGH | simulation suppression can alter network/event workload and correction patterns |
+| EntityDisableDistance | PerformanceEnhancement | HIGH | both skip/schedule updates; semantic double-throttling risk |
+| IO Storage | broad item optimizers | MEDIUM-HIGH | IO Storage reduces/virtualizes item/entity/storage semantics; test before adding Item.Update suppressors |
 
-## Safe-combination ladder
+## Route families
 
+### P — low-interference baseline candidate
 P00 Vanilla
--> P01 LuaCs/framework only
+-> P01 Framework control
 -> P02 Shadow Culling
 -> P03 Enhanced Loading
 -> P04 Rebound Guard
--> P05 baseline trio
+-> P05 Shadow Culling + Enhanced Loading + Rebound Guard
 
-Separate ItemOptimizer branch:
-I00 LuaCs + ItemOptimizer
--> I01 takeover OFF / vanilla UpdateAll control
--> I02 takeover ON
--> I03 + Shadow Culling
--> I04 + Enhanced Loading
--> I05 + Rebound Guard, conflict probe only
+Each P02/P03/P04 is isolated first. P05 is promoted only if those gates pass.
 
-Alternative movement branch:
-N00 NoMoreRubberbanding
+### I — ItemOptimizer compatibility route
+I00 package compile/load/registration
+-> I01 verify takeover fallback/off state
+-> I02 takeover ON only if it can validly register against 1.15.34.1
+-> I03 feature-group A/B
+
+No I profile enters MAIN without resolving the exact API mismatch.
+
+### N — alternate movement route
+N00 NoMoreRubberbanding alone
 -> N01 + Shadow Culling
 -> N02 + Enhanced Loading
-X N03 + Rebound Guard, conflict-only
+X Rebound Guard is mutually exclusive in the default route.
 
-## Freeze classification
+### EP — ProjectEP alternate runtime
+EP00 ProjectEP alone
+-> EP01 + intended PerformanceEnhancement companion
+-> EP02 + Shadow Culling conflict probe
+-> EP03 + Rebound Guard fallback/benefit probe
 
-Before attribution, classify a freeze as render-only, main update stall, round-transition stall, worker wait/deadlock, network correction storm, GC pause, or external OS/GPU stall.
+EP results are not mixed into P baseline results because the underlying runtime is different.
 
-The previous complete freeze remains unclassified and unattributed until reproduction captures at least one such marker.
+## Freeze rule
+
+The previous complete freeze remains unclassified/F0 and unattributed. Conflict edges are risk mechanisms, not causal labels.
