@@ -1,0 +1,28 @@
+name: Hostile Ecology Workshop Public Probe
+
+on:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - "scripts/probe_steam_workshop_packages.py"
+      - ".github/workflows/hostile-workshop-public-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Query Steam Workshop public metadata
+        run: python3 scripts/probe_steam_workshop_packages.py
+      - name: Upload probe report
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostile-workshop-public-probe
+          path: projects/hostile_ecology_2026-12-08/cloud_probe/workshop_public_probe.json
+          if-no-files-found: error
