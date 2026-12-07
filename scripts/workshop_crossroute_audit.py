@@ -192,13 +192,17 @@ def main():
     # Compare current downloaded package metadata with the last accepted active snapshot.
     snapshot_path=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/profiles/ACTIVE_WORKSHOP_SNAPSHOT_WINDOWS_V2.json")
     matrix_path=pathlib.Path("global_compat/COMBINATION_MATRIX_V1.json")
-    snapshot={}; bindings={}
+    snapshot={}; bindings={}; binding_versions={}
     if snapshot_path.exists():
         try: snapshot=json.loads(snapshot_path.read_text(encoding="utf-8")).get("mods",{})
         except Exception: snapshot={}
     if matrix_path.exists():
-        try: bindings=json.loads(matrix_path.read_text(encoding="utf-8")).get("translation_bindings",{})
-        except Exception: bindings={}
+        try:
+            matrix_cfg=json.loads(matrix_path.read_text(encoding="utf-8"))
+            bindings=matrix_cfg.get("translation_bindings",{})
+            binding_versions=matrix_cfg.get("translation_binding_versions",{})
+        except Exception:
+            bindings={}; binding_versions={}
     for wid,m in mods.items():
         old=snapshot.get(wid)
         if old:
@@ -210,11 +214,14 @@ def main():
                 findings.append({"severity":"INFO","kind":"SNAPSHOT_GAMEVERSION_DRIFT","key":wid,"mods":[wid],"old":og,"new":ng})
         local_name=bindings.get(wid)
         if local_name:
-            mm=re.search(r"(\d+(?:\.\d+){1,4})\s*$",local_name)
             nv=str(m["meta"].get("modversion",""))
-            if mm and nv and mm.group(1)!=nv:
+            bound=str(binding_versions.get(wid,"") or "").strip()
+            if not bound:
+                mm=re.search(r"(\d+(?:\.\d+){1,4})\s*$",local_name)
+                bound=mm.group(1) if mm else ""
+            if bound and nv and bound!=nv:
                 findings.append({"severity":"ERROR","kind":"TRANSLATION_BINDING_UNREVALIDATED_DRIFT","key":wid,"mods":[wid],
-                                 "root_version":nv,"local_support":local_name,"bound_version":mm.group(1)})
+                                 "root_version":nv,"local_support":local_name,"bound_version":bound})
 
     # High-signal package health used by route promotion.
     for wid,m in mods.items():
