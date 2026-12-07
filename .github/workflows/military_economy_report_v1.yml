@@ -1,0 +1,62 @@
+name: Military Economy Report V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/military-industrial-2026-12-08
+    paths:
+      - scripts/military_economy_report.py
+      - .github/workflows/military_economy_report_v1.yml
+
+permissions:
+  contents: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+      - name: Build MAIN plus FFE/Tide economy report
+        run: |
+          set -euo pipefail
+          OUT="projects/latest_unrestricted_cn_2026-12-07/military_industrial/economy_v1/RESULT.json"
+          python3 scripts/military_economy_report.py "$OUT"             "EA=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EA"             "SAFS=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/SAFS"             "ADVANCED_ARMOR=projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1/ADVANCED_ARMOR"             "SSPARKY=projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1/SSPARKY_GUNNERY"             "AMMO_STORAGE=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/AMMO_STORAGE"             "FFE=projects/latest_unrestricted_cn_2026-12-07/military_industrial/supplement_static_v1/FFE"             "TIDE=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/TIDEBREAKER"
+      - name: Derive concise economy summary
+        run: |
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/economy_v1/RESULT.json")
+          j=json.loads(p.read_text())
+          s={
+            "package_counts":{
+              k:{
+                "items":v["item_count"],
+                "store_price_rows":v["store_price_rows"],
+                "fabricable_items":v["fabricable_items"],
+                "deconstructable_items":v["deconstructable_items"],
+                "named_stores":[x for x in v["store_distribution"] if x!="(baseprice/no-specific-store)"]
+              } for k,v in j["packages"].items()
+            },
+            "shared_store_owners":j["shared_store_owners"]
+          }
+          (p.parent/"SUMMARY.json").write_text(json.dumps(s,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(s,ensure_ascii=False,indent=2))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/economy_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Build military shop and crafting economy report V1"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
