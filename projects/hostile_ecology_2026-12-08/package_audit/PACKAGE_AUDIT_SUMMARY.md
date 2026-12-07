@@ -1,5 +1,30 @@
 # Hostile Ecology Package Audit Summary
 
+## 2085783214 — 2085783214
+
+- files: 819
+- bytes: 100473371
+- identifiers: 1216
+- interesting identifiers: 989
+- definition candidates: 93
+- explicit definition overrides: 0
+- Lua hooks found: 0
+- exact Lua patch targets: 0
+- Harmony/C# textual patches: 0
+- exact C# method targets: 0
+- DLLs: 0
+- XML parse errors: 0
+
+### Package manifests
+
+- filelist.xml attrs={"corepackage": "False", "expectedhash": "9B09299E073EF829D80B7E58DE902AD1", "gameversion": "1.6.17.0", "modversion": "1.0.121", "name": "Improved Husks", "steamworkshopid": "2085783214"}
+
+### Definition candidate tags
+
+- Item: 52
+- Affliction: 35
+- EventSet: 6
+
 ## AVP-Aliens — 2510534927
 
 - files: 466
@@ -53,6 +78,25 @@
 - Affliction: 5
 - npcset: 3
 - Talent: 1
+
+## 2538084355 — 2538084355
+
+- files: 3
+- bytes: 34214
+- identifiers: 57
+- interesting identifiers: 29
+- definition candidates: 0
+- explicit definition overrides: 0
+- Lua hooks found: 0
+- exact Lua patch targets: 0
+- Harmony/C# textual patches: 0
+- exact C# method targets: 0
+- DLLs: 0
+- XML parse errors: 0
+
+### Package manifests
+
+- filelist.xml attrs={"AccentColor": "{R:147 G:112 B:219 A:255}", "corepackage": "False", "expectedhash": "776A234FDF0658DC026B49EE45ABE191", "gameversion": "1.15.33.2", "modversion": "1.0.277", "name": "Barotraumatic Nightmare", "steamworkshopid": "2538084355"}
 
 ## AVP-Predators — 2542258497
 
@@ -130,6 +174,31 @@
 - LuaEvent roundEnd @ Lua/Autorun/sellablepirates.lua
 - LuaEvent think @ Lua/Autorun/sellablepirates.lua
 
+## 2902324647 — 2902324647
+
+- files: 602
+- bytes: 32072034
+- identifiers: 2831
+- interesting identifiers: 2405
+- definition candidates: 132
+- explicit definition overrides: 0
+- Lua hooks found: 0
+- exact Lua patch targets: 0
+- Harmony/C# textual patches: 0
+- exact C# method targets: 0
+- DLLs: 0
+- XML parse errors: 0
+
+### Package manifests
+
+- filelist.xml attrs={"corepackage": "False", "expectedhash": "72FF1951E23A944287D35581356E63C4", "gameversion": "1.8.8.1", "modversion": "1.0.53", "name": "EuropaWar", "steamworkshopid": "2902324647"}
+
+### Definition candidate tags
+
+- Item: 118
+- MonsterMission: 9
+- EventSet: 5
+
 ## Original pirate/faction suppression — 3006663408
 
 - files: 32
@@ -155,6 +224,62 @@
 - npcset: 3
 - Affliction: 2
 - EventSet: 2
+
+## 3101033027 — 3101033027
+
+- files: 1422
+- bytes: 198668622
+- identifiers: 4128
+- interesting identifiers: 3203
+- definition candidates: 221
+- explicit definition overrides: 0
+- Lua hooks found: 0
+- exact Lua patch targets: 0
+- Harmony/C# textual patches: 0
+- exact C# method targets: 0
+- DLLs: 0
+- XML parse errors: 0
+
+### Package manifests
+
+- filelist.xml attrs={"altnames": "Improved Husks 2 electric boogaloo", "corepackage": "False", "expectedhash": "6D7A39D74FE52ACE195D85D941A3898F", "gameversion": "1.7.7.0", "modversion": "1.0.59", "name": "Enhanced Husks", "steamworkshopid": "3101033027"}
+
+### Definition candidate tags
+
+- Item: 146
+- Affliction: 66
+- EventSet: 9
+
+## 3146260597 — 3146260597
+
+- files: 132
+- bytes: 7800151
+- identifiers: 1453
+- interesting identifiers: 1301
+- definition candidates: 52
+- explicit definition overrides: 0
+- Lua hooks found: 0
+- exact Lua patch targets: 0
+- Harmony/C# textual patches: 0
+- exact C# method targets: 0
+- DLLs: 0
+- XML parse errors: 0
+
+### Package manifests
+
+- filelist.xml attrs={"AccentColor": "{R:147 G:112 B:219 A:255}", "corepackage": "False", "expectedhash": "19BC724F3D8EE2322BB754FB74C9EFE5", "gameversion": "1.15.33.2", "modversion": "1.1.24", "name": "BT-EW-T.S.M EventSet ALPHA", "steamworkshopid": "3146260597"}
+  - Dependency: {"SteamAppIds": "", "identifier": "bt", "ids": "2518816103", "isoptional": "False", "names": "Barotraumatic", "order": "Above"}
+  - Dependency: {"SteamAppIds": "", "identifier": "huskmod", "ids": "2085783214,3101033027", "isoptional": "True", "names": "Improved Husks,Enhanced Husks", "order": "None"}
+  - Dependency: {"SteamAppIds": "", "identifier": "enhancedeuropawar", "ids": "3185857267", "isoptional": "True", "names": "Enhanced EuropaWar", "order": "None"}
+  - Dependency: {"SteamAppIds": "", "identifier": "europawar", "ids": "2902324647", "isoptional": "True", "names": "EuropaWar", "order": "Above"}
+  - Dependency: {"SteamAppIds": "", "identifier": "tsm", "ids": "2852411866", "isoptional": "True", "names": "T.S.M MISSIONS-问君此去几时还", "order": "None"}
+
+### Definition candidate tags
+
+- EventSet: 33
+- Item: 11
+- Affliction: 6
+- MonsterMission: 2
 
 ## Anomalous Artefacts — 3169653196
 
@@ -200,6 +325,56 @@
 ### Package manifests
 
 - filelist.xml attrs={"corepackage": "False", "expectedhash": "05A7E3BB7FC5653E402361671DDE44E8", "gameversion": "1.6.19.1", "modversion": "1.7", "name": "Chimera Remake", "steamworkshopid": "3368559590"}
+
+## 3382275716 — 3382275716
+
+- files: 261
+- bytes: 52954639
+- identifiers: 2966
+- interesting identifiers: 1841
+- definition candidates: 335
+- explicit definition overrides: 0
+- Lua hooks found: 19
+- exact Lua patch targets: 1
+- Harmony/C# textual patches: 0
+- exact C# method targets: 0
+- DLLs: 0
+- XML parse errors: 0
+
+### Package manifests
+
+- filelist.xml attrs={"AccentColor": "{R:255 G:255 B:255 A:255}", "corepackage": "False", "expectedhash": "75BBECC1561DFCDE3F84A1A399790843", "gameversion": "1.15.34.1", "modversion": "1.0.360", "name": "Dickard's Wrath - Custom Jobs and Balances", "steamworkshopid": "3382275716"}
+
+### Exact hooks / events
+
+- LuaEvent roundStart @ Lua/Autorun/ComponentFixer.lua
+- LuaEvent character.death @ Lua/Autorun/CustomUtilities.lua
+- LuaEvent chatMessage @ Lua/Autorun/CustomUtilities.lua
+- LuaEvent client.connected @ Lua/Autorun/CustomUtilities.lua
+- LuaEvent client.disconnected @ Lua/Autorun/CustomUtilities.lua
+- LuaEvent jobsAssigned @ Lua/Autorun/CustomUtilities.lua
+- LuaEvent roundStart @ Lua/Autorun/CustomUtilities.lua
+- LuaEvent roundStart @ Lua/Autorun/ShopBalances.lua
+- LuaEvent InitFloraSpawner @ Lua/Autorun/floratimer.lua
+- LuaPatch AddToGUIUpdateList:: [Barotrauma.GameScreen] @ Lua/Autorun/permaid_client.lua
+- LuaEvent think @ Lua/Autorun/permaid_client.lua
+- LuaEvent Debug.XmlHook @ Lua/Autorun/permaid_server.lua
+- LuaEvent character.death @ Lua/Autorun/permaid_server.lua
+- LuaEvent character.giveJobItems @ Lua/Autorun/permaid_server.lua
+- LuaEvent think @ Lua/Autorun/permaid_server.lua
+- LuaEvent client.connected @ Lua/Autorun/unkillabledisconnectedplayers.lua
+- LuaEvent client.disconnected @ Lua/Autorun/unkillabledisconnectedplayers.lua
+- LuaEvent roundEnd @ Lua/Autorun/unkillabledisconnectedplayers.lua
+- LuaEvent think @ Lua/Autorun/unkillabledisconnectedplayers.lua
+
+### Definition candidate tags
+
+- Talent: 117
+- Affliction: 109
+- Item: 80
+- Job: 15
+- EventSet: 11
+- npcset: 3
 
 ## XCOM:TFTA — 3428506670
 
@@ -344,6 +519,176 @@
 - EventSet: 3
 - Affliction: 2
 - MonsterMission: 1
+
+## 3745737955 — 3745737955
+
+- files: 35
+- bytes: 1949069
+- identifiers: 56
+- interesting identifiers: 56
+- definition candidates: 1
+- explicit definition overrides: 0
+- Lua hooks found: 0
+- exact Lua patch targets: 0
+- Harmony/C# textual patches: 0
+- exact C# method targets: 0
+- DLLs: 0
+- XML parse errors: 0
+
+### Package manifests
+
+- filelist.xml attrs={"AccentColor": "{R:255 G:255 B:255 A:255}", "corepackage": "False", "expectedhash": "D898FFC0400748BDFBC4FB7786AF0349", "gameversion": "1.15.34.1", "modversion": "1.0.30", "name": "Astrobiology", "steamworkshopid": "3745737955"}
+
+### Definition candidate tags
+
+- EventSet: 1
+
+## 3776732396 — 3776732396
+
+- files: 803
+- bytes: 52900213
+- identifiers: 3037
+- interesting identifiers: 1772
+- definition candidates: 384
+- explicit definition overrides: 0
+- Lua hooks found: 56
+- exact Lua patch targets: 23
+- Harmony/C# textual patches: 0
+- exact C# method targets: 45
+- DLLs: 8
+- XML parse errors: 0
+
+### Package manifests
+
+- filelist.xml attrs={"AccentColor": "{R:255 G:255 B:255 A:255}", "corepackage": "False", "expectedhash": "F02A38C339AA516231B90D070723595F", "gameversion": "1.15.34.1", "modversion": "1.10.2", "name": "Time of Sins", "steamworkshopid": "3776732396"}
+  - Dependency: {"SteamAppIds": "", "identifier": "tsm", "ids": "2852411866", "isoptional": "False", "names": "T.S.M MISSIONS-问君此去几时还", "order": "Below"}
+
+### Exact hooks / events
+
+- CSharp CharacterHealth::MaxVitality @ CSharp/Client/AbhorrentSplicing.cs
+- CSharp Holdable::AttachToWall @ CSharp/Client/CFAIronFist.cs
+- CSharp Holdable::DeattachFromWall @ CSharp/Client/CFAIronFist.cs
+- CSharp Limb::set_IsSevered @ CSharp/Client/ChosenDeathVeto.cs
+- CSharp CharacterHealth::KillIfOutOfVitality @ CSharp/Client/ChosenImmortalityGuard.cs
+- CSharp EnemyAIController::GetLimbsToAimWith @ CSharp/Client/EnemyAimFallback.cs
+- CSharp EnemyAIController::UpdateLimbAttack @ CSharp/Client/EnemyAimFallback.cs
+- CSharp RangedWeapon::GetSpread @ CSharp/Client/ExoElectronicPatches.cs
+- CSharp Character::Update @ CSharp/Client/ExoWear.cs
+- CSharp Character::Update @ CSharp/Client/GhostAugment.cs
+- CSharp Projectile::HandleProjectileCollision @ CSharp/Client/HeadhunterMechanic.cs
+- CSharp MiniMap::CreateGUI @ CSharp/Client/MiniMapButtonHider.cs
+- CSharp Limb::CalculateDrawParameters @ CSharp/Client/MiniRigTest.cs
+- CSharp Limb::DrawWearable @ CSharp/Client/MiniRigTest.cs
+- CSharp Limb::AddDamageProjSpecific @ CSharp/Client/PhantomCloakBreak.cs
+- CSharp Ragdoll::SeverLimbJointProjSpecific @ CSharp/Client/PhantomCloakBreak.cs
+- CSharp CheckDataAction::DetermineSuccess @ CSharp/Client/RouteSurveyEconomy.cs
+- CSharp Item::get_Description @ CSharp/Client/RouteSurveyEconomy.cs
+- CSharp Projectile::HandleProjectileCollision @ CSharp/Client/ShieldBubbleVFX.cs
+- CSharp Explosion::DamageCharacters @ CSharp/Client/ShieldMechanic.cs
+- CSharp Projectile::DoHitscan @ CSharp/Client/ShieldMechanic.cs
+- CSharp Projectile::HandleProjectileCollision @ CSharp/Client/ShieldMechanic.cs
+- CSharp Projectile::LaunchProjSpecific @ CSharp/Client/ShieldTracer.cs
+- CSharp Item::Update @ CSharp/Client/SplitTorpedo.cs
+- CSharp RangedWeapon::LaunchProjSpecific @ CSharp/Client/TRCDBCore.cs
+- CSharp AIObjectiveCombat::Move @ CSharp/Client/WeirongHoldPosition.cs
+- CSharp RangedWeapon::GetSpread @ CSharp/Client/Xm157FireControl.cs
+- CSharp CharacterHealth::MaxVitality @ CSharp/Server/AbhorrentSplicing.cs
+- CSharp Holdable::AttachToWall @ CSharp/Server/CFAIronFist.cs
+- CSharp Holdable::DeattachFromWall @ CSharp/Server/CFAIronFist.cs
+- CSharp CharacterHealth::KillIfOutOfVitality @ CSharp/Server/ChosenImmortalityGuard.cs
+- CSharp EnemyAIController::GetLimbsToAimWith @ CSharp/Server/EnemyAimFallback.cs
+- CSharp EnemyAIController::UpdateLimbAttack @ CSharp/Server/EnemyAimFallback.cs
+- CSharp Character::Update @ CSharp/Server/ExoWear.cs
+- CSharp Turret::Launch @ CSharp/Server/HeavyCompoundMuzzle.cs
+- CSharp Limb::CalculateDrawParameters @ CSharp/Server/MiniRigTest.cs
+- CSharp CheckDataAction::DetermineSuccess @ CSharp/Server/RouteSurveyEconomy.cs
+- CSharp Item::get_Description @ CSharp/Server/RouteSurveyEconomy.cs
+- CSharp Explosion::DamageCharacters @ CSharp/Server/ShieldMechanic.cs
+- CSharp Projectile::DoHitscan @ CSharp/Server/ShieldMechanic.cs
+- CSharp Projectile::HandleProjectileCollision @ CSharp/Server/ShieldMechanic.cs
+- CSharp Item::Update @ CSharp/Server/SplitTorpedo.cs
+- CSharp AIObjectiveCombat::Move @ CSharp/Server/WeirongHoldPosition.cs
+- CSharp RangedWeapon::GetSpread @ CSharp/Server/Xm157FireControl.cs
+- CSharp Turret::LaunchProjSpecific @ CSharp/ToS.BlackHornet/HeavyCompoundVisual.cs
+- LuaPatch Draw:: [Barotrauma.GUI] @ Lua/Autorun/abyss_lantern.lua
+- LuaEvent roundEnd @ Lua/Autorun/abyss_lantern.lua
+- LuaEvent roundStart @ Lua/Autorun/abyss_lantern.lua
+- LuaEvent think @ Lua/Autorun/abyss_lantern.lua
+- LuaPatch DamageLimb:: [Barotrauma.Character] @ Lua/Autorun/abyss_route.lua
+- LuaPatch Kill:: [Barotrauma.Character] @ Lua/Autorun/abyss_route.lua
+- LuaPatch RecordKill:: [Barotrauma.Character] @ Lua/Autorun/abyss_route.lua
+- LuaEvent think @ Lua/Autorun/abyss_route.lua
+- LuaPatch DamageLimb:: [Barotrauma.Character] @ Lua/Autorun/affliction_plague.lua
+- LuaPatch Use:: [Barotrauma.Items.Components.RangedWeapon] @ Lua/Autorun/backpack_weapon.lua
+- LuaPatch Use:: [Barotrauma.Items.Components.RepairTool] @ Lua/Autorun/backpack_weapon.lua
+- LuaEvent think @ Lua/Autorun/backpack_weapon.lua
+- LuaPatch ApplyWaterForces:: [Barotrauma.PhysicsBody] @ Lua/Autorun/cfa_blackhornet.lua
+- LuaPatch Kill:: [Barotrauma.Character] @ Lua/Autorun/cfa_blackhornet.lua
+- LuaPatch SetStun:: [Barotrauma.Character] @ Lua/Autorun/cfa_blackhornet.lua
+- LuaPatch Update:: [Barotrauma.Character] @ Lua/Autorun/cfa_blackhornet.lua
+- LuaPatch Update:: [Barotrauma.HumanAIController] @ Lua/Autorun/cfa_blackhornet.lua
+- LuaPatch UpdateAll:: [Barotrauma.Ragdoll] @ Lua/Autorun/cfa_blackhornet.lua
+- LuaPatch UpdateAnimations:: [Barotrauma.AnimController] @ Lua/Autorun/cfa_blackhornet.lua
+- LuaPatch Use:: [Barotrauma.Items.Components.Holdable] @ Lua/Autorun/cfa_blackhornet.lua
+- LuaEvent character.death @ Lua/Autorun/cfa_blackhornet.lua
+- LuaEvent roundEnd @ Lua/Autorun/cfa_blackhornet.lua
+- LuaEvent think @ Lua/Autorun/cfa_blackhornet.lua
+- LuaEvent think @ Lua/Autorun/cfa_flight_luareg.lua
+- LuaEvent think @ Lua/Autorun/cfa_hack_net.lua
+- LuaEvent roundEnd @ Lua/Autorun/cfa_hack_terminal.lua
+- LuaEvent roundStart @ Lua/Autorun/cfa_hack_terminal.lua
+- LuaEvent think @ Lua/Autorun/cfa_hack_terminal.lua
+- LuaEvent roundEnd @ Lua/Autorun/cfa_tracker_ext.lua
+- LuaEvent think @ Lua/Autorun/cfa_tracker_ext.lua
+- LuaEvent think @ Lua/Autorun/cfa_tracker_mini.lua
+- LuaEvent roundStart @ Lua/Autorun/exo_repair_net.lua
+- LuaEvent think @ Lua/Autorun/headhunter.lua
+- LuaEvent think @ Lua/Autorun/ironfist_seek.lua
+- LuaPatch GetAimWobble:: [Barotrauma.AnimController] @ Lua/Autorun/minerva_aim_wobble.lua
+- LuaPatch SecondaryUse:: [Barotrauma.Item] @ Lua/Autorun/salk_trauma.lua
+- LuaEvent think @ Lua/Autorun/salk_trauma.lua
+- LuaEvent character.death @ Lua/Autorun/tos_abandoned_comms.lua
+- LuaEvent roundEnd @ Lua/Autorun/tos_abandoned_comms.lua
+- LuaPatch UpdateAnimAll:: [Barotrauma.Character] @ Lua/Autorun/tos_personnel_hack_core.lua
+- LuaPatch Use:: [Barotrauma.Items.Components.RangedWeapon] @ Lua/Autorun/tos_personnel_hack_core.lua
+- LuaEvent roundEnd @ Lua/Autorun/tos_personnel_hack_core.lua
+- LuaEvent roundStart @ Lua/Autorun/tos_personnel_hack_core.lua
+- LuaEvent think @ Lua/Autorun/tos_personnel_hack_core.lua
+- LuaEvent roundEnd @ Lua/Autorun/tos_personnel_hack_ui.lua
+- LuaEvent think @ Lua/Autorun/tos_personnel_hack_ui.lua
+- LuaEvent think @ Lua/Autorun/trcdb_firecontrol.lua
+- LuaEvent think @ Lua/Autorun/trcdb_mark_net.lua
+- LuaEvent think @ Lua/Autorun/trcdb_missile_net.lua
+- LuaEvent think @ Lua/Autorun/trcdb_remote_net.lua
+- LuaPatch CanSeeTarget:: [Barotrauma.Character] @ Lua/Autorun/uepcc_squad_detect.lua
+- LuaEvent uepcc.squad_prioritize @ Lua/Autorun/uepcc_squad_detect.lua
+- LuaPatch GetLoadedProjectiles:: [Barotrauma.Items.Components.Turret] @ SubComponents/HeavyCompoundTurret/Lua/dualmode_turret.lua
+- LuaPatch Use:: [Barotrauma.Items.Components.Projectile] @ SubComponents/HeavyCompoundTurret/Lua/dualmode_turret.lua
+- LuaPatch Use:: [Barotrauma.Items.Components.Turret] @ SubComponents/HeavyCompoundTurret/Lua/dualmode_turret.lua
+- LuaEvent think @ SubComponents/HeavyCompoundTurret/Lua/dualmode_turret.lua
+
+### DLLs
+
+- C.F.A/bin/Client/Windows/ToS.BlackHornet.dll size=130560 sha256=57aeeade42421ffc3aabcd51a4654cbf8d8322e877298324f8f306541a1ca78d
+- C.F.A/bin/Server/Windows/ToS.BlackHornet.Server.dll size=47104 sha256=d70089f481b6d693023202cf26fb7abfd0c28c1e2922dbb4f95d2c6a91b4588c
+- CSharp/ToS.BlackHornet/obj/Debug/ToS.BlackHornet.dll size=90624 sha256=896d736388617d0bec32775dcd03a6c99fb1a0064bda9046ff18569ac084394b
+- CSharp/ToS.BlackHornet/obj/Debug/ref/ToS.BlackHornet.dll size=11264 sha256=85a2c9ab76bcd61fe9bbe1a07e74f2ac10735eca1c98f7521243e487f50aa99b
+- CSharp/ToS.BlackHornet/obj/Debug/refint/ToS.BlackHornet.dll size=11264 sha256=85a2c9ab76bcd61fe9bbe1a07e74f2ac10735eca1c98f7521243e487f50aa99b
+- CSharp/ToS.BlackHornet/obj/Release/ToS.BlackHornet.dll size=130560 sha256=57aeeade42421ffc3aabcd51a4654cbf8d8322e877298324f8f306541a1ca78d
+- CSharp/ToS.BlackHornet/obj/Release/ref/ToS.BlackHornet.dll size=17408 sha256=1b88b6ee9890db0892a9626d237a1502c56f1689f839161221f2d35ba6737781
+- CSharp/ToS.BlackHornet/obj/Release/refint/ToS.BlackHornet.dll size=17408 sha256=1b88b6ee9890db0892a9626d237a1502c56f1689f839161221f2d35ba6737781
+
+### Definition candidate tags
+
+- Item: 154
+- Affliction: 117
+- Talent: 89
+- EventSet: 7
+- Job: 6
+- npcset: 4
+- MonsterMission: 4
+- Faction: 2
+- NPCSet: 1
 
 ## Better Submarine Upgrades — 3786423733
 
