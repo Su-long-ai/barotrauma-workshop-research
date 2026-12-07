@@ -1,7 +1,7 @@
-﻿# QYZ Barotrauma Workshop 发布记录 V1
+# QYZ Barotrauma Workshop 发布记录 V1
 
-更新时间：2026-12-07 16:04（本机时间）  
-游戏：Barotrauma 1.15.34.1  
+更新时间：2026-12-07 16:04（本机时间）
+游戏：Barotrauma 1.15.34.1
 当前可见性：**Private（私有）**
 
 ## 已上传的 QYZ Workshop Mod
@@ -16,9 +16,9 @@
 
 ## 默认 NEUTRAL 总合集
 
-**QYZ Barotrauma 中文战役合集 V1**  
-Workshop ID：`3852298337`  
-链接：https://steamcommunity.com/sharedfiles/filedetails/?id=3852298337  
+**QYZ Barotrauma 中文战役合集 V1**
+Workshop ID：`3852298337`
+链接：https://steamcommunity.com/sharedfiles/filedetails/?id=3852298337
 状态：**Private / 已回读 / 17 个子项全部加入**
 
 组成：原 NEUTRAL 的 15 个 Workshop 项目 + QYZ 自制的 Barotraumatic、Enhanced Armaments 两份中文补充包。Steam 回读显示 17/17 项均已添加。
@@ -35,5 +35,5 @@ BetterHealthUI 是可选扩展，已单独上传，但刻意不放进 NEUTRAL �
 
 当前三个 Mod 和总合集全部为 **Private**，尚未公开发布。可以先在自己的 Steam 账号下订阅测试；确认无误后，再统一调整为 Friends Only 或 Public。后续更新应从仓库 `workshop_publish_staging` 对应目录提交更新，不要直接改 Steam 云端副本。
 
-机器可读结果：`workshop_publish_staging/PUBLISH_RESULTS_PRIVATE.json`  
+机器可读结果：`workshop_publish_staging/PUBLISH_RESULTS_PRIVATE.json`
 发布清单：`workshop_publish_staging/PUBLISH_MANIFEST_PRIVATE.json`
