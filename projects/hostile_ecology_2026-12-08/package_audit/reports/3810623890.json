@@ -1,0 +1,653 @@
+{
+  "workshop_id": "3810623890",
+  "root": "/home/runner/Steam/steamapps/workshop/content/602960/3810623890",
+  "file_count": 73,
+  "total_bytes": 1718221,
+  "extension_counts": {
+    ".lua": 38,
+    ".ogg": 2,
+    ".png": 4,
+    ".xml": 29
+  },
+  "category_path_counts": {
+    "affliction": 1,
+    "item": 2,
+    "mission": 1,
+    "text": 13
+  },
+  "manifests": [
+    {
+      "path": "filelist.xml",
+      "root_tag": "contentpackage",
+      "attributes": {
+        "name": "Adaptive Europa",
+        "modversion": "0.45.0",
+        "corepackage": "False",
+        "steamworkshopid": "3810623890",
+        "gameversion": "1.15.34.1",
+        "expectedhash": "04BDC15BCC11C452A380B1EC432EE3FC",
+        "AccentColor": "{R:255 G:255 B:255 A:255}"
+      }
+    }
+  ],
+  "identifier_count": 40,
+  "interesting_identifier_count": 35,
+  "override_identifier_count": 0,
+  "lua_hook_count": 107,
+  "harmony_patch_count": 0,
+  "dll_count": 0,
+  "identifiers": [
+    {
+      "tag": "Item",
+      "identifier": "ae_fleshpatch",
+      "path": "Content/AE_Flesh.xml",
+      "override": null,
+      "name": "",
+      "interesting": true
+    },
+    {
+      "tag": "Affliction",
+      "identifier": "ae_resist_gunshot",
+      "path": "Content/AdaptiveAfflictions.xml",
+      "override": null,
+      "name": "Adaptive Europa: gunshot resistance",
+      "interesting": true
+    },
+    {
+      "tag": "Affliction",
+      "identifier": "ae_resist_explosion",
+      "path": "Content/AdaptiveAfflictions.xml",
+      "override": null,
+      "name": "Adaptive Europa: explosion resistance",
+      "interesting": true
+    },
+    {
+      "tag": "Affliction",
+      "identifier": "ae_resist_burn",
+      "path": "Content/AdaptiveAfflictions.xml",
+      "override": null,
+      "name": "Adaptive Europa: burn resistance",
+      "interesting": true
+    },
+    {
+      "tag": "Affliction",
+      "identifier": "ae_resist_trauma",
+      "path": "Content/AdaptiveAfflictions.xml",
+      "override": null,
+      "name": "Adaptive Europa: physical trauma resistance",
+      "interesting": true
+    },
+    {
+      "tag": "Affliction",
+      "identifier": "ae_alpha",
+      "path": "Content/AdaptiveAfflictions.xml",
+      "override": null,
+      "name": "Adaptive Europa: pack alpha",
+      "interesting": true
+    },
+    {
+      "tag": "Affliction",
+      "identifier": "ae_might",
+      "path": "Content/AdaptiveAfflictions.xml",
+      "override": null,
+      "name": "Adaptive Europa: difficulty",
+      "interesting": true
+    },
+    {
+      "tag": "Affliction",
+      "identifier": "ae_leader",
+      "path": "Content/AdaptiveAfflictions.xml",
+      "override": null,
+      "name": "Adaptive Europa: pack leader",
+      "interesting": true
+    },
+    {
+      "tag": "Item",
+      "identifier": "ae_beacon",
+      "path": "Content/AdaptiveRescue.xml",
+      "override": null,
+      "name": "",
+      "interesting": true
+    },
+    {
+      "tag": "Item",
+      "identifier": "ae_lure",
+      "path": "Content/AdaptiveRescue.xml",
+      "override": null,
+      "name": "",
+      "interesting": true
+    },
+    {
+      "tag": "RequiredItem",
+      "identifier": "sonarbeacon",
+      "path": "Content/AdaptiveRescue.xml",
+      "override": null,
+      "name": null,
+      "interesting": false
+    },
+    {
+      "tag": "RequiredItem",
+      "identifier": "aluminium",
+      "path": "Content/AdaptiveRescue.xml",
+      "override": null,
+      "name": null,
+      "interesting": false
+    },
+    {
+      "tag": "Item",
+      "identifier": "aluminium",
+      "path": "Content/AdaptiveRescue.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "Item",
+      "identifier": "ae_alpha_trophy",
+      "path": "Content/AdaptiveTrophies.xml",
+      "override": null,
+      "name": "",
+      "interesting": true
+    },
+    {
+      "tag": "Item",
+      "identifier": "ae_queen_trophy",
+      "path": "Content/AdaptiveTrophies.xml",
+      "override": null,
+      "name": "",
+      "interesting": true
+    },
+    {
+      "tag": "affliction",
+      "identifier": "bitewounds",
+      "path": "Content/Creatures/Echosnare/Ragdolls/AE_EchosnareDefaultRagdoll.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "affliction",
+      "identifier": "bleeding",
+      "path": "Content/Creatures/Echosnare/Ragdolls/AE_EchosnareDefaultRagdoll.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "affliction",
+      "identifier": "stun",
+      "path": "Content/Creatures/Echosnare/Ragdolls/AE_EchosnareDefaultRagdoll.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "Affliction",
+      "identifier": "infection",
+      "path": "Content/Creatures/Echosnare/Ragdolls/AE_EchosnareDefaultRagdoll.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "affliction",
+      "identifier": "bitewounds",
+      "path": "Content/Creatures/Echosnare/Ragdolls/AE_EchosnareDefaultRagdoll.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "affliction",
+      "identifier": "bleeding",
+      "path": "Content/Creatures/Echosnare/Ragdolls/AE_EchosnareDefaultRagdoll.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "Affliction",
+      "identifier": "infection",
+      "path": "Content/Creatures/Echosnare/Ragdolls/AE_EchosnareDefaultRagdoll.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "SubmarineEncounterMission",
+      "identifier": "ae_raiders_small",
+      "path": "Content/Missions/AE_Raiders.xml",
+      "override": null,
+      "name": null,
+      "interesting": false
+    },
+    {
+      "tag": "Character",
+      "identifier": "piratecaptain",
+      "path": "Content/Missions/AE_Raiders.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "Character",
+      "identifier": "piratecaptain_heavy",
+      "path": "Content/Missions/AE_Raiders.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "Character",
+      "identifier": "piratesecurity",
+      "path": "Content/Missions/AE_Raiders.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "Character",
+      "identifier": "piratesecurity_heavy",
+      "path": "Content/Missions/AE_Raiders.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "Character",
+      "identifier": "piratemechanic",
+      "path": "Content/Missions/AE_Raiders.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "SubmarineEncounterMission",
+      "identifier": "ae_raiders_medium",
+      "path": "Content/Missions/AE_Raiders.xml",
+      "override": null,
+      "name": null,
+      "interesting": false
+    },
+    {
+      "tag": "Character",
+      "identifier": "piratecaptain",
+      "path": "Content/Missions/AE_Raiders.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "Character",
+      "identifier": "piratecaptain_heavy",
+      "path": "Content/Missions/AE_Raiders.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "Character",
+      "identifier": "piratesecurity",
+      "path": "Content/Missions/AE_Raiders.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "Character",
+      "identifier": "piratesecurity_heavy",
+      "path": "Content/Missions/AE_Raiders.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "Character",
+      "identifier": "piratemechanic",
+      "path": "Content/Missions/AE_Raiders.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "SubmarineEncounterMission",
+      "identifier": "ae_raiders_large",
+      "path": "Content/Missions/AE_Raiders.xml",
+      "override": null,
+      "name": null,
+      "interesting": false
+    },
+    {
+      "tag": "Character",
+      "identifier": "piratecaptain",
+      "path": "Content/Missions/AE_Raiders.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "Character",
+      "identifier": "piratecaptain_heavy",
+      "path": "Content/Missions/AE_Raiders.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "Character",
+      "identifier": "piratesecurity",
+      "path": "Content/Missions/AE_Raiders.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "Character",
+      "identifier": "piratesecurity_heavy",
+      "path": "Content/Missions/AE_Raiders.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    },
+    {
+      "tag": "Character",
+      "identifier": "piratemechanic",
+      "path": "Content/Missions/AE_Raiders.xml",
+      "override": null,
+      "name": null,
+      "interesting": true
+    }
+  ],
+  "overrides": [],
+  "hook_files": [
+    {
+      "path": "Lua/Autorun/ae_client.lua",
+      "lua_hooks": [
+        "AdaptiveEuropa.PauseMenu",
+        "AdaptiveEuropa.PauseMenu::Barotrauma.GUI",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/Autorun/main.lua",
+      "lua_hooks": [
+        "roundEnd",
+        "roundStart"
+      ]
+    },
+    {
+      "path": "Lua/ae_api.lua",
+      "lua_hooks": [
+        "AdaptiveEuropa.<name>"
+      ]
+    },
+    {
+      "path": "Lua/ae_bestiary.lua",
+      "lua_hooks": [
+        "chatMessage",
+        "roundStart"
+      ]
+    },
+    {
+      "path": "Lua/ae_bots.lua",
+      "lua_hooks": [
+        "roundEnd",
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/ae_core.lua",
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/ae_crew.lua",
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/ae_crew_core.lua",
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/ae_cunning.lua",
+      "lua_hooks": [
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/ae_director.lua",
+      "lua_hooks": [
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/ae_echo.lua",
+      "lua_hooks": [
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/ae_influence.lua",
+      "lua_hooks": [
+        "character.death",
+        "roundEnd",
+        "roundStart"
+      ]
+    },
+    {
+      "path": "Lua/ae_instinct.lua",
+      "lua_hooks": [
+        "AdaptiveEuropa.Instinct.Blast",
+        "AdaptiveEuropa.Instinct.Blast::Barotrauma.Explosion",
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/ae_jammer.lua",
+      "lua_hooks": [
+        "AdaptiveEuropa.Jammer.Steer",
+        "AdaptiveEuropa.Jammer.Steer::Barotrauma.EnemyAIController",
+        "AdaptiveEuropa.Jammer.Turrets",
+        "AdaptiveEuropa.Jammer.Turrets::Barotrauma.Items.Components.Turret",
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/ae_journal.lua",
+      "lua_hooks": [
+        "roundStart"
+      ]
+    },
+    {
+      "path": "Lua/ae_lang.lua",
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/ae_legend.lua",
+      "lua_hooks": [
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/ae_lure.lua",
+      "lua_hooks": [
+        "item.created",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/ae_memory.lua",
+      "lua_hooks": [
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/ae_memory_core.lua",
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/ae_mind.lua",
+      "lua_hooks": [
+        "character.damageLimb",
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/ae_pirates.lua",
+      "lua_hooks": [
+        "character.death",
+        "roundEnd",
+        "roundStart"
+      ]
+    },
+    {
+      "path": "Lua/ae_raiders.lua",
+      "lua_hooks": [
+        "AdaptiveEuropa.Raiders.Navigation",
+        "AdaptiveEuropa.Raiders.Navigation::Barotrauma.ShipCommandManager",
+        "AdaptiveEuropa.Raiders.Swim",
+        "AdaptiveEuropa.Raiders.Swim::Barotrauma.HumanAIController",
+        "AdaptiveEuropa.Raiders.Turrets",
+        "AdaptiveEuropa.Raiders.Turrets::Barotrauma.Items.Components.Turret",
+        "AdaptiveEuropa.Raiders.Unseen",
+        "AdaptiveEuropa.Raiders.Unseen::Barotrauma.EnemyAIController",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/ae_repulse.lua",
+      "lua_hooks": [
+        "AdaptiveEuropa.Repulse.Swim",
+        "AdaptiveEuropa.Repulse.Swim::Barotrauma.HumanAIController",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/ae_rescue.lua",
+      "lua_hooks": [
+        "roundEnd",
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/ae_server.lua",
+      "lua_hooks": [
+        "character.damageLimb",
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/ae_settings.lua",
+      "lua_hooks": [
+        "chatMessage",
+        "client.connected"
+      ]
+    },
+    {
+      "path": "Lua/ae_settings_schema.lua",
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/ae_sp.lua",
+      "lua_hooks": [
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/ae_tactics.lua",
+      "lua_hooks": [
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/ae_tactics_core.lua",
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/ae_thalamus.lua",
+      "lua_hooks": [
+        "AdaptiveEuropa.Thalamus.Turrets",
+        "AdaptiveEuropa.Thalamus.Turrets::Barotrauma.Items.Components.Turret",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/ae_threat_core.lua",
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/ae_tuning.lua",
+      "lua_hooks": [
+        "roundEnd",
+        "roundStart"
+      ]
+    },
+    {
+      "path": "Lua/ae_webhook.lua",
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/ae_wits.lua",
+      "lua_hooks": [
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/ae_world.lua",
+      "lua_hooks": [
+        "chatMessage",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/config.lua",
+      "lua_hooks": []
+    }
+  ],
+  "binaries": [],
+  "xml_parse_errors": []
+}
