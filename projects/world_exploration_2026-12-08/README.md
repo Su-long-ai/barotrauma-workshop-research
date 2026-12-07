@@ -13,7 +13,7 @@ The live game configuration is **not** modified by this branch. All XML profiles
 - Astrobiology
 - Barotraumatic
 
-Strict current world profile: `profiles/QYZ_WORLD_MAIN_V2.xml`.
+Strict current world profile: `profiles/QYZ_WORLD_MAIN_V3.xml`.
 
 ## Current tier direction
 
@@ -50,13 +50,13 @@ Legacy/superseded/broken roots include Into The Abyss, More Level Content [Swan 
 
 ## Strong findings
 
-1. **New Wrecks is current enough to test on 1.15.34.1.** Its stale filelist header is not treated as a rejection by itself. The current Workshop author confirms current/new-expansion use, and its support mod is actively maintained.
-2. **New Wrecks ↔ Movable/Sellable** only share the two expected wreck docking definitions. One is byte-identical and the other is identical after whitespace normalization.
-3. **New Wrecks ↔ Derelicts** both fully override `thalamusbrain1` with materially different values; use an explicit load-order lab, never assume merge semantics.
-4. **More Content for Europa** has zero Override roots and no baseline top-level collision in the V2 audit, but public Home & Harbor bug reports make it DLC-fix-pending EXPERIMENTAL.
-5. **DynamicEuropa** remains a separate ecosystem, not a MAIN expansion: its current page warns of DLC incompatibility, requires a new campaign and unsafe removal can destroy the map state.
-6. **Europa Ember** is a 98 MiB / 450-file major package with story, missions, location/outpost generation, NPC sets, Lua and a large weapons surface. It is treated as an alternate ecosystem until the reference-safe definition probe closes.
-7. The first broad sweep of the frozen 1,488-root universe is saturated for this lane. Future work should be semantic integration, runtime validation and newly updated roots, not another indiscriminate search.
+1. **Artifacts and Ruins Enhanced is temporarily out of strict MAIN.** The current Workshop state and Dec 2–3 comments show a DLC break under active repair; no older artifact/ruin root in the frozen candidate pool is a safe current replacement. Vanilla ruins remain the stable fallback.\n2. **New Wrecks is current enough to test on 1.15.34.1.** Its stale filelist header is not treated as a rejection by itself. The current Workshop author confirms current/new-expansion use, and its support mod is actively maintained.
+3. **New Wrecks ↔ Movable/Sellable** only share the two expected wreck docking definitions. One is byte-identical and the other is identical after whitespace normalization.
+4. **New Wrecks ↔ Derelicts** both fully override `thalamusbrain1` with materially different values; use an explicit load-order lab, never assume merge semantics.
+5. **More Content for Europa** has zero Override roots and no baseline top-level collision in the V2 audit, but public Home & Harbor bug reports make it DLC-fix-pending EXPERIMENTAL.
+6. **DynamicEuropa** remains a separate ecosystem, not a MAIN expansion: its current page warns of DLC incompatibility, requires a new campaign and unsafe removal can destroy the map state.
+7. **Europa Ember** is a 98 MiB / 450-file major package with story, missions, location/outpost generation, NPC sets, Lua and a large weapons surface. It is treated as an alternate ecosystem until the reference-safe definition probe closes.
+8. The first broad sweep of the frozen 1,488-root universe is saturated for this lane. Future work should be semantic integration, runtime validation and newly updated roots, not another indiscriminate search.
 
 ## Evidence
 
