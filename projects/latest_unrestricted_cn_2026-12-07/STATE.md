@@ -301,3 +301,11 @@ See `WORKSHOP_PUBLISH_STATUS_V1.md` and `workshop_publish_staging/PUBLISH_RESULT
 - Collection description edit after adding item returned AccessDenied; prior description remains unchanged.
 - Evidence: client_acceptance/SETTINGS_TRANSLATION_ACCEPTANCE_V1.md / .json.
 \n- Final localization parity audit: LuaCsForBarotrauma 22/22 and Shadow Culling 20/20 keys covered (including the empty tooltip key); BetterFabricatorUI native 2/2. Updated Workshop item payload to 42 keys.\n
+## Settings translation activation staging ? 18:10 +08:00
+
+- Current Barotrauma process is still running in campaign (started 17:45:22); no forced close.
+- Current live config has 19 package entries (DLC + 17 Workshop mods + existing BuyAllButton local mod).
+- Prepared separate 20-entry config by adding settings translation package 3852323337. Existing BuyAllButton and all prior entries preserved.
+- All 20 package paths exist; auto-order remains true; live config remains untouched.
+- New Workshop item AppData cache currently has older 41-key copy; Steam workshop/content has updated 42-key copy. Normal game restart is needed to refresh it.
+- Next: normal save/exit, confirm AppData cache 42 keys, apply staged config, restart and visually verify LuaCs/Shadow Culling settings in Chinese.

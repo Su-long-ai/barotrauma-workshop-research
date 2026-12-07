@@ -58,7 +58,8 @@
     "The 41-key Simplified Chinese translation covers LuaCsForBarotrauma and Shadow Culling settings. BetterFabricatorUI already provides Simplified Chinese settings text.",
     "The new item is in Steam workshop/content; Barotrauma AppData cache import and visual runtime verification await game restart.",
     "Collection description update returned AccessDenied; existing collection description was not changed.",
-    "Final key parity audit: LuaCsForBarotrauma 22/22 and Shadow Culling 20/20 source text keys are covered, including the source empty tooltip key; BetterFabricatorUI already provides 2/2 Chinese settings keys."
+    "Final key parity audit: LuaCsForBarotrauma 22/22 and Shadow Culling 20/20 source text keys are covered, including the source empty tooltip key; BetterFabricatorUI already provides 2/2 Chinese settings keys.",
+    "Prepared a 20-entry activation config by preserving the current 19-entry live configuration (including BuyAllButton) and adding QYZ settings translation 3852323337. All paths exist; auto order is true; live config untouched while game is running."
   ],
   "verification": {
     "subscribe_all_button_visual_confirmation": "CONFIRMED_BY_USER",
@@ -67,6 +68,10 @@
     "settings_translation_item_private": true,
     "settings_translation_dependencies_added": true,
     "settings_translation_downloaded_to_steam_content": true,
-    "settings_translation_runtime_visual_verification": "PENDING_GAME_RESTART"
+    "settings_translation_runtime_visual_verification": "PENDING_GAME_RESTART",
+    "settings_translation_activation_staged": true,
+    "settings_translation_activation_package_count": 20,
+    "buy_all_button_preserved": true,
+    "runtime_visual_verification": "PENDING_NORMAL_GAME_EXIT_AND_RESTART"
   }
 }

@@ -28,3 +28,8 @@ A local test copy is staged at D:\steam\steamapps\common\Barotrauma\LocalMods\QY
 ## Collection description
 
 Steamworks accepted the new child dependency and readback returns 18 children. Updating the collection description through Steamworks returned AccessDenied; the old description remains unchanged and still mentions two QYZ supplements. This is cosmetic and does not affect the collection or its Subscribe All button.
+
+
+## Activation staging
+
+The current live configuration contains 19 regular package entries (including the DLC and the user's existing BuyAllButton local mod). A separate staged configuration contains 20 entries by adding the QYZ settings translation Workshop package. All 20 paths exist, auto-order is enabled, and BuyAllButton is preserved. The live config remains untouched while Barotrauma is running. After normal game exit, the staged config can be applied and the settings page visually checked.
