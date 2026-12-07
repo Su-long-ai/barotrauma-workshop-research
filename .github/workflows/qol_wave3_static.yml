@@ -1,0 +1,104 @@
+name: QOL wave 3 current-package audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['agent/qol-*']
+    paths: ['.github/workflows/qol_wave3_static.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install SteamCMD
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/qol-wave3/reports
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+      - name: Download and analyze
+        shell: bash
+        run: |
+          set -u
+          ids=(3732248096 3646358075 2652506080 3622045010)
+          : > /tmp/qol-wave3/missing.txt
+          for id in "${ids[@]}"; do
+            ok=0
+            for n in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/qol-wave3 +login anonymous +workshop_download_item 602960 "$id" validate +quit >"/tmp/qol-wave3/$id.log" 2>&1 || true
+              root="/tmp/qol-wave3/steamapps/workshop/content/602960/$id"
+              if test -f "$root/filelist.xml"; then ok=1; break; fi
+              sleep $((n*2))
+            done
+            if test "$ok" = 1; then
+              python scripts/analyze_baro_mod_package.py --root "$root" --workshop-id "$id" --out "/tmp/qol-wave3/reports/$id.json"
+            else
+              echo "$id" >> /tmp/qol-wave3/missing.txt
+            fi
+          done
+      - name: Build semantic summary
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, xml.etree.ElementTree as ET
+          ids={
+            "3732248096":"Ammo Storage",
+            "3646358075":"IO Storage",
+            "2652506080":"Better XP Rates",
+            "3622045010":"JanitorPlus",
+          }
+          base=Path("/tmp/qol-wave3/steamapps/workshop/content/602960")
+          reports=Path("/tmp/qol-wave3/reports")
+          rows=[]
+          for wid,name in ids.items():
+            rp=reports/f"{wid}.json"
+            if not rp.exists():
+              rows.append({"id":wid,"name":name,"download":"MISSING"}); continue
+            d=json.loads(rp.read_text(encoding="utf-8"))
+            manifests=d.get("manifests") or []
+            attrs=manifests[0].get("attributes",{}) if manifests else {}
+            roots=[]; langs=set(); override_ids=[]
+            for p in (base/wid).rglob("*.xml"):
+              try:r=ET.parse(p).getroot()
+              except Exception:continue
+              roots.append((p.relative_to(base/wid).as_posix(),r.tag))
+              for e in r.iter():
+                for k,v in e.attrib.items():
+                  if k.lower() in {"language","lang"} and v: langs.add(v)
+                if e.tag.lower()=="override":
+                  for c in e.iter():
+                    ident=c.attrib.get("identifier") or c.attrib.get("id") or c.attrib.get("name")
+                    if ident: override_ids.append(ident)
+            rows.append({
+              "id":wid,"name":name,"download":"OK",
+              "modversion":attrs.get("modversion",""),"gameversion":attrs.get("gameversion",""),
+              "files":d.get("file_count",0),"bytes":d.get("total_bytes",0),
+              "definitions":d.get("definition_candidate_count",0),
+              "overrides":d.get("override_identifier_count",0),
+              "lua_hooks":d.get("lua_hook_count",0),
+              "lua_patch_targets":d.get("lua_patch_target_count",0),
+              "harmony":d.get("harmony_patch_count",0),"dlls":d.get("dll_count",0),
+              "languages":sorted(langs),"xml_roots":roots[:60],"override_ids":override_ids[:100],
+              "xml_errors":d.get("xml_parse_errors",[])
+            })
+          out=Path("/tmp/qol-wave3/QOL_WAVE3_SUMMARY.json")
+          out.write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(out.read_text(encoding="utf-8"))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qol-wave3-static
+          path: |
+            /tmp/qol-wave3/QOL_WAVE3_SUMMARY.json
+            /tmp/qol-wave3/reports
+            /tmp/qol-wave3/missing.txt
+          if-no-files-found: error
