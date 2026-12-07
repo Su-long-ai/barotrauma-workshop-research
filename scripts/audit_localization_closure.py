@@ -1046,11 +1046,20 @@ def cmd_merge(args):
         final_md.append("- None.")
     (out / "FINAL_CANDIDATE_CLOSURE.md").write_text("\n".join(final_md) + "\n", encoding="utf-8")
 
-    # Fleet final_complete is a route library, not 226 default-enabled mods.
-    # Reuse the fleet agent's actual package/.sub evidence and publish one row per Workshop.
+    # Fleet final_complete is a route library, not hundreds of default-enabled mods.
+    # MAIN wins over OPTIONAL when the same Workshop appears in both route exports.
+    # Global adversarial .sub text findings can override route-level CN evidence.
     fleet_snapshot = BASE / "route_snapshots" / "fleet_final_complete"
-    fleet_library_rows = []
-    fleet_library_summary = {}
+    fleet_override_path = BASE / "FLEET_SUB_TEXT_OVERRIDES.csv"
+    fleet_overrides = {}
+    if fleet_override_path.exists():
+        fleet_overrides = {
+            r.get("WorkshopId", ""): r
+            for r in read_csv(fleet_override_path)
+            if r.get("WorkshopId")
+        }
+
+    fleet_by_id = {}
     for fleet_file, fleet_tier in [
         ("FLEET_DEFAULT_MAIN_V3.csv", "MAIN"),
         ("FLEET_OPTIONAL_V3.csv", "OPTIONAL_LIBRARY"),
@@ -1064,6 +1073,9 @@ def cmd_merge(args):
             if fr.get("WorkshopId"):
                 grouped[fr["WorkshopId"]].append(fr)
         for wid, members in sorted(grouped.items()):
+            if wid in fleet_by_id:
+                # MAIN file is processed first and is authoritative for duplicate Workshop IDs.
+                continue
             title = next((x.get("PackageName", "") for x in members if x.get("PackageName")), "")
             versions = sorted({x.get("GameVersion", "") for x in members if x.get("GameVersion")})
             loc_states = sorted({x.get("LocalizationStatus", "") for x in members if x.get("LocalizationStatus")})
@@ -1074,13 +1086,16 @@ def cmd_merge(args):
             visible_text_count = max([int(float(x.get("VisibleTextCount") or 0)) for x in members] or [0])
             visible_cjk = max([int(float(x.get("VisibleCJKChars") or 0)) for x in members] or [0])
             visible_ascii = max([int(float(x.get("VisibleAsciiLetters") or 0)) for x in members] or [0])
-            if all(g in {"PASS_CN_EVIDENCE", "PASS_LOW_VISIBLE_TEXT"} for g in loc_gates if g):
+            if loc_gates and all(g in {"PASS_CN_EVIDENCE", "PASS_LOW_VISIBLE_TEXT"} for g in loc_gates):
                 cn_gate = "FLEET_ROUTE_CN_PASS"
             elif any(g in {"HOLD_VISIBLE_ENGLISH_REVIEW", "REVIEW_VISIBLE_TEXT"} for g in loc_gates):
                 cn_gate = "FLEET_ROUTE_CN_REVIEW"
             else:
                 cn_gate = "FLEET_ROUTE_CN_UNKNOWN"
-            fleet_library_rows.append({
+            override = fleet_overrides.get(wid, {})
+            if override.get("EffectiveState"):
+                cn_gate = override["EffectiveState"]
+            fleet_by_id[wid] = {
                 "FleetTier": fleet_tier,
                 "WorkshopId": wid,
                 "Title": title,
@@ -1095,19 +1110,33 @@ def cmd_merge(args):
                 "VisibleCJKCharsMax": visible_cjk,
                 "VisibleAsciiLettersMax": visible_ascii,
                 "RouteClosure": cn_gate,
-            })
-    fleet_library_rows.sort(key=lambda r: (0 if r["FleetTier"] == "MAIN" else 1, r["Title"], r["WorkshopId"]))
+                "AdversarialItemLabelFallbacks": override.get("UnresolvedItemLabelFallbacks", ""),
+                "AdversarialOverrideReason": override.get("Reason", ""),
+            }
+
+    fleet_library_rows = sorted(
+        fleet_by_id.values(),
+        key=lambda r: (0 if r["FleetTier"] == "MAIN" else 1, r["Title"], r["WorkshopId"]),
+    )
     if fleet_library_rows:
-        fleet_fields = ["FleetTier","WorkshopId","Title","EntityRows","GameVersions","LocalizationStatuses","LocalizationGates","VisibleEnglishUIGates","MainEligibilityGates","FinalBuckets","VisibleTextCountMax","VisibleCJKCharsMax","VisibleAsciiLettersMax","RouteClosure"]
+        fleet_fields = [
+            "FleetTier","WorkshopId","Title","EntityRows","GameVersions","LocalizationStatuses",
+            "LocalizationGates","VisibleEnglishUIGates","MainEligibilityGates","FinalBuckets",
+            "VisibleTextCountMax","VisibleCJKCharsMax","VisibleAsciiLettersMax","RouteClosure",
+            "AdversarialItemLabelFallbacks","AdversarialOverrideReason",
+        ]
         write_csv(out / "FLEET_LIBRARY_CLOSURE.csv", fleet_library_rows, fleet_fields)
         fleet_tiers = Counter(r["FleetTier"] for r in fleet_library_rows)
         fleet_gates = Counter(r["RouteClosure"] for r in fleet_library_rows)
-        fleet_review = [r for r in fleet_library_rows if r["RouteClosure"] != "FLEET_ROUTE_CN_PASS"]
+        pass_states = {"FLEET_ROUTE_CN_PASS", "CN_PASS"}
+        fleet_review = [r for r in fleet_library_rows if r["RouteClosure"] not in pass_states]
+        fleet_main_blockers = [r for r in fleet_review if r["FleetTier"] == "MAIN"]
         fleet_md = [
             "# Fleet final_complete localization closure",
             "",
-            "This report reuses the fleet route's actual package and submarine-entity scan.",
+            "This report combines the fleet route package/.sub evidence with stricter global-adversarial ItemLabel resolution findings.",
             "OPTIONAL_LIBRARY entries are selectable vessels, not default-enabled collection roots.",
+            "Duplicate Workshop IDs are emitted once, with MAIN taking precedence over OPTIONAL_LIBRARY.",
             "",
             "Unique Workshop packages: **%s**" % len(fleet_library_rows),
             "",
@@ -1116,13 +1145,34 @@ def cmd_merge(args):
         ]
         for key, value in sorted(fleet_tiers.items()):
             fleet_md.append("- **%s**: %s" % (key, value))
-        fleet_md += ["", "## Route localization gates", ""]
+        fleet_md += ["", "## Effective localization gates", ""]
         for key, value in sorted(fleet_gates.items()):
             fleet_md.append("- **%s**: %s" % (key, value))
-        fleet_md += ["", "## Needs localization review", ""]
+        fleet_md += ["", "## Default MAIN blockers", ""]
+        if fleet_main_blockers:
+            for row in fleet_main_blockers:
+                fleet_md.append(
+                    "- **%s (%s)**: %s; unresolved ItemLabel=%s. %s"
+                    % (
+                        row["Title"], row["WorkshopId"], row["RouteClosure"],
+                        row.get("AdversarialItemLabelFallbacks") or "?",
+                        row.get("AdversarialOverrideReason") or row.get("LocalizationGates", ""),
+                    )
+                )
+        else:
+            fleet_md.append("- None.")
+        fleet_md += ["", "## All packages requiring language review", ""]
         if fleet_review:
             for row in fleet_review:
-                fleet_md.append("- %s (%s, %s): %s" % (row["Title"], row["WorkshopId"], row["FleetTier"], row["LocalizationGates"]))
+                detail = row.get("AdversarialOverrideReason") or row.get("LocalizationGates", "")
+                suffix = (
+                    "; unresolved ItemLabel=%s" % row["AdversarialItemLabelFallbacks"]
+                    if row.get("AdversarialItemLabelFallbacks") else ""
+                )
+                fleet_md.append(
+                    "- %s (%s, %s): %s%s; %s"
+                    % (row["Title"], row["WorkshopId"], row["FleetTier"], row["RouteClosure"], suffix, detail)
+                )
         else:
             fleet_md.append("- None.")
         (out / "FLEET_LIBRARY_CLOSURE.md").write_text("\n".join(fleet_md) + "\n", encoding="utf-8")
