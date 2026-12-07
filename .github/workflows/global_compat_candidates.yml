@@ -1,4 +1,8 @@
 name: Global experimental candidate round probes
+concurrency:
+  group: global-compat-candidates-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
