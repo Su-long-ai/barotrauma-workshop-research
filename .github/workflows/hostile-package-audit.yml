@@ -33,14 +33,27 @@ jobs:
       - name: Commit audit reports
         shell: bash
         run: |
+          set -euo pipefail
+          audit_dir="projects/hostile_ecology_2026-12-08/package_audit"
+          snapshot="$RUNNER_TEMP/hostile-package-audit"
+          rm -rf "$snapshot"
+          cp -a "$audit_dir" "$snapshot"
+          rm -rf "$snapshot/logs"
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/hostile_ecology_2026-12-08/package_audit
+          git fetch origin hostile-ecology-2026-12-08
+          git reset --hard origin/hostile-ecology-2026-12-08
+
+          rm -rf "$audit_dir"
+          mkdir -p "$(dirname "$audit_dir")"
+          cp -a "$snapshot" "$audit_dir"
+          git add "$audit_dir"
+
           if git diff --cached --quiet; then
             echo "No audit changes"
           else
             git commit -m "hostile ecology: refresh cloud package audit"
-            git pull --rebase origin hostile-ecology-2026-12-08
             git push origin HEAD:hostile-ecology-2026-12-08
           fi
       - name: Upload audit reports
