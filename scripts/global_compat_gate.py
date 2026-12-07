@@ -316,6 +316,13 @@ def main():
     inventory=branch_inventory(cfg)
     fleet=next((x for x in inventory if x["branch"].startswith("fleet/")),None)
     gaps=[]
+    configured_blockers={}
+    for cname,spec in cfg.get("combinations",{}).items():
+        blockers=list(spec.get("known_blockers",[]) or [])
+        if blockers:
+            configured_blockers[cname]=blockers
+            for blocker in blockers:
+                gaps.append({"kind":"CONFIGURED_COMBINATION_BLOCKER","combination":cname,**blocker})
     for b in inventory:
         if b["relation_to_base"]=="DIVERGED":
             gaps.append({"kind":"ROUTE_BRANCH_DIVERGED","branch":b["branch"],"ahead":b["ahead_of_base"],"behind":b["behind_base"],"detail":"do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"})
@@ -384,7 +391,7 @@ def main():
         if affected:
             gaps.append({"kind":"CONTENT_AUDIT_BLOCKER","finding":finding.get("kind"),"mods":sorted(ids),"affected_combinations":affected})
 
-    evidence={"current_profile_hashes":current_profile_hashes,"baseline_windows_runtime":runtime,"composed_runtime":composed_runtime,
+    evidence={"current_profile_hashes":current_profile_hashes,"configured_blockers":configured_blockers,"baseline_windows_runtime":runtime,"composed_runtime":composed_runtime,
               "content_audit_generated_utc":content_audit.get("generated_utc"),"content_blockers":content_blockers}
 
     promotion={}
@@ -409,14 +416,17 @@ def main():
             if not windows_ok: reasons.append("WINDOWS_RUNTIME_NOT_PASSING_OR_STALE")
             if not round_ok: reasons.append("ROUND_START_NOT_PASSING_OR_STALE")
         blockers=[x for x in content_blockers if name in x.get("affected_combinations",[])]
+        known_blockers=configured_blockers.get(name,[])
         content_order=content_profile_order.get("global_compat/generated/"+name+".xml")
         content_fresh=bool(content_order and content_order.get("profile_sha256")==current_profile_hashes.get(name))
         if blockers: reasons.append("CONTENT_BLOCKER")
+        if known_blockers: reasons.append("KNOWN_ROUTE_BLOCKER")
         if name in ("FULL","COMBAT","FLEET") and not content_fresh: reasons.append("CONTENT_ORDER_AUDIT_MISSING_OR_STALE")
         promotion[name]={
             "state":"READY" if not reasons else "BLOCKED",
             "static_pass":rec.get("pass",False),"windows_runtime_pass":windows_ok,
-            "round_start_pass":round_ok,"content_blockers":blockers,"reasons":reasons
+            "round_start_pass":round_ok,"content_blockers":blockers,
+            "known_blockers":known_blockers,"reasons":reasons
         }
 
     report={"schema":1,"generated_utc":now(),"base_branch":cfg["base_branch"],"combinations":combos,
