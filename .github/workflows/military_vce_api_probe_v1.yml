@@ -77,9 +77,23 @@ jobs:
           using Mono.Cecil.Cil;
 
           static string S(TypeReference? t) => t?.FullName ?? "";
+          static object Scope(TypeReference? t) {
+              if(t is null) return new {kind="",name="",fullName=""};
+              var s=t.Scope;
+              return new {
+                  kind=s?.GetType().Name ?? "",
+                  name=s?.Name ?? "",
+                  fullName=s switch {
+                      AssemblyNameReference a => a.FullName,
+                      ModuleDefinition m => m.Assembly?.Name?.FullName ?? m.Name,
+                      ModuleReference mr => mr.Name,
+                      _ => s?.ToString() ?? ""
+                  }
+              };
+          }
           static object T(TypeDefinition t) => new {
               t.FullName,
-              Fields=t.Fields.Select(f=>new {f.Name,Type=S(f.FieldType),f.IsPublic,f.IsPrivate}).ToArray(),
+              Fields=t.Fields.Select(f=>new {f.Name,Type=S(f.FieldType),TypeScope=Scope(f.FieldType),DeclaringTypeScope=Scope(f.DeclaringType),f.IsPublic,f.IsPrivate}).ToArray(),
               Properties=t.Properties.Select(p=>new {p.Name,Type=S(p.PropertyType),Getter=p.GetMethod?.FullName,Setter=p.SetMethod?.FullName}).ToArray(),
               TagMethods=t.Methods.Where(m=>m.Name.Contains("tag",StringComparison.OrdinalIgnoreCase))
                   .Select(m=>new {m.Name,m.FullName,Return=S(m.ReturnType),Params=m.Parameters.Select(p=>S(p.ParameterType)).ToArray()}).ToArray()
@@ -136,6 +150,8 @@ jobs:
                               opcode=ins.OpCode.Code.ToString(),
                               target=fr.FullName,
                               fieldType=S(fr.FieldType),
+                              fieldTypeScope=Scope(fr.FieldType),
+                              declaringTypeScope=Scope(fr.DeclaringType),
                               offset=ins.Offset
                           });
                       } else if(ins.Operand is MethodReference mr && mr.DeclaringType.FullName=="Barotrauma.ItemPrefab" &&
@@ -160,13 +176,21 @@ jobs:
               itemPrefab=T(itemPrefab),
               vceTagReferences=refs,
               vceAssembly=vceAsm.Name.FullName,
-              barotraumaAssembly=baroAsm.Name.FullName
+              barotraumaAssembly=baroAsm.Name.FullName,
+              barotraumaImmutableReferences=baroAsm.MainModule.AssemblyReferences
+                  .Where(a=>a.Name=="System.Collections.Immutable")
+                  .Select(a=>a.FullName).ToArray(),
+              vceImmutableReferences=vceAsm.MainModule.AssemblyReferences
+                  .Where(a=>a.Name=="System.Collections.Immutable")
+                  .Select(a=>a.FullName).ToArray()
           };
           var outDir=Path.Combine(Environment.CurrentDirectory,"out");
           Directory.CreateDirectory(outDir);
           File.WriteAllText(Path.Combine(outDir,"RESULT.json"),JsonSerializer.Serialize(result,new JsonSerializerOptions{WriteIndented=true}));
           Console.WriteLine(JsonSerializer.Serialize(new {
-              itemPrefabFields=itemPrefab.Fields.Where(f=>f.Name.Contains("tag",StringComparison.OrdinalIgnoreCase)).Select(f=>new{f.Name,Type=S(f.FieldType)}),
+              itemPrefabFields=itemPrefab.Fields.Where(f=>f.Name.Contains("tag",StringComparison.OrdinalIgnoreCase)).Select(f=>new{f.Name,Type=S(f.FieldType),TypeScope=Scope(f.FieldType)}),
+              barotraumaImmutableReferences=baroAsm.MainModule.AssemblyReferences.Where(a=>a.Name=="System.Collections.Immutable").Select(a=>a.FullName),
+              vceImmutableReferences=vceAsm.MainModule.AssemblyReferences.Where(a=>a.Name=="System.Collections.Immutable").Select(a=>a.FullName),
               itemPrefabProperties=itemPrefab.Properties.Where(p=>p.Name.Contains("tag",StringComparison.OrdinalIgnoreCase)).Select(p=>new{p.Name,Type=S(p.PropertyType),Getter=p.GetMethod?.FullName}),
               vceTagReferences=refs
           },new JsonSerializerOptions{WriteIndented=true}));
