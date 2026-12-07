@@ -171,6 +171,17 @@ def main():
             seq,meta=parse_profile(p); seqs.append(seq); source_paths.append(str(p.relative_to(ROOT)))
             for k,v in meta.items(): allmeta.setdefault(k,v)
         order=topo_merge(seqs)
+        replacements=cfg.get("local_replacements",{})
+        if replacements:
+            neworder=[]
+            for k in order:
+                if k.startswith("L:") and k[2:] in replacements:
+                    newname=replacements[k[2:]]; nk="L:"+newname
+                    allmeta[nk]={"tag":"Local","attrs":{"name":newname}}
+                    if nk not in neworder: neworder.append(nk)
+                elif k not in neworder:
+                    neworder.append(k)
+            order=neworder
         for add in additions:
             wid=str(add["id"]); k="W:"+wid
             if k not in allmeta:
