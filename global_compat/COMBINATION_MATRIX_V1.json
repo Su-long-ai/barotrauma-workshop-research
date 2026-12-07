@@ -78,65 +78,100 @@
       ],
       "workshop_additions": [
         {
-          "id": "3113876886",
-          "name": "Typhoon class 台风级战略核潜艇",
-          "route": "fleet/final_v3",
-          "decision": "MAIN",
-          "localization_gate": "PASS_CN_EVIDENCE"
-        },
-        {
           "id": "2888671244",
           "name": "Humpback Großreinigung",
-          "route": "fleet/final_v3",
+          "route": "fleet/final_v4",
           "decision": "MAIN",
-          "localization_gate": "SUB_TEXT_REVIEW",
+          "localization_gate": "PASS_CN_EVIDENCE",
           "gameversion": "1.15.33.2"
         },
         {
-          "id": "3839366454",
-          "name": "Shellgrinder",
-          "route": "fleet/final_v3",
+          "id": "3850064789",
+          "name": "君王不朽号",
+          "route": "fleet/final_v4",
           "decision": "MAIN",
-          "localization_gate": "REVIEW_VISIBLE_TEXT"
+          "localization_gate": "PASS_CN_EVIDENCE",
+          "gameversion": "1.15.34.1"
+        },
+        {
+          "id": "3113876886",
+          "name": "Typhoon class 台风级战略核潜艇",
+          "route": "fleet/final_v4",
+          "decision": "MAIN",
+          "localization_gate": "PASS_CN_EVIDENCE",
+          "gameversion": "1.15.34.1"
+        },
+        {
+          "id": "3849615256",
+          "name": "【LY】Yamato 大和号",
+          "route": "fleet/final_v4",
+          "decision": "MAIN",
+          "localization_gate": "PASS_CN_EVIDENCE",
+          "gameversion": "1.15.34.1"
+        },
+        {
+          "id": "3546732070",
+          "name": "Foam Mine Pro",
+          "route": "fleet/final_v4",
+          "decision": "REQUIRED_DEP",
+          "required_by": "3849615256"
+        },
+        {
+          "id": "3849616650",
+          "name": "Yamato Turret",
+          "route": "fleet/final_v4",
+          "decision": "REQUIRED_DEP",
+          "required_by": "3849615256"
         },
         {
           "id": "3055500324",
           "name": "DA-Maelstrom (Remade)",
-          "route": "fleet/final_v3",
+          "route": "fleet/final_v4",
           "decision": "MAIN",
-          "localization_gate": "SUB_TEXT_REVIEW"
+          "localization_gate": "PASS_CN_EVIDENCE",
+          "gameversion": "1.15.34.1"
         },
         {
-          "id": "3463800949",
-          "name": "[KVR] BASILOSAURUS 龙王鲸",
-          "route": "fleet/final_v3",
+          "id": "2975238970",
+          "name": "“逐灵”攻击型潜艇",
+          "route": "fleet/final_v4",
           "decision": "MAIN",
-          "localization_gate": "STATIC_CLOSED"
+          "localization_gate": "PASS_CN_EVIDENCE",
+          "gameversion": "1.15.33.2"
+        },
+        {
+          "id": "3678905054",
+          "name": "迅猛龙号",
+          "route": "fleet/final_v4",
+          "decision": "MAIN",
+          "localization_gate": "PASS_CN_EVIDENCE",
+          "gameversion": "1.15.34.1"
         }
       ],
       "runtime": true,
       "route_branch_globs": [
         "fleet/*"
       ],
-      "known_blockers": [
+      "known_warnings": [
         {
-          "kind": "FLEET_LOCALIZATION_REVIEW",
+          "kind": "FLEET_PERFORMANCE_GATE",
+          "workshop_id": "3113876886",
+          "detail": "Typhoon package is EXTREME static load; author/user evidence notes occasional stutter on dense variants. Prefer L/M/N/O/P and avoid H-K silo issue."
+        },
+        {
+          "kind": "CURRENT_LINE_NOT_EXACT",
           "workshop_id": "2888671244",
-          "detail": "Localization closure: SUB_TEXT_REVIEW; 53 visible English .sub strings, current 1.15.x-line metadata"
+          "detail": "Humpback Großreinigung declares 1.15.33.2; accepted only as current 1.15.x-line pending exact client acceptance."
         },
         {
-          "kind": "FLEET_LOCALIZATION_REVIEW",
-          "workshop_id": "3839366454",
-          "detail": "Fleet final_v3: REVIEW_VISIBLE_TEXT"
-        },
-        {
-          "kind": "FLEET_LOCALIZATION_REVIEW",
-          "workshop_id": "3055500324",
-          "detail": "Localization closure: SUB_TEXT_REVIEW; 11 visible English .sub strings"
+          "kind": "CURRENT_LINE_NOT_EXACT",
+          "workshop_id": "2975238970",
+          "detail": "逐灵 declares 1.15.33.2; accepted only as current 1.15.x-line pending exact client acceptance."
         }
       ],
-      "source_evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/final_v3/FLEET_DEFAULT_MAIN_V3.csv",
-      "purpose": "fleet final_v3 unique MAIN packages plus T.S.M baseline; runtime-tested as one stack but promotion remains blocked until Chinese-visible-text review closes"
+      "known_blockers": [],
+      "source_evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/final_v4/FLEET_DEFAULT_MAIN_V3.csv",
+      "purpose": "fleet final_v4 true-vessel MAIN packages plus T.S.M 关外 baseline; Yamato external hard dependencies included explicitly"
     },
     "EXPERIMENTAL": {
       "variants": {
@@ -396,6 +431,12 @@
       "name": "DynamicEuropa",
       "state": "EXPERIMENTAL",
       "reason": "DLC incompatibility, new-campaign/removal risk, broad map/world overrides"
+    },
+    {
+      "id": "3271058407",
+      "name": "最优功耗温控比例反应堆(配电箱)",
+      "state": "GLOBAL_ROLE_REVIEW",
+      "reason": "fleet final_v4 classifier marks it MAIN/GENERAL because it is stored as a Player .sub, but evidence is 1 hull / reactor-control module semantics rather than a fleet vessel; excluded from FLEET until semantic role review"
     }
   ],
   "expected_route_branches": {
