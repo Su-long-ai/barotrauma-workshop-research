@@ -2,6 +2,7 @@ name: Performance runtime compile/load probe V1
 
 on:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: write
@@ -246,19 +247,3 @@ jobs:
             Copy-Item artifact\*.json $dst -Force
           }
 
-      - name: Commit runtime probe evidence
-        if: always()
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/performance_freeze_2026-12-08/runtime_probe_v1
-          if ! git diff --cached --quiet; then
-            git commit -m "Persist performance runtime compile-load probe"
-            for i in 1 2 3 4; do
-              git pull --rebase origin performance/freeze-diagnostics-2026-12-08 || exit 1
-              if git push origin HEAD:performance/freeze-diagnostics-2026-12-08; then exit 0; fi
-              sleep $((i*2))
-            done
-            exit 1
-          fi
