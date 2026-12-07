@@ -128,6 +128,33 @@ def main():
                 dep_findings.append({"severity":"ERROR","kind":"MISSING_REQUIRED_DEPENDENCY","owner":wid,"dependency":dep,"order":d.get("order","None")})
     findings.extend(dep_findings)
 
+    # Compare current downloaded package metadata with the last accepted active snapshot.
+    snapshot_path=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/profiles/ACTIVE_WORKSHOP_SNAPSHOT_WINDOWS_V2.json")
+    matrix_path=pathlib.Path("global_compat/COMBINATION_MATRIX_V1.json")
+    snapshot={}; bindings={}
+    if snapshot_path.exists():
+        try: snapshot=json.loads(snapshot_path.read_text(encoding="utf-8")).get("mods",{})
+        except Exception: snapshot={}
+    if matrix_path.exists():
+        try: bindings=json.loads(matrix_path.read_text(encoding="utf-8")).get("translation_bindings",{})
+        except Exception: bindings={}
+    for wid,m in mods.items():
+        old=snapshot.get(wid)
+        if old:
+            ov=str(old.get("modversion","")); nv=str(m["meta"].get("modversion",""))
+            og=str(old.get("gameversion","")); ng=str(m["meta"].get("gameversion",""))
+            if ov and nv and ov!=nv:
+                findings.append({"severity":"WARN","kind":"SNAPSHOT_MODVERSION_DRIFT","key":wid,"mods":[wid],"old":ov,"new":nv})
+            if og and ng and og!=ng:
+                findings.append({"severity":"INFO","kind":"SNAPSHOT_GAMEVERSION_DRIFT","key":wid,"mods":[wid],"old":og,"new":ng})
+        local_name=bindings.get(wid)
+        if local_name:
+            mm=re.search(r"(\d+(?:\.\d+){1,4})\s*$",local_name)
+            nv=str(m["meta"].get("modversion",""))
+            if mm and nv and mm.group(1)!=nv:
+                findings.append({"severity":"ERROR","kind":"TRANSLATION_BINDING_UNREVALIDATED_DRIFT","key":wid,"mods":[wid],
+                                 "root_version":nv,"local_support":local_name,"bound_version":mm.group(1)})
+
     # High-signal package health used by route promotion.
     for wid,m in mods.items():
         if m["parse_errors"]:
