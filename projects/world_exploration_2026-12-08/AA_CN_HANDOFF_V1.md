@@ -8,7 +8,7 @@ The current aggregate translation is useful but incomplete:
 - root English keys: 593
 - aggregate overlap: 546 (92.07%)
 - entries with actual Chinese among those: 541 (91.23%)
-- roughly 47 root keys remain outside the aggregate.
+- 47 root keys are absent from the aggregate, and another 5 overlapping keys have non-Han values; audit 52 potential visible residues in total.
 
 Important missing examples include:
 - `aadocobjectlcasses`
