@@ -1,0 +1,29 @@
+name: Hostile Ecology SteamCMD Probe
+
+on:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - "scripts/probe_steamcmd_workshop.sh"
+      - ".github/workflows/hostile-steamcmd-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe anonymous SteamCMD Workshop downloads
+        shell: bash
+        run: bash scripts/probe_steamcmd_workshop.sh
+      - name: Upload probe reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostile-steamcmd-probe
+          path: projects/hostile_ecology_2026-12-08/cloud_probe/steamcmd/
+          if-no-files-found: error
