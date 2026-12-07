@@ -3,6 +3,34 @@ import argparse,datetime,hashlib,json,pathlib,shutil
 
 PATCHES=[
     {
+      "file":"Lua/PirateAI/CrewInject.lua",
+      "old":"\"Barotrauma.PirateMission\"",
+      "new":"\"Barotrauma.SubmarineEncounterMission\"",
+      "count":2,
+      "reason":"Current CLR mission type is SubmarineEncounterMission; both the userdata registration and active hook target must use the current class."
+    },
+    {
+      "file":"Lua/PirateAI/CrewInject.lua",
+      "old":"\"InitPirates\"",
+      "new":"\"StartMissionSpecific\"",
+      "count":1,
+      "reason":"Current SubmarineEncounterMission performs InitSubmarine then InitCrew inside StartMissionSpecific; a Before hook preserves the old pre-crew characterConfig mutation point."
+    },
+    {
+      "file":"Lua/PirateAI/SaveRyan.lua",
+      "old":"\"Barotrauma.PirateMission\"",
+      "new":"\"Barotrauma.SubmarineEncounterMission\"",
+      "count":1,
+      "reason":"Make protected mission state accessible on the current submarine encounter mission CLR type."
+    },
+    {
+      "file":"Lua/PirateAI/BlockadeMap.lua",
+      "old":"\"Barotrauma.PirateMission\"",
+      "new":"\"Barotrauma.SubmarineEncounterMission\"",
+      "count":1,
+      "reason":"Blockade mission injection must register the current submarine encounter mission CLR type."
+    },
+    {
       "file":"CSharp/Server/PirateAiCore.cs",
       "old":"if (info == null || !info.IsEnemySubmarine) { return false; }",
       "new":"if (info == null || info.Type != SubmarineType.AIControlled) { return false; }",
