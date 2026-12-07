@@ -188,10 +188,292 @@
         ],
         "BAROTRAUMA_3D": [
           "BAROTRAUMA_3D"
-        ]
+        ],
+        "HOSTILE_PIRATES": {
+          "sources": [
+            "KUBEK",
+            "TACTICAL_SONAR"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3341377109",
+              "name": "S.A.F.S"
+            },
+            {
+              "id": "3790825866",
+              "name": "Enhanced Pirates and Faction Bounty - Reconstructed"
+            },
+            {
+              "id": "3786423733",
+              "name": "Better Submarine Upgrades"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "UNPATCHED_ROOT_INCOMPATIBLE",
+              "detail": "The original Workshop payload still fails current C#/Lua APIs. A fail-closed local-copy patch now migrates SubmarineInfo.IsEnemySubmarine, Turret.ActiveUser, PirateMission/InitPirates and client-only GUIStyle usage and passes strict Dedicated Server + real round-start."
+            },
+            {
+              "kind": "PATCHED_LOCAL_DEPLOYMENT_REQUIRED",
+              "detail": "Do not redistribute the full Workshop package. Promotion needs a reproducible local install/patch step that copies the subscribed payload and applies scripts/patch_enhanced_pirates_11534.py, plus exact source-version drift refusal."
+            },
+            {
+              "kind": "CLIENT_AND_MISSION_BEHAVIOR_GATE",
+              "detail": "Server runtime is clean, but the CLIENT-only BlockadeMap GUIStyle swap and actual pirate/crew-injection/blockade mission behavior still require client/campaign acceptance."
+            },
+            {
+              "kind": "WORKSHOP_REQUIREMENT_CYCLE",
+              "detail": "Steam metadata mutually links Enhanced Pirates and Better Submarine Upgrades despite package manifests not proving a hard dependency."
+            }
+          ],
+          "compatibility_patch": {
+            "script": "scripts/patch_enhanced_pirates_11534.py",
+            "runtime_evidence": "global_compat/enhanced_pirates_compat/RUNTIME_RESULT.json",
+            "patch_evidence": "global_compat/enhanced_pirates_compat/PATCH_AUDIT.json",
+            "status": "SERVER_RUNTIME_PASS",
+            "target_gameversion": "1.15.34.1",
+            "note": "Patch is fail-closed and modifies a local copy of the current Workshop payload; the original Workshop root remains incompatible."
+          }
+        },
+        "ADAPTIVE_EUROPA": {
+          "sources": [
+            "KUBEK",
+            "TACTICAL_SONAR"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3341377109",
+              "name": "S.A.F.S"
+            },
+            {
+              "id": "3810623890",
+              "name": "Adaptive Europa"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "PERSISTENCE_AND_PERFORMANCE_SOAK_GATE",
+              "detail": "30-Crawler A-B is inconclusive/moderate (cpu_mean x1.349, cpu_p95 x1.400, rss_peak x0.872); one longer repeated-run soak is still required alongside campaign persistence/AI behavior."
+            },
+            {
+              "kind": "PERFORMANCE_SPIKE_GATE",
+              "detail": "Repeated 60-Crawler runs all start and stay crash-free, but the active first-50s window shows ~1.13x mean CPU, ~1.74x p95 CPU and ~1.13x RSS vs COMBAT. Full 120s means are invalid for promotion because the zero-client round-end idle tail dominates. Require an active/kept-alive stress or real campaign session before promotion."
+            }
+          ],
+          "performance_ab_evidence": "global_compat/adaptive_perf/RESULT.json",
+          "known_warnings": [
+            {
+              "kind": "MEASURED_SHORT_RUN_OVERHEAD",
+              "detail": "30-Crawler / 60s A-B vs COMBAT: cpu_mean x1.349, cpu_p95 x1.400, rss_mean x0.865, rss_peak x0.872. Single-run cloud benchmark; use as direction, not a universal hardware threshold."
+            }
+          ],
+          "performance_evidence": {
+            "file": "global_compat/adaptive_perf/RESULT.json",
+            "protocol": "4 independent processes; COMBAT#1 -> ADAPTIVE#1 -> ADAPTIVE#2 -> COMBAT#2; 60 Crawlers; 120 samples/run",
+            "caveat": "Zero-client server transitions toward round end during the latter half, making full-window means idle-contaminated.",
+            "active_window_50s": {
+              "combat_cpu_mean_pct": 11.036,
+              "adaptive_cpu_mean_pct": 12.4256,
+              "cpu_mean_ratio": 1.1259,
+              "combat_cpu_p95_pct": 13.4949,
+              "adaptive_cpu_p95_pct": 23.4927,
+              "cpu_p95_ratio": 1.7409,
+              "rss_mean_ratio": 1.1255
+            },
+            "full_window": {
+              "cpu_mean_ratio": 1.072,
+              "cpu_p95_ratio": 1.8,
+              "rss_mean_ratio": 1.133,
+              "rss_peak_ratio": 1.1375
+            }
+          }
+        },
+        "NEW_WRECKS": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "2184257427",
+              "name": "New Wrecks For Barotrauma (With sellable wrecks)"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "RUNTIME_WRECK_LABEL_ACCEPTANCE",
+              "detail": "Route-generated support now statically closes 10/10 descriptions and 26/26 exact ItemLabel mappings with submarine-name scoping. Global stack must still verify Lua support loads without errors and a real spawned New Wreck exposes the intended replacements before promotion."
+            }
+          ],
+          "localization_adversarial_evidence": "global_compat/sub_text/SUB_VISIBLE_TEXT_V1.json",
+          "localization_state": "STATIC_CLOSED_RUNTIME_SUPPORT",
+          "localization_evidence": "global_compat/generated_support/QYZ_New_Wrecks_CN_Runtime_1.0/VALIDATION.json"
+        },
+        "MODSETTINGS_CN": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3852323337",
+              "name": "QYZ Mod Settings 简体中文补充包"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "STEAMCMD_ACCESS_DENIED",
+              "detail": "Workshop 3852323337 returned Access Denied to anonymous SteamCMD on four consecutive attempts; cannot enter reproducible cloud validation until publicly downloadable"
+            }
+          ],
+          "runtime": "blocked_until_downloadable"
+        },
+        "DDA_BLOCKED": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3159849099",
+              "name": "Deep-Diving-Armory"
+            },
+            {
+              "id": "3606054332",
+              "name": "Vanilla_Components_Expanded"
+            },
+            {
+              "id": "3827696145",
+              "name": "GunsmithFramework"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "KNOWN_RUNTIME_BLOCKER",
+              "detail": "current VCE fails 1.15.34.1 server binary/API compatibility in military-route controlled tests"
+            }
+          ]
+        },
+        "QOL_CONDITIONBARS": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3847124130",
+              "name": "ConditionBarsForInteractionLabels (Fixed)"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "CLIENT_UI_ACCEPTANCE_REQUIRED",
+              "detail": "Route marks current fixed fork OPTIONAL_TEST; package/runtime compatibility can be cloud-tested, but interaction-label rendering and fabricator-crash report require client UI acceptance before promotion."
+            }
+          ],
+          "localization_state": "CLOSED_STATIC_4_KEYS",
+          "localization_evidence": "global_compat/generated_support/QYZ_ConditionBars_Fixed_CN_Delta_1.1/VALIDATION.json"
+        },
+        "QOL_CREW_HEALTH": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3715230190",
+              "name": "Crew Health Display / 船员血量显示"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "CLIENT_UI_ACCEPTANCE_REQUIRED",
+              "detail": "Route marks current bilingual client C# package OPTIONAL_TEST; server/compile evidence is necessary but Alt+U panel behavior and medical UI coexistence require client acceptance."
+            }
+          ]
+        },
+        "QOL_COMBINED": {
+          "sources": [
+            "BETTER_HEALTH_UI"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3847124130",
+              "name": "ConditionBarsForInteractionLabels (Fixed)"
+            },
+            {
+              "id": "3715230190",
+              "name": "Crew Health Display / 船员血量显示"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "CLIENT_UI_COMBINED_ACCEPTANCE_REQUIRED",
+              "detail": "Only promote after both new QOL packages pass independently and combined BetterHealthUI/ConditionBars/Crew Health client UI smoke shows no overlap or hotkey/rendering regression."
+            }
+          ],
+          "localization_notes": "ConditionBars fixed settings are CN-closed by QYZ delta 1.1; Crew Health Display remains hard-coded-English DLL and therefore blocks Chinese-first promotion."
+        },
+        "MIL_MAIN_GLOBAL": {
+          "sources": [
+            "BETTER_HEALTH_UI",
+            "KUBEK",
+            "TACTICAL_SONAR"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3341377109",
+              "name": "S.A.F.S"
+            },
+            {
+              "id": "3745737955",
+              "name": "Astrobiology"
+            },
+            {
+              "id": "2964069479",
+              "name": "先进装甲AdvancedArmor"
+            },
+            {
+              "id": "2895083880",
+              "name": "Ssparky's Gunnery"
+            },
+            {
+              "id": "3732248096",
+              "name": "Ammo Storage"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "CLIENT_BALANCE_VISUAL_GATE",
+              "detail": "Military route composed server PASS is established; global cross-route test still needs aggregate client ballistic/armor pacing, turret hardpoint/visual fit, rack geometry and economy acceptance."
+            }
+          ]
+        },
+        "TIDEBREAKER_GLOBAL": {
+          "sources": [
+            "BETTER_HEALTH_UI",
+            "KUBEK",
+            "TACTICAL_SONAR"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3341377109",
+              "name": "S.A.F.S"
+            },
+            {
+              "id": "3745737955",
+              "name": "Astrobiology"
+            },
+            {
+              "id": "3516482057",
+              "name": "Tidebreaker Arsenals"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "CLIENT_BALANCE_VISUAL_GATE",
+              "detail": "EA+Tidebreaker 1.0.59 + current QYZ CN delta is route-runtime and language closed; this variant verifies the complete global stack before optional promotion, with final client weapon/armor balance and visuals still pending."
+            }
+          ]
+        }
       },
-      "runtime": "variant",
-      "purpose": "mutually exclusive or high-overlap routes remain isolated"
+      "runtime": "selected_variant",
+      "purpose": "isolated alternate routes plus current cross-route promotion candidates; failures never block CORE/FULL/COMBAT/FLEET"
     }
   },
   "forbidden_pairs": [
@@ -234,6 +516,11 @@
       "3744761298",
       "3190189044",
       "Neurotrauma CS supersedes old Neurotrauma"
+    ],
+    [
+      "3847124130",
+      "3471496395",
+      "ConditionBars fixed fork replaces the original broken package; never enable both"
     ]
   ],
   "forbidden_singletons": [
@@ -256,14 +543,115 @@
   ],
   "intent": "global cross-route compatibility and adversarial validation",
   "translation_bindings": {
+    "2184257427": "QYZ New Wrecks CN Runtime 1.0",
     "2518816103": "QYZ Barotraumatic CN Delta 1.0.282",
     "2764968387": "QYZ EA CN Delta 1.45",
+    "2852411866": "QYZ T.S.M CN Delta 1.0",
     "2995424153": "QYZ EK Armory CN Delta 1.0.83",
     "3000949045": "QYZ EK Gunnery CN Delta 1.0.39",
     "3008781099": "QYZ EK Utilities CN Delta 1.0.50",
     "3028141718": "QYZ COL CN Delta 1.2",
+    "3218219821": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
     "3231293294": "QYZ BetterHealthUI CN Delta 2.3.0.2",
+    "3516482057": "QYZ Tidebreaker CN Delta 1.0.59",
     "3744761298": "QYZ NTCS CN Delta 2.0.18",
-    "3822006749": "QYZ Kubek CN Full 3.5.4"
-  }
+    "3822006749": "QYZ Kubek CN Full 3.5.4",
+    "3847124130": "QYZ ConditionBars Fixed CN Delta 1.1"
+  },
+  "local_replacements": {
+    "QYZ Kubek CN Full 3.5.2": "QYZ Kubek CN Full 3.5.4"
+  },
+  "expected_route_branches": {
+    "military": [
+      "agent/military-industrial-*"
+    ],
+    "world": [
+      "agent/world-exploration-*"
+    ],
+    "hostile": [
+      "hostile-ecology-*"
+    ],
+    "fleet": [
+      "fleet/*"
+    ],
+    "localization": [
+      "localization/*"
+    ],
+    "performance": [
+      "performance/*"
+    ],
+    "qol": [
+      "qol/*",
+      "agent/qol-*"
+    ]
+  },
+  "translation_binding_versions": {
+    "2184257427": "3.15",
+    "2852411866": "1.1.333",
+    "3218219821": "1.0.19",
+    "3516482057": "1.0.59",
+    "3822006749": "3.5.4",
+    "3847124130": "1.1"
+  },
+  "translation_binding_evidence": {
+    "2184257427": "projects/world_exploration_2026-12-08/new_wrecks_cn_validation/NEW_WRECKS_CN_SUPPORT_RUNTIME_V1.json",
+    "2852411866": "projects/localization_closure_2026-12-08 results + current local_support materialization",
+    "3218219821": "projects/localization_closure_2026-12-08 results + current local_support materialization",
+    "3516482057": "projects/latest_unrestricted_cn_2026-12-07/military_industrial tide CN validation/runtime",
+    "3822006749": "global_compat/kubek_rebind/AUDIT_3_5_4.json",
+    "3847124130": "projects/latest_unrestricted_cn_2026-12-07/qol/evidence/PRIMARY_DEEP_AUDIT_V1.md"
+  },
+  "auto_local_support": [
+    {
+      "root_id": "3218219821",
+      "name": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+      "evidence": "localization closure; materialized into integration local_support"
+    },
+    {
+      "root_id": "2852411866",
+      "name": "QYZ T.S.M CN Delta 1.0",
+      "evidence": "localization closure; materialized into integration local_support"
+    },
+    {
+      "root_id": "3516482057",
+      "name": "QYZ Tidebreaker CN Delta 1.0.59",
+      "evidence": "military current-root translation closure + runtime PASS"
+    },
+    {
+      "root_id": "3847124130",
+      "name": "QYZ ConditionBars Fixed CN Delta 1.1",
+      "evidence": "QOL deep source audit + generated 4-key CN closure"
+    },
+    {
+      "root_id": "2184257427",
+      "name": "QYZ New Wrecks CN Runtime 1.0",
+      "evidence": "world static + Windows runtime support PASS"
+    }
+  ],
+  "route_holds": [
+    {
+      "id": "3159849099",
+      "name": "Deep Diving Armory",
+      "state": "HOLD_RUNTIME_BLOCKED",
+      "reason": "current VCE 2.1.0 requires Immutable9 and then fails current 1.15.34.1 ItemPrefab.tags ABI; broad job/world overlap still unresolved"
+    },
+    {
+      "id": "3810623890",
+      "name": "Adaptive Europa",
+      "state": "GATED_PERFORMANCE_BEHAVIOR",
+      "reason": "Windows loadability PASS; measured 30-Crawler CPU mean x1.349/p95 x1.400 and navigation semantics with patched pirates/Kubek still require soak/behavior proof"
+    },
+    {
+      "id": "2532991202",
+      "name": "DynamicEuropa",
+      "state": "EXPERIMENTAL",
+      "reason": "DLC/new-campaign/removal risk and broad map/world override surface"
+    },
+    {
+      "id": "3790825866",
+      "name": "Enhanced Pirates and Faction Bounty - Reconstructed",
+      "state": "GATED_PATCHED_BEHAVIOR",
+      "reason": "raw package fails removed 1.15.34.1 APIs; fail-closed compatibility recipe compiles/loads on Windows, including +Adaptive, but AI item-loading/turret/navigation semantics remain unproven"
+    }
+  ]
 }
