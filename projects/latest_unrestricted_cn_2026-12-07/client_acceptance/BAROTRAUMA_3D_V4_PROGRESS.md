@@ -135,3 +135,24 @@ The authoritative `QYZ_TEST_BAROTRAUMA_3D_V4.xml` is now updated to this late ro
 - all 6 declared dependency-order checks pass.
 
 Next: re-activate from the corrected authoritative profile and repeat save-load / F8 true-3D / F7 view / movement-look / Chinese Mod Settings / post-smoke audit before formal PASS.
+
+## Pollution mitigation A/B-1 full-load verdict — 13:53 +08:00
+
+The earlier main-menu-only result was a false positive for acceptance.
+
+Full authoritative-profile restart from the reordered profile (Barotrauma 3D root + Chinese patch after T.S.M and before LuaCs) completed the functional path again:
+- accepted save loaded;
+- first-person 3D rendered;
+- third-person 3D and movement worked;
+- Chinese Barotrauma 3D settings remained correct.
+
+However the final log `DebugConsoleLog_Client_12072026_1353.txt` proves the order does **not** isolate the assembly once LuaCs enters the full running state:
+- Package Error: present;
+- Compilation failed for assembly: present;
+- CS0433 duplicate `IgnoresAccessChecksToAttribute`: present;
+- same affected later runtime-CSharp packages as before;
+- post-smoke collector remains `pass=false`.
+
+Conclusion: **A/B-1 FAIL**. Reaching the main menu without errors is insufficient; full save-load/running-state evidence is mandatory for this route.
+
+Next: A/B-2 places Barotrauma 3D root + Chinese patch after LuaCs and repeats a full save-load/runtime audit.

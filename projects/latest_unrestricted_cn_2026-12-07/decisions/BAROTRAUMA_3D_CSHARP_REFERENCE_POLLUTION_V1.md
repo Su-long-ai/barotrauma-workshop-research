@@ -75,3 +75,9 @@ The resulting independent startup log `DebugConsoleLog_Client_12072026_1347.txt`
 This proves the pollution is **order-sensitive** in the active client pipeline. The release profile should keep Barotrauma 3D as late as possible, immediately before LuaCs, with the Chinese patch immediately after the 3D root.
 
 Formal acceptance remains pending one final end-to-end client run from the corrected authoritative profile.
+
+## A/B-1 full-load correction — 13:53 +08:00
+
+The apparent success at main-menu startup was not sufficient. On the subsequent full save-load run, LuaCs entered its running state and `DebugConsoleLog_Client_12072026_1353.txt` reproduced the same Barotrauma3D.Workshop vs MonoMod.Utils `CS0433` failures. Therefore placing the 3D root/patch immediately before LuaCs does **not** solve the pollution for real gameplay.
+
+Release rule remains BLOCKING. Proceed to A/B-2: place root/patch after LuaCs.
