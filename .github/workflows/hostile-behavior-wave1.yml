@@ -8,6 +8,7 @@ on:
     paths:
       - .github/workflows/hostile-behavior-wave1.yml
       - scripts/patch_hostile_ai_stack_11534.py
+      - scripts/instrument_hostile_ai_ownership.py
 
 permissions:
   contents: read
@@ -82,6 +83,7 @@ jobs:
           git show origin/compat/global-adversarial-2026-12-08:scripts/patch_enhanced_pirates_11534.py > /tmp/patch_ep.py
           python /tmp/patch_ep.py /tmp/lib/steamapps/workshop/content/602960/3790825866 /tmp/enhanced-pirates-patched --report projects/hostile_ecology_2026-12-08/BEHAVIOR_EP_PATCH_AUDIT.json
           python scripts/patch_hostile_ai_stack_11534.py /tmp/enhanced-pirates-patched --report projects/hostile_ecology_2026-12-08/BEHAVIOR_AI_OWNERSHIP_AUDIT.json
+          python scripts/instrument_hostile_ai_ownership.py /tmp/enhanced-pirates-patched --report projects/hostile_ecology_2026-12-08/BEHAVIOR_AI_OWNERSHIP_INSTRUMENTATION.json
 
       - name: Discover exact mission and creature identifiers
         run: |
@@ -128,7 +130,7 @@ jobs:
           print(json.dumps(out,ensure_ascii=False,indent=2))
           PY
 
-      - name: Run three real PTY rounds
+      - name: Run real PTY rounds and pressure samples
         run: |
           python - <<'PY'
           import datetime,json,os,pathlib,pexpect,psutil,re,shutil,signal,time,statistics,xml.etree.ElementTree as ET
@@ -138,6 +140,7 @@ jobs:
             ("AVP_ALIENS_BEHAVIOR",["2518816103","3822006749","2510534927","3659141035"],targets.get("avp_mission"),targets.get("avp_spawn")),
             ("HIGH_DIFFICULTY_BEHAVIOR",["2518816103","3822006749","2750789266"],targets.get("hdh_mission"),None),
             ("AI_STACK_OWNERSHIP_BEHAVIOR",["2518816103","3822006749","3790825866","3810623890"],targets.get("ep_mission"),None),
+            ("ADAPTIVE_RAIDER_OWNERSHIP_BEHAVIOR",["2518816103","3822006749","3790825866","3810623890"],{"id":"ae_raiders_small","tag":"SubmarineEncounterMission","path":"Content/Missions/AE_Raiders.xml"},None),
           ]
           allids=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
           deps={}
@@ -221,14 +224,17 @@ jobs:
               known=[x for x in lines if ("LocalMods/3822006749/Lua/SBAI/Shared/constants.lua" in x and "Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma" in x and "MoonSharp.Interpreter.NetRuntimeException" in x)]
               hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier|invalid class name|hook 注册失败",x,re.I) and x not in known]
               command_errors=[x for x in lines if re.search(r"(unknown command|game mode .*not found|invalid mission|invalid character|mission .*not found|character .*not found|submarine .*not found|could not find[^\\n]*(?:mission|character|species|submarine))",x,re.I)]
+              ownership_markers=[x for x in lines if "[HOSTILE_TEST]" in x]
+              ownership_marker_ok=(name!="ADAPTIVE_RAIDER_OWNERSHIP_BEHAVIOR" or any("EP_NAV_BEFORE_YIELD_ADAPTIVE_RAIDER" in x for x in ownership_markers))
               cpus=[s["cpu"] for s in samples];rss=[s["rss"] for s in samples]
               rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profile":name,"roots":roots,"load_order":order,
                    "mission":mission,"spawn":spawn,"commands":commands,"server_started":started,"round_started":round_started,
                    "probe_error":probe_error,"known_environment_errors":known,"hard_errors":hard,"command_errors":command_errors[-60:],
                    "sample_count":len(samples),"cpu_mean":statistics.mean(cpus) if cpus else None,"cpu_max":max(cpus) if cpus else None,
                    "rss_mean_mb":statistics.mean(rss)/1048576 if rss else None,"rss_max_mb":max(rss)/1048576 if rss else None,
+                   "ownership_markers":ownership_markers,"ownership_marker_ok":ownership_marker_ok,
                    "samples":samples,"tail":lines[-800:]}
-              rec["pass"]=started and round_started and probe_error is None and not hard and not command_errors and len(samples)>=15
+              rec["pass"]=started and round_started and probe_error is None and not hard and not command_errors and len(samples)>=15 and ownership_marker_ok
               d=outroot/name;d.mkdir(parents=True,exist_ok=True)
               (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
               print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
@@ -247,6 +253,7 @@ jobs:
             projects/hostile_ecology_2026-12-08/behavior_wave1
             projects/hostile_ecology_2026-12-08/BEHAVIOR_EP_PATCH_AUDIT.json
             projects/hostile_ecology_2026-12-08/BEHAVIOR_AI_OWNERSHIP_AUDIT.json
+            projects/hostile_ecology_2026-12-08/BEHAVIOR_AI_OWNERSHIP_INSTRUMENTATION.json
             /tmp/*_BEHAVIOR.log
           if-no-files-found: warn
 
