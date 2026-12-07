@@ -65,24 +65,47 @@ def branch_inventory(cfg):
         if name in ignored: continue
         ahead=int((git("rev-list","--count",f"origin/{base}..{ref}",check=False).strip() or "0"))
         behind=int((git("rev-list","--count",f"{ref}..origin/{base}",check=False).strip() or "0"))
+        if ahead and behind: relation="DIVERGED"
+        elif ahead: relation="CLEAN_AHEAD"
+        elif behind: relation="STALE_BEHIND"
+        else: relation="IDENTICAL"
         changed=git("diff","--name-only",f"origin/{base}...{ref}",check=False).splitlines() if ahead else []
-        status_counts=collections.Counter(); ids=set(); evidence=[]
-        for path in changed[:400]:
+        status_counts=collections.Counter(); candidate_ids=set(); observed_ids=set(); evidence=[]
+
+        def authoritative_path(path):
             low=path.lower()
-            if pathlib.Path(path).suffix.lower() not in {".md",".csv",".json",".xml",".txt",".yml",".yaml",".py",".ps1"}: continue
-            if not re.search(r"(main|optional|experimental|hold|candidate|profile|matrix|rank|compat|fleet|weapon|arm|world|enemy|qol|local|performance|test)",low): continue
+            if low.startswith(".github/") or low.startswith("scripts/"):
+                return False
+            if pathlib.Path(path).suffix.lower() not in {".md",".csv",".json",".xml",".txt"}:
+                return False
+            return bool(re.search(r"(candidate|summary|status|report|readme|rank|matrix|decision|recommend|result|audit|profile|fleet|world|military|localization|performance|qol|enemy)",low))
+
+        for path in changed[:500]:
+            low=path.lower()
+            if pathlib.Path(path).suffix.lower() not in {".md",".csv",".json",".xml",".txt",".yml",".yaml",".py",".ps1"}:
+                continue
             text=git("show",f"{ref}:{path}",check=False)
-            if not text or len(text)>700000: continue
-            toks=sorted(set(re.findall(r"\b(MAIN|OPTIONAL|EXPERIMENTAL|HOLD)\b",text,re.I)))
-            for t in toks: status_counts[t.upper()]+=1
-            found=sorted(set(re.findall(r"(?<!\d)(\d{9,10})(?!\d)",text)))
-            ids.update(found)
+            if not text or len(text)>900000: continue
+            found=set(re.findall(r"(?<!\\d)(\\d{9,10})(?!\\d)",text))
+            observed_ids.update(found)
+            if not authoritative_path(path):
+                continue
+            toks=sorted(set(re.findall(r"\\b(MAIN(?:_CANDIDATE|_BASELINE)?|OPTIONAL(?:_CANDIDATE|_SUPPORT)?|EXPERIMENTAL(?:_SUPPORT)?|HOLD(?:_[A-Z_]+)?)\\b",text,re.I)))
+            for t in toks:
+                base_status=t.upper().split("_",1)[0]
+                status_counts[base_status]+=1
+            # Candidate IDs only come from route-owned evidence/results, never workflows/scripts/test fixtures.
+            candidate_ids.update(found)
             if toks or found:
-                evidence.append({"path":path,"statuses":[x.upper() for x in toks],"workshop_ids":found[:80]})
+                evidence.append({"path":path,"statuses":[x.upper() for x in toks],"workshop_ids":sorted(found)[:120]})
         branches.append({
-            "branch":name,"ref":ref,"ahead_of_base":ahead,"behind_base":behind,
-            "changed_files":len(changed),"status_mentions":dict(status_counts),
-            "workshop_ids":sorted(ids),"evidence_files":evidence[:80]
+            "branch":name,"ref":ref,"relation_to_base":relation,
+            "ahead_of_base":ahead,"behind_base":behind,"changed_files":len(changed),
+            "status_mentions":dict(status_counts),
+            "candidate_workshop_ids":sorted(candidate_ids),
+            "observed_workshop_ids":sorted(observed_ids),
+            "workshop_ids":sorted(candidate_ids),
+            "evidence_files":evidence[:100]
         })
     return sorted(branches,key=lambda x:x["branch"])
 
@@ -143,6 +166,11 @@ def main():
     inventory=branch_inventory(cfg)
     fleet=next((x for x in inventory if x["branch"].startswith("fleet/")),None)
     gaps=[]
+    for b in inventory:
+        if b["relation_to_base"]=="DIVERGED":
+            gaps.append({"kind":"ROUTE_BRANCH_DIVERGED","branch":b["branch"],"ahead":b["ahead_of_base"],"behind":b["behind_base"],"detail":"do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"})
+        elif b["relation_to_base"]=="STALE_BEHIND":
+            gaps.append({"kind":"ROUTE_BRANCH_STALE","branch":b["branch"],"behind":b["behind_base"]})
     if fleet and fleet["ahead_of_base"]==0:
         gaps.append({"kind":"ROUTE_NOT_PUBLISHED","route":"FLEET","branch":fleet["branch"],"detail":"branch exists but is still identical to base"})
     runtime_path=base/"windows_runtime_v4"/"RESULT.json"
