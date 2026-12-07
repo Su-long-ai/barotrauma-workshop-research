@@ -106,7 +106,7 @@ jobs:
           Start-Sleep -Seconds 85
           if(-not $p.HasExited){Stop-Process -Id $p.Id -Force};Start-Sleep -Seconds 2
           @'
-          import pathlib,re,json,datetime,os,hashlib
+          import pathlib,re,json,datetime,os,hashlib,xml.etree.ElementTree as ET
           tmp=pathlib.Path(os.environ["RUNNER_TEMP"]);txt=""
           for n in ("out.txt","err.txt"):
               p=tmp/n
@@ -117,8 +117,12 @@ jobs:
                 r"plugin failed",r"failed to load content",r"could not load content",r"duplicate identifier"]
           errors=[x for x in lines if any(re.search(p,x,re.I) for p in pats)]
           profile_path=pathlib.Path("global_compat/generated")/(os.environ["PROFILE"]+".xml")
+          pr=ET.parse(profile_path).getroot()
+          profile_payload={"root":{"tag":pr.tag.split("}")[-1],"attrs":sorted(pr.attrib.items())},
+                           "entries":[{"tag":e.tag.split("}")[-1],"attrs":sorted(e.attrib.items())} for e in list(pr)]}
+          profile_sha=hashlib.sha256(json.dumps(profile_payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profile":os.environ["PROFILE"],
-               "tested_commit":os.environ.get("GITHUB_SHA",""),"profile_sha256":hashlib.sha256(profile_path.read_bytes().replace(b"\\r\\n",b"\\n")).hexdigest(),
+               "tested_commit":os.environ.get("GITHUB_SHA",""),"profile_sha256":profile_sha,
                "server_started":any("Server started" in x for x in lines),"material_errors":errors,
                "compile_sequence":[x for x in lines if re.search(r"Compiling assembly|Activating IAssemblyPlugin|error CS\d{4}|Package Error",x,re.I)],
                "tail":lines[-500:]}
@@ -201,7 +205,7 @@ jobs:
           PROFILE: ${{ matrix.profile }}
         run: |
           python - <<'PY'
-          import os,pexpect,pathlib,time,json,datetime,re,signal,hashlib
+          import os,pexpect,pathlib,time,json,datetime,re,signal,hashlib,xml.etree.ElementTree as ET
           profile=os.environ["PROFILE"];log=pathlib.Path("/tmp/pty.log")
           terminal_queries=0;started=False;probe_error=None
           with log.open("w",encoding="utf-8") as f:
@@ -253,8 +257,12 @@ jobs:
           round_signals=[x for x in lines if re.search(r"(round started|starting (?:a )?round|start.*round|loading.*level|selected sub:\s*Dugong|campaign.*started|game started)",x,re.I)]
           actual_round=any(re.search(r"(round started|starting (?:a )?round|loading.*level|campaign.*started|game started)",x,re.I) for x in lines)
           profile_path=pathlib.Path("global_compat/generated")/(profile+".xml")
+          pr=ET.parse(profile_path).getroot()
+          profile_payload={"root":{"tag":pr.tag.split("}")[-1],"attrs":sorted(pr.attrib.items())},
+                           "entries":[{"tag":e.tag.split("}")[-1],"attrs":sorted(e.attrib.items())} for e in list(pr)]}
+          profile_sha=hashlib.sha256(json.dumps(profile_payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profile":profile,
-               "tested_commit":os.environ.get("GITHUB_SHA",""),"profile_sha256":hashlib.sha256(profile_path.read_bytes()).hexdigest(),
+               "tested_commit":os.environ.get("GITHUB_SHA",""),"profile_sha256":profile_sha,
                "server_started":started or any("Server started" in x for x in lines),"redirected_input_blocked":redirected,
                "terminal_cursor_queries_answered":terminal_queries,"probe_error":probe_error,
                "command_seen":command_seen,"selected_dugong":selected_dugong,"round_signals":round_signals,"start_rejections":rejected,"tail":lines[-600:]}
