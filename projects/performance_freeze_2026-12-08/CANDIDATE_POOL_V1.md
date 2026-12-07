@@ -91,3 +91,58 @@ That can be high-value for item-heavy submarines, but the author explicitly warn
 ### DynamicEuropa Optimized 2
 
 This is intentionally domain-specific: it caps default outpost NPC counts under DynamicEuropa. It should be owned by the world/DynamicEuropa route and only referenced here as a measured performance mitigation when outpost human count is the bottleneck.
+
+
+## External ecosystem exact-package first pass
+
+Cloud package sweep 47881663333 materially changed the triage:
+
+### Ben's Performance Base — integrated runtime route, not additive
+
+Exact downloaded package:
+- 515 files;
+- 15 managed DLLs;
+- 10 MapEntity.UpdateAll hits;
+- 23 Item.Update hits;
+- 14 ClientWriteIngame hits;
+- 1773 Harmony-related hits;
+- 130 parallel/task/thread hits;
+- 161 network hits;
+- 167 lifecycle hits;
+- 230 concrete patch-declaration hits.
+
+This confirms the Workshop description's broad integrated architecture. Treat it as a self-contained alternative runtime/performance stack. Do not stack it on top of Rebound Guard + Enhanced Loading + Shadow Culling and then interpret the result as evidence for those individual candidates.
+
+### PacketLossPatched! — HOLD on package/claim mismatch
+
+Exact downloaded package:
+- 7 files;
+- no managed DLL;
+- no detected MapEntity/Item/network/Harmony/parallel/lifecycle patch code.
+
+The package therefore does not contain a detectable implementation of the advertised network optimization in the code/script surfaces scanned by the audit. This is a technical claim/content mismatch, not by itself an attribution of malicious intent.
+
+Until the exact package contents can explain a network mechanism, keep it out of all network-performance profiles.
+
+### Item IO Framework — scoped candidate strengthened
+
+Exact package:
+- 35 files;
+- 6 managed DLLs;
+- no MapEntity.UpdateAll or Item.Update takeover;
+- 53 Harmony-related hits;
+- 7 patch declarations;
+- 4 lifecycle hits;
+- no generic parallel/network hotpath signature from the scanner.
+
+Combined with current source inspection, this supports keeping it in the scoped entity-count/storage route rather than the global performance stack.
+
+### DynamicEuropa Optimized 2 — conditional narrow mitigation
+
+Exact package:
+- 5 files;
+- no DLL;
+- no MapEntity/Item/Harmony/network/parallel hotpath signature;
+- one round-hook textual hit.
+
+This is consistent with a content/configuration-level population reduction rather than an engine optimizer. Keep it owned by the DynamicEuropa/world-content route and only benchmark it when DynamicEuropa is active.
