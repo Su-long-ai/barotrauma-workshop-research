@@ -1,0 +1,188 @@
+name: Hostile integration Windows startup matrix
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/cloud-continuation-2026-12-08
+    paths:
+      - '.github/workflows/integration_hostile_windows_runtime.yml'
+permissions:
+  contents: read
+
+jobs:
+  startup:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: COMBAT_BASE
+            extras: ''
+          - key: COMBAT_EP
+            extras: '3790825866'
+          - key: COMBAT_ADAPTIVE
+            extras: '3810623890'
+          - key: COMBAT_EP_ADAPTIVE
+            extras: '3790825866,3810623890'
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/cloud-continuation-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build current COMBAT and target list
+        shell: pwsh
+        env:
+          EXTRA_IDS: ${{ matrix.extras }}
+        run: |
+          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
+          python scripts/global_compat_gate.py --out "$env:RUNNER_TEMP\gate"
+          @'
+          import pathlib,xml.etree.ElementTree as ET,json,os
+          p=pathlib.Path("global_compat/generated/COMBAT.xml")
+          r=ET.parse(p).getroot(); entries=[]
+          for e in r:
+              t=e.tag.split("}")[-1]
+              if t=="Workshop": entries.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif t=="Local": entries.append({"type":"Local","name":e.attrib["name"]})
+          seen={x["id"] for x in entries if x["type"]=="Workshop"}
+          for wid in [x for x in os.environ.get("EXTRA_IDS","").split(",") if x]:
+              if wid not in seen: entries.append({"type":"Workshop","id":wid,"name":"hostile extra"});seen.add(wid)
+          pathlib.Path("hostile_profile.json").write_text(json.dumps(entries,ensure_ascii=False),encoding="utf-8")
+          pathlib.Path("hostile_ids.txt").write_text("\n".join(x["id"] for x in entries if x["type"]=="Workshop")+"\n",encoding="utf-8")
+          print("entries",len(entries),"workshop",len(seen),"extras",os.environ.get("EXTRA_IDS",""))
+          '@ | Set-Content -Encoding UTF8 resolve_hostile.py
+          python resolve_hostile.py
+      - name: Install server and initial Workshop roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sc=Join-Path $env:RUNNER_TEMP "sc";$sv=Join-Path $env:RUNNER_TEMP "sv";$lib=Join-Path $env:RUNNER_TEMP "lib"
+          New-Item -ItemType Directory -Force -Path $sc,$sv,$lib|Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\sc.zip"
+          Expand-Archive "$sc\sc.zip" $sc -Force
+          foreach($i in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path "$sv\DedicatedServer.exe"){break}
+            Start-Sleep -Seconds ($i*4)
+          }
+          if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "server install failed"}
+          $ids=Get-Content hostile_ids.txt|Where-Object{$_.Trim()}|ForEach-Object{$_.Trim()}
+          foreach($id in $ids){
+            $root="$lib\steamapps\workshop\content\602960\$id"
+            foreach($n in 1..3){
+              if(Test-Path "$root\filelist.xml"){break}
+              $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+              & "$sc\steamcmd.exe" +force_install_dir $lib +login anonymous +workshop_download_item 602960 $id validate +quit
+              $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+              Start-Sleep -Seconds ($n*2)
+            }
+            if(-not(Test-Path "$root\filelist.xml")){throw "missing workshop root $id"}
+          }
+          "SERVER=$sv"|Out-File $env:GITHUB_ENV -Append
+          "LIB=$lib"|Out-File $env:GITHUB_ENV -Append
+          "STEAMCMD=$sc\steamcmd.exe"|Out-File $env:GITHUB_ENV -Append
+      - name: Resolve and download required dependency closure
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,xml.etree.ElementTree as ET,re,os
+          lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
+          ids={x.strip() for x in pathlib.Path("hostile_ids.txt").read_text().splitlines() if x.strip()}
+          deps=set()
+          for wid in ids:
+              fl=lib/wid/"filelist.xml"
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency": continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true": continue
+                  deps.update(re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")))
+          pathlib.Path("hostile_dep_ids.txt").write_text("\n".join(sorted(deps-ids))+"\n")
+          print("required deps",sorted(deps-ids))
+          '@ | Set-Content -Encoding UTF8 deps.py
+          python deps.py
+          $deps=Get-Content hostile_dep_ids.txt|Where-Object{$_.Trim()}|ForEach-Object{$_.Trim()}
+          foreach($id in $deps){
+            $root="$env:LIB\steamapps\workshop\content\602960\$id"
+            foreach($n in 1..3){
+              if(Test-Path "$root\filelist.xml"){break}
+              $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+              & $env:STEAMCMD +force_install_dir $env:LIB +login anonymous +workshop_download_item 602960 $id validate +quit
+              $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+              Start-Sleep -Seconds ($n*2)
+            }
+            if(-not(Test-Path "$root\filelist.xml")){throw "missing hard dependency $id"}
+          }
+      - name: Materialize exact hostile profile
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,json,xml.etree.ElementTree as ET,shutil,os
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          sv=pathlib.Path(os.environ["SERVER"]);lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960";lm=sv/"LocalMods";lm.mkdir(exist_ok=True)
+          entries=json.loads(pathlib.Path("hostile_profile.json").read_text(encoding="utf-8"))
+          localmap={}
+          for support_root in (base/"local_support",pathlib.Path("global_compat/generated_support")):
+              if not support_root.exists(): continue
+              for fl in support_root.glob("*/filelist.xml"):
+                  try:localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+                  except Exception:pass
+          # append hard deps not already explicit
+          seen={x["id"] for x in entries if x["type"]=="Workshop"}
+          for wid in pathlib.Path("hostile_dep_ids.txt").read_text().splitlines():
+              wid=wid.strip()
+              if wid and wid not in seen: entries.append({"type":"Workshop","id":wid,"name":"required dependency"});seen.add(wid)
+          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot()
+          r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for e in entries:
+              if e["type"]=="Workshop":
+                  src=lib/e["id"];dst=lm/e["id"];shutil.copytree(src,dst,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{e['id']}/filelist.xml"})
+              else:
+                  src=localmap.get(e["name"])
+                  if not src: raise SystemExit("missing local package "+e["name"])
+                  dst=lm/src.name;shutil.copytree(src,dst,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          '@ | Set-Content -Encoding UTF8 prep_hostile.py
+          python prep_hostile.py
+      - name: Start and audit
+        shell: pwsh
+        env:
+          PROFILE_KEY: ${{ matrix.key }}
+          EXTRA_IDS: ${{ matrix.extras }}
+        run: |
+          $out=Join-Path $env:RUNNER_TEMP "out.txt";$err=Join-Path $env:RUNNER_TEMP "err.txt"
+          $p=Start-Process -FilePath "$env:SERVER\DedicatedServer.exe" -WorkingDirectory $env:SERVER -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
+          Start-Sleep -Seconds 90
+          if(-not $p.HasExited){Stop-Process -Id $p.Id -Force}
+          @'
+          import pathlib,re,json,datetime,os
+          tmp=pathlib.Path(os.environ["RUNNER_TEMP"]);txt=""
+          for n in ("out.txt","err.txt"):
+              p=tmp/n
+              if p.exists():txt+=p.read_text(errors="ignore")+"\n"
+          lines=txt.splitlines()
+          pats=[r"\berror\s+CS\d{4}\b",r"Compilation failed for assembly",r"Package Error:",r"assembly compilation failed",r"Unhandled Exception",r"Fatal Error",r"MoonSharp\.Interpreter\.NetRuntimeException",r"ScriptStackOverflowException",r"plugin failed",r"failed to load content",r"could not load content",r"duplicate identifier"]
+          errors=[x for x in lines if any(re.search(p,x,re.I) for p in pats)]
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profile":os.environ["PROFILE_KEY"],"extras":os.environ.get("EXTRA_IDS",""),"server_started":any("Server started" in x for x in lines),"material_errors":errors,"tail":lines[-500:]}
+          rec["pass"]=rec["server_started"] and not errors
+          d=pathlib.Path("hostile_runtime_out");d.mkdir(exist_ok=True)
+          (d/(rec["profile"]+".json")).write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]: raise SystemExit(2)
+          '@ | Set-Content -Encoding UTF8 analyze_hostile.py
+          python analyze_hostile.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hostile-runtime-${{ matrix.key }}
+          path: hostile_runtime_out/*.json
+          if-no-files-found: error
