@@ -55,6 +55,12 @@ jobs:
             --out-dir "$root/final_complete" \
             --steam-dependency-flags "$root/steam_deps_complete/STEAM_DEPENDENCY_FLAGS_V1.csv"
           python scripts/fleet_validate_final.py --final-dir "$root/final_complete"
+          rm -rf "$root/successor_frontier"
+          python scripts/fleet_build_successor_frontier.py \
+            --ranking "$root/final_complete/FLEET_STATIC_RANKING_V3.csv" \
+            --main "$root/final_complete/FLEET_DEFAULT_MAIN_V3.csv" \
+            --out-dir "$root/successor_frontier" \
+            --per-role 15
           cat "$root/broad_complete/BROAD_MERGE_STATUS_V4.json"
           cat "$root/final_complete/FLEET_MANIFEST_STATUS_V3.json"
           cat "$root/final_complete/FLEET_FINAL_VALIDATION_V1.json"
@@ -86,7 +92,7 @@ jobs:
           set -euxo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/latest_unrestricted_cn_2026-12-07/fleet/broad_complete projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete projects/latest_unrestricted_cn_2026-12-07/fleet/steam_deps_complete
+          git add projects/latest_unrestricted_cn_2026-12-07/fleet/broad_complete projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete projects/latest_unrestricted_cn_2026-12-07/fleet/steam_deps_complete projects/latest_unrestricted_cn_2026-12-07/fleet/successor_frontier
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Recover and finalize complete fleet entity sweep"
           for i in 1 2 3 4; do
@@ -104,4 +110,5 @@ jobs:
             projects/latest_unrestricted_cn_2026-12-07/fleet/broad_complete
             projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete
             projects/latest_unrestricted_cn_2026-12-07/fleet/steam_deps_complete
+            projects/latest_unrestricted_cn_2026-12-07/fleet/successor_frontier
           if-no-files-found: warn
