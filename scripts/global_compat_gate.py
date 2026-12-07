@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, collections, csv, datetime, io, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
+import argparse, collections, csv, datetime, hashlib, io, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 CFG_PATH=ROOT/"global_compat"/"COMBINATION_MATRIX_V1.json"
@@ -324,23 +324,44 @@ def main():
         if key not in accepted and key not in {"BETTER_HEALTH_UI","BAROTRAUMA_3D"}:
             gaps.append({"kind":"NO_STRICT_WINDOWS_RUNTIME","profile":key})
 
+    current_profile_hashes={}
+    for name,rec in combos.items():
+        if "variants" in rec: continue
+        pp=ROOT/rec["generated_profile"]
+        if pp.exists(): current_profile_hashes[name]=hashlib.sha256(pp.read_bytes()).hexdigest()
+
     composed_runtime_path=ROOT/"global_compat"/"runtime_results"/"RESULT.json"
     composed_runtime=json.loads(composed_runtime_path.read_text(encoding="utf-8")) if composed_runtime_path.exists() else {}
     runtime_records={(x.get("profile"),x.get("kind")):x for x in composed_runtime.get("records",[]) if x.get("profile") and x.get("kind")}
     for name in ("FULL","COMBAT","FLEET"):
+        expected_hash=current_profile_hashes.get(name)
         wr=runtime_records.get((name,"windows"))
         rr=runtime_records.get((name,"round_start"))
         if not wr:
             gaps.append({"kind":"NO_WINDOWS_RUNTIME","combination":name})
         elif not wr.get("pass"):
             gaps.append({"kind":"WINDOWS_RUNTIME_FAILED","combination":name})
+        elif not expected_hash or wr.get("profile_sha256")!=expected_hash:
+            gaps.append({"kind":"STALE_WINDOWS_RUNTIME","combination":name,"expected_profile_sha256":expected_hash,"evidence_profile_sha256":wr.get("profile_sha256")})
         if not rr:
             gaps.append({"kind":"NO_ROUND_START_RUNTIME","combination":name})
         elif not rr.get("pass"):
             gaps.append({"kind":"ROUND_START_FAILED","combination":name})
+        elif not expected_hash or rr.get("profile_sha256")!=expected_hash:
+            gaps.append({"kind":"STALE_ROUND_START_RUNTIME","combination":name,"expected_profile_sha256":expected_hash,"evidence_profile_sha256":rr.get("profile_sha256")})
 
     content_path=ROOT/"global_compat"/"content_results"/"CROSSROUTE_CONTENT_AUDIT_V1.json"
     content_audit=json.loads(content_path.read_text(encoding="utf-8")) if content_path.exists() else {}
+    content_profile_order=content_audit.get("profile_order",{})
+    for name in ("FULL","COMBAT","FLEET"):
+        pkey="global_compat/generated/"+name+".xml"
+        audit_rec=content_profile_order.get(pkey)
+        expected_hash=current_profile_hashes.get(name)
+        if not audit_rec:
+            gaps.append({"kind":"NO_CONTENT_PROFILE_ORDER_AUDIT","combination":name})
+        elif audit_rec.get("profile_sha256")!=expected_hash:
+            gaps.append({"kind":"STALE_CONTENT_PROFILE_ORDER_AUDIT","combination":name,
+                         "expected_profile_sha256":expected_hash,"evidence_profile_sha256":audit_rec.get("profile_sha256")})
     hard_content=[x for x in content_audit.get("findings",[]) if x.get("severity")=="ERROR"]
     combo_ids={}
     for name,rec in combos.items():
@@ -357,7 +378,7 @@ def main():
         if affected:
             gaps.append({"kind":"CONTENT_AUDIT_BLOCKER","finding":finding.get("kind"),"mods":sorted(ids),"affected_combinations":affected})
 
-    evidence={"baseline_windows_runtime":runtime,"composed_runtime":composed_runtime,
+    evidence={"current_profile_hashes":current_profile_hashes,"baseline_windows_runtime":runtime,"composed_runtime":composed_runtime,
               "content_audit_generated_utc":content_audit.get("generated_utc"),"content_blockers":content_blockers}
 
     promotion={}
@@ -376,11 +397,16 @@ def main():
             if not windows_ok: reasons.append("BASELINE_WINDOWS_EVIDENCE_MISSING")
         else:
             wr=runtime_records.get((name,"windows")); rr=runtime_records.get((name,"round_start"))
-            windows_ok=bool(wr and wr.get("pass")); round_ok=bool(rr and rr.get("pass"))
-            if not windows_ok: reasons.append("WINDOWS_RUNTIME_NOT_PASSING")
-            if not round_ok: reasons.append("ROUND_START_NOT_PASSING")
+            expected_hash=current_profile_hashes.get(name)
+            windows_ok=bool(wr and wr.get("pass") and expected_hash and wr.get("profile_sha256")==expected_hash)
+            round_ok=bool(rr and rr.get("pass") and expected_hash and rr.get("profile_sha256")==expected_hash)
+            if not windows_ok: reasons.append("WINDOWS_RUNTIME_NOT_PASSING_OR_STALE")
+            if not round_ok: reasons.append("ROUND_START_NOT_PASSING_OR_STALE")
         blockers=[x for x in content_blockers if name in x.get("affected_combinations",[])]
+        content_order=content_profile_order.get("global_compat/generated/"+name+".xml")
+        content_fresh=bool(content_order and content_order.get("profile_sha256")==current_profile_hashes.get(name))
         if blockers: reasons.append("CONTENT_BLOCKER")
+        if name in ("FULL","COMBAT","FLEET") and not content_fresh: reasons.append("CONTENT_ORDER_AUDIT_MISSING_OR_STALE")
         promotion[name]={
             "state":"READY" if not reasons else "BLOCKED",
             "static_pass":rec.get("pass",False),"windows_runtime_pass":windows_ok,
