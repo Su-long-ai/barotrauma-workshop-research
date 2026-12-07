@@ -1,0 +1,149 @@
+{
+  "generated_utc": "2026-12-07T19:17:49.251867+00:00",
+  "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+  "results": [
+    {
+      "variant": "HOSTILE_PIRATES",
+      "profile": "EXPERIMENTAL__HOSTILE_PIRATES",
+      "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+      "profile_sha256": "559ff2afc332cad1d4bb6e6858f02a2a60328888c52311a91f05356a141cd86b",
+      "generated_utc": "2026-12-07T19:09:27.072712+00:00",
+      "server_started": true,
+      "round_started": true,
+      "terminal_cursor_queries_answered": 25,
+      "probe_error": null,
+      "compile_or_package_errors": [
+        "[SV] FluentResults::IError: Package Error: Enhanced Pirates and Faction Bounty - Reconstructed 增强海盗与派系清剿_重构版: Compilation failed for assembly Enhanced_Pirates_and_Faction_Bounty_Reconstructed_!",
+        "/tmp/sv/LocalMods/3790825866/CSharp/Server/PirateAiCore.cs(93,39): error CS1061: 'SubmarineInfo' does not contain a definition for 'IsEnemySubmarine' and no accessible extension method 'IsEnemySubmarine' accepting a first argument of type 'SubmarineInfo' could be found (are you missing a using directive or an assembly reference?)",
+        "/tmp/sv/LocalMods/3790825866/CSharp/Server/TurretPatches.cs(33,45): error CS1061: 'Turret' does not contain a definition for 'ActiveUser' and no accessible extension method 'ActiveUser' accepting a first argument of type 'Turret' could be found (are you missing a using directive or an assembly reference?)"
+      ],
+      "start_rejections": [
+        "[SV] [Lua] [PirateAI][RandomAppearance] Hook StartMissionSpecific 失败: LocalMods/3790825866/Lua/PirateAI/RandomAppearance.lua:(325,18-329,38): invalid class name 'Barotrauma.PirateMission'                                                    "
+      ],
+      "round_signals": [
+        "  Round started.                                         "
+      ],
+      "pass": false
+    },
+    {
+      "variant": "ADAPTIVE_EUROPA",
+      "profile": "EXPERIMENTAL__ADAPTIVE_EUROPA",
+      "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+      "profile_sha256": "245bca2aee2605950e43e9caf2e9bac8fc6bec059e9a831c7725373560ced2fa",
+      "generated_utc": "2026-12-07T19:10:41.073826+00:00",
+      "server_started": true,
+      "round_started": true,
+      "terminal_cursor_queries_answered": 36,
+      "probe_error": null,
+      "compile_or_package_errors": [],
+      "start_rejections": [],
+      "round_signals": [
+        "  Round started.                                         "
+      ],
+      "pass": true
+    },
+    {
+      "variant": "NEW_WRECKS",
+      "profile": "EXPERIMENTAL__NEW_WRECKS",
+      "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+      "profile_sha256": "26f9d32990ceb27451a83ee4df83e6be001c3f0341d8d0b6a418550053089739",
+      "generated_utc": "2026-12-07T19:11:51.045158+00:00",
+      "server_started": true,
+      "round_started": true,
+      "terminal_cursor_queries_answered": 24,
+      "probe_error": null,
+      "compile_or_package_errors": [],
+      "start_rejections": [],
+      "round_signals": [
+        "  Round started.                                         "
+      ],
+      "pass": true
+    },
+    {
+      "variant": "QOL_CONDITIONBARS",
+      "profile": "EXPERIMENTAL__QOL_CONDITIONBARS",
+      "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+      "profile_sha256": "ac985cb2369c88c40f2ecd983cc156284563b43006c645e0718337b5c40b498d",
+      "generated_utc": "2026-12-07T19:13:00.591761+00:00",
+      "server_started": true,
+      "round_started": true,
+      "terminal_cursor_queries_answered": 32,
+      "probe_error": null,
+      "compile_or_package_errors": [],
+      "start_rejections": [],
+      "round_signals": [
+        "  Round started.                                         "
+      ],
+      "pass": true
+    },
+    {
+      "variant": "QOL_CREW_HEALTH",
+      "profile": "EXPERIMENTAL__QOL_CREW_HEALTH",
+      "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+      "profile_sha256": "227e7d9b84a7ebefe52351a409ca0c55f007aa683d099d7d86c564728e01d8a2",
+      "generated_utc": "2026-12-07T19:14:12.023308+00:00",
+      "server_started": true,
+      "round_started": true,
+      "terminal_cursor_queries_answered": 28,
+      "probe_error": null,
+      "compile_or_package_errors": [],
+      "start_rejections": [],
+      "round_signals": [
+        "  Round started.                                         "
+      ],
+      "pass": true
+    },
+    {
+      "variant": "QOL_COMBINED",
+      "profile": "EXPERIMENTAL__QOL_COMBINED",
+      "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+      "profile_sha256": "ed2da238a800dbf565a56ebe404c0a1ee9503176d72ae32b12fefabc580fb973",
+      "generated_utc": "2026-12-07T19:15:21.349514+00:00",
+      "server_started": true,
+      "round_started": true,
+      "terminal_cursor_queries_answered": 26,
+      "probe_error": null,
+      "compile_or_package_errors": [],
+      "start_rejections": [],
+      "round_signals": [
+        "  Round started.                                         "
+      ],
+      "pass": true
+    },
+    {
+      "variant": "MIL_MAIN_GLOBAL",
+      "profile": "EXPERIMENTAL__MIL_MAIN_GLOBAL",
+      "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+      "profile_sha256": "cb515a8afa03e37fa2931273e6c905dd3fd7fbe99158f5f16772d2af3d61240b",
+      "generated_utc": "2026-12-07T19:16:34.682883+00:00",
+      "server_started": true,
+      "round_started": true,
+      "terminal_cursor_queries_answered": 29,
+      "probe_error": null,
+      "compile_or_package_errors": [],
+      "start_rejections": [],
+      "round_signals": [
+        "  Round started.                                         "
+      ],
+      "pass": true
+    },
+    {
+      "variant": "TIDEBREAKER_GLOBAL",
+      "profile": "EXPERIMENTAL__TIDEBREAKER_GLOBAL",
+      "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+      "profile_sha256": "0978f3b61f8ca1a7b92be70a1096ef725c4b785ddd0a4c3a9a9b354f2dad8299",
+      "generated_utc": "2026-12-07T19:17:47.251500+00:00",
+      "server_started": true,
+      "round_started": true,
+      "terminal_cursor_queries_answered": 34,
+      "probe_error": null,
+      "compile_or_package_errors": [],
+      "start_rejections": [],
+      "round_signals": [
+        "  Round started.                                         "
+      ],
+      "pass": true
+    }
+  ],
+  "all_pass": false
+}
