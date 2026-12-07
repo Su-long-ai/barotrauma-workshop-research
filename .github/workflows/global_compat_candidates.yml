@@ -187,9 +187,13 @@ jobs:
               compile_errors=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",x,re.I)]
               rejected=[x for x in lines if re.search(r"(cannot|can't|invalid|unknown command|failed).*start|start.*(cannot|can't|invalid|failed)",x,re.I)]
               round_signals=[x for x in lines if re.search(r"(round started|starting (?:a )?round|loading.*level|campaign.*started|game started)",x,re.I)]
+              pr=ET.parse(pp).getroot()
+              profile_payload={"root":{"tag":pr.tag.split("}")[-1],"attrs":sorted(pr.attrib.items())},
+                               "entries":[{"tag":e.tag.split("}")[-1],"attrs":sorted(e.attrib.items())} for e in list(pr)]}
+              profile_sha=hashlib.sha256(json.dumps(profile_payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
               rec={
                 "variant":variant,"profile":profile_name,"tested_commit":os.environ.get("GITHUB_SHA",""),
-                "profile_sha256":hashlib.sha256(pp.read_bytes()).hexdigest(),
+                "profile_sha256":profile_sha,
                 "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 "server_started":started or any("Server started" in x for x in lines),
                 "round_started":bool(round_signals),"terminal_cursor_queries_answered":terminal_queries,
