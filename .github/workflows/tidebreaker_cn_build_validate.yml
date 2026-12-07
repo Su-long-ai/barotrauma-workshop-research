@@ -1,0 +1,131 @@
+name: Build and validate Tidebreaker current CN delta
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/tidebreaker-cn-1.0.59
+    paths:
+      - '.github/workflows/tidebreaker_cn_build_validate.yml'
+      - 'projects/tidebreaker_cn_1.0.59_build/**'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/tidebreaker-cn-1.0.59
+          fetch-depth: 0
+      - name: Assemble pure-text package payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Tidebreaker_CN_Delta_1.0.59"
+          mkdir -p "$base/Texts"
+          cat projects/tidebreaker_cn_1.0.59_build/chunk*.b64 | base64 -d | gzip -dc > "$base/Texts/SimplifiedChinese.xml"
+          cat > "$base/filelist.xml" <<'EOF'
+          <?xml version='1.0' encoding='utf-8'?>
+          <contentpackage name="QYZ Tidebreaker CN Delta 1.0.59" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">
+            <Dependency identifier="tidebreakerarsenals" names="Tidebreaker Arsenals" ids="3516482057" SteamAppIds="" isoptional="False" order="Below" />
+            <Text file="%ModDir%/Texts/SimplifiedChinese.xml" />
+          </contentpackage>
+          EOF
+          cat > "$base/README.md" <<'EOF'
+          # QYZ Tidebreaker CN Delta 1.0.59
+          
+          Pure-text Simplified Chinese overlay for the current Tidebreaker Arsenals 1.0.59 / Barotrauma 1.15.34.1 root.
+          
+          - Does **not** copy the stale 1.0.45 gameplay definitions from Workshop 3676125725.
+          - Uses current Barotrauma EntityName/EntityDescription text overrides only.
+          - Old CN content is used only as a translation seed for identifiers still present in the current root.
+          - Current-only visible definitions were translated against the 1.0.59 package.
+          - No Lua, C#, DLL, item, recipe, weapon or balance definitions are included.
+          EOF
+      - name: Install SteamCMD and download current Tidebreaker root
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+          root="/tmp/lib/steamapps/workshop/content/602960/3516482057"
+          for n in 1 2 3; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 3516482057 validate +quit >/tmp/tide.log 2>&1 || true
+            test -f "$root/filelist.xml" && break
+            sleep $((n*2))
+          done
+          test -f "$root/filelist.xml"
+      - name: Validate coverage and safety
+        shell: bash
+        run: |
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET,re,json,hashlib
+          root=pathlib.Path('/tmp/lib/steamapps/workshop/content/602960/3516482057')
+          pkg=pathlib.Path('projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Tidebreaker_CN_Delta_1.0.59')
+          text=ET.parse(pkg/'Texts/SimplifiedChinese.xml').getroot()
+          tags={e.tag:(e.text or '') for e in text}
+          current={}
+          for p in root.rglob('*.xml'):
+              try:r=ET.parse(p).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  ident=e.attrib.get('identifier') or e.attrib.get('Identifier')
+                  if not ident: continue
+                  n=(e.attrib.get('name') or '').strip()
+                  d=(e.attrib.get('description') or '').strip()
+                  if n or d:
+                      rec=current.setdefault(ident,{'name':'','description':''})
+                      if n and not rec['name']: rec['name']=n
+                      if d and not rec['description']: rec['description']=d
+          missing=[]; non_cjk=[]; unknown=[]
+          for ident,rec in current.items():
+              for field,prefix in [('name','EntityName.'),('description','EntityDescription.')]:
+                  if not rec[field]: continue
+                  key=prefix+ident
+                  if key not in tags: missing.append(key); continue
+                  if not re.search(r'[\u3400-\u9fff]',tags[key]): non_cjk.append(key)
+          current_ids=set(current)
+          for key in tags:
+              if key.startswith('EntityName.') or key.startswith('EntityDescription.'):
+                  ident=key.split('.',1)[1]
+                  if ident not in current_ids: unknown.append(key)
+          forbidden=[str(p) for p in pkg.rglob('*') if p.is_file() and p.suffix.lower() in {'.lua','.cs','.dll','.sub'}]
+          manifest=ET.parse(root/'filelist.xml').getroot().attrib
+          report={
+            'schema':'qyz.tidebreaker-cn-current-validation.v1',
+            'root_modversion':manifest.get('modversion',''),
+            'root_gameversion':manifest.get('gameversion',''),
+            'current_visible_definitions':len(current),
+            'text_tags':len(tags),
+            'entity_name_tags':sum(k.startswith('EntityName.') for k in tags),
+            'entity_description_tags':sum(k.startswith('EntityDescription.') for k in tags),
+            'missing':missing,'non_cjk':non_cjk,'unknown_or_old_only_tags':unknown,
+            'forbidden_behavior_files':forbidden,
+            'translation_sha256':hashlib.sha256((pkg/'Texts/SimplifiedChinese.xml').read_bytes()).hexdigest()
+          }
+          report['pass']=manifest.get('modversion')=='1.0.59' and not missing and not non_cjk and not unknown and not forbidden
+          (pkg/'VALIDATION.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          if not report['pass']: raise SystemExit(2)
+          PY
+      - name: Persist validated package and remove build chunks
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf projects/tidebreaker_cn_1.0.59_build
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Tidebreaker_CN_Delta_1.0.59 projects/tidebreaker_cn_1.0.59_build
+          if ! git diff --cached --quiet; then
+            git commit -m "Build validated Tidebreaker 1.0.59 Chinese text delta"
+            git push origin HEAD:integration/tidebreaker-cn-1.0.59
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tidebreaker-cn-1.0.59-validated
+          path: projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Tidebreaker_CN_Delta_1.0.59
+          if-no-files-found: error
