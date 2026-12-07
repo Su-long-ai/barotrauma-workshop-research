@@ -55,6 +55,89 @@ def topo_merge(sequences):
         raise ValueError("ORDER_CONSTRAINT_CYCLE:"+",".join(stuck))
     return out
 
+
+def _repo_local_package_meta():
+    by_name={}
+    for root in (ROOT/"projects/latest_unrestricted_cn_2026-12-07/local_support", ROOT/"global_compat/generated_support"):
+        if not root.exists(): continue
+        for fl in root.glob("*/filelist.xml"):
+            try:
+                r=ET.parse(fl).getroot()
+                name=r.attrib.get("name","").strip()
+                deps=[dict(e.attrib) for e in r.iter() if tn(e.tag).lower()=="dependency"]
+                if name: by_name[name.lower()]={"name":name,"dependencies":deps,"path":str(fl.relative_to(ROOT))}
+            except Exception:
+                pass
+    return by_name
+
+def _last_workshop_dependency_meta():
+    p=ROOT/"global_compat/content_results/CROSSROUTE_CONTENT_AUDIT_V1.json"
+    if not p.exists(): return {}
+    try:
+        j=json.loads(p.read_text(encoding="utf-8"))
+        return {wid:(m.get("meta") or {}).get("dependencies",[]) for wid,m in j.get("mods",{}).items()}
+    except Exception:
+        return {}
+
+def stable_apply_dependency_order(order,allmeta):
+    """Match Barotrauma's dependency-index constraints while preserving prior order as the tie-break."""
+    rank={k:i for i,k in enumerate(order)}
+    local_meta=_repo_local_package_meta()
+    workshop_deps=_last_workshop_dependency_meta()
+    name_to_key={}
+    id_to_key={}
+    for k in order:
+        m=allmeta.get(k,{})
+        attrs=m.get("attrs",{})
+        name=(attrs.get("name") or "").strip()
+        if name: name_to_key[name.lower()]=k
+        if k.startswith("W:"): id_to_key[k[2:]]=k
+        if k.startswith("L:"): name_to_key[k[2:].lower()]=k
+
+    edges=collections.defaultdict(set); indeg={k:0 for k in order}; evidence=[]
+    def split_names(raw):
+        return [x.strip() for x in re.split(r"[,;]",raw or "") if x.strip()]
+    for owner in order:
+        deps=[]
+        if owner.startswith("L:"):
+            deps=local_meta.get(owner[2:].lower(),{}).get("dependencies",[])
+        elif owner.startswith("W:"):
+            deps=workshop_deps.get(owner[2:],[])
+        for dep in deps:
+            target=None; resolved_by=None
+            for dep_id in re.findall(r"(?<!\d)\d{9,10}(?!\d)",dep.get("ids","") or ""):
+                if dep_id in id_to_key:
+                    target=id_to_key[dep_id]; resolved_by="id:"+dep_id; break
+            if target is None:
+                for dep_name in split_names(dep.get("names","")):
+                    if dep_name.lower() in name_to_key:
+                        target=name_to_key[dep_name.lower()]; resolved_by="name:"+dep_name; break
+            if target is None or target==owner: continue
+            rel=(dep.get("order") or "None").strip().lower()
+            if rel=="below":
+                before,after=target,owner
+            elif rel=="above":
+                before,after=owner,target
+            else:
+                continue
+            if after not in edges[before]:
+                edges[before].add(after); indeg[after]+=1
+                evidence.append({"owner":owner,"dependency":target,"order":dep.get("order","None"),"resolved_by":resolved_by})
+
+    ready=sorted((k for k,d in indeg.items() if d==0),key=lambda k:rank[k])
+    out=[]
+    while ready:
+        x=ready.pop(0); out.append(x)
+        for y in sorted(edges.get(x,()),key=lambda k:rank[k]):
+            indeg[y]-=1
+            if indeg[y]==0:
+                ready.append(y); ready.sort(key=lambda k:rank[k])
+    if len(out)!=len(order):
+        stuck=[k for k in order if indeg[k]>0]
+        raise ValueError("DEPENDENCY_ORDER_CYCLE:"+",".join(stuck))
+    adjustments=[{"package":k,"from":rank[k],"to":i} for i,k in enumerate(out) if rank[k]!=i]
+    return out,evidence,adjustments
+
 def branch_inventory(cfg):
     base=cfg["base_branch"]; ignored=set(cfg.get("route_branch_ignore",[]))
     refs=git("for-each-ref","--format=%(refname:short)","refs/remotes/origin/").splitlines()
@@ -187,6 +270,7 @@ def main():
             if k not in allmeta:
                 allmeta[k]={"tag":"Workshop","attrs":{"id":wid,"name":add.get("name",wid)}}
                 order.append(k)
+        order,dependency_order_edges,dependency_order_adjustments=stable_apply_dependency_order(order,allmeta)
         root=ET.Element("mods",{"name":"QYZ Global Compat "+name})
         for k in order:
             m=allmeta[k]; ET.SubElement(root,m["tag"],m["attrs"])
@@ -205,7 +289,9 @@ def main():
         return {
             "name":name,"sources":sources,"workshop_additions":additions,"source_paths":source_paths,"generated_profile":str((generated/fn).relative_to(ROOT)),
             "entry_count":len(order),"workshop_count":len(ids),"local_count":len(locals_),
-            "workshop_ids":ids,"local_packages":locals_,"hard_findings":hard,"warnings":warns,"pass":not hard
+            "workshop_ids":ids,"local_packages":locals_,"dependency_order_edges":dependency_order_edges,
+            "dependency_order_adjustments":dependency_order_adjustments,
+            "hard_findings":hard,"warnings":warns,"pass":not hard
         }
 
     for name,spec in cfg["combinations"].items():
