@@ -1,0 +1,122 @@
+{
+  "generated_utc": "2026-12-07T19:07:54.787519+00:00",
+  "target_game_version": "1.15.34.1-current-linux-dedicated-server",
+  "profile": "FULL",
+  "profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9",
+  "tested_performance_commit": "d0a6c67c391305ae73dd0736f5f361b6a2fd95ba",
+  "compat_source_branch": "compat/global-adversarial-2026-12-08",
+  "server_started": true,
+  "round_started_count": 2,
+  "round_ended_count": 2,
+  "no_level_after_end_count": 2,
+  "command_barriers": [
+    {
+      "label": "PRE_START",
+      "responsive": true,
+      "seconds": 0.051
+    },
+    {
+      "label": "ROUND_1_START",
+      "responsive": true,
+      "seconds": 0.173
+    },
+    {
+      "label": "ROUND_1_END",
+      "responsive": true,
+      "seconds": 0.159
+    },
+    {
+      "label": "ROUND_2_START",
+      "responsive": true,
+      "seconds": 0.173
+    },
+    {
+      "label": "ROUND_2_END",
+      "responsive": true,
+      "seconds": 0.158
+    }
+  ],
+  "rg_snapshots": [
+    {
+      "round": 1,
+      "captured_after_start": true
+    },
+    {
+      "round": 2,
+      "captured_after_start": true
+    }
+  ],
+  "material_errors": [],
+  "probe_error": null,
+  "rebound_report_files": [
+    "20261207_190716_840_server_3279.log"
+  ],
+  "rebound_installed_lines": [
+    "server position queue membership index installed; incremental dequeue and weak per-queue reuse; FIFO and packet budgets unchanged",
+    "unique entity event index installed: per-entity buckets for CreateEvent's duplicate check; list, order and ids unchanged",
+    "pending entity event index installed: CreateEvent's per-event cleanup runs once per state change, duplicate scan per entity; same list, same ids",
+    "position interval shortcut installed: resting items whose base interval has not elapsed skip the per-client distance computation; same decisions",
+    "container no-op nearby-search guard installed",
+    "native constraint preparation parallel path installed",
+    "nearby item identifier/tag index installed; native distances and target order retained",
+    "collider double-update fix installed: enabled character colliders update once per tick",
+    "active body index installed: O(1) ActiveBodyList membership",
+    "voltage fast path installed: allocation-free Powered.Voltage",
+    "upgrade sanity fast path installed: per-prefab CanBeApplied/GetMaxLevel/GetRealUpgradeLevel reuse; same loops, same fixes",
+    "cleanable item index installed: occurrence counts beside Item._cleanableItems; list contents and order unchanged",
+    "auto item placer fast path installed: container classification via the union of preferred-container ids; same result, same RNG use",
+    "physics joint timer skip installed: unread Island.JointUpdateTime stopwatch calls removed; physics unchanged",
+    "enum range cache installed: network serializer enum ranges cached per type",
+    "AI target priority fast path installed: allocation-free target priority lookup in monster AI (same predicate, same MaxBy rule)",
+    "property change list cache installed: per-item editable-property lists for WritePropertyChange, validated by component/dictionary versions",
+    "ordered parallel velocity solver installed; dependency batches, original arithmetic and per-body order"
+  ],
+  "rebound_fallback_lines": [
+    "Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8",
+    "reference enumeration lifetime fix not installed: unknown code or competing patch",
+    "Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805"
+  ],
+  "rebound_report_lines": [
+    "method evidence: StatusEffect.AddNearbyTargets(Vector2,List`1); il_sha256=A7E11427DC3F972503CAD358024ADEC443834C796FB89BB55D88630833F85BBE",
+    "method evidence: ContactSolver.InitializeVelocityConstraints(); il_sha256=BE4F1BF0B8D0C6A16EEA85A92CFBD124874D732DAC4FD96868DB8A006E4FA87D",
+    "method evidence: ItemContainer.Update(Single,Camera); il_sha256=68FAC69EBAA7159E321DBF40ECF3A12B54640E73546D33A6C0C744F2D5D95B5A",
+    "method evidence: ItemContainer.ShouldApplyEffects(ActiveContainedItem); il_sha256=33950679DED5662FE89182AF2036784E72269852005EADAD91682B7573FD755A",
+    "server position queue membership index installed; incremental dequeue and weak per-queue reuse; FIFO and packet budgets unchanged",
+    "unique entity event index installed: per-entity buckets for CreateEvent's duplicate check; list, order and ids unchanged",
+    "pending entity event index installed: CreateEvent's per-event cleanup runs once per state change, duplicate scan per entity; same list, same ids",
+    "position interval shortcut installed: resting items whose base interval has not elapsed skip the per-client distance computation; same decisions",
+    "Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8",
+    "reference enumeration lifetime fix not installed: unknown code or competing patch",
+    "body maintenance: retired: vanilla 1.15.34.1 iterates ActiveBodyList",
+    "container no-op nearby-search guard installed",
+    "native constraint preparation parallel path installed",
+    "nearby item identifier/tag index installed; native distances and target order retained",
+    "collider double-update fix installed: enabled character colliders update once per tick",
+    "Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805",
+    "active body index installed: O(1) ActiveBodyList membership",
+    "voltage fast path installed: allocation-free Powered.Voltage",
+    "upgrade sanity fast path installed: per-prefab CanBeApplied/GetMaxLevel/GetRealUpgradeLevel reuse; same loops, same fixes",
+    "cleanable item index installed: occurrence counts beside Item._cleanableItems; list contents and order unchanged",
+    "auto item placer fast path installed: container classification via the union of preferred-container ids; same result, same RNG use",
+    "physics joint timer skip installed: unread Island.JointUpdateTime stopwatch calls removed; physics unchanged",
+    "enum range cache installed: network serializer enum ranges cached per type",
+    "AI target priority fast path installed: allocation-free target priority lookup in monster AI (same predicate, same MaxBy rule)",
+    "property change list cache installed: per-item editable-property lists for WritePropertyChange, validated by component/dictionary versions",
+    "ordered parallel velocity solver installed; dependency batches, original arithmetic and per-body order"
+  ],
+  "rebound_console_lines": [
+    "\u001b[39;49m\u001b[37m[ReboundGuard] Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8                                                                  ",
+    "\u001b[39;49m\u001b[37m[ReboundGuard] reference enumeration lifetime fix not installed: unknown code or competing patch                                                               ",
+    "\u001b[39;49m\u001b[37m[ReboundGuard] Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805                                                 ",
+    "\u001b[39;49m\u001b[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/home/runner/work/_temp/sv/ReboundGuardReports/20261207_190716_840_server_3279_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/home/runner/work/_temp/sv/ReboundGuardReports/20261207_190716_840_server_3279.log; diagnostic_error=                                                                ",
+    "\u001b[39;49m\u001b[37m[ReboundGuard] 控制台输入 rg 查看中文运行状态 (status report)                               ",
+    "\u001b[39;49m\u001b[34m[SV] [WeaponMaster] weapon tags installed on 461 prefabs                       ",
+    "\u001b[39;49m\u001b[37mWARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.                           ",
+    "\u001b[39;49m\u001b[37m数据文件：游戏目录/ReboundGuardReports（*.log 文字报告，*_metrics.csv 每 10 秒一行）。命令：rg 再次输出本报告。",
+    "\u001b[39;49m\u001b[30m\u001b[6n                                                                                 \u001b[6n\u001b[39;49m\u001b[37mWARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.                           ",
+    "\u001b[39;49m\u001b[37m数据文件：游戏目录/ReboundGuardReports（*.log 文字报告，*_metrics.csv 每 10 秒一行）。命令：rg 再次输出本报告。"
+  ],
+  "transition_ok": true,
+  "rebound_report_present": true,
+  "pass": true
+}
