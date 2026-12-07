@@ -1,0 +1,121 @@
+name: QOL wave 2 current-package audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'agent/qol-*'
+    paths:
+      - '.github/workflows/qol_wave2_static.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  audit-wave2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install SteamCMD
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/qol-wave2/reports
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+
+      - name: Download and analyze candidate wave
+        shell: bash
+        run: |
+          set -u
+          ids=(3647060108 3574799606 3447054878 2891181800 3603749650 3157899228 3461739344 3169182250 2767049553)
+          : > /tmp/qol-wave2/missing.txt
+          for id in "${ids[@]}"; do
+            ok=0
+            for n in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/qol-wave2 +login anonymous +workshop_download_item 602960 "$id" validate +quit >"/tmp/qol-wave2/$id.steam.log" 2>&1 || true
+              root="/tmp/qol-wave2/steamapps/workshop/content/602960/$id"
+              if test -f "$root/filelist.xml"; then ok=1; break; fi
+              sleep $((n*2))
+            done
+            if test "$ok" = 1; then
+              python scripts/analyze_baro_mod_package.py --root "$root" --workshop-id "$id" --out "/tmp/qol-wave2/reports/$id.json"
+            else
+              echo "$id" >> /tmp/qol-wave2/missing.txt
+            fi
+          done
+
+      - name: Build wave summary
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import csv, json, xml.etree.ElementTree as ET
+
+          names={
+            "3647060108":"More Informative Descriptions",
+            "3574799606":"More Orders",
+            "3447054878":"toomanybaro",
+            "2891181800":"Sort Container UI",
+            "3603749650":"QuickInventoryKeys",
+            "3157899228":"Remove GUI Window Position Restrictions",
+            "3461739344":"Item Finder Mod",
+            "3169182250":"All Jobs See Reports",
+            "2767049553":"Wreck Locator",
+          }
+          base=Path("/tmp/qol-wave2/steamapps/workshop/content/602960")
+          reports=Path("/tmp/qol-wave2/reports")
+          rows=[]
+          for wid,name in names.items():
+              rp=reports/f"{wid}.json"
+              if not rp.exists():
+                  rows.append({"workshop_id":wid,"name":name,"download":"MISSING"})
+                  continue
+              d=json.loads(rp.read_text(encoding="utf-8"))
+              manifests=d.get("manifests") or []
+              attrs=(manifests[0].get("attributes",{}) if manifests else {})
+              langs=set()
+              root=base/wid
+              for p in root.rglob("*.xml"):
+                  try:r=ET.parse(p).getroot()
+                  except Exception:continue
+                  for e in r.iter():
+                      for k,v in e.attrib.items():
+                          if k.lower() in {"language","lang"} and v:langs.add(v)
+              code_files=sum(1 for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".cs",".lua",".dll"})
+              rows.append({
+                "workshop_id":wid,"name":name,"download":"OK",
+                "modversion":attrs.get("modversion",""),"gameversion":attrs.get("gameversion",""),
+                "files":d.get("file_count",0),"bytes":d.get("total_bytes",0),
+                "definitions":d.get("definition_candidate_count",0),
+                "overrides":d.get("override_identifier_count",0),
+                "lua_hooks":d.get("lua_hook_count",0),
+                "lua_patch_targets":d.get("lua_patch_target_count",0),
+                "harmony_surfaces":d.get("harmony_patch_count",0),
+                "csharp_targets":d.get("csharp_method_target_count",0),
+                "dlls":d.get("dll_count",0),"code_files":code_files,
+                "languages":";".join(sorted(langs)),
+                "xml_errors":len(d.get("xml_parse_errors",[])),
+              })
+          out=Path("/tmp/qol-wave2/QOL_WAVE2_SUMMARY.csv")
+          fields=[]
+          for r in rows:
+              for k in r:
+                  if k not in fields:fields.append(k)
+          with out.open("w",encoding="utf-8-sig",newline="") as f:
+              w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(rows)
+          print(json.dumps(rows,ensure_ascii=False,indent=2))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qol-wave2-static
+          path: |
+            /tmp/qol-wave2/QOL_WAVE2_SUMMARY.csv
+            /tmp/qol-wave2/reports
+            /tmp/qol-wave2/missing.txt
+          if-no-files-found: error

@@ -1,0 +1,169 @@
+name: QOL primary deep package audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'agent/qol-*'
+    paths:
+      - '.github/workflows/qol_primary_deep_audit.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  deep-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install SteamCMD and IL decompiler
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/qol-primary /tmp/tools
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+          dotnet tool install ilspycmd --tool-path /tmp/tools || true
+
+      - name: Download current ConditionBars Fixed and Crew Health Display
+        shell: bash
+        run: |
+          set -euo pipefail
+          for id in 3847124130 3715230190; do
+            ok=0
+            for n in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/qol-primary +login anonymous +workshop_download_item 602960 "$id" validate +quit >"/tmp/qol-primary/$id.steam.log" 2>&1 || true
+              root="/tmp/qol-primary/steamapps/workshop/content/602960/$id"
+              if test -f "$root/filelist.xml"; then ok=1; break; fi
+              sleep $((n*2))
+            done
+            test "$ok" = 1
+          done
+
+      - name: Decompile binaries where present
+        shell: bash
+        run: |
+          set -euo pipefail
+          roots=/tmp/qol-primary/steamapps/workshop/content/602960
+          mkdir -p /tmp/qol-primary/decompiled
+          if test -x /tmp/tools/ilspycmd; then
+            for id in 3847124130 3715230190; do
+              while IFS= read -r -d '' dll; do
+                base="$(basename "$dll" .dll)"
+                out="/tmp/qol-primary/decompiled/$id/$base"
+                mkdir -p "$out"
+                /tmp/tools/ilspycmd -p -o "$out" "$dll" || true
+              done < <(find "$roots/$id" -type f -iname '*.dll' -print0)
+            done
+          fi
+
+      - name: Extract localization keys and structural patch targets
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re, xml.etree.ElementTree as ET
+          base=Path("/tmp/qol-primary/steamapps/workshop/content/602960")
+          cb=base/"3847124130"
+          print("=== ConditionBars text keys ===")
+          tx=cb/"text.xml"
+          if tx.exists():
+              root=ET.parse(tx).getroot()
+              for e in root.iter():
+                  if e is root: continue
+                  val=(e.text or "").strip()
+                  if val or e.attrib:
+                      print({"tag":e.tag,"attrs":e.attrib,"text":val})
+          print("=== ConditionBars structural source references ===")
+          cs=cb/"CSharp/Client/condition_bars_for_interaction_labels.cs"
+          if cs.exists():
+              t=cs.read_text(encoding="utf-8",errors="replace")
+              for pat in [
+                  r"[^\n]{0,120}DrawLabelForItem[^\n]{0,180}",
+                  r"[^\n]{0,120}(?:AccessTools|GetMethod|HarmonyMethod|Patch)\s*[^\n]{0,180}",
+                  r"[^\n]{0,120}(?:Growable|Planter|Water|Fertilizer)[^\n]{0,180}",
+              ]:
+                  for m in re.finditer(pat,t,re.I):
+                      print(" ".join(m.group(0).split()))
+          print("=== Crew Health hard-coded visible literals ===")
+          d=Path("/tmp/qol-primary/decompiled/3715230190")
+          wanted=re.compile(r"(Crew Health|Settings|Alt\+U|Hide AI|Hide dead|Hide crew|Always show|Healthy threshold|DEAD|LOADING|DISTANT|DOWN|Unknown)",re.I)
+          seen=set()
+          if d.exists():
+              for q in d.rglob("*.cs"):
+                  t=q.read_text(encoding="utf-8",errors="replace")
+                  for m in re.finditer(r'"([^"\n]{3,140})"',t):
+                      s=m.group(1).strip()
+                      if wanted.search(s) and s not in seen:
+                          seen.add(s); print(s)
+          PY
+
+      - name: Build deep audit report
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re, xml.etree.ElementTree as ET
+
+          base=Path("/tmp/qol-primary/steamapps/workshop/content/602960")
+          dec=Path("/tmp/qol-primary/decompiled")
+          out=Path("/tmp/qol-primary/PRIMARY_DEEP_AUDIT.md")
+          rows=[]
+          for wid in ("3847124130","3715230190"):
+              root=base/wid
+              manifest=ET.parse(root/"filelist.xml").getroot()
+              rows += [f"## {wid}", "", f"- manifest: name={manifest.attrib.get('name','')!r}, modversion={manifest.attrib.get('modversion','')!r}, gameversion={manifest.attrib.get('gameversion','')!r}"]
+              files=[p for p in root.rglob("*") if p.is_file()]
+              rows += [f"- files: {len(files)}", "- file list: " + ", ".join(sorted(p.relative_to(root).as_posix() for p in files)), ""]
+              texts=[]
+              for p in files:
+                  if p.suffix.lower() in {".cs",".lua",".xml",".txt",".json"} and p.stat().st_size < 2_000_000:
+                      texts.append((p.relative_to(root).as_posix(),p.read_text(encoding="utf-8",errors="replace")))
+              droot=dec/wid
+              if droot.exists():
+                  for p in droot.rglob("*.cs"):
+                      if p.stat().st_size < 2_000_000:
+                          texts.append(("DECOMPILED/"+p.relative_to(droot).as_posix(),p.read_text(encoding="utf-8",errors="replace")))
+              combined="\n".join(t for _,t in texts)
+              patterns={
+                  "HarmonyPatch":r"HarmonyPatch[^\n]{0,240}",
+                  "AccessTools":r"AccessTools\.[A-Za-z]+[^\n]{0,240}",
+                  "Hotkey/Keys":r"(?i)(?:Keys\.[A-Za-z0-9_]+|Alt\s*\+\s*[A-Za-z0-9]|LeftAlt|RightAlt|KeyDown|KeyHit|Keyboard)[^\n]{0,180}",
+                  "TextManager":r"TextManager\.(?:Get|GetWithVariable)[^\n]{0,220}",
+                  "Settings":r"(?i)(?:Setting|ConfigService|SettingsService)[^\n]{0,220}",
+                  "Update/Draw":r"(?i)(?:void\s+(?:Update|Draw)|\.Update\(|\.Draw\()[^\n]{0,180}",
+              }
+              for label,pat in patterns.items():
+                  hits=[]
+                  for m in re.finditer(pat,combined):
+                      v=" ".join(m.group(0).split())
+                      if v not in hits: hits.append(v)
+                      if len(hits)>=30: break
+                  rows += [f"### {label} ({len(hits)} shown)"] + ([f"- {h}" for h in hits] if hits else ["- none found"]) + [""]
+              lits=[]
+              for name,t in texts:
+                  for m in re.finditer(r'"([^"\n]{4,120})"',t):
+                      s=m.group(1).strip()
+                      if re.search(r"[A-Za-z]{3}",s) and not any(x in s for x in ("System.","Barotrauma.","Harmony","%ModDir%","http","xmlns")):
+                          item=f"{name}: {s}"
+                          if item not in lits:lits.append(item)
+                          if len(lits)>=80:break
+                  if len(lits)>=80:break
+              rows += [f"### English-like literal candidates ({len(lits)} shown)"] + ([f"- {x}" for x in lits] if lits else ["- none found"]) + [""]
+          out.write_text("\n".join(rows)+"\n",encoding="utf-8")
+          print(out.read_text(encoding="utf-8"))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qol-primary-deep-audit
+          path: |
+            /tmp/qol-primary/PRIMARY_DEEP_AUDIT.md
+            /tmp/qol-primary/decompiled
+            /tmp/qol-primary/steamapps/workshop/content/602960/3847124130
+            /tmp/qol-primary/steamapps/workshop/content/602960/3715230190
+          if-no-files-found: error
