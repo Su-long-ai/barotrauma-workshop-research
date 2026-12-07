@@ -2,7 +2,7 @@
 
 - V2 successful roots excluded: **35**.
 - Batch 03 roots: **48**.
-- Declared bytes: **0.14 GiB**.
+- Declared bytes: **0.13 GiB**.
 - Priority order: V2 connection failures -> new manual fleet seeds -> fresh ranked candidates.
 
 | ID | Title | Source | Role | Priority |
@@ -40,18 +40,18 @@
 | 3343398548 |  | MANUAL_SEED | CARRIER_GENERAL | FORCE |
 | 2918343115 |  | MANUAL_SEED | BATTLESHIP_FAST | FORCE |
 | 2967711730 | 晨星号无畏舰 | MANUAL_SEED | BATTLESHIP_ATTACK | FORCE |
+| 3623686691 |  | MANUAL_SEED | ATTACK_GENERAL | FORCE |
+| 3647208878 |  | MANUAL_SEED | ATTACK_GUNSHIP | FORCE |
+| 2978658730 |  | MANUAL_SEED | ATTACK_SCOUT | REVIEW |
+| 2973916373 |  | MANUAL_SEED | ATTACK_SCOUT | REVIEW |
+| 2914694976 |  | MANUAL_SEED | SUPPORT_RESEARCH | FORCE |
+| 2858152555 |  | MANUAL_SEED | SUPPORT_RESEARCH | FORCE |
+| 2794653739 | [EA-HI]RedComet-血色彗星 | MANUAL_SEED | ATTACK_FAST | REVIEW |
+| 3721915138 |  | MANUAL_SEED | BATTLESHIP_CARRIER | FORCE |
+| 2962136866 | 'Sirius'天狼星 | MANUAL_SEED | BATTLESHIP_GENERAL | REVIEW |
+| 2929699898 |  | MANUAL_SEED | BATTLESHIP | REVIEW |
 | 2847437196 | ATK-89 "Sardine" | FRESH_RANKED |  |  |
 | 2218505792 | [Old] EK Matriarch Mk-VII | FRESH_RANKED |  |  |
 | 2823907097 | Grobil - A Campaign Sub for Small Crews | FRESH_RANKED |  |  |
 | 2017876680 | [Interior update!] Anaconda S-Class | FRESH_RANKED |  |  |
 | 3780470642 | Humpback AH4-L3M 联盟铁拳 座头鲸级 | FRESH_RANKED |  |  |
-| 2445826783 | Project-705k Lyra | FRESH_RANKED |  |  |
-| 3620658962 | AIC shipyard [CN ver.] | FRESH_RANKED |  |  |
-| 3298486702 | Thorn | FRESH_RANKED |  |  |
-| 2663827495 | [BOS]Nova-新时代 | FRESH_RANKED |  |  |
-| 2599040776 | The Plague Rat | FRESH_RANKED |  |  |
-| 2928190099 | Converted Armed Heavy Freighter “Casablanca” | FRESH_RANKED |  |  |
-| 1768623483 | [Outdated] Cyclops Mk-II | FRESH_RANKED |  |  |
-| 3820723882 | 贝尔法斯特号巡洋舰 HMS Belfast 005M | FRESH_RANKED |  |  |
-| 2167068895 | Babirusa (Campaign Sub) | FRESH_RANKED |  |  |
-| 2962136866 | 'Sirius'天狼星 | FRESH_RANKED |  |  |
