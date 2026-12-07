@@ -531,6 +531,91 @@
               "detail": "Live 2.1.1 is exact 1.15.34.1 and 37/37 CN-closed; final menu/icon/persistence and BetterHealthUI coexistence remain client-only."
             }
           ]
+        },
+        "HOSTILE_PIRATES_PATCHED": {
+          "sources": [
+            "KUBEK",
+            "TACTICAL_SONAR"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3341377109",
+              "name": "S.A.F.S"
+            },
+            {
+              "id": "3790825866",
+              "name": "Enhanced Pirates and Faction Bounty - Reconstructed"
+            },
+            {
+              "id": "3786423733",
+              "name": "Better Submarine Upgrades"
+            }
+          ],
+          "compatibility_patch": {
+            "script": "scripts/patch_enhanced_pirates_11534.py",
+            "mode": "fail_closed_local_copy",
+            "source_workshop_id": "3790825866",
+            "target_gameversion": "1.15.34.1",
+            "expected_source_modversion": "1.0.1.38"
+          },
+          "known_warnings": [
+            {
+              "kind": "CLIENT_AND_MISSION_BEHAVIOR_GATE",
+              "detail": "Patched package has strict server/runtime evidence, but BlockadeMap client styling and pirate mission/crew-injection behavior still require client/campaign proof."
+            },
+            {
+              "kind": "WORKSHOP_REQUIREMENT_CYCLE",
+              "detail": "Steam metadata mutually links Enhanced Pirates and Better Submarine Upgrades; package manifests do not prove a true hard cycle."
+            }
+          ]
+        },
+        "HOSTILE_PIRATES_PATCHED_ADAPTIVE": {
+          "sources": [
+            "KUBEK",
+            "TACTICAL_SONAR"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3341377109",
+              "name": "S.A.F.S"
+            },
+            {
+              "id": "3790825866",
+              "name": "Enhanced Pirates and Faction Bounty - Reconstructed"
+            },
+            {
+              "id": "3786423733",
+              "name": "Better Submarine Upgrades"
+            },
+            {
+              "id": "3810623890",
+              "name": "Adaptive Europa"
+            }
+          ],
+          "compatibility_patch": {
+            "scripts": [
+              "scripts/patch_enhanced_pirates_11534.py",
+              "scripts/patch_hostile_ai_stack_11534.py"
+            ],
+            "mode": "fail_closed_local_copy_then_stack_ownership",
+            "source_workshop_id": "3790825866",
+            "target_gameversion": "1.15.34.1",
+            "ownership": {
+              "battery_oxygen_refill": "Kubek",
+              "adaptive_raider_navigation": "Adaptive Europa",
+              "pirate_weapon_ammo_restocks": "Enhanced Pirates"
+            }
+          },
+          "known_warnings": [
+            {
+              "kind": "AI_SEMANTICS_GATE",
+              "detail": "Loadability is proven; actual hostile battery/oxygen/ammo selection, gunner assignment and navigation state remain behavior gates."
+            },
+            {
+              "kind": "ADAPTIVE_PERFORMANCE_GATE",
+              "detail": "Adaptive Europa still carries the measured creature-heavy CPU/latency soak gate."
+            }
+          ]
         }
       },
       "runtime": "selected_variant",
