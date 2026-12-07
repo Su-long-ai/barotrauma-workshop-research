@@ -1,6 +1,6 @@
 WorkshopId,Title,Role,InitialTier,Evidence,Reason
 2852411866,T.S.M MISSIONS - 问君此去几时还,baseline,MAIN,cloud_v1_exact_1.15.34.1,"Primary mission/outpost/event/wreck baseline"
-3218219821,Artifacts and Ruins Enhanced,baseline,EXPERIMENTAL_DLC_FIX_PENDING,cloud_v1_header_1.12.7_existing_main,"Primary ruins/artifact baseline; current installed route already exercises it"
+3218219821,Artifacts and Ruins Enhanced,baseline,EXPERIMENTAL_DLC_FIX_PENDING,current_workshop_incompatible_author_fixing,"Conceptual ruin/artifact baseline; removed from strict MAIN V3 until current Home & Harbor fix passes regression"
 3745737955,Astrobiology,baseline,MAIN,cloud_v1_exact_1.15.34.1,"Independent ecology events; author says no vanilla spawn replacement"
 2518816103,Barotraumatic,baseline,MAIN,cloud_v1_exact_1.15.34.1,"Primary hostile ecology/event baseline"
 2184257427,New Wrecks For Barotrauma (With sellable wrecks),wreck,MAIN_TRIAL,cloud_v1_header_1.13.4_author_current,"18 wrecks plus variants; current 1.15.34.1 server + Workshop LuaCs startup pass; M&S Lua scripts execute; campaign functional smoke still pending"
@@ -67,3 +67,7 @@ WorkshopId,Title,Role,InitialTier,Evidence,Reason
 3431309334,AOCS平衡版,artifact,HOLD_ALTERNATE,cloud_ruin_fallback,"51.83MiB AOCS replacement fork; shares 502 top-level IDs with original, 25 override-involved; never stack"
 3534180530,DE更多废站更慢巢穴感染（问君兼容）,de_tsm_world_support,EXPERIMENTAL_SUPPORT,cloud_de_tsm_support,"DE+TSM route: 59 alien outpost modules + map/ruin/cave/NPC/mission overrides; one modeled DE collision de_nuclearbomb; fresh-save DE-only support"
 3409218319,DE更多废站更慢巢穴感染,de_world_support,EXPERIMENTAL_SUPPORT_ALTERNATE,cloud_de_tsm_support,"Generic non-TSM alternative; 59 alien outpost modules; mutually exclusive with 3534180530; DE DLC blocker still applies"
+3169653196,Anomalous Artefacts,artifact_anomaly,EXPERIMENTAL_HIGH_VALUE_LOCALIZATION_GATED,run_47891678071,"Current 1.15.34.1 MAIN_TRIAL+EA startup pass; Steam still marks incompatible; existing CN aggregate covers ~91.2% with meaningful visible gaps; gameplay/campaign not yet proven"
+2861028841,（老虎脱粒机汉化组整合）潜渊症模组汉化补丁整合包,language_support,EXPERIMENTAL_SUPPORT_FOR_AA,run_47891678071,"Current 1.15.34.1; explicit optional AA dependency; ~91.2% Han coverage of current AA keys; also contains EA text so dedicated EA CN layers must stay above it"
+3073925793,Barotraumatic汉化,language_support,MAIN_SUPPORT,localization_closure,"Upstream BT Chinese base used with QYZ BT delta; localization branch proves 422/422 visible-key coverage"
+3852297547,QYZ Barotraumatic CN,language_support,MAIN_SUPPORT_PRIVATE,localization_closure,"Published private QYZ delta; together with 3073925793 closes current Barotraumatic 1.0.282 visible coverage to 100%"
