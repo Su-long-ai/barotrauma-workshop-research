@@ -1,0 +1,679 @@
+## Templars
+- 3696204435 More Content for Europa | Events/MCFE_ZealotOutpostsEvents.xml | Randomevents/EventPrefabs/ScriptedEvent/ConversationAction/Option/ConversationAction/Option/ConversationAction/Option/ConversationAction/Option/CheckReputationAction | under_override=False explicit_override=False
+<CheckReputationAction targettype="faction" identifier="Templars" condition="gte 30">
+                        <Success>
+                          <CheckMoneyAction targettag="triggerer_player" Amount="140">
+                            <Success>
+                              <ConversationAction targettag="triggerer_player" text="eventtext.fabricartorbot.restart.o1" />
+                              <MoneyAction targettag="triggerer_player" amount="-140" />
+                              <SpawnAction itemidentifier="fixfoamgrenade" targetinventory="triggerer_player" />
+                              <ClearTagAction tag="triggerer_player" />
+                              <GoTo name="restart_mofe" />
+                            </Success>
+                            <Failure>
+                              <ConversationAction targettag="triggerer_player" text="eventtext.fabricartorbot.restart.o2" />
+                              <ClearTagAction tag="triggerer_player" />
+                              <GoTo name="restart_mofe" />
+                            </Failure>
+                          </CheckMoneyAction>
+                        </Success>
+                        <Failure>
+                          <ConversationAction targettag="triggerer_player" text="eventtext.fabricartorbot.restart.reputation" />
+                          <ClearTagAction tag="triggerer_player" />
+                          <GoTo name="restart_mofe" />
+                        </Failure>
+                      </CheckReputationAction>
+                    
+
+- 3696204435 More Content for Europa | Events/MCFE_ZealotOutpostsEvents.xml | Randomevents/EventPrefabs/ScriptedEvent/ConversationAction/Option/ConversationAction/Option/ConversationAction/Option/ConversationAction/Option/CheckReputationAction | under_override=False explicit_override=False
+<CheckReputationAction targettype="faction" identifier="Templars" condition="gte 60">
+                        <Success>
+                          <CheckMoneyAction targettag="triggerer_player" Amount="740">
+                            <Success>
+                              <ConversationAction targettag="triggerer_player" text="eventtext.fabricartorbot.restart.o1" />
+                              <MoneyAction targettag="triggerer_player" amount="-740" />
+                              <SpawnAction itemidentifier="fixfoamgrenade" targetinventory="triggerer_player" />
+                              <ClearTagAction tag="triggerer_player" />
+                              <GoTo name="restart_mofe" />
+                            </Success>
+                            <Failure>
+                              <ConversationAction targettag="triggerer_player" text="eventtext.fabricartorbot.restart.o2" />
+                              <ClearTagAction tag="triggerer_player" />
+                              <GoTo name="restart_mofe" />
+                            </Failure>
+                          </CheckMoneyAction>
+                        </Success>
+                        <Failure>
+                          <ConversationAction targettag="triggerer_player" text="eventtext.fabricartorbot.restart.reputation" />
+                          <ClearTagAction tag="triggerer_player" />
+                          <GoTo name="restart_mofe" />
+                        </Failure>
+                      </CheckReputationAction>
+                    
+
+- 3696204435 More Content for Europa | Events/MCFE_TemplarOutpostsEvents.xml | Randomevents/EventPrefabs/ScriptedEvent/ConversationAction/Option/ConversationAction/Option/ConversationAction/Option/ConversationAction/Option/CheckReputationAction | under_override=False explicit_override=False
+<CheckReputationAction targettype="faction" identifier="Templars" condition="gte 30">
+                        <Success>
+                          <CheckMoneyAction targettag="triggerer_player" Amount="140">
+                            <Success>
+                              <ConversationAction targettag="triggerer_player" text="eventtext.fabricartorbot.restart.o1" />
+                              <MoneyAction targettag="triggerer_player" amount="-140" />
+                              <SpawnAction itemidentifier="fixfoamgrenade" targetinventory="triggerer_player" />
+                              <ClearTagAction tag="triggerer_player" />
+                              <GoTo name="restart_mofe" />
+                            </Success>
+                            <Failure>
+                              <ConversationAction targettag="triggerer_player" text="eventtext.fabricartorbot.restart.o2" />
+                              <ClearTagAction tag="triggerer_player" />
+                              <GoTo name="restart_mofe" />
+                            </Failure>
+                          </CheckMoneyAction>
+                        </Success>
+                        <Failure>
+                          <ConversationAction targettag="triggerer_player" text="eventtext.fabricartorbot.restart.reputation" />
+                          <ClearTagAction tag="triggerer_player" />
+                          <GoTo name="restart_mofe" />
+                        </Failure>
+                      </CheckReputationAction>
+                    
+
+- 3696204435 More Content for Europa | Events/MCFE_TemplarOutpostsEvents.xml | Randomevents/EventPrefabs/ScriptedEvent/ConversationAction/Option/ConversationAction/Option/ConversationAction/Option/ConversationAction/Option/CheckReputationAction | under_override=False explicit_override=False
+<CheckReputationAction targettype="faction" identifier="Templars" condition="gte 60">
+                        <Success>
+                          <CheckMoneyAction targettag="triggerer_player" Amount="740">
+                            <Success>
+                              <ConversationAction targettag="triggerer_player" text="eventtext.fabricartorbot.restart.o1" />
+                              <MoneyAction targettag="triggerer_player" amount="-740" />
+                              <SpawnAction itemidentifier="fixfoamgrenade" targetinventory="triggerer_player" />
+                              <ClearTagAction tag="triggerer_player" />
+                              <GoTo name="restart_mofe" />
+                            </Success>
+                            <Failure>
+                              <ConversationAction targettag="triggerer_player" text="eventtext.fabricartorbot.restart.o2" />
+                              <ClearTagAction tag="triggerer_player" />
+                              <GoTo name="restart_mofe" />
+                            </Failure>
+                          </CheckMoneyAction>
+                        </Success>
+                        <Failure>
+                          <ConversationAction targettag="triggerer_player" text="eventtext.fabricartorbot.restart.reputation" />
+                          <ClearTagAction tag="triggerer_player" />
+                          <GoTo name="restart_mofe" />
+                        </Failure>
+                      </CheckReputationAction>
+                    
+
+- 3696204435 More Content for Europa | Events/MCFE_TemplarOutpostsEvents.xml | Randomevents/EventPrefabs/ScriptedEvent/CheckDataAction/Failure/ConversationAction/Option/ConversationAction/Option/ConversationAction/Option/ReputationAction | under_override=False explicit_override=False
+<ReputationAction targettype="Faction" identifier="Templars" increase="+5" />
+                    
+
+- 3696204435 More Content for Europa | Events/MCFE_TemplarOutpostMissions.xml | Missions/EscortMission/Reputation | under_override=False explicit_override=False
+<Reputation identifier="Templars" amount="5" amountforopposingfaction="-5" />
+    
+
+- 3696204435 More Content for Europa | Events/MCFE_TemplarOutpostMissions.xml | Missions/AbandonedOutpostMission/Reputation | under_override=False explicit_override=False
+<Reputation identifier="Templars" amount="10" amountforopposingfaction="-10" />
+    
+
+- 3696204435 More Content for Europa | Events/MCFE_OutpostNpcMissions.xml | Missions/EscortMission/Reputation | under_override=False explicit_override=False
+<Reputation identifier="Templars" amount="5" amountforopposingfaction="-5" />
+    
+
+- 3696204435 More Content for Europa | Events/MCFE_OutpostNpcMissions.xml | Missions/EscortMission/Reputation | under_override=False explicit_override=False
+<Reputation identifier="Templars" amount="7" amountforopposingfaction="-7" />
+    
+
+- 3696204435 More Content for Europa | Events/MCFE_OutpostNpcMissions.xml | Missions/EscortMission/Reputation | under_override=False explicit_override=False
+<Reputation identifier="Templars" amount="12" amountforopposingfaction="-12" />
+    
+
+- 3696204435 More Content for Europa | Events/MCFE_OutpostNpcMissions.xml | Missions/EscortMission/Reputation | under_override=False explicit_override=False
+<Reputation identifier="Templars" amount="10" amountforopposingfaction="-10" />
+    
+
+- 3696204435 More Content for Europa | Events/MCFE_OutpostNpcMissions.xml | Missions/PirateMission/Reputation | under_override=False explicit_override=False
+<Reputation identifier="Templars" amount="10" amountforopposingfaction="-10" />
+    
+
+- 3696204435 More Content for Europa | Events/MCFE_OutpostNpcMissions.xml | Missions/PirateMission/Reputation | under_override=False explicit_override=False
+<Reputation identifier="Templars" amount="5" amountforopposingfaction="-5" />
+    
+
+- 3696204435 More Content for Europa | Map/Factions/MCFE_Factions.xml | Factions/Faction | under_override=False explicit_override=False
+<Faction identifier="Templars" initialreputation="0" minreputation="-100" maxreputation="100" menuorder="4" opposingfaction="Zealot_Templars">
+    <Icon name="TemplarIcon" texture="%ModDir%/Map/Factions/TemplarsLogo_2.png" sourcerect="0,0,128,128" color="255,255,255,255" />
+    <IconSmall name="TemplarIconSmall" texture="%ModDir%/Map/Factions/TemplarsLogoSmall.png" sourcerect="0,0,50,50" />
+    <Portrait name="TemplarPortrait" texture="%ModDir%/Map/Factions/TemplarImage.png" sourcerect="0,0,1920,780" color="206,62,62,255" />
+    <Hireable npcsetidentifier="TemplarsNpcs" npcidentifier="hireabletemplarengineer" minreputation="25" />
+    <Hireable npcsetidentifier="TemplarsNpcs" npcidentifier="hireabletemplarmechanic" minreputation="25" />
+    <Hireable npcsetidentifier="TemplarsNpcs" npcidentifier="hireabletemplarassistant" minreputation="20" />
+    <Hireable npcsetidentifier="TemplarsNpcs" npcidentifier="hireabletemplarengineerveteran" minreputation="60" />
+    <Hireable npcsetidentifier="TemplarsNpcs" npcidentifier="hireabletemplarmechanicveteran" minreputation="60" />
+    <AutomaticMission leveltype="LocationConnection" missiontag="MCFE_Templars_Vessels_Attack" minreputation="-100" maxreputation="-50" MaxDistanceFromFactionOutpost="3" DisallowBetweenOtherFactionOutposts="true" minprobability="0.2" maxprobability="0.01" />
+  </Faction>
+  '
+
+- 2948537269 More Outposts for Europa | Events/TemplarOutpostsEvents.xml | Randomevents/EventPrefabs/ScriptedEvent/ConversationAction/Option/ConversationAction/Option/ConversationAction/Option/ConversationAction/Option/CheckReputationAction | under_override=False explicit_override=False
+<CheckReputationAction targettype="faction" identifier="Templars" condition="gte 30">
+                        <Success>
+                          <CheckMoneyAction targettag="triggerer_player" Amount="140">
+                            <Success>
+                              <ConversationAction targettag="triggerer_player" text="eventtext.fabricartorbot.restart.o1" />
+                              <MoneyAction targettag="triggerer_player" amount="-140" />
+                              <SpawnAction itemidentifier="fixfoamgrenade" targetinventory="triggerer_player" />
+                              <ClearTagAction tag="triggerer_player" />
+                              <GoTo name="restart_mofe" />
+                            </Success>
+                            <Failure>
+                              <ConversationAction targettag="triggerer_player" text="eventtext.fabricartorbot.restart.o2" />
+                              <ClearTagAction tag="triggerer_player" />
+                              <GoTo name="restart_mofe" />
+                            </Failure>
+                          </CheckMoneyAction>
+                        </Success>
+                        <Failure>
+                          <ConversationAction targettag="triggerer_player" text="eventtext.fabricartorbot.restart.reputation" />
+                          <ClearTagAction tag="triggerer_player" />
+                          <GoTo name="restart_mofe" />
+                        </Failure>
+                      </CheckReputationAction>
+                    
+
+- 2948537269 More Outposts for Europa | Events/TemplarOutpostsEvents.xml | Randomevents/EventPrefabs/ScriptedEvent/ConversationAction/Option/ConversationAction/Option/ConversationAction/Option/ConversationAction/Option/CheckReputationAction | under_override=False explicit_override=False
+<CheckReputationAction targettype="faction" identifier="Templars" condition="gte 60">
+                        <Success>
+                          <CheckMoneyAction targettag="triggerer_player" Amount="740">
+                            <Success>
+                              <ConversationAction targettag="triggerer_player" text="eventtext.fabricartorbot.restart.o1" />
+                              <MoneyAction targettag="triggerer_player" amount="-740" />
+                              <SpawnAction itemidentifier="fixfoamgrenade" targetinventory="triggerer_player" />
+                              <ClearTagAction tag="triggerer_player" />
+                              <GoTo name="restart_mofe" />
+                            </Success>
+                            <Failure>
+                              <ConversationAction targettag="triggerer_player" text="eventtext.fabricartorbot.restart.o2" />
+                              <ClearTagAction tag="triggerer_player" />
+                              <GoTo name="restart_mofe" />
+                            </Failure>
+                          </CheckMoneyAction>
+                        </Success>
+                        <Failure>
+                          <ConversationAction targettag="triggerer_player" text="eventtext.fabricartorbot.restart.reputation" />
+                          <ClearTagAction tag="triggerer_player" />
+                          <GoTo name="restart_mofe" />
+                        </Failure>
+                      </CheckReputationAction>
+                    
+
+- 2948537269 More Outposts for Europa | Events/TemplarOutpostsEvents.xml | Randomevents/EventPrefabs/ScriptedEvent/CheckDataAction/Failure/ConversationAction/Option/ConversationAction/Option/ConversationAction/Option/ReputationAction | under_override=False explicit_override=False
+<ReputationAction targettype="Faction" identifier="Templars" increase="+5" />
+                    
+
+- 2948537269 More Outposts for Europa | Events/TemplarOutpostMissions.xml | Missions/EscortMission/Reputation | under_override=False explicit_override=False
+<Reputation identifier="Templars" amount="10" />
+    
+
+- 2948537269 More Outposts for Europa | Events/TemplarOutpostMissions.xml | Missions/AbandonedOutpostMission/Reputation | under_override=False explicit_override=False
+<Reputation identifier="Templars" amount="10" />
+    
+
+- 2948537269 More Outposts for Europa | Events/OutpostNpcMissions.xml | Missions/EscortMission/Reputation | under_override=False explicit_override=False
+<Reputation identifier="Templars" amount="5" />
+    
+
+- 2948537269 More Outposts for Europa | Events/OutpostNpcMissions.xml | Missions/EscortMission/Reputation | under_override=False explicit_override=False
+<Reputation identifier="Templars" amount="7" />
+    
+
+- 2948537269 More Outposts for Europa | Events/OutpostNpcMissions.xml | Missions/EscortMission/Reputation | under_override=False explicit_override=False
+<Reputation identifier="Templars" amount="8" />
+    
+
+- 2948537269 More Outposts for Europa | Map/Factions/MoreFactions.xml | Factions/Faction | under_override=False explicit_override=False
+<Faction identifier="Templars" initialreputation="0" minreputation="-100" maxreputation="100" menuorder="4">
+    <Icon name="TemplarIcon" texture="%ModDir%/Map/Factions/TemplarsLogo.png" sourcerect="0,0,120,116" color="131,131,131,255" />
+    <IconSmall name="TemplarIconSmall" texture="%ModDir%/Map/Factions/TemplarsLogoSmall.png" sourcerect="0,0,50,50" />
+    <Portrait name="TemplarPortrait" texture="%ModDir%/Map/Factions/TemplarImage.png" sourcerect="0,0,1920,780" color="206,62,62,255" />
+    <Hireable npcsetidentifier="TemplarsNpcs" npcidentifier="hireabletemplarengineer" minreputation="25" />
+    <Hireable npcsetidentifier="TemplarsNpcs" npcidentifier="hireabletemplarmechanic" minreputation="25" />
+    <Hireable npcsetidentifier="TemplarsNpcs" npcidentifier="hireabletemplarassistant" minreputation="20" />
+    <Hireable npcsetidentifier="TemplarsNpcs" npcidentifier="hireabletemplarengineerveteran" minreputation="60" />
+    <Hireable npcsetidentifier="TemplarsNpcs" npcidentifier="hireabletemplarmechanicveteran" minreputation="60" />
+  </Faction>
+
+
+## banana
+- 2532991202 DynamicEuropa | NPCPrefabs/OutpostNpcs.xml | Override/npcsets/npcset/npc/ItemSet/Item | under_override=True explicit_override=False
+<Item identifier="banana" equip="false" amount="3" />
+          
+
+- 2532991202 DynamicEuropa | Items/Gardening/growableplants.xml | Items/Item/Growable/ProducedItem | under_override=False explicit_override=False
+<ProducedItem identifier="banana" probability="0.0" />
+      
+
+- 2532991202 DynamicEuropa | Integrations/Hungry Europans/Content/Items/Food/Food.xml | Override/Items/Item | under_override=True explicit_override=False
+<Item name="Banana" identifier="banana" category="Misc" maxstacksize="32" cargocontaineridentifier="metalcrate" description="" Tags="smallitem,seed,plantitem,fooditem,ingredient,petfood1,petfood2,petfood3" useinhealthinterface="false" scale="0.5" impactsoundtag="impact_soft" isshootable="True" requireaimtouse="True">
+      <PreferredContainer secondary="abandonedcrewcab" minamount="0" maxamount="1" spawnprobability="0.04" />
+      <PreferredContainer secondary="crewcab" amount="1" spawnprobability="0.04" />
+      <PreferredContainer primary="seedbag" amount="1" spawnposition="0.03" />
+      <Sprite texture="%ModDir:2532991202%/Integrations/Hungry Europans/Content/Items/Food/FoodAndMeat.png" sourcerect="0,330,52,55" depth="0.2" origin="0.5,0.5" />
+      <BrokenSprite texture="%ModDir:2532991202%/Integrations/Hungry Europans/Content/Items/Food/FoodAndMeat.png" sourcerect="53,313,47,72" depth="0.2" maxcondition="99" />
+      <Price baseprice="50" canbespecial="false">
+        <Price storeidentifier="merchantoutpost" sold="false" />
+        <Price storeidentifier="merchantcity" sold="false" />
+        <Price storeidentifier="merchantresearch" sold="false" />
+        <Price storeidentifier="merchantmilitary" sold="false" />
+        <Price storeidentifier="merchantmine" sold="false" />
+        <Price storeidentifier="merchantclown" minavailable="3" maxavailable="5" sold="true">
+          <Reputation faction="clowns" min="50" />
+        </Price>
+      </Price>
+      <Deconstruct time="30">
+        <Item identifier="potassium" mincondition="0.5" />
+        <Item identifier="carbon" mincondition="0.5" />
+      </Deconstruct>
+      <Body radius="15" density="12" />
+      <Holdable canBeCombined="false" removeOnCombined="false" slots="Any,RightHand,LeftHand" handle1="-15,-15" aimpos="32,28" holdpos="30,-15" holdangle="0" aimangle="90" aimable="false" swingwhenusing="True" msg="ItemMsgPickUpSelect">
+        <StatusEffect type="OnSecondaryUse" target="This" Condition="99" setvalue="True">
+          <Conditional Condition="equals 100" />
+          <Sound file="%ModDir:2532991202%/Integrations/Hungry Europans/Content/Sounds/Items/Food/Unwrap.ogg" loop="false" range="200" volume="5.0" />
+        </StatusEffect>
+        <StatusEffect type="OnUse" target="This" Condition="-12.0" />
+        <StatusEffect type="OnUse" target="Character">
+          <Affliction identifier="he-stuffed" amount="0.2" />
+          <Affliction identifier="strengthen" amount="0.4" />
+          <Reduc
+
+- 2532991202 DynamicEuropa | Integrations/Hungry Europans/Content/Items/Food/Food.xml | Override/Items/Item/Growable/ProducedItem | under_override=True explicit_override=False
+<ProducedItem identifier="banana" probability="1.0" />
+        
+
+- 3449453992 Baroverhaul - Dynamic Europa SFB Patch | Items.xml | Items/Override/Item | under_override=True explicit_override=False
+<Item name="Banana" identifier="banana" category="Misc" maxstacksize="8" cargocontaineridentifier="metalcrate" description="" Tags="smallitem,seed,plantitem,fooditem,ingredient,petfood1,petfood2,petfood3,researchmaterial" useinhealthinterface="false" scale="0.5" impactsoundtag="impact_soft" isshootable="True" requireaimtouse="True">
+      <PreferredContainer secondary="abandonedcrewcab" minamount="0" maxamount="1" spawnprobability="0.04" />
+      <PreferredContainer secondary="crewcab" amount="1" spawnprobability="0.04" />
+      <PreferredContainer primary="seedbag" amount="1" spawnposition="0.03" />
+      <Sprite texture="%ModDir:2532991202%/Integrations/Hungry Europans/Content/Items/Food/FoodAndMeat.png" sourcerect="0,330,52,55" depth="0.2" origin="0.5,0.5" />
+      <BrokenSprite texture="%ModDir:2532991202%/Integrations/Hungry Europans/Content/Items/Food/FoodAndMeat.png" sourcerect="53,313,47,72" depth="0.2" maxcondition="99" />
+      <Price baseprice="50" canbespecial="false">
+        <Price storeidentifier="merchantoutpost" sold="false" />
+        <Price storeidentifier="merchantcity" sold="false" />
+        <Price storeidentifier="merchantresearch" sold="false" />
+        <Price storeidentifier="merchantmilitary" sold="false" />
+        <Price storeidentifier="merchantmine" sold="false" />
+        <Price storeidentifier="merchantclown" minavailable="3" maxavailable="5" sold="true">
+          <Reputation faction="clowns" min="50" />
+        </Price>
+      </Price>
+      <Deconstruct time="30">
+        <Item identifier="potassium" mincondition="0.5" />
+        <Item identifier="carbon" mincondition="0.5" />
+      </Deconstruct>
+      <Deconstruct time="5" amount="1" requireddeconstructor="geneticresearchstation">
+        <Item identifier="droughtresistbanana" requiredotheritem="bananageneticmaterial" activatebuttontext="researchstation.research" infotext="researchstation.research.planttext" infotextonotheritemmissing="researchstation.combine.missingplant" />
+        <Item identifier="rapidbanana" requiredotheritem="creepingorangevinegeneticmaterial" activatebuttontext="researchstation.research" infotext="researchstation.research.planttext" infotextonotheritemmissing="researchstation.combine.missingplant" />
+        <Item identifier="geneticmistake" requiredotheritem="raptorbanegeneticmaterial" activatebuttontext="researchstation.research" infotext="researchstation.research.unstableplanttext" infotextonotheritemmissing="researchstation.combine.missingpl
+
+- 3449453992 Baroverhaul - Dynamic Europa SFB Patch | Items.xml | Items/Override/Item/Growable/ProducedItem | under_override=True explicit_override=False
+<ProducedItem identifier="banana" probability="1.0" />
+        
+
+## dockinghatchwrecked
+- 2184257427 New Wrecks For Barotrauma (With sellable wrecks) | wreckeditems.xml | Override/Items/Item | under_override=True explicit_override=False
+<Item name="" identifier="dockinghatchwrecked" nameidentifier="dockinghatch" variantof="dockinghatch" scale="1" tags="dock" linkable="true" indestructible="false" category="Wrecked" damagedbyrepairtools="true" damagedbymonsters="true" damagedbyexplosions="true" explosiondamagemultiplier="0.1" requirecursorinsidetrigger="true" requirebodyinsidetrigger="false">
+      <Sprite texture="Content/Items/Shipwrecks/MiscWrecked.png" sourcerect="1595,1402,129,115" depth="0.94" origin="0.5,0.5" scale="2" />
+      <trigger x="0" y="0" width="32" height="116" />
+      <trigger x="98" y="0" width="32" height="116" />
+      <LightComponent range="10.0" lightcolor="255,0,0,0" scale="1" alphablend="false" powerconsumption="0" IsOn="false" castshadows="false" allowingameediting="false">
+        <Upgrade gameversion="0.9.9000.0" lightcolor="255,0,0,0" />
+        <IsActive targetitemcomponent="DockingPort" docked="false" />
+        <Sprite texture="Content/Items/Door/dockingportlights.png" sourcerect="126,2,128,112" depth="0.9" origin="0.5,0.5" alpha="1.0" />
+      </LightComponent>
+      <LightComponent range="10.0" lightcolor="0,255,0,0" scale="1" alphablend="false" powerconsumption="0" IsOn="false" castshadows="false" allowingameediting="false">
+        <Upgrade gameversion="0.9.9000.0" lightcolor="0,255,0,0" />
+        <IsActive targetitemcomponent="DockingPort" docked="true" />
+        <Sprite texture="Content/Items/Door/dockingportlights.png" sourcerect="126,2,128,112" depth="0.9" origin="0.5,0.5" alpha="1.0" />
+      </LightComponent>
+      <Upgrade gameversion="1.6.19.0" scale="1.0" />
+    </Item>
+    
+    
+
+- 2772926011 Movable and Sellable Wrecks | wreckeditems.xml | Override/Items/Item | under_override=True explicit_override=False
+<Item name="" identifier="dockinghatchwrecked" nameidentifier="dockinghatch" variantof="dockinghatch" scale="1" tags="dock" linkable="true" indestructible="false" category="Wrecked" damagedbyrepairtools="true" damagedbymonsters="true" damagedbyexplosions="true" explosiondamagemultiplier="0.1" requirecursorinsidetrigger="true" requirebodyinsidetrigger="false">
+      <Sprite texture="Content/Items/Shipwrecks/MiscWrecked.png" sourcerect="1595,1402,129,115" depth="0.94" origin="0.5,0.5" scale="2" />
+      <trigger x="0" y="0" width="32" height="116" />
+      <trigger x="98" y="0" width="32" height="116" />
+      <LightComponent range="10.0" lightcolor="255,0,0,0" scale="1" alphablend="false" powerconsumption="0" IsOn="false" castshadows="false" allowingameediting="false">
+        <Upgrade gameversion="0.9.9000.0" lightcolor="255,0,0,0" />
+        <IsActive targetitemcomponent="DockingPort" docked="false" />
+        <Sprite texture="Content/Items/Door/dockingportlights.png" sourcerect="126,2,128,112" depth="0.9" origin="0.5,0.5" alpha="1.0" />
+      </LightComponent>
+      <LightComponent range="10.0" lightcolor="0,255,0,0" scale="1" alphablend="false" powerconsumption="0" IsOn="false" castshadows="false" allowingameediting="false">
+        <Upgrade gameversion="0.9.9000.0" lightcolor="0,255,0,0" />
+        <IsActive targetitemcomponent="DockingPort" docked="true" />
+        <Sprite texture="Content/Items/Door/dockingportlights.png" sourcerect="126,2,128,112" depth="0.9" origin="0.5,0.5" alpha="1.0" />
+      </LightComponent>
+      <Upgrade gameversion="1.6.19.0" scale="1.0" />
+    </Item>
+  
+
+## dockingportwrecked
+- 2184257427 New Wrecks For Barotrauma (With sellable wrecks) | wreckeditems.xml | Override/Items/Item | under_override=True explicit_override=False
+<Item name="" identifier="dockingportwrecked" nameidentifier="dockingport" variantof="dockingport" scale="1" tags="dock,light" linkable="true" indestructible="false" requirecursorinsidetrigger="true" requirebodyinsidetrigger="false" category="Wrecked" damagedbyrepairtools="true" damagedbymonsters="true" damagedbyexplosions="true" explosiondamagemultiplier="0.1">
+      <Sprite texture="Content/Items/Shipwrecks/MiscWrecked.png" sourcerect="1745,1025,113,209" depth="0.94" origin="0.5,0.5" scale="2" />
+      <trigger x="0" y="0" width="114" height="31" />
+      <trigger x="0" y="-179" width="114" height="31" />
+      <LightComponent range="10.0" lightcolor="255,0,0,0" scale="1" alphablend="false" powerconsumption="0" IsOn="false" castshadows="false" allowingameediting="false">
+        <Upgrade gameversion="0.9.9000.0" lightcolor="255,0,0,0" />
+        <IsActive targetitemcomponent="DockingPort" docked="false" />
+        <Sprite texture="Content/Items/Door/dockingportlights.png" sourcerect="0,0,113,209" depth="0.9" origin="0.5,0.5" alpha="1.0" />
+      </LightComponent>
+      <LightComponent range="10.0" lightcolor="0,255,0,0" scale="1" alphablend="false" powerconsumption="0" IsOn="false" castshadows="false" allowingameediting="false">
+        <Upgrade gameversion="0.9.9000.0" lightcolor="0,255,0,0" />
+        <IsActive targetitemcomponent="DockingPort" docked="true" />
+        <Sprite texture="Content/Items/Door/dockingportlights.png" sourcerect="0,0,113,209" depth="0.9" origin="0.5,0.5" alpha="1.0" />
+      </LightComponent>
+      <Upgrade gameversion="1.6.19.0" scale="1.0" />
+    </Item>
+    
+
+- 2772926011 Movable and Sellable Wrecks | wreckeditems.xml | Override/Items/Item | under_override=True explicit_override=False
+<Item name="" identifier="dockingportwrecked" nameidentifier="dockingport" variantof="dockingport" scale="1" tags="dock,light" linkable="true" indestructible="false" requirecursorinsidetrigger="true" requirebodyinsidetrigger="false" category="Wrecked" damagedbyrepairtools="true" damagedbymonsters="true" damagedbyexplosions="true" explosiondamagemultiplier="0.1">
+      <Sprite texture="Content/Items/Shipwrecks/MiscWrecked.png" sourcerect="1745,1025,113,209" depth="0.94" origin="0.5,0.5" scale="2" />
+      <trigger x="0" y="0" width="114" height="31" />
+      <trigger x="0" y="-179" width="114" height="31" />
+      <LightComponent range="10.0" lightcolor="255,0,0,0" scale="1" alphablend="false" powerconsumption="0" IsOn="false" castshadows="false" allowingameediting="false">
+        <Upgrade gameversion="0.9.9000.0" lightcolor="255,0,0,0" />
+        <IsActive targetitemcomponent="DockingPort" docked="false" />
+        <Sprite texture="Content/Items/Door/dockingportlights.png" sourcerect="0,0,113,209" depth="0.9" origin="0.5,0.5" alpha="1.0" />
+      </LightComponent>
+      <LightComponent range="10.0" lightcolor="0,255,0,0" scale="1" alphablend="false" powerconsumption="0" IsOn="false" castshadows="false" allowingameediting="false">
+        <Upgrade gameversion="0.9.9000.0" lightcolor="0,255,0,0" />
+        <IsActive targetitemcomponent="DockingPort" docked="true" />
+        <Sprite texture="Content/Items/Door/dockingportlights.png" sourcerect="0,0,113,209" depth="0.9" origin="0.5,0.5" alpha="1.0" />
+      </LightComponent>
+      <Upgrade gameversion="1.6.19.0" scale="1.0" />
+    </Item>
+    
+
+## exosuit_husk
+- 3696204435 More Content for Europa | Items/Exosuit_Husk/MCFE_Exosuit_Husk.xml | Items/Item | under_override=False explicit_override=False
+<Item name="HuskCultists Exosuit" identifier="exosuit_husk" category="Diving,Equipment" tags="diving,deepdiving,deepdivinglarge,human" scale="0.605" fireproof="true" description="" isshootable="true" allowdroppingonswapwith="diving" impactsoundtag="impact_metal_heavy" botpriority="0.5" cargocontaineridentifier="">
+    <Deconstruct time="30">
+      <Item identifier="titaniumaluminiumalloy" />
+      <Item identifier="titaniumaluminiumalloy" />
+      <Item identifier="titaniumaluminiumalloy" />
+      <Item identifier="rubber" />
+      <Item identifier="rubber" />
+    </Deconstruct>
+    <InventoryIcon texture="%ModDir%/Items/Exosuit_Husk/Exosuit_Husk.png" sourcerect="384,384,128,128" origin="0.5,0.5" />
+    <Sprite name="Exosuit Item" texture="%ModDir%/Items/Exosuit_Husk/Exosuit_Husk.png" sourcerect="2,266,203,244" depth="0.55" origin="0.5,0.5" />
+    <Body width="150" height="230" density="30" />
+    <Wearable slots="OuterClothes" msg="ItemMsgEquipSelect" displaycontainedstatus="true" canbeselected="false" canbepicked="true" pickkey="Select" allowusewhenworn="true">
+      <sprite name="Exosuit Helmet Wearable" texture="%ModDir%/Items/Exosuit_Husk/Exosuit_Husk.png" limb="Head" hidelimb="true" inheritlimbdepth="true" inheritscale="true" ignorelimbscale="true" scale="0.65" hideotherwearables="true" hidewearablesoftype="" sourcerect="0,0,1,1" origin="0.5,0.5" />
+      <sprite name="Exosuit Torso" texture="%ModDir%/Items/Exosuit_Husk/Exosuit_Husk.png" limb="Torso" scale="1.2" hidelimb="true" inherittexturescale="true" hideotherwearables="true" inheritorigin="false" origin="0.5,0.8" inheritlimbdepth="true" inheritsourcerect="false" sourcerect="167,1,203,193">
+        <LightComponent range="200.0" lightcolor="250,224,165,255" powerconsumption="10" IsOn="true" allowingameediting="false" offset="-50,-50">
+          <LightTexture texture="Content/Lights/divinghelmetlight.png" origin="0.05, 0.5" size="1.0,1.0" />
+        </LightComponent>
+      </sprite>
+      <sprite name="Exosuit Right Hand" texture="%ModDir%/Items/Exosuit_Husk/Exosuit_Husk.png" limb="RightHand" hidelimb="true" inherittexturescale="true" hideotherwearables="true" inheritorigin="true" inheritsourcerect="false" inheritlimbdepth="true" SourceRect="383,160,64,48" />
+      <sprite name="Exosuit Left Hand" texture="%ModDir%/Items/Exosuit_Husk/Exosuit_Husk.png" limb="LeftHand" hidelimb="true" inherittexturescale="true" hideotherwearables="true" inheritorigin="true" inheritsourcerect="false" SourceRect="447,1
+
+- 2948537269 More Outposts for Europa | Items/Exosuit_Husk/Exosuit_Husk.xml | Items/Item | under_override=False explicit_override=False
+<Item name="HuskCultists Exosuit" identifier="exosuit_husk" category="Diving,Equipment" tags="diving,deepdiving,deepdivinglarge,human" scale="0.605" fireproof="true" description="" isshootable="true" allowdroppingonswapwith="diving" impactsoundtag="impact_metal_heavy" botpriority="0.5" cargocontaineridentifier="">
+    <Price baseprice="1550" sold="false" minleveldifficulty="65" />
+    <Deconstruct time="30">
+      <Item identifier="titaniumaluminiumalloy" />
+      <Item identifier="titaniumaluminiumalloy" />
+      <Item identifier="titaniumaluminiumalloy" />
+      <Item identifier="rubber" />
+      <Item identifier="rubber" />
+    </Deconstruct>
+    <InventoryIcon texture="%ModDir%/Items/Exosuit_Husk/Exosuit_Husk.png" sourcerect="384,384,128,128" origin="0.5,0.5" />
+    <Sprite name="Exosuit Item" texture="%ModDir%/Items/Exosuit_Husk/Exosuit_Husk.png" sourcerect="2,266,203,244" depth="0.55" origin="0.5,0.5" />
+    <Body width="150" height="230" density="30" />
+    <Wearable slots="OuterClothes" msg="ItemMsgEquipSelect" displaycontainedstatus="true" canbeselected="false" canbepicked="true" pickkey="Select" allowusewhenworn="true">
+      <sprite name="Exosuit Helmet Wearable" texture="%ModDir%/Items/Exosuit_Husk/Exosuit_Husk.png" limb="Head" hidelimb="true" inheritlimbdepth="true" inheritscale="true" ignorelimbscale="true" scale="0.65" hideotherwearables="true" hidewearablesoftype="" sourcerect="0,0,1,1" origin="0.5,0.5" />
+      <sprite name="Exosuit Torso" texture="%ModDir%/Items/Exosuit_Husk/Exosuit_Husk.png" limb="Torso" scale="1.2" hidelimb="true" inherittexturescale="true" hideotherwearables="true" inheritorigin="false" origin="0.5,0.8" inheritlimbdepth="true" inheritsourcerect="false" sourcerect="167,1,203,193">
+        <LightComponent range="200.0" lightcolor="250,224,165,255" powerconsumption="10" IsOn="true" allowingameediting="false" offset="-50,-50">
+          <LightTexture texture="Content/Lights/divinghelmetlight.png" origin="0.05, 0.5" size="1.0,1.0" />
+        </LightComponent>
+      </sprite>
+      <sprite name="Exosuit Right Hand" texture="%ModDir%/Items/Exosuit_Husk/Exosuit_Husk.png" limb="RightHand" hidelimb="true" inherittexturescale="true" hideotherwearables="true" inheritorigin="true" inheritsourcerect="false" inheritlimbdepth="true" SourceRect="383,160,64,48" />
+      <sprite name="Exosuit Left Hand" texture="%ModDir%/Items/Exosuit_Husk/Exosuit_Husk.png" limb="LeftHand" hidelimb="true" inherittexturescale="true" hideotherwearables="tr
+
+## invisibleholder
+- 2184257427 New Wrecks For Barotrauma (With sellable wrecks) | specialitems.xml | Items/Item | under_override=False explicit_override=False
+<Item name="Take Item" identifier="invisibleholder" description="An invisible item holder that deletes itself when interacted with. Good for making items hold in place without using platforms" SpriteColor="195,136,60,100" IntentoryIconColor="255,255,255,255" category="misc" tags="holder" canflipx="true" canflipy="true" scale="0.5" noninteractable="False">
+    <Sprite texture="Content/UI/Focusindicator.png" sourcerect="228,124,105,89" depth="0.85" origin="0.5,0.5" />
+    <Controller direction="None" canbepicked="true" msg="">
+      
+      <Statuseffect type="OnPicked" target="This" targetitemcomponent="ItemContainer" delay="0.1" duration="1">
+        <Use />
+      </Statuseffect>
+    </Controller>
+    <ItemContainer hideitems="false" drawinventory="true" capacity="1" maxstacksize="1" slotsperrow="1" itempos="40,-40" containedspritedepth="0.831" canbeselected="True" autointeractwithcontained="true" msg="">
+      <Containable items="smallitem,mediumitem,bigitem,crate" />
+      
+      <Statuseffect type="Always" target="This" oneshot="true" spritecolor="0,0,0,0" drawinventory="false" setvalue="True" />
+      
+      <Statuseffect type="OnUse" target="This">
+        <RequiredItem items="emptyitem" type="Contained" matchonempty="true" />
+        <Remove />
+      </Statuseffect>
+    </ItemContainer>
+  </Item>
+  
+
+- 2532991202 DynamicEuropa | Items/Misc/misc.xml | Items/Override/Item | under_override=True explicit_override=False
+<Item name="Take Item" identifier="invisibleholder" description="An invisible item holder that deletes itself when interacted with. Good for making items hold in place without using platforms" SpriteColor="195,136,60,100" IntentoryIconColor="255,255,255,255" category="misc" tags="holder" canflipx="true" canflipy="true" scale="0.5" noninteractable="False">
+      <InventoryIcon texture="%ModDir:2532991202%/Items/DE-ItemsAtlas.png" sourcerect="716,951,70,70" />
+      <Sprite texture="Content/UI/Focusindicator.png" sourcerect="228,124,105,89" depth="0.85" origin="0.5,0.5" />
+      <ItemContainer hideitems="false" drawinventory="true" capacity="1" maxstacksize="1" slotsperrow="1" itempos="40,-40" containedspritedepth="0.831" canbeselected="True" autointeractwithcontained="true" allowdraganddrop="false" QuickUseMovesItemsInside="false" msg="">
+        <Containable items="smallitem,mediumitem,bigitem,crate">
+          <Statuseffect type="OnRemoved" target="This">
+            <Remove />
+          </Statuseffect>
+        </Containable>
+        
+        <Statuseffect type="Always" target="This" oneshot="true" spritecolor="0,0,0,0" drawinventory="false" setvalue="True" />
+      </ItemContainer>
+    </Item>
+    
+
+## op_Templars
+- 3696204435 More Content for Europa | Items/Decorations/MCFE_Decorations.xml | Items/Item | under_override=False explicit_override=False
+<Item name="TemplarsLogo" identifier="op_Templars" nameidentifier="TemplarsLogo" width="118" height="113" scale="0.5" noninteractable="true" category="Decorative" subcategory="Templars">
+    <sprite texture="%ModDir%/Map/Factions/TemplarsLogo.png" sourcerect="0,0,118,114" depth="0.97" premultiplyalpha="false" origin="0.5,0.5" />
+  </Item>
+  
+
+- 2948537269 More Outposts for Europa | Items/Decorations/MoreDecorations.xml | Items/Item | under_override=False explicit_override=False
+<Item name="TemplarsLogo" identifier="op_Templars" nameidentifier="TemplarsLogo" width="118" height="113" scale="0.5" noninteractable="true" category="Decorative">
+    <sprite texture="%ModDir%/Map/Factions/TemplarsLogo.png" sourcerect="0,0,118,114" depth="0.97" premultiplyalpha="false" origin="0.5,0.5" />
+  </Item>
+
+
+## piezocrystal
+- 2532991202 DynamicEuropa | Items/Materials/minerals.xml | Items/Override/Item | under_override=True explicit_override=False
+<Item name="" identifier="piezocrystal" category="Material" Tags="piezocrystal" canbepicked="false" description="" scale="0.5" sonarsize="30" health="60" damagedbyexplosions="true" damagedbymonsters="true" damagedbyprojectiles="true" damagedbymeleeweapons="true" damagedbyrepairtools="true">
+      <Sprite texture="Content/Items/Materials/Crystal.png" depth="1.0" sourcerect="0,4,1024,1020" origin="0.5,0.6" />
+      <Body width="500" height="500" density="25" bodytype="Static" />
+      <TriggerComponent triggeredby="Submarine" radius="6000">
+        <StatusEffect type="OnActive" target="This" Voltage="1.0" setvalue="true">
+          <ParticleEmitter particle="ElectricShock" distancemin="100" distancemax="120" particlespersecond="1" anglemin="0" anglemax="360" scalemin="1.0" scalemax="1.2" />
+        </StatusEffect>
+        <StatusEffect type="OnActive" target="NearbyItems" targettags="junctionbox" range="3000.0" setvalue="true" stackable="false" duration="1" interval="1" extraload="500" />
+      </TriggerComponent>
+      <LightComponent lightcolor="148,166,207,255" range="2000.0" powerconsumption="0" flicker="0.2" flickerspeed="0.5" pulsefrequency="0.2" pulseamount="0.8" ison="true" drawbehindsubs="true">
+        <IsActive targetitemcomponent="TriggerComponent" triggeractive="true" />
+      </LightComponent>
+      <LightComponent lightcolor="178,196,207,255" range="800.0" powerconsumption="0" flicker="0.0" flickerspeed="0.0" pulsefrequency="0.4" pulseamount="0.2" ison="true" drawbehindsubs="true">
+        
+        <LightTexture texture="Content/Lights/pointlight_rays.png" origin="0.5,0.5" />
+      </LightComponent>
+      <ElectricalDischarger duration="0.2" outdoorsonly="true" powerconsumption="0" range="6000" rangemultiplierinwalls="1">
+        <Attack targetimpulse="50">
+          <Affliction identifier="stun" strength="2" />
+          <Affliction identifier="burn" strength="4" />
+          <Affliction identifier="electricshock" strength="40" />
+        </Attack>
+        
+        <StatusEffect type="OnBroken" target="This" disabledeltatime="true">
+          <particleemitter particle="iceshards" particleamount="30" velocitymin="100" velocitymax="3000" anglemin="0" anglemax="360" scalemin="8" scalemax="10.0" lifetimemultiplier="3" colormultiplier="220,220,255,200" />
+          <Explosion range="2000.0" ballastfloradamage="1000" structuredamage="600" itemdamage="1000" force="50.0" severlimbsprobability="1.5" decal="explosion" decalsize="1.0" camerashake="500" 
+
+- 2020332046 Frith's Biomes | Biomes/The Great Sea/Objects/PiezoCrystal.xml | Override/Items/Item | under_override=True explicit_override=False
+<Item name="" identifier="piezocrystal" category="Material" Tags="" canbepicked="false" description="" scale="0.5" sonarsize="30" health="50" damagedbyexplosions="true" damagedbyprojectiles="true" damagedbymeleeweapons="true" damagedbyrepairtools="true">
+      <Sprite texture="%ModDir%/Biomes/The Great Sea/Objects/PiezoCrystal.png" depth="1.0" sourcerect="0,4,1024,1020" origin="0.5,0.6" />
+      <Body width="500" height="500" density="25" bodytype="Static" />
+      <LightComponent lightcolor="178,196,207,255" range="4000.0" powerconsumption="0" flicker="1" flickerspeed="0.2" ison="true" drawbehindsubs="true">
+        <LightTexture texture="Content/Lights/pointlight_rays.png" origin="0.5,0.5" />
+      </LightComponent>
+      <LightComponent lightcolor="178,196,207,255" range="4000.0" powerconsumption="0" flicker="0.2" flickerspeed="1" ison="true" drawbehindsubs="true">
+        <LightTexture texture="Content/Lights/pointlight_rays.png" origin="0.5,0.5" />
+      </LightComponent>
+      <ElectricalDischarger duration="0.25" range="1250" rangemultiplierinwalls="1.5">
+        <Attack targetimpulse="50">
+          <Affliction identifier="stun" strength="5" />
+          <Affliction identifier="burn" strength="15" />
+        </Attack>
+        <StatusEffect type="OnUse">
+          <sound file="Content/Items/Weapons/WEAPONS_electricalDischarge1.ogg" range="6000" selectionmode="random" />
+          <sound file="Content/Items/Weapons/WEAPONS_electricalDischarge2.ogg" range="6000" />
+          <Explosion range="7000.0" camerashake="3" stun="0" force="0.0" flames="false" shockwave="false" sparks="false" underwaterbubble="false" />
+        </StatusEffect>
+        <StatusEffect type="OnUse">
+          <sound file="Content/Items/Weapons/ExplosionMedium1.ogg" range="10000" selectionmode="Random" />
+          <sound file="Content/Items/Weapons/ExplosionMedium2.ogg" range="10000" />
+          <sound file="Content/Items/Weapons/ExplosionMedium3.ogg" range="10000" />
+        </StatusEffect>
+      </ElectricalDischarger>
+      <ItemComponent>
+        <StatusEffect type="Always" target="NearbyItems" targettags="junctionbox" range="3000.0" setvalue="true" stackable="false" extraload="500" />
+        <StatusEffect type="Always" target="This" stackable="false" delay="20.0">
+          <Use />
+        </StatusEffect>
+        <StatusEffect type="Always" target="This">
+          <ParticleEmitter particle="ElectricShock" distancemin="100" distancemax="120" particlespersecond="5.0" particl
+
+## proteinbar
+- 2532991202 DynamicEuropa | NPCPrefabs/SpecialNpcs.xml | Override/npcsets/npcset/npc/ItemSet/Item | under_override=True explicit_override=False
+<Item identifier="proteinbar" />
+          
+
+- 2532991202 DynamicEuropa | Integrations/Hungry Europans/Content/Items/Food/Food.xml | Override/Items/Item | under_override=True explicit_override=False
+<Item name="Protein Bar" identifier="proteinbar" category="Misc" maxstacksize="8" cargocontaineridentifier="metalcrate" description="" Tags="smallitem,fooditem" useinhealthinterface="false" scale="0.5" impactsoundtag="impact_soft" isshootable="True" requireaimtouse="True">
+      <PreferredContainer secondary="wreckmedcab,abandonedmedcab" spawnprobability="0.04" />
+      <PreferredContainer secondary="abandonedcrewcab" minamount="0" maxamount="1" spawnprobability="0.04" />
+      <PreferredContainer secondary="crewcab" amount="1" spawnprobability="0.08" />
+      <PreferredContainer primary="kitchen" secondary="crewcab" />
+      <Sprite texture="%ModDir:2532991202%/Integrations/Hungry Europans/Content/Items/Food/FoodAndMeat.png" sourcerect="202,469,54,18" depth="0.6" origin="0.5,0.5" />
+      <BrokenSprite texture="%ModDir:2532991202%/Integrations/Hungry Europans/Content/Items/Food/FoodAndMeat.png" sourcerect="207,490,49,23" depth="0.6" maxcondition="99" />
+      <InventoryIcon texture="Content/Items/InventoryIconAtlas2.png" sourcerect="0,768,64,64" origin="0.5,0.5" />
+      <Fabricate suitablefabricators="vendingmachinefood,cafeteria" requiredtime="3" requiredmoney="29" fabricationlimitmin="0" fabricationlimitmax="10" />
+      <Body width="47" radius="13" density="9" />
+      <Holdable canBeCombined="false" removeOnCombined="false" slots="Any,RightHand,LeftHand" aimpos="32,15" holdangle="270" holdpos="0,0" aimangle="0" aimable="false" swingwhenusing="True" msg="ItemMsgPickUpSelect">
+        <StatusEffect type="OnSecondaryUse" target="This" Condition="99" setvalue="True">
+          <Conditional Condition="equals 100" />
+          <Sound file="%ModDir:2532991202%/Integrations/Hungry Europans/Content/Sounds/Items/Food/Unwrap.ogg" loop="false" range="200" volume="5.0" />
+        </StatusEffect>
+        <StatusEffect type="OnUse" target="This" Condition="-12.0" />
+        <StatusEffect type="OnUse" target="Character">
+          <Affliction identifier="he-stuffed" amount="0.25" />
+          <ReduceAffliction type="damage" amount="0.5" />
+          <ReduceAffliction type="burn" amount="0.5" />
+          <Sound file="%ModDir:2532991202%/Integrations/Hungry Europans/Content/Sounds/Items/Food/EatingSoft.ogg" loop="True" range="200" volume="5.0" />
+        </StatusEffect>
+        <StatusEffect type="OnBroken" target="This">
+          <Remove />
+        </StatusEffect>
+      </Holdable>
+      <AiTarget sightrange="1000" static="true" />
+    </Item>
+    
+    
+
+- 3449453992 Baroverhaul - Dynamic Europa SFB Patch | Items.xml | Items/Override/Item | under_override=True explicit_override=False
+<Item name="Protein Bar" identifier="proteinbar" category="Misc" maxstacksize="8" cargocontaineridentifier="metalcrate" description="" Tags="smallitem,fooditem" useinhealthinterface="false" scale="0.5" impactsoundtag="impact_soft" isshootable="True" requireaimtouse="True">
+      <PreferredContainer secondary="wreckmedcab,abandonedmedcab" spawnprobability="0.04" />
+      <PreferredContainer secondary="abandonedcrewcab" minamount="0" maxamount="1" spawnprobability="0.04" />
+      <PreferredContainer secondary="crewcab" amount="1" spawnprobability="0.08" />
+      <PreferredContainer primary="kitchen" secondary="crewcab" />
+      <Price baseprice="20" sold="false">
+        <Price storeidentifier="merchantoutpost" />
+        <Price storeidentifier="merchantcity" multiplier="0.9" />
+        <Price storeidentifier="merchantresearch" multiplier="0.9" />
+        <Price storeidentifier="merchantmilitary" multiplier="1.1" />
+        <Price storeidentifier="merchantmine" multiplier="1.1" />
+      </Price>
+      <Sprite texture="%ModDir:2532991202%/Integrations/Hungry Europans/Content/Items/Food/FoodAndMeat.png" sourcerect="202,469,54,18" depth="0.6" origin="0.5,0.5" />
+      <BrokenSprite texture="%ModDir:2532991202%/Integrations/Hungry Europans/Content/Items/Food/FoodAndMeat.png" sourcerect="207,490,49,23" depth="0.6" maxcondition="99" />
+      <InventoryIcon texture="Content/Items/InventoryIconAtlas2.png" sourcerect="0,768,64,64" origin="0.5,0.5" />
+      <Fabricate suitablefabricators="vendingmachinefood,cafeteria" requiredtime="3" requiredmoney="29" fabricationlimitmin="0" fabricationlimitmax="10" />
+      <Fabricate suitablefabricators="fabricator" requiredtime="10" requiresrecipe="true" amount="2">
+        <RequiredItem tag="seed" amount="3" />
+      </Fabricate>
+      <Body width="47" radius="13" density="9" />
+      <Holdable canBeCombined="false" removeOnCombined="false" slots="Any,RightHand,LeftHand" aimpos="32,15" holdangle="270" holdpos="0,0" aimangle="0" aimable="false" swingwhenusing="True" msg="ItemMsgPickUpSelect">
+        <StatusEffect type="OnSecondaryUse" target="This" Condition="99" setvalue="True">
+          <Conditional Condition="equals 100" />
+          <Sound file="%ModDir:2532991202%/Integrations/Hungry Europans/Content/Sounds/Items/Food/Unwrap.ogg" loop="false" range="200" volume="5.0" />
+        </StatusEffect>
+        <StatusEffect type="OnUse" target="This" Condition="-12.0" />
+        <StatusEffect type="OnUse" target="Character">
+      
+
+## thalamusbrain1
+- 2184257427 New Wrecks For Barotrauma (With sellable wrecks) | thalamusitems.xml | Override/Items/Item | under_override=True explicit_override=False
+<Item name="" identifier="thalamusbrain1" tags="thalamus,thalamusbrain" category="Thalamus" noninteractable="False" scale="0.8" health="450" DamagedByContainedItemExplosions="true" damagedbyexplosions="true" damagedbyprojectiles="true" damagedbyrepairtools="true" damagedbymeleeweapons="true" itemdamagemultiplier="3">
+      <Sprite texture="Content/Map/Thalamus/thalamus.png" sourcerect="96,577,320,319" depth="0.59" />
+      <BrokenSprite texture="Content/Map/Thalamus/thalamus.png" sourcerect="416,577,320,319" depth="0.59" maxcondition="0" />
+      <Body radius="120" bodytype="Static" />
+      <ItemComponent>
+        <StatusEffect type="OnDeath" target="This">
+          <Sound file="Content/Map/Thalamus/Sounds/CARRIER_brainDeath1.ogg" range="10000" selectionmode="Random" />
+          <Sound file="Content/Map/Thalamus/Sounds/CARRIER_brainDeath2.ogg" range="10000" selectionmode="Random" />
+          <ParticleEmitter particle="organeruption" particleamount="50" scalemin="0.5" scalemax="1" velocitymin="100" velocitymax="500" anglemin="0" anglemax="360" />
+          <ParticleEmitter particle="heavygib" drawontop="true" particleamount="1" scalemin="1" scalemax="1" velocitymin="0" velocitymax="0" anglemin="0" anglemax="360" />
+          <ParticleEmitter particle="gib" particleamount="100" scalemin="0.25" scalemax="1" velocitymin="100" velocitymax="300" anglemin="0" anglemax="360" />
+          <ParticleEmitter particle="bloodsplash" particleamount="30" velocitymin="0" velocitymax="300" anglemin="0" anglemax="360" scalemin="1" scalemax="1.5" />
+          <ParticleEmitter particle="whitegoosplash" particleamount="20" velocitymin="0" velocitymax="300" anglemin="0" anglemax="360" scalemin="1" scalemax="1.5" />
+        </StatusEffect>
+        <StatusEffect type="OnFire" target="This" Condition="-5.0" />
+        <StatusEffect type="OnDamaged" target="This">
+          <Sound file="Content/Map/Thalamus/Sounds/CARRIER_brainHit1.ogg" range="5000" selectionmode="Random" />
+          <Sound file="Content/Map/Thalamus/Sounds/CARRIER_brainHit2.ogg" range="5000" selectionmode="Random" />
+          <Sound file="Content/Map/Thalamus/Sounds/CARRIER_brainHit3.ogg" range="5000" selectionmode="Random" />
+          <Sound file="Content/Map/Thalamus/Sounds/CARRIER_brainHit5.ogg" range="5000" selectionmode="Random" />
+          <Sound file="Content/Map/Thalamus/Sounds/CARRIER_brainHit6.ogg" range="5000" selectionmode="Random" />
+          <Sound file="Content/Map/Thalamus/Sounds/CARRIER_br
+
+- 3022590499 Derelicts | Derelicts/thalamusbrain.xml | Items/Override/Item | under_override=True explicit_override=False
+<Item name="" identifier="thalamusbrain1" tags="thalamus,thalamusbrain" category="Thalamus" scale="0.8" health="240" damagedbyexplosions="true" damagedbyprojectiles="true" damagedbymeleeweapons="true" itemdamagemultiplier="3">
+      <Sprite texture="Content/Map/Thalamus/thalamus.png" sourcerect="96,577,320,319" depth="0.59" />
+      <BrokenSprite texture="Content/Map/Thalamus/thalamus.png" sourcerect="416,577,320,319" depth="0.59" maxcondition="0" />
+      
+      <Body radius="120" bodytype="Static" />
+      <ItemComponent>
+        <StatusEffect type="NotInWater" target="This" condition="-8" />
+        <StatusEffect type="OnFire" target="This" Condition="-4" />
+        <StatusEffect type="OnDamaged" target="This">
+          <Sound file="Content/Map/Thalamus/Sounds/CARRIER_brainHit1.ogg" range="5000" selectionmode="Random" />
+          <Sound file="Content/Map/Thalamus/Sounds/CARRIER_brainHit2.ogg" range="5000" selectionmode="Random" />
+          <Sound file="Content/Map/Thalamus/Sounds/CARRIER_brainHit3.ogg" range="5000" selectionmode="Random" />
+          <Sound file="Content/Map/Thalamus/Sounds/CARRIER_brainHit5.ogg" range="5000" selectionmode="Random" />
+          <Sound file="Content/Map/Thalamus/Sounds/CARRIER_brainHit6.ogg" range="5000" selectionmode="Random" />
+          <Sound file="Content/Map/Thalamus/Sounds/CARRIER_brainHit7.ogg" range="5000" selectionmode="Random" />
+          <ParticleEmitter particle="bloodsplash" particleamount="1" scalemin="1" scalemax="1.5" velocitymin="0" velocitymax="100" anglemin="0" anglemax="360" />
+          <ParticleEmitter particle="waterblood" particleamount="1" anglemin="0" anglemax="360" scalemin="2" scalemax="4" />
+          <ParticleEmitter particle="gib" particleamount="4" scalemin="0.25" scalemax="1" velocitymin="100" velocitymax="300" anglemin="0" anglemax="360" />
+        </StatusEffect>
+        <StatusEffect type="OnDeath" target="This">
+          <Sound file="Content/Map/Thalamus/Sounds/CARRIER_brainDeath1.ogg" range="10000" selectionmode="Random" />
+          <Sound file="Content/Map/Thalamus/Sounds/CARRIER_brainDeath2.ogg" range="10000" selectionmode="Random" />
+          <ParticleEmitter particle="organeruption" particleamount="50" scalemin="0.5" scalemax="1" velocitymin="100" velocitymax="500" anglemin="0" anglemax="360" />
+          <ParticleEmitter particle="heavygib" drawontop="true" particleamount="1" scalemin="1" scalemax="1" velocitymin="0" velocitymax="0" anglemin="0" anglemax="360" />
+       
+
