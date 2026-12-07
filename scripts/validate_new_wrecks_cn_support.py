@@ -58,6 +58,8 @@ if 'item.Submarine' not in lua or 'sub.Info.Name' not in lua:
     errors.append("runtime mapping is not scoped by submarine internal name")
 if 'Hook.Add("roundStart"' not in lua:
     errors.append("roundStart hook missing")
+if 'Hook.Add("item.created"' not in lua:
+    errors.append("item.created hook missing")
 if 'Item.ItemList' not in lua:
     errors.append("Item.ItemList scan missing")
 if missing_desc: errors.append("missing description keys: "+", ".join(missing_desc))
@@ -71,6 +73,7 @@ report={
 "missing_labels":missing_labels,
 "scope_guard":'item.Submarine' in lua and 'sub.Info.Name' in lua,
 "round_start_hook":'Hook.Add("roundStart"' in lua,
+"item_created_hook":'Hook.Add("item.created"' in lua,
 "errors":errors,
 "pass":not errors
 }
