@@ -72,8 +72,84 @@ jobs:
           path: /tmp/fleet/global-${{ matrix.global_shard }}
           if-no-files-found: error
 
+  retry:
+    name: retry-cumulative-download-failures
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build retry target list
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/fleet
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+          root=Path("projects/latest_unrestricted_cn_2026-12-07/fleet")
+          paths=[
+              root/"broad_cumulative/FLEET_SCAN_FAILURES_BROAD_V4.csv",
+              root/"broad_v4/FLEET_SCAN_FAILURES_BROAD_V4.csv",
+          ]
+          ids=[]
+          for p in paths:
+              if not p.exists(): continue
+              with p.open(encoding="utf-8-sig",newline="") as f:
+                  for r in csv.DictReader(f):
+                      if r.get("Stage")=="download":
+                          wid=(r.get("WorkshopId") or "").strip()
+                          if wid and wid not in ids: ids.append(wid)
+          Path("/tmp/fleet/targets.txt").write_text("\n".join(ids)+("\n" if ids else ""),encoding="utf-8")
+          print("retry roots",len(ids),ids)
+          PY
+      - name: Install SteamCMD
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/steamlib
+          curl -L --retry 3 --retry-delay 2 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+      - name: Retry downloads independently
+        run: |
+          set -uo pipefail
+          : > /tmp/fleet/success.txt
+          : > /tmp/fleet/failed.txt
+          while IFS= read -r wid; do
+            [ -n "$wid" ] || continue
+            ok=0
+            for attempt in 1 2 3; do
+              timeout 180 /tmp/steamcmd/steamcmd.sh \
+                +force_install_dir /tmp/steamlib \
+                +login anonymous \
+                +workshop_download_item 602960 "$wid" validate \
+                +quit > "/tmp/fleet/$wid.$attempt.log" 2>&1
+              if [ -f "/tmp/steamlib/steamapps/workshop/content/602960/$wid/filelist.xml" ]; then
+                echo "$wid" >> /tmp/fleet/success.txt; ok=1; break
+              fi
+              sleep $((attempt*3))
+            done
+            if [ "$ok" -eq 0 ]; then echo "$wid" >> /tmp/fleet/failed.txt; fi
+          done < /tmp/fleet/targets.txt
+          echo "retry success=$(wc -l < /tmp/fleet/success.txt) failed=$(wc -l < /tmp/fleet/failed.txt)"
+      - name: Scan retry entities
+        run: |
+          set -euxo pipefail
+          out=/tmp/fleet/retry
+          python scripts/fleet_scan_subs.py --steamlib /tmp/steamlib --targets /tmp/fleet/targets.txt --output-dir "$out"
+          cp /tmp/fleet/targets.txt "$out/TARGETS.txt"
+          cp /tmp/fleet/success.txt "$out/DOWNLOADED.txt"
+          cp /tmp/fleet/failed.txt "$out/FAILED.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fleet-remaining-retry
+          path: /tmp/fleet/retry
+          if-no-files-found: error
+
   merge:
-    needs: audit
+    needs: [audit, retry]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -86,7 +162,7 @@ jobs:
           python-version: '3.11'
       - uses: actions/download-artifact@v4
         with:
-          pattern: fleet-remaining-global-*
+          pattern: fleet-remaining-*
           path: /tmp/remaining
       - name: Merge all remaining entity evidence
         run: |
@@ -121,11 +197,13 @@ jobs:
           root=Path("projects/latest_unrestricted_cn_2026-12-07/fleet")
           b=json.loads((root/"broad_complete/BROAD_MERGE_STATUS_V4.json").read_text())
           m=json.loads((root/"final_complete/FLEET_MANIFEST_STATUS_V3.json").read_text())
-          assert b["shard_files"] == 42,b
+          assert b["shard_files"] == 43,b
           assert b["dedup_player_rows"] > b["base_player_rows"],b
           assert b["shard_player_rows"] > 100,b
           targets=[]
           for fp in Path("/tmp/remaining").rglob("TARGETS.txt"):
+              if "fleet-remaining-global-" not in str(fp):
+                  continue
               targets += [x.strip() for x in fp.read_text().splitlines() if x.strip()]
           assert len(targets) == 1647, (len(targets), "expected remaining roots 1647")
           assert len(set(targets)) == 1647, (len(set(targets)), "remaining target roots must be unique")
