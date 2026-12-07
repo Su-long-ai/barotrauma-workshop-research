@@ -1,0 +1,70 @@
+name: Modern anomaly exploration audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_anomalous_artefacts_audit.yml'
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - name: Install SteamCMD
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/steamlib /tmp/worldlogs
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+      - name: Download anomaly exploration set
+        shell: bash
+        run: |
+          ids=(
+            3169653196
+            2764968387
+            2852411866
+            3745737955
+            2518816103
+            2184257427
+            2790632640
+          )
+          for id in "${ids[@]}"; do
+            set +e
+            timeout 150s /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous +workshop_download_item 602960 "$id" validate +quit >> /tmp/worldlogs/downloads.txt 2>&1
+            echo "EXIT $id $?" >> /tmp/worldlogs/downloads.txt
+            set -e
+          done
+      - name: Analyze package definitions
+        env:
+          WORLD_IDS: "3169653196,2764968387,2852411866,3745737955,2518816103,2184257427,2790632640"
+          WORLD_OUT: "projects/world_exploration_2026-12-08/cloud_anomalous_artefacts"
+        run: python scripts/analyze_world_ecology_batch.py /tmp/steamlib | tee /tmp/worldlogs/audit_console.txt
+      - name: Preserve anomaly manifest
+        run: |
+          mkdir -p projects/world_exploration_2026-12-08/cloud_anomalous_artefacts
+          cp /tmp/steamlib/steamapps/workshop/content/602960/3169653196/filelist.xml projects/world_exploration_2026-12-08/cloud_anomalous_artefacts/ANOMALOUS_FILELIST.xml || true
+          find /tmp/steamlib/steamapps/workshop/content/602960/3169653196 -type f -printf '%P\n' | sort > projects/world_exploration_2026-12-08/cloud_anomalous_artefacts/ANOMALOUS_FILE_INDEX.txt || true
+          cp /tmp/worldlogs/audit_console.txt projects/world_exploration_2026-12-08/cloud_anomalous_artefacts/AUDIT_CONSOLE.txt || true
+          tail -1000 /tmp/worldlogs/downloads.txt > projects/world_exploration_2026-12-08/cloud_anomalous_artefacts/STEAMCMD_TAIL.txt || true
+      - name: Commit anomaly evidence
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_anomalous_artefacts
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit modern anomalous artefact exploration candidate"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208 || exit 1
+              if git push origin HEAD:agent/world-exploration-ecosystem-20261208; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
