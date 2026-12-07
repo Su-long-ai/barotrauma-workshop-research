@@ -1,0 +1,93 @@
+name: Integration military visible-text drift audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/cloud-continuation-2026-12-08
+    paths:
+      - '.github/workflows/integration_military_visible_text.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/cloud-continuation-2026-12-08
+      - name: Install SteamCMD and download targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+          for id in 3516482057 3676125725 3147664299 2976013863; do
+            root="/tmp/lib/steamapps/workshop/content/602960/$id"
+            for n in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit >/tmp/"$id".log 2>&1 || true
+              test -f "$root/filelist.xml" && break
+              sleep $((n*2))
+            done
+            test -f "$root/filelist.xml"
+          done
+      - name: Audit definition and visible-literal drift
+        shell: bash
+        run: |
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET,re,json,collections
+          ROOT=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          IDS={"3516482057":"Tidebreaker current","3676125725":"Tidebreaker CN replacement","3147664299":"Deep sea Warfare","2976013863":"FFE"}
+          visible_attrs={"name","description","displayname","text","message","header","label","tooltip","title"}
+          def cjk(s): return bool(re.search(r"[\u3400-\u9fff]",s or ""))
+          def englishish(s): return bool(re.search(r"[A-Za-z]{3,}",s or ""))
+          def scan(wid):
+              defs={}; literals=[]; manifests=[]
+              base=ROOT/wid
+              for p in base.rglob("*.xml"):
+                  try:r=ET.parse(p).getroot()
+                  except Exception: continue
+                  if p.name.lower()=="filelist.xml": manifests.append(dict(r.attrib))
+                  for e in r.iter():
+                      ident=e.attrib.get("identifier") or e.attrib.get("Identifier")
+                      if ident:
+                          rec=defs.setdefault(ident,{"paths":[],"visible":{}})
+                          rec["paths"].append(str(p.relative_to(base)))
+                          for k,v in e.attrib.items():
+                              if k.lower() in visible_attrs and v and not v.startswith("entityname."):
+                                  rec["visible"][k]=v
+                      for k,v in e.attrib.items():
+                          if k.lower() in visible_attrs and v and len(v)<=500:
+                              literals.append({"path":str(p.relative_to(base)),"attr":k,"value":v,"cjk":cjk(v),"english":englishish(v)})
+              return {"manifest":manifests[:1],"definitions":defs,"literals":literals}
+          rec={wid:scan(wid) for wid in IDS}
+          cur=set(rec["3516482057"]["definitions"]);cn=set(rec["3676125725"]["definitions"])
+          common=cur&cn
+          changed=[]
+          for ident in sorted(common):
+              a=rec["3516482057"]["definitions"][ident]["visible"]
+              b=rec["3676125725"]["definitions"][ident]["visible"]
+              if a!=b: changed.append({"identifier":ident,"current":a,"cn":b})
+          summary={}
+          for wid,name in IDS.items():
+              ls=rec[wid]["literals"]
+              summary[wid]={"name":name,"definitions":len(rec[wid]["definitions"]),"visible_literals":len(ls),
+                            "cjk_literals":sum(x["cjk"] for x in ls),"englishish_literals":sum(x["english"] for x in ls),
+                            "manifest":rec[wid]["manifest"]}
+          out={"summary":summary,
+               "tidebreaker_definition_drift":{"current_ids":len(cur),"cn_ids":len(cn),"intersection":len(common),
+                 "missing_in_cn":sorted(cur-cn),"extra_in_cn":sorted(cn-cur),"visible_changed_common":changed},
+               "examples":{wid:[x for x in rec[wid]["literals"] if x["english"] or x["cjk"]][:80] for wid in IDS}}
+          pathlib.Path("/tmp/MILITARY_VISIBLE_TEXT_DRIFT_V1.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"summary":summary,"tidebreaker_definition_drift":{
+            "current_ids":len(cur),"cn_ids":len(cn),"intersection":len(common),
+            "missing_in_cn":len(cur-cn),"extra_in_cn":len(cn-cur),"visible_changed_common":len(changed)}},ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-military-visible-text
+          path: /tmp/MILITARY_VISIBLE_TEXT_DRIFT_V1.json
+          if-no-files-found: error
