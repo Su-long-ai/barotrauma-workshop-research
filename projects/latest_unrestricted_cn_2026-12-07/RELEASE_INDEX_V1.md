@@ -114,3 +114,5 @@ The private first-release collection is now created and verified: [QYZ Barotraum
 ## Canonical Steam Workshop collection V1.1
 
 Use user-created QYZ Barotrauma ?????? V1.1, Workshop ID 3852311895, Private, 17/17 child items verified. Old API-created collection 3852298337 is superseded but retained. The collection was created through Steam web with Items that work together selected; user should refresh the page to visually confirm the Subscribe All button. Details: WORKSHOP_PUBLISH_STATUS_V1.md.
+
+- Subscribe All button: **visually confirmed by user**; collection type acceptance complete.

@@ -274,3 +274,10 @@ See `WORKSHOP_PUBLISH_STATUS_V1.md` and `workshop_publish_staging/PUBLISH_RESULT
 - Owner selected the Items that work together type during web creation; final visual confirmation of the Subscribe All button remains pending.
 - Old API-created collection 3852298337 remains Private and untouched as superseded.
 - Evidence: workshop_publish_staging/PUBLISH_RESULTS_PRIVATE_V11.json; status: WORKSHOP_PUBLISH_STATUS_V1.md.
+
+## Steam Workshop V1.1 Subscribe All visual acceptance ? user confirmed
+
+- User refreshed V1.1 collection and confirmed the Subscribe All button is now visible and correct.
+- Collection type acceptance is complete: Items that work together.
+- V1.1 remains Private; user can subscribe from the owner account. Public visibility is still a separate future decision.
+- Machine-readable evidence: workshop_publish_staging/PUBLISH_RESULTS_PRIVATE_V11.json.
