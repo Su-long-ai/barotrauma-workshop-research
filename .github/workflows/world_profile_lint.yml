@@ -1,0 +1,37 @@
+name: World profile lint
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - 'projects/world_exploration_2026-12-08/profiles/**'
+      - 'scripts/lint_world_profiles.py'
+      - '.github/workflows/world_profile_lint.yml'
+permissions:
+  contents: write
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Lint world profile dependency closure and exclusions
+        run: python scripts/lint_world_profiles.py
+      - name: Commit lint evidence
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/profile_lint
+          if ! git diff --cached --quiet; then
+            git commit -m "Record world profile dependency lint"
+            git pull --rebase origin agent/world-exploration-ecosystem-20261208
+            git push origin HEAD:agent/world-exploration-ecosystem-20261208
+          fi
