@@ -3,6 +3,10 @@ name: Performance round transition probe V1
 on:
   workflow_dispatch:
   workflow_call:
+  pull_request:
+    paths:
+      - ".github/workflows/performance_round_transition_probe_v1.yml"
+      - "tools/round_transition_probe/**"
 
 permissions:
   contents: read
