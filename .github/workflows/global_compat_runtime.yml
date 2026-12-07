@@ -105,7 +105,7 @@ jobs:
           Start-Sleep -Seconds 85
           if(-not $p.HasExited){Stop-Process -Id $p.Id -Force};Start-Sleep -Seconds 2
           @'
-          import pathlib,re,json,datetime,os
+          import pathlib,re,json,datetime,os,hashlib
           tmp=pathlib.Path(os.environ["RUNNER_TEMP"]);txt=""
           for n in ("out.txt","err.txt"):
               p=tmp/n
@@ -115,7 +115,9 @@ jobs:
                 r"Unhandled Exception",r"Fatal Error",r"MoonSharp\.Interpreter\.NetRuntimeException",r"ScriptStackOverflowException",
                 r"plugin failed",r"failed to load content",r"could not load content",r"duplicate identifier"]
           errors=[x for x in lines if any(re.search(p,x,re.I) for p in pats)]
+          profile_path=pathlib.Path("global_compat/generated")/(os.environ["PROFILE"]+".xml")
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profile":os.environ["PROFILE"],
+               "tested_commit":os.environ.get("GITHUB_SHA",""),"profile_sha256":hashlib.sha256(profile_path.read_bytes()).hexdigest(),
                "server_started":any("Server started" in x for x in lines),"material_errors":errors,
                "compile_sequence":[x for x in lines if re.search(r"Compiling assembly|Activating IAssemblyPlugin|error CS\d{4}|Package Error",x,re.I)],
                "tail":lines[-500:]}
@@ -198,7 +200,7 @@ jobs:
           PROFILE: ${{ matrix.profile }}
         run: |
           python - <<'PY'
-          import os,pexpect,pathlib,time,json,datetime,re,signal
+          import os,pexpect,pathlib,time,json,datetime,re,signal,hashlib
           profile=os.environ["PROFILE"];log=pathlib.Path("/tmp/pty.log")
           terminal_queries=0;started=False;probe_error=None
           with log.open("w",encoding="utf-8") as f:
@@ -249,7 +251,9 @@ jobs:
           rejected=[x for x in lines if re.search(r"(cannot|can't|invalid|unknown command|not active|no clients|failed).*start|start.*(cannot|can't|invalid|failed)",x,re.I)]
           round_signals=[x for x in lines if re.search(r"(round started|starting (?:a )?round|start.*round|loading.*level|selected sub:\s*Dugong|campaign.*started|game started)",x,re.I)]
           actual_round=any(re.search(r"(round started|starting (?:a )?round|loading.*level|campaign.*started|game started)",x,re.I) for x in lines)
+          profile_path=pathlib.Path("global_compat/generated")/(profile+".xml")
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profile":profile,
+               "tested_commit":os.environ.get("GITHUB_SHA",""),"profile_sha256":hashlib.sha256(profile_path.read_bytes()).hexdigest(),
                "server_started":started or any("Server started" in x for x in lines),"redirected_input_blocked":redirected,
                "terminal_cursor_queries_answered":terminal_queries,"probe_error":probe_error,
                "command_seen":command_seen,"selected_dugong":selected_dugong,"round_signals":round_signals,"start_rejections":rejected,"tail":lines[-600:]}
@@ -283,26 +287,47 @@ jobs:
         run: |
           python - <<'PY'
           import pathlib,json,datetime,shutil
-          src=pathlib.Path("/tmp/results");dst=pathlib.Path("global_compat/runtime_results");dst.mkdir(parents=True,exist_ok=True)
-          records=[]
+          src=pathlib.Path("/tmp/results");dst=pathlib.Path("global_compat/runtime_results")
+          for sub in ("windows","round_start"):
+              shutil.rmtree(dst/sub,ignore_errors=True)
+          dst.mkdir(parents=True,exist_ok=True)
+          records_by_key={}
           for p in src.rglob("*.json"):
               try:
-                  j=json.loads(p.read_text(encoding="utf-8-sig"));records.append(j)
-                  sub="round_start" if "round_signals" in j else "windows";d=dst/sub;d.mkdir(exist_ok=True)
+                  j=json.loads(p.read_text(encoding="utf-8-sig"))
+                  kind="round_start" if "round_signals" in j else "windows"
+                  key=(j.get("profile"),kind)
+                  if key[0]: records_by_key[key]=j
+                  d=dst/kind;d.mkdir(exist_ok=True)
                   (d/p.name).write_text(json.dumps(j,ensure_ascii=False,indent=2),encoding="utf-8")
               except Exception: pass
-          summary={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"records":[{"profile":x.get("profile"),"pass":x.get("pass"),"kind":"round_start" if "round_signals" in x else "windows"} for x in records]}
-          summary["pass"]=len(records)==6 and all(x.get("pass") for x in records)
+          expected={(p,k) for p in ("FULL","COMBAT","FLEET") for k in ("windows","round_start")}
+          records=[]
+          for key in sorted(records_by_key):
+              x=records_by_key[key]
+              records.append({"profile":key[0],"kind":key[1],"pass":x.get("pass"),
+                              "tested_commit":x.get("tested_commit"),"profile_sha256":x.get("profile_sha256")})
+          summary={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"records":records}
+          summary["pass"]=set(records_by_key)==expected and all(records_by_key[k].get("pass") for k in expected)
+          summary["missing"]=sorted([list(x) for x in expected-set(records_by_key)])
+          summary["unexpected"]=sorted([list(x) for x in set(records_by_key)-expected])
           (dst/"RESULT.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps(summary,ensure_ascii=False,indent=2))
+          if not summary["pass"]: raise SystemExit(2)
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add global_compat/runtime_results
-          if ! git diff --cached --quiet; then
+          cp -a global_compat/runtime_results /tmp/runtime_results_current
+          for i in 1 2 3 4; do
+            git fetch origin compat/global-adversarial-2026-12-08
+            git reset --hard origin/compat/global-adversarial-2026-12-08
+            rm -rf global_compat/runtime_results
+            cp -a /tmp/runtime_results_current global_compat/runtime_results
+            git add global_compat/runtime_results
+            if git diff --cached --quiet; then exit 0; fi
             git commit -m "Run composed FULL COMBAT FLEET runtime regression"
-            if ! git push origin HEAD:compat/global-adversarial-2026-12-08; then
-              echo "::warning::all runtime artifacts remain authoritative; a newer concurrent result won the branch persistence race"
-              exit 0
-            fi
-          fi
+            if git push origin HEAD:compat/global-adversarial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          echo "::error::failed to persist current runtime evidence after retries"
+          exit 1
