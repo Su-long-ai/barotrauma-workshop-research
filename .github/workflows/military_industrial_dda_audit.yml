@@ -1,0 +1,65 @@
+name: Military Industrial - DDA Source Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/military-industrial-2026-12-08
+    paths:
+      - scripts/military_industrial_audit.py
+      - .github/workflows/military_industrial_dda_audit.yml
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Clone current Deep-Diving-Armory source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/Sherdrom/Deep-Diving-Armory.git "$RUNNER_TEMP/Deep-Diving-Armory"
+          git -C "$RUNNER_TEMP/Deep-Diving-Armory" rev-parse HEAD > "$RUNNER_TEMP/dda_sha"
+
+      - name: Audit DDA content graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="projects/latest_unrestricted_cn_2026-12-07/military_industrial/dda_source_audit"
+          rm -rf "$OUT"
+          python3 scripts/military_industrial_audit.py             "$RUNNER_TEMP/Deep-Diving-Armory"             "$OUT"             --name "Deep Diving Armory"             --workshop-id 3159849099
+          cp "$RUNNER_TEMP/dda_sha" "$OUT/SOURCE_REVISION.txt"
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          out=Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/dda_source_audit")
+          meta={
+              "audited_at_utc": datetime.now(timezone.utc).isoformat(),
+              "source_repository": "Sherdrom/Deep-Diving-Armory",
+              "source_revision": (out/"SOURCE_REVISION.txt").read_text().strip(),
+              "workshop_id": "3159849099",
+              "runner": "github-actions",
+          }
+          (out/"RUN_METADATA.json").write_text(json.dumps(meta,indent=2)+"\n",encoding="utf-8")
+          PY
+
+      - name: Commit reproducible audit artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/dda_source_audit
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit current Deep Diving Armory source"
+            git push origin HEAD:agent/military-industrial-2026-12-08
+          fi
