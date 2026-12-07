@@ -13,7 +13,9 @@ The live game configuration is **not** modified by this branch. All XML profiles
 - Astrobiology
 - Barotraumatic
 
-Strict current world profile: `profiles/QYZ_WORLD_MAIN_V3.xml`.
+Conservative stable profile: `profiles/QYZ_WORLD_MAIN_V3.xml`.
+
+Preferred next integrated world profile: `profiles/QYZ_WORLD_MAIN_READY_V5.xml` (New Wrecks + M&S + Workshop LuaCs + QYZ visible-text support).
 
 ## Current tier direction
 
@@ -24,9 +26,8 @@ Strict current world profile: `profiles/QYZ_WORLD_MAIN_V3.xml`.
 - Barotraumatic
 - ADV Beacon Stations
 
-### MAIN candidate
-- New Wrecks + Movable and Sellable Wrecks + LuaCs as one dependency-closed unit.
-  Static and targeted semantic audits are clean against the world baseline. Real dedicated-server content startup is the remaining cloud gate.
+### MAIN_READY
+- **New Wrecks + Movable/Sellable Wrecks + Workshop LuaCs + QYZ New Wrecks CN Runtime** — current 1.15.34.1 startup/Lua, fresh campaign, real round, save creation and support-closure gates pass. Keep one level below unconditional MAIN until a mapped wreck gets a positive runtime label hit and M&S client interaction/synchronization is proven.
 
 ### OPTIONAL
 - [BOS] Wrecks — preferred small additive wreck extension.
@@ -73,3 +74,8 @@ Legacy/superseded/broken roots include Into The Abyss, More Level Content [Swan 
 - `profile_lint/`: dependency/exclusion lint; cloud run pending.
 
 See `CLOUD_VALIDATION_LEDGER_V1.md`, `PROFILE_INDEX_V2.md`, `WORLD_CANDIDATES_V2.csv`, `DE_BRIDGE_DECISIONS_V1.md`, and `WORLD_LANE_SATURATION_LEDGER_V1.md`.
+
+
+## Current authority
+
+Use `FINAL_WORLD_TIERS_V5.md` and `PROFILE_INDEX_V4.md` for current tier/profile decisions. Earlier V1–V4 tier notes remain provenance.
