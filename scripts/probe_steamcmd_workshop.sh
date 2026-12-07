@@ -21,11 +21,14 @@ for id in "${IDS[@]}"; do
   code=$?
   set -e
 
-  dir="$STEAMCMD/steamapps/workshop/content/$APP_ID/$id"
+  dir=""
+  for candidate in "$HOME/Steam/steamapps/workshop/content/$APP_ID/$id" "$STEAMCMD/steamapps/workshop/content/$APP_ID/$id" "$HOME/.steam/steam/steamapps/workshop/content/$APP_ID/$id"; do
+    if [[ -d "$candidate" ]]; then dir="$candidate"; break; fi
+  done
   exists=no
   count=0
   bytes=0
-  if [[ -d "$dir" ]]; then
+  if [[ -n "$dir" && -d "$dir" ]]; then
     exists=yes
     count=$(find "$dir" -type f | wc -l | tr -d ' ')
     bytes=$(du -sb "$dir" | awk '{print $1}')
