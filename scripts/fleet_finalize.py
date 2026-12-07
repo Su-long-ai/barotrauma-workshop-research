@@ -9,6 +9,7 @@ CARRIER=re.compile(r"(carrier|mothership|航母|母舰)",re.I)
 BATTLE=re.compile(r"(battleship|battlecruiser|dreadnought|战列|无畏|战巡)",re.I)
 ATTACK=re.compile(r"(attack|assault|cruiser|destroyer|frigate|攻击|突击|巡洋|驱逐|护卫)",re.I)
 SUPPORT=re.compile(r"(transport|support|science|research|mining|civilian|cargo|运输|支援|科研|研究|采矿|民用|货运)",re.I)
+LINKED_PAYLOAD=re.compile(r"(icbm|missile|torpedo|rocket|container|signal.?tower|decoy.?pod|mine|depth.?charge|p-39|核弹|导弹|鱼雷|货柜|集装箱|诱饵)",re.I)
 
 def n(r,k):
     try:return float(r.get(k) or 0)
@@ -19,11 +20,19 @@ def read_overrides(path):
     p=Path(path)
     if not p.exists(): return {}
     return {r["WorkshopId"]:r for r in read(p) if r.get("WorkshopId")}
+def linked_entity_breakdown(r):
+    refs=[x.strip() for x in str(r.get("LinkedSubmarineRefs","") or "").split(";") if x.strip()]
+    if refs:
+        payload=sum(1 for x in refs if LINKED_PAYLOAD.search(x))
+        return max(0,len(refs)-payload),payload
+    total=int(n(r,"LinkedSubmarineCount"))
+    return total,0
+
 def role(r, override=None):
     if override and override.get("ForceRole"):
         return override["ForceRole"]
     name=" ".join((r.get("PackageName",""),r.get("SubName",""),r.get("SubClass","")))
-    sh=int(n(r,"PackageShuttleCount")); linked=int(n(r,"LinkedSubmarineCount")); docks=int(n(r,"DockingPortCount")); tur=int(n(r,"TurretCount"))
+    sh=int(n(r,"PackageShuttleCount")); linked,_=linked_entity_breakdown(r); docks=int(n(r,"DockingPortCount")); tur=int(n(r,"TurretCount"))
     if CARRIER.search(name) or linked>=2 or (sh>=2 and docks>=2):return "CARRIER"
     if BATTLE.search(name) or tur>=20:return "BATTLESHIP"
     if SUPPORT.search(name):return "SUPPORT"
@@ -49,7 +58,9 @@ def selection_penalty(load):
     return max(0.0,load-2000.0)*0.06 + max(0.0,load-5000.0)*0.06
 def role_score(r,rr):
     base=n(r,"FleetScore")
-    if rr=="CARRIER":return base+n(r,"LinkedSubmarineCount")*110+n(r,"PackageShuttleCount")*45+n(r,"DockingPortCount")*8
+    if rr=="CARRIER":
+        linked,_=linked_entity_breakdown(r)
+        return base+linked*110+n(r,"PackageShuttleCount")*45+n(r,"DockingPortCount")*8
     if rr=="BATTLESHIP":return base+n(r,"LargeTurretCount")*12+n(r,"ArmorScore")*2
     if rr=="ATTACK":return base+n(r,"CombatScore")*.25+n(r,"MobilityScore")*3
     if rr=="SUPPORT":return base+n(r,"SupportScore")*5+n(r,"StorageItemCount")*2+n(r,"FabricatorCount")*25+n(r,"DeconstructorCount")*20+n(r,"MedicalFacilityCount")*20
@@ -70,6 +81,9 @@ def main():
         r["ExternalRequiredWorkshopIds"]=ov.get("RequiredWorkshopIds","")
         if ov.get("ForceEnvironment"):
             r["FleetEnvironment"]=ov["ForceEnvironment"]
+        linked_craft,linked_payload=linked_entity_breakdown(r)
+        r["LinkedCraftCountV2"]=linked_craft
+        r["LinkedPayloadCountV2"]=linked_payload
         r["FleetRoleV2"]=role(r,ov)
         r["RoleScoreV2"]=round(role_score(r,r["FleetRoleV2"]),2)
         load=performance_load(r)
@@ -143,10 +157,10 @@ def main():
     md=["# Static fleet manifest V3","",
         "Scope: actual .sub entity evidence for Barotrauma 1.15.34.1. This is a static/cloud gate, not a claim of in-client runtime validation.",
         "","## Default EA + T.S.M fleet","",
-        "| Bucket | Role | Workshop | Submarine | Raw role | MAIN score | Perf | Game | Turrets | Large | Linked craft | Docks | Chinese gate |",
-        "|---|---|---:|---|---:|---:|---|---|---:|---:|---:|---:|---|"]
+        "| Bucket | Role | Workshop | Submarine | Raw role | MAIN score | Perf | Game | Turrets | Large | Craft | Payload | Docks | Chinese gate |",
+        "|---|---|---:|---|---:|---:|---|---|---:|---:|---:|---:|---:|---|"]
     for r in sorted(main,key=lambda x:(x["FleetRoleV2"],-n(x,"RoleScoreV2"))):
-        md.append(f"| {r['FinalBucket']} | {r['FleetRoleV2']} | {r['WorkshopId']} | {r['SubName'].replace('|','/')} | {r['RoleScoreV2']} | {r['MainSelectionScore']} | {r['PerformanceRisk']} | {r['GameVersion']} | {r['TurretCount']} | {r['LargeTurretCount']} | {r.get('LinkedSubmarineCount','')} | {r['DockingPortCount']} | {r['LocalizationGate']} |")
+        md.append(f"| {r['FinalBucket']} | {r['FleetRoleV2']} | {r['WorkshopId']} | {r['SubName'].replace('|','/')} | {r['RoleScoreV2']} | {r['MainSelectionScore']} | {r['PerformanceRisk']} | {r['GameVersion']} | {r['TurretCount']} | {r['LargeTurretCount']} | {r.get('LinkedCraftCountV2','')} | {r.get('LinkedPayloadCountV2','')} | {r['DockingPortCount']} | {r['LocalizationGate']} |")
     md+=["","## EK isolated route","",
          "EK candidates are separate from the default Enhanced Armaments fleet. Old saved game-version metadata remains HOLD until a client/runtime acceptance pass.",
          "","| Bucket | Role | Workshop | Submarine | Score | Game | Dependencies |","|---|---|---:|---|---:|---|---|"]
@@ -158,6 +172,7 @@ def main():
          "- Only explicit player-visible English evidence can trigger HOLD_LOCALIZATION_REVIEW. Legacy rows without visible-text evidence remain OPTIONAL/REVIEW rather than being rejected, but cannot take a MAIN slot until reviewed; internal identifiers do not count as player-visible English.",
          "- HOLD_VERSION is a compatibility hold, not proof that a ship fails on 1.15.34.1.",
          "- External Workshop dependency and recent runtime-bug evidence can force a stricter HOLD than the embedded filelist alone.",
+         "- LinkedSubmarine is split into craft vs obvious payload (ICBM/missile/torpedo/container/signal/decoy/mine). Carrier ranking counts craft only; performance load counts every linked entity.",
          "- PerformanceLoadProxy is a static complexity proxy, not measured FPS. It only applies a moderate MAIN-selection penalty; strong ships are retained as OPTIONAL/HOLD rather than discarded.",
          "- Runtime gameplay, pathfinding and performance acceptance still require an actual Barotrauma client pass.",
          "","## Counts","",
