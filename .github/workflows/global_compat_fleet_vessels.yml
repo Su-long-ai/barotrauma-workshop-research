@@ -125,7 +125,7 @@ jobs:
       - name: Start every MAIN vessel in a real round
         run: |
           python - <<'PY'
-          import datetime,hashlib,json,os,pathlib,pexpect,re,signal,time
+          import datetime,hashlib,json,os,pathlib,pexpect,re,signal,time,xml.etree.ElementTree as ET
           pp=pathlib.Path("global_compat/generated/FLEET.xml")
           subs=json.loads(pathlib.Path("/tmp/subs.json").read_text(encoding="utf-8"))
           results=[]
@@ -183,10 +183,14 @@ jobs:
               print(json.dumps({k:v for k,v in rec.items() if k!="log_tail"},ensure_ascii=False,indent=2))
               time.sleep(2)
           out=pathlib.Path("global_compat/fleet_runtime");out.mkdir(parents=True,exist_ok=True)
+          pr=ET.parse(pp).getroot()
+          profile_payload={"root":{"tag":pr.tag.split("}")[-1],"attrs":sorted(pr.attrib.items())},
+                           "entries":[{"tag":e.tag.split("}")[-1],"attrs":sorted(e.attrib.items())} for e in list(pr)]}
+          profile_sha=hashlib.sha256(json.dumps(profile_payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
           summary={
               "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
               "tested_commit":os.environ.get("GITHUB_SHA",""),
-              "profile_sha256":hashlib.sha256(pp.read_bytes()).hexdigest(),
+              "profile_sha256":profile_sha,
               "results":[{k:v for k,v in x.items() if k!="log_tail"} for x in results]
           }
           summary["pass"]=len(results)==len(subs) and all(x["pass"] for x in results)
