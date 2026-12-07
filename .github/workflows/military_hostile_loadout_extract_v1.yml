@@ -1,0 +1,55 @@
+name: Military Hostile Loadout Extract V1
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - scripts/military_hostile_loadout_extract.py
+      - .github/workflows/military_hostile_loadout_extract_v1.yml
+permissions: {contents: write}
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - name: Download Enhanced Pirates reconstructed
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/steamcmd"
+          mkdir -p "$ROOT"
+          curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz -o "$ROOT/sc.tar.gz"
+          tar -xzf "$ROOT/sc.tar.gz" -C "$ROOT"
+          for i in 1 2 3 4; do
+            set +e
+            "$ROOT/steamcmd.sh" +@ShutdownOnFailedCommand 0 +login anonymous +workshop_download_item 602960 3790825866 validate +quit
+            set -e
+            for c in \
+              "$HOME/Steam/steamapps/workshop/content/602960/3790825866" \
+              "$ROOT/steamapps/workshop/content/602960/3790825866" \
+              "$HOME/.steam/steam/steamapps/workshop/content/602960/3790825866"; do
+              if [[ -d "$c" ]]; then echo "HOSTILE_ROOT=$c" >> "$GITHUB_ENV"; exit 0; fi
+            done
+            sleep $((i*3))
+          done
+          exit 1
+      - name: Extract loadout structure
+        run: |
+          python scripts/military_hostile_loadout_extract.py \
+            --root "$HOSTILE_ROOT" \
+            --out projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/hostile_loadout_v1/RESULT.json
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/hostile_loadout_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract hostile loadout structure for military integration V1"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
