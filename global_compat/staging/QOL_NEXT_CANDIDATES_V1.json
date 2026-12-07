@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "source_branch": "agent/qol-ui-campaign-2026-12-08",
+  "state": "STAGED_NOT_IN_ACTIVE_RUNTIME_SET",
+  "next_batch": [
+    {
+      "variant": "QOL_ALL_JOBS_LUA",
+      "workshop_id": "3342076717",
+      "title": "All Jobs See Reports (Lua)",
+      "priority": 1,
+      "rationale": "one narrow LuaCs patch on OrderPrefab.HasSpecifiedJob; no XML Override, hotkey or user-facing prose; preferred replacement for old five-order XML override",
+      "blockers": [
+        "current Windows client report-visibility smoke",
+        "never co-enable old XML root 3169182250"
+      ]
+    },
+    {
+      "variant": "QOL_MEDICAL_ICONS",
+      "workshop_id": "3748775860",
+      "title": "QoL - Medical icons",
+      "priority": 2,
+      "local_support": "QYZ Medical Icons CN Delta 2.1.1",
+      "rationale": "current 2.1.1 / 1.15.34.1, no content definitions/Overrides, 37/37 CN support staged",
+      "blockers": [
+        "Windows client pause-menu/icon/item-created/item-removed/restart persistence smoke"
+      ]
+    },
+    {
+      "variant": "QOL_REPAIR_MARKERS",
+      "workshop_id": "3755568522",
+      "title": "Extra Info Repair Markers",
+      "priority": 3,
+      "rationale": "current 1.15.34.1 client C#, native Simplified Chinese, no content definitions/Override",
+      "blockers": [
+        "client draw/perf smoke",
+        "rebind configurable default LeftAlt before combining with More Orders"
+      ]
+    },
+    {
+      "variant": "QOL_LEVEL_CATCHUP",
+      "workshop_id": "3725585101",
+      "title": "Level Catchup Crew",
+      "priority": 4,
+      "rationale": "current 2.0.6 / 1.15.34.1, native Simplified Chinese, no XML Override; best Chinese-first long-campaign catch-up candidate",
+      "blockers": [
+        "save/late-join/bot/missionCompleted/long-round runtime behavior"
+      ]
+    }
+  ],
+  "alternatives": [
+    {
+      "variant": "QOL_FABRICATOR_STOCK_ALTERNATIVE",
+      "workshop_id": "3721049839",
+      "title": "Fabricator Stock Display",
+      "relationship": "ALTERNATIVE_TO_BETTERFAB_FIRST",
+      "reason": "shares exact Fabricator.DrawInputOverLay Prefix with MAIN BetterFabricatorUI; isolate replacement baseline before any combo stress"
+    }
+  ],
+  "holds": [
+    "Crew Health Display: hard-coded English DLL",
+    "Quick Swap Hand~Bag: bare LeftAlt semantic collision",
+    "Richer Merchant: broad location-type ownership",
+    "IO Storage: major server profile, not low-interference QOL"
+  ]
+}
