@@ -160,10 +160,121 @@
         ],
         "BAROTRAUMA_3D": [
           "BAROTRAUMA_3D"
-        ]
+        ],
+        "HOSTILE_PIRATES": {
+          "sources": [
+            "KUBEK",
+            "TACTICAL_SONAR"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3341377109",
+              "name": "S.A.F.S"
+            },
+            {
+              "id": "3790825866",
+              "name": "Enhanced Pirates and Faction Bounty - Reconstructed"
+            },
+            {
+              "id": "3786423733",
+              "name": "Better Submarine Upgrades"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "AI_PATCH_ORDER_GATE",
+              "detail": "Enhanced Pirates shares hostile-human AI domain with Kubek; exact behavior remains gated"
+            },
+            {
+              "kind": "WORKSHOP_REQUIREMENT_CYCLE",
+              "detail": "Steam pages mutually declare Enhanced Pirates / Better Submarine Upgrades requirements despite package manifests omitting the edge"
+            }
+          ]
+        },
+        "ADAPTIVE_EUROPA": {
+          "sources": [
+            "KUBEK",
+            "TACTICAL_SONAR"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3341377109",
+              "name": "S.A.F.S"
+            },
+            {
+              "id": "3810623890",
+              "name": "Adaptive Europa"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "PERFORMANCE_AND_PERSISTENCE_GATE",
+              "detail": "38 Lua scripts with repeated think/round hooks; needs mixed-combat CPU and campaign persistence proof"
+            }
+          ]
+        },
+        "NEW_WRECKS": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "2184257427",
+              "name": "New Wrecks For Barotrauma (With sellable wrecks)"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "SUB_CONTENT_REVIEW",
+              "detail": "world route marks MAIN_CANDIDATE; prove current wreck package/runtime and visible-text quality"
+            }
+          ]
+        },
+        "MODSETTINGS_CN": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3852323337",
+              "name": "QYZ Mod Settings 简体中文补充包"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "NEW_SUPPORT_RUNTIME_GATE",
+              "detail": "published support depends on LuaCs + Shadow Culling; pass content and round-start before MAIN support"
+            }
+          ]
+        },
+        "DDA_BLOCKED": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3159849099",
+              "name": "Deep-Diving-Armory"
+            },
+            {
+              "id": "3606054332",
+              "name": "Vanilla_Components_Expanded"
+            },
+            {
+              "id": "3827696145",
+              "name": "GunsmithFramework"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "KNOWN_RUNTIME_BLOCKER",
+              "detail": "current VCE fails 1.15.34.1 server binary/API compatibility in military-route controlled tests"
+            }
+          ]
+        }
       },
-      "runtime": "variant",
-      "purpose": "mutually exclusive or high-overlap routes remain isolated"
+      "runtime": "selected_variant",
+      "purpose": "isolated alternate routes plus current cross-route promotion candidates; failures never block CORE/FULL/COMBAT/FLEET"
     }
   },
   "forbidden_pairs": [
