@@ -241,6 +241,7 @@ jobs:
                           ("gamemode campaign",3),
                           ("sub Dugong",3),
                           ("start",40),
+                          ("rg",5),
                           ("campaigninfo",4),
                           ("clientlist",3),
                       ]:
@@ -260,6 +261,7 @@ jobs:
           rejected=[x for x in lines if re.search(r"(cannot|can't|invalid|unknown command|not active|no clients|failed).*start|start.*(cannot|can't|invalid|failed)",x,re.I)]
           round_signals=[x for x in lines if re.search(r"(round started|starting (?:a )?round|start.*round|loading.*level|selected sub:\s*Dugong|campaign.*started|game started)",x,re.I)]
           actual_round=any(re.search(r"(round started|starting (?:a )?round|loading.*level|campaign.*started|game started)",x,re.I) for x in lines)
+          reboundguard_status=[x for x in lines if re.search(r"native mod hot paths:|body maintenance:|container search:|collider double-update|original fallback|TSM native bridge",x,re.I)]
           profile_path=pathlib.Path("global_compat/generated")/(profile+".xml")
           pr=ET.parse(profile_path).getroot()
           profile_payload={"root":{"tag":pr.tag.split("}")[-1],"attrs":sorted(pr.attrib.items())},
@@ -269,7 +271,8 @@ jobs:
                "tested_commit":os.environ.get("GITHUB_SHA",""),"profile_sha256":profile_sha,
                "server_started":started or any("Server started" in x for x in lines),"redirected_input_blocked":redirected,
                "terminal_cursor_queries_answered":terminal_queries,"probe_error":probe_error,
-               "command_seen":command_seen,"selected_dugong":selected_dugong,"round_signals":round_signals,"start_rejections":rejected,"tail":lines[-600:]}
+               "command_seen":command_seen,"selected_dugong":selected_dugong,"round_signals":round_signals,
+               "reboundguard_status":reboundguard_status,"start_rejections":rejected,"tail":lines[-600:]}
           rec["pass"]=rec["server_started"] and not redirected and not probe_error and actual_round and not rejected
           d=pathlib.Path("global_compat/runtime_results/round_start");d.mkdir(parents=True,exist_ok=True)
           (d/("round_"+profile+".json")).write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
