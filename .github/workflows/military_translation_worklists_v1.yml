@@ -1,0 +1,103 @@
+name: Military Translation Worklists V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/military-industrial-2026-12-08
+    paths:
+      - .github/workflows/military_translation_worklists_v1.yml
+      - scripts/military_translation_worklist.py
+
+permissions:
+  contents: write
+
+jobs:
+  worklists:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download target and CN payloads
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sc=Join-Path $env:RUNNER_TEMP "sc";$lib=Join-Path $env:RUNNER_TEMP "lib"
+          New-Item -ItemType Directory -Force -Path $sc,$lib|Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\sc.zip"
+          Expand-Archive "$sc\sc.zip" $sc -Force
+          $ids=@("2976013863","3516482057","3676125725","3147664299","3392359709")
+          $s=Join-Path $env:RUNNER_TEMP "dl.txt"
+          "@ShutdownOnFailedCommand 0"|Set-Content $s
+          "force_install_dir $lib"|Add-Content $s
+          "login anonymous"|Add-Content $s
+          foreach($id in $ids){"workshop_download_item 602960 $id validate"|Add-Content $s}
+          "quit"|Add-Content $s
+          $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+          & "$sc\steamcmd.exe" +runscript $s
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+          $missing=@();foreach($id in $ids){if(-not(Test-Path "$lib\steamapps\workshop\content\602960\$id")){$missing+=$id}}
+          if($missing.Count){throw "missing workshop: $($missing -join ',')"}
+          "LIB=$lib"|Out-File $env:GITHUB_ENV -Append
+
+      - name: Build visible-current translation worklists
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,os,subprocess,sys,json
+          base=pathlib.Path(os.environ["LIB"])/"steamapps"/"workshop"/"content"/"602960"
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/translation_worklists_v1")
+          def root(wid):
+              raw=base/wid
+              if (raw/"filelist.xml").exists(): return raw
+              fs=sorted(raw.rglob("filelist.xml"),key=lambda p:(len(p.parts),str(p).lower()))
+              if not fs: raise SystemExit(f"{wid}: no filelist.xml")
+              return fs[0].parent
+          jobs=[
+            (
+              "FFE",
+              pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/supplement_static_v1/FFE/ITEM_CATALOG.csv"),
+              root("2976013863"),
+              None
+            ),
+            (
+              "TIDEBREAKER",
+              pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/TIDEBREAKER/ITEM_CATALOG.csv"),
+              root("3516482057"),
+              root("3676125725")
+            ),
+            (
+              "DEEP_SEA_WARFARE",
+              pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/supplement_static_v1/DEEP_SEA_WARFARE/ITEM_CATALOG.csv"),
+              root("3147664299"),
+              root("3392359709")
+            )
+          ]
+          for name,catalog,target,patch in jobs:
+              cmd=[sys.executable,"scripts/military_translation_worklist.py",str(catalog),str(target),str(out/name),"--name",name]
+              if patch: cmd += ["--patch-root",str(patch)]
+              subprocess.run(cmd,check=True)
+          '@ | Set-Content -Encoding UTF8 worklists.py
+          python worklists.py
+
+      - name: Commit worklists
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/translation_worklists_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Build current military translation worklists V1"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
