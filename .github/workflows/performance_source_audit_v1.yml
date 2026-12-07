@@ -2,6 +2,11 @@ name: Performance candidate source audit V1
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/performance_source_audit_v1.yml"
+      - "scripts/audit_performance_package.py"
+      - "projects/performance_freeze_2026-12-08/**"
 
 permissions:
   contents: read
