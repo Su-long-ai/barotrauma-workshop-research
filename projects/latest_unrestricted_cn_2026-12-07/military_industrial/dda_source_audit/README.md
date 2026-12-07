@@ -7,7 +7,8 @@
 - Registered files: 357; XML: 334; missing: 0; case mismatches: 4; parse errors: 0
 - Top-level item prefabs: 1296; unique identifiers: 1296; duplicates: 0
 - Weapon-like: 945; ammo-like: 493; armor/suit-like: 167
-- Fabricate recipe edges: 20; deconstruct edges: 628; store rows: 1547
+- Fabricate recipe edges: 1921; deconstruct edges: 634; store rows: 1547 across 8 named stores
+- Items with fabrication: 708; deconstruction: 719; repairable: 3; upgrades: 399
 - Override blocks: 5
 - C# source files: 67; Lua files: 239
 
