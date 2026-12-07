@@ -41,6 +41,9 @@ WORKSHOP_SUPPORT_LINKS = {    "3847199015": ["3850639038"],  # Barotrauma 3D <- 
 }
 
 LOCAL_SUPPORT_LINKS = {
+    "2184257427": [
+        ("local:QYZ_New_Wrecks_CN_Runtime_1.0", "projects/localization_closure_2026-12-08/support/QYZ_New_Wrecks_CN_Runtime_1.0"),
+    ],
     "3169653196": [
         ("local:QYZ_AA_CN_Delta_1.0", "projects/localization_closure_2026-12-08/support/QYZ_AA_CN_Delta_1.0"),
     ],
@@ -111,7 +114,7 @@ LOCAL_SUPPORT_LINKS = {
         ("local:QYZ_NTCS_CN_Delta_2.0.18", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_NTCS_CN_Delta_2.0.18"),
     ],
     "3822006749": [
-        ("local:QYZ_Kubek_CN_Full_3.5.2", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Kubek_CN_Full_3.5.2"),
+        ("local:QYZ_Kubek_CN_Full_3.5.4", "projects/localization_closure_2026-12-08/support/QYZ_Kubek_CN_Full_3.5.4"),
     ],
     "2852411866": [
         ("local:QYZ_TSM_CN_Delta_1.0", "projects/localization_closure_2026-12-08/support/QYZ_TSM_CN_Delta_1.0"),
@@ -932,6 +935,8 @@ def cmd_merge(args):
             row["EffectiveCompatibilityGate"] = "PATCH_REQUIRED_RUNTIME_GATE"
         elif runtime_state == "PERFORMANCE_GATED_STARTUP_PASS":
             row["EffectiveCompatibilityGate"] = "PERFORMANCE_GATE"
+        elif runtime_state == "SUB_TEXT_SUPPORT_VALIDATED_STARTUP_PASS" and row["FinalStaticGate"] in {"SUB_TEXT_REVIEW", "STATIC_CLOSED", "VERSION_RUNTIME_GATE"}:
+            row["EffectiveCompatibilityGate"] = "STARTUP_PROVEN_FUNCTIONAL_GATE"
         elif runtime_state == "CURRENT_STARTUP_PASS" and row["FinalStaticGate"] in {"STATIC_CLOSED", "VERSION_RUNTIME_GATE"}:
             row["EffectiveCompatibilityGate"] = "STARTUP_PROVEN_FUNCTIONAL_GATE"
         elif runtime_state in {"PASS", "CURRENT_RUNTIME_PASS", "PAIR_RUNTIME_PASS"} and row["FinalStaticGate"] in {"STATIC_CLOSED", "VERSION_RUNTIME_GATE"}:
