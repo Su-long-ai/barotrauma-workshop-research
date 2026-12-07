@@ -1,6 +1,13 @@
 name: World ecology static audit v1
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_ecology_static_v1.yml'
+      - 'scripts/analyze_world_ecology_v1.py'
+      - 'projects/world_exploration_2026-12-08/**'
 permissions:
   contents: write
 jobs:
