@@ -31,20 +31,51 @@ jobs:
           pathlib.Path("/tmp/targets.txt").write_text("\n".join(ids)+"\n")
           print("targets",len(ids),ids)
           PY
-      - name: Install SteamCMD and download target union
+      - name: Install SteamCMD and close required dependency graph
         run: |
           set -euxo pipefail
           mkdir -p /tmp/sc /tmp/lib
           curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
           tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
-          {
-            echo '@ShutdownOnFailedCommand 0'
-            echo 'force_install_dir /tmp/lib'
-            echo 'login anonymous'
-            while read id; do echo "workshop_download_item 602960 $id validate"; done </tmp/targets.txt
-            echo quit
-          } >/tmp/download.txt
-          /tmp/sc/steamcmd.sh +runscript /tmp/download.txt 2>&1 | tee /tmp/steamcmd.log
+          cp /tmp/targets.txt /tmp/pending.txt
+          : > /tmp/steamcmd.log
+          for round in 1 2 3 4; do
+            test -s /tmp/pending.txt || break
+            {
+              echo '@ShutdownOnFailedCommand 0'
+              echo 'force_install_dir /tmp/lib'
+              echo 'login anonymous'
+              while read id; do echo "workshop_download_item 602960 $id validate"; done </tmp/pending.txt
+              echo quit
+            } >/tmp/download.txt
+            /tmp/sc/steamcmd.sh +runscript /tmp/download.txt 2>&1 | tee -a /tmp/steamcmd.log
+            python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          targets=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
+          have=set(targets); new=[]
+          for wid in list(targets):
+              fl=root/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency": continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true": continue
+                  raw=e.attrib.get("ids","")
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",raw):
+                      if dep not in have:
+                          have.add(dep);new.append(dep);targets.append(dep)
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(targets)+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(new)+("\n" if new else ""))
+          print("new required dependencies",new)
+          PY
+          done
+          if test -s /tmp/pending.txt; then
+            echo "dependency closure exceeded four rounds" >&2
+            exit 2
+          fi
+          echo "closed target count: $(wc -l </tmp/targets.txt)"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
