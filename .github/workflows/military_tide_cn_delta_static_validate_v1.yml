@@ -1,0 +1,82 @@
+name: Military Tidebreaker CN Delta Static Validate V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/military-industrial-2026-12-08
+    paths:
+      - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Tidebreaker_CN_Delta_1.0.59/**
+      - scripts/military_translation_worklist.py
+      - .github/workflows/military_tide_cn_delta_static_validate_v1.yml
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download current Tidebreaker payload
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sc=Join-Path $env:RUNNER_TEMP "sc";$lib=Join-Path $env:RUNNER_TEMP "lib"
+          New-Item -ItemType Directory -Force -Path $sc,$lib|Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\sc.zip"
+          Expand-Archive "$sc\sc.zip" $sc -Force
+          $s=Join-Path $env:RUNNER_TEMP "dl.txt"
+          @(
+            "@ShutdownOnFailedCommand 0",
+            "force_install_dir $lib",
+            "login anonymous",
+            "workshop_download_item 602960 3516482057 validate",
+            "quit"
+          ) | Set-Content $s
+          $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+          & "$sc\steamcmd.exe" +runscript $s
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+          $root="$lib\steamapps\workshop\content\602960\3516482057"
+          if(-not(Test-Path $root)){throw "Tidebreaker payload missing"}
+          "TIDE_ROOT=$root"|Out-File $env:GITHUB_ENV -Append
+
+      - name: Validate current visible translation closure
+        shell: pwsh
+        run: |
+          $out="projects/latest_unrestricted_cn_2026-12-07/military_industrial/tide_cn_delta_validation_v1"
+          if(Test-Path $out){Remove-Item -Recurse -Force $out}
+          python scripts/military_translation_worklist.py "projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/TIDEBREAKER/ITEM_CATALOG.csv" "$env:TIDE_ROOT" "$out" --patch-root "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Tidebreaker_CN_Delta_1.0.59" --name "Tidebreaker + QYZ CN Delta"
+          @'
+          import json,pathlib
+          p=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/tide_cn_delta_validation_v1/SUMMARY.json")
+          j=json.loads(p.read_text(encoding="utf-8"))
+          print(json.dumps(j,ensure_ascii=False,indent=2))
+          if j["missing_visible_cn_items"] != 0:
+              raise SystemExit("visible CN closure incomplete: %s" % j["missing_visible_cn_items"])
+          '@ | Set-Content -Encoding UTF8 assert.py
+          python assert.py
+
+      - name: Commit validation artifacts
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/tide_cn_delta_validation_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Validate TIDE local Chinese delta V1"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
