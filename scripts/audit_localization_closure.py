@@ -29,9 +29,7 @@ BASE = ROOT / "projects" / "localization_closure_2026-12-08"
 SOURCE = ROOT / "projects" / "latest_unrestricted_cn_2026-12-07"
 MANIFEST = SOURCE / "collection" / "COLLECTION_MANIFEST_FINAL_V1.csv"
 
-WORKSHOP_SUPPORT_LINKS = {
-    "3516482057": ["3676125725"],  # Tidebreaker Arsenals <- third-party CN replacement
-    "3847199015": ["3850639038"],  # Barotrauma 3D <- CN patch
+WORKSHOP_SUPPORT_LINKS = {    "3847199015": ["3850639038"],  # Barotrauma 3D <- CN patch
     "3231293294": ["3638836658"],  # BetterHealthUI <- CN patch
     "3744761298": ["3850130219"],  # Neurotrauma CS <- addons CN patch
     "3279470465": ["3272104490"],  # Baroverhaul <- CN localization
@@ -43,6 +41,12 @@ WORKSHOP_SUPPORT_LINKS = {
 }
 
 LOCAL_SUPPORT_LINKS = {
+    "2976013863": [
+        ("local:QYZ_FFE_CN_Delta_1.6.12", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_FFE_CN_Delta_1.6.12"),
+    ],
+    "3516482057": [
+        ("local:QYZ_Tidebreaker_CN_Delta_1.0.59", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Tidebreaker_CN_Delta_1.0.59"),
+    ],
     "3847333999": [
         ("local:QYZ_BetterThenStatic_CN_Delta_1.0", "projects/localization_closure_2026-12-08/support/QYZ_BetterThenStatic_CN_Delta_1.0"),
     ],
