@@ -163,3 +163,74 @@ Newest cross-route runtime evidence is recorded in `ROUND_03_RUNTIME.md`.
 - Original pirate/faction route 3006663408 beside Barotraumatic + Kubek: Windows startup PASS, zero hard errors; now a proven lower-coupling fallback candidate.
 - XCOM isolated dependency-complete profile: current-version blocker confirmed. Vanilla_Components_Expanded cannot load System.Collections.Immutable 9.0.0, and XCOM root fails current C# API compilation at Inventory.IsLimbIntactForSlot plus an unresolved LINQ Any call.
 - Windows redirected-stdin was identified as a harness limitation for round-start; Windows gates now score compile/load/startup separately from interactive round proof.
+
+
+## Round 05-08 consolidated checkpoint
+
+### Patched Enhanced Pirates
+
+- The fail-closed four-site 1.15.34.1 compatibility recipe now has both a real Linux round-start proof and clean Windows compile/load/startup proof.
+- Patched Enhanced Pirates + Adaptive Europa also reaches clean Windows startup with zero material hard errors.
+- Raw Workshop 3790825866 remains unsuitable; the compatibility copy is the supported route.
+
+### Narrow AI ownership layer
+
+Exact source audit reduced the shared-hook problem from generic collision fear to two concrete decision domains.
+
+1. `AIObjectiveLoadItem.IsValidContainable`:
+   - Kubek and Enhanced Pirates both override exactly the same battery/oxygen refiller domains.
+   - Collection ownership assigns those two domains to Kubek.
+   - EP weapon-ammo restock remains enabled.
+
+2. `ShipCommandManager.UpdateNavigation`:
+   - Adaptive Europa exposes `AdaptiveEuropaRaiders.Owns(sub)` for its special Raider state machine.
+   - EP navBefore/navAfter yield only while that predicate is true.
+   - EP normal hostile-sub pursuit/retreat/ram remains enabled.
+
+`Turret.CrewAIOperate` does not require an ownership shim: EP is an After observer and Kubek is a conditional postfix/top-up path.
+
+Windows ownership-stack run 47896845879 passed every step, including both compatibility patches and final compile/load/startup.
+
+### Additive hostile-content Windows gates
+
+The following profiles now have clean Windows compile/load/startup evidence beside Barotraumatic + Kubek:
+
+- AVP-Aliens + CN patch.
+- AVP full stack including the old-manifest Predators package.
+- High Difficulty Hunting.
+- Evil Fish That Kills You.
+- original lower-coupling pirate/faction route 3006663408.
+- Better Submarine Upgrades.
+- Fake Mission.
+- Anomalous Artefacts.
+
+Time of Sins also passes a dependency-complete **isolated** Windows startup profile.
+
+Startup is not treated as campaign/AI behavior proof. Behavior gates are documented separately.
+
+### Static collision refinements
+
+- AVP-Aliens, AVP-Predators and High Difficulty Hunting have zero exact top-level definition collisions with Barotraumatic in the current package audit.
+- Evil Fish has one exact collision with Barotraumatic: `Item::fishscale`; startup remains clean, so loaded-definition semantics are the remaining question.
+- Better Submarine Upgrades, Fake Mission and Anomalous Artefacts have zero exact top-level definition collisions with both Barotraumatic and Kubek.
+- Improved Husks 2085783214 and Enhanced Husks 3101033027 share a large set of identical affliction/item/event IDs and are mutually exclusive alternatives, not stackable additions.
+- Time of Sins is current-version but broad: package audit finds exact `AIObjectiveCombat.Move` overlap with Kubek plus wide combat/projectile/turret domains. Keep it isolated from the default hostile stack.
+- BT-EW-T.S.M EventSet ALPHA collides with multiple generic event-set IDs used by AVP/EuropaWar/Husk routes; it remains an explicit compatibility/event-topology experiment rather than a free additive pack.
+
+### XCOM blocker decomposition
+
+XCOM root compatibility is no longer the main blocker.
+
+The collection patch:
+- makes `System.Linq` available to the server-side prosthetic code;
+- turns the removed `Inventory.IsLimbIntactForSlot` compile-time reference into a fail-closed optional reflection lookup.
+
+Those root errors disappear in the patched probe.
+
+The active blocker is required `Vanilla_Components_Expanded` 3606054332:
+- current Barotrauma server ships `System.Collections.Immutable 8.0.0.0`;
+- VCE binaries reference `System.Collections.Immutable 9.0.0.0`;
+- VCE also throws `Field not found: Barotrauma.ItemPrefab.tags` on 1.15.34.1;
+- the Workshop package contains compiled DLLs but no C# source.
+
+A focused VCE/current-ItemPrefab binary bridge audit is the next XCOM step. XCOM remains isolated regardless because its Alien Intelligence patch overlaps Kubek/Adaptive controller methods.
