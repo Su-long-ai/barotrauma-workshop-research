@@ -33,7 +33,7 @@ def role(r, override=None):
         return override["ForceRole"]
     name=" ".join((r.get("PackageName",""),r.get("SubName",""),r.get("SubClass","")))
     sh=int(n(r,"PackageShuttleCount")); linked,_=linked_entity_breakdown(r); docks=int(n(r,"DockingPortCount")); tur=int(n(r,"TurretCount"))
-    if CARRIER.search(name) or linked>=2 or (sh>=2 and docks>=2):return "CARRIER"
+    if CARRIER.search(name) or linked>=3:return "CARRIER"
     if BATTLE.search(name) or tur>=20:return "BATTLESHIP"
     if SUPPORT.search(name):return "SUPPORT"
     if ATTACK.search(name) or tur>=8:return "ATTACK"
@@ -172,7 +172,7 @@ def main():
          "- Only explicit player-visible English evidence can trigger HOLD_LOCALIZATION_REVIEW. Legacy rows without visible-text evidence remain OPTIONAL/REVIEW rather than being rejected, but cannot take a MAIN slot until reviewed; internal identifiers do not count as player-visible English.",
          "- HOLD_VERSION is a compatibility hold, not proof that a ship fails on 1.15.34.1.",
          "- External Workshop dependency and recent runtime-bug evidence can force a stricter HOLD than the embedded filelist alone.",
-         "- LinkedSubmarine is split into craft vs obvious payload (ICBM/missile/torpedo/container/signal/decoy/mine). Carrier ranking counts craft only; performance load counts every linked entity.",
+         "- LinkedSubmarine is split into craft vs obvious payload (ICBM/missile/torpedo/container/signal/decoy/mine). Automatic CARRIER classification requires an explicit carrier/mothership name or at least 3 linked craft; 1-2 auxiliary craft do not turn a battleship/attack ship into a carrier. Performance load still counts every linked entity.",
          "- PerformanceLoadProxy is a static complexity proxy, not measured FPS. It only applies a moderate MAIN-selection penalty; strong ships are retained as OPTIONAL/HOLD rather than discarded.",
          "- Runtime gameplay, pathfinding and performance acceptance still require an actual Barotrauma client pass.",
          "","## Counts","",
