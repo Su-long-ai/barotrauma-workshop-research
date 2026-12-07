@@ -1,0 +1,59 @@
+name: Revalidate Kubek CN against current Workshop
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/cloud-continuation-2026-12-08
+    paths:
+      - '.github/workflows/kubek_current_cn_revalidate.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/cloud-continuation-2026-12-08
+      - name: Download current Kubek Workshop package
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/steamlib
+          curl -L --retry 3 -o /tmp/sc/steamcmd.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/steamcmd.tar.gz -C /tmp/sc
+          for i in 1 2 3; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous +workshop_download_item 602960 3822006749 validate +quit || true
+            test -f /tmp/steamlib/steamapps/workshop/content/602960/3822006749/filelist.xml && break
+            sleep $((i*3))
+          done
+          test -f /tmp/steamlib/steamapps/workshop/content/602960/3822006749/filelist.xml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate existing 3.5.2 Chinese package against current root
+        id: validate
+        continue-on-error: true
+        run: |
+          python scripts/validate_kubek_full_cn_current.py             --steam-library /tmp/steamlib             --cn-package projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Kubek_CN_Full_3.5.2             --output /tmp/KUBEK_CN_354_REVALIDATION.json
+      - name: Show report
+        if: always()
+        run: cat /tmp/KUBEK_CN_354_REVALIDATION.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kubek-current-cn-revalidation
+          path: /tmp/KUBEK_CN_354_REVALIDATION.json
+          if-no-files-found: error
+      - name: Enforce validation
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          p='/tmp/KUBEK_CN_354_REVALIDATION.json'
+          d=json.load(open(p,encoding='utf-8'))
+          if not d.get('pass'):
+              raise SystemExit(2)
+          PY
