@@ -1,0 +1,245 @@
+name: Fleet MAIN selected-vessel runtime gate
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_main_runtime.yml
+
+permissions:
+  contents: write
+
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - run: pip install pexpect
+
+      - name: Build exact MAIN package and vessel list
+        run: |
+          python - <<'PY'
+          import csv,json,pathlib
+          root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete")
+          with (root/"FLEET_DEFAULT_MAIN_V3.csv").open(encoding="utf-8-sig",newline="") as f:
+              rows=list(csv.DictReader(f))
+          assert rows and any(r["WorkshopId"]=="2852411866" and "关外" in r["SubName"] for r in rows)
+          base=["2559634234","2764968387","2852411866"]
+          ids=list(dict.fromkeys(base+[r["WorkshopId"] for r in rows]))
+          pathlib.Path("/tmp/root_targets.txt").write_text("\n".join(ids)+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(ids)+"\n")
+          pathlib.Path("/tmp/main_rows.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          print("MAIN vessels",len(rows),"root packages",len(ids))
+          for r in rows: print(r["FleetRoleV2"],r["WorkshopId"],r["SubName"])
+          PY
+
+      - name: Install dedicated server and Workshop closure
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*4))
+          done
+          test "$ok" = 1
+          : >/tmp/fleet-main-steamcmd.log
+          for round in 1 2 3 4; do
+            test -s /tmp/pending.txt || break
+            cp /tmp/pending.txt /tmp/this_round.txt
+            : >/tmp/pending.txt
+            while read -r id; do
+              test -n "$id" || continue
+              got=0
+              for try in 1 2 3; do
+                /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit 2>&1 | tee -a /tmp/fleet-main-steamcmd.log || true
+                if test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml"; then got=1; break; fi
+                sleep $((try*3))
+              done
+              if test "$got" = 0; then echo "$id" >>/tmp/pending.txt; fi
+            done </tmp/this_round.txt
+            python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET
+          wr=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          roots=[x.strip() for x in pathlib.Path("/tmp/root_targets.txt").read_text().splitlines() if x.strip()]
+          known=set(roots)
+          closure=[]
+          q=list(roots)
+          while q:
+              wid=q.pop(0)
+              fl=wr/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try:r=ET.parse(fl).getroot()
+              except Exception: continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency": continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true": continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in known:
+                          known.add(dep);closure.append(dep);q.append(dep)
+          missing=[x for x in closure if not (wr/x/"filelist.xml").exists()]
+          if missing:
+              with pathlib.Path("/tmp/pending.txt").open("a") as f:
+                  for x in missing:f.write(x+"\n")
+          pathlib.Path("/tmp/closure_ids.txt").write_text("\n".join(closure)+("\n" if closure else ""))
+          print("closure",closure,"missing",missing)
+          PY
+          done
+          if test -s /tmp/pending.txt; then
+            echo "unresolved downloads:" >&2; sort -u /tmp/pending.txt >&2; exit 2
+          fi
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+
+      - name: Reject unexpected alternate military closure
+        run: |
+          python - <<'PY'
+          import pathlib
+          closure=set(pathlib.Path("/tmp/closure_ids.txt").read_text().split())
+          ek={"2995424153","3000949045","3008781099"}
+          bad=sorted(closure&ek)
+          print("EK closure overlap",bad)
+          if bad: raise SystemExit("default fleet unexpectedly closes over EK military packages: "+",".join(bad))
+          PY
+
+      - name: Materialize EA plus TSM MAIN runtime profile
+        run: |
+          python - <<'PY'
+          import json,pathlib,shutil,xml.etree.ElementTree as ET
+          project=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          sv=pathlib.Path("/tmp/sv"); lm=sv/"LocalMods"
+          shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          wr=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          roots=[x.strip() for x in pathlib.Path("/tmp/root_targets.txt").read_text().splitlines() if x.strip()]
+          closure=[x.strip() for x in pathlib.Path("/tmp/closure_ids.txt").read_text().splitlines() if x.strip()]
+          allids=list(dict.fromkeys(closure+roots))
+          for wid in allids:
+              src=wr/wid
+              if not src.exists(): raise SystemExit("missing downloaded package "+wid)
+              shutil.copytree(src,lm/wid,dirs_exist_ok=True)
+          tree=ET.parse(project/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml")
+          rr=tree.getroot();rr.set("language","Simplified Chinese");rr.set("autoordermodlist","false")
+          regs=rr.find("contentpackages").find("regularpackages");regs.clear()
+          for wid in allids:
+              ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
+          ET.indent(tree,space="  ");tree.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(project/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          pathlib.Path("/tmp/active_ids.json").write_text(json.dumps(allids,indent=2),encoding="utf-8")
+          print("active packages",allids)
+          PY
+
+      - name: Start every final MAIN vessel in a real round
+        run: |
+          python - <<'PY'
+          import csv,datetime,hashlib,json,os,pathlib,pexpect,re,signal,time
+          rows=json.loads(pathlib.Path("/tmp/main_rows.json").read_text(encoding="utf-8"))
+          results=[]
+          hard_re=re.compile(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",re.I)
+          reject_re=re.compile(r"Failed to start a new round|Could not find submarine|submarine .* not found|Selected sub:\s*(?:Dugong|Azimuth)\s*$",re.I)
+          for idx,row in enumerate(rows,1):
+              name=row["SubName"]; log=pathlib.Path("/tmp")/f"fleet_main_{idx:02d}.log"
+              started=False;cursor=0;probe_error=None
+              with log.open("w",encoding="utf-8") as lf:
+                  c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5)
+                  c.logfile=lf
+                  def pump(seconds,until_started=False):
+                      global started,cursor
+                      deadline=time.monotonic()+seconds
+                      while time.monotonic()<deadline:
+                          try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1.0,max(.05,deadline-time.monotonic())))
+                          except Exception:continue
+                          if i==0: cursor+=1;c.send("\x1b[1;1R")
+                          elif i==1:
+                              started=True
+                              if until_started:return True
+                          elif i==2:return False
+                      return started if until_started else True
+                  try:
+                      if not pump(100,True):
+                          probe_error="server did not reach started state"
+                      else:
+                          c.sendline('sub "'+name.replace('"','\\\"')+'"');pump(4)
+                          c.sendline("start");pump(45)
+                  except Exception as e:probe_error=repr(e)
+                  finally:
+                      try:c.sendcontrol("c");pump(2);c.close(force=True)
+                      except Exception:
+                          try:c.kill(signal.SIGKILL)
+                          except Exception:pass
+              lines=log.read_text(errors="ignore").splitlines()
+              selected=[x for x in lines if "Selected sub:" in x]
+              selected_exact=any(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I) for x in selected)
+              round_signals=[x for x in lines if re.search(r"Round started|Starting (?:a )?new round|Starting (?:a )?round|loading.*level",x,re.I)]
+              hard=[x for x in lines if hard_re.search(x)]
+              rejected=[x for x in lines if reject_re.search(x)]
+              # Initial default-sub selection is expected before our command; reject only failures occurring after exact selection.
+              if selected_exact:
+                  exact_index=max(i for i,x in enumerate(lines) if re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I))
+                  rejected=[x for x in lines[exact_index+1:] if reject_re.search(x)]
+              rec={
+                  "workshop_id":row["WorkshopId"],"role":row["FleetRoleV2"],"submarine":name,
+                  "server_started":started,"selected_exact":selected_exact,
+                  "round_started":bool(round_signals),"hard_errors":hard[-30:],"start_rejections":rejected[-20:],
+                  "probe_error":probe_error,"selected_lines":selected[-8:],"round_signals":round_signals[-20:],
+                  "terminal_cursor_queries_answered":cursor
+              }
+              rec["pass"]=bool(started and selected_exact and round_signals and not hard and not rejected and not probe_error)
+              results.append(rec)
+              print(json.dumps(rec,ensure_ascii=False,indent=2))
+              time.sleep(1)
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_main_v1");out.mkdir(parents=True,exist_ok=True)
+          summary={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"tested_commit":os.environ.get("GITHUB_SHA",""),
+                   "active_workshop_ids":json.loads(pathlib.Path("/tmp/active_ids.json").read_text()),"results":results}
+          summary["pass"]=len(results)==len(rows) and all(x["pass"] for x in results)
+          (out/"RESULT.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          with (out/"FLEET_RUNTIME_ACCEPTED_MAIN_V1.csv").open("w",encoding="utf-8-sig",newline="") as f:
+              fields=["WorkshopId","Role","Submarine","Pass","ServerStarted","SelectedExact","RoundStarted","HardErrorCount","RejectionCount"]
+              w=csv.DictWriter(f,fieldnames=fields);w.writeheader()
+              for x in results:w.writerow({"WorkshopId":x["workshop_id"],"Role":x["role"],"Submarine":x["submarine"],"Pass":x["pass"],
+                  "ServerStarted":x["server_started"],"SelectedExact":x["selected_exact"],"RoundStarted":x["round_started"],
+                  "HardErrorCount":len(x["hard_errors"]),"RejectionCount":len(x["start_rejections"])})
+          if not summary["pass"]:raise SystemExit(2)
+          PY
+
+      - name: Persist runtime evidence
+        if: always()
+        run: |
+          test -d projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_main_v1 || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -a projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_main_v1 /tmp/runtime_main_v1
+          for i in 1 2 3 4; do
+            git fetch origin fleet/super-submarines-2026-12-08
+            git reset --hard origin/fleet/super-submarines-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_main_v1
+            cp -a /tmp/runtime_main_v1 projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_main_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_main_v1
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Probe final fleet MAIN selected-vessel round starts"
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-main-selected-vessel-runtime
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_main_v1
+            /tmp/fleet_main_*.log
+            /tmp/fleet-main-steamcmd.log
+          if-no-files-found: warn
