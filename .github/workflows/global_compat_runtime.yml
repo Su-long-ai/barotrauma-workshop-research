@@ -196,20 +196,45 @@ jobs:
           python - <<'PY'
           import os,pexpect,pathlib,time,json,datetime,re,signal
           profile=os.environ["PROFILE"];log=pathlib.Path("/tmp/pty.log")
+          terminal_queries=0;started=False;probe_error=None
           with log.open("w",encoding="utf-8") as f:
-              c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=90)
+              c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5)
               c.logfile=f
+              def pump(seconds,wait_for_start=False):
+                  global terminal_queries,started
+                  deadline=time.monotonic()+seconds
+                  while time.monotonic()<deadline:
+                      try:
+                          i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1.0,max(.05,deadline-time.monotonic())))
+                      except Exception:
+                          continue
+                      if i==0:
+                          terminal_queries+=1
+                          c.send("\x1b[1;1R")
+                      elif i==1:
+                          started=True
+                          if wait_for_start:return True
+                      elif i==2:
+                          return False
+                  return started if wait_for_start else True
               try:
-                  c.expect("Server started",timeout=70)
-                  c.sendline("gameversion");time.sleep(2)
-                  c.sendline("gamemode campaign");time.sleep(2)
-                  c.sendline("sub Dugong");time.sleep(2)
-                  c.sendline("start")
-                  time.sleep(35)
-                  c.sendline("campaigninfo");time.sleep(3)
-                  c.sendline("clientlist");time.sleep(2)
+                  if not pump(100,wait_for_start=True):
+                      probe_error="server did not reach started state under PTY"
+                  else:
+                      for cmd,seconds in [
+                          ("gameversion",3),
+                          ("gamemode campaign",3),
+                          ("sub Dugong",3),
+                          ("start",40),
+                          ("campaigninfo",4),
+                          ("clientlist",3),
+                      ]:
+                          c.sendline(cmd);pump(seconds)
+              except Exception as e:
+                  probe_error=repr(e)
               finally:
-                  try:c.sendcontrol("c");c.expect(pexpect.EOF,timeout=5)
+                  try:
+                      c.sendcontrol("c");pump(2);c.close(force=True)
                   except Exception:
                       try:c.kill(signal.SIGKILL)
                       except Exception:pass
@@ -221,9 +246,10 @@ jobs:
           round_signals=[x for x in lines if re.search(r"(round started|starting (?:a )?round|start.*round|loading.*level|selected sub:\s*Dugong|campaign.*started|game started)",x,re.I)]
           actual_round=any(re.search(r"(round started|starting (?:a )?round|loading.*level|campaign.*started|game started)",x,re.I) for x in lines)
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profile":profile,
-               "server_started":any("Server started" in x for x in lines),"redirected_input_blocked":redirected,
+               "server_started":started or any("Server started" in x for x in lines),"redirected_input_blocked":redirected,
+               "terminal_cursor_queries_answered":terminal_queries,"probe_error":probe_error,
                "command_seen":command_seen,"selected_dugong":selected_dugong,"round_signals":round_signals,"start_rejections":rejected,"tail":lines[-600:]}
-          rec["pass"]=rec["server_started"] and not redirected and actual_round and not rejected
+          rec["pass"]=rec["server_started"] and not redirected and not probe_error and actual_round and not rejected
           d=pathlib.Path("global_compat/runtime_results/round_start");d.mkdir(parents=True,exist_ok=True)
           (d/(profile+".json")).write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
@@ -270,7 +296,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add global_compat/runtime_results
           if ! git diff --cached --quiet; then
-            git commit -m "Run composed FULL and COMBAT runtime regression"
-            git pull --rebase origin compat/global-adversarial-2026-12-08
-            git push origin HEAD:compat/global-adversarial-2026-12-08
+            git commit -m "Run composed FULL COMBAT FLEET runtime regression"
+            for i in 1 2 3 4; do
+              git pull --rebase origin compat/global-adversarial-2026-12-08 || exit 1
+              if git push origin HEAD:compat/global-adversarial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
           fi
