@@ -3,13 +3,16 @@ import csv
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-QOL = ROOT / "projects/latest_unrestricted_cn_2026-12-07/qol"
+BASE = ROOT / "projects/latest_unrestricted_cn_2026-12-07"
+QOL = BASE / "qol"
 PROFILES = sorted((QOL / "profiles").glob("*.xml"))
 
 FIXED = "3847124130"
 ORIGINAL = "3471496395"
 IQI = "3702794488"
 LUACS = "2559634234"
+CB_CN_NAME = "QYZ ConditionBars Fixed CN Delta 1.1"
+CB_CN = BASE / "local_support" / "QYZ_ConditionBars_Fixed_CN_Delta_1.1"
 BASE_REQUIRED = {
     "3848036735", "3621263586", "3623124595", "2811300302",
     "3783463427", "2518816103", "3218219821", "2772926011",
@@ -20,6 +23,7 @@ errors = []
 for path in PROFILES:
     root = ET.parse(path).getroot()
     ids = [n.attrib["id"] for n in root if n.tag == "Workshop"]
+    locals_ = [n.attrib["name"] for n in root if n.tag == "Local"]
     if len(ids) != len(set(ids)):
         errors.append(f"{path.name}: duplicate Workshop IDs")
     missing = sorted(BASE_REQUIRED - set(ids))
@@ -29,12 +33,31 @@ for path in PROFILES:
         errors.append(f"{path.name}: forbidden original ConditionBars {ORIGINAL}")
     if FIXED in ids and ORIGINAL in ids:
         errors.append(f"{path.name}: original+fixed ConditionBars coexist")
+    if FIXED in ids and locals_.count(CB_CN_NAME) != 1:
+        errors.append(f"{path.name}: fixed ConditionBars must carry exactly one {CB_CN_NAME}")
     if IQI in ids:
         errors.append(f"{path.name}: IQI {IQI} is forbidden by V4 C# isolation")
     if (FIXED in ids or "3715230190" in ids or "3231293294" in ids) and LUACS not in ids:
         errors.append(f"{path.name}: LuaCs missing")
     if ids.count(LUACS) != 1:
         errors.append(f"{path.name}: LuaCs must appear exactly once")
+
+# Validate the generated pure-text ConditionBars CN closure.
+manifest = ET.parse(CB_CN / "filelist.xml").getroot()
+deps = [e.attrib.get("ids") for e in manifest.findall("Dependency")]
+if FIXED not in deps:
+    errors.append("ConditionBars CN delta must depend on fixed Workshop ID 3847124130")
+text_root = ET.parse(CB_CN / "Texts" / "SimplifiedChinese.xml").getroot()
+override = text_root.find("Override")
+required_text = {
+    "ConditionBarsForInteractionLabels.ShowPlanterStats.DisplayName",
+    "ConditionBarsForInteractionLabels.ShowPlanterStats.Tooltip",
+    "ConditionBarsForInteractionLabels.ConditionBarOpacity.DisplayName",
+    "ConditionBarsForInteractionLabels.ConditionBarOpacity.Tooltip",
+}
+present = {e.tag for e in list(override or [])}
+if present != required_text:
+    errors.append(f"ConditionBars CN keys mismatch: missing={sorted(required_text-present)} extra={sorted(present-required_text)}")
 
 decisions = list(csv.DictReader((QOL / "QOL_DECISIONS_V1.csv").open(encoding="utf-8")))
 by_id = {r["WorkshopId"]: r for r in decisions}
@@ -51,4 +74,4 @@ if not by_id.get("3715230190", {}).get("Decision", "").startswith("OPTIONAL_TEST
 
 if errors:
     raise SystemExit("\n".join(errors))
-print(f"QOL route static validation PASS: {len(PROFILES)} profiles, {len(decisions)} decisions")
+print(f"QOL route static validation PASS: {len(PROFILES)} profiles, {len(decisions)} decisions; ConditionBars CN 4/4")
