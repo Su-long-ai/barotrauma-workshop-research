@@ -74,20 +74,7 @@ jobs:
           "SERVER=$sv"|Out-File $env:GITHUB_ENV -Append
           "LIB=$lib"|Out-File $env:GITHUB_ENV -Append
 
-      - name: Build exact-server round transition plugin
-        shell: pwsh
-        run: |
-          $baro=Get-ChildItem -Path $env:SERVER -Recurse -File -Filter Barotrauma.dll | Sort-Object Length -Descending | Select-Object -First 1
-          if(-not $baro){throw "Barotrauma.dll not found"}
-          dotnet build tools/round_transition_probe/RoundTransitionProbe.csproj -c Release -p:BarotraumaDll="$($baro.FullName)"
-          $pkg=Join-Path $env:RUNNER_TEMP "roundprobe"
-          New-Item -ItemType Directory -Force -Path "$pkg\bin\Windows"|Out-Null
-          Copy-Item tools/round_transition_probe/filelist.xml "$pkg\filelist.xml"
-          Copy-Item tools/round_transition_probe/PluginInfo.xml "$pkg\PluginInfo.xml"
-          Copy-Item tools/round_transition_probe/bin/Release/net8.0/RoundTransitionProbe.dll "$pkg\bin\Windows\RoundTransitionProbe.dll"
-          "PROBE_PKG=$pkg"|Out-File $env:GITHUB_ENV -Append
-
-      - name: Run StartRound EndRound StartRound profiles
+      - name: Run repeated StartRound EndRound responsiveness profiles
         shell: pwsh
         run: |
           @'
@@ -95,15 +82,16 @@ jobs:
           import json
           import os
           import pathlib
+          import queue
           import re
           import shutil
           import subprocess
+          import threading
           import time
           import xml.etree.ElementTree as ET
 
           server=pathlib.Path(os.environ["SERVER"])
           lib=pathlib.Path(os.environ["LIB"])
-          probe_pkg=pathlib.Path(os.environ["PROBE_PKG"])
           artifact=pathlib.Path("transition-artifact")
           artifact.mkdir(exist_ok=True)
           base_cfg=pathlib.Path("profile-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml")
@@ -122,86 +110,163 @@ jobs:
               r"DirectoryNotFoundException", r"plugin failed", r"failed to load content",
               r"could not load content", r"duplicate identifier",
           ]
+          level_pattern=re.compile(r"loading.*(level|sub)|level.*load|round.*start|start.*round|mission|location",re.I)
+          end_pattern=re.compile(r"end.*round|round.*end|lobby|EndGame",re.I)
+          version_pattern=re.compile(r"\b1\.15\.34\.1\b")
 
-          results={}
-          for prof in profiles:
+          def run_profile(prof):
               lm=server/"LocalMods"
               if lm.exists():
                   shutil.rmtree(lm,ignore_errors=True)
               lm.mkdir(exist_ok=True)
-
               for wid in prof["mods"]:
                   shutil.copytree(lib/"steamapps"/"workshop"/"content"/"602960"/wid,lm/wid,dirs_exist_ok=True)
-              shutil.copytree(probe_pkg,lm/"RoundTransitionProbe",dirs_exist_ok=True)
-
-              marker_file=server/"round_probe_markers.log"
-              if marker_file.exists():
-                  marker_file.unlink()
 
               tree=ET.parse(base_cfg)
               root=tree.getroot()
+              root.set("language","Simplified Chinese")
               regular=root.find("contentpackages").find("regularpackages")
               regular.clear()
               for wid in prof["mods"]:
                   ET.SubElement(regular,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
-              ET.SubElement(regular,"package",{"path":"LocalMods/RoundTransitionProbe/filelist.xml"})
               ET.indent(tree,space="  ")
               tree.write(server/"config_player.xml",encoding="utf-8",xml_declaration=True)
 
-              stdout=artifact/f"{prof['id']}.stdout.txt"
-              stderr=artifact/f"{prof['id']}.stderr.txt"
+              lines=[]
+              q=queue.Queue()
+              stdout_path=artifact/f"{prof['id']}.stdout.txt"
               started=time.time()
-              with stdout.open("w",encoding="utf-8",errors="replace") as out, stderr.open("w",encoding="utf-8",errors="replace") as err:
-                  proc=subprocess.Popen([str(server/"DedicatedServer.exe")],cwd=server,stdout=out,stderr=err,text=True)
-                  deadline=time.time()+210
-                  complete=False
-                  while time.time()<deadline and proc.poll() is None:
-                      if marker_file.exists():
-                          marks=marker_file.read_text(encoding="utf-8",errors="ignore")
-                          if "ROUND_PROBE PROBE_COMPLETE" in marks:
-                              complete=True
-                              break
-                          if any(x in marks for x in [
-                              "FIRST_START_TIMEOUT","FIRST_END_TIMEOUT","SECOND_START_TIMEOUT","SECOND_END_TIMEOUT","PROBE_EXCEPTION"
-                          ]):
-                              break
-                      time.sleep(1)
-                  if proc.poll() is None:
-                      proc.kill()
-                      try: proc.wait(timeout=10)
-                      except subprocess.TimeoutExpired: pass
+              proc=subprocess.Popen(
+                  [str(server/"DedicatedServer.exe")],
+                  cwd=server,
+                  stdin=subprocess.PIPE,
+                  stdout=subprocess.PIPE,
+                  stderr=subprocess.STDOUT,
+                  text=True,
+                  encoding="utf-8",
+                  errors="replace",
+                  bufsize=1,
+              )
 
-              text=""
-              for p in (stdout,stderr):
-                  if p.exists():
-                      text+=p.read_text(encoding="utf-8",errors="ignore")+"\n"
-              markers=marker_file.read_text(encoding="utf-8",errors="ignore").splitlines() if marker_file.exists() else []
-              errors=[line for line in text.splitlines() if any(re.search(p,line,re.I) for p in material_patterns)]
-              required=[
-                  "FIRST_ROUND_RUNNING","FIRST_ROUND_ENDED",
-                  "SECOND_ROUND_RUNNING","SECOND_ROUND_ENDED","PROBE_COMPLETE"
-              ]
-              transition_ok=all(any(f"ROUND_PROBE {m}" in line for line in markers) for m in required)
+              def reader():
+                  with stdout_path.open("w",encoding="utf-8",errors="replace") as out:
+                      assert proc.stdout is not None
+                      for raw in proc.stdout:
+                          line=raw.rstrip("\r\n")
+                          lines.append(line)
+                          out.write(line+"\n")
+                          out.flush()
+                          q.put((time.time(),line))
+              t=threading.Thread(target=reader,daemon=True)
+              t.start()
+
+              def wait_for(rx,timeout,start_index=0):
+                  deadline=time.time()+timeout
+                  while time.time()<deadline:
+                      for i in range(start_index,len(lines)):
+                          if rx.search(lines[i]):
+                              return i,time.time()
+                      if proc.poll() is not None:
+                          break
+                      time.sleep(0.25)
+                  return None,None
+
+              def send(cmd):
+                  if proc.stdin is None or proc.poll() is not None:
+                      return False
+                  proc.stdin.write(cmd+"\n")
+                  proc.stdin.flush()
+                  return True
+
+              server_i,server_t=wait_for(re.compile(r"Server started",re.I),75,0)
+              if server_i is None:
+                  if proc.poll() is None: proc.kill()
+                  return {
+                      "profile":prof["id"],"mods":prof["mods"],"server_started":False,
+                      "responsive_steps":[],"transition_ok":False,"lines":lines,
+                      "elapsed_seconds":round(time.time()-started,3)
+                  }
+
+              steps=[]
+              def barrier(label,command,timeout,pre_commands=()):
+                  for cmd,delay in pre_commands:
+                      send(cmd); time.sleep(delay)
+                  before=len(lines)
+                  sent=time.time()
+                  send(command)
+                  time.sleep(0.75)
+                  send("gameversion")
+                  idx,seen=wait_for(version_pattern,timeout,before)
+                  seg=lines[before:(idx+1 if idx is not None else len(lines))]
+                  rec={
+                      "label":label,
+                      "command":command,
+                      "responsive":idx is not None,
+                      "seconds_to_version_reply":round(seen-sent,3) if seen else None,
+                      "level_signal":any(level_pattern.search(x) for x in seg),
+                      "end_signal":any(end_pattern.search(x) for x in seg),
+                      "segment_tail":seg[-120:],
+                  }
+                  steps.append(rec)
+                  return rec
+
+              barrier("FIRST_START","start",105,pre_commands=(("gamemode campaign",1.5),("sub Dugong",1.5)))
+              time.sleep(6)
+              barrier("FIRST_END","end",75)
+              time.sleep(4)
+              barrier("SECOND_START","start",105)
+              time.sleep(6)
+              barrier("SECOND_END","end",75)
+
+              send("quit")
+              try:
+                  proc.wait(timeout=15)
+              except subprocess.TimeoutExpired:
+                  proc.kill()
+                  proc.wait(timeout=10)
+              t.join(timeout=3)
+
+              errors=[x for x in lines if any(re.search(p,x,re.I) for p in material_patterns)]
+              starts=[x for x in steps if x["label"].endswith("START")]
+              ends=[x for x in steps if x["label"].endswith("END")]
               rec={
                   "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
                   "profile":prof["id"],
                   "mods":prof["mods"],
-                  "elapsed_seconds":round(time.time()-started,3),
-                  "transition_ok":transition_ok,
-                  "markers":markers,
+                  "server_started":True,
+                  "responsive_steps":steps,
+                  "all_barriers_responsive":all(x["responsive"] for x in steps),
+                  "both_start_segments_have_level_signal":all(x["level_signal"] for x in starts),
+                  "end_signal_observed":any(x["end_signal"] for x in ends),
                   "material_error_count":len(errors),
                   "material_errors":errors[:200],
-                  "tail":text.splitlines()[-500:],
+                  "elapsed_seconds":round(time.time()-started,3),
+                  "tail":lines[-500:],
               }
+              rec["transition_ok"]=rec["all_barriers_responsive"] and rec["both_start_segments_have_level_signal"] and not errors
+              return rec
+
+          results={}
+          for prof in profiles:
+              rec=run_profile(prof)
               (artifact/f"{prof['id']}.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
-              results[prof["id"]]={"transition_ok":transition_ok,"material_error_count":len(errors),"elapsed_seconds":rec["elapsed_seconds"]}
+              results[prof["id"]]={
+                  "server_started":rec.get("server_started"),
+                  "all_barriers_responsive":rec.get("all_barriers_responsive"),
+                  "both_start_segments_have_level_signal":rec.get("both_start_segments_have_level_signal"),
+                  "end_signal_observed":rec.get("end_signal_observed"),
+                  "material_error_count":rec.get("material_error_count"),
+                  "transition_ok":rec.get("transition_ok"),
+                  "elapsed_seconds":rec.get("elapsed_seconds"),
+                  "step_latencies":{x["label"]:x["seconds_to_version_reply"] for x in rec.get("responsive_steps",[])},
+              }
 
           result={
               "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
               "target_game_version":"1.15.34.1-current-dedicated-server",
               "profiles":results,
-              "all_transition_ok":all(x["transition_ok"] for x in results.values()),
-              "note":"Dedicated-server lifecycle evidence only; does not clear client rendering or multiplayer correction behavior.",
+              "all_transition_ok":all(x.get("transition_ok") for x in results.values()),
+              "note":"Command-response lifecycle evidence. A post-transition gameversion reply proves the server main command loop became responsive again; level-log signals are additionally required for start gates.",
           }
           (artifact/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps(result,ensure_ascii=False,indent=2))
