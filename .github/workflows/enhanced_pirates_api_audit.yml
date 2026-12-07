@@ -1,0 +1,59 @@
+name: Enhanced Pirates current-API compatibility audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - compat/global-adversarial-2026-12-08
+    paths:
+      - scripts/audit_enhanced_pirates_api.py
+      - .github/workflows/enhanced_pirates_api_audit.yml
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download current Workshop package
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 3790825866 validate +quit || true
+            test -f /tmp/lib/steamapps/workshop/content/602960/3790825866/filelist.xml && break
+            sleep $((i*3))
+          done
+          test -f /tmp/lib/steamapps/workshop/content/602960/3790825866/filelist.xml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Extract only failing API contexts
+        run: |
+          python scripts/audit_enhanced_pirates_api.py             /tmp/lib/steamapps/workshop/content/602960/3790825866             --out global_compat/enhanced_pirates_api/API_CONTEXT_V1.json
+      - name: Persist evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -a global_compat/enhanced_pirates_api /tmp/enhanced_pirates_api
+          for i in 1 2 3 4; do
+            git fetch origin compat/global-adversarial-2026-12-08
+            git reset --hard origin/compat/global-adversarial-2026-12-08
+            rm -rf global_compat/enhanced_pirates_api
+            cp -a /tmp/enhanced_pirates_api global_compat/enhanced_pirates_api
+            git add global_compat/enhanced_pirates_api
+            git commit -m "Audit Enhanced Pirates removed API call sites" || exit 0
+            if git push origin HEAD:compat/global-adversarial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: enhanced-pirates-api-context
+          path: global_compat/enhanced_pirates_api
+          if-no-files-found: warn
