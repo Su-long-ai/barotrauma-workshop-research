@@ -1,0 +1,119 @@
+name: Fleet submarine entity audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - scripts/fleet_build_targets.py
+      - scripts/fleet_scan_subs.py
+      - .github/workflows/fleet_submarine_entity_audit.yml
+
+permissions:
+  contents: write
+
+jobs:
+  fleet-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validate fleet tooling and build bounded batch
+        run: |
+          set -euxo pipefail
+          python -m py_compile scripts/fleet_build_targets.py scripts/fleet_scan_subs.py
+          python scripts/fleet_build_targets.py --max-items 28 --max-bytes 3000000000
+          cat projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/FLEET_CANDIDATES_V1.md
+
+      - name: Install SteamCMD
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/steamlib
+          curl -L --retry 3 --retry-delay 2 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+
+      - name: Download fleet batch from Workshop
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          ids=[x.strip() for x in Path("projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/FLEET_DOWNLOAD_BATCH_01.txt").read_text().splitlines() if x.strip()]
+          lines=[
+              "@ShutdownOnFailedCommand 0",
+              "@NoPromptForPassword 1",
+              "force_install_dir /tmp/steamlib",
+              "login anonymous",
+          ]
+          lines += [f"workshop_download_item 602960 {x} validate" for x in ids]
+          lines += ["quit"]
+          Path("/tmp/fleet_download.txt").write_text("\n".join(lines)+"\n")
+          print("download roots", len(ids))
+          PY
+          set +e
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/fleet_download.txt 2>&1 | tee /tmp/steamcmd-fleet.log
+          STEAM_RC=${PIPESTATUS[0]}
+          set -e
+          echo "SteamCMD exit code: $STEAM_RC"
+          find /tmp/steamlib/steamapps/workshop/content/602960 -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | sort | tee /tmp/downloaded_ids.txt || true
+          tail -400 /tmp/steamcmd-fleet.log > /tmp/steamcmd-fleet-tail.log || true
+
+      - name: Parse actual submarine entities and rank fleet
+        run: |
+          set -euxo pipefail
+          python scripts/fleet_scan_subs.py --steamlib /tmp/steamlib
+          cat projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v1/STATUS_V1.json
+          sed -n '1,120p' projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v1/FLEET_REPORT_V1.md
+          cp /tmp/downloaded_ids.txt projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v1/DOWNLOADED_WORKSHOP_IDS_V1.txt || true
+          cp /tmp/steamcmd-fleet-tail.log projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v1/STEAMCMD_BATCH01_TAIL.log || true
+
+      - name: Validate generated evidence
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import csv,json
+          from pathlib import Path
+          base=Path("projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v1")
+          status=json.loads((base/"STATUS_V1.json").read_text())
+          assert status["requested_roots"] > 0
+          assert (base/"FLEET_SUB_SCAN_RAW_V1.csv").exists()
+          assert (base/"FLEET_PLAYER_SUBS_V1.csv").exists()
+          with (base/"FLEET_WORKSHOP_SUMMARY_V1.csv").open(encoding="utf-8-sig") as f:
+              rows=list(csv.DictReader(f))
+          assert len(rows)==status["requested_roots"]
+          print("fleet evidence validation PASS", status)
+          PY
+
+      - name: Commit fleet evidence to independent branch
+        run: |
+          set -euxo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/fleet
+          if git diff --cached --quiet; then
+            echo "No generated changes"
+            exit 0
+          fi
+          git commit -m "Audit first fleet batch from actual submarine files"
+          for i in 1 2 3 4; do
+            git pull --rebase origin fleet/super-submarines-2026-12-08 || exit 1
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then
+              exit 0
+            fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-submarine-entity-audit-v1
+          path: projects/latest_unrestricted_cn_2026-12-07/fleet
+          if-no-files-found: warn
