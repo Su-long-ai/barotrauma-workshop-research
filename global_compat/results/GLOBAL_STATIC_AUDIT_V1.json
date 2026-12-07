@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-07T18:03:51.295414+00:00",
+  "generated_utc": "2026-12-07T18:07:05.476615+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -2453,8 +2453,8 @@
           "pass": true,
           "known_blockers": [
             {
-              "kind": "SUB_CONTENT_REVIEW",
-              "detail": "world route marks MAIN_CANDIDATE; prove current wreck package/runtime and visible-text quality"
+              "kind": "VISIBLE_SUB_TEXT",
+              "detail": "Runtime/round-start passes, but adversarial .sub audit found 6 high-confidence player-visible English TextDisplay/interaction literals in current wreck files (including Turret control, Airlock, Docking Port, Drone Controls and Drone). Keep gated until translated or proven non-player-visible."
             }
           ]
         },
@@ -3081,8 +3081,8 @@
           ],
           "known_blockers": [
             {
-              "kind": "SUB_CONTENT_REVIEW",
-              "detail": "world route marks MAIN_CANDIDATE; prove current wreck package/runtime and visible-text quality"
+              "kind": "VISIBLE_SUB_TEXT",
+              "detail": "Runtime/round-start passes, but adversarial .sub audit found 6 high-confidence player-visible English TextDisplay/interaction literals in current wreck files (including Turret control, Airlock, Docking Port, Drone Controls and Drone). Keep gated until translated or proven non-player-visible."
             }
           ],
           "generated_profile": "global_compat/generated/EXPERIMENTAL__NEW_WRECKS.xml"
@@ -3147,7 +3147,7 @@
       "branch": "agent/military-industrial-2026-12-08",
       "ref": "origin/agent/military-industrial-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 141,
+      "ahead_of_base": 143,
       "behind_base": 0,
       "changed_files": 554,
       "status_mentions": {
@@ -3327,7 +3327,8 @@
             "HOLD_CONFLICT",
             "MAIN",
             "OPTIONAL",
-            "OPTIONAL_ENGLISH"
+            "OPTIONAL_ENGLISH",
+            "OPTIONAL_HIGH_VALUE"
           ],
           "workshop_ids": []
         },
@@ -3601,7 +3602,7 @@
       "branch": "agent/world-exploration-ecosystem-20261208",
       "ref": "origin/agent/world-exploration-ecosystem-20261208",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 125,
+      "ahead_of_base": 127,
       "behind_base": 0,
       "changed_files": 165,
       "status_mentions": {
