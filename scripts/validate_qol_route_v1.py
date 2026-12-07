@@ -15,6 +15,12 @@ QUICKINV = "3603749650"
 TMB = "3447054878"
 SORT_CONTAINER = "2891181800"
 ALL_JOBS_OLD = "3169182250"
+ALL_JOBS_LUA = "3342076717"
+FSD = "3721049839"
+QUICK_SWAP = "3420322034"
+RICHER_MERCHANT = "2754680120"
+ORDER_TO_REST = "3497161557"
+REPAIR_KEY = "2954442228"
 JANITOR = "3622045010"
 IO_STORAGE = "3646358075"
 MORE_ORDERS = "3574799606"
@@ -35,9 +41,14 @@ for path in PROFILES:
     locals_ = [n.attrib["name"] for n in root if n.tag == "Local"]
     if len(ids) != len(set(ids)):
         errors.append(f"{path.name}: duplicate Workshop IDs")
-    missing = sorted(BASE_REQUIRED - set(ids))
+    required = set(BASE_REQUIRED)
+    if FSD in ids and "ALTERNATIVE" in path.stem.upper():
+        required.discard("2811300302")
+    missing = sorted(required - set(ids))
     if missing:
         errors.append(f"{path.name}: lost V4 baseline IDs {missing}")
+    if FSD in ids and "ALTERNATIVE" in path.stem.upper() and "2811300302" in ids:
+        errors.append(f"{path.name}: FSD alternative profile must remove BetterFabricatorUI")
     if ORIGINAL in ids:
         errors.append(f"{path.name}: forbidden original ConditionBars {ORIGINAL}")
     if FIXED in ids and ORIGINAL in ids:
@@ -52,6 +63,12 @@ for path in PROFILES:
         errors.append(f"{path.name}: held Sort Container UI must not enter active profiles")
     if ALL_JOBS_OLD in ids:
         errors.append(f"{path.name}: held XML All Jobs See Reports must not enter active profiles")
+    if ALL_JOBS_OLD in ids and ALL_JOBS_LUA in ids:
+        errors.append(f"{path.name}: old XML and Lua All Jobs variants must never coexist")
+    if QUICK_SWAP in ids:
+        errors.append(f"{path.name}: Quick Swap Hand~Bag is held for LeftAlt collision")
+    if RICHER_MERCHANT in ids or ORDER_TO_REST in ids or REPAIR_KEY in ids:
+        errors.append(f"{path.name}: held Wave4 candidate entered active profile")
     if JANITOR in ids:
         errors.append(f"{path.name}: held JanitorPlus must not enter active profiles")
     if IO_STORAGE in ids:
@@ -97,7 +114,7 @@ if mo_present != mo_required:
 
 decisions = list(csv.DictReader((QOL / "QOL_DECISIONS_V1.csv").open(encoding="utf-8")))
 by_id = {r["WorkshopId"]: r for r in decisions}
-for required in ["2811300302","3231293294",FIXED,ORIGINAL,"3715230190",IQI,QUICKINV,"3157899228",SORT_CONTAINER,ALL_JOBS_OLD,MORE_ORDERS,JANITOR,IO_STORAGE,"2652506080","3732248096"]:
+for required in ["2811300302","3231293294",FIXED,ORIGINAL,"3715230190",IQI,QUICKINV,"3157899228",SORT_CONTAINER,ALL_JOBS_OLD,ALL_JOBS_LUA,MORE_ORDERS,JANITOR,IO_STORAGE,"2652506080","3732248096",FSD,QUICK_SWAP,RICHER_MERCHANT,ORDER_TO_REST,REPAIR_KEY,"3748775860","2920200449"]:
     if required not in by_id:
         errors.append(f"decision ledger missing {required}")
 
@@ -111,6 +128,12 @@ if not by_id.get(SORT_CONTAINER, {}).get("Decision", "").startswith("HOLD"):
     errors.append("Sort Container UI must remain HOLD")
 if not by_id.get(ALL_JOBS_OLD, {}).get("Decision", "").startswith("HOLD"):
     errors.append("old XML All Jobs See Reports must remain HOLD")
+if not by_id.get(ALL_JOBS_LUA, {}).get("Decision", "").startswith("OPTIONAL_TEST"):
+    errors.append("Lua All Jobs should remain client-gated before MAIN promotion")
+if not by_id.get(QUICK_SWAP, {}).get("Decision", "").startswith("HOLD"):
+    errors.append("Quick Swap Hand~Bag must remain HOLD under current LeftAlt plan")
+if not by_id.get(RICHER_MERCHANT, {}).get("Decision", "").startswith("HOLD"):
+    errors.append("Richer Merchant must remain HOLD under QOL route ownership")
 if not by_id.get(JANITOR, {}).get("Decision", "").startswith("HOLD"):
     errors.append("JanitorPlus must remain HOLD")
 if not by_id.get(IO_STORAGE, {}).get("Decision", "").startswith("HOLD_DEFAULT_OPTIONAL_MAJOR_SERVER_PROFILE"):

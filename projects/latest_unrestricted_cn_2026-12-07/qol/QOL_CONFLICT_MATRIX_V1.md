@@ -13,6 +13,14 @@
 | Remove GUI Restrictions 3157899228 | none | item/sonar/steering GUI creation; end/load cleanup | near-MAIN isolated client gate |
 | Item Finder 3461739344 | Q; Alt distance | GUI.Draw/think | CN-blocked |
 | All Jobs See Reports 3169182250 | none | full Override of five Orders | HOLD; order-definition conflict |
+| All Jobs See Reports (Lua) 3342076717 | none | OrderPrefab.HasSpecifiedJob single Lua patch | preferred near-MAIN replacement; never co-enable old XML |
+| Medical Icons 3748775860 | pause-menu entry/command | item appearance cache + item.created/item.removed + pause UI | current 2.1.1; CN-support/client gate |
+| Fabricator Stock Display 3721049839 | none | Fabricator.DrawInputOverLay Prefix + pause menu | **exact shared target with BetterFabricatorUI**; alternative first, combo stress later |
+| Storage Icons 2920200449 | none | Inventory.DrawSlot/RemoveItem + storage events | HOLD old API/English config |
+| Repair Key 2954442228 | configurable F | think/item.interact | HOLD old/broken/CN |
+| Order to Rest 3497161557 | none | restandrecover full Override | HOLD |
+| Richer Merchant 2754680120 | none | 5 locationtype full Overrides | HOLD world/economy conflict |
+| Quick Swap Hand~Bag 3420322034 | bare LeftAlt | keyUpdate | HOLD hotkey collision |
 | Wreck Locator 2767049553 | item tickbox | additive sonar-beacon item | optional content test |
 | Ammo Storage 3732248096 | none | 4 vanilla ammo-rack Overrides + additive rack/upgrades | military route structurally/server-cleared; client physical/economy gate only |
 | IO Storage 3646358075 | Ctrl+click / Alt interactions | Store/CargoManager, Inventory, Fabricator, Deconstructor, upgrades, cross-sub transfer | HOLD default; major server-profile only |
@@ -28,7 +36,11 @@ The use of Alt by multiple mods is mostly contextual, not automatically a collis
 - Crew Health requires Alt+U.
 - Item Finder uses Alt only to show distance while its overlay is active.
 
-The actual high-confidence collision in this wave is **patch-target**, not merely key choice: QuickInventoryKeys and toomanybaro both participate in Inventory.UpdateSlot.
+The high-confidence patch-target collisions now include:
+- QuickInventoryKeys + toomanybaro: both participate in `Inventory.UpdateSlot`.
+- BetterFabricatorUI + Fabricator Stock Display: both Prefix `Fabricator.DrawInputOverLay`.
+
+The strongest new semantic-key collision is Quick Swap Hand~Bag firing on bare LeftAlt while More Orders uses LeftAlt as its default broadcast modifier.
 
 ## Test ordering
 
@@ -40,3 +52,5 @@ The actual high-confidence collision in this wave is **patch-target**, not merel
 6. Kubek + More Orders only as a cross-route order/AI integration test; do not ask More Orders to replace Kubek.
 7. Ammo Storage uses the existing military profile/evidence; do not duplicate its EA server gate in QOL.
 8. IO Storage, Better XP Rates and JanitorPlus do not enter the first combined QOL stack.
+9. All Jobs Lua may be isolated with the normal BetterFabricatorUI baseline; old XML All Jobs is forbidden.
+10. Fabricator Stock Display must first replace BetterFabricatorUI; only then run the explicit shared-target stress profile.

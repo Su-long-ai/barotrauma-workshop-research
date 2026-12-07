@@ -12,9 +12,11 @@ Derived from current V4, never from historical LOAD_ORDER_V2.
 - Pair More Orders 3574799606 with local `QYZ More Orders CN Delta 1.2.2`; the local support layer precedes the Workshop root in the test profile.
 - BetterHealthUI root/support ordering stays exactly as the accepted V4 BetterHealthUI profile.
 - Crew Health remains CN-blocked; combined presence is stress-test only.
-- Old All Jobs See Reports is HOLD because it owns five report-order definitions.
+- Old All Jobs See Reports 3169182250 is HOLD because it owns five report-order definitions; if report visibility is tested, use Lua root 3342076717 instead and never co-enable both.
 - Sort Container UI is HOLD.
 - Do not put QuickInventoryKeys and toomanybaro into the same first-pass profile because both touch Inventory.UpdateSlot.
+- Preserve BetterFabricatorUI as MAIN. Fabricator Stock Display must first be tested in an **alternative profile that removes BetterFabricatorUI**, because both Prefix `Fabricator.DrawInputOverLay`. A separate explicit stress profile may contain both only for collision testing.
+- Quick Swap Hand~Bag is HOLD while More Orders retains LeftAlt as its default broadcast modifier.
 
 ## Isolated progression
 
@@ -24,7 +26,10 @@ Derived from current V4, never from historical LOAD_ORDER_V2.
 4. NEUTRAL V4 + Crew Health Display (English DLL UI accepted only for test).
 5. NEUTRAL V4 + QYZ More Orders CN Delta + More Orders.
 6. NEUTRAL V4 + toomanybaro legacy-compat.
-7. Only after individual passes: combined HUD/inventory/command stress profiles.
+7. NEUTRAL V4 + All Jobs See Reports (Lua).
+8. NEUTRAL V4 with BetterFabricatorUI replaced by Fabricator Stock Display.
+9. Only after FSD alternative passes: explicit BetterFabricatorUI + FSD collision stress.
+10. Only after individual passes: combined HUD/inventory/command stress profiles.
 
 ## Candidate relative order for later combined QOL stress
 

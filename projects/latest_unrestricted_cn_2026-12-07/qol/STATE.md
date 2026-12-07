@@ -58,5 +58,10 @@ See `evidence/QOL_WAVE2_DEEP_AUDIT_V1.md`, `QOL_CONFLICT_MATRIX_V1.md`, and `QOL
 - IO Storage is held out of the default single-player-oriented QOL stack and only remains a major create-server profile candidate;
 - Better XP Rates is technically narrow but CN-blocked by hard-coded DLL settings text; compare other 1,488 XP roots before maintaining a fork;
 - JanitorPlus is HOLD_DEFAULT_LOW_VALUE_CN_OVERRIDE;
-- wave 4 live-package audit is active for All Jobs See Reports (Lua), QoL - Medical icons, Fabricator Stock Display, Storage Icons, Repair Key, Order to Rest, Richer Merchant and Quick Swap Hand~Bag;
+- wave 4 live-package audit **47896121769 PASS** and deep audit **47897268857 PASS** completed;
+- All Jobs See Reports (Lua) is the preferred near-MAIN replacement candidate for the old XML version;
+- Medical Icons live payload is 2.1.1 / game 1.15.34.1 and is waiting only for exact live-key CN support + client smoke;
+- Fabricator Stock Display is native-CN/current but shares the exact `Fabricator.DrawInputOverLay` Prefix target with BetterFabricatorUI, so it is an alternative/combo-stress candidate rather than a second MAIN;
+- Storage Icons, Repair Key, Order to Rest, Richer Merchant and Quick Swap Hand~Bag are default HOLD after deep audit;
+- wave 5 alternatives audit **47897621149 PASS** completed structurally; deep comparison of XP/inventory/repair alternatives is next;
 - Windows client acceptance remains required before promoting newly-added client plugins to MAIN.
