@@ -118,3 +118,28 @@ The local Windows Operator was unavailable during this round, so current package
 5. Compare those hooks against Kubek 3.5.2 combat/crew gates.
 6. Build isolated server profiles and run: BASE → +Enhanced Pirates → +AVP → XCOM isolated.
 7. Promote only combinations that pass definition collision + startup + mission/spawn smoke.
+
+
+## Round 02 expansion
+
+The second pass searched the current 7,033-object crawl for missing hostile-ecosystem roles rather than more generic creature packs.
+
+### Promotion candidates
+
+- **Adaptive Europa — 3810623890**: campaign-persistent tactical adaptation is a materially different difficulty axis from stat inflation. Species remember how the crew fights them and change behavior over multiple stages. This is the strongest newly found candidate for keeping a powerful player fleet tactically challenged. It remains OPTIONAL until its server-side hook targets and CPU cost are measured beside Barotraumatic + Kubek.
+- **Anomalous Artefacts — 3169653196**: high-value wreck/ruin threat module aligned with the Enhanced Armaments ecosystem. It fills the interior-exploration combat gap instead of duplicating open-water monsters. Current public feedback includes a mission portrait/prefab issue, so runtime promotion is gated.
+- **Fake Mission — 3844806077**: adds reputation-dependent false contracts, traps, rescues and faction conflict around beacon stations. This can supply hostile faction unpredictability without another monster roster, but its mission/event definitions must be diffed against Enhanced Pirates and Barotraumatic.
+- **Sellable Pirates — 2810462005**: useful support module for the pirate combat loop because captured pirate vessels become marks/XP. It is not an enemy-strength mod by itself; value depends on clean lifecycle integration with the selected hostile-sub system.
+- **Time of Sins — 3776732396**: retained as an isolated faction-war route because corporate warfare, mercenary pirates and border conflict are highly relevant but the package is broad enough to overlap the existing T.S.M and pirate/event stack.
+
+### Boarding design references
+
+- **Dickard's Wrath — 3382275716** demonstrates self-propelled enemy boarding pods for Clowns, Husks and Pirates. The whole mod is HOLD because it requires DynamicEuropa + Barotraumatic and also changes jobs, Husk behavior and balance.
+- **BT-EW-T.S.M EventSet ALPHA — 3146260597** demonstrates direct boarding through ballast tanks and airlocks. The package is HOLD/reference-only because it carries many hard dependencies, overrides EventManagerSettings and most vanilla creature definitions, and currently has a missing-prefab report.
+
+The preferred MAIN design remains layered:
+1. Barotraumatic owns broad encounter pressure and monster variety.
+2. Kubek owns friendly/crew combat competence.
+3. Enhanced Pirates is the preferred hostile-human / enemy-sub layer if its dependency/runtime gate passes.
+4. Adaptive Europa is the preferred tactical-scaling candidate if its hook/performance gate passes.
+5. Wreck/ruin, boss, boarding and faction-trap layers remain narrow OPTIONAL modules rather than one giant replacement pack.

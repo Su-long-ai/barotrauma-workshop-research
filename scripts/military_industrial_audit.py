@@ -106,6 +106,7 @@ def main():
                     "melee_count":len(node.findall(".//MeleeWeapon")),
                     "itemcontainer_count":len(node.findall(".//ItemContainer")),
                     "repairable_count":len(node.findall(".//Repairable")),
+                    "upgrade_count":len(node.findall(".//Upgrade")),
                     "condition_count":len(node.findall(".//*[@condition]")),
                 }
                 rows.append(row)
@@ -125,7 +126,7 @@ def main():
                 for kind,nodes in (("fabricate",fab_nodes),("deconstruct",decon_nodes)):
                     for rn in nodes:
                         for ing in list(rn):
-                            if strip_ns(ing.tag).lower()=="item" and ing.attrib.get("identifier"):
+                            if strip_ns(ing.tag).lower() in ("item","requireditem") and ing.attrib.get("identifier"):
                                 recipe_edges.append({
                                     "owner":ident,"kind":kind,
                                     "item":ing.attrib.get("identifier",""),
@@ -177,6 +178,13 @@ def main():
         "fabricate_recipe_edges":sum(1 for x in recipe_edges if x["kind"]=="fabricate"),
         "deconstruct_recipe_edges":sum(1 for x in recipe_edges if x["kind"]=="deconstruct"),
         "store_price_rows":len(store_rows),
+        "distinct_store_identifiers":len({x["storeidentifier"] for x in store_rows if x["storeidentifier"]}),
+        "items_with_fabricate":sum(1 for x in rows if x["fabricate_count"]>0),
+        "items_with_deconstruct":sum(1 for x in rows if x["deconstruct_count"]>0),
+        "items_with_repairable":sum(1 for x in rows if x["repairable_count"]>0),
+        "items_with_upgrade":sum(1 for x in rows if x["upgrade_count"]>0),
+        "repairable_components":sum(x["repairable_count"] for x in rows),
+        "upgrade_components":sum(x["upgrade_count"] for x in rows),
         "weapon_like_prefabs":len(weapon_like),
         "ammo_like_prefabs":len(ammo_like),
         "armor_like_prefabs":len(armor_like),
@@ -190,7 +198,7 @@ def main():
     def write_csv(name, data, fields):
         with (out/name).open("w",newline="",encoding="utf-8-sig") as f:
             w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(data)
-    fields=["identifier","path","category","tags","subcategory","baseprice","sold","fabricate_count","deconstruct_count","wearable_count","projectile_count","melee_count","itemcontainer_count","repairable_count","condition_count"]
+    fields=["identifier","path","category","tags","subcategory","baseprice","sold","fabricate_count","deconstruct_count","wearable_count","projectile_count","melee_count","itemcontainer_count","repairable_count","upgrade_count","condition_count"]
     write_csv("ITEM_CATALOG.csv",rows,fields)
     write_csv("RECIPE_EDGES.csv",recipe_edges,["owner","kind","item","amount","requiredmoney","requiredtime","fabricator","path"])
     write_csv("STORE_PRICES.csv",store_rows,["identifier","path","storeidentifier","baseprice","multiplier","minavailable","maxavailable"])
@@ -209,7 +217,8 @@ def main():
     md.append(f"- Registered files: {len(refs)}; XML: {xml_registered}; missing: {len(registered_missing)}; case mismatches: {len(registered_case_mismatches)}; parse errors: {len(parse_errors)}")
     md.append(f"- Top-level item prefabs: {len(rows)}; unique identifiers: {len(id_counts)}; duplicates: {len(duplicate_ids)}")
     md.append(f"- Weapon-like: {len(weapon_like)}; ammo-like: {len(ammo_like)}; armor/suit-like: {len(armor_like)}")
-    md.append(f"- Fabricate recipe edges: {summary['fabricate_recipe_edges']}; deconstruct edges: {summary['deconstruct_recipe_edges']}; store rows: {len(store_rows)}")
+    md.append(f"- Fabricate recipe edges: {summary['fabricate_recipe_edges']}; deconstruct edges: {summary['deconstruct_recipe_edges']}; store rows: {len(store_rows)} across {summary['distinct_store_identifiers']} named stores")
+    md.append(f"- Items with fabrication: {summary['items_with_fabricate']}; deconstruction: {summary['items_with_deconstruct']}; repairable: {summary['items_with_repairable']}; upgrades: {summary['items_with_upgrade']}")
     md.append(f"- Override blocks: {len(override_rows)}")
     md.append(f"- C# source files: {len(csharp_files)}; Lua files: {len(lua_files)}")
     md.append("")

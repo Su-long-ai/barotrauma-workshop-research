@@ -1,0 +1,14 @@
+A,B,State,Reason,Gate
+Enhanced Armaments,S.A.F.S,TEST_NEXT,roles mostly complementary; SAFS is exosuit-centric and no Lua,pair identifier/override + economy + runtime smoke
+Enhanced Armaments,Tidebreaker Arsenals,TEST_NEXT,Tidebreaker has distinct vendor/craft tiers but overlaps guns/armor,pair identifier/override + merchant/recipe + runtime
+Enhanced Armaments,Deep Diving Armory,ISOLATE_FIRST,DDA is a 1296-prefab overhaul with frameworks and broad shop/equipment scope,corrected DDA audit then exact cross-ID/Override comparison
+Enhanced Armaments,EK Armory Remastered,ALTERNATIVE_NOT_DEFAULT,both are broad personal armories,whole-route A/B comparison rather than blind stacking
+Enhanced Armaments,EK Gunnery Remastered,ALTERNATIVE_NOT_DEFAULT,possible complementary turret niche but still large armament/recipe overlap,extract EK identifiers before deciding stack
+Enhanced Armaments,Combat Overhaul Legacy,HOLD_ISOLATED,known high-overlap combat route,retain isolated profile
+EK Remastered suite,EK Mods - Definitive Edition,MUTUALLY_EXCLUSIVE_ROUTE,two different EK modernization strategies,whole-route comparison only
+EK Remastered suite,EK Turret Vanilla Rework,CONFLICT_HOLD,workshop description explicitly says incompatible with EK mods,do not combine
+Tidebreaker Arsenals,Project Tidebreaker AAFS-V2,EXPECTED_STACK,submarine explicitly requires Tidebreaker plus all four EK Remastered modules,validate only in EK/Tidebreaker fleet profile
+Deep Diving Armory,Vanilla_Components_Expanded,REQUIRED,DDA manifest dependency identifier vce id 3606054332,keep framework enabled
+Deep Diving Armory,GunsmithFramework,REQUIRED,Steam required item and DDA uses gunsmith tags/customization,requires LuaCs/CS enablement
+Deep Diving Armory,DDA Supporter Pack,REQUIRED_BY_STEAM_CURRENT,Steam currently declares Supporter Pack required while Supporter Pack declares DDA required,verify cyclic requirement behavior in client
+S.A.F.S,Enhanced Armaments,TEST_NEXT,no Lua in SAFS reduces technical collision risk but balance/equipment overlap remains,pairwise smoke and shop/craft sanity
