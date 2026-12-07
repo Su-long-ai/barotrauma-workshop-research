@@ -170,6 +170,8 @@ jobs:
           src=pathlib.Path("/tmp/perf-source")
           dst=pathlib.Path("projects/performance_freeze_2026-12-08/cloud_source_audit_v1")
           dst.mkdir(parents=True,exist_ok=True)
+          for old in dst.glob("*.json"):
+              old.unlink()
           records={}
           for p in sorted(src.glob("*.json")):
               data=json.loads(p.read_text(encoding="utf-8-sig"))
