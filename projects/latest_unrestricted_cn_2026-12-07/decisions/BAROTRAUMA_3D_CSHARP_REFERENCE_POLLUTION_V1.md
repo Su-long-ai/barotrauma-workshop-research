@@ -1,6 +1,6 @@
 # Barotrauma 3D C# reference-pollution decision — V1
 
-Status: **OPEN / MAIN-MENU MITIGATION INVALIDATED**
+Status: **OPEN / LOAD-ORDER MITIGATION EXHAUSTED**
 
 Date: 2026-12-07.
 
@@ -91,3 +91,15 @@ Release rule tightened:
 - acceptance requires a loaded playable round after `LuaCs running state entered`, followed by a clean material-error audit.
 
 Next experiment places LuaCs **before** Barotrauma 3D root/patch so runtime compilation can occur before the 3D assembly enters the reference set.
+
+## A/B-2 result — LuaCs-first also fails
+
+A clean run with LuaCs before Barotrauma 3D loaded a real campaign round and produced `DebugConsoleLog_Client_12072026_1357.txt`. It reproduces exactly 5 package compilation failures / 20 CS0433 diagnostics.
+
+Therefore moving Barotrauma 3D before or after LuaCs is insufficient. The precompiled Barotrauma3D assembly is still present in the runtime compiler reference set once gameplay begins.
+
+Next policy:
+- preserve Barotrauma 3D as an isolated route;
+- remove only the five empirically conflicting runtime-C# packages for A/B-3;
+- retain all non-conflicting high-value content;
+- only pursue binary/source repair if the isolated route is insufficient in value.

@@ -186,3 +186,26 @@ Next A/B:
 - move LuaCs before Barotrauma 3D root/patch;
 - load the campaign save;
 - require LuaCs gameplay CSharp running state and 0 CS0433 before evaluating 3D render.
+
+## A/B-2 — LuaCs before Barotrauma 3D — FAIL — 13:58 +08:00
+
+Strict test order:
+- T.S.M 2852411866;
+- LuaCsForBarotrauma 2559634234;
+- Barotrauma 3D 3847199015;
+- Barotrauma 3D Chinese patch 3850639038.
+
+The client was clean-started after confirming no Barotrauma process existed, then `存档 0` was loaded into a playable round. The resulting independent log is `DebugConsoleLog_Client_12072026_1357.txt`.
+
+Result after `LuaCs running state entered`:
+- Package Error: **5**
+- Compilation failed for assembly: **5**
+- CS0433: **20**
+- same duplicate `IgnoresAccessChecksToAttribute` between Barotrauma3D.Workshop 0.1.5 and MonoMod.Utils 25.0.11.
+- same five affected runtime C# packages.
+
+Conclusion:
+- placing LuaCs before the 3D assembly does **not** prevent Barotrauma3D.Workshop from entering the later runtime compiler reference set;
+- pure load-order mitigation is exhausted.
+
+Next experiment is minimal-loss isolation: remove only the five packages empirically proven to fail under the 3D reference pollution, while preserving the rest of the rich route and 3D itself.
