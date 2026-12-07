@@ -1,0 +1,40 @@
+name: Military Cross-route Hardening V1
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - scripts/military_crossroute_hardening.py
+      - .github/workflows/military_crossroute_hardening_v1.yml
+permissions: {contents: write}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Materialize route evidence
+        run: |
+          git fetch origin fleet/super-submarines-2026-12-08 hostile-ecology-2026-12-08
+          mkdir -p /tmp/cross
+          git show origin/fleet/super-submarines-2026-12-08:projects/latest_unrestricted_cn_2026-12-07/fleet/final_v4/FLEET_DEFAULT_MAIN_V3.csv > /tmp/cross/fleet.csv
+          git show origin/hostile-ecology-2026-12-08:projects/hostile_ecology_2026-12-08/package_audit/reports/3790825866.json > /tmp/cross/hostile.json
+      - name: Compare exact equipment consumption
+        run: |
+          python scripts/military_crossroute_hardening.py             --fleet /tmp/cross/fleet.csv             --hostile /tmp/cross/hostile.json             --out projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/crossroute_v1             --catalog EA=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EA/ITEM_CATALOG.csv             --catalog DDA=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/DDA/ITEM_CATALOG.csv             --catalog EK_ARMORY=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EK_ARMORY/ITEM_CATALOG.csv             --catalog EK_GUNNERY=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EK_GUNNERY/ITEM_CATALOG.csv             --catalog TIDE=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/TIDEBREAKER/ITEM_CATALOG.csv             --catalog SSPARKY=projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1/SSPARKY_GUNNERY/ITEM_CATALOG.csv             --catalog ADVANCED_ARMOR=projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1/ADVANCED_ARMOR/ITEM_CATALOG.csv             --catalog FFE=projects/latest_unrestricted_cn_2026-12-07/military_industrial/supplement_static_v1/FFE/ITEM_CATALOG.csv
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/crossroute_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit military cross-route equipment integration V1"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
