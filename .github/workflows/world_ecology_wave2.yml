@@ -1,0 +1,94 @@
+name: World ecology candidate wave 2
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_ecology_wave2.yml'
+      - 'scripts/analyze_world_ecology_batch.py'
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install SteamCMD
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/steamlib /tmp/worldlogs
+          curl -L --retry 3 --retry-delay 2 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+      - name: Download wave 2 independently
+        shell: bash
+        run: |
+          ids=(
+            3146260597
+            2797298457
+            2776026770
+            2804370172
+            2005463692
+            3426396486
+            3327602118
+            3802617374
+            3154272241
+            3233224136
+            3413198618
+            3244955344
+            3448276676
+            3588062852
+            3666189743
+            3623856461
+            2767049553
+            2776997644
+            2552778989
+            2497415213
+            3050033928
+            3316522587
+            3138798239
+            2605405713
+            3166241648
+            2845322558
+          )
+          for id in "${ids[@]}"; do
+            echo "===== $id =====" | tee -a /tmp/worldlogs/downloads.txt
+            set +e
+            /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous +workshop_download_item 602960 "$id" validate +quit 2>&1 | tee -a /tmp/worldlogs/downloads.txt
+            code=${PIPESTATUS[0]}
+            set -e
+            echo "EXIT $id $code" | tee -a /tmp/worldlogs/downloads.txt
+          done
+      - name: Analyze wave 2 package files
+        env:
+          WORLD_IDS: "3146260597,2797298457,2776026770,2804370172,2005463692,3426396486,3327602118,3802617374,3154272241,3233224136,3413198618,3244955344,3448276676,3588062852,3666189743,3623856461,2767049553,2776997644,2552778989,2497415213,3050033928,3316522587,3138798239,2605405713,3166241648,2845322558"
+          WORLD_OUT: "projects/world_exploration_2026-12-08/cloud_wave2"
+        run: python scripts/analyze_world_ecology_batch.py /tmp/steamlib | tee /tmp/worldlogs/audit_console.txt
+      - name: Preserve evidence
+        if: always()
+        run: |
+          mkdir -p projects/world_exploration_2026-12-08/cloud_wave2
+          tail -2400 /tmp/worldlogs/downloads.txt > projects/world_exploration_2026-12-08/cloud_wave2/STEAMCMD_TAIL.txt || true
+          cp /tmp/worldlogs/audit_console.txt projects/world_exploration_2026-12-08/cloud_wave2/AUDIT_CONSOLE.txt || true
+      - name: Commit wave 2 evidence
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_wave2
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit second-wave world and exploration candidates"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208 || exit 1
+              if git push origin HEAD:agent/world-exploration-ecosystem-20261208; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
