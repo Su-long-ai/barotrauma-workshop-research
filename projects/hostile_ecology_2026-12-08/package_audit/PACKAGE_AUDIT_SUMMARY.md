@@ -5,10 +5,13 @@
 - files: 466
 - bytes: 30771727
 - identifiers: 5070
-- interesting identifiers: 3930
-- overrides: 0
+- interesting identifiers: 4259
+- definition candidates: 183
+- explicit definition overrides: 0
 - Lua hooks found: 0
-- Harmony/C# textual patches found: 0
+- exact Lua patch targets: 0
+- Harmony/C# textual patches: 0
+- exact C# method targets: 0
 - DLLs: 0
 - XML parse errors: 0
 
@@ -16,27 +19,25 @@
 
 - filelist.xml attrs={"AccentColor": "{R:147 G:112 B:219 A:255}", "corepackage": "False", "expectedhash": "0B51448F6791A12B77E99EB3055B7AD0", "gameversion": "1.15.34.1", "modversion": "1.0.109", "name": "AVP-Aliens", "steamworkshopid": "2510534927"}
 
-### Interesting identifier tags
+### Definition candidate tags
 
-- EventSet: 2614
-- Affliction: 571
-- Item: 324
-- item: 257
-- Eventset: 94
-- affliction: 36
+- Item: 79
+- EventSet: 46
+- Affliction: 35
 - MonsterMission: 23
-- Character: 9
-- LocationType: 2
 
 ## AVP-Predators — 2542258497
 
 - files: 183
 - bytes: 11899944
 - identifiers: 1932
-- interesting identifiers: 1677
-- overrides: 0
+- interesting identifiers: 1694
+- definition candidates: 74
+- explicit definition overrides: 0
 - Lua hooks found: 0
-- Harmony/C# textual patches found: 0
+- exact Lua patch targets: 0
+- Harmony/C# textual patches: 0
+- exact C# method targets: 0
 - DLLs: 0
 - XML parse errors: 0
 
@@ -44,28 +45,26 @@
 
 - filelist.xml attrs={"corepackage": "False", "expectedhash": "D00D391DC2AB56545D31A5D6CA43475F", "gameversion": "1.11.5.0", "modversion": "1.0.34", "name": "AVP-Predators", "steamworkshopid": "2542258497"}
 
-### Interesting identifier tags
+### Definition candidate tags
 
-- Item: 781
-- EventSet: 561
-- Affliction: 191
-- item: 88
-- Eventset: 31
-- Character: 16
+- Item: 49
+- EventSet: 11
+- Affliction: 7
 - npcset: 5
 - MonsterMission: 2
-- job: 1
-- LocationType: 1
 
 ## Anomalous Artefacts — 3169653196
 
 - files: 231
 - bytes: 28823662
 - identifiers: 3314
-- interesting identifiers: 2505
-- overrides: 0
+- interesting identifiers: 2509
+- definition candidates: 262
+- explicit definition overrides: 0
 - Lua hooks found: 0
-- Harmony/C# textual patches found: 0
+- exact Lua patch targets: 0
+- Harmony/C# textual patches: 0
+- exact C# method targets: 0
 - DLLs: 0
 - XML parse errors: 0
 
@@ -73,13 +72,10 @@
 
 - filelist.xml attrs={"corepackage": "False", "expectedhash": "8649E3569220C3CE5609CCF6DD93B99A", "gameversion": "1.13.5.0", "modversion": "1.0.53", "name": "Anomalous Artefacts", "steamworkshopid": "3169653196"}
 
-### Interesting identifier tags
+### Definition candidate tags
 
-- Item: 1567
-- Affliction: 878
-- Character: 43
-- affliction: 12
-- LocationType: 3
+- Item: 235
+- Affliction: 25
 - MonsterMission: 1
 - npcset: 1
 
@@ -88,10 +84,13 @@
 - files: 2251
 - bytes: 286586109
 - identifiers: 11971
-- interesting identifiers: 7530
-- overrides: 0
-- Lua hooks found: 90
-- Harmony/C# textual patches found: 7
+- interesting identifiers: 7734
+- definition candidates: 1148
+- explicit definition overrides: 0
+- Lua hooks found: 77
+- exact Lua patch targets: 13
+- Harmony/C# textual patches: 7
+- exact C# method targets: 5
 - DLLs: 0
 - XML parse errors: 0
 
@@ -100,130 +99,102 @@
 - filelist.xml attrs={"AccentColor": "{R:255 G:255 B:255 A:255}", "corepackage": "False", "expectedhash": "92B39E54308D2B38C22C7D98C0AE8FFE", "gameversion": "1.15.34.1", "modversion": "2.7", "name": "XCOM Terror From The Abyss", "steamworkshopid": "3428506670"}
   - Dependency: {"SteamAppIds": "", "identifier": "luacsforbarotrauma", "ids": "2559634234,3693624471", "isoptional": "False", "names": "LuaCsForBarotrauma,LuaCsForBarotraumaPlugin", "order": "None"}
 
-### Text-visible hook / patch targets
+### Exact hooks / events
 
-- C# canPutTarget,
-                        postfix: new HarmonyMethod(
-                            typeof(CosmeticProstheticPrototypePlugin @ CSharp/Shared/CosmeticProstheticPrototype.cs
-- C# drawTarget,
-                        prefix: new HarmonyMethod(
-                            typeof(CosmeticProstheticPrototypePlugin @ CSharp/Shared/CosmeticProstheticPrototype.cs
-- C# intactTarget,
-                        prefix: new HarmonyMethod(
-                            typeof(CosmeticProstheticPrototypePlugin @ CSharp/Shared/CosmeticProstheticPrototype.cs
-- C# target,
-                    postfix: new HarmonyMethod(
-                        typeof(CosmeticProstheticPrototypePlugin @ CSharp/Shared/CosmeticProstheticPrototype.cs
-- C# AccessTools.Method(typeof(Character @ CSharp/Shared/MECProstheticPreinstall.cs
-- C# AccessTools.Method(typeof(GameSession @ CSharp/Shared/MECProstheticPreinstall.cs
-- C# target, postfix: new HarmonyMethod(postfix @ CSharp/Shared/WearableDrawOrder.cs
-- Lua XCOM_TriggerCodexTeleport @ Lua/Autorun/CodexTeleport.lua
-- Lua XCOM_TriggerHunterTeleport @ Lua/Autorun/CodexTeleport.lua
-- Lua roundEnd @ Lua/Autorun/CodexTeleport.lua
-- Lua think @ Lua/Autorun/CodexTeleport.lua
-- Lua item.equip @ Lua/Autorun/Launcher/ShoulderLauncher2.lua
-- Lua roundEnd @ Lua/Autorun/Launcher/ShoulderLauncher2.lua
-- Lua xcom_shoulder_cannon_update2 @ Lua/Autorun/Launcher/ShoulderLauncher2.lua
-- Lua roundEnd @ Lua/Autorun/Missile/NanoMissile.lua
-- Lua xcom_nano_swarm_emit @ Lua/Autorun/Missile/NanoMissile.lua
-- Lua xcom_nano_swarm_guide @ Lua/Autorun/Missile/NanoMissile.lua
-- Lua 1014PumbInSprite @ Lua/Autorun/ReloadShotGun/AlloyCannon.lua
-- Lua 1014PumbOutSprite @ Lua/Autorun/ReloadShotGun/AlloyCannon.lua
-- Lua AlloyCannonReload @ Lua/Autorun/ReloadShotGun/AlloyCannon.lua
-- Lua AlloyCannonRemoved @ Lua/Autorun/ReloadShotGun/AlloyCannon.lua
-- Lua Barotrauma.Character @ Lua/Autorun/ReloadShotGun/AlloyCannon.lua
-- Lua Barotrauma.Character::ControlLocalPlayer @ Lua/Autorun/ReloadShotGun/AlloyCannon.lua
-- Lua 1014PumbInSprite @ Lua/Autorun/ReloadShotGun/SPAX12.lua
-- Lua 1014PumbOutSprite @ Lua/Autorun/ReloadShotGun/SPAX12.lua
-- Lua Barotrauma.Character @ Lua/Autorun/ReloadShotGun/SPAX12.lua
-- Lua Barotrauma.Character::ControlLocalPlayer @ Lua/Autorun/ReloadShotGun/SPAX12.lua
-- Lua SPAX12Reload @ Lua/Autorun/ReloadShotGun/SPAX12.lua
-- Lua SPAX12Removed @ Lua/Autorun/ReloadShotGun/SPAX12.lua
-- Lua AlloyCannonReload @ Lua/Autorun/ReloadShotGun/ServerSync.lua
-- Lua AlloyCannonRemoved @ Lua/Autorun/ReloadShotGun/ServerSync.lua
-- Lua Barotrauma.Character @ Lua/Autorun/ReloadShotGun/ServerSync.lua
-- Lua Barotrauma.Character::Control @ Lua/Autorun/ReloadShotGun/ServerSync.lua
-- Lua SPAX12Reload @ Lua/Autorun/ReloadShotGun/ServerSync.lua
-- Lua SPAX12Removed @ Lua/Autorun/ReloadShotGun/ServerSync.lua
-- Lua X12HAXReload @ Lua/Autorun/ReloadShotGun/ServerSync.lua
-- Lua X12HAXRemoved @ Lua/Autorun/ReloadShotGun/ServerSync.lua
-- Lua X2197Reload @ Lua/Autorun/ReloadShotGun/ServerSync.lua
-- Lua X2197Removed @ Lua/Autorun/ReloadShotGun/ServerSync.lua
-- Lua XCOM2T2shotgunReload @ Lua/Autorun/ReloadShotGun/ServerSync.lua
-- Lua XCOM2T2shotgunRemoved @ Lua/Autorun/ReloadShotGun/ServerSync.lua
-- Lua XCOM2shotgunReload @ Lua/Autorun/ReloadShotGun/ServerSync.lua
-- Lua XCOM2shotgunRemoved @ Lua/Autorun/ReloadShotGun/ServerSync.lua
-- Lua XCOMT2shotgunReload @ Lua/Autorun/ReloadShotGun/ServerSync.lua
-- Lua XCOMT2shotgunRemoved @ Lua/Autorun/ReloadShotGun/ServerSync.lua
-- Lua 1014PumbInSprite @ Lua/Autorun/ReloadShotGun/X12HAX.lua
-- Lua 1014PumbOutSprite @ Lua/Autorun/ReloadShotGun/X12HAX.lua
-- Lua Barotrauma.Character @ Lua/Autorun/ReloadShotGun/X12HAX.lua
-- Lua Barotrauma.Character::ControlLocalPlayer @ Lua/Autorun/ReloadShotGun/X12HAX.lua
-- Lua X12HAXReload @ Lua/Autorun/ReloadShotGun/X12HAX.lua
-- Lua X12HAXRemoved @ Lua/Autorun/ReloadShotGun/X12HAX.lua
-- Lua 1014PumbInSprite @ Lua/Autorun/ReloadShotGun/X2197.lua
-- Lua 1014PumbOutSprite @ Lua/Autorun/ReloadShotGun/X2197.lua
-- Lua Barotrauma.Character @ Lua/Autorun/ReloadShotGun/X2197.lua
-- Lua Barotrauma.Character::ControlLocalPlayer @ Lua/Autorun/ReloadShotGun/X2197.lua
-- Lua X2197Reload @ Lua/Autorun/ReloadShotGun/X2197.lua
-- Lua X2197Removed @ Lua/Autorun/ReloadShotGun/X2197.lua
-- Lua 1014PumbInSprite @ Lua/Autorun/ReloadShotGun/XCOM2T2shotgun.lua
-- Lua 1014PumbOutSprite @ Lua/Autorun/ReloadShotGun/XCOM2T2shotgun.lua
-- Lua Barotrauma.Character @ Lua/Autorun/ReloadShotGun/XCOM2T2shotgun.lua
-- Lua Barotrauma.Character::ControlLocalPlayer @ Lua/Autorun/ReloadShotGun/XCOM2T2shotgun.lua
-- Lua XCOM2T2shotgunReload @ Lua/Autorun/ReloadShotGun/XCOM2T2shotgun.lua
-- Lua XCOMT2shotgunRemoved @ Lua/Autorun/ReloadShotGun/XCOM2T2shotgun.lua
-- Lua 1014PumbInSprite @ Lua/Autorun/ReloadShotGun/XCOM2shotgun.lua
-- Lua 1014PumbOutSprite @ Lua/Autorun/ReloadShotGun/XCOM2shotgun.lua
-- Lua Barotrauma.Character @ Lua/Autorun/ReloadShotGun/XCOM2shotgun.lua
-- Lua Barotrauma.Character::ControlLocalPlayer @ Lua/Autorun/ReloadShotGun/XCOM2shotgun.lua
-- Lua XCOM2shotgunReload @ Lua/Autorun/ReloadShotGun/XCOM2shotgun.lua
-- Lua XCOM2shotgunRemoved @ Lua/Autorun/ReloadShotGun/XCOM2shotgun.lua
-- Lua item.equip @ Lua/Autorun/XCOM_MEC_Restriction.lua
-- Lua character.created @ Lua/Autorun/XCOM_MECisMachine.lua
-- Lua client.connected @ Lua/Autorun/XCOM_MECisMachine.lua
-- Lua think @ Lua/Autorun/XCOM_MECisMachine.lua
-- Lua signalReceived.XCOM_Door1 @ Lua/Autorun/teleport.lua
-- Lua signalReceived.XCOM_Door2 @ Lua/Autorun/teleport.lua
-- Lua signalReceived.XCOM_door2 @ Lua/Autorun/teleport.lua
-- Lua signalReceived.xcom_door1 @ Lua/Autorun/teleport.lua
-- Lua think @ Lua/Autorun/teleport.lua
-- Lua xcom.alien_jam @ Lua/Autorun/xcom_alien_jam.lua
-- Lua xcom.alien_jam_end @ Lua/Autorun/xcom_alien_jam.lua
-- Lua Barotrauma.Item @ Lua/Autorun/xcom_weapon_disable.lua
-- Lua Barotrauma.Item::Use @ Lua/Autorun/xcom_weapon_disable.lua
-- Lua item.created @ Lua/Autorun/xcom_weapon_disable.lua
-- Lua item.removed @ Lua/Autorun/xcom_weapon_disable.lua
-- Lua think @ Lua/Autorun/xcom_weapon_disable.lua
-- Lua xcom.weapon_disable @ Lua/Autorun/xcom_weapon_disable.lua
-- Lua Barotrauma.Character @ Lua/Autorun/zoom.lua
-- Lua Barotrauma.Character::ControlLocalPlayer @ Lua/Autorun/zoom.lua
-- Lua Barotrauma.Items.Components.Holdable @ Lua/Scripts/NoCollisionHoldable.lua
-- Lua Barotrauma.Items.Components.Holdable::OnPusherCollision @ Lua/Scripts/NoCollisionHoldable.lua
-- Lua Barotrauma.AnimController @ Lua/Scripts/PowerArmorPainSuppression.lua
-- Lua Barotrauma.AnimController::GetAimWobble @ Lua/Scripts/PowerArmorPainSuppression.lua
-- Lua Barotrauma.Character @ Lua/Scripts/PowerArmorPainSuppression.lua
-- Lua Barotrauma.Character::CalculateMovementPenalty @ Lua/Scripts/PowerArmorPainSuppression.lua
-- Lua XCOM_ConvertTag @ Lua/Scripts/Server/init.lua
-- Lua Barotrauma.Character @ Lua/Scripts/Shared/shared.lua
-- Lua Barotrauma.Character::get_IsHuman @ Lua/Scripts/Shared/shared.lua
+- CSharp Limb::Draw @ CSharp/Shared/CosmeticProstheticPrototype.cs
+- CSharp Wearable::TryEquipProsthetic @ CSharp/Shared/CosmeticProstheticPrototype.cs
+- CSharp Character::GiveJobItems @ CSharp/Shared/MECProstheticPreinstall.cs
+- CSharp GameSession::EndRound @ CSharp/Shared/MECProstheticPreinstall.cs
+- CSharp Barotrauma.Items.Components.Wearable::UnequipProsthetic @ CSharp/Shared/RagdollScalePatches.cs
+- LuaEvent XCOM_TriggerCodexTeleport @ Lua/Autorun/CodexTeleport.lua
+- LuaEvent XCOM_TriggerHunterTeleport @ Lua/Autorun/CodexTeleport.lua
+- LuaEvent roundEnd @ Lua/Autorun/CodexTeleport.lua
+- LuaEvent think @ Lua/Autorun/CodexTeleport.lua
+- LuaEvent item.equip @ Lua/Autorun/Launcher/ShoulderLauncher2.lua
+- LuaEvent roundEnd @ Lua/Autorun/Launcher/ShoulderLauncher2.lua
+- LuaEvent xcom_shoulder_cannon_update2 @ Lua/Autorun/Launcher/ShoulderLauncher2.lua
+- LuaEvent roundEnd @ Lua/Autorun/Missile/NanoMissile.lua
+- LuaEvent xcom_nano_swarm_emit @ Lua/Autorun/Missile/NanoMissile.lua
+- LuaEvent xcom_nano_swarm_guide @ Lua/Autorun/Missile/NanoMissile.lua
+- LuaPatch ControlLocalPlayer:: [Barotrauma.Character] @ Lua/Autorun/ReloadShotGun/AlloyCannon.lua
+- LuaEvent 1014PumbInSprite @ Lua/Autorun/ReloadShotGun/AlloyCannon.lua
+- LuaEvent 1014PumbOutSprite @ Lua/Autorun/ReloadShotGun/AlloyCannon.lua
+- LuaEvent AlloyCannonReload @ Lua/Autorun/ReloadShotGun/AlloyCannon.lua
+- LuaEvent AlloyCannonRemoved @ Lua/Autorun/ReloadShotGun/AlloyCannon.lua
+- LuaPatch ControlLocalPlayer:: [Barotrauma.Character] @ Lua/Autorun/ReloadShotGun/SPAX12.lua
+- LuaEvent 1014PumbInSprite @ Lua/Autorun/ReloadShotGun/SPAX12.lua
+- LuaEvent 1014PumbOutSprite @ Lua/Autorun/ReloadShotGun/SPAX12.lua
+- LuaEvent SPAX12Reload @ Lua/Autorun/ReloadShotGun/SPAX12.lua
+- LuaEvent SPAX12Removed @ Lua/Autorun/ReloadShotGun/SPAX12.lua
+- LuaPatch Control:: [Barotrauma.Character] @ Lua/Autorun/ReloadShotGun/ServerSync.lua
+- LuaEvent AlloyCannonReload @ Lua/Autorun/ReloadShotGun/ServerSync.lua
+- LuaEvent AlloyCannonRemoved @ Lua/Autorun/ReloadShotGun/ServerSync.lua
+- LuaEvent SPAX12Reload @ Lua/Autorun/ReloadShotGun/ServerSync.lua
+- LuaEvent SPAX12Removed @ Lua/Autorun/ReloadShotGun/ServerSync.lua
+- LuaEvent X12HAXReload @ Lua/Autorun/ReloadShotGun/ServerSync.lua
+- LuaEvent X12HAXRemoved @ Lua/Autorun/ReloadShotGun/ServerSync.lua
+- LuaEvent X2197Reload @ Lua/Autorun/ReloadShotGun/ServerSync.lua
+- LuaEvent X2197Removed @ Lua/Autorun/ReloadShotGun/ServerSync.lua
+- LuaEvent XCOM2T2shotgunReload @ Lua/Autorun/ReloadShotGun/ServerSync.lua
+- LuaEvent XCOM2T2shotgunRemoved @ Lua/Autorun/ReloadShotGun/ServerSync.lua
+- LuaEvent XCOM2shotgunReload @ Lua/Autorun/ReloadShotGun/ServerSync.lua
+- LuaEvent XCOM2shotgunRemoved @ Lua/Autorun/ReloadShotGun/ServerSync.lua
+- LuaEvent XCOMT2shotgunReload @ Lua/Autorun/ReloadShotGun/ServerSync.lua
+- LuaEvent XCOMT2shotgunRemoved @ Lua/Autorun/ReloadShotGun/ServerSync.lua
+- LuaPatch ControlLocalPlayer:: [Barotrauma.Character] @ Lua/Autorun/ReloadShotGun/X12HAX.lua
+- LuaEvent 1014PumbInSprite @ Lua/Autorun/ReloadShotGun/X12HAX.lua
+- LuaEvent 1014PumbOutSprite @ Lua/Autorun/ReloadShotGun/X12HAX.lua
+- LuaEvent X12HAXReload @ Lua/Autorun/ReloadShotGun/X12HAX.lua
+- LuaEvent X12HAXRemoved @ Lua/Autorun/ReloadShotGun/X12HAX.lua
+- LuaPatch ControlLocalPlayer:: [Barotrauma.Character] @ Lua/Autorun/ReloadShotGun/X2197.lua
+- LuaEvent 1014PumbInSprite @ Lua/Autorun/ReloadShotGun/X2197.lua
+- LuaEvent 1014PumbOutSprite @ Lua/Autorun/ReloadShotGun/X2197.lua
+- LuaEvent X2197Reload @ Lua/Autorun/ReloadShotGun/X2197.lua
+- LuaEvent X2197Removed @ Lua/Autorun/ReloadShotGun/X2197.lua
+- LuaPatch ControlLocalPlayer:: [Barotrauma.Character] @ Lua/Autorun/ReloadShotGun/XCOM2T2shotgun.lua
+- LuaEvent 1014PumbInSprite @ Lua/Autorun/ReloadShotGun/XCOM2T2shotgun.lua
+- LuaEvent 1014PumbOutSprite @ Lua/Autorun/ReloadShotGun/XCOM2T2shotgun.lua
+- LuaEvent XCOM2T2shotgunReload @ Lua/Autorun/ReloadShotGun/XCOM2T2shotgun.lua
+- LuaEvent XCOMT2shotgunRemoved @ Lua/Autorun/ReloadShotGun/XCOM2T2shotgun.lua
+- LuaPatch ControlLocalPlayer:: [Barotrauma.Character] @ Lua/Autorun/ReloadShotGun/XCOM2shotgun.lua
+- LuaEvent 1014PumbInSprite @ Lua/Autorun/ReloadShotGun/XCOM2shotgun.lua
+- LuaEvent 1014PumbOutSprite @ Lua/Autorun/ReloadShotGun/XCOM2shotgun.lua
+- LuaEvent XCOM2shotgunReload @ Lua/Autorun/ReloadShotGun/XCOM2shotgun.lua
+- LuaEvent XCOM2shotgunRemoved @ Lua/Autorun/ReloadShotGun/XCOM2shotgun.lua
+- LuaEvent item.equip @ Lua/Autorun/XCOM_MEC_Restriction.lua
+- LuaEvent character.created @ Lua/Autorun/XCOM_MECisMachine.lua
+- LuaEvent client.connected @ Lua/Autorun/XCOM_MECisMachine.lua
+- LuaEvent think @ Lua/Autorun/XCOM_MECisMachine.lua
+- LuaEvent signalReceived.XCOM_Door1 @ Lua/Autorun/teleport.lua
+- LuaEvent signalReceived.XCOM_Door2 @ Lua/Autorun/teleport.lua
+- LuaEvent signalReceived.XCOM_door2 @ Lua/Autorun/teleport.lua
+- LuaEvent signalReceived.xcom_door1 @ Lua/Autorun/teleport.lua
+- LuaEvent think @ Lua/Autorun/teleport.lua
+- LuaEvent xcom.alien_jam @ Lua/Autorun/xcom_alien_jam.lua
+- LuaEvent xcom.alien_jam_end @ Lua/Autorun/xcom_alien_jam.lua
+- LuaPatch Use:: [Barotrauma.Item] @ Lua/Autorun/xcom_weapon_disable.lua
+- LuaEvent item.created @ Lua/Autorun/xcom_weapon_disable.lua
+- LuaEvent item.removed @ Lua/Autorun/xcom_weapon_disable.lua
+- LuaEvent think @ Lua/Autorun/xcom_weapon_disable.lua
+- LuaEvent xcom.weapon_disable @ Lua/Autorun/xcom_weapon_disable.lua
+- LuaPatch ControlLocalPlayer:: [Barotrauma.Character] @ Lua/Autorun/zoom.lua
+- LuaPatch OnPusherCollision:: [Barotrauma.Items.Components.Holdable] @ Lua/Scripts/NoCollisionHoldable.lua
+- LuaPatch CalculateMovementPenalty:: [Barotrauma.Character] @ Lua/Scripts/PowerArmorPainSuppression.lua
+- LuaPatch GetAimWobble:: [Barotrauma.AnimController] @ Lua/Scripts/PowerArmorPainSuppression.lua
+- LuaEvent XCOM_ConvertTag @ Lua/Scripts/Server/init.lua
+- LuaPatch get_IsHuman:: [Barotrauma.Character] @ Lua/Scripts/Shared/shared.lua
 
-### Interesting identifier tags
+### Definition candidate tags
 
-- Item: 3446
-- Affliction: 2130
-- Character: 1611
-- EventSet: 89
-- LocationType: 82
+- Item: 871
+- Affliction: 99
 - Talent: 76
+- EventSet: 45
 - MonsterMission: 22
 - npcset: 21
-- talent: 19
-- item: 9
-- job: 8
-- affliction: 6
 - NpcSet: 5
 - Job: 4
+- item: 3
 - Faction: 2
 
 ## Better Submarine Upgrades — 3786423733
@@ -232,9 +203,12 @@
 - bytes: 1007832
 - identifiers: 52
 - interesting identifiers: 10
-- overrides: 0
+- definition candidates: 9
+- explicit definition overrides: 0
 - Lua hooks found: 9
-- Harmony/C# textual patches found: 0
+- exact Lua patch targets: 0
+- Harmony/C# textual patches: 0
+- exact C# method targets: 0
 - DLLs: 0
 - XML parse errors: 0
 
@@ -242,31 +216,34 @@
 
 - filelist.xml attrs={"corepackage": "False", "expectedhash": "C87AAB845890C825DB7DD82319489DFC", "gameversion": "1.13.4.0", "modversion": "1.1.6", "name": "Better Submarine Upgrades - 更好的潜艇升级", "steamworkshopid": "3786423733"}
 
-### Text-visible hook / patch targets
+### Exact hooks / events
 
-- Lua gameStarted @ Lua/Autorun/EnemyUpgradeSync.lua
-- Lua mapGenerationFinished @ Lua/Autorun/EnemyUpgradeSync.lua
-- Lua roundStart @ Lua/Autorun/EnemyUpgradeSync.lua
-- Lua submarineLoaded @ Lua/Autorun/EnemyUpgradeSync.lua
-- Lua gameStarted @ Lua/Autorun/NpcSightLinkTurretUpgrade.lua
-- Lua mapGenerationFinished @ Lua/Autorun/NpcSightLinkTurretUpgrade.lua
-- Lua roundStart @ Lua/Autorun/NpcSightLinkTurretUpgrade.lua
-- Lua submarineLoaded @ Lua/Autorun/NpcSightLinkTurretUpgrade.lua
-- Lua roundStart @ Lua/Autorun/PlantScanner.lua
+- LuaEvent gameStarted @ Lua/Autorun/EnemyUpgradeSync.lua
+- LuaEvent mapGenerationFinished @ Lua/Autorun/EnemyUpgradeSync.lua
+- LuaEvent roundStart @ Lua/Autorun/EnemyUpgradeSync.lua
+- LuaEvent submarineLoaded @ Lua/Autorun/EnemyUpgradeSync.lua
+- LuaEvent gameStarted @ Lua/Autorun/NpcSightLinkTurretUpgrade.lua
+- LuaEvent mapGenerationFinished @ Lua/Autorun/NpcSightLinkTurretUpgrade.lua
+- LuaEvent roundStart @ Lua/Autorun/NpcSightLinkTurretUpgrade.lua
+- LuaEvent submarineLoaded @ Lua/Autorun/NpcSightLinkTurretUpgrade.lua
+- LuaEvent roundStart @ Lua/Autorun/PlantScanner.lua
 
-### Interesting identifier tags
+### Definition candidate tags
 
-- UpgradeCategory: 10
+- UpgradeCategory: 9
 
 ## Enhanced Pirates reconstructed — 3790825866
 
 - files: 143
 - bytes: 14148716
 - identifiers: 3155
-- interesting identifiers: 2717
-- overrides: 0
-- Lua hooks found: 103
-- Harmony/C# textual patches found: 0
+- interesting identifiers: 2742
+- definition candidates: 52
+- explicit definition overrides: 0
+- Lua hooks found: 57
+- exact Lua patch targets: 46
+- Harmony/C# textual patches: 0
+- exact C# method targets: 3
 - DLLs: 0
 - XML parse errors: 0
 
@@ -274,122 +251,76 @@
 
 - filelist.xml attrs={"corepackage": "False", "expectedhash": "305C3647EB89F107210985B6F021617F", "gameversion": "1.13.4.0", "modversion": "1.0.1.38", "name": "Enhanced Pirates and Faction Bounty - Reconstructed 增强海盗与派系清剿_重构版", "steamworkshopid": "3790825866"}
 
-### Text-visible hook / patch targets
+### Exact hooks / events
 
-- Lua PirateAI.BlockadeMap.Inject @ Lua/PirateAI/BlockadeMap.lua
-- Lua PirateAI.BlockadeMap.Inject::Barotrauma.CampaignMode @ Lua/PirateAI/BlockadeMap.lua
-- Lua PirateAI.BlockadeMap.InjectBefore @ Lua/PirateAI/BlockadeMap.lua
-- Lua PirateAI.BlockadeMap.InjectBefore::Barotrauma.CampaignMode @ Lua/PirateAI/BlockadeMap.lua
-- Lua PirateAI.BlockadeMap.StyleSwap @ Lua/PirateAI/BlockadeMap.lua
-- Lua PirateAI.BlockadeMap.StyleSwap::Barotrauma.GUIStyle @ Lua/PirateAI/BlockadeMap.lua
-- Lua PirateAI.BlockadeMap.TooltipSwap @ Lua/PirateAI/BlockadeMap.lua
-- Lua PirateAI.BlockadeMap.TooltipSwap::Barotrauma.TextManager @ Lua/PirateAI/BlockadeMap.lua
-- Lua roundStart @ Lua/PirateAI/BlockadeMap.lua
-- Lua PirateAI.BossHealthBar.ApplyAttack @ Lua/PirateAI/BossHealthBar.lua
-- Lua PirateAI.BossHealthBar.ApplyAttack::Barotrauma.Character @ Lua/PirateAI/BossHealthBar.lua
-- Lua PirateAI.ClownBall.Inject @ Lua/PirateAI/ClownBall.lua
-- Lua PirateAI.ClownBall.Inject::Barotrauma.CampaignMode @ Lua/PirateAI/ClownBall.lua
-- Lua update @ Lua/PirateAI/CommandFallback.lua
-- Lua PirateAI.CrewInject.Before @ Lua/PirateAI/CrewInject.lua
-- Lua PirateAI.CrewInject.Before::Barotrauma.PirateMission @ Lua/PirateAI/CrewInject.lua
-- Lua PirateAI.Defense.CombatPriority @ Lua/PirateAI/Defense.lua
-- Lua PirateAI.Defense.CombatPriority::Barotrauma.AIObjectiveCombat @ Lua/PirateAI/Defense.lua
-- Lua PirateAI.DivingGear.NeedsGear @ Lua/PirateAI/DivingGear.lua
-- Lua PirateAI.DivingGear.NeedsGear::Barotrauma.HumanAIController @ Lua/PirateAI/DivingGear.lua
-- Lua PirateAI.DivingGear.fetchSpeed @ Lua/PirateAI/DivingGear.lua
-- Lua PirateAI.DivingGear.fetchSpeed::Barotrauma.Character @ Lua/PirateAI/DivingGear.lua
-- Lua PirateAI.EliteCrew.InitializeCharacter @ Lua/PirateAI/EliteCrew.lua
-- Lua PirateAI.EliteCrew.InitializeCharacter::Barotrauma.HumanPrefab @ Lua/PirateAI/EliteCrew.lua
-- Lua PirateAI.EmergencyMobilization.speed @ Lua/PirateAI/EmergencyMobilization.lua
-- Lua PirateAI.EmergencyMobilization.speed::Barotrauma.Character @ Lua/PirateAI/EmergencyMobilization.lua
-- Lua roundStart @ Lua/PirateAI/EnemyHullHP.lua
-- Lua submarineLoaded @ Lua/PirateAI/EnemyHullHP.lua
-- Lua PirateAI.EnemyScaling.NavAfter @ Lua/PirateAI/EnemyScaling.lua
-- Lua PirateAI.EnemyScaling.NavAfter::Barotrauma.ShipCommandManager @ Lua/PirateAI/EnemyScaling.lua
-- Lua PirateAI.EnemyScaling.NavBefore @ Lua/PirateAI/EnemyScaling.lua
-- Lua PirateAI.EnemyScaling.NavBefore::Barotrauma.ShipCommandManager @ Lua/PirateAI/EnemyScaling.lua
-- Lua roundStart @ Lua/PirateAI/EnemyScaling.lua
-- Lua submarineLoaded @ Lua/PirateAI/EnemyScaling.lua
-- Lua PirateAI.HuskCultTransport.StateChange @ Lua/PirateAI/HuskCultTransport.lua
-- Lua PirateAI.HuskCultTransport.StateChange::Barotrauma.Mission @ Lua/PirateAI/HuskCultTransport.lua
-- Lua PirateAI.IdleScheduler.Act @ Lua/PirateAI/IdleScheduler.lua
-- Lua PirateAI.IdleScheduler.Act::Barotrauma.AIObjectiveIdle @ Lua/PirateAI/IdleScheduler.lua
-- Lua PirateAI.Intercept.IsValidTarget @ Lua/PirateAI/Intercept.lua
-- Lua PirateAI.Intercept.IsValidTarget::Barotrauma.Items.Components.Turret @ Lua/PirateAI/Intercept.lua
-- Lua PirateAI.LoadItems.1 @ Lua/PirateAI/LoadItems.lua
-- Lua PirateAI.LoadItems.1::Barotrauma.AIObjectiveLoadItem @ Lua/PirateAI/LoadItems.lua
-- Lua PirateAI.LoadItems.2 @ Lua/PirateAI/LoadItems.lua
-- Lua PirateAI.LoadItems.2::Barotrauma.AIObjectiveLoadItem @ Lua/PirateAI/LoadItems.lua
-- Lua roundEnd @ Lua/PirateAI/Main.lua
-- Lua PirateAI.MissionDebug.SetLevel @ Lua/PirateAI/MissionDebug.lua
-- Lua PirateAI.MissionDebug.SetLevel::Barotrauma.PirateMission @ Lua/PirateAI/MissionDebug.lua
-- Lua PirateAI.MutatedHuskDisguise.IsFriendly @ Lua/PirateAI/MutatedHuskDisguise.lua
-- Lua PirateAI.MutatedHuskDisguise.IsFriendly::Barotrauma.HumanAIController @ Lua/PirateAI/MutatedHuskDisguise.lua
-- Lua PirateAI.MutatedHuskDoorBreak.UpdateTargets @ Lua/PirateAI/MutatedHuskDoorBreak.lua
-- Lua PirateAI.MutatedHuskDoorBreak.UpdateTargets::Barotrauma.EnemyAIController @ Lua/PirateAI/MutatedHuskDoorBreak.lua
-- Lua PirateAI.MutatedHuskPilferer.Grab @ Lua/PirateAI/MutatedHuskPilferer.lua
-- Lua PirateAI.MutatedHuskPilferer.Grab::Barotrauma.Character @ Lua/PirateAI/MutatedHuskPilferer.lua
-- Lua PirateAI.PriorityProbe @ Lua/PirateAI/PriorityProbe.lua
-- Lua PirateAI.PriorityProbe::Barotrauma.AIObjectiveManager @ Lua/PirateAI/PriorityProbe.lua
-- Lua PirateAI.Reactor.2 @ Lua/PirateAI/Reactor.lua
-- Lua PirateAI.Reactor.2::Barotrauma.Items.Components.Reactor @ Lua/PirateAI/Reactor.lua
-- Lua PirateAI.Reactor.3 @ Lua/PirateAI/Reactor.lua
-- Lua PirateAI.Reactor.3::Barotrauma.Items.Components.Reactor @ Lua/PirateAI/Reactor.lua
-- Lua PirateAI.RepairTriage.1 @ Lua/PirateAI/RepairTriage.lua
-- Lua PirateAI.RepairTriage.1::Barotrauma.AIObjectiveRepairItems @ Lua/PirateAI/RepairTriage.lua
-- Lua PirateAI.RepairTriage.FirePriority @ Lua/PirateAI/RepairTriage.lua
-- Lua PirateAI.RepairTriage.FirePriority::Barotrauma.AIObjectiveExtinguishFire @ Lua/PirateAI/RepairTriage.lua
-- Lua PirateAI.RepairTriage.FixLeaksTargetPriority @ Lua/PirateAI/RepairTriage.lua
-- Lua PirateAI.RepairTriage.FixLeaksTargetPriority::Barotrauma.AIObjectiveFixLeaks @ Lua/PirateAI/RepairTriage.lua
-- Lua PirateAI.RepairTriage.MedicRescue @ Lua/PirateAI/RepairTriage.lua
-- Lua PirateAI.RepairTriage.MedicRescue::Barotrauma.AIObjectiveRescue @ Lua/PirateAI/RepairTriage.lua
-- Lua PirateAI.SaveRyan.IsFriendly @ Lua/PirateAI/SaveRyan.lua
-- Lua PirateAI.SaveRyan.IsFriendly::Barotrauma.HumanAIController @ Lua/PirateAI/SaveRyan.lua
-- Lua PirateAI.SaveRyan.MissionEnd @ Lua/PirateAI/SaveRyan.lua
-- Lua PirateAI.SaveRyan.MissionEnd::Barotrauma.Mission @ Lua/PirateAI/SaveRyan.lua
-- Lua PirateAI.SaveRyan.SuppressSuccessMessage @ Lua/PirateAI/SaveRyan.lua
-- Lua PirateAI.SaveRyan.SuppressSuccessMessage::Barotrauma.Mission @ Lua/PirateAI/SaveRyan.lua
-- Lua PirateAI.ShipCommandTweaks.1 @ Lua/PirateAI/ShipCommandTweaks.lua
-- Lua PirateAI.ShipCommandTweaks.1::Barotrauma.ShipCommandManager @ Lua/PirateAI/ShipCommandTweaks.lua
-- Lua PirateAI.ShipCommandTweaks.2 @ Lua/PirateAI/ShipCommandTweaks.lua
-- Lua PirateAI.ShipCommandTweaks.2::Barotrauma.ShipIssueWorker @ Lua/PirateAI/ShipCommandTweaks.lua
-- Lua PirateAI.ShipCommandTweaks.3 @ Lua/PirateAI/ShipCommandTweaks.lua
-- Lua PirateAI.ShipCommandTweaks.3::Barotrauma.ShipIssueWorker @ Lua/PirateAI/ShipCommandTweaks.lua
-- Lua PirateAI.ShipCommandTweaks.4 @ Lua/PirateAI/ShipCommandTweaks.lua
-- Lua PirateAI.ShipCommandTweaks.4::Barotrauma.ShipIssueWorker @ Lua/PirateAI/ShipCommandTweaks.lua
-- Lua PirateAI.ShipCommandTweaks.5 @ Lua/PirateAI/ShipCommandTweaks.lua
-- Lua PirateAI.ShipCommandTweaks.5::Barotrauma.Character @ Lua/PirateAI/ShipCommandTweaks.lua
-- Lua PirateAI.ShipCommandTweaks.6 @ Lua/PirateAI/ShipCommandTweaks.lua
-- Lua PirateAI.ShipCommandTweaks.6::Barotrauma.Character @ Lua/PirateAI/ShipCommandTweaks.lua
-- Lua PirateAI.ShipCommandTweaks.7 @ Lua/PirateAI/ShipCommandTweaks.lua
-- Lua PirateAI.ShipCommandTweaks.7::Barotrauma.ShipIssueWorker @ Lua/PirateAI/ShipCommandTweaks.lua
-- Lua PirateAI.ShipCommandTweaks.8 @ Lua/PirateAI/ShipCommandTweaks.lua
-- Lua PirateAI.ShipCommandTweaks.8::Barotrauma.ShipIssueWorker @ Lua/PirateAI/ShipCommandTweaks.lua
-- Lua PirateAI.ShipCommandTweaks.9 @ Lua/PirateAI/ShipCommandTweaks.lua
-- Lua PirateAI.ShipCommandTweaks.9::Barotrauma.ShipIssueWorker @ Lua/PirateAI/ShipCommandTweaks.lua
-- Lua PirateAI.TestBoss.Inject @ Lua/PirateAI/TestBoss.lua
-- Lua PirateAI.TestBoss.Inject::Barotrauma.CampaignMode @ Lua/PirateAI/TestBoss.lua
-- Lua think @ Lua/PirateAI/ThinkBus.lua
-- Lua PirateAI.TurretGuard.1 @ Lua/PirateAI/TurretGuard.lua
-- Lua PirateAI.TurretGuard.1::Barotrauma.Items.Components.Turret @ Lua/PirateAI/TurretGuard.lua
-- Lua PirateAI.TurretPreSpin.Update @ Lua/PirateAI/TurretPreSpin.lua
-- Lua PirateAI.TurretPreSpin.Update::Barotrauma.Items.Components.Turret @ Lua/PirateAI/TurretPreSpin.lua
-- Lua characterCreated @ Lua/PirateAI/TurretRange.lua
-- Lua roundStart @ Lua/PirateAI/TurretRange.lua
-- Lua submarineLoaded @ Lua/PirateAI/TurretRange.lua
-- Lua PirateAI.WaterHunter.StateChange @ Lua/PirateAI/WaterHunter.lua
-- Lua PirateAI.WaterHunter.StateChange::Barotrauma.Mission @ Lua/PirateAI/WaterHunter.lua
+- CSharp Character::ApplyMovementLimits @ CSharp/Server/MovementLimitsPatch.cs
+- CSharp Turret::IsValidTarget @ CSharp/Server/TurretPatches.cs
+- CSharp Turret::Update @ CSharp/Server/TurretPatches.cs
+- LuaPatch Barotrauma.CampaignMode::AddExtraMissions [PirateAI.BlockadeMap.Inject] @ Lua/PirateAI/BlockadeMap.lua
+- LuaPatch Barotrauma.CampaignMode::AddExtraMissions [PirateAI.BlockadeMap.InjectBefore] @ Lua/PirateAI/BlockadeMap.lua
+- LuaPatch Barotrauma.GUIStyle::GetComponentStyle [PirateAI.BlockadeMap.StyleSwap] @ Lua/PirateAI/BlockadeMap.lua
+- LuaPatch Barotrauma.TextManager::Get [PirateAI.BlockadeMap.TooltipSwap] @ Lua/PirateAI/BlockadeMap.lua
+- LuaEvent roundStart @ Lua/PirateAI/BlockadeMap.lua
+- LuaPatch Barotrauma.Character::ApplyAttack [PirateAI.BossHealthBar.ApplyAttack] @ Lua/PirateAI/BossHealthBar.lua
+- LuaPatch Barotrauma.CampaignMode::AddExtraMissions [PirateAI.ClownBall.Inject] @ Lua/PirateAI/ClownBall.lua
+- LuaEvent update @ Lua/PirateAI/CommandFallback.lua
+- LuaPatch Barotrauma.PirateMission::InitPirates [PirateAI.CrewInject.Before] @ Lua/PirateAI/CrewInject.lua
+- LuaPatch Barotrauma.AIObjectiveCombat::GetPriority [PirateAI.Defense.CombatPriority] @ Lua/PirateAI/Defense.lua
+- LuaPatch Barotrauma.Character::ApplyMovementLimits [PirateAI.DivingGear.fetchSpeed] @ Lua/PirateAI/DivingGear.lua
+- LuaPatch Barotrauma.HumanAIController::NeedsDivingGear [PirateAI.DivingGear.NeedsGear] @ Lua/PirateAI/DivingGear.lua
+- LuaPatch Barotrauma.HumanPrefab::InitializeCharacter [PirateAI.EliteCrew.InitializeCharacter] @ Lua/PirateAI/EliteCrew.lua
+- LuaPatch Barotrauma.Character::ApplyMovementLimits [PirateAI.EmergencyMobilization.speed] @ Lua/PirateAI/EmergencyMobilization.lua
+- LuaEvent roundStart @ Lua/PirateAI/EnemyHullHP.lua
+- LuaEvent submarineLoaded @ Lua/PirateAI/EnemyHullHP.lua
+- LuaPatch Barotrauma.ShipCommandManager::UpdateNavigation [PirateAI.EnemyScaling.NavAfter] @ Lua/PirateAI/EnemyScaling.lua
+- LuaPatch Barotrauma.ShipCommandManager::UpdateNavigation [PirateAI.EnemyScaling.NavBefore] @ Lua/PirateAI/EnemyScaling.lua
+- LuaEvent roundStart @ Lua/PirateAI/EnemyScaling.lua
+- LuaEvent submarineLoaded @ Lua/PirateAI/EnemyScaling.lua
+- LuaPatch Barotrauma.Mission::MissionStateChanged [PirateAI.HuskCultTransport.StateChange] @ Lua/PirateAI/HuskCultTransport.lua
+- LuaPatch Barotrauma.AIObjectiveIdle::Act [PirateAI.IdleScheduler.Act] @ Lua/PirateAI/IdleScheduler.lua
+- LuaPatch Barotrauma.Items.Components.Turret::IsValidTarget [PirateAI.Intercept.IsValidTarget] @ Lua/PirateAI/Intercept.lua
+- LuaPatch Barotrauma.AIObjectiveLoadItem::Act [PirateAI.LoadItems.2] @ Lua/PirateAI/LoadItems.lua
+- LuaPatch Barotrauma.AIObjectiveLoadItem::IsValidContainable [PirateAI.LoadItems.1] @ Lua/PirateAI/LoadItems.lua
+- LuaEvent roundEnd @ Lua/PirateAI/Main.lua
+- LuaPatch Barotrauma.PirateMission::SetLevel [PirateAI.MissionDebug.SetLevel] @ Lua/PirateAI/MissionDebug.lua
+- LuaPatch Barotrauma.HumanAIController::IsFriendly [PirateAI.MutatedHuskDisguise.IsFriendly] @ Lua/PirateAI/MutatedHuskDisguise.lua
+- LuaPatch Barotrauma.EnemyAIController::UpdateTargets [PirateAI.MutatedHuskDoorBreak.UpdateTargets] @ Lua/PirateAI/MutatedHuskDoorBreak.lua
+- LuaPatch Barotrauma.Character::SelectCharacter [PirateAI.MutatedHuskPilferer.Grab] @ Lua/PirateAI/MutatedHuskPilferer.lua
+- LuaPatch Barotrauma.AIObjectiveManager::UpdateObjectives [PirateAI.PriorityProbe] @ Lua/PirateAI/PriorityProbe.lua
+- LuaPatch Barotrauma.Items.Components.Reactor::NeedMoreFuel [PirateAI.Reactor.3] @ Lua/PirateAI/Reactor.lua
+- LuaPatch Barotrauma.Items.Components.Reactor::TooMuchFuel [PirateAI.Reactor.2] @ Lua/PirateAI/Reactor.lua
+- LuaPatch Barotrauma.AIObjectiveExtinguishFire::GetPriority [PirateAI.RepairTriage.FirePriority] @ Lua/PirateAI/RepairTriage.lua
+- LuaPatch Barotrauma.AIObjectiveFixLeaks::GetTargetPriority [PirateAI.RepairTriage.FixLeaksTargetPriority] @ Lua/PirateAI/RepairTriage.lua
+- LuaPatch Barotrauma.AIObjectiveRepairItems::GetTargetPriority [PirateAI.RepairTriage.1] @ Lua/PirateAI/RepairTriage.lua
+- LuaPatch Barotrauma.AIObjectiveRescue::GetPriority [PirateAI.RepairTriage.MedicRescue] @ Lua/PirateAI/RepairTriage.lua
+- LuaPatch Barotrauma.HumanAIController::IsFriendly [PirateAI.SaveRyan.IsFriendly] @ Lua/PirateAI/SaveRyan.lua
+- LuaPatch Barotrauma.Mission::End [PirateAI.SaveRyan.MissionEnd] @ Lua/PirateAI/SaveRyan.lua
+- LuaPatch Barotrauma.Mission::ShowMessage [PirateAI.SaveRyan.SuppressSuccessMessage] @ Lua/PirateAI/SaveRyan.lua
+- LuaPatch Barotrauma.Character::AddCurrentOrder [PirateAI.ShipCommandTweaks.5] @ Lua/PirateAI/ShipCommandTweaks.lua
+- LuaPatch Barotrauma.Character::SetOrder [PirateAI.ShipCommandTweaks.6] @ Lua/PirateAI/ShipCommandTweaks.lua
+- LuaPatch Barotrauma.ShipCommandManager::Update [PirateAI.ShipCommandTweaks.1] @ Lua/PirateAI/ShipCommandTweaks.lua
+- LuaPatch Barotrauma.ShipIssueWorker::CalculateImportance [PirateAI.ShipCommandTweaks.7] @ Lua/PirateAI/ShipCommandTweaks.lua
+- LuaPatch Barotrauma.ShipIssueWorker::CalculateImportance [PirateAI.ShipCommandTweaks.8] @ Lua/PirateAI/ShipCommandTweaks.lua
+- LuaPatch Barotrauma.ShipIssueWorker::CalculateImportance [PirateAI.ShipCommandTweaks.9] @ Lua/PirateAI/ShipCommandTweaks.lua
+- LuaPatch Barotrauma.ShipIssueWorker::OrderAttendedTo [PirateAI.ShipCommandTweaks.3] @ Lua/PirateAI/ShipCommandTweaks.lua
+- LuaPatch Barotrauma.ShipIssueWorker::SetOrder [PirateAI.ShipCommandTweaks.2] @ Lua/PirateAI/ShipCommandTweaks.lua
+- LuaPatch Barotrauma.ShipIssueWorker::SetOrder [PirateAI.ShipCommandTweaks.4] @ Lua/PirateAI/ShipCommandTweaks.lua
+- LuaPatch Barotrauma.CampaignMode::AddExtraMissions [PirateAI.TestBoss.Inject] @ Lua/PirateAI/TestBoss.lua
+- LuaEvent think @ Lua/PirateAI/ThinkBus.lua
+- LuaPatch Barotrauma.Items.Components.Turret::CrewAIOperate [PirateAI.TurretGuard.1] @ Lua/PirateAI/TurretGuard.lua
+- LuaPatch Barotrauma.Items.Components.Turret::Update [PirateAI.TurretPreSpin.Update] @ Lua/PirateAI/TurretPreSpin.lua
+- LuaEvent characterCreated @ Lua/PirateAI/TurretRange.lua
+- LuaEvent roundStart @ Lua/PirateAI/TurretRange.lua
+- LuaEvent submarineLoaded @ Lua/PirateAI/TurretRange.lua
+- LuaPatch Barotrauma.Mission::MissionStateChanged [PirateAI.WaterHunter.StateChange] @ Lua/PirateAI/WaterHunter.lua
 
-### Interesting identifier tags
+### Definition candidate tags
 
-- Item: 1773
-- talent: 411
-- Character: 379
-- Affliction: 88
-- job: 53
+- Item: 35
+- Affliction: 6
 - npcset: 6
-- EventSet: 4
 - Talent: 3
+- EventSet: 2
 
 ## XCOM Alien Intelligence Patch — 3797834409
 
@@ -397,9 +328,12 @@
 - bytes: 2416458
 - identifiers: 22
 - interesting identifiers: 18
-- overrides: 0
+- definition candidates: 2
+- explicit definition overrides: 0
 - Lua hooks found: 0
-- Harmony/C# textual patches found: 12
+- exact Lua patch targets: 0
+- Harmony/C# textual patches: 12
+- exact C# method targets: 15
 - DLLs: 14
 - XML parse errors: 0
 
@@ -407,24 +341,23 @@
 
 - filelist.xml attrs={"AccentColor": "{R:255 G:255 B:255 A:255}", "corepackage": "False", "expectedhash": "599E9AAD8E501215603D2EFF93160456", "gameversion": "1.15.33.2", "modversion": "1.10", "name": "XCOM Alien Intelligence Patch", "steamworkshopid": "3797834409"}
 
-### Text-visible hook / patch targets
+### Exact hooks / events
 
-- C# afterUpdate,
-                postfix: new HarmonyMethod(
-                    typeof(AlienTeleportFallbackPlugin @ CSharp/Shared/AlienTeleportFallback.cs
-- C# teleport,
-                prefix: new HarmonyMethod(
-                    typeof(AlienTeleportFallbackPlugin @ CSharp/Shared/AlienTeleportFallback.cs
-- C# AccessTools.Method(typeof(GameScreen @ CSharp/Shared/NpcCover.cs
-- C# AccessTools.Method(typeof(GameSession @ CSharp/Shared/NpcCover.cs
-- C# AccessTools.Method(typeof(Projectile @ CSharp/Shared/NpcCover.cs
-- C# AccessTools.Method(typeof(Submarine @ CSharp/Shared/NpcCover.cs
-- C# raycast, postfix: new HarmonyMethod(GetType( @ CSharp/Shared/NpcCover.cs
-- C# AccessTools.Method(typeof(AIObjectiveCombat @ CSharp/Shared/NpcCoverAI.Aim.cs
-- C# AccessTools.Method(typeof(Submarine @ CSharp/Shared/NpcCoverAI.Aim.cs
-- C# AccessTools.Method(typeof(EnemyAIController @ CSharp/Shared/NpcCoverAI.cs
-- C# AccessTools.Method(typeof(HumanAIController @ CSharp/Shared/NpcCoverAI.cs
-- C# AccessTools.Method(typeof(HumanoidAnimController @ CSharp/Shared/NpcCoverAI.cs
+- CSharp TLCharacterControlSystem::AfterEnemyAIUpdate @ CSharp/Shared/AlienTeleportFallback.cs
+- CSharp TLCharacterControlSystem::TeleportToGuardPosition @ CSharp/Shared/AlienTeleportFallback.cs
+- CSharp GameScreen::Update @ CSharp/Shared/NpcCover.cs
+- CSharp GameSession::EndRound @ CSharp/Shared/NpcCover.cs
+- CSharp Projectile::DoRayCast @ CSharp/Shared/NpcCover.cs
+- CSharp Projectile::Launch @ CSharp/Shared/NpcCover.cs
+- CSharp Projectile::Update @ CSharp/Shared/NpcCover.cs
+- CSharp Submarine::CheckVisibility @ CSharp/Shared/NpcCover.cs
+- CSharp Submarine::PickBody @ CSharp/Shared/NpcCover.cs
+- CSharp AIObjectiveCombat::Attack @ CSharp/Shared/NpcCoverAI.Aim.cs
+- CSharp AIObjectiveCombat::Move @ CSharp/Shared/NpcCoverAI.Aim.cs
+- CSharp Submarine::PickBodies @ CSharp/Shared/NpcCoverAI.Aim.cs
+- CSharp EnemyAIController::Update @ CSharp/Shared/NpcCoverAI.cs
+- CSharp HumanAIController::Update @ CSharp/Shared/NpcCoverAI.cs
+- CSharp HumanoidAnimController::UpdateAnim @ CSharp/Shared/NpcCoverAI.cs
 
 ### DLLs
 
@@ -443,9 +376,9 @@
 - bin/Server/Windows/NpcCoverShare.Server.dll size=37376 sha256=d5436b03b8745a49da02d04ef1b06f0e4e47376a653d4cce6e21296c80afa255
 - bin/Server/Windows/XCOM_LeoExpand.dll size=17920 sha256=47d98984f103d7fdfa11d78e2887caf7560504ade56e1cf73eb0b99b3360b826
 
-### Interesting identifier tags
+### Definition candidate tags
 
-- Item: 17
+- Item: 1
 - npcset: 1
 
 ## Adaptive Europa — 3810623890
@@ -454,9 +387,12 @@
 - bytes: 1718221
 - identifiers: 40
 - interesting identifiers: 35
-- overrides: 0
-- Lua hooks found: 107
-- Harmony/C# textual patches found: 0
+- definition candidates: 12
+- explicit definition overrides: 0
+- Lua hooks found: 97
+- exact Lua patch targets: 10
+- Harmony/C# textual patches: 0
+- exact C# method targets: 0
 - DLLs: 0
 - XML parse errors: 0
 
@@ -464,120 +400,108 @@
 
 - filelist.xml attrs={"AccentColor": "{R:255 G:255 B:255 A:255}", "corepackage": "False", "expectedhash": "04BDC15BCC11C452A380B1EC432EE3FC", "gameversion": "1.15.34.1", "modversion": "0.45.0", "name": "Adaptive Europa", "steamworkshopid": "3810623890"}
 
-### Text-visible hook / patch targets
+### Exact hooks / events
 
-- Lua AdaptiveEuropa.PauseMenu @ Lua/Autorun/ae_client.lua
-- Lua AdaptiveEuropa.PauseMenu::Barotrauma.GUI @ Lua/Autorun/ae_client.lua
-- Lua roundEnd @ Lua/Autorun/ae_client.lua
-- Lua roundStart @ Lua/Autorun/ae_client.lua
-- Lua think @ Lua/Autorun/ae_client.lua
-- Lua roundEnd @ Lua/Autorun/main.lua
-- Lua roundStart @ Lua/Autorun/main.lua
-- Lua AdaptiveEuropa.<name> @ Lua/ae_api.lua
-- Lua chatMessage @ Lua/ae_bestiary.lua
-- Lua roundStart @ Lua/ae_bestiary.lua
-- Lua roundEnd @ Lua/ae_bots.lua
-- Lua roundStart @ Lua/ae_bots.lua
-- Lua think @ Lua/ae_bots.lua
-- Lua character.death @ Lua/ae_cunning.lua
-- Lua roundEnd @ Lua/ae_cunning.lua
-- Lua roundStart @ Lua/ae_cunning.lua
-- Lua think @ Lua/ae_cunning.lua
-- Lua character.death @ Lua/ae_director.lua
-- Lua roundEnd @ Lua/ae_director.lua
-- Lua roundStart @ Lua/ae_director.lua
-- Lua think @ Lua/ae_director.lua
-- Lua character.death @ Lua/ae_echo.lua
-- Lua roundEnd @ Lua/ae_echo.lua
-- Lua roundStart @ Lua/ae_echo.lua
-- Lua think @ Lua/ae_echo.lua
-- Lua character.death @ Lua/ae_influence.lua
-- Lua roundEnd @ Lua/ae_influence.lua
-- Lua roundStart @ Lua/ae_influence.lua
-- Lua AdaptiveEuropa.Instinct.Blast @ Lua/ae_instinct.lua
-- Lua AdaptiveEuropa.Instinct.Blast::Barotrauma.Explosion @ Lua/ae_instinct.lua
-- Lua character.death @ Lua/ae_instinct.lua
-- Lua roundEnd @ Lua/ae_instinct.lua
-- Lua roundStart @ Lua/ae_instinct.lua
-- Lua think @ Lua/ae_instinct.lua
-- Lua AdaptiveEuropa.Jammer.Steer @ Lua/ae_jammer.lua
-- Lua AdaptiveEuropa.Jammer.Steer::Barotrauma.EnemyAIController @ Lua/ae_jammer.lua
-- Lua AdaptiveEuropa.Jammer.Turrets @ Lua/ae_jammer.lua
-- Lua AdaptiveEuropa.Jammer.Turrets::Barotrauma.Items.Components.Turret @ Lua/ae_jammer.lua
-- Lua character.death @ Lua/ae_jammer.lua
-- Lua roundEnd @ Lua/ae_jammer.lua
-- Lua roundStart @ Lua/ae_jammer.lua
-- Lua think @ Lua/ae_jammer.lua
-- Lua roundStart @ Lua/ae_journal.lua
-- Lua character.death @ Lua/ae_legend.lua
-- Lua roundEnd @ Lua/ae_legend.lua
-- Lua roundStart @ Lua/ae_legend.lua
-- Lua think @ Lua/ae_legend.lua
-- Lua item.created @ Lua/ae_lure.lua
-- Lua roundEnd @ Lua/ae_lure.lua
-- Lua roundStart @ Lua/ae_lure.lua
-- Lua think @ Lua/ae_lure.lua
-- Lua think @ Lua/ae_memory.lua
-- Lua character.damageLimb @ Lua/ae_mind.lua
-- Lua character.death @ Lua/ae_mind.lua
-- Lua roundEnd @ Lua/ae_mind.lua
-- Lua roundStart @ Lua/ae_mind.lua
-- Lua think @ Lua/ae_mind.lua
-- Lua character.death @ Lua/ae_pirates.lua
-- Lua roundEnd @ Lua/ae_pirates.lua
-- Lua roundStart @ Lua/ae_pirates.lua
-- Lua AdaptiveEuropa.Raiders.Navigation @ Lua/ae_raiders.lua
-- Lua AdaptiveEuropa.Raiders.Navigation::Barotrauma.ShipCommandManager @ Lua/ae_raiders.lua
-- Lua AdaptiveEuropa.Raiders.Swim @ Lua/ae_raiders.lua
-- Lua AdaptiveEuropa.Raiders.Swim::Barotrauma.HumanAIController @ Lua/ae_raiders.lua
-- Lua AdaptiveEuropa.Raiders.Turrets @ Lua/ae_raiders.lua
-- Lua AdaptiveEuropa.Raiders.Turrets::Barotrauma.Items.Components.Turret @ Lua/ae_raiders.lua
-- Lua AdaptiveEuropa.Raiders.Unseen @ Lua/ae_raiders.lua
-- Lua AdaptiveEuropa.Raiders.Unseen::Barotrauma.EnemyAIController @ Lua/ae_raiders.lua
-- Lua roundEnd @ Lua/ae_raiders.lua
-- Lua roundStart @ Lua/ae_raiders.lua
-- Lua think @ Lua/ae_raiders.lua
-- Lua AdaptiveEuropa.Repulse.Swim @ Lua/ae_repulse.lua
-- Lua AdaptiveEuropa.Repulse.Swim::Barotrauma.HumanAIController @ Lua/ae_repulse.lua
-- Lua roundEnd @ Lua/ae_repulse.lua
-- Lua roundStart @ Lua/ae_repulse.lua
-- Lua think @ Lua/ae_repulse.lua
-- Lua roundEnd @ Lua/ae_rescue.lua
-- Lua roundStart @ Lua/ae_rescue.lua
-- Lua think @ Lua/ae_rescue.lua
-- Lua character.damageLimb @ Lua/ae_server.lua
-- Lua character.death @ Lua/ae_server.lua
-- Lua roundEnd @ Lua/ae_server.lua
-- Lua roundStart @ Lua/ae_server.lua
-- Lua think @ Lua/ae_server.lua
-- Lua chatMessage @ Lua/ae_settings.lua
-- Lua client.connected @ Lua/ae_settings.lua
-- Lua roundStart @ Lua/ae_sp.lua
-- Lua think @ Lua/ae_sp.lua
-- Lua character.death @ Lua/ae_tactics.lua
-- Lua roundEnd @ Lua/ae_tactics.lua
-- Lua roundStart @ Lua/ae_tactics.lua
-- Lua think @ Lua/ae_tactics.lua
-- Lua AdaptiveEuropa.Thalamus.Turrets @ Lua/ae_thalamus.lua
-- Lua AdaptiveEuropa.Thalamus.Turrets::Barotrauma.Items.Components.Turret @ Lua/ae_thalamus.lua
-- Lua roundEnd @ Lua/ae_thalamus.lua
-- Lua roundStart @ Lua/ae_thalamus.lua
-- Lua think @ Lua/ae_thalamus.lua
-- Lua roundEnd @ Lua/ae_tuning.lua
-- Lua roundStart @ Lua/ae_tuning.lua
-- Lua character.death @ Lua/ae_wits.lua
-- Lua roundEnd @ Lua/ae_wits.lua
-- Lua roundStart @ Lua/ae_wits.lua
-- Lua think @ Lua/ae_wits.lua
-- Lua chatMessage @ Lua/ae_world.lua
-- Lua roundEnd @ Lua/ae_world.lua
-- Lua roundStart @ Lua/ae_world.lua
-- Lua think @ Lua/ae_world.lua
+- LuaPatch Barotrauma.GUI::TogglePauseMenu [AdaptiveEuropa.PauseMenu] @ Lua/Autorun/ae_client.lua
+- LuaEvent roundEnd @ Lua/Autorun/ae_client.lua
+- LuaEvent roundStart @ Lua/Autorun/ae_client.lua
+- LuaEvent think @ Lua/Autorun/ae_client.lua
+- LuaEvent roundEnd @ Lua/Autorun/main.lua
+- LuaEvent roundStart @ Lua/Autorun/main.lua
+- LuaEvent AdaptiveEuropa.<name> @ Lua/ae_api.lua
+- LuaEvent chatMessage @ Lua/ae_bestiary.lua
+- LuaEvent roundStart @ Lua/ae_bestiary.lua
+- LuaEvent roundEnd @ Lua/ae_bots.lua
+- LuaEvent roundStart @ Lua/ae_bots.lua
+- LuaEvent think @ Lua/ae_bots.lua
+- LuaEvent character.death @ Lua/ae_cunning.lua
+- LuaEvent roundEnd @ Lua/ae_cunning.lua
+- LuaEvent roundStart @ Lua/ae_cunning.lua
+- LuaEvent think @ Lua/ae_cunning.lua
+- LuaEvent character.death @ Lua/ae_director.lua
+- LuaEvent roundEnd @ Lua/ae_director.lua
+- LuaEvent roundStart @ Lua/ae_director.lua
+- LuaEvent think @ Lua/ae_director.lua
+- LuaEvent character.death @ Lua/ae_echo.lua
+- LuaEvent roundEnd @ Lua/ae_echo.lua
+- LuaEvent roundStart @ Lua/ae_echo.lua
+- LuaEvent think @ Lua/ae_echo.lua
+- LuaEvent character.death @ Lua/ae_influence.lua
+- LuaEvent roundEnd @ Lua/ae_influence.lua
+- LuaEvent roundStart @ Lua/ae_influence.lua
+- LuaPatch Barotrauma.Explosion::Explode [AdaptiveEuropa.Instinct.Blast] @ Lua/ae_instinct.lua
+- LuaEvent character.death @ Lua/ae_instinct.lua
+- LuaEvent roundEnd @ Lua/ae_instinct.lua
+- LuaEvent roundStart @ Lua/ae_instinct.lua
+- LuaEvent think @ Lua/ae_instinct.lua
+- LuaPatch Barotrauma.EnemyAIController::Update [AdaptiveEuropa.Jammer.Steer] @ Lua/ae_jammer.lua
+- LuaPatch Barotrauma.Items.Components.Turret::TryLaunch [AdaptiveEuropa.Jammer.Turrets] @ Lua/ae_jammer.lua
+- LuaEvent character.death @ Lua/ae_jammer.lua
+- LuaEvent roundEnd @ Lua/ae_jammer.lua
+- LuaEvent roundStart @ Lua/ae_jammer.lua
+- LuaEvent think @ Lua/ae_jammer.lua
+- LuaEvent roundStart @ Lua/ae_journal.lua
+- LuaEvent character.death @ Lua/ae_legend.lua
+- LuaEvent roundEnd @ Lua/ae_legend.lua
+- LuaEvent roundStart @ Lua/ae_legend.lua
+- LuaEvent think @ Lua/ae_legend.lua
+- LuaEvent item.created @ Lua/ae_lure.lua
+- LuaEvent roundEnd @ Lua/ae_lure.lua
+- LuaEvent roundStart @ Lua/ae_lure.lua
+- LuaEvent think @ Lua/ae_lure.lua
+- LuaEvent think @ Lua/ae_memory.lua
+- LuaEvent character.damageLimb @ Lua/ae_mind.lua
+- LuaEvent character.death @ Lua/ae_mind.lua
+- LuaEvent roundEnd @ Lua/ae_mind.lua
+- LuaEvent roundStart @ Lua/ae_mind.lua
+- LuaEvent think @ Lua/ae_mind.lua
+- LuaEvent character.death @ Lua/ae_pirates.lua
+- LuaEvent roundEnd @ Lua/ae_pirates.lua
+- LuaEvent roundStart @ Lua/ae_pirates.lua
+- LuaPatch Barotrauma.EnemyAIController::SelectTarget [AdaptiveEuropa.Raiders.Unseen] @ Lua/ae_raiders.lua
+- LuaPatch Barotrauma.HumanAIController::Update [AdaptiveEuropa.Raiders.Swim] @ Lua/ae_raiders.lua
+- LuaPatch Barotrauma.Items.Components.Turret::TryLaunch [AdaptiveEuropa.Raiders.Turrets] @ Lua/ae_raiders.lua
+- LuaPatch Barotrauma.ShipCommandManager::UpdateNavigation [AdaptiveEuropa.Raiders.Navigation] @ Lua/ae_raiders.lua
+- LuaEvent roundEnd @ Lua/ae_raiders.lua
+- LuaEvent roundStart @ Lua/ae_raiders.lua
+- LuaEvent think @ Lua/ae_raiders.lua
+- LuaPatch Barotrauma.HumanAIController::Update [AdaptiveEuropa.Repulse.Swim] @ Lua/ae_repulse.lua
+- LuaEvent roundEnd @ Lua/ae_repulse.lua
+- LuaEvent roundStart @ Lua/ae_repulse.lua
+- LuaEvent think @ Lua/ae_repulse.lua
+- LuaEvent roundEnd @ Lua/ae_rescue.lua
+- LuaEvent roundStart @ Lua/ae_rescue.lua
+- LuaEvent think @ Lua/ae_rescue.lua
+- LuaEvent character.damageLimb @ Lua/ae_server.lua
+- LuaEvent character.death @ Lua/ae_server.lua
+- LuaEvent roundEnd @ Lua/ae_server.lua
+- LuaEvent roundStart @ Lua/ae_server.lua
+- LuaEvent think @ Lua/ae_server.lua
+- LuaEvent chatMessage @ Lua/ae_settings.lua
+- LuaEvent client.connected @ Lua/ae_settings.lua
+- LuaEvent roundStart @ Lua/ae_sp.lua
+- LuaEvent think @ Lua/ae_sp.lua
+- LuaEvent character.death @ Lua/ae_tactics.lua
+- LuaEvent roundEnd @ Lua/ae_tactics.lua
+- LuaEvent roundStart @ Lua/ae_tactics.lua
+- LuaEvent think @ Lua/ae_tactics.lua
+- LuaPatch Barotrauma.Items.Components.Turret::TryLaunch [AdaptiveEuropa.Thalamus.Turrets] @ Lua/ae_thalamus.lua
+- LuaEvent roundEnd @ Lua/ae_thalamus.lua
+- LuaEvent roundStart @ Lua/ae_thalamus.lua
+- LuaEvent think @ Lua/ae_thalamus.lua
+- LuaEvent roundEnd @ Lua/ae_tuning.lua
+- LuaEvent roundStart @ Lua/ae_tuning.lua
+- LuaEvent character.death @ Lua/ae_wits.lua
+- LuaEvent roundEnd @ Lua/ae_wits.lua
+- LuaEvent roundStart @ Lua/ae_wits.lua
+- LuaEvent think @ Lua/ae_wits.lua
+- LuaEvent chatMessage @ Lua/ae_world.lua
+- LuaEvent roundEnd @ Lua/ae_world.lua
+- LuaEvent roundStart @ Lua/ae_world.lua
+- LuaEvent think @ Lua/ae_world.lua
 
-### Interesting identifier tags
+### Definition candidate tags
 
-- Character: 15
-- Affliction: 9
-- Item: 6
-- affliction: 5
+- Affliction: 7
+- Item: 5
 

@@ -53,9 +53,12 @@
   ],
   "identifier_count": 22,
   "interesting_identifier_count": 18,
+  "definition_candidate_count": 2,
   "override_identifier_count": 0,
   "lua_hook_count": 0,
+  "lua_patch_target_count": 0,
   "harmony_patch_count": 12,
+  "csharp_method_target_count": 15,
   "dll_count": 14,
   "identifiers": [
     {
@@ -64,7 +67,10 @@
       "path": "Items/CoverTest.xml",
       "override": null,
       "name": "测试沙包掩体",
-      "interesting": true
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Items",
+      "definition_candidate": true
     },
     {
       "tag": "npcset",
@@ -72,7 +78,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "npcsets",
+      "definition_candidate": true
     },
     {
       "tag": "npc",
@@ -80,7 +89,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": false
+      "interesting": false,
+      "depth": 2,
+      "parent_tag": "npcset",
+      "definition_candidate": false
     },
     {
       "tag": "Item",
@@ -88,7 +100,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "ItemSet",
+      "definition_candidate": false
     },
     {
       "tag": "Item",
@@ -96,7 +111,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "ItemSet",
+      "definition_candidate": false
     },
     {
       "tag": "Item",
@@ -104,7 +122,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "ItemSet",
+      "definition_candidate": false
     },
     {
       "tag": "Item",
@@ -112,7 +133,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 5,
+      "parent_tag": "Item",
+      "definition_candidate": false
     },
     {
       "tag": "npc",
@@ -120,7 +144,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": false
+      "interesting": false,
+      "depth": 2,
+      "parent_tag": "npcset",
+      "definition_candidate": false
     },
     {
       "tag": "Item",
@@ -128,7 +155,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "ItemSet",
+      "definition_candidate": false
     },
     {
       "tag": "Item",
@@ -136,7 +166,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "ItemSet",
+      "definition_candidate": false
     },
     {
       "tag": "Item",
@@ -144,7 +177,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "ItemSet",
+      "definition_candidate": false
     },
     {
       "tag": "Item",
@@ -152,7 +188,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 5,
+      "parent_tag": "Item",
+      "definition_candidate": false
     },
     {
       "tag": "npc",
@@ -160,7 +199,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": false
+      "interesting": false,
+      "depth": 2,
+      "parent_tag": "npcset",
+      "definition_candidate": false
     },
     {
       "tag": "Item",
@@ -168,7 +210,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "ItemSet",
+      "definition_candidate": false
     },
     {
       "tag": "Item",
@@ -176,7 +221,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "ItemSet",
+      "definition_candidate": false
     },
     {
       "tag": "Item",
@@ -184,7 +232,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "ItemSet",
+      "definition_candidate": false
     },
     {
       "tag": "Item",
@@ -192,7 +243,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 5,
+      "parent_tag": "Item",
+      "definition_candidate": false
     },
     {
       "tag": "npc",
@@ -200,7 +254,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": false
+      "interesting": false,
+      "depth": 2,
+      "parent_tag": "npcset",
+      "definition_candidate": false
     },
     {
       "tag": "Item",
@@ -208,7 +265,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "ItemSet",
+      "definition_candidate": false
     },
     {
       "tag": "Item",
@@ -216,7 +276,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "ItemSet",
+      "definition_candidate": false
     },
     {
       "tag": "Item",
@@ -224,7 +287,10 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "ItemSet",
+      "definition_candidate": false
     },
     {
       "tag": "Item",
@@ -232,7 +298,34 @@
       "path": "NPCPrefabs/CoverTestNpcs.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 5,
+      "parent_tag": "Item",
+      "definition_candidate": false
+    }
+  ],
+  "definitions": [
+    {
+      "tag": "Item",
+      "identifier": "xcom_cover_test_sandbag",
+      "path": "Items/CoverTest.xml",
+      "override": null,
+      "name": "测试沙包掩体",
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Items",
+      "definition_candidate": true
+    },
+    {
+      "tag": "npcset",
+      "identifier": "xcom_cover_test_npcs",
+      "path": "NPCPrefabs/CoverTestNpcs.xml",
+      "override": null,
+      "name": null,
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "npcsets",
+      "definition_candidate": true
     }
   ],
   "overrides": [],
@@ -240,8 +333,20 @@
     {
       "path": "CSharp/Shared/AlienTeleportFallback.cs",
       "harmony_patches": [
-        "afterUpdate,\n                postfix: new HarmonyMethod(\n                    typeof(AlienTeleportFallbackPlugin",
-        "teleport,\n                prefix: new HarmonyMethod(\n                    typeof(AlienTeleportFallbackPlugin"
+        "afterUpdate, postfix: new HarmonyMethod( typeof(AlienTeleportFallbackPlugin",
+        "teleport, prefix: new HarmonyMethod( typeof(AlienTeleportFallbackPlugin"
+      ],
+      "csharp_method_targets": [
+        {
+          "type": "TLCharacterControlSystem",
+          "method": "AfterEnemyAIUpdate",
+          "target": "TLCharacterControlSystem::AfterEnemyAIUpdate"
+        },
+        {
+          "type": "TLCharacterControlSystem",
+          "method": "TeleportToGuardPosition",
+          "target": "TLCharacterControlSystem::TeleportToGuardPosition"
+        }
       ]
     },
     {
@@ -252,6 +357,43 @@
         "AccessTools.Method(typeof(Projectile",
         "AccessTools.Method(typeof(Submarine",
         "raycast, postfix: new HarmonyMethod(GetType("
+      ],
+      "csharp_method_targets": [
+        {
+          "type": "GameScreen",
+          "method": "Update",
+          "target": "GameScreen::Update"
+        },
+        {
+          "type": "GameSession",
+          "method": "EndRound",
+          "target": "GameSession::EndRound"
+        },
+        {
+          "type": "Projectile",
+          "method": "DoRayCast",
+          "target": "Projectile::DoRayCast"
+        },
+        {
+          "type": "Projectile",
+          "method": "Launch",
+          "target": "Projectile::Launch"
+        },
+        {
+          "type": "Projectile",
+          "method": "Update",
+          "target": "Projectile::Update"
+        },
+        {
+          "type": "Submarine",
+          "method": "CheckVisibility",
+          "target": "Submarine::CheckVisibility"
+        },
+        {
+          "type": "Submarine",
+          "method": "PickBody",
+          "target": "Submarine::PickBody"
+        }
       ]
     },
     {
@@ -259,6 +401,23 @@
       "harmony_patches": [
         "AccessTools.Method(typeof(AIObjectiveCombat",
         "AccessTools.Method(typeof(Submarine"
+      ],
+      "csharp_method_targets": [
+        {
+          "type": "AIObjectiveCombat",
+          "method": "Attack",
+          "target": "AIObjectiveCombat::Attack"
+        },
+        {
+          "type": "AIObjectiveCombat",
+          "method": "Move",
+          "target": "AIObjectiveCombat::Move"
+        },
+        {
+          "type": "Submarine",
+          "method": "PickBodies",
+          "target": "Submarine::PickBodies"
+        }
       ]
     },
     {
@@ -267,6 +426,23 @@
         "AccessTools.Method(typeof(EnemyAIController",
         "AccessTools.Method(typeof(HumanAIController",
         "AccessTools.Method(typeof(HumanoidAnimController"
+      ],
+      "csharp_method_targets": [
+        {
+          "type": "EnemyAIController",
+          "method": "Update",
+          "target": "EnemyAIController::Update"
+        },
+        {
+          "type": "HumanAIController",
+          "method": "Update",
+          "target": "HumanAIController::Update"
+        },
+        {
+          "type": "HumanoidAnimController",
+          "method": "UpdateAnim",
+          "target": "HumanoidAnimController::UpdateAnim"
+        }
       ]
     }
   ],

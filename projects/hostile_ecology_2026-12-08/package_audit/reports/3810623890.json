@@ -32,9 +32,12 @@
   ],
   "identifier_count": 40,
   "interesting_identifier_count": 35,
+  "definition_candidate_count": 12,
   "override_identifier_count": 0,
-  "lua_hook_count": 107,
+  "lua_hook_count": 97,
+  "lua_patch_target_count": 10,
   "harmony_patch_count": 0,
+  "csharp_method_target_count": 0,
   "dll_count": 0,
   "identifiers": [
     {
@@ -43,7 +46,10 @@
       "path": "Content/AE_Flesh.xml",
       "override": null,
       "name": "",
-      "interesting": true
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Items",
+      "definition_candidate": true
     },
     {
       "tag": "Affliction",
@@ -51,7 +57,10 @@
       "path": "Content/AdaptiveAfflictions.xml",
       "override": null,
       "name": "Adaptive Europa: gunshot resistance",
-      "interesting": true
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Afflictions",
+      "definition_candidate": true
     },
     {
       "tag": "Affliction",
@@ -59,7 +68,10 @@
       "path": "Content/AdaptiveAfflictions.xml",
       "override": null,
       "name": "Adaptive Europa: explosion resistance",
-      "interesting": true
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Afflictions",
+      "definition_candidate": true
     },
     {
       "tag": "Affliction",
@@ -67,7 +79,10 @@
       "path": "Content/AdaptiveAfflictions.xml",
       "override": null,
       "name": "Adaptive Europa: burn resistance",
-      "interesting": true
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Afflictions",
+      "definition_candidate": true
     },
     {
       "tag": "Affliction",
@@ -75,7 +90,10 @@
       "path": "Content/AdaptiveAfflictions.xml",
       "override": null,
       "name": "Adaptive Europa: physical trauma resistance",
-      "interesting": true
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Afflictions",
+      "definition_candidate": true
     },
     {
       "tag": "Affliction",
@@ -83,7 +101,10 @@
       "path": "Content/AdaptiveAfflictions.xml",
       "override": null,
       "name": "Adaptive Europa: pack alpha",
-      "interesting": true
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Afflictions",
+      "definition_candidate": true
     },
     {
       "tag": "Affliction",
@@ -91,7 +112,10 @@
       "path": "Content/AdaptiveAfflictions.xml",
       "override": null,
       "name": "Adaptive Europa: difficulty",
-      "interesting": true
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Afflictions",
+      "definition_candidate": true
     },
     {
       "tag": "Affliction",
@@ -99,7 +123,10 @@
       "path": "Content/AdaptiveAfflictions.xml",
       "override": null,
       "name": "Adaptive Europa: pack leader",
-      "interesting": true
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Afflictions",
+      "definition_candidate": true
     },
     {
       "tag": "Item",
@@ -107,7 +134,10 @@
       "path": "Content/AdaptiveRescue.xml",
       "override": null,
       "name": "",
-      "interesting": true
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Items",
+      "definition_candidate": true
     },
     {
       "tag": "Item",
@@ -115,7 +145,10 @@
       "path": "Content/AdaptiveRescue.xml",
       "override": null,
       "name": "",
-      "interesting": true
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Items",
+      "definition_candidate": true
     },
     {
       "tag": "RequiredItem",
@@ -123,7 +156,10 @@
       "path": "Content/AdaptiveRescue.xml",
       "override": null,
       "name": null,
-      "interesting": false
+      "interesting": false,
+      "depth": 3,
+      "parent_tag": "Fabricate",
+      "definition_candidate": false
     },
     {
       "tag": "RequiredItem",
@@ -131,7 +167,10 @@
       "path": "Content/AdaptiveRescue.xml",
       "override": null,
       "name": null,
-      "interesting": false
+      "interesting": false,
+      "depth": 3,
+      "parent_tag": "Fabricate",
+      "definition_candidate": false
     },
     {
       "tag": "Item",
@@ -139,7 +178,10 @@
       "path": "Content/AdaptiveRescue.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 3,
+      "parent_tag": "Deconstruct",
+      "definition_candidate": false
     },
     {
       "tag": "Item",
@@ -147,7 +189,10 @@
       "path": "Content/AdaptiveTrophies.xml",
       "override": null,
       "name": "",
-      "interesting": true
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Items",
+      "definition_candidate": true
     },
     {
       "tag": "Item",
@@ -155,7 +200,10 @@
       "path": "Content/AdaptiveTrophies.xml",
       "override": null,
       "name": "",
-      "interesting": true
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Items",
+      "definition_candidate": true
     },
     {
       "tag": "affliction",
@@ -163,7 +211,10 @@
       "path": "Content/Creatures/Echosnare/Ragdolls/AE_EchosnareDefaultRagdoll.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 3,
+      "parent_tag": "attack",
+      "definition_candidate": false
     },
     {
       "tag": "affliction",
@@ -171,7 +222,10 @@
       "path": "Content/Creatures/Echosnare/Ragdolls/AE_EchosnareDefaultRagdoll.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 3,
+      "parent_tag": "attack",
+      "definition_candidate": false
     },
     {
       "tag": "affliction",
@@ -179,7 +233,10 @@
       "path": "Content/Creatures/Echosnare/Ragdolls/AE_EchosnareDefaultRagdoll.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 3,
+      "parent_tag": "attack",
+      "definition_candidate": false
     },
     {
       "tag": "Affliction",
@@ -187,7 +244,10 @@
       "path": "Content/Creatures/Echosnare/Ragdolls/AE_EchosnareDefaultRagdoll.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 3,
+      "parent_tag": "attack",
+      "definition_candidate": false
     },
     {
       "tag": "affliction",
@@ -195,7 +255,10 @@
       "path": "Content/Creatures/Echosnare/Ragdolls/AE_EchosnareDefaultRagdoll.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 3,
+      "parent_tag": "attack",
+      "definition_candidate": false
     },
     {
       "tag": "affliction",
@@ -203,7 +266,10 @@
       "path": "Content/Creatures/Echosnare/Ragdolls/AE_EchosnareDefaultRagdoll.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 3,
+      "parent_tag": "attack",
+      "definition_candidate": false
     },
     {
       "tag": "Affliction",
@@ -211,7 +277,10 @@
       "path": "Content/Creatures/Echosnare/Ragdolls/AE_EchosnareDefaultRagdoll.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 3,
+      "parent_tag": "attack",
+      "definition_candidate": false
     },
     {
       "tag": "SubmarineEncounterMission",
@@ -219,7 +288,10 @@
       "path": "Content/Missions/AE_Raiders.xml",
       "override": null,
       "name": null,
-      "interesting": false
+      "interesting": false,
+      "depth": 1,
+      "parent_tag": "Missions",
+      "definition_candidate": false
     },
     {
       "tag": "Character",
@@ -227,7 +299,10 @@
       "path": "Content/Missions/AE_Raiders.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "CharacterType",
+      "definition_candidate": false
     },
     {
       "tag": "Character",
@@ -235,7 +310,10 @@
       "path": "Content/Missions/AE_Raiders.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "CharacterType",
+      "definition_candidate": false
     },
     {
       "tag": "Character",
@@ -243,7 +321,10 @@
       "path": "Content/Missions/AE_Raiders.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "CharacterType",
+      "definition_candidate": false
     },
     {
       "tag": "Character",
@@ -251,7 +332,10 @@
       "path": "Content/Missions/AE_Raiders.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "CharacterType",
+      "definition_candidate": false
     },
     {
       "tag": "Character",
@@ -259,7 +343,10 @@
       "path": "Content/Missions/AE_Raiders.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "CharacterType",
+      "definition_candidate": false
     },
     {
       "tag": "SubmarineEncounterMission",
@@ -267,7 +354,10 @@
       "path": "Content/Missions/AE_Raiders.xml",
       "override": null,
       "name": null,
-      "interesting": false
+      "interesting": false,
+      "depth": 1,
+      "parent_tag": "Missions",
+      "definition_candidate": false
     },
     {
       "tag": "Character",
@@ -275,7 +365,10 @@
       "path": "Content/Missions/AE_Raiders.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "CharacterType",
+      "definition_candidate": false
     },
     {
       "tag": "Character",
@@ -283,7 +376,10 @@
       "path": "Content/Missions/AE_Raiders.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "CharacterType",
+      "definition_candidate": false
     },
     {
       "tag": "Character",
@@ -291,7 +387,10 @@
       "path": "Content/Missions/AE_Raiders.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "CharacterType",
+      "definition_candidate": false
     },
     {
       "tag": "Character",
@@ -299,7 +398,10 @@
       "path": "Content/Missions/AE_Raiders.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "CharacterType",
+      "definition_candidate": false
     },
     {
       "tag": "Character",
@@ -307,7 +409,10 @@
       "path": "Content/Missions/AE_Raiders.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "CharacterType",
+      "definition_candidate": false
     },
     {
       "tag": "SubmarineEncounterMission",
@@ -315,7 +420,10 @@
       "path": "Content/Missions/AE_Raiders.xml",
       "override": null,
       "name": null,
-      "interesting": false
+      "interesting": false,
+      "depth": 1,
+      "parent_tag": "Missions",
+      "definition_candidate": false
     },
     {
       "tag": "Character",
@@ -323,7 +431,10 @@
       "path": "Content/Missions/AE_Raiders.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "CharacterType",
+      "definition_candidate": false
     },
     {
       "tag": "Character",
@@ -331,7 +442,10 @@
       "path": "Content/Missions/AE_Raiders.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "CharacterType",
+      "definition_candidate": false
     },
     {
       "tag": "Character",
@@ -339,7 +453,10 @@
       "path": "Content/Missions/AE_Raiders.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "CharacterType",
+      "definition_candidate": false
     },
     {
       "tag": "Character",
@@ -347,7 +464,10 @@
       "path": "Content/Missions/AE_Raiders.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "CharacterType",
+      "definition_candidate": false
     },
     {
       "tag": "Character",
@@ -355,16 +475,165 @@
       "path": "Content/Missions/AE_Raiders.xml",
       "override": null,
       "name": null,
-      "interesting": true
+      "interesting": true,
+      "depth": 4,
+      "parent_tag": "CharacterType",
+      "definition_candidate": false
+    }
+  ],
+  "definitions": [
+    {
+      "tag": "Item",
+      "identifier": "ae_fleshpatch",
+      "path": "Content/AE_Flesh.xml",
+      "override": null,
+      "name": "",
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Items",
+      "definition_candidate": true
+    },
+    {
+      "tag": "Affliction",
+      "identifier": "ae_resist_gunshot",
+      "path": "Content/AdaptiveAfflictions.xml",
+      "override": null,
+      "name": "Adaptive Europa: gunshot resistance",
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Afflictions",
+      "definition_candidate": true
+    },
+    {
+      "tag": "Affliction",
+      "identifier": "ae_resist_explosion",
+      "path": "Content/AdaptiveAfflictions.xml",
+      "override": null,
+      "name": "Adaptive Europa: explosion resistance",
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Afflictions",
+      "definition_candidate": true
+    },
+    {
+      "tag": "Affliction",
+      "identifier": "ae_resist_burn",
+      "path": "Content/AdaptiveAfflictions.xml",
+      "override": null,
+      "name": "Adaptive Europa: burn resistance",
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Afflictions",
+      "definition_candidate": true
+    },
+    {
+      "tag": "Affliction",
+      "identifier": "ae_resist_trauma",
+      "path": "Content/AdaptiveAfflictions.xml",
+      "override": null,
+      "name": "Adaptive Europa: physical trauma resistance",
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Afflictions",
+      "definition_candidate": true
+    },
+    {
+      "tag": "Affliction",
+      "identifier": "ae_alpha",
+      "path": "Content/AdaptiveAfflictions.xml",
+      "override": null,
+      "name": "Adaptive Europa: pack alpha",
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Afflictions",
+      "definition_candidate": true
+    },
+    {
+      "tag": "Affliction",
+      "identifier": "ae_might",
+      "path": "Content/AdaptiveAfflictions.xml",
+      "override": null,
+      "name": "Adaptive Europa: difficulty",
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Afflictions",
+      "definition_candidate": true
+    },
+    {
+      "tag": "Affliction",
+      "identifier": "ae_leader",
+      "path": "Content/AdaptiveAfflictions.xml",
+      "override": null,
+      "name": "Adaptive Europa: pack leader",
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Afflictions",
+      "definition_candidate": true
+    },
+    {
+      "tag": "Item",
+      "identifier": "ae_beacon",
+      "path": "Content/AdaptiveRescue.xml",
+      "override": null,
+      "name": "",
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Items",
+      "definition_candidate": true
+    },
+    {
+      "tag": "Item",
+      "identifier": "ae_lure",
+      "path": "Content/AdaptiveRescue.xml",
+      "override": null,
+      "name": "",
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Items",
+      "definition_candidate": true
+    },
+    {
+      "tag": "Item",
+      "identifier": "ae_alpha_trophy",
+      "path": "Content/AdaptiveTrophies.xml",
+      "override": null,
+      "name": "",
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Items",
+      "definition_candidate": true
+    },
+    {
+      "tag": "Item",
+      "identifier": "ae_queen_trophy",
+      "path": "Content/AdaptiveTrophies.xml",
+      "override": null,
+      "name": "",
+      "interesting": true,
+      "depth": 1,
+      "parent_tag": "Items",
+      "definition_candidate": true
     }
   ],
   "overrides": [],
   "hook_files": [
     {
       "path": "Lua/Autorun/ae_client.lua",
+      "lua_events": [
+        "roundEnd",
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [
+        {
+          "patch_id": "AdaptiveEuropa.PauseMenu",
+          "type": "Barotrauma.GUI",
+          "method": "TogglePauseMenu",
+          "target": "Barotrauma.GUI::TogglePauseMenu"
+        }
+      ],
       "lua_hooks": [
-        "AdaptiveEuropa.PauseMenu",
-        "AdaptiveEuropa.PauseMenu::Barotrauma.GUI",
+        "AdaptiveEuropa.PauseMenu::Barotrauma.GUI::TogglePauseMenu",
         "roundEnd",
         "roundStart",
         "think"
@@ -372,6 +641,11 @@
     },
     {
       "path": "Lua/Autorun/main.lua",
+      "lua_events": [
+        "roundEnd",
+        "roundStart"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "roundEnd",
         "roundStart"
@@ -379,12 +653,21 @@
     },
     {
       "path": "Lua/ae_api.lua",
+      "lua_events": [
+        "AdaptiveEuropa.<name>"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "AdaptiveEuropa.<name>"
       ]
     },
     {
       "path": "Lua/ae_bestiary.lua",
+      "lua_events": [
+        "chatMessage",
+        "roundStart"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "chatMessage",
         "roundStart"
@@ -392,6 +675,12 @@
     },
     {
       "path": "Lua/ae_bots.lua",
+      "lua_events": [
+        "roundEnd",
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "roundEnd",
         "roundStart",
@@ -400,18 +689,31 @@
     },
     {
       "path": "Lua/ae_core.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
       "lua_hooks": []
     },
     {
       "path": "Lua/ae_crew.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
       "lua_hooks": []
     },
     {
       "path": "Lua/ae_crew_core.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
       "lua_hooks": []
     },
     {
       "path": "Lua/ae_cunning.lua",
+      "lua_events": [
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "character.death",
         "roundEnd",
@@ -421,6 +723,13 @@
     },
     {
       "path": "Lua/ae_director.lua",
+      "lua_events": [
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "character.death",
         "roundEnd",
@@ -430,6 +739,13 @@
     },
     {
       "path": "Lua/ae_echo.lua",
+      "lua_events": [
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "character.death",
         "roundEnd",
@@ -439,6 +755,12 @@
     },
     {
       "path": "Lua/ae_influence.lua",
+      "lua_events": [
+        "character.death",
+        "roundEnd",
+        "roundStart"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "character.death",
         "roundEnd",
@@ -447,9 +769,22 @@
     },
     {
       "path": "Lua/ae_instinct.lua",
+      "lua_events": [
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [
+        {
+          "patch_id": "AdaptiveEuropa.Instinct.Blast",
+          "type": "Barotrauma.Explosion",
+          "method": "Explode",
+          "target": "Barotrauma.Explosion::Explode"
+        }
+      ],
       "lua_hooks": [
-        "AdaptiveEuropa.Instinct.Blast",
-        "AdaptiveEuropa.Instinct.Blast::Barotrauma.Explosion",
+        "AdaptiveEuropa.Instinct.Blast::Barotrauma.Explosion::Explode",
         "character.death",
         "roundEnd",
         "roundStart",
@@ -458,11 +793,29 @@
     },
     {
       "path": "Lua/ae_jammer.lua",
+      "lua_events": [
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [
+        {
+          "patch_id": "AdaptiveEuropa.Jammer.Steer",
+          "type": "Barotrauma.EnemyAIController",
+          "method": "Update",
+          "target": "Barotrauma.EnemyAIController::Update"
+        },
+        {
+          "patch_id": "AdaptiveEuropa.Jammer.Turrets",
+          "type": "Barotrauma.Items.Components.Turret",
+          "method": "TryLaunch",
+          "target": "Barotrauma.Items.Components.Turret::TryLaunch"
+        }
+      ],
       "lua_hooks": [
-        "AdaptiveEuropa.Jammer.Steer",
-        "AdaptiveEuropa.Jammer.Steer::Barotrauma.EnemyAIController",
-        "AdaptiveEuropa.Jammer.Turrets",
-        "AdaptiveEuropa.Jammer.Turrets::Barotrauma.Items.Components.Turret",
+        "AdaptiveEuropa.Jammer.Steer::Barotrauma.EnemyAIController::Update",
+        "AdaptiveEuropa.Jammer.Turrets::Barotrauma.Items.Components.Turret::TryLaunch",
         "character.death",
         "roundEnd",
         "roundStart",
@@ -471,16 +824,29 @@
     },
     {
       "path": "Lua/ae_journal.lua",
+      "lua_events": [
+        "roundStart"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "roundStart"
       ]
     },
     {
       "path": "Lua/ae_lang.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
       "lua_hooks": []
     },
     {
       "path": "Lua/ae_legend.lua",
+      "lua_events": [
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "character.death",
         "roundEnd",
@@ -490,6 +856,13 @@
     },
     {
       "path": "Lua/ae_lure.lua",
+      "lua_events": [
+        "item.created",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "item.created",
         "roundEnd",
@@ -499,16 +872,30 @@
     },
     {
       "path": "Lua/ae_memory.lua",
+      "lua_events": [
+        "think"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "think"
       ]
     },
     {
       "path": "Lua/ae_memory_core.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
       "lua_hooks": []
     },
     {
       "path": "Lua/ae_mind.lua",
+      "lua_events": [
+        "character.damageLimb",
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "character.damageLimb",
         "character.death",
@@ -519,6 +906,12 @@
     },
     {
       "path": "Lua/ae_pirates.lua",
+      "lua_events": [
+        "character.death",
+        "roundEnd",
+        "roundStart"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "character.death",
         "roundEnd",
@@ -527,15 +920,42 @@
     },
     {
       "path": "Lua/ae_raiders.lua",
+      "lua_events": [
+        "roundEnd",
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [
+        {
+          "patch_id": "AdaptiveEuropa.Raiders.Unseen",
+          "type": "Barotrauma.EnemyAIController",
+          "method": "SelectTarget",
+          "target": "Barotrauma.EnemyAIController::SelectTarget"
+        },
+        {
+          "patch_id": "AdaptiveEuropa.Raiders.Swim",
+          "type": "Barotrauma.HumanAIController",
+          "method": "Update",
+          "target": "Barotrauma.HumanAIController::Update"
+        },
+        {
+          "patch_id": "AdaptiveEuropa.Raiders.Turrets",
+          "type": "Barotrauma.Items.Components.Turret",
+          "method": "TryLaunch",
+          "target": "Barotrauma.Items.Components.Turret::TryLaunch"
+        },
+        {
+          "patch_id": "AdaptiveEuropa.Raiders.Navigation",
+          "type": "Barotrauma.ShipCommandManager",
+          "method": "UpdateNavigation",
+          "target": "Barotrauma.ShipCommandManager::UpdateNavigation"
+        }
+      ],
       "lua_hooks": [
-        "AdaptiveEuropa.Raiders.Navigation",
-        "AdaptiveEuropa.Raiders.Navigation::Barotrauma.ShipCommandManager",
-        "AdaptiveEuropa.Raiders.Swim",
-        "AdaptiveEuropa.Raiders.Swim::Barotrauma.HumanAIController",
-        "AdaptiveEuropa.Raiders.Turrets",
-        "AdaptiveEuropa.Raiders.Turrets::Barotrauma.Items.Components.Turret",
-        "AdaptiveEuropa.Raiders.Unseen",
-        "AdaptiveEuropa.Raiders.Unseen::Barotrauma.EnemyAIController",
+        "AdaptiveEuropa.Raiders.Navigation::Barotrauma.ShipCommandManager::UpdateNavigation",
+        "AdaptiveEuropa.Raiders.Swim::Barotrauma.HumanAIController::Update",
+        "AdaptiveEuropa.Raiders.Turrets::Barotrauma.Items.Components.Turret::TryLaunch",
+        "AdaptiveEuropa.Raiders.Unseen::Barotrauma.EnemyAIController::SelectTarget",
         "roundEnd",
         "roundStart",
         "think"
@@ -543,9 +963,21 @@
     },
     {
       "path": "Lua/ae_repulse.lua",
+      "lua_events": [
+        "roundEnd",
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [
+        {
+          "patch_id": "AdaptiveEuropa.Repulse.Swim",
+          "type": "Barotrauma.HumanAIController",
+          "method": "Update",
+          "target": "Barotrauma.HumanAIController::Update"
+        }
+      ],
       "lua_hooks": [
-        "AdaptiveEuropa.Repulse.Swim",
-        "AdaptiveEuropa.Repulse.Swim::Barotrauma.HumanAIController",
+        "AdaptiveEuropa.Repulse.Swim::Barotrauma.HumanAIController::Update",
         "roundEnd",
         "roundStart",
         "think"
@@ -553,6 +985,12 @@
     },
     {
       "path": "Lua/ae_rescue.lua",
+      "lua_events": [
+        "roundEnd",
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "roundEnd",
         "roundStart",
@@ -561,6 +999,14 @@
     },
     {
       "path": "Lua/ae_server.lua",
+      "lua_events": [
+        "character.damageLimb",
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "character.damageLimb",
         "character.death",
@@ -571,6 +1017,11 @@
     },
     {
       "path": "Lua/ae_settings.lua",
+      "lua_events": [
+        "chatMessage",
+        "client.connected"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "chatMessage",
         "client.connected"
@@ -578,10 +1029,17 @@
     },
     {
       "path": "Lua/ae_settings_schema.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
       "lua_hooks": []
     },
     {
       "path": "Lua/ae_sp.lua",
+      "lua_events": [
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "roundStart",
         "think"
@@ -589,6 +1047,13 @@
     },
     {
       "path": "Lua/ae_tactics.lua",
+      "lua_events": [
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "character.death",
         "roundEnd",
@@ -598,13 +1063,27 @@
     },
     {
       "path": "Lua/ae_tactics_core.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
       "lua_hooks": []
     },
     {
       "path": "Lua/ae_thalamus.lua",
+      "lua_events": [
+        "roundEnd",
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [
+        {
+          "patch_id": "AdaptiveEuropa.Thalamus.Turrets",
+          "type": "Barotrauma.Items.Components.Turret",
+          "method": "TryLaunch",
+          "target": "Barotrauma.Items.Components.Turret::TryLaunch"
+        }
+      ],
       "lua_hooks": [
-        "AdaptiveEuropa.Thalamus.Turrets",
-        "AdaptiveEuropa.Thalamus.Turrets::Barotrauma.Items.Components.Turret",
+        "AdaptiveEuropa.Thalamus.Turrets::Barotrauma.Items.Components.Turret::TryLaunch",
         "roundEnd",
         "roundStart",
         "think"
@@ -612,10 +1091,17 @@
     },
     {
       "path": "Lua/ae_threat_core.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
       "lua_hooks": []
     },
     {
       "path": "Lua/ae_tuning.lua",
+      "lua_events": [
+        "roundEnd",
+        "roundStart"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "roundEnd",
         "roundStart"
@@ -623,10 +1109,19 @@
     },
     {
       "path": "Lua/ae_webhook.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
       "lua_hooks": []
     },
     {
       "path": "Lua/ae_wits.lua",
+      "lua_events": [
+        "character.death",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "character.death",
         "roundEnd",
@@ -636,6 +1131,13 @@
     },
     {
       "path": "Lua/ae_world.lua",
+      "lua_events": [
+        "chatMessage",
+        "roundEnd",
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [],
       "lua_hooks": [
         "chatMessage",
         "roundEnd",
@@ -645,6 +1147,8 @@
     },
     {
       "path": "Lua/config.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
       "lua_hooks": []
     }
   ],
