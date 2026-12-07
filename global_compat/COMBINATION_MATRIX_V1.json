@@ -286,6 +286,10 @@
             {
               "kind": "PERSISTENCE_AND_PERFORMANCE_SOAK_GATE",
               "detail": "30-Crawler A-B is inconclusive/moderate (cpu_mean x1.349, cpu_p95 x1.400, rss_peak x0.872); one longer repeated-run soak is still required alongside campaign persistence/AI behavior."
+            },
+            {
+              "kind": "PERFORMANCE_SPIKE_GATE",
+              "detail": "Repeated 60-Crawler runs all start and stay crash-free, but the active first-50s window shows ~1.13x mean CPU, ~1.74x p95 CPU and ~1.13x RSS vs COMBAT. Full 120s means are invalid for promotion because the zero-client round-end idle tail dominates. Require an active/kept-alive stress or real campaign session before promotion."
             }
           ],
           "performance_ab_evidence": "global_compat/adaptive_perf/RESULT.json",
@@ -294,7 +298,27 @@
               "kind": "MEASURED_SHORT_RUN_OVERHEAD",
               "detail": "30-Crawler / 60s A-B vs COMBAT: cpu_mean x1.349, cpu_p95 x1.400, rss_mean x0.865, rss_peak x0.872. Single-run cloud benchmark; use as direction, not a universal hardware threshold."
             }
-          ]
+          ],
+          "performance_evidence": {
+            "file": "global_compat/adaptive_perf/RESULT.json",
+            "protocol": "4 independent processes; COMBAT#1 -> ADAPTIVE#1 -> ADAPTIVE#2 -> COMBAT#2; 60 Crawlers; 120 samples/run",
+            "caveat": "Zero-client server transitions toward round end during the latter half, making full-window means idle-contaminated.",
+            "active_window_50s": {
+              "combat_cpu_mean_pct": 11.036,
+              "adaptive_cpu_mean_pct": 12.4256,
+              "cpu_mean_ratio": 1.1259,
+              "combat_cpu_p95_pct": 13.4949,
+              "adaptive_cpu_p95_pct": 23.4927,
+              "cpu_p95_ratio": 1.7409,
+              "rss_mean_ratio": 1.1255
+            },
+            "full_window": {
+              "cpu_mean_ratio": 1.072,
+              "cpu_p95_ratio": 1.8,
+              "rss_mean_ratio": 1.133,
+              "rss_peak_ratio": 1.1375
+            }
+          }
         },
         "NEW_WRECKS": {
           "sources": [
