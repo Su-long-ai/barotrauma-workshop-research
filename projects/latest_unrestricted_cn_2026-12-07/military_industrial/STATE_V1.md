@@ -20,19 +20,19 @@ These labels are provisional promotion states, not final compatibility claims.
 
 A reproducible GitHub Actions audit clones `Sherdrom/Deep-Diving-Armory` and parses the current source rather than relying on Workshop prose. The first run found:
 - source package 0.5.197, declared gameversion 1.15.33.2;
-- 357 registered files / 332 registered XML entries;
+- 357 registered files / 334 registered XML entries, with no truly missing registered paths;
 - 1,296 unique top-level item identifiers with no duplicate identifiers inside DDA;
-- 928 Weapon-category and 246 Equipment-category prefabs;
-- 493 ammo-like and 167 armor/suit-like prefabs by identifier/tag heuristic;
-- 1,547 store-price rows, 628 deconstruction ingredient edges, and a custom shop/economy surface;
-- 67 C# source files and 239 Lua files in the source tree;
-- manifest path-case discrepancies are being re-audited with case-insensitive resolution.
+- 928 Weapon-category / 246 Equipment-category prefabs; corrected heuristic finds 945 weapon-like, 493 ammo-like and 167 armor/suit-like prefabs;
+- 1,921 fabrication ingredient edges and 634 deconstruction edges; 708 items are fabricable and 719 deconstructable;
+- 1,547 store-price rows across 8 named stores; 399 items expose Upgrade components and 3 expose Repairable components;
+- 67 C# source files and 239 Lua files;
+- four real case-sensitive manifest mismatches (NPC path, Chinese localization path and two OGG paths), which are a Linux portability risk even though Windows is normally case-insensitive.
 
 The source audit is intentionally isolated from the live game and does not alter the user's active configuration.
 
 ## Next promotion gates
 
-1. Finish corrected DDA source audit and inspect language/path portability.
+1. Use the corrected DDA source audit to close player-visible Chinese and Linux/runtime portability; direct Gunsmith/config localization identifier parity is already exact.
 2. Extract current Tidebreaker/S.A.F.S static catalogs (Workshop payload when available, or reproducible source if public).
 3. Build pairwise identifier/Override/economy comparisons: EA+SAFS, EA+Tidebreaker, then EA+DDA.
 4. Promote only combinations that survive isolated and pairwise runtime profiles.
