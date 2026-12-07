@@ -7,13 +7,18 @@ on:
         description: Continuation round (1 = roots after initial 4x40 broad V4)
         required: true
         default: "1"
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_broad_continuation.yml
 
 permissions:
   contents: write
 
 jobs:
   audit:
-    name: continuation-r${{ inputs.round }}-s-${{ matrix.shard }}
+    name: continuation-r${{ inputs.round || '1' }}-s-${{ matrix.shard }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -32,7 +37,7 @@ jobs:
           set -euxo pipefail
           mkdir -p /tmp/fleet
           python -m py_compile scripts/fleet_build_broad_round.py scripts/fleet_scan_subs.py
-          python scripts/fleet_build_broad_round.py --round ${{ inputs.round }} --shard ${{ matrix.shard }} --count 40 --out /tmp/fleet/targets.txt
+          python scripts/fleet_build_broad_round.py --round ${{ inputs.round || '1' }} --shard ${{ matrix.shard }} --count 40 --out /tmp/fleet/targets.txt
           cat /tmp/fleet/targets.md
       - name: Install SteamCMD
         run: |
@@ -65,7 +70,7 @@ jobs:
       - name: Scan continuation entities
         run: |
           set -euxo pipefail
-          out=/tmp/fleet/round-${{ inputs.round }}-shard-${{ matrix.shard }}
+          out=/tmp/fleet/round-${{ inputs.round || '1' }}-shard-${{ matrix.shard }}
           python scripts/fleet_scan_subs.py --steamlib /tmp/steamlib --targets /tmp/fleet/targets.txt --output-dir "$out"
           cp /tmp/fleet/targets.txt "$out/TARGETS.txt"
           cp /tmp/fleet/success.txt "$out/DOWNLOADED.txt"
@@ -73,8 +78,8 @@ jobs:
           cat "$out/STATUS_V1.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: fleet-continuation-r${{ inputs.round }}-s-${{ matrix.shard }}
-          path: /tmp/fleet/round-${{ inputs.round }}-shard-${{ matrix.shard }}
+          name: fleet-continuation-r${{ inputs.round || '1' }}-s-${{ matrix.shard }}
+          path: /tmp/fleet/round-${{ inputs.round || '1' }}-shard-${{ matrix.shard }}
           if-no-files-found: error
 
   merge:
@@ -91,7 +96,7 @@ jobs:
           python-version: '3.11'
       - uses: actions/download-artifact@v4
         with:
-          pattern: fleet-continuation-r${{ inputs.round }}-*
+          pattern: fleet-continuation-r${{ inputs.round || '1' }}-*
           path: /tmp/continuation
       - name: Merge into cumulative evidence
         run: |
@@ -132,7 +137,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add projects/latest_unrestricted_cn_2026-12-07/fleet/broad_cumulative projects/latest_unrestricted_cn_2026-12-07/fleet/final_cumulative
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Continue fleet broad entity audit round ${{ inputs.round }}"
+          git commit -m "Continue fleet broad entity audit round ${{ inputs.round || '1' }}"
           for i in 1 2 3 4; do
             git pull --rebase origin fleet/super-submarines-2026-12-08 || exit 1
             if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
@@ -142,7 +147,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fleet-continuation-r${{ inputs.round }}-merged
+          name: fleet-continuation-r${{ inputs.round || '1' }}-merged
           path: |
             projects/latest_unrestricted_cn_2026-12-07/fleet/broad_cumulative
             projects/latest_unrestricted_cn_2026-12-07/fleet/final_cumulative
