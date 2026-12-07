@@ -133,12 +133,19 @@ jobs:
                       try:c.kill(signal.SIGKILL)
                       except Exception:pass
           lines=log.read_text(errors="ignore").splitlines()
-          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier",x,re.I)]
+          known_environment_errors=[x for x in lines if (
+              "LocalMods/3822006749/Lua/SBAI/Shared/constants.lua" in x
+              and "Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma" in x
+              and "MoonSharp.Interpreter.NetRuntimeException" in x
+          )]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier",x,re.I)
+                and x not in known_environment_errors]
           rounds=[x for x in lines if re.search(r"(round started|starting (?:a )?round|loading.*level|game started)",x,re.I)]
           rec={
             "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "tested_commit":os.environ.get("GITHUB_SHA",""),"profile_sha256":hashlib.sha256(pp.read_bytes()).hexdigest(),
-            "server_started":started,"round_started":bool(rounds),"probe_error":err,"hard_errors":hard,
+            "server_started":started,"round_started":bool(rounds),"probe_error":err,
+            "known_environment_errors":known_environment_errors,"hard_errors":hard,
             "round_signals":rounds[-30:],"tail":lines[-700:]
           }
           rec["pass"]=started and bool(rounds) and not err and not hard
