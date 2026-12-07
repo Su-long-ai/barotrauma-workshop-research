@@ -159,6 +159,22 @@ World/content:
 - Baroverhaul.
 - Artifacts and Ruins Enhanced.
 
+## World-route correction — 2026-12-08
+
+The older `World/content` list above is provenance, not the current 1.15.34.1 world recommendation.
+
+Current world authority is `projects/world_exploration_2026-12-08/FINAL_WORLD_TIERS_V4.md` + `PROFILE_INDEX_V3.md`:
+
+- **MAIN:** T.S.M MISSIONS, Astrobiology, Barotraumatic, ADV Beacon Stations; vanilla ruins/artifacts for now.
+- **MAIN_TRIAL:** New Wrecks + Movable and Sellable Wrecks + Workshop-plugin LuaCs. Current 1.15.34.1 server startup, LuaCs initialization, M&S C# assembly activation and M&S Lua execution pass. Campaign-functional smoke and confirmed visible-English closure remain before final promotion.
+- **Artifacts and Ruins Enhanced:** `EXPERIMENTAL_DLC_FIX_PENDING`; current Home & Harbor break is being repaired upstream, so it is not strict MAIN.
+- **Anomalous Artefacts:** `EXPERIMENTAL_HIGH_VALUE / CURRENT_STARTUP_PASS / LOCALIZATION_GATED`; current-stack startup passes, but current aggregate Chinese support leaves 47 absent keys + 5 overlapping non-Han values and gameplay is not yet proven.
+- **DynamicEuropa:** `EXPERIMENTAL_DLC_BLOCKED`; fresh disposable campaigns only.
+- **More Content for Europa:** `EXPERIMENTAL_DLC_FIX_PENDING` despite clean static IDs.
+- **Europa Ember:** `EXPERIMENTAL_MAJOR_ALTERNATE`; explicit EA/T.S.M compatibility work required.
+
+Current Barotraumatic Chinese closure is already solved by the localization lane: upstream 3073925793 + QYZ delta gives 422/422 visible-key coverage. Do not stack the older temporary translation as an additional authority.
+
 ## Optional/support-aware profiles
 
 - BetterHealthUI (Rework) + external CN patch.
