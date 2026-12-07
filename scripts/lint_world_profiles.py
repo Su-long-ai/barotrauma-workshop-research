@@ -8,7 +8,8 @@ IDS={
  "DE":"2532991202","SFB_OFFICIAL":"2907491279","SFB_ENHANCED":"3623856461",
  "MORE_CONTENT":"3696204435","MORE_OUTPOSTS":"2948537269","MORE_WRECKS":"2936642208","MORE_BEACONS":"2936649429",
  "DERELICTS":"3022590499","ADV":"2544952900","BEACONS_EXT":"2389600483",
- "TSM":"2852411866","ARE":"3218219821","ASTRO":"3745737955","BT":"2518816103"
+ "TSM":"2852411866","ARE":"3218219821","ASTRO":"3745737955","BT":"2518816103",
+ "AA":"3169653196","AA_CN":"2861028841","EA":"2764968387","EA_CN":"3736991687"
 }
 
 errors=[];warnings=[];rows=[]
@@ -16,10 +17,11 @@ for p in sorted(P.glob("*.xml")):
     try: root=ET.parse(p).getroot()
     except Exception as e:
         errors.append(f"{p.name}: invalid XML: {e}"); continue
-    mods=[]
+    mods=[]; local_names=[]
     for el in root:
         wid=el.attrib.get("id")
         if wid: mods.append(wid)
+        if str(el.tag).lower()=="local" and el.attrib.get("name"): local_names.append(el.attrib.get("name"))
     s=set(mods)
     def err(msg): errors.append(f"{p.name}: {msg}")
     def warn(msg): warnings.append(f"{p.name}: {msg}")
@@ -49,6 +51,16 @@ for p in sorted(P.glob("*.xml")):
             err("strict MAIN V3 contains candidate/experimental world content")
     if p.name=="QYZ_WORLD_ARE_DLC_FIX_PENDING_V1.xml":
         if IDS["ARE"] not in s: err("ARE fix-pending profile must contain Artifacts and Ruins Enhanced")
+    if p.name=="QYZ_AA_EXPERIMENTAL_V2.xml":
+        req={IDS["AA"],IDS["AA_CN"],IDS["EA"],IDS["EA_CN"],IDS["NW"],IDS["MSW"],IDS["LUA"]}
+        if not req.issubset(s): err("AA experiment is missing AA/CN/EA/New-Wrecks dependency closure")
+        if mods.index(IDS["EA_CN"]) > mods.index(IDS["AA_CN"]):
+            err("dedicated EA Chinese layer must stay above aggregate AA/EA translation pack")
+        if mods.index(IDS["AA_CN"]) > mods.index(IDS["AA"]):
+            err("aggregate AA Chinese support must stay above Anomalous Artefacts")
+    if p.name=="QYZ_WORLD_MAIN_TRIAL_V4.xml":
+        if IDS["ARE"] in s or IDS["DE"] in s or IDS["MORE_CONTENT"] in s:
+            err("MAIN_TRIAL V4 must not pull DLC-blocked world roots")
     rows.append({"profile":p.name,"mods":len(mods),"ids":mods})
 
 report={"profiles":rows,"errors":errors,"warnings":warnings}
