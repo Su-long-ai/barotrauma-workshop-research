@@ -51,6 +51,15 @@ def local(tag):
 def attrs_ci(elem):
     return {str(k).lower(): str(v) for k, v in elem.attrib.items()}
 
+def is_visible_english_literal(value):
+    s=" ".join(str(value or "").split()).strip()
+    if not s or CJK_RE.search(s):
+        return False
+    if VISIBLE_ENGLISH_UI_RE.search(s):
+        return True
+    words=re.findall(r"[A-Za-z]{2,}",s)
+    return len(words)>=2 and sum(len(x) for x in words)>=8
+
 
 def num(v, default=0.0):
     if v is None:
@@ -332,6 +341,12 @@ def scan_sub(path: Path, meta):
     visible_blob = "\n".join(visible_texts)
     visible_cjk_chars = len(CJK_RE.findall(visible_blob))
     visible_ascii_letters = sum(ch.isascii() and ch.isalpha() for ch in visible_blob)
+    visible_english_literals=[]
+    for v in visible_texts:
+        if is_visible_english_literal(v):
+            vv=" ".join(v.split())
+            if vv not in visible_english_literals:
+                visible_english_literals.append(vv[:180])
     visible_samples = []
     for v in visible_texts:
         compact = " ".join(v.split())
@@ -447,6 +462,8 @@ def scan_sub(path: Path, meta):
         "VisibleCJKChars": visible_cjk_chars,
         "VisibleAsciiLetters": visible_ascii_letters,
         "VisibleTextSamples": " || ".join(visible_samples),
+        "VisibleEnglishLiteralCount": len(visible_english_literals),
+        "VisibleEnglishLiteralSamples": " || ".join(visible_english_literals[:24]),
         "ExternalModRefs": ";".join(modrefs),
         "MilitaryRefs": ";".join(military_refs),
         "MilitaryCompat": military_compat,
@@ -482,15 +499,13 @@ def version_compat(game_version):
 
 
 def localization_status(r):
+    if int(float(r.get("VisibleEnglishLiteralCount", 0) or 0)) > 0:
+        return "VISIBLE_ENGLISH_REVIEW"
     samples = str(r.get("VisibleTextSamples", "") or "")
     if samples and VISIBLE_ENGLISH_UI_RE.search(samples):
         return "VISIBLE_ENGLISH_REVIEW"
     for segment in samples.split("||"):
-        ss=" ".join(segment.split()).strip()
-        if not ss or CJK_RE.search(ss):
-            continue
-        words=re.findall(r"[A-Za-z]{2,}",ss)
-        if len(words)>=2 and sum(len(x) for x in words)>=8:
+        if is_visible_english_literal(segment):
             return "VISIBLE_ENGLISH_REVIEW"
     if int(float(r.get("CNTextFiles", 0))) > 0 or int(float(r.get("VisibleCJKChars", 0))) >= 10:
         return "CHINESE_VISIBLE_OR_PACKAGE"
