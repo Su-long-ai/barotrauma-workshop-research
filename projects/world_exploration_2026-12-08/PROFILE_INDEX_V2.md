@@ -4,9 +4,9 @@ All profiles are repository-only test/configuration artifacts. None of them muta
 
 | Profile | Tier | Purpose | Save policy |
 | --- | --- | --- | --- |
-| QYZ_WORLD_MAIN_V2.xml | MAIN | Strict maintained world baseline: T.S.M + ARE + Astrobiology + Barotraumatic + ADV Beacon. Existing non-world stack is inherited but not reclassified here. | Existing-save candidate; ordinary backup recommended |
-| QYZ_WORLD_MAIN_PLUS_NEW_WRECKS_CANDIDATE_V2.xml | MAIN_CANDIDATE | MAIN + dependency-closed New Wrecks + Movable/Sellable + LuaCs | Disposable/runtime smoke first; then normal campaign |
-| QYZ_WORLD_BEACON_RICH_OPTIONAL_V1.xml | OPTIONAL | MAIN + older Beacons Extended for extra beacon variety | Existing-save candidate; watch beacon generation bugs |
+| QYZ_WORLD_MAIN_V2.xml | SUPERSEDED | Pre-DLC-evidence strict profile; superseded after current ARE incompatibility evidence. | Do not use as default |\n| QYZ_WORLD_MAIN_V3.xml | MAIN | Current strict world baseline: T.S.M + Astrobiology + Barotraumatic + ADV Beacon. ARE is isolated pending its DLC fix. | Existing-save candidate; ordinary backup recommended |
+| QYZ_WORLD_MAIN_PLUS_NEW_WRECKS_CANDIDATE_V2.xml | SUPERSEDED | Candidate based on old MAIN V2 | Do not use as default |\n| QYZ_WORLD_MAIN_PLUS_NEW_WRECKS_CANDIDATE_V3.xml | MAIN_CANDIDATE | MAIN V3 + dependency-closed New Wrecks + Movable/Sellable + LuaCs | Disposable/runtime smoke first; then normal campaign |
+| QYZ_WORLD_BEACON_RICH_OPTIONAL_V1.xml | SUPERSEDED | Optional beacon profile based on old MAIN V2 | Do not use as default |\n| QYZ_WORLD_BEACON_RICH_OPTIONAL_V2.xml | OPTIONAL | MAIN V3 + older Beacons Extended for extra beacon variety | Existing-save candidate; watch beacon generation bugs |\n| QYZ_WORLD_ARE_DLC_FIX_PENDING_V1.xml | EXPERIMENTAL | MAIN V3 + Artifacts and Ruins Enhanced while upstream is repairing the DLC break | Disposable save until upstream fix |
 | QYZ_WORLD_ADDITIVE_VARIETY_LAB_V1.xml | EXPERIMENTAL | Maximum additive wreck/beacon density stress lab | Disposable save |
 | QYZ_WORLD_WRECK_LAB_V1.xml | EXPERIMENTAL | Minimal New Wrecks dependency closure | Disposable save |
 | QYZ_WORLD_WRECK_LAB_DERELICTS_V1.xml | EXPERIMENTAL | Explicit thalamusbrain1 load-order test | Disposable save |
@@ -21,7 +21,7 @@ All profiles are repository-only test/configuration artifacts. None of them muta
 ## World-only interpretation
 
 The strict world decision in MAIN V2 is:
-- keep T.S.M, Artifacts and Ruins Enhanced, Astrobiology, Barotraumatic;
+- keep T.S.M, Astrobiology and Barotraumatic;\n- keep Artifacts and Ruins Enhanced as a baseline reference but isolate it until the current DLC break is fixed;
 - use maintained ADV Beacon Stations as the default beacon expansion;
 - move Beacons Extended out of strict MAIN into an OPTIONAL rich-beacon profile;
 - keep New Wrecks as a dependency-closed MAIN candidate until runtime/content startup validation closes;
