@@ -1,0 +1,63 @@
+name: Rebind Kubek 3.5.4 Chinese package
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - compat/global-adversarial-2026-12-08
+    paths:
+      - scripts/rebind_kubek_cn.py
+      - .github/workflows/kubek_354_rebind.yml
+permissions:
+  contents: write
+jobs:
+  rebind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download current Kubek root
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 3822006749 validate +quit || true
+            test -f /tmp/lib/steamapps/workshop/content/602960/3822006749/filelist.xml && break
+            sleep $((i*4))
+          done
+          test -f /tmp/lib/steamapps/workshop/content/602960/3822006749/filelist.xml
+      - name: Rebind accepted 3.5.2 translations
+        run: |
+          python scripts/rebind_kubek_cn.py             /tmp/lib/steamapps/workshop/content/602960/3822006749             projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Kubek_CN_Full_3.5.2             global_compat/generated_support/QYZ_Kubek_CN_Full_3.5.4             --report global_compat/kubek_rebind/AUDIT_3_5_4.json
+      - name: Persist audit/package
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add global_compat/kubek_rebind global_compat/generated_support
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit Kubek 3.5.4 Chinese rebind"
+            if ! git push origin HEAD:compat/global-adversarial-2026-12-08; then
+              echo "::warning::Kubek rebind evidence remains available as workflow artifact/log; newer branch state won persistence race"
+            fi
+          fi
+      - name: Gate exact closure
+        run: |
+          python - <<'PY'
+          import json
+          j=json.load(open("global_compat/kubek_rebind/AUDIT_3_5_4.json",encoding="utf-8"))
+          if not j.get("pass"):
+              print("missing keys:",j.get("missing_english"))
+              raise SystemExit(2)
+          PY
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kubek-354-rebind
+          path: |
+            global_compat/kubek_rebind
+            global_compat/generated_support
+          if-no-files-found: warn
