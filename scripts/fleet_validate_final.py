@@ -35,6 +35,7 @@ def main():
     if missing:errors.append(f"missing MAIN roles: {sorted(missing)}")
 
     seen_by_role=defaultdict(set)
+    seen_global=set()
     for r in main_rows:
         role=r.get("FleetRoleV2","")
         wid=r.get("WorkshopId","")
@@ -46,6 +47,9 @@ def main():
         if wid in seen_by_role[role]:
             errors.append(f"duplicate Workshop root within role {role}: {wid}")
         seen_by_role[role].add(wid)
+        if wid in seen_global and wid != BASELINE_ID:
+            errors.append(f"duplicate Workshop root across MAIN roles: {wid}")
+        seen_global.add(wid)
         if r.get("VersionCompat") not in PASS_VERSION:
             errors.append(f"MAIN not current 1.15 line: {wid} {r.get('VersionCompat')}")
         if r.get("FleetEnvironment") not in PASS_ENV:
@@ -54,6 +58,8 @@ def main():
             errors.append(f"MAIN language gate not passed: {wid} {r.get('LocalizationGate')}")
         if n(r,"HullCount")==0 and n(r,"EngineCount")==0 and n(r,"CrewMax")==0:
             errors.append(f"MAIN has no vessel core: {wid} {r.get('SubName','')}")
+        if n(r,"FleetVesselEvidenceScore") < 4:
+            errors.append(f"MAIN lacks complete-vessel evidence: {wid} score={r.get('FleetVesselEvidenceScore')} {r.get('SubName','')}")
         if not r.get("FleetRoleReason"):
             errors.append(f"MAIN lacks role reason: {wid}")
         if not r.get("FinalBucketReason"):
