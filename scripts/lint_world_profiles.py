@@ -1,0 +1,54 @@
+import pathlib,sys,xml.etree.ElementTree as ET,json
+
+ROOT=pathlib.Path(__file__).resolve().parents[1]
+P=ROOT/"projects"/"world_exploration_2026-12-08"/"profiles"
+
+IDS={
+ "NW":"2184257427","MSW":"2772926011","LUA":"2559634234",
+ "DE":"2532991202","SFB_OFFICIAL":"2907491279","SFB_ENHANCED":"3623856461",
+ "MORE_CONTENT":"3696204435","MORE_OUTPOSTS":"2948537269","MORE_WRECKS":"2936642208","MORE_BEACONS":"2936649429",
+ "DERELICTS":"3022590499","ADV":"2544952900","BEACONS_EXT":"2389600483",
+ "TSM":"2852411866","ARE":"3218219821","ASTRO":"3745737955","BT":"2518816103"
+}
+
+errors=[];warnings=[];rows=[]
+for p in sorted(P.glob("*.xml")):
+    try: root=ET.parse(p).getroot()
+    except Exception as e:
+        errors.append(f"{p.name}: invalid XML: {e}"); continue
+    mods=[]
+    for el in root:
+        wid=el.attrib.get("id")
+        if wid: mods.append(wid)
+    s=set(mods)
+    def err(msg): errors.append(f"{p.name}: {msg}")
+    def warn(msg): warnings.append(f"{p.name}: {msg}")
+    if IDS["NW"] in s and not {IDS["MSW"],IDS["LUA"]}.issubset(s):
+        err("New Wrecks requires Movable and Sellable Wrecks + LuaCs")
+    if IDS["MSW"] in s and not {IDS["NW"],IDS["LUA"]}.issubset(s):
+        err("Movable and Sellable Wrecks must not be enabled without New Wrecks + LuaCs")
+    if IDS["SFB_OFFICIAL"] in s and IDS["SFB_ENHANCED"] in s:
+        err("official and enhanced DynamicEuropa SFB implementations are alternatives")
+    if IDS["MORE_CONTENT"] in s and ({IDS["MORE_OUTPOSTS"],IDS["MORE_WRECKS"],IDS["MORE_BEACONS"]} & s):
+        err("More Content for Europa must replace, not stack with, its legacy component roots")
+    if IDS["DERELICTS"] in s and IDS["NW"] in s:
+        if "DERELICTS" not in p.stem.upper():
+            err("Derelicts + New Wrecks collision is allowed only in explicit Derelicts lab")
+        elif mods.index(IDS["DERELICTS"]) > mods.index(IDS["NW"]):
+            err("Derelicts lab must place Derelicts above New Wrecks")
+    if IDS["DE"] in s and "DE_" not in p.stem.upper() and "DYNAMIC" not in p.stem.upper():
+        warn("DynamicEuropa present in profile whose name does not advertise DE isolation")
+    if p.name=="QYZ_WORLD_MAIN_V2.xml":
+        req={IDS["TSM"],IDS["ARE"],IDS["ASTRO"],IDS["BT"],IDS["ADV"]}
+        if not req.issubset(s): err("strict MAIN V2 is missing a required world baseline")
+        if IDS["BEACONS_EXT"] in s: err("strict MAIN V2 must keep Beacons Extended optional")
+        if IDS["DE"] in s or IDS["MORE_CONTENT"] in s or IDS["NW"] in s:
+            err("strict MAIN V2 contains candidate/experimental world content")
+    rows.append({"profile":p.name,"mods":len(mods),"ids":mods})
+
+report={"profiles":rows,"errors":errors,"warnings":warnings}
+out=ROOT/"projects"/"world_exploration_2026-12-08"/"profile_lint"
+out.mkdir(parents=True,exist_ok=True)
+(out/"WORLD_PROFILE_LINT.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+print(json.dumps(report,ensure_ascii=False,indent=2))
+if errors: sys.exit(1)
