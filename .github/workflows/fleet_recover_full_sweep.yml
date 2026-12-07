@@ -2,6 +2,11 @@ name: Fleet recover completed full sweep
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_recover_full_sweep.yml
 
 permissions:
   contents: write
