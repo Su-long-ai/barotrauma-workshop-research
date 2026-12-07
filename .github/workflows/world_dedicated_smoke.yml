@@ -1,0 +1,92 @@
+name: World dedicated server smoke
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_dedicated_smoke.yml'
+      - 'scripts/run_world_dedicated_smoke.py'
+permissions:
+  contents: write
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - name: Install SteamCMD
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/baroserver /tmp/steamlib
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+      - name: Install current Barotrauma dedicated server
+        run: /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit
+      - name: Download world smoke packages
+        shell: bash
+        run: |
+          ids=(
+            2852411866
+            3218219821
+            3745737955
+            2518816103
+            2389600483
+            2544952900
+            2184257427
+            2772926011
+            3696204435
+            3244955344
+            2532991202
+          )
+          for id in "${ids[@]}"; do
+            set +e
+            /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous +workshop_download_item 602960 "$id" validate +quit
+            set -e
+          done
+      - name: Install Workshop packages as server LocalMods
+        run: |
+          mkdir -p /tmp/baroserver/LocalMods
+          for d in /tmp/steamlib/steamapps/workshop/content/602960/*; do
+            [ -d "$d" ] || continue
+            id="$(basename "$d")"
+            cp -a "$d" "/tmp/baroserver/LocalMods/$id"
+          done
+          chmod +x /tmp/baroserver/DedicatedServer
+      - name: Run content-package startup smokes
+        run: |
+          mkdir -p projects/world_exploration_2026-12-08/cloud_runtime_smoke
+          python scripts/run_world_dedicated_smoke.py --server /tmp/baroserver --profile WORLD_MAIN_SAFE_CONTENT --ids 2852411866,3218219821,3745737955,2518816103,2389600483,2544952900 --seconds 18 --out projects/world_exploration_2026-12-08/cloud_runtime_smoke || true
+          python scripts/run_world_dedicated_smoke.py --server /tmp/baroserver --profile WORLD_NEW_WRECKS_CONTENT --ids 2852411866,3218219821,3745737955,2518816103,2184257427,2772926011,2389600483,2544952900 --seconds 18 --out projects/world_exploration_2026-12-08/cloud_runtime_smoke || true
+          python scripts/run_world_dedicated_smoke.py --server /tmp/baroserver --profile WORLD_MORE_CONTENT_DLC_EXPERIMENT --ids 3696204435 --seconds 18 --out projects/world_exploration_2026-12-08/cloud_runtime_smoke || true
+          python scripts/run_world_dedicated_smoke.py --server /tmp/baroserver --profile WORLD_DE_DLC_RISK_MINIMAL --ids 3244955344,2532991202 --seconds 18 --out projects/world_exploration_2026-12-08/cloud_runtime_smoke || true
+      - name: Summarize smoke reports
+        run: |
+          python - <<'PY'
+          import json,pathlib
+          d=pathlib.Path("projects/world_exploration_2026-12-08/cloud_runtime_smoke")
+          rows=[]
+          for p in sorted(d.glob("*.json")):
+              j=json.loads(p.read_text(encoding="utf-8"))
+              rows.append({k:j[k] for k in ("profile","server_started","severe_count")})
+          (d/"SUMMARY.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(rows,ensure_ascii=False,indent=2))
+          PY
+      - name: Commit runtime evidence
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_runtime_smoke
+          if ! git diff --cached --quiet; then
+            git commit -m "Run dedicated-server world content startup smokes"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208 || exit 1
+              if git push origin HEAD:agent/world-exploration-ecosystem-20261208; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
