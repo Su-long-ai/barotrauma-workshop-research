@@ -9,7 +9,7 @@ SYMBOLS=[
     "GUIStyle",
     "SetLevel",
 ]
-def context(lines,i,radius=10):
+def context(lines,i,radius=35):
     lo=max(0,i-radius); hi=min(len(lines),i+radius+1)
     return {
         "line":i+1,
