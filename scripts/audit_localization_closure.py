@@ -689,6 +689,9 @@ def cmd_merge(args):
     manual_order_path = BASE / "MANUAL_LOAD_ORDER.csv"
     manual_order_rows = read_csv(manual_order_path) if manual_order_path.exists() else []
 
+    conflict_path = BASE / "MANUAL_CONFLICT_RULES.csv"
+    conflict_rows = read_csv(conflict_path) if conflict_path.exists() else []
+
     external_path = BASE / "EXTERNAL_TARGETS.csv"
     external_rows = read_csv(external_path) if external_path.exists() else []
     external_ids = {r.get("WorkshopId", "") for r in external_rows if r.get("WorkshopId")}
@@ -1264,6 +1267,11 @@ def cmd_merge(args):
             "Reason": manual_order.get("Reason", ""),
         })
     write_csv(out / "LOAD_ORDER_CONSTRAINTS.csv", load_order_rows, ["PackageWorkshopId","PackageTitle","RelatedWorkshopId","Order","Source","Constraint","Reason"])
+    write_csv(
+        out / "CONFLICT_RULES.csv",
+        conflict_rows,
+        ["Type","WorkshopA","TitleA","WorkshopB","TitleB","Rule","Reason","Evidence"],
+    )
     dep_gap_rows = []
     for root_id in sorted(set(mandatory_gap_by_root) | set(steam_gap_by_root)):
         dep_gap_rows.append({
