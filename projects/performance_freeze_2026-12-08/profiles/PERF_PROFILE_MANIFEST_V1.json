@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "target_game_version": "1.15.34.1",
+  "prior_freeze_attribution": "UNATTRIBUTED",
+  "profiles": [
+    {
+      "id": "P00",
+      "name": "Vanilla control",
+      "mods": [],
+      "purpose": "baseline lifecycle and frame/update control"
+    },
+    {
+      "id": "P01",
+      "name": "Framework control",
+      "mods": [
+        "2559634234"
+      ],
+      "purpose": "LuaCs/framework-only control"
+    },
+    {
+      "id": "P02",
+      "name": "Shadow Culling isolated",
+      "mods": [
+        "2559634234",
+        "3621263586"
+      ],
+      "purpose": "render-only optimization A/B"
+    },
+    {
+      "id": "P03",
+      "name": "Enhanced Loading isolated",
+      "mods": [
+        "2559634234",
+        "3623124595"
+      ],
+      "purpose": "load/generation/transition A/B"
+    },
+    {
+      "id": "P04",
+      "name": "Rebound Guard isolated",
+      "mods": [
+        "2559634234",
+        "3848036735"
+      ],
+      "purpose": "targeted performance/network A/B"
+    },
+    {
+      "id": "P05",
+      "name": "Candidate safe trio",
+      "mods": [
+        "2559634234",
+        "3621263586",
+        "3623124595",
+        "3848036735"
+      ],
+      "purpose": "composition after P02/P03/P04 pass"
+    },
+    {
+      "id": "I00",
+      "name": "ItemOptimizer load gate",
+      "mods": [
+        "2559634234",
+        "3706355579"
+      ],
+      "purpose": "1.15.34.1 compile/load/registration only",
+      "promotion_blocked": true
+    },
+    {
+      "id": "N00",
+      "name": "NoMoreRubberbanding alternative",
+      "mods": [
+        "3818688419"
+      ],
+      "purpose": "movement-sync alternative to Rebound Guard",
+      "mutually_exclusive_with": [
+        "3848036735"
+      ]
+    },
+    {
+      "id": "D00",
+      "name": "NG diagnostic",
+      "mods": [
+        "2559634234",
+        "3742831029"
+      ],
+      "purpose": "logger/profiler observation-perturbation gate"
+    },
+    {
+      "id": "S00",
+      "name": "Store scoped optimizer",
+      "mods": [
+        "2559634234",
+        "3761728882"
+      ],
+      "purpose": "store UI stall scoped A/B"
+    }
+  ]
+}
