@@ -1,5 +1,9 @@
 name: Fleet Steam dependency parser probe
 
+concurrency:
+  group: fleet-dependency-parser-probe-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
