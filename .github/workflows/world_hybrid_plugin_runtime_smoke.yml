@@ -1,0 +1,179 @@
+name: World hybrid current plugin runtime smoke
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_hybrid_plugin_runtime_smoke.yml'
+permissions:
+  contents: write
+concurrency:
+  group: world-hybrid-plugin-runtime-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare DepotDownloader SteamCMD and evidence
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\depot,C:\steamcmd,C:\baroserver,C:\steamlib,projects\world_exploration_2026-12-08\cloud_hybrid_plugin_runtime | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+
+      - name: Download current public Windows dedicated-server depot
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate 2>&1 |
+            Tee-Object projects\world_exploration_2026-12-08\cloud_hybrid_plugin_runtime\SERVER_DEPOT.log
+          if (-not (Test-Path C:\baroserver\DedicatedServer.exe)) { throw "DedicatedServer.exe missing" }
+
+      - name: Current vanilla server startup probe
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Continue"
+          $out="projects\world_exploration_2026-12-08\cloud_hybrid_plugin_runtime\VANILLA.stdout.log"
+          $err="projects\world_exploration_2026-12-08\cloud_hybrid_plugin_runtime\VANILLA.stderr.log"
+          $p=Start-Process C:\baroserver\DedicatedServer.exe -WorkingDirectory C:\baroserver -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
+          Start-Sleep 18
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+          Get-Process | Where-Object { $_.ProcessName -match "DedicatedServer|dotnet" } | Stop-Process -Force -ErrorAction SilentlyContinue
+
+      - name: Download current Workshop packages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $ids=@("2559634234","2852411866","3745737955","2518816103","2544952900","2184257427","2772926011")
+          $summary="projects\world_exploration_2026-12-08\cloud_hybrid_plugin_runtime\WORKSHOP_DOWNLOAD.log"
+          foreach($id in $ids) {
+            $o="C:\steamcmd\ws-$id.stdout.log"; $e="C:\steamcmd\ws-$id.stderr.log"
+            $args=@("+force_install_dir","C:\steamlib","+login","anonymous","+workshop_download_item","602960",$id,"validate","+quit")
+            $p=Start-Process C:\steamcmd\steamcmd.exe -ArgumentList $args -PassThru -NoNewWindow -RedirectStandardOutput $o -RedirectStandardError $e
+            try { Wait-Process -Id $p.Id -Timeout 180 -ErrorAction Stop } catch { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+            "===== $id =====" | Add-Content $summary
+            Get-Content $o -ErrorAction SilentlyContinue | Add-Content $summary
+            Get-Content $e -ErrorAction SilentlyContinue | Add-Content $summary
+            if (-not (Test-Path "C:\steamlib\steamapps\workshop\content\602960\$id\filelist.xml")) { throw "Missing Workshop package $id" }
+          }
+          Copy-Item "C:\steamlib\steamapps\workshop\content\602960\2559634234\filelist.xml" "projects\world_exploration_2026-12-08\cloud_hybrid_plugin_runtime\LUACS_PLUGIN_FILELIST.xml"
+          Get-ChildItem "C:\steamlib\steamapps\workshop\content\602960\2559634234" -Recurse -File |
+            ForEach-Object { $_.FullName.Substring("C:\steamlib\steamapps\workshop\content\602960\2559634234\".Length) } |
+            Sort-Object | Set-Content projects\world_exploration_2026-12-08\cloud_hybrid_plugin_runtime\LUACS_PLUGIN_FILES.txt
+
+      - name: Build isolated current-server profiles
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,shutil
+          server=pathlib.Path("C:/baroserver")
+          ws=pathlib.Path("C:/steamlib/steamapps/workshop/content/602960")
+          profiles={
+              "MAIN_V3_WORLD":["2559634234","2852411866","3745737955","2518816103","2544952900"],
+              "MAIN_V3_NEW_WRECKS":["2559634234","2852411866","3745737955","2518816103","2544952900","2184257427","2772926011"],
+          }
+          for name,ids in profiles.items():
+              root=pathlib.Path("C:/runtime-hybrid")/name
+              if root.exists(): shutil.rmtree(root)
+              shutil.copytree(server,root)
+              lm=root/"LocalMods";lm.mkdir(exist_ok=True)
+              for wid in ids: shutil.copytree(ws/wid,lm/wid,dirs_exist_ok=True)
+              packages="\n".join(f'      <package path="LocalMods/{wid}/filelist.xml" enabled="true" />' for wid in ids)
+              (root/"config_player.xml").write_text(
+                  '<?xml version="1.0" encoding="utf-8"?>\n'
+                  '<config language="English" verboselogging="true" savedebugconsolelogs="true">\n'
+                  '  <contentpackages>\n'
+                  '    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n'
+                  '    <regularpackages>\n'+packages+'\n    </regularpackages>\n'
+                  '  </contentpackages>\n'
+                  '</config>\n',encoding="utf-8")
+          '@ | python -
+
+      - name: Run MAIN V3 with Workshop plugin LuaCs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Continue"
+          $root="C:\runtime-hybrid\MAIN_V3_WORLD"
+          $out="projects\world_exploration_2026-12-08\cloud_hybrid_plugin_runtime\MAIN_V3_WORLD.stdout.log"
+          $err="projects\world_exploration_2026-12-08\cloud_hybrid_plugin_runtime\MAIN_V3_WORLD.stderr.log"
+          $p=Start-Process "$root\DedicatedServer.exe" -WorkingDirectory $root -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
+          Start-Sleep 30
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+          Get-Process | Where-Object { $_.ProcessName -match "DedicatedServer|dotnet" } | Stop-Process -Force -ErrorAction SilentlyContinue
+
+      - name: Run New Wrecks with Workshop plugin LuaCs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Continue"
+          $root="C:\runtime-hybrid\MAIN_V3_NEW_WRECKS"
+          $out="projects\world_exploration_2026-12-08\cloud_hybrid_plugin_runtime\MAIN_V3_NEW_WRECKS.stdout.log"
+          $err="projects\world_exploration_2026-12-08\cloud_hybrid_plugin_runtime\MAIN_V3_NEW_WRECKS.stderr.log"
+          $p=Start-Process "$root\DedicatedServer.exe" -WorkingDirectory $root -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
+          Start-Sleep 35
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+          Get-Process | Where-Object { $_.ProcessName -match "DedicatedServer|dotnet" } | Stop-Process -Force -ErrorAction SilentlyContinue
+
+      - name: Analyze current runtime evidence
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,re,xml.etree.ElementTree as ET
+          d=pathlib.Path("projects/world_exploration_2026-12-08/cloud_hybrid_plugin_runtime")
+          fl=d/"LUACS_PLUGIN_FILELIST.xml"
+          plugin={}
+          if fl.exists():
+              r=ET.parse(fl).getroot()
+              plugin={"name":r.attrib.get("name"),"modversion":r.attrib.get("modversion"),"gameversion":r.attrib.get("gameversion"),
+                      "tags":[el.tag for el in r.iter()]}
+          rows=[]
+          for name in ["VANILLA","MAIN_V3_WORLD","MAIN_V3_NEW_WRECKS"]:
+              text="\n".join((d/(name+s)).read_text(encoding="utf-8",errors="replace") for s in [".stdout.log",".stderr.log"] if (d/(name+s)).exists())
+              lines=text.splitlines()
+              severe=[x for x in lines if re.search(r"(unhandled exception|fatal|error in content package|failed to load|duplicate identifier|could not find|not found in content package)",x,re.I)]
+              rows.append({
+                  "profile":name,
+                  "server_started":any("server started" in x.lower() for x in lines),
+                  "severe_count":len(severe),
+                  "severe":severe[:200],
+                  "version_lines":[x for x in lines if re.search(r"Barotrauma Dedicated Server|1\.15\.34\.1",x,re.I)][:80],
+                  "lua_lines":[x for x in lines if re.search(r"LuaCs|LuaCsForBarotrauma|plugin|MoonSharp|Lua",x,re.I)][:200],
+                  "content_lines":[x for x in lines if re.search(r"New Wrecks|Movable|T\.S\.M|Astrobiology|Barotraumatic|Beacon",x,re.I)][:200],
+                  "tail":lines[-180:]
+              })
+          report={"luacs_plugin":plugin,"profiles":rows}
+          (d/"SUMMARY.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          '@ | python -
+
+      - name: Commit hybrid runtime evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_hybrid_plugin_runtime
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "Run current server with Workshop-plugin LuaCs and world stack"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
