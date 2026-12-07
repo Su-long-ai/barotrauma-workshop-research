@@ -1,9 +1,12 @@
 {
-  "schema_version": 1,
-  "policy": "performance-runtime-lifecycle-v1",
-  "passed": true,
-  "main_server_lifecycle_ready": true,
-  "failures": [],
+  "schema_version": 2,
+  "policy": "performance-runtime-lifecycle-v2",
+  "passed": false,
+  "main_server_lifecycle_ready": false,
+  "full_stack_server_lifecycle_ready": false,
+  "failures": [
+    "FULL: Rebound installed/fallback feature state differs from C06"
+  ],
   "warnings": [],
   "checks": [
     {
@@ -207,7 +210,38 @@
           "ROUND_2_END": 0.758
         }
       }
+    },
+    {
+      "check": "full.two_round_rebound_lifecycle",
+      "ok": true,
+      "record": {
+        "profile": "FULL",
+        "profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9",
+        "round_started_count": 2,
+        "round_ended_count": 2,
+        "no_level_after_end_count": 2,
+        "installed_count": 18,
+        "fallback_count": 3
+      }
+    },
+    {
+      "check": "full.rebound_feature_state_matches_C06",
+      "ok": false,
+      "record": {
+        "c06_state_count": 3,
+        "full_state_count": 3,
+        "only_c06": [
+          "2026-12-07T18:57:48.8732492Z Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8",
+          "2026-12-07T18:57:48.8750731Z reference enumeration lifetime fix not installed: unknown code or competing patch",
+          "2026-12-07T18:57:48.9805309Z Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805"
+        ],
+        "only_full": [
+          "Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8",
+          "Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805",
+          "reference enumeration lifetime fix not installed: unknown code or competing patch"
+        ]
+      }
     }
   ],
-  "scope_note": "This gate covers exact server compile/load and repeated two-round lifecycle only. It does not clear client rendering, client loading performance, real multiplayer correction behavior, or causality for the prior complete freeze."
+  "scope_note": "This gate covers exact server compile/load, isolated repeated two-round lifecycle, actual FULL repeated lifecycle, and FULL-vs-C06 Rebound installed/fallback feature-state equality. It does not clear client rendering, client loading performance, real multiplayer correction behavior, generation semantic equivalence, or causality for the prior complete freeze."
 }
