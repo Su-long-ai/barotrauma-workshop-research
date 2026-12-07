@@ -1,9 +1,24 @@
 #!/usr/bin/env python3
 import csv, json, pathlib, collections, math
 
-ROOT = pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1")
-OUT = pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/chain_topology_v1")
-KEYS = ["EA","DDA","EK_ARMORY","EK_GUNNERY","EK_UTILITIES","EK_DOCKYARD","EK_DEFINITIVE","TIDEBREAKER"]
+BASE = pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial")
+OUT = BASE/"hardening"/"chain_topology_v1"
+SOURCES = {
+    "EA": BASE/"workshop_static_v1"/"EA",
+    "DDA": BASE/"workshop_static_v1"/"DDA",
+    "EK_ARMORY": BASE/"workshop_static_v1"/"EK_ARMORY",
+    "EK_GUNNERY": BASE/"workshop_static_v1"/"EK_GUNNERY",
+    "EK_UTILITIES": BASE/"workshop_static_v1"/"EK_UTILITIES",
+    "EK_DOCKYARD": BASE/"workshop_static_v1"/"EK_DOCKYARD",
+    "EK_DEFINITIVE": BASE/"workshop_static_v1"/"EK_DEFINITIVE",
+    "TIDEBREAKER": BASE/"workshop_static_v1"/"TIDEBREAKER",
+    "SAFS": BASE/"workshop_static_v1"/"SAFS",
+    "AMMO_STORAGE": BASE/"workshop_static_v1"/"AMMO_STORAGE",
+    "FFE": BASE/"supplement_static_v1"/"FFE",
+    "ADVANCED_ARMOR": BASE/"second_wave_static_v1"/"ADVANCED_ARMOR",
+    "SSPARKY": BASE/"second_wave_static_v1"/"SSPARKY_GUNNERY",
+}
+KEYS = list(SOURCES)
 
 def rows(p):
     if not p.exists():
@@ -38,9 +53,9 @@ result = {"packages":{}, "comparisons":[]}
 catalogs = {}
 
 for key in KEYS:
-    cat = rows(ROOT/key/"ITEM_CATALOG.csv")
-    rec = rows(ROOT/key/"RECIPE_EDGES.csv")
-    store = rows(ROOT/key/"STORE_PRICES.csv")
+    cat = rows(SOURCES[key]/"ITEM_CATALOG.csv")
+    rec = rows(SOURCES[key]/"RECIPE_EDGES.csv")
+    store = rows(SOURCES[key]/"STORE_PRICES.csv")
     ids = {r["identifier"] for r in cat if r.get("identifier")}
     catalogs[key] = ids
 
