@@ -112,3 +112,15 @@ For PerformanceEnhancement evaluation:
 A freeze observed with default NG Logger settings is evidence for the whole combined profile, not evidence that a separate candidate caused it.
 
 Only D00/D01/D02 with recorded toggles may be used as a diagnostic witness.
+
+
+## Runtime confirmation of default non-neutrality
+
+The 1.15.34.1 dedicated-server C05 default-load probe confirms the package immediately instantiates optimization plugins and logs active behavior for:
+- tactical-gear/turret + dead-wearer optimization;
+- auto RepairTool throttling;
+- nearby-item search optimization;
+- container/contained-effect optimization;
+while trigger-light throttling reports OFF by default.
+
+Therefore the D00 rule is mandatory: a default NG Logger install cannot serve as an observationally neutral freeze witness.
