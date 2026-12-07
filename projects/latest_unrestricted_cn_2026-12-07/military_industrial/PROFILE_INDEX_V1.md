@@ -22,7 +22,7 @@ All profiles are isolated research profiles on `agent/military-industrial-2026-1
 | QYZ_TEST_MIL_EA_VGM_V1 | PASS startup | VGM attachment route; semantic client gate remains |
 | QYZ_TEST_MIL_EA_URSA_V1 | PASS startup | Ursa high-power route; CN/balance gate remains |
 | QYZ_TEST_MIL_EA_POLYCORP_V1 | PASS startup | PolyCorp route; CN/value gate remains |
-| QYZ_TEST_MIL_MAIN_COMPOSED_V1 | RUNNING FINAL GATE | EA + SAFS + AdvancedArmor + Ssparky + Ammo Storage |
+| QYZ_TEST_MIL_MAIN_COMPOSED_V1 | PASS | promoted military MAIN V1: EA + SAFS + AdvancedArmor + Ssparky + Ammo Storage |
 | QYZ_TEST_MIL_DDA_ISOLATED_V1 | FAIL | VCE dependency blocker |
 | QYZ_TEST_MIL_EA_DDA_PAIR_V1 | FAIL | same VCE blocker plus broad override overlap |
 | DDA Immutable9 diagnostic | FAIL after advancing | Immutable9 injection removes first error, then VCE fails on `ItemPrefab.tags` API mismatch |
