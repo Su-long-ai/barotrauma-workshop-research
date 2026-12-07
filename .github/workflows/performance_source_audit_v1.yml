@@ -6,10 +6,9 @@ on:
     paths:
       - ".github/workflows/performance_source_audit_v1.yml"
       - "scripts/audit_performance_package.py"
-      - "projects/performance_freeze_2026-12-08/**"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   audit:
@@ -94,3 +93,124 @@ jobs:
           name: performance-source-${{ matrix.label }}
           path: artifact/*.json
           if-no-files-found: error
+
+  vanilla:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ILSpy command line
+        shell: pwsh
+        run: |
+          dotnet tool install --global ilspycmd
+          "$env:USERPROFILE\.dotnet\tools" | Out-File $env:GITHUB_PATH -Append
+
+      - name: Install current dedicated server and extract exact Barotrauma assembly
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $sc = Join-Path $env:RUNNER_TEMP "steamcmd"
+          $sv = Join-Path $env:RUNNER_TEMP "server"
+          $stage = Join-Path $env:RUNNER_TEMP "vanilla_stage"
+          $dec = Join-Path $env:RUNNER_TEMP "vanilla_decompiled"
+          New-Item -ItemType Directory -Force -Path $sc,$sv,$stage,$dec | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\steamcmd.zip"
+          Expand-Archive "$sc\steamcmd.zip" $sc -Force
+          $old = $PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference = $false
+          & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_update 1026340 validate +quit
+          $PSNativeCommandUseErrorActionPreference = $old
+          $global:LASTEXITCODE = 0
+          $dll = Get-ChildItem -Path $sv -Recurse -File -Filter Barotrauma.dll | Sort-Object Length -Descending | Select-Object -First 1
+          if (-not $dll) { throw "Barotrauma.dll not found in dedicated server install" }
+          Copy-Item $dll.FullName (Join-Path $stage "Barotrauma.dll")
+          $asmVersion = [System.Reflection.AssemblyName]::GetAssemblyName($dll.FullName).Version.ToString()
+          $fv = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($dll.FullName)
+          @{
+            source = "Steam app 1026340 current dedicated server"
+            assembly_path = $dll.FullName
+            assembly_version = $asmVersion
+            file_version = $fv.FileVersion
+            product_version = $fv.ProductVersion
+            sha256 = (Get-FileHash $dll.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          } | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $stage "audit_metadata.json")
+          ilspycmd -p -o $dec $dll.FullName
+          "VANILLA_STAGE=$stage" | Out-File $env:GITHUB_ENV -Append
+          "VANILLA_DEC=$dec" | Out-File $env:GITHUB_ENV -Append
+
+      - name: Build exact vanilla update inventory
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifact | Out-Null
+          python scripts/audit_performance_package.py --root "$env:VANILLA_STAGE" --decompiled "$env:VANILLA_DEC" --label "vanilla_game_assembly" --out "artifact\vanilla_game_assembly.json"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: performance-source-vanilla-game-assembly
+          path: artifact/*.json
+          if-no-files-found: error
+
+  aggregate:
+    if: ${{ always() }}
+    needs: [audit, vanilla]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: performance-source-*
+          merge-multiple: true
+          path: /tmp/perf-source
+
+      - name: Persist source audit results
+        run: |
+          python - <<'PY'
+          import datetime, json, pathlib, shutil
+          src=pathlib.Path("/tmp/perf-source")
+          dst=pathlib.Path("projects/performance_freeze_2026-12-08/cloud_source_audit_v1")
+          dst.mkdir(parents=True,exist_ok=True)
+          records={}
+          for p in sorted(src.glob("*.json")):
+              data=json.loads(p.read_text(encoding="utf-8-sig"))
+              records[data.get("label",p.stem)]=data
+              shutil.copy2(p,dst/p.name)
+          expected={"rebound_guard","enhanced_loading","shadow_culling","item_optimizer","vanilla_game_assembly"}
+          summary={
+              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "labels":sorted(records),
+              "missing":sorted(expected-set(records)),
+              "summaries":{k:{
+                  "file_count":v.get("file_count"),
+                  "dll_count":v.get("dll_count"),
+                  "contentpackages":v.get("contentpackages",[]),
+                  "metadata_files":v.get("metadata_files",[]),
+                  "targets":v.get("summary",{})
+              } for k,v in records.items()}
+          }
+          summary["complete"]=not summary["missing"]
+          (dst/"RESULT.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(summary,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Commit audit results to work branch
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/performance_freeze_2026-12-08/cloud_source_audit_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Persist exact performance package source audit"
+            git pull --rebase origin "$BRANCH"
+            git push origin HEAD:"$BRANCH"
+          fi
