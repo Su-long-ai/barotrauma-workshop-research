@@ -1,0 +1,36 @@
+name: Military Hostile Bridge Gate V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/military-industrial-2026-12-08
+    paths:
+      - .github/workflows/military_hostile_bridge_gate_v1.yml
+      - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Hostile_Military_Bridge_V1/**
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+      - name: Validate bridge package surface
+        run: |
+          set -euo pipefail
+          test -f projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Hostile_Military_Bridge_V1/filelist.xml
+          test -f projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Hostile_Military_Bridge_V1/CSharp/Shared/HostileMilitaryBridge.cs
+          python - <<'PY'
+          import pathlib, xml.etree.ElementTree as ET
+          p=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Hostile_Military_Bridge_V1")
+          r=ET.parse(p/"filelist.xml").getroot()
+          assert r.attrib["name"]=="QYZ Hostile Military Bridge V1"
+          src=(p/"CSharp/Shared/HostileMilitaryBridge.cs").read_text(encoding="utf-8")
+          for needle in ["targets={targetFound}/{Pairs.Length}","combatmission_coalition","combatmission_separatists","scp_smg9mp","MK47_DMR_ALB"]:
+              assert needle in src, needle
+          print("bridge surface OK")
+          PY
