@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+import argparse,csv,collections,datetime,json,pathlib,re,xml.etree.ElementTree as ET
+
+APPID="602960"
+SUSPICIOUS_TYPES={"IgnoresAccessChecksToAttribute","IsExternalInit","NullableAttribute","NullableContextAttribute"}
+
+def tn(x): return str(x).split("}")[-1]
+def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+def filelist_meta(moddir):
+    p=moddir/"filelist.xml"
+    out={"name":moddir.name,"gameversion":"","modversion":"","dependencies":[],"filelist_exists":p.exists()}
+    if not p.exists(): return out
+    try:
+        r=ET.parse(p).getroot()
+        out.update({"name":r.attrib.get("name",moddir.name),"gameversion":r.attrib.get("gameversion",""),"modversion":r.attrib.get("modversion","")})
+        for e in r.iter():
+            if tn(e.tag).lower()=="dependency":
+                out["dependencies"].append(dict(e.attrib))
+    except Exception as e: out["filelist_error"]=repr(e)
+    return out
+
+def direct_definitions(root,path):
+    rows=[]
+    def add(e,override):
+        ident=e.attrib.get("identifier") or e.attrib.get("Identifier")
+        if ident:
+            rows.append({"identifier":ident.lower(),"raw_identifier":ident,"tag":tn(e.tag).lower(),"override":bool(override),"file":path})
+    add(root,False)
+    for child in list(root):
+        ct=tn(child.tag).lower()
+        if ct=="override":
+            for e in list(child): add(e,True)
+        else:
+            add(child,False)
+    return rows
+
+def scan_mod(moddir,wid):
+    meta=filelist_meta(moddir)
+    defs=[]; hooks=[]; harmony=[]; hotkeys=[]; shims=[]; parse_errors=[]; code_files=collections.Counter(); textlangs=set()
+    for p in moddir.rglob("*"):
+        if not p.is_file(): continue
+        ext=p.suffix.lower(); rel=str(p.relative_to(moddir)).replace("\\","/")
+        if ext==".xml":
+            try:
+                root=ET.parse(p).getroot()
+                if rel.lower()!="filelist.xml":
+                    defs.extend(direct_definitions(root,rel))
+                if tn(root.tag).lower() in {"infotexts","text","texts"}:
+                    lang=(root.attrib.get("language") or root.attrib.get("Language") or "").strip()
+                    if lang: textlangs.add(lang)
+            except Exception as e:
+                parse_errors.append({"file":rel,"error":repr(e)})
+        elif ext in {".lua",".cs"}:
+            code_files[ext]+=1
+            try: txt=p.read_text(encoding="utf-8",errors="ignore")
+            except Exception: continue
+            if ext==".lua":
+                for m in re.finditer(r'Hook\.Add\s*\(\s*["\']([^"\']+)["\']\s*,\s*["\']([^"\']+)["\']',txt,re.I):
+                    hooks.append({"event":m.group(1),"id":m.group(2),"file":rel})
+                for line_no,line in enumerate(txt.splitlines(),1):
+                    if not re.search(r"(keybind|hotkey|input|control|bind|shortcut)",line,re.I): continue
+                    for km in re.finditer(r"Keys?\.([A-Za-z0-9_]+)",line):
+                        key=km.group(1)
+                        if key.lower() in {"none","unknown"}: continue
+                        hotkeys.append({"key":key.upper(),"context":line.strip()[:180],"file":rel,"line":line_no})
+            else:
+                for m in re.finditer(r'HarmonyPatch\s*\(\s*typeof\s*\(\s*([^\)]+)\s*\)\s*,\s*["\']([^"\']+)["\']',txt,re.I):
+                    harmony.append({"target":m.group(1).strip()+"."+m.group(2),"file":rel})
+                for m in re.finditer(r'HarmonyPatch\s*\(\s*typeof\s*\(\s*([^\)]+)\s*\)\s*,\s*nameof\s*\(\s*[^\.\)]+\.([^\)]+)\)',txt,re.I):
+                    harmony.append({"target":m.group(1).strip()+"."+m.group(2).strip(),"file":rel})
+                for m in re.finditer(r'\[\s*HarmonyPatch\s*\(\s*["\']([^"\']+)["\']\s*,\s*["\']([^"\']+)["\']',txt,re.I):
+                    harmony.append({"target":m.group(1)+"."+m.group(2),"file":rel})
+                for m in re.finditer(r'AccessTools\.Method\s*\(\s*typeof\s*\(\s*([^\)]+)\s*\)\s*,\s*(?:nameof\s*\([^\.\)]+\.([^\)]+)\)|["\']([^"\']+)["\'])',txt,re.I):
+                    harmony.append({"target":m.group(1).strip()+"."+(m.group(2) or m.group(3)).strip(),"file":rel})
+                for name in SUSPICIOUS_TYPES:
+                    if re.search(r'\b(class|struct)\s+'+re.escape(name)+r'\b',txt):
+                        shims.append({"type":name,"file":rel})
+    return {"id":wid,"meta":meta,"definitions":defs,"lua_hooks":hooks,"harmony_targets":harmony,"hotkey_tokens":hotkeys[:200],
+            "suspicious_shims":shims,"parse_errors":parse_errors,"code_files":dict(code_files),"text_languages":sorted(textlangs)}
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("steamlib")
+    ap.add_argument("--targets",required=True)
+    ap.add_argument("--out",default="global_compat/content_results")
+    a=ap.parse_args()
+    ids=[x.strip() for x in pathlib.Path(a.targets).read_text().splitlines() if x.strip()]
+    root=pathlib.Path(a.steamlib)/"steamapps"/"workshop"/"content"/APPID
+    outdir=pathlib.Path(a.out);outdir.mkdir(parents=True,exist_ok=True)
+    mods={};missing=[]
+    for wid in ids:
+        d=root/wid
+        if not d.exists(): missing.append(wid);continue
+        mods[wid]=scan_mod(d,wid)
+
+    defs=collections.defaultdict(list); hooks=collections.defaultdict(list); harmonies=collections.defaultdict(list); shims=collections.defaultdict(list)
+    for wid,m in mods.items():
+        for d in m["definitions"]: defs[(d["identifier"],d["tag"])].append({"mod":wid,**d})
+        for h in m["lua_hooks"]: hooks[(h["event"].lower(),h["id"].lower())].append({"mod":wid,**h})
+        for h in m["harmony_targets"]: harmonies[h["target"].lower()].append({"mod":wid,**h})
+        for x in m["suspicious_shims"]: shims[x["type"]].append({"mod":wid,**x})
+
+    findings=[]
+    for (ident,tag),rows in defs.items():
+        owners=sorted(set(x["mod"] for x in rows))
+        if len(owners)<2: continue
+        overrides=[x for x in rows if x["override"]]
+        non=[x for x in rows if not x["override"]]
+        if len(non)>=2:
+            sev="ERROR";kind="DUPLICATE_NON_OVERRIDE_DEFINITION"
+        elif len(overrides)>=2:
+            sev="WARN";kind="MULTI_OVERRIDE_CHAIN"
+        else:
+            sev="INFO";kind="OVERRIDE_BASE_INTERSECTION"
+        findings.append({"severity":sev,"kind":kind,"key":ident,"tag":tag,"mods":owners,"evidence":rows[:12]})
+    for key,rows in hooks.items():
+        owners=sorted(set(x["mod"] for x in rows))
+        if len(owners)>1:
+            findings.append({"severity":"WARN","kind":"LUA_HOOK_ID_COLLISION","key":key[0]+"::"+key[1],"mods":owners,"evidence":rows[:12]})
+    for key,rows in harmonies.items():
+        owners=sorted(set(x["mod"] for x in rows))
+        if len(owners)>1:
+            findings.append({"severity":"WARN","kind":"HARMONY_SHARED_TARGET","key":key,"mods":owners,"evidence":rows[:12]})
+
+    keymap=collections.defaultdict(list)
+    for wid,m in mods.items():
+        for h in m["hotkey_tokens"]:
+            if h.get("key"): keymap[h["key"]].append({"mod":wid,**h})
+    for key,rows in keymap.items():
+        owners=sorted(set(x["mod"] for x in rows))
+        if len(owners)>1:
+            findings.append({"severity":"WARN","kind":"EXPLICIT_HOTKEY_COLLISION","key":key,"mods":owners,"evidence":rows[:16]})
+
+    high_risk_tags={
+        "eventset":"events","randomevent":"events","scriptedevent":"events",
+        "locationtype":"worldgen","locationtypechange":"worldgen","outpostgenerationparams":"worldgen",
+        "wreck":"worldgen","wreckai":"worldgen",
+        "mission":"missions","monstermission":"missions","salvagemission":"missions","outpostdestroymission":"missions",
+        "job":"jobs","jobvariant":"jobs"
+    }
+    system_owners=collections.defaultdict(lambda:collections.defaultdict(list))
+    for wid,m in mods.items():
+        for d in m["definitions"]:
+            cat=high_risk_tags.get(d["tag"])
+            if cat: system_owners[cat][wid].append(d)
+    for cat,owners_map in system_owners.items():
+        owners=sorted(k for k,v in owners_map.items() if v)
+        if len(owners)>1:
+            evidence=[]
+            for wid in owners:
+                evidence.append({"mod":wid,"definition_count":len(owners_map[wid]),
+                                 "override_count":sum(1 for x in owners_map[wid] if x["override"]),
+                                 "sample":[x["raw_identifier"] for x in owners_map[wid][:8]]})
+            findings.append({"severity":"WARN","kind":"SYSTEM_STACK_OVERLAP","key":cat,"mods":owners,"evidence":evidence})
+    for key,rows in shims.items():
+        owners=sorted(set(x["mod"] for x in rows))
+        if len(rows)>1:
+            findings.append({"severity":"ERROR","kind":"DUPLICATE_CSHARP_COMPAT_SHIM","key":key,"mods":owners,"evidence":rows[:12]})
+
+    targetset=set(ids)
+    dep_findings=[]; dep_edges=[]
+    for wid,m in mods.items():
+        for d in m["meta"].get("dependencies",[]):
+            if str(d.get("isoptional","False")).lower()=="true": continue
+            raw=(d.get("ids") or "").strip()
+            deps=re.findall(r"(?<!\\d)\\d{9,10}(?!\\d)",raw)
+            for dep in deps:
+                dep_edges.append({"owner":wid,"dependency":dep,"order":d.get("order","None")})
+                if dep not in targetset:
+                    dep_findings.append({"severity":"ERROR","kind":"MISSING_REQUIRED_DEPENDENCY","owner":wid,"dependency":dep,"order":d.get("order","None")})
+
+    graph=collections.defaultdict(set)
+    for e in dep_edges:
+        if e["dependency"] in mods: graph[e["owner"]].add(e["dependency"])
+    cycles=[]; state={}; stack=[]
+    def dfs(v):
+        state[v]=1; stack.append(v)
+        for y in sorted(graph.get(v,())):
+            if state.get(y,0)==0: dfs(y)
+            elif state.get(y)==1:
+                i=stack.index(y); cyc=stack[i:]+[y]
+                key=tuple(cyc)
+                if key not in cycles: cycles.append(key)
+        stack.pop(); state[v]=2
+    for v in sorted(mods):
+        if state.get(v,0)==0: dfs(v)
+    for cyc in cycles:
+        dep_findings.append({"severity":"ERROR","kind":"REQUIRED_DEPENDENCY_CYCLE","key":" -> ".join(cyc),"mods":sorted(set(cyc))})
+    findings.extend(dep_findings)
+
+    # Compare current downloaded package metadata with the last accepted active snapshot.
+    snapshot_path=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/profiles/ACTIVE_WORKSHOP_SNAPSHOT_WINDOWS_V2.json")
+    matrix_path=pathlib.Path("global_compat/COMBINATION_MATRIX_V1.json")
+    snapshot={}; bindings={}
+    if snapshot_path.exists():
+        try: snapshot=json.loads(snapshot_path.read_text(encoding="utf-8")).get("mods",{})
+        except Exception: snapshot={}
+    if matrix_path.exists():
+        try: bindings=json.loads(matrix_path.read_text(encoding="utf-8")).get("translation_bindings",{})
+        except Exception: bindings={}
+    for wid,m in mods.items():
+        old=snapshot.get(wid)
+        if old:
+            ov=str(old.get("modversion","")); nv=str(m["meta"].get("modversion",""))
+            og=str(old.get("gameversion","")); ng=str(m["meta"].get("gameversion",""))
+            if ov and nv and ov!=nv:
+                findings.append({"severity":"WARN","kind":"SNAPSHOT_MODVERSION_DRIFT","key":wid,"mods":[wid],"old":ov,"new":nv})
+            if og and ng and og!=ng:
+                findings.append({"severity":"INFO","kind":"SNAPSHOT_GAMEVERSION_DRIFT","key":wid,"mods":[wid],"old":og,"new":ng})
+        local_name=bindings.get(wid)
+        if local_name:
+            mm=re.search(r"(\d+(?:\.\d+){1,4})\s*$",local_name)
+            nv=str(m["meta"].get("modversion",""))
+            if mm and nv and mm.group(1)!=nv:
+                findings.append({"severity":"ERROR","kind":"TRANSLATION_BINDING_UNREVALIDATED_DRIFT","key":wid,"mods":[wid],
+                                 "root_version":nv,"local_support":local_name,"bound_version":mm.group(1)})
+
+    # High-signal package health used by route promotion.
+    for wid,m in mods.items():
+        if m["parse_errors"]:
+            findings.append({"severity":"WARN","kind":"XML_PARSE_ERRORS","key":wid,"mods":[wid],"count":len(m["parse_errors"]),"evidence":m["parse_errors"][:8]})
+        # A registered Chinese text path missing from package is a concrete localization blocker.
+        fl=(root/wid/"filelist.xml")
+        if fl.exists():
+            txt=fl.read_text(errors="ignore")
+            for path in re.findall(r'file\s*=\s*["\']([^"\']*(?:chinese|simplified)[^"\']*)["\']',txt,re.I):
+                p=(root/wid/path.replace("%ModDir%/","").replace("%ModDir%\\",""))
+                if not p.exists():
+                    findings.append({"severity":"WARN","kind":"MISSING_REGISTERED_CN_FILE","key":path,"mods":[wid]})
+
+    summary=collections.Counter(x["severity"] for x in findings)
+    report={"schema":1,"generated_utc":now(),"targets":ids,"downloaded":sorted(mods),"missing_downloads":missing,
+            "mods":mods,"dependency_edges":dep_edges,"dependency_cycles":[list(x) for x in cycles],"findings":findings,"summary":dict(summary)}
+    report["pass"]=not missing and summary["ERROR"]==0
+    (outdir/"CROSSROUTE_CONTENT_AUDIT_V1.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+
+    with (outdir/"FINDINGS_V1.csv").open("w",encoding="utf-8-sig",newline="") as f:
+        w=csv.DictWriter(f,fieldnames=["severity","kind","key","mods","detail"])
+        w.writeheader()
+        for x in findings:
+            w.writerow({"severity":x["severity"],"kind":x["kind"],"key":x.get("key",""),"mods":";".join(x.get("mods",[])),
+                        "detail":json.dumps({k:v for k,v in x.items() if k not in {"severity","kind","key","mods"}},ensure_ascii=False)})
+    print(json.dumps({"pass":report["pass"],"targets":len(ids),"downloaded":len(mods),"missing":missing,"summary":dict(summary)},ensure_ascii=False,indent=2))
+    raise SystemExit(0 if report["pass"] else 2)
+
+if __name__=="__main__": main()
