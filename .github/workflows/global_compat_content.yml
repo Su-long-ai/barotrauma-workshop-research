@@ -115,11 +115,17 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add global_compat/content_results
-          if ! git diff --cached --quiet; then
+          cp -a global_compat/content_results /tmp/content_results_current
+          for i in 1 2 3 4; do
+            git fetch origin compat/global-adversarial-2026-12-08
+            git reset --hard origin/compat/global-adversarial-2026-12-08
+            rm -rf global_compat/content_results
+            cp -a /tmp/content_results_current global_compat/content_results
+            git add global_compat/content_results
+            if git diff --cached --quiet; then exit 0; fi
             git commit -m "Audit cross-route Workshop content collisions"
-            if ! git push origin HEAD:compat/global-adversarial-2026-12-08; then
-              echo "::warning::audit verdict is preserved in the artifact; a newer concurrent report won the branch persistence race"
-              exit 0
-            fi
-          fi
+            if git push origin HEAD:compat/global-adversarial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          echo "::error::failed to persist current content evidence after retries"
+          exit 1
