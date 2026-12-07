@@ -239,3 +239,18 @@ Next client work:
 4. perform deeper subjective FPS/performance judgment after the functional profile set is accepted.
 
 The remaining work is profile/client/DLC/performance acceptance, not discovery, Chinese-key closure, dependency syntax, server initialization, NEUTRAL campaign viability, BetterHealthUI client/UI viability, or Barotrauma 3D render/runtime viability.
+
+## Reduced first-release scope — 15:17 +08:00
+
+To keep the one-day project bounded, first-release client acceptance is no longer gated on all 11 V4 profiles.
+
+Release core:
+- NEUTRAL — PASS;
+- BETTER_HEALTH_UI — PASS;
+- BAROTRAUMA_3D — PASS.
+
+Near-complete optional routes:
+- KUBEK — static/current-3.5.2 Chinese closure and deterministic direct-UI patch complete; one foreground client regression remains;
+- REAL_SONAR — content ready and current 2.4.0 Simplified-Chinese key parity passes 123/123; one short client smoke remains.
+
+TACTICAL_SONAR, NTCS_ISOLATED, EK_REMASTERED, VWO_ISOLATED, BAROVERHAUL_ISOLATED and COL_ISOLATED are preserved but deferred from first-release acceptance. See `decisions/DELIVERY_SCOPE_REDUCTION_V1.md`.
