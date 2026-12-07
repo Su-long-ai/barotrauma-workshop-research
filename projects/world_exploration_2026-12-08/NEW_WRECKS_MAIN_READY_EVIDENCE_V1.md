@@ -94,3 +94,21 @@ For M&S specifically:
 - the author is still responding to same-day reports where wreck connection can succeed but movement fails.
 
 Therefore MAIN_READY is the correct level: runtime/campaign proven, but recover/move/sell client interaction and synchronization still require evidence before unconditional MAIN.
+
+
+## Natural wreck generation and positive translation hit
+
+Run **47895505137** executed eight deterministic real rounds on Dedicated Server 1.15.34.1 with the selected MAIN_READY content stack plus a CI-only observation probe.
+
+Result:
+- 8/8 rounds reached `Round started.`;
+- zero severe content/Lua errors;
+- one round naturally instantiated New Wrecks target `Structure_Wrecked`;
+- the probe observed its real ItemLabel;
+- the production CN support reported `[QYZ New Wrecks CN] patched ItemLabel count=1` in that same round.
+
+Therefore both of these gates are closed:
+1. New Wrecks content is actually eligible for real round generation under the selected stack;
+2. the exact runtime ItemLabel translation path has produced a positive hit on a real generated New Wrecks submarine.
+
+The probe's generic wreck-type counter showed zero because `SubmarineInfo.Type` does not stringify as a useful "wreck" discriminator for this case; target identification is by the actual New Wrecks internal submarine name and is the stronger signal.
