@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, collections, datetime, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
+import argparse, collections, csv, datetime, io, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 CFG_PATH=ROOT/"global_compat"/"COMBINATION_MATRIX_V1.json"
@@ -65,24 +65,89 @@ def branch_inventory(cfg):
         if name in ignored: continue
         ahead=int((git("rev-list","--count",f"origin/{base}..{ref}",check=False).strip() or "0"))
         behind=int((git("rev-list","--count",f"{ref}..origin/{base}",check=False).strip() or "0"))
+        if ahead and behind: relation="DIVERGED"
+        elif ahead: relation="CLEAN_AHEAD"
+        elif behind: relation="STALE_BEHIND"
+        else: relation="IDENTICAL"
         changed=git("diff","--name-only",f"origin/{base}...{ref}",check=False).splitlines() if ahead else []
-        status_counts=collections.Counter(); ids=set(); evidence=[]
-        for path in changed[:400]:
+        status_counts=collections.Counter(); candidate_ids=set(); observed_ids=set(); evidence=[]
+
+        def authoritative_path(path):
+            low=path.lower(); name=pathlib.Path(path).name.lower()
+            if low.startswith(".github/") or low.startswith("scripts/"):
+                return False
+            if any(x in low for x in ("/data/","/cloud_static","/results/","/workshop_snapshot","/browse_snapshot")):
+                return False
+            if "localization_closure" in low or name=="external_targets.csv":
+                return False
+            if pathlib.Path(path).suffix.lower() not in {".md",".csv",".json",".xml",".txt"}:
+                return False
+            explicit=bool(re.search(r"(candidate|recommend|rank|profile|status|summary|decision|matrix|player_subs|route_matrix)",name))
+            small_readme=(name=="readme.md" and len(text)<120000)
+            return explicit or small_readme
+
+
+        for path in changed[:500]:
             low=path.lower()
-            if pathlib.Path(path).suffix.lower() not in {".md",".csv",".json",".xml",".txt",".yml",".yaml",".py",".ps1"}: continue
-            if not re.search(r"(main|optional|experimental|hold|candidate|profile|matrix|rank|compat|fleet|weapon|arm|world|enemy|qol|local|performance|test)",low): continue
+            if pathlib.Path(path).suffix.lower() not in {".md",".csv",".json",".xml",".txt",".yml",".yaml",".py",".ps1"}:
+                continue
             text=git("show",f"{ref}:{path}",check=False)
-            if not text or len(text)>700000: continue
-            toks=sorted(set(re.findall(r"\b(MAIN|OPTIONAL|EXPERIMENTAL|HOLD)\b",text,re.I)))
-            for t in toks: status_counts[t.upper()]+=1
-            found=sorted(set(re.findall(r"(?<!\d)(\d{9,10})(?!\d)",text)))
-            ids.update(found)
-            if toks or found:
-                evidence.append({"path":path,"statuses":[x.upper() for x in toks],"workshop_ids":found[:80]})
+            if not text or len(text)>900000: continue
+            found=set(re.findall(r"(?<!\d)(\d{9,10})(?!\d)",text))
+            observed_ids.update(found)
+            if not authoritative_path(path):
+                continue
+            if name.startswith("integration/"):
+                # Aggregation branches intentionally carry other routes' artifacts; inventory them
+                # but never double-count their copied decisions as independent promotion authority.
+                continue
+
+            selected_ids=set(); selected_statuses=[]
+            suffix=pathlib.Path(path).suffix.lower()
+            if suffix==".csv":
+                try:
+                    rows=list(csv.DictReader(io.StringIO(text.lstrip("\ufeff"))))
+                    if rows:
+                        keys={k.lower():k for k in rows[0].keys() if k}
+                        idkey=next((keys[x] for x in ("workshopid","workshop_id","steamworkshopid","steam_workshop_id") if x in keys),None)
+                        skeys=[keys[x] for x in ("decision","disposition","initialtier","recommendation","finalbucket","state","tier","status") if x in keys]
+                        for row in rows:
+                            status=" ".join(str(row.get(k,"")) for k in skeys)
+                            m=re.search(r"\b(MAIN(?:_[A-Z_]+)?|OPTIONAL(?:_[A-Z_]+)?|EXPERIMENTAL(?:_[A-Z_]+)?|HOLD(?:_[A-Z_]+)?)\b",status,re.I)
+                            if not m: continue
+                            st=m.group(1).upper(); selected_statuses.append(st)
+                            if idkey:
+                                wid=str(row.get(idkey,"")).strip()
+                                if re.fullmatch(r"\d{9,10}",wid): selected_ids.add(wid)
+                except Exception:
+                    pass
+            elif suffix==".md":
+                for line in text.splitlines():
+                    m=re.search(r"\b(MAIN(?:_[A-Z_]+)?|OPTIONAL(?:_[A-Z_]+)?|EXPERIMENTAL(?:_[A-Z_]+)?|HOLD(?:_[A-Z_]+)?)\b",line,re.I)
+                    if not m: continue
+                    selected_statuses.append(m.group(1).upper())
+                    selected_ids.update(re.findall(r"(?<!\d)(\d{9,10})(?!\d)",line))
+            elif suffix==".json":
+                # JSON summaries are evidence, not candidate promotion authority unless they carry explicit
+                # status tokens near an ID; avoid treating large snapshots as decisions.
+                for m in re.finditer(r'.{0,180}\b(MAIN(?:_[A-Z_]+)?|OPTIONAL(?:_[A-Z_]+)?|EXPERIMENTAL(?:_[A-Z_]+)?|HOLD(?:_[A-Z_]+)?)\b.{0,180}',text,re.I|re.S):
+                    frag=m.group(0); selected_statuses.append(m.group(1).upper())
+                    selected_ids.update(re.findall(r"(?<!\d)(\d{9,10})(?!\d)",frag))
+
+            for st in selected_statuses:
+                status_counts[st.split("_",1)[0]]+=1
+            candidate_ids.update(selected_ids)
+            if selected_statuses or selected_ids:
+                evidence.append({"path":path,"statuses":sorted(set(selected_statuses)),"workshop_ids":sorted(selected_ids)[:120]})
+
         branches.append({
-            "branch":name,"ref":ref,"ahead_of_base":ahead,"behind_base":behind,
-            "changed_files":len(changed),"status_mentions":dict(status_counts),
-            "workshop_ids":sorted(ids),"evidence_files":evidence[:80]
+            "branch":name,"ref":ref,"relation_to_base":relation,
+            "ahead_of_base":ahead,"behind_base":behind,"changed_files":len(changed),
+            "status_mentions":dict(status_counts),
+            "candidate_workshop_ids":sorted(candidate_ids),
+            "observed_workshop_ids":sorted(observed_ids),
+            "workshop_ids":sorted(candidate_ids),
+            "evidence_files":evidence[:100]
         })
     return sorted(branches,key=lambda x:x["branch"])
 
@@ -98,14 +163,19 @@ def main():
     outdir=ROOT/args.out; outdir.mkdir(parents=True,exist_ok=True)
 
     combos={}; failures=[]
-    def build(name,sources):
-        seqs=[]; allmeta={}; source_paths=[]
+    def build(name,sources,additions=None):
+        seqs=[]; allmeta={}; source_paths=[]; additions=additions or []
         for key in sources:
             if key not in profiles: raise KeyError("UNKNOWN_PROFILE:"+key)
             p=base/profiles[key]["Profile"]
             seq,meta=parse_profile(p); seqs.append(seq); source_paths.append(str(p.relative_to(ROOT)))
             for k,v in meta.items(): allmeta.setdefault(k,v)
         order=topo_merge(seqs)
+        for add in additions:
+            wid=str(add["id"]); k="W:"+wid
+            if k not in allmeta:
+                allmeta[k]={"tag":"Workshop","attrs":{"id":wid,"name":add.get("name",wid)}}
+                order.append(k)
         root=ET.Element("mods",{"name":"QYZ Global Compat "+name})
         for k in order:
             m=allmeta[k]; ET.SubElement(root,m["tag"],m["attrs"])
@@ -122,7 +192,7 @@ def main():
         for a,b,why in cfg.get("warning_pairs",[]):
             if a in s and b in s: warns.append({"kind":"WARNING_PAIR","ids":[a,b],"reason":why})
         return {
-            "name":name,"sources":sources,"source_paths":source_paths,"generated_profile":str((generated/fn).relative_to(ROOT)),
+            "name":name,"sources":sources,"workshop_additions":additions,"source_paths":source_paths,"generated_profile":str((generated/fn).relative_to(ROOT)),
             "entry_count":len(order),"workshop_count":len(ids),"local_count":len(locals_),
             "workshop_ids":ids,"local_packages":locals_,"hard_findings":hard,"warnings":warns,"pass":not hard
         }
@@ -130,7 +200,7 @@ def main():
     for name,spec in cfg["combinations"].items():
         try:
             if "sources" in spec:
-                combos[name]=build(name,spec["sources"])
+                combos[name]=build(name,spec["sources"],spec.get("workshop_additions",[]))
             else:
                 variants={}
                 for vn,sources in spec.get("variants",{}).items():
@@ -143,6 +213,11 @@ def main():
     inventory=branch_inventory(cfg)
     fleet=next((x for x in inventory if x["branch"].startswith("fleet/")),None)
     gaps=[]
+    for b in inventory:
+        if b["relation_to_base"]=="DIVERGED":
+            gaps.append({"kind":"ROUTE_BRANCH_DIVERGED","branch":b["branch"],"ahead":b["ahead_of_base"],"behind":b["behind_base"],"detail":"do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"})
+        elif b["relation_to_base"]=="STALE_BEHIND":
+            gaps.append({"kind":"ROUTE_BRANCH_STALE","branch":b["branch"],"behind":b["behind_base"]})
     if fleet and fleet["ahead_of_base"]==0:
         gaps.append({"kind":"ROUTE_NOT_PUBLISHED","route":"FLEET","branch":fleet["branch"],"detail":"branch exists but is still identical to base"})
     runtime_path=base/"windows_runtime_v4"/"RESULT.json"
@@ -151,11 +226,44 @@ def main():
     for key in profiles:
         if key not in accepted and key not in {"BETTER_HEALTH_UI","BAROTRAUMA_3D"}:
             gaps.append({"kind":"NO_STRICT_WINDOWS_RUNTIME","profile":key})
-    for name in ("FULL","COMBAT"):
-        gaps.append({"kind":"NO_COMPOSED_RUNTIME_YET","combination":name,"detail":"new multi-profile composition needs fresh runtime evidence"})
 
+    composed_runtime_path=ROOT/"global_compat"/"runtime_results"/"RESULT.json"
+    composed_runtime=json.loads(composed_runtime_path.read_text(encoding="utf-8")) if composed_runtime_path.exists() else {}
+    runtime_records={(x.get("profile"),x.get("kind")):x for x in composed_runtime.get("records",[]) if x.get("profile") and x.get("kind")}
+    for name in ("FULL","COMBAT","FLEET"):
+        wr=runtime_records.get((name,"windows"))
+        rr=runtime_records.get((name,"round_start"))
+        if not wr:
+            gaps.append({"kind":"NO_WINDOWS_RUNTIME","combination":name})
+        elif not wr.get("pass"):
+            gaps.append({"kind":"WINDOWS_RUNTIME_FAILED","combination":name})
+        if not rr:
+            gaps.append({"kind":"NO_ROUND_START_RUNTIME","combination":name})
+        elif not rr.get("pass"):
+            gaps.append({"kind":"ROUND_START_FAILED","combination":name})
+
+    content_path=ROOT/"global_compat"/"content_results"/"CROSSROUTE_CONTENT_AUDIT_V1.json"
+    content_audit=json.loads(content_path.read_text(encoding="utf-8")) if content_path.exists() else {}
+    hard_content=[x for x in content_audit.get("findings",[]) if x.get("severity")=="ERROR"]
+    combo_ids={}
+    for name,rec in combos.items():
+        if "variants" not in rec:
+            combo_ids[name]=set(rec.get("workshop_ids",[]))
+    content_blockers=[]
+    for finding in hard_content:
+        ids=set(finding.get("mods",[]))
+        key=str(finding.get("key",""))
+        if re.fullmatch(r"\\d{9,10}",key): ids.add(key)
+        affected=sorted(name for name,mids in combo_ids.items() if ids & mids)
+        item=dict(finding); item["affected_combinations"]=affected
+        content_blockers.append(item)
+        if affected:
+            gaps.append({"kind":"CONTENT_AUDIT_BLOCKER","finding":finding.get("kind"),"mods":sorted(ids),"affected_combinations":affected})
+
+    evidence={"baseline_windows_runtime":runtime,"composed_runtime":composed_runtime,
+              "content_audit_generated_utc":content_audit.get("generated_utc"),"content_blockers":content_blockers}
     report={"schema":1,"generated_utc":now(),"base_branch":cfg["base_branch"],"combinations":combos,
-            "route_branches":inventory,"gaps":gaps,"build_failures":failures}
+            "route_branches":inventory,"gaps":gaps,"build_failures":failures,"evidence":evidence}
     report["pass"]=not failures and all(v.get("pass",False) for v in combos.values())
     (outdir/"GLOBAL_STATIC_AUDIT_V1.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     (outdir/"ROUTE_BRANCH_INVENTORY_V1.json").write_text(json.dumps({"generated_utc":report["generated_utc"],"branches":inventory},ensure_ascii=False,indent=2),encoding="utf-8")
