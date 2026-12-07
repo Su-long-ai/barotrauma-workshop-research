@@ -1,0 +1,276 @@
+name: Global composed FULL and COMBAT runtime regression
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - compat/global-adversarial-2026-12-08
+    paths:
+      - global_compat/generated/FULL.xml
+      - global_compat/generated/COMBAT.xml
+      - .github/workflows/global_compat_runtime.yml
+permissions:
+  contents: write
+
+jobs:
+  windows-compile-start:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [FULL, COMBAT]
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Resolve exact generated profile
+        shell: pwsh
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          @'
+          import os,pathlib,xml.etree.ElementTree as ET,json
+          p=pathlib.Path("global_compat/generated")/(os.environ["PROFILE"]+".xml")
+          r=ET.parse(p).getroot()
+          entries=[]
+          for e in r:
+              t=e.tag.split("}")[-1]
+              if t=="Workshop": entries.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif t=="Local": entries.append({"type":"Local","name":e.attrib["name"]})
+          pathlib.Path("profile.json").write_text(json.dumps(entries,ensure_ascii=False),encoding="utf-8")
+          pathlib.Path("ids.txt").write_text("\n".join(x["id"] for x in entries if x["type"]=="Workshop")+"\n",encoding="utf-8")
+          print(os.environ["PROFILE"],len(entries))
+          '@ | Set-Content -Encoding UTF8 resolve.py
+          python resolve.py
+      - name: Install Windows server and Workshop union
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sc=Join-Path $env:RUNNER_TEMP "sc";$sv=Join-Path $env:RUNNER_TEMP "sv";$lib=Join-Path $env:RUNNER_TEMP "lib"
+          New-Item -ItemType Directory -Force -Path $sc,$sv,$lib|Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\sc.zip"
+          Expand-Archive "$sc\sc.zip" $sc -Force
+          foreach($i in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path "$sv\DedicatedServer.exe"){break}
+            Start-Sleep -Seconds ($i*4)
+          }
+          if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "server install failed"}
+          $dl=Join-Path $env:RUNNER_TEMP "dl.txt";"@ShutdownOnFailedCommand 0"|Set-Content $dl;"force_install_dir $lib"|Add-Content $dl;"login anonymous"|Add-Content $dl
+          Get-Content ids.txt|Where-Object{$_.Trim()}|ForEach-Object{"workshop_download_item 602960 $($_.Trim()) validate"|Add-Content $dl};"quit"|Add-Content $dl
+          $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+          & "$sc\steamcmd.exe" +runscript $dl
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+          $missing=@();Get-Content ids.txt|Where-Object{$_.Trim()}|ForEach-Object{$id=$_.Trim();if(-not(Test-Path "$lib\steamapps\workshop\content\602960\$id")){$missing+=$id}}
+          if($missing.Count){throw "missing workshop: $($missing -join ',')"}
+          "SERVER=$sv"|Out-File $env:GITHUB_ENV -Append;"LIB=$lib"|Out-File $env:GITHUB_ENV -Append
+      - name: Materialize profile config
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,json,xml.etree.ElementTree as ET,shutil,os
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          sv=pathlib.Path(os.environ["SERVER"]);lib=pathlib.Path(os.environ["LIB"]);lm=sv/"LocalMods";lm.mkdir(exist_ok=True)
+          entries=json.loads(pathlib.Path("profile.json").read_text(encoding="utf-8"))
+          localmap={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+              try: localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+              except Exception: pass
+          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for e in entries:
+              if e["type"]=="Workshop":
+                  src=lib/"steamapps"/"workshop"/"content"/"602960"/e["id"];dst=lm/e["id"];shutil.copytree(src,dst,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{e['id']}/filelist.xml"})
+              else:
+                  src=localmap.get(e["name"])
+                  if not src: raise SystemExit("missing local package: "+e["name"])
+                  dst=lm/src.name;shutil.copytree(src,dst,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          '@ | Set-Content -Encoding UTF8 prepare.py
+          python prepare.py
+      - name: Compile and startup regression
+        shell: pwsh
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          $out=Join-Path $env:RUNNER_TEMP "out.txt";$err=Join-Path $env:RUNNER_TEMP "err.txt"
+          $p=Start-Process -FilePath "$env:SERVER\DedicatedServer.exe" -WorkingDirectory $env:SERVER -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
+          Start-Sleep -Seconds 85
+          if(-not $p.HasExited){Stop-Process -Id $p.Id -Force};Start-Sleep -Seconds 2
+          @'
+          import pathlib,re,json,datetime,os
+          tmp=pathlib.Path(os.environ["RUNNER_TEMP"]);txt=""
+          for n in ("out.txt","err.txt"):
+              p=tmp/n
+              if p.exists(): txt+=p.read_text(errors="ignore")+"\n"
+          lines=txt.splitlines()
+          pats=[r"\berror\s+CS\d{4}\b",r"Compilation failed for assembly",r"Package Error:",r"assembly compilation failed",
+                r"Unhandled Exception",r"Fatal Error",r"MoonSharp\.Interpreter\.NetRuntimeException",r"ScriptStackOverflowException",
+                r"plugin failed",r"failed to load content",r"could not load content",r"duplicate identifier"]
+          errors=[x for x in lines if any(re.search(p,x,re.I) for p in pats)]
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profile":os.environ["PROFILE"],
+               "server_started":any("Server started" in x for x in lines),"material_errors":errors,
+               "compile_sequence":[x for x in lines if re.search(r"Compiling assembly|Activating IAssemblyPlugin|error CS\d{4}|Package Error",x,re.I)],
+               "tail":lines[-500:]}
+          rec["pass"]=rec["server_started"] and not errors
+          d=pathlib.Path("global_compat/runtime_results/windows");d.mkdir(parents=True,exist_ok=True)
+          (d/(rec["profile"]+".json")).write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]: raise SystemExit(2)
+          '@ | Set-Content -Encoding UTF8 analyze.py
+          python analyze.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: composed-windows-${{ matrix.profile }}
+          path: global_compat/runtime_results/windows/*.json
+          if-no-files-found: warn
+
+  linux-pty-round-start:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [FULL, COMBAT]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pexpect
+      - name: Resolve and download profile
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          python - <<'PY'
+          import os,pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("global_compat/generated")/(os.environ["PROFILE"]+".xml")
+          r=ET.parse(p).getroot()
+          ids=[e.attrib["id"] for e in r if e.tag.split("}")[-1]=="Workshop"]
+          pathlib.Path("/tmp/ids.txt").write_text("\n".join(ids)+"\n")
+          PY
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0; for i in 1 2 3 4; do /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break; sleep $((i*4)); done; test "$ok" = 1
+          { echo '@ShutdownOnFailedCommand 0'; echo 'force_install_dir /tmp/lib'; echo 'login anonymous'; while read id; do echo "workshop_download_item 602960 $id validate"; done </tmp/ids.txt; echo quit; } >/tmp/dl.txt
+          /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+      - name: Materialize exact generated profile
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          python - <<'PY'
+          import os,pathlib,xml.etree.ElementTree as ET,shutil
+          root=pathlib.Path(".");base=root/"projects/latest_unrestricted_cn_2026-12-07";sv=pathlib.Path("/tmp/sv");lm=sv/"LocalMods";lm.mkdir(exist_ok=True)
+          profile=ET.parse(root/"global_compat/generated"/(os.environ["PROFILE"]+".xml")).getroot()
+          localmap={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+              try: localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+              except Exception: pass
+          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");rr=t.getroot();rr.set("language","Simplified Chinese")
+          regs=rr.find("contentpackages").find("regularpackages");regs.clear()
+          for e in profile:
+              typ=e.tag.split("}")[-1]
+              if typ=="Workshop":
+                  wid=e.attrib["id"];src=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")/wid;dst=lm/wid;shutil.copytree(src,dst,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
+              elif typ=="Local":
+                  src=localmap.get(e.attrib["name"])
+                  if not src: raise SystemExit("missing local "+e.attrib["name"])
+                  dst=lm/src.name;shutil.copytree(src,dst,dirs_exist_ok=True);ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          PY
+      - name: PTY command and round-start probe
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          python - <<'PY'
+          import os,pexpect,pathlib,time,json,datetime,re,signal
+          profile=os.environ["PROFILE"];log=pathlib.Path("/tmp/pty.log")
+          with log.open("w",encoding="utf-8") as f:
+              c=pexpect.spawn("./DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=90)
+              c.logfile=f
+              try:
+                  c.expect("Server started",timeout=70)
+                  c.sendline("gameversion");time.sleep(2)
+                  c.sendline("gamemode campaign");time.sleep(2)
+                  c.sendline("sub Dugong");time.sleep(2)
+                  c.sendline("start")
+                  time.sleep(35)
+                  c.sendline("campaigninfo");time.sleep(3)
+                  c.sendline("clientlist");time.sleep(2)
+              finally:
+                  try:c.sendcontrol("c");c.expect(pexpect.EOF,timeout=5)
+                  except Exception:
+                      try:c.kill(signal.SIGKILL)
+                      except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          redirected=any("Redirected input is detected" in x for x in lines)
+          command_seen=any(re.search(r"gamemode campaign|sub Dugong|campaigninfo",x,re.I) for x in lines)
+          selected_dugong=any(re.search(r"Selected sub:\s*Dugong",x,re.I) for x in lines)
+          rejected=[x for x in lines if re.search(r"(cannot|can't|invalid|unknown command|not active|no clients|failed).*start|start.*(cannot|can't|invalid|failed)",x,re.I)]
+          round_signals=[x for x in lines if re.search(r"(round started|starting (?:a )?round|start.*round|loading.*level|selected sub:\s*Dugong|campaign.*started|game started)",x,re.I)]
+          actual_round=any(re.search(r"(round started|starting (?:a )?round|loading.*level|campaign.*started|game started)",x,re.I) for x in lines)
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profile":profile,
+               "server_started":any("Server started" in x for x in lines),"redirected_input_blocked":redirected,
+               "command_seen":command_seen,"selected_dugong":selected_dugong,"round_signals":round_signals,"start_rejections":rejected,"tail":lines[-600:]}
+          rec["pass"]=rec["server_started"] and not redirected and actual_round and not rejected
+          d=pathlib.Path("global_compat/runtime_results/round_start");d.mkdir(parents=True,exist_ok=True)
+          (d/(profile+".json")).write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]: raise SystemExit(2)
+          PY
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: composed-round-${{ matrix.profile }}
+          path: global_compat/runtime_results/round_start/*.json
+          if-no-files-found: warn
+
+  aggregate:
+    if: always()
+    needs: [windows-compile-start, linux-pty-round-start]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: composed-*
+          merge-multiple: true
+          path: /tmp/results
+      - name: Aggregate and persist
+        run: |
+          python - <<'PY'
+          import pathlib,json,datetime,shutil
+          src=pathlib.Path("/tmp/results");dst=pathlib.Path("global_compat/runtime_results");dst.mkdir(parents=True,exist_ok=True)
+          records=[]
+          for p in src.rglob("*.json"):
+              try:
+                  j=json.loads(p.read_text(encoding="utf-8-sig"));records.append(j)
+                  sub="round_start" if "round_signals" in j else "windows";d=dst/sub;d.mkdir(exist_ok=True)
+                  (d/p.name).write_text(json.dumps(j,ensure_ascii=False,indent=2),encoding="utf-8")
+              except Exception: pass
+          summary={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"records":[{"profile":x.get("profile"),"pass":x.get("pass"),"kind":"round_start" if "round_signals" in x else "windows"} for x in records]}
+          summary["pass"]=len(records)==4 and all(x.get("pass") for x in records)
+          (dst/"RESULT.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(summary,ensure_ascii=False,indent=2))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add global_compat/runtime_results
+          if ! git diff --cached --quiet; then
+            git commit -m "Run composed FULL and COMBAT runtime regression"
+            git pull --rebase origin compat/global-adversarial-2026-12-08
+            git push origin HEAD:compat/global-adversarial-2026-12-08
+          fi
