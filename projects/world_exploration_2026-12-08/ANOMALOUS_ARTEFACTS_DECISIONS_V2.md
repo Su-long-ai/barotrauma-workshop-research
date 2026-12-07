@@ -63,4 +63,4 @@ Policy:
 
 ## Successor
 
-Send the ~47 missing AA keys to the localization lane and build only the delta over 2861028841. Do not copy the aggregate pack's translated text into this branch.
+Send the 47 absent AA keys plus the 5 overlapping non-Han values to the localization lane and build only the delta over 2861028841. Do not copy the aggregate pack's translated text into this branch.
