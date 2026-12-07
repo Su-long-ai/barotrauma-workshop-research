@@ -18,6 +18,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Generate exact profiles from current matrix
+        run: |
+          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
+          python scripts/global_compat_gate.py --generate-only --out /tmp/content-static
       - name: Build focused cross-route target union
         run: |
           python - <<'PY'
@@ -99,9 +106,6 @@ jobs:
             exit 2
           fi
           echo "closed target count: $(wc -l </tmp/targets.txt)"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
       - name: Scan XML definitions, dependencies, Lua hooks and Harmony targets
         run: >-
           python scripts/workshop_crossroute_audit.py /tmp/lib
