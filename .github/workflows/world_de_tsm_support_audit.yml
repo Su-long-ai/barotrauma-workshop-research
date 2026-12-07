@@ -1,0 +1,69 @@
+name: DE TSM world support audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_de_tsm_support_audit.yml'
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - name: Install SteamCMD
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/steamlib /tmp/worldlogs
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+      - name: Download DE TSM support set
+        shell: bash
+        run: |
+          ids=(
+            2532991202
+            2852411866
+            3534180530
+            3409218319
+          )
+          for id in "${ids[@]}"; do
+            set +e
+            timeout 150s /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous +workshop_download_item 602960 "$id" validate +quit >> /tmp/worldlogs/downloads.txt 2>&1
+            echo "EXIT $id $?" >> /tmp/worldlogs/downloads.txt
+            set -e
+          done
+      - name: Analyze package definitions
+        env:
+          WORLD_IDS: "2532991202,2852411866,3534180530,3409218319"
+          WORLD_OUT: "projects/world_exploration_2026-12-08/cloud_de_tsm_support"
+        run: python scripts/analyze_world_ecology_batch.py /tmp/steamlib | tee /tmp/worldlogs/audit_console.txt
+      - name: Preserve support manifests
+        run: |
+          mkdir -p projects/world_exploration_2026-12-08/cloud_de_tsm_support
+          for id in 3534180530 3409218319; do
+            cp "/tmp/steamlib/steamapps/workshop/content/602960/$id/filelist.xml" "projects/world_exploration_2026-12-08/cloud_de_tsm_support/${id}_filelist.xml" || true
+            find "/tmp/steamlib/steamapps/workshop/content/602960/$id" -type f -printf '%P\n' | sort > "projects/world_exploration_2026-12-08/cloud_de_tsm_support/${id}_files.txt" || true
+          done
+          cp /tmp/worldlogs/audit_console.txt projects/world_exploration_2026-12-08/cloud_de_tsm_support/AUDIT_CONSOLE.txt || true
+          tail -800 /tmp/worldlogs/downloads.txt > projects/world_exploration_2026-12-08/cloud_de_tsm_support/STEAMCMD_TAIL.txt || true
+      - name: Commit evidence
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_de_tsm_support
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit DynamicEuropa abandoned-sites TSM support variants"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208 || exit 1
+              if git push origin HEAD:agent/world-exploration-ecosystem-20261208; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
