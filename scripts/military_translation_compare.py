@@ -31,16 +31,18 @@ def scan_patch(root):
             continue
         language=xr.attrib.get("language") or xr.attrib.get("Language") or ""
         rel=str(p.relative_to(root)).replace("\\","/")
-        child_tags=[tag(x.tag) for x in list(xr)]
-        filename_cn=bool(re.search(r"(chinese|schinese|zh[-_]?cn|simplified)", rel, re.I))
+        # Translation packs can wrap hundreds of localization entries inside <Override>.
+        # Scan all descendants rather than only direct root children.
+        descendant_tags=[tag(x.tag) for x in xr.iter() if x is not xr]
+        filename_cn=bool(re.search(r"(chinese|schinese|zh[-_]?cn|simplified|(^|[/_])sc([._/]|$))", rel, re.I))
         looks_text=bool(language) or filename_cn or any(
             t.lower().startswith(("entityname.","entitydescription.","afflictionname.","afflictiondescription.","jobname.","talentname.","talentdescription."))
-            for t in child_tags
+            for t in descendant_tags
         )
         if looks_text:
             key=language or ("Simplified Chinese (filename)" if filename_cn else "(unspecified)")
-            langs[key].update(child_tags)
-            files.append({"path":rel,"language":key,"entries":len(child_tags),"unique":len(set(child_tags))})
+            langs[key].update(descendant_tags)
+            files.append({"path":rel,"language":key,"entries":len(descendant_tags),"unique":len(set(descendant_tags))})
         # Replacement translations sometimes duplicate the whole Item package and place
         # Chinese directly in Item name/description attributes instead of Text tags.
         for node in xr.iter():
