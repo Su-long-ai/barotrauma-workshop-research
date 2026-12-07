@@ -340,6 +340,8 @@ jobs:
           }
           (artifact/"RESULT.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
           print(json.dumps(result, ensure_ascii=False, indent=2))
+          if not result["control_pass"] or not result["all_executed_transition_ok"]:
+              raise SystemExit(2)
           PY
 
           python transition_probe.py
