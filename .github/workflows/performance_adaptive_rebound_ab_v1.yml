@@ -2,6 +2,11 @@ name: Performance Adaptive plus Rebound A-B-C V1
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - performance/freeze-diagnostics-2026-12-08
+    paths:
+      - ".github/workflows/performance_adaptive_rebound_ab_v1.yml"
 
 permissions:
   contents: write
