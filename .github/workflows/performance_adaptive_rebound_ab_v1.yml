@@ -187,20 +187,35 @@ jobs:
 
               log=pathlib.Path("/tmp")/f"adaptive_rebound_{name}_{rep}.log"
               started=False;cursor=0;err=None;samples=[];rg_lines=[]
+              round_started_seen=False
+              round_ended_seen=False
+              no_level_seen=False
+              active_checks=[]
               with log.open("w",encoding="utf-8") as lf:
                   c=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),env={**os.environ,"TERM":"xterm"},encoding="utf-8",codec_errors="replace",timeout=5)
                   c.logfile_read=lf
                   def pump(sec,wait=False):
-                      nonlocal started,cursor
+                      nonlocal started,cursor,round_started_seen,round_ended_seen,no_level_seen
                       end=time.monotonic()+sec
                       while time.monotonic()<end:
-                          try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,end-time.monotonic())))
-                          except Exception:continue
+                          try:
+                              i=c.expect(
+                                  [r"\x1b\[6n",r"Server started",r"Round started\.",r"Round ended\.",r"No level loaded\.",pexpect.EOF,pexpect.TIMEOUT],
+                                  timeout=min(1,max(.05,end-time.monotonic()))
+                              )
+                          except Exception:
+                              continue
                           if i==0:
                               cursor+=1;c.send("\x1b[1;1R")
                           elif i==1:
                               started=True
                           elif i==2:
+                              round_started_seen=True
+                          elif i==3:
+                              round_ended_seen=True
+                          elif i==4:
+                              no_level_seen=True
+                          elif i==5:
                               return False
                           if wait and started:return True
                       return started if wait else True
@@ -208,14 +223,38 @@ jobs:
                       if not pump(100,True):raise RuntimeError("server did not start")
                       for cmd,sec in [("enablecheats",2),("gamemode sandbox",1),("sub Dugong",2),("start",35)]:
                           c.sendline(cmd);pump(sec)
+                      if not round_started_seen:
+                          raise RuntimeError("round start signal not observed")
+                      c.sendline("godmode_mainsub");pump(2)
+                      if round_ended_seen:
+                          raise RuntimeError("round ended before pressure spawn")
                       if name=="ADAPTIVE_REBOUND":
                           c.sendline("rg");pump(3)
                       for _ in range(60):
                           c.sendline("spawn crawler outside");pump(.18)
+                          if round_ended_seen:
+                              raise RuntimeError("round ended during crawler spawn")
                       pump(10)
+                      if round_ended_seen:
+                          raise RuntimeError("round ended before measurement")
                       last_ticks,last_rss=proc_sample(c.pid);last_t=time.monotonic()
-                      for _ in range(120):
-                          time.sleep(1)
+                      for sample_index in range(120):
+                          target=last_t+1.0
+                          while time.monotonic()<target:
+                              pump(min(0.25,max(0.05,target-time.monotonic())))
+                              if round_ended_seen:
+                                  raise RuntimeError(f"round ended during measurement at sample {sample_index}")
+                          if sample_index % 15 == 0:
+                              no_level_seen=False
+                              c.sendline("showseed")
+                              pump(0.8)
+                              active_checks.append({
+                                  "sample":sample_index,
+                                  "round_ended_seen":round_ended_seen,
+                                  "no_level_seen":no_level_seen,
+                              })
+                              if round_ended_seen or no_level_seen:
+                                  raise RuntimeError(f"active-round watchdog failed at sample {sample_index}")
                           ticks,rss=proc_sample(c.pid);now=time.monotonic()
                           cpu=((ticks-last_ticks)/os.sysconf(os.sysconf_names["SC_CLK_TCK"]))/(now-last_t)*100.0
                           samples.append({"cpu_pct":cpu,"rss_kb":rss})
@@ -244,6 +283,8 @@ jobs:
               return {
                   "profile":name,"rep":rep,"profile_sha256":hashlib.sha256(pathlib.Path(profile).read_bytes()).hexdigest(),
                   "server_started":started,"round_started":bool(rounds),"probe_error":err,"hard_errors":hard[-30:],
+                  "round_ended_seen":round_ended_seen,
+                  "active_round_checks":active_checks,
                   "sample_count":len(samples),"samples":samples,
                   "cpu_mean":statistics.fmean(cpus) if cpus else None,
                   "cpu_p95":sorted(cpus)[max(0,int(len(cpus)*.95)-1)] if cpus else None,
@@ -300,7 +341,13 @@ jobs:
           (outdir/"RESULT.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
           slim={**{k:v for k,v in report.items() if k!="runs"},"runs":[{kk:vv for kk,vv in x.items() if kk!="samples"} for x in runs]}
           print(json.dumps(slim,ensure_ascii=False,indent=2))
-          if any(x["probe_error"] or x["hard_errors"] or not x["server_started"] or not x["round_started"] or x["sample_count"]<110 for x in runs):
+          if any(
+              x["probe_error"] or x["hard_errors"] or not x["server_started"] or not x["round_started"]
+              or x.get("round_ended_seen") or x["sample_count"]<110
+              or len(x.get("active_round_checks",[])) < 8
+              or any(chk.get("round_ended_seen") or chk.get("no_level_seen") for chk in x.get("active_round_checks",[]))
+              for x in runs
+          ):
               raise SystemExit(2)
           PY
 
