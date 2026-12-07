@@ -134,15 +134,25 @@ def main():
             r["LocalizationGate"]="HOLD_VISIBLE_ENGLISH_REVIEW"
         else:
             r["LocalizationGate"]="REVIEW_VISIBLE_TEXT"
+        no_vessel_core=(
+            n(r,"HullCount") == 0
+            and n(r,"EngineCount") == 0
+            and n(r,"CrewMin") == 0
+            and n(r,"CrewMax") == 0
+        )
         micro_or_assembly=(
             n(r,"HullCount") <= 2
-            and n(r,"TurretCount") == 0
-            and n(r,"DockingPortCount") == 0
+            and n(r,"EngineCount") == 0
+            and n(r,"CrewMin") == 0
+            and n(r,"CrewMax") == 0
             and n(r,"FabricatorCount")+n(r,"DeconstructorCount")+n(r,"MedicalFacilityCount") == 0
         )
         if ov.get("ForceBucket"):
             r["FinalBucket"]=ov["ForceBucket"]
             r["FinalBucketReason"]="external_runtime_or_compatibility_override"
+        elif no_vessel_core:
+            r["FinalBucket"]="HOLD_NON_FLEET_NO_VESSEL_CORE"
+            r["FinalBucketReason"]="no_hull_no_engine_no_recommended_crew_vessel_core"
         elif micro_or_assembly:
             r["FinalBucket"]="HOLD_NON_FLEET_MICRO_OR_ASSEMBLY"
             r["FinalBucketReason"]="tiny_or_assembly_like_sub_payload"
@@ -217,7 +227,7 @@ def main():
     for r in ek[:15]:
         md.append(f"| {r['FinalBucket']} | {r['FleetRoleV2']} | {r['WorkshopId']} | {r['SubName'].replace('|','/')} | {r['RoleScoreV2']} | {r['GameVersion']} | {r.get('DependencyIds','')} |")
     md+=["","## Gates","",
-         "- MAIN is restricted to BATTLESHIP / CARRIER / ATTACK / SUPPORT. GENERAL remains optional evidence, and tiny assembly-like .sub payloads are held out of the super-fleet ranking.",
+         "- MAIN is restricted to BATTLESHIP / CARRIER / ATTACK / SUPPORT. A .sub with no hull, no engine and no recommended crew is treated as a non-vessel host/module even when it links turrets or child entities; tiny assembly-like payloads are also held out.",
          "- MAIN/OPTIONAL requires exact 1.15.34.1 or current 1.15.x-line static metadata and no detected EK/EA military-route conflict.",
          "- Only explicit player-visible English evidence can trigger HOLD_LOCALIZATION_REVIEW. Legacy rows without visible-text evidence remain OPTIONAL/REVIEW rather than being rejected, but cannot take a MAIN slot until reviewed; internal identifiers do not count as player-visible English.",
          "- HOLD_VERSION is a compatibility hold, not proof that a ship fails on 1.15.34.1.",
