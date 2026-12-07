@@ -2,11 +2,6 @@ name: Fleet MAIN selected-vessel runtime gate
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - fleet/super-submarines-2026-12-08
-    paths:
-      - .github/workflows/fleet_main_runtime.yml
 
 permissions:
   contents: write
@@ -36,11 +31,15 @@ jobs:
               rows=list(csv.DictReader(f))
           assert rows and any(r["WorkshopId"]=="2852411866" and "关外" in r["SubName"] for r in rows)
           base=["2559634234","2764968387","2852411866"]
-          ids=list(dict.fromkeys(base+[r["WorkshopId"] for r in rows]))
+          required=[]
+          for r in rows:
+              required += [x.strip() for x in str(r.get("SteamRequiredWorkshopIds","") or "").split(";") if x.strip()]
+              required += [x.strip() for x in str(r.get("ExternalRequiredWorkshopIds","") or "").split(";") if x.strip()]
+          ids=list(dict.fromkeys(base+[r["WorkshopId"] for r in rows]+required))
           pathlib.Path("/tmp/root_targets.txt").write_text("\n".join(ids)+"\n")
           pathlib.Path("/tmp/pending.txt").write_text("\n".join(ids)+"\n")
           pathlib.Path("/tmp/main_rows.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
-          print("MAIN vessels",len(rows),"root packages",len(ids))
+          print("MAIN vessels",len(rows),"root/support packages",len(ids),"required extras",required)
           for r in rows: print(r["FleetRoleV2"],r["WorkshopId"],r["SubName"])
           PY
 
