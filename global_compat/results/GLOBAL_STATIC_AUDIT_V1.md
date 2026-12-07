@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-07T17:41:15.317151+00:00
+Generated: 2026-12-07T17:41:31.675356+00:00
 
 Overall static gate: **PASS**
 
@@ -22,21 +22,22 @@ Overall static gate: **PASS**
 
 ## Route branch intake
 
-- agent/military-industrial-2026-12-08: ahead=91, changed_files=496, candidate_ids=14, statuses={"MAIN": 44, "OPTIONAL": 21, "HOLD": 17}
-- agent/world-exploration-ecosystem-20261208: ahead=92, changed_files=108, candidate_ids=71, statuses={"EXPERIMENTAL": 40, "HOLD": 49, "MAIN": 43, "OPTIONAL": 42}
+- agent/military-industrial-2026-12-08: ahead=92, changed_files=496, candidate_ids=14, statuses={"MAIN": 44, "OPTIONAL": 21, "HOLD": 17}
+- agent/world-exploration-ecosystem-20261208: ahead=93, changed_files=109, candidate_ids=71, statuses={"EXPERIMENTAL": 40, "HOLD": 49, "MAIN": 43, "OPTIONAL": 42}
 - fleet/super-submarines-2026-12-08: ahead=30, changed_files=63, candidate_ids=234, statuses={"HOLD": 899, "MAIN": 97, "OPTIONAL": 195}
 - hostile-ecology-2026-12-08: ahead=51, changed_files=40, candidate_ids=27, statuses={"HOLD": 11, "MAIN": 7, "OPTIONAL": 15}
-- integration/cloud-continuation-2026-12-08: ahead=46, changed_files=138, candidate_ids=0, statuses={}
+- integration/cloud-continuation-2026-12-08: ahead=47, changed_files=139, candidate_ids=0, statuses={}
 - integration/performance-selective-2026-12-08: ahead=20, changed_files=90, candidate_ids=0, statuses={}
 - localization/closure-2026-12-08: ahead=18, changed_files=41, candidate_ids=0, statuses={}
-- performance/freeze-diagnostics-2026-12-08: ahead=159, changed_files=118, candidate_ids=14, statuses={"MAIN": 10, "HOLD": 12, "EXPERIMENTAL": 6, "OPTIONAL": 4}
+- performance/freeze-diagnostics-2026-12-08: ahead=160, changed_files=118, candidate_ids=14, statuses={"MAIN": 10, "HOLD": 12, "EXPERIMENTAL": 6, "OPTIONAL": 4}
 
 ## Open adversarial gates
 
 - {"kind": "FLEET_LOCALIZATION_REVIEW", "combination": "FLEET", "workshop_id": "2888671244", "detail": "Localization closure: SUB_TEXT_REVIEW; 53 visible English .sub strings, current 1.15.x-line metadata"}
 - {"kind": "FLEET_LOCALIZATION_REVIEW", "combination": "FLEET", "workshop_id": "3839366454", "detail": "Fleet final_v3: REVIEW_VISIBLE_TEXT"}
 - {"kind": "FLEET_LOCALIZATION_REVIEW", "combination": "FLEET", "workshop_id": "3055500324", "detail": "Localization closure: SUB_TEXT_REVIEW; 11 visible English .sub strings"}
-- {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 159, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
+- {"kind": "ROUTE_BRANCH_NOT_PUBLISHED", "route": "qol", "patterns": ["qol/*", "agent/qol-*"]}
+- {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 160, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
 - {"kind": "STALE_WINDOWS_RUNTIME", "combination": "FULL", "expected_profile_sha256": "8025933b3064fbfc69e7a36f1986f0c45ca8f472eb0f5390e8b63907d3192906", "evidence_profile_sha256": null}
 - {"kind": "NO_ROUND_START_RUNTIME", "combination": "FULL"}
 - {"kind": "STALE_WINDOWS_RUNTIME", "combination": "COMBAT", "expected_profile_sha256": "389be3be8324dd6aa08b4dd64f804d6bc1ccb80403410b9326ae83e64924dcb9", "evidence_profile_sha256": null}

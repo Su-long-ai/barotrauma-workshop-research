@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-07T17:41:15.317151+00:00",
+  "generated_utc": "2026-12-07T17:41:31.675356+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -1893,7 +1893,7 @@
       "branch": "agent/military-industrial-2026-12-08",
       "ref": "origin/agent/military-industrial-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 91,
+      "ahead_of_base": 92,
       "behind_base": 0,
       "changed_files": 496,
       "status_mentions": {
@@ -2313,9 +2313,9 @@
       "branch": "agent/world-exploration-ecosystem-20261208",
       "ref": "origin/agent/world-exploration-ecosystem-20261208",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 92,
+      "ahead_of_base": 93,
       "behind_base": 0,
-      "changed_files": 108,
+      "changed_files": 109,
       "status_mentions": {
         "EXPERIMENTAL": 40,
         "HOLD": 49,
@@ -6303,9 +6303,9 @@
       "branch": "integration/cloud-continuation-2026-12-08",
       "ref": "origin/integration/cloud-continuation-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 46,
+      "ahead_of_base": 47,
       "behind_base": 0,
-      "changed_files": 138,
+      "changed_files": 139,
       "status_mentions": {},
       "candidate_workshop_ids": [],
       "observed_workshop_ids": [
@@ -11349,7 +11349,7 @@
       "branch": "performance/freeze-diagnostics-2026-12-08",
       "ref": "origin/performance/freeze-diagnostics-2026-12-08",
       "relation_to_base": "DIVERGED",
-      "ahead_of_base": 159,
+      "ahead_of_base": 160,
       "behind_base": 370,
       "changed_files": 118,
       "status_mentions": {
@@ -11777,9 +11777,17 @@
       "detail": "Localization closure: SUB_TEXT_REVIEW; 11 visible English .sub strings"
     },
     {
+      "kind": "ROUTE_BRANCH_NOT_PUBLISHED",
+      "route": "qol",
+      "patterns": [
+        "qol/*",
+        "agent/qol-*"
+      ]
+    },
+    {
       "kind": "ROUTE_BRANCH_DIVERGED",
       "branch": "performance/freeze-diagnostics-2026-12-08",
-      "ahead": 159,
+      "ahead": 160,
       "behind": 370,
       "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"
     },
@@ -11852,6 +11860,27 @@
           "detail": "Localization closure: SUB_TEXT_REVIEW; 11 visible English .sub strings"
         }
       ]
+    },
+    "route_publication": {
+      "military": [
+        "agent/military-industrial-2026-12-08"
+      ],
+      "world": [
+        "agent/world-exploration-ecosystem-20261208"
+      ],
+      "hostile": [
+        "hostile-ecology-2026-12-08"
+      ],
+      "fleet": [
+        "fleet/super-submarines-2026-12-08"
+      ],
+      "localization": [
+        "localization/closure-2026-12-08"
+      ],
+      "performance": [
+        "performance/freeze-diagnostics-2026-12-08"
+      ],
+      "qol": []
     },
     "baseline_windows_runtime": {
       "generated_utc": "2026-12-06T20:01:53.033688+00:00",
