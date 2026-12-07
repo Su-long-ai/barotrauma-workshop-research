@@ -57,6 +57,7 @@ def main():
     recipe_edges=[]
     store_rows=[]
     override_rows=[]
+    override_blocks=0
     parse_errors=[]
     registered_missing=[]
     registered_case_mismatches=[]
@@ -137,17 +138,22 @@ def main():
                                     "path":ref["path"],
                                 })
             elif tag.lower()=="override":
-                target=""
-                inner=None
-                for ch in list(node):
-                    if strip_ns(ch.tag).lower()=="item":
-                        inner=ch; target=ch.attrib.get("identifier",""); break
-                override_rows.append({
-                    "path":ref["path"],
-                    "target_identifier":target,
-                    "inner_tag":strip_ns(inner.tag) if inner is not None else "",
-                    "attributes":json.dumps(dict(inner.attrib) if inner is not None else dict(node.attrib),ensure_ascii=False,sort_keys=True)
-                })
+                override_blocks += 1
+                children=list(node)
+                if not children:
+                    override_rows.append({
+                        "path":ref["path"],
+                        "target_identifier":"",
+                        "inner_tag":"",
+                        "attributes":json.dumps(dict(node.attrib),ensure_ascii=False,sort_keys=True)
+                    })
+                for inner in children:
+                    override_rows.append({
+                        "path":ref["path"],
+                        "target_identifier":inner.attrib.get("identifier",""),
+                        "inner_tag":strip_ns(inner.tag),
+                        "attributes":json.dumps(dict(inner.attrib),ensure_ascii=False,sort_keys=True)
+                    })
 
     id_counts=Counter(r["identifier"] for r in rows)
     duplicate_ids={k:v for k,v in id_counts.items() if v>1}
@@ -174,7 +180,8 @@ def main():
         "top_level_item_prefabs":len(rows),
         "unique_item_identifiers":len(id_counts),
         "duplicate_identifiers":duplicate_ids,
-        "override_blocks":len(override_rows),
+        "override_blocks":override_blocks,
+        "override_target_rows":len(override_rows),
         "fabricate_recipe_edges":sum(1 for x in recipe_edges if x["kind"]=="fabricate"),
         "deconstruct_recipe_edges":sum(1 for x in recipe_edges if x["kind"]=="deconstruct"),
         "store_price_rows":len(store_rows),
@@ -219,7 +226,7 @@ def main():
     md.append(f"- Weapon-like: {len(weapon_like)}; ammo-like: {len(ammo_like)}; armor/suit-like: {len(armor_like)}")
     md.append(f"- Fabricate recipe edges: {summary['fabricate_recipe_edges']}; deconstruct edges: {summary['deconstruct_recipe_edges']}; store rows: {len(store_rows)} across {summary['distinct_store_identifiers']} named stores")
     md.append(f"- Items with fabrication: {summary['items_with_fabricate']}; deconstruction: {summary['items_with_deconstruct']}; repairable: {summary['items_with_repairable']}; upgrades: {summary['items_with_upgrade']}")
-    md.append(f"- Override blocks: {len(override_rows)}")
+    md.append(f"- Override blocks: {override_blocks}; direct override target rows: {len(override_rows)}")
     md.append(f"- C# source files: {len(csharp_files)}; Lua files: {len(lua_files)}")
     md.append("")
     md.append("## Category counts")
