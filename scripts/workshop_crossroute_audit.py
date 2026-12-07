@@ -9,11 +9,11 @@ def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat()
 
 def filelist_meta(moddir):
     p=moddir/"filelist.xml"
-    out={"name":moddir.name,"gameversion":"","modversion":"","dependencies":[],"filelist_exists":p.exists()}
+    out={"name":moddir.name,"gameversion":"","modversion":"","dependencies":[],"requiresfreshsave":False,"filelist_exists":p.exists()}
     if not p.exists(): return out
     try:
         r=ET.parse(p).getroot()
-        out.update({"name":r.attrib.get("name",moddir.name),"gameversion":r.attrib.get("gameversion",""),"modversion":r.attrib.get("modversion","")})
+        out.update({"name":r.attrib.get("name",moddir.name),"gameversion":r.attrib.get("gameversion",""),"modversion":r.attrib.get("modversion",""),"requiresfreshsave":str(r.attrib.get("requiresfreshsave","False")).lower()=="true"})
         for e in r.iter():
             if tn(e.tag).lower()=="dependency":
                 out["dependencies"].append(dict(e.attrib))
@@ -34,6 +34,30 @@ def direct_definitions(root,path):
         else:
             add(child,False)
     return rows
+
+
+def harmony_semantics(txt,start):
+    end=len(txt)
+    nxt=re.search(r"\[\s*HarmonyPatch\b|HarmonyPatch\s*\(",txt[start+80:],re.I)
+    if nxt: end=min(end,start+80+nxt.start())
+    window=txt[start:end]
+    kinds=[]
+    for kind,pat in (
+        ("Prefix",r"\bHarmonyPrefix\b|\b(?:public|private|protected|internal|static|\s)+\s*(?:bool|void)\s+Prefix\s*\("),
+        ("Postfix",r"\bHarmonyPostfix\b|\b(?:public|private|protected|internal|static|\s)+\s*(?:bool|void)\s+Postfix\s*\("),
+        ("Transpiler",r"\bHarmonyTranspiler\b|\bTranspiler\s*\("),
+        ("Finalizer",r"\bHarmonyFinalizer\b|\bFinalizer\s*\("),
+    ):
+        if re.search(pat,window,re.I): kinds.append(kind)
+    prefix_can_skip=bool(
+        "Prefix" in kinds
+        and re.search(r"\bbool\s+Prefix\s*\(",window,re.I)
+        and re.search(r"\breturn\s+false\s*;",window,re.I)
+    )
+    priority=[]
+    for m in re.finditer(r"HarmonyPriority\s*\(\s*([^\)]+)\)",window,re.I):
+        priority.append(m.group(1).strip())
+    return {"patch_types":kinds,"prefix_can_skip_original":prefix_can_skip,"priority":priority,"snippet":window[:1800]}
 
 def scan_mod(moddir,wid):
     meta=filelist_meta(moddir)
@@ -66,13 +90,13 @@ def scan_mod(moddir,wid):
                         hotkeys.append({"key":key.upper(),"context":line.strip()[:180],"file":rel,"line":line_no})
             else:
                 for m in re.finditer(r'HarmonyPatch\s*\(\s*typeof\s*\(\s*([^\)]+)\s*\)\s*,\s*["\']([^"\']+)["\']',txt,re.I):
-                    harmony.append({"target":m.group(1).strip()+"."+m.group(2),"file":rel})
+                    harmony.append({"target":m.group(1).strip()+"."+m.group(2),"file":rel,**harmony_semantics(txt,m.start())})
                 for m in re.finditer(r'HarmonyPatch\s*\(\s*typeof\s*\(\s*([^\)]+)\s*\)\s*,\s*nameof\s*\(\s*[^\.\)]+\.([^\)]+)\)',txt,re.I):
-                    harmony.append({"target":m.group(1).strip()+"."+m.group(2).strip(),"file":rel})
+                    harmony.append({"target":m.group(1).strip()+"."+m.group(2).strip(),"file":rel,**harmony_semantics(txt,m.start())})
                 for m in re.finditer(r'\[\s*HarmonyPatch\s*\(\s*["\']([^"\']+)["\']\s*,\s*["\']([^"\']+)["\']',txt,re.I):
-                    harmony.append({"target":m.group(1)+"."+m.group(2),"file":rel})
+                    harmony.append({"target":m.group(1)+"."+m.group(2),"file":rel,**harmony_semantics(txt,m.start())})
                 for m in re.finditer(r'AccessTools\.Method\s*\(\s*typeof\s*\(\s*([^\)]+)\s*\)\s*,\s*(?:nameof\s*\([^\.\)]+\.([^\)]+)\)|["\']([^"\']+)["\'])',txt,re.I):
-                    harmony.append({"target":m.group(1).strip()+"."+(m.group(2) or m.group(3)).strip(),"file":rel})
+                    harmony.append({"target":m.group(1).strip()+"."+(m.group(2) or m.group(3)).strip(),"file":rel,**harmony_semantics(txt,m.start())})
                 for name in SUSPICIOUS_TYPES:
                     if re.search(r'\b(class|struct)\s+'+re.escape(name)+r'\b',txt):
                         shims.append({"type":name,"file":rel})
@@ -234,7 +258,20 @@ def main():
     for key,rows in harmonies.items():
         owners=sorted(set(x["mod"] for x in rows))
         if len(owners)>1:
-            findings.append({"severity":"WARN","kind":"HARMONY_SHARED_TARGET","key":key,"mods":owners,"evidence":rows[:12]})
+            kinds=sorted(set(k for x in rows for k in x.get("patch_types",[])))
+            skip_owners=sorted(set(x["mod"] for x in rows if x.get("prefix_can_skip_original")))
+            transpiler_owners=sorted(set(x["mod"] for x in rows if "Transpiler" in x.get("patch_types",[])))
+            if len(skip_owners)>=2 or (skip_owners and transpiler_owners):
+                sev="WARN"; kind="HARMONY_SHARED_TARGET_HIGH_RISK"
+            elif transpiler_owners:
+                sev="WARN"; kind="HARMONY_SHARED_TARGET_TRANSPILER"
+            elif kinds and set(kinds)<= {"Postfix"}:
+                sev="INFO"; kind="HARMONY_SHARED_TARGET_POSTFIX_ONLY"
+            else:
+                sev="WARN"; kind="HARMONY_SHARED_TARGET"
+            findings.append({"severity":sev,"kind":kind,"key":key,"mods":owners,
+                             "patch_types":kinds,"skip_original_owners":skip_owners,
+                             "transpiler_owners":transpiler_owners,"evidence":rows[:12]})
 
     keymap=collections.defaultdict(list)
     for wid,m in mods.items():
@@ -342,6 +379,13 @@ def main():
                 except Exception as exc:
                     findings.append({"severity":"ERROR","kind":"TRANSLATION_BINDING_EVIDENCE_MISSING","key":wid,"mods":[wid],
                                      "evidence_path":ev,"error":repr(exc)})
+
+    for wid,m in mods.items():
+        if m["meta"].get("requiresfreshsave"):
+            findings.append({
+                "severity":"WARN","kind":"REQUIRES_FRESH_SAVE","key":wid,"mods":[wid],
+                "name":m["meta"].get("name"),"gameversion":m["meta"].get("gameversion")
+            })
 
     # High-signal package health used by route promotion.
     for wid,m in mods.items():
