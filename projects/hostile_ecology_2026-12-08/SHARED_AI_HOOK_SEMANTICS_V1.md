@@ -38,12 +38,19 @@ Kubek's SmarterLoadItems performs the same class of override for configured refi
 
 This is not safely resolved from startup or hook registration. If both recognize the same target-container tag, whichever Before patch establishes the effective result/order can change which item the bot selects.
 
-Required next step:
-1. compare the exact configured refiller-tag sets;
-2. if disjoint, document as compatible by domain;
-3. if overlapping, use one owner for those tags rather than allowing two independent `PreventExecution` policies.
+The exact configured domains are now confirmed to be identical in both packages:
+- battery: item `mobilebattery`, containable `mobilebattery`, refiller `batterycellrecharger`;
+- oxygen: item `refillableoxygensource`, containable `oxygensource`, refiller `oxygentankrefiller`.
 
-Do not disable either package wholesale for this one overlap.
+Therefore this is not merely theoretical overlap.
+
+Chosen stack ownership:
+- **Kubek owns battery/oxygen AIObjectiveLoadItem selection and refill policy.**
+- EP's battery/oxygen active-load table is left empty in the collection compatibility copy, making its two battery/oxygen hooks no-ops.
+- EP's independent IdleScheduler weapon-ammo restock remains enabled.
+- No other EP crew/turret/scaling behavior is disabled.
+
+This is implemented by `scripts/patch_hostile_ai_stack_11534.py` and is validated separately before promotion.
 
 ## ShipCommandManager.UpdateNavigation — Enhanced Pirates + Adaptive Europa
 
@@ -69,7 +76,15 @@ The clean Windows EP+Adaptive startup proves coexistence at load level. The sema
 - normal hostile subs: EP pursuit/ram and Adaptive flank approach may be complementary but ordering must be observed;
 - Adaptive special raider: its state machine should have authoritative navigation ownership. Generic EP tactics should not ram or redirect that submarine while the raider phase is active.
 
-Preferred compatibility strategy is a **narrow ownership exclusion** for Adaptive special raider submarines in EP navigation, if runtime instrumentation confirms EP currently touches them. Do not disable EP scaling/crew/turret systems globally.
+Adaptive exposes an explicit ownership predicate: `AdaptiveEuropaRaiders.Owns(sub)` is true only for its current special Raider while phase is not `none`.
+
+Chosen compatibility strategy is therefore a **narrow ownership exclusion**:
+- EP `navBefore` and `navAfter` return immediately only while Adaptive explicitly owns that special Raider submarine.
+- EP scaling/crew/turret systems remain enabled.
+- EP normal-hostile-sub pursuit/retreat/ram remains enabled.
+- Adaptive's normal pirate flank post-processing remains available for non-Raider enemies.
+
+This guard is implemented by `scripts/patch_hostile_ai_stack_11534.py`; the stack is smoke-tested separately.
 
 ## XCOM AI
 
