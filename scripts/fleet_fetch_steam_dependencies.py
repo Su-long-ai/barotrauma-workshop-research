@@ -7,6 +7,7 @@ evidence is independent of whatever the mod author embedded in filelist.xml.
 from __future__ import annotations
 import argparse,csv,html,json,re,time,urllib.parse,urllib.request
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime,timezone
 from pathlib import Path
 
@@ -137,6 +138,7 @@ def main():
     parent_details=fetch_details([r["WorkshopId"] for r in selected])
     required_by_parent={}
     child_ids=[]
+    html_needed=[]
     for r in selected:
         wid=r["WorkshopId"]
         d=parent_details.get(wid,{})
@@ -145,12 +147,26 @@ def main():
             cid=str(ch.get("publishedfileid",""))
             if cid:
                 children.append({"publishedfileid":cid,"title":"","source":"steam_api_children"})
-        # GetPublishedFileDetails does not consistently expose Required Items for every
-        # Workshop item. When no API child is present, parse the public Required items block.
-        if not children:
-            children=fetch_required_items_html(wid)
         required_by_parent[wid]=children
-        for ch in children:
+        if not children:
+            html_needed.append(wid)
+
+    # Public Workshop pages are the slow fallback for Required Items. Fetch them concurrently
+    # with a bounded pool so a 100-root frontier cannot consume the workflow timeout serially.
+    if html_needed:
+        with ThreadPoolExecutor(max_workers=min(12,len(html_needed))) as ex:
+            futs={ex.submit(fetch_required_items_html,wid):wid for wid in html_needed}
+            for fut in as_completed(futs):
+                wid=futs[fut]
+                try:
+                    required_by_parent[wid]=fut.result()
+                except Exception as e:
+                    print(f"HTML required-items worker failed for {wid}: {e}")
+                    required_by_parent[wid]=[]
+
+    for r in selected:
+        wid=r["WorkshopId"]
+        for ch in required_by_parent.get(wid,[]):
             cid=str(ch.get("publishedfileid",""))
             if cid:child_ids.append(cid)
     child_details=fetch_details(child_ids)
