@@ -1,4 +1,8 @@
 name: Global cross-route Workshop content audit
+concurrency:
+  group: global-compat-content-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
