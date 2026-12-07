@@ -1,0 +1,81 @@
+name: SUB player-visible text adversarial audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - compat/global-adversarial-2026-12-08
+    paths:
+      - scripts/audit_sub_visible_text.py
+      - .github/workflows/sub_visible_text_audit.yml
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download New Wrecks and final-v4 fleet packages
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          cat >/tmp/ids.txt <<'EOF'
+          2184257427
+          2888671244
+          3850064789
+          3113876886
+          3849615256
+          3055500324
+          2975238970
+          3678905054
+          EOF
+          for round in 1 2 3 4; do
+            : >/tmp/dl.txt
+            echo '@ShutdownOnFailedCommand 0' >>/tmp/dl.txt
+            echo 'force_install_dir /tmp/lib' >>/tmp/dl.txt
+            echo 'login anonymous' >>/tmp/dl.txt
+            while read id; do
+              test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml" || echo "workshop_download_item 602960 $id validate" >>/tmp/dl.txt
+            done </tmp/ids.txt
+            echo quit >>/tmp/dl.txt
+            /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt || true
+            missing=0
+            while read id; do test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml" || missing=1; done </tmp/ids.txt
+            test "$missing" = 0 && break
+            sleep $((round*3))
+          done
+          while read id; do test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml"; done </tmp/ids.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Extract candidate player-visible strings
+        run: |
+          args=""
+          while read id; do args="$args /tmp/lib/steamapps/workshop/content/602960/$id"; done </tmp/ids.txt
+          python scripts/audit_sub_visible_text.py $args --out global_compat/sub_text/SUB_VISIBLE_TEXT_V1.json
+      - name: Persist evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -a global_compat/sub_text /tmp/sub_text_current
+          for i in 1 2 3 4; do
+            git fetch origin compat/global-adversarial-2026-12-08
+            git reset --hard origin/compat/global-adversarial-2026-12-08
+            rm -rf global_compat/sub_text
+            cp -a /tmp/sub_text_current global_compat/sub_text
+            git add global_compat/sub_text
+            git commit -m "Audit player-visible SUB text in wreck and fleet candidates" || exit 0
+            if git push origin HEAD:compat/global-adversarial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sub-visible-text-audit
+          path: global_compat/sub_text
+          if-no-files-found: warn
