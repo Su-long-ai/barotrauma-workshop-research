@@ -7,6 +7,7 @@ on:
       - ".github/workflows/performance_source_audit_v1.yml"
       - "scripts/audit_performance_package.py"
       - "scripts/check_performance_regression.py"
+      - "scripts/generate_performance_matrix.py"
 
 permissions:
   contents: write
@@ -205,6 +206,13 @@ jobs:
           (dst/"RESULT.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps(summary,ensure_ascii=False,indent=2))
           PY
+
+      - name: Generate machine-readable hotpath matrix
+        run: |
+          python scripts/generate_performance_matrix.py \
+            --dir projects/performance_freeze_2026-12-08/cloud_source_audit_v1 \
+            --csv projects/performance_freeze_2026-12-08/cloud_source_audit_v1/HOTPATH_MATRIX.csv \
+            --json projects/performance_freeze_2026-12-08/cloud_source_audit_v1/HOTPATH_MATRIX.json
 
       - name: Enforce baseline static regression policy
         run: |
