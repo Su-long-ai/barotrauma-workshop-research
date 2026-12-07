@@ -156,3 +156,33 @@ However the final log `DebugConsoleLog_Client_12072026_1353.txt` proves the orde
 Conclusion: **A/B-1 FAIL**. Reaching the main menu without errors is insufficient; full save-load/running-state evidence is mandatory for this route.
 
 Next: A/B-2 places Barotrauma 3D root + Chinese patch after LuaCs and repeats a full save-load/runtime audit.
+
+## A/B-1 correction — 13:53 +08:00
+
+The earlier “late-before-LuaCs” mitigation is **not sufficient for a playable round**.
+
+Why the first A/B looked clean:
+- the independent run was stopped at the main menu;
+- LuaCs had not yet entered its gameplay CSharp running state, so the runtime `InternalsAwareAssembly` compile wave had not occurred.
+
+Authoritative full re-acceptance from that same order then:
+- loaded `存档 0`;
+- entered true 3D via F8;
+- switched to third person via F7;
+- confirmed W/D + mouse-look movement;
+- confirmed Barotrauma 3D Mod Settings remained Chinese;
+- then wrote `DebugConsoleLog_Client_12072026_1353.txt`.
+
+The full-round log reproduces the blocker:
+- Package Error: **5**
+- Compilation failed for assembly: **5**
+- CS0433: **20**
+- duplicate type remains `IgnoresAccessChecksToAttribute` in `Barotrauma3D.Workshop 0.1.5` and `MonoMod.Utils 25.0.11`.
+- affected packages remain Enhanced Loading, item-details mod, Movable and Sellable Wrecks, Rebound Guard, and T.S.M.
+
+Therefore formal PASS remains blocked. Main-menu-only logs are no longer accepted as sufficient evidence for this class of issue.
+
+Next A/B:
+- move LuaCs before Barotrauma 3D root/patch;
+- load the campaign save;
+- require LuaCs gameplay CSharp running state and 0 CS0433 before evaluating 3D render.
