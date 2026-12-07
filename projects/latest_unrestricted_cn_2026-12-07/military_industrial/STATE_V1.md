@@ -2,38 +2,37 @@
 
 Branch: `agent/military-industrial-2026-12-08`
 
-## Baseline
+The military route now has reproducible current-Workshop static audits, pairwise collision/economy comparisons, language coverage, and Windows Dedicated Server runtime matrices. No live game configuration has been modified.
 
-Enhanced Armaments 1.45 remains the reference baseline because the existing project already has exact 1.15.34.1 metadata, runtime evidence in the accepted neutral route, and complete current Simplified-Chinese closure. The objective is not to replace it merely because another pack has more items; additions or alternatives must increase total ecosystem value after collision, economy, language and runtime costs.
+## Current hierarchy
 
-## First decision frontier
+- **MAIN:** Enhanced Armaments + S.A.F.S.
+- **MAIN support:** BetterFabricatorUI.
+- **OPTIONAL cleared:** Ammo Storage.
+- **OPTIONAL with language gate:** Tidebreaker Arsenals, FFE, Deep sea Warfare, Anomalous Artefacts.
+- **Alternative route:** EK Remastered suite; Tidebreaker is runtime-validated on it.
+- **HOLD/systemic:** Animated Arms, Spicetrauma Immersive Ammunition, Combat Overhaul Legacy, EK Definitive as an alternative to Remastered.
+- **HOLD/runtime blocked:** Deep Diving Armory because current required VCE is binary-incompatible with the current server.
 
-- **MAIN:** Enhanced Armaments.
-- **MAIN candidate:** S.A.F.S, because its exosuit/repair/nanochip niche is unusually distinct and it intentionally avoids Lua.
-- **OPTIONAL candidates:** Tidebreaker Arsenals, EK Utilities/Dockyard, Anomalous Artefacts.
-- **ISOLATED alternatives:** Deep Diving Armory, EK Armory/Gunnery Remastered route, EK Definitive, Combat Overhaul Legacy.
-- **HOLD:** EK Turret Vanilla Rework when any EK suite is active; DDA Supporter Pack stays coupled to the DDA test route.
+## Decisive current evidence
 
-These labels are provisional promotion states, not final compatibility claims.
+- EA + SAFS: 0 exact Item-ID overlap, 0 exact Override-target overlap; current server PASS.
+- EA + Tidebreaker: 0/0 structural collision; current server PASS. Main package has no localization, so Tide CN parity is the remaining gate.
+- EA + FFE: current server PASS, but native CN direct item coverage is only 38/112 while English reaches 103/112. This is a translation deficit, not a technical compatibility deficit.
+- EA + Deep sea Warfare: 0/0 structural collision and current server PASS; 445 items / 277 weapon-like, but no native localization.
+- EA + Anomalous: 0/0 structural collision and current server PASS; broader exploration scope and translation patch parity remain.
+- EA + Animated Arms: current server startup PASS but 2,842 direct Override targets and six shared EA Job Overrides; HOLD.
+- EA + Spicetrauma Ammo: current server startup PASS but no Chinese and low net value given ammunition behavior overlap; HOLD.
+- DDA: current Workshop 0.5.205 fixes the older public-source path/version gap, has strong native Chinese, and contains 1,198 item IDs. It still cannot be promoted because current VCE first misses Immutable 9 and, after a controlled injection, fails on the removed/changed `Barotrauma.ItemPrefab.tags` field. DDA also has 278 direct Override targets and seven exact shared EA Job overrides.
 
-## DDA source audit
+## Reproducible outputs
 
-A reproducible GitHub Actions audit clones `Sherdrom/Deep-Diving-Armory` and parses the current source rather than relying on Workshop prose. The first run found:
-- source package 0.5.197, declared gameversion 1.15.33.2;
-- 357 registered files / 334 registered XML entries, with no truly missing registered paths;
-- 1,296 unique top-level item identifiers with no duplicate identifiers inside DDA;
-- 928 Weapon-category / 246 Equipment-category prefabs; corrected heuristic finds 945 weapon-like, 493 ammo-like and 167 armor/suit-like prefabs;
-- 1,921 fabrication ingredient edges and 634 deconstruction edges; 708 items are fabricable and 719 deconstructable;
-- 1,547 store-price rows across 8 named stores; 399 items expose Upgrade components and 3 expose Repairable components;
-- 67 C# source files and 239 Lua files;
-- four real case-sensitive manifest mismatches (NPC path, Chinese localization path and two OGG paths), which are a Linux portability risk even though Windows is normally case-insensitive.
+- `workshop_static_v1/`: current major-package catalogs and 20 pair comparisons.
+- `supplement_static_v1/`: high-value supplement catalogs and EA comparisons.
+- `runtime_v1/`: core military runtime matrix.
+- `supplement_runtime_v1/`: FFE / DSW / Anomalous / Animated Arms / Spicetrauma EA-pair runtime matrix.
+- `dda_source_audit/`: public-source structural audit for provenance/history.
+- `translation_audit_v1/`: target-vs-Chinese-patch exact coverage audit (Tide / EA / Anomalous / FFE).
+- reusable scripts: `military_industrial_audit.py`, `military_pairwise_compare.py`, `military_translation_compare.py`.
 
-The source audit is intentionally isolated from the live game and does not alter the user's active configuration.
-
-## Next promotion gates
-
-1. Use the corrected DDA source audit to close player-visible Chinese and Linux/runtime portability; direct Gunsmith/config localization identifier parity is already exact.
-2. Extract current Tidebreaker/S.A.F.S static catalogs (Workshop payload when available, or reproducible source if public).
-3. Build pairwise identifier/Override/economy comparisons: EA+SAFS, EA+Tidebreaker, then EA+DDA.
-4. Promote only combinations that survive isolated and pairwise runtime profiles.
-5. Continue into high-value supplements (ammo logistics, repair/manufacturing, shop economy) after the major route topology is stable.
+The next quality gate is no longer generic compatibility scanning. It is Chinese parity for the high-value technically-clean candidates, followed by client-only balance/visual/AI/physical-fit checks for the combinations that survive.
