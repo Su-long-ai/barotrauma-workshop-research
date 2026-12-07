@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-07T17:10:57.793254+00:00",
+  "generated_utc": "2026-12-07T17:14:37.017421+00:00",
   "targets": [
     "3073925793",
     "3736991687",
@@ -24,6 +24,7 @@
     "2559634234",
     "3159849099",
     "3606054332",
+    "3827696145",
     "3745737955",
     "2184257427"
   ],
@@ -51,6 +52,7 @@
     "3783463427",
     "3816533832",
     "3822006749",
+    "3827696145",
     "3848036735"
   ],
   "missing_downloads": [],
@@ -34849,6 +34851,131 @@
         "Simplified Chinese"
       ]
     },
+    "3827696145": {
+      "id": "3827696145",
+      "meta": {
+        "name": "GunsmithFramework",
+        "gameversion": "1.15.34.1",
+        "modversion": "1.0.6",
+        "dependencies": [],
+        "filelist_exists": true
+      },
+      "definitions": [],
+      "lua_hooks": [
+        {
+          "event": "GunsmithFrameworkReceiveState",
+          "id": "GunsmithFrameworkReceiveState",
+          "file": "Lua/Scripts/Gunsmith/Hooks.lua"
+        },
+        {
+          "event": "GunsmithFrameworkNpcPresetRegistered",
+          "id": "GunsmithFrameworkNpcPresetRegistered",
+          "file": "Lua/Scripts/Gunsmith/Hooks.lua"
+        },
+        {
+          "event": "GunsmithFrameworkGetFabricatorPartItemIds",
+          "id": "GunsmithFrameworkGetFabricatorPartItemIds",
+          "file": "Lua/Scripts/Gunsmith/Hooks.lua"
+        },
+        {
+          "event": "GunsmithFrameworkHasLowerRailBarrel",
+          "id": "GunsmithFrameworkHasLowerRailBarrel",
+          "file": "Lua/Scripts/Gunsmith/Hooks.lua"
+        },
+        {
+          "event": "GunsmithFrameworkGetItemStats",
+          "id": "GunsmithFrameworkGetItemStats",
+          "file": "Lua/Scripts/Gunsmith/Hooks.lua"
+        },
+        {
+          "event": "GunsmithFrameworkCanOpenFromWorkbench",
+          "id": "GunsmithFrameworkCanOpenFromWorkbench",
+          "file": "Lua/Scripts/Gunsmith/Hooks.lua"
+        },
+        {
+          "event": "GunsmithFrameworkOpenFromWorkbench",
+          "id": "GunsmithFrameworkOpenFromWorkbench",
+          "file": "Lua/Scripts/Gunsmith/Hooks.lua"
+        },
+        {
+          "event": "item.removed",
+          "id": "GunsmithFrameworkCleanup",
+          "file": "Lua/Scripts/Gunsmith/Hooks.lua"
+        },
+        {
+          "event": "GunsmithFrameworkSetPartFromClient",
+          "id": "GunsmithFrameworkSetPartFromClient",
+          "file": "Lua/Scripts/Gunsmith/Hooks.lua"
+        },
+        {
+          "event": "GunsmithFrameworkCycle",
+          "id": "GunsmithFrameworkCycle",
+          "file": "Lua/Scripts/Gunsmith/Hooks.lua"
+        },
+        {
+          "event": "GunsmithFrameworkSetPart",
+          "id": "GunsmithFrameworkSetPart",
+          "file": "Lua/Scripts/Gunsmith/Hooks.lua"
+        },
+        {
+          "event": "GunsmithFrameworkSetPartAtWorkbench",
+          "id": "GunsmithFrameworkSetPartAtWorkbench",
+          "file": "Lua/Scripts/Gunsmith/Hooks.lua"
+        },
+        {
+          "event": "GunsmithFrameworkSetQuickPart",
+          "id": "GunsmithFrameworkSetQuickPart",
+          "file": "Lua/Scripts/Gunsmith/Hooks.lua"
+        },
+        {
+          "event": "GunsmithFrameworkInstallQuickItem",
+          "id": "GunsmithFrameworkInstallQuickItem",
+          "file": "Lua/Scripts/Gunsmith/Hooks.lua"
+        },
+        {
+          "event": "GunsmithFrameworkSyncQuickContainer",
+          "id": "GunsmithFrameworkSyncQuickContainer",
+          "file": "Lua/Scripts/Gunsmith/Hooks.lua"
+        },
+        {
+          "event": "GunsmithFrameworkEnterPath",
+          "id": "GunsmithFrameworkEnterPath",
+          "file": "Lua/Scripts/Gunsmith/Hooks.lua"
+        }
+      ],
+      "harmony_targets": [],
+      "hotkey_tokens": [
+        {
+          "token": "Keys.\")",
+          "file": "Lua/Scripts/Gunsmith/Validation.lua"
+        },
+        {
+          "token": "Key.\")",
+          "file": "Lua/Scripts/Gunsmith/Validation.lua"
+        },
+        {
+          "token": "Key.\")",
+          "file": "Lua/Scripts/Gunsmith/Validation.lua"
+        },
+        {
+          "token": "Key.\")",
+          "file": "Lua/Scripts/Gunsmith/Validation.lua"
+        },
+        {
+          "token": "Keys.LeftShift) or PlayerInput.KeyDown(Keys.RightShift)",
+          "file": "Lua/Scripts/Gunsmith/Hooks.lua"
+        }
+      ],
+      "suspicious_shims": [],
+      "parse_errors": [],
+      "code_files": {
+        ".lua": 14
+      },
+      "text_languages": [
+        "English",
+        "Simplified Chinese"
+      ]
+    },
     "3745737955": {
       "id": "3745737955",
       "meta": {
@@ -35872,13 +35999,6 @@
       ]
     },
     {
-      "severity": "ERROR",
-      "kind": "MISSING_REQUIRED_DEPENDENCY",
-      "owner": "3159849099",
-      "dependency": "3827696145",
-      "order": "Above"
-    },
-    {
       "severity": "WARN",
       "kind": "MISSING_REGISTERED_CN_FILE",
       "key": "%ModDir%/text/Chinese.xml",
@@ -35889,7 +36009,7 @@
   ],
   "summary": {
     "WARN": 34,
-    "ERROR": 2
+    "ERROR": 1
   },
   "pass": false
 }
