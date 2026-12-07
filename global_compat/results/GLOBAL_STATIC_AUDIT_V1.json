@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-07T17:56:37.204593+00:00",
+  "generated_utc": "2026-12-07T18:03:51.295414+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -2881,8 +2881,7 @@
       "known_blockers": [],
       "reasons": [
         "WINDOWS_RUNTIME_NOT_PASSING_OR_STALE",
-        "ROUND_START_NOT_PASSING_OR_STALE",
-        "CONTENT_ORDER_AUDIT_MISSING_OR_STALE"
+        "ROUND_START_NOT_PASSING_OR_STALE"
       ]
     },
     "COMBAT": {
@@ -2893,8 +2892,7 @@
       "content_blockers": [],
       "known_blockers": [],
       "reasons": [
-        "WINDOWS_RUNTIME_NOT_PASSING_OR_STALE",
-        "CONTENT_ORDER_AUDIT_MISSING_OR_STALE"
+        "WINDOWS_RUNTIME_NOT_PASSING_OR_STALE"
       ]
     },
     "FLEET": {
@@ -2903,12 +2901,19 @@
       "windows_runtime_pass": false,
       "round_start_pass": false,
       "content_blockers": [],
-      "known_blockers": [],
+      "known_blockers": [
+        {
+          "kind": "FLEET_VISIBLE_ENGLISH_TEXT",
+          "workshop_id": "3850064789",
+          "submarine": "君王不朽号",
+          "detail": "Adversarial .sub audit found 4 high-confidence player-visible TextDisplay.text literals despite route final_v4 PASS_CN_EVIDENCE: Welcome to / Command terminal / Remote weapon station / Turret control."
+        }
+      ],
       "reasons": [
         "WINDOWS_RUNTIME_NOT_PASSING_OR_STALE",
         "ROUND_START_NOT_PASSING_OR_STALE",
-        "FLEET_VESSEL_ROUND_PROBES_MISSING_OR_STALE",
-        "CONTENT_ORDER_AUDIT_MISSING_OR_STALE"
+        "KNOWN_ROUTE_BLOCKER",
+        "FLEET_VESSEL_ROUND_PROBES_MISSING_OR_STALE"
       ]
     },
     "EXPERIMENTAL": {
@@ -3142,11 +3147,11 @@
       "branch": "agent/military-industrial-2026-12-08",
       "ref": "origin/agent/military-industrial-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 131,
+      "ahead_of_base": 141,
       "behind_base": 0,
-      "changed_files": 540,
+      "changed_files": 554,
       "status_mentions": {
-        "MAIN": 51,
+        "MAIN": 50,
         "OPTIONAL": 28,
         "HOLD": 23
       },
@@ -3589,13 +3594,6 @@
             "MAIN"
           ],
           "workshop_ids": []
-        },
-        {
-          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EK_UTILITIES/README.md",
-          "statuses": [
-            "MAIN"
-          ],
-          "workshop_ids": []
         }
       ]
     },
@@ -3603,9 +3601,9 @@
       "branch": "agent/world-exploration-ecosystem-20261208",
       "ref": "origin/agent/world-exploration-ecosystem-20261208",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 111,
+      "ahead_of_base": 125,
       "behind_base": 0,
-      "changed_files": 141,
+      "changed_files": 165,
       "status_mentions": {
         "EXPERIMENTAL": 42,
         "HOLD": 49,
@@ -3744,6 +3742,7 @@
         "2776026770",
         "2776997644",
         "278493160",
+        "2790632640",
         "2797298457",
         "2804370172",
         "2811300302",
@@ -3772,6 +3771,7 @@
         "315202942",
         "3154272241",
         "3166241648",
+        "3169653196",
         "3171350988",
         "3189361969",
         "3218219821",
@@ -3801,6 +3801,7 @@
         "3623124595",
         "3623856461",
         "3634492564",
+        "3659072203",
         "3666189743",
         "3696204435",
         "3736991687",
@@ -4113,8 +4114,8 @@
             "HOLD_SUPPORT",
             "HOLD_TO_EXPERIMENTAL",
             "MAIN",
-            "MAIN_CANDIDATE",
             "MAIN_SUPPORT_WITH_NEW_WRECKS",
+            "MAIN_TRIAL",
             "OPTIONAL_CANDIDATE",
             "OPTIONAL_CROSS_LANE",
             "OPTIONAL_EXISTING"
@@ -4220,9 +4221,9 @@
       "branch": "fleet/super-submarines-2026-12-08",
       "ref": "origin/fleet/super-submarines-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 48,
+      "ahead_of_base": 54,
       "behind_base": 0,
-      "changed_files": 73,
+      "changed_files": 74,
       "status_mentions": {
         "HOLD": 1898,
         "OPTIONAL": 405,
@@ -16505,6 +16506,13 @@
   ],
   "gaps": [
     {
+      "kind": "FLEET_VISIBLE_ENGLISH_TEXT",
+      "combination": "FLEET",
+      "workshop_id": "3850064789",
+      "submarine": "君王不朽号",
+      "detail": "Adversarial .sub audit found 4 high-confidence player-visible TextDisplay.text literals despite route final_v4 PASS_CN_EVIDENCE: Welcome to / Command terminal / Remote weapon station / Turret control."
+    },
+    {
       "kind": "ROUTE_BRANCH_NOT_PUBLISHED",
       "route": "qol",
       "patterns": [
@@ -16548,18 +16556,6 @@
       "combination": "FLEET",
       "expected_profile_sha256": "8f9917efc113e7cc34b59ca42372c9d99fb66b411a30c6748f0ecd4df3327b0e",
       "evidence_profile_sha256": "31c55522fdddad79fdf76863c4926fd1e06c5b9508eff1aaafef272086e94117"
-    },
-    {
-      "kind": "NO_CONTENT_PROFILE_ORDER_AUDIT",
-      "combination": "FULL"
-    },
-    {
-      "kind": "NO_CONTENT_PROFILE_ORDER_AUDIT",
-      "combination": "COMBAT"
-    },
-    {
-      "kind": "NO_CONTENT_PROFILE_ORDER_AUDIT",
-      "combination": "FLEET"
     }
   ],
   "build_failures": [],
@@ -16570,7 +16566,16 @@
       "COMBAT": "389be3be8324dd6aa08b4dd64f804d6bc1ccb80403410b9326ae83e64924dcb9",
       "FLEET": "8f9917efc113e7cc34b59ca42372c9d99fb66b411a30c6748f0ecd4df3327b0e"
     },
-    "configured_blockers": {},
+    "configured_blockers": {
+      "FLEET": [
+        {
+          "kind": "FLEET_VISIBLE_ENGLISH_TEXT",
+          "workshop_id": "3850064789",
+          "submarine": "君王不朽号",
+          "detail": "Adversarial .sub audit found 4 high-confidence player-visible TextDisplay.text literals despite route final_v4 PASS_CN_EVIDENCE: Welcome to / Command terminal / Remote weapon station / Turret control."
+        }
+      ]
+    },
     "route_publication": {
       "military": [
         "agent/military-industrial-2026-12-08"
@@ -16769,7 +16774,7 @@
     },
     "fleet_runtime": {},
     "fleet_runtime_ready": false,
-    "content_audit_generated_utc": "2026-12-07T17:30:44.149489+00:00",
+    "content_audit_generated_utc": "2026-12-07T17:59:44.592007+00:00",
     "content_blockers": []
   },
   "pass": true

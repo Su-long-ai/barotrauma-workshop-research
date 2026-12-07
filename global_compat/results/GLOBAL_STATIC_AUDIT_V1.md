@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-07T17:56:37.204593+00:00
+Generated: 2026-12-07T18:03:51.295414+00:00
 
 Overall static gate: **PASS**
 
@@ -15,16 +15,16 @@ Overall static gate: **PASS**
 ## Promotion state
 
 - **CORE**: READY; reasons=none
-- **FULL**: BLOCKED; reasons=WINDOWS_RUNTIME_NOT_PASSING_OR_STALE,ROUND_START_NOT_PASSING_OR_STALE,CONTENT_ORDER_AUDIT_MISSING_OR_STALE
-- **COMBAT**: BLOCKED; reasons=WINDOWS_RUNTIME_NOT_PASSING_OR_STALE,CONTENT_ORDER_AUDIT_MISSING_OR_STALE
-- **FLEET**: BLOCKED; reasons=WINDOWS_RUNTIME_NOT_PASSING_OR_STALE,ROUND_START_NOT_PASSING_OR_STALE,FLEET_VESSEL_ROUND_PROBES_MISSING_OR_STALE,CONTENT_ORDER_AUDIT_MISSING_OR_STALE
+- **FULL**: BLOCKED; reasons=WINDOWS_RUNTIME_NOT_PASSING_OR_STALE,ROUND_START_NOT_PASSING_OR_STALE
+- **COMBAT**: BLOCKED; reasons=WINDOWS_RUNTIME_NOT_PASSING_OR_STALE
+- **FLEET**: BLOCKED; reasons=WINDOWS_RUNTIME_NOT_PASSING_OR_STALE,ROUND_START_NOT_PASSING_OR_STALE,KNOWN_ROUTE_BLOCKER,FLEET_VESSEL_ROUND_PROBES_MISSING_OR_STALE
 - **EXPERIMENTAL**: ISOLATED_EXPERIMENTAL
 
 ## Route branch intake
 
-- agent/military-industrial-2026-12-08: ahead=131, changed_files=540, candidate_ids=24, statuses={"MAIN": 51, "OPTIONAL": 28, "HOLD": 23}
-- agent/world-exploration-ecosystem-20261208: ahead=111, changed_files=141, candidate_ids=73, statuses={"EXPERIMENTAL": 42, "HOLD": 49, "MAIN": 55, "OPTIONAL": 42}
-- fleet/super-submarines-2026-12-08: ahead=48, changed_files=73, candidate_ids=368, statuses={"HOLD": 1898, "OPTIONAL": 405, "MAIN": 223}
+- agent/military-industrial-2026-12-08: ahead=141, changed_files=554, candidate_ids=24, statuses={"MAIN": 50, "OPTIONAL": 28, "HOLD": 23}
+- agent/world-exploration-ecosystem-20261208: ahead=125, changed_files=165, candidate_ids=73, statuses={"EXPERIMENTAL": 42, "HOLD": 49, "MAIN": 55, "OPTIONAL": 42}
+- fleet/super-submarines-2026-12-08: ahead=54, changed_files=74, candidate_ids=368, statuses={"HOLD": 1898, "OPTIONAL": 405, "MAIN": 223}
 - hostile-ecology-2026-12-08: ahead=51, changed_files=40, candidate_ids=27, statuses={"HOLD": 11, "MAIN": 7, "OPTIONAL": 15}
 - integration/cloud-continuation-2026-12-08: ahead=54, changed_files=142, candidate_ids=0, statuses={}
 - integration/performance-selective-2026-12-08: ahead=20, changed_files=90, candidate_ids=0, statuses={}
@@ -34,6 +34,7 @@ Overall static gate: **PASS**
 
 ## Open adversarial gates
 
+- {"kind": "FLEET_VISIBLE_ENGLISH_TEXT", "combination": "FLEET", "workshop_id": "3850064789", "submarine": "君王不朽号", "detail": "Adversarial .sub audit found 4 high-confidence player-visible TextDisplay.text literals despite route final_v4 PASS_CN_EVIDENCE: Welcome to / Command terminal / Remote weapon station / Turret control."}
 - {"kind": "ROUTE_BRANCH_NOT_PUBLISHED", "route": "qol", "patterns": ["qol/*", "agent/qol-*"]}
 - {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 180, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
 - {"kind": "STALE_WINDOWS_RUNTIME", "combination": "FULL", "expected_profile_sha256": "8025933b3064fbfc69e7a36f1986f0c45ca8f472eb0f5390e8b63907d3192906", "evidence_profile_sha256": null}
@@ -41,6 +42,3 @@ Overall static gate: **PASS**
 - {"kind": "STALE_WINDOWS_RUNTIME", "combination": "COMBAT", "expected_profile_sha256": "389be3be8324dd6aa08b4dd64f804d6bc1ccb80403410b9326ae83e64924dcb9", "evidence_profile_sha256": null}
 - {"kind": "STALE_WINDOWS_RUNTIME", "combination": "FLEET", "expected_profile_sha256": "8f9917efc113e7cc34b59ca42372c9d99fb66b411a30c6748f0ecd4df3327b0e", "evidence_profile_sha256": "51bb80513270be881b02801010cbe1869235132b38b408f4e80cffb97855a32a"}
 - {"kind": "STALE_ROUND_START_RUNTIME", "combination": "FLEET", "expected_profile_sha256": "8f9917efc113e7cc34b59ca42372c9d99fb66b411a30c6748f0ecd4df3327b0e", "evidence_profile_sha256": "31c55522fdddad79fdf76863c4926fd1e06c5b9508eff1aaafef272086e94117"}
-- {"kind": "NO_CONTENT_PROFILE_ORDER_AUDIT", "combination": "FULL"}
-- {"kind": "NO_CONTENT_PROFILE_ORDER_AUDIT", "combination": "COMBAT"}
-- {"kind": "NO_CONTENT_PROFILE_ORDER_AUDIT", "combination": "FLEET"}
