@@ -1,0 +1,50 @@
+name: World collision semantics probe
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_collision_probe.yml'
+      - 'scripts/probe_world_collision_semantics.py'
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - name: Install SteamCMD
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/steamlib
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+      - name: Download collision set
+        shell: bash
+        run: |
+          for id in 2184257427 2772926011 3022590499 2532991202 2020332046 2911529819 3449453992 3696204435 2948537269; do
+            set +e
+            /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous +workshop_download_item 602960 "$id" validate +quit
+            set -e
+          done
+      - name: Extract exact definitions
+        run: python scripts/probe_world_collision_semantics.py /tmp/steamlib
+      - name: Commit evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/collision_probe
+          if ! git diff --cached --quiet; then
+            git commit -m "Record exact world collision definition semantics"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208 || exit 1
+              if git push origin HEAD:agent/world-exploration-ecosystem-20261208; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
