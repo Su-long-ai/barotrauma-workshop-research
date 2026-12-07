@@ -86,11 +86,11 @@ def branch_inventory(cfg):
                 continue
             text=git("show",f"{ref}:{path}",check=False)
             if not text or len(text)>900000: continue
-            found=set(re.findall(r"(?<!\\d)(\\d{9,10})(?!\\d)",text))
+            found=set(re.findall(r"(?<!\d)(\d{9,10})(?!\d)",text))
             observed_ids.update(found)
             if not authoritative_path(path):
                 continue
-            toks=sorted(set(re.findall(r"\\b(MAIN(?:_CANDIDATE|_BASELINE)?|OPTIONAL(?:_CANDIDATE|_SUPPORT)?|EXPERIMENTAL(?:_SUPPORT)?|HOLD(?:_[A-Z_]+)?)\\b",text,re.I)))
+            toks=sorted(set(re.findall(r"\b(MAIN(?:_CANDIDATE|_BASELINE)?|OPTIONAL(?:_CANDIDATE|_SUPPORT)?|EXPERIMENTAL(?:_SUPPORT)?|HOLD(?:_[A-Z_]+)?)\b",text,re.I)))
             for t in toks:
                 base_status=t.upper().split("_",1)[0]
                 status_counts[base_status]+=1
