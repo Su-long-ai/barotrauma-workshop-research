@@ -42,15 +42,20 @@ def main():
 
     p=root/"Lua/PirateAI/EnemyScaling.lua"
     s=p.read_text(encoding="utf-8")
-    needle='''    if sub == nil or steering == nil or not isEnemySub(sub) then return end'''
-    guard='''    if sub == nil or steering == nil or not isEnemySub(sub) then return end
-    -- Adaptive Europa's special Raider has its own lurk/approach/boarding/retreat state machine.
-    -- Yield generic EP navigation only while Adaptive explicitly owns that submarine.
-    if AdaptiveEuropaRaiders and AdaptiveEuropaRaiders.Owns and AdaptiveEuropaRaiders.Owns(sub) then return end'''
-    n=s.count(needle)
-    if n!=2:
-        raise RuntimeError(f"raider navigation guards: expected two nav entry points, found {n}")
-    s=s.replace(needle,guard,2)
+    before_old='''    if sub == nil or steering == nil or not isEnemySub(sub) then return end
+    local role, _, ti = classified(sub)'''
+    before_new='''    if sub == nil or steering == nil or not isEnemySub(sub) then return end
+    -- Adaptive Europa's special Raider owns its lurk/approach/boarding/retreat navigation.
+    if AdaptiveEuropaRaiders and AdaptiveEuropaRaiders.Owns and AdaptiveEuropaRaiders.Owns(sub) then return end
+    local role, _, ti = classified(sub)'''
+    after_old='''    if not isEnemySub(sub) then return end
+    if retreating[sub] then return end'''
+    after_new='''    if not isEnemySub(sub) then return end
+    -- Do not let EP's generic ram logic overwrite Adaptive's special Raider state machine.
+    if AdaptiveEuropaRaiders and AdaptiveEuropaRaiders.Owns and AdaptiveEuropaRaiders.Owns(sub) then return end
+    if retreating[sub] then return end'''
+    s=replace_once(s,before_old,before_new,"Adaptive Raider navBefore ownership")
+    s=replace_once(s,after_old,after_new,"Adaptive Raider navAfter ownership")
     p.write_text(s,encoding="utf-8")
     changes.append({"file":"Lua/PirateAI/EnemyScaling.lua","owner":"AdaptiveEuropaRaiders",
                     "domain":"special Raider submarine navigation","guard_count":2,
