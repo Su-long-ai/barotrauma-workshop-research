@@ -10,6 +10,9 @@ on:
       - '.github/workflows/world_profile_lint.yml'
 permissions:
   contents: write
+concurrency:
+  group: world-profile-lint-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   lint:
     runs-on: ubuntu-latest
