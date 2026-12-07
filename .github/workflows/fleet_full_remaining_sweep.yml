@@ -124,6 +124,11 @@ jobs:
           assert b["shard_files"] == 42,b
           assert b["dedup_player_rows"] > b["base_player_rows"],b
           assert b["shard_player_rows"] > 100,b
+          targets=[]
+          for fp in Path("/tmp/remaining").rglob("TARGETS.txt"):
+              targets += [x.strip() for x in fp.read_text().splitlines() if x.strip()]
+          assert len(targets) == 1647, (len(targets), "expected remaining roots 1647")
+          assert len(set(targets)) == 1647, (len(set(targets)), "remaining target roots must be unique")
           assert m["default_main"] >= 5,m
           with (root/"broad_complete/FLEET_PLAYER_SUBS_V1.csv").open(encoding="utf-8-sig") as f:
               rows=list(csv.DictReader(f))
