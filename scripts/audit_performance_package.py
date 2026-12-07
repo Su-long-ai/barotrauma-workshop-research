@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+import argparse
+import hashlib
+import json
+import pathlib
+import re
+
+TARGET_PATTERNS = {
+    "mapentity_updateall": re.compile(r"MapEntity\\s*\\.\\s*UpdateAll|nameof\\s*\\(\\s*MapEntity\\.UpdateAll", re.I),
+    "item_update": re.compile(r"Item\\s*\\.\\s*Update|nameof\\s*\\(\\s*Item\\.Update", re.I),
+    "start_round": re.compile(r"GameSession\\s*\\.\\s*StartRound|nameof\\s*\\(\\s*GameSession\\.StartRound", re.I),
+    "end_round": re.compile(r"GameSession\\s*\\.\\s*EndRound|nameof\\s*\\(\\s*GameSession\\.EndRound", re.I),
+    "client_write_ingame": re.compile(r"ClientWriteIngame", re.I),
+    "server_peer_update": re.compile(r"ServerPeer\\s*\\.\\s*Update|nameof\\s*\\(\\s*ServerPeer\\.Update", re.I),
+    "harmony": re.compile(r"Harmony(?:Patch|Method|Provider|Lib|X)?", re.I),
+    "return_false": re.compile(r"return\\s+false\\s*;", re.I),
+    "parallel": re.compile(r"Parallel\\.(?:Invoke|For|ForEach)|Task\\.(?:Run|WhenAll|WaitAll)|Thread\\b|Semaphore|Monitor\\.", re.I),
+    "network": re.compile(r"IGameNetwork|RegisterHandler|NetworkSerialize|EntityEvent|ClientWrite|ServerWrite", re.I),
+    "lifecycle": re.compile(r"PluginRoundStarted|PluginRoundEnded|OnLoadCompleted|Dispose\\s*\\(|Unload|OnRoundStart|OnRoundEnd", re.I),
+}
+
+TEXT_SUFFIXES = {
+    ".cs", ".lua", ".xml", ".json", ".txt", ".md", ".props", ".targets",
+    ".csproj", ".fsproj", ".vbproj", ".yml", ".yaml"
+}
+
+def sha256(path: pathlib.Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def scan_text(path: pathlib.Path):
+    try:
+        body = path.read_text(encoding="utf-8", errors="ignore")
+    except Exception:
+        return {}
+    hits = {}
+    for name, rx in TARGET_PATTERNS.items():
+        matched = []
+        for i, line in enumerate(body.splitlines(), 1):
+            if rx.search(line):
+                matched.append({"line": i, "text": line.strip()[:500]})
+                if len(matched) >= 30:
+                    break
+        if matched:
+            hits[name] = matched
+    return hits
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", required=True)
+    ap.add_argument("--decompiled")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--label", default="")
+    args = ap.parse_args()
+
+    roots = [pathlib.Path(args.root)]
+    if args.decompiled:
+        d = pathlib.Path(args.decompiled)
+        if d.exists():
+            roots.append(d)
+
+    inventory = []
+    target_hits = {}
+    for root in roots:
+        if not root.exists():
+            continue
+        for path in sorted(p for p in root.rglob("*") if p.is_file()):
+            rel = f"{root.name}/{path.relative_to(root)}"
+            try:
+                size = path.stat().st_size
+                digest = sha256(path)
+            except Exception:
+                continue
+            inventory.append({"path": rel, "size": size, "sha256": digest})
+            if path.suffix.lower() in TEXT_SUFFIXES:
+                hits = scan_text(path)
+                if hits:
+                    target_hits[rel] = hits
+
+    summary = {name: 0 for name in TARGET_PATTERNS}
+    for file_hits in target_hits.values():
+        for name, hits in file_hits.items():
+            summary[name] += len(hits)
+
+    result = {
+        "label": args.label,
+        "roots": [str(r) for r in roots],
+        "file_count": len(inventory),
+        "dll_count": sum(1 for x in inventory if x["path"].lower().endswith(".dll")),
+        "summary": summary,
+        "target_hits": target_hits,
+        "inventory": inventory,
+    }
+    out = pathlib.Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({
+        "label": result["label"],
+        "file_count": result["file_count"],
+        "dll_count": result["dll_count"],
+        "summary": result["summary"],
+    }, ensure_ascii=False, indent=2))
+
+if __name__ == "__main__":
+    main()
