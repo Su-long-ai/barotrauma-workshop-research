@@ -110,20 +110,32 @@ jobs:
               return re.sub(r"\x1b\[[0-9;?]*[ -/]*[@-~]", "", text)
 
           def expect_one(child, success, failure=None, timeout=120):
-              pats = [re.compile(success, re.I)]
-              if failure:
-                  pats.append(re.compile(failure, re.I))
-              pats += [pexpect.EOF, pexpect.TIMEOUT]
+              success_rx = re.compile(success, re.I)
+              failure_rx = re.compile(failure, re.I) if failure else None
               t0 = time.monotonic()
-              idx = child.expect(pats, timeout=timeout)
-              elapsed = round(time.monotonic() - t0, 3)
-              if idx == 0:
-                  return True, None, elapsed
-              if failure and idx == 1:
-                  return False, clean_text(child.after or ""), elapsed
-              if idx == len(pats) - 2:
-                  return False, "EOF", elapsed
-              return False, "TIMEOUT", elapsed
+              deadline = t0 + timeout
+              while time.monotonic() < deadline:
+                  pats = [r"\x1b\[6n", success_rx]
+                  if failure_rx is not None:
+                      pats.append(failure_rx)
+                  pats += [pexpect.EOF, pexpect.TIMEOUT]
+                  remaining = max(0.05, deadline - time.monotonic())
+                  idx = child.expect(pats, timeout=min(1.0, remaining))
+                  if idx == 0:
+                      child.send("\x1b[1;1R")
+                      continue
+                  elapsed = round(time.monotonic() - t0, 3)
+                  if idx == 1:
+                      return True, None, elapsed
+                  if failure_rx is not None and idx == 2:
+                      return False, clean_text(child.after or ""), elapsed
+                  eof_index = 3 if failure_rx is not None else 2
+                  timeout_index = eof_index + 1
+                  if idx == eof_index:
+                      return False, "EOF", elapsed
+                  if idx == timeout_index:
+                      continue
+              return False, "TIMEOUT", round(time.monotonic() - t0, 3)
 
           def version_barrier(child, timeout=12):
               child.sendline("gameversion")
