@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse,csv,collections,datetime,json,pathlib,re,xml.etree.ElementTree as ET
+import argparse,csv,collections,datetime,hashlib,json,os,pathlib,re,xml.etree.ElementTree as ET
 
 APPID="602960"
 SUSPICIOUS_TYPES={"IgnoresAccessChecksToAttribute","IsExternalInit","NullableAttribute","NullableContextAttribute"}
@@ -208,7 +208,7 @@ def audit_profile_order(profile_path,mods,local_packages):
             "stuck":[entries[i]["id"] or entries[i]["name"] for i,d in indeg.items() if d>0]
         })
     return {
-        "profile":str(profile_path),
+        "profile":str(profile_path),"profile_sha256":hashlib.sha256(profile_path.read_bytes()).hexdigest(),
         "entries":[{"index":i,"kind":e["kind"],"id":e["id"],"name":e["name"]} for i,e in enumerate(entries)],
         "order_edges":[{"before_index":a,"after_index":b,"owner":owner,"dependency":dep,"order":order} for a,b,owner,dep,order in edges],
         "findings":findings,
@@ -412,7 +412,7 @@ def main():
         findings.extend(audit["findings"])
 
     summary=collections.Counter(x["severity"] for x in findings)
-    report={"schema":1,"generated_utc":now(),"targets":ids,"downloaded":sorted(mods),"missing_downloads":missing,
+    report={"schema":1,"generated_utc":now(),"source_commit":os.environ.get("GITHUB_SHA",""),"targets":ids,"downloaded":sorted(mods),"missing_downloads":missing,
             "mods":mods,"dependency_edges":dep_edges,"dependency_cycles":[list(x) for x in cycles],"profile_order":profile_order,"findings":findings,"summary":dict(summary)}
     report["pass"]=not missing and summary["ERROR"]==0
     (outdir/"CROSSROUTE_CONTENT_AUDIT_V1.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
