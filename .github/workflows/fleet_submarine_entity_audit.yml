@@ -23,7 +23,7 @@ jobs:
           set -euxo pipefail
           test -f projects/latest_unrestricted_cn_2026-12-07/fleet/broad_complete/FLEET_PLAYER_SUBS_V1.csv
           test -f projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_STATIC_RANKING_V3.csv
-          python -m py_compile scripts/fleet_fetch_steam_dependencies.py scripts/fleet_finalize.py
+          python -m py_compile scripts/fleet_fetch_steam_dependencies.py scripts/fleet_finalize.py scripts/fleet_validate_final.py
       - name: Fetch Steam required-item evidence
         run: |
           set -euxo pipefail
@@ -41,7 +41,9 @@ jobs:
             --scan-dir projects/latest_unrestricted_cn_2026-12-07/fleet/broad_complete \
             --out-dir projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete \
             --steam-dependency-flags projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/steam_dependency/STEAM_DEPENDENCY_FLAGS_V1.csv
+          python scripts/fleet_validate_final.py             --final-dir projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete
           cat projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_MANIFEST_STATUS_V3.json
+          cat projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_FINAL_VALIDATION_V1.json
           cat projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_STATIC_MANIFEST_V3.md
       - name: Validate dependency evidence
         run: |
