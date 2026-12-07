@@ -1,0 +1,19 @@
+AId,BId,Status,Risk,Reason,RequiredTest
+2518816103,3822006749,BASELINE_ACCEPTED,LOW,Existing project dedicated runtime already starts Barotraumatic and Kubek stack,Retain regression smoke
+2518816103,3790825866,GATED,MEDIUM,Barotraumatic owns global creature/event pressure while Enhanced Pirates adds hostile missions and human enemies,Event mission identifier collision plus server mission spawn smoke
+3822006749,3790825866,GATED,HIGH,Kubek installs combat crew aim turret gates while Enhanced Pirates adds Lua hostile-human behaviors,Extract exact Lua/CSharp hook targets and run hostile-sub AI behavior smoke
+3790825866,3786423733,REQUIRED_CYCLE,HIGH,Each Workshop page declares the other as a required item and both affect enemy scaling/behavior,Resolve dependency graph then 1.15.34.1 startup and progression smoke
+2518816103,3428506670,ISOLATE,HIGH,XCOM is a WIP total-conversion-scale campaign and changes map rules while Barotraumatic owns global event pressure,Separate profile first then collision audit before any experiment
+3822006749,3797834409,GATED,HIGH,Both are CSharp/Lua AI extensions even though one targets crew combat and the other targets intelligent aliens,Method hook signature diff and XCOM combat smoke
+3428506670,3797834409,REQUIRED,MEDIUM,XCOM root lists the Alien Intelligence Patch as a prerequisite,Isolated XCOM startup pathfinding and cover behavior smoke
+3428506670,3561979908,REQUIRED,MEDIUM,XCOM root lists Affliction Resistance Rework(Cs) as a prerequisite,Dependency load and combat damage smoke
+3428506670,3606054332,REQUIRED,MEDIUM,XCOM root lists Vanilla_Components_Expanded as a prerequisite,Framework initialization smoke
+2518816103,2510534927,PROMISING,MEDIUM,AVP-Aliens is designed to add missions/map spawns while retaining base fauna,Identifier collision and aggregate spawn-pressure smoke
+2518816103,2542258497,PROMISING,MEDIUM,AVP-Predators is a compact elite-enemy layer and author reports expected compatibility,Identifier event and loot collision audit
+2510534927,2542258497,PROMISING,LOW,Same AVP theme with complementary alien and predator roles,Combined event density and loot progression smoke
+2518816103,2750789266,GATED,MEDIUM,High-difficulty hunting adds missions/events and adjusts combat strength,RandomEvents/Missions identifier diff and reward balance smoke
+2518816103,3637873201,GATED,LOW,Single boss candidate has a narrow content surface compared with ecosystem overhauls,MonsterEvent identifier and difficulty-50 spawn smoke
+2518816103,3745737955,PROMISING,LOW,Astrobiology explicitly uses separate spawn events and reports Barotraumatic compatibility,Aggregate actor-count and CPU smoke
+2538084355,2518816103,STRESS_ONLY,HIGH,Nightmare intentionally cranks Barotraumatic event manager and must load above Barotraumatic,Keep out of MAIN and test only as stress profile
+2518816103,2902324647,HOLD,HIGH,EuropaWar broadly adds human enemies monsters and events and only claims compatibility seems okay,Current package diff before any runtime
+2085783214,3101033027,MUTUALLY_EXCLUSIVE,HIGH,Enhanced Husks lineage explicitly says do not enable both with Improved Husks,Do not stack
