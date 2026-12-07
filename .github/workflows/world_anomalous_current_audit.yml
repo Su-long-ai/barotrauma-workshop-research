@@ -1,0 +1,233 @@
+name: Anomalous Artefacts current-stack audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_anomalous_current_audit.yml'
+permissions:
+  contents: write
+concurrency:
+  group: world-anomalous-current-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare current server and evidence
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop,projects\world_exploration_2026-12-08\cloud_anomalous_current | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate 2>&1 |
+            Tee-Object projects\world_exploration_2026-12-08\cloud_anomalous_current\SERVER_DEPOT.log
+          if (-not (Test-Path C:\baroserver\DedicatedServer.exe)) { throw "DedicatedServer.exe missing" }
+
+      - name: Download current candidate stack
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $ids=@(
+            "2559634234",
+            "2852411866","3745737955","2518816103","2544952900",
+            "2184257427","2772926011",
+            "2764968387",
+            "3169653196","2861028841"
+          )
+          foreach($id in $ids) {
+            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
+            & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate 2>&1 |
+              Tee-Object "projects\world_exploration_2026-12-08\cloud_anomalous_current\WORKSHOP_$id.log"
+            if (-not (Test-Path "C:\workshop\$id\filelist.xml")) { throw "Missing Workshop package $id" }
+          }
+          Copy-Item "C:\workshop\3169653196\filelist.xml" "projects\world_exploration_2026-12-08\cloud_anomalous_current\ANOMALOUS_FILELIST_CURRENT.xml"
+          Copy-Item "C:\workshop\2861028841\filelist.xml" "projects\world_exploration_2026-12-08\cloud_anomalous_current\CN_PACK_FILELIST.xml"
+
+      - name: Analyze localization coverage and package shape
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,re,xml.etree.ElementTree as ET,collections
+          ws=pathlib.Path("C:/workshop")
+          out=pathlib.Path("projects/world_exploration_2026-12-08/cloud_anomalous_current")
+          ids=["3169653196","2861028841","2764968387","2518816103","2852411866"]
+
+          def tn(t): return t.split("}")[-1]
+          def parse(p):
+              try: return ET.parse(p)
+              except Exception: return None
+          def resolve(md,s):
+              s=(s or "").replace("\\","/")
+              s=re.sub(r"^%ModDir%/?","",s,flags=re.I)
+              return md/pathlib.PurePosixPath(s)
+          def detect(rr,p):
+              b=(" ".join(str(v) for k,v in rr.attrib.items() if k.lower() in ("language","translatedname","name"))+" "+str(p)).lower()
+              if any(x in b for x in ("simplified chinese","simplifiedchinese","schinese","简体","chinese/simplified")): return "zh"
+              if "english" in b or "/english" in b.replace("\\","/"): return "en"
+              return "unknown"
+          def collect(wid):
+              md=ws/wid; fl=parse(md/"filelist.xml")
+              rec={"id":wid,"title":"","gameversion":"","modversion":"","files":[],"langs":collections.defaultdict(dict),"all_files":0,"xml":0,"lua":0,"dll":0,"cs":0}
+              if not fl: return rec
+              rr=fl.getroot()
+              rec["title"]=rr.attrib.get("name","");rec["gameversion"]=rr.attrib.get("gameversion","");rec["modversion"]=rr.attrib.get("modversion","")
+              files=[p for p in md.rglob("*") if p.is_file()]
+              rec["all_files"]=len(files);rec["xml"]=sum(p.suffix.lower()==".xml" for p in files);rec["lua"]=sum(p.suffix.lower()==".lua" for p in files);rec["dll"]=sum(p.suffix.lower()==".dll" for p in files);rec["cs"]=sum(p.suffix.lower()==".cs" for p in files)
+              for e in rr.iter():
+                  if tn(e.tag).lower()!="text" or not e.attrib.get("file"): continue
+                  p=resolve(md,e.attrib["file"]); tr=parse(p) if p.exists() else None
+                  if not tr: continue
+                  lang=detect(tr.getroot(),p);d={}
+                  for n in tr.getroot().iter():
+                      if n is tr.getroot() or len(list(n))>0: continue
+                      k=n.attrib.get("identifier") or tn(n.tag)
+                      v="".join(n.itertext()).strip()
+                      if k:d[k]=v
+                  rec["langs"][lang].update(d)
+                  rec["files"].append({"path":str(p.relative_to(md)).replace("\\","/"),"lang":lang,"entries":len(d)})
+              rec["langs"]=dict(rec["langs"])
+              return rec
+
+          mods={i:collect(i) for i in ids}
+          aa=mods["3169653196"]["langs"].get("en",{}) or mods["3169653196"]["langs"].get("unknown",{})
+          cn={}
+          for lang in ("zh","unknown"):
+              for k,v in mods["2861028841"]["langs"].get(lang,{}).items():
+                  if lang=="zh" or re.search(r"[\u4e00-\u9fff]",v): cn[k]=v
+
+          def overlap(rootid):
+              en=mods[rootid]["langs"].get("en",{}) or mods[rootid]["langs"].get("unknown",{})
+              rk=set(en);ck=set(cn)
+              hit=rk&ck
+              han={k for k in hit if re.search(r"[\u4e00-\u9fff]",cn.get(k,""))}
+              return {
+                "root_en_keys":len(rk),
+                "cn_overlap_keys":len(hit),
+                "cn_overlap_ratio":round(len(hit)/len(rk),6) if rk else None,
+                "cn_han_overlap_keys":len(han),
+                "cn_han_ratio":round(len(han)/len(rk),6) if rk else None,
+                "missing_sample":[{"key":k,"en":en[k][:220]} for k in sorted(rk-ck)[:80]]
+              }
+
+          report={
+            "mods":{i:{k:v for k,v in m.items() if k!="langs"}|{"lang_counts":{l:len(d) for l,d in m["langs"].items()}} for i,m in mods.items()},
+            "cn_pack_total_chinese_keys":len(cn),
+            "coverage":{
+              "Anomalous Artefacts":overlap("3169653196"),
+              "Enhanced Armaments":overlap("2764968387"),
+              "Barotraumatic":overlap("2518816103"),
+              "T.S.M":overlap("2852411866")
+            }
+          }
+          (out/"ANOMALOUS_CN_COVERAGE_V1.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=True,indent=2))
+          '@ | python -
+
+      - name: Build current-server runtime profiles
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,shutil
+          server=pathlib.Path("C:/baroserver"); ws=pathlib.Path("C:/workshop")
+          base=["2559634234","2852411866","3745737955","2518816103","2184257427","2772926011","2544952900","2764968387"]
+          profiles={
+            "MAIN_TRIAL_EA_AA":base+["3169653196"],
+            "MAIN_TRIAL_EA_AA_CN":["2559634234","2861028841"]+base[1:]+["3169653196"],
+          }
+          for name,ids in profiles.items():
+              root=pathlib.Path("C:/runtime-aa")/name
+              if root.exists(): shutil.rmtree(root)
+              shutil.copytree(server,root)
+              lm=root/"LocalMods";lm.mkdir(exist_ok=True)
+              for wid in ids: shutil.copytree(ws/wid,lm/wid,dirs_exist_ok=True)
+              packages="\n".join(f'      <package path="LocalMods/{wid}/filelist.xml" enabled="true" />' for wid in ids)
+              (root/"config_player.xml").write_text(
+                '<?xml version="1.0" encoding="utf-8"?>\n'
+                '<config language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true">\n'
+                '  <contentpackages>\n'
+                '    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n'
+                '    <regularpackages>\n'+packages+'\n    </regularpackages>\n'
+                '  </contentpackages>\n'
+                '</config>\n',encoding="utf-8")
+          '@ | python -
+
+      - name: Run AA without CN aggregate
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Continue"
+          $root="C:\runtime-aa\MAIN_TRIAL_EA_AA"
+          $out="projects\world_exploration_2026-12-08\cloud_anomalous_current\MAIN_TRIAL_EA_AA.stdout.log"
+          $err="projects\world_exploration_2026-12-08\cloud_anomalous_current\MAIN_TRIAL_EA_AA.stderr.log"
+          $p=Start-Process "$root\DedicatedServer.exe" -WorkingDirectory $root -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
+          Start-Sleep 35
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+          Get-Process | Where-Object { $_.ProcessName -match "DedicatedServer|dotnet" } | Stop-Process -Force -ErrorAction SilentlyContinue
+
+      - name: Run AA with CN aggregate
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Continue"
+          $root="C:\runtime-aa\MAIN_TRIAL_EA_AA_CN"
+          $out="projects\world_exploration_2026-12-08\cloud_anomalous_current\MAIN_TRIAL_EA_AA_CN.stdout.log"
+          $err="projects\world_exploration_2026-12-08\cloud_anomalous_current\MAIN_TRIAL_EA_AA_CN.stderr.log"
+          $p=Start-Process "$root\DedicatedServer.exe" -WorkingDirectory $root -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
+          Start-Sleep 35
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+          Get-Process | Where-Object { $_.ProcessName -match "DedicatedServer|dotnet" } | Stop-Process -Force -ErrorAction SilentlyContinue
+
+      - name: Summarize current runtime
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,re
+          d=pathlib.Path("projects/world_exploration_2026-12-08/cloud_anomalous_current")
+          rows=[]
+          for name in ["MAIN_TRIAL_EA_AA","MAIN_TRIAL_EA_AA_CN"]:
+              text="\n".join((d/(name+s)).read_text(encoding="utf-8",errors="replace") for s in [".stdout.log",".stderr.log"] if (d/(name+s)).exists())
+              lines=text.splitlines()
+              severe=[x for x in lines if re.search(r"(unhandled exception|fatal|error in content package|failed to load|duplicate identifier|could not find|not found in content package|failed to add the prefab)",x,re.I)]
+              rows.append({
+                "profile":name,
+                "server_started":any("server started" in x.lower() for x in lines),
+                "severe_count":len(severe),
+                "severe":severe[:200],
+                "version":[x for x in lines if "Barotrauma Dedicated Server" in x][:20],
+                "aa_lines":[x for x in lines if re.search(r"Anomalous|Artefact|scavie|aa019|psionic|brainmoss|containment",x,re.I)][:240],
+                "content":[x for x in lines if re.search(r"Loading content package|Overriding",x,re.I)][:260],
+                "tail":lines[-180:]
+              })
+          (d/"RUNTIME_SUMMARY.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(rows,ensure_ascii=True,indent=2))
+          '@ | python -
+
+      - name: Commit AA current-stack evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_anomalous_current
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "Audit Anomalous Artefacts on current MAIN_TRIAL stack"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
