@@ -332,11 +332,13 @@
           ],
           "known_blockers": [
             {
-              "kind": "VISIBLE_SUB_TEXT",
-              "detail": "Runtime/round-start passes, but current-key-resolved .sub audit still finds 22 unresolved raw ItemLabel.Text fallbacks across wrecks (e.g. Ballast Level, Battery, Reactor, Discharge Coil, EXTERIOR LIGHTS, HANDLE WITH CARE, EXPLOSIVES). Keep gated until translated or explicitly accepted."
+              "kind": "RUNTIME_WRECK_LABEL_ACCEPTANCE",
+              "detail": "Route-generated support now statically closes 10/10 descriptions and 26/26 exact ItemLabel mappings with submarine-name scoping. Global stack must still verify Lua support loads without errors and a real spawned New Wreck exposes the intended replacements before promotion."
             }
           ],
-          "localization_adversarial_evidence": "global_compat/sub_text/SUB_VISIBLE_TEXT_V1.json"
+          "localization_adversarial_evidence": "global_compat/sub_text/SUB_VISIBLE_TEXT_V1.json",
+          "localization_state": "STATIC_CLOSED_RUNTIME_SUPPORT",
+          "localization_evidence": "global_compat/generated_support/QYZ_New_Wrecks_CN_Runtime_1.0/VALIDATION.json"
         },
         "MODSETTINGS_CN": {
           "sources": [
@@ -573,6 +575,7 @@
   ],
   "intent": "global cross-route compatibility and adversarial validation",
   "translation_bindings": {
+    "2184257427": "QYZ New Wrecks CN Runtime 1.0",
     "2518816103": "QYZ Barotraumatic CN Delta 1.0.282",
     "2764968387": "QYZ EA CN Delta 1.45",
     "2852411866": "QYZ T.S.M CN Delta 1.0",
@@ -591,6 +594,7 @@
     "QYZ Kubek CN Full 3.5.2": "QYZ Kubek CN Full 3.5.4"
   },
   "translation_binding_evidence": {
+    "2184257427": "global_compat/generated_support/QYZ_New_Wrecks_CN_Runtime_1.0/VALIDATION.json",
     "2852411866": "global_compat/generated_support/QYZ_TSM_CN_Delta_1.0/VALIDATION.json",
     "3218219821": "global_compat/generated_support/QYZ_ARE_CN_Delta_1.0/VALIDATION.json",
     "3516482057": "global_compat/generated_support/QYZ_Tidebreaker_CN_Delta_1.0.59/VALIDATION.json",
@@ -617,6 +621,11 @@
       "root_id": "3847124130",
       "name": "QYZ ConditionBars Fixed CN Delta 1.1",
       "evidence": "agent/qol-ui-campaign-2026-12-08 PRIMARY_DEEP_AUDIT_V1 + QOL route static gates"
+    },
+    {
+      "root_id": "2184257427",
+      "name": "QYZ New Wrecks CN Runtime 1.0",
+      "evidence": "agent/world-exploration-ecosystem-20261208 NEW_WRECKS_CN_SUPPORT_STATIC_V1 pass"
     }
   ],
   "route_holds": [
@@ -676,6 +685,7 @@
     ]
   },
   "translation_binding_versions": {
+    "2184257427": "3.15",
     "2852411866": "1.1.333",
     "3218219821": "1.0.19",
     "3516482057": "1.0.59",
