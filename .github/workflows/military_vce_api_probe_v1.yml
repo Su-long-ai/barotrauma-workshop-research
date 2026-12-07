@@ -32,9 +32,18 @@ jobs:
           $old=$PSNativeCommandUseErrorActionPreference
           $PSNativeCommandUseErrorActionPreference=$false
           $ErrorActionPreference="Continue"
-          & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_update 1026340 validate +quit
-          $ErrorActionPreference="Stop"; $PSNativeCommandUseErrorActionPreference=$old; $global:LASTEXITCODE=0
-          if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "server install failed"}
+          foreach($i in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false
+            $ErrorActionPreference="Continue"
+            & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop"
+            $PSNativeCommandUseErrorActionPreference=$old
+            $global:LASTEXITCODE=0
+            if(Test-Path "$sv\DedicatedServer.exe"){break}
+            Start-Sleep -Seconds ($i*4)
+          }
+          if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "server install failed after retries"}
 
           $s=Join-Path $env:RUNNER_TEMP "dl.txt"
           @(
