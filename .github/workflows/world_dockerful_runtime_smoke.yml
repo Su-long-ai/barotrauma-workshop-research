@@ -1,0 +1,197 @@
+name: World dockerful runtime smoke
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_dockerful_runtime_smoke.yml'
+permissions:
+  contents: write
+concurrency:
+  group: world-dockerful-runtime-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+
+      - name: Prepare evidence directory
+        run: mkdir -p projects/world_exploration_2026-12-08/cloud_dockerful_runtime
+
+      - name: Pull preloaded dedicated-server image
+        shell: bash
+        run: |
+          set -euxo pipefail
+          docker pull yanwk/barotrauma-server:dockerful | tee projects/world_exploration_2026-12-08/cloud_dockerful_runtime/DOCKER_PULL.log
+          docker image inspect yanwk/barotrauma-server:dockerful > projects/world_exploration_2026-12-08/cloud_dockerful_runtime/IMAGE_INSPECT.json
+
+      - name: Vanilla server startup/version probe
+        shell: bash
+        run: |
+          set -euxo pipefail
+          rm -rf /tmp/qyz-vanilla
+          mkdir -p /tmp/qyz-vanilla
+          docker run -d --name qyz-baro-vanilla \
+            -e FORCE_PUBLICITY=false \
+            -e FORCE_LANGUAGE=English \
+            -v /tmp/qyz-vanilla:/persistence \
+            yanwk/barotrauma-server:dockerful
+          sleep 18
+          docker logs qyz-baro-vanilla > projects/world_exploration_2026-12-08/cloud_dockerful_runtime/VANILLA.log 2>&1 || true
+          docker inspect qyz-baro-vanilla > projects/world_exploration_2026-12-08/cloud_dockerful_runtime/VANILLA_INSPECT.json || true
+          docker rm -f qyz-baro-vanilla || true
+          tail -200 projects/world_exploration_2026-12-08/cloud_dockerful_runtime/VANILLA.log
+
+      - name: Install SteamCMD only for Workshop downloads
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/steamlib
+          curl -L --retry 3 --retry-delay 2 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+
+      - name: Download world runtime package set
+        shell: bash
+        run: |
+          set -u
+          ids=(2852411866 3745737955 2518816103 2544952900 2184257427 2772926011 2559634234)
+          : > projects/world_exploration_2026-12-08/cloud_dockerful_runtime/WORKSHOP_DOWNLOAD.log
+          for id in "${ids[@]}"; do
+            echo "===== $id =====" | tee -a projects/world_exploration_2026-12-08/cloud_dockerful_runtime/WORKSHOP_DOWNLOAD.log
+            set +e
+            timeout 180s /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous +workshop_download_item 602960 "$id" validate +quit 2>&1 | tee -a projects/world_exploration_2026-12-08/cloud_dockerful_runtime/WORKSHOP_DOWNLOAD.log
+            rc=${PIPESTATUS[0]}
+            set -e
+            echo "EXIT $id $rc" | tee -a projects/world_exploration_2026-12-08/cloud_dockerful_runtime/WORKSHOP_DOWNLOAD.log
+          done
+
+      - name: Build temporary LuaCs-enabled image over preloaded server
+        shell: bash
+        run: |
+          set -euxo pipefail
+          rm -rf /tmp/luacs-patch /tmp/luacs-build
+          mkdir -p /tmp/luacs-patch /tmp/luacs-build
+          curl -L --retry 3 -o /tmp/luacs.tar.gz https://github.com/evilfactory/LuaCsForBarotrauma/releases/download/latest/luacsforbarotrauma_patch_linux_server.tar.gz
+          tar -xzf /tmp/luacs.tar.gz -C /tmp/luacs-patch
+          find /tmp/luacs-patch -maxdepth 3 -type f -printf '%P\n' | sort > projects/world_exploration_2026-12-08/cloud_dockerful_runtime/LUACS_PATCH_FILES.txt
+          cp -a /tmp/luacs-patch/. /tmp/luacs-build/
+          cat > /tmp/luacs-build/Dockerfile <<'EOF'
+          FROM yanwk/barotrauma-server:dockerful
+          USER root
+          COPY --chown=runner:runner . /workload/
+          USER root
+          EOF
+          docker build -t qyz/barotrauma-server:dockerful-luacs /tmp/luacs-build | tee projects/world_exploration_2026-12-08/cloud_dockerful_runtime/LUACS_IMAGE_BUILD.log
+
+      - name: Generate isolated runtime profiles
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import pathlib, shutil
+          root=pathlib.Path("/tmp/steamlib/steamapps/workshop/content/602960")
+          base=pathlib.Path("/tmp/qyz-runtime")
+          profiles={
+            "MAIN_V3_WORLD":["2852411866","3745737955","2518816103","2544952900","2559634234"],
+            "MAIN_V3_NEW_WRECKS":["2852411866","3745737955","2518816103","2544952900","2184257427","2772926011","2559634234"],
+          }
+          for name,ids in profiles.items():
+              p=base/name
+              if p.exists(): shutil.rmtree(p)
+              (p/"configs").mkdir(parents=True)
+              (p/"mods").mkdir(parents=True)
+              for wid in ids:
+                  src=root/wid
+                  if not src.exists():
+                      raise SystemExit(f"missing workshop package {wid}")
+                  shutil.copytree(src,p/"mods"/wid)
+              packages="\n".join(f'      <package path="LocalMods/{wid}/filelist.xml" enabled="true" />' for wid in ids)
+              (p/"configs"/"config_player.xml").write_text(f'''<?xml version="1.0" encoding="utf-8"?>
+          <config language="English" verboselogging="true" savedebugconsolelogs="true">
+            <contentpackages>
+              <corepackage path="Content/ContentPackages/Vanilla.xml" />
+              <regularpackages>
+          {packages}
+              </regularpackages>
+            </contentpackages>
+          </config>
+          ''',encoding="utf-8")
+          PY
+
+      - name: Run MAIN V3 world startup smoke
+        shell: bash
+        run: |
+          set -euxo pipefail
+          docker run -d --name qyz-baro-main \
+            -e FORCE_PUBLICITY=false -e FORCE_LANGUAGE=English \
+            -v /tmp/qyz-runtime/MAIN_V3_WORLD:/persistence \
+            qyz/barotrauma-server:dockerful-luacs
+          sleep 25
+          docker logs qyz-baro-main > projects/world_exploration_2026-12-08/cloud_dockerful_runtime/MAIN_V3_WORLD.log 2>&1 || true
+          docker inspect qyz-baro-main > projects/world_exploration_2026-12-08/cloud_dockerful_runtime/MAIN_V3_WORLD_INSPECT.json || true
+          docker rm -f qyz-baro-main || true
+          tail -250 projects/world_exploration_2026-12-08/cloud_dockerful_runtime/MAIN_V3_WORLD.log
+
+      - name: Run New Wrecks dependency-closed startup smoke
+        shell: bash
+        run: |
+          set -euxo pipefail
+          docker run -d --name qyz-baro-wrecks \
+            -e FORCE_PUBLICITY=false -e FORCE_LANGUAGE=English \
+            -v /tmp/qyz-runtime/MAIN_V3_NEW_WRECKS:/persistence \
+            qyz/barotrauma-server:dockerful-luacs
+          sleep 30
+          docker logs qyz-baro-wrecks > projects/world_exploration_2026-12-08/cloud_dockerful_runtime/MAIN_V3_NEW_WRECKS.log 2>&1 || true
+          docker inspect qyz-baro-wrecks > projects/world_exploration_2026-12-08/cloud_dockerful_runtime/MAIN_V3_NEW_WRECKS_INSPECT.json || true
+          docker rm -f qyz-baro-wrecks || true
+          tail -300 projects/world_exploration_2026-12-08/cloud_dockerful_runtime/MAIN_V3_NEW_WRECKS.log
+
+      - name: Analyze runtime logs
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json,pathlib,re
+          d=pathlib.Path("projects/world_exploration_2026-12-08/cloud_dockerful_runtime")
+          reports=[]
+          for name in ["VANILLA","MAIN_V3_WORLD","MAIN_V3_NEW_WRECKS"]:
+              p=d/(name+".log")
+              text=p.read_text(encoding="utf-8",errors="replace") if p.exists() else ""
+              lines=text.splitlines()
+              severe=[x for x in lines if re.search(r"(fatal|exception|error in content package|failed to load|duplicate identifier|could not find|not found in content package)",x,re.I)]
+              version=[x for x in lines if re.search(r"version|1\.15\.|1\.24\.",x,re.I)]
+              lua=[x for x in lines if re.search(r"luacs|lua|csforbarotrauma",x,re.I)]
+              reports.append({
+                "profile":name,
+                "server_started":any("server started" in x.lower() for x in lines),
+                "line_count":len(lines),
+                "severe_count":len(severe),
+                "severe":severe[:120],
+                "version_lines":version[:40],
+                "lua_lines":lua[:80],
+                "tail":lines[-80:],
+              })
+          (d/"SUMMARY.json").write_text(json.dumps(reports,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(reports,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Commit dockerful runtime evidence
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_dockerful_runtime
+          if ! git diff --cached --quiet; then
+            git commit -m "Run preloaded Docker LuaCs world runtime smokes"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208 || exit 1
+              if git push origin HEAD:agent/world-exploration-ecosystem-20261208; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
