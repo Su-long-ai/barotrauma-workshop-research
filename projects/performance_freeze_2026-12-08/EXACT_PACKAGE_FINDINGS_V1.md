@@ -180,3 +180,23 @@ P05 is a hypothesis, not yet a final safe stack. Each preceding isolated gate mu
 The previous complete freeze remains UNATTRIBUTED.
 
 The findings above identify mechanisms and incompatibility risks, not causation. A causal label requires repeated A/B reproduction, a captured blocking/exception/thread signature, or runtime progress markers placing the stall in the candidate's code path.
+
+
+## Runtime compile/load evidence — 2026-12-08
+
+Windows Dedicated Server 1.15.34.1 runtime probe C03_ITEMOPTIMIZER reproduced the static compatibility concern as an actual C# compilation failure.
+
+The server itself started, LuaCs entered C# running state, and ItemOptimizer attempted both its normal and fallback assembly compilation path. The package then failed with three concrete source errors:
+
+- CS0117: MapEntity has no definition for MapEntityUpdateInterval
+- CS0117: MapEntity has no definition for PoweredUpdateInterval
+- CS1061: Item has no definition for IsLayerHidden
+
+The package emitted: "Package Error: ItemOptimizer: Compilation failed for assembly InternalsAwareAssembly!"
+
+This means the current Workshop ItemOptimizer 1.0.30 is not merely "risky" on 1.15.34.1: its current source package cannot compile cleanly against the current server API in the isolated runtime probe.
+
+Disposition is now:
+- REJECT/HOLD for the 1.15.34.1 safe stack;
+- no ItemOptimizer performance A/B is meaningful until a source-compatible update/fork exists;
+- this still does NOT attribute the user's previous complete freeze to ItemOptimizer, because an isolated compilation failure is a different symptom and the prior freeze has no captured package/profile evidence.
