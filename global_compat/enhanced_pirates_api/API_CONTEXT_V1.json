@@ -1,0 +1,2583 @@
+{
+  "generated_utc": "2026-12-07T17:58:06.418729+00:00",
+  "package": "3790825866",
+  "symbols": [
+    "IsEnemySubmarine",
+    "ActiveUser",
+    "PirateMission"
+  ],
+  "files": [
+    {
+      "file": "CSharp/Server/PirateAiCore.cs",
+      "hits": 1
+    },
+    {
+      "file": "CSharp/Server/TurretPatches.cs",
+      "hits": 2
+    },
+    {
+      "file": "Lua/PirateAI/WaterHunter.lua",
+      "hits": 3
+    },
+    {
+      "file": "Lua/PirateAI/MissionDebug.lua",
+      "hits": 2
+    },
+    {
+      "file": "Lua/PirateAI/SaveRyan.lua",
+      "hits": 4
+    },
+    {
+      "file": "Lua/PirateAI/TurretPreSpin.lua",
+      "hits": 5
+    },
+    {
+      "file": "Lua/PirateAI/TurretRange.lua",
+      "hits": 1
+    },
+    {
+      "file": "Lua/PirateAI/Intercept.lua",
+      "hits": 2
+    },
+    {
+      "file": "Lua/PirateAI/RepairTriage.lua",
+      "hits": 6
+    },
+    {
+      "file": "Lua/PirateAI/CrewInject.lua",
+      "hits": 6
+    },
+    {
+      "file": "Lua/PirateAI/BlockadeMap.lua",
+      "hits": 1
+    },
+    {
+      "file": "Lua/PirateAI/Filter.lua",
+      "hits": 1
+    },
+    {
+      "file": "Lua/PirateAI/HuskCultTransport.lua",
+      "hits": 2
+    },
+    {
+      "file": "Lua/PirateAI/Util.lua",
+      "hits": 1
+    },
+    {
+      "file": "Lua/PirateAI/RandomAppearance.lua",
+      "hits": 5
+    }
+  ],
+  "hits": [
+    {
+      "symbol": "IsEnemySubmarine",
+      "file": "CSharp/Server/PirateAiCore.cs",
+      "line": 93,
+      "start_line": 87,
+      "end_line": 99,
+      "context": [
+        {
+          "line": 87,
+          "text": "            if (character.IsOnPlayerTeam) { return false; }"
+        },
+        {
+          "line": 88,
+          "text": ""
+        },
+        {
+          "line": 89,
+          "text": "            Submarine sub = character.Submarine;"
+        },
+        {
+          "line": 90,
+          "text": "            if (sub == null) { return false; }"
+        },
+        {
+          "line": 91,
+          "text": ""
+        },
+        {
+          "line": 92,
+          "text": "            SubmarineInfo info = sub.Info;"
+        },
+        {
+          "line": 93,
+          "text": "            if (info == null || !info.IsEnemySubmarine) { return false; }"
+        },
+        {
+          "line": 94,
+          "text": ""
+        },
+        {
+          "line": 95,
+          "text": "            if (character.IsInPlayerSub) { return false; }"
+        },
+        {
+          "line": 96,
+          "text": "            return true;"
+        },
+        {
+          "line": 97,
+          "text": "        }"
+        },
+        {
+          "line": 98,
+          "text": ""
+        },
+        {
+          "line": 99,
+          "text": "        internal static HumanAIController GetHumanAI(Character character)"
+        }
+      ]
+    },
+    {
+      "symbol": "ActiveUser",
+      "file": "CSharp/Server/TurretPatches.cs",
+      "line": 4,
+      "start_line": 1,
+      "end_line": 10,
+      "context": [
+        {
+          "line": 1,
+          "text": "// 海盗AI增强 - 炮塔热路径（P1）"
+        },
+        {
+          "line": 2,
+          "text": "// ====================================================================================="
+        },
+        {
+          "line": 3,
+          "text": "// 1) Turret.Update Prefix —— 预旋转/预热（移植自「更像队友 AI」的 PreSpinTurrets）"
+        },
+        {
+          "line": 4,
+          "text": "//    条件与 Lua 版一致：MaxChargeTime > 0 → 有 ActiveUser → 是 bot → 敌舰敌对 NPC → 已有有效目标。"
+        },
+        {
+          "line": 5,
+          "text": "//    原 Lua 版每炮每帧穿一次边界并执行 5 次 pcall；C# 版直接读字段。"
+        },
+        {
+          "line": 6,
+          "text": "//"
+        },
+        {
+          "line": 7,
+          "text": "// 2) Turret.IsValidTarget Prefix —— 深水炸弹拦截放行"
+        },
+        {
+          "line": 8,
+          "text": "//    原 Lua 版对每次目标校验都穿一次边界；这里直接判定后短路原方法并返回 true。"
+        },
+        {
+          "line": 9,
+          "text": "//    说明：Intercept 的\"定期扫描并写入 currentTarget\"仍在 Lua（属于低频 ThinkBus 任务）。"
+        },
+        {
+          "line": 10,
+          "text": "//"
+        }
+      ]
+    },
+    {
+      "symbol": "ActiveUser",
+      "file": "CSharp/Server/TurretPatches.cs",
+      "line": 33,
+      "start_line": 27,
+      "end_line": 39,
+      "context": [
+        {
+          "line": 27,
+          "text": "        {"
+        },
+        {
+          "line": 28,
+          "text": "            try"
+        },
+        {
+          "line": 29,
+          "text": "            {"
+        },
+        {
+          "line": 30,
+          "text": "                if (__instance == null) { return; }"
+        },
+        {
+          "line": 31,
+          "text": "                if (__instance.MaxChargeTime <= 0f) { return; }"
+        },
+        {
+          "line": 32,
+          "text": ""
+        },
+        {
+          "line": 33,
+          "text": "                Character user = __instance.ActiveUser;"
+        },
+        {
+          "line": 34,
+          "text": "                if (user == null || !user.IsBot) { return; }"
+        },
+        {
+          "line": 35,
+          "text": "                if (!PirateFilter.IsEnemyOnEnemySub(user)) { return; }"
+        },
+        {
+          "line": 36,
+          "text": "                if (!HasValidTarget(__instance, user)) { return; }"
+        },
+        {
+          "line": 37,
+          "text": ""
+        },
+        {
+          "line": 38,
+          "text": "                __instance.tryingToCharge = true;"
+        },
+        {
+          "line": 39,
+          "text": "            }"
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/WaterHunter.lua",
+      "line": 4,
+      "start_line": 1,
+      "end_line": 10,
+      "context": [
+        {
+          "line": 1,
+          "text": "-- 海盗AI增强 - 下水猎杀者（水生入侵）"
+        },
+        {
+          "line": 2,
+          "text": "-- 机制："
+        },
+        {
+          "line": 3,
+          "text": "--   1) hook Mission.MissionStateChanged（原版\"靠近敌艇→已发现海盗\"提示的触发链："
+        },
+        {
+          "line": 4,
+          "text": "--      PirateMission.UpdateMissionSpecific → State 0→1 → MissionStateChanged(previousState)）"
+        },
+        {
+          "line": 5,
+          "text": "--   2) 仅当 state 0→1（发现敌人）且当前海盗任务的敌艇为分离座头鲸（SP-A-Humpback3600-T2）"
+        },
+        {
+          "line": 6,
+          "text": "--      时，在玩家潜艇外 1500~2000 水域生成 2 名下水猎杀者（separatist_waterhunter，"
+        },
+        {
+          "line": 7,
+          "text": "--      Character 定义见 Characters/separatist_waterhunter/separatist_waterhunter.xml，"
+        },
+        {
+          "line": 8,
+          "text": "--      借鉴 EW Piratehuman02：AggressiveBoarding/CanOpenDoors/UsePathFindingToGetInside）；"
+        },
+        {
+          "line": 9,
+          "text": "--   3) 生成后设敌对队伍（Team2），交由原版 AI 游向玩家潜艇、开门入舱攻击；"
+        },
+        {
+          "line": 10,
+          "text": "--   4) 每局只生成一次（spawnedThisRound），roundEnd 重置。"
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/WaterHunter.lua",
+      "line": 71,
+      "start_line": 65,
+      "end_line": 77,
+      "context": [
+        {
+          "line": 65,
+          "text": "        pcall(LuaUserData.MakePropertyAccessible, missionDesc, \"EnemySubmarineInfo\")"
+        },
+        {
+          "line": 66,
+          "text": "    end"
+        },
+        {
+          "line": 67,
+          "text": "    Util.EnsureRegistered(\"Microsoft.Xna.Framework.Vector2\")"
+        },
+        {
+          "line": 68,
+          "text": "end"
+        },
+        {
+          "line": 69,
+          "text": ""
+        },
+        {
+          "line": 70,
+          "text": "-- 当前实例是否为海盗任务且敌艇为分离座头鲸"
+        },
+        {
+          "line": 71,
+          "text": "local function isTargetPirateMission(instance)"
+        },
+        {
+          "line": 72,
+          "text": "    if instance == nil then return false end"
+        },
+        {
+          "line": 73,
+          "text": "    -- 只有海盗任务有 EnemySubmarineInfo；用 pcall 探测（其它任务类型该属性可能不存在/返回 nil）"
+        },
+        {
+          "line": 74,
+          "text": "    local ok, info = pcall(function() return instance.EnemySubmarineInfo end)"
+        },
+        {
+          "line": 75,
+          "text": "    if not ok or info == nil then return false end"
+        },
+        {
+          "line": 76,
+          "text": "    local name = \"\""
+        },
+        {
+          "line": 77,
+          "text": "    pcall(function() name = tostring(info.Name or \"\") end)"
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/WaterHunter.lua",
+      "line": 113,
+      "start_line": 107,
+      "end_line": 119,
+      "context": [
+        {
+          "line": 107,
+          "text": "                -- 仅在 0→1（发现敌人/\"已发现海盗\"提示）时触发一次；服务器端生成"
+        },
+        {
+          "line": 108,
+          "text": "                local prev = ptable ~= nil and ptable[\"previousState\"] or nil"
+        },
+        {
+          "line": 109,
+          "text": "                if prev == nil or prev ~= 0 then return end"
+        },
+        {
+          "line": 110,
+          "text": "                local cur = 0"
+        },
+        {
+          "line": 111,
+          "text": "                pcall(function() cur = instance.State or 0 end)"
+        },
+        {
+          "line": 112,
+          "text": "                if cur ~= 1 then return end"
+        },
+        {
+          "line": 113,
+          "text": "                if not isTargetPirateMission(instance) then return end"
+        },
+        {
+          "line": 114,
+          "text": "                local playerSub = nil"
+        },
+        {
+          "line": 115,
+          "text": "                pcall(function() playerSub = Submarine.MainSub end)"
+        },
+        {
+          "line": 116,
+          "text": "                if playerSub == nil then return end"
+        },
+        {
+          "line": 117,
+          "text": "                for _ = 1, SPAWN_COUNT do"
+        },
+        {
+          "line": 118,
+          "text": "                    spawnOne(playerSub)"
+        },
+        {
+          "line": 119,
+          "text": "                end"
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/MissionDebug.lua",
+      "line": 12,
+      "start_line": 6,
+      "end_line": 18,
+      "context": [
+        {
+          "line": 6,
+          "text": ""
+        },
+        {
+          "line": 7,
+          "text": "function MissionDebug.Enable()"
+        },
+        {
+          "line": 8,
+          "text": "    if not ENABLED then return end"
+        },
+        {
+          "line": 9,
+          "text": "    print(\"[PirateAI][MissionDebug] Enable() 已执行\")"
+        },
+        {
+          "line": 10,
+          "text": "    -- 钩住选艇/加载子文件发生的地方：SetLevel"
+        },
+        {
+          "line": 11,
+          "text": "    local ok, err = pcall(function()"
+        },
+        {
+          "line": 12,
+          "text": "        Hook.Patch(\"PirateAI.MissionDebug.SetLevel\", \"Barotrauma.PirateMission\", \"SetLevel\", nil, function(instance)"
+        },
+        {
+          "line": 13,
+          "text": "            local id = \"?\""
+        },
+        {
+          "line": 14,
+          "text": "            if instance ~= nil and instance.Prefab ~= nil then"
+        },
+        {
+          "line": 15,
+          "text": "                id = tostring(instance.Prefab.Identifier)"
+        },
+        {
+          "line": 16,
+          "text": "            end"
+        },
+        {
+          "line": 17,
+          "text": "            Diagnostics.Log(\"MissionDebug PirateMission.SetLevel id=\", id)"
+        },
+        {
+          "line": 18,
+          "text": "        end, Hook.HookMethodType.Before)"
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/MissionDebug.lua",
+      "line": 17,
+      "start_line": 11,
+      "end_line": 23,
+      "context": [
+        {
+          "line": 11,
+          "text": "    local ok, err = pcall(function()"
+        },
+        {
+          "line": 12,
+          "text": "        Hook.Patch(\"PirateAI.MissionDebug.SetLevel\", \"Barotrauma.PirateMission\", \"SetLevel\", nil, function(instance)"
+        },
+        {
+          "line": 13,
+          "text": "            local id = \"?\""
+        },
+        {
+          "line": 14,
+          "text": "            if instance ~= nil and instance.Prefab ~= nil then"
+        },
+        {
+          "line": 15,
+          "text": "                id = tostring(instance.Prefab.Identifier)"
+        },
+        {
+          "line": 16,
+          "text": "            end"
+        },
+        {
+          "line": 17,
+          "text": "            Diagnostics.Log(\"MissionDebug PirateMission.SetLevel id=\", id)"
+        },
+        {
+          "line": 18,
+          "text": "        end, Hook.HookMethodType.Before)"
+        },
+        {
+          "line": 19,
+          "text": "    end)"
+        },
+        {
+          "line": 20,
+          "text": "    if ok then"
+        },
+        {
+          "line": 21,
+          "text": "        print(\"[PirateAI][MissionDebug] SetLevel hook 注册成功\")"
+        },
+        {
+          "line": 22,
+          "text": "    else"
+        },
+        {
+          "line": 23,
+          "text": "        print(\"[PirateAI][MissionDebug] SetLevel hook 注册失败: \" .. tostring(err))"
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/SaveRyan.lua",
+      "line": 87,
+      "start_line": 81,
+      "end_line": 93,
+      "context": [
+        {
+          "line": 81,
+          "text": "    end"
+        },
+        {
+          "line": 82,
+          "text": "    Util.EnsureRegistered(\"Barotrauma.GameSession\")"
+        },
+        {
+          "line": 83,
+          "text": "    local gsDesc = Util.EnsureRegistered(\"Barotrauma.GameSession\")"
+        },
+        {
+          "line": 84,
+          "text": "    if gsDesc then"
+        },
+        {
+          "line": 85,
+          "text": "        pcall(LuaUserData.MakeFieldAccessible, gsDesc, \"missions\")"
+        },
+        {
+          "line": 86,
+          "text": "    end"
+        },
+        {
+          "line": 87,
+          "text": "    -- mission.characters（protected，PirateMission 实例访问须在 Mission 与 PirateMission 双注册，CrewInject 同款）"
+        },
+        {
+          "line": 88,
+          "text": "    local missionTypes = { \"Barotrauma.Mission\", \"Barotrauma.PirateMission\" }"
+        },
+        {
+          "line": 89,
+          "text": "    for _, typeName in ipairs(missionTypes) do"
+        },
+        {
+          "line": 90,
+          "text": "        local desc = Util.EnsureRegistered(typeName)"
+        },
+        {
+          "line": 91,
+          "text": "        if desc then"
+        },
+        {
+          "line": 92,
+          "text": "            pcall(LuaUserData.MakeFieldAccessible, desc, \"characters\")"
+        },
+        {
+          "line": 93,
+          "text": "        end"
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/SaveRyan.lua",
+      "line": 88,
+      "start_line": 82,
+      "end_line": 94,
+      "context": [
+        {
+          "line": 82,
+          "text": "    Util.EnsureRegistered(\"Barotrauma.GameSession\")"
+        },
+        {
+          "line": 83,
+          "text": "    local gsDesc = Util.EnsureRegistered(\"Barotrauma.GameSession\")"
+        },
+        {
+          "line": 84,
+          "text": "    if gsDesc then"
+        },
+        {
+          "line": 85,
+          "text": "        pcall(LuaUserData.MakeFieldAccessible, gsDesc, \"missions\")"
+        },
+        {
+          "line": 86,
+          "text": "    end"
+        },
+        {
+          "line": 87,
+          "text": "    -- mission.characters（protected，PirateMission 实例访问须在 Mission 与 PirateMission 双注册，CrewInject 同款）"
+        },
+        {
+          "line": 88,
+          "text": "    local missionTypes = { \"Barotrauma.Mission\", \"Barotrauma.PirateMission\" }"
+        },
+        {
+          "line": 89,
+          "text": "    for _, typeName in ipairs(missionTypes) do"
+        },
+        {
+          "line": 90,
+          "text": "        local desc = Util.EnsureRegistered(typeName)"
+        },
+        {
+          "line": 91,
+          "text": "        if desc then"
+        },
+        {
+          "line": 92,
+          "text": "            pcall(LuaUserData.MakeFieldAccessible, desc, \"characters\")"
+        },
+        {
+          "line": 93,
+          "text": "        end"
+        },
+        {
+          "line": 94,
+          "text": "    end"
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/SaveRyan.lua",
+      "line": 441,
+      "start_line": 435,
+      "end_line": 447,
+      "context": [
+        {
+          "line": 435,
+          "text": "        print(\"[PirateAI][SaveRyan] IsFriendly hook 注册失败: \" .. tostring(errF))"
+        },
+        {
+          "line": 436,
+          "text": "    end"
+        },
+        {
+          "line": 437,
+          "text": ""
+        },
+        {
+          "line": 438,
+          "text": "    -- 结算兜底：Mission.End 计算 completed 之前再检查一次瑞恩状态。"
+        },
+        {
+          "line": 439,
+          "text": "    -- 现象：瑞恩死亡后仍播放 missionsuccess。"
+        },
+        {
+          "line": 440,
+          "text": "    -- 根因：① checkRyan 在“瑞恩登舰”后曾停止判定，登舰后死亡不会设置 ForceFailure；"
+        },
+        {
+          "line": 441,
+          "text": "    --       ② 原版 PirateMission.CheckWinState 把“失能”也算 captured，可能在瑞恩未真正带回时把 State 置 2。"
+        },
+        {
+          "line": 442,
+          "text": "    -- 这里在 End 前统一兜底：瑞恩必须“活着 + 在玩家潜艇上”，否则 ForceFailure = true（End 会走失败分支）。"
+        },
+        {
+          "line": 443,
+          "text": "    local okE, errE = pcall(function()"
+        },
+        {
+          "line": 444,
+          "text": "        Hook.Patch(\"PirateAI.SaveRyan.MissionEnd\", \"Barotrauma.Mission\", \"End\", nil,"
+        },
+        {
+          "line": 445,
+          "text": "            function(instance, ptable)"
+        },
+        {
+          "line": 446,
+          "text": "                if instance == nil then return end"
+        },
+        {
+          "line": 447,
+          "text": "                local mission = activeMission"
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/SaveRyan.lua",
+      "line": 471,
+      "start_line": 465,
+      "end_line": 477,
+      "context": [
+        {
+          "line": 465,
+          "text": "        Diagnostics.Info(\"[PirateAI][SaveRyan] Mission.End 兜底已注册\")"
+        },
+        {
+          "line": 466,
+          "text": "    else"
+        },
+        {
+          "line": 467,
+          "text": "        print(\"[PirateAI][SaveRyan] Mission.End 兜底注册失败: \" .. tostring(errE))"
+        },
+        {
+          "line": 468,
+          "text": "    end"
+        },
+        {
+          "line": 469,
+          "text": ""
+        },
+        {
+          "line": 470,
+          "text": "    -- 任务弹窗兜底：瑞恩死亡后不要弹\"瑞恩已安全登舰\"。"
+        },
+        {
+          "line": 471,
+          "text": "    -- 源码链（1.13.4）：PirateMission.UpdateMissionSpecific → CheckWinState()"
+        },
+        {
+          "line": 472,
+          "text": "    --   → DeadOrCaptured(m)（IsIncapacitated 对死人同样为 true）→ State = 2"
+        },
+        {
+          "line": 473,
+          "text": "    --   → Mission.State setter → ShowMessage(2) → missionmessage1.savingprivateryan（成功文案）。"
+        },
+        {
+          "line": 474,
+          "text": "    -- 这里在 ShowMessage 执行前拦截：只要瑞恩已死/已移除/任务已失败，就不播 State>=2 的任务消息。"
+        },
+        {
+          "line": 475,
+          "text": "    local okS, errS = pcall(function()"
+        },
+        {
+          "line": 476,
+          "text": "        Hook.Patch(\"PirateAI.SaveRyan.SuppressSuccessMessage\", \"Barotrauma.Mission\", \"ShowMessage\","
+        },
+        {
+          "line": 477,
+          "text": "            { \"System.Int32\" },"
+        }
+      ]
+    },
+    {
+      "symbol": "ActiveUser",
+      "file": "Lua/PirateAI/TurretPreSpin.lua",
+      "line": 4,
+      "start_line": 1,
+      "end_line": 10,
+      "context": [
+        {
+          "line": 1,
+          "text": "-- 海盗AI增强 - 炮塔预旋转 / 预热（移植自「更像队友 AI」的 PreSpinTurrets）"
+        },
+        {
+          "line": 2,
+          "text": "-- ====================================================================================="
+        },
+        {
+          "line": 3,
+          "text": "-- 原实现（SBAI/Server/Modules/CombatTweaks.lua）："
+        },
+        {
+          "line": 4,
+          "text": "--   在 Turret.Update 的 Before 里，若 turret.MaxChargeTime > 0、有 ActiveUser、"
+        },
+        {
+          "line": 5,
+          "text": "--   user 是 bot 且已有目标，则置 turret.tryingToCharge = true。"
+        },
+        {
+          "line": 6,
+          "text": "--   ⇒ 链炮等需要充能/预转的炮塔会在真正开火前提前转起来，缩短首发时间。"
+        },
+        {
+          "line": 7,
+          "text": "--"
+        },
+        {
+          "line": 8,
+          "text": "-- 本项目的边界："
+        },
+        {
+          "line": 9,
+          "text": "--   只对【敌舰敌对 NPC】生效（Util.FastEnemyCheck），不改变玩家船员行为。"
+        },
+        {
+          "line": 10,
+          "text": "--"
+        }
+      ]
+    },
+    {
+      "symbol": "ActiveUser",
+      "file": "Lua/PirateAI/TurretPreSpin.lua",
+      "line": 13,
+      "start_line": 7,
+      "end_line": 19,
+      "context": [
+        {
+          "line": 7,
+          "text": "--"
+        },
+        {
+          "line": 8,
+          "text": "-- 本项目的边界："
+        },
+        {
+          "line": 9,
+          "text": "--   只对【敌舰敌对 NPC】生效（Util.FastEnemyCheck），不改变玩家船员行为。"
+        },
+        {
+          "line": 10,
+          "text": "--"
+        },
+        {
+          "line": 11,
+          "text": "-- 字段核对（Publicized/Barotrauma.dll）："
+        },
+        {
+          "line": 12,
+          "text": "--   Turret.MaxChargeTime   属性"
+        },
+        {
+          "line": 13,
+          "text": "--   Turret.ActiveUser      字段"
+        },
+        {
+          "line": 14,
+          "text": "--   Turret.currentTarget   字段"
+        },
+        {
+          "line": 15,
+          "text": "--   Turret.tryingToCharge  字段"
+        },
+        {
+          "line": 16,
+          "text": "--   Character.IsBot        属性"
+        },
+        {
+          "line": 17,
+          "text": "-- ====================================================================================="
+        },
+        {
+          "line": 18,
+          "text": "local Util = require(\"PirateAI.Util\")"
+        },
+        {
+          "line": 19,
+          "text": "local Diagnostics = require(\"PirateAI.Diagnostics\")"
+        }
+      ]
+    },
+    {
+      "symbol": "ActiveUser",
+      "file": "Lua/PirateAI/TurretPreSpin.lua",
+      "line": 31,
+      "start_line": 25,
+      "end_line": 37,
+      "context": [
+        {
+          "line": 25,
+          "text": ""
+        },
+        {
+          "line": 26,
+          "text": "do"
+        },
+        {
+          "line": 27,
+          "text": "    pcall(function()"
+        },
+        {
+          "line": 28,
+          "text": "        local turret = Util.EnsureRegistered(\"Barotrauma.Items.Components.Turret\")"
+        },
+        {
+          "line": 29,
+          "text": "        if turret ~= nil then"
+        },
+        {
+          "line": 30,
+          "text": "            pcall(LuaUserData.MakePropertyAccessible, turret, \"MaxChargeTime\")"
+        },
+        {
+          "line": 31,
+          "text": "            pcall(LuaUserData.MakeFieldAccessible, turret, \"ActiveUser\")"
+        },
+        {
+          "line": 32,
+          "text": "            pcall(LuaUserData.MakeFieldAccessible, turret, \"currentTarget\")"
+        },
+        {
+          "line": 33,
+          "text": "            pcall(LuaUserData.MakeFieldAccessible, turret, \"tryingToCharge\")"
+        },
+        {
+          "line": 34,
+          "text": "        end"
+        },
+        {
+          "line": 35,
+          "text": ""
+        },
+        {
+          "line": 36,
+          "text": "        local charDesc = Util.EnsureRegistered(\"Barotrauma.Character\")"
+        },
+        {
+          "line": 37,
+          "text": "        if charDesc ~= nil then"
+        }
+      ]
+    },
+    {
+      "symbol": "ActiveUser",
+      "file": "Lua/PirateAI/TurretPreSpin.lua",
+      "line": 56,
+      "start_line": 50,
+      "end_line": 62,
+      "context": [
+        {
+          "line": 50,
+          "text": "        end"
+        },
+        {
+          "line": 51,
+          "text": "    end)"
+        },
+        {
+          "line": 52,
+          "text": "end"
+        },
+        {
+          "line": 53,
+          "text": ""
+        },
+        {
+          "line": 54,
+          "text": "-- 具名读取/写入函数：供 pcall 复用，避免在每帧钩子里分配闭包"
+        },
+        {
+          "line": 55,
+          "text": "local function readMaxCharge(t) return t.MaxChargeTime end"
+        },
+        {
+          "line": 56,
+          "text": "local function readActiveUser(t) return t.ActiveUser end"
+        },
+        {
+          "line": 57,
+          "text": "local function readIsBot(c) return c.IsBot == true end"
+        },
+        {
+          "line": 58,
+          "text": "local function readCurrentTarget(t) return t.currentTarget end"
+        },
+        {
+          "line": 59,
+          "text": "local function readRemoved(e) return e.Removed == true end"
+        },
+        {
+          "line": 60,
+          "text": "local function setTryingToCharge(t) t.tryingToCharge = true end"
+        },
+        {
+          "line": 61,
+          "text": ""
+        },
+        {
+          "line": 62,
+          "text": "local function readSelectedEntity(user)"
+        }
+      ]
+    },
+    {
+      "symbol": "ActiveUser",
+      "file": "Lua/PirateAI/TurretPreSpin.lua",
+      "line": 102,
+      "start_line": 96,
+      "end_line": 108,
+      "context": [
+        {
+          "line": 96,
+          "text": "            end"
+        },
+        {
+          "line": 97,
+          "text": "            return"
+        },
+        {
+          "line": 98,
+          "text": "        end"
+        },
+        {
+          "line": 99,
+          "text": "        maxCharge = tonumber(maxCharge) or 0"
+        },
+        {
+          "line": 100,
+          "text": "        if maxCharge <= 0 then return end"
+        },
+        {
+          "line": 101,
+          "text": ""
+        },
+        {
+          "line": 102,
+          "text": "        local okUser, user = pcall(readActiveUser, instance)"
+        },
+        {
+          "line": 103,
+          "text": "        if not okUser or user == nil then return end"
+        },
+        {
+          "line": 104,
+          "text": ""
+        },
+        {
+          "line": 105,
+          "text": "        local okBot, isBot = pcall(readIsBot, user)"
+        },
+        {
+          "line": 106,
+          "text": "        if not okBot or not isBot then return end"
+        },
+        {
+          "line": 107,
+          "text": ""
+        },
+        {
+          "line": 108,
+          "text": "        -- 本项目边界：只对敌舰敌对 NPC 生效"
+        }
+      ]
+    },
+    {
+      "symbol": "IsEnemySubmarine",
+      "file": "Lua/PirateAI/TurretRange.lua",
+      "line": 8,
+      "start_line": 2,
+      "end_line": 14,
+      "context": [
+        {
+          "line": 2,
+          "text": "-- 原版炮塔 AI 开火判定半径 = Turret.AIRange，默认 3500 单位 = 35 m（100 单位 = 1 m）。"
+        },
+        {
+          "line": 3,
+          "text": "-- 本模块把敌舰炮塔的开火距离乘 AIRange 倍率（默认 ×2.0 → 3500×2.0 = 7000 = 70 m）；"
+        },
+        {
+          "line": 4,
+          "text": "-- 同时把敌舰 AI 的 Hearing（听到\"挑衅人类AI\"目标声音的距离乘数）设为 2.0 倍。"
+        },
+        {
+          "line": 5,
+          "text": "-- 不影响玩家潜艇与友好前哨站。"
+        },
+        {
+          "line": 6,
+          "text": "--"
+        },
+        {
+          "line": 7,
+          "text": "-- 2026-10-13 稳健化修正（起因：实测只有 ~50m 能开火）："
+        },
+        {
+          "line": 8,
+          "text": "--   旧实现仅挂 submarineLoaded，且在**hook 时刻**读 sub.Info.IsEnemySubmarine，随后按倍率放大。"
+        },
+        {
+          "line": 9,
+          "text": "--   反射核实：原版链路并无 50m 硬门（CrewAIOperate/UpdateAutoOperate 都只用 AIRange；"
+        },
+        {
+          "line": 10,
+          "text": "--   CanSeeTarget 无距离判定；ReportRange/FindWeaponsRange=Infinity）。故判定为\"倍率未稳定落到炮上\"。"
+        },
+        {
+          "line": 11,
+          "text": "--   新实现保持【倍率】语义（不改成绝对值，避免覆盖各炮/各 mod 的原生差异），只修稳健性："
+        },
+        {
+          "line": 12,
+          "text": "--     ① 双触发：submarineLoaded 延迟应用 + roundStart 延迟全量兜底扫描；"
+        },
+        {
+          "line": 13,
+          "text": "--     ② 敌我判定放到延迟回调内（避免加载早期 Info 未就绪被静默跳过）；"
+        },
+        {
+          "line": 14,
+          "text": "--     ③ 每门炮只捕获一次原始值并乘一次（幂等，绝不重复翻倍）；"
+        }
+      ]
+    },
+    {
+      "symbol": "IsEnemySubmarine",
+      "file": "Lua/PirateAI/Intercept.lua",
+      "line": 82,
+      "start_line": 76,
+      "end_line": 88,
+      "context": [
+        {
+          "line": 76,
+          "text": ""
+        },
+        {
+          "line": 77,
+          "text": "        -- 性能优化（2026-10-18）：先确认场上存在敌艇。"
+        },
+        {
+          "line": 78,
+          "text": "        --   绝大多数航行时间里没有敌艇，此时【完全不遍历 Item.ItemList】，"
+        },
+        {
+          "line": 79,
+          "text": "        --   而原实现每 0.2 秒都对全图物品做一次 isInterceptable（含多次跨 C# 读取）。"
+        },
+        {
+          "line": 80,
+          "text": "        local enemySubs = nil"
+        },
+        {
+          "line": 81,
+          "text": "        for sub in Submarine.Loaded do"
+        },
+        {
+          "line": 82,
+          "text": "            -- D-4 修复（2026-10-16）：补 IsEnemySubmarine，与 EnemyScaling/TurretRange/Filter 口径一致，"
+        },
+        {
+          "line": 83,
+          "text": "            -- 避免把玩家的深水炸弹写进前哨站/中立 AI 艇的炮台 currentTarget。"
+        },
+        {
+          "line": 84,
+          "text": "            if sub ~= nil and sub.Info ~= nil and sub.Info.IsEnemySubmarine and not sub.Info.IsPlayer then"
+        },
+        {
+          "line": 85,
+          "text": "                enemySubs = enemySubs or {}"
+        },
+        {
+          "line": 86,
+          "text": "                enemySubs[#enemySubs + 1] = sub"
+        },
+        {
+          "line": 87,
+          "text": "            end"
+        },
+        {
+          "line": 88,
+          "text": "        end"
+        }
+      ]
+    },
+    {
+      "symbol": "IsEnemySubmarine",
+      "file": "Lua/PirateAI/Intercept.lua",
+      "line": 84,
+      "start_line": 78,
+      "end_line": 90,
+      "context": [
+        {
+          "line": 78,
+          "text": "        --   绝大多数航行时间里没有敌艇，此时【完全不遍历 Item.ItemList】，"
+        },
+        {
+          "line": 79,
+          "text": "        --   而原实现每 0.2 秒都对全图物品做一次 isInterceptable（含多次跨 C# 读取）。"
+        },
+        {
+          "line": 80,
+          "text": "        local enemySubs = nil"
+        },
+        {
+          "line": 81,
+          "text": "        for sub in Submarine.Loaded do"
+        },
+        {
+          "line": 82,
+          "text": "            -- D-4 修复（2026-10-16）：补 IsEnemySubmarine，与 EnemyScaling/TurretRange/Filter 口径一致，"
+        },
+        {
+          "line": 83,
+          "text": "            -- 避免把玩家的深水炸弹写进前哨站/中立 AI 艇的炮台 currentTarget。"
+        },
+        {
+          "line": 84,
+          "text": "            if sub ~= nil and sub.Info ~= nil and sub.Info.IsEnemySubmarine and not sub.Info.IsPlayer then"
+        },
+        {
+          "line": 85,
+          "text": "                enemySubs = enemySubs or {}"
+        },
+        {
+          "line": 86,
+          "text": "                enemySubs[#enemySubs + 1] = sub"
+        },
+        {
+          "line": 87,
+          "text": "            end"
+        },
+        {
+          "line": 88,
+          "text": "        end"
+        },
+        {
+          "line": 89,
+          "text": "        if enemySubs == nil then return end"
+        },
+        {
+          "line": 90,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "symbol": "ActiveUser",
+      "file": "Lua/PirateAI/RepairTriage.lua",
+      "line": 108,
+      "start_line": 102,
+      "end_line": 114,
+      "context": [
+        {
+          "line": 102,
+          "text": "    if hullDesc then"
+        },
+        {
+          "line": 103,
+          "text": "        pcall(Prop, hullDesc, \"WaterPercentage\")"
+        },
+        {
+          "line": 104,
+          "text": "        pcall(Prop, hullDesc, \"OxygenPercentage\")"
+        },
+        {
+          "line": 105,
+          "text": "        pcall(Prop, hullDesc, \"LethalPressure\")"
+        },
+        {
+          "line": 106,
+          "text": "    end"
+        },
+        {
+          "line": 107,
+          "text": ""
+        },
+        {
+          "line": 108,
+          "text": "    -- 判定\"人在炮位上\"所需（Turret.user / ActiveUser 为私有/公开字段；Item.WorldPosition 用于距离退路）"
+        },
+        {
+          "line": 109,
+          "text": "    pcall(Prop, itemDesc, \"WorldPosition\")"
+        },
+        {
+          "line": 110,
+          "text": "    pcall(Prop, itemDesc, \"Name\")"
+        },
+        {
+          "line": 111,
+          "text": "    local turretDesc = Util.EnsureRegistered(\"Barotrauma.Items.Components.Turret\")"
+        },
+        {
+          "line": 112,
+          "text": "    if turretDesc then"
+        },
+        {
+          "line": 113,
+          "text": "        pcall(Field, turretDesc, \"user\")"
+        },
+        {
+          "line": 114,
+          "text": "        pcall(Field, turretDesc, \"ActiveUser\")"
+        }
+      ]
+    },
+    {
+      "symbol": "ActiveUser",
+      "file": "Lua/PirateAI/RepairTriage.lua",
+      "line": 114,
+      "start_line": 108,
+      "end_line": 120,
+      "context": [
+        {
+          "line": 108,
+          "text": "    -- 判定\"人在炮位上\"所需（Turret.user / ActiveUser 为私有/公开字段；Item.WorldPosition 用于距离退路）"
+        },
+        {
+          "line": 109,
+          "text": "    pcall(Prop, itemDesc, \"WorldPosition\")"
+        },
+        {
+          "line": 110,
+          "text": "    pcall(Prop, itemDesc, \"Name\")"
+        },
+        {
+          "line": 111,
+          "text": "    local turretDesc = Util.EnsureRegistered(\"Barotrauma.Items.Components.Turret\")"
+        },
+        {
+          "line": 112,
+          "text": "    if turretDesc then"
+        },
+        {
+          "line": 113,
+          "text": "        pcall(Field, turretDesc, \"user\")"
+        },
+        {
+          "line": 114,
+          "text": "        pcall(Field, turretDesc, \"ActiveUser\")"
+        },
+        {
+          "line": 115,
+          "text": "        pcall(Method, turretDesc, \"HasPowerToShoot\")   -- 2026-10-03：判定\"炮能否造成伤害\"用"
+        },
+        {
+          "line": 116,
+          "text": "    end"
+        },
+        {
+          "line": 117,
+          "text": "    end)"
+        },
+        {
+          "line": 118,
+          "text": "end"
+        },
+        {
+          "line": 119,
+          "text": ""
+        },
+        {
+          "line": 120,
+          "text": "-- 常量"
+        }
+      ]
+    },
+    {
+      "symbol": "ActiveUser",
+      "file": "Lua/PirateAI/RepairTriage.lua",
+      "line": 506,
+      "start_line": 500,
+      "end_line": 512,
+      "context": [
+        {
+          "line": 500,
+          "text": "    return false"
+        },
+        {
+          "line": 501,
+          "text": "end"
+        },
+        {
+          "line": 502,
+          "text": ""
+        },
+        {
+          "line": 503,
+          "text": "-- 判定“该角色本人此刻是否在操作这门炮”。"
+        },
+        {
+          "line": 504,
+          "text": "-- 起因（2026-10-02 实测）：`Turret.currentTarget` 只表示“这门炮锁定了目标”——"
+        },
+        {
+          "line": 505,
+          "text": "--   可能是别人在操炮，也可能是 Intercept 模块为拦截玩家深水炸弹主动写入，或 AutoOperate 自动开火赋值。"
+        },
+        {
+          "line": 506,
+          "text": "-- 2026-10-18：只认 user/ActiveUser，不再用 200 距离判定。"
+        },
+        {
+          "line": 507,
+          "text": "--   旧逻辑会把炮位附近的其他船员也当成“交战炮手”，导致他们既不修船也不堵漏。"
+        },
+        {
+          "line": 508,
+          "text": "local function isCharacterAtTurret(character, turretComp, turretItem)"
+        },
+        {
+          "line": 509,
+          "text": "    if character == nil or turretComp == nil or turretItem == nil then return false end"
+        },
+        {
+          "line": 510,
+          "text": "    local usedBySelf = false"
+        },
+        {
+          "line": 511,
+          "text": "    pcall(function()"
+        },
+        {
+          "line": 512,
+          "text": "        usedBySelf = (turretComp.user == character) or (turretComp.ActiveUser == character)"
+        }
+      ]
+    },
+    {
+      "symbol": "ActiveUser",
+      "file": "Lua/PirateAI/RepairTriage.lua",
+      "line": 512,
+      "start_line": 506,
+      "end_line": 518,
+      "context": [
+        {
+          "line": 506,
+          "text": "-- 2026-10-18：只认 user/ActiveUser，不再用 200 距离判定。"
+        },
+        {
+          "line": 507,
+          "text": "--   旧逻辑会把炮位附近的其他船员也当成“交战炮手”，导致他们既不修船也不堵漏。"
+        },
+        {
+          "line": 508,
+          "text": "local function isCharacterAtTurret(character, turretComp, turretItem)"
+        },
+        {
+          "line": 509,
+          "text": "    if character == nil or turretComp == nil or turretItem == nil then return false end"
+        },
+        {
+          "line": 510,
+          "text": "    local usedBySelf = false"
+        },
+        {
+          "line": 511,
+          "text": "    pcall(function()"
+        },
+        {
+          "line": 512,
+          "text": "        usedBySelf = (turretComp.user == character) or (turretComp.ActiveUser == character)"
+        },
+        {
+          "line": 513,
+          "text": "    end)"
+        },
+        {
+          "line": 514,
+          "text": "    return usedBySelf"
+        },
+        {
+          "line": 515,
+          "text": "end"
+        },
+        {
+          "line": 516,
+          "text": ""
+        },
+        {
+          "line": 517,
+          "text": "local function hasActiveTurretTarget(character)"
+        },
+        {
+          "line": 518,
+          "text": "    if character == nil then return false end"
+        }
+      ]
+    },
+    {
+      "symbol": "IsEnemySubmarine",
+      "file": "Lua/PirateAI/RepairTriage.lua",
+      "line": 708,
+      "start_line": 702,
+      "end_line": 714,
+      "context": [
+        {
+          "line": 702,
+          "text": "    if character == nil or not Util.FastEnemyCheck(character) then return end"
+        },
+        {
+          "line": 703,
+          "text": "    -- 生存临界：堵漏不得压过求生（FindSafety 原版仅 100；若 1100 钩子失效，950 会压过它）"
+        },
+        {
+          "line": 704,
+          "text": "    if RepairTriage.IsSurvivalCritical(character, nil) then return end"
+        },
+        {
+          "line": 705,
+          "text": "    -- 只增强\"敌舰修自己的船\"：登舰进入玩家/中立潜艇时不抬升，避免敌人帮玩家堵漏"
+        },
+        {
+          "line": 706,
+          "text": "    local charSub = character.Submarine"
+        },
+        {
+          "line": 707,
+          "text": "    if charSub == nil or charSub.Info == nil or"
+        },
+        {
+          "line": 708,
+          "text": "        not charSub.Info.IsEnemySubmarine or charSub.Info.IsPlayer"
+        },
+        {
+          "line": 709,
+          "text": "    then"
+        },
+        {
+          "line": 710,
+          "text": "        return"
+        },
+        {
+          "line": 711,
+          "text": "    end"
+        },
+        {
+          "line": 712,
+          "text": ""
+        },
+        {
+          "line": 713,
+          "text": "    local om = instance.objectiveManager"
+        },
+        {
+          "line": 714,
+          "text": "    if om == nil or om.IsOrder(instance) then return end"
+        }
+      ]
+    },
+    {
+      "symbol": "IsEnemySubmarine",
+      "file": "Lua/PirateAI/RepairTriage.lua",
+      "line": 837,
+      "start_line": 831,
+      "end_line": 843,
+      "context": [
+        {
+          "line": 831,
+          "text": "        -- 每 tick 按潜艇分组，避免\"角色数 × 全图 gap 数\""
+        },
+        {
+          "line": 832,
+          "text": "        for sub in pairs(gapsBySub) do gapsBySub[sub] = nil end"
+        },
+        {
+          "line": 833,
+          "text": "        for gap in Gap.GapList do"
+        },
+        {
+          "line": 834,
+          "text": "            local sub = gap ~= nil and gap.Submarine or nil"
+        },
+        {
+          "line": 835,
+          "text": "            -- 只上报敌舰自己的破口：玩家/中立潜艇的漏点不塞给敌人"
+        },
+        {
+          "line": 836,
+          "text": "            if sub ~= nil and sub.Info ~= nil and"
+        },
+        {
+          "line": 837,
+          "text": "                sub.Info.IsEnemySubmarine and not sub.Info.IsPlayer and gap.Open > 0"
+        },
+        {
+          "line": 838,
+          "text": "            then"
+        },
+        {
+          "line": 839,
+          "text": "                local list = gapsBySub[sub]"
+        },
+        {
+          "line": 840,
+          "text": "                if list == nil then"
+        },
+        {
+          "line": 841,
+          "text": "                    list = {}"
+        },
+        {
+          "line": 842,
+          "text": "                    gapsBySub[sub] = list"
+        },
+        {
+          "line": 843,
+          "text": "                end"
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/CrewInject.lua",
+      "line": 3,
+      "start_line": 1,
+      "end_line": 9,
+      "context": [
+        {
+          "line": 1,
+          "text": "-- 海盗AI增强 - 伏击任务人员注入"
+        },
+        {
+          "line": 2,
+          "text": "-- 说明：pirate1 / separatistattack1 / separatistrover1 在 <Characters> 里定义多套人员"
+        },
+        {
+          "line": 3,
+          "text": "-- （old / ambush / ambush2 / berilia / humpback），本模块在 PirateMission.InitPirates 生成敌人之前，"
+        },
+        {
+          "line": 4,
+          "text": "-- 根据实际选中的敌艇保留对应那套、临时移走其余，从而“不同潜艇不同人员”。"
+        },
+        {
+          "line": 5,
+          "text": "-- 生成逻辑（min/max 难度缩放、生成点放置、commander、装备、id_pirate 等）仍由原版执行，"
+        },
+        {
+          "line": 6,
+          "text": "-- 本模块只做配置切换，不改写任何生成行为。"
+        },
+        {
+          "line": 7,
+          "text": "--"
+        },
+        {
+          "line": 8,
+          "text": "-- 关键机制（源码：BarotraumaShared/SharedSource/Events/Missions/PirateMission.cs，InitPirates）："
+        },
+        {
+          "line": 9,
+          "text": "--   InitPirates 遍历 characterConfig.Elements()，对每条 <Character> 生成 amountCreated 人："
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/CrewInject.lua",
+      "line": 8,
+      "start_line": 2,
+      "end_line": 14,
+      "context": [
+        {
+          "line": 2,
+          "text": "-- 说明：pirate1 / separatistattack1 / separatistrover1 在 <Characters> 里定义多套人员"
+        },
+        {
+          "line": 3,
+          "text": "-- （old / ambush / ambush2 / berilia / humpback），本模块在 PirateMission.InitPirates 生成敌人之前，"
+        },
+        {
+          "line": 4,
+          "text": "-- 根据实际选中的敌艇保留对应那套、临时移走其余，从而“不同潜艇不同人员”。"
+        },
+        {
+          "line": 5,
+          "text": "-- 生成逻辑（min/max 难度缩放、生成点放置、commander、装备、id_pirate 等）仍由原版执行，"
+        },
+        {
+          "line": 6,
+          "text": "-- 本模块只做配置切换，不改写任何生成行为。"
+        },
+        {
+          "line": 7,
+          "text": "--"
+        },
+        {
+          "line": 8,
+          "text": "-- 关键机制（源码：BarotraumaShared/SharedSource/Events/Missions/PirateMission.cs，InitPirates）："
+        },
+        {
+          "line": 9,
+          "text": "--   InitPirates 遍历 characterConfig.Elements()，对每条 <Character> 生成 amountCreated 人："
+        },
+        {
+          "line": 10,
+          "text": "--     minamount==0 && maxamount==0 → 强制生成 1 人（“未定义”默认）；"
+        },
+        {
+          "line": 11,
+          "text": "--     否则按难度取 min~max 之间的值（难度高时可能超过 max）。"
+        },
+        {
+          "line": 12,
+          "text": "--   ⇒ “置 0/0” 无法清零！唯一可靠的排除方式是【把元素从 characterConfig 中移除】。"
+        },
+        {
+          "line": 13,
+          "text": "--"
+        },
+        {
+          "line": 14,
+          "text": "-- Plan A（本版本）：去掉跨局状态累积的 removedCache，改为【每次生成前从原始快照重建】："
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/CrewInject.lua",
+      "line": 100,
+      "start_line": 94,
+      "end_line": 106,
+      "context": [
+        {
+          "line": 94,
+          "text": ""
+        },
+        {
+          "line": 95,
+          "text": "-- 联盟逆戟鲸级&II型 orca2 随机补位池：战斗池三选三（全上，新兵/民兵/精英，无剑圣）"
+        },
+        {
+          "line": 96,
+          "text": "local ORCA2_POOL_PICK = {"
+        },
+        {
+          "line": 97,
+          "text": "    fighter = 3,"
+        },
+        {
+          "line": 98,
+          "text": "}"
+        },
+        {
+          "line": 99,
+          "text": ""
+        },
+        {
+          "line": 100,
+          "text": "-- 登记 characterConfig（在 Mission 与其子类 PirateMission 上都注册，确保运行时可访问）"
+        },
+        {
+          "line": 101,
+          "text": "do"
+        },
+        {
+          "line": 102,
+          "text": "    local types = { \"Barotrauma.Mission\", \"Barotrauma.PirateMission\" }"
+        },
+        {
+          "line": 103,
+          "text": "    for _, typeName in ipairs(types) do"
+        },
+        {
+          "line": 104,
+          "text": "        local desc = Util.EnsureRegistered(typeName)"
+        },
+        {
+          "line": 105,
+          "text": "        if desc then"
+        },
+        {
+          "line": 106,
+          "text": "            pcall(LuaUserData.MakeFieldAccessible, desc, \"characterConfig\")"
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/CrewInject.lua",
+      "line": 102,
+      "start_line": 96,
+      "end_line": 108,
+      "context": [
+        {
+          "line": 96,
+          "text": "local ORCA2_POOL_PICK = {"
+        },
+        {
+          "line": 97,
+          "text": "    fighter = 3,"
+        },
+        {
+          "line": 98,
+          "text": "}"
+        },
+        {
+          "line": 99,
+          "text": ""
+        },
+        {
+          "line": 100,
+          "text": "-- 登记 characterConfig（在 Mission 与其子类 PirateMission 上都注册，确保运行时可访问）"
+        },
+        {
+          "line": 101,
+          "text": "do"
+        },
+        {
+          "line": 102,
+          "text": "    local types = { \"Barotrauma.Mission\", \"Barotrauma.PirateMission\" }"
+        },
+        {
+          "line": 103,
+          "text": "    for _, typeName in ipairs(types) do"
+        },
+        {
+          "line": 104,
+          "text": "        local desc = Util.EnsureRegistered(typeName)"
+        },
+        {
+          "line": 105,
+          "text": "        if desc then"
+        },
+        {
+          "line": 106,
+          "text": "            pcall(LuaUserData.MakeFieldAccessible, desc, \"characterConfig\")"
+        },
+        {
+          "line": 107,
+          "text": "        end"
+        },
+        {
+          "line": 108,
+          "text": "    end"
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/CrewInject.lua",
+      "line": 208,
+      "start_line": 202,
+      "end_line": 214,
+      "context": [
+        {
+          "line": 202,
+          "text": "        end"
+        },
+        {
+          "line": 203,
+          "text": "    end)"
+        },
+        {
+          "line": 204,
+          "text": "    if not ok then"
+        },
+        {
+          "line": 205,
+          "text": "        print(\"[PirateAI][CrewInject] 随机池解析失败: \" .. tostring(err))"
+        },
+        {
+          "line": 206,
+          "text": "        return"
+        },
+        {
+          "line": 207,
+          "text": "    end"
+        },
+        {
+          "line": 208,
+          "text": "    -- D-5 修复（2026-10-16）：加抖动，避免同帧内多个 PirateMission 的 InitPirates 连触发时"
+        },
+        {
+          "line": 209,
+          "text": "    -- 取到同一毫秒种子 → 各艇船员随机组合完全相同。"
+        },
+        {
+          "line": 210,
+          "text": "    math.randomseed(math.floor(Timer.GetTime() * 1000) + math.random(1, 4096))"
+        },
+        {
+          "line": 211,
+          "text": "    for marker, count in pairs(pickTable) do"
+        },
+        {
+          "line": 212,
+          "text": "        local pool = pools[marker]"
+        },
+        {
+          "line": 213,
+          "text": "        if not pool or #pool == 0 then"
+        },
+        {
+          "line": 214,
+          "text": "            -- 该池无元素，跳过"
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/CrewInject.lua",
+      "line": 369,
+      "start_line": 363,
+      "end_line": 375,
+      "context": [
+        {
+          "line": 363,
+          "text": "    return #removed"
+        },
+        {
+          "line": 364,
+          "text": "end"
+        },
+        {
+          "line": 365,
+          "text": ""
+        },
+        {
+          "line": 366,
+          "text": "function CrewInject.Enable()"
+        },
+        {
+          "line": 367,
+          "text": "    if not ENABLED then return end"
+        },
+        {
+          "line": 368,
+          "text": "    local ok, err = pcall(function()"
+        },
+        {
+          "line": 369,
+          "text": "        Hook.Patch(\"PirateAI.CrewInject.Before\", \"Barotrauma.PirateMission\", \"InitPirates\", nil,"
+        },
+        {
+          "line": 370,
+          "text": "            function(instance)"
+        },
+        {
+          "line": 371,
+          "text": "                if instance == nil then return end"
+        },
+        {
+          "line": 372,
+          "text": "                applyGroup(instance, getTargetGroup(instance))"
+        },
+        {
+          "line": 373,
+          "text": "            end,"
+        },
+        {
+          "line": 374,
+          "text": "            Hook.HookMethodType.Before)"
+        },
+        {
+          "line": 375,
+          "text": "    end)"
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/BlockadeMap.lua",
+      "line": 81,
+      "start_line": 75,
+      "end_line": 87,
+      "context": [
+        {
+          "line": 75,
+          "text": "    Util.EnsureRegistered(\"Barotrauma.LocationConnection\")"
+        },
+        {
+          "line": 76,
+          "text": "    Util.EnsureRegistered(\"Barotrauma.CampaignMetadata\")"
+        },
+        {
+          "line": 77,
+          "text": "    Util.EnsureRegistered(\"Barotrauma.Level\")"
+        },
+        {
+          "line": 78,
+          "text": "    Util.EnsureRegistered(\"Barotrauma.GameSession\")"
+        },
+        {
+          "line": 79,
+          "text": "    Util.EnsureRegistered(\"Barotrauma.LevelData\")"
+        },
+        {
+          "line": 80,
+          "text": "    -- 兜底手动刷船所需（复用 ClownBall 已验证的刷船方案）"
+        },
+        {
+          "line": 81,
+          "text": "    Util.EnsureRegistered(\"Barotrauma.PirateMission\")"
+        },
+        {
+          "line": 82,
+          "text": "    Util.EnsureRegistered(\"Barotrauma.Submarine\")"
+        },
+        {
+          "line": 83,
+          "text": "    Util.EnsureRegistered(\"Barotrauma.SubmarineInfo\")"
+        },
+        {
+          "line": 84,
+          "text": "    Util.EnsureRegistered(\"System.Collections.Generic.List`1[[Barotrauma.Submarine]]\")"
+        },
+        {
+          "line": 85,
+          "text": "    local gsDesc = Util.EnsureRegistered(\"Barotrauma.GameSession\")"
+        },
+        {
+          "line": 86,
+          "text": "    if gsDesc then"
+        },
+        {
+          "line": 87,
+          "text": "        -- 注入 GameSession.missions（私有 List<Mission>）让回合循环驱动任务（追踪/判定/结算）"
+        }
+      ]
+    },
+    {
+      "symbol": "IsEnemySubmarine",
+      "file": "Lua/PirateAI/Filter.lua",
+      "line": 15,
+      "start_line": 9,
+      "end_line": 21,
+      "context": [
+        {
+          "line": 9,
+          "text": "    if character.IsOnPlayerTeam then return false end"
+        },
+        {
+          "line": 10,
+          "text": "    local sub = character.Submarine"
+        },
+        {
+          "line": 11,
+          "text": "    if sub == nil then return false end"
+        },
+        {
+          "line": 12,
+          "text": "    -- 只作用于【敌方潜艇】：前哨站(outpost/模块)、玩家船、残骸等非敌籍舰船上的 NPC 一律排除"
+        },
+        {
+          "line": 13,
+          "text": "    local isEnemySub = false"
+        },
+        {
+          "line": 14,
+          "text": "    pcall(function()"
+        },
+        {
+          "line": 15,
+          "text": "        if sub.Info ~= nil then isEnemySub = sub.Info.IsEnemySubmarine end"
+        },
+        {
+          "line": 16,
+          "text": "    end)"
+        },
+        {
+          "line": 17,
+          "text": "    if not isEnemySub then return false end"
+        },
+        {
+          "line": 18,
+          "text": "    if character.IsInPlayerSub then return false end"
+        },
+        {
+          "line": 19,
+          "text": "    return true"
+        },
+        {
+          "line": 20,
+          "text": "end"
+        },
+        {
+          "line": 21,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "symbol": "IsEnemySubmarine",
+      "file": "Lua/PirateAI/HuskCultTransport.lua",
+      "line": 84,
+      "start_line": 78,
+      "end_line": 90,
+      "context": [
+        {
+          "line": 78,
+          "text": "        pcall(LuaUserData.MakePropertyAccessible, hullDesc, \"RoomName\")"
+        },
+        {
+          "line": 79,
+          "text": "    end"
+        },
+        {
+          "line": 80,
+          "text": "    Util.EnsureRegistered(\"Barotrauma.SubmarineInfo\")"
+        },
+        {
+          "line": 81,
+          "text": "    local siDesc = Util.EnsureRegistered(\"Barotrauma.SubmarineInfo\")"
+        },
+        {
+          "line": 82,
+          "text": "    if siDesc then"
+        },
+        {
+          "line": 83,
+          "text": "        pcall(LuaUserData.MakePropertyAccessible, siDesc, \"Name\")"
+        },
+        {
+          "line": 84,
+          "text": "        pcall(LuaUserData.MakePropertyAccessible, siDesc, \"IsEnemySubmarine\")"
+        },
+        {
+          "line": 85,
+          "text": "        pcall(LuaUserData.MakePropertyAccessible, siDesc, \"IsPlayer\")"
+        },
+        {
+          "line": 86,
+          "text": "    end"
+        },
+        {
+          "line": 87,
+          "text": "    Util.EnsureRegistered(\"Barotrauma.Mission\")"
+        },
+        {
+          "line": 88,
+          "text": "    local missionDesc = Util.EnsureRegistered(\"Barotrauma.Mission\")"
+        },
+        {
+          "line": 89,
+          "text": "    if missionDesc then"
+        },
+        {
+          "line": 90,
+          "text": "        pcall(LuaUserData.MakePropertyAccessible, missionDesc, \"State\")"
+        }
+      ]
+    },
+    {
+      "symbol": "IsEnemySubmarine",
+      "file": "Lua/PirateAI/HuskCultTransport.lua",
+      "line": 119,
+      "start_line": 113,
+      "end_line": 125,
+      "context": [
+        {
+          "line": 113,
+          "text": "    local found = nil"
+        },
+        {
+          "line": 114,
+          "text": "    pcall(function()"
+        },
+        {
+          "line": 115,
+          "text": "        for sub in Submarine.Loaded do"
+        },
+        {
+          "line": 116,
+          "text": "            if sub ~= nil and sub.Info ~= nil then"
+        },
+        {
+          "line": 117,
+          "text": "                local isEnemy = false"
+        },
+        {
+          "line": 118,
+          "text": "                local isPlayer = false"
+        },
+        {
+          "line": 119,
+          "text": "                pcall(function() isEnemy = sub.Info.IsEnemySubmarine == true end)"
+        },
+        {
+          "line": 120,
+          "text": "                pcall(function() isPlayer = sub.Info.IsPlayer == true end)"
+        },
+        {
+          "line": 121,
+          "text": "                if isEnemy and not isPlayer then"
+        },
+        {
+          "line": 122,
+          "text": "                    found = sub"
+        },
+        {
+          "line": 123,
+          "text": "                    break"
+        },
+        {
+          "line": 124,
+          "text": "                end"
+        },
+        {
+          "line": 125,
+          "text": "            end"
+        }
+      ]
+    },
+    {
+      "symbol": "IsEnemySubmarine",
+      "file": "Lua/PirateAI/Util.lua",
+      "line": 201,
+      "start_line": 195,
+      "end_line": 207,
+      "context": [
+        {
+          "line": 195,
+          "text": "function Util.IsEnemySub(sub)"
+        },
+        {
+          "line": 196,
+          "text": "    if sub == nil or sub == mainSubOrNil() then return false end"
+        },
+        {
+          "line": 197,
+          "text": "    local enemy = false"
+        },
+        {
+          "line": 198,
+          "text": "    pcall(function()"
+        },
+        {
+          "line": 199,
+          "text": "        local info = sub.Info"
+        },
+        {
+          "line": 200,
+          "text": "        if info ~= nil then"
+        },
+        {
+          "line": 201,
+          "text": "            enemy = (info.IsEnemySubmarine == true) and (info.IsPlayer ~= true)"
+        },
+        {
+          "line": 202,
+          "text": "        end"
+        },
+        {
+          "line": 203,
+          "text": "    end)"
+        },
+        {
+          "line": 204,
+          "text": "    return enemy"
+        },
+        {
+          "line": 205,
+          "text": "end"
+        },
+        {
+          "line": 206,
+          "text": ""
+        },
+        {
+          "line": 207,
+          "text": "-- 两艘潜艇是否同艇或通过气闸/对接舱连通"
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/RandomAppearance.lua",
+      "line": 17,
+      "start_line": 11,
+      "end_line": 23,
+      "context": [
+        {
+          "line": 11,
+          "text": "--"
+        },
+        {
+          "line": 12,
+          "text": "-- 新策略："
+        },
+        {
+          "line": 13,
+          "text": "--   ① 优先直接调用游戏自己的 CharacterInfo.SetAttachments(Rand.RandSync)"
+        },
+        {
+          "line": 14,
+          "text": "--      —— 与\"无 <Character> 的随机构造\"完全同一套逻辑（CharacterInfo.cs L823-L838）；"
+        },
+        {
+          "line": 15,
+          "text": "--   ② 若 SetAttachments 不可访问/调用失败，再走 Lua 手工随机作为回退；"
+        },
+        {
+          "line": 16,
+          "text": "--   ③ 每个角色单独 pcall，单个失败不再中止整批；"
+        },
+        {
+          "line": 17,
+          "text": "--   ④ 三个钩子：PirateMission.InitPirates / PirateMission.StartMissionSpecific /"
+        },
+        {
+          "line": 18,
+          "text": "--      Mission.InitCharacters，覆盖海盗任务与普通任务；processed 去重；"
+        },
+        {
+          "line": 19,
+          "text": "--   ⑤ 输出一次性诊断日志，失败不再静默。"
+        },
+        {
+          "line": 20,
+          "text": "local Util = require(\"PirateAI.Util\")"
+        },
+        {
+          "line": 21,
+          "text": ""
+        },
+        {
+          "line": 22,
+          "text": "local RandomAppearance = {}"
+        },
+        {
+          "line": 23,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/RandomAppearance.lua",
+      "line": 78,
+      "start_line": 72,
+      "end_line": 84,
+      "context": [
+        {
+          "line": 72,
+          "text": "        -- 源码中 BeardIndex / MoustacheIndex / FaceAttachmentIndex 是公有字段"
+        },
+        {
+          "line": 73,
+          "text": "        pcall(LuaUserData.MakeFieldAccessible, headDesc, \"BeardIndex\")"
+        },
+        {
+          "line": 74,
+          "text": "        pcall(LuaUserData.MakeFieldAccessible, headDesc, \"MoustacheIndex\")"
+        },
+        {
+          "line": 75,
+          "text": "        pcall(LuaUserData.MakeFieldAccessible, headDesc, \"FaceAttachmentIndex\")"
+        },
+        {
+          "line": 76,
+          "text": "    end"
+        },
+        {
+          "line": 77,
+          "text": ""
+        },
+        {
+          "line": 78,
+          "text": "    -- Mission / PirateMission 的 characters 字段"
+        },
+        {
+          "line": 79,
+          "text": "    for _, typeName in ipairs({ \"Barotrauma.Mission\", \"Barotrauma.PirateMission\" }) do"
+        },
+        {
+          "line": 80,
+          "text": "        local desc = Util.EnsureRegistered(typeName)"
+        },
+        {
+          "line": 81,
+          "text": "        if desc ~= nil then"
+        },
+        {
+          "line": 82,
+          "text": "            pcall(LuaUserData.MakeFieldAccessible, desc, \"characters\")"
+        },
+        {
+          "line": 83,
+          "text": "        end"
+        },
+        {
+          "line": 84,
+          "text": "    end"
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/RandomAppearance.lua",
+      "line": 79,
+      "start_line": 73,
+      "end_line": 85,
+      "context": [
+        {
+          "line": 73,
+          "text": "        pcall(LuaUserData.MakeFieldAccessible, headDesc, \"BeardIndex\")"
+        },
+        {
+          "line": 74,
+          "text": "        pcall(LuaUserData.MakeFieldAccessible, headDesc, \"MoustacheIndex\")"
+        },
+        {
+          "line": 75,
+          "text": "        pcall(LuaUserData.MakeFieldAccessible, headDesc, \"FaceAttachmentIndex\")"
+        },
+        {
+          "line": 76,
+          "text": "    end"
+        },
+        {
+          "line": 77,
+          "text": ""
+        },
+        {
+          "line": 78,
+          "text": "    -- Mission / PirateMission 的 characters 字段"
+        },
+        {
+          "line": 79,
+          "text": "    for _, typeName in ipairs({ \"Barotrauma.Mission\", \"Barotrauma.PirateMission\" }) do"
+        },
+        {
+          "line": 80,
+          "text": "        local desc = Util.EnsureRegistered(typeName)"
+        },
+        {
+          "line": 81,
+          "text": "        if desc ~= nil then"
+        },
+        {
+          "line": 82,
+          "text": "            pcall(LuaUserData.MakeFieldAccessible, desc, \"characters\")"
+        },
+        {
+          "line": 83,
+          "text": "        end"
+        },
+        {
+          "line": 84,
+          "text": "    end"
+        },
+        {
+          "line": 85,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/RandomAppearance.lua",
+      "line": 351,
+      "start_line": 345,
+      "end_line": 357,
+      "context": [
+        {
+          "line": 345,
+          "text": "        print(\"[PirateAI][RandomAppearance] 警告: 类型注册不完整 ciDesc=\" .."
+        },
+        {
+          "line": 346,
+          "text": "            tostring(ciDesc ~= nil) .. \" headDesc=\" .. tostring(headDescName))"
+        },
+        {
+          "line": 347,
+          "text": "    end"
+        },
+        {
+          "line": 348,
+          "text": ""
+        },
+        {
+          "line": 349,
+          "text": "    -- ① 海盗任务：InitPirates 返回后"
+        },
+        {
+          "line": 350,
+          "text": "    tryHook(\"PirateAI.RandomAppearance.InitPirates\","
+        },
+        {
+          "line": 351,
+          "text": "        \"Barotrauma.PirateMission\", \"InitPirates\", \"InitPirates\")"
+        },
+        {
+          "line": 352,
+          "text": ""
+        },
+        {
+          "line": 353,
+          "text": "    -- ② 海盗任务兜底：StartMissionSpecific 返回后（即使 InitPirates 私有钩子失效）"
+        },
+        {
+          "line": 354,
+          "text": "    tryHook(\"PirateAI.RandomAppearance.PirateStart\","
+        },
+        {
+          "line": 355,
+          "text": "        \"Barotrauma.PirateMission\", \"StartMissionSpecific\", \"PirateStart\")"
+        },
+        {
+          "line": 356,
+          "text": ""
+        },
+        {
+          "line": 357,
+          "text": "    -- ③ 普通任务：InitCharacters 返回后"
+        }
+      ]
+    },
+    {
+      "symbol": "PirateMission",
+      "file": "Lua/PirateAI/RandomAppearance.lua",
+      "line": 355,
+      "start_line": 349,
+      "end_line": 361,
+      "context": [
+        {
+          "line": 349,
+          "text": "    -- ① 海盗任务：InitPirates 返回后"
+        },
+        {
+          "line": 350,
+          "text": "    tryHook(\"PirateAI.RandomAppearance.InitPirates\","
+        },
+        {
+          "line": 351,
+          "text": "        \"Barotrauma.PirateMission\", \"InitPirates\", \"InitPirates\")"
+        },
+        {
+          "line": 352,
+          "text": ""
+        },
+        {
+          "line": 353,
+          "text": "    -- ② 海盗任务兜底：StartMissionSpecific 返回后（即使 InitPirates 私有钩子失效）"
+        },
+        {
+          "line": 354,
+          "text": "    tryHook(\"PirateAI.RandomAppearance.PirateStart\","
+        },
+        {
+          "line": 355,
+          "text": "        \"Barotrauma.PirateMission\", \"StartMissionSpecific\", \"PirateStart\")"
+        },
+        {
+          "line": 356,
+          "text": ""
+        },
+        {
+          "line": 357,
+          "text": "    -- ③ 普通任务：InitCharacters 返回后"
+        },
+        {
+          "line": 358,
+          "text": "    tryHook(\"PirateAI.RandomAppearance.InitCharacters\","
+        },
+        {
+          "line": 359,
+          "text": "        \"Barotrauma.Mission\", \"InitCharacters\", \"InitCharacters\")"
+        },
+        {
+          "line": 360,
+          "text": ""
+        },
+        {
+          "line": 361,
+          "text": "    -- ④ 最终兜底：Mission.Start 返回后（公开方法，确保所有任务类型都能覆盖）"
+        }
+      ]
+    }
+  ]
+}
