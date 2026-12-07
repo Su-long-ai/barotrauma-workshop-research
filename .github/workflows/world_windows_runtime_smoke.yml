@@ -1,0 +1,203 @@
+name: World Windows current server runtime smoke
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_windows_runtime_smoke.yml'
+permissions:
+  contents: write
+concurrency:
+  group: world-windows-runtime-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare directories and SteamCMD
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\steamlib,projects\world_exploration_2026-12-08\cloud_windows_runtime | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive -Path C:\steamcmd.zip -DestinationPath C:\steamcmd -Force
+
+      - name: Install current Windows dedicated server with bounded attempts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Continue"
+          $out="projects\world_exploration_2026-12-08\cloud_windows_runtime\SERVER_INSTALL.stdout.log"
+          $err="projects\world_exploration_2026-12-08\cloud_windows_runtime\SERVER_INSTALL.stderr.log"
+          $ok=$false
+          1..3 | ForEach-Object {
+            "=== attempt $_ ===" | Add-Content $out
+            $args=@("+force_install_dir","C:\baroserver","+login","anonymous","+app_info_update","1","+app_update","1026340","validate","+quit")
+            $p=Start-Process -FilePath "C:\steamcmd\steamcmd.exe" -ArgumentList $args -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
+            try { Wait-Process -Id $p.Id -Timeout 180 -ErrorAction Stop } catch { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+            if ((Test-Path C:\baroserver\DedicatedServer.exe) -and ((Get-Item C:\baroserver\DedicatedServer.exe).Length -gt 1000)) { $ok=$true; return }
+            Start-Sleep -Seconds (3*$_)
+          }
+          if (-not $ok) { throw "Current dedicated server install did not complete" }
+          Get-ChildItem C:\baroserver | Select-Object Name,Length,LastWriteTime | ConvertTo-Json | Set-Content projects\world_exploration_2026-12-08\cloud_windows_runtime\SERVER_FILE_INDEX.json
+
+      - name: Vanilla current-server startup probe
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Continue"
+          $out="projects\world_exploration_2026-12-08\cloud_windows_runtime\VANILLA.stdout.log"
+          $err="projects\world_exploration_2026-12-08\cloud_windows_runtime\VANILLA.stderr.log"
+          $p=Start-Process -FilePath "C:\baroserver\DedicatedServer.exe" -WorkingDirectory "C:\baroserver" -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
+          Start-Sleep -Seconds 18
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+          Get-Process | Where-Object { $_.ProcessName -match "DedicatedServer|dotnet" } | Stop-Process -Force -ErrorAction SilentlyContinue
+          Get-Content $out -Tail 150 -ErrorAction SilentlyContinue
+          Get-Content $err -Tail 80 -ErrorAction SilentlyContinue
+
+      - name: Download Workshop world runtime set
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Continue"
+          $ids=@("2852411866","3745737955","2518816103","2544952900","2184257427","2772926011")
+          $log="projects\world_exploration_2026-12-08\cloud_windows_runtime\WORKSHOP_DOWNLOAD.log"
+          foreach($id in $ids) {
+            "===== $id =====" | Add-Content $log
+            $o="C:\steamcmd\ws-$id.stdout.log"; $e="C:\steamcmd\ws-$id.stderr.log"
+            $args=@("+force_install_dir","C:\steamlib","+login","anonymous","+workshop_download_item","602960",$id,"validate","+quit")
+            $p=Start-Process -FilePath "C:\steamcmd\steamcmd.exe" -ArgumentList $args -PassThru -NoNewWindow -RedirectStandardOutput $o -RedirectStandardError $e
+            try { Wait-Process -Id $p.Id -Timeout 180 -ErrorAction Stop } catch { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+            Get-Content $o -ErrorAction SilentlyContinue | Add-Content $log
+            Get-Content $e -ErrorAction SilentlyContinue | Add-Content $log
+          }
+          $missing=@()
+          foreach($id in $ids) {
+            if (-not (Test-Path "C:\steamlib\steamapps\workshop\content\602960\$id\filelist.xml")) { $missing += $id }
+          }
+          if ($missing.Count -gt 0) { throw "Missing Workshop packages: $($missing -join ',')" }
+
+      - name: Patch a copy with current LuaCs Windows server release
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          Copy-Item C:\baroserver C:\baroserver-luacs -Recurse -Force
+          Invoke-WebRequest -Uri "https://github.com/evilfactory/LuaCsForBarotrauma/releases/download/latest/luacsforbarotrauma_patch_windows_server.zip" -OutFile C:\luacs-server.zip
+          Expand-Archive -Path C:\luacs-server.zip -DestinationPath C:\luacs-patch -Force
+          Get-ChildItem C:\luacs-patch -Recurse -File | ForEach-Object { $_.FullName.Substring("C:\luacs-patch\".Length) } | Sort-Object | Set-Content projects\world_exploration_2026-12-08\cloud_windows_runtime\LUACS_PATCH_FILES.txt
+          Copy-Item "C:\luacs-patch\*" C:\baroserver-luacs -Recurse -Force
+
+      - name: Prepare current-server runtime profiles
+        shell: pwsh
+        run: |
+          $env:BARO_SERVER="C:\baroserver-luacs"
+          $env:WORKSHOP="C:\steamlib\steamapps\workshop\content\602960"
+          @'
+          import os, pathlib, shutil
+          server=pathlib.Path(os.environ["BARO_SERVER"])
+          ws=pathlib.Path(os.environ["WORKSHOP"])
+          profiles={
+            "MAIN_V3_WORLD":["2852411866","3745737955","2518816103","2544952900"],
+            "MAIN_V3_NEW_WRECKS":["2852411866","3745737955","2518816103","2544952900","2184257427","2772926011"],
+          }
+          for name,ids in profiles.items():
+              root=pathlib.Path("C:/runtime-profiles")/name
+              if root.exists(): shutil.rmtree(root)
+              shutil.copytree(server,root)
+              lm=root/"LocalMods"; lm.mkdir(exist_ok=True)
+              for wid in ids:
+                  shutil.copytree(ws/wid,lm/wid,dirs_exist_ok=True)
+              lua_pkg=lm/"LuaCsForBarotrauma"/"filelist.xml"
+              packages=[f'      <package path="LocalMods/{wid}/filelist.xml" enabled="true" />' for wid in ids]
+              if lua_pkg.exists(): packages.append('      <package path="LocalMods/LuaCsForBarotrauma/filelist.xml" enabled="true" />')
+              (root/"config_player.xml").write_text(
+                  '<?xml version="1.0" encoding="utf-8"?>\n'
+                  '<config language="English" verboselogging="true" savedebugconsolelogs="true">\n'
+                  '  <contentpackages>\n'
+                  '    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n'
+                  '    <regularpackages>\n' + "\n".join(packages) + '\n'
+                  '    </regularpackages>\n'
+                  '  </contentpackages>\n'
+                  '</config>\n', encoding="utf-8")
+          '@ | python -
+
+      - name: Run MAIN V3 on current server with LuaCs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Continue"
+          $root="C:\runtime-profiles\MAIN_V3_WORLD"
+          $out="projects\world_exploration_2026-12-08\cloud_windows_runtime\MAIN_V3_WORLD.stdout.log"
+          $err="projects\world_exploration_2026-12-08\cloud_windows_runtime\MAIN_V3_WORLD.stderr.log"
+          $p=Start-Process -FilePath "$root\DedicatedServer.exe" -WorkingDirectory $root -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
+          Start-Sleep -Seconds 25
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+          Get-Process | Where-Object { $_.ProcessName -match "DedicatedServer|dotnet" } | Stop-Process -Force -ErrorAction SilentlyContinue
+
+      - name: Run New Wrecks dependency-closed current-server smoke
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Continue"
+          $root="C:\runtime-profiles\MAIN_V3_NEW_WRECKS"
+          $out="projects\world_exploration_2026-12-08\cloud_windows_runtime\MAIN_V3_NEW_WRECKS.stdout.log"
+          $err="projects\world_exploration_2026-12-08\cloud_windows_runtime\MAIN_V3_NEW_WRECKS.stderr.log"
+          $p=Start-Process -FilePath "$root\DedicatedServer.exe" -WorkingDirectory $root -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
+          Start-Sleep -Seconds 30
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+          Get-Process | Where-Object { $_.ProcessName -match "DedicatedServer|dotnet" } | Stop-Process -Force -ErrorAction SilentlyContinue
+
+      - name: Analyze current Windows runtime logs
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,re
+          d=pathlib.Path("projects/world_exploration_2026-12-08/cloud_windows_runtime")
+          rows=[]
+          for name in ["VANILLA","MAIN_V3_WORLD","MAIN_V3_NEW_WRECKS"]:
+              texts=[]
+              for suf in [".stdout.log",".stderr.log"]:
+                  p=d/(name+suf)
+                  if p.exists(): texts.append(p.read_text(encoding="utf-8",errors="replace"))
+              text="\n".join(texts); lines=text.splitlines()
+              severe=[x for x in lines if re.search(r"(unhandled exception|fatal|error in content package|failed to load|duplicate identifier|could not find|not found in content package)",x,re.I)]
+              version=[x for x in lines if re.search(r"Barotrauma Dedicated Server|1\.15\.|1\.24\.",x,re.I)]
+              lua=[x for x in lines if re.search(r"LuaCs|LuaCsForBarotrauma|MoonSharp|Lua",x,re.I)]
+              rows.append({
+                  "profile":name,
+                  "server_started":any("server started" in x.lower() for x in lines),
+                  "line_count":len(lines),
+                  "severe_count":len(severe),
+                  "severe":severe[:150],
+                  "version_lines":version[:60],
+                  "lua_lines":lua[:100],
+                  "tail":lines[-120:]
+              })
+          (d/"SUMMARY.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(rows,ensure_ascii=False,indent=2))
+          '@ | python -
+
+      - name: Commit Windows current-server evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_windows_runtime
+          if (-not (git diff --cached --quiet)) {
+            git commit -m "Run current Windows dedicated-server world runtime smokes"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
