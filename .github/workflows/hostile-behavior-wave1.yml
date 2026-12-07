@@ -192,7 +192,7 @@ jobs:
                       return True
                   try:
                       if not pump(100,wait_server=True) or not started:raise RuntimeError("server did not start")
-                      for cmd,wait in [("enablecheats",1),("gamemode mission",1)]:
+                      for cmd,wait in [("enablecheats",1),("gamemode 1",1)]:
                           commands.append(cmd);c.sendline(cmd);pump(wait)
                       if mission and mission.get("id"):
                           cmd="mission "+mission["id"];commands.append(cmd);c.sendline(cmd);pump(2)
@@ -215,7 +215,7 @@ jobs:
               rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profile":name,"roots":roots,"load_order":order,
                    "mission":mission,"spawn":spawn,"commands":commands,"server_started":started,"round_started":round_started,
                    "probe_error":probe_error,"known_environment_errors":known,"hard_errors":hard,"command_errors":command_errors[-60:],"tail":lines[-800:]}
-              rec["pass"]=started and round_started and probe_error is None and not hard
+              rec["pass"]=started and round_started and probe_error is None and not hard and not command_errors
               d=outroot/name;d.mkdir(parents=True,exist_ok=True)
               (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
               print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
