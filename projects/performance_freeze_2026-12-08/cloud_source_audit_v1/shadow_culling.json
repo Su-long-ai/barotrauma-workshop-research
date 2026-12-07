@@ -1,0 +1,543 @@
+{
+  "label": "shadow_culling",
+  "roots": [
+    "D:\\a\\_temp\\workshop\\steamapps\\workshop\\content\\602960\\3621263586",
+    "D:\\a\\_temp\\decompiled"
+  ],
+  "file_count": 32,
+  "dll_count": 3,
+  "contentpackages": [
+    {
+      "path": "3621263586/filelist.xml",
+      "name": "Shadow Culling",
+      "modversion": "3.2.3",
+      "gameversion": "1.15.34.1",
+      "steamworkshopid": "3621263586",
+      "corepackage": "False"
+    }
+  ],
+  "metadata_files": [],
+  "summary": {
+    "mapentity_updateall": 0,
+    "item_update": 0,
+    "start_round": 0,
+    "end_round": 0,
+    "client_write_ingame": 0,
+    "server_peer_update": 0,
+    "harmony": 43,
+    "return_false": 25,
+    "parallel": 0,
+    "network": 0,
+    "lifecycle": 4
+  },
+  "target_hits": {
+    "3621263586/bin\\Linux\\ShadowCullingClient.deps.json": {
+      "harmony": [
+        {
+          "line": 12,
+          "text": "\"HarmonyX\": \"2.16.0\","
+        },
+        {
+          "line": 19,
+          "text": "\"HarmonyX/2.16.0\": {"
+        },
+        {
+          "line": 24,
+          "text": "\"lib/netstandard2.0/0Harmony.dll\": {"
+        },
+        {
+          "line": 131,
+          "text": "\"HarmonyX/2.16.0\": {"
+        },
+        {
+          "line": 135,
+          "text": "\"path\": \"harmonyx/2.16.0\","
+        },
+        {
+          "line": 136,
+          "text": "\"hashPath\": \"harmonyx.2.16.0.nupkg.sha512\""
+        }
+      ]
+    },
+    "3621263586/bin\\Mac\\ShadowCullingClient.deps.json": {
+      "harmony": [
+        {
+          "line": 12,
+          "text": "\"HarmonyX\": \"2.16.0\","
+        },
+        {
+          "line": 19,
+          "text": "\"HarmonyX/2.16.0\": {"
+        },
+        {
+          "line": 24,
+          "text": "\"lib/netstandard2.0/0Harmony.dll\": {"
+        },
+        {
+          "line": 131,
+          "text": "\"HarmonyX/2.16.0\": {"
+        },
+        {
+          "line": 135,
+          "text": "\"path\": \"harmonyx/2.16.0\","
+        },
+        {
+          "line": 136,
+          "text": "\"hashPath\": \"harmonyx.2.16.0.nupkg.sha512\""
+        }
+      ]
+    },
+    "3621263586/bin\\Windows\\ShadowCullingClient.deps.json": {
+      "harmony": [
+        {
+          "line": 12,
+          "text": "\"HarmonyX\": \"2.16.0\","
+        },
+        {
+          "line": 19,
+          "text": "\"HarmonyX/2.16.0\": {"
+        },
+        {
+          "line": 24,
+          "text": "\"lib/netstandard2.0/0Harmony.dll\": {"
+        },
+        {
+          "line": 131,
+          "text": "\"HarmonyX/2.16.0\": {"
+        },
+        {
+          "line": 135,
+          "text": "\"path\": \"harmonyx/2.16.0\","
+        },
+        {
+          "line": 136,
+          "text": "\"hashPath\": \"harmonyx.2.16.0.nupkg.sha512\""
+        }
+      ]
+    },
+    "decompiled/ShadowCullingClient\\ShadowCulling\\ObjectPool.cs": {
+      "return_false": [
+        {
+          "line": 55,
+          "text": "return false;"
+        },
+        {
+          "line": 315,
+          "text": "return false;"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 247,
+          "text": "public void Dispose()"
+        }
+      ]
+    },
+    "decompiled/ShadowCullingClient\\ShadowCulling\\Patches.cs": {
+      "harmony": [
+        {
+          "line": 6,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 12,
+          "text": "[HarmonyPatch]"
+        },
+        {
+          "line": 15,
+          "text": "[HarmonyPatch(/*Could not decode attribute arguments.*/)]"
+        },
+        {
+          "line": 26,
+          "text": "[HarmonyPatch(typeof(GameScreen), \"DrawMap\")]"
+        },
+        {
+          "line": 356,
+          "text": "[HarmonyPatch(typeof(GameScreen), \"Draw\")]"
+        },
+        {
+          "line": 357,
+          "text": "[HarmonyTranspiler]"
+        },
+        {
+          "line": 411,
+          "text": "[HarmonyPatch(typeof(LightManager), \"UpdateObstructVision\")]"
+        },
+        {
+          "line": 412,
+          "text": "[HarmonyFinalizer]"
+        },
+        {
+          "line": 421,
+          "text": "[HarmonyPatch(typeof(Submarine), \"DrawBack\")]"
+        },
+        {
+          "line": 422,
+          "text": "[HarmonyPrefix]"
+        },
+        {
+          "line": 428,
+          "text": "[HarmonyPatch(typeof(Submarine), \"DrawDamageable\")]"
+        },
+        {
+          "line": 429,
+          "text": "[HarmonyPrefix]"
+        },
+        {
+          "line": 435,
+          "text": "[HarmonyPatch(typeof(Submarine), \"DrawFront\")]"
+        },
+        {
+          "line": 436,
+          "text": "[HarmonyPrefix]"
+        },
+        {
+          "line": 451,
+          "text": "[HarmonyPatch(typeof(Character), \"Draw\")]"
+        },
+        {
+          "line": 452,
+          "text": "[HarmonyPrefix]"
+        },
+        {
+          "line": 462,
+          "text": "[HarmonyPatch(typeof(Entity), \"RemoveAll\")]"
+        },
+        {
+          "line": 463,
+          "text": "[HarmonyFinalizer]"
+        },
+        {
+          "line": 469,
+          "text": "[HarmonyPatch(typeof(LightManager), \"UpdateObstructVision\")]"
+        },
+        {
+          "line": 470,
+          "text": "[HarmonyTranspiler]"
+        },
+        {
+          "line": 535,
+          "text": "[HarmonyPatch(typeof(Structure), \"IsVisible\")]"
+        },
+        {
+          "line": 536,
+          "text": "[HarmonyTranspiler]"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 22,
+          "text": "return false;"
+        },
+        {
+          "line": 599,
+          "text": "return false;"
+        },
+        {
+          "line": 612,
+          "text": "return false;"
+        }
+      ]
+    },
+    "decompiled/ShadowCullingClient\\ShadowCulling\\Plugin.cs": {
+      "harmony": [
+        {
+          "line": 257,
+          "text": "public static readonly IHarmonyProvider HarmonyProvider = PluginServiceProvider.GetService<IHarmonyProvider>();"
+        },
+        {
+          "line": 1329,
+          "text": "HarmonyProvider.PatchAll();"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 428,
+          "text": "return false;"
+        },
+        {
+          "line": 435,
+          "text": "return false;"
+        },
+        {
+          "line": 439,
+          "text": "return false;"
+        },
+        {
+          "line": 527,
+          "text": "return false;"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 1385,
+          "text": "public void Dispose()"
+        }
+      ]
+    },
+    "decompiled/ShadowCullingClient\\ShadowCulling\\PooledLease.cs": {
+      "lifecycle": [
+        {
+          "line": 21,
+          "text": "public void Dispose()"
+        }
+      ]
+    },
+    "decompiled/ShadowCullingClient\\ShadowCulling\\PooledLinkedList.cs": {
+      "return_false": [
+        {
+          "line": 49,
+          "text": "return false;"
+        },
+        {
+          "line": 287,
+          "text": "return false;"
+        },
+        {
+          "line": 297,
+          "text": "return false;"
+        },
+        {
+          "line": 528,
+          "text": "return false;"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 68,
+          "text": "public void Dispose()"
+        }
+      ]
+    },
+    "decompiled/ShadowCullingClient\\ShadowCulling\\PooledLinkedListNode.cs": {
+      "return_false": [
+        {
+          "line": 37,
+          "text": "return false;"
+        }
+      ]
+    },
+    "decompiled/ShadowCullingClient\\ShadowCulling\\Segment.cs": {
+      "return_false": [
+        {
+          "line": 66,
+          "text": "return false;"
+        },
+        {
+          "line": 71,
+          "text": "return false;"
+        },
+        {
+          "line": 76,
+          "text": "return false;"
+        },
+        {
+          "line": 108,
+          "text": "return false;"
+        },
+        {
+          "line": 114,
+          "text": "return false;"
+        },
+        {
+          "line": 119,
+          "text": "return false;"
+        },
+        {
+          "line": 290,
+          "text": "return false;"
+        },
+        {
+          "line": 345,
+          "text": "return false;"
+        },
+        {
+          "line": 377,
+          "text": "return false;"
+        }
+      ]
+    },
+    "decompiled/ShadowCullingClient\\ShadowCulling\\Shadow.cs": {
+      "return_false": [
+        {
+          "line": 87,
+          "text": "return false;"
+        },
+        {
+          "line": 98,
+          "text": "return false;"
+        }
+      ]
+    },
+    "decompiled/ShadowCullingClient\\ShadowCullingClient.csproj": {
+      "harmony": [
+        {
+          "line": 20,
+          "text": "<Reference Include=\"0Harmony\" />"
+        }
+      ]
+    }
+  },
+  "inventory": [
+    {
+      "path": "3621263586/bin\\Linux\\ShadowCullingClient.deps.json",
+      "size": 6240,
+      "sha256": "df28d3313860c3763a051f84a99fbeacda10305528341b133ce9de47269c705d"
+    },
+    {
+      "path": "3621263586/bin\\Linux\\ShadowCullingClient.dll",
+      "size": 57856,
+      "sha256": "16ecd0ed41cf32e65638faac4e52ec76ae7d7226dc02aa8f1c170210d9f7d8d3"
+    },
+    {
+      "path": "3621263586/bin\\Linux\\ShadowCullingClient.pdb",
+      "size": 31796,
+      "sha256": "2204e09fef33cf3a931bf879754f2d591dd128389ca0675fd8c8d5b902d241d6"
+    },
+    {
+      "path": "3621263586/bin\\Mac\\ShadowCullingClient.deps.json",
+      "size": 6236,
+      "sha256": "0e477ef1e44191f43727fa42cceabfb8751f084b5a43a56fcc4b9610f7b7b213"
+    },
+    {
+      "path": "3621263586/bin\\Mac\\ShadowCullingClient.dll",
+      "size": 57856,
+      "sha256": "e92d89ab6b88cd35bbc9e779dd894261826236299ba585e8eb816c949c6d8c54"
+    },
+    {
+      "path": "3621263586/bin\\Mac\\ShadowCullingClient.pdb",
+      "size": 31784,
+      "sha256": "990de560aa14ada900c63f45f11eeec9e3661736d9a021c591aca09b57994d6f"
+    },
+    {
+      "path": "3621263586/bin\\Windows\\ShadowCullingClient.deps.json",
+      "size": 6236,
+      "sha256": "a87da017e3bbb1526d2f57a5729fc06af13e8e634fc4eba0b462bb582ddddade"
+    },
+    {
+      "path": "3621263586/bin\\Windows\\ShadowCullingClient.dll",
+      "size": 57856,
+      "sha256": "9a0c9717e4bea14fe3693c264043ff6e2fe6608f3c2a82d8ed7753202a3a4001"
+    },
+    {
+      "path": "3621263586/bin\\Windows\\ShadowCullingClient.pdb",
+      "size": 31800,
+      "sha256": "32416b86bca1af9f2eb7c1dbf74113a314499e936bf2d11e14290a383652a9b9"
+    },
+    {
+      "path": "3621263586/filelist.xml",
+      "size": 375,
+      "sha256": "89f2a126036ceccb1fffe926784e8c1feca2fbf50cdfd5b65a159c9e18cbce1d"
+    },
+    {
+      "path": "3621263586/PluginInfo.xml",
+      "size": 453,
+      "sha256": "5d15f1cdc71b4de9c33dd0be8c9e96bfb62ca17c749c4ab74d8ffa219f73d38e"
+    },
+    {
+      "path": "3621263586/ShadowCulling.zip",
+      "size": 60567,
+      "sha256": "8790ae492a57dfba03c9ca69fa31765f9fdb16409c566d69379d7226bc8021de"
+    },
+    {
+      "path": "3621263586/Texts\\English.xml",
+      "size": 3270,
+      "sha256": "966aac2e41310459ddee80acced9926b037216e8b8378110d196ed4464770c12"
+    },
+    {
+      "path": "decompiled/ShadowCullingClient\\Properties\\AssemblyInfo.cs",
+      "size": 829,
+      "sha256": "59f904945cc4644514a323bca1f113addba24dc142e3c36af75df0a1f2bc902b"
+    },
+    {
+      "path": "decompiled/ShadowCullingClient\\ShadowCulling\\AttachedProperty.cs",
+      "size": 2101,
+      "sha256": "703544142ce4449abe24650d76ce3b494e67d701c6ba99a8db3d5e81ea341aa3"
+    },
+    {
+      "path": "decompiled/ShadowCullingClient\\ShadowCulling\\EntityBounds.cs",
+      "size": 6347,
+      "sha256": "7860f6a4a7fd869fc33568d0c95b012d6930b4ccd02523c412346020b68efd39"
+    },
+    {
+      "path": "decompiled/ShadowCullingClient\\ShadowCulling\\IPool.cs",
+      "size": 114,
+      "sha256": "75c1d410c2833e8c5bd0293e41033a25c86a3957dd7584fe522542e6449054b0"
+    },
+    {
+      "path": "decompiled/ShadowCullingClient\\ShadowCulling\\ObjectPool.cs",
+      "size": 8293,
+      "sha256": "ded49399b6bec035528cb86e5f3276ae54b0d3385639477feee074024458a4f2"
+    },
+    {
+      "path": "decompiled/ShadowCullingClient\\ShadowCulling\\Patches.cs",
+      "size": 31466,
+      "sha256": "2a56b2e654b5093c3b0058aa4de3fc5be67ded5977bb220c9d92f2746414b2db"
+    },
+    {
+      "path": "decompiled/ShadowCullingClient\\ShadowCulling\\Plugin.cs",
+      "size": 63804,
+      "sha256": "4881e80074806519c949c1b6e9e5f9d40f0544b4ea12ceee98254b6d19369ee2"
+    },
+    {
+      "path": "decompiled/ShadowCullingClient\\ShadowCulling\\PooledLease.cs",
+      "size": 597,
+      "sha256": "c0afdd4dcffd2616b701f6171b980b6ab6a581765fa43820fa8e9d5ab091564d"
+    },
+    {
+      "path": "decompiled/ShadowCullingClient\\ShadowCulling\\PooledLinkedList.cs",
+      "size": 10656,
+      "sha256": "25ee9aa71115fff77923e43991600f9a78115f1f2e9a8499dfe1e8afc3a72ee4"
+    },
+    {
+      "path": "decompiled/ShadowCullingClient\\ShadowCulling\\PooledLinkedListNode.cs",
+      "size": 1223,
+      "sha256": "ec63b102e691ff360145ea0fe65b006f03536255591be05567cb34a572cadbff"
+    },
+    {
+      "path": "decompiled/ShadowCullingClient\\ShadowCulling\\PoolStatistics.cs",
+      "size": 1422,
+      "sha256": "f43d318552a1ff051029ecc0fbdde14fed76e273f816c01be320838b847d2713"
+    },
+    {
+      "path": "decompiled/ShadowCullingClient\\ShadowCulling\\Quadrant.cs",
+      "size": 313,
+      "sha256": "6d8f64279f17931e721019becc1655ff81d4ea573c08739889037b8789729b78"
+    },
+    {
+      "path": "decompiled/ShadowCullingClient\\ShadowCulling\\Ray2D.cs",
+      "size": 907,
+      "sha256": "8d304a6ce0df48aeb5e10c76d3edbd3f5401791d1ab1fa60203bf40fbba100c6"
+    },
+    {
+      "path": "decompiled/ShadowCullingClient\\ShadowCulling\\RayRange.cs",
+      "size": 978,
+      "sha256": "951a3446d086625c187b6072a76900fafd4c4cb6b6a0aae7f22d0f51f365ef33"
+    },
+    {
+      "path": "decompiled/ShadowCullingClient\\ShadowCulling\\RectangleFExtensions.cs",
+      "size": 516,
+      "sha256": "8eddea3b6f95c30fef88feac24e36225464b597dca7b6c136bb2b7cb2dd97168"
+    },
+    {
+      "path": "decompiled/ShadowCullingClient\\ShadowCulling\\Segment.cs",
+      "size": 16172,
+      "sha256": "127d54c1ff1d2b55bb97ef27e318039fee0bf607b45b8c74bb64544f53fbe47e"
+    },
+    {
+      "path": "decompiled/ShadowCullingClient\\ShadowCulling\\Shadow.cs",
+      "size": 3420,
+      "sha256": "4b7d1f678b2e40c5c479dcfc6e6b2ca6b63dd9a292a0c44777fd25cf6ecb4007"
+    },
+    {
+      "path": "decompiled/ShadowCullingClient\\ShadowCulling\\Vector2Extensions.cs",
+      "size": 415,
+      "sha256": "1e387b723a736c927f0ee1fca29a379e4efd3106ce03947b4184c9f68cf7afe0"
+    },
+    {
+      "path": "decompiled/ShadowCullingClient\\ShadowCullingClient.csproj",
+      "size": 814,
+      "sha256": "e31ae8e929caba982a0467e549bb895c2f63b3a61dda5cb6518abc6b279738fb"
+    }
+  ]
+}

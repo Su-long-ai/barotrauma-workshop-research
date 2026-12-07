@@ -1,0 +1,2759 @@
+{
+  "label": "item_optimizer",
+  "roots": [
+    "D:\\a\\_temp\\workshop\\steamapps\\workshop\\content\\602960\\3706355579",
+    "D:\\a\\_temp\\decompiled"
+  ],
+  "file_count": 98,
+  "dll_count": 0,
+  "contentpackages": [
+    {
+      "path": "3706355579/filelist.xml",
+      "name": "ItemOptimizer",
+      "modversion": "1.0.30",
+      "gameversion": "1.12.6.2",
+      "steamworkshopid": "3706355579",
+      "corepackage": "False"
+    }
+  ],
+  "metadata_files": [],
+  "summary": {
+    "mapentity_updateall": 21,
+    "item_update": 29,
+    "start_round": 5,
+    "end_round": 3,
+    "client_write_ingame": 6,
+    "server_peer_update": 2,
+    "harmony": 236,
+    "return_false": 52,
+    "parallel": 66,
+    "network": 9,
+    "lifecycle": 36
+  },
+  "target_hits": {
+    "3706355579/CSharp\\Client\\Core\\ItemOptimizerPlugin.Client.cs": {
+      "harmony": [
+        {
+          "line": 5,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 19,
+          "text": "harmony.Patch("
+        },
+        {
+          "line": 21,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method("
+        },
+        {
+          "line": 25,
+          "text": "harmony.Patch("
+        },
+        {
+          "line": 28,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method("
+        },
+        {
+          "line": 36,
+          "text": "AnimLODPatch.Register(harmony);"
+        },
+        {
+          "line": 40,
+          "text": "LadderFixPatch.Register(harmony);"
+        },
+        {
+          "line": 43,
+          "text": "InteractionLabelPatch.Register(harmony);"
+        },
+        {
+          "line": 54,
+          "text": "AnimLODPatch.Unregister(harmony);"
+        },
+        {
+          "line": 55,
+          "text": "LadderFixPatch.Unregister(harmony);"
+        },
+        {
+          "line": 67,
+          "text": "// ── Harmony Postfixes ──"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Client\\Patches\\Character\\AnimLODPatch.cs": {
+      "harmony": [
+        {
+          "line": 4,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 35,
+          "text": "public static void Register(Harmony harmony)"
+        },
+        {
+          "line": 44,
+          "text": "harmony.Patch(_originalMethod,"
+        },
+        {
+          "line": 45,
+          "text": "prefix: new HarmonyMethod(typeof(AnimLODPatch), nameof(Prefix)));"
+        },
+        {
+          "line": 50,
+          "text": "public static void Unregister(Harmony harmony)"
+        },
+        {
+          "line": 53,
+          "text": "harmony.Unpatch(_originalMethod, AccessTools.Method(typeof(AnimLODPatch), nameof(Prefix)));"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 126,
+          "text": "return false; // skip original"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Client\\Patches\\InteractionLabelPatch.cs": {
+      "harmony": [
+        {
+          "line": 5,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 20,
+          "text": "internal static void Register(Harmony harmony)"
+        },
+        {
+          "line": 41,
+          "text": "harmony.Patch(original, postfix: new HarmonyMethod(postfix));"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Client\\Patches\\Item\\LadderFixPatch.cs": {
+      "harmony": [
+        {
+          "line": 5,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 46,
+          "text": "public static void Register(Harmony harmony)"
+        },
+        {
+          "line": 70,
+          "text": "harmony.Patch(_originalMethod,"
+        },
+        {
+          "line": 71,
+          "text": "prefix: new HarmonyMethod(typeof(LadderFixPatch), nameof(Prefix)),"
+        },
+        {
+          "line": 72,
+          "text": "postfix: new HarmonyMethod(typeof(LadderFixPatch), nameof(Postfix)));"
+        },
+        {
+          "line": 77,
+          "text": "public static void Unregister(Harmony harmony)"
+        },
+        {
+          "line": 80,
+          "text": "harmony.Unpatch(_originalMethod, AccessTools.Method(typeof(LadderFixPatch), nameof(Prefix)));"
+        },
+        {
+          "line": 81,
+          "text": "harmony.Unpatch(_originalMethod, AccessTools.Method(typeof(LadderFixPatch), nameof(Postfix)));"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 287,
+          "text": "if (item == null || item.Removed) return false;"
+        },
+        {
+          "line": 292,
+          "text": "return false;"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Client\\UI\\StatsOverlay.cs": {
+      "parallel": [
+        {
+          "line": 84,
+          "text": "float barsH = BarHeight + LineSpacing; // single main thread bar"
+        },
+        {
+          "line": 276,
+          "text": "// Main thread bar"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Client\\World\\Components\\LightNativeComponent.cs": {
+      "return_false": [
+        {
+          "line": 48,
+          "text": "if (tier >= ZoneTier.Dormant) return false;"
+        }
+      ],
+      "parallel": [
+        {
+          "line": 17,
+          "text": "/// Tick is pure math (sin/HSV). LightSource mutation goes through DeferToMainThread."
+        },
+        {
+          "line": 65,
+          "text": "// LightSource must be modified on main thread — use cached delegate (zero alloc)"
+        },
+        {
+          "line": 66,
+          "text": "ctx.DeferToMainThread(_applyColorAction);"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Client\\World\\NativeRuntimeBridge.Client.cs": {
+      "lifecycle": [
+        {
+          "line": 9,
+          "text": "/// into the Zone system during OnRoundStart and for hot-loaded zones."
+        }
+      ]
+    },
+    "3706355579/CSharp\\Server\\Core\\ItemOptimizerPlugin.Server.cs": {
+      "harmony": [
+        {
+          "line": 14,
+          "text": "ServerOptimizer.RegisterPatches(harmony);"
+        },
+        {
+          "line": 17,
+          "text": "ServerPerfTracker.RegisterPatches(harmony);"
+        },
+        {
+          "line": 85,
+          "text": "ServerOptimizer.UnregisterPatches(harmony);"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Server\\Core\\ServerOptimizer.cs": {
+      "client_write_ingame": [
+        {
+          "line": 14,
+          "text": "/// Server-side optimization: Transpiler patches on GameServer.ClientWriteIngame"
+        },
+        {
+          "line": 31,
+          "text": "var target = AccessTools.Method(typeof(GameServer), \"ClientWriteIngame\");"
+        },
+        {
+          "line": 34,
+          "text": "LuaCsLogger.Log(\"[ItemOptimizer] ServerOptimizer: GameServer.ClientWriteIngame not found, skipping\");"
+        },
+        {
+          "line": 48,
+          "text": "var target = AccessTools.Method(typeof(GameServer), \"ClientWriteIngame\");"
+        }
+      ],
+      "harmony": [
+        {
+          "line": 9,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 27,
+          "text": "internal static void RegisterPatches(Harmony harmony)"
+        },
+        {
+          "line": 38,
+          "text": "harmony.Patch(target,"
+        },
+        {
+          "line": 39,
+          "text": "transpiler: new HarmonyMethod(AccessTools.Method(typeof(ServerOptimizer), nameof(Transpiler))));"
+        },
+        {
+          "line": 45,
+          "text": "internal static void UnregisterPatches(Harmony harmony)"
+        },
+        {
+          "line": 50,
+          "text": "harmony.Unpatch(target, AccessTools.Method(typeof(ServerOptimizer), nameof(Transpiler)));"
+        }
+      ],
+      "network": [
+        {
+          "line": 14,
+          "text": "/// Server-side optimization: Transpiler patches on GameServer.ClientWriteIngame"
+        },
+        {
+          "line": 31,
+          "text": "var target = AccessTools.Method(typeof(GameServer), \"ClientWriteIngame\");"
+        },
+        {
+          "line": 34,
+          "text": "LuaCsLogger.Log(\"[ItemOptimizer] ServerOptimizer: GameServer.ClientWriteIngame not found, skipping\");"
+        },
+        {
+          "line": 48,
+          "text": "var target = AccessTools.Method(typeof(GameServer), \"ClientWriteIngame\");"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Server\\Diagnostics\\ServerPerfTracker.cs": {
+      "mapentity_updateall": [
+        {
+          "line": 55,
+          "text": "// MapEntity.UpdateAll(float, Camera) — already has our prefix from UpdateAllTakeover."
+        }
+      ],
+      "harmony": [
+        {
+          "line": 5,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 10,
+          "text": "/// Server-side: Harmony prefix/postfix pairs on key systems to measure per-tick timing."
+        },
+        {
+          "line": 38,
+          "text": "internal static void RegisterPatches(Harmony harmony)"
+        },
+        {
+          "line": 43,
+          "text": "PatchPair(harmony, typeof(GameSession), \"Update\", new[] { typeof(float) },"
+        },
+        {
+          "line": 47,
+          "text": "PatchPair(harmony, typeof(Character), \"UpdateAll\","
+        },
+        {
+          "line": 52,
+          "text": "PatchPair(harmony, typeof(StatusEffect), \"UpdateAll\", new[] { typeof(float) },"
+        },
+        {
+          "line": 59,
+          "text": "PatchPair(harmony, typeof(Character), \"UpdateAnimAll\", new[] { typeof(float) },"
+        },
+        {
+          "line": 63,
+          "text": "PatchPair(harmony, typeof(Ragdoll), \"UpdateAll\","
+        },
+        {
+          "line": 69,
+          "text": "PatchPair(harmony, worldType, \"Step\", new[] { typeof(float) },"
+        },
+        {
+          "line": 76,
+          "text": "PatchPair(harmony, serverType, \"Update\", new[] { typeof(float) },"
+        },
+        {
+          "line": 84,
+          "text": "internal static void UnregisterPatches(Harmony harmony)"
+        },
+        {
+          "line": 87,
+          "text": "// Harmony.UnpatchSelf will remove these with the rest"
+        },
+        {
+          "line": 114,
+          "text": "// ── Harmony prefix/postfix methods ──"
+        },
+        {
+          "line": 137,
+          "text": "private static void PatchPair(Harmony harmony, Type type, string methodName, Type[] paramTypes,"
+        },
+        {
+          "line": 147,
+          "text": "HarmonyMethod prefix = prefixName != null"
+        },
+        {
+          "line": 148,
+          "text": "? new HarmonyMethod(AccessTools.Method(typeof(ServerPerfTracker), prefixName))"
+        },
+        {
+          "line": 150,
+          "text": "HarmonyMethod postfix = postfixName != null"
+        },
+        {
+          "line": 151,
+          "text": "? new HarmonyMethod(AccessTools.Method(typeof(ServerPerfTracker), postfixName))"
+        },
+        {
+          "line": 154,
+          "text": "harmony.Patch(original, prefix: prefix, postfix: postfix);"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Server\\Net\\MetricRelaySender.cs": {
+      "harmony": [
+        {
+          "line": 9,
+          "text": "using HarmonyLib;"
+        }
+      ],
+      "network": [
+        {
+          "line": 61,
+          "text": "totalEvents += c.UnreceivedEntityEventCount;"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Core\\DiagnosticHeader.cs": {
+      "harmony": [
+        {
+          "line": 61,
+          "text": "// ── Harmony Patch Verification ──"
+        },
+        {
+          "line": 62,
+          "text": "sb.AppendLine(\"# ── Harmony Patch Verification ──\");"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Core\\ItemOptimizerPlugin.cs": {
+      "mapentity_updateall": [
+        {
+          "line": 77,
+          "text": "// Single prefix on MapEntity.UpdateAll, zero per-item Harmony overhead"
+        }
+      ],
+      "item_update": [
+        {
+          "line": 264,
+          "text": "itemUpdateOriginal = AccessTools.Method(typeof(Item), nameof(Item.Update),"
+        },
+        {
+          "line": 282,
+          "text": "// Item.Update transpiler: wraps ApplyStatusEffects with hasStatusEffectsOfType[] check."
+        }
+      ],
+      "start_round": [
+        {
+          "line": 160,
+          "text": "// PostFix on GameSession.StartRound(LevelData, bool, SubmarineInfo, SubmarineInfo)"
+        },
+        {
+          "line": 161,
+          "text": "var startRound = AccessTools.Method(typeof(GameSession), nameof(GameSession.StartRound),"
+        },
+        {
+          "line": 171,
+          "text": "LuaCsLogger.LogError(\"[ItemOptimizer] Round lifecycle: GameSession.StartRound not found!\");"
+        }
+      ],
+      "end_round": [
+        {
+          "line": 174,
+          "text": "// Prefix on GameSession.EndRound (entities still alive)"
+        },
+        {
+          "line": 175,
+          "text": "var endRound = AccessTools.Method(typeof(GameSession), nameof(GameSession.EndRound));"
+        },
+        {
+          "line": 184,
+          "text": "LuaCsLogger.LogError(\"[ItemOptimizer] Round lifecycle: GameSession.EndRound not found!\");"
+        }
+      ],
+      "harmony": [
+        {
+          "line": 5,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 14,
+          "text": "private const string HarmonyId = \"ItemOptimizerMod\";"
+        },
+        {
+          "line": 17,
+          "text": "// Dedup guard: multiplayer may fire our Harmony postfix from both CL+SV threads."
+        },
+        {
+          "line": 20,
+          "text": "internal static Harmony harmony;"
+        },
+        {
+          "line": 26,
+          "text": "private static HarmonyMethod hasStatusTagTranspiler;"
+        },
+        {
+          "line": 27,
+          "text": "private static HarmonyMethod pumpUpdateTranspiler;"
+        },
+        {
+          "line": 29,
+          "text": "private static HarmonyMethod itemUpdateTranspiler;"
+        },
+        {
+          "line": 30,
+          "text": "private static HarmonyMethod componentDispatchTranspiler;"
+        },
+        {
+          "line": 58,
+          "text": "harmony?.UnpatchSelf();"
+        },
+        {
+          "line": 59,
+          "text": "harmony = new Harmony(HarmonyId);"
+        },
+        {
+          "line": 63,
+          "text": "PerfProfiler.RegisterPatches(harmony);"
+        },
+        {
+          "line": 67,
+          "text": "SpikeDetector.Initialize(harmony);"
+        },
+        {
+          "line": 74,
+          "text": "GapSafetyPatch.RegisterPatches(harmony);"
+        },
+        {
+          "line": 77,
+          "text": "// Single prefix on MapEntity.UpdateAll, zero per-item Harmony overhead"
+        },
+        {
+          "line": 78,
+          "text": "UpdateAllTakeover.Register(harmony);"
+        },
+        {
+          "line": 82,
+          "text": "SignalGraphPatches.Register(harmony);"
+        },
+        {
+          "line": 85,
+          "text": "// Just log, no individual Harmony prefix registration needed"
+        },
+        {
+          "line": 101,
+          "text": "CharacterStaggerPatch.Register(harmony);"
+        },
+        {
+          "line": 104,
+          "text": "CharacterZoneSkipPatch.Register(harmony);"
+        },
+        {
+          "line": 106,
+          "text": "// Round lifecycle — own Harmony patches instead of LuaCs IEventRoundStarted/Ended"
+        },
+        {
+          "line": 154,
+          "text": "// ═══ Round Lifecycle — own Harmony patches ═══"
+        },
+        {
+          "line": 156,
+          "text": "// (depends on LuaCs version / event service init). Direct Harmony is bulletproof."
+        },
+        {
+          "line": 165,
+          "text": "harmony.Patch(startRound,"
+        },
+        {
+          "line": 166,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(ItemOptimizerPlugin), nameof(OnRoundStartPostfix))));"
+        },
+        {
+          "line": 178,
+          "text": "harmony.Patch(endRound,"
+        },
+        {
+          "line": 179,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(ItemOptimizerPlugin), nameof(OnRoundEndPrefix))));"
+        },
+        {
+          "line": 237,
+          "text": "CharacterStaggerPatch.Unregister(harmony);"
+        },
+        {
+          "line": 238,
+          "text": "CharacterZoneSkipPatch.Unregister(harmony);"
+        },
+        {
+          "line": 246,
+          "text": "SignalGraphPatches.Unregister(harmony);"
+        },
+        {
+          "line": 247,
+          "text": "UpdateAllTakeover.Unregister(harmony);"
+        }
+      ],
+      "parallel": [
+        {
+          "line": 72,
+          "text": "// Gap thread-safety patches (for MiscParallel: checkedHulls + outsideCollisionBlocker)"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 103,
+          "text": "// Character zone skip — freeze NPCs in Dormant/Unloaded zones (always registered, gated by runtime flag)"
+        },
+        {
+          "line": 138,
+          "text": "public void OnLoadCompleted()"
+        },
+        {
+          "line": 144,
+          "text": "// Signal graph: set mode early, but defer Compile() to OnRoundStart()"
+        },
+        {
+          "line": 151,
+          "text": "LuaCsLogger.Log(\"[ItemOptimizer] UpdateAllTakeover enabled (OnLoadCompleted)\");"
+        },
+        {
+          "line": 166,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(ItemOptimizerPlugin), nameof(OnRoundStartPostfix))));"
+        },
+        {
+          "line": 179,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(ItemOptimizerPlugin), nameof(OnRoundEndPrefix))));"
+        },
+        {
+          "line": 188,
+          "text": "private static void OnRoundStartPostfix()"
+        },
+        {
+          "line": 190,
+          "text": "DebugConsole.NewMessage($\"[ItemOptimizer] OnRoundStart (initialized={_roundInitialized})\", Color.Cyan);"
+        },
+        {
+          "line": 213,
+          "text": "World.NativeRuntimeBridge.OnRoundStart();"
+        },
+        {
+          "line": 216,
+          "text": "private static void OnRoundEndPrefix()"
+        },
+        {
+          "line": 218,
+          "text": "DebugConsole.NewMessage($\"[ItemOptimizer] OnRoundEnd (initialized={_roundInitialized})\", Color.Cyan);"
+        },
+        {
+          "line": 225,
+          "text": "World.NativeRuntimeBridge.OnRoundEnd();"
+        },
+        {
+          "line": 228,
+          "text": "public void Dispose()"
+        },
+        {
+          "line": 233,
+          "text": "World.NativeRuntimeBridge.OnRoundEnd();"
+        },
+        {
+          "line": 386,
+          "text": "World.NativeRuntimeBridge.OnRoundStart();"
+        },
+        {
+          "line": 391,
+          "text": "World.NativeRuntimeBridge.OnRoundEnd();"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Core\\OptimizerConfig.cs": {
+      "item_update": [
+        {
+          "line": 82,
+          "text": "public static bool EnableZoneSkip = true;  // Skip Item.Update for items in Dormant/Unloaded zones (requires NativeRuntime)"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 82,
+          "text": "public static bool EnableZoneSkip = true;  // Skip Item.Update for items in Dormant/Unloaded zones (requires NativeRuntime)"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Core\\Stats.cs": {
+      "item_update": [
+        {
+          "line": 53,
+          "text": "internal static float PhaseBMainLoopMs;  // main thread item.Update loop (wall-clock, includes Stopwatch per-item)"
+        }
+      ],
+      "parallel": [
+        {
+          "line": 47,
+          "text": "internal static float PhaseBMs;     // Item dispatch (includes main thread)"
+        },
+        {
+          "line": 53,
+          "text": "internal static float PhaseBMainLoopMs;  // main thread item.Update loop (wall-clock, includes Stopwatch per-item)"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Core\\ToggleValidator.cs": {
+      "return_false": [
+        {
+          "line": 57,
+          "text": "return false;"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Diagnostics\\DiagLog.cs": {
+      "parallel": [
+        {
+          "line": 8,
+          "text": "/// Thread-safe via lock. Auto-creates file, appends with timestamps."
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Diagnostics\\PerfCommands.cs": {
+      "mapentity_updateall": [
+        {
+          "line": 236,
+          "text": "Add(\"iotakeover\", \"iotakeover [on|off]: Toggle UpdateAllTakeover master switch. OFF = pure vanilla MapEntity.UpdateAll.\", args =>"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 944,
+          "text": "World.NativeRuntimeBridge.OnRoundEnd();"
+        },
+        {
+          "line": 945,
+          "text": "World.NativeRuntimeBridge.OnRoundStart();"
+        },
+        {
+          "line": 950,
+          "text": "World.NativeRuntimeBridge.OnRoundEnd();"
+        },
+        {
+          "line": 1112,
+          "text": "\"Unloaded\" => Color.DarkGray,"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Diagnostics\\PerfProfiler.cs": {
+      "mapentity_updateall": [
+        {
+          "line": 66,
+          "text": "// MapEntity.UpdateAll timing is now called directly by UpdateAllTakeover,"
+        }
+      ],
+      "item_update": [
+        {
+          "line": 62,
+          "text": "_itemUpdateMethod = AccessTools.Method(typeof(Item), nameof(Item.Update));"
+        },
+        {
+          "line": 68,
+          "text": "// Item.Update patches are NOT registered here — only when profiling starts"
+        },
+        {
+          "line": 113,
+          "text": "// Item.Update prefix/postfix — only active during profiling (dynamically attached/detached)"
+        }
+      ],
+      "harmony": [
+        {
+          "line": 9,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 50,
+          "text": "// Harmony references for dynamic patching"
+        },
+        {
+          "line": 51,
+          "text": "private static Harmony _harmony;"
+        },
+        {
+          "line": 53,
+          "text": "private static HarmonyMethod _itemPrefixMethod;"
+        },
+        {
+          "line": 54,
+          "text": "private static HarmonyMethod _itemPostfixMethod;"
+        },
+        {
+          "line": 59,
+          "text": "public static void RegisterPatches(Harmony harmony)"
+        },
+        {
+          "line": 61,
+          "text": "_harmony = harmony;"
+        },
+        {
+          "line": 63,
+          "text": "_itemPrefixMethod = new HarmonyMethod(typeof(PerfProfiler), nameof(ItemUpdatePrefix));"
+        },
+        {
+          "line": 64,
+          "text": "_itemPostfixMethod = new HarmonyMethod(typeof(PerfProfiler), nameof(ItemUpdatePostfix));"
+        },
+        {
+          "line": 67,
+          "text": "// not via Harmony — no patch registration needed here."
+        },
+        {
+          "line": 73,
+          "text": "if (_itemPatchesActive || _harmony == null || _itemUpdateMethod == null) return;"
+        },
+        {
+          "line": 74,
+          "text": "_harmony.Patch(_itemUpdateMethod, prefix: _itemPrefixMethod, postfix: _itemPostfixMethod);"
+        },
+        {
+          "line": 80,
+          "text": "if (!_itemPatchesActive || _harmony == null || _itemUpdateMethod == null) return;"
+        },
+        {
+          "line": 81,
+          "text": "_harmony.Unpatch(_itemUpdateMethod, _itemPrefixMethod.method);"
+        },
+        {
+          "line": 82,
+          "text": "_harmony.Unpatch(_itemUpdateMethod, _itemPostfixMethod.method);"
+        },
+        {
+          "line": 111,
+          "text": "// ── Harmony Callbacks ──"
+        }
+      ],
+      "parallel": [
+        {
+          "line": 29,
+          "text": "// Lock for thread-safe access when parallel dispatch is active during recording"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Diagnostics\\SpikeDetector.cs": {
+      "mapentity_updateall": [
+        {
+          "line": 18,
+          "text": "/// MapEntity.UpdateAll time exceeds the threshold, logs the top items to CSV"
+        }
+      ],
+      "item_update": [
+        {
+          "line": 17,
+          "text": "/// to Item.Update. Each frame, accumulates timing per item type. If the total"
+        },
+        {
+          "line": 20,
+          "text": "/// Overhead: ~1-2ms/frame from Harmony prefix/postfix on every Item.Update call."
+        },
+        {
+          "line": 55,
+          "text": "_itemUpdateMethod = AccessTools.Method(typeof(Item), nameof(Item.Update));"
+        },
+        {
+          "line": 115,
+          "text": "// ── Harmony callbacks on Item.Update (only attached when Enabled) ──"
+        }
+      ],
+      "harmony": [
+        {
+          "line": 10,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 20,
+          "text": "/// Overhead: ~1-2ms/frame from Harmony prefix/postfix on every Item.Update call."
+        },
+        {
+          "line": 42,
+          "text": "// Harmony"
+        },
+        {
+          "line": 43,
+          "text": "private static Harmony _harmony;"
+        },
+        {
+          "line": 45,
+          "text": "private static HarmonyMethod _itemPrefix;"
+        },
+        {
+          "line": 46,
+          "text": "private static HarmonyMethod _itemPostfix;"
+        },
+        {
+          "line": 52,
+          "text": "internal static void Initialize(Harmony harmony)"
+        },
+        {
+          "line": 54,
+          "text": "_harmony = harmony;"
+        },
+        {
+          "line": 56,
+          "text": "_itemPrefix = new HarmonyMethod(typeof(SpikeDetector), nameof(ItemPrefix));"
+        },
+        {
+          "line": 57,
+          "text": "_itemPostfix = new HarmonyMethod(typeof(SpikeDetector), nameof(ItemPostfix));"
+        },
+        {
+          "line": 70,
+          "text": "_harmony.Patch(_itemUpdateMethod, prefix: _itemPrefix, postfix: _itemPostfix);"
+        },
+        {
+          "line": 78,
+          "text": "_harmony.Unpatch(_itemUpdateMethod, _itemPrefix.method);"
+        },
+        {
+          "line": 79,
+          "text": "_harmony.Unpatch(_itemUpdateMethod, _itemPostfix.method);"
+        },
+        {
+          "line": 115,
+          "text": "// ── Harmony callbacks on Item.Update (only attached when Enabled) ──"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Patches\\Character\\CharacterStaggerPatch.cs": {
+      "harmony": [
+        {
+          "line": 3,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 22,
+          "text": "public static void Register(Harmony harmony)"
+        },
+        {
+          "line": 33,
+          "text": "harmony.Patch(_originalMethod,"
+        },
+        {
+          "line": 34,
+          "text": "prefix: new HarmonyMethod(typeof(CharacterStaggerPatch), nameof(Prefix)));"
+        },
+        {
+          "line": 39,
+          "text": "public static void Unregister(Harmony harmony)"
+        },
+        {
+          "line": 42,
+          "text": "harmony.Unpatch(_originalMethod,"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 78,
+          "text": "return false;"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Patches\\Character\\CharacterZoneSkipPatch.cs": {
+      "harmony": [
+        {
+          "line": 2,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 16,
+          "text": "internal static void Register(Harmony harmony)"
+        },
+        {
+          "line": 25,
+          "text": "harmony.Patch(method,"
+        },
+        {
+          "line": 26,
+          "text": "prefix: new HarmonyMethod(typeof(CharacterZoneSkipPatch), nameof(Prefix)));"
+        },
+        {
+          "line": 30,
+          "text": "internal static void Unregister(Harmony harmony)"
+        },
+        {
+          "line": 35,
+          "text": "harmony.Unpatch(method,"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 52,
+          "text": "return false;"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 8,
+          "text": "/// Skips Character.Update for characters in Dormant/Unloaded zones."
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Patches\\Item\\Component\\ButtonTerminalPatch.cs": {
+      "harmony": [
+        {
+          "line": 4,
+          "text": "using HarmonyLib;"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 48,
+          "text": "if (container?.Inventory == null) return false;"
+        },
+        {
+          "line": 55,
+          "text": "return false;"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Patches\\Item\\Component\\PumpPatch.cs": {
+      "harmony": [
+        {
+          "line": 7,
+          "text": "using HarmonyLib;"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Patches\\Item\\Power\\PowerContainerRewrite.cs": {
+      "harmony": [
+        {
+          "line": 6,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 11,
+          "text": "/// Complete replacement for PowerContainer.Update() via Harmony Prefix."
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Patches\\Item\\Power\\PowerTransferRewrite.cs": {
+      "harmony": [
+        {
+          "line": 7,
+          "text": "using HarmonyLib;"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Patches\\Item\\Power\\RelayRewrite.cs": {
+      "harmony": [
+        {
+          "line": 5,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 11,
+          "text": "/// Complete replacement for RelayComponent.Update() via Harmony Prefix."
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Patches\\Item\\Sensor\\MotionSensorRewrite.cs": {
+      "harmony": [
+        {
+          "line": 7,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 14,
+          "text": "/// Complete replacement for MotionSensor.Update() via Harmony Prefix."
+        },
+        {
+          "line": 69,
+          "text": "internal static void Register(Harmony harmony)"
+        },
+        {
+          "line": 71,
+          "text": "// No longer registers a Harmony prefix — dispatched via ComponentDispatchTranspiler."
+        },
+        {
+          "line": 76,
+          "text": "internal static void Unregister(Harmony harmony)"
+        },
+        {
+          "line": 78,
+          "text": "// No-op: no individual Harmony patch to remove."
+        }
+      ],
+      "return_false": [
+        {
+          "line": 239,
+          "text": "return false;"
+        },
+        {
+          "line": 301,
+          "text": "return false;"
+        },
+        {
+          "line": 744,
+          "text": "return false;"
+        },
+        {
+          "line": 792,
+          "text": "return false;"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Patches\\Item\\Sensor\\WaterDetectorRewrite.cs": {
+      "harmony": [
+        {
+          "line": 5,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 10,
+          "text": "/// Complete replacement for WaterDetector.Update() via Harmony Prefix."
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Patches\\MapEntity\\ColdStorageDetector.cs": {
+      "return_false": [
+        {
+          "line": 25,
+          "text": "if (item.ParentInventory == null) return false;"
+        },
+        {
+          "line": 26,
+          "text": "if (item.ParentInventory is CharacterInventory) return false;"
+        },
+        {
+          "line": 29,
+          "text": "if (owner is Character) return false;"
+        },
+        {
+          "line": 34,
+          "text": "return false;"
+        },
+        {
+          "line": 47,
+          "text": "if (item.ParentInventory == null) return false;"
+        },
+        {
+          "line": 77,
+          "text": "return false;"
+        },
+        {
+          "line": 86,
+          "text": "return false;"
+        },
+        {
+          "line": 92,
+          "text": "return false;"
+        },
+        {
+          "line": 98,
+          "text": "if (item.IsClaimedByBallastFlora) return false;"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Patches\\MapEntity\\ComponentDispatchTranspiler.cs": {
+      "item_update": [
+        {
+          "line": 14,
+          "text": "/// Transpiler for Item.Update(): replaces the two component callvirts"
+        },
+        {
+          "line": 100,
+          "text": "LuaCsLogger.LogError(\"[ItemOptimizer] ComponentDispatchTranspiler: no component Update/UpdateBroken calls found in Item.Update IL\");"
+        }
+      ],
+      "harmony": [
+        {
+          "line": 7,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 19,
+          "text": "/// Replaces 6 separate Harmony prefix patches (WaterDetector, MotionSensor,"
+        },
+        {
+          "line": 21,
+          "text": "/// IL-level interception point — zero per-component Harmony trampoline overhead."
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Patches\\MapEntity\\GapSafetyPatch.cs": {
+      "harmony": [
+        {
+          "line": 7,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 28,
+          "text": "internal static void RegisterPatches(Harmony harmony)"
+        },
+        {
+          "line": 38,
+          "text": "harmony.Patch(simWaterFlow,"
+        },
+        {
+          "line": 39,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(GapSafetyPatch),"
+        },
+        {
+          "line": 47,
+          "text": "harmony.Patch(refreshCollider,"
+        },
+        {
+          "line": 48,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(GapSafetyPatch),"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 101,
+          "text": "return false; // skip original"
+        },
+        {
+          "line": 122,
+          "text": "return false; // skip original on worker thread"
+        }
+      ],
+      "parallel": [
+        {
+          "line": 12,
+          "text": "/// Thread-safety patches for Gap updates running inside Parallel.Invoke."
+        },
+        {
+          "line": 15,
+          "text": "///   2. Gap.RefreshOutsideCollider modifies physics bodies — deferred to main thread."
+        },
+        {
+          "line": 32,
+          "text": "// Patch SimulateWaterFlowFromOutsideToConnectedHulls to use thread-local checkedHulls"
+        },
+        {
+          "line": 43,
+          "text": "// Patch RefreshOutsideCollider to defer physics body changes when off main thread"
+        },
+        {
+          "line": 56,
+          "text": "/// <summary>Drain deferred actions on the main thread after Parallel.Invoke completes.</summary>"
+        },
+        {
+          "line": 71,
+          "text": "//  Replace usage of static checkedHulls with thread-local version"
+        },
+        {
+          "line": 74,
+          "text": "// We skip the original and reimplement it using the thread-local HashSet."
+        },
+        {
+          "line": 109,
+          "text": "//  When called from a parallel thread, defer the entire call to main thread."
+        },
+        {
+          "line": 116,
+          "text": "return true; // main thread: run original"
+        },
+        {
+          "line": 118,
+          "text": "// On worker thread: defer to main thread"
+        },
+        {
+          "line": 122,
+          "text": "return false; // skip original on worker thread"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Patches\\MapEntity\\HasStatusTagCachePatch.cs": {
+      "harmony": [
+        {
+          "line": 5,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 12,
+          "text": "/// Uses a TRANSPILER instead of prefix to eliminate per-call Harmony overhead:"
+        },
+        {
+          "line": 113,
+          "text": "/// Harmony Transpiler for PropertyConditional.Matches(ISerializableEntity)."
+        }
+      ],
+      "parallel": [
+        {
+          "line": 58,
+          "text": "/// all TryGetCached calls are pure dictionary reads (thread-safe, no locks needed)."
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Patches\\MapEntity\\ItemUpdateTranspiler.cs": {
+      "item_update": [
+        {
+          "line": 12,
+          "text": "/// Transpiler for Item.Update(): wraps the two ApplyStatusEffects calls so that"
+        },
+        {
+          "line": 69,
+          "text": "LuaCsLogger.Log($\"[ItemOptimizer] ItemUpdateTranspiler: replaced {replaced} ApplyStatusEffects call(s) in Item.Update\");"
+        },
+        {
+          "line": 71,
+          "text": "LuaCsLogger.LogError(\"[ItemOptimizer] ItemUpdateTranspiler: no ApplyStatusEffects calls found in Item.Update IL\");"
+        }
+      ],
+      "harmony": [
+        {
+          "line": 6,
+          "text": "using HarmonyLib;"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Patches\\MapEntity\\UpdateAllTakeover.cs": {
+      "mapentity_updateall": [
+        {
+          "line": 18,
+          "text": "/// Complete takeover of MapEntity.UpdateAll via Harmony prefix (return false)."
+        },
+        {
+          "line": 33,
+          "text": "private static Action<float> _updateProjSpecificDel;       // MapEntity.UpdateAllProjSpecific(float) — fast delegate"
+        },
+        {
+          "line": 125,
+          "text": "// Single prefix on MapEntity.UpdateAll — this is our ONLY entry point"
+        },
+        {
+          "line": 126,
+          "text": "var updateAll = AccessTools.Method(typeof(MapEntity), nameof(MapEntity.UpdateAll));"
+        },
+        {
+          "line": 149,
+          "text": "var updateAll = AccessTools.Method(typeof(MapEntity), nameof(MapEntity.UpdateAll));"
+        },
+        {
+          "line": 189,
+          "text": "//  THE PREFIX — replaces entire MapEntity.UpdateAll"
+        },
+        {
+          "line": 510,
+          "text": "\"MapEntity.UpdateAll:ItemUpdateInvalidOperation\","
+        }
+      ],
+      "item_update": [
+        {
+          "line": 19,
+          "text": "/// Handles item freeze/throttle with direct item.Update() calls — zero per-item Harmony overhead."
+        },
+        {
+          "line": 35,
+          "text": "private static Action<Item, float> _itemUpdateNetPos;   // Item.UpdateNetPosition(float) — fast delegate"
+        },
+        {
+          "line": 291,
+          "text": "Item.UpdatePendingConditionUpdates(deltaTime);  // every frame, raw dt"
+        },
+        {
+          "line": 317,
+          "text": "item.Update(deltaTime, cam);"
+        },
+        {
+          "line": 503,
+          "text": "item.Update(dt, cam);"
+        },
+        {
+          "line": 527,
+          "text": "/// Runs essential Item.Update phases for proxy items with Lightweight skip level."
+        },
+        {
+          "line": 541,
+          "text": "item.UpdateTransform();"
+        }
+      ],
+      "harmony": [
+        {
+          "line": 10,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 18,
+          "text": "/// Complete takeover of MapEntity.UpdateAll via Harmony prefix (return false)."
+        },
+        {
+          "line": 19,
+          "text": "/// Handles item freeze/throttle with direct item.Update() calls — zero per-item Harmony overhead."
+        },
+        {
+          "line": 87,
+          "text": "internal static void Register(Harmony harmony)"
+        },
+        {
+          "line": 127,
+          "text": "harmony.Patch(updateAll,"
+        },
+        {
+          "line": 128,
+          "text": "prefix: new HarmonyMethod(typeof(UpdateAllTakeover), nameof(UpdateAllPrefix))"
+        },
+        {
+          "line": 140,
+          "text": "internal static void Unregister(Harmony harmony)"
+        },
+        {
+          "line": 150,
+          "text": "harmony.Unpatch(updateAll,"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 341,
+          "text": "return false;  // skip original method entirely"
+        },
+        {
+          "line": 574,
+          "text": "if (!_hasRules && !_hasModOpt) return false;"
+        },
+        {
+          "line": 577,
+          "text": "if (identifier == null) return false;"
+        },
+        {
+          "line": 600,
+          "text": "return false;  // rule matched — skip ModOpt for this item"
+        },
+        {
+          "line": 608,
+          "text": "return false;"
+        },
+        {
+          "line": 622,
+          "text": "return false;"
+        },
+        {
+          "line": 675,
+          "text": "return false;"
+        },
+        {
+          "line": 736,
+          "text": "return false;"
+        }
+      ],
+      "parallel": [
+        {
+          "line": 235,
+          "text": "// Hulls run on main thread: Hull.UpdateProjSpecific (server) calls"
+        },
+        {
+          "line": 236,
+          "text": "// CreateEntityEvent which is NOT thread-safe. Moving Hull out of"
+        },
+        {
+          "line": 237,
+          "text": "// Parallel.Invoke prevents entity event list corruption that causes"
+        },
+        {
+          "line": 244,
+          "text": "Parallel.Invoke("
+        },
+        {
+          "line": 498,
+          "text": "// ── Main thread: update all items ──"
+        }
+      ],
+      "network": [
+        {
+          "line": 236,
+          "text": "// CreateEntityEvent which is NOT thread-safe. Moving Hull out of"
+        },
+        {
+          "line": 243,
+          "text": "// Structure/Gap/Power are safe for parallel — they never call CreateEntityEvent."
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 132,
+          "text": "Enabled = false;  // await OnLoadCompleted"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Patches\\SubmarineZonePatch.cs": {
+      "harmony": [
+        {
+          "line": 4,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 10,
+          "text": "/// Harmony patches on Submarine ctor/Remove to detect late-spawned submarines."
+        },
+        {
+          "line": 25,
+          "text": "internal static void Register(Harmony harmony)"
+        },
+        {
+          "line": 33,
+          "text": "harmony.Patch(_ctorOriginal,"
+        },
+        {
+          "line": 34,
+          "text": "postfix: new HarmonyMethod(typeof(SubmarineZonePatch), nameof(CtorPostfix)));"
+        },
+        {
+          "line": 40,
+          "text": "harmony.Patch(_removeOriginal,"
+        },
+        {
+          "line": 41,
+          "text": "prefix: new HarmonyMethod(typeof(SubmarineZonePatch), nameof(RemovePrefix)));"
+        },
+        {
+          "line": 48,
+          "text": "internal static void Unregister(Harmony harmony)"
+        },
+        {
+          "line": 56,
+          "text": "harmony.Unpatch(_ctorOriginal, ctorPostfix);"
+        },
+        {
+          "line": 58,
+          "text": "harmony.Unpatch(_removeOriginal, removePrefix);"
+        }
+      ],
+      "parallel": [
+        {
+          "line": 18,
+          "text": "// Deferred queues — postfix/prefix enqueue, Tick drains on main thread"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Proxy\\ProxyRegistry.cs": {
+      "item_update": [
+        {
+          "line": 10,
+          "text": "/// Controls which phases of Item.Update are skipped for proxy items."
+        },
+        {
+          "line": 14,
+          "text": "/// <summary>Skip Item.Update entirely. Handler does everything.</summary>"
+        },
+        {
+          "line": 32,
+          "text": "/// <summary>Which phases of Item.Update to skip. Default: Lightweight.</summary>"
+        }
+      ],
+      "parallel": [
+        {
+          "line": 25,
+          "text": "/// SyncBack runs on main thread (writes to vanilla Item/Component properties)."
+        },
+        {
+          "line": 36,
+          "text": "/// Compute phase — may run on a worker thread."
+        },
+        {
+          "line": 43,
+          "text": "/// Sync phase — always runs on main thread."
+        },
+        {
+          "line": 48,
+          "text": "/// <summary>Called on main thread when an item with this handler's prefab ID is first encountered.</summary>"
+        },
+        {
+          "line": 51,
+          "text": "/// <summary>Called on main thread during cleanup or when an item is removed.</summary>"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Signal\\SignalGraphEvaluator.cs": {
+      "return_false": [
+        {
+          "line": 343,
+          "text": "if (_graph == null) return false;"
+        },
+        {
+          "line": 351,
+          "text": "return false;"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 57,
+          "text": "/// Called from OnLoadCompleted and after wire changes."
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Signal\\SignalGraphPatches.cs": {
+      "harmony": [
+        {
+          "line": 5,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 10,
+          "text": "/// Harmony patches for the signal graph accelerator:"
+        },
+        {
+          "line": 27,
+          "text": "internal static void Register(Harmony harmony)"
+        },
+        {
+          "line": 33,
+          "text": "// virtual ItemComponent.ReceiveSignal. The old approach failed because Harmony"
+        },
+        {
+          "line": 44,
+          "text": "harmony.Patch(_sendSignalIntoConnOriginal,"
+        },
+        {
+          "line": 45,
+          "text": "prefix: new HarmonyMethod(typeof(SignalGraphPatches), nameof(SendSignalIntoConnectionPrefix))"
+        },
+        {
+          "line": 57,
+          "text": "var wirePostfix = new HarmonyMethod(typeof(SignalGraphPatches), nameof(OnWireChanged));"
+        },
+        {
+          "line": 60,
+          "text": "harmony.Patch(_wireConnectOriginal, postfix: wirePostfix);"
+        },
+        {
+          "line": 62,
+          "text": "harmony.Patch(_wireTryConnectOriginal, postfix: wirePostfix);"
+        },
+        {
+          "line": 64,
+          "text": "harmony.Patch(_wireRemoveConnItem, postfix: wirePostfix);"
+        },
+        {
+          "line": 66,
+          "text": "harmony.Patch(_wireRemoveConnConn, postfix: wirePostfix);"
+        },
+        {
+          "line": 68,
+          "text": "harmony.Patch(_wireClearConns, postfix: wirePostfix);"
+        },
+        {
+          "line": 70,
+          "text": "harmony.Patch(_connDisconnectWire, postfix: wirePostfix);"
+        },
+        {
+          "line": 76,
+          "text": "internal static void Unregister(Harmony harmony)"
+        },
+        {
+          "line": 81,
+          "text": "harmony.Unpatch(_sendSignalIntoConnOriginal,"
+        },
+        {
+          "line": 86,
+          "text": "harmony.Unpatch(_wireConnectOriginal, wirePostfixMethod);"
+        },
+        {
+          "line": 88,
+          "text": "harmony.Unpatch(_wireTryConnectOriginal, wirePostfixMethod);"
+        },
+        {
+          "line": 90,
+          "text": "harmony.Unpatch(_wireRemoveConnItem, wirePostfixMethod);"
+        },
+        {
+          "line": 92,
+          "text": "harmony.Unpatch(_wireRemoveConnConn, wirePostfixMethod);"
+        },
+        {
+          "line": 94,
+          "text": "harmony.Unpatch(_wireClearConns, wirePostfixMethod);"
+        },
+        {
+          "line": 96,
+          "text": "harmony.Unpatch(_connDisconnectWire, wirePostfixMethod);"
+        },
+        {
+          "line": 110,
+          "text": "/// This replaces the old ReceiveSignal prefix which failed because Harmony"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 141,
+          "text": "return false;"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\Signal\\SignalNodeType.cs": {
+      "item_update": [
+        {
+          "line": 58,
+          "text": "/// <summary>If true, signal is compiled into graph but item.Update() still runs (e.g. relay for power grid).</summary>"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\World\\CommandBuffer.cs": {
+      "parallel": [
+        {
+          "line": 9,
+          "text": "/// After tick, the runtime merges and applies all buffers on the main thread."
+        },
+        {
+          "line": 41,
+          "text": "// ── Apply all commands (main thread, after merge) ──"
+        },
+        {
+          "line": 45,
+          "text": "/// Called on the main thread after the parallel tick phase."
+        },
+        {
+          "line": 79,
+          "text": "// Safe because ApplyAll runs on main thread, single-threaded."
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\World\\Commands.cs": {
+      "parallel": [
+        {
+          "line": 16,
+          "text": "/// The runtime applies them on the main thread after the parallel tick phase."
+        },
+        {
+          "line": 20,
+          "text": "/// <summary>Apply this command to the live game state. Main thread only.</summary>"
+        },
+        {
+          "line": 218,
+          "text": "/// Escape hatch: defer an arbitrary action to the main thread."
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\World\\NativeComponent.cs": {
+      "parallel": [
+        {
+          "line": 7,
+          "text": "///   - Vanilla runtime (DirectContext: commands apply immediately on main thread)"
+        },
+        {
+          "line": 8,
+          "text": "///   - Native runtime (BufferedContext: commands buffer, parallel tick, flush on main thread)"
+        },
+        {
+          "line": 27,
+          "text": "/// Called on the main thread before Tick(). Most simple components can skip this."
+        },
+        {
+          "line": 34,
+          "text": "/// May run on a worker thread (Native runtime) or main thread (Vanilla runtime)."
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\World\\NativeRuntime.cs": {
+      "parallel": [
+        {
+          "line": 13,
+          "text": "///   2. BuildSnapshots()          — create read-only zone snapshots (main thread)"
+        },
+        {
+          "line": 14,
+          "text": "///   3. Read phase                — NativeComponent.Read() for each component (main thread)"
+        },
+        {
+          "line": 16,
+          "text": "///   5. Apply phase               — flush command buffers (main thread)"
+        },
+        {
+          "line": 19,
+          "text": "///   - DirectMode: Tick on main thread, commands apply immediately (vanilla compatible)"
+        },
+        {
+          "line": 84,
+          "text": "// Phase 3: Read phase (main thread)"
+        },
+        {
+          "line": 87,
+          "text": "// Phase 4: Tick phase (buffers pre-allocated on main thread)"
+        },
+        {
+          "line": 99,
+          "text": "// Phase 5: Apply phase (main thread)"
+        },
+        {
+          "line": 144,
+          "text": "// Direct mode: tick on main thread, commands apply immediately"
+        },
+        {
+          "line": 158,
+          "text": "Parallel.For(0, Graph.Zones.Count, i =>"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\World\\NativeRuntimeBridge.cs": {
+      "mapentity_updateall": [
+        {
+          "line": 279,
+          "text": "// Postfix on MapEntity.UpdateAll — runs AFTER vanilla or takeover prefix."
+        },
+        {
+          "line": 288,
+          "text": "var updateAll = AccessTools.Method(typeof(MapEntity), nameof(MapEntity.UpdateAll),"
+        },
+        {
+          "line": 292,
+          "text": "LuaCsLogger.LogError(\"[ItemOptimizer] NativeRuntimeBridge: MapEntity.UpdateAll not found for tick hook!\");"
+        },
+        {
+          "line": 304,
+          "text": "var updateAll = AccessTools.Method(typeof(MapEntity), nameof(MapEntity.UpdateAll),"
+        },
+        {
+          "line": 319,
+          "text": "/// Postfix on MapEntity.UpdateAll. Provides independent tick for NativeRuntime"
+        }
+      ],
+      "harmony": [
+        {
+          "line": 5,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 103,
+          "text": "if (ItemOptimizerPlugin.harmony != null)"
+        },
+        {
+          "line": 104,
+          "text": "RegisterTickHook(ItemOptimizerPlugin.harmony);"
+        },
+        {
+          "line": 107,
+          "text": "if (ItemOptimizerPlugin.harmony != null)"
+        },
+        {
+          "line": 108,
+          "text": "SubmarineZonePatch.Register(ItemOptimizerPlugin.harmony);"
+        },
+        {
+          "line": 163,
+          "text": "if (ItemOptimizerPlugin.harmony != null)"
+        },
+        {
+          "line": 164,
+          "text": "UnregisterTickHook(ItemOptimizerPlugin.harmony);"
+        },
+        {
+          "line": 167,
+          "text": "if (ItemOptimizerPlugin.harmony != null)"
+        },
+        {
+          "line": 168,
+          "text": "SubmarineZonePatch.Unregister(ItemOptimizerPlugin.harmony);"
+        },
+        {
+          "line": 285,
+          "text": "internal static void RegisterTickHook(Harmony harmony)"
+        },
+        {
+          "line": 295,
+          "text": "harmony.Patch(updateAll,"
+        },
+        {
+          "line": 296,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(NativeRuntimeBridge), nameof(PostUpdateAllTick))));"
+        },
+        {
+          "line": 301,
+          "text": "internal static void UnregisterTickHook(Harmony harmony)"
+        },
+        {
+          "line": 307,
+          "text": "harmony.Unpatch(updateAll,"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 30,
+          "text": "/// Value = (byte)ZoneTier (0=Active..4=Unloaded), default 0."
+        },
+        {
+          "line": 40,
+          "text": "internal static void OnRoundStart()"
+        },
+        {
+          "line": 42,
+          "text": "// Clean up stale state from previous round (OnRoundEnd may not have been called)"
+        },
+        {
+          "line": 43,
+          "text": "if (IsEnabled) OnRoundEnd();"
+        },
+        {
+          "line": 158,
+          "text": "internal static void OnRoundEnd()"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\World\\Sensors\\MotionSensorNative.cs": {
+      "harmony": [
+        {
+          "line": 15,
+          "text": "/// When registered, sets IsNativeManaged[id]=true so the Harmony Prefix"
+        }
+      ],
+      "parallel": [
+        {
+          "line": 10,
+          "text": "/// then emits signals and status effects via CommandBuffer for thread-safe parallel execution."
+        },
+        {
+          "line": 13,
+          "text": "/// Commands are applied on main thread in Phase 5 after parallel tick completes."
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\World\\Snapshots.cs": {
+      "parallel": [
+        {
+          "line": 9,
+          "text": "/// on the main thread before the parallel tick phase."
+        },
+        {
+          "line": 12,
+          "text": "/// This is the key to thread safety: Tick reads snapshots, writes commands."
+        },
+        {
+          "line": 35,
+          "text": "/// Copied from Item on the main thread, read by workers."
+        },
+        {
+          "line": 57,
+          "text": "/// Copied from Character on the main thread, read by workers."
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\World\\TickContext.cs": {
+      "parallel": [
+        {
+          "line": 105,
+          "text": "/// Escape hatch — defer an arbitrary action to the main thread."
+        },
+        {
+          "line": 108,
+          "text": "public void DeferToMainThread(System.Action action)"
+        },
+        {
+          "line": 117,
+          "text": "/// Called on the main thread — safe to read any game state."
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\World\\WorldGrid.cs": {
+      "return_false": [
+        {
+          "line": 73,
+          "text": "return false;"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 57,
+          "text": "/// Called when a zone is destroyed or unloaded."
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\World\\Zone.cs": {
+      "parallel": [
+        {
+          "line": 35,
+          "text": "/// <summary>Command buffer filled during parallel tick, applied on main thread.</summary>"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\World\\ZoneGraph.cs": {
+      "parallel": [
+        {
+          "line": 98,
+          "text": "/// Call once per frame on the main thread, before the tick phase."
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 35,
+          "text": "// Beyond DormantRadius → Unloaded (if enabled)"
+        },
+        {
+          "line": 87,
+          "text": "/// <summary>Remove a zone (submarine left, destroyed, or unloaded to disk).</summary>"
+        },
+        {
+          "line": 189,
+          "text": "return ZoneTier.Unloaded;"
+        }
+      ]
+    },
+    "3706355579/CSharp\\Shared\\World\\ZoneTier.cs": {
+      "lifecycle": [
+        {
+          "line": 23,
+          "text": "Unloaded = 4,"
+        }
+      ]
+    },
+    "3706355579/CSharp_Archived\\AfflictionDedupPatch.cs": {
+      "return_false": [
+        {
+          "line": 45,
+          "text": "return false;"
+        }
+      ]
+    },
+    "3706355579/CSharp_Archived\\CustomInterfacePatch.cs": {
+      "harmony": [
+        {
+          "line": 3,
+          "text": "using HarmonyLib;"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 17,
+          "text": "return false;"
+        }
+      ]
+    },
+    "3706355579/CSharp_Archived\\DoorPatch.cs": {
+      "harmony": [
+        {
+          "line": 4,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 14,
+          "text": "/// can change isOpen in the same frame. Since Harmony Postfix does NOT run when"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 66,
+          "text": "return false;"
+        }
+      ]
+    },
+    "3706355579/CSharp_Archived\\MotionSensorPatch.cs": {
+      "harmony": [
+        {
+          "line": 5,
+          "text": "using HarmonyLib;"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 48,
+          "text": "return false;"
+        },
+        {
+          "line": 89,
+          "text": "return false;"
+        }
+      ]
+    },
+    "3706355579/CSharp_Archived\\SignalOptPatches.cs": {
+      "harmony": [
+        {
+          "line": 7,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 18,
+          "text": "internal static void Register(Harmony harmony)"
+        },
+        {
+          "line": 20,
+          "text": "// Only register old opt patches when rewrites are disabled — avoids stacking Harmony prefixes"
+        },
+        {
+          "line": 22,
+          "text": "RelayOpt.Register(harmony);"
+        },
+        {
+          "line": 24,
+          "text": "MotionSensorOpt.Register(harmony);"
+        },
+        {
+          "line": 26,
+          "text": "WaterDetectorOpt.Register(harmony);"
+        },
+        {
+          "line": 50,
+          "text": "internal static void Register(Harmony harmony)"
+        },
+        {
+          "line": 79,
+          "text": "harmony.Patch(original, prefix: new HarmonyMethod(prefix));"
+        },
+        {
+          "line": 141,
+          "text": "internal static void Register(Harmony harmony)"
+        },
+        {
+          "line": 160,
+          "text": "harmony.Patch(original, prefix: new HarmonyMethod(prefix));"
+        },
+        {
+          "line": 243,
+          "text": "internal static void Register(Harmony harmony)"
+        },
+        {
+          "line": 268,
+          "text": "harmony.Patch(original, prefix: new HarmonyMethod(prefix));"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 130,
+          "text": "return false; // skip original"
+        },
+        {
+          "line": 186,
+          "text": "return false;"
+        },
+        {
+          "line": 191,
+          "text": "if (!triggerFromPets) { __result = false; return false; }"
+        },
+        {
+          "line": 195,
+          "text": "if (!triggerFromHumans) { __result = false; return false; }"
+        },
+        {
+          "line": 199,
+          "text": "if (!triggerFromMonsters) { __result = false; return false; }"
+        },
+        {
+          "line": 215,
+          "text": "if (!matchFound) { __result = false; return false; }"
+        },
+        {
+          "line": 219,
+          "text": "return false; // skip original"
+        },
+        {
+          "line": 371,
+          "text": "return false; // skip original"
+        }
+      ]
+    },
+    "3706355579/CSharp_Archived\\StatusHUDPatch.cs": {
+      "harmony": [
+        {
+          "line": 106,
+          "text": "private static readonly HarmonyLib.AccessTools.FieldRef<StatusHUD, float> Ref_updateTimer ="
+        },
+        {
+          "line": 107,
+          "text": "HarmonyLib.AccessTools.FieldRefAccess<StatusHUD, float>(\"updateTimer\");"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 121,
+          "text": "return false;"
+        }
+      ]
+    },
+    "3706355579/CSharp_Archived\\WaterDetectorPatch.cs": {
+      "harmony": [
+        {
+          "line": 4,
+          "text": "using HarmonyLib;"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 44,
+          "text": "return false;"
+        }
+      ]
+    },
+    "3706355579/CSharp_Archived\\WearablePatch.cs": {
+      "harmony": [
+        {
+          "line": 4,
+          "text": "using HarmonyLib;"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 36,
+          "text": "return false;"
+        }
+      ]
+    },
+    "3706355579/Localization\\de.json": {
+      "parallel": [
+        {
+          "line": 196,
+          "text": "\"section_threads\": \"── Thread-Verteilung ──\","
+        }
+      ]
+    },
+    "3706355579/Localization\\en.json": {
+      "parallel": [
+        {
+          "line": 196,
+          "text": "\"section_threads\": \"── Thread Distribution ──\","
+        }
+      ]
+    },
+    "3706355579/README.md": {
+      "mapentity_updateall": [
+        {
+          "line": 104,
+          "text": "| `MapEntity.UpdateAll` | Prefix (takeover) | UpdateAll rewrite — idle item skip, ground throttle, mod opt, zone dispatch, misc parallel |"
+        },
+        {
+          "line": 130,
+          "text": "Most critically, mods that completely replace `MapEntity.UpdateAll` will directly conflict with the UpdateAll takeover system."
+        },
+        {
+          "line": 237,
+          "text": "| `MapEntity.UpdateAll` | Prefix（接管） | UpdateAll 重写 — 闲置跳过、地面节流、Mod 优化、区域调度、实体并行 |"
+        },
+        {
+          "line": 263,
+          "text": "最关键的冲突点：完全替换 `MapEntity.UpdateAll` 的 mod 会与 UpdateAll 接管系统直接冲突。"
+        }
+      ],
+      "item_update": [
+        {
+          "line": 105,
+          "text": "| `Item.Update` | Transpiler | Item update instrumentation |"
+        },
+        {
+          "line": 238,
+          "text": "| `Item.Update` | Transpiler | 物品更新插桩 |"
+        }
+      ],
+      "start_round": [
+        {
+          "line": 127,
+          "text": "| `GameSession.StartRound / EndRound` | Postfix | NativeRuntime lifecycle |"
+        },
+        {
+          "line": 260,
+          "text": "| `GameSession.StartRound / EndRound` | Postfix | NativeRuntime 生命周期 |"
+        }
+      ],
+      "client_write_ingame": [
+        {
+          "line": 126,
+          "text": "| `GameServer.ClientWriteIngame` | Transpiler | Server HashSet dedup |"
+        },
+        {
+          "line": 259,
+          "text": "| `GameServer.ClientWriteIngame` | Transpiler | 服务端 HashSet 去重 |"
+        }
+      ],
+      "server_peer_update": [
+        {
+          "line": 128,
+          "text": "| `ServerPeer.Update` | Prefix + Postfix | Server performance tracking |"
+        },
+        {
+          "line": 261,
+          "text": "| `ServerPeer.Update` | Prefix + Postfix | 服务端性能追踪 |"
+        }
+      ],
+      "harmony": [
+        {
+          "line": 100,
+          "text": "This mod uses Harmony to patch the following vanilla methods. **Any mod that patches the same methods may conflict:**"
+        },
+        {
+          "line": 233,
+          "text": "本 mod 使用 Harmony 修补以下原版方法。**任何修补相同方法的 mod 都可能冲突：**"
+        }
+      ],
+      "network": [
+        {
+          "line": 126,
+          "text": "| `GameServer.ClientWriteIngame` | Transpiler | Server HashSet dedup |"
+        },
+        {
+          "line": 259,
+          "text": "| `GameServer.ClientWriteIngame` | Transpiler | 服务端 HashSet 去重 |"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 13,
+          "text": "- **Zone Dispatch** — dynamic loading for wrecks, ruins, outposts etc. Distant zones are frozen with tier-based LOD (Active > Nearby > Passive > Dormant > Unloaded)"
+        }
+      ]
+    }
+  },
+  "inventory": [
+    {
+      "path": "3706355579/CSharp\\Client\\Core\\ItemOptimizerPlugin.Client.cs",
+      "size": 4703,
+      "sha256": "c1f9bd9613ae9563064745c27ee99ccb818d4d0d6355df2dd9da15f6cb0724a5"
+    },
+    {
+      "path": "3706355579/CSharp\\Client\\Net\\MetricRelayReceiver.cs",
+      "size": 2677,
+      "sha256": "bde6eaf2a50f8321283bec5cfedda7f6dbb2ed6d9fd992ffd7309fbc1f5ef5d8"
+    },
+    {
+      "path": "3706355579/CSharp\\Client\\Net\\SyncRelayReceiver.cs",
+      "size": 3693,
+      "sha256": "2d6bafd1d3e6bff0b65842f09b70a32bda2e53d651eb5e8b26558a710bac5d8a"
+    },
+    {
+      "path": "3706355579/CSharp\\Client\\Patches\\Character\\AnimLODPatch.cs",
+      "size": 4811,
+      "sha256": "b1d97f1022fe632256f9f5691b3fe19a5c767e4449cd48ff8b8ae90b8aa5a902"
+    },
+    {
+      "path": "3706355579/CSharp\\Client\\Patches\\InteractionLabelPatch.cs",
+      "size": 2596,
+      "sha256": "8fff3bd67ad6050bc4505633737bce99598e18aad5b29421127947e9df0d8b5c"
+    },
+    {
+      "path": "3706355579/CSharp\\Client\\Patches\\Item\\LadderFixPatch.cs",
+      "size": 12648,
+      "sha256": "0edbf7dc1cef754af5e2302911241abc3f54ce6c729ff514efab409c29f60de3"
+    },
+    {
+      "path": "3706355579/CSharp\\Client\\UI\\OverlayHelper.cs",
+      "size": 1194,
+      "sha256": "6714193e0fa06adb21abe5253fc19fe9e7b9d415897b7ee5b13087ab8bd62394"
+    },
+    {
+      "path": "3706355579/CSharp\\Client\\UI\\ServerPerfOverlay.cs",
+      "size": 7103,
+      "sha256": "ee7087a00f4d6c2c6c9b28c0c3a69b4bed775564308d51d20ccbae3c8abc64e5"
+    },
+    {
+      "path": "3706355579/CSharp\\Client\\UI\\SettingsPanel.cs",
+      "size": 31962,
+      "sha256": "218c1fab64d29d16244ad00f1a9cb64d1220582ae6b722fbb2890c1ed0164312"
+    },
+    {
+      "path": "3706355579/CSharp\\Client\\UI\\SettingsPanel.Helpers.cs",
+      "size": 13117,
+      "sha256": "fad636f4eb85af1e6398908906c2c640b19d1e3396fe60abc8e3d6011ddbf4ce"
+    },
+    {
+      "path": "3706355579/CSharp\\Client\\UI\\SettingsPanel.ModControl.cs",
+      "size": 30889,
+      "sha256": "a428aa213c949e8c5999393b951a2a7cd6bd5ac15141dbe8a29604478aa1b079"
+    },
+    {
+      "path": "3706355579/CSharp\\Client\\UI\\SettingsPanel.ModScanner.cs",
+      "size": 7298,
+      "sha256": "9a4ac8a1f888bbf1a89aa6bdf2160a06896d83746822be7a97af392573c2cacc"
+    },
+    {
+      "path": "3706355579/CSharp\\Client\\UI\\SettingsPanel.RuleEditor.cs",
+      "size": 11837,
+      "sha256": "8634ad765850ac88fba6da6645b82cb56a6dce80c07c318a303ab5fee07b7bec"
+    },
+    {
+      "path": "3706355579/CSharp\\Client\\UI\\SettingsPanel.Whitelist.cs",
+      "size": 11552,
+      "sha256": "1bf8d1ddfb0e367e9531d4d830200318e5b1efbc17881bfbf46506e0b22523a9"
+    },
+    {
+      "path": "3706355579/CSharp\\Client\\UI\\StatsOverlay.cs",
+      "size": 22469,
+      "sha256": "d3aa4a36e5e0c76851656b18377e5fbc9352b2a21644701953df017ed0f22313"
+    },
+    {
+      "path": "3706355579/CSharp\\Client\\World\\Components\\LightNativeComponent.cs",
+      "size": 3523,
+      "sha256": "7d532bdec3d73e12bd0fe00d541b0132294ff2150dd96f3cd77bf043796804fc"
+    },
+    {
+      "path": "3706355579/CSharp\\Client\\World\\NativeRuntimeBridge.Client.cs",
+      "size": 2804,
+      "sha256": "a802beda386ae7e534a149027febb08f403f8296d0ce7db326d654810eec5723"
+    },
+    {
+      "path": "3706355579/CSharp\\RunConfig.xml",
+      "size": 126,
+      "sha256": "f3846326ea47deaf14f4b7323eea967adca3bf9cbf2800994be88f6818775879"
+    },
+    {
+      "path": "3706355579/CSharp\\Server\\Core\\ItemOptimizerPlugin.Server.cs",
+      "size": 3200,
+      "sha256": "9cb284af0fa4e6613d38d89c62a0378cb37827508b9c516ded773019339070f3"
+    },
+    {
+      "path": "3706355579/CSharp\\Server\\Core\\ServerOptimizer.cs",
+      "size": 5070,
+      "sha256": "bd17027f042425ac7a0636bcb0866199a9d065584976ae85f677a35b4ea0d9e5"
+    },
+    {
+      "path": "3706355579/CSharp\\Server\\Diagnostics\\ServerPerfTracker.cs",
+      "size": 6909,
+      "sha256": "77f2fc0bd8941149fb1260b328a378218c006aa8d80b860c191e8b46611b0bde"
+    },
+    {
+      "path": "3706355579/CSharp\\Server\\Net\\MetricRelaySender.cs",
+      "size": 6694,
+      "sha256": "5744e4f86004e8072fab295f67eccef99f2a74be05db13523ec241a518e7b9c6"
+    },
+    {
+      "path": "3706355579/CSharp\\Server\\Net\\SyncRelaySender.cs",
+      "size": 4147,
+      "sha256": "53c7308e155555672e8561d7a1c08bf3dd697023b40be675b35588c8dcfee87f"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Core\\DiagnosticHeader.cs",
+      "size": 7973,
+      "sha256": "676325115c8f3a42ecc3393d6ed524ec060aac0a76bbc03ea5a23e334d56a6a0"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Core\\ItemOptimizerPlugin.cs",
+      "size": 19437,
+      "sha256": "f91c80c14c3698c44b73a080fa72b7522c2c1eabf2937d29c47e53ffb49757dc"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Core\\Localization.cs",
+      "size": 3448,
+      "sha256": "50ac14e1fcad591b55434bf54509c14f7725410e38570e659c275c93b41a9fec"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Core\\ModPaths.cs",
+      "size": 4258,
+      "sha256": "297f8221abcf4b49f653e3151a5a6a56d915fa68cb8fd9eb5461fbfd0047763e"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Core\\OptimizerConfig.cs",
+      "size": 30877,
+      "sha256": "85c37dab6c430b14435c3fb31c3e55e744e4ef89acb741d7f1b8750f468ce122"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Core\\SafeLogger.cs",
+      "size": 2154,
+      "sha256": "4613a2988bc830bf1b4ed7492abdabd24d2692e91cc1cd0dc3a7a11319c52af0"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Core\\Stats.cs",
+      "size": 15275,
+      "sha256": "a20788c91be6661d134b68d81a5c35e383b709cdaf4922aea3c0a8951b00c5b8"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Core\\ToggleValidator.cs",
+      "size": 2468,
+      "sha256": "426265c9520ce84bab4e7bb7da673c61a615ba5f407f956cbaa6b1f4fdf08ae1"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Diagnostics\\DiagLog.cs",
+      "size": 1889,
+      "sha256": "09372bd0453a3b0e3eee7192c4c100c400f1544d745d76c1ca2a4464f321a893"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Diagnostics\\PerfCommands.cs",
+      "size": 78738,
+      "sha256": "73f1c364ecb100dc376db0bef60a9aabb658f39d5ef2367e32d7a6786440bce3"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Diagnostics\\PerfProfiler.cs",
+      "size": 19535,
+      "sha256": "2c032226262803fc65b512b39266c1bc9221fece993e52a84bac033b30cacd67"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Diagnostics\\SignalPrefixTrace.cs",
+      "size": 2011,
+      "sha256": "8c2fd625f331fb705ac4799555cadec6b4c9f3af325c7495f112c683ca7033b3"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Diagnostics\\SpikeDetector.cs",
+      "size": 12487,
+      "sha256": "839594c07e71da6cf77c433e3ae6136e2e80b65fd191e608ead54ba00b09eb8b"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Diagnostics\\SyncTracker.cs",
+      "size": 19540,
+      "sha256": "fa0dd931b150502a1dad5eddbd2d03f5aebbef7e5b0130045757146d3f76550e"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Net\\ServerMetrics.cs",
+      "size": 4670,
+      "sha256": "561f8a1687cf331a59ffa190730c5feaaaba61ea73de84eb5b0197c7b0c85017"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Patches\\Character\\CharacterStaggerPatch.cs",
+      "size": 2912,
+      "sha256": "e062c3b9595f603a0456c7caedf8e89d8d43c31284f80bc7d391a8ba7fe8bb40"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Patches\\Character\\CharacterZoneSkipPatch.cs",
+      "size": 2014,
+      "sha256": "25d09a56174249338d77ea380e27687b7c028112abe3bd79dfa18ef63a6958f4"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Patches\\Item\\Component\\ButtonTerminalPatch.cs",
+      "size": 2437,
+      "sha256": "4fa3ef0c695838f17523bc8c7d6708d185ffa2508dfcc83cfc9021232997bc01"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Patches\\Item\\Component\\PumpPatch.cs",
+      "size": 4155,
+      "sha256": "b4033e55b3ca962d652e22a6fc04bc663a8972e702835c57edd654631a789a66"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Patches\\Item\\Power\\PowerContainerRewrite.cs",
+      "size": 7754,
+      "sha256": "1c40731a5fc4e58771721b7d2e46ee00bcc5105c856dd63c1cf06951461203d1"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Patches\\Item\\Power\\PowerTransferRewrite.cs",
+      "size": 12624,
+      "sha256": "c4c3f75fac64853ab5fb5823722c60306ede835a8c66fab414048e0ea5238ec1"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Patches\\Item\\Power\\RelayRewrite.cs",
+      "size": 10286,
+      "sha256": "b2ed4429b8427e766970d839e46e38b39cc2a8200acd5660d105714765c2c6b0"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Patches\\Item\\Sensor\\MotionSensorRewrite.cs",
+      "size": 48147,
+      "sha256": "9cd243ee859984e750e6ca70dc5acc537f1489b37e1044f693647f4e9b827176"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Patches\\Item\\Sensor\\WaterDetectorRewrite.cs",
+      "size": 9161,
+      "sha256": "b54a06ae25b6e8e3aeabcaeaac91407874a83b552b093ee7cca40ef51413bbeb"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Patches\\MapEntity\\ColdStorageDetector.cs",
+      "size": 5371,
+      "sha256": "1860e533d06b4bc279032378894f324d5490f55b01a1f324a9af43dbd25e8ea4"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Patches\\MapEntity\\ComponentDispatchTranspiler.cs",
+      "size": 9888,
+      "sha256": "3324a1d3c3d34cf6aa6e415262924b1f96fe7d32bc4e0f6a1a13b7698977a99f"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Patches\\MapEntity\\GapSafetyPatch.cs",
+      "size": 6034,
+      "sha256": "5322deb93c99ca2336ab48cf9ec6691bda3cfc2e9826920ad852e3b19e6db4e6"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Patches\\MapEntity\\HasStatusTagCachePatch.cs",
+      "size": 10440,
+      "sha256": "b1d033b9e6e48a983e11b5cdcfc59946e7e450a319d5a974c6f082007d601a21"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Patches\\MapEntity\\HullCharacterTracker.cs",
+      "size": 3427,
+      "sha256": "3f7fad4c7597449f155ec7b779410bba2776d5bf1bbdfdec3dfbc2a8ec273ccd"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Patches\\MapEntity\\ItemUpdateTranspiler.cs",
+      "size": 4678,
+      "sha256": "3161e81418344836c78fab3a147af2e61d0b29147f223f5b6a8df90e9c8eb1da"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Patches\\MapEntity\\UpdateAllTakeover.cs",
+      "size": 34900,
+      "sha256": "b4fba6114ff93a40187e19c2e28a4d609584a3595692b7e04c3c991423813c0d"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Patches\\SubmarineZonePatch.cs",
+      "size": 2875,
+      "sha256": "2b0e3cfcf22c65bd78106e16e4d132ace74d3cc4495db90a619a112cacd39178"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Proxy\\ProxyRegistry.cs",
+      "size": 11558,
+      "sha256": "94aa862278fe48106ff7be77b4ad810c4e0019ba5aa490669343c6233279b476"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Signal\\NodeEvaluators.cs",
+      "size": 33787,
+      "sha256": "e6e172cf291152d47287543f75fb62b668abff3ff48b2544dc0577d773fa0ea8"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Signal\\SignalGraphBuilder.cs",
+      "size": 38191,
+      "sha256": "a9baf6e146586637b7c400b812d0fb2a188337e9d16e6ac406f3592fe410f390"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Signal\\SignalGraphEvaluator.cs",
+      "size": 21655,
+      "sha256": "1d7e1ac3aa93e315f60c22613cda51bc53c03f98ef306c64264ae30acb90c36f"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Signal\\SignalGraphPatches.cs",
+      "size": 7834,
+      "sha256": "13b13823271dc793e473d14f8e67f15eff95630d2767feb9b170241f8d5682ff"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\Signal\\SignalNodeType.cs",
+      "size": 4474,
+      "sha256": "41e34d424277197475255c16680925288988f1bc760930026986b6fe35f843e9"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\World\\CommandBuffer.cs",
+      "size": 5296,
+      "sha256": "90c7abe99aa5127ffb0e2c94e4ec97de1148d9e6910150a3e1588fd1d9ee2cef"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\World\\Commands.cs",
+      "size": 8096,
+      "sha256": "e599e591512afc5ed2e2660cafca4d412ee6a14a7cbf42853af220c9bff80ce5"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\World\\NativeComponent.cs",
+      "size": 2621,
+      "sha256": "7ee8a51e8c669632a9b07386981ce41924181da4c5cade78638e0d89f8e9200c"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\World\\NativeRuntime.cs",
+      "size": 8088,
+      "sha256": "d6f9c8bbe4624209d2f3ec91319f35b49e2387a217c93f52c565e6053b3acb18"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\World\\NativeRuntimeBridge.cs",
+      "size": 13180,
+      "sha256": "eb2e47dd1e31f15c0d115da978c9cefb15cf793315816c521ba69a6f53b6017a"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\World\\Sensors\\MotionSensorNative.cs",
+      "size": 2483,
+      "sha256": "7dc49bcffda546aedf3b25c092086b975f35ea86ba28ffc213d777780027ba7e"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\World\\Snapshots.cs",
+      "size": 3180,
+      "sha256": "b991d396fcf84c0541c2a230933ce0e61b330460bb56841e60b34dbdd1f78757"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\World\\TickContext.cs",
+      "size": 5390,
+      "sha256": "d245a1c4fc3f814259473a52b76892eea4d5f1f9b5f97be8e358ffad55e3d9fd"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\World\\WorldGrid.cs",
+      "size": 4794,
+      "sha256": "32a6451c0c11c370920dcb0ec0352975e6d204ff8ea2b75e74026c74fceb3863"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\World\\Zone.cs",
+      "size": 3537,
+      "sha256": "3624de279ba33a26e99962fb16dec21155d6e7f0a40b7538c14d169aacbd5cfe"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\World\\ZoneGraph.cs",
+      "size": 7795,
+      "sha256": "abf47476c38d9c1a2ce3f987f33024b1973b6e4429681cc6a61b7b02385e44aa"
+    },
+    {
+      "path": "3706355579/CSharp\\Shared\\World\\ZoneTier.cs",
+      "size": 1000,
+      "sha256": "a2a2837056e702730f213e3776455cca4a874b1d23716556b761e1ab2a3d6a8e"
+    },
+    {
+      "path": "3706355579/CSharp_Archived\\AfflictionDedupPatch.cs",
+      "size": 2141,
+      "sha256": "ee8d071cfec1672d98c998832278b483b5a184503efbf1ee6f9f554efc41df7f"
+    },
+    {
+      "path": "3706355579/CSharp_Archived\\CustomInterfacePatch.cs",
+      "size": 562,
+      "sha256": "c54fa0ab1a36b817d5f749ad57b679a66c731fcf56c4807158c68e34dc23fc51"
+    },
+    {
+      "path": "3706355579/CSharp_Archived\\DoorPatch.cs",
+      "size": 3001,
+      "sha256": "29492ccb07878fab94cd77153b032d90739e7444de6b7fc8571bd7a81b771c49"
+    },
+    {
+      "path": "3706355579/CSharp_Archived\\MotionSensorPatch.cs",
+      "size": 4003,
+      "sha256": "328bc0fb51fb1919554f9bf139048dc79a216449c40ba482f2ed3a149eb7643e"
+    },
+    {
+      "path": "3706355579/CSharp_Archived\\README.txt",
+      "size": 1796,
+      "sha256": "14f4225752c292e3b24c79f9e899a55dc2c531d4a48c15fa0bb8345a351304f1"
+    },
+    {
+      "path": "3706355579/CSharp_Archived\\SignalOptPatches.cs",
+      "size": 16638,
+      "sha256": "2bdd7c0022f0faeb2b6bc66671343706dd57ac5507b05848fed02475d5aaf61e"
+    },
+    {
+      "path": "3706355579/CSharp_Archived\\StatusHUDPatch.cs",
+      "size": 5568,
+      "sha256": "7cf5247f7a46e414df88ad28f9a62b6e63e3cb314b045a3f4d8935036b63107c"
+    },
+    {
+      "path": "3706355579/CSharp_Archived\\WaterDetectorPatch.cs",
+      "size": 2763,
+      "sha256": "619ed71566cd80532155f4eb04697f4a311fc138c61283f6722fa1c520d0b10b"
+    },
+    {
+      "path": "3706355579/CSharp_Archived\\WearablePatch.cs",
+      "size": 1209,
+      "sha256": "6b9a0a305d20ce3d21c5103c6924270860b643188526b6d635253711470766f2"
+    },
+    {
+      "path": "3706355579/filelist.xml",
+      "size": 289,
+      "sha256": "492d32cd8e108eecbeaa0a4df175b09ca91c0d3065f32fbb3d8443317d15af54"
+    },
+    {
+      "path": "3706355579/Items\\placeholder.png",
+      "size": 169,
+      "sha256": "aedc45307662511320f3652b14ca896bb9ff04702c085abb7d285dcdcd524546"
+    },
+    {
+      "path": "3706355579/Items\\proxy_items.xml",
+      "size": 1157,
+      "sha256": "62278865460245d42a9263b785cc58c7012f98f5090324a581415d98e088de34"
+    },
+    {
+      "path": "3706355579/Localization\\de.json",
+      "size": 10197,
+      "sha256": "1566f5eeed4a85b6d8e17877ad2b624dce77824ef885295d1f185cdf9b1c0b5b"
+    },
+    {
+      "path": "3706355579/Localization\\en.json",
+      "size": 9467,
+      "sha256": "bcbf41c187cc6c0d2d53199a82fc9d4e7b3760de62e2b0ab064b213e09879295"
+    },
+    {
+      "path": "3706355579/Localization\\es.json",
+      "size": 10632,
+      "sha256": "6d35a3ec9e943ddea99076c04c45bc8d4181c64a853d785bcf4d77496984273a"
+    },
+    {
+      "path": "3706355579/Localization\\fr.json",
+      "size": 10713,
+      "sha256": "27daa9a7d03f7290435542c6c82c5d9866cb43558303de4626bfddef2af3e416"
+    },
+    {
+      "path": "3706355579/Localization\\ja.json",
+      "size": 11241,
+      "sha256": "6b2fa1aaa3443f3876bb86faf6282ca2245d2d9549bcdf8fcdba27513075a111"
+    },
+    {
+      "path": "3706355579/Localization\\ko.json",
+      "size": 10511,
+      "sha256": "9eb84a76a4bdbfe3adb04b97d0e39b1bfdb078c93cb35c36cade587f2dad118d"
+    },
+    {
+      "path": "3706355579/Localization\\pl.json",
+      "size": 10806,
+      "sha256": "7aa168ff6015003bd159d54a4600bfcbaf19ffa307609a94f3fb34b53eaca909"
+    },
+    {
+      "path": "3706355579/Localization\\pt-BR.json",
+      "size": 10694,
+      "sha256": "5d474c5580ea4e06bb151ee15138419a3053a5873a6605f538bdd2ec4a9514ff"
+    },
+    {
+      "path": "3706355579/Localization\\ru.json",
+      "size": 14445,
+      "sha256": "5b4ac5a94e819573d4959dff83e57106ed3b8ee754dc41a43319b03fc7925df0"
+    },
+    {
+      "path": "3706355579/Localization\\tr.json",
+      "size": 10670,
+      "sha256": "44c702a55c573fb76055606689a0585fe4d45caa57e45e48ca8f89a2c52e23ef"
+    },
+    {
+      "path": "3706355579/Localization\\zh-CN.json",
+      "size": 9260,
+      "sha256": "745297502beabedff38d1adbc34463feebabfee2c5b1505f4cfbc53104a2259c"
+    },
+    {
+      "path": "3706355579/Localization\\zh-TW.json",
+      "size": 9405,
+      "sha256": "57334b1acebc8561f33c862d43868ea960bf98a0546a2b4de7a082f41b0d8ed2"
+    },
+    {
+      "path": "3706355579/README.md",
+      "size": 14649,
+      "sha256": "a38cfde3b33e6a19a73e3e96eb264a1e5399e2ac8f715c951d87e5da0cf3a5e6"
+    }
+  ]
+}

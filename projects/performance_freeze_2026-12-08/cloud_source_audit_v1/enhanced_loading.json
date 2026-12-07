@@ -1,0 +1,680 @@
+{
+  "label": "enhanced_loading",
+  "roots": [
+    "D:\\a\\_temp\\workshop\\steamapps\\workshop\\content\\602960\\3623124595",
+    "D:\\a\\_temp\\decompiled"
+  ],
+  "file_count": 7,
+  "dll_count": 0,
+  "contentpackages": [
+    {
+      "path": "3623124595/filelist.xml",
+      "name": "Enhanced Loading",
+      "modversion": "2.2",
+      "gameversion": "1.15.34.1",
+      "steamworkshopid": "3623124595",
+      "corepackage": "False"
+    }
+  ],
+  "metadata_files": [],
+  "summary": {
+    "mapentity_updateall": 0,
+    "item_update": 0,
+    "start_round": 0,
+    "end_round": 0,
+    "client_write_ingame": 0,
+    "server_peer_update": 0,
+    "harmony": 83,
+    "return_false": 44,
+    "parallel": 0,
+    "network": 0,
+    "lifecycle": 16
+  },
+  "target_hits": {
+    "3623124595/CSharp\\Client\\LoadOptimizer.cs": {
+      "harmony": [
+        {
+          "line": 7,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 14,
+          "text": "private static Harmony harmony;"
+        },
+        {
+          "line": 89,
+          "text": "harmony = new Harmony(\"com.fastload.mod\");"
+        },
+        {
+          "line": 99,
+          "text": "harmony.Patch(updateMethod, new HarmonyMethod(AccessTools.Method(typeof(LoadOptimizer), \"CheckLoadingState\")));"
+        },
+        {
+          "line": 105,
+          "text": "harmony.Patch(consoleMethod, new HarmonyMethod(AccessTools.Method(typeof(LoadOptimizer), \"InterceptConsoleCommand\")));"
+        },
+        {
+          "line": 108,
+          "text": "var forceTurboProbe = new HarmonyMethod(AccessTools.Method(typeof(LoadOptimizer), \"ProbeLoadSession\"));"
+        },
+        {
+          "line": 109,
+          "text": "var endTurboProbe = new HarmonyMethod(AccessTools.Method(typeof(LoadOptimizer), \"EndLoadSession\"));"
+        },
+        {
+          "line": 114,
+          "text": "if (method.Name == \"Generate\") { harmony.Patch(method, prefix: forceTurboProbe, postfix: endTurboProbe); hookCount++; }"
+        },
+        {
+          "line": 119,
+          "text": "if (method.Name == \"Load\") { harmony.Patch(method, prefix: forceTurboProbe, postfix: endTurboProbe); hookCount++; }"
+        },
+        {
+          "line": 120,
+          "text": "else if (method.Name == \"Unload\") { harmony.Patch(method, prefix: forceTurboProbe); hookCount++; }"
+        },
+        {
+          "line": 128,
+          "text": "if (method.Name == \"LoadGame\") { harmony.Patch(method, prefix: forceTurboProbe, postfix: endTurboProbe); hookCount++; }"
+        },
+        {
+          "line": 134,
+          "text": "if (method.Name == \"StartRound\") { harmony.Patch(method, prefix: forceTurboProbe, postfix: endTurboProbe); hookCount++; }"
+        },
+        {
+          "line": 139,
+          "text": "if (method.Name == \"Select\") { harmony.Patch(method, prefix: forceTurboProbe); hookCount++; }"
+        },
+        {
+          "line": 147,
+          "text": "if (method.Name == \"LoadNewLevel\") { harmony.Patch(method, prefix: forceTurboProbe, postfix: endTurboProbe); hookCount++; }"
+        },
+        {
+          "line": 156,
+          "text": "if (method.Name == \"StartGameCore\") { harmony.Patch(method, prefix: forceTurboProbe, postfix: endTurboProbe); hookCount++; }"
+        },
+        {
+          "line": 195,
+          "text": "if (harmony != null)"
+        },
+        {
+          "line": 197,
+          "text": "harmony.UnpatchSelf();"
+        },
+        {
+          "line": 198,
+          "text": "harmony = null;"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 212,
+          "text": "return false;"
+        },
+        {
+          "line": 219,
+          "text": "return false;"
+        },
+        {
+          "line": 227,
+          "text": "return false;"
+        },
+        {
+          "line": 233,
+          "text": "return false;"
+        },
+        {
+          "line": 242,
+          "text": "return false;"
+        },
+        {
+          "line": 248,
+          "text": "return false;"
+        },
+        {
+          "line": 256,
+          "text": "return false;"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 120,
+          "text": "else if (method.Name == \"Unload\") { harmony.Patch(method, prefix: forceTurboProbe); hookCount++; }"
+        },
+        {
+          "line": 184,
+          "text": "public void OnLoadCompleted() { }"
+        },
+        {
+          "line": 187,
+          "text": "public void Dispose()"
+        },
+        {
+          "line": 269,
+          "text": "if (methodName != \"Select\" && methodName != \"Unload\")"
+        },
+        {
+          "line": 324,
+          "text": "if (triggerName == \"Unload\")"
+        },
+        {
+          "line": 328,
+          "text": "DateTime unloadExpiry = DateTime.UtcNow.AddSeconds(8.0);"
+        },
+        {
+          "line": 329,
+          "text": "if (unloadExpiry > optimizationExpiryTime)"
+        },
+        {
+          "line": 331,
+          "text": "optimizationExpiryTime = unloadExpiry;"
+        }
+      ]
+    },
+    "3623124595/CSharp\\Client\\VoronoiProbe.cs": {
+      "harmony": [
+        {
+          "line": 8,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 15,
+          "text": "private static Harmony harmony;"
+        },
+        {
+          "line": 84,
+          "text": "harmony = new Harmony(\"com.fastload.probe\");"
+        },
+        {
+          "line": 95,
+          "text": "harmony.Patch(generateMethod,"
+        },
+        {
+          "line": 96,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PrefixMasterGenerate\")),"
+        },
+        {
+          "line": 97,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PostfixMasterGenerate\")));"
+        },
+        {
+          "line": 103,
+          "text": "harmony.Patch(stageMethod, prefix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PrefixStageMilestone\")));"
+        },
+        {
+          "line": 109,
+          "text": "harmony.Patch(distFieldMethod,"
+        },
+        {
+          "line": 110,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PrefixDistanceField\")),"
+        },
+        {
+          "line": 111,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PostfixDistanceField\")));"
+        },
+        {
+          "line": 117,
+          "text": "harmony.Patch(voronoiSitesMethod,"
+        },
+        {
+          "line": 118,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PrefixVoronoiSites\")),"
+        },
+        {
+          "line": 119,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PostfixVoronoiSites\")));"
+        },
+        {
+          "line": 125,
+          "text": "harmony.Patch(cavesMethod,"
+        },
+        {
+          "line": 126,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PrefixCaves\")),"
+        },
+        {
+          "line": 127,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PostfixCaves\")));"
+        },
+        {
+          "line": 133,
+          "text": "harmony.Patch(outpostsMethod,"
+        },
+        {
+          "line": 134,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PrefixOutposts\")),"
+        },
+        {
+          "line": 135,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PostfixOutposts\")));"
+        },
+        {
+          "line": 141,
+          "text": "harmony.Patch(wrecksMethod,"
+        },
+        {
+          "line": 142,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PrefixWrecks\")),"
+        },
+        {
+          "line": 143,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PostfixWrecks\")));"
+        },
+        {
+          "line": 149,
+          "text": "harmony.Patch(itemsMethod,"
+        },
+        {
+          "line": 150,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PrefixItems\")),"
+        },
+        {
+          "line": 151,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(LoadingProbe), \"PostfixItems\")));"
+        },
+        {
+          "line": 174,
+          "text": "if (harmony != null)"
+        },
+        {
+          "line": 176,
+          "text": "harmony.UnpatchSelf();"
+        },
+        {
+          "line": 177,
+          "text": "harmony = null;"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 172,
+          "text": "public void Dispose()"
+        },
+        {
+          "line": 183,
+          "text": "public void OnLoadCompleted() { }"
+        }
+      ]
+    },
+    "3623124595/CSharp\\Shared\\GenerationOptimizer.cs": {
+      "harmony": [
+        {
+          "line": 10,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 23,
+          "text": "private static Harmony harmony;"
+        },
+        {
+          "line": 49,
+          "text": "harmony = new Harmony(\"com.fastload.generation\");"
+        },
+        {
+          "line": 56,
+          "text": "harmony.Patch(powerUpMethod, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixPowerUpOutpost))));"
+        },
+        {
+          "line": 62,
+          "text": "harmony.Patch(refreshConnectedMethod, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixRefreshConnectedSubs))));"
+        },
+        {
+          "line": 92,
+          "text": "harmony.Patch(createPathMethod, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixCreatePathToClosestTunnel))));"
+        },
+        {
+          "line": 104,
+          "text": "harmony.Patch(generateRuinMethod, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixGenerateRuin))));"
+        },
+        {
+          "line": 110,
+          "text": "harmony.Patch(spawnSubOnPathMethod, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixSpawnSubOnPath))));"
+        },
+        {
+          "line": 117,
+          "text": "harmony.Patch(calcDistanceFieldMethod, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixCalculateTunnelDistanceField))));"
+        },
+        {
+          "line": 128,
+          "text": "harmony.Patch(generateItemsMethod, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixGenerateItems))));"
+        },
+        {
+          "line": 134,
+          "text": "harmony.Patch(getTooCloseCellsMethod, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixGetTooCloseCells))));"
+        },
+        {
+          "line": 141,
+          "text": "harmony.Patch(insertToListMethod, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixInsertToList))));"
+        },
+        {
+          "line": 152,
+          "text": "harmony.Patch(cameraTransitionConstructor, new HarmonyMethod(AccessTools.Method(typeof(GenerationOptimizer), nameof(PrefixCameraTransition))));"
+        },
+        {
+          "line": 166,
+          "text": "if (harmony != null)"
+        },
+        {
+          "line": 168,
+          "text": "harmony.UnpatchSelf();"
+        },
+        {
+          "line": 169,
+          "text": "harmony = null;"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 222,
+          "text": "return false;"
+        },
+        {
+          "line": 229,
+          "text": "return false;"
+        },
+        {
+          "line": 298,
+          "text": "return false;"
+        },
+        {
+          "line": 395,
+          "text": "return false;"
+        },
+        {
+          "line": 417,
+          "text": "return false;"
+        },
+        {
+          "line": 510,
+          "text": "return false;"
+        },
+        {
+          "line": 542,
+          "text": "return false;"
+        },
+        {
+          "line": 608,
+          "text": "return false;"
+        },
+        {
+          "line": 657,
+          "text": "return false;"
+        },
+        {
+          "line": 757,
+          "text": "return false;"
+        },
+        {
+          "line": 761,
+          "text": "return false;"
+        },
+        {
+          "line": 813,
+          "text": "return false;"
+        },
+        {
+          "line": 848,
+          "text": "return false;"
+        },
+        {
+          "line": 853,
+          "text": "if (wp.Submarine != null) return false;"
+        },
+        {
+          "line": 854,
+          "text": "if (wp.SpawnType != SpawnType.Path) return false;"
+        },
+        {
+          "line": 856,
+          "text": "if (tunnel == null || tunnel.Type != Level.TunnelType.MainPath) return false;"
+        },
+        {
+          "line": 857,
+          "text": "if (wp.WorldPosition.X > __instance.EndExitPosition.X) return false;"
+        },
+        {
+          "line": 860,
+          "text": "if (Math.Abs(wp.WorldPosition.X - (float)startPos.X) < 10000f) return false;"
+        },
+        {
+          "line": 861,
+          "text": "if (Math.Abs(wp.WorldPosition.X - (float)endPos.X) < 10000f) return false;"
+        },
+        {
+          "line": 863,
+          "text": "if (__instance.IsCloseToStart(wp.WorldPosition, 10000f)) return false;"
+        },
+        {
+          "line": 864,
+          "text": "if (__instance.IsCloseToEnd(wp.WorldPosition, 10000f)) return false;"
+        },
+        {
+          "line": 895,
+          "text": "return false;"
+        },
+        {
+          "line": 942,
+          "text": "return false;"
+        },
+        {
+          "line": 959,
+          "text": "if (Vector2.DistanceSquared(sp, startPos.ToVector2()) < startMinDist) return false;"
+        },
+        {
+          "line": 960,
+          "text": "if (Vector2.DistanceSquared(sp, endPos.ToVector2()) < startMinDist) return false;"
+        },
+        {
+          "line": 961,
+          "text": "if (__instance.Wrecks.Any((Submarine w) => Vector2.DistanceSquared(sp, w.WorldPosition) < wreckMinDist)) return false;"
+        },
+        {
+          "line": 1046,
+          "text": "if (l.Cell == null || l.Edge == null) return false;"
+        },
+        {
+          "line": 1047,
+          "text": "if (resourceInfo.IsIslandSpecific && !l.Cell.Island) return false;"
+        },
+        {
+          "line": 1048,
+          "text": "if (!resourceInfo.AllowAtStart && l.EdgeCenter.Y > (float)startPos.Y && l.EdgeCenter.X < (float)__instance.Size.X * 0.25f) return false;"
+        },
+        {
+          "line": 1049,
+          "text": "if (!resourceInfo.AllowAtEnd && l.EdgeCenter.Y > (float)startPos.Y && l.EdgeCenter.X > (float)__instance.Size.X * 0.75f) return false;"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 164,
+          "text": "public void Dispose()"
+        },
+        {
+          "line": 178,
+          "text": "public void OnLoadCompleted() { }"
+        }
+      ]
+    },
+    "3623124595/CSharp\\Shared\\MemoryManager.cs": {
+      "harmony": [
+        {
+          "line": 7,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 13,
+          "text": "private static Harmony harmony;"
+        },
+        {
+          "line": 24,
+          "text": "harmony = new Harmony(\"com.fastload.memorymanager\");"
+        },
+        {
+          "line": 31,
+          "text": "harmony.Patch(updateMethod, postfix: new HarmonyMethod(AccessTools.Method(typeof(MemoryManager), \"PacemakerUpdate\")));"
+        },
+        {
+          "line": 37,
+          "text": "harmony.Patch(updateMethod, postfix: new HarmonyMethod(AccessTools.Method(typeof(MemoryManager), \"PacemakerUpdate\")));"
+        },
+        {
+          "line": 44,
+          "text": "harmony.Patch(generateMethod,"
+        },
+        {
+          "line": 45,
+          "text": "prefix: new HarmonyMethod(AccessTools.Method(typeof(MemoryManager), \"StartCleanup\")),"
+        },
+        {
+          "line": 46,
+          "text": "postfix: new HarmonyMethod(AccessTools.Method(typeof(MemoryManager), \"EndCleanup\")));"
+        },
+        {
+          "line": 59,
+          "text": "if (harmony != null)"
+        },
+        {
+          "line": 61,
+          "text": "harmony.UnpatchSelf();"
+        },
+        {
+          "line": 62,
+          "text": "harmony = null;"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 56,
+          "text": "public void Dispose()"
+        },
+        {
+          "line": 66,
+          "text": "public void OnLoadCompleted() { }"
+        }
+      ]
+    },
+    "3623124595/CSharp\\Shared\\ParallelLoader.cs": {
+      "harmony": [
+        {
+          "line": 11,
+          "text": "using HarmonyLib;"
+        },
+        {
+          "line": 18,
+          "text": "private static Harmony harmony;"
+        },
+        {
+          "line": 28,
+          "text": "harmony = new Harmony(\"com.fastload.parallel\");"
+        },
+        {
+          "line": 42,
+          "text": "harmony.Patch(openFileMethod, new HarmonyMethod(AccessTools.Method(typeof(ParallelLoader), nameof(PrefixOpenFile))));"
+        },
+        {
+          "line": 52,
+          "text": "harmony.Patch(startHashMethod, new HarmonyMethod(AccessTools.Method(typeof(ParallelLoader), nameof(PrefixStartHashDocTask))));"
+        },
+        {
+          "line": 58,
+          "text": "harmony.Patch(loadAllMethod, new HarmonyMethod(AccessTools.Method(typeof(ParallelLoader), nameof(PrefixLoadAll))));"
+        },
+        {
+          "line": 65,
+          "text": "harmony.Patch(initProjMethod, new HarmonyMethod(AccessTools.Method(typeof(ParallelLoader), nameof(PrefixInitProjectSpecific))));"
+        },
+        {
+          "line": 79,
+          "text": "if (harmony != null)"
+        },
+        {
+          "line": 81,
+          "text": "harmony.UnpatchSelf();"
+        },
+        {
+          "line": 82,
+          "text": "harmony = null;"
+        }
+      ],
+      "return_false": [
+        {
+          "line": 125,
+          "text": "return false;"
+        },
+        {
+          "line": 157,
+          "text": "return false;"
+        },
+        {
+          "line": 174,
+          "text": "if (hashFieldRef(__instance) != null || hashTaskFieldRef(__instance) != null) return false;"
+        },
+        {
+          "line": 186,
+          "text": "return false;"
+        },
+        {
+          "line": 193,
+          "text": "return false;"
+        },
+        {
+          "line": 331,
+          "text": "return false;"
+        },
+        {
+          "line": 341,
+          "text": "return false;"
+        }
+      ],
+      "lifecycle": [
+        {
+          "line": 77,
+          "text": "public void Dispose()"
+        },
+        {
+          "line": 89,
+          "text": "public void OnLoadCompleted() { }"
+        }
+      ]
+    }
+  },
+  "inventory": [
+    {
+      "path": "3623124595/CSharp\\Client\\LoadOptimizer.cs",
+      "size": 22406,
+      "sha256": "ae6ada179d816c578f841899dbf2cc3206b7b8dc54e4c3a7d0baa8de150b7ad3"
+    },
+    {
+      "path": "3623124595/CSharp\\Client\\VoronoiProbe.cs",
+      "size": 12981,
+      "sha256": "318280263fa17b0deda9ecd467bab3b2059b07762d8fd3bc90b3f888ca96dc3e"
+    },
+    {
+      "path": "3623124595/CSharp\\RunConfig.xml",
+      "size": 126,
+      "sha256": "f3846326ea47deaf14f4b7323eea967adca3bf9cbf2800994be88f6818775879"
+    },
+    {
+      "path": "3623124595/CSharp\\Shared\\GenerationOptimizer.cs",
+      "size": 78242,
+      "sha256": "f10b3d54fb26ff83762aaf8680dce4e6a190b7803d88ee937d27dd036cc0900c"
+    },
+    {
+      "path": "3623124595/CSharp\\Shared\\MemoryManager.cs",
+      "size": 5101,
+      "sha256": "fa968263af85eb9d75ac7dd4d5cc1ed157e04360445168b00a42910085e19e2c"
+    },
+    {
+      "path": "3623124595/CSharp\\Shared\\ParallelLoader.cs",
+      "size": 14349,
+      "sha256": "82634ee9ec93875d698b79b594a356d5beed6eb413d0a503ebeec45758d4dc51"
+    },
+    {
+      "path": "3623124595/filelist.xml",
+      "size": 586,
+      "sha256": "583eb7410ca7637f5cd353dc4f9c0d48238fcab10053690f7b4ab755bc9424fa"
+    }
+  ]
+}
