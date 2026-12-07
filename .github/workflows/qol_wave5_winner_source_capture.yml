@@ -1,0 +1,72 @@
+name: QOL wave 5 winner source capture
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['agent/qol-*']
+    paths: ['.github/workflows/qol_wave5_winner_source_capture.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install SteamCMD
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/qol-w5-src/capture
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+      - name: Download live source-bearing candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          for id in 2962582697 3725585101 3755568522 3788673654 3406279065; do
+            ok=0
+            for n in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/qol-w5-src +login anonymous +workshop_download_item 602960 "$id" validate +quit >"/tmp/qol-w5-src/$id.log" 2>&1 || true
+              root="/tmp/qol-w5-src/steamapps/workshop/content/602960/$id"
+              if test -f "$root/filelist.xml"; then ok=1; break; fi
+              sleep $((n*2))
+            done
+            test "$ok" = 1
+          done
+      - name: Capture exact source/config/text
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=/tmp/qol-w5-src/steamapps/workshop/content/602960
+          out=/tmp/qol-w5-src/capture
+          for id in 2962582697 3725585101 3755568522 3788673654 3406279065; do
+            mkdir -p "$out/$id"
+            find "$base/$id" -type f \( -iname '*.cs' -o -iname '*.lua' -o -iname '*.xml' -o -iname '*.json' -o -iname '*.md' \) -print0 |
+              while IFS= read -r -d '' f; do
+                rel="${f#$base/$id/}"
+                mkdir -p "$out/$id/$(dirname "$rel")"
+                cp "$f" "$out/$id/$rel"
+              done
+          done
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path('/tmp/qol-w5-src/capture')
+          for wid in ('2962582697','3725585101','3755568522','3788673654','3406279065'):
+              print('===== '+wid+' =====')
+              for p in sorted((base/wid).rglob('*')):
+                  if not p.is_file() or p.stat().st_size>500_000: continue
+                  t=p.read_text(encoding='utf-8',errors='replace')
+                  if p.name=='filelist.xml' or re.search(r'Hook\.|HarmonyPatch|AccessTools|think|roundStart|roundEnd|GiveExperience|Update\(|Draw\(|Settings|Hotkey|KeyDown|KeyHit',t,re.I):
+                      print('--- '+p.relative_to(base/wid).as_posix()+' ---')
+                      print(t[:120000])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qol-wave5-winner-source
+          path: /tmp/qol-w5-src/capture
+          if-no-files-found: error
