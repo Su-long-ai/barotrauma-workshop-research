@@ -153,5 +153,5 @@ Newest cross-route runtime evidence is recorded in `ROUND_03_RUNTIME.md`.
 - COMBAT + Adaptive Europa: Windows dedicated startup PASS.
 - Adaptive Europa 30-Crawler / 60-second A-B: mean CPU ratio 1.349 and p95 CPU ratio 1.400 versus COMBAT. This is a performance gate, not an automatic rejection, because the tactical-adaptation role is unique.
 - Raw Enhanced Pirates 3790825866: confirmed 1.15.34.1 C# compile failure on removed `SubmarineInfo.IsEnemySubmarine` and `Turret.ActiveUser` APIs.
-- A fail-closed compatibility recipe is being validated by the global compatibility route; raw Workshop Enhanced Pirates is blocked until that compile + real-round proof exists.
-- AVP additive runtime and isolated XCOM runtime are the next independent gates so this route does not stall on the pirate repair.
+- The fail-closed Enhanced Pirates compatibility recipe now applies cleanly and reaches a real Linux dedicated round. The remaining red signal is a Kubek Linux CI path exception, not a new Enhanced Pirates compiler failure. Windows patched-stack and shared-method behavior proof remain required.
+- AVP additive runtime, isolated XCOM runtime, the lower-coupling pirate fallback, patched Enhanced Pirates on Windows, and patched Enhanced Pirates + Adaptive are now separate cloud gates so no single candidate stalls the route.
