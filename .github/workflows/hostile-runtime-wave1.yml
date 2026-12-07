@@ -1,0 +1,185 @@
+name: Hostile Ecology Runtime Wave 1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-runtime-wave1.yml
+
+permissions:
+  contents: read
+
+jobs:
+  runtime:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: AVP_ALIENS_ADDITIVE
+            roots: "2518816103 3822006749 2510534927 3659141035"
+          - profile: XCOM_ISOLATED
+            roots: "3428506670 3797834409 3561979908 3606054332"
+          - profile: PIRATE_FALLBACK
+            roots: "2518816103 3822006749 3006663408"
+    env:
+      SERVER: ${{ runner.temp }}\sv
+      LIB: ${{ runner.temp }}\lib
+      STEAMCMD: ${{ runner.temp }}\sc\steamcmd.exe
+      PROFILE: ${{ matrix.profile }}
+      ROOTS: ${{ matrix.roots }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dedicated server and SteamCMD
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force -Path $env:SERVER,$env:LIB,(Split-Path $env:STEAMCMD) | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile "$env:RUNNER_TEMP\steamcmd.zip"
+          Expand-Archive "$env:RUNNER_TEMP\steamcmd.zip" -DestinationPath (Split-Path $env:STEAMCMD) -Force
+          $ok=$false
+          foreach($n in 1..4){
+            & $env:STEAMCMD +force_install_dir $env:SERVER +login anonymous +app_update 1026340 validate +quit
+            if(Test-Path "$env:SERVER\DedicatedServer.exe"){$ok=$true;break}
+            Start-Sleep -Seconds ($n*3)
+          }
+          if(-not $ok){throw "dedicated server install failed"}
+
+      - name: Download roots and recursive hard dependencies
+        shell: pwsh
+        run: |
+          @'
+          import os,pathlib,re,subprocess,time,xml.etree.ElementTree as ET
+          lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
+          steam=os.environ["STEAMCMD"]
+          roots=os.environ["ROOTS"].split()
+          known=[]; queue=list(roots)
+          def download(wid):
+              fl=lib/wid/"filelist.xml"
+              if fl.exists(): return True
+              for n in range(1,5):
+                  subprocess.run([steam,"+force_install_dir",os.environ["LIB"],"+login","anonymous","+workshop_download_item","602960",wid,"validate","+quit"],check=False)
+                  if fl.exists(): return True
+                  time.sleep(n*2)
+              return False
+          i=0
+          while i < len(queue):
+              wid=queue[i]; i+=1
+              if wid in known: continue
+              if not download(wid): raise SystemExit("failed to download "+wid)
+              known.append(wid)
+              try:r=ET.parse(lib/wid/"filelist.xml").getroot()
+              except Exception as e: raise SystemExit(f"bad filelist {wid}: {e}")
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency": continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true": continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in known and dep not in queue: queue.append(dep)
+          pathlib.Path("hostile_targets.txt").write_text("\n".join(known)+"\n",encoding="utf-8")
+          print("downloaded",known)
+          '@ | Set-Content -Encoding UTF8 download_closure.py
+          python download_closure.py
+
+      - name: Materialize dependency-first profile
+        shell: pwsh
+        run: |
+          @'
+          import os,pathlib,re,shutil,xml.etree.ElementTree as ET
+          repo=pathlib.Path(".")
+          lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
+          sv=pathlib.Path(os.environ["SERVER"])
+          roots=os.environ["ROOTS"].split()
+          ids=[x.strip() for x in pathlib.Path("hostile_targets.txt").read_text().splitlines() if x.strip()]
+          deps={}
+          for wid in ids:
+              out=[]
+              try:r=ET.parse(lib/wid/"filelist.xml").getroot()
+              except Exception: deps[wid]=out; continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency": continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true": continue
+                  out += re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""))
+              deps[wid]=[x for x in out if x in ids]
+          order=[];temp=set();done=set()
+          def visit(w):
+              if w in done:return
+              if w in temp: return
+              temp.add(w)
+              for d in deps.get(w,[]):visit(d)
+              temp.remove(w);done.add(w);order.append(w)
+          for w in roots: visit(w)
+          for w in ids: visit(w)
+
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          for wid in order: shutil.copytree(lib/wid,lm/wid,dirs_exist_ok=True)
+
+          template=repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml"
+          t=ET.parse(template);r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for wid in order: ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          ss=repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_SERVERSETTINGS.xml"
+          shutil.copy(ss,sv/"serversettings.xml")
+          pathlib.Path("hostile_order.txt").write_text("\n".join(order)+"\n",encoding="utf-8")
+          print("load order",order)
+          '@ | Set-Content -Encoding UTF8 materialize.py
+          python materialize.py
+
+      - name: Dedicated startup and round-start smoke
+        shell: pwsh
+        run: |
+          $out="$env:RUNNER_TEMP\hostile-$env:PROFILE-out.txt"
+          $err="$env:RUNNER_TEMP\hostile-$env:PROFILE-err.txt"
+          $p=Start-Process -FilePath "$env:SERVER\DedicatedServer.exe" -WorkingDirectory $env:SERVER -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
+          Start-Sleep -Seconds 75
+          if(-not $p.HasExited){
+            Add-Content -Path $out -Value ""
+            Stop-Process -Id $p.Id -Force
+          }
+          @'
+          import datetime,json,os,pathlib,re
+          tmp=pathlib.Path(os.environ["RUNNER_TEMP"])
+          profile=os.environ["PROFILE"]
+          text=""
+          for suffix in ("out","err"):
+              p=tmp/f"hostile-{profile}-{suffix}.txt"
+              if p.exists(): text+=p.read_text(errors="ignore")+"\n"
+          lines=text.splitlines()
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier",x,re.I)]
+          started=any("Server started" in x for x in lines)
+          rec={
+            "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "profile":profile,
+            "roots":os.environ["ROOTS"].split(),
+            "load_order":pathlib.Path("hostile_order.txt").read_text().splitlines(),
+            "server_started":started,
+            "hard_errors":hard,
+            "tail":lines[-600:]
+          }
+          rec["pass"]=started and not hard
+          d=pathlib.Path("projects/hostile_ecology_2026-12-08/runtime_wave1")/profile
+          d.mkdir(parents=True,exist_ok=True)
+          (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]: raise SystemExit(2)
+          '@ | Set-Content -Encoding UTF8 analyze.py
+          python analyze.py
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostile-runtime-wave1-${{ matrix.profile }}
+          path: |
+            projects/hostile_ecology_2026-12-08/runtime_wave1/${{ matrix.profile }}
+            ${{ runner.temp }}\hostile-${{ matrix.profile }}-out.txt
+            ${{ runner.temp }}\hostile-${{ matrix.profile }}-err.txt
+          if-no-files-found: warn
