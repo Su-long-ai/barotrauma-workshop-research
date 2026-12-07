@@ -66,3 +66,58 @@ Next:
 5. if needed, add only a hash-gated, string-only current-3.5.2 UI patch—no old replacement Lua logic;
 6. restart/reload and collect material-error evidence;
 7. promote to formal PASS/FAIL.
+
+
+## Direct-UI localization checkpoint — 14:44 +08:00
+
+Static/render-path audit of Kubek 3.5.2 confirmed that the 309-key text package already covers the long setting tooltips through `TextManager.Get("GUI.tooltips.*")`, but `configGui.lua` still renders a finite set of short labels directly from Lua tables.
+
+A deterministic direct-UI inventory now covers:
+- **251 unique player-visible direct strings**;
+- **253 concrete render occurrences**;
+- page titles and summaries;
+- subgroup titles and summaries;
+- group headings;
+- friendly setting labels;
+- short setting labels;
+- enum/radio values;
+- the two Advanced-settings toggle tips.
+
+Artifacts:
+- `kubek_cn_audit/KUBEK_DIRECT_UI_STRING_INVENTORY_3.5.2_V1.json`
+- `kubek_cn_audit/KUBEK_DIRECT_UI_XML_REUSE_3.5.2_V1.json`
+- `kubek_cn_audit/KUBEK_DIRECT_UI_ZH_3.5.2_V1.json`
+
+Created a hash-gated, display-only patch:
+- `scripts/patch_kubek_352_direct_ui_windows.py`
+- exact supported root: Kubek 3.5.2;
+- original `configGui.lua` SHA256:
+  `F4A826B7F898C80AFDCC1434A975C702824F5318D978C8C7EE4DC72590B2E1CF`;
+- accepted patched SHA256:
+  `7F626E32B3DC1056A4692CD08D85920A8519EE3C5D759D250C7D5DA0CCE43FA6`;
+- original file is backed up before write;
+- patch is idempotent;
+- any version/hash drift is rejected for re-audit;
+- **logic changes: 0**.
+
+The patch replaces exactly the 253 known direct display occurrences and does not alter AI conditions, priorities, timers, pathfinding, jobs, Lua functions or behavior code.
+
+Independent structural validation:
+- translation map: **251/251 exact coverage**;
+- direct occurrences: **253/253 replaced**;
+- regenerated patched source from the backed-up original is byte-for-byte equal to the installed patched file;
+- installed SHA256 equals recorded state SHA256;
+- result: **PASS**.
+
+Evidence:
+- `kubek_cn_audit/KUBEK_DIRECT_UI_PATCH_VALIDATION_3.5.2_V1.json`
+- local state: `QYZ_KUBEK_UI_PATCH.json`
+
+`activate_active_profile_windows.ps1` now automatically verifies/applies this patch for KUBEK.
+
+Remaining gate is real client regression under the patched exact 19-package route:
+1. main menu/startup;
+2. accepted save load;
+3. movement and Kubek runtime;
+4. actual Advanced AI settings page visual confirmation;
+5. graceful exit and tight latest-log material-error scan.

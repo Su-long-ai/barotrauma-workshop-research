@@ -27,6 +27,17 @@ if ($ProfileKey -eq "BAROTRAUMA_3D") {
         & $PatchScript -BarotraumaDir $BarotraumaDir
     }
 }
+
+if ($ProfileKey -eq "KUBEK") {
+    $PatchScript = Join-Path $PSScriptRoot "patch_kubek_352_direct_ui_windows.py"
+    if (-not (Test-Path $PatchScript)) { throw "Required Kubek 3.5.2 UI patch script missing: $PatchScript" }
+    $PatchArgs = @($PatchScript, "--barotrauma-dir", $BarotraumaDir)
+    if ($DryRun) { $PatchArgs += "--dry-run" }
+    & python @PatchArgs
+    if ($LASTEXITCODE -ne 0) {
+        throw "Kubek 3.5.2 direct-UI patch failed with exit code $LASTEXITCODE"
+    }
+}
 $Base = Join-Path $RepoRoot "projects\latest_unrestricted_cn_2026-12-07"
 $IndexPathV4 = Join-Path $Base "profiles\ACTIVE_PROFILE_INDEX_V4.json"
 $IndexPathV3 = Join-Path $Base "profiles\ACTIVE_PROFILE_INDEX_V3.json"
