@@ -1,0 +1,464 @@
+#!/usr/bin/env python3
+"""Barotrauma Workshop localization/version/dependency closure auditor.
+
+Subcommands:
+  targets  Build a deterministic target list from the current collection manifest.
+  audit    Inspect downloaded Workshop packages for text/localization/code-visible strings.
+  merge    Merge shard reports into closure tables and a pure-text patchability queue.
+
+Standard-library only so it can run on GitHub-hosted runners without extra packages.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import html
+import json
+import pathlib
+import re
+import urllib.request
+import xml.etree.ElementTree as ET
+from collections import Counter, defaultdict
+
+APPID = "602960"
+GAME_VERSION = "1.15.34.1"
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+BASE = ROOT / "projects" / "localization_closure_2026-12-08"
+SOURCE = ROOT / "projects" / "latest_unrestricted_cn_2026-12-07"
+MANIFEST = SOURCE / "collection" / "COLLECTION_MANIFEST_FINAL_V1.csv"
+
+PRIORITY_OPTIONAL_GROUPS = {
+    "CLIENT_3D", "CLIENT_UI", "CREATURE_ASTROBIOLOGY", "JOBS_EXTENDED",
+    "MEDICAL_NTCS", "OVERHAUL_BAROVERHAUL", "PERFORMANCE_AGGRESSIVE",
+    "PROFILE_AI_REVIEW", "SONAR_REAL", "SONAR_TACTICAL", "THEME_AVP",
+    "THEME_TOUHOU", "WEAPON_B_EK_DEFINITIVE", "WEAPON_C_EK_REMASTERED",
+    "WEAPON_D_COL", "WEAPON_VWO", "WORLD_PIRATES", "WORLD_WRECKS",
+    "WORLD_NO_DLC", "DEFAULT_CANDIDATE_REVIEW", "WORLD_CONTENT_REVIEW",
+    "WEAPON_CONTENT_REVIEW", "PROFILE_SUBMARINE",
+}
+
+VISIBLE_XML_ATTRS = {
+    "name", "displayname", "description", "text", "tooltip", "header", "label",
+    "title", "message", "help", "hint", "buttontext", "button", "prompt",
+    "warning", "infotext", "conditiontext", "objective", "objectivetext",
+    "successmessage", "failuremessage", "dialog", "dialogue", "question",
+}
+CODE_UI_MARKERS = re.compile(
+    r"(?:GUI|TextBlock|CreateText|AddMessage|ChatMessage|tooltip|message|label|"
+    r"button|title|description|warning|notification|LocalizedString|GameMain|"
+    r"GUIMessageBox|CreateMessageBox|SetText|\.Text\b)", re.I
+)
+ASCII_WORDS = re.compile(r"[A-Za-z]{3,}")
+PLACEHOLDER = re.compile(r"(?:\{[^{}\n]+\}|\[[^\[\]\n]+\]|%[^%\n]+%|\$\{?[_A-Za-z]\w*\}?|~[^~\n]+~)")
+QUOTED = re.compile(r"""(?P<q>["'])(?P<s>(?:\\.|(?!\1).){2,400}?)(?P=q)""")
+FILELIKE = re.compile(r"(?:[/\\]|\.xml\b|\.png\b|\.jpg\b|\.ogg\b|\.wav\b|\.lua\b|\.cs\b|^[A-Za-z0-9_.:-]+$)", re.I)
+LOCALIZATION_KEYLIKE = re.compile(r"^(?:[a-z0-9_.:-]+|\[[a-z0-9_.:-]+\]|@[a-z0-9_.:-]+)$", re.I)
+
+def utcnow() -> str:
+    return dt.datetime.now(dt.timezone.utc).isoformat()
+
+def read_csv(path: pathlib.Path):
+    with path.open("r", encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+def write_csv(path: pathlib.Path, rows, fields):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+
+def tagname(t: str) -> str:
+    return t.split("}")[-1]
+
+def parse_xml(path: pathlib.Path):
+    try:
+        return ET.parse(path)
+    except Exception:
+        return None
+
+def resolve_mod_path(moddir: pathlib.Path, value: str) -> pathlib.Path:
+    s = (value or "").replace("\\", "/")
+    s = re.sub(r"^%ModDir%/?", "", s, flags=re.I)
+    return moddir / pathlib.PurePosixPath(s)
+
+def lang_of(root) -> str:
+    blob = " ".join(str(v) for k, v in root.attrib.items()
+                    if k.lower() in ("language", "translatedname", "name")).lower()
+    if any(x in blob for x in ("simplifiedchinese", "simplified chinese", "schinese", "简体", "chinese (simplified)")):
+        return "zh-Hans"
+    if "traditional" in blob or "繁體" in blob or "繁体" in blob:
+        return "zh-Hant"
+    if "english" in blob:
+        return "en"
+    if "chinese" in blob:
+        return "zh"
+    return "unknown"
+
+def normalized_placeholders(s: str):
+    return sorted(set(PLACEHOLDER.findall(s or "")))
+
+def likely_visible_literal(s: str) -> bool:
+    s = html.unescape((s or "").strip())
+    if len(s) < 3 or len(s) > 500:
+        return False
+    if LOCALIZATION_KEYLIKE.fullmatch(s) and " " not in s:
+        return False
+    if FILELIKE.search(s) and " " not in s:
+        return False
+    if not ASCII_WORDS.search(s):
+        return False
+    alpha = sum(c.isalpha() for c in s)
+    return alpha >= 4
+
+def collect_text_maps(moddir: pathlib.Path, filelist):
+    langs = defaultdict(dict)
+    files = []
+    if filelist is None:
+        return langs, files
+    for el in filelist.getroot().iter():
+        if tagname(el.tag).lower() != "text" or not el.attrib.get("file"):
+            continue
+        p = resolve_mod_path(moddir, el.attrib["file"])
+        tr = parse_xml(p) if p.exists() else None
+        if tr is None:
+            files.append({"path": str(p.relative_to(moddir)).replace("\\", "/"), "language": "PARSE_ERROR", "entries": 0})
+            continue
+        rr = tr.getroot()
+        lang = lang_of(rr)
+        n = 0
+        for node in rr.iter():
+            if node is rr or len(list(node)) > 0:
+                continue
+            key = node.attrib.get("identifier") or tagname(node.tag)
+            val = "".join(node.itertext()).strip()
+            if key:
+                langs[lang][key] = val
+                n += 1
+        files.append({"path": str(p.relative_to(moddir)).replace("\\", "/"), "language": lang, "entries": n})
+    return langs, files
+
+def scan_xml_literals(moddir: pathlib.Path):
+    hits = []
+    parse_errors = []
+    for p in moddir.rglob("*.xml"):
+        if p.name.lower() == "filelist.xml":
+            continue
+        tr = parse_xml(p)
+        rel = str(p.relative_to(moddir)).replace("\\", "/")
+        if tr is None:
+            parse_errors.append(rel)
+            continue
+        for el in tr.getroot().iter():
+            for k, v in el.attrib.items():
+                if k.lower() in VISIBLE_XML_ATTRS and likely_visible_literal(v):
+                    hits.append({"file": rel, "kind": "xml_attr:" + k, "text": v[:500]})
+            if len(list(el)) == 0:
+                text = "".join(el.itertext()).strip()
+                if tagname(el.tag).lower() in VISIBLE_XML_ATTRS and likely_visible_literal(text):
+                    hits.append({"file": rel, "kind": "xml_node:" + tagname(el.tag), "text": text[:500]})
+    return hits, parse_errors
+
+def scan_code_literals(moddir: pathlib.Path):
+    hits = []
+    for ext in ("*.lua", "*.cs"):
+        for p in moddir.rglob(ext):
+            try:
+                raw = p.read_text(encoding="utf-8", errors="replace")
+            except Exception:
+                continue
+            rel = str(p.relative_to(moddir)).replace("\\", "/")
+            for i, line in enumerate(raw.splitlines(), 1):
+                if not CODE_UI_MARKERS.search(line):
+                    continue
+                for m in QUOTED.finditer(line):
+                    s = m.group("s")
+                    if likely_visible_literal(s):
+                        hits.append({"file": rel, "line": i, "kind": p.suffix.lower()[1:], "text": s[:500]})
+    return hits
+
+def extract_filelist_metadata(filelist):
+    if filelist is None:
+        return {}
+    r = filelist.getroot()
+    return {
+        "title": r.attrib.get("name", ""),
+        "gameversion": r.attrib.get("gameversion", ""),
+        "modversion": r.attrib.get("modversion", ""),
+        "corepackage": r.attrib.get("corepackage", ""),
+    }
+
+def scan_filelist_overrides(filelist):
+    if filelist is None:
+        return []
+    out = []
+    for el in filelist.getroot().iter():
+        attrs = {k.lower(): v for k, v in el.attrib.items()}
+        if str(attrs.get("override", "")).lower() in ("true", "1") or "override" in tagname(el.tag).lower():
+            out.append({"tag": tagname(el.tag), "file": attrs.get("file", ""), "override": attrs.get("override", "")})
+    return out
+
+def fetch_steam_page(wid: str):
+    url = "https://steamcommunity.com/sharedfiles/filedetails/?id=" + wid + "&l=english"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=35) as resp:
+            raw = resp.read().decode("utf-8", "replace")
+    except Exception as e:
+        return {"error": repr(e), "required_ids": [], "load_order_notes": []}
+    blocks = []
+    for pat in [
+        r'<div[^>]+class="[^"]*requiredItemsContainer[^"]*"[^>]*>(.*?)</div>\s*</div>',
+        r'Required Items(.*?)(?:Created by|See all|Popular Discussions|<div class="workshopItemDescription")',
+    ]:
+        m = re.search(pat, raw, re.I | re.S)
+        if m:
+            blocks.append(m.group(1))
+    reqs = []
+    for b in blocks:
+        for rid in re.findall(r'(?:sharedfiles|workshop)/filedetails/\?id=(\d{6,12})', b, re.I):
+            if rid != wid and rid not in reqs:
+                reqs.append(rid)
+    descm = re.search(r'<div class="workshopItemDescription"[^>]*>(.*?)</div>\s*</div>', raw, re.I | re.S)
+    desc = ""
+    if descm:
+        desc = re.sub(r"<br\s*/?>", "\n", descm.group(1), flags=re.I)
+        desc = re.sub(r"<[^>]+>", " ", desc)
+        desc = html.unescape(desc)
+        desc = re.sub(r"[ \t\r\f\v]+", " ", desc)
+    notes = []
+    for m in re.finditer(r'.{0,180}(?:load order|place .* above|place .* below|put .* above|put .* below|higher in the load order|lower in the load order|must be above|must be below).{0,300}', desc, re.I | re.S):
+        t = re.sub(r"\s+", " ", m.group(0)).strip()
+        if t and t not in notes:
+            notes.append(t[:650])
+    return {"error": "", "required_ids": reqs, "load_order_notes": notes[:20]}
+
+def audit_one(rootdir: pathlib.Path, target):
+    wid = target["WorkshopId"]
+    moddir = rootdir / wid
+    filelist = parse_xml(moddir / "filelist.xml") if moddir.exists() else None
+    rec = {
+        "workshop_id": wid,
+        "manifest_title": target.get("FinalTitle", ""),
+        "group": target.get("Group", ""),
+        "activation": target.get("Activation", ""),
+        "prior_chinese_state": target.get("ChineseState", ""),
+        "downloaded": bool(filelist),
+        "generated_utc": utcnow(),
+    }
+    if filelist is None:
+        rec.update({"status": "DOWNLOAD_OR_FILELIST_FAILED"})
+        return rec
+    rec.update(extract_filelist_metadata(filelist))
+    langs, text_files = collect_text_maps(moddir, filelist)
+    en = langs.get("en", {})
+    zh = {}
+    for k in ("zh-Hans", "zh", "zh-Hant"):
+        if langs.get(k):
+            zh.update(langs[k])
+    en_keys = set(en)
+    zh_keys = set(zh)
+    visible_en = {k for k, v in en.items() if (v or "").strip()}
+    missing = sorted(visible_en - zh_keys)
+    placeholder_mismatch = []
+    for k in sorted(visible_en & zh_keys):
+        a, b = normalized_placeholders(en.get(k, "")), normalized_placeholders(zh.get(k, ""))
+        if a != b:
+            placeholder_mismatch.append({"key": k, "english": a, "chinese": b, "en_value": en.get(k, "")[:250], "zh_value": zh.get(k, "")[:250]})
+    xml_hits, parse_errors = scan_xml_literals(moddir)
+    code_hits = scan_code_literals(moddir)
+    steam = fetch_steam_page(wid)
+    rec.update({
+        "status": "AUDITED",
+        "text_files": text_files,
+        "languages": {k: len(v) for k, v in langs.items()},
+        "english_keys": len(en_keys),
+        "visible_english_keys": len(visible_en),
+        "chinese_keys": len(zh_keys),
+        "visible_key_coverage": round(len(visible_en & zh_keys) / len(visible_en), 6) if visible_en else None,
+        "missing_visible_keys": missing,
+        "missing_visible_english": {k: en.get(k, "")[:700] for k in missing[:500]},
+        "placeholder_mismatches": placeholder_mismatch[:300],
+        "xml_visible_literal_hits": xml_hits[:1000],
+        "xml_visible_literal_count": len(xml_hits),
+        "code_visible_literal_hits": code_hits[:1000],
+        "code_visible_literal_count": len(code_hits),
+        "xml_parse_errors": parse_errors[:300],
+        "override_entries": scan_filelist_overrides(filelist)[:300],
+        "required_ids": steam["required_ids"],
+        "load_order_notes": steam["load_order_notes"],
+        "steam_page_error": steam["error"],
+        "game_version_target": GAME_VERSION,
+        "gameversion_exact": rec.get("gameversion", "") == GAME_VERSION,
+    })
+    if zh_keys and not missing and not placeholder_mismatch and not code_hits:
+        rec["closure_state"] = "TEXT_CLOSED"
+    elif missing and not code_hits:
+        rec["closure_state"] = "PURE_TEXT_PATCHABLE"
+    elif code_hits:
+        rec["closure_state"] = "CODE_UI_REVIEW"
+    elif not en_keys and not xml_hits and not code_hits:
+        rec["closure_state"] = "LOW_TEXT_STATIC_OK"
+    else:
+        rec["closure_state"] = "REVIEW"
+    return rec
+
+def cmd_targets(args):
+    rows = read_csv(MANIFEST)
+    external = BASE / "EXTERNAL_TARGETS.csv"
+    extra = read_csv(external) if external.exists() else []
+    selected = []
+    for r in rows:
+        act = r.get("Activation", "")
+        group = r.get("Group", "")
+        include = args.scope == "all" or act in {"DEFAULT", "DEFAULT_TEST", "WITH_ROOT", "WATCH_CN"} or (act.startswith("OPTIONAL") and group in PRIORITY_OPTIONAL_GROUPS)
+        if include:
+            selected.append(r)
+    seen = {r.get("WorkshopId") for r in selected}
+    for r in extra:
+        wid = r.get("WorkshopId")
+        if wid and wid not in seen:
+            selected.append(r)
+            seen.add(wid)
+    selected.sort(key=lambda r: (r.get("Activation", ""), r.get("Group", ""), r.get("FinalTitle", ""), r.get("WorkshopId", "")))
+    out = pathlib.Path(args.output)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"generated_utc": utcnow(), "scope": args.scope, "count": len(selected), "targets": selected}, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({"scope": args.scope, "count": len(selected), "output": str(out)}, ensure_ascii=False))
+
+def cmd_audit(args):
+    target_doc = json.loads(pathlib.Path(args.targets).read_text(encoding="utf-8"))
+    targets = target_doc["targets"]
+    shard_targets = [r for i, r in enumerate(targets) if i % args.shards == args.shard]
+    steamroot = pathlib.Path(args.steamlib) / "steamapps" / "workshop" / "content" / APPID
+    report = {"generated_utc": utcnow(), "scope": target_doc.get("scope"), "shard": args.shard, "shards": args.shards, "targets": []}
+    for i, t in enumerate(shard_targets, 1):
+        print("AUDIT %s/%s %s %s" % (i, len(shard_targets), t.get("WorkshopId"), t.get("FinalTitle")), flush=True)
+        report["targets"].append(audit_one(steamroot, t))
+    out = pathlib.Path(args.output)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+
+def classify_cn(rec):
+    if rec.get("status") != "AUDITED":
+        return "DOWNLOAD_FAILED"
+    state = rec.get("closure_state")
+    if state == "TEXT_CLOSED":
+        return "CLOSED"
+    if state == "LOW_TEXT_STATIC_OK":
+        return "LOW_TEXT_OK"
+    if state == "PURE_TEXT_PATCHABLE":
+        return "PATCHABLE_TEXT"
+    if state == "CODE_UI_REVIEW":
+        return "CODE_UI_BLOCKER"
+    return "REVIEW"
+
+def cmd_merge(args):
+    paths = sorted(pathlib.Path(args.input).rglob("*.json"))
+    recs = []
+    for p in paths:
+        try:
+            doc = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        recs.extend(doc.get("targets", []))
+    byid = {r["workshop_id"]: r for r in recs}
+    recs = sorted(byid.values(), key=lambda r: (r.get("activation", ""), r.get("group", ""), r.get("manifest_title", ""), r["workshop_id"]))
+    out = pathlib.Path(args.output)
+    out.mkdir(parents=True, exist_ok=True)
+    summary_rows = []
+    code_rows = []
+    patchable = []
+    dep_edges = []
+    for r in recs:
+        row = {
+            "WorkshopId": r["workshop_id"],
+            "Title": r.get("title") or r.get("manifest_title", ""),
+            "Activation": r.get("activation", ""),
+            "Group": r.get("group", ""),
+            "PriorChineseState": r.get("prior_chinese_state", ""),
+            "ClosureState": r.get("closure_state", r.get("status", "")),
+            "ChineseStatus": classify_cn(r),
+            "GameVersion": r.get("gameversion", ""),
+            "GameVersionExact": r.get("gameversion_exact", ""),
+            "EnglishKeys": r.get("english_keys", ""),
+            "ChineseKeys": r.get("chinese_keys", ""),
+            "MissingVisibleKeys": len(r.get("missing_visible_keys", [])),
+            "PlaceholderMismatches": len(r.get("placeholder_mismatches", [])),
+            "XMLVisibleLiterals": r.get("xml_visible_literal_count", ""),
+            "CodeVisibleLiterals": r.get("code_visible_literal_count", ""),
+            "RequiredIds": ";".join(r.get("required_ids", [])),
+            "LoadOrderNotes": " | ".join(r.get("load_order_notes", []))[:1600],
+        }
+        summary_rows.append(row)
+        for h in r.get("code_visible_literal_hits", []):
+            code_rows.append({"WorkshopId": r["workshop_id"], "Title": row["Title"], **h})
+        if r.get("closure_state") == "PURE_TEXT_PATCHABLE":
+            patchable.append({
+                "workshop_id": r["workshop_id"],
+                "title": row["Title"],
+                "activation": r.get("activation", ""),
+                "group": r.get("group", ""),
+                "missing_visible_english": r.get("missing_visible_english", {}),
+                "placeholder_mismatches": r.get("placeholder_mismatches", []),
+                "note": "Pure Text XML candidate: no code-visible literal blockers detected by static scan. Translation still requires semantic review."
+            })
+        for rid in r.get("required_ids", []):
+            dep_edges.append({"RootWorkshopId": r["workshop_id"], "RootTitle": row["Title"], "RequiredWorkshopId": rid, "PresentInAuditSet": str(rid in byid)})
+    fields = ["WorkshopId","Title","Activation","Group","PriorChineseState","ClosureState","ChineseStatus","GameVersion","GameVersionExact","EnglishKeys","ChineseKeys","MissingVisibleKeys","PlaceholderMismatches","XMLVisibleLiterals","CodeVisibleLiterals","RequiredIds","LoadOrderNotes"]
+    write_csv(out / "LOCALIZATION_CLOSURE.csv", summary_rows, fields)
+    write_csv(out / "HARD_CODED_UI_REVIEW.csv", code_rows, ["WorkshopId","Title","file","line","kind","text"])
+    write_csv(out / "DEPENDENCY_EDGES.csv", dep_edges, ["RootWorkshopId","RootTitle","RequiredWorkshopId","PresentInAuditSet"])
+    (out / "PURE_TEXT_PATCH_QUEUE.json").write_text(json.dumps({"generated_utc": utcnow(), "candidates": patchable}, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out / "LOCALIZATION_CLOSURE.json").write_text(json.dumps({"generated_utc": utcnow(), "target_count": len(recs), "targets": recs}, ensure_ascii=False, indent=2), encoding="utf-8")
+    counts = Counter(row["ChineseStatus"] for row in summary_rows)
+    version_drift = [row for row in summary_rows if row["GameVersion"] and str(row["GameVersionExact"]).lower() != "true"]
+    external_deps = sorted({e["RequiredWorkshopId"] for e in dep_edges if e["PresentInAuditSet"] != "True"})
+    md = [
+        "# Localization / version / dependency closure",
+        "",
+        "Generated: " + utcnow(),
+        "Audited targets: **%s**" % len(recs),
+        "",
+        "## Chinese closure states",
+        "",
+    ]
+    for k, v in sorted(counts.items()):
+        md.append("- **%s**: %s" % (k, v))
+    md += [
+        "",
+        "- Version-drift declarations vs %s: **%s**" % (GAME_VERSION, len(version_drift)),
+        "- External Steam required-item IDs not present in this audit set: **%s**" % len(external_deps),
+        "- Pure-text patch candidates: **%s**" % len(patchable),
+        "- Potential hard-coded Lua/C# UI literals: **%s**" % len(code_rows),
+        "",
+        "The static scanner is deliberately conservative: CODE_UI_BLOCKER means a potential player-visible literal needs source review; it is not proof that every hit is visible at runtime.",
+        "",
+    ]
+    (out / "STATUS.md").write_text("\n".join(md), encoding="utf-8")
+    print(json.dumps({"targets": len(recs), "states": dict(counts), "patchable": len(patchable), "code_hits": len(code_rows), "version_drift": len(version_drift), "external_deps": external_deps}, ensure_ascii=False))
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("targets")
+    p.add_argument("--scope", choices=["priority", "all"], default="priority")
+    p.add_argument("--output", required=True)
+    p.set_defaults(func=cmd_targets)
+    p = sub.add_parser("audit")
+    p.add_argument("--targets", required=True)
+    p.add_argument("--steamlib", required=True)
+    p.add_argument("--shard", type=int, required=True)
+    p.add_argument("--shards", type=int, default=5)
+    p.add_argument("--output", required=True)
+    p.set_defaults(func=cmd_audit)
+    p = sub.add_parser("merge")
+    p.add_argument("--input", required=True)
+    p.add_argument("--output", required=True)
+    p.set_defaults(func=cmd_merge)
+    args = ap.parse_args()
+    args.func(args)
+
+if __name__ == "__main__":
+    main()
