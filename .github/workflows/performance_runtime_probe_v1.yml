@@ -293,10 +293,23 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          if(Test-Path artifact){
-            $dst="projects/performance_freeze_2026-12-08/runtime_probe_v1"
-            New-Item -ItemType Directory -Force -Path $dst | Out-Null
-            Get-ChildItem $dst -File -ErrorAction SilentlyContinue | Remove-Item -Force
-            Copy-Item artifact\*.json $dst -Force
+          if(-not (Test-Path artifact)){ exit 0 }
+          $dst="projects/performance_freeze_2026-12-08/runtime_probe_v1"
+          New-Item -ItemType Directory -Force -Path $dst | Out-Null
+          Get-ChildItem $dst -File -ErrorAction SilentlyContinue | Remove-Item -Force
+          Copy-Item artifact\*.json $dst -Force
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add $dst
+          if(git diff --cached --quiet){ exit 0 }
+          git commit -m "Record Windows performance runtime evidence"
+          foreach($i in 1..4){
+            git pull --rebase origin performance/freeze-diagnostics-2026-12-08
+            if($LASTEXITCODE -ne 0){ exit 1 }
+            git push origin HEAD:performance/freeze-diagnostics-2026-12-08
+            if($LASTEXITCODE -eq 0){ exit 0 }
+            Start-Sleep -Seconds ($i*2)
           }
+          exit 1
 
