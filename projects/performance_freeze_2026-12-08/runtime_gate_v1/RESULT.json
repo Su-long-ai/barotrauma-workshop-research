@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "policy": "performance-runtime-lifecycle-v1",
+  "passed": true,
+  "main_server_lifecycle_ready": true,
+  "failures": [],
+  "warnings": [],
+  "checks": [
+    {
+      "check": "runtime.C00_FRAMEWORK.clean_load",
+      "ok": true,
+      "record": {
+        "mods": [
+          "2559634234"
+        ],
+        "server_started": true,
+        "clean_load": true,
+        "material_error_count": 0,
+        "csharp_compile_error_count": 0
+      }
+    },
+    {
+      "check": "runtime.C01_REBOUND.clean_load",
+      "ok": true,
+      "record": {
+        "mods": [
+          "2559634234",
+          "3848036735"
+        ],
+        "server_started": true,
+        "clean_load": true,
+        "material_error_count": 0,
+        "csharp_compile_error_count": 0
+      }
+    },
+    {
+      "check": "runtime.C02_ENHANCED_LOADING.clean_load",
+      "ok": true,
+      "record": {
+        "mods": [
+          "2559634234",
+          "3623124595"
+        ],
+        "server_started": true,
+        "clean_load": true,
+        "material_error_count": 0,
+        "csharp_compile_error_count": 0
+      }
+    },
+    {
+      "check": "runtime.C04_NMR.clean_load",
+      "ok": true,
+      "record": {
+        "mods": [
+          "3818688419"
+        ],
+        "server_started": true,
+        "clean_load": true,
+        "material_error_count": 0,
+        "csharp_compile_error_count": 0
+      }
+    },
+    {
+      "check": "runtime.C05_NG_LOGGER_DEFAULT.clean_load",
+      "ok": true,
+      "record": {
+        "mods": [
+          "2559634234",
+          "3742831029"
+        ],
+        "server_started": true,
+        "clean_load": true,
+        "material_error_count": 0,
+        "csharp_compile_error_count": 0
+      }
+    },
+    {
+      "check": "runtime.C06_MAIN_TRIO_LOAD.clean_load",
+      "ok": true,
+      "record": {
+        "mods": [
+          "2559634234",
+          "3623124595",
+          "3621263586",
+          "3848036735"
+        ],
+        "server_started": true,
+        "clean_load": true,
+        "material_error_count": 0,
+        "csharp_compile_error_count": 0
+      }
+    },
+    {
+      "check": "runtime.C03_ITEMOPTIMIZER.expected_incompatibility",
+      "ok": true,
+      "record": {
+        "mods": [
+          "2559634234",
+          "3706355579"
+        ],
+        "server_started": true,
+        "clean_load": false,
+        "material_error_count": 4,
+        "csharp_compile_error_count": 4
+      }
+    },
+    {
+      "check": "transition.control_pass",
+      "ok": true
+    },
+    {
+      "check": "transition.T00_VANILLA.two_round_cycle",
+      "ok": true,
+      "record": {
+        "skipped": false,
+        "server_started": true,
+        "two_rounds_started_and_ended": true,
+        "all_version_barriers_responsive": true,
+        "no_level_after_each_end": true,
+        "material_error_count": 0,
+        "transition_ok": true,
+        "elapsed_seconds": 38.541,
+        "step_latencies": {
+          "ROUND_1_START": 8.338,
+          "ROUND_1_END": 0.577,
+          "ROUND_2_START": 3.367,
+          "ROUND_2_END": 0.434
+        }
+      }
+    },
+    {
+      "check": "transition.T01_FRAMEWORK.two_round_cycle",
+      "ok": true,
+      "record": {
+        "skipped": false,
+        "server_started": true,
+        "two_rounds_started_and_ended": true,
+        "all_version_barriers_responsive": true,
+        "no_level_after_each_end": true,
+        "material_error_count": 0,
+        "transition_ok": true,
+        "elapsed_seconds": 44.983,
+        "step_latencies": {
+          "ROUND_1_START": 8.894,
+          "ROUND_1_END": 0.537,
+          "ROUND_2_START": 5.644,
+          "ROUND_2_END": 0.497
+        }
+      }
+    },
+    {
+      "check": "transition.T02_ENHANCED_LOADING.two_round_cycle",
+      "ok": true,
+      "record": {
+        "skipped": false,
+        "server_started": true,
+        "two_rounds_started_and_ended": true,
+        "all_version_barriers_responsive": true,
+        "no_level_after_each_end": true,
+        "material_error_count": 0,
+        "transition_ok": true,
+        "elapsed_seconds": 41.442,
+        "step_latencies": {
+          "ROUND_1_START": 7.256,
+          "ROUND_1_END": 0.532,
+          "ROUND_2_START": 1.86,
+          "ROUND_2_END": 0.356
+        }
+      }
+    },
+    {
+      "check": "transition.T03_REBOUND.two_round_cycle",
+      "ok": true,
+      "record": {
+        "skipped": false,
+        "server_started": true,
+        "two_rounds_started_and_ended": true,
+        "all_version_barriers_responsive": true,
+        "no_level_after_each_end": true,
+        "material_error_count": 0,
+        "transition_ok": true,
+        "elapsed_seconds": 43.221,
+        "step_latencies": {
+          "ROUND_1_START": 8.011,
+          "ROUND_1_END": 0.594,
+          "ROUND_2_START": 2.887,
+          "ROUND_2_END": 0.481
+        }
+      }
+    },
+    {
+      "check": "transition.T04_ENHANCED_REBOUND.two_round_cycle",
+      "ok": true,
+      "record": {
+        "skipped": false,
+        "server_started": true,
+        "two_rounds_started_and_ended": true,
+        "all_version_barriers_responsive": true,
+        "no_level_after_each_end": true,
+        "material_error_count": 0,
+        "transition_ok": true,
+        "elapsed_seconds": 44.713,
+        "step_latencies": {
+          "ROUND_1_START": 7.971,
+          "ROUND_1_END": 0.675,
+          "ROUND_2_START": 3.5,
+          "ROUND_2_END": 0.758
+        }
+      }
+    }
+  ],
+  "scope_note": "This gate covers exact server compile/load and repeated two-round lifecycle only. It does not clear client rendering, client loading performance, real multiplayer correction behavior, or causality for the prior complete freeze."
+}
