@@ -1,0 +1,65 @@
+name: Hostile Ecology Narrow AI Semantics
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-narrow-ai-semantics.yml
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download AI packages
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for id in 3790825866 3822006749 3810623890; do
+            for n in 1 2 3 4; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit || true
+              test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml" && break
+              sleep $((n*2))
+            done
+            test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml"
+          done
+
+      - name: Extract only conflict-driving definitions
+        run: |
+          python - <<'PY'
+          import json,pathlib,re
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          out={}
+          specs={
+            "ep_load":(root/"3790825866"/"Lua/PirateAI/LoadItems.lua",["LOAD_TYPES","activeLoadTypes"]),
+            "kubek_load":(root/"3822006749"/"Lua/SBAI/Server/Modules/SmarterLoadItems.lua",["v7w=","v7w ="]),
+            "ep_nav":(root/"3790825866"/"Lua/PirateAI/EnemyScaling.lua",["local function navBefore","isEnemySub","classified"]),
+            "adaptive_raider":(root/"3810623890"/"Lua/ae_raiders.lua",["function R.Owns","function Raiders.Owns","Owns=function","Owns = function"]),
+          }
+          for key,(p,needles) in specs.items():
+            lines=p.read_text(encoding="utf-8",errors="ignore").splitlines()
+            hits=[]
+            for i,line in enumerate(lines):
+              if any(n in line for n in needles):
+                lo=max(0,i-20);hi=min(len(lines),i+70)
+                hits.append({"line":i+1,"source":line,"context":[{"line":j+1,"text":lines[j]} for j in range(lo,hi)]})
+            out[key]={"path":str(p.relative_to(root)),"hits":hits}
+          d=pathlib.Path("projects/hostile_ecology_2026-12-08/narrow_ai_semantics");d.mkdir(parents=True,exist_ok=True)
+          (d/"SEMANTICS.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+          for key,rec in out.items():
+            print("\n###",key,rec["path"])
+            for h in rec["hits"]:
+              print(h["line"],h["source"])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hostile-narrow-ai-semantics
+          path: projects/hostile_ecology_2026-12-08/narrow_ai_semantics
