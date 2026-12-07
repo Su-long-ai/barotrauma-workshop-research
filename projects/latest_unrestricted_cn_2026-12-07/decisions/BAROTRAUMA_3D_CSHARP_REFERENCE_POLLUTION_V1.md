@@ -1,6 +1,6 @@
 # Barotrauma 3D C# reference-pollution decision — V1
 
-Status: **OPEN / BLOCKING FORMAL CLIENT ACCEPTANCE**
+Status: **MITIGATION PROVEN / FINAL RE-ACCEPTANCE PENDING**
 
 Date: 2026-12-07.
 
@@ -52,3 +52,26 @@ Do not discard Barotrauma 3D merely because one combined profile ordering fails.
 ## Separate localization fix
 
 The original V4 profile also had the 3D Chinese patch before the root. Live A/B proved that root-before-patch is required for the actual Mod Settings UI to remain Chinese. The authoritative profile has already been corrected for that independent issue.
+
+## Proven mitigation — 2026-12-07 13:47 +08:00
+
+A/B-1 moved the Barotrauma 3D root and Chinese patch to the latest safe position in the regular-package sequence:
+
+1. all baseline content and runtime-compiled C# packages;
+2. T.S.M;
+3. Barotrauma 3D root 3847199015;
+4. Barotrauma 3D Chinese patch 3850639038;
+5. LuaCsForBarotrauma 2559634234.
+
+No package was removed.
+
+The resulting independent startup log `DebugConsoleLog_Client_12072026_1347.txt` reported:
+- 0 Package Error;
+- 0 assembly-compilation failure;
+- 0 CS0433;
+- 0 unhandled exception;
+- 0 fatal error.
+
+This proves the pollution is **order-sensitive** in the active client pipeline. The release profile should keep Barotrauma 3D as late as possible, immediately before LuaCs, with the Chinese patch immediately after the 3D root.
+
+Formal acceptance remains pending one final end-to-end client run from the corrected authoritative profile.

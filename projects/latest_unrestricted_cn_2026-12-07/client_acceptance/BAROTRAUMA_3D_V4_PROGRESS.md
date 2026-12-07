@@ -107,3 +107,31 @@ Next mitigation order:
 2. A/B root/patch after LuaCs;
 3. if ordering cannot isolate the preloaded assembly, derive a minimal-loss 3D profile that removes only conflicting `InternalsAwareAssembly` packages;
 4. only consider a local rebuilt/patched Barotrauma3D assembly if a trustworthy source/build route is available.
+
+## Pollution mitigation A/B-1 — 13:47 +08:00
+
+A non-destructive order-only mitigation is now proven.
+
+Test order:
+- keep all 17 Workshop items;
+- keep all 2 QYZ Local packages;
+- move Barotrauma 3D root 3847199015 + Chinese patch 3850639038 from the early profile position to **after T.S.M 2852411866 and immediately before LuaCs 2559634234**;
+- preserve root-before-patch for Chinese override behavior.
+
+Independent client startup reached the main menu and then exited gracefully. New log:
+- `DebugConsoleLog_Client_12072026_1347.txt`
+- Package Error: **0**
+- Compilation failed for assembly: **0**
+- CS0433: **0**
+- Unhandled Exception: **0**
+- Fatal Error: **0**
+
+Therefore the earlier reference pollution is order-sensitive and can be eliminated without dropping Barotrauma 3D or any of the five affected C# packages.
+
+The authoritative `QYZ_TEST_BAROTRAUMA_3D_V4.xml` is now updated to this late root-then-patch placement. Current-Workshop validation for this profile reports:
+- pass=true;
+- errors=0;
+- warnings=0;
+- all 6 declared dependency-order checks pass.
+
+Next: re-activate from the corrected authoritative profile and repeat save-load / F8 true-3D / F7 view / movement-look / Chinese Mod Settings / post-smoke audit before formal PASS.
