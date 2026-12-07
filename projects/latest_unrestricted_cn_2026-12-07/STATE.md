@@ -254,3 +254,14 @@ Near-complete optional routes:
 - REAL_SONAR — content ready and current 2.4.0 Simplified-Chinese key parity passes 123/123; one short client smoke remains.
 
 TACTICAL_SONAR, NTCS_ISOLATED, EK_REMASTERED, VWO_ISOLATED, BAROVERHAUL_ISOLATED and COL_ISOLATED are preserved but deferred from first-release acceptance. See `decisions/DELIVERY_SCOPE_REDUCTION_V1.md`.
+
+## Steam Workshop private upload — 16:04 +08:00
+
+- QYZ Barotraumatic CN add-on uploaded: `3852297547` (Private); Steam dependencies `2518816103`, `3073925793` added.
+- QYZ Enhanced Armaments CN add-on uploaded: `3852298238` (Private); dependencies `2764968387`, `3736991687` added.
+- QYZ BetterHealthUI CN add-on uploaded: `3852298276` (Private); dependencies `3231293294`, `3638836658` added. It remains outside the default NEUTRAL collection.
+- NEUTRAL collection created: `3852298337` (Private), 17/17 child items verified (15 existing Workshop items + the two QYZ core translation add-ons).
+- Steam API readback confirmed all three QYZ items are Private and each has two dependencies; collection is Private with 17 children.
+- Kubek direct-UI and 3D assembly patches remain local/reproducible patch workflows, not repackaged as independent Workshop mods.
+
+See `WORKSHOP_PUBLISH_STATUS_V1.md` and `workshop_publish_staging/PUBLISH_RESULTS_PRIVATE.json`.

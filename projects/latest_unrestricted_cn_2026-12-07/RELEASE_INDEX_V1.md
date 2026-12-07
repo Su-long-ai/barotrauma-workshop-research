@@ -106,3 +106,7 @@ Current optional-route checkpoints:
 
 Scope decision:
 - `decisions/DELIVERY_SCOPE_REDUCTION_V1.md`
+
+## Steam Workshop
+
+The private first-release collection is now created and verified: [QYZ Barotrauma 中文战役合集 V1](https://steamcommunity.com/sharedfiles/filedetails/?id=3852298337), 17 items (15 NEUTRAL Workshop items + 2 QYZ translation add-ons). QYZ Barotraumatic CN (`3852297547`) and QYZ Enhanced Armaments CN (`3852298238`) are included. QYZ BetterHealthUI CN (`3852298276`) is published separately as an optional add-on and is not in the default collection. All items remain Private pending subscription smoke and any later public-release decision. See `WORKSHOP_PUBLISH_STATUS_V1.md`.

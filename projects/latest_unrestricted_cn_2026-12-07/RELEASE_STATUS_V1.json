@@ -1,17 +1,66 @@
-﻿{
+{
   "schema": "qyz.release-status.v1",
   "updated_local": "2026-12-07T15:18:00+08:00",
   "game_version": "1.15.34.1",
   "language": "Simplified Chinese",
   "release_core": [
-    {"profile":"NEUTRAL","status":"PASS","activation_dry_run":true},
-    {"profile":"BETTER_HEALTH_UI","status":"PASS","activation_dry_run":true},
-    {"profile":"BAROTRAUMA_3D","status":"PASS","activation_dry_run":true,"reproducible_patch_required":true}
+    {
+      "profile": "NEUTRAL",
+      "status": "PASS",
+      "activation_dry_run": true
+    },
+    {
+      "profile": "BETTER_HEALTH_UI",
+      "status": "PASS",
+      "activation_dry_run": true
+    },
+    {
+      "profile": "BAROTRAUMA_3D",
+      "status": "PASS",
+      "activation_dry_run": true,
+      "reproducible_patch_required": true
+    }
   ],
   "near_complete": [
-    {"profile":"KUBEK","status":"CLIENT_REGRESSION_PENDING","content_ready":true,"xml_cn":"309/309","direct_ui_patch":"253/253","activation_dry_run":true},
-    {"profile":"REAL_SONAR","status":"CLIENT_SMOKE_PENDING","content_ready":true,"cn_key_parity":"123/123"}
+    {
+      "profile": "KUBEK",
+      "status": "CLIENT_REGRESSION_PENDING",
+      "content_ready": true,
+      "xml_cn": "309/309",
+      "direct_ui_patch": "253/253",
+      "activation_dry_run": true
+    },
+    {
+      "profile": "REAL_SONAR",
+      "status": "CLIENT_SMOKE_PENDING",
+      "content_ready": true,
+      "cn_key_parity": "123/123"
+    }
   ],
-  "deferred": ["TACTICAL_SONAR","NTCS_ISOLATED","EK_REMASTERED","VWO_ISOLATED","BAROVERHAUL_ISOLATED","COL_ISOLATED"],
-  "first_release_requires_all_profiles": false
+  "deferred": [
+    "TACTICAL_SONAR",
+    "NTCS_ISOLATED",
+    "EK_REMASTERED",
+    "VWO_ISOLATED",
+    "BAROVERHAUL_ISOLATED",
+    "COL_ISOLATED"
+  ],
+  "first_release_requires_all_profiles": false,
+  "steam_workshop": {
+    "visibility": "Private",
+    "collection_id": "3852298337",
+    "collection_url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3852298337",
+    "collection_children": 17,
+    "qyz_items": {
+      "QYZ_BT_CN": "3852297547",
+      "QYZ_EA_CN": "3852298238",
+      "QYZ_BHUI_CN": "3852298276"
+    },
+    "qyz_item_urls": {
+      "QYZ_BT_CN": "https://steamcommunity.com/sharedfiles/filedetails/?id=3852297547",
+      "QYZ_EA_CN": "https://steamcommunity.com/sharedfiles/filedetails/?id=3852298238",
+      "QYZ_BHUI_CN": "https://steamcommunity.com/sharedfiles/filedetails/?id=3852298276"
+    },
+    "verified": true
+  }
 }
