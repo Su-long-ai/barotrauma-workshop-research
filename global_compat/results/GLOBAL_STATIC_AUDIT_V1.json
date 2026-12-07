@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-07T18:36:45.538929+00:00",
+  "generated_utc": "2026-12-07T18:38:08.207713+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -4006,29 +4006,33 @@
       "state": "BLOCKED",
       "static_pass": true,
       "windows_runtime_pass": false,
-      "round_start_pass": true,
+      "round_start_pass": false,
       "content_blockers": [],
       "known_blockers": [],
       "reasons": [
-        "WINDOWS_RUNTIME_NOT_PASSING_OR_STALE"
+        "WINDOWS_RUNTIME_NOT_PASSING_OR_STALE",
+        "ROUND_START_NOT_PASSING_OR_STALE",
+        "CONTENT_ORDER_AUDIT_MISSING_OR_STALE"
       ]
     },
     "COMBAT": {
       "state": "BLOCKED",
       "static_pass": true,
       "windows_runtime_pass": false,
-      "round_start_pass": true,
+      "round_start_pass": false,
       "content_blockers": [],
       "known_blockers": [],
       "reasons": [
-        "WINDOWS_RUNTIME_NOT_PASSING_OR_STALE"
+        "WINDOWS_RUNTIME_NOT_PASSING_OR_STALE",
+        "ROUND_START_NOT_PASSING_OR_STALE",
+        "CONTENT_ORDER_AUDIT_MISSING_OR_STALE"
       ]
     },
     "FLEET": {
       "state": "BLOCKED",
       "static_pass": true,
       "windows_runtime_pass": false,
-      "round_start_pass": true,
+      "round_start_pass": false,
       "content_blockers": [],
       "known_blockers": [
         {
@@ -4058,8 +4062,10 @@
       ],
       "reasons": [
         "WINDOWS_RUNTIME_NOT_PASSING_OR_STALE",
+        "ROUND_START_NOT_PASSING_OR_STALE",
         "KNOWN_ROUTE_BLOCKER",
-        "FLEET_VESSEL_ROUND_PROBES_MISSING_OR_STALE"
+        "FLEET_VESSEL_ROUND_PROBES_MISSING_OR_STALE",
+        "CONTENT_ORDER_AUDIT_MISSING_OR_STALE"
       ]
     },
     "EXPERIMENTAL": {
@@ -4069,7 +4075,7 @@
           "state": "EXPERIMENTAL",
           "static_pass": true,
           "runtime_status": "NOT_TESTED",
-          "profile_sha256": "d6b7e16fc8e9b2bd97876e5432ea0a0e22c0dc4daf6d081417373bdba4d3b395",
+          "profile_sha256": "5ad64ee27f410da1f620134bdc85fc2c8f01042d857b168ffc66708e500fbd40",
           "sources": [
             "REAL_SONAR"
           ],
@@ -4081,7 +4087,7 @@
           "state": "EXPERIMENTAL",
           "static_pass": true,
           "runtime_status": "NOT_TESTED",
-          "profile_sha256": "2cf70e23187ca704541c6630cd584e79c735df490e314709aa317652faa9417e",
+          "profile_sha256": "930c287c7d90dfa054b1249c680046f1d3adba6379c190fe4dd52ff74a2ffe06",
           "sources": [
             "NTCS_ISOLATED"
           ],
@@ -4093,7 +4099,7 @@
           "state": "EXPERIMENTAL",
           "static_pass": true,
           "runtime_status": "NOT_TESTED",
-          "profile_sha256": "e2ecd2afb51c97ab8c842d6976ce966f3d828dd3ee56b607c1612da416045fbb",
+          "profile_sha256": "bc10c8b68dff604a8f4f3ad5e9fac66bf331267965e54ea405c2d378f99ee591",
           "sources": [
             "EK_REMASTERED"
           ],
@@ -4105,7 +4111,7 @@
           "state": "EXPERIMENTAL",
           "static_pass": true,
           "runtime_status": "NOT_TESTED",
-          "profile_sha256": "724a7fb657ce5cc35b355cce485f850d05e8fd9b3cb7b1afd8b2e26f7db553fa",
+          "profile_sha256": "29844e9633aa665b6a43b3887416a666f5d490fdce03432a4d048deaac536b1c",
           "sources": [
             "VWO_ISOLATED"
           ],
@@ -4117,7 +4123,7 @@
           "state": "EXPERIMENTAL",
           "static_pass": true,
           "runtime_status": "NOT_TESTED",
-          "profile_sha256": "cb1be85770f44417fc205f1caf79a8185323f826a56601a477b1f1a643237c69",
+          "profile_sha256": "9507e4b890ee600595af1817c5a0c6789c8fc7ac53aaa534ac28332b43927702",
           "sources": [
             "BAROVERHAUL_ISOLATED"
           ],
@@ -4129,7 +4135,7 @@
           "state": "EXPERIMENTAL",
           "static_pass": true,
           "runtime_status": "NOT_TESTED",
-          "profile_sha256": "84b15f3f3ead764c427c83c29f9947ea3c5629991a3e948f4431e04d0d348687",
+          "profile_sha256": "442778fbba9ea5b030cb8d577c900daa92163ca0a9a2c5c554caa6e928ba2f91",
           "sources": [
             "COL_ISOLATED"
           ],
@@ -4141,7 +4147,7 @@
           "state": "EXPERIMENTAL",
           "static_pass": true,
           "runtime_status": "NOT_TESTED",
-          "profile_sha256": "de805b7b305bdfaa88b3b208d7a5300470ed7ecfe83d92e95223cebac7fa6d57",
+          "profile_sha256": "9b1525ee6f0d680baab23e50215291285f4bc7f2670b83074393c67014abf744",
           "sources": [
             "BAROTRAUMA_3D"
           ],
@@ -4152,8 +4158,8 @@
         "HOSTILE_PIRATES": {
           "state": "EXPERIMENTAL",
           "static_pass": true,
-          "runtime_status": "FAIL",
-          "profile_sha256": "e8e42fc68ce99fe1f41d989b66c765d784b3327e5bcd0e66455446cc92e83672",
+          "runtime_status": "STALE",
+          "profile_sha256": "4e98653e0adf422e0f8483e7e72c273671cc48a1b35c38c27c0e895f939834a0",
           "sources": [
             "KUBEK",
             "TACTICAL_SONAR"
@@ -4185,10 +4191,10 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_PIRATES.xml"
         },
         "ADAPTIVE_EUROPA": {
-          "state": "RUNTIME_PASS_GATED",
+          "state": "EXPERIMENTAL",
           "static_pass": true,
-          "runtime_status": "PASS",
-          "profile_sha256": "80ab763737f901227c06655f9de3f23105ca01ca96df248f4fb8454727ffd5a4",
+          "runtime_status": "STALE",
+          "profile_sha256": "80ac86493aeca544caefdb4f680a8f7ff60d63564032e0ab496b06f4db715f4a",
           "sources": [
             "KUBEK",
             "TACTICAL_SONAR"
@@ -4212,10 +4218,10 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__ADAPTIVE_EUROPA.xml"
         },
         "NEW_WRECKS": {
-          "state": "RUNTIME_PASS_GATED",
+          "state": "EXPERIMENTAL",
           "static_pass": true,
-          "runtime_status": "PASS",
-          "profile_sha256": "e46e459712cd9ea47d3f56e213578d1869932d8815d885a133ad9e014966653d",
+          "runtime_status": "STALE",
+          "profile_sha256": "96380410f05158ef3e9eea04ec4ad9cb9378b3a1d67ae52b0441c340a8d27d44",
           "sources": [
             "NEUTRAL"
           ],
@@ -4237,7 +4243,7 @@
           "state": "EXPERIMENTAL",
           "static_pass": true,
           "runtime_status": "NOT_TESTED",
-          "profile_sha256": "650bb78e703572aaa67b475c1dc42cd97d6cf106538f1bf38b2b2dfe54b443c9",
+          "profile_sha256": "dc21ebb63df52f188d7de7ae2336eff1dc4de740b6cb9053676534879de9eb38",
           "sources": [
             "NEUTRAL"
           ],
@@ -4259,7 +4265,7 @@
           "state": "EXPERIMENTAL",
           "static_pass": true,
           "runtime_status": "NOT_TESTED",
-          "profile_sha256": "9a3cc5cba56a10416e1741f58c1d84a2acd058e829d12aaf7192b6f4e88b874c",
+          "profile_sha256": "a57216d018e217b51446e241949b6b95b1d63214ffcc37b1d5b9ec2c5c2e0f9f",
           "sources": [
             "NEUTRAL"
           ],
@@ -4289,7 +4295,7 @@
           "state": "EXPERIMENTAL",
           "static_pass": true,
           "runtime_status": "NOT_TESTED",
-          "profile_sha256": "5f360fd05528fa3decc9bf9c8f4e89decfaea6e7d4ed22f91caf83f004b477c2",
+          "profile_sha256": "f7990787db5bb0261b51078827f78c5413cfeeb1ebff61f949651cf5a79e6f22",
           "sources": [
             "NEUTRAL"
           ],
@@ -4311,7 +4317,7 @@
           "state": "EXPERIMENTAL",
           "static_pass": true,
           "runtime_status": "NOT_TESTED",
-          "profile_sha256": "7bf5020aae4ab09d12bd1d63b646a1317337bd0af024239b961f5830c68244ee",
+          "profile_sha256": "d04432f49bec241ffd4490565ca308663ad00d7f6ef05b4ff2c312c440c3523b",
           "sources": [
             "NEUTRAL"
           ],
@@ -4333,7 +4339,7 @@
           "state": "EXPERIMENTAL",
           "static_pass": true,
           "runtime_status": "NOT_TESTED",
-          "profile_sha256": "db06d347fa2652c0507e27a4340ecfe3f143735e0f1b5ef4ffb4dfa63146a1a6",
+          "profile_sha256": "05c6a68e26bc7f001daf19fa785fecd0fd99c1ff2132385e944745f5a40a395a",
           "sources": [
             "BETTER_HEALTH_UI"
           ],
@@ -4359,7 +4365,7 @@
           "state": "EXPERIMENTAL",
           "static_pass": true,
           "runtime_status": "NOT_TESTED",
-          "profile_sha256": "f97a19820990b743751ce0383c60d9fb1ad2fd2927cad436cc4757e699f6b3c5",
+          "profile_sha256": "d11129eadaeb968743169fcb2af9499c1c5e8ab74f83075ddbe1a2682f235b8b",
           "sources": [
             "BETTER_HEALTH_UI",
             "KUBEK",
@@ -4399,7 +4405,7 @@
           "state": "EXPERIMENTAL",
           "static_pass": true,
           "runtime_status": "NOT_TESTED",
-          "profile_sha256": "5a3e6c57c256487d33e2ae7dd2fdf321741cdc820e4bc6506e254a8d56d61449",
+          "profile_sha256": "fe0a0d7a2afe969a7f07b1393529c418d66aefc95b6ae93cac83151682aed2da",
           "sources": [
             "BETTER_HEALTH_UI",
             "KUBEK",
@@ -5617,9 +5623,9 @@
       "branch": "fleet/super-submarines-2026-12-08",
       "ref": "origin/fleet/super-submarines-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 64,
+      "ahead_of_base": 66,
       "behind_base": 0,
-      "changed_files": 90,
+      "changed_files": 92,
       "status_mentions": {
         "HOLD": 1899,
         "OPTIONAL": 405,
@@ -6432,6 +6438,7 @@
         "2545054951",
         "2548711871",
         "2552832907",
+        "2559634234",
         "2563866874",
         "2565111282",
         "2571365592",
@@ -9596,9 +9603,9 @@
       "branch": "hostile-ecology-2026-12-08",
       "ref": "origin/hostile-ecology-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 66,
+      "ahead_of_base": 71,
       "behind_base": 0,
-      "changed_files": 45,
+      "changed_files": 46,
       "status_mentions": {
         "HOLD": 11,
         "MAIN": 7,
@@ -17283,7 +17290,7 @@
       "branch": "localization/closure-2026-12-08",
       "ref": "origin/localization/closure-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 25,
+      "ahead_of_base": 27,
       "behind_base": 0,
       "changed_files": 53,
       "status_mentions": {
@@ -17323,6 +17330,7 @@
         "2852411866",
         "2861028841",
         "2888671244",
+        "2895083880",
         "2900856197",
         "2902324647",
         "2907491279",
@@ -17331,6 +17339,7 @@
         "2941124988",
         "2954637344",
         "2954718814",
+        "2964069479",
         "2976013863",
         "2986006411",
         "2995424153",
@@ -17531,7 +17540,7 @@
       "branch": "performance/freeze-diagnostics-2026-12-08",
       "ref": "origin/performance/freeze-diagnostics-2026-12-08",
       "relation_to_base": "DIVERGED",
-      "ahead_of_base": 183,
+      "ahead_of_base": 185,
       "behind_base": 370,
       "changed_files": 136,
       "status_mentions": {
@@ -18084,36 +18093,72 @@
     {
       "kind": "ROUTE_BRANCH_DIVERGED",
       "branch": "performance/freeze-diagnostics-2026-12-08",
-      "ahead": 183,
+      "ahead": 185,
       "behind": 370,
       "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"
     },
     {
       "kind": "STALE_WINDOWS_RUNTIME",
       "combination": "FULL",
-      "expected_profile_sha256": "8025933b3064fbfc69e7a36f1986f0c45ca8f472eb0f5390e8b63907d3192906",
+      "expected_profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9",
       "evidence_profile_sha256": "21d459c374ec81067c6e7463fe11a1c163f033488f1b7b6b61bd4314be5cf40b"
+    },
+    {
+      "kind": "STALE_ROUND_START_RUNTIME",
+      "combination": "FULL",
+      "expected_profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9",
+      "evidence_profile_sha256": "8025933b3064fbfc69e7a36f1986f0c45ca8f472eb0f5390e8b63907d3192906"
     },
     {
       "kind": "STALE_WINDOWS_RUNTIME",
       "combination": "COMBAT",
-      "expected_profile_sha256": "389be3be8324dd6aa08b4dd64f804d6bc1ccb80403410b9326ae83e64924dcb9",
+      "expected_profile_sha256": "c6de2fdfd7c095b09e5a5b59ea070c56ce2547ec2a2bec4fac056538fc5c28dd",
       "evidence_profile_sha256": "af1e02a2f0ae8651d816e0e28fe0c85b947113a835b4d6d88ef61319205a905c"
+    },
+    {
+      "kind": "STALE_ROUND_START_RUNTIME",
+      "combination": "COMBAT",
+      "expected_profile_sha256": "c6de2fdfd7c095b09e5a5b59ea070c56ce2547ec2a2bec4fac056538fc5c28dd",
+      "evidence_profile_sha256": "389be3be8324dd6aa08b4dd64f804d6bc1ccb80403410b9326ae83e64924dcb9"
     },
     {
       "kind": "STALE_WINDOWS_RUNTIME",
       "combination": "FLEET",
-      "expected_profile_sha256": "8f9917efc113e7cc34b59ca42372c9d99fb66b411a30c6748f0ecd4df3327b0e",
+      "expected_profile_sha256": "6bcab423e4c9c8da01d90819a8cc96a080f791f284f0a46296ba30e18f0511f0",
       "evidence_profile_sha256": "0cb98c61658f805ac6c7c679132f1f993afe8230ef16653bc4884a8369d7c6f3"
+    },
+    {
+      "kind": "STALE_ROUND_START_RUNTIME",
+      "combination": "FLEET",
+      "expected_profile_sha256": "6bcab423e4c9c8da01d90819a8cc96a080f791f284f0a46296ba30e18f0511f0",
+      "evidence_profile_sha256": "8f9917efc113e7cc34b59ca42372c9d99fb66b411a30c6748f0ecd4df3327b0e"
+    },
+    {
+      "kind": "STALE_CONTENT_PROFILE_ORDER_AUDIT",
+      "combination": "FULL",
+      "expected_profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9",
+      "evidence_profile_sha256": "8025933b3064fbfc69e7a36f1986f0c45ca8f472eb0f5390e8b63907d3192906"
+    },
+    {
+      "kind": "STALE_CONTENT_PROFILE_ORDER_AUDIT",
+      "combination": "COMBAT",
+      "expected_profile_sha256": "c6de2fdfd7c095b09e5a5b59ea070c56ce2547ec2a2bec4fac056538fc5c28dd",
+      "evidence_profile_sha256": "389be3be8324dd6aa08b4dd64f804d6bc1ccb80403410b9326ae83e64924dcb9"
+    },
+    {
+      "kind": "STALE_CONTENT_PROFILE_ORDER_AUDIT",
+      "combination": "FLEET",
+      "expected_profile_sha256": "6bcab423e4c9c8da01d90819a8cc96a080f791f284f0a46296ba30e18f0511f0",
+      "evidence_profile_sha256": "8f9917efc113e7cc34b59ca42372c9d99fb66b411a30c6748f0ecd4df3327b0e"
     }
   ],
   "build_failures": [],
   "evidence": {
     "current_profile_hashes": {
-      "CORE": "ca9f9a6a43ded76ab553954161c7118adcb38e1ad1b9aaf8840025791302825a",
-      "FULL": "8025933b3064fbfc69e7a36f1986f0c45ca8f472eb0f5390e8b63907d3192906",
-      "COMBAT": "389be3be8324dd6aa08b4dd64f804d6bc1ccb80403410b9326ae83e64924dcb9",
-      "FLEET": "8f9917efc113e7cc34b59ca42372c9d99fb66b411a30c6748f0ecd4df3327b0e"
+      "CORE": "2fc78aa1ba36059ca1f10b702e6dcf1b3ffacd3ae60c41de93063389f799a91d",
+      "FULL": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9",
+      "COMBAT": "c6de2fdfd7c095b09e5a5b59ea070c56ce2547ec2a2bec4fac056538fc5c28dd",
+      "FLEET": "6bcab423e4c9c8da01d90819a8cc96a080f791f284f0a46296ba30e18f0511f0"
     },
     "configured_blockers": {
       "FLEET": [
