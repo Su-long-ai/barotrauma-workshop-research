@@ -1,10 +1,10 @@
 AId,BId,Status,Risk,Reason,RequiredTest
 2518816103,3822006749,BASELINE_ACCEPTED,LOW,Existing project dedicated runtime already starts Barotraumatic and Kubek stack,Retain regression smoke
 2518816103,3790825866,GATED,MEDIUM,Barotraumatic owns global creature/event pressure while Enhanced Pirates adds hostile missions and human enemies,Event mission identifier collision plus server mission spawn smoke
-3822006749,3790825866,GATED,HIGH,Kubek installs combat crew aim turret gates while Enhanced Pirates adds Lua hostile-human behaviors,Extract exact Lua/CSharp hook targets and run hostile-sub AI behavior smoke
+3822006749,3790825866,GATED,HIGH,Exact package diff proves shared patches on AIObjectiveLoadItem.IsValidContainable and Turret.CrewAIOperate across Kubek CSharp and Enhanced Pirates Lua,Patch-order/return-value audit plus hostile-sub reload and turret-crew runtime smoke
 3790825866,3786423733,METADATA_CYCLE_NOT_RUNTIME_BOUND,MEDIUM,Steam pages mutually declare required items but both package manifests omit the other; Better is a separate upgrade/sight sync layer,Test Enhanced Pirates standalone first then add Better and compare scaling/performance
 2518816103,3428506670,ISOLATE,HIGH,XCOM is a WIP total-conversion-scale campaign and changes map rules while Barotraumatic owns global event pressure,Separate profile first then collision audit before any experiment
-3822006749,3797834409,GATED,HIGH,Both are CSharp/Lua AI extensions even though one targets crew combat and the other targets intelligent aliens,Method hook signature diff and XCOM combat smoke
+3822006749,3797834409,ISOLATE,HIGH,Exact package diff proves shared CSharp targets AIObjectiveCombat.Attack AIObjectiveCombat.Move and HumanAIController.Update,Kubek baseline and XCOM AI must not default-stack; XCOM isolated profile only unless explicit patch coexistence proof
 3428506670,3797834409,REQUIRED,MEDIUM,XCOM root lists the Alien Intelligence Patch as a prerequisite,Isolated XCOM startup pathfinding and cover behavior smoke
 3428506670,3561979908,REQUIRED,MEDIUM,XCOM root lists Affliction Resistance Rework(Cs) as a prerequisite,Dependency load and combat damage smoke
 3428506670,3606054332,REQUIRED,MEDIUM,XCOM root lists Vanilla_Components_Expanded as a prerequisite,Framework initialization smoke
