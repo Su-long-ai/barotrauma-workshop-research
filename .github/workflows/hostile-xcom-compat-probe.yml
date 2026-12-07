@@ -76,27 +76,50 @@ jobs:
           python scripts/patch_xcom_11534.py "$base\3428506670" "$env:RUNNER_TEMP\xcom-patched" --report "projects\hostile_ecology_2026-12-08\XCOM_PATCH_AUDIT.json"
           Copy-Item "$base\3606054332" "$env:RUNNER_TEMP\vce-patched" -Recurse -Force
 
-      - name: Supply VCE's declared Immutable 9 runtime dependency
+      - name: Retarget all VCE binaries from Immutable 9 to current server Immutable 8
         shell: pwsh
         run: |
-          $pkg="$env:RUNNER_TEMP\immutable9.nupkg"
-          $dir="$env:RUNNER_TEMP\immutable9"
-          Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/system.collections.immutable/9.0.0/system.collections.immutable.9.0.0.nupkg" -OutFile $pkg
-          Expand-Archive $pkg -DestinationPath $dir -Force
-          $dll=Join-Path $dir "lib\net8.0\System.Collections.Immutable.dll"
-          if(-not(Test-Path $dll)){throw "NuGet System.Collections.Immutable 9.0.0 net8.0 DLL missing"}
-          Copy-Item $dll "$env:RUNNER_TEMP\vce-patched\bin\Windows\Server\System.Collections.Immutable.dll" -Force
-          Copy-Item $dll "$env:RUNNER_TEMP\vce-patched\bin\Windows\Client\System.Collections.Immutable.dll" -Force
-          python -m pip install --quiet dnfile
+          $proj=Join-Path $env:RUNNER_TEMP "cecil-all"
+          dotnet new console -n CecilAll -o $proj --framework net8.0
+          dotnet add $proj package Mono.Cecil --version 0.11.6
           @'
-          import dnfile,os,pathlib,json
-          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"vce-patched/bin/Windows/Server/System.Collections.Immutable.dll"
-          pe=dnfile.dnPE(str(p));a=pe.net.mdtables.Assembly.rows[0]
-          v=f"{a.MajorVersion}.{a.MinorVersion}.{a.BuildNumber}.{a.RevisionNumber}"
-          print(json.dumps({"path":str(p),"assembly_version":v},indent=2))
-          if v!="9.0.0.0": raise SystemExit("unexpected Immutable assembly version "+v)
-          '@ | Set-Content -Encoding UTF8 verify_immutable.py
-          python verify_immutable.py
+          using System;
+          using System.IO;
+          using Mono.Cecil;
+          var root=args[0];
+          int total=0, patchedAssemblies=0;
+          foreach(var path in Directory.EnumerateFiles(root,"*.dll",SearchOption.AllDirectories))
+          {
+              AssemblyDefinition asm;
+              try { asm=AssemblyDefinition.ReadAssembly(path,new ReaderParameters{ReadWrite=true}); }
+              catch { continue; }
+              int n=0;
+              foreach(var r in asm.MainModule.AssemblyReferences)
+              {
+                  if(r.Name=="System.Collections.Immutable" && r.Version==new Version(9,0,0,0))
+                  {
+                      r.Version=new Version(8,0,0,0); n++; total++;
+                  }
+              }
+              if(n>0)
+              {
+                  asm.Write();
+                  patchedAssemblies++;
+                  Console.WriteLine($"patched {n} refs in {path}");
+              }
+              asm.Dispose();
+          }
+          Console.WriteLine($"patchedAssemblies={patchedAssemblies} totalRefs={total}");
+          if(total<1) throw new Exception("no Immutable 9 references found");
+          '@ | Set-Content -Encoding UTF8 "$proj\Program.cs"
+          dotnet run --project $proj -- "$env:RUNNER_TEMP\vce-patched"
+
+          Get-ChildItem "$env:RUNNER_TEMP\vce-patched" -Recurse -Filter *.deps.json | ForEach-Object {
+            $s=Get-Content $_.FullName -Raw
+            $s=$s.Replace('"System.Collections.Immutable/9.0.0"','"System.Collections.Immutable/8.0.0"')
+            $s=$s.Replace('"System.Collections.Immutable": "9.0.0"','"System.Collections.Immutable": "8.0.0"')
+            Set-Content -Encoding utf8 $_.FullName $s
+          }
 
       - name: Materialize patched isolated profile
         shell: pwsh
