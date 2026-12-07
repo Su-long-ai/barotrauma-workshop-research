@@ -32,6 +32,21 @@ def role(r, override=None):
     return "GENERAL"
 def current(r):return r.get("VersionCompat") in {"EXACT","CURRENT_LINE"}
 def default_ok(r):return current(r) and r.get("FleetEnvironment") in {"GENERIC","NEUTRAL_EA"}
+def performance_load(r):
+    return (
+        n(r,"ItemCount")
+        + n(r,"StructureCount")*0.45
+        + n(r,"LogicItemCount")*3.0
+        + n(r,"TurretCount")*8.0
+        + n(r,"LinkedSubmarineCount")*150.0
+    )
+def performance_risk(load):
+    if load < 2200: return "LOW"
+    if load < 4000: return "MODERATE"
+    if load < 6500: return "HIGH"
+    return "EXTREME"
+def selection_penalty(load):
+    return max(0.0,load-2000.0)*0.06 + max(0.0,load-5000.0)*0.06
 def role_score(r,rr):
     base=n(r,"FleetScore")
     if rr=="CARRIER":return base+n(r,"LinkedSubmarineCount")*110+n(r,"PackageShuttleCount")*45+n(r,"DockingPortCount")*8
@@ -57,6 +72,10 @@ def main():
             r["FleetEnvironment"]=ov["ForceEnvironment"]
         r["FleetRoleV2"]=role(r,ov)
         r["RoleScoreV2"]=round(role_score(r,r["FleetRoleV2"]),2)
+        load=performance_load(r)
+        r["PerformanceLoadProxy"]=round(load,2)
+        r["PerformanceRisk"]=performance_risk(load)
+        r["MainSelectionScore"]=round(r["RoleScoreV2"]-selection_penalty(load),2)
         r["StaticRuntimeGate"]="NOT_RUNTIME_VALIDATED"
         r["LocalizationGate"]="PASS_CN_EVIDENCE" if r.get("LocalizationStatus")=="CHINESE_PRESENT" else "REVIEW_VISIBLE_TEXT"
         if ov.get("ForceBucket"):
@@ -74,7 +93,7 @@ def main():
         if r["FinalBucket"]=="OPTIONAL":groups[r["FleetRoleV2"]].append(r)
     main=[]
     for rr,arr in groups.items():
-        arr.sort(key=lambda x:n(x,"RoleScoreV2"),reverse=True)
+        arr.sort(key=lambda x:n(x,"MainSelectionScore"),reverse=True)
         take=2 if rr in {"BATTLESHIP","CARRIER","ATTACK","SUPPORT"} else 1
         chosen_workshops=set()
         for r in arr:
@@ -103,10 +122,10 @@ def main():
     md=["# Static fleet manifest V3","",
         "Scope: actual .sub entity evidence for Barotrauma 1.15.34.1. This is a static/cloud gate, not a claim of in-client runtime validation.",
         "","## Default EA + T.S.M fleet","",
-        "| Bucket | Role | Workshop | Submarine | Role score | Game | Turrets | Large | Shuttles | Docks | Chinese gate |",
-        "|---|---|---:|---|---:|---|---:|---:|---:|---:|---|"]
+        "| Bucket | Role | Workshop | Submarine | Raw role | MAIN score | Perf | Game | Turrets | Large | Linked craft | Docks | Chinese gate |",
+        "|---|---|---:|---|---:|---:|---|---|---:|---:|---:|---:|---|"]
     for r in sorted(main,key=lambda x:(x["FleetRoleV2"],-n(x,"RoleScoreV2"))):
-        md.append(f"| {r['FinalBucket']} | {r['FleetRoleV2']} | {r['WorkshopId']} | {r['SubName'].replace('|','/')} | {r['RoleScoreV2']} | {r['GameVersion']} | {r['TurretCount']} | {r['LargeTurretCount']} | {r['PackageShuttleCount']} | {r['DockingPortCount']} | {r['LocalizationGate']} |")
+        md.append(f"| {r['FinalBucket']} | {r['FleetRoleV2']} | {r['WorkshopId']} | {r['SubName'].replace('|','/')} | {r['RoleScoreV2']} | {r['MainSelectionScore']} | {r['PerformanceRisk']} | {r['GameVersion']} | {r['TurretCount']} | {r['LargeTurretCount']} | {r.get('LinkedSubmarineCount','')} | {r['DockingPortCount']} | {r['LocalizationGate']} |")
     md+=["","## EK isolated route","",
          "EK candidates are separate from the default Enhanced Armaments fleet. Old saved game-version metadata remains HOLD until a client/runtime acceptance pass.",
          "","| Bucket | Role | Workshop | Submarine | Score | Game | Dependencies |","|---|---|---:|---|---:|---|---|"]
@@ -117,6 +136,7 @@ def main():
          "- NO_CHINESE_EVIDENCE is held from default MAIN until visible-text review; internal English identifiers alone are not treated as player-visible English.",
          "- HOLD_VERSION is a compatibility hold, not proof that a ship fails on 1.15.34.1.",
          "- External Workshop dependency and recent runtime-bug evidence can force a stricter HOLD than the embedded filelist alone.",
+         "- PerformanceLoadProxy is a static complexity proxy, not measured FPS. It only applies a moderate MAIN-selection penalty; strong ships are retained as OPTIONAL/HOLD rather than discarded.",
          "- Runtime gameplay, pathfinding and performance acceptance still require an actual Barotrauma client pass.",
          "","## Counts","",
          f"- parsed player candidates: **{len(rs)}**",
