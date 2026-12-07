@@ -11,6 +11,10 @@ FIXED = "3847124130"
 ORIGINAL = "3471496395"
 IQI = "3702794488"
 LUACS = "2559634234"
+QUICKINV = "3603749650"
+TMB = "3447054878"
+SORT_CONTAINER = "2891181800"
+ALL_JOBS_OLD = "3169182250"
 CB_CN_NAME = "QYZ ConditionBars Fixed CN Delta 1.1"
 CB_CN = BASE / "local_support" / "QYZ_ConditionBars_Fixed_CN_Delta_1.1"
 BASE_REQUIRED = {
@@ -37,12 +41,17 @@ for path in PROFILES:
         errors.append(f"{path.name}: fixed ConditionBars must carry exactly one {CB_CN_NAME}")
     if IQI in ids:
         errors.append(f"{path.name}: IQI {IQI} is forbidden by V4 C# isolation")
-    if (FIXED in ids or "3715230190" in ids or "3231293294" in ids) and LUACS not in ids:
+    if SORT_CONTAINER in ids:
+        errors.append(f"{path.name}: held Sort Container UI must not enter active profiles")
+    if ALL_JOBS_OLD in ids:
+        errors.append(f"{path.name}: held XML All Jobs See Reports must not enter active profiles")
+    if QUICKINV in ids and TMB in ids:
+        errors.append(f"{path.name}: QuickInventoryKeys and toomanybaro share Inventory.UpdateSlot; no first-pass combined profile")
+    if (FIXED in ids or "3715230190" in ids or "3231293294" in ids or QUICKINV in ids or "3574799606" in ids or TMB in ids) and LUACS not in ids:
         errors.append(f"{path.name}: LuaCs missing")
     if ids.count(LUACS) != 1:
         errors.append(f"{path.name}: LuaCs must appear exactly once")
 
-# Validate the generated pure-text ConditionBars CN closure.
 manifest = ET.parse(CB_CN / "filelist.xml").getroot()
 deps = [e.attrib.get("ids") for e in manifest.findall("Dependency")]
 if FIXED not in deps:
@@ -61,7 +70,7 @@ if present != required_text:
 
 decisions = list(csv.DictReader((QOL / "QOL_DECISIONS_V1.csv").open(encoding="utf-8")))
 by_id = {r["WorkshopId"]: r for r in decisions}
-for required in ["2811300302","3231293294",FIXED,ORIGINAL,"3715230190",IQI]:
+for required in ["2811300302","3231293294",FIXED,ORIGINAL,"3715230190",IQI,QUICKINV,"3157899228",SORT_CONTAINER,ALL_JOBS_OLD]:
     if required not in by_id:
         errors.append(f"decision ledger missing {required}")
 
@@ -71,6 +80,10 @@ if not by_id.get(FIXED, {}).get("Decision", "").startswith("OPTIONAL_TEST"):
     errors.append("fixed ConditionBars must remain isolated before runtime promotion")
 if not by_id.get("3715230190", {}).get("Decision", "").startswith("OPTIONAL_TEST"):
     errors.append("Crew Health Display must remain isolated before runtime promotion")
+if not by_id.get(SORT_CONTAINER, {}).get("Decision", "").startswith("HOLD"):
+    errors.append("Sort Container UI must remain HOLD")
+if not by_id.get(ALL_JOBS_OLD, {}).get("Decision", "").startswith("HOLD"):
+    errors.append("old XML All Jobs See Reports must remain HOLD")
 
 if errors:
     raise SystemExit("\n".join(errors))

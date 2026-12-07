@@ -1,18 +1,37 @@
 # QOL load-order policy V1
 
-This is derived from current V4, not historical LOAD_ORDER_V2.
+Derived from current V4, never from historical LOAD_ORDER_V2.
 
-- Preserve the accepted V4 relative order.
-- Insert new client QOL candidates before the existing performance/QOL baseline for isolated tests.
-- Keep LuaCsForBarotrauma present exactly once.
-- 3847124130 and 3471496395 are mutually exclusive; only the fixed fork is eligible.
-- Load `QYZ ConditionBars Fixed CN Delta 1.1` as the local support layer paired with fixed 3847124130; the profile must never reference the original 3471496395.
-- If S.O.S - Standard Operations Schematics is later enabled, 3847124130 must remain above S.O.S per the fixed-fork author.
-- BetterHealthUI root/support ordering remains exactly as accepted in `QYZ_TEST_BETTERHEALTHUI_V4.xml`.
-- Crew Health Display remains CN-blocked and client-gated; its presence in the combined profile is experimental, not a default recommendation.
-- The combined stack is a test profile until all new client candidates independently pass.
+## Stable rules
 
-Test progression:
+- Preserve accepted V4 relative order.
+- Insert isolated client-QOL test roots after the existing local CN support layers and before the V4 performance/QOL baseline unless the mod declares a stricter relative order.
+- Keep LuaCsForBarotrauma exactly once.
+- 3847124130 fixed and 3471496395 original are mutually exclusive; only fixed is eligible.
+- Pair fixed ConditionBars with local `QYZ ConditionBars Fixed CN Delta 1.1`.
+- BetterHealthUI root/support ordering stays exactly as the accepted V4 BetterHealthUI profile.
+- Crew Health remains CN-blocked; combined presence is stress-test only.
+- Old All Jobs See Reports is HOLD because it owns five report-order definitions.
+- Sort Container UI is HOLD.
+- Do not put QuickInventoryKeys and toomanybaro into the same first-pass profile because both touch Inventory.UpdateSlot.
+
+## Isolated progression
+
 1. NEUTRAL V4 + ConditionBars Fixed + QYZ ConditionBars CN Delta.
-2. NEUTRAL V4 + Crew Health Display (English DLL UI accepted only for test).
-3. Accepted BetterHealthUI V4 + ConditionBars Fixed/CN + Crew Health Display as a cross-HUD stress profile.
+2. NEUTRAL V4 + Remove GUI Window Position Restrictions.
+3. NEUTRAL V4 + QuickInventoryKeys.
+4. NEUTRAL V4 + Crew Health Display (English DLL UI accepted only for test).
+5. NEUTRAL V4 + More Orders after its settings/localization surface is closed.
+6. NEUTRAL V4 + toomanybaro legacy-compat.
+7. Only after individual passes: combined HUD/inventory/command stress profiles.
+
+## Candidate relative order for later combined QOL stress
+
+Local CN support layers
+→ BetterHealthUI support/root if selected
+→ ConditionBars CN delta + ConditionBars fixed
+→ Remove GUI Restrictions
+→ QuickInventoryKeys **or** toomanybaro for first combined inventory pass
+→ More Orders if selected
+→ existing V4 performance/QOL/content roots
+→ LuaCs exactly once at the existing V4 tail.
