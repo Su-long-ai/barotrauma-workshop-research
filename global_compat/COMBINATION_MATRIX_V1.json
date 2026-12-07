@@ -59,39 +59,112 @@
       ],
       "workshop_additions": [
         {
+          "id": "3850067179",
+          "name": "Bastion F 1.06",
+          "route": "fleet/final_complete",
+          "decision": "MAIN",
+          "role": "ATTACK",
+          "gameversion": "1.15.34.1",
+          "localization_gate": "PASS_CN_EVIDENCE"
+        },
+        {
+          "id": "3724580862",
+          "name": "星座潜艇 / 双鱼座~Pisces",
+          "route": "fleet/final_complete",
+          "decision": "MAIN",
+          "role": "ATTACK",
+          "gameversion": "1.15.34.1",
+          "localization_gate": "PASS_CN_EVIDENCE"
+        },
+        {
+          "id": "3851110956",
+          "name": "CRUX 欧若拉号 MK-X",
+          "route": "fleet/final_complete",
+          "decision": "MAIN",
+          "role": "BATTLESHIP",
+          "gameversion": "1.15.34.1",
+          "localization_gate": "PASS_CN_EVIDENCE"
+        },
+        {
+          "id": "3116931023",
+          "name": "[LRSS] D-15歼星舰",
+          "route": "fleet/final_complete",
+          "decision": "MAIN",
+          "role": "BATTLESHIP",
+          "gameversion": "1.15.34.1",
+          "localization_gate": "PASS_CN_EVIDENCE"
+        },
+        {
+          "id": "3774257277",
+          "name": "Remora Plus",
+          "route": "fleet/final_complete",
+          "decision": "MAIN",
+          "role": "CARRIER",
+          "gameversion": "1.15.34.1",
+          "localization_gate": "PASS_CN_EVIDENCE"
+        },
+        {
+          "id": "3330701878",
+          "name": "海夜曲级洋誓歌号",
+          "route": "fleet/final_complete",
+          "decision": "MAIN",
+          "role": "CARRIER",
+          "gameversion": "1.15.34.1",
+          "localization_gate": "PASS_CN_EVIDENCE"
+        },
+        {
+          "id": "2947218169",
+          "name": "The Patchwork Minelayer [FPS+]",
+          "route": "fleet/final_complete",
+          "decision": "MAIN",
+          "role": "SUPPORT",
+          "gameversion": "1.15.33.2",
+          "localization_gate": "PASS_CN_EVIDENCE"
+        },
+        {
           "id": "3113876886",
-          "name": "Typhoon Class package",
-          "route": "fleet",
+          "name": "Typhoon class 台风级战略核潜艇",
+          "route": "fleet/final_complete",
           "decision": "MAIN",
-          "evidence": "Fleet V3 role manifest: Typhoon Class + Typhoon Support; localization PASS"
-        },
-        {
-          "id": "2888671244",
-          "name": "Humpback Großreinigung J",
-          "route": "fleet",
-          "decision": "MAIN",
-          "evidence": "Fleet V3 role manifest; localization PASS"
-        },
-        {
-          "id": "3055500324",
-          "name": "DA-Maelstrom package",
-          "route": "fleet",
-          "decision": "MAIN",
-          "evidence": "Fleet V3 role manifest: Remade/original/Multicam variants; localization PASS"
-        },
-        {
-          "id": "3463800949",
-          "name": "KVR Basilosaurus",
-          "route": "fleet",
-          "decision": "MAIN",
-          "evidence": "Fleet V3 role manifest; localization PASS"
+          "role": "SUPPORT",
+          "gameversion": "1.15.34.1",
+          "localization_gate": "PASS_CN_EVIDENCE"
         }
       ],
       "runtime": true,
       "route_branch_globs": [
         "fleet/*"
       ],
-      "purpose": "role-balanced V3 default fleet: Guanwai baseline plus localization/compat-gated Typhoon, Humpback, Maelstrom and Basilosaurus families; Shellgrinder held for visible-text review"
+      "source_evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_DEFAULT_MAIN_V3.csv",
+      "fleet_sub_probes": [
+        "Bastion F 1.06",
+        "双鱼座~Pisces",
+        "CRUX  欧若拉号  MK-X",
+        "[LRSS] D-15歼星舰",
+        "【TSM】重型火力支援舰 '关外'",
+        "Remora Plus",
+        "海夜曲级洋誓歌号",
+        "The Patchwork Minelayer [FPS+]",
+        "Typhoon-Is-C -100th-"
+      ],
+      "known_warnings": [
+        {
+          "kind": "FLEET_PERFORMANCE_GATE",
+          "workshop_id": "3774257277",
+          "detail": "Remora Plus is EXTREME on the static load proxy; retain because carrier value is high, but require client FPS/pathfinding acceptance."
+        },
+        {
+          "kind": "FLEET_PERFORMANCE_GATE",
+          "workshop_id": "3330701878",
+          "detail": "海夜曲级洋誓歌号 is EXTREME on the static load proxy; require client FPS/AI/drone acceptance."
+        },
+        {
+          "kind": "CURRENT_LINE_NOT_EXACT",
+          "workshop_id": "2947218169",
+          "detail": "Patchwork Minelayer declares 1.15.33.2; current-line static acceptance only until client/runtime vessel proof."
+        }
+      ],
+      "purpose": "fleet final_complete: role-balanced 9-vessel MAIN including T.S.M 关外 baseline; selected from 2,601 parsed player candidates with exact/current-line, Chinese, semantic-role and performance-adjusted gates"
     },
     "EXPERIMENTAL": {
       "variants": {
