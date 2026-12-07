@@ -1,0 +1,120 @@
+# Hostile Ecology Route — 2026-12-08
+
+Target: Barotrauma **1.15.34.1**, Simplified-Chinese-first, with **Barotraumatic + Kubek Advanced AI** as the baseline.
+
+## Objective
+
+Build a layered hostile ecosystem where player power can scale without trivializing combat. The route covers monsters, bosses, pirates, hostile factions, bounties, enemy submarines, boarding combat, enemy weapons, event pressure and combat AI.
+
+This route is deliberately separated from the general collection branch. It does not change the live player profile.
+
+## Baseline
+
+- **Barotraumatic — 2518816103**: MAIN global hostile-event / monster baseline. Existing project evidence already proves the current Barotraumatic route and Chinese closure in the 1.15.34.1 collection.
+- **Kubek Advanced AI — 3822006749**: MAIN crew/combat-AI baseline. Existing dedicated-server evidence is PASS with the current 3.5.2 branch. Kubek installs combat/aim/turret/crew gates, so any hostile-human AI mod must be checked for behavioral overlap rather than assumed compatible.
+
+## Round 01 findings
+
+### Enhanced Pirates and Faction Bounty — 3790825866
+
+Target disposition: **MAIN, activation gated**.
+
+Why it is high-value:
+- dedicated hostile-submarine and hostile-faction layer rather than another generic monster pack;
+- defines a tiered enemy-human progression through a boss tier;
+- custom enemy-sub crew compositions and hostile-sub pools;
+- combat missions for Coalition / Separatist lines;
+- Lua enemy behavior for looting weapons/ammo, resupplying fuel/batteries/oxygen, suit selection, critical-system repair, ballast draining and ladder firing;
+- current author balance doubles hostile-sub hull HP and doubles enemy crew range/detection distance.
+
+Blocking risks:
+1. It requires **Better Submarine Upgrades — 3786423733**.
+2. The Better Submarine Upgrades Workshop page also declares Enhanced Pirates as a required item, forming a Workshop dependency cycle.
+3. Better Submarine Upgrades still documents its tested game version as 1.13.4.0.
+4. Recent public feedback includes a 2026-12-02 report that the new version did not work normally.
+5. It generates many hostile AI actors and explicitly warns about performance.
+6. It changes hostile human AI behavior in the same broad domain where Kubek installs global combat/crew gates. Exact method/hook overlap has not yet been proven safe.
+
+Promotion gate: current-package definition extraction + Kubek hook collision audit + 1.15.34.1 server smoke.
+
+### XCOM:TFTA — 3428506670
+
+Disposition: **OPTIONAL isolated high-intensity route**.
+
+Current surface:
+- very broad WIP campaign/total-conversion scope: monsters, missions, maps/outposts, wreck/UFO content, equipment, weapons, medical, environment and gameplay mechanics;
+- prerequisites include LuaCs, Affliction Resistance Rework(Cs) 3561979908, Vanilla_Components_Expanded 3606054332, and XCOM Alien Intelligence Patch 3797834409;
+- the AI patch changes selected intelligent alien infantry to take and hold cover;
+- the root explicitly changes map rules and instructs users to place XCOM below DynamicEuropa / other map-rule changes;
+- current root labels itself test version v0.94 / WIP;
+- recent public comments include multiplayer/outpost failure reports, including process termination around XCOM military-base entry, although the author also reports fixes for some recent issues.
+
+Decision: do **not** stack XCOM into MAIN until an isolated XCOM profile passes. It is large enough to be a separate combat campaign, not a casual additive enemy pack.
+
+### AVP
+
+**AVP-Aliens — 2510534927: OPTIONAL.**
+- Current and actively updated in the project crawl.
+- Adds a large Xenomorph roster, missions and map spawning.
+- Full lifecycle from facehugger through Xenomorph and queen paths.
+- Author explicitly aims to let Xenomorphs and base fauna coexist.
+- Existing collection research found **AVP-Aliens CN patch — 3659141035**.
+
+**AVP-Predators — 2542258497: OPTIONAL.**
+- Adds three Yautja tiers (unblooded, blooded, elite), armor and eight weapons.
+- Author answered that compatibility with Barotraumatic / DynamicEuropa should work as far as they are aware.
+- Still needs current-package identifier and spawn-event collision audit.
+
+AVP is a better additive candidate than XCOM for the default ecology, but its combined spawn pressure with Barotraumatic must be measured.
+
+### Other candidates
+
+- **高难狩猎 — 2750789266: OPTIONAL**: combat-mission layer; station navigation-terminal mission acquisition, station-defense event and altered weapon/monster strength. Good for opt-in mission density, not a global baseline.
+- **Evil Fish That Kills You — 3637873201: OPTIONAL**: single late-difficulty boss/set-piece candidate; useful as a boss slot because it does not duplicate an entire ecosystem.
+- **Astrobiology — 3745737955: OPTIONAL support ecology**: non-hostile species with separate spawn events; author states it adds rather than replaces spawn events and reports Barotraumatic compatibility. Useful to keep the world from becoming 100% combat encounters.
+- **Barotraumatic Nightmare — 2538084355: HOLD / stress profile**: intentionally cranks Barotraumatic event pressure toward constant waves; load order is explicitly Nightmare above Barotraumatic. This defeats layered pacing if enabled in MAIN.
+- **EuropaWar — 2902324647: HOLD**: strong conceptual fit (>40 human/alien/Cthulhu enemies) and native Chinese, but broad overlap with Barotraumatic and an older root. The author's compatibility statement is only “it seems yes”; this is insufficient for MAIN.
+- **Improved Husks — 2085783214: HOLD**: explicitly overrides Husk Infection, Husk Stinger, Calyxanide, Human Husk, Husk and Crawler Husk. Old root and high override surface.
+- **Enhanced Husks — 3101033027: HOLD**: even broader override surface and current Steam compatibility warning. The 2026 ecosystem contains compatibility patches, but the root itself is not a safe default candidate.
+
+## Current target architecture
+
+MAIN target (after gates):
+
+**Barotraumatic + Kubek + Enhanced Pirates/Faction Bounty (+ its required Better Submarine Upgrades only if the dependency/runtime gate passes).**
+
+OPTIONAL layers:
+- AVP-Aliens + CN patch;
+- AVP-Predators;
+- 高难狩猎;
+- late-game boss modules;
+- Astrobiology as non-hostile ecosystem contrast.
+
+Isolated alternate:
+- XCOM:TFTA + required AI/framework prerequisites.
+
+HOLD:
+- Barotraumatic Nightmare as stress profile;
+- EuropaWar until current compatibility proof;
+- Improved/Enhanced Husks until override collisions are resolved.
+
+## Evidence boundary
+
+Round 01 uses:
+- current repository crawl / selection artifacts;
+- existing KUBEK and Barotraumatic runtime evidence;
+- current Steam Workshop descriptions, requirements and public issue comments.
+
+Third-party Workshop packages are **not** committed into this repository. Package-level work records only hashes, manifests, identifiers, override relationships and hook signatures.
+
+The local Windows Operator was unavailable during this round, so current package extraction for Enhanced Pirates/XCOM/AVP remains an explicit gate rather than being guessed.
+
+## Next executable work
+
+1. Acquire current package manifests from an existing Workshop cache without touching the live profile.
+2. Extract ContentPackage dependencies and file categories.
+3. Extract identifiers from Character, RandomEvents, Missions, NPCSets, Items and Submarine definitions.
+4. Extract Lua/C# hook targets for Enhanced Pirates and XCOM AI patch.
+5. Compare those hooks against Kubek 3.5.2 combat/crew gates.
+6. Build isolated server profiles and run: BASE → +Enhanced Pirates → +AVP → XCOM isolated.
+7. Promote only combinations that pass definition collision + startup + mission/spawn smoke.
