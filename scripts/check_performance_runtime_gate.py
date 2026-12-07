@@ -2,6 +2,7 @@
 import argparse
 import json
 import pathlib
+import re
 
 EXPECTED_CLEAN = {
     "C00_FRAMEWORK",
@@ -22,6 +23,14 @@ EXPECTED_TRANSITIONS = {
 
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
+
+def rebound_feature_state(lines):
+    state=set()
+    for raw in lines or []:
+        line=re.sub(r"^\\S+Z\\s+","",str(raw)).strip()
+        if re.search(r"\\binstalled\\b|not installed",line,re.I):
+            state.add(line)
+    return state
 
 def main():
     ap=argparse.ArgumentParser()
@@ -71,6 +80,52 @@ def main():
                 checks.append({"check":f"transition.{key}.two_round_cycle","ok":ok,"record":rec})
                 if not ok: failures.append(f"{key}: repeated StartRound/EndRound gate failed")
 
+    full_path=root/"full_rebound_lifecycle_v1"/"RESULT.json"
+    full_ready=False
+    full_feature_equal=False
+    if not full_path.exists():
+        failures.append("full_rebound_lifecycle_v1/RESULT.json missing")
+    else:
+        full=read_json(full_path)
+        full_ready=bool(
+            full.get("pass") and full.get("transition_ok") and full.get("rebound_report_present")
+            and int(full.get("round_started_count",0) or 0)==2
+            and int(full.get("round_ended_count",0) or 0)==2
+            and int(full.get("no_level_after_end_count",0) or 0)>=2
+            and not full.get("material_errors")
+            and not full.get("probe_error")
+        )
+        checks.append({"check":"full.two_round_rebound_lifecycle","ok":full_ready,
+                       "record":{"profile":full.get("profile"),"profile_sha256":full.get("profile_sha256"),
+                                 "round_started_count":full.get("round_started_count"),
+                                 "round_ended_count":full.get("round_ended_count"),
+                                 "no_level_after_end_count":full.get("no_level_after_end_count"),
+                                 "installed_count":len(full.get("rebound_installed_lines",[])),
+                                 "fallback_count":len(full.get("rebound_fallback_lines",[]))}})
+        if not full_ready:
+            failures.append("FULL: repeated lifecycle / Rebound report gate failed")
+
+        c06_path=root/"runtime_probe_v1"/"C06_MAIN_TRIO_LOAD.json"
+        if c06_path.exists():
+            c06=read_json(c06_path)
+            c06_state=rebound_feature_state(c06.get("rebound_report_lines",[]))
+            full_state=rebound_feature_state(full.get("rebound_report_lines",[]))
+            full_feature_equal=bool(c06_state and full_state and c06_state==full_state)
+            checks.append({
+                "check":"full.rebound_feature_state_matches_C06",
+                "ok":full_feature_equal,
+                "record":{
+                    "c06_state_count":len(c06_state),
+                    "full_state_count":len(full_state),
+                    "only_c06":sorted(c06_state-full_state),
+                    "only_full":sorted(full_state-c06_state),
+                }
+            })
+            if not full_feature_equal:
+                failures.append("FULL: Rebound installed/fallback feature state differs from C06")
+        else:
+            failures.append("runtime_probe_v1/C06_MAIN_TRIO_LOAD.json missing for FULL feature comparison")
+
     main_ready = not failures and all(
         next((c["ok"] for c in checks if c["check"]==f"runtime.{k}.clean_load"),False)
         for k in ("C00_FRAMEWORK","C01_REBOUND","C02_ENHANCED_LOADING","C06_MAIN_TRIO_LOAD")
@@ -79,15 +134,18 @@ def main():
         for k in ("T00_VANILLA","T01_FRAMEWORK","T02_ENHANCED_LOADING","T03_REBOUND","T04_ENHANCED_REBOUND")
     )
 
+    full_stack_ready=bool(full_ready and full_feature_equal and not failures)
+
     report={
-        "schema_version":1,
-        "policy":"performance-runtime-lifecycle-v1",
+        "schema_version":2,
+        "policy":"performance-runtime-lifecycle-v2",
         "passed":not failures,
         "main_server_lifecycle_ready":main_ready,
+        "full_stack_server_lifecycle_ready":full_stack_ready,
         "failures":failures,
         "warnings":warnings,
         "checks":checks,
-        "scope_note":"This gate covers exact server compile/load and repeated two-round lifecycle only. It does not clear client rendering, client loading performance, real multiplayer correction behavior, or causality for the prior complete freeze.",
+        "scope_note":"This gate covers exact server compile/load, isolated repeated two-round lifecycle, actual FULL repeated lifecycle, and FULL-vs-C06 Rebound installed/fallback feature-state equality. It does not clear client rendering, client loading performance, real multiplayer correction behavior, generation semantic equivalence, or causality for the prior complete freeze.",
     }
     out=pathlib.Path(args.out)
     out.parent.mkdir(parents=True,exist_ok=True)
