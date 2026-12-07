@@ -51,7 +51,7 @@ Workshop comments, overlap on the same method, or "this mod can crash" are risk 
 - Shadow Culling: baseline candidate. Current source patches rendering/draw paths and uses bounded client-side parallel work. No evidence found of MapEntity.UpdateAll, Item.Update, or EndRound ownership.
 - Enhanced Loading: baseline but transition-isolated. Its advertised scope is loading/GC/frame-uncap behavior; it must be tested on start/load/end transitions separately from steady-state FPS.
 - Rebound Guard: provisional baseline. Current package/source must be inventoried before its exact patch graph is trusted.
-- ItemOptimizer: isolated only. It completely takes over MapEntity.UpdateAll with a high-priority Harmony Prefix, also transpiles Item.Update, touches round lifecycle and server network paths, and performs parallel work. It is never part of the safety baseline until isolated A/B passes.
+- ItemOptimizer: isolated only. Its public repository shows a high-priority MapEntity.UpdateAll takeover, Item.Update transpilers, lifecycle/network hooks and parallel work, but that repo's filelist targets gameversion 1.12.6.2. The exact current Workshop package is therefore the authority for 1.15.34.1. Until its package audit and isolated A/B pass, it is never part of the safety baseline.
 - NoMoreRubberbanding: alternative anti-rubberband branch, not a stack-on. Its current source patches character/world update and uses a custom movement protocol; compare it against Rebound Guard rather than enabling both by default.
 
 ## Test layers
