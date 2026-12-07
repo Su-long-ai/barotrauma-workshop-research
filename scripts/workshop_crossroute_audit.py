@@ -7,6 +7,16 @@ SUSPICIOUS_TYPES={"IgnoresAccessChecksToAttribute","IsExternalInit","NullableAtt
 def tn(x): return str(x).split("}")[-1]
 def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat()
 
+
+def semantic_profile_sha256(path):
+    root=ET.parse(path).getroot()
+    payload={
+        "root":{"tag":tn(root.tag),"attrs":sorted(root.attrib.items())},
+        "entries":[{"tag":tn(e.tag),"attrs":sorted(e.attrib.items())} for e in list(root)]
+    }
+    raw=json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
 def filelist_meta(moddir):
     p=moddir/"filelist.xml"
     out={"name":moddir.name,"gameversion":"","modversion":"","dependencies":[],"requiresfreshsave":False,"filelist_exists":p.exists()}
@@ -208,7 +218,7 @@ def audit_profile_order(profile_path,mods,local_packages):
             "stuck":[entries[i]["id"] or entries[i]["name"] for i,d in indeg.items() if d>0]
         })
     return {
-        "profile":str(profile_path),"profile_sha256":hashlib.sha256(profile_path.read_bytes()).hexdigest(),
+        "profile":str(profile_path),"profile_sha256":semantic_profile_sha256(profile_path),
         "entries":[{"index":i,"kind":e["kind"],"id":e["id"],"name":e["name"]} for i,e in enumerate(entries)],
         "order_edges":[{"before_index":a,"after_index":b,"owner":owner,"dependency":dep,"order":order} for a,b,owner,dep,order in edges],
         "findings":findings,
