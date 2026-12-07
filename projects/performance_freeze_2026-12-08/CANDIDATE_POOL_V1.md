@@ -57,3 +57,37 @@ Do not promote a candidate from description-only evidence. Exact package/source 
 | ProjectEP | fork-level Barotrauma runtime | ALTERNATIVE RUNTIME; current branch/package synced to 1.15.34.1 and audited separately |
 
 Framework/runtime replacements are never mixed into ordinary mod A/B conclusions because they change the execution baseline itself.
+
+
+## External current-ecosystem additions — 2026-12-08
+
+A current community performance collection exposed several candidates not fully represented in the frozen pool. They are being admitted only to the audit pool, not promoted from collection claims.
+
+| Candidate | Workshop ID | Preliminary class | Gate |
+|---|---:|---|---|
+| Ben's Performance Base | 3811109891 | integrated client/shared performance stack | exact package audit; Workshop author last says updated to v1.13.5.0, so target-version mismatch is expected |
+| Ben's Performance Server - Windows | 3811110261 | modified server executable | HOLD; author page says v1.13.5.0 and it is derived from ProjectEP; no reason to download the 186 MB executable unless base/current compatibility changes |
+| Ben's Performance Server - Linux | 3811110582 | modified server executable | HOLD; author page says v1.13.5.0; same rationale as Windows route |
+| PacketLossPatched! | 3757511891 | claimed narrow server packet-loss fix | integrity/exact-package audit required; Workshop comments conflict sharply about what the package actually contains |
+| Item IO Framework | 2950383008 | entity-count reduction / virtual stacking | scoped architectural candidate; exact package + save/network safety audit required |
+| DynamicEuropa Optimized 2 | 3430063294 | DynamicEuropa-specific NPC-count cap | CONDITIONAL scoped candidate only when DynamicEuropa is selected |
+
+### Ben route
+
+Ben's Base claims to integrate ideas from Performance Fix, NG Logger, NG Network Tweaks, ItemOptimizer, ProjectEP, Shadow Culling, RagdollOptimizer and PerformanceEnhancement. That makes it a broad integrated alternative, not something to stack on top of those sources by default.
+
+Its separate Windows/Linux server packages are modified executables. The Workshop author states those server packages were updated to v1.13.5.0 on 2026-11-02. For a 1.15.34.1 target, that is already sufficient to keep them out of the active route unless a newer package/update appears.
+
+### PacketLossPatched integrity gate
+
+The page advertises a narrow packet-loss fix, but multiple Workshop comments allege the package is unrelated content. This is exactly the kind of case where description/community reputation is not evidence. The cloud audit must inspect the actual package file list, contentpackage metadata, source/DLL inventory and target methods before the candidate receives any technical classification.
+
+### Item IO Framework
+
+This is not a generic hotloop optimizer. Its value comes from representing up to many stored items with a much smaller active entity footprint.
+
+That can be high-value for item-heavy submarines, but the author explicitly warns that networking is not well tested and current comments report item-loss/server-panic scenarios. Treat it as a storage architecture feature with save-integrity risk, never as an automatic FPS add-on.
+
+### DynamicEuropa Optimized 2
+
+This is intentionally domain-specific: it caps default outpost NPC counts under DynamicEuropa. It should be owned by the world/DynamicEuropa route and only referenced here as a measured performance mitigation when outpost human count is the bottleneck.
