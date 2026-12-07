@@ -10,7 +10,8 @@
 - Fabricate recipe edges: 1921; deconstruct edges: 634; store rows: 1547 across 8 named stores
 - Items with fabrication: 708; deconstruction: 719; repairable: 3; upgrades: 399
 - Override blocks: 5; direct override target rows: 278
-- C# source files: 67; Lua files: 239
+- C# source files: 67; Lua files: 239; DLL files: 42
+- Localization files: 6; languages: {'Simplified Chinese': 3, 'English': 3}
 
 ## Category counts
 - Weapon: 928
