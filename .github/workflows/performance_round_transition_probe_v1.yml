@@ -3,28 +3,19 @@ name: Performance round transition probe V1
 on:
   workflow_dispatch:
   workflow_call:
-  push:
-    branches:
-      - performance/freeze-diagnostics-2026-12-08
-    paths:
-      - ".github/workflows/performance_round_transition_probe_v1.yml"
-      - "tools/round_transition_probe/**"
-  pull_request:
-    paths:
-      - ".github/workflows/performance_round_transition_probe_v1.yml"
-      - "tools/round_transition_probe/**"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   transition-probe:
-    runs-on: windows-latest
-    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
           ref: performance/freeze-diagnostics-2026-12-08
+          fetch-depth: 0
 
       - uses: actions/checkout@v4
         with:
@@ -38,65 +29,69 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install server and exact Workshop packages
-        shell: pwsh
+      - name: Install PTY driver
+        run: python -m pip install --disable-pip-version-check pexpect
+
+      - name: Install Linux server and exact Workshop packages
+        shell: bash
         run: |
-          $ErrorActionPreference="Stop"
-          $sc=Join-Path $env:RUNNER_TEMP "sc"
-          $sv=Join-Path $env:RUNNER_TEMP "sv"
-          $lib=Join-Path $env:RUNNER_TEMP "lib"
-          New-Item -ItemType Directory -Force -Path $sc,$sv,$lib|Out-Null
-          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\sc.zip"
-          Expand-Archive "$sc\sc.zip" $sc -Force
+          set -euo pipefail
+          SC="$RUNNER_TEMP/steamcmd"
+          SV="$RUNNER_TEMP/baroserver"
+          LIB="$RUNNER_TEMP/workshop"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/steamcmd_linux.tar.gz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/steamcmd_linux.tar.gz" -C "$SC"
 
-          foreach($i in 1..4){
-            $old=$PSNativeCommandUseErrorActionPreference
-            $PSNativeCommandUseErrorActionPreference=$false
-            $ErrorActionPreference="Continue"
-            & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_update 1026340 validate +quit
-            $ErrorActionPreference="Stop"
-            $PSNativeCommandUseErrorActionPreference=$old
-            $global:LASTEXITCODE=0
-            if(Test-Path "$sv\DedicatedServer.exe"){break}
-            Start-Sleep -Seconds ($i*4)
-          }
-          if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "server install failed after retries"}
+          ok=0
+          for i in 1 2 3 4; do
+            if "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit; then
+              ok=1
+              break
+            fi
+            sleep $((i*4))
+          done
+          test "$ok" = 1
+          test -x "$SV/DedicatedServer" || chmod +x "$SV/DedicatedServer"
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
 
-          foreach($id in @("2559634234","3623124595","3848036735")){
-            $old=$PSNativeCommandUseErrorActionPreference
-            $PSNativeCommandUseErrorActionPreference=$false
-            & "$sc\steamcmd.exe" +force_install_dir $lib +login anonymous +workshop_download_item 602960 $id validate +quit
-            $PSNativeCommandUseErrorActionPreference=$old
-            $global:LASTEXITCODE=0
-            if(-not(Test-Path "$lib\steamapps\workshop\content\602960\$id")){throw "missing workshop $id"}
-          }
+          for id in 2559634234 3623124595 3848036735; do
+            got=0
+            for i in 1 2 3; do
+              "$SC/steamcmd.sh" +force_install_dir "$LIB" +login anonymous +workshop_download_item 602960 "$id" validate +quit || true
+              if test -f "$LIB/steamapps/workshop/content/602960/$id/filelist.xml"; then
+                got=1
+                break
+              fi
+              sleep $((i*3))
+            done
+            test "$got" = 1
+          done
 
-          "SERVER=$sv"|Out-File $env:GITHUB_ENV -Append
-          "LIB=$lib"|Out-File $env:GITHUB_ENV -Append
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
 
-      - name: Run repeated StartRound EndRound responsiveness profiles
-        shell: pwsh
+      - name: Run real-PTY StartRound EndRound StartRound profiles
+        shell: bash
         run: |
-          @'
+          cat > transition_probe.py <<'PY'
           import datetime
           import json
           import os
           import pathlib
-          import queue
           import re
           import shutil
-          import subprocess
-          import threading
           import time
           import xml.etree.ElementTree as ET
+          import pexpect
 
-          server=pathlib.Path(os.environ["SERVER"])
-          lib=pathlib.Path(os.environ["LIB"])
-          artifact=pathlib.Path("transition-artifact")
+          server = pathlib.Path(os.environ["SERVER"])
+          lib = pathlib.Path(os.environ["LIB"])
+          artifact = pathlib.Path("transition-artifact")
           artifact.mkdir(exist_ok=True)
-          base_cfg=pathlib.Path("profile-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml")
+          base_cfg = pathlib.Path("profile-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml")
 
-          profiles=[
+          profiles = [
               {"id":"T00_VANILLA","mods":[]},
               {"id":"T01_FRAMEWORK","mods":["2559634234"]},
               {"id":"T02_ENHANCED_LOADING","mods":["2559634234","3623124595"]},
@@ -104,173 +99,235 @@ jobs:
               {"id":"T04_ENHANCED_REBOUND","mods":["2559634234","3623124595","3848036735"]},
           ]
 
-          material_patterns=[
+          material_patterns = [
               r"\berror\s+CS\d{4}\b", r"Compilation failed for assembly", r"Package Error:",
               r"Unhandled Exception", r"Fatal Error", r"ScriptStackOverflowException",
               r"DirectoryNotFoundException", r"plugin failed", r"failed to load content",
               r"could not load content", r"duplicate identifier",
           ]
-          level_pattern=re.compile(r"loading.*(level|sub)|level.*load|round.*start|start.*round|mission|location",re.I)
-          end_pattern=re.compile(r"end.*round|round.*end|lobby|EndGame",re.I)
-          version_pattern=re.compile(r"\b1\.15\.34\.1\b")
+
+          def clean_text(text):
+              return re.sub(r"\x1b\[[0-9;?]*[ -/]*[@-~]", "", text)
+
+          def expect_one(child, success, failure=None, timeout=120):
+              pats = [re.compile(success, re.I)]
+              if failure:
+                  pats.append(re.compile(failure, re.I))
+              pats += [pexpect.EOF, pexpect.TIMEOUT]
+              t0 = time.monotonic()
+              idx = child.expect(pats, timeout=timeout)
+              elapsed = round(time.monotonic() - t0, 3)
+              if idx == 0:
+                  return True, None, elapsed
+              if failure and idx == 1:
+                  return False, clean_text(child.after or ""), elapsed
+              if idx == len(pats) - 2:
+                  return False, "EOF", elapsed
+              return False, "TIMEOUT", elapsed
+
+          def version_barrier(child, timeout=12):
+              child.sendline("gameversion")
+              ok, why, seconds = expect_one(child, r"1\.15\.34\.1", timeout=timeout)
+              return {"responsive":ok, "reason":why, "seconds":seconds}
 
           def run_profile(prof):
-              lm=server/"LocalMods"
+              lm = server / "LocalMods"
               if lm.exists():
-                  shutil.rmtree(lm,ignore_errors=True)
+                  shutil.rmtree(lm, ignore_errors=True)
               lm.mkdir(exist_ok=True)
               for wid in prof["mods"]:
-                  shutil.copytree(lib/"steamapps"/"workshop"/"content"/"602960"/wid,lm/wid,dirs_exist_ok=True)
+                  shutil.copytree(lib/"steamapps"/"workshop"/"content"/"602960"/wid, lm/wid, dirs_exist_ok=True)
 
-              tree=ET.parse(base_cfg)
-              root=tree.getroot()
-              root.set("language","Simplified Chinese")
-              regular=root.find("contentpackages").find("regularpackages")
+              tree = ET.parse(base_cfg)
+              root = tree.getroot()
+              root.set("language", "Simplified Chinese")
+              regular = root.find("contentpackages").find("regularpackages")
               regular.clear()
               for wid in prof["mods"]:
-                  ET.SubElement(regular,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
-              ET.indent(tree,space="  ")
-              tree.write(server/"config_player.xml",encoding="utf-8",xml_declaration=True)
+                  ET.SubElement(regular, "package", {"path":f"LocalMods/{wid}/filelist.xml"})
+              ET.indent(tree, space="  ")
+              tree.write(server/"config_player.xml", encoding="utf-8", xml_declaration=True)
 
-              lines=[]
-              q=queue.Queue()
-              stdout_path=artifact/f"{prof['id']}.stdout.txt"
-              started=time.time()
-              proc=subprocess.Popen(
-                  [str(server/"DedicatedServer.exe")],
-                  cwd=server,
-                  stdin=subprocess.PIPE,
-                  stdout=subprocess.PIPE,
-                  stderr=subprocess.STDOUT,
-                  text=True,
-                  encoding="utf-8",
-                  errors="replace",
-                  bufsize=1,
-              )
-
-              def reader():
-                  with stdout_path.open("w",encoding="utf-8",errors="replace") as out:
-                      assert proc.stdout is not None
-                      for raw in proc.stdout:
-                          line=raw.rstrip("\r\n")
-                          lines.append(line)
-                          out.write(line+"\n")
-                          out.flush()
-                          q.put((time.time(),line))
-              t=threading.Thread(target=reader,daemon=True)
-              t.start()
-
-              def wait_for(rx,timeout,start_index=0):
-                  deadline=time.time()+timeout
-                  while time.time()<deadline:
-                      for i in range(start_index,len(lines)):
-                          if rx.search(lines[i]):
-                              return i,time.time()
-                      if proc.poll() is not None:
-                          break
-                      time.sleep(0.25)
-                  return None,None
-
-              def send(cmd):
-                  if proc.stdin is None or proc.poll() is not None:
-                      return False
-                  proc.stdin.write(cmd+"\n")
-                  proc.stdin.flush()
-                  return True
-
-              server_i,server_t=wait_for(re.compile(r"Server started",re.I),75,0)
-              if server_i is None:
-                  if proc.poll() is None: proc.kill()
-                  return {
-                      "profile":prof["id"],"mods":prof["mods"],"server_started":False,
-                      "responsive_steps":[],"transition_ok":False,"lines":lines,
-                      "elapsed_seconds":round(time.time()-started,3)
-                  }
-
-              steps=[]
-              def barrier(label,command,timeout,pre_commands=()):
-                  for cmd,delay in pre_commands:
-                      send(cmd); time.sleep(delay)
-                  before=len(lines)
-                  sent=time.time()
-                  send(command)
-                  time.sleep(0.75)
-                  send("gameversion")
-                  idx,seen=wait_for(version_pattern,timeout,before)
-                  seg=lines[before:(idx+1 if idx is not None else len(lines))]
-                  rec={
-                      "label":label,
-                      "command":command,
-                      "responsive":idx is not None,
-                      "seconds_to_version_reply":round(seen-sent,3) if seen else None,
-                      "level_signal":any(level_pattern.search(x) for x in seg),
-                      "end_signal":any(end_pattern.search(x) for x in seg),
-                      "segment_tail":seg[-120:],
-                  }
-                  steps.append(rec)
-                  return rec
-
-              barrier("FIRST_START","start",105,pre_commands=(("gamemode campaign",1.5),("sub Dugong",1.5)))
-              time.sleep(6)
-              barrier("FIRST_END","end",75)
-              time.sleep(4)
-              barrier("SECOND_START","start",105)
-              time.sleep(6)
-              barrier("SECOND_END","end",75)
-
-              send("quit")
+              log_path = artifact / f"{prof['id']}.stdout.txt"
+              started = time.monotonic()
+              steps = []
+              child = None
               try:
-                  proc.wait(timeout=15)
-              except subprocess.TimeoutExpired:
-                  proc.kill()
-                  proc.wait(timeout=10)
-              t.join(timeout=3)
+                  with log_path.open("w", encoding="utf-8", errors="replace") as log:
+                      child = pexpect.spawn(
+                          str(server/"DedicatedServer"),
+                          cwd=str(server),
+                          env={**os.environ, "TERM":"xterm"},
+                          encoding="utf-8",
+                          codec_errors="replace",
+                          timeout=120,
+                      )
+                      child.logfile_read = log
 
-              errors=[x for x in lines if any(re.search(p,x,re.I) for p in material_patterns)]
-              starts=[x for x in steps if x["label"].endswith("START")]
-              ends=[x for x in steps if x["label"].endswith("END")]
-              rec={
+                      startup_ok, startup_reason, startup_seconds = expect_one(
+                          child, r"Server started", failure=r"Fatal Error|Unhandled Exception", timeout=90
+                      )
+                      if not startup_ok:
+                          return {
+                              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                              "profile":prof["id"], "mods":prof["mods"],
+                              "server_started":False, "startup_reason":startup_reason,
+                              "startup_seconds":startup_seconds, "responsive_steps":[],
+                              "transition_ok":False,
+                          }
+
+                      pre = version_barrier(child)
+                      steps.append({"label":"PRE_START_VERSION", **pre})
+
+                      for round_no in (1, 2):
+                          child.sendline("gamemode sandbox")
+                          time.sleep(0.4)
+                          child.sendline("sub Dugong")
+                          time.sleep(0.4)
+                          child.sendline(f"seed qyz-perf-{prof['id'].lower()}-{round_no}")
+                          time.sleep(0.4)
+
+                          child.sendline("start")
+                          start_ok, start_reason, start_seconds = expect_one(
+                              child,
+                              r"Round started\.",
+                              failure=r"Failed to start a new round:",
+                              timeout=150,
+                          )
+                          step = {
+                              "label":f"ROUND_{round_no}_START",
+                              "state_signal":start_ok,
+                              "reason":start_reason,
+                              "seconds":start_seconds,
+                          }
+                          if start_ok:
+                              step["version_barrier"] = version_barrier(child)
+                          else:
+                              step["version_barrier"] = {"responsive":False,"reason":"start_failed","seconds":None}
+                          steps.append(step)
+                          if not start_ok:
+                              break
+
+                          time.sleep(2.0)
+                          child.sendline("end")
+                          end_ok, end_reason, end_seconds = expect_one(
+                              child,
+                              r"Round ended\.",
+                              failure=r"Fatal Error|Unhandled Exception",
+                              timeout=90,
+                          )
+                          end_step = {
+                              "label":f"ROUND_{round_no}_END",
+                              "state_signal":end_ok,
+                              "reason":end_reason,
+                              "seconds":end_seconds,
+                          }
+                          if end_ok:
+                              end_step["version_barrier"] = version_barrier(child)
+                              child.sendline("showseed")
+                              no_level, no_level_reason, no_level_seconds = expect_one(
+                                  child, r"No level loaded\.", timeout=12
+                              )
+                              end_step["no_level_after_end"] = no_level
+                              end_step["no_level_seconds"] = no_level_seconds
+                              if not no_level:
+                                  end_step["no_level_reason"] = no_level_reason
+                          else:
+                              end_step["version_barrier"] = {"responsive":False,"reason":"end_failed","seconds":None}
+                              end_step["no_level_after_end"] = False
+                          steps.append(end_step)
+                          if not end_ok:
+                              break
+
+                      try:
+                          child.sendline("quit")
+                          child.expect(pexpect.EOF, timeout=8)
+                      except Exception:
+                          pass
+              finally:
+                  if child is not None and child.isalive():
+                      child.terminate(force=True)
+
+              body = log_path.read_text(encoding="utf-8", errors="ignore") if log_path.exists() else ""
+              lines = clean_text(body).splitlines()
+              errors = [x for x in lines if any(re.search(p, x, re.I) for p in material_patterns)]
+              state_steps = [x for x in steps if x["label"].startswith("ROUND_")]
+              start_steps = [x for x in state_steps if x["label"].endswith("_START")]
+              end_steps = [x for x in state_steps if x["label"].endswith("_END")]
+              all_state = len(start_steps) == 2 and len(end_steps) == 2 and all(x.get("state_signal") for x in state_steps)
+              all_versions = all(
+                  x.get("version_barrier", {}).get("responsive")
+                  for x in state_steps
+              ) and steps[0].get("responsive", False)
+              all_unloaded = len(end_steps) == 2 and all(x.get("no_level_after_end") for x in end_steps)
+
+              rec = {
                   "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
                   "profile":prof["id"],
                   "mods":prof["mods"],
                   "server_started":True,
                   "responsive_steps":steps,
-                  "all_barriers_responsive":all(x["responsive"] for x in steps),
-                  "both_start_segments_have_level_signal":all(x["level_signal"] for x in starts),
-                  "end_signal_observed":any(x["end_signal"] for x in ends),
+                  "two_rounds_started_and_ended":all_state,
+                  "all_version_barriers_responsive":all_versions,
+                  "no_level_after_each_end":all_unloaded,
                   "material_error_count":len(errors),
                   "material_errors":errors[:200],
-                  "elapsed_seconds":round(time.time()-started,3),
-                  "tail":lines[-500:],
+                  "elapsed_seconds":round(time.monotonic()-started,3),
+                  "tail":lines[-600:],
               }
-              rec["transition_ok"]=rec["all_barriers_responsive"] and rec["both_start_segments_have_level_signal"] and not errors
+              rec["transition_ok"] = all_state and all_versions and all_unloaded and not errors
               return rec
 
-          results={}
-          for prof in profiles:
-              rec=run_profile(prof)
-              (artifact/f"{prof['id']}.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
-              results[prof["id"]]={
+          results = {}
+          control = run_profile(profiles[0])
+          (artifact/f"{profiles[0]['id']}.json").write_text(json.dumps(control, ensure_ascii=False, indent=2), encoding="utf-8")
+          results[profiles[0]["id"]] = control
+
+          if control.get("transition_ok"):
+              for prof in profiles[1:]:
+                  rec = run_profile(prof)
+                  (artifact/f"{prof['id']}.json").write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
+                  results[prof["id"]] = rec
+          else:
+              for prof in profiles[1:]:
+                  results[prof["id"]] = {
+                      "profile":prof["id"], "mods":prof["mods"], "skipped":True,
+                      "reason":"T00 PTY control failed; mod profiles intentionally not run"
+                  }
+
+          compact = {}
+          for key, rec in results.items():
+              compact[key] = {
+                  "skipped":rec.get("skipped",False),
                   "server_started":rec.get("server_started"),
-                  "all_barriers_responsive":rec.get("all_barriers_responsive"),
-                  "both_start_segments_have_level_signal":rec.get("both_start_segments_have_level_signal"),
-                  "end_signal_observed":rec.get("end_signal_observed"),
+                  "two_rounds_started_and_ended":rec.get("two_rounds_started_and_ended"),
+                  "all_version_barriers_responsive":rec.get("all_version_barriers_responsive"),
+                  "no_level_after_each_end":rec.get("no_level_after_each_end"),
                   "material_error_count":rec.get("material_error_count"),
                   "transition_ok":rec.get("transition_ok"),
                   "elapsed_seconds":rec.get("elapsed_seconds"),
-                  "step_latencies":{x["label"]:x["seconds_to_version_reply"] for x in rec.get("responsive_steps",[])},
+                  "step_latencies":{
+                      x["label"]:x.get("seconds")
+                      for x in rec.get("responsive_steps",[])
+                      if x["label"].startswith("ROUND_")
+                  },
               }
 
-          result={
+          result = {
               "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
-              "target_game_version":"1.15.34.1-current-dedicated-server",
-              "profiles":results,
-              "all_transition_ok":all(x.get("transition_ok") for x in results.values()),
-              "note":"Command-response lifecycle evidence. A post-transition gameversion reply proves the server main command loop became responsive again; level-log signals are additionally required for start gates.",
+              "target_game_version":"1.15.34.1-current-linux-dedicated-server",
+              "driver":"pexpect PTY; no redirected-input mode",
+              "profiles":compact,
+              "control_pass":bool(control.get("transition_ok")),
+              "all_executed_transition_ok":all(
+                  r.get("transition_ok",False) for r in results.values() if not r.get("skipped")
+              ),
+              "note":"Round started/ended are authoritative GameServer log signals. gameversion after each transition proves the command/main loop became responsive again; showseed -> No level loaded proves unload after EndGame.",
           }
-          (artifact/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
-          print(json.dumps(result,ensure_ascii=False,indent=2))
-          '@ | Set-Content -Encoding UTF8 transition_probe.py
+          (artifact/"RESULT.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+          print(json.dumps(result, ensure_ascii=False, indent=2))
+          PY
+
           python transition_probe.py
 
       - if: always()
@@ -279,3 +336,24 @@ jobs:
           name: performance-round-transition-v1
           path: transition-artifact/*
           if-no-files-found: warn
+
+      - name: Persist transition evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! test -d transition-artifact; then exit 0; fi
+          dst="projects/performance_freeze_2026-12-08/round_transition_v1"
+          mkdir -p "$dst"
+          cp transition-artifact/*.json "$dst/" 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$dst"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Record real-PTY performance round transition evidence"
+          for i in 1 2 3 4; do
+            git pull --rebase origin performance/freeze-diagnostics-2026-12-08 || exit 1
+            if git push origin HEAD:performance/freeze-diagnostics-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
