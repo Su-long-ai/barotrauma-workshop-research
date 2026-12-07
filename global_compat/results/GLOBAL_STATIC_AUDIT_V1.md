@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-07T17:09:00.855406+00:00
+Generated: 2026-12-07T17:10:30.998381+00:00
 
 Overall static gate: **PASS**
 
@@ -14,13 +14,13 @@ Overall static gate: **PASS**
 
 ## Route branch intake
 
-- agent/military-industrial-2026-12-08: ahead=15, changed_files=22, candidate_ids=19, statuses={"MAIN": 8, "OPTIONAL": 3, "EXPERIMENTAL": 1, "HOLD": 2}
-- agent/world-exploration-ecosystem-20261208: ahead=8, changed_files=11, candidate_ids=22, statuses={"EXPERIMENTAL": 2, "HOLD": 2, "MAIN": 2, "OPTIONAL": 2}
+- agent/military-industrial-2026-12-08: ahead=19, changed_files=24, candidate_ids=26, statuses={"MAIN": 12, "OPTIONAL": 3, "EXPERIMENTAL": 1, "HOLD": 2}
+- agent/world-exploration-ecosystem-20261208: ahead=11, changed_files=19, candidate_ids=51, statuses={"EXPERIMENTAL": 4, "HOLD": 4, "MAIN": 6, "OPTIONAL": 3}
 - fleet/super-submarines-2026-12-08: ahead=6, changed_files=16, candidate_ids=2096, statuses={"HOLD": 2, "MAIN": 8, "OPTIONAL": 4, "EXPERIMENTAL": 2}
-- hostile-ecology-2026-12-08: ahead=6, changed_files=6, candidate_ids=18, statuses={"HOLD": 3, "MAIN": 3, "OPTIONAL": 2, "EXPERIMENTAL": 1}
-- integration/cloud-continuation-2026-12-08: ahead=8, changed_files=48, candidate_ids=2197, statuses={"EXPERIMENTAL": 9, "MAIN": 17, "HOLD": 11, "OPTIONAL": 13}
-- localization/closure-2026-12-08: ahead=5, changed_files=10, candidate_ids=89, statuses={"EXPERIMENTAL": 2, "MAIN": 3, "OPTIONAL": 5, "HOLD": 2}
-- performance/freeze-diagnostics-2026-12-08: ahead=114, changed_files=85, candidate_ids=44, statuses={"OPTIONAL": 7, "MAIN": 5, "EXPERIMENTAL": 1, "HOLD": 1}
+- hostile-ecology-2026-12-08: ahead=9, changed_files=6, candidate_ids=25, statuses={"HOLD": 3, "MAIN": 3, "OPTIONAL": 2, "EXPERIMENTAL": 1}
+- integration/cloud-continuation-2026-12-08: ahead=10, changed_files=64, candidate_ids=2197, statuses={"EXPERIMENTAL": 11, "MAIN": 25, "HOLD": 13, "OPTIONAL": 17}
+- localization/closure-2026-12-08: ahead=6, changed_files=10, candidate_ids=97, statuses={"OPTIONAL": 7, "EXPERIMENTAL": 2, "MAIN": 3, "HOLD": 2}
+- performance/freeze-diagnostics-2026-12-08: ahead=115, changed_files=85, candidate_ids=44, statuses={"OPTIONAL": 7, "MAIN": 5, "EXPERIMENTAL": 1, "HOLD": 1}
 
 ## Open adversarial gates
 
