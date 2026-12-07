@@ -1,4 +1,8 @@
 name: Enhanced Pirates 1.15.34.1 compatibility experiment
+concurrency:
+  group: enhanced-pirates-compat-probe-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
