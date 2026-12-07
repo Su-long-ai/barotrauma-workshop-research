@@ -98,7 +98,8 @@ def main():
 
     groups=defaultdict(list)
     for r in rs:
-        if r["FinalBucket"]=="OPTIONAL":groups[r["FleetRoleV2"]].append(r)
+        if r["FinalBucket"]=="OPTIONAL" and r.get("LocalizationGate") in {"PASS_CN_EVIDENCE","PASS_LOW_VISIBLE_TEXT"}:
+            groups[r["FleetRoleV2"]].append(r)
     main=[]
     for rr,arr in groups.items():
         arr.sort(key=lambda x:n(x,"MainSelectionScore"),reverse=True)
@@ -141,7 +142,7 @@ def main():
         md.append(f"| {r['FinalBucket']} | {r['FleetRoleV2']} | {r['WorkshopId']} | {r['SubName'].replace('|','/')} | {r['RoleScoreV2']} | {r['GameVersion']} | {r.get('DependencyIds','')} |")
     md+=["","## Gates","",
          "- MAIN/OPTIONAL requires exact 1.15.34.1 or current 1.15.x-line static metadata and no detected EK/EA military-route conflict.",
-         "- Only explicit player-visible English evidence can trigger HOLD_LOCALIZATION_REVIEW. Legacy rows without visible-text evidence remain REVIEW rather than being rejected; internal identifiers do not count as player-visible English.",
+         "- Only explicit player-visible English evidence can trigger HOLD_LOCALIZATION_REVIEW. Legacy rows without visible-text evidence remain OPTIONAL/REVIEW rather than being rejected, but cannot take a MAIN slot until reviewed; internal identifiers do not count as player-visible English.",
          "- HOLD_VERSION is a compatibility hold, not proof that a ship fails on 1.15.34.1.",
          "- External Workshop dependency and recent runtime-bug evidence can force a stricter HOLD than the embedded filelist alone.",
          "- PerformanceLoadProxy is a static complexity proxy, not measured FPS. It only applies a moderate MAIN-selection penalty; strong ships are retained as OPTIONAL/HOLD rather than discarded.",
