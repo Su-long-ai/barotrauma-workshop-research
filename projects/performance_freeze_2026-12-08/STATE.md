@@ -1,0 +1,188 @@
+# Performance / Freeze Workstream State
+
+Target: Barotrauma 1.15.34.1  
+Authoritative branch: `performance/freeze-diagnostics-2026-12-08`
+
+## Current top-level disposition
+
+### MAIN server-side performance candidates
+
+- **Rebound Guard 0.4.17 — SERVER CLEAR / CLIENT+MULTIPLAYER OPEN**
+  - exact package compiles/loads;
+  - 18 fast paths installed;
+  - exactly 3 Lua/LuaCs-sensitive paths fail closed;
+  - isolated and MAIN-trio feature state match;
+  - actual current FULL feature state also matches;
+  - isolated and FULL two-round lifecycle pass.
+
+- **Enhanced Loading 2.2 — SERVER LIFECYCLE CLEAR / GENERATION SEMANTICS + CLIENT EFFICACY OPEN**
+  - exact package compiles/loads;
+  - T02 and T04 repeated two-round lifecycle pass;
+  - GenerationOptimizer / MemoryManager / ParallelLoader activate;
+  - broad generation/load replacement surface still requires fixed-seed semantic tests and real client timing.
+
+- **Shadow Culling 3.2.3 — SERVER-INCLUSION CLEAR / CLIENT RENDER OPEN**
+  - current source is render/draw focused;
+  - no MapEntity.UpdateAll / Item.Update / EndRound takeover;
+  - current server FULL can include it without poisoning the profile;
+  - real value/correctness must be measured in the client.
+
+### HOLD / alternatives
+
+- **ItemOptimizer 1.0.30 — CURRENT 1.15.34.1 INCOMPATIBLE**
+  - exact package compile fails on missing MapEntityUpdateInterval / PoweredUpdateInterval / Item.IsLayerHidden;
+  - never in the safe default stack;
+  - not attributed as the prior freeze cause.
+
+- **NoMoreRubberbanding 0.3.2 — ALTERNATIVE**
+  - clean isolated load;
+  - separate movement/network authority implementation;
+  - compare against Rebound, do not stack by default.
+
+- **NG Logger 1.3.5 — DIAGNOSTIC ONLY**
+  - default config is not a neutral witness;
+  - use optimization-disabled diagnostic profiles only for freeze attribution.
+
+## Machine server gate
+
+`scripts/check_performance_runtime_gate.py`
+
+Current evidence feeding the gate:
+- C00 framework clean;
+- C01 Rebound clean;
+- C02 Enhanced Loading clean;
+- C03 ItemOptimizer expected incompatibility observed;
+- C04 NoMoreRubberbanding clean;
+- C05 NG Logger default clean;
+- C06 MAIN trio clean;
+- T00–T04 real-PTY two-round lifecycle all pass;
+- actual FULL two-round lifecycle passes;
+- FULL Rebound installed/fallback feature state matches C06.
+
+The v2 gate additionally fails if FULL loses a Rebound feature or gains a new fallback.
+
+## Repeated lifecycle evidence
+
+All isolated profiles:
+- two StartRound -> EndRound cycles;
+- command loop responsive after each transition;
+- every EndRound followed by `showseed -> No level loaded.`;
+- zero material errors.
+
+Actual current FULL:
+- two starts, two ends, two unload confirmations;
+- responsive barriers before and after transitions;
+- zero material errors;
+- `rg` executed after both starts;
+- ReboundGuardReports captured.
+
+## Rebound exact feature state
+
+Installed in current FULL: 18 paths, including:
+- position queue membership index;
+- unique and pending entity-event indexes;
+- position interval shortcut;
+- container no-op nearby-search guard;
+- native constraint preparation parallel path;
+- nearby item index;
+- collider double-update fix;
+- active body index;
+- allocation-free voltage;
+- upgrade sanity;
+- cleanable item index;
+- auto item placer classification;
+- joint timer skip;
+- enum range cache;
+- AI target priority fast path;
+- property-change list cache;
+- ordered parallel velocity solver.
+
+Known fail-closed paths, unchanged C01 -> C06 -> FULL:
+1. Lua bridge optimization — unsupported/current competing fingerprint;
+2. reference-enumeration lifetime fix — unknown code/competing patch;
+3. Lua event fast paths — current LuaCs fingerprint not audited.
+
+No additional fallback is introduced by T.S.M's current GameScreen.Update / GameSession.EndRound overlap.
+
+## Parallel-physics freeze audit
+
+Rebound's two installed parallel physics paths:
+- use synchronous `Parallel.For`;
+- use `TaskScheduler.Default`;
+- do not create fire-and-forget tasks;
+- expose no explicit locks/semaphores/wait cycles;
+- join every batch before continuing;
+- use exact code/closure fingerprint checks;
+- fail closed on foreign patches.
+
+A minimal future freeze-isolation settings file exists:
+`profiles/ReboundGuardSettings_PARALLEL_PHYSICS_OFF.txt`
+
+It disables only:
+- ParallelConstraintPreparation;
+- ParallelConstraintSolver;
+
+while preserving other Rebound optimizations.
+
+## Enhanced Loading semantic risk
+
+Server lifecycle is clear, but semantic equivalence is not.
+
+Exact package replaces/short-circuits multiple paths including:
+- level generation helpers;
+- ruin/path/resource/item generation;
+- SubmarineInfo.OpenFile / hash task;
+- MapEntity.LoadAll;
+- project-specific submarine initialization.
+
+Required:
+- cross-route generation target intersection;
+- fixed-seed generation A/B;
+- real client loading/generation timing;
+- repeated client transition/task cleanup.
+
+## Adaptive Europa performance evidence
+
+**Do not use the old numeric ratios for decisions.**
+
+The earlier 60-Crawler/120-second COMBAT vs Adaptive result is invalidated:
+- raw per-second CPU collapses toward idle during the nominal measurement window;
+- the old harness did not prove the pressure round stayed alive;
+- main submarine was not protected.
+
+Corrected A/B/C workflow:
+- COMBAT;
+- ADAPTIVE;
+- ADAPTIVE + Rebound;
+- real PTY;
+- main-sub godmode;
+- 60 Crawlers;
+- 120 seconds;
+- two repetitions per arm;
+- symmetric ordering;
+- continuous Round-ended watchdog;
+- periodic Level-loaded watchdog;
+- raw per-second samples.
+
+Accept no result unless workload liveness gates pass and the raw series shows no unexplained pressure collapse.
+
+## Prior complete freeze
+
+Status: **F0 / UNATTRIBUTED**.
+
+No mod is labeled causal.
+
+Causal promotion still requires:
+- A/B/A reproduction, or
+- captured main/worker stacks / last-progress marker tied to a code path.
+
+Risk overlap, Workshop comments, a compile failure, or a slow benchmark are not freeze causality.
+
+## Remaining highest-value work
+
+1. Finish corrected Adaptive / Adaptive+Rebound pressure benchmark.
+2. Fixed-seed Enhanced Loading generation semantic A/B against the selected world stack.
+3. Client Shadow Culling frame/render/unload test.
+4. Client Enhanced Loading timing and repeated transition test.
+5. Real multiplayer Rebound correction/input/entity-event test.
+6. Re-run current FULL gate whenever another route changes final profile membership.
