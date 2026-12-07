@@ -17,12 +17,13 @@ Cloud run: 47874594044. All 22 target packages downloaded successfully and were 
 
 ## OPTIONAL high priority
 
-- **More Content for Europa** — V2: 619 files / 52.67 MiB, 219 top-level definitions, 0 Override roots, 1206 English vs 1204 Simplified-Chinese localization keys. No semantic top-level collision with the four world baselines. Keep out of default MAIN until a campaign-generation smoke because it is a broad 70-module/34-wreck/48-beacon/hostile-sub/faction bundle.
+- **More Content for Europa** — moved out of OPTIONAL after current Home & Harbor evidence. V2 is structurally clean (619 files / 52.67 MiB, 219 top-level definitions, 0 Override roots, 1206 English vs 1204 Simplified-Chinese keys, no semantic top-level collision with the four world baselines), but the author opened a Dec 5 Home & Harbor issues thread and current users report DLC-specific missing portraits/outpost-module problems. Treat as EXPERIMENTAL until an upstream DLC-fix update lands and passes campaign smoke.
 - **Beacons Extended** — no semantic collision found; old package header/update lowers priority versus ADV, but it can remain an additive optional until runtime cost/duplication is measured.
 - **Even More Beacon Stations** — additive candidate; no semantic collision in V2.
 
 ## EXPERIMENTAL
 
+- **More Content for Europa** — broad high-value bundle, but currently gated by confirmed Home & Harbor issue tracking despite clean static IDs.
 - **DynamicEuropa** — unchanged: DLC incompatibility warning + fresh-campaign requirement + unsafe removal is a hard blocker for MAIN. V2 also confirms it is structurally invasive: 159 Override roots and broad map/outpost/event content.
 - **Frith's Biomes** — V2 has 107 Override roots and one real piezocrystal collision with DE. Only test with the dedicated compatibility patch and isolated fresh campaign.
 - **Derelicts** — real thalamusbrain1 overlap with New Wrecks; use the documented Derelicts-above-New-Wrecks order in a disposable wreck lab.
@@ -38,7 +39,7 @@ Cloud run: 47874594044. All 22 target packages downloaded successfully and were 
 ## Profile status
 
 - QYZ_WORLD_MAIN_SAFE_V1.xml: current V4 world stack + Astrobiology. Safe static candidate; does not modify live config.
-- QYZ_WORLD_RICH_OPTIONAL_V1.xml: MAIN_SAFE + More Content for Europa.
+- QYZ_WORLD_RICH_EXPERIMENTAL_V1.xml: MAIN_SAFE + More Content for Europa; disposable DLC test profile only.
 - QYZ_WORLD_WRECK_LAB_V1.xml: isolated New Wrecks + Movable/Sellable + LuaCs.
 - QYZ_WORLD_WRECK_LAB_DERELICTS_V1.xml: Derelicts above New Wrecks for the documented thalamus override case.
 - QYZ_DE_DLC_RISK_MINIMAL_V1.xml: DE + current Simplified-Chinese patch only. Fresh disposable campaign only.
