@@ -89,7 +89,7 @@ jobs:
                   shutil.copytree(fl.parent,lm/fl.parent.name,dirs_exist_ok=True)
           shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml","/tmp/sv/serversettings.xml")
           PY
-      - name: Run identical 30-Crawler A-B benchmark
+      - name: Run repeated 60-Crawler alternating-order A-B soak
         run: |
           python - <<'PY'
           import datetime,hashlib,json,os,pathlib,pexpect,re,signal,statistics,time,xml.etree.ElementTree as ET
@@ -122,9 +122,9 @@ jobs:
               status=pathlib.Path(f"/proc/{pid}/status").read_text()
               m=re.search(r"VmRSS:\s+(\d+)\s+kB",status)
               return ticks,int(m.group(1)) if m else 0
-          def run(name,profile):
-              prepare(profile);log=pathlib.Path("/tmp")/("adaptive_perf_"+name+".log")
-              started=False;cursor=0;err=None
+          def run_once(name,profile,rep):
+              prepare(profile);log=pathlib.Path("/tmp")/(f"adaptive_perf_{name}_{rep}.log")
+              started=False;cursor=0;err=None;samples=[]
               with log.open("w",encoding="utf-8") as lf:
                   c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
                   def pump(sec,wait=False):
@@ -140,19 +140,19 @@ jobs:
                       return started if wait else True
                   try:
                       if not pump(100,True):raise RuntimeError("server did not start")
-                      for cmd,sec in [("enablecheats",2),("gamemode sandbox",2),("sub Dugong",2),("start",35)]:
+                      for cmd,sec in [("enablecheats",2),("sub Dugong",2),("start",35)]:
                           c.sendline(cmd);pump(sec)
-                      for _ in range(30):
-                          c.sendline("spawn crawler outside");pump(.25)
-                      pump(8)
-                      samples=[];last_ticks,last_rss=proc_sample(c.pid);last_t=time.monotonic()
                       for _ in range(60):
+                          c.sendline("spawn crawler outside");pump(.18)
+                      pump(10)
+                      last_ticks,last_rss=proc_sample(c.pid);last_t=time.monotonic()
+                      for _ in range(120):
                           time.sleep(1)
                           ticks,rss=proc_sample(c.pid);now=time.monotonic()
                           cpu=((ticks-last_ticks)/os.sysconf(os.sysconf_names["SC_CLK_TCK"]))/(now-last_t)*100.0
                           samples.append({"cpu_pct":cpu,"rss_kb":rss})
                           last_ticks,last_rss,last_t=ticks,rss,now
-                  except Exception as e:err=repr(e);samples=[]
+                  except Exception as e:err=repr(e)
                   finally:
                       try:c.sendcontrol("c");pump(2);c.close(force=True)
                       except Exception:
@@ -160,23 +160,40 @@ jobs:
                           except Exception:pass
               lines=log.read_text(errors="ignore").splitlines()
               hard=[x for x in lines if re.search(r"error CS\d{4}|Compilation failed|Package Error:|Unhandled Exception|Fatal Error",x,re.I)]
+              rounds=[x for x in lines if re.search(r"(round started|starting (?:a )?round|loading.*level|game started)",x,re.I)]
               cpus=[x["cpu_pct"] for x in samples];rss=[x["rss_kb"] for x in samples]
               return {
-                "profile":name,"profile_sha256":hashlib.sha256(pathlib.Path(profile).read_bytes()).hexdigest(),
-                "server_started":started,"probe_error":err,"hard_errors":hard[-30:],
-                "samples":samples,
+                "profile":name,"rep":rep,"profile_sha256":hashlib.sha256(pathlib.Path(profile).read_bytes()).hexdigest(),
+                "server_started":started,"round_started":bool(rounds),"probe_error":err,"hard_errors":hard[-30:],
+                "sample_count":len(samples),"samples":samples,
                 "cpu_mean":statistics.fmean(cpus) if cpus else None,
                 "cpu_p95":sorted(cpus)[max(0,int(len(cpus)*.95)-1)] if cpus else None,
                 "rss_mean_kb":statistics.fmean(rss) if rss else None,
                 "rss_peak_kb":max(rss) if rss else None
               }
-          results={k:run(k,v) for k,v in variants.items()}
-          b=results["COMBAT"];a=results["ADAPTIVE_EUROPA"]
+
+          order=[("COMBAT",1),("ADAPTIVE_EUROPA",1),("ADAPTIVE_EUROPA",2),("COMBAT",2)]
+          runs=[]
+          for name,rep in order:
+              runs.append(run_once(name,variants[name],rep))
+              time.sleep(4)
+          grouped={k:[x for x in runs if x["profile"]==k] for k in variants}
+          def aggregate(xs):
+              metrics={}
+              for key in ("cpu_mean","cpu_p95","rss_mean_kb","rss_peak_kb"):
+                  vals=[x[key] for x in xs if x[key] is not None]
+                  metrics[key]=statistics.fmean(vals) if vals else None
+              metrics["runs"]=len(xs)
+              metrics["all_round_started"]=all(x["round_started"] for x in xs)
+              return metrics
+          agg={k:aggregate(v) for k,v in grouped.items()}
+          b=agg["COMBAT"];a=agg["ADAPTIVE_EUROPA"]
           def ratio(x,y):return (x/y) if x is not None and y not in (None,0) else None
           report={
               "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
-              "tested_commit":os.environ.get("GITHUB_SHA",""),"spawned_crawlers":30,"sample_seconds":60,
-              "profiles":results,
+              "tested_commit":os.environ.get("GITHUB_SHA",""),"spawned_crawlers":60,"sample_seconds_per_run":120,
+              "run_order":[x[0]+"#"+str(x[1]) for x in order],
+              "runs":runs,"aggregate":agg,
               "delta":{
                   "cpu_mean_ratio":ratio(a["cpu_mean"],b["cpu_mean"]),
                   "cpu_p95_ratio":ratio(a["cpu_p95"],b["cpu_p95"]),
@@ -186,8 +203,9 @@ jobs:
           }
           out=pathlib.Path("global_compat/adaptive_perf");out.mkdir(parents=True,exist_ok=True)
           (out/"RESULT.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
-          print(json.dumps({**{k:v for k,v in report.items() if k!="profiles"},"profiles":{k:{kk:vv for kk,vv in v.items() if kk!="samples"} for k,v in results.items()}},ensure_ascii=False,indent=2))
-          if any(v["probe_error"] or v["hard_errors"] or not v["server_started"] for v in results.values()):raise SystemExit(2)
+          slim={**{k:v for k,v in report.items() if k!="runs"},"runs":[{kk:vv for kk,vv in x.items() if kk!="samples"} for x in runs]}
+          print(json.dumps(slim,ensure_ascii=False,indent=2))
+          if any(x["probe_error"] or x["hard_errors"] or not x["server_started"] or not x["round_started"] or x["sample_count"]<110 for x in runs):raise SystemExit(2)
           PY
       - name: Persist benchmark
         if: always()
