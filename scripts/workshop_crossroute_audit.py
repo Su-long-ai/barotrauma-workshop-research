@@ -79,11 +79,124 @@ def scan_mod(moddir,wid):
     return {"id":wid,"meta":meta,"definitions":defs,"lua_hooks":hooks,"harmony_targets":harmony,"hotkey_tokens":hotkeys[:200],
             "suspicious_shims":shims,"parse_errors":parse_errors,"code_files":dict(code_files),"text_languages":sorted(textlangs)}
 
+
+def discover_local_packages():
+    by_name={}
+    roots=[
+        pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/local_support"),
+        pathlib.Path("global_compat/generated_support"),
+    ]
+    for root in roots:
+        if not root.exists(): continue
+        for fl in root.glob("*/filelist.xml"):
+            try:
+                meta=filelist_meta(fl.parent)
+                if meta.get("name"): by_name[meta["name"].lower()]={"dir":str(fl.parent),"meta":meta}
+            except Exception:
+                pass
+    return by_name
+
+def split_dep_names(raw):
+    return [x.strip() for x in re.split(r"[,;]",raw or "") if x.strip()]
+
+def audit_profile_order(profile_path,mods,local_packages):
+    root=ET.parse(profile_path).getroot()
+    entries=[]
+    for e in root:
+        kind=tn(e.tag)
+        if kind=="Workshop":
+            wid=e.attrib.get("id","")
+            meta=mods.get(wid,{}).get("meta",{})
+            entries.append({"kind":"Workshop","id":wid,"name":meta.get("name") or e.attrib.get("name",wid),"meta":meta})
+        elif kind=="Local":
+            name=e.attrib.get("name","")
+            local=local_packages.get(name.lower(),{})
+            entries.append({"kind":"Local","id":"","name":name,"meta":local.get("meta",{})})
+    by_id={e["id"]:i for i,e in enumerate(entries) if e["id"]}
+    by_name={e["name"].lower():i for i,e in enumerate(entries) if e["name"]}
+    findings=[]; edges=[]
+
+    for owner_index,entry in enumerate(entries):
+        meta=entry.get("meta") or {}
+        for dep in meta.get("dependencies",[]):
+            dep_ids=re.findall(r"(?<!\d)\d{9,10}(?!\d)",dep.get("ids","") or "")
+            dep_names=split_dep_names(dep.get("names",""))
+            dep_index=None; resolved_by=None
+            for dep_id in dep_ids:
+                if dep_id in by_id:
+                    dep_index=by_id[dep_id]; resolved_by="id:"+dep_id; break
+            if dep_index is None:
+                for dep_name in dep_names:
+                    if dep_name.lower() in by_name:
+                        dep_index=by_name[dep_name.lower()]; resolved_by="name:"+dep_name; break
+            optional=str(dep.get("isoptional","False")).lower()=="true"
+            order=(dep.get("order") or "None").strip().lower()
+            owner_key=entry["id"] or entry["name"]
+            if dep_index is None:
+                if not optional:
+                    findings.append({
+                        "severity":"ERROR","kind":"PROFILE_MISSING_REQUIRED_DEPENDENCY",
+                        "key":owner_key,"profile":str(profile_path),"owner_index":owner_index,
+                        "dependency_ids":dep_ids,"dependency_names":dep_names
+                    })
+                continue
+
+            dep_entry=entries[dep_index]
+            dep_key=dep_entry["id"] or dep_entry["name"]
+            if order=="below":
+                # Official Barotrauma semantics: dependency must have a lower EnabledPackages index.
+                edges.append((dep_index,owner_index,owner_key,dep_key,"Below"))
+                if not dep_index < owner_index:
+                    findings.append({
+                        "severity":"ERROR","kind":"PROFILE_DEPENDENCY_ORDER_VIOLATION",
+                        "key":owner_key,"profile":str(profile_path),"order":"Below",
+                        "owner_index":owner_index,"dependency_index":dep_index,
+                        "dependency":dep_key,"resolved_by":resolved_by,
+                        "expected":"dependency_index < owner_index"
+                    })
+            elif order=="above":
+                # Official Barotrauma semantics: dependency must have a higher EnabledPackages index.
+                edges.append((owner_index,dep_index,owner_key,dep_key,"Above"))
+                if not dep_index > owner_index:
+                    findings.append({
+                        "severity":"ERROR","kind":"PROFILE_DEPENDENCY_ORDER_VIOLATION",
+                        "key":owner_key,"profile":str(profile_path),"order":"Above",
+                        "owner_index":owner_index,"dependency_index":dep_index,
+                        "dependency":dep_key,"resolved_by":resolved_by,
+                        "expected":"dependency_index > owner_index"
+                    })
+
+    graph=collections.defaultdict(set); indeg=collections.Counter()
+    for i in range(len(entries)): indeg[i]=0
+    for a,b,owner,dep,order in edges:
+        if b not in graph[a]:
+            graph[a].add(b); indeg[b]+=1
+    ready=[i for i in range(len(entries)) if indeg[i]==0]; sorted_count=0
+    while ready:
+        x=ready.pop(0); sorted_count+=1
+        for y in sorted(graph[x]):
+            indeg[y]-=1
+            if indeg[y]==0: ready.append(y)
+    if sorted_count!=len(entries):
+        findings.append({
+            "severity":"ERROR","kind":"PROFILE_DEPENDENCY_ORDER_CYCLE",
+            "key":str(profile_path),"profile":str(profile_path),
+            "stuck":[entries[i]["id"] or entries[i]["name"] for i,d in indeg.items() if d>0]
+        })
+    return {
+        "profile":str(profile_path),
+        "entries":[{"index":i,"kind":e["kind"],"id":e["id"],"name":e["name"]} for i,e in enumerate(entries)],
+        "order_edges":[{"before_index":a,"after_index":b,"owner":owner,"dependency":dep,"order":order} for a,b,owner,dep,order in edges],
+        "findings":findings,
+        "pass":not any(x["severity"]=="ERROR" for x in findings)
+    }
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("steamlib")
     ap.add_argument("--targets",required=True)
     ap.add_argument("--out",default="global_compat/content_results")
+    ap.add_argument("--profiles",nargs="*",default=[])
     a=ap.parse_args()
     ids=[x.strip() for x in pathlib.Path(a.targets).read_text().splitlines() if x.strip()]
     root=pathlib.Path(a.steamlib)/"steamapps"/"workshop"/"content"/APPID
@@ -164,7 +277,7 @@ def main():
         for d in m["meta"].get("dependencies",[]):
             if str(d.get("isoptional","False")).lower()=="true": continue
             raw=(d.get("ids") or "").strip()
-            deps=re.findall(r"(?<!\\d)\\d{9,10}(?!\\d)",raw)
+            deps=re.findall(r"(?<!\d)\d{9,10}(?!\d)",raw)
             for dep in deps:
                 dep_edges.append({"owner":wid,"dependency":dep,"order":d.get("order","None")})
                 if dep not in targetset:
@@ -243,9 +356,20 @@ def main():
                 if not p.exists():
                     findings.append({"severity":"WARN","kind":"MISSING_REGISTERED_CN_FILE","key":path,"mods":[wid]})
 
+    local_packages=discover_local_packages()
+    profile_order={}
+    for pstr in a.profiles:
+        pp=pathlib.Path(pstr)
+        if not pp.exists():
+            findings.append({"severity":"ERROR","kind":"PROFILE_FILE_MISSING","key":pstr,"mods":[]})
+            continue
+        audit=audit_profile_order(pp,mods,local_packages)
+        profile_order[pstr]=audit
+        findings.extend(audit["findings"])
+
     summary=collections.Counter(x["severity"] for x in findings)
     report={"schema":1,"generated_utc":now(),"targets":ids,"downloaded":sorted(mods),"missing_downloads":missing,
-            "mods":mods,"dependency_edges":dep_edges,"dependency_cycles":[list(x) for x in cycles],"findings":findings,"summary":dict(summary)}
+            "mods":mods,"dependency_edges":dep_edges,"dependency_cycles":[list(x) for x in cycles],"profile_order":profile_order,"findings":findings,"summary":dict(summary)}
     report["pass"]=not missing and summary["ERROR"]==0
     (outdir/"CROSSROUTE_CONTENT_AUDIT_V1.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 
