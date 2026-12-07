@@ -19,7 +19,7 @@ The military route now has reproducible current-Workshop static audits, pairwise
 - EA + SAFS: 0 exact Item-ID overlap, 0 exact Override-target overlap; current server PASS.
 - EA + Tidebreaker: 0/0 structural collision; current server PASS. Current Tide CN replacement directly covers only 44/117 current items and is based on older embedded package metadata, so this is technically clean but not Chinese-ready.
 - EA + FFE: current server PASS, but native CN direct item coverage is only 38/112 while English reaches 103/112; current EA CN patch contributes 0/112 FFE coverage. This is a translation deficit, not a technical compatibility deficit.
-- EA + Deep sea Warfare: 0/0 structural collision and current server PASS; 445 items / 277 weapon-like, but no native localization.
+- EA + Deep sea Warfare: 0/0 structural collision and current server PASS; 445 items / 277 weapon-like. The discovered CN patch covers 248/445 current names and 246 descriptions but misses clearly visible current equipment, so DSW remains English/partial-CN optional rather than Chinese-ready.
 - EA + Anomalous: 0/0 structural collision and current server PASS; broader exploration scope remains, and exact audit shows current EA CN patch contributes 0/235 Anomalous item coverage.
 - EA + Animated Arms: current server startup PASS but 2,842 direct Override targets and six shared EA Job Overrides; HOLD.
 - EA + Spicetrauma Ammo: current server startup PASS but no Chinese and low net value given ammunition behavior overlap; HOLD.
