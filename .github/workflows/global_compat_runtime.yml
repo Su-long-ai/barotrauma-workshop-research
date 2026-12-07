@@ -133,7 +133,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: composed-windows-${{ matrix.profile }}
-          path: global_compat/runtime_results/windows/*.json
+          path: global_compat/runtime_results/windows/windows_${{ matrix.profile }}.json
           if-no-files-found: warn
 
   linux-pty-round-start:
@@ -268,7 +268,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: composed-round-${{ matrix.profile }}
-          path: global_compat/runtime_results/round_start/*.json
+          path: global_compat/runtime_results/round_start/round_${{ matrix.profile }}.json
           if-no-files-found: warn
 
   aggregate:
