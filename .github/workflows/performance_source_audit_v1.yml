@@ -100,7 +100,7 @@ jobs:
               }
             }
 
-            python scripts/audit_performance_package.py --root "$pkg" --decompiled "$dec" --label "$($entry.label)" --out "$artifact\$($entry.label).json"
+            python scripts/audit_performance_package.py --root "$pkg" --decompiled "$dec" --label "$($entry.label)" --expected-workshop-id "$($entry.id)" --out "$artifact\$($entry.label).json"
             Write-Host "::endgroup::"
           }
 
