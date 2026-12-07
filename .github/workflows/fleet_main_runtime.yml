@@ -103,6 +103,38 @@ jobs:
           cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
           chmod +x /tmp/sv/DedicatedServer
 
+      - name: Re-scan final MAIN submarines with all-field visible-text gate
+        run: |
+          set -euxo pipefail
+          python scripts/fleet_scan_subs.py \
+            --steamlib /tmp/lib \
+            --targets /tmp/root_targets.txt \
+            --output-dir /tmp/fleet-main-rescan
+          python - <<'PY'
+          import csv,json,pathlib
+          main=json.loads(pathlib.Path("/tmp/main_rows.json").read_text(encoding="utf-8"))
+          with pathlib.Path("/tmp/fleet-main-rescan/FLEET_PLAYER_SUBS_V1.csv").open(encoding="utf-8-sig",newline="") as f:
+              rows=list(csv.DictReader(f))
+          by={(r["WorkshopId"],r["SubName"]):r for r in rows}
+          bad=[];evidence=[]
+          for m in main:
+              k=(m["WorkshopId"],m["SubName"])
+              r=by.get(k)
+              if not r:
+                  bad.append({"workshop":k[0],"sub":k[1],"reason":"exact_sub_not_found_in_fresh_rescan"})
+                  continue
+              hit=int(float(r.get("VisibleEnglishLiteralCount") or 0))
+              rec={"workshop":k[0],"sub":k[1],"localization":r.get("LocalizationStatus"),
+                   "visible_english_literal_count":hit,"samples":r.get("VisibleEnglishLiteralSamples","")}
+              evidence.append(rec)
+              if hit or r.get("LocalizationStatus")=="VISIBLE_ENGLISH_REVIEW":
+                  bad.append({**rec,"reason":"fresh_all_field_visible_english"})
+          pathlib.Path("/tmp/fleet-main-visible-text.json").write_text(
+              json.dumps({"evidence":evidence,"bad":bad,"pass":not bad},ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"evidence":evidence,"bad":bad},ensure_ascii=False,indent=2))
+          if bad: raise SystemExit(2)
+          PY
+
       - name: Reject unexpected alternate military closure
         run: |
           python - <<'PY'
@@ -241,4 +273,6 @@ jobs:
             projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_main_v1
             /tmp/fleet_main_*.log
             /tmp/fleet-main-steamcmd.log
+            /tmp/fleet-main-visible-text.json
+            /tmp/fleet-main-rescan
           if-no-files-found: warn
