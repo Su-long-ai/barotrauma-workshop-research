@@ -237,6 +237,7 @@ def branch_inventory(cfg):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--out",default="global_compat/results")
+    ap.add_argument("--generate-only",action="store_true")
     args=ap.parse_args()
     cfg=json.loads(CFG_PATH.read_text(encoding="utf-8"))
     base=ROOT/cfg["base_dir"]
@@ -320,6 +321,14 @@ def main():
             failures.append({"combination":name,"error":repr(e)})
             combos[name]={"name":name,"pass":False,"error":repr(e)}
 
+    if args.generate_only:
+        print(json.dumps({"generated_profiles":[
+            rec.get("generated_profile") for rec in combos.values() if "variants" not in rec
+        ] + [
+            vr.get("generated_profile") for rec in combos.values() if "variants" in rec for vr in rec.get("variants",{}).values()
+        ]},ensure_ascii=False,indent=2))
+        return 0
+
     inventory=branch_inventory(cfg)
     fleet=next((x for x in inventory if x["branch"].startswith("fleet/")),None)
     gaps=[]
@@ -399,19 +408,19 @@ def main():
     for finding in hard_content:
         ids=set(finding.get("mods",[]))
         key=str(finding.get("key",""))
-        if re.fullmatch(r"\\d{9,10}",key): ids.add(key)
+        if re.fullmatch(r"\d{9,10}",key): ids.add(key)
         affected=sorted(name for name,mids in combo_ids.items() if ids & mids)
         item=dict(finding); item["affected_combinations"]=affected
         content_blockers.append(item)
         if affected:
             gaps.append({"kind":"CONTENT_AUDIT_BLOCKER","finding":finding.get("kind"),"mods":sorted(ids),"affected_combinations":affected})
 
-    evidence={"current_profile_hashes":current_profile_hashes,"configured_blockers":configured_blockers,"route_publication":route_publication,"baseline_windows_runtime":runtime,"composed_runtime":composed_runtime,"candidate_runtime":candidate_runtime,
-              "content_audit_generated_utc":content_audit.get("generated_utc"),"content_blockers":content_blockers}
-
     candidate_runtime_path=ROOT/"global_compat"/"candidate_runtime"/"RESULT.json"
     candidate_runtime=json.loads(candidate_runtime_path.read_text(encoding="utf-8")) if candidate_runtime_path.exists() else {}
     candidate_records={x.get("variant"):x for x in candidate_runtime.get("results",[]) if x.get("variant")}
+
+    evidence={"current_profile_hashes":current_profile_hashes,"configured_blockers":configured_blockers,"route_publication":route_publication,"baseline_windows_runtime":runtime,"composed_runtime":composed_runtime,"candidate_runtime":candidate_runtime,
+              "content_audit_generated_utc":content_audit.get("generated_utc"),"content_blockers":content_blockers}
 
     promotion={}
     for name,rec in combos.items():
