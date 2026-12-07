@@ -29,6 +29,7 @@ SOURCE = ROOT / "projects" / "latest_unrestricted_cn_2026-12-07"
 MANIFEST = SOURCE / "collection" / "COLLECTION_MANIFEST_FINAL_V1.csv"
 
 WORKSHOP_SUPPORT_LINKS = {
+    "3516482057": ["3676125725"],  # Tidebreaker Arsenals <- third-party CN replacement
     "3847199015": ["3850639038"],  # Barotrauma 3D <- CN patch
     "3231293294": ["3638836658"],  # BetterHealthUI <- CN patch
     "3744761298": ["3850130219"],  # Neurotrauma CS <- addons CN patch
@@ -41,6 +42,15 @@ WORKSHOP_SUPPORT_LINKS = {
 }
 
 LOCAL_SUPPORT_LINKS = {
+    "3218219821": [
+        ("local:QYZ_ARE_CN_Delta_1.0", "projects/localization_closure_2026-12-08/support/QYZ_ARE_CN_Delta_1.0"),
+    ],
+    "3022590499": [
+        ("local:QYZ_Derelicts_CN_Delta_1.0", "projects/localization_closure_2026-12-08/support/QYZ_Derelicts_CN_Delta_1.0"),
+    ],
+    "3696204435": [
+        ("local:QYZ_MCFE_CN_Delta_1.0", "projects/localization_closure_2026-12-08/support/QYZ_MCFE_CN_Delta_1.0"),
+    ],
     "2559634234": [
         ("workshop:3852323337", "projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging/QYZ_ModSettings_CN_Delta_1.0"),
     ],
