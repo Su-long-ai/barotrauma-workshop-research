@@ -1,6 +1,13 @@
 name: FLEET actual vessel round-start probes
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - compat/global-adversarial-2026-12-08
+    paths:
+      - global_compat/generated/FLEET.xml
+      - global_compat/COMBINATION_MATRIX_V1.json
+      - .github/workflows/global_compat_fleet_vessels.yml
 permissions:
   contents: write
 
