@@ -1,0 +1,75 @@
+name: Hostile Ecology VCE API Bridge Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-vce-api-bridge-audit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install current server and VCE
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/sv /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for n in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit || true
+            test -f /tmp/sv/DedicatedServer && break
+            sleep $((n*3))
+          done
+          /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 3606054332 validate +quit
+          test -f /tmp/lib/steamapps/workshop/content/602960/3606054332/bin/Linux/Server/VanillaComponentsExpandedServer.dll
+
+      - name: Inspect ItemPrefab and VCE member references
+        run: |
+          dotnet tool install ilspycmd --tool-path /tmp/ilspy
+          mkdir -p projects/hostile_ecology_2026-12-08/vce_api_bridge
+          DLL="$(find /tmp/sv -type f -iname 'Barotrauma.dll' | head -n1)"
+          test -n "$DLL"
+          /tmp/ilspy/ilspycmd -t Barotrauma.ItemPrefab "$DLL" > projects/hostile_ecology_2026-12-08/vce_api_bridge/ItemPrefab.cs || true
+
+          VCE=/tmp/lib/steamapps/workshop/content/602960/3606054332/bin/Linux/Server/VanillaComponentsExpandedServer.dll
+          mkdir -p /tmp/vce_decomp
+          /tmp/ilspy/ilspycmd -p -o /tmp/vce_decomp "$VCE" || true
+          grep -RniE 'ItemPrefab|\.tags\b|\.Tags\b|Immutable' /tmp/vce_decomp             > projects/hostile_ecology_2026-12-08/vce_api_bridge/VCE_DECOMPILE_HITS.txt || true
+          grep -nE 'Tags|tags|Identifier|Prefab' projects/hostile_ecology_2026-12-08/vce_api_bridge/ItemPrefab.cs             > projects/hostile_ecology_2026-12-08/vce_api_bridge/ITEMPREFAB_API_HITS.txt || true
+
+          cat > /tmp/listrefs.csproj <<'EOF'
+          <Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework></PropertyGroup><ItemGroup><PackageReference Include="Mono.Cecil" Version="0.11.6" /></ItemGroup></Project>
+          EOF
+          cat > /tmp/Program.cs <<'EOF'
+          using Mono.Cecil;
+          using Mono.Cecil.Cil;
+          var asm=AssemblyDefinition.ReadAssembly(args[0]);
+          foreach(var t in asm.MainModule.Types)
+          foreach(var m in t.Methods)
+          {
+              if(!m.HasBody) continue;
+              foreach(var ins in m.Body.Instructions)
+              {
+                  if(ins.Operand is FieldReference fr && fr.DeclaringType.FullName=="Barotrauma.ItemPrefab")
+                      Console.WriteLine($"FIELD\t{t.FullName}::{m.Name}\t{ins.OpCode}\t{fr.FullName}");
+                  if(ins.Operand is MethodReference mr && mr.DeclaringType.FullName=="Barotrauma.ItemPrefab")
+                      Console.WriteLine($"METHOD\t{t.FullName}::{m.Name}\t{ins.OpCode}\t{mr.FullName}");
+              }
+          }
+          EOF
+          mkdir -p /tmp/refproj && mv /tmp/listrefs.csproj /tmp/refproj/refproj.csproj && mv /tmp/Program.cs /tmp/refproj/Program.cs
+          dotnet run --project /tmp/refproj -- "$VCE" | tee projects/hostile_ecology_2026-12-08/vce_api_bridge/VCE_ITEMPREFAB_REFS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hostile-vce-api-bridge
+          path: projects/hostile_ecology_2026-12-08/vce_api_bridge
