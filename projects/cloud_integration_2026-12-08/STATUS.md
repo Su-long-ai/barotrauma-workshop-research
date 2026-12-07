@@ -1,37 +1,112 @@
 # Cloud integration status — 2026-12-08
 
-Target: Barotrauma 1.15.34.1, Simplified-Chinese-first curated collection.
+Target: Barotrauma **1.15.34.1**, Simplified-Chinese-first curated collection.
 
 ## Integration baseline
-- Base branch: latest-unrestricted-cn-2026-12-07
-- Integration branch: integration/cloud-continuation-2026-12-08
-- Do not merge main wholesale: main and latest-unrestricted-cn-2026-12-07 are diverged.
-- Existing accepted core remains NEUTRAL / BETTER_HEALTH_UI / BAROTRAUMA_3D until superseded by stronger evidence.
 
-## Active lanes
-- agent/world-exploration-ecosystem-20261208 — active; first cloud static workflow and candidate set landed.
-- agent/military-industrial-2026-12-08 — branch exists; awaiting first evidence commit.
-- fleet/super-submarines-2026-12-08 — branch exists; awaiting first evidence commit.
-- localization/closure-2026-12-08 — branch exists; awaiting first evidence commit.
-- enemy ecosystem / QOL / performance / global adversarial lanes — integrate when their branches appear.
+- Base: `latest-unrestricted-cn-2026-12-07`.
+- Integration: `integration/cloud-continuation-2026-12-08`.
+- Do not wholesale-merge `main`: it is historically diverged from the accepted latest branch.
+- Historical client-accepted core remains NEUTRAL / BETTER_HEALTH_UI / BAROTRAUMA_3D until a newer client pass supersedes it.
+
+## Current cloud gates
+
+- Integration static/global composition gate: **PASS** after military, localization and hostile evidence integration.
+- Resilient cross-route content audit run 47878520038: **PASS**.
+  - CORE/FULL/COMBAT/FLEET union: **25/25 Workshop targets downloaded**.
+  - missing downloads: **0**.
+  - findings: **0 ERROR / 12 WARN / 1 INFO**.
+- Current-snapshot cross-route rerun 47879185666: running; includes localization round 2.
+- Windows dedicated-server startup evidence:
+  - FULL: PASS, server started, 0 material errors.
+  - COMBAT: PASS, server started, 0 material errors.
+  - FLEET: PASS, server started, 0 material errors.
+- Linux PTY round-start failures are tracked separately and are not treated as Windows profile startup failures.
+
+## Localization
+
+- Kubek current Workshop root is **3.5.4 / game 1.15.34.1**.
+- Current-root revalidation run 47877860159: **309/309 keys, missing 0, extra 0, placeholder errors 0, PASS**.
+- New pure-text support package: `QYZ Kubek CN Full 3.5.4`; KUBEK V4 profile and global binding now use it.
+- Localization round 2 is integrated, including hard-coded UI review, dependency evidence, patch queue and three generated pure-text support drafts:
+  - QYZ_ARE_CN_Delta_1.0
+  - QYZ_Derelicts_CN_Delta_1.0
+  - QYZ_MCFE_CN_Delta_1.0
+- Generated drafts are evidence artifacts, not automatically active packages.
+
+## Military / equipment
+
+- MAIN baseline: Enhanced Armaments.
+- **SAFS: promoted MAIN extension candidate** on current file/runtime evidence.
+- **Tidebreaker: OPTIONAL promoted candidate**; isolated, EA-pair and EK-pair server startup pass. Chinese replacement still needs re-audit against the current root.
+- **FFE: highest-value next EA-native promotion frontier**; EA+FFE server startup PASS.
+- Deep Sea Warfare: strong next frontier; EA pair startup PASS, localization remains a gate.
+- Ammo Storage: focused logistics OPTIONAL; EA pair startup PASS, physical/editor behavior remains client-only.
+- **DDA: HOLD / isolated**.
+  - Original runtime: VCE missing `System.Collections.Immutable 9.0.0.0`.
+  - Diagnostic with that assembly materialized advances further but still fails on `Field not found: Barotrauma.ItemPrefab.tags`.
+  - Therefore DDA has a real current API/runtime blocker, not merely a missing assembly.
+
+## Hostile ecology
+
+- Baseline: Barotraumatic + Kubek.
+- Enhanced Pirates reconstructed: **MAIN candidate, activation-gated**.
+  - package-audited; 46 exact Lua patch targets + 3 C# method targets.
+  - exact navigation overlap exists with Adaptive Europa on `ShipCommandManager.UpdateNavigation`.
+  - requires standalone + mixed hostile-sub AI behavior smoke before default activation.
+- Adaptive Europa: **MAIN candidate, activation-gated**; current 1.15.34.1 package, but AI/navigation/CPU behavior must be tested beside pirate/Kubek routes.
+- AVP-Aliens: clean high-value OPTIONAL candidate; current 1.15.34.1, pure content in package audit, no Lua/C# patch layer.
+- XCOM:TFTA: isolated total-conversion-scale route.
+- Sellable Pirates and current Chimera Remake: HOLD under current Steam/runtime risk.
+- Hostile package audit has been upgraded from description-level to actual package/method evidence; latest serialized full audit remains lane-owned.
+
+## World / exploration
+
+- Astrobiology remains MAIN world/ecology candidate.
+- New Wrecks remains gated because of its legacy override surface; cloud runtime smoke is the next promotion boundary.
+- DynamicEuropa remains EXPERIMENTAL / isolated.
+- 22/22 first world target packages were acquired with per-package reconnect and semantic collision analysis.
+- World dedicated-server smoke run 47879197278 is currently running on the hardened cold-cache/install path.
+- Europa Ember and later world waves are being cross-audited rather than directly promoted.
+
+## Fleet
+
+- Actual `.sub` parsing is established; Guanwai baseline is calibrated at 22 turret entities, not the earlier overcount.
+- Current strong MAIN candidates include DA-Maelstrom Remade, LY Yamato, new Purple Charm battleship, NIDHOGGR and KVR PROTOCETUS.
+- Existing FLEET Windows dedicated startup: PASS, 0 material errors.
+- Latest fleet audit is being rerun on the newest dependency/localization/role calibration snapshot; cancelled prior runs are not treated as candidate failures.
+
+## Performance / freeze diagnostics
+
+Exact current Workshop package/decompile audit:
+- Shadow Culling: no named MapEntity.UpdateAll / Item.Update / ClientWriteIngame hits in the scanner.
+- Enhanced Loading: no named MapEntity.UpdateAll / Item.Update / round/network target hits in the scanner.
+- Rebound Guard: no MapEntity.UpdateAll / Item.Update hit; does expose ClientWriteIngame/network/parallel/lifecycle surfaces.
+- ItemOptimizer: substantial MapEntity.UpdateAll + Item.Update + round lifecycle + parallel surface; remains isolated/high-risk.
+- Earlier complete client freezes remain **unattributed**. Cloud evidence narrows the A/B matrix but does not claim a cause.
 
 ## Global policy
+
 - Route outputs converge to MAIN / OPTIONAL / EXPERIMENTAL / HOLD / REJECT.
-- Judge total collection value, not isolated regressions.
-- Prefer actual package files, XML/Lua/C# definitions and runtime evidence over Workshop description claims.
-- Do not re-run broad discovery unless a lane identifies a concrete coverage gap.
-- Cloud work should reduce the final local-machine phase to client visuals, subjective FPS/freeze validation, Steam cache behavior and actual submarine driving.
+- Prefer actual package/XML/Lua/C#/runtime evidence over Workshop prose.
+- Judge total collection value rather than rejecting a candidate for any isolated regression.
+- Do not restart broad discovery unless a lane proves a concrete coverage gap.
+- Cloud work should leave only true client gates for local Windows: visuals/UI, subjective FPS/freeze behavior, Steam cache behavior, long-session/save behavior and actual submarine driving.
 
-## Final profiles
-- CORE: stable Chinese long-campaign baseline.
-- FULL: CORE plus accepted high-value content.
-- COMBAT: stronger player military ecosystem plus stronger enemies.
-- FLEET: player submarine fleet layer.
-- EXPERIMENTAL: high-value but save/performance/compat-risk routes.
+## Final profile targets
 
-## Current integration gate
-1. Collect lane evidence.
-2. Run static/definition/dependency/runtime-server checks.
-3. Promote only evidence-backed candidates.
-4. Build cross-lane profiles.
-5. Reserve true client-only gates for the final local pass.
+- CORE — stable Chinese long-campaign baseline.
+- FULL — CORE plus accepted high-value content.
+- COMBAT — stronger player military ecosystem plus stronger hostile ecology.
+- FLEET — curated player submarine fleet layer.
+- EXPERIMENTAL — high-value save/performance/compat-risk routes.
+
+## Current top blockers / next gates
+
+1. Finish current-snapshot cross-route content rerun.
+2. Finish hardened world dedicated-server smoke and decide New Wrecks promotion.
+3. Finish latest fleet rerun and freeze the first real fleet shortlist.
+4. Run Enhanced Pirates / Adaptive / Kubek behavior-isolation smoke; do not infer behavioral compatibility from startup alone.
+5. Close Tidebreaker CN replacement drift and Deep Sea Warfare Chinese coverage.
+6. Keep DDA out of default profiles until VCE API compatibility is repaired.
+7. Reserve final client-only acceptance for the local machine.
