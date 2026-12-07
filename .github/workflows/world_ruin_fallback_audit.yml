@@ -1,0 +1,61 @@
+name: Ruin fallback audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_ruin_fallback_audit.yml'
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - name: Install SteamCMD
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/steamlib /tmp/worldlogs
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+      - name: Download ruin/artifact fallback set
+        shell: bash
+        run: |
+          ids=(
+            2776026770
+            2804370172
+            2331678306
+            3427431568
+            2977126988
+            3431309334
+          )
+          for id in "${ids[@]}"; do
+            set +e
+            timeout 150s /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous +workshop_download_item 602960 "$id" validate +quit >> /tmp/worldlogs/downloads.txt 2>&1
+            echo "EXIT $id $?" >> /tmp/worldlogs/downloads.txt
+            set -e
+          done
+      - name: Analyze actual package files
+        env:
+          WORLD_IDS: "2776026770,2804370172,2331678306,3427431568,2977126988,3431309334"
+          WORLD_OUT: "projects/world_exploration_2026-12-08/cloud_ruin_fallback"
+        run: python scripts/analyze_world_ecology_batch.py /tmp/steamlib | tee /tmp/worldlogs/audit_console.txt
+      - name: Preserve and commit
+        if: always()
+        run: |
+          mkdir -p projects/world_exploration_2026-12-08/cloud_ruin_fallback
+          tail -1000 /tmp/worldlogs/downloads.txt > projects/world_exploration_2026-12-08/cloud_ruin_fallback/STEAMCMD_TAIL.txt || true
+          cp /tmp/worldlogs/audit_console.txt projects/world_exploration_2026-12-08/cloud_ruin_fallback/AUDIT_CONSOLE.txt || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_ruin_fallback
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit ruin and artifact fallback candidates"
+            git pull --rebase origin agent/world-exploration-ecosystem-20261208
+            git push origin HEAD:agent/world-exploration-ecosystem-20261208
+          fi
