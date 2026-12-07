@@ -102,6 +102,10 @@ LOCAL_SUPPORT_LINKS = {
     ],
 }
 
+REFERENCE_TRANSLATION_LINKS = {
+    "2976013863": ["2986006411", "2861028841"],
+}
+
 PRIORITY_OPTIONAL_GROUPS = {
     "CLIENT_3D", "CLIENT_UI", "CREATURE_ASTROBIOLOGY", "JOBS_EXTENDED",
     "MEDICAL_NTCS", "OVERHAUL_BAROVERHAUL", "PERFORMANCE_AGGRESSIVE",
@@ -655,6 +659,10 @@ def cmd_merge(args):
     manual_order_path = BASE / "MANUAL_LOAD_ORDER.csv"
     manual_order_rows = read_csv(manual_order_path) if manual_order_path.exists() else []
 
+    external_path = BASE / "EXTERNAL_TARGETS.csv"
+    external_rows = read_csv(external_path) if external_path.exists() else []
+    external_ids = {r.get("WorkshopId", "") for r in external_rows if r.get("WorkshopId")}
+
     mandatory_gap_by_root = defaultdict(list)
     steam_gap_by_root = defaultdict(list)
     dep_graph = defaultdict(set)
@@ -722,6 +730,48 @@ def cmd_merge(args):
             if support:
                 workshop_supports_by_root[root_id].append(support)
     local_supports_by_root, local_support_rows = load_local_support_sources()
+
+    reference_translation_rows = []
+    reference_translation_detail = []
+    for root_id, reference_ids in REFERENCE_TRANSLATION_LINKS.items():
+        root_rec = byid.get(root_id)
+        root_visible = set(root_rec.get("visible_english_key_names", [])) if root_rec else set()
+        expected_placeholders = root_rec.get("visible_english_placeholders", {}) if root_rec else {}
+        for reference_id in reference_ids:
+            ref_rec = byid.get(reference_id)
+            ref_chinese = set(ref_rec.get("chinese_key_names", [])) if ref_rec else set()
+            covered = sorted(root_visible & ref_chinese)
+            missing = sorted(root_visible - ref_chinese)
+            placeholder_mismatches = []
+            if root_rec and ref_rec:
+                ref_placeholders = ref_rec.get("chinese_key_placeholders", {})
+                for key in covered:
+                    if tuple(expected_placeholders.get(key, [])) != tuple(ref_placeholders.get(key, [])):
+                        placeholder_mismatches.append(key)
+            state = "NOT_IN_SCOPE"
+            if root_rec and root_rec.get("status") != "AUDITED":
+                state = "ROOT_DOWNLOAD_FAILED"
+            elif ref_rec and ref_rec.get("status") != "AUDITED":
+                state = "REFERENCE_DOWNLOAD_FAILED"
+            elif root_rec and ref_rec:
+                state = "AUDITED"
+            coverage = round(len(covered) / len(root_visible), 6) if root_visible else None
+            row = {
+                "RootWorkshopId": root_id,
+                "RootTitle": (root_rec.get("title") or root_rec.get("manifest_title", "")) if root_rec else "",
+                "ReferenceWorkshopId": reference_id,
+                "ReferenceTitle": (ref_rec.get("title") or ref_rec.get("manifest_title", "")) if ref_rec else "",
+                "State": state,
+                "RootVisibleEnglishKeys": len(root_visible),
+                "ReferenceChineseKeys": len(ref_chinese),
+                "CoveredKeys": len(covered),
+                "MissingKeys": len(missing),
+                "Coverage": coverage if coverage is not None else "",
+                "PlaceholderMismatches": len(placeholder_mismatches),
+                "MissingKeySample": ";".join(missing[:30]),
+            }
+            reference_translation_rows.append(row)
+            reference_translation_detail.append({**row, "missing_keys": missing, "placeholder_mismatches": placeholder_mismatches})
 
     def composed_text_state(r):
         visible = set(r.get("visible_english_key_names", []))
@@ -882,6 +932,77 @@ def cmd_merge(args):
                 })
     fields = ["WorkshopId","Title","Activation","Group","PriorChineseState","ClosureState","ChineseStatus","ComposedChineseStatus","FinalStaticGate","EffectiveCompatibilityGate","RuntimeEvidence","RuntimeEvidenceReason","GameVersion","GameVersionExact","VersionState","EnglishKeys","ChineseKeys","ChineseNonemptyKeys","MissingVisibleKeys","PlaceholderMismatches","XMLVisibleLiterals","CodeVisibleLiterals","SubFilesParsed","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","SteamRequiredGaps","ManualUIReview","ManualUIReason","RequiredIds","LoadOrderNotes","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","ComposedPlaceholderConflicts","ComposedOverrideKeys"]
     write_csv(out / "LOCALIZATION_CLOSURE.csv", summary_rows, fields)
+
+    final_rows = []
+    for row in summary_rows:
+        act = row.get("Activation", "")
+        wid = row.get("WorkshopId", "")
+        if act == "DEFAULT":
+            tier = "MAIN"
+        elif act == "DEFAULT_TEST":
+            tier = "EXPERIMENTAL"
+        elif wid in external_ids and act.startswith("MAIN"):
+            tier = "MAIN"
+        elif wid in external_ids and act.startswith("OPTIONAL"):
+            tier = "OPTIONAL"
+        elif wid in external_ids and act.startswith("EXPERIMENTAL"):
+            tier = "EXPERIMENTAL"
+        else:
+            continue
+        final_rows.append({
+            "FinalTier": tier,
+            "WorkshopId": wid,
+            "Title": row.get("Title", ""),
+            "Activation": act,
+            "Group": row.get("Group", ""),
+            "DeclaredChineseState": row.get("PriorChineseState", ""),
+            "ComposedChineseStatus": row.get("ComposedChineseStatus", ""),
+            "EffectiveCompatibilityGate": row.get("EffectiveCompatibilityGate", ""),
+            "FinalStaticGate": row.get("FinalStaticGate", ""),
+            "RuntimeEvidence": row.get("RuntimeEvidence", ""),
+            "GameVersion": row.get("GameVersion", ""),
+            "VersionState": row.get("VersionState", ""),
+            "SupportIds": row.get("SupportIds", ""),
+            "ComposedMissingKeys": row.get("ComposedMissingKeys", ""),
+            "ComposedPlaceholderMismatches": row.get("ComposedPlaceholderMismatches", ""),
+            "SubVisibleEnglish": row.get("SubVisibleEnglish", ""),
+            "SubVisibleChinese": row.get("SubVisibleChinese", ""),
+            "HardDependencyGaps": row.get("HardDependencyGaps", ""),
+            "SteamRequiredGaps": row.get("SteamRequiredGaps", ""),
+            "ManualUIReview": row.get("ManualUIReview", ""),
+        })
+    final_rows.sort(key=lambda r: ({"MAIN": 0, "OPTIONAL": 1, "EXPERIMENTAL": 2}[r["FinalTier"]], r["Title"], r["WorkshopId"]))
+    final_fields = ["FinalTier","WorkshopId","Title","Activation","Group","DeclaredChineseState","ComposedChineseStatus","EffectiveCompatibilityGate","FinalStaticGate","RuntimeEvidence","GameVersion","VersionState","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","SteamRequiredGaps","ManualUIReview"]
+    write_csv(out / "FINAL_CANDIDATE_CLOSURE.csv", final_rows, final_fields)
+
+    final_tier_counts = Counter(r["FinalTier"] for r in final_rows)
+    final_gate_counts = Counter(r["EffectiveCompatibilityGate"] for r in final_rows)
+    unresolved_final = [r for r in final_rows if r["EffectiveCompatibilityGate"] not in {"STATIC_CLOSED", "CLOSED_RUNTIME_PROVEN"}]
+    final_md = [
+        "# Final MAIN / OPTIONAL / EXPERIMENTAL closure",
+        "",
+        "Generated: " + utcnow(),
+        "Finalized roots in this audit: **%s**" % len(final_rows),
+        "",
+        "## Tier counts",
+        "",
+    ]
+    for key, value in sorted(final_tier_counts.items()):
+        final_md.append("- **%s**: %s" % (key, value))
+    final_md += ["", "## Effective compatibility gates", ""]
+    for key, value in sorted(final_gate_counts.items()):
+        final_md.append("- **%s**: %s" % (key, value))
+    final_md += ["", "## Unresolved final roots", ""]
+    if unresolved_final:
+        for r in unresolved_final:
+            final_md.append("- %s (%s, %s): %s" % (r["Title"], r["WorkshopId"], r["FinalTier"], r["EffectiveCompatibilityGate"]))
+    else:
+        final_md.append("- None.")
+    (out / "FINAL_CANDIDATE_CLOSURE.md").write_text("\n".join(final_md) + "\n", encoding="utf-8")
+
+    write_csv(out / "REFERENCE_TRANSLATION_COVERAGE.csv", reference_translation_rows, ["RootWorkshopId","RootTitle","ReferenceWorkshopId","ReferenceTitle","State","RootVisibleEnglishKeys","ReferenceChineseKeys","CoveredKeys","MissingKeys","Coverage","PlaceholderMismatches","MissingKeySample"])
+    (out / "REFERENCE_TRANSLATION_COVERAGE.json").write_text(json.dumps({"generated_utc": utcnow(), "references": reference_translation_detail}, ensure_ascii=False, indent=2), encoding="utf-8")
+
     write_csv(out / "HARD_CODED_UI_REVIEW.csv", code_rows, ["WorkshopId","Title","file","line","kind","text"])
     write_csv(out / "DEPENDENCY_EDGES.csv", dep_edges, ["RootWorkshopId","RootTitle","RequiredWorkshopId","PresentInAuditSet","Source","Names","Order","Optional"])
     load_order_rows = []
@@ -1012,6 +1133,8 @@ def cmd_merge(args):
         "- External Steam required-item IDs not present/available in this audit set: **%s**" % len(external_deps),
         "- Pure-text patch candidates: **%s**" % len(patchable),
         "- Potential hard-coded Lua/C# UI literals: **%s**" % len(code_rows),
+        "- Finalized MAIN/OPTIONAL/EXPERIMENTAL roots in this audit: **%s**" % len(final_rows),
+        "- Unresolved finalized roots: **%s**" % len(unresolved_final),
         "",
         "The static scanner is deliberately conservative: CODE_UI_BLOCKER means a potential player-visible literal needs source review; it is not proof that every hit is visible at runtime.",
         "",

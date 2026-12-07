@@ -148,9 +148,14 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin localization/closure-2026-12-08
+          REMOTE_SHA="$(git rev-parse origin/localization/closure-2026-12-08)"
+          if [ "$REMOTE_SHA" != "$GITHUB_SHA" ]; then
+            echo "Run is superseded by newer branch head $REMOTE_SHA; keeping artifacts but skipping stale results commit."
+            exit 0
+          fi
           git add projects/localization_closure_2026-12-08/results
           if ! git diff --cached --quiet; then
             git commit -m "Audit localization version and dependency closure"
-            git pull --rebase origin localization/closure-2026-12-08
             git push origin HEAD:localization/closure-2026-12-08
           fi
