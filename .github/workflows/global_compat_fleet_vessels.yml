@@ -156,7 +156,8 @@ jobs:
                           probe_error="server did not reach started state"
                       else:
                           c.sendline("gamemode sandbox"); pump(3)
-                          c.sendline("sub "+name); pump(4)
+                          c.sendline("sub "+name); pump(3)
+                          c.sendline('sub "'+name.replace('"','\\\"')+'"'); pump(3)
                           c.sendline("start"); pump(45)
                   except Exception as e:
                       probe_error=repr(e)
