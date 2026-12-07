@@ -1,0 +1,1449 @@
+{
+  "workshop_id": "3822006749",
+  "root": "/home/runner/Steam/steamapps/workshop/content/602960/3822006749",
+  "file_count": 186,
+  "total_bytes": 5081740,
+  "extension_counts": {
+    ".cs": 29,
+    ".jpg": 1,
+    ".lua": 135,
+    ".md": 2,
+    ".png": 5,
+    ".txt": 2,
+    ".xml": 12
+  },
+  "category_path_counts": {
+    "item": 2,
+    "text": 10
+  },
+  "manifests": [
+    {
+      "path": "filelist.xml",
+      "root_tag": "contentpackage",
+      "attributes": {
+        "name": "Advanced AI - Smarter Bots (AI Mining Order)",
+        "modversion": "3.5.4",
+        "corepackage": "False",
+        "steamworkshopid": "3822006749",
+        "gameversion": "1.15.34.1",
+        "expectedhash": "02A54480933ACAF47666DB6D3F413A28",
+        "AccentColor": "{R:147 G:112 B:219 A:255}"
+      }
+    }
+  ],
+  "identifier_count": 9,
+  "interesting_identifier_count": 0,
+  "definition_candidate_count": 0,
+  "override_identifier_count": 0,
+  "lua_hook_count": 37,
+  "lua_patch_target_count": 1,
+  "harmony_patch_count": 30,
+  "csharp_method_target_count": 32,
+  "dll_count": 0,
+  "identifiers": [
+    {
+      "tag": "Order",
+      "identifier": "sbai_disableauto",
+      "path": "Xml/Orders.xml",
+      "override": null,
+      "name": "Disable auto",
+      "interesting": false,
+      "depth": 1,
+      "parent_tag": "Orders",
+      "definition_candidate": false
+    },
+    {
+      "tag": "Order",
+      "identifier": "sbai_enableauto",
+      "path": "Xml/Orders.xml",
+      "override": null,
+      "name": "Enable auto",
+      "interesting": false,
+      "depth": 1,
+      "parent_tag": "Orders",
+      "definition_candidate": false
+    },
+    {
+      "tag": "Order",
+      "identifier": "sbai_disableautoall",
+      "path": "Xml/Orders.xml",
+      "override": null,
+      "name": "Disable auto for all",
+      "interesting": false,
+      "depth": 1,
+      "parent_tag": "Orders",
+      "definition_candidate": false
+    },
+    {
+      "tag": "Order",
+      "identifier": "sbai_enableautoall",
+      "path": "Xml/Orders.xml",
+      "override": null,
+      "name": "Enable auto for all",
+      "interesting": false,
+      "depth": 1,
+      "parent_tag": "Orders",
+      "definition_candidate": false
+    },
+    {
+      "tag": "Order",
+      "identifier": "loaditems",
+      "path": "Xml/Orders.xml",
+      "override": null,
+      "name": "Load Items",
+      "interesting": false,
+      "depth": 2,
+      "parent_tag": "Override",
+      "definition_candidate": false
+    },
+    {
+      "tag": "Order",
+      "identifier": "sbai",
+      "path": "Xml/Orders.xml",
+      "override": null,
+      "name": "Kubek's Advanced AI",
+      "interesting": false,
+      "depth": 1,
+      "parent_tag": "Orders",
+      "definition_candidate": false
+    },
+    {
+      "tag": "Order",
+      "identifier": "kaio_orerun",
+      "path": "Xml/Orders.xml",
+      "override": null,
+      "name": "Ore Run",
+      "interesting": false,
+      "depth": 1,
+      "parent_tag": "Orders",
+      "definition_candidate": false
+    },
+    {
+      "tag": "Order",
+      "identifier": "kaio_ammospot",
+      "path": "Xml/Orders.xml",
+      "override": null,
+      "name": "Store ammo here",
+      "interesting": false,
+      "depth": 1,
+      "parent_tag": "Orders",
+      "definition_candidate": false
+    },
+    {
+      "tag": "Order",
+      "identifier": "kaio_noammospot",
+      "path": "Xml/Orders.xml",
+      "override": null,
+      "name": "Stop storing ammo here",
+      "interesting": false,
+      "depth": 1,
+      "parent_tag": "Orders",
+      "definition_candidate": false
+    }
+  ],
+  "definitions": [],
+  "overrides": [],
+  "hook_files": [
+    {
+      "path": "CSharp/Shared/KAIOAccessChecks.cs",
+      "harmony_patches": [],
+      "csharp_method_targets": []
+    },
+    {
+      "path": "CSharp/Shared/KAIOAccessGate.cs",
+      "harmony_patches": [
+        "l26,prefix:new HarmonyMethod(typeof(AccessGate",
+        "o98,prefix:new HarmonyMethod(typeof(AccessGate",
+        "t1d,prefix:new HarmonyMethod(typeof(AccessGate",
+        "u5b,prefix:new HarmonyMethod(typeof(AccessGate"
+      ],
+      "csharp_method_targets": []
+    },
+    {
+      "path": "CSharp/Shared/KAIOAim.cs",
+      "harmony_patches": [],
+      "csharp_method_targets": [
+        {
+          "type": "AIObjectiveCombat",
+          "method": "UseWeapon",
+          "target": "AIObjectiveCombat::UseWeapon"
+        },
+        {
+          "type": "RangedWeapon",
+          "method": "Use",
+          "target": "RangedWeapon::Use"
+        }
+      ]
+    },
+    {
+      "path": "CSharp/Shared/KAIOAmmoSpot.cs",
+      "harmony_patches": [
+        "lz1,postfix:new HarmonyMethod(u2p",
+        "lz1,prefix:new HarmonyMethod(u2p"
+      ],
+      "csharp_method_targets": []
+    },
+    {
+      "path": "CSharp/Shared/KAIOAutoTask.cs",
+      "harmony_patches": [],
+      "csharp_method_targets": []
+    },
+    {
+      "path": "CSharp/Shared/KAIOClock.cs",
+      "harmony_patches": [],
+      "csharp_method_targets": []
+    },
+    {
+      "path": "CSharp/Shared/KAIOCombatGate.cs",
+      "harmony_patches": [
+        "dv7,prefix:new HarmonyMethod(m4d",
+        "gp9,prefix:new HarmonyMethod(g5q",
+        "t9p,prefix:new HarmonyMethod(cj6"
+      ],
+      "csharp_method_targets": [
+        {
+          "type": "AIObjectiveCombat",
+          "method": "Act",
+          "target": "AIObjectiveCombat::Act"
+        },
+        {
+          "type": "AIObjectiveCombat",
+          "method": "Move",
+          "target": "AIObjectiveCombat::Move"
+        },
+        {
+          "type": "AIObjectiveOperateItem",
+          "method": "Act",
+          "target": "AIObjectiveOperateItem::Act"
+        }
+      ]
+    },
+    {
+      "path": "CSharp/Shared/KAIOCrewFrame.cs",
+      "harmony_patches": [],
+      "csharp_method_targets": []
+    },
+    {
+      "path": "CSharp/Shared/KAIOCrewGate.cs",
+      "harmony_patches": [],
+      "csharp_method_targets": []
+    },
+    {
+      "path": "CSharp/Shared/KAIOFightGate.cs",
+      "harmony_patches": [],
+      "csharp_method_targets": [
+        {
+          "type": "AIObjectiveCombat",
+          "method": "Attack",
+          "target": "AIObjectiveCombat::Attack"
+        },
+        {
+          "type": "HumanAIController",
+          "method": "AddCombatObjective",
+          "target": "HumanAIController::AddCombatObjective"
+        },
+        {
+          "type": "HumanAIController",
+          "method": "RespondToAttack",
+          "target": "HumanAIController::RespondToAttack"
+        }
+      ]
+    },
+    {
+      "path": "CSharp/Shared/KAIOGates.cs",
+      "harmony_patches": [],
+      "csharp_method_targets": [
+        {
+          "type": "AIObjective",
+          "method": "GetPriority",
+          "target": "AIObjective::GetPriority"
+        },
+        {
+          "type": "AIObjective",
+          "method": "TryComplete",
+          "target": "AIObjective::TryComplete"
+        },
+        {
+          "type": "AIObjectiveCleanupItem",
+          "method": "DropTarget",
+          "target": "AIObjectiveCleanupItem::DropTarget"
+        },
+        {
+          "type": "AIObjectiveContainItem",
+          "method": "Act",
+          "target": "AIObjectiveContainItem::Act"
+        },
+        {
+          "type": "AIObjectiveLoadItem",
+          "method": "IsValidContainable",
+          "target": "AIObjectiveLoadItem::IsValidContainable"
+        },
+        {
+          "type": "AIObjectiveManager",
+          "method": "CreateAutonomousObjectives",
+          "target": "AIObjectiveManager::CreateAutonomousObjectives"
+        },
+        {
+          "type": "HumanAIController",
+          "method": "FindSuitableContainer",
+          "target": "HumanAIController::FindSuitableContainer"
+        },
+        {
+          "type": "Turret",
+          "method": "CrewAIOperate",
+          "target": "Turret::CrewAIOperate"
+        }
+      ]
+    },
+    {
+      "path": "CSharp/Shared/KAIOGearGate.cs",
+      "harmony_patches": [
+        "b8u,postfix:new HarmonyMethod(ji9",
+        "dv0,prefix:new HarmonyMethod(u2o",
+        "tg5,prefix:new HarmonyMethod(zu6"
+      ],
+      "csharp_method_targets": [
+        {
+          "type": "AIObjectiveFindDivingGear",
+          "method": "Act",
+          "target": "AIObjectiveFindDivingGear::Act"
+        },
+        {
+          "type": "AIObjectiveFindDivingGear",
+          "method": "CheckObjectiveState",
+          "target": "AIObjectiveFindDivingGear::CheckObjectiveState"
+        },
+        {
+          "type": "AIObjectiveGetItem",
+          "method": "Act",
+          "target": "AIObjectiveGetItem::Act"
+        }
+      ]
+    },
+    {
+      "path": "CSharp/Shared/KAIOLogWriter.cs",
+      "harmony_patches": [],
+      "csharp_method_targets": []
+    },
+    {
+      "path": "CSharp/Shared/KAIOMining.cs",
+      "harmony_patches": [
+        "m3p,postfix:new HarmonyMethod(ie8",
+        "o9k,postfix:new HarmonyMethod(k12",
+        "p57,prefix:new HarmonyMethod(q4d",
+        "v3p,prefix:new HarmonyMethod(uk5"
+      ],
+      "csharp_method_targets": [
+        {
+          "type": "AIObjectiveGoTo",
+          "method": "Act",
+          "target": "AIObjectiveGoTo::Act"
+        },
+        {
+          "type": "HumanAIController",
+          "method": "Update",
+          "target": "HumanAIController::Update"
+        }
+      ]
+    },
+    {
+      "path": "CSharp/Shared/KAIONative.cs",
+      "harmony_patches": [],
+      "csharp_method_targets": []
+    },
+    {
+      "path": "CSharp/Shared/KAIONeuro.cs",
+      "harmony_patches": [],
+      "csharp_method_targets": []
+    },
+    {
+      "path": "CSharp/Shared/KAIOOreRun.cs",
+      "harmony_patches": [
+        "z9h,postfix:new HarmonyMethod(kb3",
+        "z9h,prefix:new HarmonyMethod(kb3"
+      ],
+      "csharp_method_targets": []
+    },
+    {
+      "path": "CSharp/Shared/KAIOOreRunPlan.cs",
+      "harmony_patches": [],
+      "csharp_method_targets": []
+    },
+    {
+      "path": "CSharp/Shared/KAIOProsthFit.cs",
+      "harmony_patches": [],
+      "csharp_method_targets": []
+    },
+    {
+      "path": "CSharp/Shared/KAIOProsthetic.cs",
+      "harmony_patches": [
+        "target, prefix:ue9!=null?new HarmonyMethod(ue9"
+      ],
+      "csharp_method_targets": [
+        {
+          "type": "AIObjectiveCombat",
+          "method": "Equip",
+          "target": "AIObjectiveCombat::Equip"
+        },
+        {
+          "type": "AIObjectiveCombat",
+          "method": "FindWeaponsFromInventory",
+          "target": "AIObjectiveCombat::FindWeaponsFromInventory"
+        },
+        {
+          "type": "AIObjectiveFixLeak",
+          "method": "Act",
+          "target": "AIObjectiveFixLeak::Act"
+        },
+        {
+          "type": "AIObjectiveGetItem",
+          "method": "CheckItem",
+          "target": "AIObjectiveGetItem::CheckItem"
+        },
+        {
+          "type": "AIObjectiveOperateItem",
+          "method": "Act",
+          "target": "AIObjectiveOperateItem::Act"
+        },
+        {
+          "type": "Inventory",
+          "method": "FindItemByTag",
+          "target": "Inventory::FindItemByTag"
+        }
+      ]
+    },
+    {
+      "path": "CSharp/Shared/KAIOReplenish.cs",
+      "harmony_patches": [
+        "t1t,postfix:new HarmonyMethod(n2s"
+      ],
+      "csharp_method_targets": []
+    },
+    {
+      "path": "CSharp/Shared/KAIOReturn.cs",
+      "harmony_patches": [
+        "at0,postfix:new HarmonyMethod(vz2",
+        "c56,postfix:new HarmonyMethod(j8s",
+        "p97,prefix:new HarmonyMethod(co4"
+      ],
+      "csharp_method_targets": [
+        {
+          "type": "AIObjectiveReturn",
+          "method": "Act",
+          "target": "AIObjectiveReturn::Act"
+        },
+        {
+          "type": "AIObjectiveReturn",
+          "method": "FindAirlockHull",
+          "target": "AIObjectiveReturn::FindAirlockHull"
+        }
+      ]
+    },
+    {
+      "path": "CSharp/Shared/KAIOScan.cs",
+      "harmony_patches": [
+        "target, prefix:d56!=null?new HarmonyMethod(d56"
+      ],
+      "csharp_method_targets": []
+    },
+    {
+      "path": "CSharp/Shared/KAIOShop.cs",
+      "harmony_patches": [],
+      "csharp_method_targets": []
+    },
+    {
+      "path": "CSharp/Shared/KAIOSingularity.cs",
+      "harmony_patches": [
+        "autoTempTarget,prefix:new HarmonyMethod(Own(nameof(AutoTempPrefix",
+        "crewOperateTarget,prefix:new HarmonyMethod(Own(nameof(CrewOperatePrefix",
+        "graphsTarget,postfix:new HarmonyMethod(Own(nameof(GraphsPostfix",
+        "updateTarget,postfix:new HarmonyMethod(Own(nameof(ServerUpdatePostfix"
+      ],
+      "csharp_method_targets": [
+        {
+          "type": "ReactorBase",
+          "method": "CrewAIOperate",
+          "target": "ReactorBase::CrewAIOperate"
+        }
+      ]
+    },
+    {
+      "path": "CSharp/Shared/KAIOSingularityRules.cs",
+      "harmony_patches": [],
+      "csharp_method_targets": []
+    },
+    {
+      "path": "CSharp/Shared/KAIOSprint.cs",
+      "harmony_patches": [
+        "j8k,postfix:new HarmonyMethod(jm6"
+      ],
+      "csharp_method_targets": [
+        {
+          "type": "Item",
+          "method": "FindController",
+          "target": "Item::FindController"
+        }
+      ]
+    },
+    {
+      "path": "CSharp/Shared/KAIOTeams.cs",
+      "harmony_patches": [],
+      "csharp_method_targets": []
+    },
+    {
+      "path": "CSharp/Shared/KAIOTurretShot.cs",
+      "harmony_patches": [
+        "o7q,prefix:new HarmonyMethod(d8u"
+      ],
+      "csharp_method_targets": [
+        {
+          "type": "Turret",
+          "method": "TryLaunch",
+          "target": "Turret::TryLaunch"
+        }
+      ]
+    },
+    {
+      "path": "Lua/Autorun/Init.lua",
+      "lua_events": [
+        "roundStart",
+        "stop"
+      ],
+      "lua_patch_targets": [
+        {
+          "patch_id": "SBAI.EnsureServer",
+          "type": "Barotrauma.SinglePlayerCampaign",
+          "method": "Start",
+          "target": "Barotrauma.SinglePlayerCampaign::Start"
+        }
+      ],
+      "lua_hooks": [
+        "SBAI.EnsureServer::Barotrauma.SinglePlayerCampaign::Start",
+        "roundStart",
+        "stop"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Client/Modules/AutoControl.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Client/Modules/CombatTweaks.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Client/Modules/CrewStatus.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Client/Modules/MuteSingleplayerBotConversations.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Client/crewMiningNotice.lua",
+      "lua_events": [
+        "roundStart"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundStart"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Client/earlyAccessNotice.lua",
+      "lua_events": [
+        "roundStart"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundStart"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Client/graphicalProbe.lua",
+      "lua_events": [
+        "think"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Client/guiUtil.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Client/guide.lua",
+      "lua_events": [
+        "roundStart"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundStart"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Client/modWarningNotice.lua",
+      "lua_events": [
+        "roundStart"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundStart"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Server/CommonModules/AIObjectiveExpansion.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/CommonModules/ModifyObjectiveProperties.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/CommonModules/PerformInstruments.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/CommonModules/XElementExpansion.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/AutoControl.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/AutoTask.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/CleaningAdditions.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "lua_events": [
+        "item.equip"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "item.equip"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/CrewMemory.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/CrewRadio.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/CrewStaysInSub.lua",
+      "lua_events": [
+        "roundEnd",
+        "roundStart"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundEnd",
+        "roundStart"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/CriticalSystems.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/Diagnostics.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/EquipItems.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/GearRecovery.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/LadderFix.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/MarketAmmo.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/MedicRescuePass.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/MiningCrew.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/NeurotraumaTreatment.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/OperateReactorTweaks.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/OperateWeapons.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/OreRun.lua",
+      "lua_events": [
+        "roundStart"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundStart"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/Performance.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/PressureSuitRescue.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/ProsthFit.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/RepairTriage.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/ReplenishInventory.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/ShoppingList.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/SmarterLoadItems.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/SmarterPets.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/StuckWatchdog.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/UseFurniture.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/UseTalents.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/VanillaScan.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/VanillaWorldHotPath.lua",
+      "lua_events": [
+        "roundEnd"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundEnd"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/WetRepairFix.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/Types/configTypes.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/airlockHull.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/ammoSpot.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/autoDecide.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/autoOrder.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/autoSwitch.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/backupNeed.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/carriers.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/combatRisk.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/combatTarget.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/config.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/consciousHeal.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/constants.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/contactRadio.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/crewFlags.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/crewKitPlan.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/crewMemory.lua",
+      "lua_events": [
+        "roundStart",
+        "think"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundStart",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Shared/crewMiningCompat.lua",
+      "lua_events": [
+        "roundStart"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundStart"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Shared/crewTaskText.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/csharpCheck.lua",
+      "lua_events": [
+        "roundStart",
+        "stop",
+        "think"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundStart",
+        "stop",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Shared/cuffWalk.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/defendOnly.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/diagnostics.lua",
+      "lua_events": [
+        "roundEnd"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundEnd"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Shared/dockAnnounce.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/dockSupplyJob.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/errorReport.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/floodRadio.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/floraFetch.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/focusFire.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/gearPutBack.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/hostWarn.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/hotPath.lua",
+      "lua_events": [
+        "roundEnd",
+        "think"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundEnd",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Shared/idCache.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/instrumentChoice.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/inventoryWalk.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/jobScale.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/listAccess.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/listScope.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/loadoutMode.lua",
+      "lua_events": [
+        "roundStart"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundStart"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Shared/logFile.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/miningPlan.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/modWarnings.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/morale.lua",
+      "lua_events": [
+        "roundEnd",
+        "roundStart"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundEnd",
+        "roundStart"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Shared/nativeAim.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/nativeBoat.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/nativeLists.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/nativeMining.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/nativeOreRun.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/networking.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/neuroCompat.lua",
+      "lua_events": [
+        "roundStart"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundStart"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Shared/operateWeapons.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/orderTarget.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/oreRunRules.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/performance.lua",
+      "lua_events": [
+        "roundEnd",
+        "think"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundEnd",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Shared/presets.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/pressureBand.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/prosthetic.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/repairProgress.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/repairSkip.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/replenishNeed.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/scanWalk.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/settingsVersion.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/shoppingPlan.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/side.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/singularityPilot.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/slotRestriction.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/speech.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/stackFill.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/stayTurret.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/storageAccess.lua",
+      "lua_events": [
+        "roundEnd"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundEnd"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Shared/stuckRules.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/suitStow.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/supporters.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/supportersView.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/taskHold.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/taskSync.lua",
+      "lua_events": [
+        "roundEnd",
+        "think"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundEnd",
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Shared/teams.lua",
+      "lua_events": [
+        "roundStart"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundStart"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Shared/transportSuit.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/types.lua",
+      "lua_events": [
+        "think"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "think"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Shared/util.lua",
+      "lua_events": [
+        "character.death",
+        "item.removed",
+        "roundEnd"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "character.death",
+        "item.removed",
+        "roundEnd"
+      ]
+    },
+    {
+      "path": "Lua/SBAI/Shared/weaponChoice.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI/Shared/weaponClaim.lua",
+      "lua_events": [],
+      "lua_patch_targets": [],
+      "lua_hooks": []
+    },
+    {
+      "path": "Lua/SBAI.lua",
+      "lua_events": [
+        "think"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "think"
+      ]
+    }
+  ],
+  "binaries": [],
+  "xml_parse_errors": []
+}

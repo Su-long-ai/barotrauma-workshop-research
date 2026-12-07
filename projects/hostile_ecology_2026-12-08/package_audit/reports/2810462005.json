@@ -1,0 +1,55 @@
+{
+  "workshop_id": "2810462005",
+  "root": "/home/runner/Steam/steamapps/workshop/content/602960/2810462005",
+  "file_count": 6,
+  "total_bytes": 6519,
+  "extension_counts": {
+    ".lua": 1,
+    ".xml": 5
+  },
+  "category_path_counts": {
+    "text": 4
+  },
+  "manifests": [
+    {
+      "path": "filelist.xml",
+      "root_tag": "contentpackage",
+      "attributes": {
+        "name": "Sellable Pirates",
+        "modversion": "1.7",
+        "corepackage": "False",
+        "steamworkshopid": "2810462005",
+        "gameversion": "1.13.5.0",
+        "expectedhash": "6EE7F7C13F8DC3C2614AED82909C073D"
+      }
+    }
+  ],
+  "identifier_count": 0,
+  "interesting_identifier_count": 0,
+  "definition_candidate_count": 0,
+  "override_identifier_count": 0,
+  "lua_hook_count": 2,
+  "lua_patch_target_count": 0,
+  "harmony_patch_count": 0,
+  "csharp_method_target_count": 0,
+  "dll_count": 0,
+  "identifiers": [],
+  "definitions": [],
+  "overrides": [],
+  "hook_files": [
+    {
+      "path": "Lua/Autorun/sellablepirates.lua",
+      "lua_events": [
+        "roundEnd",
+        "think"
+      ],
+      "lua_patch_targets": [],
+      "lua_hooks": [
+        "roundEnd",
+        "think"
+      ]
+    }
+  ],
+  "binaries": [],
+  "xml_parse_errors": []
+}

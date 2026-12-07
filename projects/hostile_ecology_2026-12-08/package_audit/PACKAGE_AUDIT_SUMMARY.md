@@ -26,6 +26,34 @@
 - Affliction: 35
 - MonsterMission: 23
 
+## Barotraumatic — 2518816103
+
+- files: 3003
+- bytes: 210711982
+- identifiers: 14427
+- interesting identifiers: 13108
+- definition candidates: 441
+- explicit definition overrides: 0
+- Lua hooks found: 0
+- exact Lua patch targets: 0
+- Harmony/C# textual patches: 0
+- exact C# method targets: 0
+- DLLs: 0
+- XML parse errors: 0
+
+### Package manifests
+
+- filelist.xml attrs={"AccentColor": "{R:255 G:255 B:255 A:255}", "corepackage": "False", "expectedhash": "49E7F21A9A5EF726843BE489E045743A", "gameversion": "1.15.34.1", "modversion": "1.0.282", "name": "Barotraumatic", "steamworkshopid": "2518816103"}
+
+### Definition candidate tags
+
+- Item: 312
+- MonsterMission: 105
+- EventSet: 15
+- Affliction: 5
+- npcset: 3
+- Talent: 1
+
 ## AVP-Predators — 2542258497
 
 - files: 183
@@ -53,6 +81,81 @@
 - npcset: 5
 - MonsterMission: 2
 
+## High Difficulty Hunting — 2750789266
+
+- files: 415
+- bytes: 47770424
+- identifiers: 1181
+- interesting identifiers: 894
+- definition candidates: 88
+- explicit definition overrides: 0
+- Lua hooks found: 0
+- exact Lua patch targets: 0
+- Harmony/C# textual patches: 0
+- exact C# method targets: 0
+- DLLs: 0
+- XML parse errors: 0
+
+### Package manifests
+
+- filelist.xml attrs={"AccentColor": "{R:147 G:112 B:219 A:255}", "corepackage": "False", "expectedhash": "9FFF3F57DF1402133097D270AE151030", "gameversion": "1.15.34.1", "modversion": "1.0.148", "name": "高难狩猎", "steamworkshopid": "2750789266"}
+
+### Definition candidate tags
+
+- Item: 58
+- MonsterMission: 29
+- EventSet: 1
+
+## Sellable Pirates — 2810462005
+
+- files: 6
+- bytes: 6519
+- identifiers: 0
+- interesting identifiers: 0
+- definition candidates: 0
+- explicit definition overrides: 0
+- Lua hooks found: 2
+- exact Lua patch targets: 0
+- Harmony/C# textual patches: 0
+- exact C# method targets: 0
+- DLLs: 0
+- XML parse errors: 0
+
+### Package manifests
+
+- filelist.xml attrs={"corepackage": "False", "expectedhash": "6EE7F7C13F8DC3C2614AED82909C073D", "gameversion": "1.13.5.0", "modversion": "1.7", "name": "Sellable Pirates", "steamworkshopid": "2810462005"}
+
+### Exact hooks / events
+
+- LuaEvent roundEnd @ Lua/Autorun/sellablepirates.lua
+- LuaEvent think @ Lua/Autorun/sellablepirates.lua
+
+## Original pirate/faction suppression — 3006663408
+
+- files: 32
+- bytes: 8308982
+- identifiers: 1865
+- interesting identifiers: 1684
+- definition candidates: 33
+- explicit definition overrides: 0
+- Lua hooks found: 0
+- exact Lua patch targets: 0
+- Harmony/C# textual patches: 0
+- exact C# method targets: 0
+- DLLs: 0
+- XML parse errors: 0
+
+### Package manifests
+
+- filelist.xml attrs={"corepackage": "False", "expectedhash": "CF5425DBD62644F6CAD296EBB71B5E19", "gameversion": "1.13.4.0", "modversion": "1.2.7.29", "name": "增强海盗、敌对派系清剿任务", "steamworkshopid": "3006663408"}
+
+### Definition candidate tags
+
+- Item: 26
+- npcset: 3
+- Affliction: 2
+- EventSet: 2
+
 ## Anomalous Artefacts — 3169653196
 
 - files: 231
@@ -78,6 +181,25 @@
 - Affliction: 25
 - MonsterMission: 1
 - npcset: 1
+
+## Chimera Remake — 3368559590
+
+- files: 44
+- bytes: 3932689
+- identifiers: 35
+- interesting identifiers: 34
+- definition candidates: 0
+- explicit definition overrides: 0
+- Lua hooks found: 0
+- exact Lua patch targets: 0
+- Harmony/C# textual patches: 0
+- exact C# method targets: 0
+- DLLs: 0
+- XML parse errors: 0
+
+### Package manifests
+
+- filelist.xml attrs={"corepackage": "False", "expectedhash": "05A7E3BB7FC5653E402361671DDE44E8", "gameversion": "1.6.19.1", "modversion": "1.7", "name": "Chimera Remake", "steamworkshopid": "3368559590"}
 
 ## XCOM:TFTA — 3428506670
 
@@ -196,6 +318,32 @@
 - Job: 4
 - item: 3
 - Faction: 2
+
+## Evil Fish That Kills You — 3637873201
+
+- files: 55
+- bytes: 40444042
+- identifiers: 217
+- interesting identifiers: 179
+- definition candidates: 20
+- explicit definition overrides: 0
+- Lua hooks found: 0
+- exact Lua patch targets: 0
+- Harmony/C# textual patches: 0
+- exact C# method targets: 0
+- DLLs: 0
+- XML parse errors: 0
+
+### Package manifests
+
+- filelist.xml attrs={"corepackage": "False", "expectedhash": "FBB28423A53FE4D35118D9E1A765D271", "gameversion": "1.13.4.0", "modversion": "1.0.16", "name": "Evil Fish That Kills You", "steamworkshopid": "3637873201"}
+
+### Definition candidate tags
+
+- Item: 14
+- EventSet: 3
+- Affliction: 2
+- MonsterMission: 1
 
 ## Better Submarine Upgrades — 3786423733
 
@@ -504,4 +652,158 @@
 
 - Affliction: 7
 - Item: 5
+
+## Kubek Advanced AI — 3822006749
+
+- files: 186
+- bytes: 5081740
+- identifiers: 9
+- interesting identifiers: 0
+- definition candidates: 0
+- explicit definition overrides: 0
+- Lua hooks found: 37
+- exact Lua patch targets: 1
+- Harmony/C# textual patches: 30
+- exact C# method targets: 32
+- DLLs: 0
+- XML parse errors: 0
+
+### Package manifests
+
+- filelist.xml attrs={"AccentColor": "{R:147 G:112 B:219 A:255}", "corepackage": "False", "expectedhash": "02A54480933ACAF47666DB6D3F413A28", "gameversion": "1.15.34.1", "modversion": "3.5.4", "name": "Advanced AI - Smarter Bots (AI Mining Order)", "steamworkshopid": "3822006749"}
+
+### Exact hooks / events
+
+- CSharp AIObjectiveCombat::UseWeapon @ CSharp/Shared/KAIOAim.cs
+- CSharp RangedWeapon::Use @ CSharp/Shared/KAIOAim.cs
+- CSharp AIObjectiveCombat::Act @ CSharp/Shared/KAIOCombatGate.cs
+- CSharp AIObjectiveCombat::Move @ CSharp/Shared/KAIOCombatGate.cs
+- CSharp AIObjectiveOperateItem::Act @ CSharp/Shared/KAIOCombatGate.cs
+- CSharp AIObjectiveCombat::Attack @ CSharp/Shared/KAIOFightGate.cs
+- CSharp HumanAIController::AddCombatObjective @ CSharp/Shared/KAIOFightGate.cs
+- CSharp HumanAIController::RespondToAttack @ CSharp/Shared/KAIOFightGate.cs
+- CSharp AIObjective::GetPriority @ CSharp/Shared/KAIOGates.cs
+- CSharp AIObjective::TryComplete @ CSharp/Shared/KAIOGates.cs
+- CSharp AIObjectiveCleanupItem::DropTarget @ CSharp/Shared/KAIOGates.cs
+- CSharp AIObjectiveContainItem::Act @ CSharp/Shared/KAIOGates.cs
+- CSharp AIObjectiveLoadItem::IsValidContainable @ CSharp/Shared/KAIOGates.cs
+- CSharp AIObjectiveManager::CreateAutonomousObjectives @ CSharp/Shared/KAIOGates.cs
+- CSharp HumanAIController::FindSuitableContainer @ CSharp/Shared/KAIOGates.cs
+- CSharp Turret::CrewAIOperate @ CSharp/Shared/KAIOGates.cs
+- CSharp AIObjectiveFindDivingGear::Act @ CSharp/Shared/KAIOGearGate.cs
+- CSharp AIObjectiveFindDivingGear::CheckObjectiveState @ CSharp/Shared/KAIOGearGate.cs
+- CSharp AIObjectiveGetItem::Act @ CSharp/Shared/KAIOGearGate.cs
+- CSharp AIObjectiveGoTo::Act @ CSharp/Shared/KAIOMining.cs
+- CSharp HumanAIController::Update @ CSharp/Shared/KAIOMining.cs
+- CSharp AIObjectiveCombat::Equip @ CSharp/Shared/KAIOProsthetic.cs
+- CSharp AIObjectiveCombat::FindWeaponsFromInventory @ CSharp/Shared/KAIOProsthetic.cs
+- CSharp AIObjectiveFixLeak::Act @ CSharp/Shared/KAIOProsthetic.cs
+- CSharp AIObjectiveGetItem::CheckItem @ CSharp/Shared/KAIOProsthetic.cs
+- CSharp AIObjectiveOperateItem::Act @ CSharp/Shared/KAIOProsthetic.cs
+- CSharp Inventory::FindItemByTag @ CSharp/Shared/KAIOProsthetic.cs
+- CSharp AIObjectiveReturn::Act @ CSharp/Shared/KAIOReturn.cs
+- CSharp AIObjectiveReturn::FindAirlockHull @ CSharp/Shared/KAIOReturn.cs
+- CSharp ReactorBase::CrewAIOperate @ CSharp/Shared/KAIOSingularity.cs
+- CSharp Item::FindController @ CSharp/Shared/KAIOSprint.cs
+- CSharp Turret::TryLaunch @ CSharp/Shared/KAIOTurretShot.cs
+- LuaPatch Barotrauma.SinglePlayerCampaign::Start [SBAI.EnsureServer] @ Lua/Autorun/Init.lua
+- LuaEvent roundStart @ Lua/Autorun/Init.lua
+- LuaEvent stop @ Lua/Autorun/Init.lua
+- LuaEvent roundStart @ Lua/SBAI/Client/crewMiningNotice.lua
+- LuaEvent roundStart @ Lua/SBAI/Client/earlyAccessNotice.lua
+- LuaEvent think @ Lua/SBAI/Client/graphicalProbe.lua
+- LuaEvent roundStart @ Lua/SBAI/Client/guide.lua
+- LuaEvent roundStart @ Lua/SBAI/Client/modWarningNotice.lua
+- LuaEvent item.equip @ Lua/SBAI/Server/Modules/ConflictGuard.lua
+- LuaEvent roundEnd @ Lua/SBAI/Server/Modules/CrewStaysInSub.lua
+- LuaEvent roundStart @ Lua/SBAI/Server/Modules/CrewStaysInSub.lua
+- LuaEvent roundStart @ Lua/SBAI/Server/Modules/OreRun.lua
+- LuaEvent roundEnd @ Lua/SBAI/Server/Modules/VanillaWorldHotPath.lua
+- LuaEvent roundStart @ Lua/SBAI/Shared/crewMemory.lua
+- LuaEvent think @ Lua/SBAI/Shared/crewMemory.lua
+- LuaEvent roundStart @ Lua/SBAI/Shared/crewMiningCompat.lua
+- LuaEvent roundStart @ Lua/SBAI/Shared/csharpCheck.lua
+- LuaEvent stop @ Lua/SBAI/Shared/csharpCheck.lua
+- LuaEvent think @ Lua/SBAI/Shared/csharpCheck.lua
+- LuaEvent roundEnd @ Lua/SBAI/Shared/diagnostics.lua
+- LuaEvent roundEnd @ Lua/SBAI/Shared/hotPath.lua
+- LuaEvent think @ Lua/SBAI/Shared/hotPath.lua
+- LuaEvent roundStart @ Lua/SBAI/Shared/loadoutMode.lua
+- LuaEvent roundEnd @ Lua/SBAI/Shared/morale.lua
+- LuaEvent roundStart @ Lua/SBAI/Shared/morale.lua
+- LuaEvent roundStart @ Lua/SBAI/Shared/neuroCompat.lua
+- LuaEvent roundEnd @ Lua/SBAI/Shared/performance.lua
+- LuaEvent think @ Lua/SBAI/Shared/performance.lua
+- LuaEvent roundEnd @ Lua/SBAI/Shared/storageAccess.lua
+- LuaEvent roundEnd @ Lua/SBAI/Shared/taskSync.lua
+- LuaEvent think @ Lua/SBAI/Shared/taskSync.lua
+- LuaEvent roundStart @ Lua/SBAI/Shared/teams.lua
+- LuaEvent think @ Lua/SBAI/Shared/types.lua
+- LuaEvent character.death @ Lua/SBAI/Shared/util.lua
+- LuaEvent item.removed @ Lua/SBAI/Shared/util.lua
+- LuaEvent roundEnd @ Lua/SBAI/Shared/util.lua
+- LuaEvent think @ Lua/SBAI.lua
+
+## Fake Mission — 3844806077
+
+- files: 108
+- bytes: 4569359
+- identifiers: 97
+- interesting identifiers: 39
+- definition candidates: 5
+- explicit definition overrides: 0
+- Lua hooks found: 0
+- exact Lua patch targets: 0
+- Harmony/C# textual patches: 9
+- exact C# method targets: 35
+- DLLs: 0
+- XML parse errors: 0
+
+### Package manifests
+
+- filelist.xml attrs={"AccentColor": "{R:255 G:255 B:255 A:255}", "corepackage": "False", "expectedhash": "29989B5EB000BBE33EC1C4106B41A51F", "gameversion": "1.15.34.1", "modversion": "1.0.12", "name": "Fake Mission", "steamworkshopid": "3844806077"}
+  - Dependency: {"SteamAppIds": "", "identifier": "luacs", "ids": "2559634234", "isoptional": "False", "names": "LuaCsForBarotrauma", "order": "None"}
+
+### Exact hooks / events
+
+- CSharp Map::DrawConnection @ CSharp/Client/IntrigueBeaconMap.cs
+- CSharp Sonar::DrawMarker @ CSharp/Client/IntrigueSonarContacts.cs
+- CSharp Deconstructor::ProcessItem @ CSharp/Shared/IntrigueCargoTampering.cs
+- CSharp Inventory::PutItem @ CSharp/Shared/IntrigueCargoTampering.cs
+- CSharp CargoMission::InitItems @ CSharp/Shared/IntrigueCargoTrap.cs
+- CSharp Submarine::DetermineID @ CSharp/Shared/IntrigueFleetBridge.cs
+- CSharp Entity::DetermineID @ CSharp/Shared/IntrigueIdReserve.cs
+- CSharp Location::AddMission @ CSharp/Shared/IntrigueMissionIssuer.cs
+- CSharp MissionAction::Update @ CSharp/Shared/IntrigueMissionIssuer.cs
+- CSharp GameServer::SendStartMessage @ CSharp/Shared/IntrigueNetwork.cs
+- CSharp BeaconMission::DetermineCompleted @ CSharp/Shared/IntriguePatches.cs
+- CSharp CampaignMode::AddExtraMissions @ CSharp/Shared/IntriguePatches.cs
+- CSharp CampaignMode::AssignNPCMenuInteraction @ CSharp/Shared/IntriguePatches.cs
+- CSharp CampaignUI::SelectLocation @ CSharp/Shared/IntriguePatches.cs
+- CSharp ConversationAction::SendIgnore @ CSharp/Shared/IntriguePatches.cs
+- CSharp ConversationAction::SendResponse @ CSharp/Shared/IntriguePatches.cs
+- CSharp GameMode::Start @ CSharp/Shared/IntriguePatches.cs
+- CSharp GameServer::DisconnectClient @ CSharp/Shared/IntriguePatches.cs
+- CSharp GameServer::SendRoundStartFinalize @ CSharp/Shared/IntriguePatches.cs
+- CSharp GameServer::SendStartMessage @ CSharp/Shared/IntriguePatches.cs
+- CSharp GameServer::WriteRoundStartFinalize @ CSharp/Shared/IntriguePatches.cs
+- CSharp GameSession::EndRound @ CSharp/Shared/IntriguePatches.cs
+- CSharp GameSession::Update @ CSharp/Shared/IntriguePatches.cs
+- CSharp Location::AddMission @ CSharp/Shared/IntriguePatches.cs
+- CSharp Location::InstantiateLoadedMissions @ CSharp/Shared/IntriguePatches.cs
+- CSharp Location::LoadMissions @ CSharp/Shared/IntriguePatches.cs
+- CSharp Location::Save @ CSharp/Shared/IntriguePatches.cs
+- CSharp Map::SelectLocation @ CSharp/Shared/IntriguePatches.cs
+- CSharp Mission::ApplyActionsOnComplete @ CSharp/Shared/IntriguePatches.cs
+- CSharp Mission::End @ CSharp/Shared/IntriguePatches.cs
+- CSharp Mission::GetBaseReward @ CSharp/Shared/IntriguePatches.cs
+- CSharp Mission::GetFinalReward @ CSharp/Shared/IntriguePatches.cs
+- CSharp Mission::GetReputationRewardText @ CSharp/Shared/IntriguePatches.cs
+- CSharp Mission::Start @ CSharp/Shared/IntriguePatches.cs
+- CSharp Mission::Update @ CSharp/Shared/IntriguePatches.cs
+
+### Definition candidate tags
+
+- Item: 4
+- NPCSet: 1
 
