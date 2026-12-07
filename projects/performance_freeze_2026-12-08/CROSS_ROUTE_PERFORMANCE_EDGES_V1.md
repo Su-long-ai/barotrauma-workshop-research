@@ -51,11 +51,14 @@ The latest global-compat Harmony audit finds two performance-relevant shared tar
 
 Neither shared target currently has a Prefix owner proven to skip the original method, so this is not a hard conflict by itself.
 
-However, Rebound's current implementation deliberately checks for foreign patches around several protected fast paths and can fail closed to vanilla/original behavior. Therefore:
-- C01 Rebound-only and C06 performance-trio feature status cannot be assumed to equal the final FULL profile;
-- the actual FULL profile needs a Rebound status/report capture with T.S.M present;
-- any optimization that changes from Installed -> fallback in FULL is a compatibility/performance-capacity fact, not automatically a bug in either mod;
-- repeated EndRound testing must eventually be run with T.S.M + Rebound together, because the isolated T03/T04 lifecycle profile does not cover this shared MAIN target.
+However, Rebound's current implementation deliberately checks for foreign patches around several protected fast paths and can fail closed to vanilla/original behavior. Runtime closure now exists for the current generated FULL profile:
+- T.S.M + Rebound complete two StartRound -> EndRound cycles;
+- no material errors;
+- Level unloads after both EndRound calls;
+- Rebound feature state after simulation is the same as C06: 18 installed + the same 3 known fail-closed paths;
+- no additional fallback was introduced by the shared GameScreen.Update / GameSession.EndRound ownership.
+
+This edge therefore moves from "pending interaction proof" to **observed compatible in the current FULL server profile**. It must be reopened if FULL membership or either mod version changes.
 
 ## Hostile ecology route
 
