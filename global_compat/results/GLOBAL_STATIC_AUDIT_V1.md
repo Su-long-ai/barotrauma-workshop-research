@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-07T17:06:00.436974+00:00
+Generated: 2026-12-07T17:08:30.826701+00:00
 
 Overall static gate: **PASS**
 
@@ -14,15 +14,16 @@ Overall static gate: **PASS**
 
 ## Route branch intake
 
-- agent/military-industrial-2026-12-08: ahead=3, changed_files=13, candidate_ids=2, statuses={"MAIN": 5, "HOLD": 1, "OPTIONAL": 1}
-- agent/world-exploration-ecosystem-20261208: ahead=6, changed_files=9, candidate_ids=22, statuses={"EXPERIMENTAL": 2, "HOLD": 2, "MAIN": 2, "OPTIONAL": 2}
-- fleet/super-submarines-2026-12-08: ahead=3, changed_files=3, candidate_ids=2, statuses={"MAIN": 3, "HOLD": 1, "OPTIONAL": 1}
-- hostile-ecology-2026-12-08: ahead=0, changed_files=0, candidate_ids=0, statuses={}
-- integration/cloud-continuation-2026-12-08: ahead=1, changed_files=1, candidate_ids=0, statuses={}
-- localization/closure-2026-12-08: ahead=4, changed_files=4, candidate_ids=0, statuses={"EXPERIMENTAL": 1, "MAIN": 2, "OPTIONAL": 3}
-- performance/freeze-diagnostics-2026-12-08: ahead=106, changed_files=78, candidate_ids=43, statuses={"OPTIONAL": 6}
+- agent/military-industrial-2026-12-08: ahead=14, changed_files=22, candidate_ids=0, statuses={}
+- agent/world-exploration-ecosystem-20261208: ahead=8, changed_files=11, candidate_ids=0, statuses={}
+- fleet/super-submarines-2026-12-08: ahead=5, changed_files=15, candidate_ids=0, statuses={}
+- hostile-ecology-2026-12-08: ahead=6, changed_files=6, candidate_ids=0, statuses={}
+- integration/cloud-continuation-2026-12-08: ahead=6, changed_files=42, candidate_ids=0, statuses={}
+- localization/closure-2026-12-08: ahead=5, changed_files=10, candidate_ids=0, statuses={}
+- performance/freeze-diagnostics-2026-12-08: ahead=114, changed_files=85, candidate_ids=0, statuses={}
 
 ## Open adversarial gates
 
+- {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 114, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
 - {"kind": "NO_COMPOSED_RUNTIME_YET", "combination": "FULL", "detail": "new multi-profile composition needs fresh runtime evidence"}
 - {"kind": "NO_COMPOSED_RUNTIME_YET", "combination": "COMBAT", "detail": "new multi-profile composition needs fresh runtime evidence"}
