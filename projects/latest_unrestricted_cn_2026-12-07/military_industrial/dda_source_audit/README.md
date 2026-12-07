@@ -1,0 +1,27 @@
+# Deep Diving Armory source audit
+
+- Source: Sherdrom/Deep-Diving-Armory
+- Workshop: 3159849099
+- Package modversion: 0.5.197
+- Package gameversion: 1.15.33.2
+- Registered files: 357; XML: 332; missing: 4; parse errors: 0
+- Top-level item prefabs: 1296; unique identifiers: 1296; duplicates: 0
+- Weapon-like: 1296; ammo-like: 493; armor/suit-like: 167
+- Fabricate recipe edges: 20; deconstruct edges: 628; store rows: 1547
+- Override blocks: 5
+- C# source files: 67; Lua files: 239
+
+## Category counts
+- Weapon: 928
+- Equipment: 246
+- Electrical: 56
+- Material: 39
+- Medical: 14
+- Machine: 8
+- weapon: 5
+- Diving: 5
+- Misc: 1
+
+## Interpretation
+- This is a structural inventory, not a balance verdict. MAIN/OPTIONAL/HOLD promotion must also compare identifier/override collisions against Enhanced Armaments, EK, Tidebreaker and SAFS.
+- Recipe and store outputs are preserved as machine-readable CSV so economy overlap can be compared later.
