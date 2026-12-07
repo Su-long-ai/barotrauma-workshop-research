@@ -1,116 +1,158 @@
 # Cloud integration status — 2026-12-08
 
-Target: Barotrauma **1.15.34.1**, Simplified-Chinese-first curated collection.
+Target: Barotrauma 1.15.34.1, Simplified-Chinese-first curated collection.
 
-## Integration baseline
+## Authority
 
-- Base: `latest-unrestricted-cn-2026-12-07`.
-- Integration: `integration/cloud-continuation-2026-12-08`.
-- Do not wholesale-merge `main`: it is historically diverged from the accepted latest branch.
-- Historical client-accepted core remains NEUTRAL / BETTER_HEALTH_UI / BAROTRAUMA_3D until a newer client pass supersedes it.
+- Current integration branch: `integration/cloud-continuation-2026-12-08`.
+- Historical baseline: `latest-unrestricted-cn-2026-12-07`.
+- Do not merge `main` wholesale: it is diverged.
+- Route branches are evidence producers. Final composition/promotion is decided here.
+- Current generated profiles are under `global_compat/generated/`; content/order, runtime, candidate and vessel evidence are persisted under `global_compat/*_results`.
 
-## Current cloud gates
+## Current profile topology
 
-- Integration static/global composition gate: **PASS** after military, localization and hostile evidence integration.
-- Resilient cross-route content audit run 47878520038: **PASS** on the pre-SAFS union.
-  - CORE/FULL/COMBAT/FLEET union: **25/25 Workshop targets downloaded**; missing 0; ERROR 0.
-- After SAFS was staged into FULL + COMBAT, run 47880347121: **PASS**.
-  - union: **26/26 Workshop targets downloaded**; missing 0; ERROR 0.
-- Composed Windows runtime run 47880698161: **PASS**.
-  - FULL + SAFS: server_started=true, material_errors=[]
-  - COMBAT + SAFS: server_started=true, material_errors=[]
-  - FLEET regression: server_started=true, material_errors=[]
-- Current-snapshot cross-route rerun 47879185666: running; includes localization round 2.
-- Windows dedicated-server startup evidence:
-  - FULL: PASS, server started, 0 material errors.
-  - COMBAT: PASS, server started, 0 material errors.
-  - FLEET: PASS, server started, 0 material errors.
-- Linux PTY round-start failures are tracked separately and are not treated as Windows profile startup failures.
+- **CORE**: accepted neutral baseline.
+- **FULL**: BetterHealthUI + Kubek + Tactical Sonar composition plus accepted high-value extensions.
+- **COMBAT**: Kubek + Tactical Sonar combat baseline plus accepted military extensions.
+- **FLEET**: neutral baseline plus latest role-balanced `final_complete` fleet.
+- **EXPERIMENTAL**: isolated alternates and promotion candidates; failures here do not block CORE.
 
-## Localization
+Latest static composition gate: PASS.
+Latest persisted counts before the next exact-hash convergence run:
+- CORE: 15 Workshop + 4 local support.
+- FULL: 22 Workshop + 6 local support.
+- COMBAT: 19 Workshop + 5 local support.
+- FLEET: 23 Workshop + 5 local support.
+- 17 named experimental variants are modeled.
 
-- Kubek current Workshop root is **3.5.4 / game 1.15.34.1**.
-- Current-root revalidation run 47877860159: **309/309 keys, missing 0, extra 0, placeholder errors 0, PASS**.
-- New pure-text support package: `QYZ Kubek CN Full 3.5.4`; KUBEK V4 profile and global binding now use it.
-- Localization round 2 is integrated, including hard-coded UI review, dependency evidence, patch queue and three generated pure-text support drafts:
-  - QYZ_ARE_CN_Delta_1.0
-  - QYZ_Derelicts_CN_Delta_1.0
-  - QYZ_MCFE_CN_Delta_1.0
-- Generated drafts are evidence artifacts, not automatically active packages.
+## Cross-route content/order gate
 
-## Military / equipment
+Latest fresh content audit:
+- 30/30 current Workshop targets downloaded.
+- 0 missing downloads.
+- 0 material ERROR findings.
+- FULL / COMBAT / FLEET dependency order re-generated from fresh current package metadata.
+- `profile_order_pass=true` for all three.
+- Translation binding drift is checked against explicit validated root versions, not the support package's own modversion.
 
-- MAIN baseline: Enhanced Armaments.
-- **SAFS: GLOBAL MAIN extension**. Current text closure is 55/55; isolated + EA-pair runtime PASS; FULL and COMBAT composed Windows runtime PASS with SAFS actually downloaded/enabled.
-- **Tidebreaker: OPTIONAL promoted candidate**; isolated, EA-pair and EK-pair server startup pass. Chinese replacement still needs re-audit against the current root.
-- **FFE: highest-value next EA-native promotion frontier**; EA+FFE server startup PASS.
-- Deep Sea Warfare: strong next frontier; EA pair startup PASS, but current root exposes 1120 candidate visible literals (1086 English-like, 0 CJK), so Chinese-first promotion is blocked pending a current-source text layer.
-- Ammo Storage: focused logistics OPTIONAL; EA pair startup PASS, physical/editor behavior remains client-only.
-- **DDA: HOLD / isolated**.
-  - Original runtime: VCE missing `System.Collections.Immutable 9.0.0.0`.
-  - Diagnostic with that assembly materialized advances further but still fails on `Field not found: Barotrauma.ItemPrefab.tags`.
-  - Therefore DDA has a real current API/runtime blocker, not merely a missing assembly.
+Important evidence:
+- `global_compat/content_results/CROSSROUTE_CONTENT_AUDIT_V1.json`.
+
+## Runtime gate
+
+One complete composed run has already passed all six checks:
+- FULL Windows compile/start: PASS.
+- FULL true PTY round-start: PASS.
+- COMBAT Windows compile/start: PASS.
+- COMBAT true PTY round-start: PASS.
+- FLEET Windows compile/start: PASS.
+- FLEET true PTY round-start: PASS.
+
+That run preceded the fresh content-order profile regeneration, so its hashes are not used as final READY evidence. The runtime workflow has been changed to consume the persisted content-audited XML directly; an exact-hash rerun is the authoritative successor.
+
+## FLEET
+
+Fleet route static sweep:
+- 2,601 parsed player-submarine candidates.
+- current latest MAIN: 9 role-complete vessels including the T.S.M `关外` baseline.
+- latest route also retains a large OPTIONAL/HOLD library; static rank is not client-driving acceptance.
+
+Current MAIN selected vessels:
+- ATTACK: Bastion F 1.06; 双鱼座~Pisces.
+- BATTLESHIP: CRUX 欧若拉号 MK-X; [LRSS] D-15歼星舰; T.S.M 关外 baseline.
+- CARRIER: 海夜曲级洋誓歌号; Humpback Großreinigung.
+- SUPPORT: Typhoon-Is-C -100th-; 奇点级.
+
+Fresh all-field vessel audit found narrow player-visible English residues on Pisces / Guanwai / Humpback / Typhoon. Rather than dropping high-value ships, integration adds:
+- `QYZ Fleet MAIN CN Runtime 1.0`
+- 40 mapped ItemLabel literals total
+- exact-submarine scoped
+- no hull/wiring/AI/balance modifications.
+
+The vessel runtime gate now requires real patch log evidence on the four affected vessels in addition to exact selection and true round start.
+
+## QOL
+
+- BetterHealthUI V4 remains inherited client PASS.
+- BetterFabricatorUI remains MAIN support.
+- ConditionBars Fixed is source-audited and has a narrow 4-key CN closure; client UI/perf acceptance remains.
+- old ConditionBars is not stacked with the fixed fork.
+- Crew Health Display remains code/UI/client/performance gated.
+- Improved Quick Interactions remains C# pollution HOLD.
+
+## Military
+
+Current composed military MAIN:
+- Enhanced Armaments
+- S.A.F.S
+- AdvancedArmor
+- Ssparky's Gunnery
+- Ammo Storage
+- BetterFabricatorUI as industrial support.
+
+Evidence:
+- composed server runtime PASS;
+- 639 unique top-level item IDs;
+- no cross-package duplicate Item IDs;
+- no shared concrete Override targets.
+
+Expanded MAIN + FFE + Tidebreaker:
+- 868 unique Item IDs;
+- 0 duplicate IDs;
+- only three intentional EA↔FFE Job integrations;
+- runtime PASS;
+- current-version FFE and Tidebreaker CN closure PASS.
+
+DDA remains HOLD_RUNTIME_BLOCKED: VCE 2.1.0 first needs Immutable9 and then fails the current `ItemPrefab.tags` ABI, with broad job/world overlap still unresolved.
 
 ## Hostile ecology
 
-- Baseline: Barotraumatic + Kubek.
-- Enhanced Pirates reconstructed: **MAIN candidate, activation-gated**.
-  - package-audited; 46 exact Lua patch targets + 3 C# method targets.
-  - exact navigation overlap exists with Adaptive Europa on `ShipCommandManager.UpdateNavigation`.
-  - requires standalone + mixed hostile-sub AI behavior smoke before default activation.
-- Adaptive Europa: **MAIN candidate, activation-gated**; current 1.15.34.1 package, but AI/navigation/CPU behavior must be tested beside pirate/Kubek routes.
-- AVP-Aliens: clean high-value OPTIONAL candidate; current 1.15.34.1, pure content in package audit, no Lua/C# patch layer.
-- XCOM:TFTA: isolated total-conversion-scale route.
-- Sellable Pirates and current Chimera Remake: HOLD under current Steam/runtime risk.
-- Hostile package audit has been upgraded from description-level to actual package/method evidence; latest serialized full audit remains lane-owned.
+- Barotraumatic + Kubek remains the baseline architecture.
+- AVP full stack, High Difficulty Hunting and Evil Fish have current Windows loadability evidence.
+- Adaptive Europa loads with the combat baseline; short 30-Crawler A/B showed CPU pressure and it remains behavior/performance gated.
+- raw Enhanced Pirates reconstruction fails removed 1.15.34.1 APIs.
+- fail-closed patched Enhanced Pirates loads on Windows, including +Adaptive, but hostile AI item/turret/navigation semantics remain unproven, so it is not default COMBAT yet.
 
 ## World / exploration
 
-- **Astrobiology is now a GLOBAL FULL world MAIN extension.** WORLD_MAIN_V3 Windows startup PASS; after staging Workshop 3745737955 into FULL, static gate PASS, cross-route content closure PASS, and composed Windows FULL runtime PASS with 3745737955 actually downloaded/enabled.
-- New Wrecks remains gated by its legacy override/gameplay surface, but it has crossed the server-start boundary: pinned WORLD_MAIN+New Wrecks V3 Windows Dedicated startup PASS with 0 material errors. Remaining gates are actual wreck generation/thalamus behavior, campaign transition, save/reload and client play.
-- DynamicEuropa remains EXPERIMENTAL / isolated.
-- 22/22 first world target packages were acquired with per-package reconnect and semantic collision analysis.
-- Stable pinned Windows world runtime run 47881633679: WORLD_MAIN_V3 PASS and WORLD_MAIN+New Wrecks V3 PASS, both server_started=true with material_errors=[].
-- Europa Ember and later world waves are being cross-audited rather than directly promoted.
+New Wrecks route has advanced to **MAIN_READY**, not unconditional MAIN:
+- current server/Lua clean;
+- fresh campaign creation PASS;
+- save PASS;
+- campaign reload PASS;
+- 8/8 deterministic real rounds reached Round started;
+- a real New Wrecks target was naturally generated;
+- the production CN runtime layer produced a positive live ItemLabel patch hit.
 
-## Fleet
+The remaining material gate is actual Movable/Sellable Wrecks recover/move/sell interaction with a real client (or a faithful equivalent). Do not promote New Wrecks into default FULL until that interaction closes.
 
-- Actual `.sub` parsing is established; Guanwai baseline is calibrated at 22 turret entities, not the earlier overcount.
-- Current strong MAIN candidates include DA-Maelstrom Remade, LY Yamato, new Purple Charm battleship, NIDHOGGR and KVR PROTOCETUS.
-- Existing FLEET Windows dedicated startup: PASS, 0 material errors.
-- Latest fleet audit is being rerun on the newest dependency/localization/role calibration snapshot; cancelled prior runs are not treated as candidate failures.
+DynamicEuropa remains isolated experimental because of DLC/new-campaign/removal and broad world-override risk.
 
-## Performance / freeze diagnostics
+## Performance / freeze
 
-Exact current Workshop package/decompile audit:
-- Shadow Culling: no named MapEntity.UpdateAll / Item.Update / ClientWriteIngame hits in the scanner.
-- Enhanced Loading: no named MapEntity.UpdateAll / Item.Update / round/network target hits in the scanner.
-- Rebound Guard: no MapEntity.UpdateAll / Item.Update hit; does expose ClientWriteIngame/network/parallel/lifecycle surfaces.
-- ItemOptimizer: substantial MapEntity.UpdateAll + Item.Update + round lifecycle + parallel surface; remains isolated/high-risk.
-- Earlier complete client freezes remain **unattributed**. Cloud evidence narrows the A/B matrix but does not claim a cause.
+Current preferred performance route remains:
+- LuaCs
+- Enhanced Loading 2.2
+- Rebound Guard 0.4.17
+- Shadow Culling 3.2.3
 
-## Global policy
+Current machine lifecycle gate: PASS.
+- main server lifecycle ready: true.
+- FULL server lifecycle ready: true.
+- vanilla/framework/Enhanced Loading/Rebound/Enhanced+Rebound two-round Start→End lifecycle: PASS.
+- FULL repeated two-round lifecycle: PASS.
+- Rebound feature state equals isolated MAIN trio: 18 installed paths + same three guarded fail-closed paths.
+- ItemOptimizer current package remains incompatible on 1.15.34.1.
+- previous complete client freeze remains unattributed.
 
-- Route outputs converge to MAIN / OPTIONAL / EXPERIMENTAL / HOLD / REJECT.
-- Prefer actual package/XML/Lua/C#/runtime evidence over Workshop prose.
-- Judge total collection value rather than rejecting a candidate for any isolated regression.
-- Do not restart broad discovery unless a lane proves a concrete coverage gap.
-- Cloud work should leave only true client gates for local Windows: visuals/UI, subjective FPS/freeze behavior, Steam cache behavior, long-session/save behavior and actual submarine driving.
+Still client-only: Shadow Culling render/frame-time/disposal, Enhanced Loading client efficacy/worker cleanup, real multiplayer Rebound behavior, and freeze/hang capture if reproduced.
 
-## Final profile targets
+## Active convergence gates
 
-- CORE — stable Chinese long-campaign baseline.
-- FULL — CORE plus accepted high-value content.
-- COMBAT — stronger player military ecosystem plus stronger hostile ecology.
-- FLEET — curated player submarine fleet layer.
-- EXPERIMENTAL — high-value save/performance/compat-risk routes.
+1. Exact-hash FULL / COMBAT / FLEET Windows + true round-start rerun against persisted content-audited XML.
+2. Nine-vessel FLEET true round-start with required live CN-patch evidence on the four affected vessels.
+3. Experimental candidate runtime matrix convergence.
+4. Final client-only gates: M&S move/recover/sell, fleet driving/AI/drone/FPS, Humpback current-client acceptance, subjective performance/freeze reproduction, multiplayer behavior where relevant.
 
-## Current top blockers / next gates
-
-1. Finish current-snapshot cross-route content rerun.
-2. Finish hardened world dedicated-server smoke and decide New Wrecks promotion.
-3. Finish latest fleet rerun and freeze the first real fleet shortlist.
-4. Run Enhanced Pirates / Adaptive / Kubek behavior-isolation smoke; do not infer behavioral compatibility from startup alone.
-5. Close Tidebreaker CN replacement drift and Deep Sea Warfare Chinese coverage.
-6. Keep DDA out of default profiles until VCE API compatibility is repaired.
-7. Reserve final client-only acceptance for the local machine.
+No broad discovery restart is required. New route work should be successor/hardening or targeted leak detection, not another generic Workshop crawl.
