@@ -138,16 +138,28 @@ This result remains non-causal with respect to the earlier full freeze.
 
 ## RUNTIME-FULL: actual composed stack
 
-Status: OPEN.
+Status: **CURRENT FULL SERVER PROFILE RESOLVED**.
 
-The latest global Harmony audit finds actual MAIN/FULL overlap between T.S.M MISSIONS (2852411866) and Rebound Guard (3848036735):
-- GameScreen.Update: T.S.M Postfix + Rebound Transpiler;
-- GameSession.EndRound: T.S.M Prefix + Rebound lifecycle/transpiler-owned cleanup.
+The current FULL profile contains T.S.M MISSIONS (2852411866), Rebound Guard (3848036735), and the current composed stack.
 
-Existing FULL Windows startup and Linux round-start profiles pass, and available logs show only Rebound's same three known startup fail-closed paths. However, Rebound's runtime foreign-patch safety decisions can change only once simulation paths execute.
+Real Linux PTY evidence:
+- server start PASS;
+- two StartRound -> EndRound cycles PASS;
+- two post-EndRound "No level loaded." confirmations;
+- command barriers responsive before/after every transition;
+- zero material errors;
+- rg executed after both round starts;
+- ReboundGuardReports present.
 
-Required closure:
-- capture ReboundGuardReports or PTY rg state after FULL round start;
-- compare Installed/Fallback state against C01/C06;
-- run repeated FULL StartRound -> EndRound -> second StartRound;
-- include all final hostile/world/QOL EndRound owners before declaring collection-wide lifecycle clear.
+Rebound feature-state comparison:
+- FULL: 18 installed paths, exactly 3 known fail-closed paths;
+- C06 MAIN trio: same installed/fallback state;
+- no extra feature was disabled by the T.S.M GameScreen.Update / GameSession.EndRound overlap.
+
+This clears the **current generated FULL server profile**. It must be rerun when another route changes the final FULL membership, especially if a new mod owns EndRound/GameScreen/Character/network hotpaths.
+
+Still open:
+- client rendering/loading;
+- real multiplayer;
+- Enhanced Loading generation semantic equivalence;
+- any future FULL membership changes after other agents promote new candidates.
