@@ -1,6 +1,6 @@
 AId,BId,Status,Risk,Reason,RequiredTest
 2518816103,3822006749,BASELINE_ACCEPTED,LOW,Existing project dedicated runtime already starts Barotraumatic and Kubek stack,Retain regression smoke
-2518816103,3790825866,GATED,MEDIUM,Barotraumatic owns global creature/event pressure while Enhanced Pirates adds hostile missions and human enemies,Event mission identifier collision plus server mission spawn smoke
+2518816103,3790825866,BLOCKED_RAW_API,HIGH,Raw Enhanced Pirates Workshop package reaches server startup but its CSharp assembly fails on removed 1.15.34.1 APIs,Compatibility-patched compile and real round-start smoke before any mission/spawn test
 3822006749,3790825866,GATED,HIGH,Exact package diff proves shared patches on AIObjectiveLoadItem.IsValidContainable and Turret.CrewAIOperate across Kubek CSharp and Enhanced Pirates Lua,Patch-order/return-value audit plus hostile-sub reload and turret-crew runtime smoke
 3790825866,3786423733,METADATA_CYCLE_NOT_RUNTIME_BOUND,MEDIUM,Steam pages mutually declare required items but both package manifests omit the other; Better is a separate upgrade/sight sync layer,Test Enhanced Pirates standalone first then add Better and compare scaling/performance
 2518816103,3428506670,ISOLATE,HIGH,XCOM is a WIP total-conversion-scale campaign and changes map rules while Barotraumatic owns global event pressure,Separate profile first then collision audit before any experiment
@@ -17,8 +17,8 @@ AId,BId,Status,Risk,Reason,RequiredTest
 2538084355,2518816103,STRESS_ONLY,HIGH,Nightmare intentionally cranks Barotraumatic event manager and must load above Barotraumatic,Keep out of MAIN and test only as stress profile
 2518816103,2902324647,HOLD,HIGH,EuropaWar broadly adds human enemies monsters and events and only claims compatibility seems okay,Current package diff before any runtime
 2085783214,3101033027,MUTUALLY_EXCLUSIVE,HIGH,Enhanced Husks lineage explicitly says do not enable both with Improved Husks,Do not stack
-2518816103,3810623890,GATED,MEDIUM,Barotraumatic controls encounter pressure while Adaptive Europa changes how species respond across the campaign,Monster-behavior persistence and aggregate CPU smoke
-3822006749,3810623890,GATED,MEDIUM,Kubek targets crew combat while Adaptive Europa targets monsters but both are server-side AI extensions,Exact hook-target diff plus mixed combat smoke
+2518816103,3810623890,STARTUP_PASS_PERF_GATED,MEDIUM,Windows composed startup passes; 30-Crawler 60s A-B measured about +34.9% mean CPU and +40.0% p95 CPU while Adaptive adds distinct campaign-persistent tactical pressure,Long mixed-hostile soak plus campaign persistence and modded-monster behavior smoke
+3822006749,3810623890,STARTUP_PASS_BEHAVIOR_GATED,MEDIUM,Composed Kubek baseline plus Adaptive reaches clean Windows server startup; remaining risk is behavior/performance rather than loadability,Mixed crew-versus-adapted-monster combat soak and CPU/AI behavior review
 2518816103,3169653196,PROMISING,LOW,Anomalous Artefacts concentrates threats in wrecks and ruins rather than replacing the open-water spawn baseline,Wreck mission generation prefab and loot smoke
 2518816103,3844806077,GATED,MEDIUM,Fake Mission alters contract and faction event flow while Barotraumatic also expands mission/event pressure,Mission/event identifier diff and campaign board generation smoke
 3790825866,3844806077,GATED,HIGH,Both add hostile faction missions and can compete for faction combat pacing,Contract identifiers reputation conditions and reward flow smoke
