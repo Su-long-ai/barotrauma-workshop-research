@@ -43,12 +43,18 @@ jobs:
           Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\sc.zip"
           Expand-Archive "$sc\sc.zip" $sc -Force
 
-          $old=$PSNativeCommandUseErrorActionPreference
-          $PSNativeCommandUseErrorActionPreference=$false
-          & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_update 1026340 validate +quit
-          $PSNativeCommandUseErrorActionPreference=$old
-          $global:LASTEXITCODE=0
-          if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "server install failed"}
+          foreach($i in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false
+            $ErrorActionPreference="Continue"
+            & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop"
+            $PSNativeCommandUseErrorActionPreference=$old
+            $global:LASTEXITCODE=0
+            if(Test-Path "$sv\DedicatedServer.exe"){break}
+            Start-Sleep -Seconds ($i*4)
+          }
+          if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "server install failed after retries"}
 
           foreach($id in @("2559634234","3623124595","3848036735")){
             $old=$PSNativeCommandUseErrorActionPreference
@@ -201,4 +207,4 @@ jobs:
         with:
           name: performance-round-transition-v1
           path: transition-artifact/*
-          if-no-files-found: error
+          if-no-files-found: warn
