@@ -15,6 +15,8 @@ QUICKINV = "3603749650"
 TMB = "3447054878"
 SORT_CONTAINER = "2891181800"
 ALL_JOBS_OLD = "3169182250"
+JANITOR = "3622045010"
+IO_STORAGE = "3646358075"
 MORE_ORDERS = "3574799606"
 MO_CN_NAME = "QYZ More Orders CN Delta 1.2.2"
 MO_CN = BASE / "local_support" / "QYZ_More_Orders_CN_Delta_1.2.2"
@@ -50,6 +52,10 @@ for path in PROFILES:
         errors.append(f"{path.name}: held Sort Container UI must not enter active profiles")
     if ALL_JOBS_OLD in ids:
         errors.append(f"{path.name}: held XML All Jobs See Reports must not enter active profiles")
+    if JANITOR in ids:
+        errors.append(f"{path.name}: held JanitorPlus must not enter active profiles")
+    if IO_STORAGE in ids:
+        errors.append(f"{path.name}: IO Storage is major-profile-only and must not enter default QOL profiles")
     if QUICKINV in ids and TMB in ids:
         errors.append(f"{path.name}: QuickInventoryKeys and toomanybaro share Inventory.UpdateSlot; no first-pass combined profile")
     if (FIXED in ids or "3715230190" in ids or "3231293294" in ids or QUICKINV in ids or "3574799606" in ids or TMB in ids) and LUACS not in ids:
@@ -91,7 +97,7 @@ if mo_present != mo_required:
 
 decisions = list(csv.DictReader((QOL / "QOL_DECISIONS_V1.csv").open(encoding="utf-8")))
 by_id = {r["WorkshopId"]: r for r in decisions}
-for required in ["2811300302","3231293294",FIXED,ORIGINAL,"3715230190",IQI,QUICKINV,"3157899228",SORT_CONTAINER,ALL_JOBS_OLD,MORE_ORDERS]:
+for required in ["2811300302","3231293294",FIXED,ORIGINAL,"3715230190",IQI,QUICKINV,"3157899228",SORT_CONTAINER,ALL_JOBS_OLD,MORE_ORDERS,JANITOR,IO_STORAGE,"2652506080","3732248096"]:
     if required not in by_id:
         errors.append(f"decision ledger missing {required}")
 
@@ -105,6 +111,10 @@ if not by_id.get(SORT_CONTAINER, {}).get("Decision", "").startswith("HOLD"):
     errors.append("Sort Container UI must remain HOLD")
 if not by_id.get(ALL_JOBS_OLD, {}).get("Decision", "").startswith("HOLD"):
     errors.append("old XML All Jobs See Reports must remain HOLD")
+if not by_id.get(JANITOR, {}).get("Decision", "").startswith("HOLD"):
+    errors.append("JanitorPlus must remain HOLD")
+if not by_id.get(IO_STORAGE, {}).get("Decision", "").startswith("HOLD_DEFAULT_OPTIONAL_MAJOR_SERVER_PROFILE"):
+    errors.append("IO Storage must remain default-HOLD/major-profile-only")
 
 if errors:
     raise SystemExit("\n".join(errors))

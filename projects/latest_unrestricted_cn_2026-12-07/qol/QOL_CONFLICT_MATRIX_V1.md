@@ -14,6 +14,10 @@
 | Item Finder 3461739344 | Q; Alt distance | GUI.Draw/think | CN-blocked |
 | All Jobs See Reports 3169182250 | none | full Override of five Orders | HOLD; order-definition conflict |
 | Wreck Locator 2767049553 | item tickbox | additive sonar-beacon item | optional content test |
+| Ammo Storage 3732248096 | none | 4 vanilla ammo-rack Overrides + additive rack/upgrades | military route structurally/server-cleared; client physical/economy gate only |
+| IO Storage 3646358075 | Ctrl+click / Alt interactions | Store/CargoManager, Inventory, Fabricator, Deconstructor, upgrades, cross-sub transfer | HOLD default; major server-profile only |
+| Better XP Rates 2652506080 | none | CharacterInfo skill/XP + talent XP settings sync | narrow but hard-coded-English settings; compare XP alternatives |
+| JanitorPlus 3622045010 | none | additive mop/decal + root `scr` Override | HOLD low-value/CN/Override |
 
 ## Modifier collisions
 
@@ -34,3 +38,5 @@ The actual high-confidence collision in this wave is **patch-target**, not merel
 4. toomanybaro alone as legacy-compat test.
 5. QuickInventoryKeys + toomanybaro only if both individually pass, with inventory hover/swap/recipe stress.
 6. Kubek + More Orders only as a cross-route order/AI integration test; do not ask More Orders to replace Kubek.
+7. Ammo Storage uses the existing military profile/evidence; do not duplicate its EA server gate in QOL.
+8. IO Storage, Better XP Rates and JanitorPlus do not enter the first combined QOL stack.

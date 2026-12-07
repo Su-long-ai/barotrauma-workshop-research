@@ -53,5 +53,10 @@ See `evidence/QOL_WAVE2_DEEP_AUDIT_V1.md`, `QOL_CONFLICT_MATRIX_V1.md`, and `QOL
 
 - exact current source capture **47894403828 PASS** completed for More Informative Descriptions / More Orders / QuickInventoryKeys;
 - More Orders 32-key Simplified-Chinese local support built; isolated profile added;
-- wave 3 current-package audit **47894414016 PASS** completed for Ammo Storage, IO Storage, Better XP Rates, JanitorPlus; deep code/Override audit is next;
+- wave 3 current-package audit **47894414016 PASS** and deep audit **47895707658 PASS** completed for Ammo Storage, IO Storage, Better XP Rates, JanitorPlus;
+- Ammo Storage inherits the military route's current EA pair evidence: 0 exact Item-ID/Override-target collision and 1.15.34.1 Dedicated Server PASS with 0 material errors; QOL does not duplicate that server test;
+- IO Storage is held out of the default single-player-oriented QOL stack and only remains a major create-server profile candidate;
+- Better XP Rates is technically narrow but CN-blocked by hard-coded DLL settings text; compare other 1,488 XP roots before maintaining a fork;
+- JanitorPlus is HOLD_DEFAULT_LOW_VALUE_CN_OVERRIDE;
+- wave 4 live-package audit is active for All Jobs See Reports (Lua), QoL - Medical icons, Fabricator Stock Display, Storage Icons, Repair Key, Order to Rest, Richer Merchant and Quick Swap Hand~Bag;
 - Windows client acceptance remains required before promoting newly-added client plugins to MAIN.
