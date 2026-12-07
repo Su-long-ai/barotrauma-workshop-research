@@ -28,6 +28,39 @@ BASE = ROOT / "projects" / "localization_closure_2026-12-08"
 SOURCE = ROOT / "projects" / "latest_unrestricted_cn_2026-12-07"
 MANIFEST = SOURCE / "collection" / "COLLECTION_MANIFEST_FINAL_V1.csv"
 
+LOCAL_SUPPORT_LINKS = {
+    "2559634234": [
+        ("workshop:3852323337", "projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging/QYZ_ModSettings_CN_Delta_1.0"),
+    ],
+    "3621263586": [
+        ("workshop:3852323337", "projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging/QYZ_ModSettings_CN_Delta_1.0"),
+    ],
+    "2764968387": [
+        ("local:QYZ_EA_CN_Delta_1.45", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_EA_CN_Delta_1.45"),
+    ],
+    "2518816103": [
+        ("local:QYZ_BT_CN_Delta_1.0.282", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_BT_CN_Delta_1.0.282"),
+    ],
+    "3231293294": [
+        ("local:QYZ_BetterHealthUI_CN_Delta_2.3.0.2", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_BetterHealthUI_CN_Delta_2.3.0.2"),
+    ],
+    "3028141718": [
+        ("local:QYZ_COL_CN_Delta_1.2", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_COL_CN_Delta_1.2"),
+    ],
+    "2995424153": [
+        ("local:QYZ_EK_Armory_CN_Delta_1.0.83", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_EK_Armory_CN_Delta_1.0.83"),
+    ],
+    "3000949045": [
+        ("local:QYZ_EK_Gunnery_CN_Delta_1.0.39", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_EK_Gunnery_CN_Delta_1.0.39"),
+    ],
+    "3008781099": [
+        ("local:QYZ_EK_Utilities_CN_Delta_1.0.50", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_EK_Utilities_CN_Delta_1.0.50"),
+    ],
+    "3744761298": [
+        ("local:QYZ_NTCS_CN_Delta_2.0.18", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_NTCS_CN_Delta_2.0.18"),
+    ],
+}
+
 PRIORITY_OPTIONAL_GROUPS = {
     "CLIENT_3D", "CLIENT_UI", "CREATURE_ASTROBIOLOGY", "JOBS_EXTENDED",
     "MEDICAL_NTCS", "OVERHAUL_BAROVERHAUL", "PERFORMANCE_AGGRESSIVE",
@@ -46,11 +79,10 @@ VISIBLE_XML_ATTRS = {
 }
 CODE_UI_MARKERS = re.compile(
     r"(?:GUI(?:TextBlock|MessageBox|Button|Frame|ListBox|Canvas)?|TextBlock|CreateText|"
-    r"CreateMessageBox|CreateButton|AddMessage|ChatMessage|tooltip|SetText|\\.Text\\b)", re.I
+    r"CreateMessageBox|CreateButton|AddMessage|ChatMessage|tooltip|SetText|\.Text\b)", re.I
 )
 CODE_NON_UI = re.compile(
-    r"(?:DebugConsole|Console\\.|print\\s*\\(|logger|logging|log\\s*\\(|"
-    r"write\\s*\\(|io\\.|File\\.|session log|diagnostic|telemetry)", re.I
+    r"(?:DebugConsole|Console[.]|print|logger|logging|session log|diagnostic|telemetry|io[.]|File[.])", re.I
 )
 ASCII_WORDS = re.compile(r"[A-Za-z]{3,}")
 PLACEHOLDER = re.compile(r"(?:\{[^{}\n]+\}|\[[^\[\]\n]+\]|%[^%\n]+%|\$\{?[_A-Za-z]\w*\}?|~[^~\n]+~)")
@@ -202,6 +234,64 @@ def scan_filelist_overrides(filelist):
             out.append({"tag": tagname(el.tag), "file": attrs.get("file", ""), "override": attrs.get("override", "")})
     return out
 
+def scan_filelist_dependencies(filelist):
+    if filelist is None:
+        return []
+    out = []
+    for el in filelist.getroot().iter():
+        if tagname(el.tag).lower() != "dependency":
+            continue
+        attrs = {k.lower(): v for k, v in el.attrib.items()}
+        ids = [x for x in re.split(r"[,;\\s]+", attrs.get("ids", "")) if x.isdigit()]
+        out.append({
+            "names": attrs.get("names", ""),
+            "ids": ids,
+            "order": attrs.get("order", ""),
+            "optional": attrs.get("isoptional", ""),
+        })
+    return out
+
+def load_local_support_sources():
+    out = defaultdict(list)
+    rows = []
+    for root_id, specs in LOCAL_SUPPORT_LINKS.items():
+        for label, rel in specs:
+            moddir = ROOT / rel
+            filelist = parse_xml(moddir / "filelist.xml")
+            if filelist is None:
+                rows.append({"RootWorkshopId": root_id, "Support": label, "Path": rel, "State": "MISSING_OR_INVALID"})
+                continue
+            langs, text_files = collect_text_maps(moddir, filelist)
+            zh = {}
+            for lang in ("zh-Hans", "zh", "zh-Hant"):
+                if langs.get(lang):
+                    zh.update(langs[lang])
+            meta = extract_filelist_metadata(filelist)
+            src = {
+                "workshop_id": label,
+                "chinese_key_names": sorted(zh),
+                "chinese_key_placeholders": {k: normalized_placeholders(v) for k, v in zh.items()},
+                "local_support_path": rel,
+            }
+            out[root_id].append(src)
+            deps = scan_filelist_dependencies(filelist)
+            rows.append({
+                "RootWorkshopId": root_id,
+                "Support": label,
+                "Path": rel,
+                "State": "OK",
+                "PackageName": meta.get("title", ""),
+                "GameVersion": meta.get("gameversion", ""),
+                "ModVersion": meta.get("modversion", ""),
+                "ChineseKeys": len(zh),
+                "TextFiles": len(text_files),
+                "Dependencies": ";".join(
+                    "%s:%s:%s" % (",".join(d.get("ids", [])), d.get("order", ""), d.get("names", ""))
+                    for d in deps
+                ),
+            })
+    return out, rows
+
 def fetch_steam_page(wid: str):
     url = "https://steamcommunity.com/sharedfiles/filedetails/?id=" + wid + "&l=english"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -293,6 +383,7 @@ def audit_one(rootdir: pathlib.Path, target):
         "code_visible_literal_count": len(code_hits),
         "xml_parse_errors": parse_errors[:300],
         "override_entries": scan_filelist_overrides(filelist)[:300],
+        "filelist_dependencies": scan_filelist_dependencies(filelist),
         "required_ids": steam["required_ids"],
         "load_order_notes": steam["load_order_notes"],
         "steam_page_error": steam["error"],
@@ -383,10 +474,13 @@ def cmd_merge(args):
     for support in recs:
         if support.get("activation") == "WITH_ROOT" and support.get("group"):
             supports_by_group[support["group"]].append(support)
+    local_supports_by_root, local_support_rows = load_local_support_sources()
 
     def composed_text_state(r):
         visible = set(r.get("visible_english_key_names", []))
-        sources = [r] + supports_by_group.get(r.get("group", ""), [])
+        sources = ([r]
+                   + supports_by_group.get(r.get("group", ""), [])
+                   + local_supports_by_root.get(r.get("workshop_id", ""), []))
         covered = set()
         source_ids = []
         ph_by_key = defaultdict(set)
@@ -434,7 +528,10 @@ def cmd_merge(args):
             "PlaceholderMismatches": len(r.get("placeholder_mismatches", [])),
             "XMLVisibleLiterals": r.get("xml_visible_literal_count", ""),
             "CodeVisibleLiterals": r.get("code_visible_literal_count", ""),
-            "RequiredIds": ";".join(r.get("required_ids", [])),
+            "RequiredIds": ";".join(sorted(set(
+                r.get("required_ids", [])
+                + [rid for dep in r.get("filelist_dependencies", []) for rid in dep.get("ids", [])]
+            ))),
             "LoadOrderNotes": " | ".join(r.get("load_order_notes", []))[:1600],
             "SupportIds": ";".join(composed["support_ids"]),
             "ComposedMissingKeys": len(composed["missing_keys"]),
@@ -473,11 +570,28 @@ def cmd_merge(args):
                 "note": "Gap remains after same-group WITH_ROOT packages are composed. No likely Lua/C# player-facing UI literal blockers detected by the refined static scan."
             })
         for rid in r.get("required_ids", []):
-            dep_edges.append({"RootWorkshopId": r["workshop_id"], "RootTitle": row["Title"], "RequiredWorkshopId": rid, "PresentInAuditSet": str(rid in byid)})
+            dep_edges.append({
+                "RootWorkshopId": r["workshop_id"], "RootTitle": row["Title"],
+                "RequiredWorkshopId": rid, "PresentInAuditSet": str(rid in byid),
+                "Source": "SteamRequiredItems", "Names": "", "Order": "", "Optional": "",
+            })
+        for dep in r.get("filelist_dependencies", []):
+            for rid in dep.get("ids", []):
+                dep_edges.append({
+                    "RootWorkshopId": r["workshop_id"], "RootTitle": row["Title"],
+                    "RequiredWorkshopId": rid, "PresentInAuditSet": str(rid in byid),
+                    "Source": "FilelistDependency", "Names": dep.get("names", ""),
+                    "Order": dep.get("order", ""), "Optional": dep.get("optional", ""),
+                })
     fields = ["WorkshopId","Title","Activation","Group","PriorChineseState","ClosureState","ChineseStatus","ComposedChineseStatus","GameVersion","GameVersionExact","EnglishKeys","ChineseKeys","MissingVisibleKeys","PlaceholderMismatches","XMLVisibleLiterals","CodeVisibleLiterals","RequiredIds","LoadOrderNotes","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","ComposedPlaceholderConflicts"]
     write_csv(out / "LOCALIZATION_CLOSURE.csv", summary_rows, fields)
     write_csv(out / "HARD_CODED_UI_REVIEW.csv", code_rows, ["WorkshopId","Title","file","line","kind","text"])
-    write_csv(out / "DEPENDENCY_EDGES.csv", dep_edges, ["RootWorkshopId","RootTitle","RequiredWorkshopId","PresentInAuditSet"])
+    write_csv(out / "DEPENDENCY_EDGES.csv", dep_edges, ["RootWorkshopId","RootTitle","RequiredWorkshopId","PresentInAuditSet","Source","Names","Order","Optional"])
+    write_csv(
+        out / "LOCAL_SUPPORT_PACKAGES.csv",
+        local_support_rows,
+        ["RootWorkshopId","Support","Path","State","PackageName","GameVersion","ModVersion","ChineseKeys","TextFiles","Dependencies"],
+    )
     (out / "PURE_TEXT_PATCH_QUEUE.json").write_text(json.dumps({"generated_utc": utcnow(), "candidates": patchable}, ensure_ascii=False, indent=2), encoding="utf-8")
     (out / "LOCALIZATION_CLOSURE.json").write_text(json.dumps({"generated_utc": utcnow(), "target_count": len(recs), "targets": recs}, ensure_ascii=False, indent=2), encoding="utf-8")
     counts = Counter(row["ChineseStatus"] for row in summary_rows)
