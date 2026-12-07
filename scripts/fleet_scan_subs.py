@@ -303,6 +303,13 @@ def scan_sub(path: Path, meta):
     tags = ra.get("tags", "")
     raw_type = ra.get("type", "")
 
+    linked_subs = []
+    for e in root.iter():
+        if local(e.tag) == "linkedsubmarine":
+            ea = attrs_ci(e)
+            ref = ea.get("filepath") or ea.get("file") or ea.get("shuttlename") or ea.get("name") or "(linked)"
+            linked_subs.append(ref)
+
     cjk_chars = len(CJK_RE.findall(xml_text))
     ascii_letters = sum(ch.isascii() and ch.isalpha() for ch in xml_text)
     modrefs = sorted(set(MODREF_RE.findall(xml_text)))
@@ -387,6 +394,8 @@ def scan_sub(path: Path, meta):
         "ReactorOutputTotal": round(sum(abs(x) for x in reactors), 2),
         "BatteryMetricTotal": round(sum(abs(x) for x in batteries), 2),
         "DockingPortCount": docking_ports,
+        "LinkedSubmarineCount": len(linked_subs),
+        "LinkedSubmarineRefs": ";".join(linked_subs),
         "LogicItemCount": logic_count,
         "SupportItemCount": support_count,
         "FabricatorCount": fabricators,

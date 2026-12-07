@@ -2,6 +2,17 @@ name: Fleet broad entity audit
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_broad_entity_audit.yml
+      - scripts/fleet_build_broad_shard.py
+      - scripts/fleet_merge_broad.py
+      - scripts/fleet_scan_subs.py
+      - scripts/fleet_finalize.py
+      - projects/latest_unrestricted_cn_2026-12-07/fleet/candidates/MANUAL_HIGH_VALUE_SEEDS_V1.csv
+      - projects/latest_unrestricted_cn_2026-12-07/fleet/EXTERNAL_COMPAT_OVERRIDES_V1.csv
 
 permissions:
   contents: write
@@ -91,8 +102,7 @@ jobs:
       - name: Merge broad evidence and finalize V4
         run: |
           set -euxo pipefail
-          test -f projects/latest_unrestricted_cn-2026-12-07/fleet/entity_scan_v3/FLEET_PLAYER_SUBS_V1.csv || \
-            test -f projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v3/FLEET_PLAYER_SUBS_V1.csv
+          test -f projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v3/FLEET_PLAYER_SUBS_V1.csv
           python scripts/fleet_merge_broad.py \
             --base projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v3 \
             --shards-root /tmp/broad \

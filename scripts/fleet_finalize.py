@@ -23,8 +23,8 @@ def role(r, override=None):
     if override and override.get("ForceRole"):
         return override["ForceRole"]
     name=" ".join((r.get("PackageName",""),r.get("SubName",""),r.get("SubClass","")))
-    sh=int(n(r,"PackageShuttleCount")); docks=int(n(r,"DockingPortCount")); tur=int(n(r,"TurretCount"))
-    if CARRIER.search(name) or (sh>=2 and docks>=2):return "CARRIER"
+    sh=int(n(r,"PackageShuttleCount")); linked=int(n(r,"LinkedSubmarineCount")); docks=int(n(r,"DockingPortCount")); tur=int(n(r,"TurretCount"))
+    if CARRIER.search(name) or linked>=2 or (sh>=2 and docks>=2):return "CARRIER"
     if BATTLE.search(name) or tur>=20:return "BATTLESHIP"
     if SUPPORT.search(name):return "SUPPORT"
     if ATTACK.search(name) or tur>=8:return "ATTACK"
@@ -34,7 +34,7 @@ def current(r):return r.get("VersionCompat") in {"EXACT","CURRENT_LINE"}
 def default_ok(r):return current(r) and r.get("FleetEnvironment") in {"GENERIC","NEUTRAL_EA"}
 def role_score(r,rr):
     base=n(r,"FleetScore")
-    if rr=="CARRIER":return base+n(r,"PackageShuttleCount")*90+n(r,"DockingPortCount")*8
+    if rr=="CARRIER":return base+n(r,"LinkedSubmarineCount")*110+n(r,"PackageShuttleCount")*45+n(r,"DockingPortCount")*8
     if rr=="BATTLESHIP":return base+n(r,"LargeTurretCount")*12+n(r,"ArmorScore")*2
     if rr=="ATTACK":return base+n(r,"CombatScore")*.25+n(r,"MobilityScore")*3
     if rr=="SUPPORT":return base+n(r,"SupportScore")*5+n(r,"StorageItemCount")*2+n(r,"FabricatorCount")*25+n(r,"DeconstructorCount")*20+n(r,"MedicalFacilityCount")*20
@@ -64,6 +64,8 @@ def main():
         elif r.get("VersionCompat")=="OLDER_LINE":r["FinalBucket"]="HOLD_VERSION"
         elif r.get("FleetEnvironment")=="MILITARY_CONFLICT":r["FinalBucket"]="HOLD_MILITARY_CONFLICT"
         elif r.get("FleetEnvironment")=="EK_REMASTERED":r["FinalBucket"]="HOLD_EK_RUNTIME" if current(r) else "HOLD_EK_VERSION"
+        elif default_ok(r) and r.get("LocalizationStatus")=="NO_CHINESE_EVIDENCE":
+            r["FinalBucket"]="HOLD_LOCALIZATION_REVIEW"
         elif default_ok(r):r["FinalBucket"]="OPTIONAL"
         else:r["FinalBucket"]="HOLD_REVIEW"
 
@@ -74,8 +76,14 @@ def main():
     for rr,arr in groups.items():
         arr.sort(key=lambda x:n(x,"RoleScoreV2"),reverse=True)
         take=2 if rr in {"BATTLESHIP","CARRIER","ATTACK","SUPPORT"} else 1
-        for r in arr[:take]:
-            r["FinalBucket"]="MAIN";main.append(r)
+        chosen_workshops=set()
+        for r in arr:
+            wid=r.get("WorkshopId","")
+            if wid in chosen_workshops:
+                continue
+            r["FinalBucket"]="MAIN";main.append(r);chosen_workshops.add(wid)
+            if len(chosen_workshops)>=take:
+                break
     for r in rs:
         if r.get("WorkshopId")=="2852411866" and "关外" in r.get("SubName",""):
             r["FinalBucket"]="MAIN_BASELINE"
@@ -106,7 +114,7 @@ def main():
         md.append(f"| {r['FinalBucket']} | {r['FleetRoleV2']} | {r['WorkshopId']} | {r['SubName'].replace('|','/')} | {r['RoleScoreV2']} | {r['GameVersion']} | {r.get('DependencyIds','')} |")
     md+=["","## Gates","",
          "- MAIN/OPTIONAL requires exact 1.15.34.1 or current 1.15.x-line static metadata and no detected EK/EA military-route conflict.",
-         "- REVIEW_VISIBLE_TEXT is not automatic rejection; internal English identifiers are not treated as player-visible English.",
+         "- NO_CHINESE_EVIDENCE is held from default MAIN until visible-text review; internal English identifiers alone are not treated as player-visible English.",
          "- HOLD_VERSION is a compatibility hold, not proof that a ship fails on 1.15.34.1.",
          "- External Workshop dependency and recent runtime-bug evidence can force a stricter HOLD than the embedded filelist alone.",
          "- Runtime gameplay, pathfinding and performance acceptance still require an actual Barotrauma client pass.",
