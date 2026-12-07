@@ -262,8 +262,8 @@ jobs:
           - profile: CAMPAIGN_FAKE_MISSION
             roots: "2518816103 3822006749 3844806077"
     env:
-      PROFILE: \${{ matrix.profile }}
-      ROOTS: \${{ matrix.roots }}
+      PROFILE: ${{ matrix.profile }}
+      ROOTS: ${{ matrix.roots }}
 
     steps:
       - uses: actions/checkout@v4
@@ -419,10 +419,10 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: hostile-fake-mission-campaign-\${{ matrix.profile }}
+          name: hostile-fake-mission-campaign-${{ matrix.profile }}
           path: |
-            projects/hostile_ecology_2026-12-08/fake_mission_campaign_ab/\${{ matrix.profile }}
-            /tmp/\${{ matrix.profile }}-create.log
-            /tmp/\${{ matrix.profile }}-reload.log
+            projects/hostile_ecology_2026-12-08/fake_mission_campaign_ab/${{ matrix.profile }}
+            /tmp/${{ matrix.profile }}-create.log
+            /tmp/${{ matrix.profile }}-reload.log
           if-no-files-found: warn
 
