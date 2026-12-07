@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "target_game_version": "1.15.34.1",
+  "required_default": [
+    {
+      "id": "3848036735",
+      "name": "Rebound Guard / Performance & Anti-Rubberband"
+    },
+    {
+      "id": "3623124595",
+      "name": "Enhanced Loading"
+    },
+    {
+      "id": "3621263586",
+      "name": "Shadow Culling"
+    }
+  ],
+  "forbidden_in_default": [
+    {
+      "id": "3706355579",
+      "name": "ItemOptimizer",
+      "reason": "whole MapEntity.UpdateAll takeover; current 1.15.34.1 compile-incompatible"
+    },
+    {
+      "id": "3818688419",
+      "name": "NoMoreRubberbanding",
+      "reason": "alternative movement/network authority stack"
+    },
+    {
+      "id": "2701251094",
+      "name": "Performance Fix",
+      "reason": "legacy global scheduler route"
+    },
+    {
+      "id": "3629459376",
+      "name": "Barotrauma Performance Enhanced / ProjectEP mod route",
+      "reason": "broad alternative runtime/performance rewrite"
+    },
+    {
+      "id": "3618710101",
+      "name": "PerformanceEnhancement",
+      "reason": "second MapEntity update scheduler with cadence replacement"
+    },
+    {
+      "id": "3617551399",
+      "name": "EntityDisableDistance",
+      "reason": "experimental Character/Item/Gap/Submarine simulation suppression"
+    },
+    {
+      "id": "3742831029",
+      "name": "NG Logger And Optimizations",
+      "reason": "diagnostic profile only; default config is not a neutral witness"
+    },
+    {
+      "id": "3742709838",
+      "name": "NG Network Tweaks",
+      "reason": "legacy package declares 1.12.7.0"
+    },
+    {
+      "id": "3617553039",
+      "name": "Deprecated RenderCulling",
+      "reason": "superseded by Shadow Culling"
+    },
+    {
+      "id": "3643634344",
+      "name": "Multithread Optimizer PRO",
+      "reason": "package/version/integrity mismatch for current target"
+    },
+    {
+      "id": "3811109891",
+      "name": "Ben's Performance Base",
+      "reason": "broad integrated alternative stack; not additive"
+    },
+    {
+      "id": "3757511891",
+      "name": "PacketLossPatched!",
+      "reason": "exact package does not expose the claimed network implementation"
+    }
+  ],
+  "scoped_optional": [
+    {
+      "id": "3646358075",
+      "name": "IO Storage",
+      "reason": "storage/network semantic feature; requires dedicated integrity/profile gate"
+    },
+    {
+      "id": "2950383008",
+      "name": "Item IO Framework",
+      "reason": "homogeneous bulk-storage entity-count reducer; not transparent arbitrary inventory"
+    },
+    {
+      "id": "3430063294",
+      "name": "DynamicEuropa Optimized 2",
+      "reason": "world-route population cap; only meaningful with DynamicEuropa"
+    }
+  ],
+  "notes": [
+    "This policy is for the default FULL performance composition, not experimental profiles.",
+    "A forbidden candidate can still be researched in an explicitly isolated/alternative profile.",
+    "The prior complete freeze remains unattributed; this is composition risk policy, not causality."
+  ]
+}
