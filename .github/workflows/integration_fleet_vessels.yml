@@ -182,13 +182,28 @@ jobs:
               round_signals=[x for x in lines if re.search(r"(round started|starting (?:a )?round|loading.*level|game started)",x,re.I)]
               hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",x,re.I)]
               rejected=[x for x in lines if re.search(r"Failed to start a new round|Selected sub:\s*Dugong",x,re.I)]
+              expected_cn={
+                  "双鱼座~Pisces":4,
+                  "【TSM】重型火力支援舰 '关外'":3,
+                  "Humpback Großreinigung":18,
+                  "Typhoon-Is-C -100th-":15,
+              }.get(name,0)
+              marker="[QYZ Fleet MAIN CN] patched "+name+" :: "
+              patched_values=sorted(set(x.split(marker,1)[1].strip() for x in lines if marker in x))
+              cn_runtime_pass=(len(patched_values)>=expected_cn) if expected_cn else True
               rec={
-                  "submarine":name,"pass":bool(started and selected_exact and round_signals and not probe_error and not hard and not rejected),
+                  "submarine":name,
                   "server_started":started,"selected_exact":selected_exact,"selected_lines":selected[-8:],
                   "round_signals":round_signals[-20:],"probe_error":probe_error,
                   "hard_errors":hard[-30:],"start_rejections":rejected[-20:],
-                  "terminal_cursor_queries_answered":cursor_queries,"log_tail":lines[-500:]
+                  "terminal_cursor_queries_answered":cursor_queries,
+                  "cn_runtime_expected_unique":expected_cn,
+                  "cn_runtime_patched_unique":len(patched_values),
+                  "cn_runtime_patched_sources":patched_values,
+                  "cn_runtime_pass":cn_runtime_pass,
+                  "log_tail":lines[-500:]
               }
+              rec["pass"]=bool(started and selected_exact and round_signals and not probe_error and not hard and not rejected and cn_runtime_pass)
               results.append(rec)
               print(json.dumps({k:v for k,v in rec.items() if k!="log_tail"},ensure_ascii=False,indent=2))
               time.sleep(2)
