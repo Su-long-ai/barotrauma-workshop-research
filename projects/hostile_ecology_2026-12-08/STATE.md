@@ -143,3 +143,23 @@ The preferred MAIN design remains layered:
 3. Enhanced Pirates is the preferred hostile-human / enemy-sub layer if its dependency/runtime gate passes.
 4. Adaptive Europa is the preferred tactical-scaling candidate if its hook/performance gate passes.
 5. Wreck/ruin, boss, boarding and faction-trap layers remain narrow OPTIONAL modules rather than one giant replacement pack.
+
+
+## Round 03 runtime checkpoint
+
+Newest cross-route runtime evidence is recorded in `ROUND_03_RUNTIME.md`.
+
+- COMBAT baseline: Windows dedicated startup PASS.
+- COMBAT + Adaptive Europa: Windows dedicated startup PASS.
+- Adaptive Europa 30-Crawler / 60-second A-B: mean CPU ratio 1.349 and p95 CPU ratio 1.400 versus COMBAT. This is a performance gate, not an automatic rejection, because the tactical-adaptation role is unique.
+- Raw Enhanced Pirates 3790825866: confirmed 1.15.34.1 C# compile failure on removed `SubmarineInfo.IsEnemySubmarine` and `Turret.ActiveUser` APIs.
+- The fail-closed Enhanced Pirates compatibility recipe now applies cleanly and reaches a real Linux dedicated round. The remaining red signal is a Kubek Linux CI path exception, not a new Enhanced Pirates compiler failure. Windows patched-stack and shared-method behavior proof remain required.
+- AVP additive runtime, isolated XCOM runtime, the lower-coupling pirate fallback, patched Enhanced Pirates on Windows, and patched Enhanced Pirates + Adaptive are now separate cloud gates so no single candidate stalls the route.
+
+
+## Round 04 Windows wave checkpoint
+
+- AVP-Aliens + CN beside Barotraumatic + Kubek: Windows DedicatedServer startup PASS, zero hard errors. Interactive round/mission pressure remains gated.
+- Original pirate/faction route 3006663408 beside Barotraumatic + Kubek: Windows startup PASS, zero hard errors; now a proven lower-coupling fallback candidate.
+- XCOM isolated dependency-complete profile: current-version blocker confirmed. Vanilla_Components_Expanded cannot load System.Collections.Immutable 9.0.0, and XCOM root fails current C# API compilation at Inventory.IsLimbIntactForSlot plus an unresolved LINQ Any call.
+- Windows redirected-stdin was identified as a harness limitation for round-start; Windows gates now score compile/load/startup separately from interactive round proof.
