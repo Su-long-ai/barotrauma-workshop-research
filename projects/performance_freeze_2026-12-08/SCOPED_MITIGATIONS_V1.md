@@ -7,6 +7,7 @@ Broad runtime rewrites are not the only way to gain performance. When a bottlene
 ## Item IO Framework
 
 Workshop candidate: 2950383008.
+Exact downloaded package: 1.0.0, declares gameversion 1.15.33.2. It is therefore not runtime-cleared for 1.15.34.1 despite the current source migration.
 Current source: shangjiaxuan/Barotrauma-Item-IO-Framework-Mod, default branch itemcomponent, latest inspected migration commit ba301de414f1f5ecb48a33998a0427e38eb3fc7f (2026-11-27).
 
 ### Mechanism
@@ -68,6 +69,7 @@ Do not stack both storage-virtualization frameworks by default.
 ## DynamicEuropa Optimized 2
 
 Workshop candidate: 3430063294.
+Exact downloaded package: 1.0.7, declares gameversion 1.11.5.0. Keep HOLD unless the DynamicEuropa route proves runtime compatibility or a current successor is found.
 
 This is a domain-specific mitigation for DynamicEuropa's outposts, reducing/capping human population rather than changing engine scheduling.
 
