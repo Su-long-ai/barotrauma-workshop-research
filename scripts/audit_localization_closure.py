@@ -29,7 +29,9 @@ BASE = ROOT / "projects" / "localization_closure_2026-12-08"
 SOURCE = ROOT / "projects" / "latest_unrestricted_cn_2026-12-07"
 MANIFEST = SOURCE / "collection" / "COLLECTION_MANIFEST_FINAL_V1.csv"
 
-WORKSHOP_SUPPORT_LINKS = {    "3847199015": ["3850639038"],  # Barotrauma 3D <- CN patch
+WORKSHOP_SUPPORT_LINKS = {
+    "3169653196": ["2861028841"],  # Anomalous Artefacts <- aggregate CN upstream
+    "3847199015": ["3850639038"],  # Barotrauma 3D <- CN patch
     "3231293294": ["3638836658"],  # BetterHealthUI <- CN patch
     "3744761298": ["3850130219"],  # Neurotrauma CS <- addons CN patch
     "3279470465": ["3272104490"],  # Baroverhaul <- CN localization
