@@ -1019,6 +1019,87 @@ def cmd_merge(args):
         final_md.append("- None.")
     (out / "FINAL_CANDIDATE_CLOSURE.md").write_text("\n".join(final_md) + "\n", encoding="utf-8")
 
+    # Fleet final_complete is a route library, not 226 default-enabled mods.
+    # Reuse the fleet agent's actual package/.sub evidence and publish one row per Workshop.
+    fleet_snapshot = BASE / "route_snapshots" / "fleet_final_complete"
+    fleet_library_rows = []
+    fleet_library_summary = {}
+    for fleet_file, fleet_tier in [
+        ("FLEET_DEFAULT_MAIN_V3.csv", "MAIN"),
+        ("FLEET_OPTIONAL_V3.csv", "OPTIONAL_LIBRARY"),
+    ]:
+        fleet_path = fleet_snapshot / fleet_file
+        if not fleet_path.exists():
+            continue
+        route_rows = read_csv(fleet_path)
+        grouped = defaultdict(list)
+        for fr in route_rows:
+            if fr.get("WorkshopId"):
+                grouped[fr["WorkshopId"]].append(fr)
+        for wid, members in sorted(grouped.items()):
+            title = next((x.get("PackageName", "") for x in members if x.get("PackageName")), "")
+            versions = sorted({x.get("GameVersion", "") for x in members if x.get("GameVersion")})
+            loc_states = sorted({x.get("LocalizationStatus", "") for x in members if x.get("LocalizationStatus")})
+            loc_gates = sorted({x.get("LocalizationGate", "") for x in members if x.get("LocalizationGate")})
+            main_gates = sorted({x.get("MainEligibilityGate", "") for x in members if x.get("MainEligibilityGate")})
+            visible_english_gates = sorted({x.get("VisibleEnglishUIGate", "") for x in members if x.get("VisibleEnglishUIGate")})
+            final_buckets = sorted({x.get("FinalBucket", "") for x in members if x.get("FinalBucket")})
+            visible_text_count = max([int(float(x.get("VisibleTextCount") or 0)) for x in members] or [0])
+            visible_cjk = max([int(float(x.get("VisibleCJKChars") or 0)) for x in members] or [0])
+            visible_ascii = max([int(float(x.get("VisibleAsciiLetters") or 0)) for x in members] or [0])
+            if all(g in {"PASS_CN_EVIDENCE", "PASS_LOW_VISIBLE_TEXT"} for g in loc_gates if g):
+                cn_gate = "FLEET_ROUTE_CN_PASS"
+            elif any(g in {"HOLD_VISIBLE_ENGLISH_REVIEW", "REVIEW_VISIBLE_TEXT"} for g in loc_gates):
+                cn_gate = "FLEET_ROUTE_CN_REVIEW"
+            else:
+                cn_gate = "FLEET_ROUTE_CN_UNKNOWN"
+            fleet_library_rows.append({
+                "FleetTier": fleet_tier,
+                "WorkshopId": wid,
+                "Title": title,
+                "EntityRows": len(members),
+                "GameVersions": ";".join(versions),
+                "LocalizationStatuses": ";".join(loc_states),
+                "LocalizationGates": ";".join(loc_gates),
+                "VisibleEnglishUIGates": ";".join(visible_english_gates),
+                "MainEligibilityGates": ";".join(main_gates),
+                "FinalBuckets": ";".join(final_buckets),
+                "VisibleTextCountMax": visible_text_count,
+                "VisibleCJKCharsMax": visible_cjk,
+                "VisibleAsciiLettersMax": visible_ascii,
+                "RouteClosure": cn_gate,
+            })
+    fleet_library_rows.sort(key=lambda r: (0 if r["FleetTier"] == "MAIN" else 1, r["Title"], r["WorkshopId"]))
+    if fleet_library_rows:
+        fleet_fields = ["FleetTier","WorkshopId","Title","EntityRows","GameVersions","LocalizationStatuses","LocalizationGates","VisibleEnglishUIGates","MainEligibilityGates","FinalBuckets","VisibleTextCountMax","VisibleCJKCharsMax","VisibleAsciiLettersMax","RouteClosure"]
+        write_csv(out / "FLEET_LIBRARY_CLOSURE.csv", fleet_library_rows, fleet_fields)
+        fleet_tiers = Counter(r["FleetTier"] for r in fleet_library_rows)
+        fleet_gates = Counter(r["RouteClosure"] for r in fleet_library_rows)
+        fleet_review = [r for r in fleet_library_rows if r["RouteClosure"] != "FLEET_ROUTE_CN_PASS"]
+        fleet_md = [
+            "# Fleet final_complete localization closure",
+            "",
+            "This report reuses the fleet route's actual package and submarine-entity scan.",
+            "OPTIONAL_LIBRARY entries are selectable vessels, not default-enabled collection roots.",
+            "",
+            "Unique Workshop packages: **%s**" % len(fleet_library_rows),
+            "",
+            "## Tiers",
+            "",
+        ]
+        for key, value in sorted(fleet_tiers.items()):
+            fleet_md.append("- **%s**: %s" % (key, value))
+        fleet_md += ["", "## Route localization gates", ""]
+        for key, value in sorted(fleet_gates.items()):
+            fleet_md.append("- **%s**: %s" % (key, value))
+        fleet_md += ["", "## Needs localization review", ""]
+        if fleet_review:
+            for row in fleet_review:
+                fleet_md.append("- %s (%s, %s): %s" % (row["Title"], row["WorkshopId"], row["FleetTier"], row["LocalizationGates"]))
+        else:
+            fleet_md.append("- None.")
+        (out / "FLEET_LIBRARY_CLOSURE.md").write_text("\n".join(fleet_md) + "\n", encoding="utf-8")
+
     write_csv(out / "REFERENCE_TRANSLATION_COVERAGE.csv", reference_translation_rows, ["RootWorkshopId","RootTitle","ReferenceWorkshopId","ReferenceTitle","State","RootVisibleEnglishKeys","ReferenceChineseKeys","CoveredKeys","MissingKeys","Coverage","PlaceholderMismatches","MissingKeySample"])
     (out / "REFERENCE_TRANSLATION_COVERAGE.json").write_text(json.dumps({"generated_utc": utcnow(), "references": reference_translation_detail}, ensure_ascii=False, indent=2), encoding="utf-8")
 
