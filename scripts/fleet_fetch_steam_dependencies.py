@@ -5,7 +5,7 @@ Uses the public ISteamRemoteStorage/GetPublishedFileDetails endpoint (no API key
 evidence is independent of whatever the mod author embedded in filelist.xml.
 """
 from __future__ import annotations
-import argparse,csv,json,re,time,urllib.parse,urllib.request
+import argparse,csv,html,json,re,time,urllib.parse,urllib.request
 from collections import defaultdict
 from datetime import datetime,timezone
 from pathlib import Path
@@ -53,6 +53,51 @@ def fetch_details(ids,attempts=4):
             raise RuntimeError(f"Steam details batch {start} failed: {last}")
     return out
 
+def fetch_required_items_html(workshop_id, attempts=3):
+    url=f"https://steamcommunity.com/sharedfiles/filedetails/?id={workshop_id}"
+    last=None
+    for attempt in range(1,attempts+1):
+        try:
+            req=urllib.request.Request(url,headers={
+                "User-Agent":"Mozilla/5.0 qyz-barotrauma-fleet-audit/1.0",
+                "Accept-Language":"en-US,en;q=0.8",
+            })
+            with urllib.request.urlopen(req,timeout=45) as resp:
+                raw=resp.read().decode("utf-8","replace")
+            # Required-items block precedes the author block on current Steam Workshop pages.
+            pos=raw.lower().find("required items")
+            if pos<0:
+                return []
+            end_candidates=[
+                x for x in (
+                    raw.lower().find("created by",pos),
+                    raw.lower().find("workshopitemauthor",pos),
+                    raw.lower().find("profile_small_header_name",pos),
+                ) if x>pos
+            ]
+            end=min(end_candidates) if end_candidates else min(len(raw),pos+30000)
+            block=raw[pos:end]
+            found=[]
+            # Capture links and their anchor text. Steam currently uses both /sharedfiles/filedetails
+            # and /workshop/filedetails forms across pages.
+            pat=re.compile(
+                r'<a[^>]+href=["\'][^"\']*(?:sharedfiles|workshop)/filedetails/\?id=(\d+)[^"\']*["\'][^>]*>(.*?)</a>',
+                re.I|re.S,
+            )
+            for wid,inner in pat.findall(block):
+                title=html.unescape(re.sub(r"<[^>]+>"," ",inner))
+                title=" ".join(title.split())
+                if wid!=str(workshop_id) and wid not in {x["publishedfileid"] for x in found}:
+                    found.append({"publishedfileid":wid,"title":title,"source":"steam_html_required_items"})
+            return found
+        except Exception as e:
+            last=e
+            time.sleep(attempt*2)
+    if last is not None:
+        print(f"HTML required-items fallback failed for {workshop_id}: {last}")
+    return []
+
+
 def env_from_titles(titles):
     has_ek=any(EK_RE.search(t or "") for t in titles)
     has_ea=any(EA_RE.search(t or "") for t in titles)
@@ -90,9 +135,22 @@ def main():
             if count>=args.top_per_role:break
 
     parent_details=fetch_details([r["WorkshopId"] for r in selected])
+    required_by_parent={}
     child_ids=[]
-    for d in parent_details.values():
+    for r in selected:
+        wid=r["WorkshopId"]
+        d=parent_details.get(wid,{})
+        children=[]
         for ch in d.get("children") or []:
+            cid=str(ch.get("publishedfileid",""))
+            if cid:
+                children.append({"publishedfileid":cid,"title":"","source":"steam_api_children"})
+        # GetPublishedFileDetails does not consistently expose Required Items for every
+        # Workshop item. When no API child is present, parse the public Required items block.
+        if not children:
+            children=fetch_required_items_html(wid)
+        required_by_parent[wid]=children
+        for ch in children:
             cid=str(ch.get("publishedfileid",""))
             if cid:child_ids.append(cid)
     child_details=fetch_details(child_ids)
@@ -103,15 +161,17 @@ def main():
     for r in selected:
         wid=r["WorkshopId"]
         d=parent_details.get(wid,{})
-        children=d.get("children") or []
+        children=required_by_parent.get(wid,[])
         child_titles=[]
         child_wids=[]
+        child_sources=[]
         for ch in children:
             cid=str(ch.get("publishedfileid",""))
             if not cid:continue
             cd=child_details.get(cid,{})
-            title=cd.get("title","")
-            child_wids.append(cid);child_titles.append(title)
+            title=cd.get("title","") or ch.get("title","")
+            child_wids.append(cid);child_titles.append(title);child_sources.append(ch.get("source",""))
+
             edges.append({
                 "ParentWorkshopId":wid,
                 "ParentSteamTitle":d.get("title",""),
@@ -122,6 +182,7 @@ def main():
                 "ChildTitle":title,
                 "ChildResult":cd.get("result",""),
                 "ChildTimeUpdatedUTC":datetime.fromtimestamp(int(cd.get("time_updated") or 0),tz=timezone.utc).isoformat() if cd.get("time_updated") else "",
+                "DependencySource":ch.get("source",""),
             })
         env=env_from_titles(child_titles)
         flags.append({
@@ -133,6 +194,7 @@ def main():
             "ResolvedChildCount":len(child_wids),
             "RequiredWorkshopIds":";".join(child_wids),
             "RequiredTitles":";".join(child_titles),
+            "DependencySources":";".join(dict.fromkeys(x for x in child_sources if x)),
             "DetectedMilitaryEnvironment":env,
             "HasTSMChild":"YES" if any(TSM_RE.search(x or "") for x in child_titles) else "NO",
             "FleetRole":r.get("FleetRoleV2",""),
@@ -143,9 +205,9 @@ def main():
         with (out/name).open("w",encoding="utf-8-sig",newline="") as f:
             w=csv.DictWriter(f,fieldnames=fields,extrasaction="ignore");w.writeheader();w.writerows(data)
     flag_fields=["WorkshopId","SteamTitle","SteamResult","SteamTimeUpdatedUTC","NumChildrenReported","ResolvedChildCount",
-                 "RequiredWorkshopIds","RequiredTitles","DetectedMilitaryEnvironment","HasTSMChild","FleetRole","StaticBucketBeforeSteam"]
+                 "RequiredWorkshopIds","RequiredTitles","DependencySources","DetectedMilitaryEnvironment","HasTSMChild","FleetRole","StaticBucketBeforeSteam"]
     edge_fields=["ParentWorkshopId","ParentSteamTitle","ParentSubmarine","FleetRole","FinalBucket","ChildWorkshopId",
-                 "ChildTitle","ChildResult","ChildTimeUpdatedUTC"]
+                 "ChildTitle","ChildResult","ChildTimeUpdatedUTC","DependencySource"]
     write("STEAM_DEPENDENCY_FLAGS_V1.csv",flags,flag_fields)
     write("STEAM_REQUIRED_ITEM_EDGES_V1.csv",edges,edge_fields)
     (out/"STEAM_DETAILS_RAW_V1.json").write_text(json.dumps(raw,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
