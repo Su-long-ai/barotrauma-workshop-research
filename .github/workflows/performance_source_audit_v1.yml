@@ -24,7 +24,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: performance-audit-${{ github.ref }}
+  group: performance-audit-${{ github.ref }}-${{ inputs.transition_only && 'transition' || inputs.runtime_only && 'runtime' || 'full' }}
   cancel-in-progress: true
 
 jobs:
