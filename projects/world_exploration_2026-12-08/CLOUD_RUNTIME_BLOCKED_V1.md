@@ -1,52 +1,45 @@
-# Cloud runtime validation blocker — dedicated server install
+# Historical runtime blockers and resolution V2
 
-## Status
+## Resolution
 
-The world lane attempted three GitHub Actions paths to install the official Barotrauma Dedicated Server before loading any candidate mods.
+The world lane now has a valid current startup path.
 
-- Run 47876797969 — **FAILED** during SteamCMD install with `Missing configuration`.
-- Run 47877189294 — hardened retry remained stuck at server install and was **CANCELLED**.
-- Run 47879197278 — Ubuntu 24.04 + app-info refresh + per-attempt 180 s hard timeout + three attempts still failed to make useful progress and was **CANCELLED**.
+Authoritative path:
+- current Windows Dedicated Server depot;
+- Barotrauma **1.15.34.1**;
+- LuaCs as current Workshop code plugin **1.0.122 / gameversion 1.15.34.1**;
+- no legacy server-binary overwrite.
 
-No run reached the mod content-loading stage. Therefore **none of these failures is evidence that any Barotrauma mod is incompatible**.
+Valid evidence: run **47884668833** and `cloud_hybrid_plugin_runtime/SUMMARY.json`.
 
-## Already validated independently
+That run starts both MAIN V3 and MAIN V3 + New Wrecks/M&S with `severe_count=0`. M&S Lua scripts execute under the current plugin architecture.
 
-The branch already has:
-- 22/22 primary Workshop package downloads and semantic audit;
-- 26/26 second-wave downloads;
-- 19/19 third-wave downloads;
-- semantic Override/identifier analysis;
-- targeted collision extraction;
-- shortlist cross-stack analysis;
-- DynamicEuropa bridge comparison;
-- Europa Ember reference-safe definition analysis;
-- profile dependency/exclusion lint.
+## Why earlier paths failed
 
-## Runtime gates that remain
+### Linux SteamCMD server installation
+Runs 47876797969 / 47877189294 / 47879197278 were blocked before mod load by SteamCMD cold-cache/configuration behavior.
 
-For New Wrecks + Movable and Sellable Wrecks:
-- LuaCs must actually initialize;
-- wreck recovery/movement/sale hooks must work;
-- normal wreck generation and Thalamus behavior must remain healthy;
-- campaign transition and save/reload must work.
+### Stale preloaded Docker image
+Run 47882140919 used a server image whose actual banner was 1.7.7.0. It is invalid for a 1.15.34.1 compatibility conclusion.
 
-For DynamicEuropa / More Content / Europa Ember:
-- use disposable campaigns because map/outpost/story generation and save-state semantics cannot be proven statically.
+### Legacy LuaCs binary patch
+Run 47882993608 proved the current Windows 1.15.34.1 server could start, but the old GitHub LuaCs server patch overwrote it with 1.13.5-era assemblies and produced .NET/assembly mismatch.
 
-## Policy
+This was a harness error, not a New Wrecks failure.
 
-Do not start a fourth identical GitHub-hosted SteamCMD server-install attempt. Resume runtime validation only through a materially different path: an already-installed runner/container/cache, an existing game installation, or user-controlled local testing. Static and semantic research continues independently.
+The Companion-era architecture uses the Workshop LuaCs plugin through `PluginInfo`; manual DedicatedServer binary replacement is obsolete.
 
+## Current policy
 
-## Preloaded Docker detour — invalid as compatibility evidence
+Do not revive the old Linux SteamCMD installation loop, stale Docker image, or legacy LuaCs binary patch.
 
-Run 47882140919 successfully exercised the Docker workflow itself, but the pulled `yanwk/barotrauma-server:dockerful` image is stale for this project target:
-- image creation timestamp: 2025-02-14;
-- actual server banner: **Barotrauma Dedicated Server 1.7.7.0**;
-- current LuaCs Windows/Linux server patch targets the modern .NET 8 server runtime;
-- applying the current LuaCs patch over that old image aborts before content loading with `System.Runtime, Version=8.0.0.0` assembly mismatch.
+For future startup validation, use:
+1. DepotDownloader for the current public Windows server depot;
+2. current Workshop packages;
+3. current Workshop LuaCs plugin as a content package;
+4. isolated server trees;
+5. explicit version/Lua/plugin/content log capture.
 
-Therefore run 47882140919 is classified **INVALID_RUNTIME**, not a pass or fail for MAIN V3 / New Wrecks.
+## Remaining limitation
 
-A materially different Windows runner path now targets the current Windows dedicated-server depot, which SteamDB shows was updated on 2026-12-02.
+Cloud startup validation does not yet constitute a full campaign-functional test. New Wrecks remains **MAIN_TRIAL** until a disposable campaign demonstrates wreck generation, Thalamus behavior, move/recovery/sale, level transition, save and reload.
