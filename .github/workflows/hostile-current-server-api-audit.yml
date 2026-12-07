@@ -1,0 +1,62 @@
+name: Hostile Ecology Current Server API Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-current-server-api-audit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install current dedicated server
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/sv
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for n in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit || true
+            test -f /tmp/sv/DedicatedServer && break
+            sleep $((n*3))
+          done
+          test -f /tmp/sv/DedicatedServer
+          find /tmp/sv -maxdepth 3 -type f \( -iname 'Barotrauma*.dll' -o -iname '*Shared*.dll' -o -iname 'DedicatedServer*.dll' \) -print | sort | tee server_assemblies.txt
+
+      - name: Install ILSpy command line
+        run: |
+          dotnet tool install ilspycmd --tool-path /tmp/ilspy
+          /tmp/ilspy/ilspycmd --version
+
+      - name: Resolve Barotrauma assembly and decompile target types
+        run: |
+          set -euxo pipefail
+          DLL="$(find /tmp/sv -type f -iname 'Barotrauma.dll' | head -n1)"
+          if [ -z "$DLL" ]; then
+            DLL="$(find /tmp/sv -type f -iname 'DedicatedServer.dll' | head -n1)"
+          fi
+          test -n "$DLL"
+          echo "$DLL" | tee target_assembly.txt
+          mkdir -p projects/hostile_ecology_2026-12-08/current_server_api
+          for T in Barotrauma.CharacterInventory Barotrauma.Inventory Barotrauma.Items.Components.Wearable Barotrauma.AIObjectiveLoadItem; do
+            safe="$(echo "$T" | tr '.' '_')"
+            /tmp/ilspy/ilspycmd -t "$T" "$DLL" > "projects/hostile_ecology_2026-12-08/current_server_api/$safe.cs" || true
+          done
+          grep -RniE 'IsLimbIntactForSlot|IsInLimbSlot|FindLimbSlot|GetItemInLimbSlot|ProstheticSlots|TryEquipProsthetic|InvSlotType|LimbType' projects/hostile_ecology_2026-12-08/current_server_api | tee projects/hostile_ecology_2026-12-08/current_server_api/API_HITS.txt || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hostile-current-server-api
+          path: |
+            projects/hostile_ecology_2026-12-08/current_server_api
+            server_assemblies.txt
+            target_assembly.txt
