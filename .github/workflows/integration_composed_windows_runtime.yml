@@ -9,8 +9,9 @@ on:
     branches:
       - integration/cloud-continuation-2026-12-08
     paths:
-      - global_compat/COMBINATION_MATRIX_V1.json
-      - scripts/global_compat_gate.py
+      - global_compat/generated/FULL.xml
+      - global_compat/generated/COMBAT.xml
+      - global_compat/generated/FLEET.xml
       - projects/latest_unrestricted_cn_2026-12-07/local_support/**
       - .github/workflows/integration_composed_windows_runtime.yml
 permissions:
@@ -29,11 +30,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Generate exact current profiles
-        shell: pwsh
-        run: |
-          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
-          python scripts/global_compat_gate.py --generate-only --out "$env:RUNNER_TEMP\gate"
       - name: Resolve exact generated profile
         shell: pwsh
         env:
@@ -162,10 +158,6 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install pexpect
-      - name: Generate exact current profiles
-        run: |
-          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
-          python scripts/global_compat_gate.py --generate-only --out /tmp/gate
       - name: Resolve and download profile
         env:
           PROFILE: ${{ matrix.profile }}
