@@ -44,27 +44,32 @@ Disposition here: OPTIONAL / observation-noise gate.
 
 ### Adaptive Europa — 3810623890
 
-Latest global-compat runtime evidence (newer than the earlier 30-Crawler pilot):
-- COMBAT baseline Windows dedicated startup: PASS;
-- COMBAT + Adaptive Europa startup: PASS;
-- Linux PTY performance A/B: 60 Crawlers, 120 seconds per run, two runs per arm, alternating order COMBAT#1 -> ADAPTIVE#1 -> ADAPTIVE#2 -> COMBAT#2;
-- COMBAT aggregate CPU mean: 6.998%; p95: 12.496%; RSS mean: 1,548,611 KiB; RSS peak: 1,554,872 KiB;
-- Adaptive aggregate CPU mean: 7.502%; p95: 22.492%; RSS mean: 1,754,630 KiB; RSS peak: 1,768,600 KiB;
-- Adaptive / COMBAT ratios: CPU mean 1.072; CPU p95 1.800; RSS mean 1.133; RSS peak 1.137.
+The current global-compat 60-Crawler benchmark is **not accepted as a promotion-quality performance result**.
 
-The earlier 30-Crawler pilot (mean 1.349 / p95 1.400) is superseded for current decision-making by this larger, repeated alternating-order run.
+Audit of its raw per-second samples found a lifecycle confound:
+- both COMBAT runs spent the first ~60 seconds around 10–11% CPU, then fell toward ~0–2%;
+- Adaptive #1 spent the first ~60 seconds around 19% CPU, then likewise collapsed toward idle;
+- Adaptive #2 collapsed even earlier;
+- the harness proved only that the round started, not that the round remained active for the 120-second measurement window;
+- the main submarine was not protected, so a hostile-pressure-induced round end / inactive world is a plausible mechanism for the idle tail.
 
-Interpretation:
-- Adaptive's latest measured cost is much smaller in CPU mean than the pilot, but materially worse in tail CPU and memory;
-- this pattern points to burst/AI-event pressure rather than a uniform 35% CPU tax;
-- it is still not an automatic rejection because the tactical-adaptation role is unique;
-- promotion should budget p95/tail and RSS, not only average CPU.
+Therefore the previously reported aggregate ratios (including CPU mean 1.072 and p95 1.800) are retained only as **invalidated provenance**, not as current performance evidence. The earlier 30-Crawler pilot is also insufficient for promotion.
+
+The corrected benchmark must:
+1. use a real PTY;
+2. enable cheats and `godmode_mainsub` after round start;
+3. continuously drain console output while sampling;
+4. fail the run if `Round ended.` appears during the measurement window;
+5. periodically prove the world remains active (for example `showseed` must not report `No level loaded.`);
+6. use identical actor count, duration and run ordering across COMBAT / Adaptive / Adaptive+Rebound.
+
+Until that corrected run completes, Adaptive Europa is **PERFORMANCE-GATED with no accepted quantitative overhead figure**.
 
 Next performance profiles:
 - H00 COMBAT baseline;
 - H01 H00 + Adaptive Europa;
 - H02 H01 + Rebound Guard;
-- use the same 60-Crawler / 120-second / two-repetition alternating-order harness so H02 answers whether Rebound's event/network/index fast paths reduce Adaptive's tail cost rather than comparing unlike workloads.
+- 60 Crawlers / 120 seconds / two repetitions per arm / symmetric order, with main-sub godmode and active-round watchdog.
 
 ### Hostile EndRound patch cluster
 
