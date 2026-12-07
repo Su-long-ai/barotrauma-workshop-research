@@ -1,0 +1,107 @@
+[
+    {
+        "Id": "sha256:60e74935a3022377b50fc571ec7b0457a757ed207e31f1f3241596cd110f6457",
+        "RepoTags": [
+            "yanwk/barotrauma-server:dockerful"
+        ],
+        "RepoDigests": [
+            "yanwk/barotrauma-server@sha256:fe4cc1ec85c87b9b5b03f38ca5ad5bbd37dd508c1e213d50546ae65a86ab4da1"
+        ],
+        "Parent": "",
+        "Comment": "FROM registry.opensuse.org/opensuse/leap:15.6",
+        "Created": "2025-02-14T07:20:14.109325211Z",
+        "DockerVersion": "",
+        "Author": "Fabian Vogt <fvogt@suse.com>",
+        "Config": {
+            "Hostname": "4e02651a8d0b",
+            "Domainname": "",
+            "User": "root:root",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "27015/udp": {},
+                "27016/udp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "GAMEPATH=/workload",
+                "SAVEPATH=/workload/Daedalic Entertainment GmbH/Barotrauma/Multiplayer",
+                "SCRIPTPATH=/workload/scripts",
+                "ENTRYSCRIPT=/workload/scripts/dockerful-entry.sh",
+                "MOUNTPATH=/persistence",
+                "DEFAULT_SERVERNAME=",
+                "DEFAULT_PASSWORD=",
+                "DEFAULT_PUBLICITY=",
+                "DEFAULT_LANGUAGE=",
+                "DEFAULT_OWNER_STEAMNAME=",
+                "DEFAULT_OWNER_STEAMID=",
+                "FORCE_SERVERNAME=",
+                "FORCE_PASSWORD=",
+                "FORCE_PUBLICITY=",
+                "FORCE_LANGUAGE=",
+                "FORCE_OWNER_STEAMNAME=",
+                "FORCE_OWNER_STEAMID="
+            ],
+            "Cmd": [
+                "/bin/sh",
+                "-c",
+                "chown -R runner:runner \"${MOUNTPATH}/\"     && su runner -c 'sh -c \"${ENTRYSCRIPT}\"'"
+            ],
+            "Image": "",
+            "Volumes": {
+                "/persistence": {}
+            },
+            "WorkingDir": "/workload",
+            "Entrypoint": [],
+            "OnBuild": [],
+            "Labels": {
+                "io.buildah.version": "1.33.7",
+                "maintainer": "code@yanwk.fun",
+                "org.openbuildservice.disturl": "obs://build.opensuse.org/openSUSE:Leap:15.6:Images/images/29823d3377a491e88dced7b7d704ebef-opensuse-leap-image:docker",
+                "org.opencontainers.image.created": "2025-02-13T10:09:19.990168904Z",
+                "org.opencontainers.image.description": "Image containing a minimal environment for containers based on openSUSE Leap 15.6.",
+                "org.opencontainers.image.source": "https://build.opensuse.org/package/show/openSUSE:Leap:15.6:Images/opensuse-leap-image?rev=29823d3377a491e88dced7b7d704ebef",
+                "org.opencontainers.image.title": "openSUSE Leap 15.6 Base Container",
+                "org.opencontainers.image.url": "https://www.opensuse.org/",
+                "org.opencontainers.image.vendor": "openSUSE Project",
+                "org.opencontainers.image.version": "15.6.6.42",
+                "org.opensuse.base.created": "2025-02-13T10:09:19.990168904Z",
+                "org.opensuse.base.description": "Image containing a minimal environment for containers based on openSUSE Leap 15.6.",
+                "org.opensuse.base.disturl": "obs://build.opensuse.org/openSUSE:Leap:15.6:Images/images/29823d3377a491e88dced7b7d704ebef-opensuse-leap-image:docker",
+                "org.opensuse.base.reference": "registry.opensuse.org/opensuse/leap:15.6.6.42",
+                "org.opensuse.base.source": "https://build.opensuse.org/package/show/openSUSE:Leap:15.6:Images/opensuse-leap-image?rev=29823d3377a491e88dced7b7d704ebef",
+                "org.opensuse.base.title": "openSUSE Leap 15.6 Base Container",
+                "org.opensuse.base.url": "https://www.opensuse.org/",
+                "org.opensuse.base.vendor": "openSUSE Project",
+                "org.opensuse.base.version": "15.6.6.42",
+                "org.opensuse.reference": "registry.opensuse.org/opensuse/leap:15.6.6.42"
+            }
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 549061869,
+        "GraphDriver": {
+            "Data": {
+                "LowerDir": "/var/lib/docker/overlay2/1b9b243ecc0717ef651dd8bedfd7a8b763cb2592c1bb28832b62c7e8d9505fae/diff",
+                "MergedDir": "/var/lib/docker/overlay2/5df9e6e88462f0fba2b63a5326753d7ca8af3c081c8eaff53969a6d550e1918e/merged",
+                "UpperDir": "/var/lib/docker/overlay2/5df9e6e88462f0fba2b63a5326753d7ca8af3c081c8eaff53969a6d550e1918e/diff",
+                "WorkDir": "/var/lib/docker/overlay2/5df9e6e88462f0fba2b63a5326753d7ca8af3c081c8eaff53969a6d550e1918e/work"
+            },
+            "Name": "overlay2"
+        },
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:b0bd8b3421b5641a5e90f23177a4ccdc9e0d9a92a78945dc30de0ab26ebd7471",
+                "sha256:398d18253c4c3e347c5f65860e54923ce2d6975868926aa700f679eaec799865"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "0001-01-01T00:00:00Z"
+        }
+    }
+]

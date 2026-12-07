@@ -1,0 +1,262 @@
+[
+    {
+        "Id": "c6eb19a1495ce275e83ad557ff2b594399234cd72857323c3032728db7fb8a27",
+        "Created": "2026-12-07T17:43:30.902219981Z",
+        "Path": "/bin/sh",
+        "Args": [
+            "-c",
+            "chown -R runner:runner \"${MOUNTPATH}/\"     && su runner -c 'sh -c \"${ENTRYSCRIPT}\"'"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 2193,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-12-07T17:43:30.923286472Z",
+            "FinishedAt": "0001-01-01T00:00:00Z"
+        },
+        "Image": "sha256:60e74935a3022377b50fc571ec7b0457a757ed207e31f1f3241596cd110f6457",
+        "ResolvConfPath": "/var/lib/docker/containers/c6eb19a1495ce275e83ad557ff2b594399234cd72857323c3032728db7fb8a27/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/c6eb19a1495ce275e83ad557ff2b594399234cd72857323c3032728db7fb8a27/hostname",
+        "HostsPath": "/var/lib/docker/containers/c6eb19a1495ce275e83ad557ff2b594399234cd72857323c3032728db7fb8a27/hosts",
+        "LogPath": "/var/lib/docker/containers/c6eb19a1495ce275e83ad557ff2b594399234cd72857323c3032728db7fb8a27/c6eb19a1495ce275e83ad557ff2b594399234cd72857323c3032728db7fb8a27-json.log",
+        "Name": "/qyz-baro-vanilla",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": [
+                "/tmp/qyz-vanilla:/persistence"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "bridge",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/asound",
+                "/proc/acpi",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/sys/firmware",
+                "/sys/devices/virtual/powercap"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "c6eb19a1495ce275e83ad557ff2b594399234cd72857323c3032728db7fb8a27",
+                "LowerDir": "/var/lib/docker/overlay2/ca11d31192f74dd8a76c91349319cf40177aed9f4a404b156b8cd46ce4d64973-init/diff:/var/lib/docker/overlay2/5df9e6e88462f0fba2b63a5326753d7ca8af3c081c8eaff53969a6d550e1918e/diff:/var/lib/docker/overlay2/1b9b243ecc0717ef651dd8bedfd7a8b763cb2592c1bb28832b62c7e8d9505fae/diff",
+                "MergedDir": "/var/lib/docker/overlay2/ca11d31192f74dd8a76c91349319cf40177aed9f4a404b156b8cd46ce4d64973/merged",
+                "UpperDir": "/var/lib/docker/overlay2/ca11d31192f74dd8a76c91349319cf40177aed9f4a404b156b8cd46ce4d64973/diff",
+                "WorkDir": "/var/lib/docker/overlay2/ca11d31192f74dd8a76c91349319cf40177aed9f4a404b156b8cd46ce4d64973/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "/tmp/qyz-vanilla",
+                "Destination": "/persistence",
+                "Mode": "",
+                "RW": true,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "c6eb19a1495c",
+            "Domainname": "",
+            "User": "root:root",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "27015/udp": {},
+                "27016/udp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "FORCE_PUBLICITY=false",
+                "FORCE_LANGUAGE=English",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "GAMEPATH=/workload",
+                "SAVEPATH=/workload/Daedalic Entertainment GmbH/Barotrauma/Multiplayer",
+                "SCRIPTPATH=/workload/scripts",
+                "ENTRYSCRIPT=/workload/scripts/dockerful-entry.sh",
+                "MOUNTPATH=/persistence",
+                "DEFAULT_SERVERNAME=",
+                "DEFAULT_PASSWORD=",
+                "DEFAULT_PUBLICITY=",
+                "DEFAULT_LANGUAGE=",
+                "DEFAULT_OWNER_STEAMNAME=",
+                "DEFAULT_OWNER_STEAMID=",
+                "FORCE_SERVERNAME=",
+                "FORCE_PASSWORD=",
+                "FORCE_OWNER_STEAMNAME=",
+                "FORCE_OWNER_STEAMID="
+            ],
+            "Cmd": [
+                "/bin/sh",
+                "-c",
+                "chown -R runner:runner \"${MOUNTPATH}/\"     && su runner -c 'sh -c \"${ENTRYSCRIPT}\"'"
+            ],
+            "Image": "yanwk/barotrauma-server:dockerful",
+            "Volumes": {
+                "/persistence": {}
+            },
+            "WorkingDir": "/workload",
+            "Entrypoint": [],
+            "OnBuild": null,
+            "Labels": {
+                "io.buildah.version": "1.33.7",
+                "maintainer": "code@yanwk.fun",
+                "org.openbuildservice.disturl": "obs://build.opensuse.org/openSUSE:Leap:15.6:Images/images/29823d3377a491e88dced7b7d704ebef-opensuse-leap-image:docker",
+                "org.opencontainers.image.created": "2025-02-13T10:09:19.990168904Z",
+                "org.opencontainers.image.description": "Image containing a minimal environment for containers based on openSUSE Leap 15.6.",
+                "org.opencontainers.image.source": "https://build.opensuse.org/package/show/openSUSE:Leap:15.6:Images/opensuse-leap-image?rev=29823d3377a491e88dced7b7d704ebef",
+                "org.opencontainers.image.title": "openSUSE Leap 15.6 Base Container",
+                "org.opencontainers.image.url": "https://www.opensuse.org/",
+                "org.opencontainers.image.vendor": "openSUSE Project",
+                "org.opencontainers.image.version": "15.6.6.42",
+                "org.opensuse.base.created": "2025-02-13T10:09:19.990168904Z",
+                "org.opensuse.base.description": "Image containing a minimal environment for containers based on openSUSE Leap 15.6.",
+                "org.opensuse.base.disturl": "obs://build.opensuse.org/openSUSE:Leap:15.6:Images/images/29823d3377a491e88dced7b7d704ebef-opensuse-leap-image:docker",
+                "org.opensuse.base.reference": "registry.opensuse.org/opensuse/leap:15.6.6.42",
+                "org.opensuse.base.source": "https://build.opensuse.org/package/show/openSUSE:Leap:15.6:Images/opensuse-leap-image?rev=29823d3377a491e88dced7b7d704ebef",
+                "org.opensuse.base.title": "openSUSE Leap 15.6 Base Container",
+                "org.opensuse.base.url": "https://www.opensuse.org/",
+                "org.opensuse.base.vendor": "openSUSE Project",
+                "org.opensuse.base.version": "15.6.6.42",
+                "org.opensuse.reference": "registry.opensuse.org/opensuse/leap:15.6.6.42"
+            }
+        },
+        "NetworkSettings": {
+            "Bridge": "",
+            "SandboxID": "df128526e81b650e2ee0b04599556761793525034374099b66635013c06513e5",
+            "SandboxKey": "/var/run/docker/netns/df128526e81b",
+            "Ports": {
+                "27015/udp": null,
+                "27016/udp": null
+            },
+            "HairpinMode": false,
+            "LinkLocalIPv6Address": "",
+            "LinkLocalIPv6PrefixLen": 0,
+            "SecondaryIPAddresses": null,
+            "SecondaryIPv6Addresses": null,
+            "EndpointID": "c8a1ab3caacccc8cab88d03567377c720c41c64a79cf3eee651dff724abc4ab8",
+            "Gateway": "172.17.0.1",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "IPAddress": "172.17.0.2",
+            "IPPrefixLen": 16,
+            "IPv6Gateway": "",
+            "MacAddress": "96:03:7f:0c:82:83",
+            "Networks": {
+                "bridge": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "MacAddress": "96:03:7f:0c:82:83",
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "a36daf82fb7d2a891daa65fac143e65856ce3189361969efaf51699c783ce633",
+                    "EndpointID": "c8a1ab3caacccc8cab88d03567377c720c41c64a79cf3eee651dff724abc4ab8",
+                    "Gateway": "172.17.0.1",
+                    "IPAddress": "172.17.0.2",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        }
+    }
+]
