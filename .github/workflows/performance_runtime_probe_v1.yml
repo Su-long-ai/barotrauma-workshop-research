@@ -170,12 +170,27 @@ jobs:
                   proc = subprocess.Popen(
                       [str(server / "DedicatedServer.exe")],
                       cwd=server,
+                      stdin=subprocess.PIPE,
                       stdout=out,
                       stderr=err,
                       text=True,
                   )
-                  deadline = time.time() + 55
+                  started_at = time.time()
+                  deadline = started_at + 60
+                  rebound_status_command_sent = False
                   while time.time() < deadline and proc.poll() is None:
+                      if (
+                          "3848036735" in prof["mods"]
+                          and not rebound_status_command_sent
+                          and time.time() - started_at >= 42
+                          and proc.stdin is not None
+                      ):
+                          try:
+                              proc.stdin.write("rg\\n")
+                              proc.stdin.flush()
+                              rebound_status_command_sent = True
+                          except (BrokenPipeError, OSError):
+                              rebound_status_command_sent = False
                       time.sleep(1)
                   early_exit = proc.poll() is not None
                   if proc.poll() is None:
@@ -195,6 +210,11 @@ jobs:
               cs_errors = [line for line in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|assembly compilation failed", line, re.I)]
 
               itemoptimizer_lines = [line for line in lines if re.search(r"ItemOptimizer|UpdateAllTakeover|mapEntityUpdateTick|MapEntityUpdateInterval|PoweredUpdateInterval", line, re.I)]
+              rebound_status_lines = [line for line in lines if re.search(
+                  r"ReboundGuard|实体事件|待发事件|网络收发|并行|附近|索引|补丁|Installed|Fallback|fallback|未安装|关闭|启用|状态",
+                  line,
+                  re.I,
+              )]
               server_started = any("Server started" in line for line in lines)
               rec = {
                   "generated_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -208,6 +228,8 @@ jobs:
                   "csharp_compile_errors": cs_errors[:200],
                   "compile_and_activation_lines": compile_lines[:300],
                   "itemoptimizer_lines": itemoptimizer_lines[:300],
+                  "rebound_status_command_sent": rebound_status_command_sent if "3848036735" in prof["mods"] else False,
+                  "rebound_status_lines": rebound_status_lines[:500],
                   "tail": lines[-500:],
               }
               rec["clean_load"] = server_started and not errors
