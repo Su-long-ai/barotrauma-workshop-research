@@ -3,14 +3,22 @@ set -euo pipefail
 
 APP_ID=602960
 IDS=(
+  2518816103
+  3822006749
   3810623890
   3790825866
   3786423733
+  3006663408
   3797834409
   2510534927
   2542258497
   3169653196
   3428506670
+  2750789266
+  3844806077
+  2810462005
+  3368559590
+  3637873201
 )
 ROOT="$PWD/.steamcmd-hostile"
 STEAMCMD="$ROOT/steamcmd"
@@ -63,7 +71,9 @@ for id in "${IDS[@]}"; do
 done
 
 if (( ${#reports[@]} >= 2 )); then
-  python3 scripts/diff_baro_mod_reports.py "${reports[@]}" --out "$OUT/CROSS_MOD_IDENTIFIER_COLLISIONS.csv"
+  python3 scripts/diff_baro_mod_reports.py "${reports[@]}" --mode all --out "$OUT/CROSS_MOD_IDENTIFIER_COLLISIONS.csv"
+  python3 scripts/diff_baro_mod_reports.py "${reports[@]}" --mode definitions --out "$OUT/CROSS_MOD_DEFINITION_COLLISIONS.csv"
+  python3 scripts/diff_baro_hook_targets.py "${reports[@]}" --out "$OUT/CROSS_MOD_HOOK_OVERLAPS.csv"
 fi
 
 python3 scripts/summarize_hostile_package_audit.py "$OUT/reports" --out "$OUT/PACKAGE_AUDIT_SUMMARY.md"
