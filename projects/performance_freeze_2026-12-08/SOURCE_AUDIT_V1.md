@@ -4,9 +4,9 @@ Generated from current public source/repository inspection on 2026-12-08. Mechan
 
 ## ItemOptimizer
 
-Source: yosu-ovo/ItemOptimizer, inspected at commit 892e00ae0b79a52824209d2c86d3c28ba8296e78.
+Public source: yosu-ovo/ItemOptimizer, inspected at commit 892e00ae0b79a52824209d2c86d3c28ba8296e78. IMPORTANT: that repository's filelist.xml declares gameversion 1.12.6.2, so it is historical mechanism evidence, not yet proof of the current 1.15.34.1 Workshop package implementation. The exact Workshop package is audited separately.
 
-The current UpdateAllTakeover implementation:
+The public-repository UpdateAllTakeover implementation:
 - registers a Priority.First Harmony Prefix on MapEntity.UpdateAll;
 - while enabled, returns false after its own dispatch, skipping vanilla MapEntity.UpdateAll;
 - manually reproduces map/power intervals, hull/structure/gap/power updates, pending conditions, item dispatch, LuaCs priority items and tail/spawner updates;
@@ -14,7 +14,7 @@ The current UpdateAllTakeover implementation:
 - reflects internal/private members including mapEntityUpdateTick, UpdateAllProjSpecific, Hull.UpdateCheats, Item.UpdateNetPosition and Item.ApplyWaterForces;
 - catches thrown top-level exceptions and disables takeover, but this cannot detect silent waits/deadlocks or semantically omitted work.
 
-Current source also transpiles Item.Update and contains round lifecycle handling plus server/network optimization/diagnostics including ClientWriteIngame and server update tracking.
+The public repository also transpiles Item.Update and contains round lifecycle handling plus server/network optimization/diagnostics including ClientWriteIngame and server update tracking. Promotion decisions must use the exact current Workshop package, not this older filelist target.
 
 Disposition: strong optimization potential, but isolated profile only.
 
