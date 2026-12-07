@@ -1,0 +1,66 @@
+name: Military Optional Stack Static V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/military-industrial-2026-12-08
+    paths:
+      - scripts/military_multi_package_compare.py
+      - .github/workflows/military_optional_stack_static_v1.yml
+
+permissions:
+  contents: write
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+      - name: Compare MAIN + FFE + Tidebreaker
+        run: |
+          set -euo pipefail
+          OUT="projects/latest_unrestricted_cn_2026-12-07/military_industrial/optional_stack_static_v1/RESULT.json"
+          python3 scripts/military_multi_package_compare.py "$OUT"             "EA=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EA"             "SAFS=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/SAFS"             "ADVANCED_ARMOR=projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1/ADVANCED_ARMOR"             "SSPARKY=projects/latest_unrestricted_cn_2026-12-07/military_industrial/second_wave_static_v1/SSPARKY_GUNNERY"             "AMMO_STORAGE=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/AMMO_STORAGE"             "FFE=projects/latest_unrestricted_cn_2026-12-07/military_industrial/supplement_static_v1/FFE"             "TIDE=projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/TIDEBREAKER"
+      - name: Build focused summary
+        run: |
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/optional_stack_static_v1/RESULT.json")
+          j=json.loads(p.read_text())
+          focus=[]
+          for x in j["pairwise"]:
+              if "FFE" in (x["A"],x["B"]) or "TIDE" in (x["A"],x["B"]):
+                  focus.append({
+                    "A":x["A"],"B":x["B"],
+                    "item_ids":x["exact_item_id_overlap_count"],
+                    "override_targets":x["exact_override_target_overlap_count"],
+                    "shared_recipe_ingredients":x["shared_recipe_ingredient_count"],
+                    "shared_stores":x["shared_store_identifier_count"]
+                  })
+          s={
+            "combined_unique_item_ids":j["combined_unique_item_ids"],
+            "duplicate_item_ids":j["cross_package_duplicate_item_ids"],
+            "shared_override_targets":j["cross_package_shared_override_targets"],
+            "focused_pairs":focus
+          }
+          (p.parent/"SUMMARY.json").write_text(json.dumps(s,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(s,ensure_ascii=False,indent=2))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/optional_stack_static_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Compare MAIN plus FFE and Tidebreaker optional stack V1"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
