@@ -1,0 +1,334 @@
+name: Performance Enhanced Loading generation equivalence V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/freeze-diagnostics-2026-12-08
+    paths:
+      - ".github/workflows/performance_enhanced_generation_equivalence_v1.yml"
+      - "projects/performance_freeze_2026-12-08/generation_fingerprint_probe/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: performance-enhanced-generation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generation-equivalence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/freeze-diagnostics-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          ref: compat/global-adversarial-2026-12-08
+          path: compat-source
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install --disable-pip-version-check pexpect
+
+      - name: Resolve current FULL control and Enhanced profiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd compat-source
+          python scripts/global_compat_gate.py --generate-only --out /tmp/global-static-ignore
+          test -f global_compat/generated/FULL.xml
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET,json,copy
+          full=pathlib.Path("global_compat/generated/FULL.xml")
+          root=ET.parse(full).getroot()
+
+          def write_profile(name, remove_enhanced):
+              r=ET.Element(root.tag, root.attrib)
+              entries=[]
+              for e in root:
+                  typ=e.tag.split("}")[-1]
+                  if typ=="Workshop" and e.attrib.get("id")=="3623124595" and remove_enhanced:
+                      continue
+                  ne=ET.SubElement(r,e.tag,dict(e.attrib))
+                  if typ=="Workshop":
+                      entries.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+                  elif typ=="Local":
+                      entries.append({"type":"Local","name":e.attrib["name"]})
+              ET.indent(r,space="  ")
+              p=pathlib.Path("/tmp")/f"{name}.xml"
+              ET.ElementTree(r).write(p,encoding="utf-8",xml_declaration=True)
+              pathlib.Path("/tmp")/f"{name}.json"
+              (pathlib.Path("/tmp")/f"{name}.json").write_text(json.dumps(entries,ensure_ascii=False),encoding="utf-8")
+              return entries
+
+          control=write_profile("CONTROL",True)
+          enhanced=write_profile("ENHANCED",False)
+          assert not any(x.get("id")=="3623124595" for x in control)
+          assert any(x.get("id")=="3623124595" for x in enhanced)
+          ids=[]
+          for x in enhanced:
+              if x["type"]=="Workshop":ids.append(x["id"])
+          pathlib.Path("/tmp/ids.txt").write_text("\n".join(dict.fromkeys(ids))+"\n")
+          print("CONTROL",len(control),"ENHANCED",len(enhanced),"Workshop",len(dict.fromkeys(ids)))
+          PY
+
+      - name: Install Linux server and current FULL Workshop set
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc";SV="$RUNNER_TEMP/sv";LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*4))
+          done
+          test "$ok" = 1
+
+          {
+            echo '@ShutdownOnFailedCommand 0'
+            echo "force_install_dir $LIB"
+            echo 'login anonymous'
+            while read -r id; do echo "workshop_download_item 602960 $id validate"; done < /tmp/ids.txt
+            echo quit
+          } > /tmp/dl.txt
+          "$SC/steamcmd.sh" +runscript /tmp/dl.txt
+
+          while read -r id; do test -f "$LIB/steamapps/workshop/content/602960/$id/filelist.xml"; done < /tmp/ids.txt
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+
+      - name: Run fixed-seed semantic A-B-B-A
+        shell: bash
+        run: |
+          cat > /tmp/generation_equivalence.py <<'PY'
+          import datetime
+          import hashlib
+          import json
+          import os
+          import pathlib
+          import pexpect
+          import re
+          import shutil
+          import signal
+          import time
+          import xml.etree.ElementTree as ET
+
+          repo=pathlib.Path.cwd()
+          compat=repo/"compat-source"
+          base=compat/"projects/latest_unrestricted_cn_2026-12-07"
+          sv=pathlib.Path(os.environ["SERVER"])
+          lib=pathlib.Path(os.environ["LIB"])
+          probe_src=repo/"projects/performance_freeze_2026-12-08/generation_fingerprint_probe"
+          outdir=repo/"projects/performance_freeze_2026-12-08/enhanced_generation_equivalence_v1"
+          outdir.mkdir(parents=True,exist_ok=True)
+          seed="qyz-enhanced-semantic-v1"
+          order=[("CONTROL",1),("ENHANCED",1),("ENHANCED",2),("CONTROL",2)]
+
+          local_sources={}
+          for root in (base/"local_support",compat/"global_compat/generated_support"):
+              if not root.exists():continue
+              for fl in root.glob("*/filelist.xml"):
+                  try:
+                      name=ET.parse(fl).getroot().attrib.get("name","")
+                      if name:local_sources[name]=fl.parent
+                  except Exception:pass
+
+          def parse_profile(name):
+              return json.loads(pathlib.Path(f"/tmp/{name}.json").read_text(encoding="utf-8"))
+
+          profiles={"CONTROL":parse_profile("CONTROL"),"ENHANCED":parse_profile("ENHANCED")}
+
+          def materialize(name):
+              lm=sv/"LocalMods"
+              shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+              t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml")
+              rr=t.getroot();rr.set("language","Simplified Chinese");rr.set("autoordermodlist","false")
+              regs=rr.find("contentpackages").find("regularpackages");regs.clear()
+
+              for e in profiles[name]:
+                  if e["type"]=="Workshop":
+                      src=lib/"steamapps"/"workshop"/"content"/"602960"/e["id"]
+                      dst=lm/e["id"];shutil.copytree(src,dst,dirs_exist_ok=True)
+                      ET.SubElement(regs,"package",{"path":f"LocalMods/{e['id']}/filelist.xml"})
+                  else:
+                      src=local_sources.get(e["name"])
+                      if not src:raise RuntimeError("missing local package "+e["name"])
+                      dst=lm/src.name;shutil.copytree(src,dst,dirs_exist_ok=True)
+                      ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
+
+              probe_dst=lm/"QYZ_GenerationFingerprintProbe"
+              shutil.copytree(probe_src,probe_dst,dirs_exist_ok=True)
+              ET.SubElement(regs,"package",{"path":"LocalMods/QYZ_GenerationFingerprintProbe/filelist.xml"})
+              ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+              shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+
+          def read_fp(path):
+              d={}
+              for raw in path.read_text(encoding="utf-8-sig").splitlines():
+                  if "=" in raw:
+                      k,v=raw.split("=",1);d[k]=v
+              return d
+
+          def run_arm(name,rep):
+              materialize(name)
+              fp_path=sv/"GenerationFingerprint.txt"
+              if fp_path.exists():fp_path.unlink()
+              log_path=outdir/f"{name}_{rep}.stdout.txt"
+              child=None
+              error=None
+              server_started=False
+              round_started=False
+              fingerprint_signal=False
+              with log_path.open("w",encoding="utf-8",errors="replace") as log:
+                  child=pexpect.spawn(
+                      str(sv/"DedicatedServer"),cwd=str(sv),
+                      env={**os.environ,"TERM":"xterm"},
+                      encoding="utf-8",codec_errors="replace",timeout=5)
+                  child.logfile_read=log
+
+                  def pump(seconds):
+                      nonlocal server_started,round_started,fingerprint_signal
+                      deadline=time.monotonic()+seconds
+                      while time.monotonic()<deadline:
+                          try:
+                              i=child.expect([
+                                  r"\x1b\[6n",r"Server started",r"Round started\.",
+                                  r"\[GenerationFingerprint\] wrote",pexpect.EOF,pexpect.TIMEOUT
+                              ],timeout=min(1,max(.05,deadline-time.monotonic())))
+                          except Exception:continue
+                          if i==0:child.send("\x1b[1;1R")
+                          elif i==1:server_started=True
+                          elif i==2:round_started=True
+                          elif i==3:fingerprint_signal=True
+                          elif i==4:return False
+                      return True
+
+                  try:
+                      deadline=time.monotonic()+100
+                      while time.monotonic()<deadline and not server_started:pump(.5)
+                      if not server_started:raise RuntimeError("server did not start")
+                      child.sendline("enablecheats");pump(.5)
+                      child.sendline("gamemode sandbox");pump(.5)
+                      child.sendline("sub Dugong");pump(.5)
+                      child.sendline("seed "+seed);pump(.5)
+                      child.sendline("start")
+                      deadline=time.monotonic()+180
+                      while time.monotonic()<deadline and not fingerprint_signal:pump(.5)
+                      if not round_started:raise RuntimeError("round start signal not observed")
+                      if not fingerprint_signal or not fp_path.exists():raise RuntimeError("generation fingerprint not produced")
+                  except Exception as e:
+                      error=repr(e)
+                  finally:
+                      if child is not None:
+                          try:child.sendline("quit");pump(1.5)
+                          except Exception:pass
+                          if child.isalive():
+                              try:child.sendcontrol("c");child.close(force=True)
+                              except Exception:
+                                  try:child.kill(signal.SIGKILL)
+                                  except Exception:pass
+
+              body=log_path.read_text(encoding="utf-8",errors="ignore")
+              hard=[x for x in body.splitlines() if re.search(
+                  r"error CS\d{4}|Compilation failed|Package Error:|Unhandled Exception|Fatal Error|GenerationFingerprint\] ERROR",
+                  x,re.I)]
+              fp=read_fp(fp_path) if fp_path.exists() else {}
+              rec={
+                  "arm":name,"rep":rep,"seed":seed,
+                  "server_started":server_started,"round_started":round_started,
+                  "fingerprint_signal":fingerprint_signal,"probe_error":error,
+                  "hard_errors":hard[-50:],"fingerprint":fp,
+              }
+              rec["valid"]=server_started and round_started and fingerprint_signal and error is None and not hard and bool(fp.get("overall_sha256"))
+              (outdir/f"{name}_{rep}.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+              return rec
+
+          runs=[run_arm(name,rep) for name,rep in order]
+
+          def fp(arm,rep):
+              return next(x["fingerprint"] for x in runs if x["arm"]==arm and x["rep"]==rep)
+
+          valid=all(x["valid"] for x in runs)
+          control_repeat_equal=valid and fp("CONTROL",1)==fp("CONTROL",2)
+          enhanced_repeat_equal=valid and fp("ENHANCED",1)==fp("ENHANCED",2)
+
+          diff={}
+          semantic_equal=False
+          if control_repeat_equal and enhanced_repeat_equal:
+              a=fp("CONTROL",1);b=fp("ENHANCED",1)
+              keys=sorted(set(a)|set(b))
+              diff={k:{"control":a.get(k),"enhanced":b.get(k)} for k in keys if a.get(k)!=b.get(k)}
+              semantic_equal=not diff
+
+          result={
+              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "target_game_version":"1.15.34.1-current-linux-dedicated-server",
+              "profile_base":"compat/global-adversarial-2026-12-08 current FULL",
+              "enhanced_workshop_id":"3623124595",
+              "probe":"QYZ Generation Fingerprint Probe 1.0.0",
+              "seed":seed,
+              "run_order":[f"{a}#{b}" for a,b in order],
+              "all_runs_valid":valid,
+              "control_repeat_equal":control_repeat_equal,
+              "enhanced_repeat_equal":enhanced_repeat_equal,
+              "semantic_equal":semantic_equal,
+              "differences":diff,
+              "runs":[{
+                  "arm":x["arm"],"rep":x["rep"],"valid":x["valid"],
+                  "overall_sha256":x["fingerprint"].get("overall_sha256"),
+                  "level_cells_sha256":x["fingerprint"].get("level_cells_sha256"),
+                  "mapentities_sha256":x["fingerprint"].get("mapentities_sha256"),
+                  "submarines_sha256":x["fingerprint"].get("submarines_sha256"),
+                  "probe_error":x["probe_error"],"hard_errors":x["hard_errors"]
+              } for x in runs],
+              "interpretation":"A/B is interpretable only if each arm is internally repeatable. Level.EqualityCheckValues are native Barotrauma generation-consistency markers; cell/entity/submarine hashes add structural coverage."
+          }
+          (outdir/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(result,ensure_ascii=False,indent=2))
+          if not valid or not control_repeat_equal or not enhanced_repeat_equal or not semantic_equal:
+              raise SystemExit(2)
+          PY
+          python /tmp/generation_equivalence.py
+
+      - name: Persist fixed-seed generation evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="projects/performance_freeze_2026-12-08/enhanced_generation_equivalence_v1"
+          test -f "$src/RESULT.json" || exit 0
+          cp -a "$src" /tmp/enhanced_generation_equivalence_v1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin performance/freeze-diagnostics-2026-12-08
+            git reset --hard origin/performance/freeze-diagnostics-2026-12-08
+            rm -rf "$src"
+            cp -a /tmp/enhanced_generation_equivalence_v1 "$src"
+            git add "$src"
+            git commit -m "Record Enhanced Loading fixed-seed generation equivalence" || exit 0
+            if git push origin HEAD:performance/freeze-diagnostics-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-enhanced-generation-equivalence-v1
+          path: projects/performance_freeze_2026-12-08/enhanced_generation_equivalence_v1
+          if-no-files-found: warn
