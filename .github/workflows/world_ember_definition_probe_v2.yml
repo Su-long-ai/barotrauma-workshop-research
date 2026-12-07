@@ -1,0 +1,61 @@
+name: Europa Ember definition probe v2
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_ember_definition_probe_v2.yml'
+      - 'scripts/probe_ember_definitions_v2.py'
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - name: Install SteamCMD
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/steamlib
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+      - name: Download comparison set
+        shell: bash
+        run: |
+          ids=(
+            3791977913
+            2852411866
+            3218219821
+            3745737955
+            2518816103
+            2764968387
+            2184257427
+            3696204435
+            2544952900
+          )
+          for id in "${ids[@]}"; do
+            set +e
+            timeout 150s /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous +workshop_download_item 602960 "$id" validate +quit
+            set -e
+          done
+      - name: Compare outermost global definitions
+        run: python scripts/probe_ember_definitions_v2.py /tmp/steamlib
+      - name: Commit evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/ember_definition_probe_v2
+          if ! git diff --cached --quiet; then
+            git commit -m "Refine Europa Ember overlap to outermost definitions"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208 || exit 1
+              if git push origin HEAD:agent/world-exploration-ecosystem-20261208; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
