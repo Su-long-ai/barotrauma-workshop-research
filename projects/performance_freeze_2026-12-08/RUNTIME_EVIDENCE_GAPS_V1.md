@@ -33,20 +33,24 @@ Do not convert the static API mismatch into a claim of definite runtime failure 
 
 ## RUNTIME-2: Enhanced Loading transition safety
 
-Needs a real client because the primary value is load/generation behavior.
+Status: **SERVER LIFECYCLE RESOLVED; CLIENT PERFORMANCE/WORKER EVIDENCE OPEN**.
 
-Required cycle:
-1. launch/control;
-2. campaign load;
-3. level generation;
-4. StartRound;
-5. play/idle stable interval;
-6. EndRound / map or lobby;
-7. second generation;
-8. second StartRound;
-9. content reload/unload if exposed.
+Real Linux PTY evidence on exact Barotrauma 1.15.34.1:
+- T02 Enhanced Loading completed two StartRound -> EndRound cycles;
+- T04 Enhanced Loading + Rebound Guard completed the same two-cycle sequence;
+- every transition preserved command-loop responsiveness;
+- every EndRound was followed by showseed -> "No level loaded.";
+- zero material errors.
 
-Capture elapsed time and last-progress marker for every phase.
+This clears the server-side repeated round/unload lifecycle concern, including the second StartRound.
+
+Still requires a real client because the primary value/risk is client loading and generation behavior:
+1. campaign load;
+2. mission level generation;
+3. load-time/frame-unlock benefit;
+4. client EndRound / map transition;
+5. second generation and StartRound;
+6. stale task/worker/state check after repeated transitions.
 
 ## RUNTIME-3: Shadow Culling render correctness and disposal
 
@@ -64,7 +68,15 @@ A dedicated-server pass provides no evidence for its principal benefit.
 
 ## RUNTIME-4: Rebound Guard multiplayer/network behavior
 
-Needs at least host/server + a client role.
+Status: **SERVER LOAD + TWO-ROUND LIFECYCLE RESOLVED; REAL MULTIPLAYER OPEN**.
+
+Current exact evidence:
+- C01 Rebound and C06 MAIN trio compile/load cleanly;
+- direct ReboundGuardReports show 18 fast paths installed and exactly 3 fail-closed paths;
+- normalized C01 vs C06 report state is identical (23/23 lines, zero differences);
+- T03 Rebound and T04 Enhanced Loading + Rebound both complete two StartRound -> EndRound cycles with zero material errors and full unload after each round.
+
+Still needs at least host/server + a client role.
 
 Capture:
 - correction/rollback rate;
@@ -123,3 +135,19 @@ Observed source compilation errors:
 No further ItemOptimizer performance benchmarking is scheduled for the current package. Successor work is to watch for a source-compatible update/fork, not to force the obsolete takeover to run.
 
 This result remains non-causal with respect to the earlier full freeze.
+
+## RUNTIME-FULL: actual composed stack
+
+Status: OPEN.
+
+The latest global Harmony audit finds actual MAIN/FULL overlap between T.S.M MISSIONS (2852411866) and Rebound Guard (3848036735):
+- GameScreen.Update: T.S.M Postfix + Rebound Transpiler;
+- GameSession.EndRound: T.S.M Prefix + Rebound lifecycle/transpiler-owned cleanup.
+
+Existing FULL Windows startup and Linux round-start profiles pass, and available logs show only Rebound's same three known startup fail-closed paths. However, Rebound's runtime foreign-patch safety decisions can change only once simulation paths execute.
+
+Required closure:
+- capture ReboundGuardReports or PTY rg state after FULL round start;
+- compare Installed/Fallback state against C01/C06;
+- run repeated FULL StartRound -> EndRound -> second StartRound;
+- include all final hostile/world/QOL EndRound owners before declaring collection-wide lifecycle clear.
