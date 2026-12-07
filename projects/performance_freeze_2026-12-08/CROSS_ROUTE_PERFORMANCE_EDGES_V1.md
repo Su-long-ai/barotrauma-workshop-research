@@ -44,21 +44,27 @@ Disposition here: OPTIONAL / observation-noise gate.
 
 ### Adaptive Europa — 3810623890
 
-Current hostile-route runtime evidence:
+Latest global-compat runtime evidence (newer than the earlier 30-Crawler pilot):
 - COMBAT baseline Windows dedicated startup: PASS;
 - COMBAT + Adaptive Europa startup: PASS;
-- 30-Crawler / 60-second A/B: mean CPU ratio 1.349 and p95 CPU ratio 1.400 versus COMBAT.
+- Linux PTY performance A/B: 60 Crawlers, 120 seconds per run, two runs per arm, alternating order COMBAT#1 -> ADAPTIVE#1 -> ADAPTIVE#2 -> COMBAT#2;
+- COMBAT aggregate CPU mean: 6.998%; p95: 12.496%; RSS mean: 1,548,611 KiB; RSS peak: 1,554,872 KiB;
+- Adaptive aggregate CPU mean: 7.502%; p95: 22.492%; RSS mean: 1,754,630 KiB; RSS peak: 1,768,600 KiB;
+- Adaptive / COMBAT ratios: CPU mean 1.072; CPU p95 1.800; RSS mean 1.133; RSS peak 1.137.
+
+The earlier 30-Crawler pilot (mean 1.349 / p95 1.400) is superseded for current decision-making by this larger, repeated alternating-order run.
 
 Interpretation:
-- this is a measured performance cost, not an automatic rejection;
-- the tactical-adaptation role is unique and may justify the budget;
-- it must be represented as a separate performance tier so a powerful-player / powerful-enemy profile can opt in knowingly.
+- Adaptive's latest measured cost is much smaller in CPU mean than the pilot, but materially worse in tail CPU and memory;
+- this pattern points to burst/AI-event pressure rather than a uniform 35% CPU tax;
+- it is still not an automatic rejection because the tactical-adaptation role is unique;
+- promotion should budget p95/tail and RSS, not only average CPU.
 
-Proposed performance profiles:
+Next performance profiles:
 - H00 COMBAT baseline;
 - H01 H00 + Adaptive Europa;
 - H02 H01 + Rebound Guard;
-- compare CPU/tick, entity-event pressure, AI update time and gameplay pressure at matched creature counts.
+- use the same 60-Crawler / 120-second / two-repetition alternating-order harness so H02 answers whether Rebound's event/network/index fast paths reduce Adaptive's tail cost rather than comparing unlike workloads.
 
 ### Hostile EndRound patch cluster
 
