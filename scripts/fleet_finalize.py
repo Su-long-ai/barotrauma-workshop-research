@@ -102,6 +102,8 @@ def main():
         r["ExternalRequiredWorkshopIds"]=ov.get("RequiredWorkshopIds","")
         r["SteamRequiredWorkshopIds"]=sf.get("RequiredWorkshopIds","")
         r["SteamRequiredTitles"]=sf.get("RequiredTitles","")
+        r["SteamRequiredItemCount"]=sf.get("ResolvedChildCount","")
+        r["SteamNumChildrenReported"]=sf.get("NumChildrenReported","")
         r["SteamDetectedMilitaryEnvironment"]=sf.get("DetectedMilitaryEnvironment","")
         r["SteamTimeUpdatedUTC"]=sf.get("SteamTimeUpdatedUTC","")
         base_env=ov.get("ForceEnvironment") or r.get("FleetEnvironment","GENERIC")
