@@ -10,15 +10,26 @@ on:
       - compat/global-adversarial-2026-12-08
     paths:
       - global_compat/generated/FLEET.xml
-      - global_compat/COMBINATION_MATRIX_V1.json
+      - global_compat/fleet_next/FLEET_NEXT_SPEC_V1.json
+      - scripts/build_fleet_next_profile.py
+      - scripts/probe_fleet_vessels.py
+      - scripts/workshop_crossroute_audit.py
+      - scripts/audit_sub_visible_text.py
       - .github/workflows/global_compat_fleet_vessels.yml
+
 permissions:
   contents: write
 
 jobs:
   vessel-probes:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [FLEET, FLEET_NEXT]
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 70
+    env:
+      VARIANT: ${{ matrix.variant }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,21 +38,39 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install pexpect
-      - name: Resolve exact FLEET profile and expected vessels
+
+      - name: Resolve exact profile and expected vessels
         run: |
+          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
+          python scripts/global_compat_gate.py --generate-only --out /tmp/fleet-static
+          python scripts/build_fleet_next_profile.py
           python - <<'PY'
-          import json,pathlib,xml.etree.ElementTree as ET
-          cfg=json.loads(pathlib.Path("global_compat/COMBINATION_MATRIX_V1.json").read_text(encoding="utf-8"))
-          pp=pathlib.Path("global_compat/generated/FLEET.xml")
-          if not pp.exists(): raise SystemExit("generated FLEET.xml missing")
+          import json,os,pathlib,xml.etree.ElementTree as ET
+          v=os.environ["VARIANT"]
+          if v=="FLEET":
+              cfg=json.loads(pathlib.Path("global_compat/COMBINATION_MATRIX_V1.json").read_text(encoding="utf-8"))
+              pp=pathlib.Path("global_compat/generated/FLEET.xml")
+              subs=cfg["combinations"]["FLEET"]["fleet_sub_probes"]
+              out="global_compat/fleet_runtime"
+              new_ids=[]
+          else:
+              spec=json.loads(pathlib.Path("global_compat/fleet_next/FLEET_NEXT_SPEC_V1.json").read_text(encoding="utf-8"))
+              pp=pathlib.Path("global_compat/fleet_next/FLEET_NEXT.xml")
+              subs=spec["vessels"]
+              out="global_compat/fleet_next/runtime"
+              new_ids=[x["id"] for x in spec["additions"]]
           r=ET.parse(pp).getroot()
           ids=[e.attrib["id"] for e in r if e.tag.split("}")[-1]=="Workshop"]
-          subs=cfg["combinations"]["FLEET"]["fleet_sub_probes"]
           pathlib.Path("/tmp/targets.txt").write_text("\n".join(ids)+"\n")
           pathlib.Path("/tmp/pending.txt").write_text("\n".join(ids)+"\n")
           pathlib.Path("/tmp/subs.json").write_text(json.dumps(subs,ensure_ascii=False),encoding="utf-8")
-          print("workshop packages",len(ids),"vessels",len(subs))
+          pathlib.Path("/tmp/new_ids.txt").write_text("\n".join(new_ids)+("\n" if new_ids else ""))
+          with open(os.environ["GITHUB_ENV"],"a",encoding="utf-8") as f:
+              f.write("PROFILE_PATH="+str(pp)+"\n")
+              f.write("OUTDIR="+out+"\n")
+          print(v,"workshop packages",len(ids),"vessels",len(subs),"profile",pp)
           PY
+
       - name: Install server and close Workshop dependency graph
         run: |
           set -euxo pipefail
@@ -69,18 +98,17 @@ jobs:
           import pathlib,re,xml.etree.ElementTree as ET
           root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
           targets=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
-          have=set(targets); new=[]
+          have=set(targets);new=[]
           for wid in list(targets):
               fl=root/wid/"filelist.xml"
-              if not fl.exists(): continue
+              if not fl.exists():continue
               try:r=ET.parse(fl).getroot()
               except Exception:continue
               for e in r.iter():
                   if e.tag.split("}")[-1].lower()!="dependency":continue
                   if str(e.attrib.get("isoptional","False")).lower()=="true":continue
                   for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
-                      if dep not in have:
-                          have.add(dep);targets.append(dep);new.append(dep)
+                      if dep not in have:have.add(dep);targets.append(dep);new.append(dep)
           missing=[x for x in targets if not (root/x/"filelist.xml").exists()]
           pending=list(dict.fromkeys(new+missing))
           pathlib.Path("/tmp/targets.txt").write_text("\n".join(targets)+"\n")
@@ -88,146 +116,115 @@ jobs:
           print("new dependencies",new,"missing retry",missing)
           PY
           done
-          if test -s /tmp/pending.txt; then
-            echo "unresolved Workshop downloads:" >&2
-            cat /tmp/pending.txt >&2
-            exit 2
-          fi
+          test ! -s /tmp/pending.txt || { echo "unresolved Workshop downloads:"; cat /tmp/pending.txt; exit 2; }
           cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
           chmod +x /tmp/sv/DedicatedServer
-      - name: Materialize exact FLEET content packages
+
+      - name: Static content/order audit for exact profile
+        run: |
+          python scripts/workshop_crossroute_audit.py /tmp/lib --targets /tmp/targets.txt --profiles "$PROFILE_PATH" --out /tmp/fleet-content
+
+      - name: FLEET_NEXT visible-text audit
+        if: matrix.variant == 'FLEET_NEXT'
+        run: |
+          args=""
+          while read id; do args="$args /tmp/lib/steamapps/workshop/content/602960/$id"; done </tmp/new_ids.txt
+          python scripts/audit_sub_visible_text.py $args             --localization-root /tmp/sv             --localization-root /tmp/lib/steamapps/workshop/content/602960             --localization-root projects/latest_unrestricted_cn_2026-12-07/local_support             --localization-root global_compat/generated_support             --out /tmp/fleet-text/SUB_VISIBLE_TEXT_V1.json
+
+      - name: Materialize exact content packages
         run: |
           python - <<'PY'
-          import pathlib,shutil,xml.etree.ElementTree as ET
-          root=pathlib.Path("."); base=root/"projects/latest_unrestricted_cn_2026-12-07"; sv=pathlib.Path("/tmp/sv")
-          lm=sv/"LocalMods"; shutil.rmtree(lm,ignore_errors=True); lm.mkdir()
+          import os,pathlib,shutil,xml.etree.ElementTree as ET
+          root=pathlib.Path(".");base=root/"projects/latest_unrestricted_cn_2026-12-07";sv=pathlib.Path("/tmp/sv")
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
           for wid in [x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]:
               src=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")/wid
-              if src.exists(): shutil.copytree(src,lm/wid,dirs_exist_ok=True)
+              if src.exists():shutil.copytree(src,lm/wid,dirs_exist_ok=True)
           localmap={}
           for sr in (base/"local_support",root/"global_compat/generated_support"):
-              if not sr.exists(): continue
+              if not sr.exists():continue
               for fl in sr.glob("*/filelist.xml"):
-                  try: localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
-                  except Exception: pass
-          profile=ET.parse(root/"global_compat/generated/FLEET.xml").getroot()
-          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml"); rr=t.getroot()
-          rr.set("language","Simplified Chinese"); rr.set("autoordermodlist","false")
-          regs=rr.find("contentpackages").find("regularpackages"); regs.clear()
+                  try:localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+                  except Exception:pass
+          profile=ET.parse(pathlib.Path(os.environ["PROFILE_PATH"])).getroot()
+          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");rr=t.getroot()
+          rr.set("language","Simplified Chinese");rr.set("autoordermodlist","false")
+          regs=rr.find("contentpackages").find("regularpackages");regs.clear()
           for e in profile:
               typ=e.tag.split("}")[-1]
               if typ=="Workshop":
-                  wid=e.attrib["id"]; ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
+                  wid=e.attrib["id"];ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
               elif typ=="Local":
                   src=localmap.get(e.attrib["name"])
-                  if not src: raise SystemExit("missing local support: "+e.attrib["name"])
-                  dst=lm/src.name; shutil.copytree(src,dst,dirs_exist_ok=True)
+                  if not src:raise SystemExit("missing local support: "+e.attrib["name"])
+                  dst=lm/src.name;shutil.copytree(src,dst,dirs_exist_ok=True)
                   ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
-          ET.indent(t,space="  "); t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
           shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
           PY
-      - name: Start every MAIN vessel in a real round
+
+      - name: Start every target vessel in a real round
         run: |
-          python - <<'PY'
-          import datetime,hashlib,json,os,pathlib,pexpect,re,signal,time,xml.etree.ElementTree as ET
-          pp=pathlib.Path("global_compat/generated/FLEET.xml")
-          subs=json.loads(pathlib.Path("/tmp/subs.json").read_text(encoding="utf-8"))
-          results=[]
-          for idx,name in enumerate(subs,1):
-              log=pathlib.Path("/tmp")/f"fleet_vessel_{idx:02d}.log"
-              started=False; cursor_queries=0; probe_error=None
-              with log.open("w",encoding="utf-8") as lf:
-                  c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5)
-                  c.logfile=lf
-                  def pump(seconds,wait_for_start=False):
-                      global started,cursor_queries
-                      deadline=time.monotonic()+seconds
-                      while time.monotonic()<deadline:
-                          try:
-                              i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1.0,max(.05,deadline-time.monotonic())))
-                          except Exception:
-                              continue
-                          if i==0:
-                              cursor_queries+=1; c.send("\x1b[1;1R")
-                          elif i==1:
-                              started=True
-                              if wait_for_start:return True
-                          elif i==2:
-                              return False
-                      return started if wait_for_start else True
-                  try:
-                      if not pump(100,True):
-                          probe_error="server did not reach started state"
-                      else:
-                          c.sendline("gamemode sandbox"); pump(3)
-                          c.sendline("sub "+name); pump(3)
-                          c.sendline('sub "'+name.replace('"','\\\"')+'"'); pump(3)
-                          c.sendline("start"); pump(45)
-                  except Exception as e:
-                      probe_error=repr(e)
-                  finally:
-                      try:c.sendcontrol("c");pump(2);c.close(force=True)
-                      except Exception:
-                          try:c.kill(signal.SIGKILL)
-                          except Exception:pass
-              lines=log.read_text(errors="ignore").splitlines()
-              selected=[x for x in lines if "Selected sub:" in x]
-              selected_exact=any(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I) for x in selected)
-              round_signals=[x for x in lines if re.search(r"(round started|starting (?:a )?round|loading.*level|game started)",x,re.I)]
-              hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",x,re.I)]
-              rejected=[x for x in lines if re.search(r"Failed to start a new round|Selected sub:\s*Dugong",x,re.I)]
-              rec={
-                  "submarine":name,"pass":bool(started and selected_exact and round_signals and not probe_error and not hard and not rejected),
-                  "server_started":started,"selected_exact":selected_exact,"selected_lines":selected[-8:],
-                  "round_signals":round_signals[-20:],"probe_error":probe_error,
-                  "hard_errors":hard[-30:],"start_rejections":rejected[-20:],
-                  "terminal_cursor_queries_answered":cursor_queries,"log_tail":lines[-500:]
-              }
-              results.append(rec)
-              print(json.dumps({k:v for k,v in rec.items() if k!="log_tail"},ensure_ascii=False,indent=2))
-              time.sleep(2)
-          out=pathlib.Path("global_compat/fleet_runtime");out.mkdir(parents=True,exist_ok=True)
-          pr=ET.parse(pp).getroot()
-          profile_payload={"root":{"tag":pr.tag.split("}")[-1],"attrs":sorted(pr.attrib.items())},
-                           "entries":[{"tag":e.tag.split("}")[-1],"attrs":sorted(e.attrib.items())} for e in list(pr)]}
-          profile_sha=hashlib.sha256(json.dumps(profile_payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
-          summary={
-              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
-              "tested_commit":os.environ.get("GITHUB_SHA",""),
-              "profile_sha256":profile_sha,
-              "results":[{k:v for k,v in x.items() if k!="log_tail"} for x in results]
-          }
-          summary["pass"]=len(results)==len(subs) and all(x["pass"] for x in results)
-          (out/"RESULT.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
-          for i,x in enumerate(results,1):
-              (out/f"{i:02d}.json").write_text(json.dumps(x,ensure_ascii=False,indent=2),encoding="utf-8")
-          if not summary["pass"]: raise SystemExit(2)
-          PY
-      - name: Persist vessel evidence
+          python scripts/probe_fleet_vessels.py             --server-dir /tmp/sv             --profile "$PROFILE_PATH"             --subs-json /tmp/subs.json             --outdir "$OUTDIR"             --logdir /tmp
+
+      - name: Persist monotonic vessel evidence
         if: always()
         run: |
-          test -d global_compat/fleet_runtime || exit 0
+          test -f "$OUTDIR/RESULT.json" || exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          cp -a global_compat/fleet_runtime /tmp/fleet_runtime_current
+          cp -a "$OUTDIR" /tmp/fleet_runtime_current
+          cp "$PROFILE_PATH" /tmp/fleet_profile_current.xml
           for i in 1 2 3 4; do
             git fetch origin compat/global-adversarial-2026-12-08
             git reset --hard origin/compat/global-adversarial-2026-12-08
-            rm -rf global_compat/fleet_runtime
-            cp -a /tmp/fleet_runtime_current global_compat/fleet_runtime
-            git add global_compat/fleet_runtime
+            python scripts/global_compat_gate.py --generate-only --out /tmp/fleet-cas-static >/tmp/fleet-cas.log
+            python scripts/build_fleet_next_profile.py >/tmp/fleet-next-build.log
+            set +e
+            python - <<'PY'
+          import hashlib,json,os,pathlib,xml.etree.ElementTree as ET
+          def sem(path):
+              r=ET.parse(path).getroot()
+              p={"root":{"tag":r.tag.split("}")[-1],"attrs":sorted(r.attrib.items())},
+                 "entries":[{"tag":e.tag.split("}")[-1],"attrs":sorted(e.attrib.items())} for e in list(r)]}
+              return hashlib.sha256(json.dumps(p,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+          incoming=json.loads(pathlib.Path("/tmp/fleet_runtime_current/RESULT.json").read_text(encoding="utf-8"))
+          outdir=pathlib.Path(os.environ["OUTDIR"])
+          current_result=outdir/"RESULT.json"
+          if current_result.exists():
+              cur=json.loads(current_result.read_text(encoding="utf-8"))
+              if str(cur.get("generated_utc",""))>=str(incoming.get("generated_utc","")):
+                  print("CAS_STALE_TIMESTAMP");raise SystemExit(42)
+          profile=pathlib.Path(os.environ["PROFILE_PATH"])
+          observed=sem(profile)
+          if observed!=incoming.get("profile_sha256"):
+              print("CAS_STALE_PROFILE",incoming.get("profile_sha256"),observed);raise SystemExit(42)
+          print("CAS_OK",incoming.get("generated_utc"),observed)
+          PY
+            cas=$?
+            set -e
+            if [ "$cas" = 42 ]; then echo "stale vessel evidence kept as artifact only"; exit 0; fi
+            test "$cas" = 0 || exit "$cas"
+            rm -rf "$OUTDIR"
+            mkdir -p "$(dirname "$OUTDIR")"
+            cp -a /tmp/fleet_runtime_current "$OUTDIR"
+            if [ "$VARIANT" = FLEET_NEXT ]; then cp /tmp/fleet_profile_current.xml global_compat/fleet_next/FLEET_NEXT.xml; fi
+            git add "$OUTDIR" global_compat/fleet_next/FLEET_NEXT.xml 2>/dev/null || git add "$OUTDIR"
             if git diff --cached --quiet; then exit 0; fi
-            git commit -m "Probe actual FLEET MAIN vessel round starts"
+            git commit -m "Probe actual $VARIANT vessel round starts"
             if git push origin HEAD:compat/global-adversarial-2026-12-08; then exit 0; fi
             sleep $((i*2))
           done
           exit 1
+
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: fleet-actual-vessel-rounds
+          name: fleet-vessel-rounds-${{ matrix.variant }}
           path: |
-            global_compat/fleet_runtime
+            ${{ env.OUTDIR }}
+            /tmp/fleet-content
+            /tmp/fleet-text
             /tmp/fleet_vessel_*.log
             /tmp/fleet-steamcmd.log
           if-no-files-found: warn
