@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/performance_source_audit_v1.yml"
       - "scripts/audit_performance_package.py"
+      - "scripts/check_performance_regression.py"
 
 permissions:
   contents: write
@@ -56,9 +57,7 @@ jobs:
             [pscustomobject]@{ label="io_storage"; id="3646358075" },
             [pscustomobject]@{ label="ng_logger"; id="3742831029" },
             [pscustomobject]@{ label="ng_network_tweaks"; id="3742709838" },
-            [pscustomobject]@{ label="store_optimizer"; id="3761728882" },
-            [pscustomobject]@{ label="multithread_optimizer_pro"; id="3643634344" },
-            [pscustomobject]@{ label="neurotrauma_optimizer"; id="3622155470" }
+            [pscustomobject]@{ label="multithread_optimizer_pro"; id="3643634344" }
           )
 
           foreach ($entry in $packages) {
@@ -182,9 +181,8 @@ jobs:
               "rebound_guard","enhanced_loading","shadow_culling","item_optimizer",
               "performance_fix_legacy","project_ep","performance_enhancement",
               "entity_disable_distance","network_tweaks_legacy","no_more_rubberbanding",
-              "io_storage","ng_logger","ng_network_tweaks","store_optimizer",
-              "multithread_optimizer_pro","neurotrauma_optimizer",
-              "vanilla_release_1_15_34_1"
+              "io_storage","ng_logger","ng_network_tweaks",
+              "multithread_optimizer_pro","vanilla_release_1_15_34_1"
           }
           summary={
               "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -205,6 +203,12 @@ jobs:
           (dst/"RESULT.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps(summary,ensure_ascii=False,indent=2))
           PY
+
+      - name: Enforce baseline static regression policy
+        run: |
+          python scripts/check_performance_regression.py \
+            --dir projects/performance_freeze_2026-12-08/cloud_source_audit_v1 \
+            --out projects/performance_freeze_2026-12-08/cloud_source_audit_v1/REGRESSION_POLICY.json
 
       - name: Commit audit results to work branch
         env:
