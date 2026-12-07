@@ -73,12 +73,19 @@ def branch_inventory(cfg):
         status_counts=collections.Counter(); candidate_ids=set(); observed_ids=set(); evidence=[]
 
         def authoritative_path(path):
-            low=path.lower()
+            low=path.lower(); name=pathlib.Path(path).name.lower()
             if low.startswith(".github/") or low.startswith("scripts/"):
+                return False
+            if any(x in low for x in ("/data/","/cloud_static","/results/","/workshop_snapshot","/browse_snapshot")):
+                return False
+            if "localization_closure" in low or name=="external_targets.csv":
                 return False
             if pathlib.Path(path).suffix.lower() not in {".md",".csv",".json",".xml",".txt"}:
                 return False
-            return bool(re.search(r"(candidate|summary|status|report|readme|rank|matrix|decision|recommend|result|audit|profile|fleet|world|military|localization|performance|qol|enemy)",low))
+            explicit=bool(re.search(r"(candidate|recommend|rank|profile|status|summary|decision|matrix)",name))
+            small_readme=(name=="readme.md" and len(text)<120000)
+            return explicit or small_readme
+
 
         for path in changed[:500]:
             low=path.lower()
