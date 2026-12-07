@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, collections, csv, datetime, hashlib, io, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
+import argparse, collections, csv, datetime, fnmatch, hashlib, io, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 CFG_PATH=ROOT/"global_compat"/"COMBINATION_MATRIX_V1.json"
@@ -323,6 +323,14 @@ def main():
             configured_blockers[cname]=blockers
             for blocker in blockers:
                 gaps.append({"kind":"CONFIGURED_COMBINATION_BLOCKER","combination":cname,**blocker})
+    published_names={b["branch"] for b in inventory}
+    route_publication={}
+    for route,patterns in cfg.get("expected_route_branches",{}).items():
+        matches=sorted(name for name in published_names if any(fnmatch.fnmatch(name,p) for p in patterns))
+        route_publication[route]=matches
+        if not matches:
+            gaps.append({"kind":"ROUTE_BRANCH_NOT_PUBLISHED","route":route,"patterns":patterns})
+
     for b in inventory:
         if b["relation_to_base"]=="DIVERGED":
             gaps.append({"kind":"ROUTE_BRANCH_DIVERGED","branch":b["branch"],"ahead":b["ahead_of_base"],"behind":b["behind_base"],"detail":"do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"})
@@ -391,7 +399,7 @@ def main():
         if affected:
             gaps.append({"kind":"CONTENT_AUDIT_BLOCKER","finding":finding.get("kind"),"mods":sorted(ids),"affected_combinations":affected})
 
-    evidence={"current_profile_hashes":current_profile_hashes,"configured_blockers":configured_blockers,"baseline_windows_runtime":runtime,"composed_runtime":composed_runtime,
+    evidence={"current_profile_hashes":current_profile_hashes,"configured_blockers":configured_blockers,"route_publication":route_publication,"baseline_windows_runtime":runtime,"composed_runtime":composed_runtime,
               "content_audit_generated_utc":content_audit.get("generated_utc"),"content_blockers":content_blockers}
 
     promotion={}
