@@ -26,14 +26,14 @@ jobs:
         run: |
           git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
           python scripts/global_compat_gate.py --generate-only --out /tmp/candidate-static
-          for v in HOSTILE_PIRATES ADAPTIVE_EUROPA NEW_WRECKS; do
+          for v in HOSTILE_PIRATES ADAPTIVE_EUROPA NEW_WRECKS QOL_CONDITIONBARS QOL_CREW_HEALTH QOL_COMBINED MIL_MAIN_GLOBAL TIDEBREAKER_GLOBAL; do
             test -f "global_compat/generated/EXPERIMENTAL__${v}.xml"
           done
       - name: Build union and install server plus Workshop packages
         run: |
           python - <<'PY'
           import pathlib,xml.etree.ElementTree as ET
-          variants=["HOSTILE_PIRATES","ADAPTIVE_EUROPA","NEW_WRECKS"]
+          variants=["HOSTILE_PIRATES","ADAPTIVE_EUROPA","NEW_WRECKS","QOL_CONDITIONBARS","QOL_CREW_HEALTH","QOL_COMBINED","MIL_MAIN_GLOBAL","TIDEBREAKER_GLOBAL"]
           ids=[]
           for v in variants:
               p=pathlib.Path("global_compat/generated")/("EXPERIMENTAL__"+v+".xml")
@@ -119,7 +119,7 @@ jobs:
           python - <<'PY'
           import datetime,hashlib,json,os,pathlib,pexpect,re,shutil,signal,time,xml.etree.ElementTree as ET
           root=pathlib.Path(".");base=root/"projects/latest_unrestricted_cn_2026-12-07";sv=pathlib.Path("/tmp/sv")
-          variants=["HOSTILE_PIRATES","ADAPTIVE_EUROPA","NEW_WRECKS"]
+          variants=["HOSTILE_PIRATES","ADAPTIVE_EUROPA","NEW_WRECKS","QOL_CONDITIONBARS","QOL_CREW_HEALTH","QOL_COMBINED","MIL_MAIN_GLOBAL","TIDEBREAKER_GLOBAL"]
           localmap={}
           for sr in (base/"local_support",root/"global_compat/generated_support"):
               if not sr.exists():continue
