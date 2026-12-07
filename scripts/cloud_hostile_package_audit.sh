@@ -25,7 +25,7 @@ fi
 printf "workshop_id\texit_code\tdownload_dir\tfile_count\ttotal_bytes\n" > "$OUT/DOWNLOAD_SUMMARY.tsv"
 reports=()
 
-for id in "\${IDS[@]}"; do
+for id in "${IDS[@]}"; do
   log="$OUT/logs/$id.log"
   set +e
   "$STEAMCMD/steamcmd.sh" +@ShutdownOnFailedCommand 0 +@NoPromptForPassword 1 \
@@ -39,7 +39,7 @@ for id in "\${IDS[@]}"; do
     "$HOME/.steam/steam/steamapps/workshop/content/$APP_ID/$id"
   )
   dir=""
-  for c in "\${candidates[@]}"; do
+  for c in "${candidates[@]}"; do
     if [[ -d "$c" ]]; then
       dir="$c"
       break
@@ -62,8 +62,8 @@ for id in "\${IDS[@]}"; do
   reports+=("$report")
 done
 
-if (( \${#reports[@]} >= 2 )); then
-  python3 scripts/diff_baro_mod_reports.py "\${reports[@]}" --out "$OUT/CROSS_MOD_IDENTIFIER_COLLISIONS.csv"
+if (( ${#reports[@]} >= 2 )); then
+  python3 scripts/diff_baro_mod_reports.py "${reports[@]}" --out "$OUT/CROSS_MOD_IDENTIFIER_COLLISIONS.csv"
 fi
 
 python3 scripts/summarize_hostile_package_audit.py "$OUT/reports" --out "$OUT/PACKAGE_AUDIT_SUMMARY.md"
