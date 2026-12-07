@@ -56,7 +56,9 @@ jobs:
           lm=root/"LocalMods";lm.mkdir(exist_ok=True)
           ids=["2559634234","2852411866","3745737955","2518816103","2184257427","2772926011","2544952900"]
           for wid in ids:shutil.copytree(ws/wid,lm/wid,dirs_exist_ok=True)
-          packages="\n".join(f'      <package path="LocalMods/{wid}/filelist.xml" enabled="true" />' for wid in ids)
+          support=pathlib.Path("projects/world_exploration_2026-12-08/generated_support/QYZ_New_Wrecks_CN_Runtime_1.0").resolve()
+          shutil.copytree(support,lm/"QYZ_New_Wrecks_CN_Runtime_1.0")
+          packages='      <package path="LocalMods/QYZ_New_Wrecks_CN_Runtime_1.0/filelist.xml" enabled="true" />\n'+"\n".join(f'      <package path="LocalMods/{wid}/filelist.xml" enabled="true" />' for wid in ids)
           (root/"config_player.xml").write_text(
             '<?xml version="1.0" encoding="utf-8"?>\n'
             '<config language="English" verboselogging="true" savedebugconsolelogs="true">\n'
@@ -73,7 +75,21 @@ jobs:
       - name: Drive server console through ConPTY
         shell: pwsh
         run: |
-          python scripts/probe_interactive_campaign.py C:\interactive-main-trial projects\world_exploration_2026-12-08\cloud_interactive_campaign\PTY_MAIN_TRIAL.txt
+          python scripts/probe_interactive_campaign.py C:\interactive-main-trial projects\world_exploration_2026-12-08\cloud_interactive_campaign\PTY_MAIN_TRIAL_CAMPAIGN_V2.txt
+      - name: Verify campaign save artifact
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $saveDir=Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
+          $files=@(Get-ChildItem -Path $saveDir -Filter "qyz-world-ci*.save" -ErrorAction SilentlyContinue)
+          if ($files.Count -lt 1) { throw "Campaign save qyz-world-ci*.save was not created" }
+          $rows=@()
+          foreach($file in $files) {
+            $hash=(Get-FileHash $file.FullName -Algorithm SHA256).Hash
+            $rows += [pscustomobject]@{Name=$file.Name;Length=$file.Length;LastWriteTimeUtc=$file.LastWriteTimeUtc;SHA256=$hash}
+          }
+          $rows | ConvertTo-Json -Depth 4 | Set-Content projects\world_exploration_2026-12-08\cloud_interactive_campaign\CAMPAIGN_SAVE_ARTIFACTS.json
+          Get-Content projects\world_exploration_2026-12-08\cloud_interactive_campaign\CAMPAIGN_SAVE_ARTIFACTS.json
       - name: Commit PTY evidence
         if: always()
         shell: pwsh
