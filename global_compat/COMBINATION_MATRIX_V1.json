@@ -258,14 +258,30 @@
           ],
           "known_blockers": [
             {
-              "kind": "CURRENT_API_COMPILE_BLOCKER",
-              "detail": "Current 1.0.1.38 reconstruction declares gameversion 1.13.4.0 and fails on Barotrauma 1.15.34.1: SubmarineInfo.IsEnemySubmarine and Turret.ActiveUser no longer exist; Lua also resolves Barotrauma.PirateMission as invalid."
+              "kind": "UNPATCHED_ROOT_INCOMPATIBLE",
+              "detail": "The original Workshop payload still fails current C#/Lua APIs. A fail-closed local-copy patch now migrates SubmarineInfo.IsEnemySubmarine, Turret.ActiveUser, PirateMission/InitPirates and client-only GUIStyle usage and passes strict Dedicated Server + real round-start."
+            },
+            {
+              "kind": "PATCHED_LOCAL_DEPLOYMENT_REQUIRED",
+              "detail": "Do not redistribute the full Workshop package. Promotion needs a reproducible local install/patch step that copies the subscribed payload and applies scripts/patch_enhanced_pirates_11534.py, plus exact source-version drift refusal."
+            },
+            {
+              "kind": "CLIENT_AND_MISSION_BEHAVIOR_GATE",
+              "detail": "Server runtime is clean, but the CLIENT-only BlockadeMap GUIStyle swap and actual pirate/crew-injection/blockade mission behavior still require client/campaign acceptance."
             },
             {
               "kind": "WORKSHOP_REQUIREMENT_CYCLE",
               "detail": "Steam metadata mutually links Enhanced Pirates and Better Submarine Upgrades despite package manifests not proving a hard dependency."
             }
-          ]
+          ],
+          "compatibility_patch": {
+            "script": "scripts/patch_enhanced_pirates_11534.py",
+            "runtime_evidence": "global_compat/enhanced_pirates_compat/RUNTIME_RESULT.json",
+            "patch_evidence": "global_compat/enhanced_pirates_compat/PATCH_AUDIT.json",
+            "status": "SERVER_RUNTIME_PASS",
+            "target_gameversion": "1.15.34.1",
+            "note": "Patch is fail-closed and modifies a local copy of the current Workshop payload; the original Workshop root remains incompatible."
+          }
         },
         "ADAPTIVE_EUROPA": {
           "sources": [
