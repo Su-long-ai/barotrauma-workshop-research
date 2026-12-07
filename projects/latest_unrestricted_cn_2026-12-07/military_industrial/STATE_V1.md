@@ -6,7 +6,7 @@ The military route now has reproducible current-Workshop static audits, pairwise
 
 ## Current hierarchy
 
-- **MAIN:** Enhanced Armaments + S.A.F.S.
+- **MAIN V1:** Enhanced Armaments + S.A.F.S + AdvancedArmor + Ssparky's Gunnery + Ammo Storage. Full composed 1.15.34.1 runtime PASS; 639 combined unique item IDs; 0 cross-package duplicate Item IDs; 0 shared concrete Override targets.
 - **MAIN support:** BetterFabricatorUI.
 - **OPTIONAL cleared:** Ammo Storage.
 - **OPTIONAL with language gate:** Tidebreaker Arsenals (CN replacement only 44/117 current items), FFE (native 38/112; EA CN patch 0/112), Deep sea Warfare, Anomalous Artefacts (current EA CN patch 0/235).
@@ -46,3 +46,5 @@ The next quality gate is no longer generic compatibility scanning. It is Chinese
 - PolyCorp: 61 items, EA 0/0 exact collision, exact 1.15.34.1; native CN names 29/61, descriptions 21/61.
 - LeCrazyy Items: 229 items, no Chinese, one exact EA shared Override target.
 - Unusual Guns: 9 top-level items but 774 concrete Override targets; **44 exact shared Override targets with EA**, so it is rejected from additive stacking.
+
+- Full composed runtime: `MAIN_COMPOSED_V1` PASS, server started, material_error_count=0.
