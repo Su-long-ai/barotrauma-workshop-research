@@ -160,11 +160,13 @@ def main():
         load=performance_load(r)
         r["PerformanceLoadProxy"]=round(load,2)
         r["PerformanceRisk"]=performance_risk(load)
-        r["MainSelectionScore"]=round(r["RoleScoreV2"]-selection_penalty(load),2)
         ev=runtime_by_exact.get((wid,r.get("SubName","")))
         r["StaticRuntimeGate"]=ev.get("RuntimeGate","NOT_RUNTIME_VALIDATED") if ev else "NOT_RUNTIME_VALIDATED"
         r["RuntimeEvidenceCommit"]=ev.get("EvidenceCommit","") if ev else ""
         r["RuntimeEvidenceFile"]=ev.get("EvidenceFile","") if ev else ""
+        runtime_bonus=80.0 if r["StaticRuntimeGate"]=="PASS_GLOBAL_FLEET_SELECTED_ROUND" else 0.0
+        r["RuntimeConfidenceBonus"]=runtime_bonus
+        r["MainSelectionScore"]=round(r["RoleScoreV2"]-selection_penalty(load)+runtime_bonus,2)
         loc=r.get("LocalizationStatus","")
         if visible_english_ui(r):
             r["LocalizationGate"]="HOLD_VISIBLE_ENGLISH_REVIEW"
@@ -353,6 +355,7 @@ def main():
          "- Mega content roots that also inject missions/factions/characters/world systems remain OPTIONAL for fleet purposes instead of taking default MAIN slots; the fleet route should not drag in an unrelated overhaul just to obtain one embedded ship.",
          "- PerformanceLoadProxy is a static complexity proxy, not measured FPS. It only applies a moderate MAIN-selection penalty; strong ships are retained as OPTIONAL/HOLD rather than discarded.",
          "- PASS_GLOBAL_FLEET_SELECTED_ROUND means a separate global FLEET profile proved exact selection plus real Round started with no hard server error. It is reusable evidence, but it does not replace the final default-fleet dedicated/client gate.",
+         "- A reusable exact selected-round PASS contributes only a small +80 MAIN-selection confidence bonus; it cannot rescue language, dependency, version, military-route, semantic-vessel, or known-runtime blockers.",
          "- Runtime gameplay, pathfinding and performance acceptance still require an actual Barotrauma client pass.",
          "","## Counts","",
          f"- parsed player candidates: **{len(rs)}**",
