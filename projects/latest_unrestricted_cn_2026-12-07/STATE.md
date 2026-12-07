@@ -281,3 +281,11 @@ See `WORKSHOP_PUBLISH_STATUS_V1.md` and `workshop_publish_staging/PUBLISH_RESULT
 - Collection type acceptance is complete: Items that work together.
 - V1.1 remains Private; user can subscribe from the owner account. Public visibility is still a separate future decision.
 - Machine-readable evidence: workshop_publish_staging/PUBLISH_RESULTS_PRIVATE_V11.json.
+
+## NEUTRAL V1.1 subscription verification ? 17:23 +08:00
+
+- Steam appworkshop_602960.acf contains all 17 collection IDs; last write 17:23:22.
+- All 17 WorkshopMods/Installed/<id>/filelist.xml paths exist; Steam content log reports Workshop update No Error and Fully Installed.
+- A staged config was built from the previously validated NEUTRAL V4 profile, replacing only the two local QYZ delta paths with their published Workshop package IDs. It validates with exactly 17 package entries and all paths present.
+- Live config_player.xml was left untouched because Barotrauma.exe is running. Current live regular package list is only Home & Harbor; V1.1 activation remains pending normal game exit.
+- Evidence: client_acceptance/SUBSCRIPTION_ACCEPTANCE_V1_1.md and .json; staged local config at D:\steam\steamapps\common\Barotrauma\_QYZ_Backup\NEUTRAL_V1_1_STAGED\config_player.xml.
