@@ -4,9 +4,9 @@
 - Workshop: 3159849099
 - Package modversion: 0.5.197
 - Package gameversion: 1.15.33.2
-- Registered files: 357; XML: 332; missing: 4; parse errors: 0
+- Registered files: 357; XML: 334; missing: 0; case mismatches: 4; parse errors: 0
 - Top-level item prefabs: 1296; unique identifiers: 1296; duplicates: 0
-- Weapon-like: 1296; ammo-like: 493; armor/suit-like: 167
+- Weapon-like: 945; ammo-like: 493; armor/suit-like: 167
 - Fabricate recipe edges: 20; deconstruct edges: 628; store rows: 1547
 - Override blocks: 5
 - C# source files: 67; Lua files: 239
