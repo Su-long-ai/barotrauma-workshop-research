@@ -17,6 +17,10 @@ on:
           - priority
           - all
 
+concurrency:
+  group: localization-closure-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
