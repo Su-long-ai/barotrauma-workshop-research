@@ -77,3 +77,33 @@ Next:
 4. reconfirm true 3D toggle and Chinese Mod Settings;
 5. collect material-error evidence;
 6. promote to formal PASS/FAIL.
+
+## C# reference-pollution blocker — 13:42 +08:00
+
+Formal PASS is **blocked** despite successful 3D rendering and Chinese UI.
+
+Final authoritative-profile restart evidence:
+- corrected authoritative profile reactivated successfully;
+- accepted save reloaded;
+- F8 switched the live save into true first-person 3D again;
+- corrected root-then-patch order still rendered Chinese Barotrauma 3D Mod Settings after restart;
+- client closed gracefully and wrote `DebugConsoleLog_Client_12072026_1341.txt`.
+
+Material runtime audit then found a new blocker:
+- post-smoke collector: **pass=false**, **materialErrorCount=50**;
+- **20 CS0433** instances all reference duplicate `IgnoresAccessChecksToAttribute` existing in both `Barotrauma3D.Workshop, Version=0.1.5.0` and `MonoMod.Utils 25.0.11`;
+- affected later LuaCs `InternalsAwareAssembly` compilation includes:
+  - Enhanced Loading;
+  - 显示物品属性-可显示详细信息;
+  - Movable and Sellable Wrecks;
+  - Barotrauma Performance & Anti-Rubberband / Rebound Guard;
+  - T.S.M MISSIONS-问君此去几时还.
+- visually working 3D therefore does **not** qualify as route PASS while these later C# packages fail to compile.
+
+This is the same class of reference-pollution failure previously proven for IQI, but the polluting assembly is now `Barotrauma3D.Workshop.dll`.
+
+Next mitigation order:
+1. A/B Barotrauma 3D root/patch after all other C# packages but before LuaCs;
+2. A/B root/patch after LuaCs;
+3. if ordering cannot isolate the preloaded assembly, derive a minimal-loss 3D profile that removes only conflicting `InternalsAwareAssembly` packages;
+4. only consider a local rebuilt/patched Barotrauma3D assembly if a trustworthy source/build route is available.
