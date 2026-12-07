@@ -1,0 +1,53 @@
+name: Integration global compatibility gate
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/cloud-continuation-2026-12-08
+    paths:
+      - 'projects/**'
+      - 'scripts/**'
+      - 'global_compat/COMBINATION_MATRIX_V1.json'
+      - '.github/workflows/integration_global_gate.yml'
+permissions:
+  contents: write
+jobs:
+  static-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/cloud-continuation-2026-12-08
+          fetch-depth: 0
+      - name: Fetch all route branches
+        run: git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Rebuild global combinations and route inventory
+        run: python scripts/global_compat_gate.py
+      - name: Upload integration audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-global-compat
+          path: |
+            global_compat/generated
+            global_compat/results
+          if-no-files-found: error
+      - name: Persist integration evidence
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add global_compat/generated global_compat/results
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh integration global compatibility gate"
+            for i in 1 2 3 4; do
+              git pull --rebase origin integration/cloud-continuation-2026-12-08 || exit 1
+              if git push origin HEAD:integration/cloud-continuation-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
