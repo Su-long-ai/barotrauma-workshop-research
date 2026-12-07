@@ -1,6 +1,6 @@
 # DDA Supporter Pack source audit
 
-- Source: Sherdrom/Deep-Diving-Armory
+- Source: Steam Workshop / local package
 - Workshop: 3847821021
 - Package modversion: 1.4
 - Package gameversion: 1.15.34.1
@@ -10,7 +10,10 @@
 - Fabricate recipe edges: 230; deconstruct edges: 77; store rows: 150 across 5 named stores
 - Items with fabrication: 87; deconstruction: 88; repairable: 0; upgrades: 32
 - Override blocks: 0; direct override target rows: 0
-- C# source files: 0; Lua files: 0
+- C# source files: 0; Lua files: 0; DLL files: 0
+- Localization files: 2; languages: {'Simplified Chinese': 1, 'English': 1}
+- Simplified Chinese direct current-item coverage: names 90/95, descriptions 90/95, both 90/95
+- English direct current-item coverage: names 88/95, descriptions 88/95, both 88/95
 
 ## Category counts
 - Weapon: 64

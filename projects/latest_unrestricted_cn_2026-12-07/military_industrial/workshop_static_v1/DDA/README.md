@@ -1,6 +1,6 @@
 # Deep Diving Armory source audit
 
-- Source: Sherdrom/Deep-Diving-Armory
+- Source: Steam Workshop / local package
 - Workshop: 3159849099
 - Package modversion: 0.5.205
 - Package gameversion: 1.15.34.1
@@ -10,7 +10,10 @@
 - Fabricate recipe edges: 1681; deconstruct edges: 554; store rows: 1392 across 8 named stores
 - Items with fabrication: 620; deconstruction: 631; repairable: 3; upgrades: 366
 - Override blocks: 5; direct override target rows: 278
-- C# source files: 0; Lua files: 147
+- C# source files: 0; Lua files: 147; DLL files: 6
+- Localization files: 6; languages: {'Simplified Chinese': 3, 'English': 3}
+- Simplified Chinese direct current-item coverage: names 1062/1198, descriptions 885/1198, both 882/1198
+- English direct current-item coverage: names 1056/1198, descriptions 876/1198, both 876/1198
 
 ## Category counts
 - Weapon: 863

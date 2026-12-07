@@ -1,6 +1,6 @@
 # Enhanced Armaments source audit
 
-- Source: Sherdrom/Deep-Diving-Armory
+- Source: Steam Workshop / local package
 - Workshop: 2764968387
 - Package modversion: 1.45
 - Package gameversion: 1.15.34.1
@@ -10,7 +10,9 @@
 - Fabricate recipe edges: 844; deconstruct edges: 743; store rows: 1371 across 14 named stores
 - Items with fabrication: 260; deconstruction: 336; repairable: 11; upgrades: 19
 - Override blocks: 10; direct override target rows: 172
-- C# source files: 0; Lua files: 0
+- C# source files: 0; Lua files: 0; DLL files: 0
+- Localization files: 2; languages: {'English': 2}
+- English direct current-item coverage: names 377/424, descriptions 376/424, both 375/424
 
 ## Category counts
 - Weapon: 269

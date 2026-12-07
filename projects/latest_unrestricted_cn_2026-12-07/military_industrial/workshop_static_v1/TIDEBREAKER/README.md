@@ -1,6 +1,6 @@
 # Tidebreaker Arsenals source audit
 
-- Source: Sherdrom/Deep-Diving-Armory
+- Source: Steam Workshop / local package
 - Workshop: 3516482057
 - Package modversion: 1.0.59
 - Package gameversion: 1.15.34.1
@@ -10,7 +10,8 @@
 - Fabricate recipe edges: 389; deconstruct edges: 235; store rows: 509 across 8 named stores
 - Items with fabrication: 94; deconstruction: 90; repairable: 0; upgrades: 10
 - Override blocks: 0; direct override target rows: 0
-- C# source files: 0; Lua files: 0
+- C# source files: 0; Lua files: 0; DLL files: 0
+- Localization files: 0; languages: {}
 
 ## Category counts
 - Weapon: 73

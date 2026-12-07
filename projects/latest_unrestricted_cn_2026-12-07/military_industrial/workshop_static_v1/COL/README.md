@@ -1,6 +1,6 @@
 # Combat Overhaul Legacy source audit
 
-- Source: Sherdrom/Deep-Diving-Armory
+- Source: Steam Workshop / local package
 - Workshop: 3028141718
 - Package modversion: 1.2
 - Package gameversion: 1.15.34.1
@@ -10,7 +10,10 @@
 - Fabricate recipe edges: 1295; deconstruct edges: 854; store rows: 2153 across 7 named stores
 - Items with fabrication: 518; deconstruction: 612; repairable: 2; upgrades: 431
 - Override blocks: 19; direct override target rows: 198
-- C# source files: 0; Lua files: 0
+- C# source files: 0; Lua files: 0; DLL files: 0
+- Localization files: 4; languages: {'English': 2, 'Russian': 2}
+- English direct current-item coverage: names 483/696, descriptions 457/696, both 457/696
+- Russian direct current-item coverage: names 484/696, descriptions 473/696, both 473/696
 
 ## Category counts
 - weapon: 320

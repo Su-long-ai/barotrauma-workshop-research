@@ -1,6 +1,6 @@
 # EK Utilities Remastered source audit
 
-- Source: Sherdrom/Deep-Diving-Armory
+- Source: Steam Workshop / local package
 - Workshop: 3008781099
 - Package modversion: 1.0.50
 - Package gameversion: 1.15.34.1
@@ -10,7 +10,11 @@
 - Fabricate recipe edges: 0; deconstruct edges: 0; store rows: 0 across 0 named stores
 - Items with fabrication: 0; deconstruction: 0; repairable: 0; upgrades: 0
 - Override blocks: 3; direct override target rows: 83
-- C# source files: 0; Lua files: 0
+- C# source files: 0; Lua files: 0; DLL files: 0
+- Localization files: 3; languages: {'Traditional Chinese': 1, 'Simplified Chinese': 1, 'English': 1}
+- Traditional Chinese direct current-item coverage: names 0/0, descriptions 0/0, both 0/0
+- Simplified Chinese direct current-item coverage: names 0/0, descriptions 0/0, both 0/0
+- English direct current-item coverage: names 0/0, descriptions 0/0, both 0/0
 
 ## Category counts
 

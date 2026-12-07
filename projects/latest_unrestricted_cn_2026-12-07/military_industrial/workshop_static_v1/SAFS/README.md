@@ -1,6 +1,6 @@
 # S.A.F.S source audit
 
-- Source: Sherdrom/Deep-Diving-Armory
+- Source: Steam Workshop / local package
 - Workshop: 3341377109
 - Package modversion: 1.0.61
 - Package gameversion: 1.13.4.0
@@ -10,7 +10,21 @@
 - Fabricate recipe edges: 160; deconstruct edges: 193; store rows: 170 across 7 named stores
 - Items with fabrication: 32; deconstruction: 33; repairable: 11; upgrades: 6
 - Override blocks: 1; direct override target rows: 1
-- C# source files: 0; Lua files: 0
+- C# source files: 0; Lua files: 0; DLL files: 0
+- Localization files: 13; languages: {'English': 1, 'French': 1, 'German': 1, 'Polish': 1, 'Turkish': 1, 'Brazilian Portuguese': 1, 'Latinamerican Spanish': 1, 'Castilian Spanish': 1, 'Japanese': 1, 'Korean': 1, 'Simplified Chinese': 1, 'Traditional Chinese': 1, 'Russian': 1}
+- English direct current-item coverage: names 33/51, descriptions 22/51, both 22/51
+- French direct current-item coverage: names 33/51, descriptions 22/51, both 22/51
+- German direct current-item coverage: names 33/51, descriptions 22/51, both 22/51
+- Polish direct current-item coverage: names 33/51, descriptions 22/51, both 22/51
+- Turkish direct current-item coverage: names 33/51, descriptions 22/51, both 22/51
+- Brazilian Portuguese direct current-item coverage: names 33/51, descriptions 22/51, both 22/51
+- Latinamerican Spanish direct current-item coverage: names 33/51, descriptions 22/51, both 22/51
+- Castilian Spanish direct current-item coverage: names 33/51, descriptions 22/51, both 22/51
+- Japanese direct current-item coverage: names 33/51, descriptions 22/51, both 22/51
+- Korean direct current-item coverage: names 33/51, descriptions 22/51, both 22/51
+- Simplified Chinese direct current-item coverage: names 33/51, descriptions 22/51, both 22/51
+- Traditional Chinese direct current-item coverage: names 33/51, descriptions 22/51, both 22/51
+- Russian direct current-item coverage: names 33/51, descriptions 22/51, both 22/51
 
 ## Category counts
 - Equipment: 22
