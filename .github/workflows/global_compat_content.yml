@@ -55,6 +55,11 @@ jobs:
               "3732248096", # Ammo Storage
               "3847124130", # ConditionBars fixed
               "3715230190", # Crew Health Display
+              "3574799606", # More Orders
+              "3157899228", # Remove GUI Window Position Restrictions
+              "3603749650", # QuickInventoryKeys
+              "3447054878", # toomanybaro
+              "2767049553", # Wreck Locator
           ]
           ids=list(dict.fromkeys(ids))
           if "3852323337" in ids:
@@ -123,6 +128,11 @@ jobs:
           global_compat/generated/EXPERIMENTAL__QOL_COMBINED.xml
           global_compat/generated/EXPERIMENTAL__MIL_MAIN_GLOBAL.xml
           global_compat/generated/EXPERIMENTAL__TIDEBREAKER_GLOBAL.xml
+          global_compat/generated/EXPERIMENTAL__QOL_MORE_ORDERS.xml
+          global_compat/generated/EXPERIMENTAL__QOL_REMOVE_GUI.xml
+          global_compat/generated/EXPERIMENTAL__QOL_QUICK_INVENTORY.xml
+          global_compat/generated/EXPERIMENTAL__QOL_TOOMANYBARO.xml
+          global_compat/generated/EXPERIMENTAL__QOL_WRECK_LOCATOR.xml
           --out global_compat/content_results
       - name: Upload evidence
         if: always()
