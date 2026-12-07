@@ -76,9 +76,11 @@ jobs:
           sv=pathlib.Path(os.environ["SERVER"]);lib=pathlib.Path(os.environ["LIB"]);lm=sv/"LocalMods";lm.mkdir(exist_ok=True)
           entries=json.loads(pathlib.Path("profile.json").read_text(encoding="utf-8"))
           localmap={}
-          for fl in (base/"local_support").glob("*/filelist.xml"):
-              try: localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
-              except Exception: pass
+          for support_root in (base/"local_support",pathlib.Path("global_compat/generated_support")):
+              if not support_root.exists(): continue
+              for fl in support_root.glob("*/filelist.xml"):
+                  try: localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+                  except Exception: pass
           t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese")
           regs=r.find("contentpackages").find("regularpackages");regs.clear()
           for e in entries:
@@ -172,9 +174,11 @@ jobs:
           root=pathlib.Path(".");base=root/"projects/latest_unrestricted_cn_2026-12-07";sv=pathlib.Path("/tmp/sv");lm=sv/"LocalMods";lm.mkdir(exist_ok=True)
           profile=ET.parse(root/"global_compat/generated"/(os.environ["PROFILE"]+".xml")).getroot()
           localmap={}
-          for fl in (base/"local_support").glob("*/filelist.xml"):
-              try: localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
-              except Exception: pass
+          for support_root in (base/"local_support",root/"global_compat/generated_support"):
+              if not support_root.exists(): continue
+              for fl in support_root.glob("*/filelist.xml"):
+                  try: localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+                  except Exception: pass
           t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");rr=t.getroot();rr.set("language","Simplified Chinese")
           regs=rr.find("contentpackages").find("regularpackages");regs.clear()
           for e in profile:
