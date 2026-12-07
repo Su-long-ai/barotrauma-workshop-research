@@ -1,0 +1,138 @@
+name: Fleet broad entity audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    name: broad-shard-${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build shard targets
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/fleet
+          python -m py_compile scripts/fleet_build_broad_shard.py scripts/fleet_scan_subs.py
+          python scripts/fleet_build_broad_shard.py --shard ${{ matrix.shard }} --count 40 --out /tmp/fleet/targets.txt
+          cat /tmp/fleet/targets.md
+      - name: Install SteamCMD
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/steamlib
+          curl -L --retry 3 --retry-delay 2 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+      - name: Download shard with reconnect retries
+        run: |
+          set -uo pipefail
+          : > /tmp/fleet/success.txt
+          : > /tmp/fleet/failed.txt
+          while IFS= read -r wid; do
+            [ -n "$wid" ] || continue
+            ok=0
+            for attempt in 1 2; do
+              timeout 150 /tmp/steamcmd/steamcmd.sh \
+                +force_install_dir /tmp/steamlib \
+                +login anonymous \
+                +workshop_download_item 602960 "$wid" validate \
+                +quit > "/tmp/fleet/$wid.$attempt.log" 2>&1
+              if [ -f "/tmp/steamlib/steamapps/workshop/content/602960/$wid/filelist.xml" ]; then
+                echo "$wid" >> /tmp/fleet/success.txt; ok=1; break
+              fi
+              sleep $((attempt*2))
+            done
+            if [ "$ok" -eq 0 ]; then echo "$wid" >> /tmp/fleet/failed.txt; fi
+          done < /tmp/fleet/targets.txt
+          echo "success=$(wc -l < /tmp/fleet/success.txt) failed=$(wc -l < /tmp/fleet/failed.txt)"
+      - name: Scan shard entities
+        run: |
+          set -euxo pipefail
+          out=/tmp/fleet/shard-${{ matrix.shard }}
+          python scripts/fleet_scan_subs.py --steamlib /tmp/steamlib --targets /tmp/fleet/targets.txt --output-dir "$out"
+          cp /tmp/fleet/targets.txt "$out/TARGETS.txt"
+          cp /tmp/fleet/success.txt "$out/DOWNLOADED.txt"
+          cp /tmp/fleet/failed.txt "$out/FAILED.txt"
+          cat "$out/STATUS_V1.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fleet-broad-shard-${{ matrix.shard }}
+          path: /tmp/fleet/shard-${{ matrix.shard }}
+          if-no-files-found: error
+
+  merge:
+    needs: audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fleet-broad-shard-*
+          path: /tmp/broad
+      - name: Merge broad evidence and finalize V4
+        run: |
+          set -euxo pipefail
+          test -f projects/latest_unrestricted_cn-2026-12-07/fleet/entity_scan_v3/FLEET_PLAYER_SUBS_V1.csv || \
+            test -f projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v3/FLEET_PLAYER_SUBS_V1.csv
+          python scripts/fleet_merge_broad.py \
+            --base projects/latest_unrestricted_cn_2026-12-07/fleet/entity_scan_v3 \
+            --shards-root /tmp/broad \
+            --out projects/latest_unrestricted_cn_2026-12-07/fleet/broad_v4
+          python scripts/fleet_finalize.py \
+            --scan-dir projects/latest_unrestricted_cn_2026-12-07/fleet/broad_v4 \
+            --out-dir projects/latest_unrestricted_cn_2026-12-07/fleet/final_v4
+          cat projects/latest_unrestricted_cn_2026-12-07/fleet/broad_v4/BROAD_MERGE_STATUS_V4.json
+          cat projects/latest_unrestricted_cn_2026-12-07/fleet/final_v4/FLEET_MANIFEST_STATUS_V3.json
+      - name: Validate broad expansion
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          b=json.loads(Path("projects/latest_unrestricted_cn_2026-12-07/fleet/broad_v4/BROAD_MERGE_STATUS_V4.json").read_text())
+          m=json.loads(Path("projects/latest_unrestricted_cn_2026-12-07/fleet/final_v4/FLEET_MANIFEST_STATUS_V3.json").read_text())
+          assert b["shard_files"] == 4,b
+          assert b["dedup_player_rows"] > b["base_player_rows"],b
+          assert b["shard_player_rows"] >= 20,b
+          assert m["default_main"] >= 5,m
+          print("broad V4 validation PASS",b,m)
+          PY
+      - name: Commit broad V4 evidence
+        run: |
+          set -euxo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/fleet/broad_v4 projects/latest_unrestricted_cn_2026-12-07/fleet/final_v4
+          git commit -m "Expand fleet entity audit across four broad shards"
+          for i in 1 2 3 4; do
+            git pull --rebase origin fleet/super-submarines-2026-12-08 || exit 1
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-broad-v4-merged
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/fleet/broad_v4
+            projects/latest_unrestricted_cn_2026-12-07/fleet/final_v4
