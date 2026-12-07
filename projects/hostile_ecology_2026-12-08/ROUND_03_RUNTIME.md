@@ -66,3 +66,23 @@ The compatibility probe is responsible for proving compile + real round start be
 3. Run XCOM in a dependency-complete isolated profile, including its Alien Intelligence patch and framework dependencies.
 4. Run longer Adaptive mixed-hostile soak.
 5. Only after those gates, test Enhanced Pirates + Adaptive together; their shared ShipCommandManager.UpdateNavigation target makes this a distinct test, not an inference from pairwise startup.
+
+
+## Enhanced Pirates compatibility probe follow-up
+
+The compatibility experiment completed after this round was first written.
+
+The four fail-closed source migrations all applied at the expected call sites. On the patched profile:
+
+- server_started: true
+- round_started: true
+- no new Enhanced Pirates C# compiler error was reported
+- the recorded round signal includes `Round started.`
+
+The workflow remained red because Kubek 3822006749 raised a MoonSharp path exception in the Linux CI layout:
+
+`.../Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma`
+
+That error is outside the patched Enhanced Pirates files and is inconsistent with the already-proven Windows/Kubek baseline. Therefore it must not be counted as an Enhanced Pirates patch failure.
+
+Revised interpretation: the compatibility recipe has crossed the compile + round-start threshold on Linux, but promotion still requires a Windows patched-stack run and the already-known Kubek shared-method behavior tests.
