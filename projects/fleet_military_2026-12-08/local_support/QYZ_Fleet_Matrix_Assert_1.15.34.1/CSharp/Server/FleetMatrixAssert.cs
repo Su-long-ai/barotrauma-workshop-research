@@ -13,6 +13,7 @@ namespace QYZ.FleetMatrixAssert
             ["3850067179"] = "Bastion F 1.06",
             ["3116931023"] = "[LRSS] D-15歼星舰",
             ["3330701878"] = "海夜曲级洋誓歌号",
+            ["3330701878_8DRONE"] = "海夜曲护航型无人机母舰",
             ["2911269447"] = "奇点级",
             ["3744659028"] = "海鲨号MK1",
             ["QYZ-TAURUS-CN"] = "金牛座~Taurus",
@@ -31,8 +32,11 @@ namespace QYZ.FleetMatrixAssert
                     string token = args.Length > 0 ? args[0] : string.Empty;
                     string path = Submarine.MainSub?.Info?.FilePath ?? string.Empty;
                     string name = Submarine.MainSub?.Info?.Name ?? "null";
-                    bool pathMatched = !string.IsNullOrWhiteSpace(token) &&
-                                       path.Contains(token, StringComparison.OrdinalIgnoreCase);
+                    string pathToken = token.EndsWith("_8DRONE", StringComparison.OrdinalIgnoreCase)
+                        ? token[..token.IndexOf("_8DRONE", StringComparison.OrdinalIgnoreCase)]
+                        : token;
+                    bool pathMatched = !string.IsNullOrWhiteSpace(pathToken) &&
+                                       path.Contains(pathToken, StringComparison.OrdinalIgnoreCase);
                     bool nameMatched = ExpectedNames.TryGetValue(token, out string expectedName) &&
                                        string.Equals(name, expectedName, StringComparison.Ordinal);
                     bool matched = pathMatched || nameMatched;
