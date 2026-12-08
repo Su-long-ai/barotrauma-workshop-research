@@ -125,7 +125,7 @@ jobs:
                   identity["packages"].append({"type":"Local","name":name,"tree_sha256":treehash(src),"filelist":regular[-1]})
 
           config=['<?xml version="1.0" encoding="utf-8"?>',
-                  '<config language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true">',
+                  '<config version="1.15.34.1" language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true" autoordermodlist="true">',
                   '  <contentpackages>','    <corepackage path="Content/ContentPackages/Vanilla.xml" />','    <regularpackages>']
           config += [f'      <package path="{p}" enabled="true" />' for p in regular]
           config += ['    </regularpackages>','  </contentpackages>','</config>']
@@ -189,6 +189,7 @@ jobs:
             "submarine":"[LRSS] D-15歼星舰",
             "create_pass":create.get("pass",False),
             "selected_exact":create.get("selected_exact",False),
+            "selection_confirmed":create.get("selection_confirmed",False),
             "campaign_started":create.get("campaign_started",False),
             "initial_round_started":create.get("round_started",False),
             "save_artifacts":saves,
@@ -198,7 +199,7 @@ jobs:
             "hard_errors":create.get("hard_errors",[])+reload.get("hard_errors",[])
           }
           receipt["g0_identity_receipt"]=bool(receipt["profile_sha256"] and receipt["server_exe_sha256"] and all(x.get("tree_sha256") for x in receipt["packages"]))
-          receipt["g5_probe_pass"]=bool(receipt["g0_identity_receipt"] and receipt["create_pass"] and receipt["selected_exact"] and receipt["campaign_started"] and receipt["initial_round_started"] and saves and receipt["second_process_reload_pass"] and not receipt["hard_errors"])
+          receipt["g5_probe_pass"]=bool(receipt["g0_identity_receipt"] and receipt["create_pass"] and receipt["selection_confirmed"] and receipt["campaign_started"] and receipt["initial_round_started"] and saves and receipt["second_process_reload_pass"] and not receipt["hard_errors"])
           (d/"RESULT.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps(receipt,ensure_ascii=True,indent=2))
           if not receipt["g5_probe_pass"]:sys.exit(2)
