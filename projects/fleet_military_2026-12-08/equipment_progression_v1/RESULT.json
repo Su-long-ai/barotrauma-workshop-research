@@ -1,0 +1,181 @@
+{
+  "schema": "fleet-military-equipment-progression-v1",
+  "target_game": "1.15.34.1",
+  "source_receipts": [
+    "projects/fleet_military_2026-12-08/g3_economy_fit_v2/RESULT.json",
+    "projects/fleet_military_2026-12-08/g3_expanded_ffe_tide_v1/RESULT.json"
+  ],
+  "historical_economy_provenance": {
+    "branch": "agent/military-industrial-2026-12-08",
+    "paths": [
+      "projects/latest_unrestricted_cn_2026-12-07/military_industrial/economy_v1/SUMMARY.json",
+      "projects/latest_unrestricted_cn_2026-12-07/military_industrial/ECONOMY_DECISIONS_V1.md"
+    ],
+    "policy": "migrated as role semantics only; current runtime receipts are authoritative for gate status"
+  },
+  "roles": {
+    "EA": {
+      "band": "BASELINE",
+      "scope": "handheld_arsenal_ammunition_baseline_economy"
+    },
+    "SAFS": {
+      "band": "SPECIALIST",
+      "scope": "powered_armor_exosuit_repairable_protection"
+    },
+    "AA": {
+      "band": "SPECIALIST",
+      "scope": "replaceable_destructible_armor_durability"
+    },
+    "GUNNERY": {
+      "band": "SHIP_GUNNERY",
+      "scope": "submarine_turret_heavy_gunnery"
+    },
+    "AMMOSTORAGE": {
+      "band": "LOGISTICS",
+      "scope": "ammo_storage_racks_no_independent_vendor_economy"
+    },
+    "FFE": {
+      "band": "NATIVE_EXTENSION",
+      "scope": "EA_native_extension_deeper_progression"
+    },
+    "TIDE": {
+      "band": "HIGH_END_OPTIONAL",
+      "scope": "additional_high_end_arsenal_progression"
+    }
+  },
+  "alternative_systems": {
+    "DDA": {
+      "band": "ALTERNATIVE_SYSTEM",
+      "policy": "keep isolated until broad override/world/economy ownership policy and client gate close"
+    },
+    "EK_REMASTERED": {
+      "band": "ALTERNATIVE_SYSTEM",
+      "policy": "retain as alternate military ecosystem; do not silently merge into default MAIN"
+    }
+  },
+  "runtime_density": {
+    "MAIN": {
+      "EA": {
+        "prefabs": 519,
+        "recipe_prefabs": 302,
+        "recipes": 361,
+        "missing_ingredients": 0,
+        "compatible_recipes": 213,
+        "priced": 389,
+        "buyable_here": 40,
+        "adjusted_buy_positive": 40
+      },
+      "SAFS": {
+        "prefabs": 51,
+        "recipe_prefabs": 32,
+        "recipes": 32,
+        "missing_ingredients": 0,
+        "compatible_recipes": 32,
+        "priced": 34,
+        "buyable_here": 0,
+        "adjusted_buy_positive": 0
+      },
+      "AA": {
+        "prefabs": 38,
+        "recipe_prefabs": 24,
+        "recipes": 24,
+        "missing_ingredients": 0,
+        "compatible_recipes": 24,
+        "priced": 19,
+        "buyable_here": 3,
+        "adjusted_buy_positive": 3
+      },
+      "GUNNERY": {
+        "prefabs": 118,
+        "recipe_prefabs": 37,
+        "recipes": 90,
+        "missing_ingredients": 0,
+        "compatible_recipes": 90,
+        "priced": 39,
+        "buyable_here": 7,
+        "adjusted_buy_positive": 7
+      },
+      "AMMOSTORAGE": {
+        "prefabs": 10,
+        "recipe_prefabs": 0,
+        "recipes": 0,
+        "missing_ingredients": 0,
+        "compatible_recipes": 0,
+        "priced": 0,
+        "buyable_here": 0,
+        "adjusted_buy_positive": 0
+      }
+    },
+    "EXPANDED_ONLY": {
+      "FFE": {
+        "prefabs": 113,
+        "recipe_prefabs": 64,
+        "recipes": 71,
+        "missing_ingredients": 0,
+        "compatible_recipes": 42,
+        "priced": 96,
+        "buyable_here": 9,
+        "adjusted_buy_positive": 9
+      },
+      "TIDE": {
+        "prefabs": 120,
+        "recipe_prefabs": 97,
+        "recipes": 119,
+        "missing_ingredients": 0,
+        "compatible_recipes": 119,
+        "priced": 97,
+        "buyable_here": 6,
+        "adjusted_buy_positive": 6
+      }
+    }
+  },
+  "d15_fit": {
+    "MAIN": {
+      "sub": "[LRSS] D-15???",
+      "items": 3317,
+      "fabricators": 6,
+      "containers": 711,
+      "weapon_containers": 134,
+      "stores": 6,
+      "ship_ammo": 85,
+      "compatible_ship_ammo": 43,
+      "incompatible_ship_ammo": 42
+    },
+    "EXPANDED": {
+      "sub": "[LRSS] D-15???",
+      "items": 3328,
+      "fabricators": 6,
+      "containers": 722,
+      "weapon_containers": 135,
+      "stores": 6,
+      "ship_ammo": 85,
+      "compatible_ship_ammo": 43,
+      "incompatible_ship_ammo": 42
+    }
+  },
+  "checks": {
+    "main_receipt_pass": true,
+    "expanded_receipt_pass": true,
+    "main_EA_surface": true,
+    "main_SAFS_surface": true,
+    "main_AA_surface": true,
+    "main_GUNNERY_surface": true,
+    "main_AMMOSTORAGE_surface": true,
+    "expanded_FFE_surface": true,
+    "expanded_TIDE_surface": true,
+    "expanded_expected_packages": true,
+    "main_recipe_chain_closed": true,
+    "expanded_recipe_chain_closed": true,
+    "main_d15_weapon_fit": true,
+    "expanded_d15_weapon_fit": true
+  },
+  "pass": true,
+  "policy": [
+    "EA remains the baseline military economy.",
+    "FFE extends EA rather than replacing its baseline role.",
+    "Tidebreaker stays high-end optional even when technically green.",
+    "SAFS and AdvancedArmor occupy specialist protection roles; Ssparky owns ship-gunnery expansion.",
+    "Ammo Storage is logistics-only and is not required to create a separate store/crafting economy.",
+    "DDA and EK Remastered remain compatible high-value alternatives until their own exact hardening/client gates justify composition changes."
+  ]
+}
