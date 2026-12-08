@@ -45,6 +45,7 @@ jobs:
           python scripts/fleet_build_profiles.py
           test -f projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_PLUS_DTVN_V1.xml
           python scripts/fleet_build_extended_accepted.py
+          python scripts/fleet_publish_active_index.py
           python - <<'PY'
           import json,pathlib,xml.etree.ElementTree as ET
           base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet")
@@ -74,7 +75,7 @@ jobs:
             rm -rf projects/latest_unrestricted_cn_2026-12-07/fleet/profiles projects/latest_unrestricted_cn_2026-12-07/fleet/accepted_extended_v1
             cp -a /tmp/fleet_profiles projects/latest_unrestricted_cn_2026-12-07/fleet/profiles
             cp -a /tmp/accepted_extended_v1 projects/latest_unrestricted_cn_2026-12-07/fleet/accepted_extended_v1
-            git add projects/latest_unrestricted_cn_2026-12-07/fleet/profiles projects/latest_unrestricted_cn_2026-12-07/fleet/accepted_extended_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/fleet/profiles projects/latest_unrestricted_cn_2026-12-07/fleet/accepted_extended_v1 projects/latest_unrestricted_cn_2026-12-07/fleet/ACTIVE_FLEET_INDEX_V1.json
             if git diff --cached --quiet; then exit 0; fi
             git commit -m "Promote full V4 eight-ship fleet with DTV-N"
             if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
@@ -89,4 +90,5 @@ jobs:
           path: |
             projects/latest_unrestricted_cn_2026-12-07/fleet/profiles
             projects/latest_unrestricted_cn_2026-12-07/fleet/accepted_extended_v1
+            projects/latest_unrestricted_cn_2026-12-07/fleet/ACTIVE_FLEET_INDEX_V1.json
           if-no-files-found: error
