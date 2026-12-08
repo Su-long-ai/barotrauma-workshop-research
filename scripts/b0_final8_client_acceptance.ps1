@@ -55,12 +55,34 @@ function Get-ExactStatus {
     $ids=@($paths | ForEach-Object {Get-WorkshopId $_} | Where-Object {$_})
     $localNames=@()
     $unresolved=@()
+    $privateHashChecks=@()
     foreach($p in $paths){
         if(Get-WorkshopId $p){ continue }
         $fl=Resolve-FileList $p
         if(-not $fl){ $unresolved += $p; continue }
         $n=Read-PackageName $fl
-        if($n){ $localNames += $n } else { $unresolved += $p }
+        if($n){ $localNames += $n } else { $unresolved += $p; continue }
+
+        $expected=$Plan.private_support_exact_files.PSObject.Properties |
+            Where-Object {$_.Name -eq $n} | Select-Object -First 1
+        if($expected){
+            $root=Split-Path -Parent $fl
+            foreach($prop in $expected.Value.files.PSObject.Properties){
+                $rel=[string]$prop.Name
+                $want=([string]$prop.Value).ToUpperInvariant()
+                $candidate=Join-Path $root ($rel -replace "/","\")
+                $exists=Test-Path $candidate
+                $got=if($exists){(Get-FileHash -Algorithm SHA256 $candidate).Hash}else{""}
+                $privateHashChecks += [ordered]@{
+                    package=$n
+                    relative_path=$rel
+                    expected_sha256=$want
+                    actual_sha256=$got
+                    exists=$exists
+                    match=($exists -and $got -eq $want)
+                }
+            }
+        }
     }
     $missingPublic=@($Plan.expected_public_active_ids | Where-Object {$_ -notin $ids})
     $extraPublic=@($ids | Where-Object {$_ -notin $Plan.expected_public_active_ids})
@@ -74,9 +96,12 @@ function Get-ExactStatus {
         extra_public=$extraPublic
         missing_private=$missingPrivate
         unresolved_paths=$unresolved
+        private_support_hash_checks=$privateHashChecks
+        private_support_hashes_exact=($privateHashChecks.Count -gt 0 -and @($privateHashChecks | Where-Object {-not $_.match}).Count -eq 0)
         exact=($paths.Count -eq [int]$Plan.regular_package_count -and
                $missingPublic.Count -eq 0 -and $extraPublic.Count -eq 0 -and
-               $missingPrivate.Count -eq 0 -and $unresolved.Count -eq 0)
+               $missingPrivate.Count -eq 0 -and $unresolved.Count -eq 0 -and
+               $privateHashChecks.Count -gt 0 -and @($privateHashChecks | Where-Object {-not $_.match}).Count -eq 0)
         config_sha256=(Get-FileHash -Algorithm SHA256 $ConfigPath).Hash
     }
 }
