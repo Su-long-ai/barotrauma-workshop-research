@@ -108,9 +108,6 @@ def main() -> int:
         }:
             errors.append(f"{rid}: refusing unexpected existing G6 state {before!r}")
             continue
-        if before == "PASS_EXACT" and status == "PASS_PROFILE":
-            errors.append(f"{rid}: refusing PASS_EXACT downgrade")
-            continue
 
         evidence = row.get("Evidence") or ""
         if evidence_token not in evidence:
