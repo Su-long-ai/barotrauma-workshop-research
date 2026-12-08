@@ -49,16 +49,25 @@ if server_started:
     client=subprocess.Popen(args,cwd=str(exe.parent),env=env)
     deadline=time.time()+100
     while time.time()<deadline and server.isalive():
-        send("clients",0.8)
+        send("clientlist",0.8)
         s=snap()[start:]
-        if re.search(r"QYZBOT|JoinedServer.*QYZBOT|client.*QYZBOT",s,re.I):
+        if re.search(r"QYZBOT|joined.*QYZBOT|client.*QYZBOT",s,re.I):
             connected=True;break
         if client.poll() is not None:
             client_exit=client.returncode;break
         time.sleep(1.2)
     if client_exit is None and client.poll() is not None:client_exit=client.returncode
     for pattern in ["crashreport*.log","DebugConsoleLogs/*.txt","DebugConsoleLogs/*.log","*.log"]:
-        client_log_candidates += [str(p) for p in exe.parent.glob(pattern)]
+        client_log_candidates += [str(q) for q in exe.parent.glob(pattern)]
+    copied=[]
+    for q in sorted(set(client_log_candidates)):
+        try:
+            src=pathlib.Path(q)
+            dst=out.parent/("CLIENT_"+src.name)
+            dst.write_bytes(src.read_bytes())
+            copied.append(str(dst))
+        except Exception:
+            pass
     if client.poll() is None:
         client.terminate()
         try: client.wait(10)
@@ -79,6 +88,7 @@ report={
  "client_connected":connected,
  "client_exit_before_connect":client_exit,
  "client_log_candidates":client_log_candidates[-50:],
+ "copied_client_logs":copied if server_started else [],
  "server_match_lines":[x for x in lines if re.search(r"QYZBOT|JoinedServer|clients",x,re.I)][-100:],
  "hard_errors":hard[-100:],
  "pass":bool(server_started and connected and not hard)
