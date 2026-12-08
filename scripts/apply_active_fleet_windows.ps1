@@ -1,6 +1,6 @@
 param(
     [string]$BarotraumaDir = "D:\steam\steamapps\common\Barotrauma",
-    [string]$SteamCmdPath = "D:\baro_mod_sources\steamcmd\steamcmd.exe",
+    [string]$SteamCmdPath = "D:\baro_mod_sources\steamcmd_fleet\steamcmd.exe",
     [switch]$DryRun,
     [switch]$ValidateGenerated
 )
