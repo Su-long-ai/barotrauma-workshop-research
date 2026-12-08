@@ -67,7 +67,7 @@ t.join(timeout=3)
 text=snap();out.write_text(text,encoding="utf-8",errors="replace")
 clean=re.sub(r"\x1b\[[0-9;?]*[A-Za-z]","",text)
 lines=clean.splitlines()
-hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|duplicate identifier|Compilation failed|error CS\d{4}|MoonSharp.*Exception",x,re.I)]
+hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|duplicate identifier|Duplicate affliction|Compilation failed|error CS\d{4}|MoonSharp.*Exception",x,re.I)]
 selected=[x for x in lines if "Selected sub:" in x]
 status=[x for x in lines if re.search(r"CAMPAIGN STATUS|Current location:|Available destinations:|Money:",x,re.I)]
 marker=[x for x in lines if "qyz_fm_marker" in x or "60826" in x]
@@ -77,6 +77,7 @@ report={
  "round_started":round_started,
  "submarine":sub_name,
  "selected_exact":any(re.search(r"Selected sub:\s*"+re.escape(sub_name)+r"\s*$",x,re.I) for x in selected),
+ "selected_console_prefix_match":any(("Selected sub: "+re.match(r"^[\\x00-\\x7f]+",sub_name).group(0).rstrip()).lower() in x.lower() for x in selected),
  "selected_lines":selected[-20:],
  "campaign_status":status[-100:],
  "marker_lines":marker[-50:],
