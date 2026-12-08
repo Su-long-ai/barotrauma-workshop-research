@@ -500,7 +500,10 @@ def main():
 
     report={"schema":1,"generated_utc":now(),"base_branch":cfg["base_branch"],"combinations":combos,
             "promotion":promotion,"route_branches":inventory,"gaps":gaps,"build_failures":failures,"evidence":evidence}
-    report["pass"]=not failures and all(v.get("pass",False) for v in combos.values())
+    report["experimental_static_pass"]=bool(combos.get("EXPERIMENTAL",{}).get("pass",False))
+    # Isolated experiments are intentionally allowed to fail/HOLD without invalidating the safe public stacks.
+    # Their per-variant failures remain in the report and promotion table.
+    report["pass"]=not failures and all(v.get("pass",False) for k,v in combos.items() if k!="EXPERIMENTAL")
     (outdir/"GLOBAL_STATIC_AUDIT_V1.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     (outdir/"ROUTE_BRANCH_INVENTORY_V1.json").write_text(json.dumps({"generated_utc":report["generated_utc"],"branches":inventory},ensure_ascii=False,indent=2),encoding="utf-8")
 
