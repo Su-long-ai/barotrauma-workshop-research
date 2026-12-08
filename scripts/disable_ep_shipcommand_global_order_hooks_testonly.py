@@ -46,8 +46,12 @@ def main():
     for hook_id,method in HOOKS:
         s=remove_hook(s,hook_id,method)
         removed.append(f"{hook_id}/{method}")
-    if "PirateAI.ShipCommandTweaks.5" in s or "PirateAI.ShipCommandTweaks.6" in s:
-        raise SystemExit("global Character order Hook.Patch id survived removal")
+    survivors=[
+        hook_id for hook_id,_ in HOOKS
+        if f'Hook.Patch("{hook_id}"' in s
+    ]
+    if survivors:
+        raise SystemExit("global Character order Hook.Patch registration survived removal: "+",".join(survivors))
     p.write_text(s,encoding="utf-8")
     after=hashlib.sha256(p.read_bytes()).hexdigest()
     rec={
