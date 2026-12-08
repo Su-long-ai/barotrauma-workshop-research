@@ -57,7 +57,7 @@
     },
     {
       "id": "hostile-counterbalance",
-      "stage": "SELECTED",
+      "stage": "COMPOSED",
       "intent": "Raise hostile ecology with the player power increase instead of shipping military growth alone.",
       "registry_ids": [
         "workshop:2518816103",
@@ -65,14 +65,33 @@
         "workshop:3790825866"
       ],
       "artifacts": {
-        "composition": "",
+        "composition": "projects/product_candidate/B1_HOSTILE_COUNTERBALANCE_V1.xml",
         "runtime_evidence": [],
         "client_evidence": []
       },
       "inherits_batches": [
         "military-core"
       ],
-      "support_additions": []
+      "support_additions": [
+        {
+          "kind": "Workshop",
+          "id": "3073925793",
+          "name": "Barotraumatic汉化"
+        },
+        {
+          "kind": "Local",
+          "name": "QYZ Barotraumatic CN Delta 1.0.282"
+        },
+        {
+          "kind": "Workshop",
+          "id": "3659141035",
+          "name": "AVP-Aliens CN patch"
+        },
+        {
+          "kind": "Local",
+          "name": "QYZ Hostile Military Bridge V1"
+        }
+      ]
     },
     {
       "id": "fleet-expansion",
