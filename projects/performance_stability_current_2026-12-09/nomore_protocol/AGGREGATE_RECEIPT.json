@@ -1,0 +1,118 @@
+{
+  "schema": "qyz.performance.current-b0-nomore-protocol-aggregate.v1",
+  "base_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "overlay_workshop_id": "3818688419",
+  "required_scenarios": [
+    "clients8",
+    "clients32",
+    "d15-hostile32"
+  ],
+  "results": {
+    "clients8": {
+      "schema": "qyz.performance.current-b0-nomore-protocol-scenario.v1",
+      "scenario": "clients8",
+      "clients": 8,
+      "seconds": 75,
+      "submarine": "Dugong",
+      "spawn_crawlers": 0,
+      "result_sha256": "c6b7945fe248cd91e5361e3f902a362024da1d9d33f9a79fde3eaa05141bd811",
+      "probe_pass": true,
+      "hard_errors": [],
+      "probe_error": null,
+      "last_fake_state": {
+        "t": 110,
+        "connected": 8,
+        "lobby": 0,
+        "ingame": 8,
+        "recv_kb": 3126,
+        "sent_kb": 775,
+        "msgs_in": 14707,
+        "events": 16072,
+        "disconnects": 0,
+        "last_error": "none"
+      },
+      "resource_summary": {
+        "samples": 75,
+        "rss_mean": 1273938793.8133333,
+        "rss_peak": 1279856640,
+        "threads_min": 22,
+        "threads_max": 24,
+        "threads_last": 22
+      },
+      "historical_freeze_attribution": "UNATTRIBUTED",
+      "pass": true
+    },
+    "clients32": {
+      "schema": "qyz.performance.current-b0-nomore-protocol-scenario.v1",
+      "scenario": "clients32",
+      "clients": 32,
+      "seconds": 75,
+      "submarine": "Dugong",
+      "spawn_crawlers": 0,
+      "result_sha256": "87aa2dd82d251dc091c9a4b1d57e7bede2cc3b4580263c6a577d21bd5a5c54e4",
+      "probe_pass": true,
+      "hard_errors": [],
+      "probe_error": null,
+      "last_fake_state": {
+        "t": 110,
+        "connected": 32,
+        "lobby": 0,
+        "ingame": 32,
+        "recv_kb": 4741,
+        "sent_kb": 2863,
+        "msgs_in": 17286,
+        "events": 75392,
+        "disconnects": 0,
+        "last_error": "none"
+      },
+      "resource_summary": {
+        "samples": 75,
+        "rss_mean": 1518342580.9066668,
+        "rss_peak": 1524039680,
+        "threads_min": 21,
+        "threads_max": 24,
+        "threads_last": 22
+      },
+      "historical_freeze_attribution": "UNATTRIBUTED",
+      "pass": true
+    },
+    "d15-hostile32": {
+      "schema": "qyz.performance.current-b0-nomore-protocol-scenario.v1",
+      "scenario": "d15-hostile32",
+      "clients": 32,
+      "seconds": 120,
+      "submarine": "[LRSS] D-15歼星舰",
+      "spawn_crawlers": 30,
+      "result_sha256": "6e9e0eb059ae2c59d8fda62589d694466a513499aef724f366910ea010fc2af7",
+      "probe_pass": true,
+      "hard_errors": [],
+      "probe_error": null,
+      "last_fake_state": {
+        "t": 160,
+        "connected": 32,
+        "lobby": 0,
+        "ingame": 32,
+        "recv_kb": 7329,
+        "sent_kb": 4284,
+        "msgs_in": 22176,
+        "events": 119744,
+        "disconnects": 0,
+        "last_error": "none"
+      },
+      "resource_summary": {
+        "samples": 120,
+        "rss_mean": 1362535936.0,
+        "rss_peak": 1373941760,
+        "threads_min": 21,
+        "threads_max": 25,
+        "threads_last": 22
+      },
+      "historical_freeze_attribution": "UNATTRIBUTED",
+      "pass": true
+    }
+  },
+  "errors": [],
+  "all_pass": true,
+  "evidence_boundary": "Protocol-level client and server load evidence; does not satisfy real graphical/input ClientGate.",
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
