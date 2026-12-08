@@ -1,0 +1,241 @@
+name: G6 fleet-military Workshop canonical batch
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - governance/g6-station-transition-harness-2026-12-08
+    paths:
+      - ".github/workflows/g6_fleet_military_workshop_batch.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: g6-fleet-military-workshop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Su-long-ai/barotrauma-workshop-research
+          ref: agent/military-industrial-2026-12-08
+          path: mil-support
+
+      - uses: actions/checkout@v4
+        with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Compile canonical G6 batch tooling
+        run: |
+          python -m py_compile \
+            scripts/probe_station_transition_g6.py \
+            scripts/validate_g6_result.py \
+            scripts/validate_g6_runtime_logs.py \
+            scripts/pack_g6_receipt.py \
+            scripts/apply_g6_receipt_to_registry.py \
+            scripts/materialize_g6_profile.py \
+            scripts/patch_g6_fakeclient.py \
+            scripts/run_g6_profile_vessel_batch.py
+          pip install --disable-pip-version-check pexpect
+
+      - name: Bind immutable vanilla prerequisite and historical support tree
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import json,pathlib,sys
+          p=pathlib.Path("projects/g6_station_transition/vanilla_control/PASS_LOCK.json")
+          r=json.loads(p.read_text(encoding="utf-8"))
+          checks=[
+              r.get("schema")=="qyz.g6.vanilla-baseline-lock.v1",
+              r.get("workflow_run_id")==48137298337,
+              r.get("head_sha")=="a555d58114121bfaa77f94e03ffd063ebbc93a05",
+              r.get("conclusion")=="success",
+              (r.get("receipt") or {}).get("result_sha256")=="c8ec2375a49971e8b8990805348aac76cb35ef63973f6925db72632f69d7db6f",
+          ]
+          if not all(checks):
+              print(json.dumps(r,ensure_ascii=False,indent=2))
+              sys.exit(2)
+          PY
+          test "$(git -C mil-support rev-parse HEAD:projects/latest_unrestricted_cn_2026-12-07/local_support)" = "e685e016c14a2d05c17297e3ff48d294f443c855"
+
+      - name: Install Barotrauma server and exact Workshop roots
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"
+          SV="$RUNNER_TEMP/sv"
+          LIB="$RUNNER_TEMP/workshoplib"
+          WS="$LIB/steamapps/workshop/content/602960"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+
+          PROFILE="projects/g6_station_transition/profiles/QYZ_FLEET_MILITARY_CANONICAL_G6_WORKSHOP_V1.xml"
+          python - "$PROFILE" <<'PY'
+          import pathlib,sys,xml.etree.ElementTree as ET
+          ids=[]
+          for e in ET.parse(sys.argv[1]).getroot():
+              if e.tag.split("}")[-1]=="Workshop":
+                  wid=e.attrib["id"]
+                  if wid not in ids: ids.append(wid)
+          pathlib.Path("fm-workshop-ids.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          print("Workshop roots:",len(ids),ids)
+          PY
+
+          DL="$RUNNER_TEMP/fm-workshop.txt"
+          {
+            echo '@ShutdownOnFailedCommand 0'
+            echo "force_install_dir $LIB"
+            echo 'login anonymous'
+            while IFS= read -r id; do
+              test -n "$id" && echo "workshop_download_item 602960 $id validate"
+            done < fm-workshop-ids.txt
+            echo 'quit'
+          } > "$DL"
+
+          for attempt in 1 2 3; do
+            "$SC/steamcmd.sh" +runscript "$DL" || true
+            missing=0
+            while IFS= read -r id; do
+              test -f "$WS/$id/filelist.xml" || missing=$((missing+1))
+            done < fm-workshop-ids.txt
+            test "$missing" -eq 0 && break
+            sleep $((attempt*5))
+          done
+          while IFS= read -r id; do
+            test -f "$WS/$id/filelist.xml"
+          done < fm-workshop-ids.txt
+          test -f "$WS/2559634234/Content/Publicized/Linux/DedicatedServer.dll"
+          echo "SERVER_SOURCE=$SV" >> "$GITHUB_ENV"
+          echo "WORKSHOP_ROOT=$WS" >> "$GITHUB_ENV"
+          echo "PUB=$WS/2559634234/Content/Publicized/Linux" >> "$GITHUB_ENV"
+
+      - name: Materialize canonical fleet-military exact profile
+        shell: bash
+        run: |
+          set -euxo pipefail
+          OUT="$RUNNER_TEMP/fm-g6"
+          EVID="projects/g6_station_transition/fleet_military_workshop"
+          mkdir -p "$EVID"
+          python scripts/materialize_g6_profile.py \
+            --profile projects/g6_station_transition/profiles/QYZ_FLEET_MILITARY_CANONICAL_G6_WORKSHOP_V1.xml \
+            --server-source "$SERVER_SOURCE" \
+            --workshop-root "$WORKSHOP_ROOT" \
+            --local-root mil-support/projects/latest_unrestricted_cn_2026-12-07/local_support \
+            --out-root "$OUT" \
+            --identity-out "$EVID/IDENTITY.json" \
+            --server-name "QYZ G6 Fleet Military Canonical"
+          echo "FM_SERVER=$OUT" >> "$GITHUB_ENV"
+          echo "FM_EVID=$EVID" >> "$GITHUB_ENV"
+
+      - name: Build canonical production-protocol witness
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python scripts/patch_g6_fakeclient.py rebound-upstream/tools/fakeclients/Program.cs
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj \
+            -c Release -o "$RUNNER_TEMP/fakeclients" \
+            -p:GameDir="$FM_SERVER" -p:PubDir="$PUB"
+          test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
+          echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
+
+      - name: Run all five vessels without first-failure abort
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python scripts/run_g6_profile_vessel_batch.py \
+            --server "$FM_SERVER" \
+            --fake-client "$FAKE" \
+            --identity "$FM_EVID/IDENTITY.json" \
+            --batch projects/g6_station_transition/FLEET_MILITARY_WORKSHOP_BATCH_V1.json \
+            --out "$FM_EVID/vessels" \
+            --game-version "1.15.34.1" \
+            --campaign-seed "QYZG6V1-01" \
+            --source-commit "$GITHUB_SHA"
+
+      - name: Dry-run explicit registry imports for every successful receipt
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import json,pathlib,subprocess,sys
+          root=pathlib.Path("projects/g6_station_transition/fleet_military_workshop")
+          manifest=json.loads(pathlib.Path("projects/g6_station_transition/FLEET_MILITARY_WORKSHOP_BATCH_V1.json").read_text(encoding="utf-8"))
+          result=json.loads((root/"vessels/BATCH_RESULT.json").read_text(encoding="utf-8"))
+          passed={r["key"]:r for r in result["records"] if r.get("pass")}
+          reports=root/"registry_dry_runs"
+          reports.mkdir(parents=True,exist_ok=True)
+
+          def apply(receipt, registry_ids, out):
+              cmd=[sys.executable,"scripts/apply_g6_receipt_to_registry.py","--receipt",str(receipt)]
+              for rid in registry_ids:
+                  cmd += ["--registry-id",rid]
+              p=subprocess.run(cmd,text=True,capture_output=True)
+              out.write_text(p.stdout + ("\nSTDERR:\n"+p.stderr if p.stderr else ""),encoding="utf-8")
+              return p.returncode
+
+          codes=[]
+          if passed:
+              first=next(iter(passed.values()))
+              receipt=pathlib.Path(first["acceptance_receipt"])
+              codes.append(apply(receipt,manifest["military_registry_ids"],reports/"MILITARY_PROFILE.json"))
+          else:
+              (reports/"MILITARY_PROFILE.json").write_text(json.dumps({"pass":False,"error":"no passing vessel receipt"},indent=2)+"\n")
+
+          for vessel in manifest["vessels"]:
+              rec=passed.get(vessel["key"])
+              out=reports/(vessel["key"]+".json")
+              if rec:
+                  codes.append(apply(pathlib.Path(rec["acceptance_receipt"]),[vessel["registry_id"]],out))
+              else:
+                  out.write_text(json.dumps({"pass":False,"skipped":"vessel G6 failed"},indent=2)+"\n")
+          if any(code != 0 for code in codes):
+              sys.exit(2)
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g6-fleet-military-workshop-canonical
+          path: projects/g6_station_transition/fleet_military_workshop
+          if-no-files-found: warn
+
+      - name: Final batch assertion
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json,pathlib,sys
+          p=pathlib.Path("projects/g6_station_transition/fleet_military_workshop/vessels/BATCH_RESULT.json")
+          if not p.exists():
+              raise SystemExit(2)
+          r=json.loads(p.read_text(encoding="utf-8"))
+          print(json.dumps({"total":r["total"],"passed":r["passed"],"failed":r["failed"],"pass":r["pass"]},indent=2))
+          raise SystemExit(0 if r.get("pass") else 2)
+          PY
