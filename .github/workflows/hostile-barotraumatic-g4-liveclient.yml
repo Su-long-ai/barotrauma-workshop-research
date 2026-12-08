@@ -148,12 +148,30 @@ jobs:
             pcall(function() biome=tostring(Level.Loaded and Level.Loaded.Biome and Level.Loaded.Biome.Identifier or "nil") end)
             print("[QYZ BT] state label="..label.." biome="..biome.." round="..rd.." distance="..dist.." cooldown="..cd.." threshold="..thr)
           end
-          Game.AddCommand("qyz_bt_progress","test-only route-distance acceleration",function(args)
+          Game.AddCommand("qyz_bt_progress","test-only route-distance acceleration via real navigation waypoint",function(args)
             if Level.Loaded==nil or Submarine.MainSub==nil then print("[QYZ BT] progress failed=no-level");return end
             local pct=tonumber(args and args[1] or nil);if pct==nil then return end
             local a=Level.Loaded.StartPosition;local b=Level.Loaded.EndPosition
-            local p=a+(b-a)*(pct/100.0);Submarine.MainSub.SetPosition(p)
-            print("[QYZ BT] progress pct="..tostring(pct).." x="..tostring(p.X).." y="..tostring(p.Y))
+            local targetX=a.X+(b.X-a.X)*(pct/100.0)
+            local best=nil;local bestdx=1e30
+            pcall(function()
+              for wp in WayPoint.WayPointList do
+                local usable=true
+                pcall(function() if wp.Submarine~=nil then usable=false end end)
+                if usable then
+                  local dx=math.abs(wp.WorldPosition.X-targetX)
+                  if dx<bestdx then best=wp;bestdx=dx end
+                end
+              end
+            end)
+            if best==nil then
+              print("[QYZ BT] progress failed=no-navigation-waypoint pct="..tostring(pct))
+              return
+            end
+            Submarine.MainSub.SetPosition(best.WorldPosition)
+            print("[QYZ BT] progress pct="..tostring(pct).." targetx="..tostring(targetX)..
+              " waypointx="..tostring(best.WorldPosition.X).." waypointy="..tostring(best.WorldPosition.Y)..
+              " dx="..tostring(bestdx))
           end,nil,false)
           Game.AddCommand("qyz_bt_state","observation-only BT/EventManager state",function(args) state(tostring(args and args[1] or "manual")) end,nil,false)
           Game.AddCommand("qyz_bt_scan","observation-only BT target scan",function(args) scan(tostring(args and args[1] or "manual")) end,nil,false)
