@@ -80,14 +80,17 @@ jobs:
           Copy-Item -Force "$probe\Program.cs" C:\qyzheadless\Program.cs
           $proj=(Get-Content "$probe\qyz-headless.csproj" -Raw).Replace("__UPSTREAM__","C:\upstream")
           Set-Content C:\qyzheadless\qyz-headless.csproj $proj -Encoding UTF8
-          dotnet build C:\qyzheadless\qyz-headless.csproj -c Release -o C:\qyzheadless\out -p:Platform=x64 -p:BuildHash=$env:UPSTREAM_SHA -p:BuildBranch=master 2>&1 | Tee-Object projects\performance_stability_current_2026-12-09\headless_connect\BUILD.log
+          dotnet build C:\qyzheadless\qyz-headless.csproj -c Release -p:Platform=x64 -p:BuildHash=$env:UPSTREAM_SHA -p:BuildBranch=master 2>&1 | Tee-Object projects\performance_stability_current_2026-12-09\headless_connect\BUILD.log
           if($LASTEXITCODE -ne 0){throw "headless build failed"}
-          if(-not (Test-Path C:\qyzheadless\out\WindowsTest.dll)){throw "WindowsTest.dll missing"}
+          $dll=Get-ChildItem C:\qyzheadless\bin\Release -Filter WindowsTest.dll -Recurse | Select-Object -First 1
+          if(-not $dll){throw "WindowsTest.dll missing"}
+          $dll.FullName | Set-Content projects\performance_stability_current_2026-12-09\headless_connect\HEADLESS_DLL.txt
 
       - name: Connect official upstream headless network client
         shell: pwsh
         run: |
-          python scripts/probe_upstream_headless_connect.py C:\baroserver C:\qyzheadless\out\WindowsTest.dll projects\performance_stability_current_2026-12-09\headless_connect\RESULT.json
+          $dll=(Get-Content projects\performance_stability_current_2026-12-09\headless_connect\HEADLESS_DLL.txt -Raw).Trim()
+          python scripts/probe_upstream_headless_connect.py C:\baroserver $dll projects\performance_stability_current_2026-12-09\headless_connect\RESULT.json
 
       - uses: actions/upload-artifact@v4
         if: always()
