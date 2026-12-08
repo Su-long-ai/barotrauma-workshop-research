@@ -1,63 +1,61 @@
 # Localization / version / dependency closure
 
-Generated: 2026-12-08T04:11:01.481362+00:00
-Audited targets: **275**
+Generated: 2026-12-08T04:15:04.282545+00:00
+Audited targets: **166**
 
 ## Chinese closure states
 
-- **CLOSED**: 73
-- **CODE_UI_BLOCKER**: 40
-- **DOWNLOAD_FAILED**: 6
-- **LOW_TEXT_OK**: 67
-- **PATCHABLE_TEXT**: 55
-- **REVIEW**: 34
+- **CLOSED**: 48
+- **CODE_UI_BLOCKER**: 25
+- **DOWNLOAD_FAILED**: 1
+- **LOW_TEXT_OK**: 39
+- **PATCHABLE_TEXT**: 37
+- **REVIEW**: 16
 
 ## Composed root + explicit support states
 
-- **COMPOSED_CLOSED**: 106
-- **COMPOSED_CODE_UI_REVIEW**: 29
-- **COMPOSED_PATCHABLE_TEXT**: 30
-- **COMPOSED_TEXT_CLOSED_XML_REVIEW**: 90
-- **DOWNLOAD_FAILED**: 5
+- **COMPOSED_CLOSED**: 71
+- **COMPOSED_CODE_UI_REVIEW**: 12
+- **COMPOSED_PATCHABLE_TEXT**: 13
+- **COMPOSED_TEXT_CLOSED_XML_REVIEW**: 55
 
 ## Final static gates
 
-- **CODE_UI_BLOCKER**: 5
-- **CODE_UI_REVIEW**: 26
-- **DOWNLOAD_RETRY_REQUIRED**: 5
-- **STATIC_CLOSED**: 106
-- **SUB_TEXT_REVIEW**: 28
-- **TEXT_GAP**: 30
-- **VERSION_RUNTIME_GATE**: 60
+- **CODE_UI_BLOCKER**: 4
+- **CODE_UI_REVIEW**: 10
+- **HARD_DEPENDENCY_GAP**: 1
+- **STATIC_CLOSED**: 75
+- **SUB_TEXT_REVIEW**: 18
+- **TEXT_GAP**: 13
+- **VERSION_RUNTIME_GATE**: 30
 
 ## Effective compatibility gates
 
 - **ALTERNATIVE_ROUTE_GATE**: 4
-- **BEHAVIOR_RUNTIME_GATE**: 2
-- **CLIENT_ACCEPTANCE_GATE**: 9
+- **BEHAVIOR_RUNTIME_GATE**: 3
+- **CLIENT_ACCEPTANCE_GATE**: 10
 - **CLOSED_RUNTIME_PROVEN**: 11
-- **CODE_UI_BLOCKER**: 5
-- **CODE_UI_REVIEW**: 24
-- **DOWNLOAD_RETRY_REQUIRED**: 5
+- **CODE_UI_BLOCKER**: 4
+- **CODE_UI_REVIEW**: 9
 - **FEATURE_NETWORK_TRANSITION_GATE**: 1
-- **HOLD_RUNTIME_BLOCKED**: 1
+- **HARD_DEPENDENCY_GAP**: 1
 - **PATCH_REQUIRED_RUNTIME_GATE**: 1
 - **PERFORMANCE_GATE**: 1
 - **ROUTE_REEVALUATION_GATE**: 2
 - **STARTUP_PROVEN_FUNCTIONAL_GATE**: 2
-- **STATIC_CLOSED**: 84
-- **SUB_TEXT_REVIEW**: 26
+- **STATIC_CLOSED**: 50
+- **SUB_TEXT_REVIEW**: 16
 - **SUB_TEXT_RUNTIME_GATE**: 1
-- **TEXT_GAP**: 29
+- **TEXT_GAP**: 13
 - **TRANSITION_RUNTIME_GATE**: 1
-- **VERSION_RUNTIME_GATE**: 51
+- **VERSION_RUNTIME_GATE**: 21
 
-- Legacy-version headers requiring runtime gate: **99**
-- Mandatory filelist dependency roots with unavailable dependencies: **0**
+- Legacy-version headers requiring runtime gate: **54**
+- Mandatory filelist dependency roots with unavailable dependencies: **1**
 - Mandatory filelist dependency cycles: **0**
-- External Steam required-item IDs not present/available in this audit set: **18**
-- Pure-text patch candidates: **30**
-- Potential hard-coded Lua/C# UI literals: **518**
+- External Steam required-item IDs not present/available in this audit set: **16**
+- Pure-text patch candidates: **13**
+- Potential hard-coded Lua/C# UI literals: **244**
 - Finalized MAIN/OPTIONAL/EXPERIMENTAL roots in this audit: **105**
 - Unresolved finalized roots: **65**
 
