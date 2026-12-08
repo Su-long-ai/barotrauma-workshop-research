@@ -1,0 +1,50 @@
+{
+  "schema": "qyz.performance.itemoptimizer-compat-feasibility.v1",
+  "subject": "ItemOptimizer 1.0.30 on Barotrauma 1.15.34.1",
+  "registry_id": "workshop:3706355579",
+  "upstream_workshop_status": "HOLD_RUNTIME_BLOCKED_UNMODIFIED",
+  "workflow": "Performance ItemOptimizer 1.15.34.1 compatibility probe",
+  "run_id": 48137484840,
+  "job_id": 147729792685,
+  "head_sha": "cab0d11c6f5c648266aff8ccf57b8d80edbeb5b8",
+  "source_workshop_id": "3706355579",
+  "patch_scope": "EPHEMERAL_CI_ONLY_NOT_REDISTRIBUTED",
+  "compatibility_edits": [
+    "Compile dead legacy interval references with constant 1 because the old mapEntityUpdateTick takeover cannot attach on 1.15.34.1.",
+    "Map Item.IsLayerHidden to current Item.IsDisabled runtime guard.",
+    "Expose takeover registration truth and set Enabled only when reflection and Harmony prefix attachment both succeeded.",
+    "Patch all current public GameSession.StartRound instance overloads with the argument-free lifecycle postfix."
+  ],
+  "load_probe": {
+    "server_started": true,
+    "compile_clean": true,
+    "material_errors": [],
+    "takeover_reflection_failed_as_expected": true,
+    "takeover_truthfully_disabled": true,
+    "current_start_round_overloads_hooked": 2,
+    "stale_start_round_hook_error": false
+  },
+  "lifecycle_probe": {
+    "requested_cycles": 3,
+    "observed_round_started_lines": 3,
+    "on_round_start_callbacks": 3,
+    "on_round_end_callbacks": 3,
+    "hard_errors": [],
+    "resource_signal": "NO_MONOTONIC_RESIDUE_SIGNAL",
+    "rss_slope_bytes_per_cycle": 30154752,
+    "threads_at_start": [
+      44,
+      33,
+      33
+    ],
+    "handles_at_start": [
+      796,
+      764,
+      757
+    ],
+    "pass": true
+  },
+  "interpretation": "A minimal safe-degraded compatibility path is technically viable: the obsolete MapEntity takeover remains disabled instead of being falsely advertised as active, while current round lifecycle hooks and the remaining registered optimizations can load and survive repeated rounds. This does not make the unmodified Workshop compatible, does not prove a net performance benefit, and does not authorize redistribution of modified third-party source.",
+  "next_gate": "Run matched fixed-seed A/B against current B0 using the ephemeral compatibility patch. Promote only if benefit is material and no semantics/resource regression appears.",
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
