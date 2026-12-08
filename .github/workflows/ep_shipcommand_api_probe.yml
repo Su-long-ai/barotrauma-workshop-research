@@ -68,9 +68,12 @@ jobs:
           text=patched.read_text(encoding="utf-8")
           lines=text.splitlines()
           refs=[]
+          member_accesses={}
           for i,line in enumerate(lines,1):
               if ".character" in line or ".Commander" in line or "ShipCommandManager" in line:
                   refs.append({"line":i,"text":line})
+              for owner,member in re.findall(r"\\b(instance|sm)\\.([A-Za-z_][A-Za-z0-9_]*)",line):
+                  member_accesses.setdefault(member,[]).append({"owner":owner,"line":i,"text":line})
           window=[]
           for i in range(max(1,214-20),min(len(lines),214+20)+1):
               window.append({"line":i,"text":lines[i-1]})
@@ -82,6 +85,7 @@ jobs:
             "character_member_occurrences":text.count(".character"),
             "commander_member_occurrences":text.count(".Commander"),
             "member_refs":refs,
+            "shipcommand_member_accesses":member_accesses,
             "line_214_window":window
           }
           (out/"RESULT.json").write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
