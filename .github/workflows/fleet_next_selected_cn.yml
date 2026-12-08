@@ -10,7 +10,8 @@ on:
     paths:
       - scripts/audit_fleet_next_selected_text.py
       - global_compat/fleet_next/FLEET_NEXT_SPEC_V1.json
-      - global_compat/generated_support/QYZ_Fleet_MAIN_CN_Runtime_1.0/**
+      - global_compat/generated_support/QYZ_Fleet_NEXT_CN_Runtime_1.1/**
+      - global_compat/generated_support/QYZ_Constellation_Pisces_CN_Runtime_1.0/**
       - .github/workflows/fleet_next_selected_cn.yml
 permissions:
   contents: write
@@ -46,7 +47,7 @@ jobs:
           python scripts/audit_fleet_next_selected_text.py \
             --steam-root /tmp/lib/steamapps/workshop/content/602960 \
             --spec global_compat/fleet_next/FLEET_NEXT_SPEC_V1.json \
-            --runtime-lua global_compat/generated_support/QYZ_Fleet_MAIN_CN_Runtime_1.0/Lua/Autorun/fleet_main_cn_runtime.lua \
+            --runtime-lua global_compat/generated_support/QYZ_Fleet_NEXT_CN_Runtime_1.1/Lua/Autorun/fleet_next_cn_runtime.lua \
             --localization-root /tmp/sv \
             --localization-root /tmp/lib/steamapps/workshop/content/602960 \
             --localization-root projects/latest_unrestricted_cn_2026-12-07/local_support \
