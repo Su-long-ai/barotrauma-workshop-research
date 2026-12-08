@@ -3,12 +3,12 @@
   "campaign_started": true,
   "round_started": true,
   "probe_transport": "external LuaCs console; no diagnostic C# content package",
-  "shipfit_line": "[SV] [Lua] QYZ_SHIPFIT|??T??????|LocalMods/QYZ-RED-MORNING-T-CN/./??T??????.sub|1670|216|89|145|81|END                                                                                       ",
+  "shipfit_line": "[SV] [Lua] QYZ_SHIPFIT|??T??????|LocalMods/QYZ-RED-MORNING-T-CN/./??T??????.sub|1678|227|100|145|81|END                                                                                      ",
   "sub": "??T??????",
   "path": "LocalMods/QYZ-RED-MORNING-T-CN/./??T??????.sub",
-  "items": 1670,
-  "containers": 216,
-  "weapon_containers": 89,
+  "items": 1678,
+  "containers": 227,
+  "weapon_containers": 100,
   "ship_ammo": 145,
   "compatible_ship_ammo": 81,
   "package_fit": {
@@ -25,6 +25,19 @@
       "compatible": 0
     }
   },
+  "weapon_container_samples": [
+    {
+      "identifier": "'..tostring(i.Prefab.Identifier)..'",
+      "tags": "'..tags(i.Prefab)..'",
+      "package": "'.. tostring(i.Prefab.ContentPackage and i.Prefab.ContentPackage.Name or '')..'"
+    },
+    {
+      "identifier": "'..tostring(i.Prefab.Identifier)..'",
+      "tags": "'..tags(i.Prefab)..'",
+      "package": "'.. tostring(i.Prefab.ContentPackage and i.Prefab.ContentPackage.Name or '')..'"
+    }
+  ],
+  "gunnery_ammo_samples": [],
   "hard_errors": [],
   "path_assert_matched": true,
   "pass": true

@@ -3,11 +3,11 @@
   "campaign_started": true,
   "round_started": true,
   "probe_transport": "external LuaCs console; no diagnostic C# content package",
-  "shipfit_line": "[SV] [Lua] QYZ_SHIPFIT|???~Taurus|LocalMods/QYZ-TAURUS-CN/???~Taurus.sub|749|91|9|145|58|END  ",
+  "shipfit_line": "                                                                                                [SV] [Lua] QYZ_SHIPFIT|???~Taurus|LocalMods/QYZ-TAURUS-CN/???~Taurus.sub|745|89|9|145|58|END  ",
   "sub": "???~Taurus",
   "path": "LocalMods/QYZ-TAURUS-CN/???~Taurus.sub",
-  "items": 749,
-  "containers": 91,
+  "items": 745,
+  "containers": 89,
   "weapon_containers": 9,
   "ship_ammo": 145,
   "compatible_ship_ammo": 58,
@@ -25,6 +25,19 @@
       "compatible": 0
     }
   },
+  "weapon_container_samples": [
+    {
+      "identifier": "'..tostring(i.Prefab.Identifier)..'",
+      "tags": "'..tags(i.Prefab)..'",
+      "package": "'.. tostring(i.Prefab.ContentPackage and i.Prefab.ContentPackage.Name or '')..'"
+    },
+    {
+      "identifier": "'..tostring(i.Prefab.Identifier)..'",
+      "tags": "'..tags(i.Prefab)..'",
+      "package": "'.. tostring(i.Prefab.ContentPackage and i.Prefab.ContentPackage.Name or '')..'"
+    }
+  ],
+  "gunnery_ammo_samples": [],
   "hard_errors": [],
   "path_assert_matched": true,
   "pass": true

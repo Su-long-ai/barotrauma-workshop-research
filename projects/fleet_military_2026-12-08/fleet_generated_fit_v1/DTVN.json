@@ -3,12 +3,12 @@
   "campaign_started": true,
   "round_started": true,
   "probe_transport": "external LuaCs console; no diagnostic C# content package",
-  "shipfit_line": "[SV] [Lua] QYZ_SHIPFIT|DTV-N|LocalMods/QYZ-DTVN-CN/DTV-N.sub|1065|38|27|145|49|END            ",
+  "shipfit_line": "[SV] [Lua] QYZ_SHIPFIT|DTV-N|LocalMods/QYZ-DTVN-CN/DTV-N.sub|1076|51|39|145|49|END            ",
   "sub": "DTV-N",
   "path": "LocalMods/QYZ-DTVN-CN/DTV-N.sub",
-  "items": 1065,
-  "containers": 38,
-  "weapon_containers": 27,
+  "items": 1076,
+  "containers": 51,
+  "weapon_containers": 39,
   "ship_ammo": 145,
   "compatible_ship_ammo": 49,
   "package_fit": {
@@ -25,6 +25,473 @@
       "compatible": 0
     }
   },
+  "weapon_container_samples": [
+    {
+      "identifier": "'..tostring(i.Prefab.Identifier)..'",
+      "tags": "'..tags(i.Prefab)..'",
+      "package": "'.. tostring(i.Prefab.ContentPackage and i.Prefab.ContentPackage.Name or '')..'"
+    },
+    {
+      "identifier": "'..tostring(i.Prefab.Identifier)..'",
+      "tags": "'..tags(i.Prefab)..'",
+      "package": "'.. tostring(i.Prefab.ContentPackage and i.Prefab.ContentPackage.Name or '')..'"
+    },
+    {
+      "identifier": "coilgunloader",
+      "tags": ",coilgunammosource,coilgunammoloader,coilgunequipment,light,turretammosource",
+      "package": "Ssparky's Gunnery"
+    },
+    {
+      "identifier": "coilgunloader",
+      "tags": ",coilgunammosource,coilgunammoloader,coilgunequipment,light,turretammosource",
+      "package": "Ssparky's Gunnery"
+    },
+    {
+      "identifier": "pulselaserloader",
+      "tags": ",pulselaserequipment,light,turretammosource,pulselaserammosource",
+      "package": "Ssparky's Gunnery"
+    },
+    {
+      "identifier": "flakcannonloader",
+      "tags": ",flakcannonequipment,flakcannonammoloader,light,flakcannonammosource,turretammosource",
+      "package": "Ssparky's Gunnery"
+    },
+    {
+      "identifier": "coilgunammobox",
+      "tags": ",coilgunammo,coilgunequipment,ammobox",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "flakcannonammobox",
+      "tags": ",flakcannonammo,flakcannonequipment,ammobox",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "coilgunammobox",
+      "tags": ",coilgunammo,coilgunequipment,ammobox",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "pulselaserammobox",
+      "tags": ",pulselaserequipment,pulselaserammo,ammobox",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "depthchargeloader",
+      "tags": ",depthchargeammosource",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "depthdecoyshell",
+      "tags": ",decoy,depthchargeammo,light",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "depthdecoyshell",
+      "tags": ",decoy,depthchargeammo,light",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "depthchargeshell",
+      "tags": ",demolitionsexpert,depthchargeammo",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunloadersmall",
+      "tags": ",railgunequipment,railgunammoloader,railgunammosource,light,turretammosource",
+      "package": "Ssparky's Gunnery"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshellrack",
+      "tags": ",container,railgunammocontainer",
+      "package": "Ssparky's Gunnery"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshellrack",
+      "tags": ",container,railgunammocontainer",
+      "package": "Ssparky's Gunnery"
+    },
+    {
+      "identifier": "railgunshellrack",
+      "tags": ",container,railgunammocontainer",
+      "package": "Ssparky's Gunnery"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    },
+    {
+      "identifier": "railgunshell",
+      "tags": ",railgunammo,railgunequipment",
+      "package": "Vanilla"
+    }
+  ],
+  "gunnery_ammo_samples": [
+    {
+      "identifier": "gaussexplosiveammobox",
+      "tags": ",gausscannonammo,ammobox,gausscannonequipment",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "PACstandardammobox",
+      "tags": ",arcgunequipment,ammobox,arcgunammo",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "gaussspreaderammobox",
+      "tags": ",gausscannonammo,ammobox,gausscannonequipment",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "chaingunloader",
+      "tags": ",light,turretammosource,chaingunammosource,chaingunequipment",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "plasmaTOXammobox",
+      "tags": ",plasmaequipment,ammobox,plasmaammo",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "gausstoxinammobox",
+      "tags": ",gausscannonammo,ammobox,gausscannonequipment",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "mlrsloader",
+      "tags": ",mlrsammosource,mlrsequipment,light,turretammosource",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "arcgunloader",
+      "tags": ",arcgunammosource,arcgunequipment,light,turretammosource",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "pulselaserloader",
+      "tags": ",pulselaserequipment,light,turretammosource,pulselaserammosource",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "PACHEammobox",
+      "tags": ",arcgunequipment,ammobox,arcgunammo",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "ssparky_ammostoragelarge",
+      "tags": ",container,ammoboxcontainer,ammocontainer,railgunammocontainer,coilgunammocontainer",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "gaussphysammobox",
+      "tags": ",gausscannonammo,ammobox,gausscannonequipment",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "gaussdepletedammobox",
+      "tags": ",gausscannonammo,ammobox,gausscannonequipment",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "mlrsloaderwrecked",
+      "tags": ",mlrsammosource,mlrsequipment,light,turretammosource",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "railgunshellrack",
+      "tags": ",container,railgunammocontainer",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "ssparky_gaussloaderwrecked",
+      "tags": ",gausscannonammosource,light,turretammosource,gausscannonequipment",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "flakcannonloader",
+      "tags": ",flakcannonequipment,flakcannonammoloader,light,flakcannonammosource,turretammosource",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "arcgunloaderwrecked",
+      "tags": ",arcgunammosource,arcgunequipment,light,turretammosource",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "gaussstandardammobox",
+      "tags": ",gausscannonammo,ammobox,gausscannonequipment",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "ssparky_ammostoragesmall",
+      "tags": ",container,ammoboxcontainer,ammocontainer,railgunammocontainer,coilgunammocontainer",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "subweapons_minigunloader",
+      "tags": ",subweapons_minigunammosource,subweapons_minigunequipment,light,turretammosource",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "plasmafulguriumammobox",
+      "tags": ",plasmaequipment,ammobox,plasmaammo",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "ssparky_ammostoragelargewrecked",
+      "tags": ",container,ammoboxcontainer,ammocontainer,railgunammocontainer,coilgunammocontainer",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "ssparky_ammostoragemedium",
+      "tags": ",container,ammoboxcontainer,ammocontainer,railgunammocontainer,coilgunammocontainer",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "subweapons_minigunloaderwrecked",
+      "tags": ",subweapons_minigunammosource,subweapons_minigunequipment,light,turretammosource",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "gausspiercingammobox",
+      "tags": ",gausscannonammo,ammobox,gausscannonequipment",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "subguns_trashcannonloader",
+      "tags": ",subguns_trashcannonequipment,turretammosource,subguns_trashcannonammosource",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "PACspreaderammobox",
+      "tags": ",arcgunequipment,ammobox,arcgunammo",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "ssparky_gaussloader",
+      "tags": ",gausscannonammosource,light,turretammosource,gausscannonequipment",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "subguns_trashcannonloaderwrecked",
+      "tags": ",subguns_trashcannonequipment,turretammosource,subguns_trashcannonammosource",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "plasmacasterloaderwrecked",
+      "tags": ",plasmaequipment,light,plasmaammosource,turretammosource",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "plasmawaveammobox",
+      "tags": ",plasmaequipment,ammobox,plasmaammo",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "PACAPammobox",
+      "tags": ",arcgunequipment,ammobox,arcgunammo",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "ssparky_ammostoragemediumwrecked",
+      "tags": ",container,ammoboxcontainer,ammocontainer,railgunammocontainer,coilgunammocontainer",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "coilgunloader",
+      "tags": ",coilgunammosource,coilgunammoloader,coilgunequipment,light,turretammosource",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "plasmaTHERammobox",
+      "tags": ",plasmaequipment,ammobox,plasmaammo",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "PACdementoniteammobox",
+      "tags": ",arcgunequipment,ammobox,arcgunammo",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "railgunloadersmall",
+      "tags": ",railgunequipment,railgunammoloader,railgunammosource,light,turretammosource",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "plasmastandardammobox",
+      "tags": ",plasmaequipment,ammobox,plasmaammo",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "plasmacasterloader",
+      "tags": ",plasmaequipment,light,plasmaammosource,turretammosource",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "plasmaunstableammobox",
+      "tags": ",plasmaequipment,ammobox,plasmaammo",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "PACEMPammobox",
+      "tags": ",arcgunequipment,ammobox,arcgunammo",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    },
+    {
+      "identifier": "ssparky_ammostoragesmallwrecked",
+      "tags": ",container,ammoboxcontainer,ammocontainer,railgunammocontainer,coilgunammocontainer",
+      "package": "Ssparky's Gunnery",
+      "compatible": false
+    }
+  ],
   "hard_errors": [],
   "path_assert_matched": true,
   "pass": true
