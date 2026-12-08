@@ -78,3 +78,28 @@ Promotion blockers:
 4. Multiplayer regression: confirm non-0/1 client errors still reach vanilla handling.
 
 The isolated profile is `QYZ_TEST_MISSING_NO_QOL_V1.xml`.
+
+## Dedicated runtime closure
+
+GitHub Actions **47984162711 — PASS** on tested commit `90ab1dd202fc75e64bec1f9aeb5972fe2ea079e2`.
+
+`QYZ_TEST_MISSING_NO_QOL_V1.xml` on Barotrauma 1.15.34.1:
+- server started: **PASS**
+- true `Round started`: **PASS**
+- compile/package errors: **0**
+- start rejections: **0**
+- probe error: none
+
+The same run revalidated both recommended staging and recommended staging + Kubek 3.5.4 as PASS.
+
+Artifact:
+- `qol-staging-runtime`
+- ID **16133934347**
+- SHA-256 `5c357f3c4288b64bf3ceb0bc35a90fcc6e61a81a1e14a9b5fed7401dd90bdc44`
+
+This closes package/dependency/server-start/round-start compatibility. It does not exercise the client-side missing-entity warning or prove fail-soft behavior under an actually injected missing entity/event.
+
+Remaining promotion blockers:
+1. Windows client load and deliberate missing-entity/event reproduction.
+2. Verify non-0/1 errors remain on vanilla handling in a live multiplayer path.
+3. Replace or explicitly accept the hard-coded English/profane warning UI before Chinese-first MAIN.
