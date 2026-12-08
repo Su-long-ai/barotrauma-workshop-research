@@ -64,7 +64,7 @@ def sha256(path: pathlib.Path) -> str:
 def write_snapshot(args, manifest: dict, records: list[dict], *, complete: bool) -> dict:
     expected_total = len(manifest.get("vessels") or [])
     result = {
-        "schema": "qyz.g6.vessel-batch-result.v2",
+        "schema": "qyz.g6.vessel-batch-result.v1",
         "batch_manifest": str(args.batch),
         "batch_manifest_sha256": sha256(args.batch),
         "profile_identity": str(args.identity),
