@@ -1,0 +1,219 @@
+name: Hostile Ecology XCOM Linux Real Mission
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-xcom-linux-mission.yml
+      - scripts/patch_xcom_11534.py
+
+permissions:
+  contents: read
+
+jobs:
+  mission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pexpect
+
+      - name: Install server and dependency-correct XCOM closure
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for n in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((n*3))
+          done
+          test "$ok" = 1
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || true
+          chmod +x /tmp/sv/DedicatedServer
+
+          python - <<'PY'
+          import pathlib,re,subprocess,time,xml.etree.ElementTree as ET
+          roots=["3428506670","3797834409","3561979908","3606054332"]
+          lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          seen=[];q=list(roots)
+          def dl(w):
+            fl=lib/w/"filelist.xml"
+            if fl.exists():return True
+            for n in range(1,5):
+              subprocess.run(["/tmp/sc/steamcmd.sh","+force_install_dir","/tmp/lib","+login","anonymous","+workshop_download_item","602960",w,"validate","+quit"],check=False)
+              if fl.exists():return True
+              time.sleep(n*2)
+            return False
+          while q:
+            w=q.pop(0)
+            if w in seen:continue
+            if not dl(w):raise SystemExit("download failed "+w)
+            seen.append(w)
+            r=ET.parse(lib/w/"filelist.xml").getroot()
+            for e in r.iter():
+              if e.tag.split("}")[-1].lower()!="dependency" or str(e.attrib.get("isoptional","False")).lower()=="true":continue
+              cand=re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""))
+              if not cand:continue
+              d=next((x for x in cand if x in seen or x in q),cand[0])
+              if d not in seen and d not in q:q.append(d)
+          pathlib.Path("/tmp/xcom_ids.txt").write_text("\n".join(seen)+"\n")
+          print("closure",seen)
+          PY
+
+      - name: Patch XCOM and VCE Linux server binary
+        run: |
+          cp -a /tmp/lib/steamapps/workshop/content/602960/3428506670 /tmp/xcom-patched
+          cp -a /tmp/lib/steamapps/workshop/content/602960/3606054332 /tmp/vce-patched
+          python scripts/patch_xcom_11534.py /tmp/xcom-patched --report projects/hostile_ecology_2026-12-08/XCOM_LINUX_PATCH_AUDIT.json
+
+          dotnet new console -n VceLinuxBridge -o /tmp/vcebridge --framework net8.0 >/dev/null
+          dotnet add /tmp/vcebridge package Mono.Cecil --version 0.11.6 >/dev/null
+          cat >/tmp/vcebridge/Program.cs <<'CS'
+          using System;
+          using System.Collections.Generic;
+          using System.IO;
+          using System.Linq;
+          using System.Reflection;
+          using Mono.Cecil;
+          using Mono.Cecil.Cil;
+          static IEnumerable<TypeDefinition> AllTypes(IEnumerable<TypeDefinition> roots) {
+            foreach(var t in roots){yield return t;foreach(var n in AllTypes(t.NestedTypes))yield return n;}
+          }
+          var root=args[0];var server=AssemblyDefinition.ReadAssembly(args[1]);
+          var itemPrefab=server.MainModule.GetType("Barotrauma.ItemPrefab") ?? throw new Exception("ItemPrefab missing");
+          var getter=itemPrefab.Methods.Single(m=>m.Name=="get_Tags" && m.Parameters.Count==0);
+          int reads=0,writes=0,refs=0;
+          foreach(var dll in Directory.EnumerateFiles(root,"*.dll",SearchOption.AllDirectories)){
+            AssemblyDefinition asm;try{asm=AssemblyDefinition.ReadAssembly(dll,new ReaderParameters{ReadWrite=true});}catch{continue;}
+            bool changed=false;
+            foreach(var ar in asm.MainModule.AssemblyReferences){
+              if(ar.Name=="System.Collections.Immutable" && ar.Version.Major==9){ar.Version=new Version(8,0,0,0);refs++;changed=true;}
+            }
+            if(Path.GetFileName(dll).Equals("VanillaComponentsExpandedServer.dll",StringComparison.OrdinalIgnoreCase)
+               && dll.Contains(Path.Combine("bin","Linux","Server"),StringComparison.OrdinalIgnoreCase)){
+              var mod=asm.MainModule;var get=mod.ImportReference(getter);var ip=mod.ImportReference(itemPrefab);var tags=mod.ImportReference(getter.ReturnType);
+              var helper=new TypeDefinition("HostileCompat","Vce11534Bridge",Mono.Cecil.TypeAttributes.NotPublic|Mono.Cecil.TypeAttributes.Abstract|Mono.Cecil.TypeAttributes.Sealed,mod.TypeSystem.Object);
+              mod.Types.Add(helper);
+              var set=new MethodDefinition("SetTags",Mono.Cecil.MethodAttributes.Public|Mono.Cecil.MethodAttributes.Static,mod.TypeSystem.Void);
+              set.Parameters.Add(new ParameterDefinition("prefab",Mono.Cecil.ParameterAttributes.None,ip));set.Parameters.Add(new ParameterDefinition("value",Mono.Cecil.ParameterAttributes.None,tags));helper.Methods.Add(set);
+              var il=set.Body.GetILProcessor();
+              var gtfh=mod.ImportReference(typeof(Type).GetMethod("GetTypeFromHandle",new[]{typeof(RuntimeTypeHandle)})!);
+              var gf=mod.ImportReference(typeof(Type).GetMethod("GetField",new[]{typeof(string),typeof(BindingFlags)})!);
+              var sv=mod.ImportReference(typeof(FieldInfo).GetMethod("SetValue",new[]{typeof(object),typeof(object)})!);
+              il.Append(il.Create(OpCodes.Ldtoken,ip));il.Append(il.Create(OpCodes.Call,gtfh));il.Append(il.Create(OpCodes.Ldstr,"tags"));
+              il.Append(il.Create(OpCodes.Ldc_I4,(int)(BindingFlags.Instance|BindingFlags.NonPublic)));il.Append(il.Create(OpCodes.Callvirt,gf));
+              il.Append(il.Create(OpCodes.Ldarg_0));il.Append(il.Create(OpCodes.Ldarg_1));il.Append(il.Create(OpCodes.Callvirt,sv));il.Append(il.Create(OpCodes.Ret));
+              foreach(var t in AllTypes(mod.Types))foreach(var m in t.Methods){
+                if(!m.HasBody||m==set)continue;
+                foreach(var ins in m.Body.Instructions){
+                  if(ins.Operand is not FieldReference fr||fr.DeclaringType.FullName!="Barotrauma.ItemPrefab"||fr.Name!="tags")continue;
+                  if(ins.OpCode==OpCodes.Ldfld){ins.OpCode=OpCodes.Callvirt;ins.Operand=get;reads++;}
+                  else if(ins.OpCode==OpCodes.Stfld){ins.OpCode=OpCodes.Call;ins.Operand=set;writes++;}
+                  else throw new Exception("unsupported tags opcode "+ins.OpCode);
+                }
+              }
+              changed=true;
+            }
+            if(changed)asm.Write();asm.Dispose();
+          }
+          Console.WriteLine($"refs={refs} reads={reads} writes={writes}");
+          if(refs<1||reads!=6||writes!=1)throw new Exception($"fail-closed mismatch refs={refs} reads={reads} writes={writes}");
+          CS
+          dotnet run --project /tmp/vcebridge -- /tmp/vce-patched /tmp/sv/Barotrauma.dll
+
+          find /tmp/vce-patched -name '*.deps.json' -type f -print0 | xargs -0 sed -i             -e 's/System.Collections.Immutable\/9\.0\.0\.0/System.Collections.Immutable\/8.0.0.0/g'             -e 's/System.Collections.Immutable\/9\.0\.0/System.Collections.Immutable\/8.0.0/g'             -e 's/"System.Collections.Immutable": "9\.0\.0\.0"/"System.Collections.Immutable": "8.0.0"/g'             -e 's/"System.Collections.Immutable": "9\.0\.0"/"System.Collections.Immutable": "8.0.0"/g'
+
+      - name: Materialize isolated XCOM profile
+        run: |
+          python - <<'PY'
+          import pathlib,re,shutil,xml.etree.ElementTree as ET
+          repo=pathlib.Path(".");sv=pathlib.Path("/tmp/sv");lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          ids=pathlib.Path("/tmp/xcom_ids.txt").read_text().split();roots=["3428506670","3797834409","3561979908","3606054332"];deps={}
+          for w in ids:
+            r=ET.parse(lib/w/"filelist.xml").getroot();ds=[]
+            for e in r.iter():
+              if e.tag.split("}")[-1].lower()=="dependency" and str(e.attrib.get("isoptional","False")).lower()!="true":
+                cand=re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""));d=next((x for x in cand if x in ids),None)
+                if d:ds.append(d)
+            deps[w]=ds
+          order=[];done=set();vis=set()
+          def go(w):
+            if w in done or w in vis:return
+            vis.add(w)
+            for d in deps.get(w,[]):go(d)
+            vis.remove(w);done.add(w);order.append(w)
+          for w in roots:go(w)
+          for w in ids:go(w)
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          for w in order:
+            src=pathlib.Path("/tmp/xcom-patched") if w=="3428506670" else pathlib.Path("/tmp/vce-patched") if w=="3606054332" else lib/w
+            shutil.copytree(src,lm/w,dirs_exist_ok=True)
+          base=repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1"
+          t=ET.parse(base/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for w in order:ET.SubElement(regs,"package",{"path":f"LocalMods/{w}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          pathlib.Path("/tmp/xcom_order.txt").write_text("\n".join(order)+"\n")
+          print("order",order)
+          PY
+
+      - name: Real XCOM_ocean_floater mission round
+        run: |
+          python - <<'PY'
+          import datetime,json,pathlib,pexpect,re,signal,time
+          sv=pathlib.Path("/tmp/sv");log=pathlib.Path("/tmp/xcom-linux.log");started=round_started=False;err=None;commands=[]
+          with log.open("w",encoding="utf-8") as lf:
+            c=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+            def pump(sec,server=False,round=False):
+              global started,round_started
+              end=time.monotonic()+sec
+              while time.monotonic()<end:
+                try:i=c.expect([r"\x1b\[6n",r"Server started",r"Round started",r"Starting (?:a )?round",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,end-time.monotonic())))
+                except Exception:continue
+                if i==0:c.send("\x1b[1;1R")
+                elif i==1:started=True
+                elif i in (2,3):round_started=True
+                elif i==4:return False
+                if server and started:return True
+                if round and round_started:return True
+              return True
+            try:
+              pump(100,server=True)
+              if not started:raise RuntimeError("server did not start")
+              for cmd,wait in [("enablecheats",1),("gamemode 1",1),("mission XCOM_ocean_floater",2),("sub Dugong",2),("start",60)]:
+                commands.append(cmd);c.sendline(cmd);pump(wait,round=(cmd=="start"))
+            except Exception as e:err=repr(e)
+            finally:
+              try:c.sendcontrol("c");pump(2);c.close(force=True)
+              except Exception:
+                try:c.kill(signal.SIGKILL)
+                except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|Could not load file or assembly|duplicate identifier",x,re.I)]
+          cmd_err=[x for x in lines if re.search(r"(unknown command|invalid mission|mission .*not found|could not find[^\n]*mission)",x,re.I)]
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"mission":"XCOM_ocean_floater","commands":commands,
+               "server_started":started,"round_started":round_started,"probe_error":err,"hard_errors":hard,"command_errors":cmd_err,
+               "load_order":pathlib.Path("/tmp/xcom_order.txt").read_text().splitlines(),"tail":lines[-900:]}
+          rec["pass"]=started and round_started and not err and not hard and not cmd_err
+          d=pathlib.Path("projects/hostile_ecology_2026-12-08/xcom_linux_mission");d.mkdir(parents=True,exist_ok=True)
+          (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]:raise SystemExit(2)
+          PY
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostile-xcom-linux-real-mission
+          path: |
+            projects/hostile_ecology_2026-12-08/XCOM_LINUX_PATCH_AUDIT.json
+            projects/hostile_ecology_2026-12-08/xcom_linux_mission
+            /tmp/xcom-linux.log
