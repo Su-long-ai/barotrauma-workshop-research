@@ -54,3 +54,11 @@ jobs:
           path: ${{ runner.temp }}/repo-inventory/
           retention-days: 30
           if-no-files-found: error
+
+  # Use only the existing once-weekly wake. Regular pushes/PRs don't fetch a game/mod.
+  # workflow_dispatch on the standalone workflow can run this check immediately.
+  released-public-workshop:
+    if: github.event_name == 'schedule'
+    uses: ./.github/workflows/b0-public-payload-drift.yml
+    permissions:
+      contents: read
