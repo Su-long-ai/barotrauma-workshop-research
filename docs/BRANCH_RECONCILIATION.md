@@ -2,6 +2,9 @@
 
 审计日期：2026-12-08。文件数和工作流数是当时的审计快照；后续新增治理文档和路线 STATE.md 会增加文件数，不应把它们当作实时计数。此报告是分支收敛前的只读盘点，不代表已经删除、迁移或停用任何工作流。
 
+## 已完成的逐项盘点
+[全仓索引](governance/INDEX.md)覆盖每个已取回分支；[逐工作流映射](governance/workflows.csv)对照 main、integration 和 release；[最近成功与失败](governance/HISTORY.md)区分未观察到、过期和实际运行。下面的“REVIEW”和数字是前一轮快照；现在以逐项 CSV 与原始 Git blob 为准。KEEP 表示保留，不是通过验证、必需运行或可以直接迁移。未签署等价证据的工作流一律不自动退役。[日常维护和实时产物](governance/README.md)说明怎样查找和保持更新。
+
 ## 分支快照
 
 | 项目 | main | release/one-click-2026-12-08 |

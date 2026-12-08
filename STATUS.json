@@ -44,6 +44,54 @@
       "vanilla": 1,
       "workshop": 26,
       "local_support": 8
+    },
+    "exact_profiles": {
+      "MAIN": {
+        "profile_path": "release/steam-ready-v1/profiles/QYZ_ONE_CLICK_MAIN_V1.xml",
+        "report_path": "projects/one_click_exact_audit_2026-12-08/ONE_CLICK_EXACT_GATE_V1.json",
+        "file_sha256": "b9c45bd49c36cba369fa6d85b830295f437dac8938f731480dbb5bf433cb3873",
+        "semantic_sha256": "d963967a09b6c7920a73d59f1037660dd7c207f39a8d909cc33bec23c2fc1221",
+        "entries": 35,
+        "entry_breakdown": {
+          "vanilla": 1,
+          "workshop": 26,
+          "local_support": 8
+        },
+        "fleet_ships": 7,
+        "static_pass": true,
+        "static_errors": 0,
+        "static_warnings": 18,
+        "installer_smoke": "PASS",
+        "runtime": {
+          "windows_dedicated_server": "NOT_RUN_FOR_THIS_EXACT_PROFILE",
+          "true_round_start": "NOT_RUN_FOR_THIS_EXACT_PROFILE",
+          "windows_client_visual_and_campaign": "PENDING_LOCAL"
+        },
+        "workshop_required_items": "BLOCKED_HTTP_429_RATE_LIMIT"
+      },
+      "FLEET_8": {
+        "profile_path": "release/steam-ready-v1/profiles/QYZ_ONE_CLICK_FLEET_8_V1.xml",
+        "report_path": "projects/one_click_exact_audit_2026-12-08/ONE_CLICK_FLEET_8_GATE_V1.json",
+        "file_sha256": "9e525f9487203a0a77da019d899ab2ad4d172d69b5661f81304ed3aa2f541c61",
+        "semantic_sha256": "d885d3eb841b4b9f23db8d67b264422324a3d5f2f0c75970cad8937b93493633",
+        "entries": 36,
+        "entry_breakdown": {
+          "vanilla": 1,
+          "workshop": 26,
+          "local_support": 9
+        },
+        "fleet_ships": 8,
+        "static_pass": true,
+        "static_errors": 0,
+        "static_warnings": 18,
+        "installer_smoke": "PASS",
+        "runtime": {
+          "windows_dedicated_server": "NOT_RUN_FOR_THIS_EXACT_PROFILE",
+          "true_round_start": "NOT_RUN_FOR_THIS_EXACT_PROFILE",
+          "windows_client_visual_and_campaign": "PENDING_LOCAL"
+        },
+        "workshop_required_items": "BLOCKED_HTTP_429_RATE_LIMIT"
+      }
     }
   },
   "steam_collection": {
@@ -96,7 +144,17 @@
     "agent_instructions": "AGENTS.md",
     "release_readme": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/README_CN.md",
     "integration_status": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/integration/cloud-continuation-2026-12-08/projects/cloud_integration_2026-12-08/STATUS.md",
-    "global_audit": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/global_compat/results/GLOBAL_STATIC_AUDIT_V1.md",
-    "branch_reconciliation": "docs/BRANCH_RECONCILIATION.md"
+    "global_audit": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/integration/cloud-continuation-2026-12-08/global_compat/results/GLOBAL_STATIC_AUDIT_V1.md",
+    "branch_reconciliation": "docs/BRANCH_RECONCILIATION.md",
+    "one_click_audit": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/one_click_exact_audit_2026-12-08/README_CN.md"
+  },
+  "route_entries": {
+    "fleet": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/latest_unrestricted_cn_2026-12-07/fleet/STATE.md",
+    "military": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/latest_unrestricted_cn_2026-12-07/military_industrial/STATE.md",
+    "hostile_ecology": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/hostile_ecology_2026-12-08/STATE.md",
+    "world_exploration": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/world_exploration_2026-12-08/STATE.md",
+    "qol": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/qol_2026-12-08/STATE.md",
+    "localization": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/localization_closure_2026-12-08/STATE.md",
+    "performance": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/performance_freeze_2026-12-08/STATE.md"
   }
 }

@@ -82,3 +82,12 @@ MAIN / OPTIONAL / EXPERIMENTAL / HOLD，以及原因。
 - Integration owner：汇总路线状态、更新 global_compat、根 STATUS.md / STATUS.json。
 - Release owner：更新发布 README、RELEASE_SUMMARY、清单、包校验和发布状态。
 - 不同角色不得同时覆盖同一份全局状态文件；通过 PR 合并。
+
+
+## 快速更新和回读
+
+1. 路线新成果先更新同一份 STATE.md，写清对象、状态、证据、阻塞与下一步；历史文件不当作当前入口。
+2. 只要路线迁移、证据路径改变或发布 profile 变化，就在对应 PR 检查 [STATUS.md](../STATUS.md)、[STATUS.json](../STATUS.json) 的导航和 [路线索引](ROUTE_INDEX.md)；不改状态时只链接现有事实源，不重复汇报快照。
+3. 发布 profile 真变更时同时更新发布侧精确报告/摘要与默认分支的 exact_profiles 索引；报告必须对应新 XML 和 SHA-256。尚未重跑的门禁如实写未运行、PENDING 或 STALE。
+4. PR 通过 Repository Governance 时，表示导航可访问、索引与所引用精确报告一致。它不会执行游戏/安装器、访问 Steam 或代替人工判断。
+5. 本地预检（在能读取远端跟踪引用的完整 clone 中）：先运行 `git fetch origin`，再运行 `python scripts/validate_repo_status.py` 与 `python -m unittest discover -s scripts/tests -p test_validate_repo_status.py`。检查失败先修引用或更新证据，不能改标签来绕过校验。
