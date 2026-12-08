@@ -35,12 +35,12 @@
   "policy": "Exact submarine name + exact source text. Dynamic/localization tokens excluded. Error-art/internal/proper-name/ambiguous flavor left LOCAL_GATE.",
   "root_assets_overridden": false,
   "static_result": "CANDIDATE_READY",
-  "server_runtime_gate": "PASS_PROFILE",
+  "server_runtime_gate": "PENDING",
   "client_visibility_gate": "PENDING",
   "final_composition_gate": "PENDING",
   "server_runtime_evidence": "docs/preplay/localization/MCFE_SUBTEXT_CN_RUNTIME_WAVE1_2026-12-08.md",
-  "g1_load": "PASS_PROFILE",
-  "g2_round": "PASS_PROFILE",
+  "g1_load": "PENDING",
+  "g2_round": "PENDING",
   "g7_lifecycle": "PENDING",
   "controlled_profile": {
     "submarine": "R-30_Mongolian",
@@ -83,5 +83,10 @@
       }
     ]
   },
-  "breadth_evidence": "docs/preplay/localization/MCFE_SUBTEXT_CN_BREADTH_2026-12-08.md"
+  "breadth_evidence": "docs/preplay/localization/MCFE_SUBTEXT_CN_BREADTH_2026-12-08.md",
+  "dependency_order": "Above",
+  "lua_resource_registration": "ModConfig.xml explicit Lua IsAutorun=true",
+  "modconfig_required": true,
+  "final_order_runtime_gate": "PENDING",
+  "historical_pre_modconfig_evidence": "Retained as historical only; final ModConfig runtime must re-close G1/G2/G7."
 }
