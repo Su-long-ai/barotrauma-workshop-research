@@ -1,0 +1,29 @@
+{
+  "schema": "qyz.performance.rebound-task-lifecycle-source-audit.v1",
+  "subject": "Rebound Guard background work lifecycle",
+  "registry_id": "workshop:3848036735",
+  "source_repository": "NewBlackovo/mod-optimization",
+  "source_commit": "8bd21ea459c9e0bdba90fa4b636006acf42901e5",
+  "source_package_identity": {
+    "name": "Rebound Guard 0.4.11",
+    "modversion": "0.4.16",
+    "workshop_id": "3848036735",
+    "declared_gameversion": "1.15.33.2"
+  },
+  "findings": [
+    "ModWorkScope owns background Task.Run work under one CancellationTokenSource, tracks running tasks, cancels on Shutdown, waits up to 1000 ms, clears the set, disposes the token source, then creates a fresh scope.",
+    "NearbyItemIndex initial background snapshot build uses ModWorkScope.Run and checks the cancellation token every 256 entries.",
+    "Plugin.Dispose explicitly shuts down background work before resetting caches and also stops native hot paths, Lua bridge, diagnostics and crash evidence.",
+    "DiagnosticLog owns one named background writer thread; Stop calls CompleteAdding and Join(500), then drops the writer reference."
+  ],
+  "residual_risks": [
+    "DiagnosticLog Join is bounded to 500 ms; runtime G7 thread/process evidence remains necessary to detect practical residue.",
+    "Parallel.For worker-pool activity is synchronous simulation-step work and is not owned by ModWorkScope; it must be judged with runtime thread/CPU evidence.",
+    "This is pinned upstream source evidence, not a proof that the downloaded Workshop payload byte-for-byte equals this source commit."
+  ],
+  "runtime_corroboration": [
+    "Rebound G7 PASS_EXACT exists in the registry.",
+    "Paired ABBA pressure run 48132240105 had valid arms and no per-arm thread accumulation; Rebound thread peak was higher than control and is retained as an observation."
+  ],
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}

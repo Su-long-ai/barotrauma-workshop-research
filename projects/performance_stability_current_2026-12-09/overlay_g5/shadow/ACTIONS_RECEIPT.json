@@ -1,0 +1,26 @@
+{
+  "schema": "qyz.performance.actions-receipt.v1",
+  "subject": "Shadow Culling",
+  "registry_id": "workshop:3621263586",
+  "gate": "G5_Persistence",
+  "verdict": "PASS_PROFILE",
+  "workflow": "Performance current-B0 overlay G5 persistence matrix",
+  "run_id": 48133483343,
+  "job_id": 147715635529,
+  "head_sha": "e223098849c82fc98c336d59830a35d9c1bb8cad",
+  "game_version": "1.15.34.1",
+  "base_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "test_checkout_sha": "01304b652de3cce42729a43adb6cb5e8eb6e68de",
+  "test_profile_sha256": "7b80080dd5088b47ed45be3f35d7b99231de04ce43eb26d1bbc2a126d71d15c2",
+  "vessel": "[LRSS] D-15歼星舰",
+  "fresh_campaign_pass": true,
+  "reload_second_process_pass": true,
+  "material_errors": [],
+  "save": {
+    "name": "qyz-preplay-ci.save",
+    "size": 289097,
+    "sha256": "4712081f523da901c53751dbfa6dff12c5dcfd3b4da23b1a585c55168008f4bc"
+  },
+  "evidence_boundary": "Exact B0 plus one Shadow Culling overlay; proves server campaign persistence only. Existing rendered-black client transition blocker remains independent.",
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}

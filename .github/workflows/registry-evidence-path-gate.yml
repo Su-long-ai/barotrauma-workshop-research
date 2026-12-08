@@ -1,0 +1,40 @@
+name: Registry evidence path gate
+
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'projects/**'
+      - 'release/**'
+      - 'data/**'
+      - 'scripts/validate_registry_evidence_paths.py'
+      - 'scripts/tests/test_validate_registry_evidence_paths.py'
+      - '.github/workflows/registry-evidence-path-gate.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'projects/**'
+      - 'release/**'
+      - 'data/**'
+      - 'scripts/validate_registry_evidence_paths.py'
+      - 'scripts/tests/test_validate_registry_evidence_paths.py'
+      - '.github/workflows/registry-evidence-path-gate.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test evidence-path parser
+        run: python -m unittest scripts.tests.test_validate_registry_evidence_paths -v
+      - name: Validate registry-local evidence paths
+        run: python scripts/validate_registry_evidence_paths.py

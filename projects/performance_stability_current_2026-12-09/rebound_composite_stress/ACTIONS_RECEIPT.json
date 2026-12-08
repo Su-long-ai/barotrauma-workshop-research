@@ -1,0 +1,40 @@
+{
+  "schema": "qyz.performance.actions-receipt.v1",
+  "subject": "Rebound Guard current-B0+D15+hostile 32-client composite stress",
+  "registry_id": "workshop:3848036735",
+  "workflow": "Performance current-B0 Rebound D15 32-client hostile composite stress",
+  "run_id": 48135121161,
+  "job_id": 147721419450,
+  "head_sha": "c50b1bb1465247741cac7f8568390030e249850a",
+  "base_source_sha": "60890d66644d370dc6e7962201cbc01f460b893e",
+  "base_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "scope": "EXACT_B0_PLUS_REBOUND_PROTOCOL_RESEARCH_NOT_G8",
+  "vessel": "[LRSS] D-15歼星舰",
+  "hostile_pressure": {
+    "spawned_crawlers": 30
+  },
+  "protocol_clients": 32,
+  "requested_seconds": 120,
+  "verdict": "PASS_PROFILE_STRESS",
+  "protocol_result": {
+    "connected": 32,
+    "ingame": 32,
+    "disconnects": 0,
+    "last_error": "none"
+  },
+  "server_result": {
+    "hard_errors": [],
+    "probe_error": null
+  },
+  "resource_summary": {
+    "samples": 120,
+    "rss_mean_bytes": 1677467750.4,
+    "rss_peak_bytes": 1694236672,
+    "threads_min": 22,
+    "threads_max": 25,
+    "threads_last": 23
+  },
+  "interpretation": "Lobby-first protocol ordering restored the known-good fake-client lifecycle. Under exact B0 plus Rebound, D-15 and 30 crawler pressure, all 32 clients entered the round for the 120 s measurement window with zero disconnects and no material server error. This resolves the prior timeout as harness-ordering evidence, not a Rebound freeze attribution.",
+  "evidence_boundary": "Strong multiplayer/cross-route G7-style stress evidence. G6 remains independent; this profile is explicitly research, not final G8 composition.",
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
