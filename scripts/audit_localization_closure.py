@@ -782,6 +782,12 @@ def cmd_merge(args):
             support = byid.get(support_id)
             if support:
                 workshop_supports_by_root[root_id].append(support)
+    reference_supports_by_root = defaultdict(list)
+    for root_id, reference_ids in REFERENCE_TRANSLATION_LINKS.items():
+        for reference_id in reference_ids:
+            reference = byid.get(reference_id)
+            if reference and reference.get("status") == "AUDITED":
+                reference_supports_by_root[root_id].append(reference)
     local_supports_by_root, local_support_rows = load_local_support_sources()
 
     reference_translation_rows = []
@@ -836,31 +842,59 @@ def cmd_merge(args):
 
     def composed_text_state(r):
         visible = set(r.get("visible_english_key_names", []))
-        # Effective load order: root first, mapped Workshop translation next,
-        # repo-local delta last. Later Chinese values intentionally override earlier ones.
-        sources = ([r]
-                   + workshop_supports_by_root.get(r.get("workshop_id", ""), [])
-                   + local_supports_by_root.get(r.get("workshop_id", ""), []))
+        expected = r.get("visible_english_placeholders", {})
         effective_keys = set()
         effective_placeholders = {}
         source_ids = []
         override_history = defaultdict(list)
+
+        # Root-native Chinese is authoritative when present.
+        for key in r.get("chinese_key_names", []):
+            effective_keys.add(key)
+            effective_placeholders[key] = tuple(r.get("chinese_key_placeholders", {}).get(key, []))
+
+        # Reference translations are fill-only. Never overwrite native/root Chinese,
+        # and only admit a reference key when its placeholder contract matches current English.
+        for ref in reference_supports_by_root.get(r.get("workshop_id", ""), []):
+            label = "reference:" + ref.get("workshop_id", "")
+            admitted = 0
+            ref_ph = ref.get("chinese_key_placeholders", {})
+            for key in ref.get("chinese_key_names", []):
+                if key not in visible or key in effective_keys:
+                    continue
+                vals = tuple(ref_ph.get(key, []))
+                if vals != tuple(expected.get(key, [])):
+                    continue
+                effective_keys.add(key)
+                effective_placeholders[key] = vals
+                admitted += 1
+            if admitted:
+                source_ids.append(label)
+
+        # Explicit Workshop translations and local deltas are real overlays and may
+        # intentionally override earlier values. Local delta stays last/highest priority.
+        sources = (workshop_supports_by_root.get(r.get("workshop_id", ""), [])
+                   + local_supports_by_root.get(r.get("workshop_id", ""), []))
         for src in sources:
             label = src.get("workshop_id", "")
-            if src is not r and label:
+            if label:
                 source_ids.append(label)
             for key in src.get("chinese_key_names", []):
+                if key not in visible:
+                    continue
                 if key in effective_keys:
-                    override_history[key].append(label or "root")
+                    override_history[key].append(label or "support")
                 effective_keys.add(key)
             for key, vals in src.get("chinese_key_placeholders", {}).items():
+                if key not in visible:
+                    continue
                 vals_tuple = tuple(vals)
                 previous = effective_placeholders.get(key)
                 if previous is not None and previous != vals_tuple:
-                    override_history[key].append(label or "root")
+                    override_history[key].append(label or "support")
                 effective_placeholders[key] = vals_tuple
+
         missing = sorted(visible - effective_keys)
-        expected = r.get("visible_english_placeholders", {})
         bad_placeholders = []
         for key in sorted(visible & effective_keys):
             exp = tuple(expected.get(key, []))
