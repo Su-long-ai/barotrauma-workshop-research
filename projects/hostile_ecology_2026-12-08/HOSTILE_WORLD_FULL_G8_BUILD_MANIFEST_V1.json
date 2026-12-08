@@ -27,9 +27,9 @@
       "note": "must be frozen only after exact ShipCommandTweaks causal hook repair closes"
     },
     "g6_harness": {
-      "ref": "b577228c95a5",
+      "ref": "66a745c79a6a84e5916547526a4480595672e48d",
       "branch": "governance/g6-station-transition-harness-2026-12-08",
-      "note": "canonical strict G6 harness / v2 identity packing authority for final combined G6"
+      "note": "canonical strict G6 harness authority; latest pin includes fresh-server-root atomic checkpoint hardening"
     }
   },
   "local_packages": [
@@ -163,7 +163,8 @@
         "blob_sha": "49771fa1e7438d2a085e1cfa68671945c53b7b05"
       },
       {
-        "path": "scripts/validate_g6_runtime_logs.py"
+        "path": "scripts/validate_g6_runtime_logs.py",
+        "blob_sha": "20af3bf10c0f4cdd910d6ffe82b825d9301ade3e"
       }
     ],
     "rule": "Final combined G6 must use the canonical G6 branch versions, not the older World V8 copy. Historical World V8 G6 remains valid evidence for that frozen profile."
