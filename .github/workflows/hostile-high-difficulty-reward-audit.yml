@@ -1,0 +1,58 @@
+name: Hostile High Difficulty Reward Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-high-difficulty-reward-audit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download current High Difficulty Hunting
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for n in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 2750789266 validate +quit || true
+            test -f /tmp/lib/steamapps/workshop/content/602960/2750789266/filelist.xml && break
+            sleep $((n*2))
+          done
+          test -f /tmp/lib/steamapps/workshop/content/602960/2750789266/filelist.xml
+
+      - name: Extract killcrawlerswarm10DH completion and reward subtree
+        run: |
+          python - <<'PY'
+          import json,pathlib,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960/2750789266")
+          target=None;src=None
+          for p in root.rglob("*.xml"):
+            try:r=ET.parse(p).getroot()
+            except Exception:continue
+            for e in r.iter():
+              if e.attrib.get("identifier")=="killcrawlerswarm10DH":
+                target=e;src=p;break
+            if target is not None:break
+          if target is None:raise SystemExit("mission not found")
+          def node(e):
+            return {"tag":e.tag,"attrs":dict(e.attrib),"text":(e.text or "").strip(),
+                    "children":[node(c) for c in list(e)]}
+          rec={"source":str(src.relative_to(root)),"mission":node(target)}
+          d=pathlib.Path("projects/hostile_ecology_2026-12-08/high_difficulty_reward");d.mkdir(parents=True,exist_ok=True)
+          (d/"MISSION_AUDIT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(rec,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hostile-high-difficulty-reward-audit
+          path: projects/hostile_ecology_2026-12-08/high_difficulty_reward/MISSION_AUDIT.json
