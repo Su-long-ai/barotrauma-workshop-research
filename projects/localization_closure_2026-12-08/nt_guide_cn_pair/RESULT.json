@@ -22,7 +22,126 @@
       }
     ],
     "english_nonempty": 7,
-    "root_chinese_nonempty": 7
+    "root_chinese_nonempty": 7,
+    "ntg_xml_files": [
+      {
+        "path": "XML/Localization/English/AddonEyes.xml",
+        "ntg_entries": 228
+      },
+      {
+        "path": "XML/Localization/English/AddonInfections.xml",
+        "ntg_entries": 200
+      },
+      {
+        "path": "XML/Localization/English/BaseNeurotraumaPages.xml",
+        "ntg_entries": 888
+      },
+      {
+        "path": "XML/Localization/English/AddonLobotomy.xml",
+        "ntg_entries": 35
+      },
+      {
+        "path": "XML/Localization/English/AddonThermal.xml",
+        "ntg_entries": 203
+      },
+      {
+        "path": "XML/Localization/English/AddonSurgeryPlus.xml",
+        "ntg_entries": 37
+      },
+      {
+        "path": "XML/Localization/English/AddonAirways.xml",
+        "ntg_entries": 84
+      },
+      {
+        "path": "XML/Localization/English/AddonCyberneticsEnhanced.xml",
+        "ntg_entries": 80
+      },
+      {
+        "path": "XML/Localization/English/AddonGrafting.xml",
+        "ntg_entries": 126
+      },
+      {
+        "path": "XML/Localization/English/AddonPharmacy.xml",
+        "ntg_entries": 21
+      },
+      {
+        "path": "XML/Localization/Russian/AddonEyes.xml",
+        "ntg_entries": 228
+      },
+      {
+        "path": "XML/Localization/Russian/AddonInfections.xml",
+        "ntg_entries": 200
+      },
+      {
+        "path": "XML/Localization/Russian/BaseNeurotraumaPages.xml",
+        "ntg_entries": 888
+      },
+      {
+        "path": "XML/Localization/Russian/AddonLobotomy.xml",
+        "ntg_entries": 35
+      },
+      {
+        "path": "XML/Localization/Russian/AddonThermal.xml",
+        "ntg_entries": 201
+      },
+      {
+        "path": "XML/Localization/Russian/AddonSurgeryPlus.xml",
+        "ntg_entries": 37
+      },
+      {
+        "path": "XML/Localization/Russian/AddonAirways.xml",
+        "ntg_entries": 84
+      },
+      {
+        "path": "XML/Localization/Russian/AddonCyberneticsEnhanced.xml",
+        "ntg_entries": 80
+      },
+      {
+        "path": "XML/Localization/Russian/AddonGrafting.xml",
+        "ntg_entries": 126
+      },
+      {
+        "path": "XML/Localization/Simplified Chinese/AddonEyes.xml",
+        "ntg_entries": 170
+      },
+      {
+        "path": "XML/Localization/Simplified Chinese/AddonInfections.xml",
+        "ntg_entries": 153
+      },
+      {
+        "path": "XML/Localization/Simplified Chinese/BaseNeurotraumaPages.xml",
+        "ntg_entries": 894
+      },
+      {
+        "path": "XML/Localization/Simplified Chinese/AddonLobotomy.xml",
+        "ntg_entries": 35
+      },
+      {
+        "path": "XML/Localization/Simplified Chinese/AddonThermal.xml",
+        "ntg_entries": 189
+      },
+      {
+        "path": "XML/Localization/Simplified Chinese/AddonSurgeryPlus.xml",
+        "ntg_entries": 28
+      },
+      {
+        "path": "XML/Localization/Simplified Chinese/AddonAirways.xml",
+        "ntg_entries": 84
+      },
+      {
+        "path": "XML/Localization/Simplified Chinese/AddonCyberneticsEnhanced.xml",
+        "ntg_entries": 80
+      },
+      {
+        "path": "XML/Localization/Simplified Chinese/AddonGrafting.xml",
+        "ntg_entries": 94
+      },
+      {
+        "path": "XML/Localization/Simplified Chinese/AddonPharmacy.xml",
+        "ntg_entries": 21
+      }
+    ],
+    "ntg_unique_keys": 1952
   },
   "patch": {
     "workshop_id": "3723353679",
@@ -93,7 +212,50 @@
     ],
     "dependencies": [],
     "chinese_nonempty": 1946,
-    "code_files": []
+    "code_files": [],
+    "ntg_xml_files": [
+      {
+        "path": "Simplified Chinese/AddonEyes.xml",
+        "ntg_entries": 228
+      },
+      {
+        "path": "Simplified Chinese/AddonInfections.xml",
+        "ntg_entries": 200
+      },
+      {
+        "path": "Simplified Chinese/BaseNeurotraumaPages.xml",
+        "ntg_entries": 895
+      },
+      {
+        "path": "Simplified Chinese/AddonLobotomy.xml",
+        "ntg_entries": 35
+      },
+      {
+        "path": "Simplified Chinese/AddonThermal.xml",
+        "ntg_entries": 240
+      },
+      {
+        "path": "Simplified Chinese/AddonSurgeryPlus.xml",
+        "ntg_entries": 37
+      },
+      {
+        "path": "Simplified Chinese/AddonAirways.xml",
+        "ntg_entries": 84
+      },
+      {
+        "path": "Simplified Chinese/AddonCyberneticsEnhanced.xml",
+        "ntg_entries": 80
+      },
+      {
+        "path": "Simplified Chinese/AddonGrafting.xml",
+        "ntg_entries": 126
+      },
+      {
+        "path": "Simplified Chinese/AddonPharmacy.xml",
+        "ntg_entries": 21
+      }
+    ],
+    "ntg_unique_keys": 1940
   },
   "composition": {
     "covered": 7,
@@ -2043,5 +2205,51 @@
       "ntg.treatments.withdrawal"
     ]
   },
-  "pass": true
+  "guide_pages": {
+    "root_keys": 1952,
+    "patch_keys": 1940,
+    "covered": 1929,
+    "missing_count": 23,
+    "coverage": 0.988217,
+    "missing_keys": [
+      "ntg.applicationfailed.adrenaline",
+      "ntg.applicationfailed.zinc_supplement",
+      "ntg.applicationsuccess.adrenaline",
+      "ntg.applicationsuccess.zinc_supplement",
+      "ntg.description.broad_spectrum_antibiotics",
+      "ntg.description.cold_iv_fluids",
+      "ntg.description.surgery_steps",
+      "ntg.description.zinc_supplement",
+      "ntg.effectiveness.zinc_supplement",
+      "ntg.effects.zinc_supplement",
+      "ntg.seealso.broad_spectrum_antibiotics",
+      "ntg.seealso.cold",
+      "ntg.seealso.cyber_eye_repair_surgery",
+      "ntg.seealso.dextromethorphan",
+      "ntg.seealso.eye_drop_application",
+      "ntg.seealso.laser_eye_surgery",
+      "ntg.seealso.remdesivir",
+      "ntg.seealso.tthresher_jaw_grafting",
+      "ntg.seealso.zinc_supplements",
+      "ntg.title.broad_spectrum_antibiotics",
+      "ntg.title.cold_iv_fluids",
+      "ntg.title.surgery_steps",
+      "ntg.title.zinc_supplement"
+    ],
+    "patch_extra_keys": [
+      "ntg.applicationfailed.ntt_skin",
+      "ntg.applicationfailed.skin_grafter",
+      "ntg.applicationsuccess.ntt_skin",
+      "ntg.applicationsuccess.skin_grafter",
+      "ntg.description.grafting_skin_surgery",
+      "ntg.description.removing_skin_surgery",
+      "ntg.seealso.heated_diving_suit",
+      "ntg.steps.grafting_skin_surgery",
+      "ntg.steps.removing_skin_surgery",
+      "ntg.title.grafting_skin_surgery",
+      "ntg.title.removing_skin_surgery"
+    ],
+    "placeholder_mismatches": []
+  },
+  "pass": false
 }
