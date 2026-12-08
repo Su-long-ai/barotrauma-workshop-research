@@ -13,7 +13,7 @@
 
 ## 路线状态文件模板
 
-每条路线只维护一个当前 STATE.md，结构固定为：
+每条路线只维护一个当前 STATE.md，创建时复制 docs/templates/ROUTE_STATE_TEMPLATE.md，结构固定为：
 
 ### Scope
 目标、游戏版本、路线边界、当前分支和基线 SHA。
