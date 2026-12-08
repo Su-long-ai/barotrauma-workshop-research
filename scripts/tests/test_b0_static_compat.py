@@ -46,6 +46,23 @@ class B0StaticCompatTests(unittest.TestCase):
             self.assertFalse(errors)
             self.assertEqual(defs, [])
 
+    def test_character_file_nested_items_are_not_global_prefab_definitions(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = pathlib.Path(td)
+            (root/"creature.xml").write_text(
+                '<Character speciesname="Pelagica"><Inventory>'
+                '<Item identifier="alienblood"/><Affliction identifier="bleeding"/>'
+                '</Inventory></Character>',
+                encoding="utf-8",
+            )
+            (root/"filelist.xml").write_text(
+                '<contentpackage name="x"><Character file="%ModDir%/creature.xml"/></contentpackage>',
+                encoding="utf-8",
+            )
+            defs, errors = m.collect_definitions(root, {"name":"x"}, 0)
+            self.assertFalse(errors)
+            self.assertEqual(defs, [])
+
     def test_nested_reference_is_not_counted_as_second_global_definition(self):
         with tempfile.TemporaryDirectory() as td:
             root = pathlib.Path(td)
