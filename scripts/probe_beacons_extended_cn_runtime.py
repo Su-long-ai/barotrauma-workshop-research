@@ -33,19 +33,19 @@ audit=[]
 patch_counts=[]
 cumulative=[]
 for x in lines:
-    m=re.search(r"\\[QYZ BEACONS CN\\] patched ItemLabel count=(\\d+) cumulative=(\\d+)",x)
+    m=re.search(r"\[QYZ BEACONS CN\] patched ItemLabel count=(\d+) cumulative=(\d+)",x)
     if m:
         patch_counts.append(int(m.group(1)));cumulative.append(int(m.group(2)))
-    m=re.search(r"\\[QYZ BEACONS CN\\] target labels observed=(\\d+) residual=(\\d+) cumulative=(\\d+)",x)
+    m=re.search(r"\[QYZ BEACONS CN\] target labels observed=(\d+) residual=(\d+) cumulative=(\d+)",x)
     if m:
         audit.append({"observed":int(m.group(1)),"residual":int(m.group(2)),"cumulative":int(m.group(3))})
-severe=[x for x in lines if re.search(r"unhandled exception|fatal|error in content package|failed to load|duplicate identifier|failed to add the prefab|\\[Lua.*ERROR",x,re.I)]
+severe=[x for x in lines if re.search(r"unhandled exception|fatal|error in content package|failed to load|duplicate identifier|failed to add the prefab|\[Lua.*ERROR",x,re.I)]
 report={
  "seeds":seeds,
  "rounds_started":sum("Round started." in x for x in lines),
  "beacons_loaded":any("Loading content package Beacons Extended" in x for x in lines),
  "luacs_loaded":any("Loading content package LuaCsForBarotrauma" in x for x in lines),
- "support_loaded":any(re.search(r"\\[QYZ BEACONS CN\\] runtime support loaded v\\d+(?:\\.\\d+)*",x) for x in lines),
+ "support_loaded":any(re.search(r"\[QYZ BEACONS CN\] runtime support loaded v\d+(?:\.\d+)*",x) for x in lines),
  "patch_sweeps":len(patch_counts),
  "max_cumulative":max(cumulative or [0]),
  "audit_samples":len(audit),
