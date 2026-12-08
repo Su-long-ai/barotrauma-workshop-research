@@ -1,0 +1,158 @@
+name: Performance current-B0 plus NoMoreRubberbanding G7 lifecycle
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - ".github/workflows/performance_current_b0_nomore_g7.yml"
+      - ".github/workflows/performance_current_b0_rebound_g2.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-current-b0-nomore-g7
+  cancel-in-progress: true
+
+jobs:
+  windows-persistence:
+    runs-on: windows-2025
+    timeout-minutes: 65
+    env:
+      B0_SOURCE_SHA: 60890d66644d370dc6e7962201cbc01f460b893e
+      BASE_PROFILE: QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml
+      BASE_PROFILE_SHA256: 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
+      TEST_PROFILE: QYZ_B0_PLUS_NOMORE_TEST.xml
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.B0_SOURCE_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/stability-current-main-2026-12-09
+          path: performance-lane
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build ephemeral committed B0 plus cleanup test profile
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $base="release/steam-ready-v1/profiles/$env:BASE_PROFILE"
+          $baseSha=(Get-FileHash $base -Algorithm SHA256).Hash.ToLower()
+          if ($baseSha -ne $env:BASE_PROFILE_SHA256) { throw "base B0 profile drift: $baseSha" }
+
+          @'
+          import os,pathlib,xml.etree.ElementTree as ET
+          src=pathlib.Path("release/steam-ready-v1/profiles")/os.environ["BASE_PROFILE"]
+          dst=pathlib.Path("release/steam-ready-v1/profiles")/os.environ["TEST_PROFILE"]
+          tree=ET.parse(src); root=tree.getroot()
+          if any(e.tag.split("}")[-1]=="Workshop" and e.attrib.get("id")=="3818688419" for e in root):
+              raise SystemExit("NoMoreRubberbanding already present in base profile")
+          ET.SubElement(root,"Workshop",{"id":"3818688419","name":"NoMoreRubberbanding"})
+          ET.indent(tree,space="  ")
+          tree.write(dst,encoding="utf-8",xml_declaration=True)
+          '@ | python -
+
+          git config user.name "qyz-performance-test"
+          git config user.email "qyz-performance-test@invalid.local"
+          git add "release/steam-ready-v1/profiles/$env:TEST_PROFILE"
+          git commit -m "ephemeral current-B0 NoMoreRubberbanding G7 test overlay"
+          $testSha=(git rev-parse HEAD).Trim()
+          $profileSha=(Get-FileHash "release/steam-ready-v1/profiles/$env:TEST_PROFILE" -Algorithm SHA256).Hash.ToLower()
+          "TEST_CHECKOUT_SHA=$testSha" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          "TEST_PROFILE_SHA256=$profileSha" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          $env:TEST_CHECKOUT_SHA=$testSha
+          $env:TEST_PROFILE_SHA256=$profileSha
+
+          New-Item -ItemType Directory -Force performance-lane\projects\performance_stability_current_2026-12-09\nomore_g7 | Out-Null
+          @'
+          import json,os,pathlib
+          p=pathlib.Path("performance-lane/projects/performance_stability_current_2026-12-09/nomore_g7/OVERLAY_IDENTITY.json")
+          p.write_text(json.dumps({
+            "schema":"qyz.performance.current-b0-nomore-g7-overlay.v1",
+            "base_source_sha":os.environ["B0_SOURCE_SHA"],
+            "base_profile":os.environ["BASE_PROFILE"],
+            "base_profile_sha256":os.environ["BASE_PROFILE_SHA256"],
+            "test_profile":os.environ["TEST_PROFILE"],
+            "test_checkout_sha":os.environ["TEST_CHECKOUT_SHA"],
+            "test_profile_sha256":os.environ["TEST_PROFILE_SHA256"],
+            "overlay_workshop_id":"3818688419",
+            "scope":"EPHEMERAL_COMMITTED_REBOUND_RESEARCH_OVERLAY_NOT_G8"
+          },ensure_ascii=False,indent=2),encoding="utf-8")
+          '@ | python -
+
+      - name: Plan exact ephemeral profile
+        shell: pwsh
+        run: |
+          $out=Join-Path $env:RUNNER_TEMP "cleanup-g7-evidence"
+          $env:GITHUB_SHA=$env:TEST_CHECKOUT_SHA
+          python scripts/preplay_exact_server.py plan --artifacts $out --profile "$env:TEST_PROFILE" --expected-profile-sha256 "$env:TEST_PROFILE_SHA256"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install Windows server and exact Workshop roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install --only-binary=:all: pywinpty==3.1.2 psutil
+          $run=Join-Path $env:RUNNER_TEMP "cleanup-g7"
+          $out=Join-Path $env:RUNNER_TEMP "cleanup-g7-evidence"
+          $sc=Join-Path $run "sc"
+          $server=Join-Path $run "server"
+          $lib=Join-Path $run "library"
+          New-Item -ItemType Directory -Force $sc,$server,$lib | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\steamcmd.zip"
+          Expand-Archive "$sc\steamcmd.zip" "$sc"
+          $exe=Join-Path $sc "steamcmd.exe"
+          $PSNativeCommandUseErrorActionPreference=$false
+          $ErrorActionPreference="Continue"
+          foreach($i in 1..3){
+            & $exe +force_install_dir $server +login anonymous +app_update 1026340 validate +quit 2>&1 | Tee-Object -Append (Join-Path $out "steamcmd.log")
+            if(Test-Path "$server\DedicatedServer.exe"){break}
+            Start-Sleep -Seconds (3*$i)
+          }
+          if(-not (Test-Path "$server\DedicatedServer.exe")){throw "server install failed"}
+          $ids=@(Get-Content (Join-Path $out "workshop_ids.txt"))
+          $cmd=Join-Path $run "download.txt"
+          @("@ShutdownOnFailedCommand 0",('force_install_dir "'+$lib+'"'),"login anonymous") + @($ids|ForEach-Object{"workshop_download_item 602960 $_ validate"}) + @("quit") | Set-Content -Encoding ascii $cmd
+          & $exe +runscript $cmd 2>&1 | Tee-Object -Append (Join-Path $out "steamcmd.log")
+          $ErrorActionPreference="Stop"
+          $PSNativeCommandUseErrorActionPreference=$true
+          foreach($id in $ids){
+            if(-not ((Test-Path "$lib\steamapps\workshop\content\602960\$id\filelist.xml") -or (Test-Path "$sc\steamapps\workshop\content\602960\$id\filelist.xml"))){
+              throw "missing Workshop $id"
+            }
+          }
+          "PREPLAY_SERVER=$server" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          "PREPLAY_LIBRARY=$lib" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          "PREPLAY_STEAMCMD=$sc" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Prove fresh campaign save and second-process reload
+        shell: pwsh
+        run: |
+          $out=Join-Path $env:RUNNER_TEMP "cleanup-g7-evidence"
+          $env:GITHUB_SHA=$env:TEST_CHECKOUT_SHA
+          python scripts/preplay_exact_server.py server --server "$env:PREPLAY_SERVER" --library "$env:PREPLAY_LIBRARY" --steamcmd "$env:PREPLAY_STEAMCMD" --artifacts $out --profile "$env:TEST_PROFILE" --expected-profile-sha256 "$env:TEST_PROFILE_SHA256" --submarine "[LRSS] D-15歼星舰"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -Recurse -Force $out performance-lane\projects\performance_stability_current_2026-12-09\nomore_g7\PREPLAY_EVIDENCE
+
+      - name: Run eight-cycle cleanup-overlay lifecycle and resource probe
+        shell: pwsh
+        run: |
+          python performance-lane\scripts\probe_windows_lifecycle_resources.py "$env:PREPLAY_SERVER" performance-lane\projects\performance_stability_current_2026-12-09\nomore_g7\RESULT.json 8 "[LRSS] D-15歼星舰" qyz-nomore-g7
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-current-b0-nomore-g7
+          path: performance-lane/projects/performance_stability_current_2026-12-09/nomore_g7/
+          if-no-files-found: warn
