@@ -11,6 +11,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 from pathlib import Path
 
 
@@ -35,6 +36,17 @@ def main() -> int:
     status = receipt.get("recommended_registry_status")
     if status not in {"PASS_PROFILE", "PASS_EXACT"}:
         raise SystemExit(f"unsupported receipt status: {status!r}")
+
+    profile_sha = str(receipt.get("profile_sha256") or "")
+    if not re.fullmatch(r"[0-9a-f]{64}", profile_sha):
+        raise SystemExit("receipt profile_sha256 missing/invalid")
+    runtime_identity = receipt.get("runtime_log_identity")
+    if not isinstance(runtime_identity, dict) or runtime_identity.get("pass") is not True:
+        raise SystemExit("receipt lacks passing observed runtime-log identity")
+    if runtime_identity.get("expected_version") != receipt.get("game_version"):
+        raise SystemExit("runtime-log identity version disagrees with receipt game_version")
+    if runtime_identity.get("expected_submarine") != receipt.get("submarine"):
+        raise SystemExit("runtime-log identity submarine disagrees with receipt submarine")
 
     package_ids = {
         str(pkg.get("id"))
@@ -87,7 +99,13 @@ def main() -> int:
                 continue
 
         before = row.get("G6_StationTransition", "")
-        if before not in {"PENDING", "STALE", "BLOCKED", "NOT_PROVEN", "UNKNOWN", status}:
+        if before == "PASS_EXACT" and status == "PASS_PROFILE":
+            errors.append(f"{rid}: refusing PASS_EXACT downgrade")
+            continue
+        if before not in {
+            "PENDING", "STALE", "BLOCKED", "NOT_PROVEN", "UNKNOWN",
+            "PASS_PROFILE", "PASS_EXACT",
+        }:
             errors.append(f"{rid}: refusing unexpected existing G6 state {before!r}")
             continue
         if before == "PASS_EXACT" and status == "PASS_PROFILE":
