@@ -53,6 +53,8 @@ Steam 核验使用合集所有者登录态下的 Facepunch.Steamworks / ISteamUG
 | FLEET | PASS | BLOCKED | runtime / round-start hash 过期，舰船 round probe 缺失或过期 |
 | EXPERIMENTAL | 分项 PASS | ISOLATED_EXPERIMENTAL | 只允许隔离测试，不自动进入默认配置 |
 
+**组合口径提醒：** CORE / FULL / COMBAT / FLEET 描述的是 global_compat 中各自的组合 profile，不自动等于发布目录里的 QYZ_ONE_CLICK_MAIN_V1.xml。除非配置内容和 profile SHA256 完全对应，不得把某一组合的 READY/PASS 套用到当前一键 ZIP。
+
 ## 当前需要继续完成的工作
 
 1. 为 FULL、COMBAT、FLEET 重新生成与当前 profile **精确 hash 匹配**的 Windows runtime 和 round-start 证据。
