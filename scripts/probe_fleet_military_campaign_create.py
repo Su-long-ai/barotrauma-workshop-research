@@ -81,7 +81,11 @@ report={
  "round_started":round_started,
  "submarine":sub_name,
  "selected_exact":any(re.search(r"Selected sub:\s*"+re.escape(sub_name)+r"\s*$",x,re.I) for x in selected),
- "selected_console_prefix_match":any(("Selected sub: "+re.match(r"^[\\x00-\\x7f]+",sub_name).group(0).rstrip()).lower() in x.lower() for x in selected),
+ "selected_console_prefix_match":(
+     (lambda m: bool(m and m.group(0).rstrip()) and any(
+         ("Selected sub: "+m.group(0).rstrip()).lower() in x.lower() for x in selected
+     ))(re.match(r"^[\\x00-\\x7f]+",sub_name))
+ ),
  "selected_lines":selected[-20:],
  "campaign_status":status[-100:],
  "marker_lines":marker[-50:],
