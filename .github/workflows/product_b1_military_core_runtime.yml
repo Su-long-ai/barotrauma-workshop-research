@@ -1,0 +1,275 @@
+name: Product B1 military-core exact runtime V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/fleet-military-continuation-2026-12-08
+    paths:
+      - '.github/workflows/product_b1_military_core_runtime.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: product-b1-military-core-runtime-v1
+  cancel-in-progress: false
+
+jobs:
+  runtime:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          ref: 15afb9d9dc0287491baf098e5ba6673504dc5fae
+          path: product-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          path: preplay-source
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validate reused fleet-military drivers
+        shell: pwsh
+        run: |
+          python -m py_compile scripts/materialize_fleet_military_profile.py scripts/select_military_runtime_samples.py scripts/probe_military_g3_runtime.py scripts/probe_fleet_military_g7_lifecycle.py
+          python -m pip install --disable-pip-version-check pywinpty psutil
+
+      - name: Install current server and close exact B1 Workshop payload
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $ev="projects\product_candidate_runtime\b1_military_core_v1"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop,C:\historical,$ev | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 |
+              Tee-Object -Append "$ev\SERVER_STEAMCMD.log"
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+
+          @'
+          import pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("product-source/projects/product_candidate/B1_MILITARY_CORE_V1.xml")
+          ids=[]
+          for e in ET.parse(p).getroot():
+              if e.tag.split("}")[-1]=="Workshop" and e.attrib["id"] not in ids:
+                  ids.append(e.attrib["id"])
+          pathlib.Path("b1_roots.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          print("B1 profile roots",len(ids),ids)
+          '@ | python -
+
+          python product-source/scripts/verify_b0_public_payload.py plan --out b0_public_ids.txt
+          @'
+          from pathlib import Path
+          ids=[]
+          for name in ("b1_roots.txt","b0_public_ids.txt"):
+              for line in Path(name).read_text(encoding="utf-8").splitlines():
+                  x=line.strip()
+                  if x and x not in ids: ids.append(x)
+          Path("b1_all_roots.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          Path("b1_pending.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          print("initial download roots",len(ids))
+          '@ | python -
+
+          foreach($round in 1..6){
+            $pending=@(Get-Content b1_pending.txt | Where-Object{$_.Trim()})
+            if($pending.Count -eq 0){break}
+            "@ShutdownOnFailedCommand 0"|Set-Content C:\dl.txt
+            "force_install_dir C:\workshoplib"|Add-Content C:\dl.txt
+            "login anonymous"|Add-Content C:\dl.txt
+            foreach($id in $pending){"workshop_download_item 602960 $($id.Trim()) validate"|Add-Content C:\dl.txt}
+            "quit"|Add-Content C:\dl.txt
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +runscript C:\dl.txt 2>&1 |
+              Tee-Object -Append "$ev\WORKSHOP_STEAMCMD.log"
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+
+            @'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("C:/workshoplib/steamapps/workshop/content/602960")
+          ids=[x.strip() for x in pathlib.Path("b1_all_roots.txt").read_text().splitlines() if x.strip()]
+          q=list(ids);seen=set()
+          while q:
+              wid=q.pop(0)
+              if wid in seen: continue
+              seen.add(wid)
+              fl=root/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try:r=ET.parse(fl).getroot()
+              except Exception: continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency": continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true": continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in seen and dep not in q:q.append(dep)
+          allids=sorted(seen|set(q))
+          missing=[x for x in allids if not (root/x/"filelist.xml").exists()]
+          pathlib.Path("b1_all_roots.txt").write_text("\n".join(allids)+"\n",encoding="utf-8")
+          pathlib.Path("b1_pending.txt").write_text("\n".join(missing)+("\n" if missing else ""),encoding="utf-8")
+          print("closure",len(allids),"missing",missing)
+          '@ | python -
+          }
+          $left=@(Get-Content b1_pending.txt -ErrorAction SilentlyContinue | Where-Object{$_.Trim()})
+          if($left.Count -gt 0){throw "unclosed dependencies: $($left -join ',')"}
+
+          Get-Content b1_all_roots.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();$src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            if(-not(Test-Path "$src\filelist.xml")){throw "Workshop closure $id missing"}
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+
+          python product-source/scripts/verify_b0_public_payload.py check --content "C:\workshoplib\steamapps\workshop\content\602960" --out "$ev\B0_PUBLIC_PAYLOAD.json"
+
+          git fetch origin agent/military-industrial-2026-12-08
+          git rev-parse origin/agent/military-industrial-2026-12-08 | Set-Content "$ev\MILITARY_SUPPORT_COMMIT.txt"
+          git archive --format=zip --output=C:\historical.zip origin/agent/military-industrial-2026-12-08 projects/latest_unrestricted_cn_2026-12-07/local_support
+          Expand-Archive C:\historical.zip C:\historical -Force
+
+      - name: Materialize exact B1 candidate and hash every enabled package
+        shell: pwsh
+        run: |
+          $ev="projects\product_candidate_runtime\b1_military_core_v1"
+          python scripts/materialize_fleet_military_profile.py \`
+            --profile product-source/projects/product_candidate/B1_MILITARY_CORE_V1.xml \`
+            --server-source C:\baroserver \`
+            --workshop-root C:\workshop \`
+            --local-root preplay-source/release/steam-ready-v1/workshop_packages \`
+            --local-root C:\historical\projects\latest_unrestricted_cn_2026-12-07\local_support \`
+            --out-root C:\b1-military-core \`
+            --identity-out "$ev\IDENTITY.json" \`
+            --server-name "QYZ B1 Military Core Runtime V1"
+
+          @'
+          import json,pathlib,xml.etree.ElementTree as ET
+          profile=pathlib.Path("product-source/projects/product_candidate/B1_MILITARY_CORE_V1.xml")
+          ident=json.loads(pathlib.Path("projects/product_candidate_runtime/b1_military_core_v1/IDENTITY.json").read_text(encoding="utf-8"))
+          expected=sum(1 for e in ET.parse(profile).getroot() if e.tag.split("}")[-1]!="Vanilla")
+          required={"2764968387","3341377109","2964069479","3732248096","3516482057"}
+          got={str(x.get("id")) for x in ident["packages"] if x.get("type")=="Workshop"}
+          if len(ident["packages"])!=expected: raise SystemExit(f"package count drift {len(ident['packages'])}!={expected}")
+          if not required.issubset(got): raise SystemExit(f"military core missing {sorted(required-got)}")
+          if not all(x.get("tree_sha256") for x in ident["packages"]): raise SystemExit("package tree hash missing")
+          print("exact package count",expected,"military roots present",sorted(required))
+          '@ | python -
+
+      - name: Select representative samples from only the five B1 military-core packages
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib
+          ids=["2764968387","3341377109","2964069479","3732248096","3516482057"]
+          roots={wid:str(pathlib.Path("C:/workshop")/wid) for wid in ids}
+          pathlib.Path("b1_military_roots.json").write_text(json.dumps(roots),encoding="utf-8")
+          '@ | python -
+          python scripts/select_military_runtime_samples.py b1_military_roots.json projects\product_candidate_runtime\b1_military_core_v1\SAMPLES.json
+
+      - name: Exact B1 D-15 content exercise
+        id: content
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python scripts/probe_military_g3_runtime.py C:\b1-military-core projects\product_candidate_runtime\b1_military_core_v1\SAMPLES.json projects\product_candidate_runtime\b1_military_core_v1\CONTENT_RESULT.json
+
+      - name: Exact B1 two-cycle lifecycle
+        id: lifecycle
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python scripts/probe_fleet_military_g7_lifecycle.py C:\b1-military-core projects\product_candidate_runtime\b1_military_core_v1\LIFECYCLE_RESULT.json 2 "[LRSS] D-15歼星舰" "" qyz-b1-military-core-g7
+
+      - name: Aggregate exact B1 runtime receipt
+        if: always()
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,sys
+          d=pathlib.Path("projects/product_candidate_runtime/b1_military_core_v1")
+          def read(n):
+              p=d/n
+              return json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else None
+          ident=read("IDENTITY.json");public=read("B0_PUBLIC_PAYLOAD.json");content=read("CONTENT_RESULT.json");life=read("LIFECYCLE_RESULT.json");samples=read("SAMPLES.json")
+          required={"2764968387","3341377109","2964069479","3732248096","3516482057"}
+          ids={str(x.get("id")) for x in (ident or {}).get("packages",[]) if x.get("type")=="Workshop"}
+          r={
+            "schema":"qyz.product-b1-military-core-runtime.v1",
+            "product_source_commit":"15afb9d9dc0287491baf098e5ba6673504dc5fae",
+            "profile":"projects/product_candidate/B1_MILITARY_CORE_V1.xml",
+            "identity":ident,
+            "b0_public_payload":public,
+            "content":content,
+            "lifecycle":life,
+            "samples":samples,
+            "required_military_ids":sorted(required)
+          }
+          r["pass"]=bool(
+            ident and public and public.get("outcome")=="MATCH"
+            and required.issubset(ids)
+            and all(x.get("tree_sha256") for x in ident.get("packages",[]))
+            and content and content.get("pass")
+            and life and life.get("pass")
+          )
+          (d/"RESULT.json").write_text(json.dumps(r,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({
+            "pass":r["pass"],
+            "profile_sha256":(ident or {}).get("profile_sha256"),
+            "package_count":len((ident or {}).get("packages",[])),
+            "b0_public_payload":(public or {}).get("outcome"),
+            "content_pass":bool(content and content.get("pass")),
+            "lifecycle_pass":bool(life and life.get("pass")),
+            "per_package":(content or {}).get("per_package",{})
+          },ensure_ascii=True,indent=2))
+          if not r["pass"]:sys.exit(2)
+          '@ | python -
+
+      - name: Persist exact B1 runtime evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/product_candidate_runtime/b1_military_core_v1
+          git diff --cached --quiet
+          if($LASTEXITCODE -ne 0){
+            git commit -m "[fleet-military] record exact B1 military-core runtime"
+            for($i=1;$i -le 5;$i++){
+              git pull --rebase origin integration/fleet-military-continuation-2026-12-08
+              git push origin HEAD:integration/fleet-military-continuation-2026-12-08
+              if($LASTEXITCODE -eq 0){exit 0}
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: product-b1-military-core-runtime-v1
+          path: projects/product_candidate_runtime/b1_military_core_v1
+          if-no-files-found: warn
+
+      - name: Enforce exact B1 runtime
+        if: always()
+        shell: pwsh
+        run: |
+          if ("${{ steps.content.outcome }}" -ne "success") { throw "B1 content exercise failed" }
+          if ("${{ steps.lifecycle.outcome }}" -ne "success") { throw "B1 lifecycle failed" }
+          python -c "import json,sys,pathlib; p=pathlib.Path('projects/product_candidate_runtime/b1_military_core_v1/RESULT.json'); r=json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}; sys.exit(0 if r.get('pass') else 2)"
