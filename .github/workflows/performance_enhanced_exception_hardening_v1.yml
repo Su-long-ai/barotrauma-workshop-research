@@ -1,0 +1,248 @@
+name: Performance Enhanced Loading exception hardening V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/freeze-diagnostics-2026-12-08
+    paths:
+      - ".github/workflows/performance_enhanced_exception_hardening_v1.yml"
+      - "projects/performance_freeze_2026-12-08/enhanced_exception_hardening/**"
+      - "projects/performance_freeze_2026-12-08/enhanced_exception_hardening_probe/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: performance-enhanced-exception-hardening-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hardening:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/freeze-diagnostics-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          ref: compat/global-adversarial-2026-12-08
+          path: compat-source
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install --disable-pip-version-check pexpect
+
+      - name: Install exact server and packages
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"; SV="$RUNNER_TEMP/sv"; LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          {
+            echo '@ShutdownOnFailedCommand 0'
+            echo "force_install_dir $LIB"
+            echo 'login anonymous'
+            echo 'workshop_download_item 602960 2559634234 validate'
+            echo 'workshop_download_item 602960 3623124595 validate'
+            echo quit
+          } >/tmp/dl.txt
+          "$SC/steamcmd.sh" +runscript /tmp/dl.txt
+          test -f "$LIB/steamapps/workshop/content/602960/2559634234/filelist.xml"
+          test -f "$LIB/steamapps/workshop/content/602960/3623124595/filelist.xml"
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+
+      - name: Materialize Enhanced plus hardening fault profile
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os,pathlib,shutil,xml.etree.ElementTree as ET
+          root=pathlib.Path.cwd()
+          sv=pathlib.Path(os.environ["SERVER"]);lib=pathlib.Path(os.environ["LIB"])
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          for wid in ("2559634234","3623124595"):
+              shutil.copytree(lib/"steamapps"/"workshop"/"content"/"602960"/wid,lm/wid,dirs_exist_ok=True)
+          shutil.copytree(
+              root/"projects/performance_freeze_2026-12-08/enhanced_exception_hardening",
+              lm/"QYZ_ENLO_HARDENING",dirs_exist_ok=True)
+          shutil.copytree(
+              root/"projects/performance_freeze_2026-12-08/enhanced_exception_hardening_probe",
+              lm/"QYZ_ENLO_HARDENING_PROBE",dirs_exist_ok=True)
+
+          base=root/"compat-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1"
+          tree=ET.parse(base/"GENERATED_CONFIG_PLAYER.xml");cfg=tree.getroot()
+          cfg.set("language","English");cfg.set("autoordermodlist","false")
+          regs=cfg.find("contentpackages").find("regularpackages");regs.clear()
+          for rel in (
+              "LocalMods/2559634234/filelist.xml",
+              "LocalMods/3623124595/filelist.xml",
+              "LocalMods/QYZ_ENLO_HARDENING/filelist.xml",
+              "LocalMods/QYZ_ENLO_HARDENING_PROBE/filelist.xml",
+          ):
+              ET.SubElement(regs,"package",{"path":rel})
+          ET.indent(tree,space="  ");tree.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          PY
+
+      - name: Prove exception cleanup hardening
+        shell: bash
+        run: |
+          cat >/tmp/enlo_hardening_test.py <<'PY'
+          import datetime,json,os,pathlib,pexpect,re,signal,time
+
+          sv=pathlib.Path(os.environ["SERVER"])
+          outdir=pathlib.Path("projects/performance_freeze_2026-12-08/enhanced_exception_hardening_v1")
+          outdir.mkdir(parents=True,exist_ok=True)
+          log=outdir/"stdout.txt"
+
+          state={
+              "server_started":False,
+              "hardening_initialized":False,
+              "probe_initialized":False,
+              "before":None,
+              "before_throw":None,
+              "observer_finalizer":None,
+              "hardening_before":None,
+              "hardening_after":None,
+              "hardening_exception_type":None,
+              "gameversion_responsive_after_fault":False,
+              "probe_error":None,
+          }
+
+          with log.open("w",encoding="utf-8",errors="replace") as lf:
+              c=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),env={**os.environ,"TERM":"xterm"},
+                              encoding="utf-8",codec_errors="replace",timeout=5)
+              c.logfile_read=lf
+
+              def pump(seconds):
+                  deadline=time.monotonic()+seconds
+                  while time.monotonic()<deadline:
+                      try:
+                          i=c.expect([
+                              r"\x1b\[6n",
+                              r"Server started",
+                              r"1\.15\.34\.1",
+                              r"\[EnLoHardening\] initialized",
+                              r"\[EnLoHardeningProbe\] initialized",
+                              r"\[EnLoHardeningProbe\] BEFORE=(\w+)",
+                              r"\[EnLoHardeningProbe\] BEFORE_THROW=(\w+)",
+                              r"\[EnLoHardeningProbe\] OBSERVER_FINALIZER=(\w+) BEFORE=(\w+) EX=([^\s]+)",
+                              r"\[EnLoHardening\] exception cleanup before=(\w+) after=(\w+) ex=([^\s]+)",
+                              pexpect.EOF,pexpect.TIMEOUT],
+                              timeout=min(1,max(.05,deadline-time.monotonic())))
+                      except Exception:
+                          continue
+                      if i==0:c.send("\x1b[1;1R")
+                      elif i==1:state["server_started"]=True
+                      elif i==2:state["gameversion_responsive_after_fault"]=True
+                      elif i==3:state["hardening_initialized"]=True
+                      elif i==4:state["probe_initialized"]=True
+                      elif i==5:state["before"]=c.match.group(1)
+                      elif i==6:state["before_throw"]=c.match.group(1)
+                      elif i==7:state["observer_finalizer"]=c.match.group(1)
+                      elif i==8:
+                          state["hardening_before"]=c.match.group(1)
+                          state["hardening_after"]=c.match.group(2)
+                          state["hardening_exception_type"]=c.match.group(3)
+                      elif i==9:return False
+                  return True
+
+              try:
+                  deadline=time.monotonic()+100
+                  while time.monotonic()<deadline and not state["server_started"]:pump(.5)
+                  if not state["server_started"]:raise RuntimeError("server did not start")
+                  for cmd,sec in (
+                      ("enablecheats",1),("gamemode sandbox",1),("sub Dugong",1),
+                      ("seed qyz-enlo-hardening-v1",1),("start",40)):
+                      c.sendline(cmd);pump(sec)
+                      if state["hardening_after"] is not None:break
+                  if state["hardening_after"] is None:pump(30)
+                  c.sendline("gameversion");pump(5)
+              except Exception as exc:
+                  state["probe_error"]=repr(exc)
+              finally:
+                  try:c.sendline("quit");c.expect(pexpect.EOF,timeout=5)
+                  except Exception:
+                      if c.isalive():
+                          try:c.sendcontrol("c");pump(1);c.close(force=True)
+                          except Exception:
+                              try:c.kill(signal.SIGKILL)
+                              except Exception:pass
+
+          body=log.read_text(encoding="utf-8",errors="ignore")
+          hard=[x for x in body.splitlines() if re.search(
+              r"error CS\d{4}|Compilation failed|Package Error:|Fatal Error",x,re.I)]
+
+          valid=(
+              state["server_started"] and state["hardening_initialized"] and state["probe_initialized"]
+              and state["before"] is not None and state["before_throw"] is not None
+              and state["hardening_before"] is not None and state["hardening_after"] is not None
+              and state["probe_error"] is None and not hard
+          )
+          fixed=(
+              valid
+              and state["before"]!="SustainedLowLatency"
+              and state["before_throw"]=="SustainedLowLatency"
+              and state["hardening_before"]=="SustainedLowLatency"
+              and state["hardening_after"]==state["before"]
+              and state["gameversion_responsive_after_fault"]
+          )
+          result={
+              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "target_game_version":"1.15.34.1-current-linux-dedicated-server",
+              "enhanced_loading_workshop_id":"3623124595",
+              **state,
+              "hard_errors":hard[-100:],
+              "valid":valid,
+              "exception_cleanup_hardening_confirmed":fixed,
+              "interpretation":"The hardening is accepted only if Enhanced first enters SustainedLowLatency, the hardening finalizer sees that stale mode after the injected exception, restores the exact pre-generation mode, and the server remains responsive."
+          }
+          (outdir/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(result,ensure_ascii=False,indent=2))
+          if not fixed:raise SystemExit(2)
+          PY
+          python /tmp/enlo_hardening_test.py
+
+      - name: Persist hardening evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="projects/performance_freeze_2026-12-08/enhanced_exception_hardening_v1"
+          test -f "$src/RESULT.json" || exit 0
+          cp -a "$src" /tmp/enhanced_exception_hardening_v1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin performance/freeze-diagnostics-2026-12-08
+            git reset --hard origin/performance/freeze-diagnostics-2026-12-08
+            rm -rf "$src";cp -a /tmp/enhanced_exception_hardening_v1 "$src"
+            git add "$src"
+            git commit -m "Record Enhanced Loading exception hardening proof" || exit 0
+            if git push origin HEAD:performance/freeze-diagnostics-2026-12-08;then exit 0;fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-enhanced-exception-hardening-v1
+          path: projects/performance_freeze_2026-12-08/enhanced_exception_hardening_v1
+          if-no-files-found: warn
