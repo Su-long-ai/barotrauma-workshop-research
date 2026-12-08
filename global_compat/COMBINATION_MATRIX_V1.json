@@ -150,7 +150,7 @@
         },
         {
           "kind": "CLIENT_RENDER_GATE",
-          "detail": "Shadow Culling remains HOLD/A-B_ONLY for heavy-fleet client promotion after one Guanwai+Shadow black transition; OrcaII+Shadow and Guanwai-no-Shadow controls pass."
+          "detail": "Shadow Culling is CLIENT_CAUTION / A-B_MONITOR: OrcaII Shadow OFF/ON and Guanwai Shadow OFF/ON repeat all pass; retain additional heavy-fleet frame-time/load-unload monitoring because one earlier pure-black transition did not reproduce."
         }
       ],
       "purpose": "accepted 8-vessel role-balanced fleet (2 attack / 2 battleship / 2 carrier / 2 support) from ACTIVE_FLEET_INDEX_V1, with generated DTV-N Chinese local package; T.S.M root remains in the global composition and Guanwai is separately client-gated.",
@@ -516,7 +516,7 @@
           "known_warnings": [
             {
               "kind": "CLIENT_MEDICAL_UI_GATE",
-              "detail": "Live 2.1.1 is exact 1.15.34.1 and 37/37 CN-closed; final menu/icon/persistence and BetterHealthUI coexistence remain client-only."
+              "detail": "Combined Windows health UI is stable, but current Lua hard-codes pause-menu label 'Medical Icons'; treat as RUNTIME_HARDCODED_ENGLISH_GAP until a narrow support patch or documented exception closes it."
             }
           ]
         },
@@ -679,7 +679,7 @@
   "translation_bindings": {
     "2184257427": "QYZ New Wrecks CN Runtime 1.0",
     "2518816103": "QYZ Barotraumatic CN Delta 1.0.282",
-    "2764968387": "QYZ EA CN Delta 1.45",
+    "2764968387": "QYZ EA CN Delta 1.46",
     "2852411866": "QYZ T.S.M CN Delta 1.0",
     "2995424153": "QYZ EK Armory CN Delta 1.0.83",
     "3000949045": "QYZ EK Gunnery CN Delta 1.0.39",
@@ -691,7 +691,7 @@
     "3574799606": "QYZ More Orders CN Delta 1.2.2",
     "3744761298": "QYZ NTCS CN Delta 2.0.18",
     "3748775860": "QYZ Medical Icons CN Delta 2.1.1",
-    "3822006749": "QYZ Kubek CN Full 3.5.4",
+    "3822006749": "QYZ Kubek CN Full 3.5.6",
     "3847124130": "QYZ ConditionBars Fixed CN Delta 1.1"
   },
   "local_replacements": {
