@@ -1,0 +1,105 @@
+name: Fleet DTV-N current carrier audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_dtvn_carrier_audit.yml
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download DTV-N current root
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for i in 1 2 3; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 3851090051 validate +quit || true
+            if test -f /tmp/lib/steamapps/workshop/content/602960/3851090051/filelist.xml; then ok=1; break; fi
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+
+      - name: Audit actual craft closure and all visible text
+        run: |
+          set -euxo pipefail
+          out=projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_carrier_audit_v1
+          rm -rf "$out";mkdir -p "$out"
+          python -m py_compile scripts/fleet_audit_linked_sub_resolution.py scripts/fleet_scan_subs.py
+          python scripts/fleet_audit_linked_sub_resolution.py \
+            --source /tmp/lib/steamapps/workshop/content/602960/3851090051 \
+            --workshop-id 3851090051 --sub-name "DTV-N" \
+            --out "$out/LINKS.json"
+          printf '3851090051\n' >/tmp/dtvn.txt
+          python scripts/fleet_scan_subs.py \
+            --steamlib /tmp/lib --targets /tmp/dtvn.txt --output-dir "$out/scan"
+          python - <<'PY'
+          import csv,json,pathlib
+          root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_carrier_audit_v1")
+          link=json.loads((root/"LINKS.json").read_text())
+          with (root/"scan/FLEET_PLAYER_SUBS_V1.csv").open(encoding="utf-8-sig",newline="") as f:
+              rows=[r for r in csv.DictReader(f) if r["SubName"]=="DTV-N"]
+          assert len(rows)==1,[(r["SubName"],r["SubFile"]) for r in rows]
+          r=rows[0]
+          summary={
+              "workshop_id":"3851090051","submarine":"DTV-N","game_version":r["GameVersion"],
+              "version_compat":r["VersionCompat"],"localization_status":r["LocalizationStatus"],
+              "visible_english_literal_count":int(float(r.get("VisibleEnglishLiteralCount") or 0)),
+              "visible_english_literal_samples":r.get("VisibleEnglishLiteralSamples",""),
+              "declared_craft_count":link["declared_craft_count"],
+              "resolved_craft_count":link["resolved_craft_count"],
+              "unresolved_craft_count":link["unresolved_craft_count"],
+              "carrier_link_integrity_pass":link["carrier_link_integrity_pass"],
+              "item_count":int(float(r.get("ItemCount") or 0)),
+              "structure_count":int(float(r.get("StructureCount") or 0)),
+              "logic_count":int(float(r.get("LogicItemCount") or 0)),
+              "turret_count":int(float(r.get("TurretCount") or 0)),
+              "large_turret_count":int(float(r.get("LargeTurretCount") or 0)),
+              "linked_craft_refs":r.get("LinkedCraftRefs",""),
+          }
+          (root/"SUMMARY.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(summary,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Persist DTV-N evidence
+        run: |
+          set -euxo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -a projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_carrier_audit_v1 /tmp/dtvn_carrier_audit_v1
+          for i in 1 2 3 4; do
+            git fetch origin fleet/super-submarines-2026-12-08
+            git reset --hard origin/fleet/super-submarines-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_carrier_audit_v1
+            cp -a /tmp/dtvn_carrier_audit_v1 projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_carrier_audit_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_carrier_audit_v1
+            git commit -m "Audit DTV-N current carrier closure" || exit 0
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-dtvn-carrier-audit
+          path: projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_carrier_audit_v1
+          if-no-files-found: warn
