@@ -178,3 +178,19 @@ Result: **CONTROL_ROUTE_INVALID / HARNESS FIXED**
 The production transition path itself advanced through A->B, the second process reloaded B, and the B->C client requests were sent. The harness then selected adjacent node 90 (`Naur`, `type=None`) even though node 125 (`Attis Outpost`, `type=Outpost`) was also adjacent. `teleportsub endoutpost` correctly refused because the selected level had no end outpost.
 
 This is not a Mod or campaign-transition failure. G6 is explicitly a station-transition gate, so the harness now refuses natural/`None` nodes and selects only adjacent station types (`Outpost`, `City`, `Research`, `Military`, `Mine`). If no adjacent station exists, the control fails explicitly instead of silently weakening the gate.
+
+### Clean-main PASS — run 48135667955
+
+Result: **PASS**
+
+- Branch: `governance/g6-harness-clean-2026-12-09`
+- Head: `b8aec41622c7f12616f488ae79936d9730981f00`
+- Workflow: `G6 station transition controlled smoke`
+- Job: `147723360656`
+- Exact result: `pass=true`
+- Phase 2: `reload_location_matches=true`, `location_progressed=true`, `phase_pass=true`
+- Material server errors: `hard_errors=[]`
+- Artifact: `g6-station-transition-vanilla-control`, id `16200259498`
+- Artifact SHA-256: `e69884a86205b199b8b369ebfe49cc992089669b855d00925ce4dbddb66564bc`
+
+This is the selector-hardened clean-main control. A->B and B->C are restricted to adjacent station-bearing location types; the run therefore closes the prior natural-node selector false negative without weakening G6.
