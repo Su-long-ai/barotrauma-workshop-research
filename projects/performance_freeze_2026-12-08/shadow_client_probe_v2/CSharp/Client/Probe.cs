@@ -13,7 +13,7 @@ using Microsoft.Xna.Framework;
 
 namespace QyzShadowClientProbe
 {
-    public sealed class Probe : IAssemblyPlugin
+    public sealed class Probe : Barotrauma.LuaCs.IAssemblyPlugin
     {
         private Harmony harmony;
         private static string root;
@@ -21,7 +21,6 @@ namespace QyzShadowClientProbe
         private static string statusPath;
         private static string metricsPath;
         private static DateTime nextPollUtc;
-        private static DateTime nextStatusUtc;
         private static DateTime windowStartUtc;
         private static string phase = "startup";
 
@@ -150,16 +149,6 @@ namespace QyzShadowClientProbe
                 PollCommands();
             }
 
-            if (now >= nextStatusUtc)
-            {
-                nextStatusUtc = now.AddSeconds(1);
-                WriteStatus("sample");
-            }
-
-            if ((now - windowStartUtc).TotalSeconds >= 5.0)
-            {
-                FlushWindow("interval");
-            }
         }
 
         private static void PollCommands()
@@ -181,13 +170,11 @@ namespace QyzShadowClientProbe
                 if (line.Equals("enable", StringComparison.OrdinalIgnoreCase))
                 {
                     FlushWindow("before_enable");
-                    phase = "shadow_on";
                     SetCulling(true);
                 }
                 else if (line.Equals("disable", StringComparison.OrdinalIgnoreCase))
                 {
                     FlushWindow("before_disable");
-                    phase = "shadow_off";
                     SetCulling(false);
                 }
                 else if (line.StartsWith("phase ", StringComparison.OrdinalIgnoreCase))
