@@ -148,15 +148,7 @@ jobs:
         shell: pwsh
         run: |
           $ev="projects\product_candidate_runtime\b1_military_core_v1"
-          python scripts/materialize_fleet_military_profile.py \`
-            --profile product-source/projects/product_candidate/B1_MILITARY_CORE_V1.xml \`
-            --server-source C:\baroserver \`
-            --workshop-root C:\workshop \`
-            --local-root preplay-source/release/steam-ready-v1/workshop_packages \`
-            --local-root C:\historical\projects\latest_unrestricted_cn_2026-12-07\local_support \`
-            --out-root C:\b1-military-core \`
-            --identity-out "$ev\IDENTITY.json" \`
-            --server-name "QYZ B1 Military Core Runtime V1"
+          python scripts/materialize_fleet_military_profile.py --profile product-source/projects/product_candidate/B1_MILITARY_CORE_V1.xml --server-source C:\baroserver --workshop-root C:\workshop --local-root preplay-source/release/steam-ready-v1/workshop_packages --local-root C:\historical\projects\latest_unrestricted_cn_2026-12-07\local_support --out-root C:\b1-military-core --identity-out "$ev\IDENTITY.json" --server-name "QYZ B1 Military Core Runtime V1"
 
           @'
           import json,pathlib,xml.etree.ElementTree as ET
