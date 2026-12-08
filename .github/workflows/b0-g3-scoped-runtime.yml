@@ -1,4 +1,4 @@
-name: B0 G3 Beacons scoped runtime r5
+name: B0 G3 Beacons representative instance r7
 
 on:
   workflow_dispatch:
@@ -7,19 +7,19 @@ on:
       - research/g3-scoped-runtime-2026-12-09
     paths:
       - '.github/workflows/b0-g3-scoped-runtime.yml'
-      - 'scripts/probe_b0_beacons_g3_scoped_runtime.py'
+      - 'scripts/probe_b0_beacons_g3_spawnsub_equiv.py'
 
 permissions:
   contents: write
 
 concurrency:
-  group: b0-g3-beacons-r4-${{ github.ref }}
+  group: b0-g3-beacons-r7-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   beacons-g3:
     runs-on: windows-2025
-    timeout-minutes: 25
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,13 +30,13 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install probe dependency and fail fast on syntax
+      - name: Install probe dependency and fail fast
         shell: pwsh
         run: |
           python -m pip install --disable-pip-version-check pywinpty
-          python -m py_compile scripts/probe_b0_beacons_g3_scoped_runtime.py
+          python -m py_compile scripts/probe_b0_beacons_g3_spawnsub_equiv.py
 
-      - name: Download current server, LuaCs, and Beacons with SteamCMD
+      - name: Download current server, LuaCs and Beacons with SteamCMD
         shell: pwsh
         run: |
           $ErrorActionPreference="Stop"
@@ -44,27 +44,27 @@ jobs:
           Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
           Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
           $serverOk=$false
-          for($i=1;$i -le 4;$i++) {
+          foreach($i in 1..4){
             & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit
-            if(Test-Path C:\baroserver\DedicatedServer.exe) { $serverOk=$true; break }
+            if(Test-Path C:\baroserver\DedicatedServer.exe){$serverOk=$true;break}
             Start-Sleep -Seconds (3*$i)
           }
-          if(-not $serverOk) { throw "DedicatedServer missing" }
-          foreach($id in @("2559634234","2389600483")) {
+          if(-not $serverOk){throw "DedicatedServer missing"}
+          foreach($id in @("2559634234","2389600483")){
             $src=$null
-            for($i=1;$i -le 4;$i++) {
+            foreach($i in 1..4){
               & C:\steamcmd\steamcmd.exe +force_install_dir C:\workshoplib +login anonymous +workshop_download_item 602960 $id validate +quit
               foreach($candidate in @(
                 "C:\workshoplib\steamapps\workshop\content\602960\$id",
                 "C:\steamcmd\steamapps\workshop\content\602960\$id"
-              )) {
-                if(Test-Path "$candidate\filelist.xml") { $src=$candidate; break }
+              )){
+                if(Test-Path "$candidate\filelist.xml"){$src=$candidate;break}
               }
-              if($src) { break }
+              if($src){break}
               Start-Sleep -Seconds (3*$i)
             }
-            if(-not $src) { throw "Workshop download failed: $id" }
-            if(Test-Path "C:\workshop\$id") { Remove-Item -Recurse -Force "C:\workshop\$id" }
+            if(-not $src){throw "Workshop download failed: $id"}
+            if(Test-Path "C:\workshop\$id"){Remove-Item -Recurse -Force "C:\workshop\$id"}
             Copy-Item -Recurse -Force $src "C:\workshop\$id"
           }
 
@@ -72,58 +72,62 @@ jobs:
         shell: pwsh
         run: |
           @'
-          import json, pathlib
+          import json,pathlib
           from scripts.verify_b0_public_payload import inspect
           lock=json.loads(pathlib.Path('docs/preplay/collection/B0-public-payload-lock.json').read_text(encoding='utf-8'))
-          root=pathlib.Path('C:/workshop')
           rec=next(r for r in lock['active_public'] if r['id']=='2389600483')
-          result=inspect(root,rec)
-          pathlib.Path('projects/g3_scoped_runtime_2026-12-09/BEACONS_PAYLOAD_IDENTITY_R4.json').write_text(
-              json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
+          result=inspect(pathlib.Path('C:/workshop'),rec)
+          out=pathlib.Path('projects/g3_scoped_runtime_2026-12-09')
+          out.mkdir(parents=True,exist_ok=True)
+          (out/'BEACONS_PAYLOAD_IDENTITY_R7.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
           print(json.dumps(result,indent=2))
-          if result['result']!='MATCH': raise SystemExit('Beacons payload drift')
+          if result['result']!='MATCH':raise SystemExit('Beacons payload drift')
           '@ | python -
 
-      - name: Build isolated Beacons fixture with server-side force overlay
+      - name: Build isolated Beacons fixture and spawnsub-equivalent observer
         shell: pwsh
         run: |
           @'
-          import pathlib, shutil
-          server=pathlib.Path('C:/baroserver'); ws=pathlib.Path('C:/workshop')
-          root=pathlib.Path('C:/g3-beacons')
-          if root.exists(): shutil.rmtree(root)
+          import pathlib,shutil
+          server=pathlib.Path('C:/baroserver');ws=pathlib.Path('C:/workshop')
+          root=pathlib.Path('C:/g3-beacons-r7')
+          if root.exists():shutil.rmtree(root)
           shutil.copytree(server,root)
-          lm=root/'LocalMods'; lm.mkdir(exist_ok=True)
+          lm=root/'LocalMods';lm.mkdir(exist_ok=True)
           for wid in ['2559634234','2389600483']:
               shutil.copytree(ws/wid,lm/wid,dirs_exist_ok=True)
           probe=lm/'QYZ_Scoped_G3_Observer_1.0'
           (probe/'Lua/Autorun').mkdir(parents=True)
           lua=r'''
-          Game.AddCommand('qyz_force_beacon','Bind an already-registered BeaconStation for the next level',function(args)
+          Game.AddCommand('qyz_spawn_beacon_content','Instantiate a registered Beacons Extended submarine through the same Submarine.Load core path as the official offline spawnsub command',function(args)
             local wanted=(args and args[1]) or 'BeaconCRO01'
             local wantedLower=string.lower(tostring(wanted))
             local found=nil
             for s in SubmarineInfo.SavedSubmarines do
               if s~=nil then
                 local n=tostring(s.Name or '')
+                local d=tostring(s.DisplayName or '')
                 local p=tostring(s.FilePath or '')
-                if string.lower(n)==wantedLower or string.find(string.lower(p),wantedLower,1,true)~=nil then
-                  found=s
-                  break
+                if string.lower(n)==wantedLower or string.lower(d)==wantedLower or string.find(string.lower(p),wantedLower,1,true)~=nil then
+                  found=s;break
                 end
               end
             end
             if found==nil then
-              print('[QYZ Scoped G3] forcebeacon_not_found wanted='..wanted)
+              print('[QYZ Scoped G3] spawnsub_equiv_not_found wanted='..wanted)
               return
             end
-            local levelDataStatic=LuaUserData.CreateStatic('Barotrauma.LevelData')
-            if levelDataStatic==nil then
-              print('[QYZ Scoped G3] forcebeacon_leveldata_static_nil')
+            local submarineStatic=LuaUserData.CreateStatic('Barotrauma.Submarine')
+            if submarineStatic==nil then
+              print('[QYZ Scoped G3] submarine_static_nil')
               return
             end
-            levelDataStatic.ConsoleForceBeaconStation=found
-            print('[QYZ Scoped G3] forcebeacon_set name='..tostring(found.Name or '')..' path='..tostring(found.FilePath or ''))
+            local spawned=submarineStatic.Load(found,false)
+            if spawned==nil then
+              print('[QYZ Scoped G3] spawnsub_equiv_load_nil name='..tostring(found.Name or ''))
+              return
+            end
+            print('[QYZ Scoped G3] spawnsub_equiv_loaded name='..tostring(spawned.Info.Name or '')..' path='..tostring(spawned.Info.FilePath or '')..' type='..tostring(spawned.Info.Type or ''))
           end,nil,false)
           Game.AddCommand('qyz_g3_scan','QYZ scoped G3 observer',function(args)
             local label=(args and args[1]) or 'scan'
@@ -139,10 +143,10 @@ jobs:
           '''
           (probe/'Lua/Autorun/probe.lua').write_text(lua,encoding='utf-8')
           (probe/'filelist.xml').write_text(
-              '<?xml version="1.0" encoding="utf-8"?>\n'
-              '<contentpackage name="QYZ Scoped G3 Observer 1.0" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">\n'
-              '  <Other file="%ModDir%/Lua/Autorun/probe.lua" />\n'
-              '</contentpackage>\n',encoding='utf-8')
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<contentpackage name="QYZ Scoped G3 Observer 1.0" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">\n'
+            '  <Other file="%ModDir%/Lua/Autorun/probe.lua" />\n'
+            '</contentpackage>\n',encoding='utf-8')
           cfg=[
             '<?xml version="1.0" encoding="utf-8"?>',
             '<config version="1.15.34.1" language="English" verboselogging="true" savedebugconsolelogs="true" autoordermodlist="false">',
@@ -159,15 +163,14 @@ jobs:
           (root/'config_player.xml').write_text('\n'.join(cfg)+'\n',encoding='utf-8')
           (root/'serversettings.xml').write_text(
             '<?xml version="1.0" encoding="utf-8"?>\n'
-            '<serversettings name="QYZ Beacons G3 R4" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="4" autorestart="false" />\n',
-            encoding='utf-8')
+            '<serversettings name="QYZ Beacons G3 R7" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="4" autorestart="false" />\n',encoding='utf-8')
           '@ | python -
 
-      - name: Run Beacons deliberately scoped real-level instance
+      - name: Run representative Beacons content instance
         shell: pwsh
-        run: python scripts/probe_b0_beacons_g3_scoped_runtime.py C:\g3-beacons projects\g3_scoped_runtime_2026-12-09
+        run: python scripts/probe_b0_beacons_g3_spawnsub_equiv.py C:\g3-beacons-r7 projects\g3_scoped_runtime_2026-12-09
 
-      - name: Persist Beacons scoped G3 evidence
+      - name: Persist Beacons r7 evidence
         if: always()
         shell: pwsh
         run: |
@@ -175,8 +178,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add projects/g3_scoped_runtime_2026-12-09
           git diff --cached --quiet
-          if($LASTEXITCODE -ne 0) {
-            git commit -m "[G3] persist Beacons scoped runtime r4"
+          if($LASTEXITCODE -ne 0){
+            git commit -m "[G3] persist Beacons representative instance r7"
             git pull --rebase origin research/g3-scoped-runtime-2026-12-09
             git push origin HEAD:research/g3-scoped-runtime-2026-12-09
           }
@@ -184,7 +187,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: b0-g3-beacons-r4
+          name: b0-g3-beacons-r7
           path: projects/g3_scoped_runtime_2026-12-09
           if-no-files-found: warn
           retention-days: 30
