@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
@@ -30,7 +31,9 @@ HARD = re.compile(
     r"Unhandled Exception|Fatal Error|MoonSharp.*Exception|ScriptStackOverflowException|"
     r"failed to load (?:content|package)|could not load (?:content|package)|duplicate identifier|"
     r"could not find (?:the )?(?:item |structure )?prefab|(?:item |structure )?prefab .{0,120}(?:not found|does not exist)|"
-    r"failed to start (?:the )?(?:game|round)|Error while (?:loading|starting) (?:a |the )?(?:game|round)",
+    r"failed to start (?:the )?(?:game|round)|Error while (?:loading|starting) (?:a |the )?(?:game|round)|"
+    r"\blua\b[^\r\n]*(?:syntax error|runtime error)|\.lua:\(\d+[^)]*\):|"
+    r"\b(?:unfinished string|attempt to index a nil value|Failed to add the prefab)\b",
     re.I,
 )
 
@@ -171,8 +174,12 @@ def filelist_dependencies(receipts, specs):
     return rows
 
 
+def terminal_text(text):
+    return ANSI.sub("", text).replace("\r\n", "\n").replace("\r", "\n")
+
+
 def report_signals(text):
-    text = ANSI.sub("", text).replace("\r", "")
+    text = terminal_text(text)
     return {"observed_server_versions": sorted(set(VERSION.findall(text))),
             "material_errors": [s for s in text.splitlines() if HARD.search(s)][:100],
             "server_started": bool(re.search(r"^\s*Server started\b", text, re.M | re.I)),
@@ -180,84 +187,101 @@ def report_signals(text):
 
 
 def run_server(server, artifacts, sub, rec):
-    env = os.environ.copy()
+    from winpty import PtyProcess
+
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("GITHUB_", "ACTIONS_"))}
     for k in ("APPDATA", "LOCALAPPDATA"):
         p = server / f"_ephemeral_{k.lower()}"
         p.mkdir()
         env[k] = str(p)
-    fo, fe = artifacts / "server-stdout.log", artifacts / "server-stderr.log"
 
-    def read(path):
-        try:
-            return path.read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            return ""
+    # Proven in the world-route New Wrecks campaign probe: Windows Barotrauma
+    # explicitly disables command input when its standard handles are pipes.
+    rec["terminal_transport"] = "Windows ConPTY (stdout/stderr merged)"
+    proc = PtyProcess.spawn(str(server / "DedicatedServer.exe"), cwd=str(server), env=env, dimensions=(240, 60))
+    chunks = []
+    lock = threading.Lock()
+    stop = threading.Event()
+    out = artifacts / "server-conpty.log"
 
-    def poll(proc, predicate, limit):
+    def reader():
+        with out.open("w", encoding="utf-8", errors="replace", newline="") as log:
+            while not stop.is_set():
+                try:
+                    part = proc.read(4096)
+                except (EOFError, OSError):
+                    break
+                if part:
+                    with lock:
+                        chunks.append(part)
+                    log.write(part)
+                    log.flush()
+                elif not proc.isalive():
+                    break
+                else:
+                    time.sleep(0.05)
+
+    thread = threading.Thread(target=reader, daemon=True)
+    thread.start()
+
+    def snapshot():
+        with lock:
+            return terminal_text("".join(chunks))
+
+    def poll(predicate, limit):
         deadline = time.monotonic() + limit
         while time.monotonic() < deadline:
-            combined = read(fo) + "\n" + read(fe)
-            if proc.poll() is not None:
+            text = snapshot()
+            if not proc.isalive() or report_signals(text)["material_errors"]:
                 return False
-            if report_signals(combined)["material_errors"]:
-                return False
-            if predicate(combined):
+            if predicate(text):
                 return True
-            time.sleep(1)
+            time.sleep(0.25)
         return False
 
-    with fo.open("wb") as stdout, fe.open("wb") as stderr:
-        proc = subprocess.Popen([str(server / "DedicatedServer.exe")], cwd=server, env=env,
-                                stdin=subprocess.PIPE, stdout=stdout, stderr=stderr)
-        assert proc.stdin is not None
-        try:
-            rec["startup_observed_while_alive"] = poll(proc, lambda t: report_signals(t)["server_started"], 150)
-            if not rec["startup_observed_while_alive"]:
-                raise ValueError("server failed exact profile startup, timed out, or printed hard errors")
-            def send(command):
-                proc.stdin.write((command + "\n").encode("utf-8"))
-                proc.stdin.flush()
+    def send(command):
+        proc.write(command + "\r\n")
 
-            send("gameversion")
-            time.sleep(2)
-            send("sub " + sub)
-            time.sleep(2)
-            offset = len(read(fo))
-            send("gamemode campaign")
-            if not poll(proc, lambda _: "do you want to start a new campaign?" in read(fo)[offset:].lower(), 30):
-                raise ValueError("server did not prompt for a fresh campaign; ordinary start does not count")
-            send("y")
-            if not poll(proc, lambda _: "enter a save name" in read(fo)[offset:].lower(), 30):
-                raise ValueError("server did not confirm it would create a new campaign")
-            save_offset = len(read(fo))
-            send("qyz-preplay-ci")
-            rec["fresh_campaign_confirmed"] = poll(
-                proc, lambda _: bool(re.search(r"^\s*Campaign started!\s*$", ANSI.sub("", read(fo)[save_offset:]), re.M)), 45)
-            if not rec["fresh_campaign_confirmed"]:
-                raise ValueError("new campaign was not confirmed")
-            rec["round_after_campaign_creation"] = poll(
-                proc, lambda _: report_signals(read(fo)[save_offset:])["round_marker"], 120)
-            if not rec["round_after_campaign_creation"]:
-                raise ValueError("no real Round started confirmation from the fresh campaign")
-            for _ in range(20):
-                time.sleep(1)
-                if proc.poll() is not None:
-                    raise ValueError("server exited after entering round")
-            rec["round_sustained_seconds"] = 20
-        finally:
-            rec.update(report_signals(read(fo) + "\n" + read(fe)))
-            if proc.poll() is None:
-                proc.terminate()  # Only this isolated GitHub runner process, never a user's game.
-                try:
-                    proc.wait(5)
-                except subprocess.TimeoutExpired:
-                    proc.kill()
-                    proc.wait(5)
+    try:
+        rec["startup_observed_while_alive"] = poll(lambda t: "Server started" in t, 165)
+        if not rec["startup_observed_while_alive"]:
+            raise ValueError("server failed exact profile startup, timed out, or printed hard errors")
+        send("gameversion")
+        time.sleep(2)
+        send("sub " + sub)
+        time.sleep(2)
+        offset = len(snapshot())
+        send("gamemode campaign")
+        rec["new_campaign_prompt"] = poll(lambda t: "do you want to start a new campaign" in t[offset:].lower(), 35)
+        if not rec["new_campaign_prompt"]:
+            raise ValueError("server did not prompt for a fresh campaign; ordinary start does not count")
+        send("y")
+        rec["new_save_name_prompt"] = poll(lambda t: "enter a save name" in t[offset:].lower(), 35)
+        if not rec["new_save_name_prompt"]:
+            raise ValueError("server did not confirm it would create a new campaign")
+        save_offset = len(snapshot())
+        send("qyz-preplay-ci")
+        rec["fresh_campaign_confirmed"] = poll(lambda t: "Campaign started!" in t[save_offset:], 65)
+        if not rec["fresh_campaign_confirmed"]:
+            raise ValueError("new campaign was not confirmed")
+        rec["round_after_campaign_creation"] = poll(lambda t: report_signals(t[save_offset:])["round_marker"], 160)
+        if not rec["round_after_campaign_creation"]:
+            raise ValueError("no real Round started confirmation from the fresh campaign")
+        for _ in range(20):
+            time.sleep(1)
+            if not proc.isalive():
+                raise ValueError("server exited after entering round")
+        rec["round_sustained_seconds"] = 20
+    finally:
+        rec.update(report_signals(snapshot()))
+        stop.set()
+        if proc.isalive():
+            proc.terminate(force=True)  # Only this isolated GitHub runner's child.
+        thread.join(timeout=5)
     if rec["observed_server_versions"] != [EXPECTED] or rec["material_errors"]:
         raise ValueError("wrong or unverified server version, or material runtime errors")
     selection = re.compile(r"Selected (?:submarine|sub):\s*" + re.escape(sub) + r"(?:\s*$|\s+\()", re.I | re.M)
-    rec["requested_submarine_confirmed"] = bool(selection.search(ANSI.sub("", read(fo))))
-    # Exact server/campaign round observed. Named vessel selection remains an independent gate if no log line proves it.
+    rec["requested_submarine_confirmed"] = bool(selection.search(snapshot()))
 
 
 class RequiredPage(HTMLParser):
@@ -423,7 +447,7 @@ def main():
     except (ValueError, OSError, subprocess.SubprocessError, KeyError, ET.ParseError, TypeError) as err:
         rec["failure"] = str(err)
     save(out, report, rec)
-    print(json.dumps({k: v for k, v in rec.items() if k not in {"material_errors", "normalized_load_order", "results"}},
+    print(json.dumps({k: v for k, v in rec.items() if k not in {"normalized_load_order", "results", "filelist_dependency_checks"}},
                      ensure_ascii=True, indent=2))
     return 0 if rec["status"] == "PASS" else 2
 
