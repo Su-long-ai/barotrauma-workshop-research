@@ -1,0 +1,191 @@
+name: Military SAFS Hide Effect Fix V1
+concurrency:
+  group: military-safs-hide-fix-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - .github/workflows/military_safs_hide_fix_v1.yml
+      - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_SAFS_Hide_Effect_Fix_1.15.34.1/**
+
+permissions: {contents: write}
+
+jobs:
+  ab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [BASELINE, FIXED]
+    env:
+      MODE: ${{ matrix.mode }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install pexpect
+
+      - name: Install current server and SAFS
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/sv /tmp/lib "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && test -x /tmp/sv/DedicatedServer && break
+            sleep $((i*4))
+          done
+          test -x /tmp/sv/DedicatedServer
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 3341377109 validate +quit || true
+            test -f /tmp/lib/steamapps/workshop/content/602960/3341377109/filelist.xml && ok=1 && break
+            sleep $((i*2))
+          done
+          test "$ok" = 1
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+
+      - name: Materialize A/B profile
+        run: |
+          python - <<'PY'
+          import os,pathlib,shutil,xml.etree.ElementTree as ET,json
+          mode=os.environ["MODE"]
+          repo=pathlib.Path(".");base=repo/"projects/latest_unrestricted_cn_2026-12-07";sv=pathlib.Path("/tmp/sv");lm=sv/"LocalMods"
+          shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          shutil.copytree("/tmp/lib/steamapps/workshop/content/602960/3341377109",lm/"3341377109")
+          patch=base/"local_support"/"QYZ_SAFS_Hide_Effect_Fix_1.15.34.1"
+          if mode=="FIXED":shutil.copytree(patch,lm/patch.name)
+          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          # SAFS must be below the overriding patch. Order mirrors the package dependency declaration.
+          if mode=="FIXED":ET.SubElement(regs,"package",{"path":f"LocalMods/{patch.name}/filelist.xml"})
+          ET.SubElement(regs,"package",{"path":"LocalMods/3341377109/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          # Static assertion for exactly one merged effect in the support layer.
+          static={}
+          if mode=="FIXED":
+              x=ET.parse(patch/"Afflictions"/"HideFix.xml").getroot()
+              a=next(n for n in x.iter() if n.tag.split("}")[-1].lower()=="affliction" and n.attrib.get("identifier")=="hide")
+              effects=[e for e in a if e.tag.split("}")[-1].lower()=="effect"]
+              e=effects[0] if len(effects)==1 else None
+              static={
+                "effect_count":len(effects),
+                "minstrength":e.attrib.get("minstrength") if e is not None else None,
+                "maxstrength":e.attrib.get("maxstrength") if e is not None else None,
+                "strengthchange":e.attrib.get("strengthchange") if e is not None else None,
+                "minbodytint":e.attrib.get("minbodytint") if e is not None else None,
+                "maxbodytint":e.attrib.get("maxbodytint") if e is not None else None,
+                "minspeedmultiplier":e.attrib.get("minspeedmultiplier") if e is not None else None,
+                "maxspeedmultiplier":e.attrib.get("maxspeedmultiplier") if e is not None else None,
+                "indetectable":any(ch.tag.split("}")[-1].lower()=="statuseffect" and ch.attrib.get("indetectable","").lower()=="true" for ch in e) if e is not None else False
+              }
+          pathlib.Path("/tmp/static.json").write_text(json.dumps(static,indent=2),encoding="utf-8")
+          print(mode,static)
+          PY
+
+      - name: Real round A/B
+        run: |
+          python - <<'PY'
+          import datetime,json,os,pathlib,pexpect,re,signal,time
+          mode=os.environ["MODE"];log=pathlib.Path(f"/tmp/{mode}.log");started=False;cursor=0;probe_error=None
+          with log.open("w",encoding="utf-8") as lf:
+              c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+              def pump(seconds,wait=False):
+                  global started,cursor
+                  deadline=time.monotonic()+seconds
+                  while time.monotonic()<deadline:
+                      try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,deadline-time.monotonic())))
+                      except Exception:continue
+                      if i==0:cursor+=1;c.send("\x1b[1;1R")
+                      elif i==1:
+                          started=True
+                          if wait:return True
+                      elif i==2:return False
+                  return started if wait else True
+              try:
+                  if not pump(100,True):probe_error="server did not start"
+                  else:c.sendline("start");pump(55)
+              except Exception as e:probe_error=repr(e)
+              finally:
+                  try:c.sendcontrol("c");pump(2);c.close(force=True)
+                  except Exception:
+                      try:c.kill(signal.SIGKILL)
+                      except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          overlap=[x for x in lines if "S.A.F.S" in x and "Affliction \"hide\" contains effects with overlapping strength ranges" in x]
+          overrides=[x for x in lines if re.search(r"overrid.*affliction.*hide|affliction.*hide.*overrid",x,re.I)]
+          hard=[x for x in lines if re.search(r"Package Error:|Unhandled Exception|Fatal Error|failed to load content|duplicate identifier|error\s+CS\d+",x,re.I)]
+          rounds=[x for x in lines if re.search(r"Round started|Starting a new round",x,re.I)]
+          static=json.loads(pathlib.Path("/tmp/static.json").read_text())
+          static_ok=(mode=="BASELINE" or (static.get("effect_count")==1 and static.get("minstrength")=="0" and static.get("maxstrength")=="1" and static.get("strengthchange")=="-0.6" and static.get("maxspeedmultiplier")=="5.0" and static.get("indetectable") is True))
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"mode":mode,"server_started":started,"round_started":bool(rounds),
+               "probe_error":probe_error,"overlap_warning_count":len(overlap),"overlap_warnings":overlap,"override_lines":overrides,
+               "hard_errors":hard,"static":static,"static_ok":static_ok,"cursor_queries":cursor,"tail":lines[-450:]}
+          rec["technical_pass"]=bool(started and rounds and not probe_error and not hard and static_ok)
+          if mode=="FIXED":rec["fix_pass"]=rec["technical_pass"] and len(overlap)==0
+          else:rec["fix_pass"]=rec["technical_pass"] and len(overlap)>0
+          d=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_hide_fix_v1")/mode;d.mkdir(parents=True,exist_ok=True)
+          (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["fix_pass"]:raise SystemExit(2)
+          PY
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: military-safs-hide-fix-${{ matrix.mode }}
+          path: projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_hide_fix_v1/${{ matrix.mode }}
+          if-no-files-found: warn
+
+  aggregate:
+    if: always()
+    needs: ab
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: military-safs-hide-fix-*
+          merge-multiple: true
+          path: /tmp/safs-fix
+      - name: Aggregate and persist
+        run: |
+          python - <<'PY'
+          import json,pathlib,datetime,shutil
+          src=pathlib.Path("/tmp/safs-fix");dst=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_hide_fix_v1")
+          profiles={}
+          for p in src.rglob("RESULT.json"):
+              j=json.loads(p.read_text(encoding="utf-8-sig"));profiles[j["mode"]]=j
+              pd=dst/j["mode"];pd.mkdir(parents=True,exist_ok=True);shutil.copy2(p,pd/"RESULT.json")
+          expected={"BASELINE","FIXED"}
+          result={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                  "profiles":{k:{"technical_pass":v["technical_pass"],"fix_pass":v["fix_pass"],"overlap_warning_count":v["overlap_warning_count"],"static":v["static"]} for k,v in sorted(profiles.items())},
+                  "missing":sorted(expected-set(profiles))}
+          result["pass"]=not result["missing"] and all(v["fix_pass"] for v in profiles.values())
+          dst.mkdir(parents=True,exist_ok=True);(dst/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(result,ensure_ascii=False,indent=2))
+          PY
+          cp -a projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_hide_fix_v1 /tmp/safs-final
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin agent/military-industrial-2026-12-08
+            git reset --hard origin/agent/military-industrial-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_hide_fix_v1
+            cp -a /tmp/safs-final projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_hide_fix_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_hide_fix_v1
+            git commit -m "Validate SAFS hide-effect compatibility fix V1" || exit 0
+            if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
