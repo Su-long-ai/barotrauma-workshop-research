@@ -1,0 +1,48 @@
+{
+  "schema": "qyz.performance.current-b0-cleanup-g2.v1",
+  "source_run_id": 48118462733,
+  "source_run_url": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48118462733",
+  "source_head_sha": "aeaf58393b40233623bbc7cdbed37f84b16e330a",
+  "artifact_id": 16192039659,
+  "artifact_zip_sha256": "e12aa1e2ea05bfa4a7760b6aeac7cd115be19c8ebe4805c5247d5dd96953b2dc",
+  "game_target": "1.15.34.1-current-dedicated-server",
+  "baseline_source_sha": "60890d66644d370dc6e7962201cbc01f460b893e",
+  "baseline_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "overlay": "support/qyz-enhanced-loading-exception-cleanup",
+  "scope": "EXACT_B0_PLUS_CLEANUP_NORMAL_ROUND_NOT_G8",
+  "seed": "qyz-current-b0-cleanup-g2",
+  "pressure": {
+    "crawlers": 30,
+    "requested_seconds": 90,
+    "sample_interval_seconds": 1
+  },
+  "server_started": true,
+  "round_started": true,
+  "round_ended": true,
+  "responsive_barriers_seconds": [
+    20,
+    40,
+    60,
+    80
+  ],
+  "hard_errors": [],
+  "resource_summary": {
+    "sample_count": 90,
+    "rss_mb_mean": 1330.4456163194445,
+    "rss_mb_peak": 1338.921875,
+    "rss_mb_first_quartile_mean": 1334.26953125,
+    "rss_mb_last_quartile_mean": 1315.9797585227273,
+    "rss_mb_quartile_delta": -18.289772727272748,
+    "threads_first_quartile_mean": 22,
+    "threads_last_quartile_mean": 22.40909090909091,
+    "threads_quartile_delta": 0.40909090909091006,
+    "threads_peak": 23,
+    "threads_strictly_nondecreasing": false,
+    "cpu_pct_mean": 20.548888888888886,
+    "cpu_pct_p95": 21.9
+  },
+  "valid": true,
+  "gate": "G2_PASS_PROFILE",
+  "historic_freeze_attribution": "UNATTRIBUTED",
+  "interpretation": "Exact pinned B0 plus the cleanup support starts and sustains a real high-load round for 90 seconds with responsive barriers, no hard errors, and no monotonic RSS/thread signal. This supports G2 only; G5/G7/G8 remain separate."
+}
