@@ -96,7 +96,10 @@ def evidence(startup, selection, in_round, expected, sustained, shared, dock_pol
         csharp_examples=brief(whole.splitlines(), COMPILED, 5)["examples"],
         lua_examples=brief(whole.splitlines(), LUA_RUNNING, 5)["examples"],
     )
-    selection_ok = bool(selection_matches) and all(key(x) == key(expected) for x in selection_matches)
+    # The lobby can still print its queued default selection after the command.
+    # Accept only the last explicit selection, and independently require the
+    # same submarine in the actual round (never inherit the lobby selection).
+    selection_ok = bool(selection_matches) and key(selection_matches[-1]) == key(expected)
     actual_ok = bool(round_targets) and bool(round_subs) and all(key(x) == key(expected) for x in round_subs)
     logic = bool(versions == [shared.EXPECTED] and STARTUP.search(startup) and selection_ok and actual_ok and start
                  and sustained and not EARLY_END.search(in_round) and not
@@ -140,7 +143,8 @@ def run_vessel(server, art, name, config, settings, shared, *, soak_seconds=20):
             nonlocal queries
             deadline = time.monotonic() + timeout
             cursor_buffer = ""
-            if needle and needle.search(clean(segments[phase])):
+            check = needle if callable(needle) else needle.search if needle else None
+            if check and check(clean(segments[phase])):
                 return True
             while time.monotonic() < deadline:
                 try:
@@ -159,7 +163,7 @@ def run_vessel(server, art, name, config, settings, shared, *, soak_seconds=20):
                 if hits:
                     cursor_buffer = cursor_buffer[hits[-1].end():]
                 cursor_buffer = cursor_buffer[-3:]
-                if needle and needle.search(clean(segments[phase])):
+                if check and check(clean(segments[phase])):
                     return True
             return needle is None and child.isalive()
 
@@ -169,12 +173,18 @@ def run_vessel(server, art, name, config, settings, shared, *, soak_seconds=20):
             for marker in (READY, CS_RUNNING, COMPILED, CS_ACTIVATED, LUA_RUNNING):
                 if not pump(marker, 60):
                     raise RuntimeError("executing Lua/C# loader evidence missing before vessel selection")
+            # Drain tail bootstrap messages before issuing a targeted action.
+            # Azimuth may still appear later; do not stop on that stale marker.
+            pump(None, 2)
             phase = 1
             child.sendline("sub " + name)
-            if not pump(SELECTED, 25):
-                raise RuntimeError("no console confirmation for explicit submarine selection")
-            if any(key(x) != key(name) for x in SELECTED.findall(clean(segments[phase]))):
-                raise RuntimeError("wrong submarine selected")
+
+            def target_selected(console_text):
+                matches = SELECTED.findall(console_text)
+                return bool(matches) and key(matches[-1]) == key(name)
+
+            if not pump(target_selected, 35):
+                raise RuntimeError("no exact target submarine selection received after command")
             phase = 2
             child.sendline("start")
             if not pump(ROUND, 130):
