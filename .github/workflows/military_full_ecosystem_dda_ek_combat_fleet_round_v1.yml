@@ -199,8 +199,8 @@ jobs:
           dotnet restore CsProjectSource/ServerProject/LinuxServer.csproj --force --no-cache
           dotnet build CsProjectSource/ServerProject/LinuxServer.csproj -c Release --no-restore
           test -f bin/Linux/Server/VanillaComponentsExpandedServer.dll
-          mkdir -p "$GITHUB_WORKSPACE/projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1"
-          cp /tmp/real11534refs-linux/REFERENCE_IDENTITY.json "$GITHUB_WORKSPACE/projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1/VCE_LINUX_REFERENCE_IDENTITY.json"
+          mkdir -p "$GITHUB_WORKSPACE/projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_ek_combat_fleet_round_v1"
+          cp /tmp/real11534refs-linux/REFERENCE_IDENTITY.json "$GITHUB_WORKSPACE/projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_ek_combat_fleet_round_v1/VCE_LINUX_REFERENCE_IDENTITY.json"
           mkdir -p /tmp/vce-inspect
           cd /tmp/vce-inspect
           dotnet new console --framework net8.0 --force >/dev/null
@@ -225,7 +225,7 @@ jobs:
           Console.WriteLine(JsonSerializer.Serialize(result,new JsonSerializerOptions{WriteIndented=true}));
           CS
           dotnet run -c Release
-          cp /tmp/vce-linux-build/BUILD_IDENTITY.json "$GITHUB_WORKSPACE/projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1/VCE_LINUX_BUILD_IDENTITY.json"
+          cp /tmp/vce-linux-build/BUILD_IDENTITY.json "$GITHUB_WORKSPACE/projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_ek_combat_fleet_round_v1/VCE_LINUX_BUILD_IDENTITY.json"
 
       - name: Patch hostile package compatibility residues
         run: |
@@ -340,9 +340,9 @@ jobs:
               "dda_plugin_infos":[str(x.relative_to(dda)).replace("\\\\","/") for x in plugin_infos],
               "dda_server_dirs":[str(x.relative_to(dda)).replace("\\\\","/") for x in sorted(dda_server_dirs)],
               "dda_deps_patch":deps_patch,
-              "rebuilt_vce_identity":json.loads(pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1/VCE_LINUX_BUILD_IDENTITY.json").read_text())
+              "rebuilt_vce_identity":json.loads(pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_ek_combat_fleet_round_v1/VCE_LINUX_BUILD_IDENTITY.json").read_text())
           }
-          ev=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1")
+          ev=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_ek_combat_fleet_round_v1")
           (ev/"VCE_LINUX_LOADER_SURFACE.json").write_text(json.dumps(loader_surface,ensure_ascii=False,indent=2),encoding="utf-8")
 
           localmap={}
@@ -458,7 +458,7 @@ jobs:
           rec["pass"]=bool(started and exact and rounds and not probe_error and not hard and not support_issues and summary and applied and
                            any("targets=7/7" in x and "missingPrefabs=none" in x for x in summary) and
                            any("ready=True/True/True" in x and "failed=0" in x for x in repair_bridge) and dda_ready and gunsmith_ready)
-          d=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1")
+          d=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_ek_combat_fleet_round_v1")
           d.mkdir(parents=True,exist_ok=True);(d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
           if not rec["pass"]:raise SystemExit(2)
@@ -467,16 +467,16 @@ jobs:
       - name: Persist evidence
         if: always()
         run: |
-          test -d projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1 || exit 0
-          cp -a projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1 /tmp/final
+          test -d projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_ek_combat_fleet_round_v1 || exit 0
+          cp -a projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_ek_combat_fleet_round_v1 /tmp/final
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for i in 1 2 3 4; do
             git fetch origin agent/military-industrial-2026-12-08
             git reset --hard origin/agent/military-industrial-2026-12-08
-            rm -rf projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1
-            cp -a /tmp/final projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1
-            git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_ek_combat_fleet_round_v1
+            cp -a /tmp/final projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_ek_combat_fleet_round_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_ek_combat_fleet_round_v1
             git commit -m "Validate rebuilt Linux VCE with DDA and EK COMBAT FLEET real round V1" || exit 0
             if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
             sleep $((i*2))
@@ -488,7 +488,7 @@ jobs:
         with:
           name: military-full-ecosystem-dda-ek-combat-fleet-round
           path: |
-            projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1
+            projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_ek_combat_fleet_round_v1
             projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/sbai_linux_path_v1/PATCH_AUDIT.json
             /tmp/combat_fleet_integrated.log
             /tmp/ep_patch.json
