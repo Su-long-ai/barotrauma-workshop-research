@@ -1,0 +1,225 @@
+name: Hostile EP ShipCommandTweaks Campaign Exception Isolation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-ep-shipcommand-isolation.yml
+      - scripts/disable_ep_shipcommandtweaks_testonly.py
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hostile-ep-shipcommand-isolation
+  cancel-in-progress: true
+
+jobs:
+  isolate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pexpect psutil
+
+      - name: Install current server and exact hostile dependency closure
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for n in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((n*3))
+          done
+          test "$ok" = 1
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || true
+          chmod +x /tmp/sv/DedicatedServer
+          mkdir -p "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma/ModConfigs"
+          python - <<'PY'
+          import pathlib,re,subprocess,time,xml.etree.ElementTree as ET
+          roots=["2559634234","2518816103","3822006749","3790825866","3810623890"]
+          lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          seen=[];q=list(roots)
+          while q:
+              w=q.pop(0)
+              if w in seen:continue
+              fl=lib/w/"filelist.xml"
+              if not fl.exists():
+                  ok=False
+                  for n in range(1,5):
+                      subprocess.run(["/tmp/sc/steamcmd.sh","+force_install_dir","/tmp/lib","+login","anonymous","+workshop_download_item","602960",w,"validate","+quit"],check=False)
+                      if fl.exists():ok=True;break
+                      time.sleep(n*2)
+                  if not fl.exists():raise SystemExit("download failed "+w)
+              seen.append(w)
+              root=ET.parse(fl).getroot()
+              for e in root.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency" or str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  ids=re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""))
+                  if ids:
+                      d=next((x for x in ids if x in seen or x in q),ids[0])
+                      if d not in seen and d not in q:q.append(d)
+          pathlib.Path("/tmp/hostile_ids.txt").write_text("\n".join(seen)+"\n")
+          print("closure",seen)
+          PY
+
+      - name: Patch both Enhanced Pirates copies and isolate ShipCommandTweaks
+        run: |
+          set -euo pipefail
+          git fetch origin compat/global-adversarial-2026-12-08:refs/remotes/origin/compat/global-adversarial-2026-12-08
+          git show origin/compat/global-adversarial-2026-12-08:scripts/patch_enhanced_pirates_11534.py > /tmp/patch_ep.py
+          cp -a /tmp/lib/steamapps/workshop/content/602960/3790825866 /tmp/ep-source
+          python /tmp/patch_ep.py /tmp/ep-source /tmp/ep-full --report /tmp/ep_base_patch.json
+          python scripts/patch_hostile_ai_stack_11534.py /tmp/ep-full --report /tmp/ep_stack_patch.json
+          python scripts/instrument_adaptive_raider_ep_entry.py /tmp/ep-full --report /tmp/ep_entry_probe.json
+          cp -a /tmp/ep-full /tmp/ep-no-sct
+          python scripts/disable_ep_shipcommandtweaks_testonly.py /tmp/ep-no-sct --report /tmp/ep_no_sct.json
+
+          cp -a /tmp/lib/steamapps/workshop/content/602960/3810623890 /tmp/adaptive-patched
+          python scripts/instrument_adaptive_raider_state_runtime.py /tmp/adaptive-patched --report /tmp/adaptive_probe.json
+
+      - name: Run matched campaign outpost A/B
+        run: |
+          python - <<'PY'
+          import datetime,json,pathlib,pexpect,psutil,re,shutil,signal,time,xml.etree.ElementTree as ET
+          repo=pathlib.Path(".");sv=pathlib.Path("/tmp/sv");lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          ids=pathlib.Path("/tmp/hostile_ids.txt").read_text().split()
+          roots=["2559634234","2518816103","3822006749","3790825866","3810623890"]
+          deps={}
+          for w in ids:
+              root=ET.parse(lib/w/"filelist.xml").getroot();ds=[]
+              for e in root.iter():
+                  if e.tag.split("}")[-1].lower()=="dependency" and str(e.attrib.get("isoptional","False")).lower()!="true":
+                      cand=re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""))
+                      d=next((x for x in cand if x in ids),None)
+                      if d:ds.append(d)
+              deps[w]=ds
+          order=[];done=set();vis=set()
+          def visit(w):
+              if w in done or w in vis:return
+              vis.add(w)
+              for d in deps.get(w,[]):visit(d)
+              vis.remove(w);done.add(w);order.append(w)
+          for w in roots:visit(w)
+          for w in ids:visit(w)
+
+          base=repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1"
+          def materialize(variant):
+              lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+              for w in order:
+                  if w=="3790825866":src=pathlib.Path("/tmp/ep-full" if variant=="FULL" else "/tmp/ep-no-sct")
+                  elif w=="3810623890":src=pathlib.Path("/tmp/adaptive-patched")
+                  else:src=lib/w
+                  shutil.copytree(src,lm/w,dirs_exist_ok=True)
+              t=ET.parse(base/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot()
+              r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+              regs=r.find("contentpackages").find("regularpackages");regs.clear()
+              for w in order:ET.SubElement(regs,"package",{"path":f"LocalMods/{w}/filelist.xml"})
+              ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+              shutil.copy(base/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+
+          def run_variant(variant):
+              materialize(variant)
+              log=pathlib.Path(f"/tmp/ep-{variant.lower()}-outpost.log")
+              st={"server_started":False,"campaign_started":False,"round_started":False,"error":None}
+              samples=[]
+              with log.open("w",encoding="utf-8") as lf:
+                  c=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+                  proc=psutil.Process(c.pid)
+                  def pump(sec):
+                      end=time.monotonic()+sec
+                      while time.monotonic()<end:
+                          try:i=c.expect([r"\x1b\[6n",r"Server started",r"Campaign started!",r"Round started",r"Starting (?:a )?round",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,end-time.monotonic())))
+                          except Exception:continue
+                          if i==0:c.send("\x1b[1;1R")
+                          elif i==1:st["server_started"]=True
+                          elif i==2:st["campaign_started"]=True
+                          elif i==3:st["round_started"]=True
+                          elif i==5:return False
+                      return True
+                  try:
+                      pump(100)
+                      if not st["server_started"]:raise RuntimeError("server failed to start")
+                      for cmd,wait in [("enablecheats",1),("sub Dugong",2),("gamemode 3",2)]:
+                          c.sendline(cmd);pump(wait)
+                      c.sendline("y");pump(1)
+                      c.sendline("hostile_sct_"+variant.lower());pump(100)
+                      if not st["campaign_started"] or not st["round_started"]:raise RuntimeError("campaign/outpost failed to start")
+                      end=time.monotonic()+60
+                      while time.monotonic()<end:
+                          try:
+                              samples.append({"elapsed":round(60-(end-time.monotonic()),1),"cpu":proc.cpu_percent(interval=1),"rss":proc.memory_info().rss})
+                          except Exception:pass
+                          pump(0.2)
+                  except Exception as e:st["error"]=repr(e)
+                  finally:
+                      try:c.sendcontrol("c");pump(2);c.close(force=True)
+                      except Exception:
+                          try:c.kill(signal.SIGKILL)
+                          except Exception:pass
+              lines=log.read_text(errors="ignore").splitlines()
+              clean=[re.sub(r"\x1b\[[0-9;]*[A-Za-z]","",x) for x in lines]
+              hard=[x for x in clean if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|Could not load file or assembly|duplicate identifier|Index was out of range",x,re.I)]
+              stack=[x for x in clean if "ScriptStackOverflowException" in x]
+              index=[x for x in clean if "Index was out of range" in x]
+              oldkey=[x for x in clean if "isEmergency" in x]
+              newkey=[x for x in clean if "hostilesOnBoard" in x and ("not present" in x or "missing" in x)]
+              markers=[x for x in clean if "[HOSTILE_AE_" in x or "[HOSTILE_TEST]" in x]
+              return {"variant":variant,"state":st,"hard_errors":hard[:80],"stack_overflow_count":len(stack),
+                      "index_range_count":len(index),"old_isEmergency_count":len(oldkey),"new_key_errors":newkey[:30],
+                      "markers":markers[-80:],"samples":samples,
+                      "mean_cpu":round(sum(x["cpu"] for x in samples)/len(samples),2) if samples else None,
+                      "mean_rss_mib":round(sum(x["rss"] for x in samples)/len(samples)/1024/1024,1) if samples else None,
+                      "log_tail":clean[-300:]}
+
+          full=run_variant("FULL")
+          no=run_variant("NO_SCT")
+          diagnosis="UNKNOWN"
+          if full["stack_overflow_count"]>0 and no["stack_overflow_count"]==0 and no["index_range_count"]<full["index_range_count"]:
+              diagnosis="SHIPCOMMANDTWEAKS_LIKELY_CAUSAL"
+          elif full["stack_overflow_count"]>0 and no["stack_overflow_count"]>0:
+              diagnosis="SHIPCOMMANDTWEAKS_NOT_SOLE_CAUSE"
+          elif full["stack_overflow_count"]==0 and no["stack_overflow_count"]==0:
+              diagnosis="NOT_REPRODUCED"
+          else:
+              diagnosis="DISABLING_SHIPCOMMANDTWEAKS_DID_NOT_IMPROVE"
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+               "load_order":order,"full":full,"no_shipcommandtweaks":no,"diagnosis":diagnosis}
+          d=pathlib.Path("projects/hostile_ecology_2026-12-08/ep_lua_isolation");d.mkdir(parents=True,exist_ok=True)
+          (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k not in {"full","no_shipcommandtweaks"}},ensure_ascii=False,indent=2))
+          print("FULL",json.dumps({k:v for k,v in full.items() if k!="log_tail"},ensure_ascii=False))
+          print("NO_SCT",json.dumps({k:v for k,v in no.items() if k!="log_tail"},ensure_ascii=False))
+          PY
+
+      - name: Persist isolation evidence
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/hostile_ecology_2026-12-08/ep_lua_isolation
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Record EP ShipCommandTweaks campaign exception isolation"
+          git push origin HEAD:hostile-ecology-2026-12-08
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostile-ep-shipcommand-isolation
+          path: |
+            projects/hostile_ecology_2026-12-08/ep_lua_isolation/RESULT.json
+            /tmp/ep-full-outpost.log
+            /tmp/ep-no-sct-outpost.log
+            /tmp/ep_base_patch.json
+            /tmp/ep_stack_patch.json
+            /tmp/ep_entry_probe.json
+            /tmp/ep_no_sct.json
