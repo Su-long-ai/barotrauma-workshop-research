@@ -12,7 +12,7 @@ import sys
 import xml.etree.ElementTree as ET
 import zipfile
 
-from install_preplay import digest, json_bytes, safe_name, tree_digest, explicit_xml_crlf, SHA
+from install_preplay import digest, json_bytes, safe_name, tree_digest, explicit_xml_crlf, read_cache_policy, SHA
 
 BASE = "release/steam-ready-v1/"
 PKGS = BASE + "workshop_packages/"
@@ -226,13 +226,20 @@ def build(rep,profile,candidate_path,receipt_path,out,version="1.15.34.1",approv
               "steam_required_items_receipt_sha256":digest(receipt)}
     ws,buildid=approval_checks(approval,approval_hash,identity,local,ids,active)
     name=f"QYZ_PREPLAY_{h[:12]}.xml"
-    items=[{"id":wid,"url":f"https://steamcommunity.com/sharedfiles/filedetails/?id={wid}",
+    sd=json.loads(receipt)
+    update_times={r["id"]:r["update"] for r in sd["workshop_public_rows"] if type(r.get("update")) is int and r["update"]>0}
+    items=[{"id":wid,"steam_updated_unix":update_times.get(wid),"url":f"https://steamcommunity.com/sharedfiles/filedetails/?id={wid}",
             "activation":"ACTIVE" if wid in active else "SUBSCRIBE_ONLY",
             "required_by":extra.get(wid,[]),**{k:v for k,v in ws.get(wid,{}).items() if k in {"filelist_sha256","tree_sha256"}}} for wid in ids]
     status="PREPLAY_CHECKED" if approval else "DIAGNOSTIC_NOT_FOR_INSTALL"
     index={"schema":1,**identity,"classification":status,"profile_name":name,"local_packages":local,
            "steam_client_build_id":buildid,"workshop":{"collection_url":COLLECTION,"items":items},
            "profile_order":entries,"approval_sha256":approval_hash}
+    if approval:
+        approved=json.loads(approval)
+        policy=read_cache_policy(approved.get("workshop_cache_policy"),approved,index)
+        if policy:
+            index["workshop_cache_policy"]=policy
     payload["BUNDLE.json"]=json_bytes(index)
     payload[f"profile/{name}"]=raw
     payload["evidence/candidate.json"]=json_bytes(candidate)
@@ -266,7 +273,7 @@ def build(rep,profile,candidate_path,receipt_path,out,version="1.15.34.1",approv
         "- 发现同名冲突、缓存版本不符、游戏运行会拒绝。已安装完全相同内容则不改。"
         "仅回退本次新建、未改动的文件：py -3 install_preplay.py rollback --receipt \"安装输出的 rollback.json 路径\"。\n")
     payload["README_CN.md"]=readme.encode()
-    payload["install_preplay.py"]=Path(__file__).with_name("install_preplay.py").read_bytes()
+    payload["install_preplay.py"]=Path(__file__).with_name("install_preplay.py").read_bytes().replace(b"\r\n",b"\n")
     cmd=("@echo off\r\npushd \"%~dp0\"\r\nwhere py >nul 2>nul\r\n"
          "if errorlevel 1 (python \"%~dp0install_preplay.py\" {arg} %*) else (py -3 \"%~dp0install_preplay.py\" {arg} %*)\r\n"
          "set \"qyz_result=%errorlevel%\"\r\npopd\r\nexit /b %qyz_result%\r\n")

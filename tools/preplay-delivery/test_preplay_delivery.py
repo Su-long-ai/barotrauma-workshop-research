@@ -285,6 +285,75 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(p["status"],"BLOCKED")
         self.assertEqual(p["local_reparse"]["unresolved"],{"CHAINED_OR_UNSAFE_REPARSE":1,"FILELIST_UNPARSEABLE":1})
 
+    def test_mod_copy_accepts_only_known_metadata_and_identical_resource_tree(self):
+        raw=self.active
+        wid="101"
+        update=1796550123
+        f=raw/"filelist.xml"
+        f.write_text('<contentpackage name="Root" gameversion="1.15.34.1" modversion="1.2.3" corepackage="False" AccentColor="x"><Item file="%ModDir%/content.xml"/></contentpackage>',encoding="utf-8")
+        dest=self.root/"Installed"/wid; dest.mkdir(parents=True)
+        g=dest/"filelist.xml"
+        nodes='<Item file="%ModDir%/content.xml"/>'
+        good=f'<contentpackage name="Root" steamworkshopid="{wid}" corepackage="false" modversion="1.2.3" gameversion="1.15.34.1" installtime="{update}">{nodes}</contentpackage>'
+        g.write_text(good,encoding="utf-8")
+        (dest/"content.xml").write_bytes((raw/"content.xml").read_bytes())
+        m=play.files_at(raw)
+        self.assertEqual(play.verified_extracted_tree(raw,dest,wid,m,None,True,update),"FILELIST_ONLY_VERIFIED")
+        for bad in [good.replace(str(update),"1796550444"),good.replace("1.2.3","9.9.9"),
+                    good.replace("content.xml","other.xml"),good.replace('name="Root"','name="Root" altered="x"'),
+                    good.replace('steamworkshopid="101"','steamworkshopid="202"')]:
+            g.write_text(bad,encoding="utf-8")
+            with self.assertRaisesRegex(ValueError,"unapproved extracted filelist"):
+                play.verified_extracted_tree(raw,dest,wid,m,None,True,update)
+        g.write_text(good,encoding="utf-8")
+        (dest/"content.xml").write_bytes(b"arbitrary edit")
+        with self.assertRaisesRegex(ValueError,"extracted assets not verified"):
+            play.verified_extracted_tree(raw,dest,wid,m,None,True,update)
+
+    def test_luacs_cache_allowance_only_exact_bytes_and_runtime_identity(self):
+        wid=play.LUACS_ITEM
+        update=1796531342
+        raw=self.root/"raw-luacs";raw.mkdir()
+        x=raw/"filelist.xml"
+        x.write_text('<contentpackage name="LuaCsForBarotrauma"> <Item file="%ModDir%/source.xml"/> </contentpackage>',encoding="utf-8")
+        (raw/"Config").mkdir()
+        (raw/play.LUACS_SETTINGS).write_bytes(b"raw-config")
+        (raw/"source.xml").write_bytes(b"<x/>")
+        dest=self.root/"cache";dest.mkdir()
+        (dest/"filelist.xml").write_text(f'<contentpackage name="LuaCsForBarotrauma" steamworkshopid="{wid}" corepackage="false" altnames="LuaCsForBarotrauma" installtime="{update}"><Item file="%ModDir%/source.xml"/></contentpackage>',encoding="utf-8")
+        (dest/"Config").mkdir()
+        (dest/play.LUACS_SETTINGS).write_bytes(b"officially-tested-cache-config")
+        (dest/play.LUACS_BACKUP).write_bytes(b"raw-config")
+        (dest/"source.xml").write_bytes(b"<x/>")
+        m=play.files_at(raw)
+        with self.assertRaisesRegex(ValueError,"extracted assets"):
+            play.verified_extracted_tree(raw,dest,wid,m,None,True,update)
+        p={"schema":1,"workshop_id":wid,"settings_path":play.LUACS_SETTINGS,"backup_path":play.LUACS_BACKUP,
+           "settings_raw_sha256":play.digest(b"raw-config"),"settings_cache_sha256":play.digest(b"officially-tested-cache-config"),
+           "backup_sha256":play.digest(b"raw-config"),
+           "runtime":{"status":"PASS","source_commit":SHA,"profile_sha256":"9"*64,
+                      "settings_sha256":play.digest(b"officially-tested-cache-config"),"evidence_url":"https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/123",
+                      "evidence_sha256":"b"*64,"evidence_checked_out_sha":"c"*40,"source_payload_match":True}}
+        idx={"source_commit":SHA,"profile_sha256":"9"*64,"workshop":{"items":[{"id":wid,"activation":"ACTIVE"}]}}
+        self.assertEqual(play.read_cache_policy(p,idx,idx),p)
+        self.assertEqual(play.verified_extracted_tree(raw,dest,wid,m,p,True,update),"LUA_SETTINGS_EXACT_RUNTIME_BOUND")
+        p["runtime"]["source_payload_match"]=False
+        with self.assertRaisesRegex(ValueError,"runtime PASS"):
+            play.read_cache_policy(p,idx,idx)
+        p["runtime"]["source_payload_match"]=True
+        (dest/play.LUACS_BACKUP).write_bytes(b"unconfirmed")
+        with self.assertRaisesRegex(ValueError,"extracted assets"):
+            play.verified_extracted_tree(raw,dest,wid,m,p,True,update)
+
+    def test_unsigned_manifest_cannot_grant_cache_policy(self):
+        folder,_=self.extract()
+        f=folder/"BUNDLE.json"
+        j=json.loads(f.read_text(encoding="utf-8"))
+        j["workshop_cache_policy"]={"arbitrary_override":True}
+        f.write_bytes(play.json_bytes(j))
+        with self.assertRaisesRegex(ValueError,"differs between approval and bundle"):
+            play.read_bundle(folder)
+
     def test_reject_wrong_steam_version_active_tree_and_tamper(self):
         folder,i=self.extract()
         orig=self.manifest.read_text()

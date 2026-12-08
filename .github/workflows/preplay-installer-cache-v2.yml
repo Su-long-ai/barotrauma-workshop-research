@@ -1,0 +1,35 @@
+name: Preplay installer V2 exact fixture
+on:
+  push:
+    branches: [tools/preplay-verified-delivery-cache-v2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          submodules: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Read immutable tested game branch
+        run: git fetch --no-tags origin 2e8617d20b503e00c047d4281e0076a32f1d837d
+      - name: Validate exact profile and exercise installer scopes
+        run: python tools/preplay-delivery/ci_cache_v2_fixture.py --repo . --out proof
+      - name: Save proof with the diagnostic payload
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-v2-${{ matrix.os }}-${{ github.sha }}
+          path: proof/
+          if-no-files-found: error
+
