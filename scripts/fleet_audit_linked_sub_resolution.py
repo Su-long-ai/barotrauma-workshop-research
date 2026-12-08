@@ -2,7 +2,7 @@
 from __future__ import annotations
 import argparse,json,re
 from pathlib import Path
-from fleet_scan_subs import decode_sub_bytes,local,attrs_ci,LINKED_PAYLOAD_RE
+from fleet_scan_subs import decode_sub_bytes,local,attrs_ci,is_linked_payload
 
 def find_target(source:Path,name:str):
     hits=[]
@@ -51,7 +51,7 @@ def main():
         if ref:refs.append(ref)
     rows=[]
     for ref in refs:
-        payload=bool(LINKED_PAYLOAD_RE.search(ref))
+        payload=is_linked_payload(ref)
         resolved,ambiguous=resolve_ref(source,ref)
         rec={"ref":ref,"payload_like":payload,"resolved":bool(resolved),"ambiguous_matches":ambiguous}
         if resolved:
