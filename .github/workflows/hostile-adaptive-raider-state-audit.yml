@@ -83,6 +83,12 @@ jobs:
                 for row in hit["context"]:
                   if re.search(r"(AdaptiveEuropaRaiders|st\.sub|st\.phase|phase\s*=|sub\s*=|ae_raiders|UpdateNavigation|Owns|Phase|ae_raiders_small)",row["text"],re.I):
                     print(f'{row["line"]}: {row["text"]}')
+          print("=== AE_RAIDERS_ROUNDSTART_450_525 ===")
+          ae=root/"Lua/ae_raiders.lua"
+          if ae.exists():
+            ls=ae.read_text(encoding="utf-8",errors="ignore").splitlines()
+            for j in range(449,min(len(ls),525)):
+              print(f"{j+1}: {ls[j]}")
           PY
 
       - uses: actions/upload-artifact@v4
