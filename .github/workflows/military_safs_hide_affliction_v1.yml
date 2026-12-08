@@ -1,0 +1,160 @@
+name: Military SAFS Hide Affliction Audit V1
+concurrency:
+  group: military-safs-hide-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - .github/workflows/military_safs_hide_affliction_v1.yml
+
+permissions: {contents: write}
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install pexpect
+
+      - name: Install server and current SAFS
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/sv /tmp/lib "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && test -x /tmp/sv/DedicatedServer && break
+            sleep $((i*4))
+          done
+          test -x /tmp/sv/DedicatedServer
+          for id in 3341377109; do
+            ok=0
+            for i in 1 2 3 4; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit || true
+              test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml" && ok=1 && break
+              sleep $((i*2))
+            done
+            test "$ok" = 1
+          done
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+
+      - name: Parse hide affliction and overlapping effect ranges
+        run: |
+          python - <<'PY'
+          import json,pathlib,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960/3341377109")
+          defs=[];errors=[]
+          for p in root.rglob("*.xml"):
+              try:r=ET.parse(p).getroot()
+              except Exception as e:errors.append({"path":str(p.relative_to(root)),"error":str(e)});continue
+              for a in r.iter():
+                  ident=(a.attrib.get("identifier") or a.attrib.get("name") or "").lower()
+                  if a.tag.split("}")[-1].lower()=="affliction" and ident=="hide":
+                      effects=[]
+                      for e in a:
+                          if e.tag.split("}")[-1].lower()!="statuseffect":continue
+                          lo=float(e.attrib.get("minstrength","-inf")) if e.attrib.get("minstrength") else None
+                          hi=float(e.attrib.get("maxstrength","inf")) if e.attrib.get("maxstrength") else None
+                          effects.append({"attrib":dict(e.attrib),"minstrength":lo,"maxstrength":hi,
+                                          "children":[{"tag":x.tag.split("}")[-1],"attrib":dict(x.attrib)} for x in e]})
+                      overlaps=[]
+                      for i,x in enumerate(effects):
+                          for j,y in enumerate(effects[i+1:],i+1):
+                              xl=-1e99 if x["minstrength"] is None else x["minstrength"];xh=1e99 if x["maxstrength"] is None else x["maxstrength"]
+                              yl=-1e99 if y["minstrength"] is None else y["minstrength"];yh=1e99 if y["maxstrength"] is None else y["maxstrength"]
+                              if max(xl,yl)<=min(xh,yh):
+                                  overlaps.append({"a":i,"b":j,"intersection":[max(xl,yl),min(xh,yh)]})
+                      defs.append({"path":str(p.relative_to(root)),"attrib":dict(a.attrib),"effects":effects,"overlaps":overlaps})
+          out={"package":"SAFS","workshop_id":"3341377109","hide_definitions":defs,"xml_errors":errors}
+          d=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_hide_affliction_v1");d.mkdir(parents=True,exist_ok=True)
+          (d/"STATIC.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Materialize isolated SAFS and start real round
+        run: |
+          python - <<'PY'
+          import pathlib,shutil,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07");sv=pathlib.Path("/tmp/sv")
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          shutil.copytree("/tmp/lib/steamapps/workshop/content/602960/3341377109",lm/"3341377109")
+          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          ET.SubElement(regs,"package",{"path":"LocalMods/3341377109/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          PY
+          python - <<'PY'
+          import datetime,json,pathlib,pexpect,re,signal,time
+          log=pathlib.Path("/tmp/safs.log");started=False;cursor=0;probe_error=None
+          with log.open("w",encoding="utf-8") as lf:
+              c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+              def pump(seconds,wait=False):
+                  global started,cursor
+                  deadline=time.monotonic()+seconds
+                  while time.monotonic()<deadline:
+                      try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,deadline-time.monotonic())))
+                      except Exception:continue
+                      if i==0:cursor+=1;c.send("\x1b[1;1R")
+                      elif i==1:
+                          started=True
+                          if wait:return True
+                      elif i==2:return False
+                  return started if wait else True
+              try:
+                  if not pump(100,True):probe_error="server did not start"
+                  else:c.sendline("start");pump(55)
+              except Exception as e:probe_error=repr(e)
+              finally:
+                  try:c.sendcontrol("c");pump(2);c.close(force=True)
+                  except Exception:
+                      try:c.kill(signal.SIGKILL)
+                      except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          warnings=[x for x in lines if "S.A.F.S" in x and "overlapping strength ranges" in x]
+          rounds=[x for x in lines if re.search(r"Round started|Starting a new round",x,re.I)]
+          hard=[x for x in lines if re.search(r"Package Error:|Unhandled Exception|Fatal Error|failed to load content|duplicate identifier",x,re.I)]
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"server_started":started,
+               "round_started":bool(rounds),"probe_error":probe_error,"hide_overlap_warnings":warnings,
+               "hard_errors":hard,"cursor_queries":cursor,"tail":lines[-400:]}
+          rec["technical_pass"]=started and bool(rounds) and not probe_error and not hard
+          d=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_hide_affliction_v1")
+          (d/"ROUND.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          PY
+
+      - name: Persist evidence
+        if: always()
+        run: |
+          cp -a projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_hide_affliction_v1 /tmp/safs-hide
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin agent/military-industrial-2026-12-08
+            git reset --hard origin/agent/military-industrial-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_hide_affliction_v1
+            cp -a /tmp/safs-hide projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_hide_affliction_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_hide_affliction_v1
+            git commit -m "Audit SAFS hide affliction overlap at real round start V1" || exit 0
+            if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: military-safs-hide-affliction-v1
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_hide_affliction_v1
+            /tmp/safs.log
+          if-no-files-found: warn
