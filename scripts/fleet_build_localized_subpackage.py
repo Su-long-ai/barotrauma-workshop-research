@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Generate a localized, isolated Local package from a freshly downloaded Workshop root.
+
+Designed for fleet successors whose actual vessel is good but a small set of player-visible
+literal strings blocks the Chinese-first gate. The source Workshop assets are copied only at
+build/install time; git stores the recipe/config/evidence, not upstream assets.
+"""
+from __future__ import annotations
+import argparse,copy,json,re,shutil,xml.etree.ElementTree as ET
+from pathlib import Path
+
+from fleet_scan_subs import decode_sub_bytes,local,attrs_ci,VISIBLE_TEXT_ATTRS
+from fleet_build_s7_isolated_package import encode_sub, resolve_declared_file
+
+SUB_TAGS={"submarine","submarinefile"}
+FORBIDDEN_ROOT_TAGS={
+    "jobs","job","character","randomevents","randomevent","missions","mission",
+    "factions","faction","talents","talent","talenttrees","talenttree",
+    "beaconstation","nonplayersubmarine","outpost","outpostmodule","outpostconfig",
+    "locationtypes","locationtype","npcsets","npcset","npcconversations","npcconversation",
+}
+
+def load_targets(source:Path, root:ET.Element, wanted:set[str]):
+    found={}
+    entries={}
+    for e in list(root):
+        if local(e.tag) not in SUB_TAGS:continue
+        p=resolve_declared_file(source,attrs_ci(e).get("file",""))
+        if not p or not p.exists():continue
+        try:r,enc,_=decode_sub_bytes(p.read_bytes())
+        except Exception:continue
+        name=attrs_ci(r).get("name","")
+        if name in wanted:
+            if name in found:raise SystemExit(f"duplicate target submarine {name}")
+            found[name]=(p,r,enc);entries[name]=e
+    missing=sorted(wanted-set(found))
+    if missing:raise SystemExit(f"target submarines not found: {missing}")
+    return found,entries
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--source",required=True)
+    ap.add_argument("--out",required=True)
+    ap.add_argument("--config",required=True)
+    ap.add_argument("--manifest",required=True)
+    a=ap.parse_args()
+    source=Path(a.source);out=Path(a.out);cfg=json.loads(Path(a.config).read_text(encoding="utf-8"))
+    wanted=set(cfg["target_submarines"]);translations=dict(cfg["translations"])
+    if not wanted or not translations:raise SystemExit("target_submarines/translations must be non-empty")
+    if not (source/"filelist.xml").exists():raise SystemExit("source filelist.xml missing")
+
+    tree=ET.parse(source/"filelist.xml");root=tree.getroot()
+    active_tags=[local(e.tag) for e in list(root)]
+    forbidden=sorted(set(active_tags)&FORBIDDEN_ROOT_TAGS)
+    if forbidden:raise SystemExit(f"refuse broad root isolation with world/campaign tags: {forbidden}")
+
+    targets,entries=load_targets(source,root,wanted)
+    shutil.rmtree(out,ignore_errors=True);shutil.copytree(source,out)
+
+    replacements=[];touched=[]
+    for name,(srcp,parsed,enc) in targets.items():
+        changed=False
+        for e in parsed.iter():
+            for attr in list(e.attrib):
+                key=str(attr).lower();value=e.attrib[attr]
+                if key in VISIBLE_TEXT_ATTRS and value in translations:
+                    e.set(attr,translations[value]);changed=True
+                    replacements.append({
+                        "submarine":name,"file":str(srcp.relative_to(source)).replace("\\","/"),
+                        "tag":local(e.tag),"attribute":key,"from":value,"to":translations[value]
+                    })
+        if changed:
+            dst=out/srcp.relative_to(source)
+            dst.write_bytes(encode_sub(parsed,enc))
+            touched.append(str(srcp.relative_to(source)).replace("\\","/"))
+
+    seen_sources={x["from"] for x in replacements}
+    missing=sorted(set(translations)-seen_sources)
+
+    new_root=ET.Element(root.tag)
+    for k,v in root.attrib.items():
+        if k.lower() in {"steamworkshopid","expectedhash","installtime"}:continue
+        new_root.set(k,v)
+    new_root.set("name",cfg["generated_package_name"])
+    if cfg.get("target_game_version"):
+        new_root.set("gameversion",cfg["target_game_version"])
+
+    kept=[]
+    for e in list(root):
+        t=local(e.tag)
+        if t in SUB_TAGS:
+            keep=False
+            for name,entry in entries.items():
+                if e is entry:
+                    keep=True;break
+            if not keep:continue
+        new_root.append(copy.deepcopy(e));kept.append(t)
+    ET.indent(new_root,space="  ")
+    ET.ElementTree(new_root).write(out/"filelist.xml",encoding="utf-8",xml_declaration=True)
+
+    manifest={
+        "source_workshop_id":cfg.get("source_workshop_id",""),
+        "source_package_name":root.attrib.get("name",""),
+        "generated_package_name":cfg["generated_package_name"],
+        "target_submarines":sorted(wanted),
+        "target_game_version":cfg.get("target_game_version",""),
+        "translation_keys":len(translations),
+        "replacement_occurrences":len(replacements),
+        "missing_translation_source_values":missing,
+        "touched_sub_files":sorted(touched),
+        "kept_content_types":sorted(set(kept)),
+        "forbidden_source_content_types":forbidden,
+        "does_not_vendor_workshop_assets_in_git":True,
+        "replacements":replacements,
+    }
+    expected_min=int(cfg.get("expected_min_replacements",len(translations)))
+    manifest["pass"]=not missing and len(replacements)>=expected_min and len(touched)==len(wanted)
+    Path(a.manifest).parent.mkdir(parents=True,exist_ok=True)
+    Path(a.manifest).write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps({k:v for k,v in manifest.items() if k!="replacements"},ensure_ascii=False,indent=2))
+    if not manifest["pass"]:raise SystemExit(2)
+
+if __name__=="__main__":
+    main()
