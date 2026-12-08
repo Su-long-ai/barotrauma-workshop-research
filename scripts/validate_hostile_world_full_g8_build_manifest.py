@@ -21,7 +21,7 @@ def main():
         warnings.append(f"static gate run drifted: {cand.get('static_gate_run')}")
 
     sources=o.get("pinned_sources") or {}
-    required={"world","fleet_military","military_support","g6_harness","hostile"}
+    required={"world","fleet_military","military_support","g6_harness","compat_global_adversarial","hostile"}
     missing=sorted(required-set(sources))
     if missing: errors.append("missing pinned_sources: "+",".join(missing))
 
