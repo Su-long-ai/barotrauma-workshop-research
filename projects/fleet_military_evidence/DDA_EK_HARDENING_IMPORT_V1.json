@@ -1,0 +1,112 @@
+{
+  "schema": "qyz.fleet-military.dda-ek-hardening-import.v1",
+  "target_game": "1.15.34.1",
+  "source_branch": "integration/fleet-military-continuation-2026-12-08",
+  "scope": "D-15 + expanded military + DDA/VCE/Gunsmith + EK Remastered quartet",
+  "source_artifacts": {
+    "aggregate": {
+      "path": "projects/fleet_military_2026-12-08/dda_ek_hardening_v1/RESULT.json",
+      "blob_sha1": "e9456296921fb891ce28eb21ea889da626c25d3a"
+    },
+    "content": {
+      "path": "projects/fleet_military_2026-12-08/dda_ek_hardening_v1/CONTENT_RESULT.json",
+      "blob_sha1": "30863415e0e3e98dabfe887c85550dbf5fd3921f"
+    },
+    "economy": {
+      "path": "projects/fleet_military_2026-12-08/dda_ek_hardening_v1/ECONOMY_RESULT.json",
+      "blob_sha1": "20843df17a30cd4d4610bce8fbb3100090cec217"
+    },
+    "lifecycle": {
+      "path": "projects/fleet_military_2026-12-08/dda_ek_hardening_v1/G7_RESULT.json",
+      "blob_sha1": "bf55d5eaecd08cac0e7793ddfad098190e6f4ef7"
+    },
+    "ek_optional": {
+      "path": "projects/fleet_military_2026-12-08/ek_optional_d15_v1/RESULT.json",
+      "blob_sha1": "bf878d4e53b438f741377736087424478b022c2f"
+    }
+  },
+  "profile_sha256_windows_worktree": "1ceff365401925cd1337148f9b694fed821e7865df833b4559247b2de314874b",
+  "server_exe_sha256": "0c202901fe846118fbf724e886a78119f6d1618ad71528b8ab2d20ff9c3c312b",
+  "gates": {
+    "G3_Content": {
+      "pass": true,
+      "details": "DDA, DDA Supporter and EK Armory/Gunnery/Utilities/Dockyard each 5/5 representative content spawns; 0 hard errors."
+    },
+    "G5_Campaign": {
+      "pass": true,
+      "details": "D-15 campaign create/save/reload and round restart pass with expanded package identity preserved."
+    },
+    "G7_Lifecycle": {
+      "pass": true,
+      "details": "Two StartRound/EndRound cycles pass; 0 hard errors."
+    },
+    "G8_FinalComposition": {
+      "pass": true,
+      "details": "Exact alternative-system hardening profile aggregate pass. This is PASS_PROFILE, not the default B1 composition."
+    }
+  },
+  "economy": {
+    "recipe_total": 2030,
+    "recipe_missing": 0,
+    "d15_compatible_ship_ammo": 141,
+    "DDA": {
+      "prefabs": 1198,
+      "recipes": 644,
+      "missing_ingredients": 0,
+      "buyable_here": 16
+    },
+    "DDA_SUPPORTER": {
+      "prefabs": 95,
+      "recipes": 90,
+      "missing_ingredients": 0,
+      "buyable_here": 0
+    },
+    "EK_ARMORY": {
+      "prefabs": 341,
+      "recipes": 318,
+      "missing_ingredients": 0,
+      "buyable_here": 14
+    },
+    "EK_GUNNERY": {
+      "prefabs": 226,
+      "recipes": 61,
+      "missing_ingredients": 0,
+      "buyable_here": 5
+    },
+    "EK_UTILITIES": {
+      "prefabs": 285,
+      "recipes": 178,
+      "missing_ingredients": 0,
+      "buyable_here": 12
+    },
+    "EK_DOCKYARD": {
+      "prefabs": 350,
+      "recipes": 42,
+      "missing_ingredients": 0,
+      "buyable_here": 6
+    }
+  },
+  "vce_variant": {
+    "source_repo": "https://github.com/NotAlwaysTrue/Vanilla-Components-Expanded.git",
+    "source_commit": "cb4a0fa1fbbb2f5f05ca02627489ca11bd3b030a",
+    "rebuilt_server_dll_sha256": "9f10578c20c3daf1ae976b589c3ff3c627ed6ffb9bf3e2fea72a988866381ae6",
+    "pass": true,
+    "caveat": "DDA evidence applies to the pinned rebuilt/bridged VCE variant. Untouched Workshop VCE is not promoted by this receipt."
+  },
+  "intentionally_unclosed": {
+    "DDA": [
+      "G4_Behavior",
+      "G6_StationTransition",
+      "ClientGate"
+    ],
+    "DDA_SUPPORTER": [
+      "G6_StationTransition",
+      "ClientGate"
+    ],
+    "EK_REMASTERED": [
+      "G6_StationTransition",
+      "ClientGate"
+    ]
+  },
+  "import_policy": "Promote only G3/G5/G7/G8 to PASS_PROFILE. Preserve alternative-system role; do not add DDA/EK to default B1 military-core."
+}
