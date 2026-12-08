@@ -1,0 +1,4992 @@
+{
+  "schema": "qyz.g6.station-transition.v1",
+  "scope": "A outpost -> real A-B travel -> B outpost arrival -> persisted save -> clean server-process reload at B -> real B-C travel round; production ManageCampaign/ManageRound requests, fixed campaign seed, teleport only accelerates A-B traversal",
+  "campaign_seed": "QYZG6V1-01",
+  "phase1": {
+    "server_started": true,
+    "campaign_seed": "QYZG6V1-01",
+    "observed_map_seed": "QYZG6V1-01",
+    "seed_command_window": "                                                                                 seed \"QYZG6V1-01\"                                                              \n                                                                                 ",
+    "client_initial_lobby": {
+      "t": 80,
+      "connected": 1,
+      "lobby": 0,
+      "ingame": 0,
+      "disconnects": 0,
+      "last_error": "none",
+      "line": "[fake] t=80s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none",
+      "character_id": 0
+    },
+    "client_initial_ingame": {
+      "t": 120,
+      "connected": 1,
+      "lobby": 0,
+      "ingame": 1,
+      "disconnects": 0,
+      "last_error": "none",
+      "line": "[fake] t=120s connected=1 lobby=0 ingame=1 recv_kb=109 sent_kb=36 msgs_in=232 events=230 disconnects=0 last_error=none",
+      "character_id": 0
+    },
+    "a": {
+      "current_location": "艾尔科诺斯特哨站",
+      "destinations": [],
+      "selected_destination_index": null,
+      "selected_destination_name": null,
+      "raw_status_tail": [
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     ",
+        "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     "
+      ]
+    },
+    "a_save": {
+      "path": "/home/runner/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/qyz-r5-haiyequ-g6.save",
+      "sha256": "c93a95bacd1aabd356fa22b2c2766de278fe68af1eeb0a9040fd8ebcb4696308",
+      "save_version": "1.15.34.1",
+      "submarine_name": "Azimuth",
+      "map_seed": "QYZG6V1-01",
+      "bytes": 78406,
+      "current_index": 25,
+      "selected_index": -1,
+      "current": {
+        "name": "艾尔科诺斯特哨站",
+        "type": "Outpost"
+      },
+      "selected": null,
+      "locations": {
+        "0": {
+          "name": "细雨梳航路矿区",
+          "type": "Mine"
+        },
+        "1": {
+          "name": "布鲁",
+          "type": "None"
+        },
+        "2": {
+          "name": "镇渊枢纽",
+          "type": "tsm_military"
+        },
+        "3": {
+          "name": "伊禾加哨站",
+          "type": "Abandoned"
+        },
+        "4": {
+          "name": "贝尔格莱德枢纽",
+          "type": "tsm_military"
+        },
+        "5": {
+          "name": "穆瑞亚混沌",
+          "type": "None"
+        },
+        "6": {
+          "name": "斯塔尔登航路",
+          "type": "None"
+        },
+        "7": {
+          "name": "塞特居住哨站",
+          "type": "Outpost"
+        },
+        "8": {
+          "name": "佩拉贡航路",
+          "type": "None"
+        },
+        "9": {
+          "name": "贝勒诺斯门萨",
+          "type": "None"
+        },
+        "10": {
+          "name": "沉岳矿坑",
+          "type": "tsm_mine"
+        },
+        "11": {
+          "name": "高普斯",
+          "type": "None"
+        },
+        "12": {
+          "name": "安文居住哨站",
+          "type": "Outpost"
+        },
+        "13": {
+          "name": "融水站",
+          "type": "Military"
+        },
+        "14": {
+          "name": "破壳者哨站",
+          "type": "Abandoned"
+        },
+        "15": {
+          "name": "钱德尔裂隙异星生物研究机构",
+          "type": "Research"
+        },
+        "16": {
+          "name": "巴斯特",
+          "type": "None"
+        },
+        "17": {
+          "name": "圣林矿坑",
+          "type": "tsm_mine"
+        },
+        "18": {
+          "name": "梅内克湾",
+          "type": "None"
+        },
+        "19": {
+          "name": "翁加林纳航路居住哨站",
+          "type": "Outpost"
+        },
+        "20": {
+          "name": "帕尔迪斯基枢纽",
+          "type": "tsm_military"
+        },
+        "21": {
+          "name": "瑟雷斯斑",
+          "type": "None"
+        },
+        "22": {
+          "name": "怀朔站",
+          "type": "tsm_city"
+        },
+        "23": {
+          "name": "莫里哨站",
+          "type": "Abandoned"
+        },
+        "24": {
+          "name": "新西伯利亚哨站",
+          "type": "Outpost"
+        },
+        "25": {
+          "name": "艾尔科诺斯特哨站",
+          "type": "Outpost"
+        },
+        "26": {
+          "name": "莫伊尔卡乌斯异星生物研究机构",
+          "type": "Research"
+        },
+        "27": {
+          "name": "雷西奥之城",
+          "type": "City"
+        },
+        "28": {
+          "name": "玛娜曼",
+          "type": "None"
+        },
+        "29": {
+          "name": "埃厄尔库瓦湾居住哨站",
+          "type": "Outpost"
+        },
+        "30": {
+          "name": "海达尔裂隙",
+          "type": "None"
+        },
+        "31": {
+          "name": "欧菲穆斯航路居住哨站",
+          "type": "Outpost"
+        },
+        "32": {
+          "name": "塔拉设施",
+          "type": "Military"
+        },
+        "33": {
+          "name": "移山矿坑",
+          "type": "tsm_mine"
+        },
+        "34": {
+          "name": "泰勒法萨航路",
+          "type": "None"
+        },
+        "35": {
+          "name": "胡罗尼亚设施",
+          "type": "Military"
+        },
+        "36": {
+          "name": "怀荒枢纽",
+          "type": "tsm_military"
+        },
+        "37": {
+          "name": "凡诺伊矿坑",
+          "type": "tsm_mine"
+        },
+        "38": {
+          "name": "博尔沃门萨研究设施",
+          "type": "Research"
+        },
+        "39": {
+          "name": "埃奇昂航路",
+          "type": "None"
+        },
+        "40": {
+          "name": "肯内特航路",
+          "type": "None"
+        },
+        "41": {
+          "name": "斯卡迪熔炉居住哨站",
+          "type": "Outpost"
+        },
+        "42": {
+          "name": "格拉",
+          "type": "None"
+        },
+        "43": {
+          "name": "提尔",
+          "type": "None"
+        },
+        "44": {
+          "name": "阿提斯",
+          "type": "None"
+        },
+        "45": {
+          "name": "西顿弯道",
+          "type": "None"
+        },
+        "46": {
+          "name": "阿热诺尔航路",
+          "type": "None"
+        },
+        "47": {
+          "name": "德尔斐弯道",
+          "type": "None"
+        },
+        "48": {
+          "name": "瑟拉斑",
+          "type": "None"
+        },
+        "49": {
+          "name": "塞米利克哨站",
+          "type": "Outpost"
+        },
+        "50": {
+          "name": "武川枢纽",
+          "type": "tsm_military"
+        },
+        "51": {
+          "name": "蒂尼亚航路勘探哨站",
+          "type": "Mine"
+        },
+        "52": {
+          "name": "金州研究设施",
+          "type": "Research"
+        },
+        "53": {
+          "name": "阿多尼斯航路勘探哨站",
+          "type": "Mine"
+        },
+        "54": {
+          "name": "明港枢纽",
+          "type": "tsm_military"
+        },
+        "55": {
+          "name": "阿尔卑斯波利亚航路",
+          "type": "None"
+        },
+        "56": {
+          "name": "斯帕尔蒂航路",
+          "type": "None"
+        },
+        "57": {
+          "name": "阿恩索尔居住哨站",
+          "type": "Outpost"
+        },
+        "58": {
+          "name": "曼德尔废土",
+          "type": "None"
+        },
+        "59": {
+          "name": "英萃站",
+          "type": "tsm_city"
+        },
+        "60": {
+          "name": "丹科生物医学研究中心",
+          "type": "Research"
+        },
+        "61": {
+          "name": "欧龙冢",
+          "type": "None"
+        },
+        "62": {
+          "name": "沃尔斯通矿",
+          "type": "Mine"
+        },
+        "63": {
+          "name": "恩布拉",
+          "type": "None"
+        },
+        "64": {
+          "name": "登维采站",
+          "type": "Military"
+        },
+        "65": {
+          "name": "贝里斯",
+          "type": "None"
+        },
+        "66": {
+          "name": "会津枢纽",
+          "type": "tsm_military"
+        },
+        "67": {
+          "name": "卡拉尼什",
+          "type": "None"
+        },
+        "68": {
+          "name": "克所努斯航路",
+          "type": "None"
+        },
+        "69": {
+          "name": "阿尼德研究设施",
+          "type": "Research"
+        },
+        "70": {
+          "name": "莫伊图拉居住哨站",
+          "type": "Outpost"
+        },
+        "71": {
+          "name": "萨尔索勒哨站",
+          "type": "Outpost"
+        },
+        "72": {
+          "name": "库里站",
+          "type": "Military"
+        },
+        "73": {
+          "name": "阿斯特里乌斯航路",
+          "type": "None"
+        },
+        "74": {
+          "name": "利比亚航路矿坑",
+          "type": "tsm_mine"
+        },
+        "75": {
+          "name": "多尔戈夫斯科伊开采设施",
+          "type": "Mine"
+        },
+        "76": {
+          "name": "古斯拉格",
+          "type": "None"
+        },
+        "77": {
+          "name": "塞特哨站",
+          "type": "Outpost"
+        },
+        "78": {
+          "name": "快帆谷哨站",
+          "type": "Outpost"
+        },
+        "79": {
+          "name": "纳贝斯混沌哨站",
+          "type": "Abandoned"
+        },
+        "80": {
+          "name": "凯尔莱斯坎湾",
+          "type": "None"
+        },
+        "81": {
+          "name": "索拉瑞恩",
+          "type": "None"
+        },
+        "82": {
+          "name": "我恨山枢纽",
+          "type": "tsm_military"
+        },
+        "83": {
+          "name": "武潘枢纽",
+          "type": "tsm_military"
+        },
+        "84": {
+          "name": "凯利斯哨站",
+          "type": "Abandoned"
+        },
+        "85": {
+          "name": "孙图勘探哨站",
+          "type": "Mine"
+        },
+        "86": {
+          "name": "贝卢斯航路异星生物研究机构",
+          "type": "Research"
+        },
+        "87": {
+          "name": "阿尼德",
+          "type": "Military"
+        },
+        "88": {
+          "name": "巴力喷口哨站",
+          "type": "Abandoned"
+        },
+        "89": {
+          "name": "木卫二之眼",
+          "type": "EndLocation"
+        },
+        "90": {
+          "name": "凤凰航路",
+          "type": "None"
+        },
+        "91": {
+          "name": "戴菲尔德",
+          "type": "None"
+        },
+        "92": {
+          "name": "巴特顿航路",
+          "type": "None"
+        },
+        "93": {
+          "name": "克雷托戈尔斯克哨站",
+          "type": "Outpost"
+        },
+        "94": {
+          "name": "格洛科斯航路",
+          "type": "None"
+        },
+        "95": {
+          "name": "新上海站",
+          "type": "tsm_city"
+        },
+        "96": {
+          "name": "贝格罗特",
+          "type": "None"
+        },
+        "97": {
+          "name": "沃巴斯",
+          "type": "None"
+        },
+        "98": {
+          "name": "卡德摩斯航路居住哨站",
+          "type": "Outpost"
+        },
+        "99": {
+          "name": "红木卫枢纽",
+          "type": "tsm_military"
+        },
+        "100": {
+          "name": "萼形虫窟",
+          "type": "None"
+        },
+        "101": {
+          "name": "海克塔",
+          "type": "None"
+        },
+        "102": {
+          "name": "千钧山矿坑",
+          "type": "tsm_mine"
+        },
+        "103": {
+          "name": "木卫二之眼",
+          "type": "EndLocation"
+        },
+        "104": {
+          "name": "维拉莫之隙哨站",
+          "type": "Outpost"
+        },
+        "105": {
+          "name": "维萨斯哨站",
+          "type": "Outpost"
+        },
+        "106": {
+          "name": "得罗尔哨站",
+          "type": "Abandoned"
+        },
+        "107": {
+          "name": "玛尔卡姆之炉",
+          "type": "None"
+        },
+        "108": {
+          "name": "泰克塔穆斯航路",
+          "type": "None"
+        },
+        "109": {
+          "name": "萨耳珀冬航路",
+          "type": "None"
+        },
+        "110": {
+          "name": "聂斯拉",
+          "type": "None"
+        },
+        "111": {
+          "name": "诺姆",
+          "type": "None"
+        },
+        "112": {
+          "name": "穆林哨站",
+          "type": "Outpost"
+        },
+        "113": {
+          "name": "希尔德莫尔",
+          "type": "None"
+        },
+        "114": {
+          "name": "萨巴提斑",
+          "type": "None"
+        },
+        "115": {
+          "name": "卡拉尼什",
+          "type": "None"
+        },
+        "116": {
+          "name": "千钧山矿坑",
+          "type": "tsm_mine"
+        },
+        "117": {
+          "name": "莫伊图拉",
+          "type": "None"
+        },
+        "118": {
+          "name": "里维尔城",
+          "type": "City"
+        },
+        "119": {
+          "name": "科加沃斯托克",
+          "type": "Military"
+        },
+        "120": {
+          "name": "水桶生物医学研究中心",
+          "type": "Research"
+        },
+        "121": {
+          "name": "千钧山矿坑",
+          "type": "tsm_mine"
+        },
+        "122": {
+          "name": "拉斯莫混沌",
+          "type": "None"
+        },
+        "123": {
+          "name": "兰德卡夫特站",
+          "type": "Military"
+        },
+        "124": {
+          "name": "破壳者",
+          "type": "None"
+        },
+        "125": {
+          "name": "怀荒枢纽",
+          "type": "tsm_military"
+        },
+        "126": {
+          "name": "新古内研究设施",
+          "type": "Research"
+        },
+        "127": {
+          "name": "修格斯裂隙",
+          "type": "None"
+        },
+        "128": {
+          "name": "宾斯茅斯矿",
+          "type": "Mine"
+        },
+        "129": {
+          "name": "约库尔居住哨站",
+          "type": "Outpost"
+        },
+        "130": {
+          "name": "萼形虫窟",
+          "type": "None"
+        },
+        "131": {
+          "name": "卡斯塔利亚斑",
+          "type": "None"
+        },
+        "132": {
+          "name": "阿恩索尔",
+          "type": "None"
+        },
+        "133": {
+          "name": "提尔哨站",
+          "type": "Outpost"
+        },
+        "134": {
+          "name": "恩沃斯卡",
+          "type": "None"
+        },
+        "135": {
+          "name": "沃塔坞堡",
+          "type": "Military"
+        },
+        "136": {
+          "name": "贝纳拉格特湾居住哨站",
+          "type": "Outpost"
+        },
+        "137": {
+          "name": "曼德尔废土哨站",
+          "type": "Abandoned"
+        },
+        "138": {
+          "name": "西里马拉异星生物研究机构",
+          "type": "Research"
+        },
+        "139": {
+          "name": "西里马拉矿",
+          "type": "Mine"
+        },
+        "140": {
+          "name": "阿斯蒂斯航路",
+          "type": "None"
+        },
+        "141": {
+          "name": "阿尼德勘探哨站",
+          "type": "Mine"
+        },
+        "142": {
+          "name": "贝尔格莱德枢纽",
+          "type": "tsm_military"
+        },
+        "143": {
+          "name": "新成都站",
+          "type": "tsm_city"
+        },
+        "144": {
+          "name": "乌塔提卡",
+          "type": "None"
+        },
+        "145": {
+          "name": "深溟矿坑",
+          "type": "tsm_mine"
+        },
+        "146": {
+          "name": "阿佩普生物医学研究中心",
+          "type": "Research"
+        },
+        "147": {
+          "name": "凯尔马里奥湾哨站",
+          "type": "Outpost"
+        },
+        "148": {
+          "name": "新伊阿佩特斯",
+          "type": "newiapetus"
+        },
+        "149": {
+          "name": "巴拉格坦",
+          "type": "None"
+        },
+        "150": {
+          "name": "蒂尼亚航路",
+          "type": "None"
+        },
+        "151": {
+          "name": "萼形虫窟哨站",
+          "type": "Abandoned"
+        },
+        "152": {
+          "name": "安索玛",
+          "type": "None"
+        },
+        "153": {
+          "name": "乌西-图尔库",
+          "type": "uusi-turcu"
+        },
+        "154": {
+          "name": "索拉瑞恩哨站",
+          "type": "Outpost"
+        },
+        "155": {
+          "name": "得罗尔",
+          "type": "None"
+        },
+        "156": {
+          "name": "海墙枢纽",
+          "type": "tsm_military"
+        },
+        "157": {
+          "name": "古斯拉格研究中心",
+          "type": "Research"
+        },
+        "158": {
+          "name": "北极星站",
+          "type": "tsm_city"
+        },
+        "159": {
+          "name": "萨耳珀冬航路",
+          "type": "None"
+        },
+        "160": {
+          "name": "阿热诺尔航路",
+          "type": "None"
+        },
+        "161": {
+          "name": "多尔戈夫斯科伊城",
+          "type": "City"
+        },
+        "162": {
+          "name": "贝里斯研究中心",
+          "type": "Research"
+        },
+        "163": {
+          "name": "沃塔设施",
+          "type": "Military"
+        },
+        "164": {
+          "name": "梅亨航路",
+          "type": "None"
+        },
+        "165": {
+          "name": "塔苏斯航路",
+          "type": "None"
+        },
+        "166": {
+          "name": "阿尼德勘探哨站",
+          "type": "Mine"
+        },
+        "167": {
+          "name": "阿尼德",
+          "type": "None"
+        },
+        "168": {
+          "name": "布拉默顿站",
+          "type": "City"
+        },
+        "169": {
+          "name": "新南汇设施",
+          "type": "Military"
+        },
+        "170": {
+          "name": "卡拉尼什生物医学研究中心",
+          "type": "Research"
+        },
+        "171": {
+          "name": "高提纳弯道",
+          "type": "None"
+        },
+        "172": {
+          "name": "博尔沃门萨",
+          "type": "None"
+        },
+        "173": {
+          "name": "西奥苏矿区",
+          "type": "Mine"
+        },
+        "174": {
+          "name": "穆瑞亚混沌哨站",
+          "type": "Abandoned"
+        },
+        "175": {
+          "name": "玛尔卡姆之炉",
+          "type": "None"
+        },
+        "176": {
+          "name": "里维尔站",
+          "type": "Military"
+        },
+        "177": {
+          "name": "丹科居住哨站",
+          "type": "Outpost"
+        },
+        "178": {
+          "name": "托姆斯代尔航路",
+          "type": "None"
+        },
+        "179": {
+          "name": "海墙枢纽",
+          "type": "tsm_military"
+        },
+        "180": {
+          "name": "莱耶矿坑",
+          "type": "tsm_mine"
+        },
+        "181": {
+          "name": "梅亨航路居住哨站",
+          "type": "Outpost"
+        },
+        "182": {
+          "name": "雷西奥研究中心",
+          "type": "Research"
+        },
+        "183": {
+          "name": "阿佩普哨站",
+          "type": "Outpost"
+        },
+        "184": {
+          "name": "圣马斯克居住哨站",
+          "type": "Outpost"
+        },
+        "185": {
+          "name": "阿伦混沌",
+          "type": "None"
+        },
+        "186": {
+          "name": "佩拉贡航路矿区",
+          "type": "Mine"
+        },
+        "187": {
+          "name": "莫哈纳西利湾居住哨站",
+          "type": "Outpost"
+        },
+        "188": {
+          "name": "移山矿坑",
+          "type": "tsm_mine"
+        },
+        "189": {
+          "name": "希尔德莫尔异星生物研究机构",
+          "type": "Research"
+        },
+        "190": {
+          "name": "奥山",
+          "type": "None"
+        },
+        "191": {
+          "name": "阿尔卑斯波利亚航路",
+          "type": "None"
+        },
+        "192": {
+          "name": "高提纳弯道",
+          "type": "None"
+        },
+        "193": {
+          "name": "新莫斯科研究设施",
+          "type": "Research"
+        },
+        "194": {
+          "name": "塞柯雷德斑",
+          "type": "None"
+        },
+        "195": {
+          "name": "长安站",
+          "type": "tsm_city"
+        },
+        "196": {
+          "name": "巴拉格坦矿区",
+          "type": "Mine"
+        },
+        "197": {
+          "name": "阿佩普居住哨站",
+          "type": "Outpost"
+        },
+        "198": {
+          "name": "埃吉尔之墓哨站",
+          "type": "Abandoned"
+        },
+        "199": {
+          "name": "达格伦",
+          "type": "None"
+        },
+        "200": {
+          "name": "诺泰",
+          "type": "None"
+        },
+        "201": {
+          "name": "阿加弗航路生物医学研究中心",
+          "type": "Research"
+        },
+        "202": {
+          "name": "巴特顿航路矿",
+          "type": "Mine"
+        },
+        "203": {
+          "name": "新古内生物医学研究中心",
+          "type": "Research"
+        },
+        "204": {
+          "name": "金州站",
+          "type": "Military"
+        },
+        "205": {
+          "name": "耶兰航路居住哨站",
+          "type": "Outpost"
+        },
+        "206": {
+          "name": "萼形虫窟哨站",
+          "type": "Abandoned"
+        },
+        "207": {
+          "name": "梅亨航路居住哨站",
+          "type": "Outpost"
+        },
+        "208": {
+          "name": "肯内特航路",
+          "type": "None"
+        },
+        "209": {
+          "name": "提尔",
+          "type": "None"
+        }
+      },
+      "connections": [
+        [
+          1,
+          6
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          10,
+          19
+        ],
+        [
+          38,
+          20
+        ],
+        [
+          13,
+          21
+        ],
+        [
+          0,
+          22
+        ],
+        [
+          23,
+          24
+        ],
+        [
+          22,
+          16
+        ],
+        [
+          18,
+          20
+        ],
+        [
+          4,
+          28
+        ],
+        [
+          21,
+          27
+        ],
+        [
+          17,
+          14
+        ],
+        [
+          11,
+          29
+        ],
+        [
+          8,
+          30
+        ],
+        [
+          15,
+          31
+        ],
+        [
+          23,
+          31
+        ],
+        [
+          0,
+          32
+        ],
+        [
+          16,
+          33
+        ],
+        [
+          3,
+          34
+        ],
+        [
+          34,
+          35
+        ],
+        [
+          0,
+          36
+        ],
+        [
+          19,
+          37
+        ],
+        [
+          29,
+          39
+        ],
+        [
+          3,
+          39
+        ],
+        [
+          1,
+          40
+        ],
+        [
+          24,
+          41
+        ],
+        [
+          41,
+          31
+        ],
+        [
+          9,
+          42
+        ],
+        [
+          42,
+          43
+        ],
+        [
+          4,
+          43
+        ],
+        [
+          6,
+          44
+        ],
+        [
+          40,
+          44
+        ],
+        [
+          37,
+          20
+        ],
+        [
+          45,
+          46
+        ],
+        [
+          5,
+          46
+        ],
+        [
+          32,
+          36
+        ],
+        [
+          7,
+          47
+        ],
+        [
+          47,
+          30
+        ],
+        [
+          28,
+          43
+        ],
+        [
+          30,
+          48
+        ],
+        [
+          32,
+          49
+        ],
+        [
+          22,
+          49
+        ],
+        [
+          45,
+          28
+        ],
+        [
+          38,
+          50
+        ],
+        [
+          20,
+          50
+        ],
+        [
+          14,
+          31
+        ],
+        [
+          39,
+          51
+        ],
+        [
+          34,
+          51
+        ],
+        [
+          35,
+          52
+        ],
+        [
+          13,
+          53
+        ],
+        [
+          21,
+          53
+        ],
+        [
+          13,
+          54
+        ],
+        [
+          24,
+          55
+        ],
+        [
+          29,
+          57
+        ],
+        [
+          41,
+          58
+        ],
+        [
+          38,
+          59
+        ],
+        [
+          12,
+          55
+        ],
+        [
+          54,
+          55
+        ],
+        [
+          19,
+          60
+        ],
+        [
+          11,
+          60
+        ],
+        [
+          26,
+          48
+        ],
+        [
+          22,
+          61
+        ],
+        [
+          16,
+          61
+        ],
+        [
+          37,
+          62
+        ],
+        [
+          46,
+          63
+        ],
+        [
+          25,
+          64
+        ],
+        [
+          36,
+          64
+        ],
+        [
+          42,
+          65
+        ],
+        [
+          30,
+          66
+        ],
+        [
+          40,
+          67
+        ],
+        [
+          9,
+          67
+        ],
+        [
+          47,
+          52
+        ],
+        [
+          33,
+          68
+        ],
+        [
+          27,
+          69
+        ],
+        [
+          25,
+          70
+        ],
+        [
+          53,
+          69
+        ],
+        [
+          68,
+          61
+        ],
+        [
+          48,
+          66
+        ],
+        [
+          60,
+          62
+        ],
+        [
+          32,
+          71
+        ],
+        [
+          57,
+          60
+        ],
+        [
+          20,
+          72
+        ],
+        [
+          62,
+          72
+        ],
+        [
+          71,
+          64
+        ],
+        [
+          44,
+          73
+        ],
+        [
+          67,
+          73
+        ],
+        [
+          65,
+          67
+        ],
+        [
+          48,
+          74
+        ],
+        [
+          26,
+          74
+        ],
+        [
+          58,
+          75
+        ],
+        [
+          55,
+          75
+        ],
+        [
+          56,
+          59
+        ],
+        [
+          27,
+          59
+        ],
+        [
+          49,
+          71
+        ],
+        [
+          70,
+          64
+        ],
+        [
+          43,
+          76
+        ],
+        [
+          28,
+          76
+        ],
+        [
+          49,
+          77
+        ],
+        [
+          61,
+          77
+        ],
+        [
+          31,
+          78
+        ],
+        [
+          58,
+          78
+        ],
+        [
+          14,
+          79
+        ],
+        [
+          31,
+          79
+        ],
+        [
+          52,
+          80
+        ],
+        [
+          66,
+          80
+        ],
+        [
+          73,
+          74
+        ],
+        [
+          65,
+          81
+        ],
+        [
+          43,
+          81
+        ],
+        [
+          51,
+          82
+        ],
+        [
+          34,
+          82
+        ],
+        [
+          63,
+          83
+        ],
+        [
+          63,
+          76
+        ],
+        [
+          51,
+          84
+        ],
+        [
+          59,
+          85
+        ],
+        [
+          50,
+          85
+        ],
+        [
+          86,
+          59
+        ],
+        [
+          53,
+          87
+        ],
+        [
+          69,
+          88
+        ],
+        [
+          78,
+          90
+        ],
+        [
+          62,
+          91
+        ],
+        [
+          76,
+          92
+        ],
+        [
+          54,
+          93
+        ],
+        [
+          72,
+          94
+        ],
+        [
+          50,
+          94
+        ],
+        [
+          90,
+          79
+        ],
+        [
+          48,
+          95
+        ],
+        [
+          52,
+          82
+        ],
+        [
+          91,
+          96
+        ],
+        [
+          60,
+          96
+        ],
+        [
+          87,
+          93
+        ],
+        [
+          64,
+          97
+        ],
+        [
+          55,
+          98
+        ],
+        [
+          93,
+          98
+        ],
+        [
+          70,
+          99
+        ],
+        [
+          97,
+          99
+        ],
+        [
+          66,
+          100
+        ],
+        [
+          95,
+          100
+        ],
+        [
+          94,
+          91
+        ],
+        [
+          43,
+          101
+        ],
+        [
+          92,
+          101
+        ],
+        [
+          87,
+          88
+        ],
+        [
+          94,
+          85
+        ],
+        [
+          77,
+          104
+        ],
+        [
+          61,
+          104
+        ],
+        [
+          68,
+          104
+        ],
+        [
+          59,
+          105
+        ],
+        [
+          85,
+          105
+        ],
+        [
+          84,
+          106
+        ],
+        [
+          67,
+          107
+        ],
+        [
+          81,
+          107
+        ],
+        [
+          76,
+          108
+        ],
+        [
+          80,
+          100
+        ],
+        [
+          94,
+          109
+        ],
+        [
+          86,
+          110
+        ],
+        [
+          83,
+          108
+        ],
+        [
+          74,
+          111
+        ],
+        [
+          75,
+          98
+        ],
+        [
+          68,
+          112
+        ],
+        [
+          92,
+          114
+        ],
+        [
+          90,
+          115
+        ],
+        [
+          95,
+          111
+        ],
+        [
+          77,
+          116
+        ],
+        [
+          80,
+          82
+        ],
+        [
+          81,
+          117
+        ],
+        [
+          84,
+          82
+        ],
+        [
+          71,
+          116
+        ],
+        [
+          96,
+          102
+        ],
+        [
+          78,
+          118
+        ],
+        [
+          75,
+          118
+        ],
+        [
+          97,
+          119
+        ],
+        [
+          71,
+          119
+        ],
+        [
+          109,
+          120
+        ],
+        [
+          81,
+          121
+        ],
+        [
+          121,
+          117
+        ],
+        [
+          101,
+          121
+        ],
+        [
+          85,
+          122
+        ],
+        [
+          120,
+          122
+        ],
+        [
+          79,
+          123
+        ],
+        [
+          115,
+          123
+        ],
+        [
+          99,
+          124
+        ],
+        [
+          118,
+          98
+        ],
+        [
+          113,
+          107
+        ],
+        [
+          77,
+          125
+        ],
+        [
+          104,
+          125
+        ],
+        [
+          91,
+          126
+        ],
+        [
+          102,
+          126
+        ],
+        [
+          112,
+          104
+        ],
+        [
+          115,
+          118
+        ],
+        [
+          116,
+          125
+        ],
+        [
+          117,
+          107
+        ],
+        [
+          111,
+          127
+        ],
+        [
+          74,
+          127
+        ],
+        [
+          98,
+          128
+        ],
+        [
+          109,
+          129
+        ],
+        [
+          111,
+          130
+        ],
+        [
+          110,
+          131
+        ],
+        [
+          105,
+          131
+        ],
+        [
+          82,
+          132
+        ],
+        [
+          93,
+          128
+        ],
+        [
+          119,
+          133
+        ],
+        [
+          116,
+          133
+        ],
+        [
+          100,
+          130
+        ],
+        [
+          108,
+          134
+        ],
+        [
+          91,
+          129
+        ],
+        [
+          112,
+          123
+        ],
+        [
+          124,
+          133
+        ],
+        [
+          80,
+          135
+        ],
+        [
+          100,
+          135
+        ],
+        [
+          114,
+          134
+        ],
+        [
+          121,
+          137
+        ],
+        [
+          114,
+          137
+        ],
+        [
+          131,
+          138
+        ],
+        [
+          102,
+          140
+        ],
+        [
+          88,
+          141
+        ],
+        [
+          105,
+          122
+        ],
+        [
+          118,
+          142
+        ],
+        [
+          106,
+          140
+        ],
+        [
+          82,
+          140
+        ],
+        [
+          126,
+          143
+        ],
+        [
+          139,
+          143
+        ],
+        [
+          127,
+          144
+        ],
+        [
+          88,
+          128
+        ],
+        [
+          82,
+          135
+        ],
+        [
+          130,
+          145
+        ],
+        [
+          144,
+          145
+        ],
+        [
+          136,
+          104
+        ],
+        [
+          132,
+          146
+        ],
+        [
+          135,
+          146
+        ],
+        [
+          133,
+          147
+        ],
+        [
+          141,
+          128
+        ],
+        [
+          142,
+          148
+        ],
+        [
+          98,
+          148
+        ],
+        [
+          135,
+          149
+        ],
+        [
+          100,
+          149
+        ],
+        [
+          131,
+          150
+        ],
+        [
+          122,
+          150
+        ],
+        [
+          137,
+          151
+        ],
+        [
+          134,
+          151
+        ],
+        [
+          147,
+          152
+        ],
+        [
+          116,
+          152
+        ],
+        [
+          104,
+          153
+        ],
+        [
+          125,
+          153
+        ],
+        [
+          104,
+          154
+        ],
+        [
+          134,
+          155
+        ],
+        [
+          125,
+          152
+        ],
+        [
+          107,
+          156
+        ],
+        [
+          117,
+          156
+        ],
+        [
+          122,
+          157
+        ],
+        [
+          145,
+          158
+        ],
+        [
+          139,
+          159
+        ],
+        [
+          137,
+          156
+        ],
+        [
+          142,
+          160
+        ],
+        [
+          123,
+          161
+        ],
+        [
+          138,
+          162
+        ],
+        [
+          120,
+          157
+        ],
+        [
+          122,
+          163
+        ],
+        [
+          143,
+          164
+        ],
+        [
+          118,
+          166
+        ],
+        [
+          159,
+          164
+        ],
+        [
+          134,
+          167
+        ],
+        [
+          133,
+          168
+        ],
+        [
+          129,
+          169
+        ],
+        [
+          126,
+          169
+        ],
+        [
+          141,
+          170
+        ],
+        [
+          129,
+          157
+        ],
+        [
+          146,
+          171
+        ],
+        [
+          107,
+          172
+        ],
+        [
+          166,
+          160
+        ],
+        [
+          115,
+          161
+        ],
+        [
+          171,
+          173
+        ],
+        [
+          135,
+          173
+        ],
+        [
+          162,
+          174
+        ],
+        [
+          150,
+          174
+        ],
+        [
+          128,
+          175
+        ],
+        [
+          170,
+          175
+        ],
+        [
+          167,
+          155
+        ],
+        [
+          128,
+          176
+        ],
+        [
+          154,
+          177
+        ],
+        [
+          136,
+          177
+        ],
+        [
+          132,
+          178
+        ],
+        [
+          171,
+          178
+        ],
+        [
+          151,
+          167
+        ],
+        [
+          140,
+          178
+        ],
+        [
+          166,
+          161
+        ],
+        [
+          130,
+          179
+        ],
+        [
+          158,
+          179
+        ],
+        [
+          158,
+          180
+        ],
+        [
+          144,
+          180
+        ],
+        [
+          124,
+          168
+        ],
+        [
+          176,
+          175
+        ],
+        [
+          163,
+          174
+        ],
+        [
+          161,
+          177
+        ],
+        [
+          149,
+          179
+        ],
+        [
+          165,
+          172
+        ],
+        [
+          148,
+          176
+        ],
+        [
+          153,
+          181
+        ],
+        [
+          154,
+          181
+        ],
+        [
+          164,
+          169
+        ],
+        [
+          173,
+          179
+        ],
+        [
+          160,
+          176
+        ],
+        [
+          152,
+          183
+        ],
+        [
+          152,
+          184
+        ],
+        [
+          170,
+          182
+        ],
+        [
+          147,
+          184
+        ],
+        [
+          156,
+          185
+        ],
+        [
+          151,
+          185
+        ],
+        [
+          168,
+          184
+        ],
+        [
+          153,
+          183
+        ],
+        [
+          157,
+          186
+        ],
+        [
+          163,
+          186
+        ],
+        [
+          187,
+          188
+        ],
+        [
+          157,
+          169
+        ],
+        [
+          176,
+          189
+        ],
+        [
+          156,
+          190
+        ],
+        [
+          171,
+          191
+        ],
+        [
+          164,
+          192
+        ],
+        [
+          160,
+          193
+        ],
+        [
+          174,
+          194
+        ],
+        [
+          178,
+          188
+        ],
+        [
+          161,
+          195
+        ],
+        [
+          193,
+          195
+        ],
+        [
+          157,
+          196
+        ],
+        [
+          187,
+          192
+        ],
+        [
+          194,
+          197
+        ],
+        [
+          186,
+          197
+        ],
+        [
+          189,
+          198
+        ],
+        [
+          175,
+          198
+        ],
+        [
+          167,
+          199
+        ],
+        [
+          172,
+          200
+        ],
+        [
+          156,
+          200
+        ],
+        [
+          183,
+          181
+        ],
+        [
+          192,
+          169
+        ],
+        [
+          191,
+          201
+        ],
+        [
+          173,
+          201
+        ],
+        [
+          190,
+          185
+        ],
+        [
+          175,
+          202
+        ],
+        [
+          182,
+          202
+        ],
+        [
+          179,
+          203
+        ],
+        [
+          158,
+          203
+        ],
+        [
+          191,
+          188
+        ],
+        [
+          182,
+          194
+        ],
+        [
+          177,
+          181
+        ],
+        [
+          196,
+          169
+        ],
+        [
+          161,
+          204
+        ],
+        [
+          168,
+          205
+        ],
+        [
+          190,
+          200
+        ],
+        [
+          186,
+          206
+        ],
+        [
+          196,
+          206
+        ],
+        [
+          180,
+          200
+        ],
+        [
+          167,
+          185
+        ],
+        [
+          184,
+          207
+        ],
+        [
+          152,
+          207
+        ],
+        [
+          193,
+          208
+        ],
+        [
+          176,
+          208
+        ],
+        [
+          205,
+          209
+        ],
+        [
+          184,
+          209
+        ],
+        [
+          5,
+          103
+        ]
+      ],
+      "adjacent_indices": [
+        64,
+        70
+      ]
+    },
+    "client_initial_character_receipt": {
+      "ok": false,
+      "command": "clientlist",
+      "output": " cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n                                                                                 "
+    },
+    "client_initial_character_witness": {
+      "mode": "CONTROLLED_SERVER_WITNESS",
+      "client_name": "G6Bot01",
+      "witness_requested": "G6WitnessA",
+      "spawn_output": "rateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n                                                                                 ",
+      "assign_output": "ata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n",
+      "clientlist_before": {
+        "ok": false,
+        "command": "clientlist",
+        "output": "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n"
+      },
+      "clientlist_after": {
+        "ok": false,
+        "command": "clientlist",
+        "output": " cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n                                                                                 "
+      },
+      "prepared": true,
+      "pass": true,
+      "proof_boundary": "command acceptance is only witness preparation; G6 becomes PASS only if the pinned campaign save currentlocation actually advances after end"
+    },
+    "client_initial_job_receipt": {
+      "ok": false,
+      "command": "debugjobassignment",
+      "output": " cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n                                                                                 "
+    },
+    "client_initial_has_character": true,
+    "destination_ab_index": 64,
+    "destination_ab_location": {
+      "name": "登维采站",
+      "type": "Military"
+    },
+    "selection_ab_permission": {
+      "permission": "ManageMap",
+      "label": "A->B selection",
+      "output": "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n",
+      "receipt_visible": false,
+      "explicit_rejection": false
+    },
+    "selection_ab_production_request": {
+      "current_index": 25,
+      "selected_index": 64,
+      "flag_consumed": true,
+      "send_marker_seen": true,
+      "fake_tail_after_send": "[fake-g6] select_map current=25 selected=64 name=G6Bot01\n"
+    },
+    "leave_a_production_request": {
+      "client_name": "G6Bot01",
+      "grants": [
+        {
+          "permission": "ManageRound",
+          "label": "leave-A",
+          "output": " cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n                                                                                 ",
+          "receipt_visible": false,
+          "explicit_rejection": false
+        },
+        {
+          "permission": "ManageMap",
+          "label": "leave-A",
+          "output": "[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n",
+          "receipt_visible": false,
+          "explicit_rejection": false
+        }
+      ],
+      "permission_diag": {
+        "ok": false,
+        "command": "showperm \"G6Bot01\"",
+        "output": " cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n[SV] USERNAME LocalMods/3790825866/Lua/PirateAI/ShipCommandTweaks.lua:(214,8-59): cannot access field character of userdata<Barotrauma.ShipCommandManager>     \n                                                                                 "
+      },
+      "flag": "/home/runner/work/_temp/r5server-haiyequ/qyz_g6_manage_round.flag",
+      "flag_consumed": true,
+      "send_marker_seen": true,
+      "fake_tail_after_send": "[fake] t=10s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=20s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=30s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=40s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=50s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=60s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=70s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=80s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=90s connected=1 lobby=1 ingame=0 recv_kb=5 sent_kb=1 msgs_in=24 events=0 disconnects=0 last_error=none\n[fake] t=100s connected=1 lobby=0 ingame=0 recv_kb=88 sent_kb=11 msgs_in=203 events=0 disconnects=0 last_error=none\n[fake] t=110s connected=1 lobby=0 ingame=0 recv_kb=89 sent_kb=23 msgs_in=205 events=0 disconnects=0 last_error=none\n[fake] t=120s connected=1 lobby=0 ingame=1 recv_kb=109 sent_kb=36 msgs_in=232 events=230 disconnects=0 last_error=none\n[fake] t=130s connected=1 lobby=0 ingame=1 recv_kb=194 sent_kb=49 msgs_in=379 events=1052 disconnects=0 last_error=none\n[fake] t=140s connected=1 lobby=0 ingame=1 recv_kb=267 sent_kb=63 msgs_in=501 events=1270 disconnects=0 last_error=none\n[fake-g6] select_map current=25 selected=64 name=G6Bot01\n[fake] t=150s connected=1 lobby=0 ingame=1 recv_kb=339 sent_kb=77 msgs_in=621 events=1491 disconnects=0 last_error=none\n[fake-g6] manage_round_start name=G6Bot01\n",
+      "mark": 5432237
+    },
+    "ab_round_started": true,
+    "client_ab_ingame": {
+      "t": 170,
+      "connected": 1,
+      "lobby": 0,
+      "ingame": 1,
+      "disconnects": 0,
+      "last_error": "none",
+      "line": "[fake] t=170s connected=1 lobby=0 ingame=1 recv_kb=464 sent_kb=103 msgs_in=811 events=2148 disconnects=0 last_error=none",
+      "character_id": 0
+    },
+    "controlled_acceleration": "teleportsub endoutpost",
+    "acceleration_receipt": {
+      "mode": "teleportsub endoutpost",
+      "mark": 5476972,
+      "endoutpost_receipt": {
+        "ok": true,
+        "command": "teleportsub endoutpost",
+        "output": "[SV] [Lua] [QYZ ADV CN] patched ItemLabel count=0 cumulative=0                 \n                                                                                                                                                                  teleportsub endoutpost                                                         \nTransitioning to LocationName.city.1673 (current location: 艾尔科诺斯特哨站, selected location: 登维采站, leaving sub: Azimuth, at start: False, at end: True, transition type: ProgressToNextLocation)                                                    \n[12/08/2026 20:49:42]\n  Ending the round...                                    \n[12/08/2026 20:49:43]\n  Round ended.                                           \n                                                                                 "
+      },
+      "endpoint_receipt": {
+        "ok": true,
+        "command": "teleportsub endoutpost",
+        "output": "[SV] [Lua] [QYZ ADV CN] patched ItemLabel count=0 cumulative=0                 \n                                                                                                                                                                  teleportsub endoutpost                                                         \nTransitioning to LocationName.city.1673 (current location: 艾尔科诺斯特哨站, selected location: 登维采站, leaving sub: Azimuth, at start: False, at end: True, transition type: ProgressToNextLocation)                                                    \n[12/08/2026 20:49:42]\n  Ending the round...                                    \n[12/08/2026 20:49:43]\n  Round ended.                                           \n                                                                                 "
+      },
+      "fallback_reason": null
+    },
+    "dock_receipt": {
+      "ok": true,
+      "command": "teleportsub endoutpost",
+      "output": "[SV] [Lua] [QYZ ADV CN] patched ItemLabel count=0 cumulative=0                 \n                                                                                                                                                                  teleportsub endoutpost                                                         \nTransitioning to LocationName.city.1673 (current location: 艾尔科诺斯特哨站, selected location: 登维采站, leaving sub: Azimuth, at start: False, at end: True, transition type: ProgressToNextLocation)                                                    \n[12/08/2026 20:49:42]\n  Ending the round...                                    \n[12/08/2026 20:49:43]\n  Round ended.                                           \n                                                                                 "
+    },
+    "client_character_receipt": {
+      "ok": true,
+      "command": "clientlist",
+      "output": "[SV] [Lua] [QYZ ADV CN] patched ItemLabel count=0 cumulative=0                 \n                                                                                                                                                                  clientlist                                                                     \n***************                                                                \n- 1: G6Bot01 playing G6Bot01, 127.0.0.1:38386, Some<AccountId>(UNAUTHENTICATED_G6Bot01), ping 16 ms                                                            \n***************                                                                \n                                                                                 "
+    },
+    "client_character_witness": {
+      "mode": "NATURAL_SERVER_CHARACTER",
+      "client_name": "G6Bot01",
+      "character_name": "G6Bot01",
+      "clientlist": {
+        "ok": true,
+        "command": "clientlist",
+        "output": "[SV] [Lua] [QYZ ADV CN] patched ItemLabel count=0 cumulative=0                 \n                                                                                                                                                                  clientlist                                                                     \n***************                                                                \n- 1: G6Bot01 playing G6Bot01, 127.0.0.1:38386, Some<AccountId>(UNAUTHENTICATED_G6Bot01), ping 16 ms                                                            \n***************                                                                \n                                                                                 "
+      },
+      "prepared": true,
+      "pass": true
+    },
+    "client_has_character": true,
+    "transition_signal_seen": true,
+    "b_outpost_round_started": true,
+    "b_after_arrival": {
+      "current_location": "艾尔科诺斯特哨站",
+      "destinations": [
+        {
+          "index": 0,
+          "name": "登维采站",
+          "selected": true
+        },
+        {
+          "index": 1,
+          "name": "莫伊图拉居住哨站",
+          "selected": false
+        }
+      ],
+      "selected_destination_index": 0,
+      "selected_destination_name": "登维采站",
+      "raw_status_tail": [
+        "********* CAMPAIGN STATUS *********                                            ",
+        "   Money: 0                                                                    ",
+        "   Current location: 艾尔科诺斯特哨站                                                  ",
+        "   Available destinations:                                                     ",
+        "     0. 登维采站 [SELECTED]                                                        ",
+        "     1. 莫伊图拉居住哨站                                                               ",
+        "clientlist                                                                     ",
+        "***************                                                                ",
+        "- 1: G6Bot01, 127.0.0.1:38386, Some<AccountId>(UNAUTHENTICATED_G6Bot01), ping 33 ms                                                                            ",
+        "***************                                                                ",
+        "enablecheats                                                                   ",
+        "Enabled cheat commands.                                                        ",
+        "Steam achievements have been disabled during this play session.                ",
+        "spawn mechanic inside Team1 true \"G6WitnessA\"                                  ",
+        "setclientcharacter \"G6Bot01\" \"G6WitnessA\"                                      ",
+        "No matching character found!                                                   ",
+        "clientlist                                                                     ",
+        "***************                                                                ",
+        "- 1: G6Bot01, 127.0.0.1:38386, Some<AccountId>(UNAUTHENTICATED_G6Bot01), ping 33 ms                                                                            ",
+        "***************                                                                ",
+        "debugjobassignment                                                             ",
+        "No suitable jobs available for G6Bot01 (karma 100). Assigning a random job: 舰长.",
+        "giveperm \"G6Bot01\" ManageMap                                                   ",
+        "Valid permissions are:                                                         ",
+        " - None                                                                        ",
+        " - ManageRound                                                                 ",
+        " - Kick                                                                        ",
+        " - Ban                                                                         ",
+        " - Unban                                                                       ",
+        " - SelectSub                                                                   ",
+        " - SelectMode                                                                  ",
+        " - ManageCampaign                                                              ",
+        " - ConsoleCommands                                                             ",
+        " - ServerLog                                                                   ",
+        " - ManageSettings                                                              ",
+        " - ManagePermissions                                                           ",
+        " - KarmaImmunity                                                               ",
+        " - ManageMoney                                                                 ",
+        " - SellInventoryItems                                                          ",
+        " - SellSubItems                                                                "
+      ]
+    },
+    "b_save": {
+      "path": "/home/runner/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/qyz-r5-haiyequ-g6.save",
+      "sha256": "5ccaab3949ed3949d7750acdf7a882a171c78b19821880b5fd5a0d4fef4f6b2a",
+      "save_version": "1.15.34.1",
+      "submarine_name": "Azimuth",
+      "map_seed": "QYZG6V1-01",
+      "bytes": 91074,
+      "current_index": 64,
+      "selected_index": -1,
+      "current": {
+        "name": "登维采站",
+        "type": "Military"
+      },
+      "selected": null,
+      "locations": {
+        "0": {
+          "name": "细雨梳航路矿区",
+          "type": "Mine"
+        },
+        "1": {
+          "name": "布鲁",
+          "type": "None"
+        },
+        "2": {
+          "name": "镇渊枢纽",
+          "type": "tsm_military"
+        },
+        "3": {
+          "name": "伊禾加哨站",
+          "type": "Abandoned"
+        },
+        "4": {
+          "name": "贝尔格莱德枢纽",
+          "type": "tsm_military"
+        },
+        "5": {
+          "name": "穆瑞亚混沌",
+          "type": "None"
+        },
+        "6": {
+          "name": "斯塔尔登航路",
+          "type": "None"
+        },
+        "7": {
+          "name": "塞特居住哨站",
+          "type": "Outpost"
+        },
+        "8": {
+          "name": "佩拉贡航路",
+          "type": "None"
+        },
+        "9": {
+          "name": "贝勒诺斯门萨",
+          "type": "None"
+        },
+        "10": {
+          "name": "沉岳矿坑",
+          "type": "tsm_mine"
+        },
+        "11": {
+          "name": "高普斯",
+          "type": "None"
+        },
+        "12": {
+          "name": "安文居住哨站",
+          "type": "Outpost"
+        },
+        "13": {
+          "name": "融水站",
+          "type": "Military"
+        },
+        "14": {
+          "name": "破壳者哨站",
+          "type": "Abandoned"
+        },
+        "15": {
+          "name": "钱德尔裂隙异星生物研究机构",
+          "type": "Research"
+        },
+        "16": {
+          "name": "巴斯特",
+          "type": "None"
+        },
+        "17": {
+          "name": "圣林矿坑",
+          "type": "tsm_mine"
+        },
+        "18": {
+          "name": "梅内克湾",
+          "type": "None"
+        },
+        "19": {
+          "name": "翁加林纳航路居住哨站",
+          "type": "Outpost"
+        },
+        "20": {
+          "name": "帕尔迪斯基枢纽",
+          "type": "tsm_military"
+        },
+        "21": {
+          "name": "瑟雷斯斑",
+          "type": "None"
+        },
+        "22": {
+          "name": "怀朔站",
+          "type": "tsm_city"
+        },
+        "23": {
+          "name": "莫里哨站",
+          "type": "Abandoned"
+        },
+        "24": {
+          "name": "新西伯利亚哨站",
+          "type": "Outpost"
+        },
+        "25": {
+          "name": "艾尔科诺斯特哨站",
+          "type": "Outpost"
+        },
+        "26": {
+          "name": "莫伊尔卡乌斯异星生物研究机构",
+          "type": "Research"
+        },
+        "27": {
+          "name": "雷西奥之城",
+          "type": "City"
+        },
+        "28": {
+          "name": "玛娜曼",
+          "type": "None"
+        },
+        "29": {
+          "name": "埃厄尔库瓦湾居住哨站",
+          "type": "Outpost"
+        },
+        "30": {
+          "name": "海达尔裂隙",
+          "type": "None"
+        },
+        "31": {
+          "name": "欧菲穆斯航路居住哨站",
+          "type": "Outpost"
+        },
+        "32": {
+          "name": "塔拉设施",
+          "type": "Military"
+        },
+        "33": {
+          "name": "移山矿坑",
+          "type": "tsm_mine"
+        },
+        "34": {
+          "name": "泰勒法萨航路",
+          "type": "None"
+        },
+        "35": {
+          "name": "胡罗尼亚设施",
+          "type": "Military"
+        },
+        "36": {
+          "name": "怀荒枢纽",
+          "type": "tsm_military"
+        },
+        "37": {
+          "name": "凡诺伊矿坑",
+          "type": "tsm_mine"
+        },
+        "38": {
+          "name": "博尔沃门萨研究设施",
+          "type": "Research"
+        },
+        "39": {
+          "name": "埃奇昂航路",
+          "type": "None"
+        },
+        "40": {
+          "name": "肯内特航路",
+          "type": "None"
+        },
+        "41": {
+          "name": "斯卡迪熔炉居住哨站",
+          "type": "Outpost"
+        },
+        "42": {
+          "name": "格拉",
+          "type": "None"
+        },
+        "43": {
+          "name": "提尔",
+          "type": "None"
+        },
+        "44": {
+          "name": "阿提斯",
+          "type": "None"
+        },
+        "45": {
+          "name": "西顿弯道",
+          "type": "None"
+        },
+        "46": {
+          "name": "阿热诺尔航路",
+          "type": "None"
+        },
+        "47": {
+          "name": "德尔斐弯道",
+          "type": "None"
+        },
+        "48": {
+          "name": "瑟拉斑",
+          "type": "None"
+        },
+        "49": {
+          "name": "塞米利克哨站",
+          "type": "Outpost"
+        },
+        "50": {
+          "name": "武川枢纽",
+          "type": "tsm_military"
+        },
+        "51": {
+          "name": "蒂尼亚航路勘探哨站",
+          "type": "Mine"
+        },
+        "52": {
+          "name": "金州研究设施",
+          "type": "Research"
+        },
+        "53": {
+          "name": "阿多尼斯航路勘探哨站",
+          "type": "Mine"
+        },
+        "54": {
+          "name": "明港枢纽",
+          "type": "tsm_military"
+        },
+        "55": {
+          "name": "阿尔卑斯波利亚航路",
+          "type": "None"
+        },
+        "56": {
+          "name": "斯帕尔蒂航路",
+          "type": "None"
+        },
+        "57": {
+          "name": "阿恩索尔居住哨站",
+          "type": "Outpost"
+        },
+        "58": {
+          "name": "曼德尔废土",
+          "type": "None"
+        },
+        "59": {
+          "name": "英萃站",
+          "type": "tsm_city"
+        },
+        "60": {
+          "name": "丹科生物医学研究中心",
+          "type": "Research"
+        },
+        "61": {
+          "name": "欧龙冢",
+          "type": "None"
+        },
+        "62": {
+          "name": "沃尔斯通矿",
+          "type": "Mine"
+        },
+        "63": {
+          "name": "恩布拉",
+          "type": "None"
+        },
+        "64": {
+          "name": "登维采站",
+          "type": "Military"
+        },
+        "65": {
+          "name": "贝里斯",
+          "type": "None"
+        },
+        "66": {
+          "name": "会津枢纽",
+          "type": "tsm_military"
+        },
+        "67": {
+          "name": "卡拉尼什",
+          "type": "None"
+        },
+        "68": {
+          "name": "克所努斯航路",
+          "type": "None"
+        },
+        "69": {
+          "name": "阿尼德研究设施",
+          "type": "Research"
+        },
+        "70": {
+          "name": "莫伊图拉居住哨站",
+          "type": "Outpost"
+        },
+        "71": {
+          "name": "萨尔索勒哨站",
+          "type": "Outpost"
+        },
+        "72": {
+          "name": "库里站",
+          "type": "Military"
+        },
+        "73": {
+          "name": "阿斯特里乌斯航路",
+          "type": "None"
+        },
+        "74": {
+          "name": "利比亚航路矿坑",
+          "type": "tsm_mine"
+        },
+        "75": {
+          "name": "多尔戈夫斯科伊开采设施",
+          "type": "Mine"
+        },
+        "76": {
+          "name": "古斯拉格",
+          "type": "None"
+        },
+        "77": {
+          "name": "塞特哨站",
+          "type": "Outpost"
+        },
+        "78": {
+          "name": "快帆谷哨站",
+          "type": "Outpost"
+        },
+        "79": {
+          "name": "纳贝斯混沌哨站",
+          "type": "Abandoned"
+        },
+        "80": {
+          "name": "凯尔莱斯坎湾",
+          "type": "None"
+        },
+        "81": {
+          "name": "索拉瑞恩",
+          "type": "None"
+        },
+        "82": {
+          "name": "我恨山枢纽",
+          "type": "tsm_military"
+        },
+        "83": {
+          "name": "武潘枢纽",
+          "type": "tsm_military"
+        },
+        "84": {
+          "name": "凯利斯哨站",
+          "type": "Abandoned"
+        },
+        "85": {
+          "name": "孙图勘探哨站",
+          "type": "Mine"
+        },
+        "86": {
+          "name": "贝卢斯航路异星生物研究机构",
+          "type": "Research"
+        },
+        "87": {
+          "name": "阿尼德",
+          "type": "Military"
+        },
+        "88": {
+          "name": "巴力喷口哨站",
+          "type": "Abandoned"
+        },
+        "89": {
+          "name": "木卫二之眼",
+          "type": "EndLocation"
+        },
+        "90": {
+          "name": "凤凰航路",
+          "type": "None"
+        },
+        "91": {
+          "name": "戴菲尔德",
+          "type": "None"
+        },
+        "92": {
+          "name": "巴特顿航路",
+          "type": "None"
+        },
+        "93": {
+          "name": "克雷托戈尔斯克哨站",
+          "type": "Outpost"
+        },
+        "94": {
+          "name": "格洛科斯航路",
+          "type": "None"
+        },
+        "95": {
+          "name": "新上海站",
+          "type": "tsm_city"
+        },
+        "96": {
+          "name": "贝格罗特",
+          "type": "None"
+        },
+        "97": {
+          "name": "沃巴斯",
+          "type": "None"
+        },
+        "98": {
+          "name": "卡德摩斯航路居住哨站",
+          "type": "Outpost"
+        },
+        "99": {
+          "name": "红木卫枢纽",
+          "type": "tsm_military"
+        },
+        "100": {
+          "name": "萼形虫窟",
+          "type": "None"
+        },
+        "101": {
+          "name": "海克塔",
+          "type": "None"
+        },
+        "102": {
+          "name": "千钧山矿坑",
+          "type": "tsm_mine"
+        },
+        "103": {
+          "name": "木卫二之眼",
+          "type": "EndLocation"
+        },
+        "104": {
+          "name": "维拉莫之隙哨站",
+          "type": "Outpost"
+        },
+        "105": {
+          "name": "维萨斯哨站",
+          "type": "Outpost"
+        },
+        "106": {
+          "name": "得罗尔哨站",
+          "type": "Abandoned"
+        },
+        "107": {
+          "name": "玛尔卡姆之炉",
+          "type": "None"
+        },
+        "108": {
+          "name": "泰克塔穆斯航路",
+          "type": "None"
+        },
+        "109": {
+          "name": "萨耳珀冬航路",
+          "type": "None"
+        },
+        "110": {
+          "name": "聂斯拉",
+          "type": "None"
+        },
+        "111": {
+          "name": "诺姆",
+          "type": "None"
+        },
+        "112": {
+          "name": "穆林哨站",
+          "type": "Outpost"
+        },
+        "113": {
+          "name": "希尔德莫尔",
+          "type": "None"
+        },
+        "114": {
+          "name": "萨巴提斑",
+          "type": "None"
+        },
+        "115": {
+          "name": "卡拉尼什",
+          "type": "None"
+        },
+        "116": {
+          "name": "千钧山矿坑",
+          "type": "tsm_mine"
+        },
+        "117": {
+          "name": "莫伊图拉",
+          "type": "None"
+        },
+        "118": {
+          "name": "里维尔城",
+          "type": "City"
+        },
+        "119": {
+          "name": "科加沃斯托克",
+          "type": "Military"
+        },
+        "120": {
+          "name": "水桶生物医学研究中心",
+          "type": "Research"
+        },
+        "121": {
+          "name": "千钧山矿坑",
+          "type": "tsm_mine"
+        },
+        "122": {
+          "name": "拉斯莫混沌",
+          "type": "None"
+        },
+        "123": {
+          "name": "兰德卡夫特站",
+          "type": "Military"
+        },
+        "124": {
+          "name": "破壳者",
+          "type": "None"
+        },
+        "125": {
+          "name": "怀荒枢纽",
+          "type": "tsm_military"
+        },
+        "126": {
+          "name": "新古内研究设施",
+          "type": "Research"
+        },
+        "127": {
+          "name": "修格斯裂隙",
+          "type": "None"
+        },
+        "128": {
+          "name": "宾斯茅斯矿",
+          "type": "Mine"
+        },
+        "129": {
+          "name": "约库尔居住哨站",
+          "type": "Outpost"
+        },
+        "130": {
+          "name": "萼形虫窟",
+          "type": "None"
+        },
+        "131": {
+          "name": "卡斯塔利亚斑",
+          "type": "None"
+        },
+        "132": {
+          "name": "阿恩索尔",
+          "type": "None"
+        },
+        "133": {
+          "name": "提尔哨站",
+          "type": "Outpost"
+        },
+        "134": {
+          "name": "恩沃斯卡",
+          "type": "None"
+        },
+        "135": {
+          "name": "沃塔坞堡",
+          "type": "Military"
+        },
+        "136": {
+          "name": "贝纳拉格特湾居住哨站",
+          "type": "Outpost"
+        },
+        "137": {
+          "name": "曼德尔废土哨站",
+          "type": "Abandoned"
+        },
+        "138": {
+          "name": "西里马拉异星生物研究机构",
+          "type": "Research"
+        },
+        "139": {
+          "name": "西里马拉矿",
+          "type": "Mine"
+        },
+        "140": {
+          "name": "阿斯蒂斯航路",
+          "type": "None"
+        },
+        "141": {
+          "name": "阿尼德勘探哨站",
+          "type": "Mine"
+        },
+        "142": {
+          "name": "贝尔格莱德枢纽",
+          "type": "tsm_military"
+        },
+        "143": {
+          "name": "新成都站",
+          "type": "tsm_city"
+        },
+        "144": {
+          "name": "乌塔提卡",
+          "type": "None"
+        },
+        "145": {
+          "name": "深溟矿坑",
+          "type": "tsm_mine"
+        },
+        "146": {
+          "name": "阿佩普生物医学研究中心",
+          "type": "Research"
+        },
+        "147": {
+          "name": "凯尔马里奥湾哨站",
+          "type": "Outpost"
+        },
+        "148": {
+          "name": "新伊阿佩特斯",
+          "type": "newiapetus"
+        },
+        "149": {
+          "name": "巴拉格坦",
+          "type": "None"
+        },
+        "150": {
+          "name": "蒂尼亚航路",
+          "type": "None"
+        },
+        "151": {
+          "name": "萼形虫窟哨站",
+          "type": "Abandoned"
+        },
+        "152": {
+          "name": "安索玛",
+          "type": "None"
+        },
+        "153": {
+          "name": "乌西-图尔库",
+          "type": "uusi-turcu"
+        },
+        "154": {
+          "name": "索拉瑞恩哨站",
+          "type": "Outpost"
+        },
+        "155": {
+          "name": "得罗尔",
+          "type": "None"
+        },
+        "156": {
+          "name": "海墙枢纽",
+          "type": "tsm_military"
+        },
+        "157": {
+          "name": "古斯拉格研究中心",
+          "type": "Research"
+        },
+        "158": {
+          "name": "北极星站",
+          "type": "tsm_city"
+        },
+        "159": {
+          "name": "萨耳珀冬航路",
+          "type": "None"
+        },
+        "160": {
+          "name": "阿热诺尔航路",
+          "type": "None"
+        },
+        "161": {
+          "name": "多尔戈夫斯科伊城",
+          "type": "City"
+        },
+        "162": {
+          "name": "贝里斯研究中心",
+          "type": "Research"
+        },
+        "163": {
+          "name": "沃塔设施",
+          "type": "Military"
+        },
+        "164": {
+          "name": "梅亨航路",
+          "type": "None"
+        },
+        "165": {
+          "name": "塔苏斯航路",
+          "type": "None"
+        },
+        "166": {
+          "name": "阿尼德勘探哨站",
+          "type": "Mine"
+        },
+        "167": {
+          "name": "阿尼德",
+          "type": "None"
+        },
+        "168": {
+          "name": "布拉默顿站",
+          "type": "City"
+        },
+        "169": {
+          "name": "新南汇设施",
+          "type": "Military"
+        },
+        "170": {
+          "name": "卡拉尼什生物医学研究中心",
+          "type": "Research"
+        },
+        "171": {
+          "name": "高提纳弯道",
+          "type": "None"
+        },
+        "172": {
+          "name": "博尔沃门萨",
+          "type": "None"
+        },
+        "173": {
+          "name": "西奥苏矿区",
+          "type": "Mine"
+        },
+        "174": {
+          "name": "穆瑞亚混沌哨站",
+          "type": "Abandoned"
+        },
+        "175": {
+          "name": "玛尔卡姆之炉",
+          "type": "None"
+        },
+        "176": {
+          "name": "里维尔站",
+          "type": "Military"
+        },
+        "177": {
+          "name": "丹科居住哨站",
+          "type": "Outpost"
+        },
+        "178": {
+          "name": "托姆斯代尔航路",
+          "type": "None"
+        },
+        "179": {
+          "name": "海墙枢纽",
+          "type": "tsm_military"
+        },
+        "180": {
+          "name": "莱耶矿坑",
+          "type": "tsm_mine"
+        },
+        "181": {
+          "name": "梅亨航路居住哨站",
+          "type": "Outpost"
+        },
+        "182": {
+          "name": "雷西奥研究中心",
+          "type": "Research"
+        },
+        "183": {
+          "name": "阿佩普哨站",
+          "type": "Outpost"
+        },
+        "184": {
+          "name": "圣马斯克居住哨站",
+          "type": "Outpost"
+        },
+        "185": {
+          "name": "阿伦混沌",
+          "type": "None"
+        },
+        "186": {
+          "name": "佩拉贡航路矿区",
+          "type": "Mine"
+        },
+        "187": {
+          "name": "莫哈纳西利湾居住哨站",
+          "type": "Outpost"
+        },
+        "188": {
+          "name": "移山矿坑",
+          "type": "tsm_mine"
+        },
+        "189": {
+          "name": "希尔德莫尔异星生物研究机构",
+          "type": "Research"
+        },
+        "190": {
+          "name": "奥山",
+          "type": "None"
+        },
+        "191": {
+          "name": "阿尔卑斯波利亚航路",
+          "type": "None"
+        },
+        "192": {
+          "name": "高提纳弯道",
+          "type": "None"
+        },
+        "193": {
+          "name": "新莫斯科研究设施",
+          "type": "Research"
+        },
+        "194": {
+          "name": "塞柯雷德斑",
+          "type": "None"
+        },
+        "195": {
+          "name": "长安站",
+          "type": "tsm_city"
+        },
+        "196": {
+          "name": "巴拉格坦矿区",
+          "type": "Mine"
+        },
+        "197": {
+          "name": "阿佩普居住哨站",
+          "type": "Outpost"
+        },
+        "198": {
+          "name": "埃吉尔之墓哨站",
+          "type": "Abandoned"
+        },
+        "199": {
+          "name": "达格伦",
+          "type": "None"
+        },
+        "200": {
+          "name": "诺泰",
+          "type": "None"
+        },
+        "201": {
+          "name": "阿加弗航路生物医学研究中心",
+          "type": "Research"
+        },
+        "202": {
+          "name": "巴特顿航路矿",
+          "type": "Mine"
+        },
+        "203": {
+          "name": "新古内生物医学研究中心",
+          "type": "Research"
+        },
+        "204": {
+          "name": "金州站",
+          "type": "Military"
+        },
+        "205": {
+          "name": "耶兰航路居住哨站",
+          "type": "Outpost"
+        },
+        "206": {
+          "name": "萼形虫窟哨站",
+          "type": "Abandoned"
+        },
+        "207": {
+          "name": "梅亨航路居住哨站",
+          "type": "Outpost"
+        },
+        "208": {
+          "name": "肯内特航路",
+          "type": "None"
+        },
+        "209": {
+          "name": "提尔",
+          "type": "None"
+        }
+      },
+      "connections": [
+        [
+          1,
+          6
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          10,
+          19
+        ],
+        [
+          38,
+          20
+        ],
+        [
+          13,
+          21
+        ],
+        [
+          0,
+          22
+        ],
+        [
+          23,
+          24
+        ],
+        [
+          22,
+          16
+        ],
+        [
+          18,
+          20
+        ],
+        [
+          4,
+          28
+        ],
+        [
+          21,
+          27
+        ],
+        [
+          17,
+          14
+        ],
+        [
+          11,
+          29
+        ],
+        [
+          8,
+          30
+        ],
+        [
+          15,
+          31
+        ],
+        [
+          23,
+          31
+        ],
+        [
+          0,
+          32
+        ],
+        [
+          16,
+          33
+        ],
+        [
+          3,
+          34
+        ],
+        [
+          34,
+          35
+        ],
+        [
+          0,
+          36
+        ],
+        [
+          19,
+          37
+        ],
+        [
+          29,
+          39
+        ],
+        [
+          3,
+          39
+        ],
+        [
+          1,
+          40
+        ],
+        [
+          24,
+          41
+        ],
+        [
+          41,
+          31
+        ],
+        [
+          9,
+          42
+        ],
+        [
+          42,
+          43
+        ],
+        [
+          4,
+          43
+        ],
+        [
+          6,
+          44
+        ],
+        [
+          40,
+          44
+        ],
+        [
+          37,
+          20
+        ],
+        [
+          45,
+          46
+        ],
+        [
+          5,
+          46
+        ],
+        [
+          32,
+          36
+        ],
+        [
+          7,
+          47
+        ],
+        [
+          47,
+          30
+        ],
+        [
+          28,
+          43
+        ],
+        [
+          30,
+          48
+        ],
+        [
+          32,
+          49
+        ],
+        [
+          22,
+          49
+        ],
+        [
+          45,
+          28
+        ],
+        [
+          38,
+          50
+        ],
+        [
+          20,
+          50
+        ],
+        [
+          14,
+          31
+        ],
+        [
+          39,
+          51
+        ],
+        [
+          34,
+          51
+        ],
+        [
+          35,
+          52
+        ],
+        [
+          13,
+          53
+        ],
+        [
+          21,
+          53
+        ],
+        [
+          13,
+          54
+        ],
+        [
+          24,
+          55
+        ],
+        [
+          29,
+          57
+        ],
+        [
+          41,
+          58
+        ],
+        [
+          38,
+          59
+        ],
+        [
+          12,
+          55
+        ],
+        [
+          54,
+          55
+        ],
+        [
+          19,
+          60
+        ],
+        [
+          11,
+          60
+        ],
+        [
+          26,
+          48
+        ],
+        [
+          22,
+          61
+        ],
+        [
+          16,
+          61
+        ],
+        [
+          37,
+          62
+        ],
+        [
+          46,
+          63
+        ],
+        [
+          25,
+          64
+        ],
+        [
+          36,
+          64
+        ],
+        [
+          42,
+          65
+        ],
+        [
+          30,
+          66
+        ],
+        [
+          40,
+          67
+        ],
+        [
+          9,
+          67
+        ],
+        [
+          47,
+          52
+        ],
+        [
+          33,
+          68
+        ],
+        [
+          27,
+          69
+        ],
+        [
+          25,
+          70
+        ],
+        [
+          53,
+          69
+        ],
+        [
+          68,
+          61
+        ],
+        [
+          48,
+          66
+        ],
+        [
+          60,
+          62
+        ],
+        [
+          32,
+          71
+        ],
+        [
+          57,
+          60
+        ],
+        [
+          20,
+          72
+        ],
+        [
+          62,
+          72
+        ],
+        [
+          71,
+          64
+        ],
+        [
+          44,
+          73
+        ],
+        [
+          67,
+          73
+        ],
+        [
+          65,
+          67
+        ],
+        [
+          48,
+          74
+        ],
+        [
+          26,
+          74
+        ],
+        [
+          58,
+          75
+        ],
+        [
+          55,
+          75
+        ],
+        [
+          56,
+          59
+        ],
+        [
+          27,
+          59
+        ],
+        [
+          49,
+          71
+        ],
+        [
+          70,
+          64
+        ],
+        [
+          43,
+          76
+        ],
+        [
+          28,
+          76
+        ],
+        [
+          49,
+          77
+        ],
+        [
+          61,
+          77
+        ],
+        [
+          31,
+          78
+        ],
+        [
+          58,
+          78
+        ],
+        [
+          14,
+          79
+        ],
+        [
+          31,
+          79
+        ],
+        [
+          52,
+          80
+        ],
+        [
+          66,
+          80
+        ],
+        [
+          73,
+          74
+        ],
+        [
+          65,
+          81
+        ],
+        [
+          43,
+          81
+        ],
+        [
+          51,
+          82
+        ],
+        [
+          34,
+          82
+        ],
+        [
+          63,
+          83
+        ],
+        [
+          63,
+          76
+        ],
+        [
+          51,
+          84
+        ],
+        [
+          59,
+          85
+        ],
+        [
+          50,
+          85
+        ],
+        [
+          86,
+          59
+        ],
+        [
+          53,
+          87
+        ],
+        [
+          69,
+          88
+        ],
+        [
+          78,
+          90
+        ],
+        [
+          62,
+          91
+        ],
+        [
+          76,
+          92
+        ],
+        [
+          54,
+          93
+        ],
+        [
+          72,
+          94
+        ],
+        [
+          50,
+          94
+        ],
+        [
+          90,
+          79
+        ],
+        [
+          48,
+          95
+        ],
+        [
+          52,
+          82
+        ],
+        [
+          91,
+          96
+        ],
+        [
+          60,
+          96
+        ],
+        [
+          87,
+          93
+        ],
+        [
+          64,
+          97
+        ],
+        [
+          55,
+          98
+        ],
+        [
+          93,
+          98
+        ],
+        [
+          70,
+          99
+        ],
+        [
+          97,
+          99
+        ],
+        [
+          66,
+          100
+        ],
+        [
+          95,
+          100
+        ],
+        [
+          94,
+          91
+        ],
+        [
+          43,
+          101
+        ],
+        [
+          92,
+          101
+        ],
+        [
+          87,
+          88
+        ],
+        [
+          94,
+          85
+        ],
+        [
+          77,
+          104
+        ],
+        [
+          61,
+          104
+        ],
+        [
+          68,
+          104
+        ],
+        [
+          59,
+          105
+        ],
+        [
+          85,
+          105
+        ],
+        [
+          84,
+          106
+        ],
+        [
+          67,
+          107
+        ],
+        [
+          81,
+          107
+        ],
+        [
+          76,
+          108
+        ],
+        [
+          80,
+          100
+        ],
+        [
+          94,
+          109
+        ],
+        [
+          86,
+          110
+        ],
+        [
+          83,
+          108
+        ],
+        [
+          74,
+          111
+        ],
+        [
+          75,
+          98
+        ],
+        [
+          68,
+          112
+        ],
+        [
+          92,
+          114
+        ],
+        [
+          90,
+          115
+        ],
+        [
+          95,
+          111
+        ],
+        [
+          77,
+          116
+        ],
+        [
+          80,
+          82
+        ],
+        [
+          81,
+          117
+        ],
+        [
+          84,
+          82
+        ],
+        [
+          71,
+          116
+        ],
+        [
+          96,
+          102
+        ],
+        [
+          78,
+          118
+        ],
+        [
+          75,
+          118
+        ],
+        [
+          97,
+          119
+        ],
+        [
+          71,
+          119
+        ],
+        [
+          109,
+          120
+        ],
+        [
+          81,
+          121
+        ],
+        [
+          121,
+          117
+        ],
+        [
+          101,
+          121
+        ],
+        [
+          85,
+          122
+        ],
+        [
+          120,
+          122
+        ],
+        [
+          79,
+          123
+        ],
+        [
+          115,
+          123
+        ],
+        [
+          99,
+          124
+        ],
+        [
+          118,
+          98
+        ],
+        [
+          113,
+          107
+        ],
+        [
+          77,
+          125
+        ],
+        [
+          104,
+          125
+        ],
+        [
+          91,
+          126
+        ],
+        [
+          102,
+          126
+        ],
+        [
+          112,
+          104
+        ],
+        [
+          115,
+          118
+        ],
+        [
+          116,
+          125
+        ],
+        [
+          117,
+          107
+        ],
+        [
+          111,
+          127
+        ],
+        [
+          74,
+          127
+        ],
+        [
+          98,
+          128
+        ],
+        [
+          109,
+          129
+        ],
+        [
+          111,
+          130
+        ],
+        [
+          110,
+          131
+        ],
+        [
+          105,
+          131
+        ],
+        [
+          82,
+          132
+        ],
+        [
+          93,
+          128
+        ],
+        [
+          119,
+          133
+        ],
+        [
+          116,
+          133
+        ],
+        [
+          100,
+          130
+        ],
+        [
+          108,
+          134
+        ],
+        [
+          91,
+          129
+        ],
+        [
+          112,
+          123
+        ],
+        [
+          124,
+          133
+        ],
+        [
+          80,
+          135
+        ],
+        [
+          100,
+          135
+        ],
+        [
+          114,
+          134
+        ],
+        [
+          121,
+          137
+        ],
+        [
+          114,
+          137
+        ],
+        [
+          131,
+          138
+        ],
+        [
+          102,
+          140
+        ],
+        [
+          88,
+          141
+        ],
+        [
+          105,
+          122
+        ],
+        [
+          118,
+          142
+        ],
+        [
+          106,
+          140
+        ],
+        [
+          82,
+          140
+        ],
+        [
+          126,
+          143
+        ],
+        [
+          139,
+          143
+        ],
+        [
+          127,
+          144
+        ],
+        [
+          88,
+          128
+        ],
+        [
+          82,
+          135
+        ],
+        [
+          130,
+          145
+        ],
+        [
+          144,
+          145
+        ],
+        [
+          136,
+          104
+        ],
+        [
+          132,
+          146
+        ],
+        [
+          135,
+          146
+        ],
+        [
+          133,
+          147
+        ],
+        [
+          141,
+          128
+        ],
+        [
+          142,
+          148
+        ],
+        [
+          98,
+          148
+        ],
+        [
+          135,
+          149
+        ],
+        [
+          100,
+          149
+        ],
+        [
+          131,
+          150
+        ],
+        [
+          122,
+          150
+        ],
+        [
+          137,
+          151
+        ],
+        [
+          134,
+          151
+        ],
+        [
+          147,
+          152
+        ],
+        [
+          116,
+          152
+        ],
+        [
+          104,
+          153
+        ],
+        [
+          125,
+          153
+        ],
+        [
+          104,
+          154
+        ],
+        [
+          134,
+          155
+        ],
+        [
+          125,
+          152
+        ],
+        [
+          107,
+          156
+        ],
+        [
+          117,
+          156
+        ],
+        [
+          122,
+          157
+        ],
+        [
+          145,
+          158
+        ],
+        [
+          139,
+          159
+        ],
+        [
+          137,
+          156
+        ],
+        [
+          142,
+          160
+        ],
+        [
+          123,
+          161
+        ],
+        [
+          138,
+          162
+        ],
+        [
+          120,
+          157
+        ],
+        [
+          122,
+          163
+        ],
+        [
+          143,
+          164
+        ],
+        [
+          118,
+          166
+        ],
+        [
+          159,
+          164
+        ],
+        [
+          134,
+          167
+        ],
+        [
+          133,
+          168
+        ],
+        [
+          129,
+          169
+        ],
+        [
+          126,
+          169
+        ],
+        [
+          141,
+          170
+        ],
+        [
+          129,
+          157
+        ],
+        [
+          146,
+          171
+        ],
+        [
+          107,
+          172
+        ],
+        [
+          166,
+          160
+        ],
+        [
+          115,
+          161
+        ],
+        [
+          171,
+          173
+        ],
+        [
+          135,
+          173
+        ],
+        [
+          162,
+          174
+        ],
+        [
+          150,
+          174
+        ],
+        [
+          128,
+          175
+        ],
+        [
+          170,
+          175
+        ],
+        [
+          167,
+          155
+        ],
+        [
+          128,
+          176
+        ],
+        [
+          154,
+          177
+        ],
+        [
+          136,
+          177
+        ],
+        [
+          132,
+          178
+        ],
+        [
+          171,
+          178
+        ],
+        [
+          151,
+          167
+        ],
+        [
+          140,
+          178
+        ],
+        [
+          166,
+          161
+        ],
+        [
+          130,
+          179
+        ],
+        [
+          158,
+          179
+        ],
+        [
+          158,
+          180
+        ],
+        [
+          144,
+          180
+        ],
+        [
+          124,
+          168
+        ],
+        [
+          176,
+          175
+        ],
+        [
+          163,
+          174
+        ],
+        [
+          161,
+          177
+        ],
+        [
+          149,
+          179
+        ],
+        [
+          165,
+          172
+        ],
+        [
+          148,
+          176
+        ],
+        [
+          153,
+          181
+        ],
+        [
+          154,
+          181
+        ],
+        [
+          164,
+          169
+        ],
+        [
+          173,
+          179
+        ],
+        [
+          160,
+          176
+        ],
+        [
+          152,
+          183
+        ],
+        [
+          152,
+          184
+        ],
+        [
+          170,
+          182
+        ],
+        [
+          147,
+          184
+        ],
+        [
+          156,
+          185
+        ],
+        [
+          151,
+          185
+        ],
+        [
+          168,
+          184
+        ],
+        [
+          153,
+          183
+        ],
+        [
+          157,
+          186
+        ],
+        [
+          163,
+          186
+        ],
+        [
+          187,
+          188
+        ],
+        [
+          157,
+          169
+        ],
+        [
+          176,
+          189
+        ],
+        [
+          156,
+          190
+        ],
+        [
+          171,
+          191
+        ],
+        [
+          164,
+          192
+        ],
+        [
+          160,
+          193
+        ],
+        [
+          174,
+          194
+        ],
+        [
+          178,
+          188
+        ],
+        [
+          161,
+          195
+        ],
+        [
+          193,
+          195
+        ],
+        [
+          157,
+          196
+        ],
+        [
+          187,
+          192
+        ],
+        [
+          194,
+          197
+        ],
+        [
+          186,
+          197
+        ],
+        [
+          189,
+          198
+        ],
+        [
+          175,
+          198
+        ],
+        [
+          167,
+          199
+        ],
+        [
+          172,
+          200
+        ],
+        [
+          156,
+          200
+        ],
+        [
+          183,
+          181
+        ],
+        [
+          192,
+          169
+        ],
+        [
+          191,
+          201
+        ],
+        [
+          173,
+          201
+        ],
+        [
+          190,
+          185
+        ],
+        [
+          175,
+          202
+        ],
+        [
+          182,
+          202
+        ],
+        [
+          179,
+          203
+        ],
+        [
+          158,
+          203
+        ],
+        [
+          191,
+          188
+        ],
+        [
+          182,
+          194
+        ],
+        [
+          177,
+          181
+        ],
+        [
+          196,
+          169
+        ],
+        [
+          161,
+          204
+        ],
+        [
+          168,
+          205
+        ],
+        [
+          190,
+          200
+        ],
+        [
+          186,
+          206
+        ],
+        [
+          196,
+          206
+        ],
+        [
+          180,
+          200
+        ],
+        [
+          167,
+          185
+        ],
+        [
+          184,
+          207
+        ],
+        [
+          152,
+          207
+        ],
+        [
+          193,
+          208
+        ],
+        [
+          176,
+          208
+        ],
+        [
+          205,
+          209
+        ],
+        [
+          184,
+          209
+        ],
+        [
+          5,
+          103
+        ]
+      ],
+      "adjacent_indices": [
+        25,
+        36,
+        71,
+        70,
+        97
+      ]
+    },
+    "hard_errors": [],
+    "location_progressed": true,
+    "selected_destination_reached": true,
+    "phase_pass": true
+  },
+  "save_receipt": [
+    {
+      "path": "/home/runner/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/qyz-r5-haiyequ-g6.save",
+      "size": 91074,
+      "mtime": 1796762982.8765512,
+      "sha256": "5ccaab3949ed3949d7750acdf7a882a171c78b19821880b5fd5a0d4fef4f6b2a"
+    }
+  ],
+  "phase2": {
+    "reload_connection_attempts": [
+      {
+        "attempt": 1,
+        "state": {
+          "t": 30,
+          "connected": 1,
+          "lobby": 0,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=30s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none",
+          "character_id": 0
+        }
+      }
+    ],
+    "probe_error": "RuntimeError('B outpost did not enter production LeaveLocation transition')",
+    "reload_location_matches": false,
+    "onward_destination_valid": false,
+    "phase_pass": false
+  },
+  "pass": false
+}
