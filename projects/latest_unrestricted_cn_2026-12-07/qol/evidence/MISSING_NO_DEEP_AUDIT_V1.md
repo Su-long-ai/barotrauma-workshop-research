@@ -121,37 +121,69 @@ Artifact:
 
 The earlier 3.5.4 evidence is historical only. Current Kubek support is 3.5.5 with 309/309 CN keys. The 47986240136 run revalidated the Missing No server profile before the new CN support companion was added; the next runtime pass includes the companion for dependency/materialization regression, while the client-only patch still needs Windows runtime verification.
 
-## QYZ Missing Entity Guard CN compatibility patch
+## QYZ Missing Entity Guard current-client compatibility replacement
 
-A pure XML localization delta is impossible because the warning strings are embedded directly in the client DLL. A source-only client compatibility package has now been added:
+A pure XML localization delta is impossible because the warning strings are embedded in the client DLL. The route now has a source-only client compatibility package:
 
-`local_support/QYZ_MissingEntityGuard_CN_Compat`
+\`local_support/QYZ_MissingEntityGuard_CN_Compat\`
 
 Files:
-- `filelist.xml`: depends on Workshop 3716489248 and is ordered below the root.
-- `ModConfig.xml`: one `Target="Client"`, `IsScript="true"` assembly; no server assembly.
-- `CSharp/Client/Plugin.cs`: Harmony transpiler targeting only `MissingEntityGuard.Client.Plugin.ShowWarning`.
+- \`filelist.xml\`: depends on Workshop 3716489248 and is ordered below the root.
+- \`ModConfig.xml\`: one \`Target="Client"\`, \`IsScript="true"\` assembly; no server assembly.
+- \`CSharp/Client/Plugin.cs\`: current-client compatibility implementation with an automatic legacy fallback.
 
-Exact IL verification with ILSpyCmd 11.2.0.10050 found **9/9** expected `ldstr` literals in the current 1.0.3 client DLL:
-1. `Missing Entity Guard`
-2. `A network entity/event failed to load.\n\n`
-3. `Error: `
-4. `Expected id: `
-5. `Event id: `
-6. `Entity id: `
+### ABI mismatch discovered
+
+The original 1.0.3 client DLL metadata declares \`IAssemblyPlugin\` as \`[Barotrauma]Barotrauma.LuaCs.IAssemblyPlugin\`. The current 1.15.34.1 client \`Barotrauma.dll\` does not define that interface; the current interface is defined by \`LuaCsForBarotraumaPluginClient.dll\`.
+
+An isolated type-load probe against the installed current client assemblies reproduces a \`TypeLoadException\` for the old client plugin. This explains why the previous Dedicated Server PASS was insufficient to claim client compatibility: the server-side assembly can pass while the old client-side assembly still has a stale interface identity.
+
+### Mutually exclusive client paths
+
+The companion checks whether the legacy \`MissingEntityGuard.Client.Plugin\` type is loadable:
+
+1. **Legacy path:** if it is loadable, keep the original fail-soft code and apply the fail-closed 9-literal Chinese warning transpiler.
+2. **Current 1.15.34.1 fallback:** if it is not loadable, reimplement the original client behavior against the current LuaCs API:
+   - prefix on \`Barotrauma.Networking.GameClient.ReportError\`;
+   - transpiler on \`Barotrauma.Networking.ClientEntityEventManager.Read\`;
+   - only enum numeric values **0 and 1** are selected;
+   - update the missing entity-event sequence and continue the reader after the broken event;
+   - preserve diagnostic IDs and the five-second warning throttle;
+   - show a Simplified-Chinese warning modal with Chinese buttons;
+   - leave all other error values on the vanilla path.
+
+The paths are mutually exclusive, so the original two client methods are not patched twice. The original server DLL is unchanged and remains responsible for the server-side error handling.
+
+### Exact warning-string evidence
+
+ILSpyCmd 11.2.0.10050 found **9/9** expected meaningful \`ldstr\` literals in the current 1.0.3 client DLL:
+1. \`Missing Entity Guard\`
+2. \`A network entity/event failed to load.\\n\\n\`
+3. \`Error: \`
+4. \`Expected id: \`
+5. \`Event id: \`
+6. \`Entity id: \`
 7. Full fail-soft explanatory sentence
-8. `open console`
+8. \`open console\`
 9. Profane dismiss-button label
 
-The companion replaces these with Simplified Chinese while preserving the original modal, diagnostic IDs, button behavior, throttling and all fail-soft logic. Its transpiler is **fail-closed**: if all nine exact literals are not present, it leaves the original method untouched rather than applying a partial translation.
+The legacy path maps all nine to Simplified Chinese. The current-client fallback builds the same warning directly in Chinese; no XML Override is needed.
 
-Local .NET 8 Release compile against the installed Barotrauma 1.15.34.1 client assembly, current 0Harmony and LuaCs client API: **0 errors** (two reference-resolution warnings from transitive LuaCs dependency versions). The same source has been added to the isolated QOL profile and is covered by the route static validator, which checks package dependency, Client-only IsScript configuration, exact 9/9 literal map, and fail-closed guard.
+### Build and Harmony harness
 
-This is source-build/static readiness, **not yet an in-game proof** that LuaCs loads the script and Harmony applies the transpiler. No live configuration was changed.
+- Local .NET 8 Release build against the installed Barotrauma 1.15.34.1 client, BarotraumaCore, XNATypes, 0Harmony, FluentResults and current LuaCs client API: **0 errors** (2 dependency-version warnings).
+- Current-client Harmony harness: **PASS**.
+  - \`LastInitStatus=installed\`;
+  - actual \`ClientEntityEventManager.Read\` IL sequence matched by the transpiler: \`LastReadTranspilePatched=true\`;
+  - \`GameClient.ReportError\`: **1 prefix** registered;
+  - \`ClientEntityEventManager.Read\`: **1 transpiler** registered;
+  - after \`Dispose()\`: both patch counts returned to **0/0**.
+
+This verifies source compilation and actual Harmony registration against the current client assemblies without launching or modifying the game. It is not yet an in-game UI/reproduction test. The isolated QOL profile contains the companion immediately after the Workshop root, and the route validator checks its dependency, Client-only IsScript configuration, 9/9 legacy string map, current-client reflection targets and fail-closed behavior.
 
 ## Next acceptance
 
-1. Run static route validator and dedicated staging runtime with the CN companion included; verify package materialization and dependency closure.
-2. Once the running game is safely closed, run the isolated Windows client profile and confirm the script compiles/loads.
-3. Trigger a controlled missing-entity/event warning and verify all nine UI strings are Chinese.
-4. Verify a non-0/1 error still follows vanilla handling and that disposal/reload removes the transpiler cleanly.
+1. Run static route validation and Dedicated staging with the upgraded companion to verify package materialization and dependency closure.
+2. When the client is available for isolated testing, confirm LuaCs compiles and loads the script in-game.
+3. Trigger a controlled missing-entity/event warning and verify the Chinese modal appears.
+4. Verify a non-0/1 error still follows vanilla handling and that disposal/reload removes both patches cleanly.
