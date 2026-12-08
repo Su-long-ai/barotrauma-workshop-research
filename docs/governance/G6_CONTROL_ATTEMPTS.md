@@ -111,3 +111,25 @@ The G6 control client now aims to behave like a normal ready campaign client wit
 - require `clientlist` to show `playing <character>` before a G6 transition is accepted.
 
 The saved campaign state, not terminal wording, remains authoritative for selected/current location.
+
+### Run 48109255896
+
+Result: **REAL_PROTOCOL_CLIENT_READY_BUT_NO_CHARACTER**
+
+Observed:
+
+- current 1.15.34.1 server installed and started;
+- patched protocol client compiled successfully and reached `ingame=1`;
+- campaign save existed and remained readable;
+- the gate rejected the run before transition because `clientlist` did not show a server-side `playing <character>` for the protocol client.
+
+Root cause:
+
+The patched `RESPONSE_STARTGAME` encoded `Spectating=false` and `CampaignCharacterDiscarded=false`, but then set `readInfo=false`. In current server code, `UpdateCharacterInfo` returns immediately when `readInfo=false`; therefore `sender.CharacterInfo` stays null. The earlier harness comment that the server would create a normal campaign CharacterInfo from an absent client CharacterInfo was incorrect.
+
+Fix:
+
+The control client now sends a minimal full `NetCharacterInfo` in `RESPONSE_STARTGAME` (empty name/tags/job preferences with bounded attachment indices and colors). The server still performs normal validation/job assignment; the harness does **not** inject a server character or bypass the campaign transition state machine. G6 remains fail-closed until `clientlist` proves a real server-side playing character and the saved campaign progresses A -> B -> reload -> B -> C.
+
+No candidate G6 status changed.
+
