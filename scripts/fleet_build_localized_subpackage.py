@@ -84,18 +84,20 @@ def main():
                             break
             for attr in list(e.attrib):
                 key=str(attr).lower();value=e.attrib[attr]
-                if key in VISIBLE_TEXT_ATTRS and value in translations:
-                    e.set(attr,translations[value]);changed=True
+                normalized_value=" ".join(value.split()).strip()
+                if key in VISIBLE_TEXT_ATTRS and normalized_value in translations:
+                    e.set(attr,translations[normalized_value]);changed=True
                     replacements.append({
                         "submarine":name,"file":str(srcp.relative_to(source)).replace("\\","/"),
-                        "tag":local(e.tag),"attribute":key,"from":value,"to":translations[value]
+                        "tag":local(e.tag),"attribute":key,"from":value,
+                        "normalized_from":normalized_value,"to":translations[normalized_value]
                     })
         if changed:
             dst=out/srcp.relative_to(source)
             dst.write_bytes(encode_sub(parsed,enc))
             touched.append(str(srcp.relative_to(source)).replace("\\","/"))
 
-    seen_sources={x["from"] for x in replacements}
+    seen_sources={x.get("normalized_from",x["from"]) for x in replacements}
     missing=sorted(set(translations)-seen_sources)
 
     new_root=ET.Element(root.tag)
