@@ -26,15 +26,19 @@ for p in sorted(P.glob("*.xml")):
     def err(msg): errors.append(f"{p.name}: {msg}")
     def warn(msg): warnings.append(f"{p.name}: {msg}")
     has_nw_cn = "QYZ New Wrecks CN Runtime 1.0" in local_names
-    has_adv_cn = "QYZ ADV Beacon CN Runtime 1.0" in local_names
+    has_adv_cn_v10 = "QYZ ADV Beacon CN Runtime 1.0" in local_names
+    has_adv_cn_v14 = "QYZ ADV Beacon CN Runtime 1.4" in local_names
+    has_adv_cn = has_adv_cn_v10 or has_adv_cn_v14
     if IDS["NW"] in s and not has_nw_cn:
         err("profile contains New Wrecks but is missing QYZ New Wrecks CN Runtime 1.0")
     if has_nw_cn and not {IDS["NW"],IDS["LUA"]}.issubset(s):
         err("QYZ New Wrecks CN Runtime requires New Wrecks + LuaCs")
     if IDS["ADV"] in s and not has_adv_cn:
-        err("profile contains ADV Beacon Stations but is missing QYZ ADV Beacon CN Runtime 1.0")
+        err("profile contains ADV Beacon Stations but is missing a QYZ ADV Beacon CN Runtime")
     if has_adv_cn and not {IDS["ADV"],IDS["LUA"]}.issubset(s):
         err("QYZ ADV Beacon CN Runtime requires ADV Beacon Stations + LuaCs")
+    if has_adv_cn_v10 and has_adv_cn_v14:
+        err("profile must not stack ADV Beacon CN Runtime 1.0 and 1.4")
     if IDS["MSW"] in s and not {IDS["NW"],IDS["LUA"]}.issubset(s):
         err("Movable and Sellable Wrecks must not be enabled without New Wrecks + LuaCs")
     if IDS["SFB_OFFICIAL"] in s and IDS["SFB_ENHANCED"] in s:
@@ -105,6 +109,18 @@ for p in sorted(P.glob("*.xml")):
             err("MAIN V6 contains experimental/DLC-blocked world roots")
         if "QYZ New Wrecks CN Runtime 1.0" not in local_names:
             err("MAIN V6 must include QYZ New Wrecks CN Runtime 1.0")
+    if p.name=="QYZ_WORLD_MAIN_V7.xml":
+        req={IDS["TSM"],IDS["ASTRO"],IDS["BT"],IDS["ADV"],IDS["NW"],IDS["LUA"]}
+        if not req.issubset(s): err("MAIN V7 is missing stable baseline, New Wrecks, or LuaCs")
+        if IDS["MSW"] in s: err("MAIN V7 must keep Movable and Sellable Wrecks optional")
+        if IDS["ARE"] in s or IDS["DE"] in s or IDS["MORE_CONTENT"] in s or IDS["AA"] in s:
+            err("MAIN V7 contains experimental/DLC-blocked world roots")
+        if "QYZ New Wrecks CN Runtime 1.0" not in local_names:
+            err("MAIN V7 must include QYZ New Wrecks CN Runtime 1.0")
+        if not has_adv_cn_v14:
+            err("MAIN V7 must use canonical QYZ ADV Beacon CN Runtime 1.4")
+        if has_adv_cn_v10:
+            err("MAIN V7 must not retain superseded QYZ ADV Beacon CN Runtime 1.0")
     if p.name=="QYZ_WORLD_BEACON_RICH_OPTIONAL_V3.xml":
         req={IDS["TSM"],IDS["ASTRO"],IDS["BT"],IDS["ADV"],IDS["NW"],IDS["LUA"],IDS["BEACONS_EXT"]}
         if not req.issubset(s): err("Beacon Rich Optional V3 is missing MAIN V6 or Beacons Extended")
