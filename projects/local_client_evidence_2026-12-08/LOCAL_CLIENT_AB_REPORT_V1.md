@@ -1,68 +1,129 @@
-# Local Windows client A/B evidence — 2026-12-08
+# Local client A/B evidence — 2026-12-08
 
-This report records client-only evidence from the user's Windows Barotrauma 1.15.34.1 machine after explicit authorization to test locally. It is intentionally narrower than server/cloud evidence and should be read together with the performance, QOL and fleet route results.
+Machine target: Barotrauma 1.15.34.1, Windows client, Simplified Chinese.
+Scope: local client-only evidence after explicit authorization to test.
 
-## Reproducible local artifacts
+## Safety / provenance
 
-- pre-test config backup SHA256: `4B1053E8999B69614CF24EE2474B4F24535D2309DB327D6077BA49824F166D0D`
-- AB1 no-Shadow config SHA256: `96DB7BAE0406ADD6C601338F59D5B390F505AC47AD96EED8EF4AE8AE0A0FACCB`
-- AB2 Shadow-on config SHA256: `E6D52BBB6D1AD7A536629F693C4117952C398A3301FFCA4AA5845D743CAE56A0`
-- AB3 Guanwai/no-Shadow config SHA256: `96DB7BAE0406ADD6C601338F59D5B390F505AC47AD96EED8EF4AE8AE0A0FACCB`
-- AB1 Orca II save SHA256: `679B711A347DAE5AF6CEC2442337992C8D62E6E8949E5EB61FEC7FD3F2DA6691`
-- LuaCs pre-test SettingsShared backup SHA256: `93613484DE7EA0C6A4DE7752FCD786C913153375E505202A941E2D4C771483D5`
-- LuaCs C#-enabled test settings SHA256: `0310348F2A51E75E73C05B792C8B06EFD1820B88885947148E7832B4B50E5525`
+- Pre-test config backup:
+  - `config_player.before_LOCAL_FINAL_GATE_20261208_1030.xml`
+  - SHA256 `4B1053E8999B69614CF24EE2474B4F24535D2309DB327D6077BA49824F166D0D`
+- Test-only `__V10_PROBE_SKIPGATE__` is absent from the A/B profiles.
+- No Steam collection upload/change was performed.
+- Active Workshop LuaCs 2559634234 was initially `CsRunPolicy=Prompt`, `IsCsEnabledForSession=false`.
+- LuaCs settings were backed up before enabling C# for this test session:
+  - pre-change SHA256 `93613484DE7EA0C6A4DE7752FCD786C913153375E505202A941E2D4C771483D5`
+  - enabled-session SHA256 `0310348F2A51E75E73C05B792C8B06EFD1820B88885947148E7832B4B50E5525`
 
-## LuaCs client gate correction
+## Controlled matrix
 
-The active Workshop LuaCs package 2559634234 was found with `CsRunPolicy=Prompt` and `IsCsEnabledForSession=false`. This meant script-style C# client mods were not actually executing in the earlier local session. The file was backed up before explicitly enabling C# for the test session.
+| Case | Vessel | Shadow Culling | Fresh campaign | Loading transition | GameScreen | Movement | Save | Result |
+|---|---|---:|---:|---|---|---|---|---|
+| AB1 | Orca II / 逆戟鲸级II型 | OFF | yes | normal multi-stage art | reached | PASS | PASS | PASS |
+| AB2 | Orca II / 逆戟鲸级II型 | ON | yes | normal multi-stage art | reached | observed stable | PASS | PASS |
+| AB3 | T.S.M Guanwai / 关外 | OFF | yes | normal multi-stage art | reached | PASS | PASS | PASS |
+| F0 observation | T.S.M Guanwai / 关外 | ON | yes | one persistent pure-black transition | not reached before termination | n/a | no new save at termination | REPRO_REQUIRED |
 
-This matters for ConditionBars and any other script-style C# client acceptance claim: prior observations without the C# session enabled must not be treated as client proof.
+### AB1 — fresh Orca II, Shadow OFF
+Profile:
+- `config_player.AB1_NO_SHADOW_20261208.xml`
+- SHA256 `96DB7BAE0406ADD6C601338F59D5B390F505AC47AD96EED8EF4AE8AE0A0FACCB`
 
-## AB1 — Shadow Culling OFF
-
-Shadow Culling 3621263586 was removed from the otherwise-current baseline.
-
-Observed:
-- new Orca II campaign created;
-- multi-stage loading art rendered normally;
-- reached real submarine GameScreen;
+Evidence:
+- fresh campaign created;
+- all observed loading screens rendered normally;
+- reached actual submarine GameScreen;
 - HUD / crew AI / chat updated;
-- keyboard movement updated the scene;
-- process stayed responsive;
-- save was written successfully.
+- D-key movement continued scene updates;
+- process responsive;
+- save created.
 
-This is a real Windows client new-campaign + GameScreen + movement + save PASS for the no-Shadow control.
+Preserved save:
+- `AB1_ORCA2_SAVE.save`
+- size 87,432 bytes
+- SHA256 `679B711A347DAE5AF6CEC2442337992C8D62E6E8949E5EB61FEC7FD3F2DA6691`
 
-## AB2 — Shadow Culling ON
+### AB2 — fresh Orca II, Shadow ON
+Profile:
+- `config_player.AB2_SHADOW_ON_20261208.xml`
+- SHA256 `E6D52BBB6D1AD7A536629F693C4117952C398A3301FFCA4AA5845D743CAE56A0`
 
-Using the exact AB1 Orca II save:
-- the save loaded successfully;
-- GameScreen was reached;
-- process remained responsive;
-- scene rendering was visibly darker than the no-Shadow control, confirming Shadow Culling is active in the render path.
+Exact vessel was selected as `逆戟鲸级II型`.
 
-Loading an existing save did **not** reproduce the persistent black screen.
+Evidence:
+- fresh-campaign generation produced a transient `Responding=false` peak at roughly 4.8 GiB private memory, then recovered without intervention;
+- first, second, third and later transition screens rendered normally;
+- no persistent black screen;
+- reached real Orca II GameScreen;
+- process responsive after entry;
+- observed post-entry sample about 3.7 GiB working set / 5.1 GiB private memory;
+- save created.
 
-## Initial Shadow-ON fresh-campaign symptom
+Preserved save:
+- `AB2_FRESH_ORCA2_SHADOW_ON.save`
+- size 86,935 bytes
+- SHA256 `510DFB3D253957F6524F5F19FF06909A11F847480C54A27257856D055D1ECBDB`
 
-Fresh campaign with T.S.M Guanwai under the Shadow-on baseline:
-- campaign creation had a transient `Responding=false` / roughly 5 GiB private-memory peak, then recovered without intervention;
-- later, after a loading-screen continue transition, the client rendered persistent pure black for >2 minutes;
-- process stayed `Responding=true` and continued CPU/GPU activity;
-- minimize/restore, Escape and click input did not restore the image;
-- no new save had been written at the point the test was terminated.
+This proves Shadow Culling is **not an unconditional fresh-campaign black-screen trigger**.
 
-Interpretation:
-- this is a client render/loading-transition failure symptom, not a proven process deadlock;
-- it is **not** sufficient to attribute the user's older complete-freeze incidents to Shadow Culling;
-- Shadow Culling is now a high-priority A/B suspect and should be `HOLD / A-B_ONLY` for default client promotion until the remaining causal tests close.
+### AB3 — fresh Guanwai, Shadow OFF
+Profile:
+- `config_player.AB3_GUANWAI_NO_SHADOW_20261208.xml`
+- SHA256 `96DB7BAE0406ADD6C601338F59D5B390F505AC47AD96EED8EF4AE8AE0A0FACCB`
 
-## AB3 — Guanwai + Shadow OFF
+Exact vessel was selected by Unicode filter `关外`, yielding the single T.S.M heavy fire support vessel.
 
-A dedicated Guanwai/no-Shadow profile is preserved. Its package set intentionally matches AB1; vessel/scenario selection is the differentiating variable.
+Evidence:
+- fresh-campaign generation was substantially heavier than Orca II even without Shadow;
+- early sample: `Responding=false`, working set about 5.75 GiB, private memory about 6.85 GiB, 112 threads, 1657 handles;
+- it recovered without intervention;
+- the transition that had previously rendered pure black with Guanwai+Shadow instead rendered normal loading art;
+- subsequent loading screens also rendered normally;
+- reached real Guanwai GameScreen;
+- D-key movement left process responsive and scene/AI continued updating;
+- post-movement sample: working set about 4.24 GiB, private memory about 5.37 GiB, 79 threads, 1284 handles;
+- save created.
 
-Remaining strongest causal tests:
-1. fresh Orca II with Shadow ON, following the same new-campaign transition as AB1;
-2. Guanwai with Shadow OFF.
+Preserved save:
+- `AB3_FRESH_GUANWAI_NO_SHADOW.save`
+- size 180,734 bytes
+- SHA256 `0819541606DD2DC1FB380180CE4F1CD354C3EEFFE459834D111750662C8E0899`
 
-Until those close, Enhanced Loading and Rebound Guard retain their separate server/runtime evidence, while Shadow Culling's client promotion is held.
+This proves the large generation peak / temporary Not Responding is **not caused by Shadow Culling**. Guanwai itself is a materially heavier client-load scenario.
+
+### F0 — earlier fresh Guanwai, Shadow ON observation
+Observed once:
+- campaign generation had a transient high-memory / non-responsive phase and recovered;
+- after a loading-screen continue transition, rendering became persistent pure black for >2 minutes;
+- Barotrauma remained `Responding=true` and CPU/GPU-active;
+- minimize/restore, Escape and click did not recover rendering;
+- no new save had been written when that run was terminated.
+
+This was a render/loading-transition symptom, not a proven process deadlock.
+
+## Revised causal interpretation
+
+The strict matrix materially weakens the earlier single-factor Shadow hypothesis:
+
+1. Orca II + Shadow OFF: PASS.
+2. Orca II + Shadow ON: PASS.
+3. Guanwai + Shadow OFF: PASS.
+4. Guanwai + Shadow ON: one black-screen observation, not yet repeated.
+
+Therefore:
+- Shadow alone is not sufficient.
+- Guanwai alone is not sufficient.
+- Guanwai is independently a much higher memory/load-pressure scenario.
+- the remaining strongest hypothesis is a **Guanwai × Shadow / high-pressure render-transition interaction**, or a non-deterministic transition failure that happened under that combined pressure.
+- the user's older complete-freeze incidents remain **UNATTRIBUTED**.
+
+Promotion policy:
+- Enhanced Loading and Rebound Guard retain their separate server/runtime evidence.
+- Shadow Culling remains `HOLD / A-B_ONLY` for heavy-fleet/default-client promotion until a Guanwai+Shadow repeat (preferably A→B→A) determines reproducibility.
+
+## Next client gates
+
+1. AB4: repeat fresh Guanwai + Shadow ON.
+2. If AB4 reproduces, capture repeated-transition evidence and keep Shadow out of heavy-fleet default.
+3. If AB4 passes, classify F0 as non-deterministic and run another Guanwai+Shadow repetition before any promotion.
+4. Then run the recommended QOL combined Windows-client profile, initially without Shadow so rendering risk does not contaminate UI/hotkey acceptance.
