@@ -1,0 +1,161 @@
+name: Kubek 3.5.6 exact code-UI fingerprint
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/kubek-356-code-ui-fingerprint.yml'
+      - 'docs/preplay/localization/KUBEK_356_CODE_UI_FINGERPRINT_2026-12-09.json'
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/kubek-356-code-ui-fingerprint.yml'
+      - 'docs/preplay/localization/KUBEK_356_CODE_UI_FINGERPRINT_2026-12-09.json'
+
+permissions:
+  contents: read
+
+jobs:
+  fingerprint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download exact current Kubek root
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/kubek
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+          id=3822006749
+          ok=0
+          for n in 1 2 3; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/kubek +login anonymous +workshop_download_item 602960 "$id" validate +quit >"/tmp/kubek/steam-$n.log" 2>&1 || true
+            root="/tmp/kubek/steamapps/workshop/content/602960/$id"
+            if test -f "$root/filelist.xml"; then ok=1; break; fi
+            sleep $((n*2))
+          done
+          test "$ok" = 1
+
+      - name: Fingerprint current code tree and hard-coded UI surface
+        shell: python
+        run: |
+          from pathlib import Path
+          import hashlib, json, re, xml.etree.ElementTree as ET
+          from collections import Counter, defaultdict
+
+          root=Path("/tmp/kubek/steamapps/workshop/content/602960/3822006749")
+          manifest=ET.parse(root/"filelist.xml").getroot()
+          if manifest.attrib.get("modversion") != "3.5.6":
+              raise SystemExit("Kubek version drift: "+manifest.attrib.get("modversion",""))
+          if manifest.attrib.get("gameversion") != "1.15.34.1":
+              raise SystemExit("Kubek gameversion drift: "+manifest.attrib.get("gameversion",""))
+
+          code_files=[p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".lua",".cs"}]
+          files=[]
+          for p in sorted(code_files):
+              rel=p.relative_to(root).as_posix()
+              data=p.read_bytes()
+              files.append({
+                  "path":rel,
+                  "bytes":len(data),
+                  "sha256":hashlib.sha256(data).hexdigest(),
+              })
+
+          quoted=re.compile(r'(?:"((?:\\.|[^"\\])*)"|\'((?:\\.|[^\'\\])*)\')')
+          visible_tokens=re.compile(r'GUI|TextBlock|Button|Label|Tooltip|Title|Description|Message|ChatMessage|CreateText|label\s*=|text\s*=|tooltip\s*=|title\s*=',re.I)
+          local_api=re.compile(r'TextManager|Localiz|GetText|SBAI\.(?:Text|L10n)|Translate',re.I)
+          comment_only=re.compile(r'^\s*(?:--|//)')
+          identifierish=re.compile(r'^[A-Za-z0-9_.:/|+\-]+$')
+          pathish=re.compile(r'(?:\.xml|\.lua|\.cs|/|\\\\|https?://)',re.I)
+
+          records=[]
+          by_file=Counter()
+          by_scope=Counter()
+          literals=set()
+          for p in sorted(code_files):
+              rel=p.relative_to(root).as_posix()
+              scope=("client" if "/Client/" in "/"+rel else "server" if "/Server/" in "/"+rel else "shared")
+              for line_no,line in enumerate(p.read_text(encoding="utf-8",errors="replace").splitlines(),1):
+                  if comment_only.match(line):
+                      continue
+                  if local_api.search(line):
+                      continue
+                  if not visible_tokens.search(line):
+                      continue
+                  vals=[]
+                  for m in quoted.finditer(line):
+                      raw=m.group(1) if m.group(1) is not None else m.group(2)
+                      try:
+                          value=bytes(raw,"utf-8").decode("unicode_escape")
+                      except Exception:
+                          value=raw
+                      value=value.strip()
+                      if len(value)<3 or not re.search(r"[A-Za-z]{2}",value):
+                          continue
+                      if identifierish.fullmatch(value) or pathish.search(value):
+                          continue
+                      vals.append(value)
+                  if not vals:
+                      continue
+                  # Do not persist third-party source text. Fingerprint literals instead.
+                  hashes=[]
+                  for value in vals:
+                      h=hashlib.sha256(value.encode("utf-8")).hexdigest()
+                      hashes.append({"sha256":h,"chars":len(value),"words":len(value.split())})
+                      literals.add(h)
+                  records.append({
+                      "file":rel,
+                      "line":line_no,
+                      "scope":scope,
+                      "literal_fingerprints":hashes,
+                  })
+                  by_file[rel]+=1
+                  by_scope[scope]+=1
+
+          config_rel="Lua/SBAI/Client/configGui.lua"
+          config=next((x for x in files if x["path"]==config_rel),None)
+          report={
+              "schema":"qyz.kubek-356-code-ui-fingerprint.v1",
+              "workshop_id":"3822006749",
+              "name":manifest.attrib.get("name",""),
+              "modversion":manifest.attrib.get("modversion",""),
+              "gameversion":manifest.attrib.get("gameversion",""),
+              "filelist_sha256":hashlib.sha256((root/"filelist.xml").read_bytes()).hexdigest(),
+              "code_file_count":len(files),
+              "code_files":files,
+              "config_gui":config,
+              "heuristic":{
+                  "candidate_lines":len(records),
+                  "unique_literal_fingerprints":len(literals),
+                  "by_scope":dict(by_scope),
+                  "top_files":by_file.most_common(20),
+                  "records":records,
+                  "stores_raw_third_party_strings":False,
+              },
+          }
+          out=Path("/tmp/kubek/KUBEK_356_CODE_UI_FINGERPRINT.json")
+          out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({
+              "workshop_id":report["workshop_id"],
+              "modversion":report["modversion"],
+              "gameversion":report["gameversion"],
+              "filelist_sha256":report["filelist_sha256"],
+              "code_file_count":report["code_file_count"],
+              "config_gui":report["config_gui"],
+              "candidate_lines":report["heuristic"]["candidate_lines"],
+              "unique_literal_fingerprints":report["heuristic"]["unique_literal_fingerprints"],
+              "by_scope":report["heuristic"]["by_scope"],
+              "top_files":report["heuristic"]["top_files"],
+          },ensure_ascii=False,indent=2))
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kubek-356-code-ui-fingerprint
+          path: /tmp/kubek/KUBEK_356_CODE_UI_FINGERPRINT.json
+          if-no-files-found: error
+          retention-days: 90
