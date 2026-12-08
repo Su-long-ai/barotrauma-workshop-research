@@ -1,0 +1,118 @@
+name: Hostile Ecology Evil Fish Namespaced Runtime
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - scripts/patch_evilfish_fishscale_namespace.py
+      - .github/workflows/hostile-evilfish-namespaced-runtime.yml
+
+permissions:
+  contents: read
+
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install pexpect
+
+      - name: Install server and packages
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for n in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((n*3))
+          done
+          test "$ok" = 1
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || true
+          chmod +x /tmp/sv/DedicatedServer
+          for id in 2518816103 3822006749 3637873201; do
+            for n in 1 2 3 4; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit || true
+              test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml" && break
+              sleep $((n*2))
+            done
+            test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml"
+          done
+
+      - name: Patch Evil Fish namespace and materialize
+        run: |
+          cp -a /tmp/lib/steamapps/workshop/content/602960/3637873201 /tmp/evilfish-patched
+          python scripts/patch_evilfish_fishscale_namespace.py /tmp/evilfish-patched --report projects/hostile_ecology_2026-12-08/evilfish_collision/PATCH_AUDIT.json
+          python - <<'PY'
+          import pathlib,shutil,xml.etree.ElementTree as ET
+          repo=pathlib.Path(".");sv=pathlib.Path("/tmp/sv");lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          for w in ["2518816103","3822006749"]:
+              shutil.copytree(lib/w,lm/w,dirs_exist_ok=True)
+          shutil.copytree("/tmp/evilfish-patched",lm/"3637873201",dirs_exist_ok=True)
+          base=repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1"
+          t=ET.parse(base/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for w in ["2518816103","3822006749","3637873201"]:
+              ET.SubElement(regs,"package",{"path":f"LocalMods/{w}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          PY
+
+      - name: Real killfish mission round
+        run: |
+          python - <<'PY'
+          import datetime,json,pathlib,pexpect,re,signal,time
+          sv=pathlib.Path("/tmp/sv");log=pathlib.Path("/tmp/evilfish.log");started=round_started=False;err=None;cmds=[]
+          with log.open("w",encoding="utf-8") as lf:
+            c=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+            def pump(sec,server=False,round=False):
+              global started,round_started
+              end=time.monotonic()+sec
+              while time.monotonic()<end:
+                try:i=c.expect([r"\x1b\[6n",r"Server started",r"Round started",r"Starting (?:a )?round",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,end-time.monotonic())))
+                except Exception:continue
+                if i==0:c.send("\x1b[1;1R")
+                elif i==1:started=True
+                elif i in (2,3):round_started=True
+                elif i==4:return False
+                if server and started:return True
+                if round and round_started:return True
+              return True
+            try:
+              pump(100,server=True)
+              if not started:raise RuntimeError("server did not start")
+              for cmd,wait in [("enablecheats",1),("gamemode 1",1),("mission killfish",2),("sub Dugong",2),("start",55)]:
+                cmds.append(cmd);c.sendline(cmd);pump(wait,round=(cmd=="start"))
+            except Exception as e:err=repr(e)
+            finally:
+              try:c.sendcontrol("c");pump(2);c.close(force=True)
+              except Exception:
+                try:c.kill(signal.SIGKILL)
+                except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          known=[x for x in lines if "Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma" in x and "MoonSharp.Interpreter.NetRuntimeException" in x]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier",x,re.I) and x not in known]
+          command_errors=[x for x in lines if re.search(r"(unknown command|invalid mission|mission .*not found|could not find[^\n]*mission)",x,re.I)]
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"mission":"killfish","commands":cmds,
+               "server_started":started,"round_started":round_started,"probe_error":err,"hard_errors":hard,"command_errors":command_errors,"tail":lines[-700:]}
+          rec["pass"]=started and round_started and not err and not hard and not command_errors
+          d=pathlib.Path("projects/hostile_ecology_2026-12-08/evilfish_collision");d.mkdir(parents=True,exist_ok=True)
+          (d/"RUNTIME_RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]:raise SystemExit(2)
+          PY
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostile-evilfish-namespaced-runtime
+          path: |
+            projects/hostile_ecology_2026-12-08/evilfish_collision
+            /tmp/evilfish.log
