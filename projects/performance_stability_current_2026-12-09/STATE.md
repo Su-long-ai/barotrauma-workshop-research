@@ -283,3 +283,52 @@ The 300-second no-client soak ends at about 120 seconds because upstream server 
 ### New G5 matrix
 
 `.github/workflows/performance_current_b0_overlay_g5.yml` (commit `e223098849c82fc98c336d59830a35d9c1bb8cad`) reuses the accepted Windows `preplay_exact_server.py` pipeline to test Rebound Guard, NoMoreRubberbanding and Shadow Culling as separate exact-B0 ephemeral Workshop overlays against the same D-15 campaign save -> second-process reload path. This closes three G5 gaps without duplicating harnesses.
+
+
+## Continuation: protocol load, composite stress, and real long residency
+
+The protocol and residency harnesses have now been corrected and converted into durable positive evidence. These results do **not** change the historical complete-freeze posture, which remains `UNATTRIBUTED`.
+
+### Rebound protocol load: 8 and 32 clients
+
+Run `48135121331` at head `c50b1bb1465247741cac7f8568390030e249850a` restored the known-good lobby-first protocol ordering and passed both matrix arms:
+
+- 8 clients: 8 connected, 8 ingame, 0 disconnects, no hard errors; RSS mean ~1.220 GB, peak ~1.225 GB; threads 23–26, last 23.
+- 32 clients: 32 connected, 32 ingame, 0 disconnects, no hard errors; RSS mean ~1.289 GB, peak ~1.291 GB; threads 22–26, last 23.
+
+Receipt: `rebound_protocol_load/ACTIONS_RECEIPT.json`.
+
+The earlier 8/32 failures are therefore classified as harness regressions (authentication/max-player settings plus post-start connection ordering), not Rebound instability and not evidence for the historical freeze.
+
+### Rebound D-15 + hostile + 32-client composite stress
+
+Run `48135121161`, job `147721419450`, exact B0 + Rebound research profile, passed a 120-second composite window with `[LRSS] D-15歼星舰`, 30 spawned crawlers, and 32 protocol clients:
+
+- 32 connected / 32 ingame
+- 0 disconnects
+- no material server errors
+- RSS mean 1,677,467,750 bytes, peak 1,694,236,672 bytes
+- server thread count 22–25, last 23
+
+Receipt: `rebound_composite_stress/ACTIONS_RECEIPT.json`.
+
+This is strong multiplayer/cross-route stress evidence but is explicitly not a G8 receipt and does not substitute for G6.
+
+### Exact current-B0 300-second residency
+
+The previous 120-second “No level loaded” barrier was proven to be the vanilla no-player round-end boundary rather than resource exhaustion. A one-client lobby-first keepalive was first validated in vanilla run `48136426373` for 150 seconds, then used only to keep the exact current-B0 long-residency arm alive.
+
+Run `48135251492`, job `147721896909`, exact B0 profile hash `3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad`, passed both arms:
+
+- 90 s high-load: 90 samples, no material errors, RSS mean 1205.70 MiB, peak 1213.36 MiB, late-minus-early quartile +3.05 MiB, thread quartile delta -2.0.
+- 300 s one-client keepalive: 300 samples, no material errors, RSS mean 1157.74 MiB, peak 1180.16 MiB, late-minus-early quartile **-19.42 MiB**, thread quartile delta **-0.67**, thread peak 25, CPU mean 20.17%, p95 24.9%.
+
+Receipt: `resource_soak/ACTIONS_RECEIPT.json`. The exact current B0 therefore has a genuine >120-second residency proof with no monotonic RSS/thread residue signature.
+
+### Rebound background task lifecycle audit
+
+Pinned upstream source `NewBlackovo/mod-optimization@8bd21ea459c9e0bdba90fa4b636006acf42901e5` shows that Rebound uses a central `ModWorkScope` with cancellation, task tracking, bounded wait and reset on shutdown. NearbyItemIndex background builds use that scope and cancellation token. Plugin disposal shuts the scope down before cache teardown. DiagnosticLog owns one writer thread and joins it with a 500 ms bound.
+
+Receipt: `rebound_task_lifecycle/SOURCE_AUDIT.json`.
+
+Runtime G7 remains authoritative: source-level lifecycle design is corroboration, not a substitute for process/thread residue measurement.
