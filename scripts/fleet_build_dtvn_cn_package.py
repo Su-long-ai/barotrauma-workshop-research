@@ -6,7 +6,14 @@ The output is generated at test/install time. Workshop assets are never committe
 from __future__ import annotations
 import argparse,gzip,json,re,shutil,xml.etree.ElementTree as ET,zlib
 from pathlib import Path
-from fleet_scan_subs import decode_sub_bytes,local,attrs_ci,VISIBLE_TEXT_ATTRS
+from fleet_scan_subs import decode_sub_bytes,local,attrs_ci
+
+# Keep the DTV-N generator independent of fleet scanner feature drift.
+# These are the player-visible XML attributes this generator is allowed to translate.
+VISIBLE_TEXT_ATTRS = {
+    "text", "displayname", "description", "custominteracttext", "tooltip",
+    "header", "title", "label", "message", "prompt", "statustext",
+}
 
 TRANSLATIONS={
     "Diver Propulsion Vehicle":"潜水推进载具",
