@@ -1,0 +1,31 @@
+{
+  "schema": "qyz.performance.actions-receipt.v1",
+  "subject": "Shadow Culling",
+  "registry_id": "workshop:3621263586",
+  "gate": "G7_Lifecycle",
+  "verdict": "PASS_PROFILE",
+  "workflow": "Performance current-B0 plus Shadow Culling server G7 lifecycle",
+  "run_id": 48122597210,
+  "job_id": 147676940000,
+  "runner": "windows",
+  "lifecycle_cycles": 8,
+  "hard_errors": [],
+  "lifecycle_pass": true,
+  "resource_trend": {
+    "signal": "NO_MONOTONIC_RESIDUE_SIGNAL",
+    "rss_slope_bytes_per_cycle": -16472941.714285715,
+    "cooldown_rss_slope_bytes_per_cycle": -17118061.714285713,
+    "threads_at_start": [
+      35,
+      32,
+      33,
+      32,
+      30,
+      28,
+      29,
+      31
+    ]
+  },
+  "evidence_boundary": "Server-side exact-B0-plus-Shadow lifecycle only. It does not override the independent rendered-black client transition blocker and does not prove G6/G8.",
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
