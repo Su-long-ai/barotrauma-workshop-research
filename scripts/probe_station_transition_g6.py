@@ -281,16 +281,40 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         if not a_save:
             raise RuntimeError("initial campaign save receipt missing")
         info_a = sv.info(3)
+        initial_client_receipt = sv.command_receipt("clientlist", r"playing", 10, 2)
+        initial_client_has_character = bool(
+            re.search(r"-\s*\d+:\s*G6Bot\d+\s+playing\s+", initial_client_receipt["output"], re.I)
+        )
+        if not initial_client_has_character:
+            raise RuntimeError(
+                f"G6 client has no server-side playing character in A outpost: "
+                f"{initial_client_receipt['output'][-4000:]}"
+            )
+
         dest_ab = 0
-        select_ab = sv.command_receipt(f"campaigndestination {dest_ab}", r"selected\.", 10, 2)
-        if not select_ab["ok"] or re.search(r"Index out of bounds|No campaign active", select_ab["output"], re.I):
-            raise RuntimeError(f"A->B destination selection failed: {select_ab['output'][-3000:]}")
+        destination_mark = sv.mark()
+        sv.send(f"campaigndestination {dest_ab}", 2)
+        destination_output = clean(sv.since(destination_mark))
+        if re.search(r"Index out of bounds|No campaign active", destination_output, re.I):
+            raise RuntimeError(f"A->B destination selection rejected: {destination_output[-3000:]}")
 
         outpost_end_mark = sv.mark()
         sv.send("end", 2)
-        if not sv.wait_for_new(r"Round ended\.", 30, outpost_end_mark):
-            raise RuntimeError("initial outpost round did not end")
-        wait_fake(flog, lambda s: s.get("lobby") == 1, 45)
+        if not sv.wait_for_new(r"Round ended\.|Campaign saved|Saving the game to", 45, outpost_end_mark):
+            raise RuntimeError("initial outpost round did not save/end")
+        wait_fake(flog, lambda st: st.get("lobby") == 1, 45)
+
+        selected_ab_save = wait_save(
+            save_name,
+            lambda x: (
+                x.get("current_index", -1) >= 0
+                and x.get("selected_index", -1) >= 0
+                and x.get("selected_index") != x.get("current_index")
+            ),
+            45,
+        )
+        if not selected_ab_save:
+            raise RuntimeError("A->B destination was not persisted in campaign save")
 
         ab_mark = sv.mark()
         sv.send("start", 2)
@@ -326,8 +350,11 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
             "client_initial_ingame": in_game,
             "a": info_a,
             "a_save": a_save,
+            "client_initial_character_receipt": initial_client_receipt,
+            "client_initial_has_character": initial_client_has_character,
             "destination_ab_index": dest_ab,
-            "destination_ab_receipt": select_ab,
+            "destination_ab_console_output": destination_output,
+            "destination_ab_save": selected_ab_save,
             "ab_round_started": True,
             "client_ab_ingame": travel_client,
             "controlled_acceleration": "teleportsub endoutpost",
@@ -349,6 +376,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
     result["location_progressed"] = bool(a_idx is not None and b_idx is not None and a_idx >= 0 and b_idx >= 0 and a_idx != b_idx)
     result["phase_pass"] = (
         result.get("server_started") is True
+        and result.get("client_initial_has_character") is True
         and result.get("ab_round_started") is True
         and result.get("client_ab_ingame", {}).get("ingame") == 1
         and result.get("client_has_character") is True
@@ -393,15 +421,41 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
         if not b_save:
             raise RuntimeError("reloaded B save receipt missing")
         info_b = sv.info(4)
+        reload_client_receipt = sv.command_receipt("clientlist", r"playing", 10, 2)
+        reload_client_has_character = bool(
+            re.search(r"-\s*\d+:\s*G6ReloadBot\d+\s+playing\s+", reload_client_receipt["output"], re.I)
+        )
+        if not reload_client_has_character:
+            raise RuntimeError(
+                f"G6 reload client has no server-side playing character in B outpost: "
+                f"{reload_client_receipt['output'][-4000:]}"
+            )
+
         dest_bc = 0
-        select_bc = sv.command_receipt(f"campaigndestination {dest_bc}", r"selected\.", 10, 2)
-        if not select_bc["ok"] or re.search(r"Index out of bounds|No campaign active", select_bc["output"], re.I):
-            raise RuntimeError(f"B->C destination selection failed: {select_bc['output'][-3000:]}")
+        destination_mark = sv.mark()
+        sv.send(f"campaigndestination {dest_bc}", 2)
+        destination_output = clean(sv.since(destination_mark))
+        if re.search(r"Index out of bounds|No campaign active", destination_output, re.I):
+            raise RuntimeError(f"B->C destination selection rejected: {destination_output[-3000:]}")
+
         b_outpost_end_mark = sv.mark()
         sv.send("end", 2)
-        if not sv.wait_for_new(r"Round ended\.", 30, b_outpost_end_mark):
-            raise RuntimeError("reloaded B outpost round did not end")
+        if not sv.wait_for_new(r"Round ended\.|Campaign saved|Saving the game to", 45, b_outpost_end_mark):
+            raise RuntimeError("reloaded B outpost round did not save/end")
         wait_fake(flog, lambda st: st.get("lobby") == 1, 45)
+
+        selected_bc_save = wait_save(
+            save_name,
+            lambda x: (
+                x.get("current_index", -1) >= 0
+                and x.get("selected_index", -1) >= 0
+                and x.get("selected_index") != x.get("current_index")
+            ),
+            45,
+        )
+        if not selected_bc_save:
+            raise RuntimeError("B->C destination was not persisted in campaign save")
+
         bc_mark = sv.mark()
         sv.send("start", 2)
         if not sv.wait_for_new(r"Round started\.", 180, bc_mark):
@@ -437,8 +491,11 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
             "client_reload_ingame": reload_client,
             "b_after_reload": info_b,
             "b_save": b_save,
+            "client_reload_character_receipt": reload_client_receipt,
+            "client_reload_has_character": reload_client_has_character,
             "destination_bc_index": dest_bc,
-            "destination_bc_receipt": select_bc,
+            "destination_bc_console_output": destination_output,
+            "destination_bc_save": selected_bc_save,
             "bc_round_started": True,
             "client_bc_ingame": travel_client,
             "controlled_acceleration": "teleportsub endoutpost",
@@ -461,6 +518,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
     result["location_progressed"] = bool(loaded_b is not None and c_idx is not None and loaded_b >= 0 and c_idx >= 0 and loaded_b != c_idx)
     result["phase_pass"] = (
         result.get("server_started") is True
+        and result.get("client_reload_has_character") is True
         and result.get("bc_round_started") is True
         and result.get("client_bc_ingame", {}).get("ingame") == 1
         and result.get("client_has_character") is True
