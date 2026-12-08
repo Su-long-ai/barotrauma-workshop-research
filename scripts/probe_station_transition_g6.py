@@ -14,6 +14,9 @@ FAKE_RE = re.compile(
     r"\[fake\] t=(\d+)s connected=(\d+) lobby=(\d+) ingame=(\d+).*?"
     r"disconnects=(\d+) last_error=(.*)$"
 )
+FAKE_CHARACTER_RE = re.compile(
+    r"\[fake-client\] name=(\S+) ingame=(\d+) char_id=(\d+)"
+)
 
 def clean(text):
     return ANSI_RE.sub("", text).replace("\r", "")
@@ -87,8 +90,9 @@ def wait_save(save_name, predicate, timeout=90):
 
 def fake_state(fake_log):
     if not fake_log.exists():
-        return {"connected": 0, "lobby": 0, "ingame": 0, "disconnects": 0, "last_error": "no-log"}
+        return {"connected": 0, "lobby": 0, "ingame": 0, "disconnects": 0, "last_error": "no-log", "character_id": 0}
     states = []
+    character = {"character_id": 0}
     for line in fake_log.read_text(encoding="utf-8", errors="replace").splitlines():
         m = FAKE_RE.search(line)
         if m:
@@ -98,7 +102,17 @@ def fake_state(fake_log):
                 "disconnects": int(m.group(5)), "last_error": m.group(6).strip(),
                 "line": line,
             })
-    return states[-1] if states else {"connected": 0, "lobby": 0, "ingame": 0, "disconnects": 0, "last_error": "no-state"}
+        cm = FAKE_CHARACTER_RE.search(line)
+        if cm:
+            character = {
+                "server_client_name": cm.group(1),
+                "server_client_ingame": int(cm.group(2)),
+                "character_id": int(cm.group(3)),
+                "character_line": line,
+            }
+    state = dict(states[-1]) if states else {"connected": 0, "lobby": 0, "ingame": 0, "disconnects": 0, "last_error": "no-state"}
+    state.update(character)
+    return state
 
 class Server:
     def __init__(self, root, log_path):
@@ -246,34 +260,35 @@ def choose_destination(info, prefer_nonzero=False):
                 return d["index"]
     return dests[0]["index"]
 
-def ensure_live_client_character(sv, client_prefix, witness_name):
+def ensure_live_client_character(sv, fake_log, client_prefix, witness_name):
     """Prove that the connected protocol client owns a live server-side character.
 
-    The server's own clientlist command reads Client.Character directly. Natural
-    assignment is preferred. If the headless protocol client cannot drive the
-    graphical character-selection UI, create a clearly named human witness and
-    bind it with the official setclientcharacter command. This is G6-only evidence.
+    GameServer.WriteClientList serializes CharacterId=client.Character.ID, or zero
+    when no server-side character exists. That network value is authoritative.
+    Console clientlist is retained only as a diagnostic receipt because its output
+    can be drowned by file-transfer/compression chatter in a headless PTY.
     """
-    first = sv.command_receipt("clientlist", rf"{re.escape(client_prefix)}", 8, 1)
-    m = re.search(
-        rf"-\s*\d+:\s*({re.escape(client_prefix)}[^,\s]*)(?:\s+playing\s+([^\r\n,]+))?",
-        first["output"],
-        re.I,
+    expected_name = f"{client_prefix}01"
+    natural = wait_fake(
+        fake_log,
+        lambda st: st.get("server_client_name") == expected_name
+        and st.get("server_client_ingame") == 1
+        and st.get("character_id", 0) > 0,
+        20,
     )
-    if not m:
-        raise RuntimeError(f"connected G6 client missing from clientlist: {first['output'][-4000:]}")
-    client_name = m.group(1)
-    natural_character = (m.group(2) or "").strip()
-    if natural_character:
+    first = sv.command_receipt("clientlist", rf"{re.escape(client_prefix)}", 3, 0.5)
+    if natural.get("character_id", 0) > 0:
         return {
             "mode": "NATURAL_SERVER_CHARACTER",
-            "client_name": client_name,
-            "character_name": natural_character,
+            "client_name": expected_name,
+            "character_id": natural["character_id"],
+            "network_character": natural,
             "initial_clientlist": first,
             "final_clientlist": first,
             "pass": True,
         }
 
+    # Controlled G6 harness fallback only. It is not natural-spawn or ClientGate evidence.
     sv.send("enablecheats", 1)
     spawn_mark = sv.mark()
     sv.send(f'spawn mechanic inside Team1 true "{witness_name}"', 2)
@@ -282,37 +297,45 @@ def ensure_live_client_character(sv, client_prefix, witness_name):
         raise RuntimeError(f"G6 witness spawn rejected: {spawn_output[-4000:]}")
 
     assign_mark = sv.mark()
-    sv.send(f'setclientcharacter "{client_name}" "{witness_name}"', 2)
+    sv.send(f'setclientcharacter "{expected_name}" "{witness_name}"', 2)
     assign_output = clean(sv.since(assign_mark))
     if re.search(r"not found|Invalid parameters|Error", assign_output, re.I):
         raise RuntimeError(f"setclientcharacter rejected: {assign_output[-4000:]}")
 
-    final = sv.command_receipt("clientlist", rf"{re.escape(client_name)}.*playing", 10, 1)
-    owned = re.search(
-        rf"-\s*\d+:\s*{re.escape(client_name)}\s+playing\s+([^\r\n,]+)",
-        final["output"],
-        re.I,
+    assigned = wait_fake(
+        fake_log,
+        lambda st: st.get("server_client_name") == expected_name
+        and st.get("server_client_ingame") == 1
+        and st.get("character_id", 0) > 0,
+        20,
     )
-    if not owned:
+    final = sv.command_receipt("clientlist", rf"{re.escape(client_prefix)}", 3, 0.5)
+    if assigned.get("character_id", 0) <= 0:
         raise RuntimeError(
-            "controlled G6 witness assignment failed: "
+            "controlled G6 witness assignment did not produce a server ClientList CharacterId: "
             + json.dumps(
-                {"spawn_output": spawn_output, "assign_output": assign_output, "clientlist": final},
+                {
+                    "expected_client": expected_name,
+                    "network_state": assigned,
+                    "spawn_output": spawn_output[-4000:],
+                    "assign_output": assign_output[-4000:],
+                    "clientlist": final,
+                },
                 ensure_ascii=False,
             )[-8000:]
         )
     return {
         "mode": "CONTROLLED_SERVER_WITNESS",
-        "client_name": client_name,
-        "character_name": owned.group(1).strip(),
+        "client_name": expected_name,
+        "character_id": assigned["character_id"],
         "witness_requested": witness_name,
+        "network_character": assigned,
         "initial_clientlist": first,
         "spawn_output": spawn_output[-4000:],
         "assign_output": assign_output[-4000:],
         "final_clientlist": final,
         "pass": True,
     }
-
 
 def phase_one(server_root, fake_dll, outdir, save_name, sub):
     slog = outdir / "phase1.server.txt"
@@ -349,7 +372,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         if not a_save:
             raise RuntimeError("initial campaign save receipt missing")
         info_a = sv.info(3)
-        initial_character = ensure_live_client_character(sv, "G6Bot", "G6WitnessA")
+        initial_character = ensure_live_client_character(sv, flog, "G6Bot", "G6WitnessA")
         initial_client_receipt = initial_character["final_clientlist"]
         initial_client_has_character = bool(initial_character.get("pass"))
         initial_job_receipt = sv.command_receipt("debugjobassignment", r"G6Bot|assign|job", 10, 2)
@@ -391,7 +414,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         dock_receipt = sv.command_receipt("teleportsub endoutpost", r".*", 3, 2)
         if re.search(r"Can't teleport|no outpost at the end|no level loaded", dock_receipt["output"], re.I):
             raise RuntimeError(f"A->B controlled docking failed: {dock_receipt['output'][-3000:]}")
-        ab_character = ensure_live_client_character(sv, "G6Bot", "G6WitnessAB")
+        ab_character = ensure_live_client_character(sv, flog, "G6Bot", "G6WitnessAB")
         client_receipt = ab_character["final_clientlist"]
         client_has_character = bool(ab_character.get("pass"))
         transition_mark = sv.mark()
@@ -485,7 +508,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
         if not b_save:
             raise RuntimeError("reloaded B save receipt missing")
         info_b = sv.info(4)
-        reload_character = ensure_live_client_character(sv, "G6ReloadBot", "G6WitnessB")
+        reload_character = ensure_live_client_character(sv, flog, "G6ReloadBot", "G6WitnessB")
         reload_client_receipt = reload_character["final_clientlist"]
         reload_client_has_character = bool(reload_character.get("pass"))
         reload_job_receipt = sv.command_receipt("debugjobassignment", r"G6ReloadBot|assign|job", 10, 2)
@@ -527,7 +550,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
         dock_receipt = sv.command_receipt("teleportsub endoutpost", r".*", 3, 2)
         if re.search(r"Can't teleport|no outpost at the end|no level loaded", dock_receipt["output"], re.I):
             raise RuntimeError(f"B->C controlled docking failed: {dock_receipt['output'][-3000:]}")
-        bc_character = ensure_live_client_character(sv, "G6ReloadBot", "G6WitnessBC")
+        bc_character = ensure_live_client_character(sv, flog, "G6ReloadBot", "G6WitnessBC")
         client_receipt = bc_character["final_clientlist"]
         client_has_character = bool(bc_character.get("pass"))
         transition_mark = sv.mark()
