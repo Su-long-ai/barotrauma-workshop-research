@@ -68,6 +68,12 @@ jobs:
               "3748775860", # QoL - Medical icons
               "3755568522", # Extra Info Repair Markers
               "3725585101", # Level Catchup Crew
+              "3851478070", # AI Gear Up
+              "3413495302", # Press R to Reload
+              "3819670743", # AutoRecycleLoot
+              "3701257910", # Simple Scannable Plants
+              "2902324647", # EuropaWar
+              "2750789266", # High Difficulty Hunting
           ]
           ids=list(dict.fromkeys(ids))
           if "3852323337" in ids:
@@ -147,6 +153,13 @@ jobs:
           global_compat/generated/EXPERIMENTAL__QOL_REPAIR_MARKERS.xml
           global_compat/generated/EXPERIMENTAL__QOL_LEVEL_CATCHUP.xml
           global_compat/generated/EXPERIMENTAL__WORLD_MAIN_V6.xml
+          global_compat/generated/EXPERIMENTAL__QOL_AI_GEAR_UP.xml
+          global_compat/generated/EXPERIMENTAL__QOL_PRESS_R_RELOAD.xml
+          global_compat/generated/EXPERIMENTAL__QOL_AUTO_RECYCLE_LOOT.xml
+          global_compat/generated/EXPERIMENTAL__QOL_SCANNABLE_PLANTS.xml
+          global_compat/generated/EXPERIMENTAL__HOSTILE_AVP_ALIENS.xml
+          global_compat/generated/EXPERIMENTAL__HOSTILE_EUROPAWAR.xml
+          global_compat/generated/EXPERIMENTAL__HOSTILE_HIGH_DIFFICULTY_HUNTING.xml
           global_compat/fleet_next/FLEET_NEXT.xml
           --out global_compat/content_results
       - name: Upload evidence
