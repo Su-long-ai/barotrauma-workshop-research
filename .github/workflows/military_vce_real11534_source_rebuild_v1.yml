@@ -261,7 +261,7 @@ jobs:
         shell: pwsh
         run: |
           @'
-          import os,pathlib,shutil,xml.etree.ElementTree as ET
+          import json,os,pathlib,shutil,xml.etree.ElementTree as ET
           base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
           sv=pathlib.Path(os.environ["SERVER"]);lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
           lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
@@ -350,7 +350,6 @@ jobs:
           }
           out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_real11534_source_rebuild_v1")
           out.mkdir(parents=True,exist_ok=True)
-          import json
           (out/"LOADER_SURFACE.json").write_text(json.dumps(loader_surface,ensure_ascii=False,indent=2),encoding="utf-8")
           t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot()
           r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
