@@ -368,10 +368,14 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
 
         outpost_end_mark = sv.mark()
         sv.send("end", 2)
-        if not sv.wait_for_new(r"Round ended\.|Campaign saved|Saving the game to", 45, outpost_end_mark):
-            raise RuntimeError("initial outpost round did not save/end")
-        wait_fake(flog, lambda st: st.get("lobby") == 1, 45)
+        outpost_end_signal_seen = sv.wait_for_new(
+            r"Round ended\.|Campaign saved|Saving the game to", 15, outpost_end_mark
+        )
+        wait_fake(flog, lambda st: st.get("lobby") == 1, 20)
 
+        # Console wording is not stable enough to be the G6 authority. The
+        # selected route persisted into the campaign save is the authoritative
+        # witness that the A-outpost phase accepted the A->B destination.
         selected_ab_save = wait_save(
             save_name,
             lambda x: (
@@ -423,6 +427,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
             "destination_ab_index": dest_ab,
             "destination_ab_console_output": destination_output,
             "destination_ab_save": selected_ab_save,
+            "outpost_end_signal_seen": outpost_end_signal_seen,
             "ab_round_started": True,
             "client_ab_ingame": travel_client,
             "controlled_acceleration": "teleportsub endoutpost",
@@ -504,10 +509,12 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
 
         b_outpost_end_mark = sv.mark()
         sv.send("end", 2)
-        if not sv.wait_for_new(r"Round ended\.|Campaign saved|Saving the game to", 45, b_outpost_end_mark):
-            raise RuntimeError("reloaded B outpost round did not save/end")
-        wait_fake(flog, lambda st: st.get("lobby") == 1, 45)
+        b_outpost_end_signal_seen = sv.wait_for_new(
+            r"Round ended\.|Campaign saved|Saving the game to", 15, b_outpost_end_mark
+        )
+        wait_fake(flog, lambda st: st.get("lobby") == 1, 20)
 
+        # As in phase one, route persistence in the save is authoritative.
         selected_bc_save = wait_save(
             save_name,
             lambda x: (
@@ -560,6 +567,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
             "destination_bc_index": dest_bc,
             "destination_bc_console_output": destination_output,
             "destination_bc_save": selected_bc_save,
+            "b_outpost_end_signal_seen": b_outpost_end_signal_seen,
             "bc_round_started": True,
             "client_bc_ingame": travel_client,
             "controlled_acceleration": "teleportsub endoutpost",
