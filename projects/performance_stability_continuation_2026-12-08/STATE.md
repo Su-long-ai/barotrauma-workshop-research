@@ -96,3 +96,18 @@ These runs refresh route evidence only. They cannot upgrade current B0 G8 by the
 3. Add sustained-run/high-load receipts for cross-route compositions as hostile ecology, fleet/drone, military and QOL final membership changes.
 4. Re-run 8/32 protocol and lifecycle gates on the exact final composition after membership/order drift.
 5. Keep Shadow graphical measurements LOCAL_GATE and never infer freeze causality from FPS/render results alone.
+
+
+## Fresh route rerun receipt
+
+Run `48096951343` / commit `ea995337c8ebc8544c9e2a2477685fad8339b050` completed successfully on the performance research lane.
+
+Receipt facts:
+- exact research FULL profile SHA-256 `cecb788b526f693b585d10e9963dc1eec41bb117758fe6d6bea99dd59346da91`;
+- 2 real Round starts, 2 EndRound, 2 post-EndRound `No level loaded` confirmations;
+- responsive command barriers before/after both cycles;
+- zero material errors;
+- Rebound report present after both starts;
+- 18 installed paths and the same 3 known Lua/LuaCs fail-closed paths.
+
+Classification: fresh G7/lifecycle route evidence. It is **not** current-B0 G8 because the profile identity differs from B0.
