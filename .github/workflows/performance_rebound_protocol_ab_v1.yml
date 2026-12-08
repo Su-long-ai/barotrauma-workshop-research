@@ -2,6 +2,11 @@ name: Performance Rebound 32-client protocol A-B V1
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - performance/freeze-diagnostics-2026-12-08
+    paths:
+      - ".github/workflows/performance_rebound_protocol_ab_v1.yml"
 
 permissions:
   contents: write
