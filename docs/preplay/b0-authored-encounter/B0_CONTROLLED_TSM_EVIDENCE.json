@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "game": "Barotrauma Dedicated Server 1.15.34.1",
+  "run_url": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48081996639/job/147532279928",
+  "runner_commit": "5bbeed50681fb5f6d05921000837f8c968e1975c",
+  "profile_origin_commit": "60890d66644d370dc6e7962201cbc01f460b893e",
+  "archive": {
+    "id": 16175339988,
+    "archive_sha256": "sha256:3dde54a95f74c1be5217d3351d94803425d4667b408a9b8e09de174c12a886be",
+    "size_in_bytes": 19715,
+    "expires": "2026-12-22T14:34:04Z"
+  },
+  "active_workshop_ids": 15,
+  "local_support_count": 6,
+  "added_candidate_packages": 0,
+  "material_errors": [
+    [],
+    []
+  ],
+  "normal_exit_codes": [
+    0,
+    0
+  ],
+  "authored_encounter": {
+    "status": "AUTHORED_ENCOUNTER_PROVEN",
+    "variant": "B0",
+    "profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+    "exact_stock_mission": "tsmmission_origin4",
+    "expected_species": "cyborgworm",
+    "controlled_elimination_is_not_player_combat": true,
+    "user_client_or_real_gui_played": false,
+    "actor_spawn_is_not_enemy_spawn_proof": true,
+    "before_departure": {
+      "mission": null,
+      "alive_exact_authored_enemy_objects": []
+    },
+    "unlocked_and_selected_exact_authored_mission": true,
+    "native_transition_readback": [
+      "true|LeaveLocation"
+    ],
+    "method": "controlled GameSession.StartRound with the selected authored mission and stock adjacent LevelData",
+    "native_player_campaign_departure_tested_here": false,
+    "controlled_session_round_readback": [
+      "true|true|LocationConnection|true"
+    ],
+    "real_controlled_route_round_started": true,
+    "authored_expedition_readback": {
+      "mission": {
+        "id": "tsmmission_origin4",
+        "engine_type": "Monster",
+        "state": 0,
+        "completed": false
+      },
+      "alive_exact_authored_enemy_objects": [
+        {
+          "id": 5127,
+          "species": "cyborgworm",
+          "vitality": 10000
+        }
+      ]
+    },
+    "controlled_crew_contact": true,
+    "actual_damaging_engine_contacts": [],
+    "before_any_forced_objective_change": {
+      "mission": {
+        "id": "tsmmission_origin4",
+        "engine_type": "Monster",
+        "state": 0,
+        "completed": false
+      },
+      "alive_exact_authored_enemy_objects": [
+        {
+          "id": 5127,
+          "species": "cyborgworm",
+          "vitality": 10000
+        }
+      ]
+    },
+    "forced_target_elimination_counts": [
+      1
+    ],
+    "after_forced_objective_change": {
+      "mission": {
+        "id": "tsmmission_origin4",
+        "engine_type": "Monster",
+        "state": 1,
+        "completed": false
+      },
+      "alive_exact_authored_enemy_objects": []
+    },
+    "objective_advanced_after_forced_elimination": true
+  },
+  "exact_disk_save_verified_in_separate_process": {
+    "name": "qyz-preplay-ci.save",
+    "size": 121266,
+    "sha256": "dfc7fc29bb5082adabb9eed1c67a00c806bb762567dc4cd20bacb02636f4198b"
+  },
+  "encounter_active_after_reload": {
+    "mission": null,
+    "alive_exact_authored_enemy_objects": []
+  },
+  "scope_limits": {
+    "natural_campaign_departure_without_connected_client": "NOT_PROVEN: see same B0 negative control",
+    "actual_player_combat": "NOT_RUN",
+    "client_was_used": false,
+    "authored_enemy_damage_in_controlled_contact": "NOT_OBSERVED",
+    "damage_or_normal_objective_completion": "NOT_PROVEN",
+    "objective_state_advance_after_forced_target_removal": "PASS",
+    "reward_payment": "NOT_PROVEN",
+    "quest_marked_completed": false,
+    "continued_mission_combat_state_on_reload": false
+  },
+  "controlled_round_authority": "https://github.com/FakeFishGames/Barotrauma/blob/d0f6921309e3e172ca9e6113bea8335d5bd35324/Barotrauma/BarotraumaShared/SharedSource/GameSession/GameSession.cs#L851-L890",
+  "player_game_or_steam_changed": false
+}
