@@ -39,9 +39,22 @@ send("n",1.5)
 wait_for(r"Saved campaigns:",10)
 send("0",0.5)
 campaign_loaded=wait_for(r"Campaign loaded!",75)
+round_autostart = False
 if campaign_loaded:
+    # Some heavier campaign stacks immediately resume/start a round after the
+    # campaign object is loaded. Console commands sent during level generation
+    # are accepted by ConPTY but can be consumed before the console is ready.
+    # If round initialization begins, wait until the round is fully live.
+    time.sleep(1.0)
+    current = snapshot()
+    if re.search(r"Starting a new round", current, re.I):
+        round_autostart = True
+        wait_for(r"Round started\.",90)
+    else:
+        # Give the lobby one short settling window even when no round resumes.
+        time.sleep(2.0)
     send("campaigninfo",1)
-    wait_for(r"CAMPAIGN STATUS",15)
+    wait_for(r"CAMPAIGN STATUS",20)
 send("exit",2)
 
 time.sleep(1);stop=True
@@ -56,6 +69,8 @@ report={
  "server_started":any("server started" in x.lower() for x in lines),
  "saved_campaigns_prompt":any("Saved campaigns:" in x for x in lines),
  "campaign_loaded":any("Campaign loaded!" in x for x in lines),
+ "round_autostart":round_autostart,
+ "round_started_after_load":any("Round started." in x for x in lines),
  "load_failed":any("Failed to load the campaign" in x for x in lines),
  "campaign_status":any("CAMPAIGN STATUS" in x for x in lines),
  "current_location":[x for x in lines if "Current location:" in x][-20:],
