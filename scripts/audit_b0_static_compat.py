@@ -33,6 +33,39 @@ IGNORE_FILELIST_TAGS = {
 }
 TRUE = {"true", "1", "yes"}
 
+FILE_KIND_DEF_TAGS = {
+    "item": {"item"},
+    "items": {"item"},
+    "affliction": {"affliction", "afflictionprefab"},
+    "afflictions": {"affliction", "afflictionprefab"},
+    "character": {"character", "characterprefab", "humanprefab"},
+    "characters": {"character", "characterprefab", "humanprefab"},
+    "mission": {"mission", "missionprefab", "randommission"},
+    "missions": {"mission", "missionprefab", "randommission"},
+    "randomevents": {"eventprefab", "eventset"},
+    "event": {"eventprefab", "eventset"},
+    "events": {"eventprefab", "eventset"},
+    "job": {"job"},
+    "jobs": {"job"},
+    "talent": {"talent", "talenttree"},
+    "talents": {"talent", "talenttree"},
+    "faction": {"faction"},
+    "factions": {"faction"},
+    "locationtype": {"locationtype"},
+    "locationtypes": {"locationtype"},
+    "structure": {"structure"},
+    "structures": {"structure"},
+    "itemassembly": {"itemassembly"},
+    "levelobjectprefab": {"levelobjectprefab"},
+    "upgradeprefab": {"upgradeprefab"},
+    "wreck": {"wreck"},
+    "beaconstation": {"beaconstation"},
+    "outpostmodule": {"outpostmodule"},
+    "npcset": {"npcset"},
+    "mapcreature": {"mapcreature"},
+    "traitor": {"traitor"},
+}
+
 
 def sha256_bytes(data):
     return hashlib.sha256(data).hexdigest()
@@ -153,7 +186,9 @@ def collect_definitions(moddir, package, package_index):
             # definition node in a definition subtree. Container roots such as
             # <Items>, <Afflictions> and <Override> are not DEF_TAGS, so their
             # direct prefab children are still counted normally.
-            if is_definition and not definition_ancestor:
+            allowed_tags = FILE_KIND_DEF_TAGS.get(file_kind)
+            loader_kind_matches = allowed_tags is None or tag in allowed_tags
+            if is_definition and not definition_ancestor and loader_kind_matches:
                 definitions.append({
                     "key": [tag, ident.casefold()],
                     "tag": tag,
