@@ -132,7 +132,7 @@ def collect_definitions(moddir, package, package_index):
             })
             continue
 
-        def walk(node, inherited_override=False):
+        def walk(node, inherited_override=False, definition_ancestor=False):
             tag = tagname(node.tag)
             override = (
                 inherited_override
@@ -141,7 +141,19 @@ def collect_definitions(moddir, package, package_index):
                 or truthy(node.attrib.get("override"))
             )
             ident = node.attrib.get("identifier")
-            if ident and tag in DEF_TAGS:
+            is_definition = bool(ident and tag in DEF_TAGS)
+
+            # Barotrauma prefab XML contains many nested nodes whose tag happens
+            # to match a globally registered prefab type, e.g. <Affliction
+            # identifier="bleeding"> inside an Item attack/status effect or
+            # nested <Item identifier="steel"> references. Those are references
+            # or scoped subobjects, not a second global prefab definition.
+            #
+            # For cross-package collision purposes, count only the outermost
+            # definition node in a definition subtree. Container roots such as
+            # <Items>, <Afflictions> and <Override> are not DEF_TAGS, so their
+            # direct prefab children are still counted normally.
+            if is_definition and not definition_ancestor:
                 definitions.append({
                     "key": [tag, ident.casefold()],
                     "tag": tag,
@@ -152,8 +164,10 @@ def collect_definitions(moddir, package, package_index):
                     "explicit_override": bool(override),
                     "filelist_kind": file_kind,
                 })
+
+            child_definition_ancestor = definition_ancestor or is_definition
             for child in node:
-                walk(child, override)
+                walk(child, override, child_definition_ancestor)
 
         walk(root)
     return definitions, errors
