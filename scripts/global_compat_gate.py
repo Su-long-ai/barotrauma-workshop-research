@@ -257,8 +257,8 @@ def main():
     outdir=ROOT/args.out; outdir.mkdir(parents=True,exist_ok=True)
 
     combos={}; failures=[]
-    def build(name,sources,additions=None):
-        seqs=[]; allmeta={}; source_paths=[]; additions=additions or []
+    def build(name,sources,additions=None,generated_locals=None):
+        seqs=[]; allmeta={}; source_paths=[]; additions=additions or []; generated_locals=generated_locals or []
         for key in sources:
             if key not in profiles: raise KeyError("UNKNOWN_PROFILE:"+key)
             p=base/profiles[key]["Profile"]
@@ -280,6 +280,11 @@ def main():
             wid=str(add["id"]); k="W:"+wid
             if k not in allmeta:
                 allmeta[k]={"tag":"Workshop","attrs":{"id":wid,"name":add.get("name",wid)}}
+                order.append(k)
+        for local_add in generated_locals:
+            name_local=str(local_add["name"]); k="L:"+name_local
+            if k not in allmeta:
+                allmeta[k]={"tag":"Local","attrs":{"name":name_local}}
                 order.append(k)
         for support in cfg.get("auto_local_support",[]):
             root_key="W:"+str(support["root_id"])
@@ -314,7 +319,7 @@ def main():
     for name,spec in cfg["combinations"].items():
         try:
             if "sources" in spec:
-                combos[name]=build(name,spec["sources"],spec.get("workshop_additions",[]))
+                combos[name]=build(name,spec["sources"],spec.get("workshop_additions",[]),spec.get("generated_local_additions",[]))
             else:
                 variants={}
                 for vn,vspec in spec.get("variants",{}).items():
