@@ -18,10 +18,13 @@ jobs:
         with:
           python-version: '3.12'
       - name: Unit tests
-        run: python -m unittest scripts/tests/test_product_progress_gate.py -v
+        run: python -m unittest scripts/tests/test_product_progress_gate.py scripts/tests/test_workflow_growth_gate.py -v
       - name: Validate product direction
         if: github.event_name == 'pull_request'
         run: python scripts/validate_product_progress.py --base-ref "${{ github.event.pull_request.base.sha }}" --head-ref HEAD
+      - name: Prevent workflow sprawl
+        if: github.event_name == 'pull_request'
+        run: python scripts/validate_workflow_growth.py --base-ref "${{ github.event.pull_request.base.sha }}" --head-ref HEAD
       - name: Validate canonical target
         if: github.event_name == 'workflow_dispatch'
         run: |

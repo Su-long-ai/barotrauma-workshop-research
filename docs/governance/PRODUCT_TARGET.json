@@ -26,7 +26,31 @@
         "composition": "projects/product_candidate/B1_MILITARY_CORE_V1.xml",
         "runtime_evidence": [],
         "client_evidence": []
-      }
+      },
+      "inherits_batches": [],
+      "support_additions": [
+        {
+          "kind": "Local",
+          "name": "QYZ EA CN Delta 1.45"
+        },
+        {
+          "kind": "Local",
+          "name": "QYZ Tidebreaker CN Delta 1.0.59"
+        },
+        {
+          "kind": "Workshop",
+          "id": "3736991687",
+          "name": "Enhanced Armaments完全汉化"
+        },
+        {
+          "kind": "Local",
+          "name": "QYZ SAFS Hide Effect Fix 1.15.34.1"
+        },
+        {
+          "kind": "Local",
+          "name": "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1"
+        }
+      ]
     },
     {
       "id": "hostile-counterbalance",
@@ -41,7 +65,11 @@
         "composition": "",
         "runtime_evidence": [],
         "client_evidence": []
-      }
+      },
+      "inherits_batches": [
+        "military-core"
+      ],
+      "support_additions": []
     },
     {
       "id": "fleet-expansion",
@@ -54,7 +82,13 @@
         "composition": "",
         "runtime_evidence": [],
         "client_evidence": []
-      }
+      },
+      "inherits_batches": [
+        "military-core",
+        "hostile-counterbalance"
+      ],
+      "support_additions": []
     }
-  ]
+  ],
+  "baseline_composition": "projects/product_candidate/B0_BASELINE_V1.xml"
 }
