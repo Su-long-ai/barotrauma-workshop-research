@@ -268,6 +268,8 @@ Current facts:
 - Explicit-LuaCs behavior run 47999644895: baseline and Fake Mission campaign A/B pass; AVP/HDH pressure evidence remains usable; the Adaptive mission-mode subprofile is invalid for ownership because it has no spawned Raider submarine.
 - Explicit-LuaCs behavior wave 14: run 48001764784 completed. AVP Aliens, High Difficulty Hunting, and EP+Kubek+Adaptive normal pirate1 all PASS 24-sample pressure with zero hard/command errors; Adaptive mission-mode ae_raiders_small remains an invalid ownership harness because it spawns no Raider.
 - Campaign outpost unlock run 48001839021 confirms two Raider routes unlock. Direct `CampaignMode.LoadNewLevel()` inside roundStart was rejected as reentrant; the current harness drives the route after roundStart returns via `campaigninfo`, `campaigndestination 0`, `end`, and `start`.
-- Current focused campaign runtime: run 48003816986, in progress. The `isEmergency` key error is gone after exact two-key `hostilesOnBoard` rebind; separate MoonSharp stack-overflow/index errors still need isolation.
+- Campaign run 48003816986 failed before the next round: the single-connection outpost unlocked one Raider route and selected index 0, but `end` emitted no expected end marker and the harness aborted before `start`. The `isEmergency` key error is absent; MoonSharp stack-overflow/index exceptions remain.
+- Current focused campaign runtime: run 48004957088, in progress; it now sends `end` then `start` and uses the second non-outpost round as transition proof.
+- EP exception isolation A/B: run 48005201946 pending; compares full stack against a temporary copy with only ShipCommandTweaks disabled.
 
 Next: close the campaign Raider bind/nav gate, isolate any residual EP Lua exceptions, then consume current World MAIN V6, accepted fleet and military COMBAT/FLEET results for combined hostile validation.
