@@ -10,9 +10,10 @@ This supersedes the runtime status sections of `HOSTILE_PROFILES_V1.md`.
 Default hostile-human / hostile-sub core.
 
 Root order:
-1. Barotraumatic — 2518816103
-2. Kubek Advanced AI — 3822006749
-3. Enhanced Pirates and Faction Bounty - Reconstructed — 3790825866, **patched compatibility copy**
+1. LuaCsForBarotrauma — 2559634234 (**shared runtime infrastructure**)
+2. Barotraumatic — 2518816103
+3. Kubek Advanced AI — 3822006749
+4. Enhanced Pirates and Faction Bounty - Reconstructed — 3790825866, **patched compatibility copy**
 
 Required transforms:
 - apply the fail-closed Enhanced Pirates 1.15.34.1 API patch;
@@ -26,7 +27,11 @@ Evidence:
 - real `pirate1` round PASS;
 - 24-sample ~120-second normal pirate pressure run PASS with zero hard/command errors.
 
-Disposition: **MAIN**.
+Evidence correction:
+- the reduced Linux pressure harness that produced the 24-sample result omitted explicit LuaCs. Its round/performance evidence remains valid, but it does not certify EP/Kubek Lua behavior.
+- Lua-dependent AI ownership is being re-run with `2559634234` explicitly enabled under Round 14.
+
+Disposition: **MAIN candidate with production dependency already satisfied by V4; Lua-AI cross-stack behavior revalidation active**.
 
 ## 2. FULL_HOSTILE
 
@@ -41,10 +46,10 @@ Known cost:
 - 30-Crawler A/B previously measured roughly 1.349x mean CPU and 1.400x p95 CPU versus the comparison profile.
 
 Ownership status:
-- the normal EP + Adaptive `pirate1` path is already runtime/pressure proven;
+- the normal EP + Adaptive `pirate1` path is round/pressure proven;
 - special `ae_raiders_small` itself starts and soaks cleanly;
-- the remaining question is only whether EP ever considers the Adaptive-owned Raider sub an EP enemy before the defensive ownership guard.
-- this narrow relationship is owned by `hostile-adaptive-raider-ownership.yml`; do not rerun the full behavior matrix to answer it.
+- those reduced Linux harnesses omitted explicit LuaCs, so their Lua-AI ownership conclusions are not authoritative;
+- the repaired focused gate now includes `2559634234` and must prove Adaptive bind/navigation markers plus EP entry behavior before ownership is closed.
 
 Disposition: **MAIN when performance budget accepts Adaptive**.
 
