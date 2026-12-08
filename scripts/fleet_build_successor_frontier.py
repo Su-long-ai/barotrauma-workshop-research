@@ -28,14 +28,14 @@ def action(r):
         return "RESOLVE_LINKED_CRAFT"
     if b=="HOLD_RUNTIME_KNOWN_BUG":
         return "REPAIR_AND_RUNTIME_RETEST"
-    if env=="EK_REMASTERED" or b in {"HOLD_EK_RUNTIME","HOLD_EK_VERSION"}:
-        return "EK_ISOLATED_RUNTIME"
     if b=="HOLD_MILITARY_CONFLICT":
         return "MILITARY_ROUTE_ISOLATION"
-    if b=="HOLD_VERSION":
-        return "CURRENT_CLIENT_RUNTIME_COMPAT"
     if elig=="OPTIONAL_CROSS_ROUTE_MEGA_ROOT":
         return "ISOLATE_EMBEDDED_VESSEL_OR_PROFILE"
+    if env=="EK_REMASTERED" or b in {"HOLD_EK_RUNTIME","HOLD_EK_VERSION"}:
+        return "EK_ISOLATED_RUNTIME"
+    if b=="HOLD_VERSION":
+        return "CURRENT_CLIENT_RUNTIME_COMPAT"
     if elig=="OPTIONAL_SMALL_CREW":
         return "SMALL_CREW_OPTIONAL_RUNTIME"
     if b=="HOLD_LOCALIZATION_REVIEW" or lang=="HOLD_VISIBLE_ENGLISH_REVIEW":
@@ -50,11 +50,16 @@ def secondary_action(r):
     primary=action(r)
     b=r.get("FinalBucket","")
     lang=r.get("LocalizationGate","")
+    env=r.get("FleetEnvironment","")
+    elig=r.get("MainEligibilityGate","")
+    tasks=[]
+    if primary!="EK_ISOLATED_RUNTIME" and (env=="EK_REMASTERED" or b in {"HOLD_EK_RUNTIME","HOLD_EK_VERSION"}):
+        tasks.append("EK_ISOLATED_RUNTIME")
     if primary!="TRANSLATE_VISIBLE_UI" and (b=="HOLD_LOCALIZATION_REVIEW" or lang=="HOLD_VISIBLE_ENGLISH_REVIEW"):
-        return "TRANSLATE_VISIBLE_UI"
+        tasks.append("TRANSLATE_VISIBLE_UI")
     if primary!="CURRENT_CLIENT_RUNTIME_COMPAT" and r.get("VersionCompat","")=="OLDER_LINE":
-        return "CURRENT_CLIENT_RUNTIME_COMPAT"
-    return ""
+        tasks.append("CURRENT_CLIENT_RUNTIME_COMPAT")
+    return " + ".join(tasks)
 
 def main():
     ap=argparse.ArgumentParser()
