@@ -63,8 +63,12 @@ jobs:
               r=ET.parse(fl).getroot()
               for e in r.iter():
                   if e.tag.split("}")[-1].lower()=="dependency" and str(e.attrib.get("isoptional","False")).lower()!="true":
-                      for d in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
-                          if d not in seen and d not in q:q.append(d)
+                      candidates=re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""))
+                      if not candidates: continue
+                      # Multiple Workshop IDs in one Dependency are alternatives for the same package identifier,
+                      # not an instruction to install every runtime variant simultaneously.
+                      d=next((x for x in candidates if x in seen or x in q),candidates[0])
+                      if d not in seen and d not in q:q.append(d)
           pathlib.Path("targets.txt").write_text("\n".join(seen)+"\n")
           print(seen)
           '@ | Set-Content -Encoding UTF8 deps.py
@@ -237,8 +241,10 @@ jobs:
               r=ET.parse(lib/w/"filelist.xml").getroot();ds=[]
               for e in r.iter():
                   if e.tag.split("}")[-1].lower()=="dependency" and str(e.attrib.get("isoptional","False")).lower()!="true":
-                      ds+=re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""))
-              deps[w]=[d for d in ds if d in ids]
+                      candidates=re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""))
+                      chosen=next((d for d in candidates if d in ids),None)
+                      if chosen: ds.append(chosen)
+              deps[w]=ds
           order=[];done=set();vis=set()
           def go(w):
               if w in done or w in vis:return
