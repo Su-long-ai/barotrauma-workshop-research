@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import json,pathlib,re,sys,threading,time
+import json,os,pathlib,re,sys,threading,time
 from winpty import PtyProcess
 
 root=pathlib.Path(sys.argv[1]);samples_path=pathlib.Path(sys.argv[2]);out=pathlib.Path(sys.argv[3])
@@ -26,7 +26,8 @@ def send(s,delay=1.0):
     with lock:buf.append("\n>>> "+s+"\n")
     p.write(s+"\r\n");time.sleep(delay)
 
-server_started=wait_for(r"Server started",50)
+startup_timeout=float(os.environ.get("QYZ_SERVER_START_TIMEOUT","50"))
+server_started=wait_for(r"Server started",startup_timeout)
 round_started=False;selection_confirmed=False;probes=[]
 if server_started:
     send('sub "[LRSS] D-15歼星舰"',1.5)
