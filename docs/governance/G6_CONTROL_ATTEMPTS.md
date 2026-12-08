@@ -170,3 +170,11 @@ This preserves fail-closed behavior: if `ManageMap` was not actually applied, th
 - Artifact: `g6-station-transition-vanilla-control`, id `16199673634`, sha256 `df81f568d8af5ab587fa880826a919913884d93bed7c0252e442066e45ffcd7a`.
 
 The passing control uses the production `ManageCampaign` packet for map selection and the production `ManageRound(false,false)` request for departure. `teleportsub endoutpost` is used only to accelerate traversal after the real travel round has started; saved campaign `currentlocation` progression and separate-process reload remain mandatory.
+
+### Clean-main replay 48134249079 — selector hardening
+
+Result: **CONTROL_ROUTE_INVALID / HARNESS FIXED**
+
+The production transition path itself advanced through A->B, the second process reloaded B, and the B->C client requests were sent. The harness then selected adjacent node 90 (`Naur`, `type=None`) even though node 125 (`Attis Outpost`, `type=Outpost`) was also adjacent. `teleportsub endoutpost` correctly refused because the selected level had no end outpost.
+
+This is not a Mod or campaign-transition failure. G6 is explicitly a station-transition gate, so the harness now refuses natural/`None` nodes and selects only adjacent station types (`Outpost`, `City`, `Research`, `Military`, `Mine`). If no adjacent station exists, the control fails explicitly instead of silently weakening the gate.
