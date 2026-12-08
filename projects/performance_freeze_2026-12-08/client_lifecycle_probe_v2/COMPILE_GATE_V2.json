@@ -1,0 +1,89 @@
+{
+  "schema_version": 2,
+  "gate": "client-lifecycle-probe-windows-compile-v2",
+  "target_game_version": "1.15.34.1",
+  "source": "projects/performance_freeze_2026-12-08/client_lifecycle_probe_v2/CSharp/Client/Probe.cs",
+  "configuration": "Release",
+  "target_framework": "net8.0",
+  "compile": {
+    "pass": true,
+    "errors": 0,
+    "warnings": 2,
+    "warning_class": [
+      "MSB3277 System.Collections.Immutable reference version skew: .NET 8 reference pack 8.0.34 vs game dependency 9.0.0.0",
+      "MSB3277 System.Reflection.Metadata reference version skew: .NET 8 reference pack 8.0.34 vs game dependency 9.0.0.0"
+    ],
+    "warning_effect": "No code errors; compiler selected .NET 8 reference-pack assemblies as primary. Runtime validation remains required.",
+    "api_surface_verified": [
+      "GameMain.Draw(Microsoft.Xna.Framework.GameTime) instance",
+      "GameMain.Update(Microsoft.Xna.Framework.GameTime) instance",
+      "Level.Generate(LevelData, bool, Location, Location) static",
+      "Level.Generate(bool, Location, Location) instance",
+      "Harmony finalizer can be ordered after qyz.enhancedloading.exceptioncleanup.v1"
+    ],
+    "references": [
+      {
+        "name": "Barotrauma",
+        "assembly_version": "1.15.34.1",
+        "sha256": "0ECF82B217E3BA63AB83D4E603755DE0B199C925B2AC8A58466D9E714DF13025"
+      },
+      {
+        "name": "BarotraumaCore",
+        "assembly_version": "1.0.0.0",
+        "sha256": "10D211D41B371CEED9F4645FABD544A8458BD436E83983B7233CFD5EC8462AA0"
+      },
+      {
+        "name": "LuaCsForBarotraumaPluginClient",
+        "assembly_version": "1.0.0.0",
+        "sha256": "99832759EA04164A990CB6320FF47DFA510C55DA7FF0259448204D2846C4C17D"
+      },
+      {
+        "name": "0Harmony",
+        "assembly_version": "2.16.0.0",
+        "sha256": "F6447E8D528FDD946CCDF00D7BA758797160444D85AD66BB45FCBD2941A7C3B9"
+      },
+      {
+        "name": "MonoGame.Framework.Windows.NetStandard",
+        "assembly_version": "3.7.0.0",
+        "sha256": "CDDD482F60840129F83065EE44A20702590A41C74AF4605895A73109B8C44D20"
+      },
+      {
+        "name": "XNATypes",
+        "assembly_version": "1.0.0.0",
+        "sha256": "D9F8B5771371834A6A4BF6DA0279DC71B8FB8E1862526067A5CDCC09A7118A9D"
+      }
+    ],
+    "output": {
+      "assembly_name": "QyzClientLifecycleProbeV2",
+      "size_bytes": 19968,
+      "sha256": "593EB00209DF983967C335E8B00E53F96EF43E50109074BDF81D59CA4A7E94FC",
+      "references": [
+        "System.Runtime 8.0.0.0",
+        "LuaCsForBarotraumaPluginClient 1.0.0.0",
+        "0Harmony 2.16.0.0",
+        "System.Collections 8.0.0.0",
+        "System.Diagnostics.Process 8.0.0.0",
+        "MonoGame.Framework.Windows.NetStandard 3.7.0.0",
+        "System.Runtime.Loader 8.0.0.0",
+        "Barotrauma 1.15.34.1",
+        "System.Threading.ThreadPool 8.0.0.0",
+        "System.Linq 8.0.0.0",
+        "System.Collections.NonGeneric 8.0.0.0"
+      ]
+    }
+  },
+  "collectible_alc_safety": {
+    "pass": true,
+    "static_fields_contain_type_assembly_methodinfo": false,
+    "enhanced_loading_assembly_reference": false,
+    "description": "Mono.Cecil inspection confirms that the probe retains only strings, primitive values, DateTime and its own sample/event lists. Enhanced Loading types are resolved transiently by string at measurement boundaries; no Type/Assembly/MethodInfo is stored in a static field."
+  },
+  "runtime": {
+    "installed": false,
+    "loaded_in_game": false,
+    "enhanced_client_timing_abba": "NOT_RUN",
+    "repeated_transition_test": "NOT_RUN",
+    "assembly_unload_test": "NOT_RUN"
+  },
+  "scope": "Compile/API and probe-rooting audit only. Package remains isolated research code and was not copied into the user's active Workshop profile."
+}
