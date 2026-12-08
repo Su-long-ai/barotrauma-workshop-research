@@ -22,7 +22,7 @@ Scope: local client-only evidence after explicit authorization to test.
 | AB1 | Orca II / 逆戟鲸级II型 | OFF | yes | normal multi-stage art | reached | PASS | PASS | PASS |
 | AB2 | Orca II / 逆戟鲸级II型 | ON | yes | normal multi-stage art | reached | observed stable | PASS | PASS |
 | AB3 | T.S.M Guanwai / 关外 | OFF | yes | normal multi-stage art | reached | PASS | PASS | PASS |
-| F0 observation | T.S.M Guanwai / 关外 | ON | yes | one persistent pure-black transition | not reached before termination | n/a | no new save at termination | REPRO_REQUIRED |
+| F0 observation | T.S.M Guanwai / 关外 | ON | yes | one persistent pure-black transition | not reached before termination | n/a | no new save at termination | SINGLE_OBSERVATION |\n| AB4 repeat | T.S.M Guanwai / 关外 | ON | yes | normal multi-stage art | reached | PASS | PASS | PASS |
 
 ### AB1 — fresh Orca II, Shadow OFF
 Profile:
@@ -101,6 +101,28 @@ Observed once:
 
 This was a render/loading-transition symptom, not a proven process deadlock.
 
+### AB4 — repeated fresh Guanwai, Shadow ON
+Profile:
+- same Shadow-ON package set as AB2
+- config SHA256 `E6D52BBB6D1AD7A536629F693C4117952C398A3301FFCA4AA5845D743CAE56A0`
+
+Evidence:
+- exact Guanwai selected again by Unicode filter;
+- fresh campaign generated successfully;
+- every observed loading transition rendered normally;
+- the prior persistent pure-black transition did **not** reproduce;
+- reached real Guanwai GameScreen;
+- D-key movement left the process responsive and scene/AI continued updating;
+- post-entry sample: working set about 3.72 GiB, private memory about 5.76 GiB;
+- save created.
+
+Preserved save:
+- `AB4_REPEAT_GUANWAI_SHADOW_ON.save`
+- size 182,127 bytes
+- SHA256 `D6203ADDC47DCDFCA90644FD428561745376869E45B2C9DA1A7B6809EB5EC288`
+
+This repeat materially lowers confidence in a deterministic Guanwai × Shadow failure.
+
 ## Revised causal interpretation
 
 The strict matrix materially weakens the earlier single-factor Shadow hypothesis:
@@ -108,22 +130,23 @@ The strict matrix materially weakens the earlier single-factor Shadow hypothesis
 1. Orca II + Shadow OFF: PASS.
 2. Orca II + Shadow ON: PASS.
 3. Guanwai + Shadow OFF: PASS.
-4. Guanwai + Shadow ON: one black-screen observation, not yet repeated.
+4. Guanwai + Shadow ON repeat: PASS.
+5. A separate earlier Guanwai + Shadow run produced one persistent pure-black transition that has not reproduced.
 
 Therefore:
 - Shadow alone is not sufficient.
 - Guanwai alone is not sufficient.
+- Guanwai × Shadow is **not deterministically failing** under the current reproduction protocol.
 - Guanwai is independently a much higher memory/load-pressure scenario.
-- the remaining strongest hypothesis is a **Guanwai × Shadow / high-pressure render-transition interaction**, or a non-deterministic transition failure that happened under that combined pressure.
+- the most defensible classification of F0 is now **single non-reproduced client render/loading-transition failure under high pressure**.
 - the user's older complete-freeze incidents remain **UNATTRIBUTED**.
 
 Promotion policy:
 - Enhanced Loading and Rebound Guard retain their separate server/runtime evidence.
-- Shadow Culling remains `HOLD / A-B_ONLY` for heavy-fleet/default-client promotion until a Guanwai+Shadow repeat (preferably A→B→A) determines reproducibility.
+- Shadow Culling is no longer treated as a proven incompatibility. It remains `CLIENT_CAUTION / A-B_MONITOR` until additional heavy-fleet repetitions and frame-time/disposal measurements are available.
 
 ## Next client gates
 
-1. AB4: repeat fresh Guanwai + Shadow ON.
-2. If AB4 reproduces, capture repeated-transition evidence and keep Shadow out of heavy-fleet default.
-3. If AB4 passes, classify F0 as non-deterministic and run another Guanwai+Shadow repetition before any promotion.
-4. Then run the recommended QOL combined Windows-client profile, initially without Shadow so rendering risk does not contaminate UI/hotkey acceptance.
+1. Run the recommended QOL combined Windows-client profile, initially without Shadow so UI/hotkey acceptance is isolated from render variance.
+2. Keep one additional heavy-fleet Shadow repetition in the later performance/FPS phase rather than blocking QOL.
+3. Measure client frame-time/load-time and repeated load/unload disposal before final Shadow default promotion.
