@@ -89,6 +89,19 @@ def inspect_save(path):
         i = attr_int(e, "i")
         if i >= 0:
             locs[i] = {"name": e.attrib.get("name", ""), "type": e.attrib.get("type", "")}
+    connections = []
+    adjacent = []
+    for e in mp.findall("connection"):
+        raw = e.attrib.get("locations", "")
+        try:
+            a, b = [int(x.strip()) for x in raw.split(",", 1)]
+        except Exception:
+            continue
+        connections.append([a, b])
+        if a == current and b not in adjacent:
+            adjacent.append(b)
+        elif b == current and a not in adjacent:
+            adjacent.append(a)
     return {
         "path": str(path),
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
@@ -97,6 +110,9 @@ def inspect_save(path):
         "selected_index": selected,
         "current": locs.get(current),
         "selected": locs.get(selected),
+        "locations": locs,
+        "connections": connections,
+        "adjacent_indices": adjacent,
     }
 
 def wait_save(save_name, predicate, timeout=90):
@@ -282,6 +298,56 @@ def choose_destination(info, prefer_nonzero=False):
                 return d["index"]
     return dests[0]["index"]
 
+def choose_save_adjacent(save_info, avoid_index=None):
+    adjacent = list(save_info.get("adjacent_indices") or [])
+    if not adjacent:
+        raise RuntimeError(f"campaign save has no adjacent destination: {save_info}")
+    if avoid_index is not None:
+        for idx in adjacent:
+            if idx != avoid_index:
+                return idx
+    return adjacent[0]
+
+def request_campaign_selection(server_root, fake_log, current_index, selected_index, label):
+    """Select the next campaign location through the real ManageCampaign packet path."""
+    flag = pathlib.Path(server_root) / "qyz_g6_manage_round.flag"
+    try:
+        flag.unlink()
+    except FileNotFoundError:
+        pass
+    before = fake_log.read_text(encoding="utf-8", errors="replace") if fake_log.exists() else ""
+    flag.write_text(f"select:{current_index}:{selected_index}\n", encoding="utf-8")
+    deadline = time.monotonic() + 8
+    marker = re.compile(
+        rf"\[fake-g6\]\s+select_map\s+current={current_index}\s+selected={selected_index}\s+name=",
+        re.I,
+    )
+    flag_consumed = False
+    marker_seen = False
+    tail = ""
+    while time.monotonic() < deadline:
+        flag_consumed = not flag.exists()
+        if fake_log.exists():
+            full = fake_log.read_text(encoding="utf-8", errors="replace")
+            new = full[len(before):] if full.startswith(before) else full
+            tail = new[-12000:]
+            marker_seen = bool(marker.search(new))
+        if flag_consumed and marker_seen:
+            break
+        time.sleep(0.1)
+    if not flag_consumed or not marker_seen:
+        raise RuntimeError(
+            f"{label} ManageCampaign selection not sent: flag_consumed={flag_consumed} "
+            f"marker_seen={marker_seen}; fake_tail={tail[-4000:]}"
+        )
+    return {
+        "current_index": current_index,
+        "selected_index": selected_index,
+        "flag_consumed": flag_consumed,
+        "send_marker_seen": marker_seen,
+        "fake_tail_after_send": tail[-4000:],
+    }
+
 def ensure_live_client_character(sv, fake_log, client_prefix, witness_name):
     """Prepare a live server-side character witness for the connected protocol client.
 
@@ -389,7 +455,7 @@ def request_manage_round_transition(sv, server_root, client_name, label, fake_lo
     except FileNotFoundError:
         pass
     mark = sv.mark()
-    flag.write_text(label + "\n", encoding="utf-8")
+    flag.write_text("transition:" + label + "\n", encoding="utf-8")
 
     # Prove the protocol client actually observed the control signal. PollG6Control
     # deletes the flag immediately before SendManageRoundStart(), and that send path
@@ -467,28 +533,15 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         initial_client_has_character = bool(initial_character.get("pass"))
         initial_job_receipt = sv.command_receipt("debugjobassignment", r"G6Bot|assign|job", 10, 2)
 
-        dest_ab = choose_destination(info_a)
-        destination_mark = sv.mark()
-        sv.send(f"campaigndestination {dest_ab}", 2)
-        destination_output = clean(sv.since(destination_mark))
-        if re.search(r"Index out of bounds|No campaign active", destination_output, re.I):
-            raise RuntimeError(f"A->B destination selection rejected: {destination_output[-3000:]}")
-        info_a_selected = sv.info(3)
-        if info_a_selected.get("selected_destination_index") != dest_ab:
-            raise RuntimeError(
-                f"A->B destination did not enter campaign state: requested={dest_ab} "
-                f"observed={info_a_selected.get('selected_destination_index')} "
-                f"status={info_a_selected}"
-            )
-
-        # Leave A using the exact production client request path:
-        # ClientPacketHeader.SERVER_COMMAND + ManageRound + end=false + continueCampaign=false.
+        dest_ab = choose_save_adjacent(a_save)
+        selection_ab = request_campaign_selection(
+            server_root, flog, a_save["current_index"], dest_ab, "A->B"
+        )
         result.update({
             "a": info_a,
             "a_save": a_save,
             "destination_ab_index": dest_ab,
-            "destination_ab_console_output": destination_output,
-            "a_after_destination": info_a_selected,
+            "selection_ab_production_request": selection_ab,
             "client_initial_character_witness": initial_character,
         })
         leave_a = request_manage_round_transition(
@@ -613,26 +666,15 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
         reload_client_has_character = bool(reload_character.get("pass"))
         reload_job_receipt = sv.command_receipt("debugjobassignment", r"G6ReloadBot|assign|job", 10, 2)
 
-        dest_bc = choose_destination(info_b)
-        destination_mark = sv.mark()
-        sv.send(f"campaigndestination {dest_bc}", 2)
-        destination_output = clean(sv.since(destination_mark))
-        if re.search(r"Index out of bounds|No campaign active", destination_output, re.I):
-            raise RuntimeError(f"B->C destination selection rejected: {destination_output[-3000:]}")
-        info_b_selected = sv.info(3)
-        if info_b_selected.get("selected_destination_index") != dest_bc:
-            raise RuntimeError(
-                f"B->C destination did not enter campaign state: requested={dest_bc} "
-                f"observed={info_b_selected.get('selected_destination_index')} "
-                f"status={info_b_selected}"
-            )
-
+        dest_bc = choose_save_adjacent(b_save, avoid_index=previous_index)
+        selection_bc = request_campaign_selection(
+            server_root, flog, b_save["current_index"], dest_bc, "B->C"
+        )
         result.update({
             "b_after_reload": info_b,
             "b_save": b_save,
             "destination_bc_index": dest_bc,
-            "destination_bc_console_output": destination_output,
-            "b_after_destination": info_b_selected,
+            "selection_bc_production_request": selection_bc,
             "client_reload_character_witness": reload_character,
         })
         leave_b = request_manage_round_transition(
