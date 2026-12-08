@@ -1,0 +1,80 @@
+name: World first playable — independent Linux dedicated two-seed gate
+on:
+  push:
+    branches: ['audit/world-linux-preplay']
+    paths: ['scripts/world_linux_seeds.py', 'scripts/preplay_exact_server.py', '.github/workflows/world-linux-preplay.yml']
+permissions: {contents: read}
+jobs:
+  isolated-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 27
+    env:
+      PREPLAY_PROFILE: QYZ_ONE_CLICK_PREPLAY_WORLD_NO_BT_V1.xml
+      PREPLAY_PROFILE_SHA256: 929123b9e46d14f11a54551086a0736ec0b63572875e2ddf665955ca6d9d4a7a
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Resolve immutable candidate and Linux toolchain
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lib32gcc-s1 lib32stdc++6
+          python -m pip install pexpect==4.9.0
+          python scripts/preplay_exact_server.py plan --artifacts "$RUNNER_TEMP/vessel-artifacts"
+      - name: Install dedicated server and profile packages in scratch only
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/vessels"
+          out="$RUNNER_TEMP/vessel-artifacts"
+          mkdir -p "$work/steamcmd" "$work/server" "$work/library"
+          curl --fail --location --retry 3 --connect-timeout 15 --max-time 90 \
+            -o "$work/steamcmd.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$work/steamcmd.tgz" -C "$work/steamcmd"
+          sc="$work/steamcmd/steamcmd.sh"
+          success=0
+          for i in 1 2 3; do
+            if "$sc" +force_install_dir "$work/server" +login anonymous +app_update 1026340 validate +quit \
+              >>"$out/steamcmd.log" 2>&1 && test -x "$work/server/DedicatedServer"; then
+              success=1; break
+            fi
+            sleep "$((3*i))"
+          done
+          test "$success" = 1
+          cp "$out/workshop_ids.txt" "$work/pending.txt"
+          for i in 1 2 3; do
+            test -s "$work/pending.txt" || break
+            {
+              printf '%s\n' '@ShutdownOnFailedCommand 0' "force_install_dir \"$work/library\"" 'login anonymous'
+              while read -r id; do printf 'workshop_download_item 602960 %s validate\n' "$id"; done < "$work/pending.txt"
+              printf 'quit\n'
+            } > "$work/download.txt"
+            "$sc" +runscript "$work/download.txt" >>"$out/steamcmd.log" 2>&1 || true
+            : > "$work/pending.txt"
+            while read -r id; do
+              if ! test -f "$work/library/steamapps/workshop/content/602960/$id/filelist.xml" &&
+                 ! test -f "$work/steamcmd/steamapps/workshop/content/602960/$id/filelist.xml"; then
+                printf '%s\n' "$id" >>"$work/pending.txt"
+              fi
+            done < "$out/workshop_ids.txt"
+            if test -s "$work/pending.txt"; then sleep "$((3*i))"; fi
+          done
+          if test -s "$work/pending.txt"; then
+            cp "$work/pending.txt" "$out/missing-workshop.txt"
+            exit 2
+          fi
+      - name: Validate actual source payload, original Azimuth selection, distinct seeds and executing loader
+        run: python scripts/world_linux_seeds.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-linux-preplay-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/vessel-artifacts/*.json
+            ${{ runner.temp }}/vessel-artifacts/*/*.log
+          retention-days: 14
+          if-no-files-found: warn
