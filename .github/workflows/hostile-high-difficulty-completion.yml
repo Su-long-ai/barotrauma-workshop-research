@@ -112,6 +112,7 @@ jobs:
                   raw_tag=e.tag
                   local=raw_tag.split("}")[-1]
                   ns=raw_tag[:-len(local)] if raw_tag.endswith(local) else ""
+                  attrs_before=dict(e.attrib)
                   old_type=next((v for k,v in e.attrib.items() if k.lower()=="type"),"")
                   # Old packages may use <Mission type="Monster">. Current Barotrauma
                   # supports the equivalent class-explicit <MonsterMission> form, after
@@ -132,7 +133,8 @@ jobs:
                   hits.append({"file":str(p.relative_to(root)),"tag_before":local,
                                "tag_after":e.tag.split("}")[-1],"type_before":old_type,
                                "type_after":"qyz_hdh_g4","campaignonly_before":old_campaign,
-                               "campaignonly_after":"false","identifier":ident})
+                               "campaignonly_after":"false","identifier":ident,
+                               "attrs_before":attrs_before})
                   changed=True
               if changed:
                   tree.write(p,encoding="utf-8",xml_declaration=True)
@@ -190,7 +192,7 @@ jobs:
               try:
                   pump(120,wait_server=True)
                   if not started:raise RuntimeError("server did not start")
-                  for cmd,wait in [("enablecheats",1),("gamemode 1",1),("mission qyz_hdh_g4",2),("sub Dugong",2),("start",55)]:
+                  for cmd,wait in [("enablecheats",1),("gamemode 1",1),("difficulty 100",1),("mission qyz_hdh_g4",2),("sub Dugong",2),("start",55)]:
                       commands.append(cmd);c.sendline(cmd);pump(wait,wait_round=(cmd=="start"))
                   if not round_started:raise RuntimeError("round did not start")
                   pump(12)
