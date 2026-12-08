@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "generated_utc": "2026-12-08T18:48:24Z",
+  "package": "QYZ Crew Health Display CN Compat 3.1.0",
+  "package_version": "1.0.0",
+  "gameversion": "1.15.34.1",
+  "root": {
+    "workshop_id": "3715230190",
+    "name": "Crew Health Display  船员血量显示",
+    "version": "3.1.0",
+    "declared_gameversion": "1.15.33.2",
+    "filelist_sha256": "e227c718cd2ff41b9b316bdcf20127bf638e70983e6427e135e7fea2bfdd2cd0",
+    "windows_dll": "Windows/Client/CrewHealthDisplayClient.dll",
+    "windows_dll_sha256": "a64b1ed0e21f864b020c238a7a1dfce9a2939bdf9008862a38d0e7d1fd2b9ff0"
+  },
+  "support_blobs": {
+    "filelist": "1c3ada7ac6dd3cd1dc3dda6d35a6193d0ed889be",
+    "modconfig": "eadf2b50122e05a50425a7007a2dd90997b5b061",
+    "plugin": "9650cf38cd3c55c8df2277151ff289b03be5dadf",
+    "readme": "51335a5c239d1991bd8390cd20bd8deebffea815"
+  },
+  "localization": {
+    "mechanism": "client-only fail-closed Harmony ldstr transpiler",
+    "expected_visible_literals": 38,
+    "current_windows_il_matches": 38,
+    "current_windows_il_missing": [],
+    "target_namespace": "CrewHealthDisplayMod.*",
+    "partial_translation_on_drift": false
+  },
+  "harness": {
+    "action_run": 48134415539,
+    "artifact_id": 16202475034,
+    "artifact_digest": "sha256:96b79c793afc025b96444a3eca5fd2d77f58daff8d0101648cb8bbc8865d9648",
+    "harmony_version": "2.3.6",
+    "result": "PASS",
+    "init_status": "installed; literals=38; methods=1",
+    "install_replace_dispose": "PASS"
+  },
+  "code_scope": {
+    "client_only": true,
+    "changes_gameplay_logic": false,
+    "changes_hotkey_logic": false,
+    "changes_draw_logic": false,
+    "changes_state_tracking": false,
+    "changes_save_or_config_semantics": false,
+    "changes_server_logic": false
+  },
+  "gate_interpretation": {
+    "G0_Package": "PASS_EXACT",
+    "ClientGate": "PENDING",
+    "G7_Lifecycle": "PENDING",
+    "G8_FinalComposition": "PENDING"
+  },
+  "limitations": [
+    "Cloud IL and Harmony fixture validation are not a live Barotrauma graphical-client test.",
+    "Real Windows LuaCs loading, rendered HUD/settings Simplified-Chinese visibility, Alt+U behavior, overlap with BetterHealthUI and performance remain client acceptance gates.",
+    "The root Workshop package declares gameversion 1.15.33.2 and therefore still needs runtime/client monitoring on 1.15.34.1."
+  ]
+}
