@@ -1,0 +1,94 @@
+# Hostile Ecology Round 15 — Campaign-Only Raider and 1.15.34.1 Lua API Repair
+
+Date: 2026-12-08
+Target: Barotrauma 1.15.34.1
+
+## 1. Round 14's LuaCs correction is now applied to the behavior harnesses
+
+All Lua-dependent profiles explicitly include LuaCsForBarotrauma 2559634234 in their load roots. The production V4 collection already includes it; no live-profile repair is required.
+
+The corrected behavior wave run 47999644895 proves the distinction:
+- baseline and Fake Mission campaign A/B both complete successfully;
+- the mission-mode Adaptive Raider probe accepts the mission identifier and starts a healthy round;
+- the probe still reports `spawn=null`, no Raider bind/navigation markers and no hard/command errors.
+
+This is not evidence of an Adaptive failure. The three Raider prefabs in `Content/Missions/AE_Raiders.xml` are `campaignonly=true`, `showinmenus=false` `SubmarineEncounterMission` entries. Adaptive's `ourMission()` scans `Game.GameSession.Missions`, so a mission-mode round cannot exercise the real campaign mission lifecycle.
+
+## 2. Actual 1.15.34.1 Enhanced Pirates API drift identified
+
+The current Workshop source snapshot for Enhanced Pirates 3790825866 contains two live accesses in `Lua/PirateAI/ShipCommandTweaks.lua`:
+
+- read: `ptable["isEmergency"]`
+- write: `ptable["isEmergency"] = false`
+
+The current Barotrauma source signature is:
+
+```csharp
+public float CalculateImportance(bool hostilesOnBoard)
+```
+
+Source: https://github.com/FakeFishGames/Barotrauma/blob/d0f6921309e3e172ca9e6113bea8335d5bd35324/Barotrauma/BarotraumaShared/SharedSource/Characters/AI/ShipCommand/ShipIssueWorker.cs
+
+The old Workshop key therefore throws `The given key 'isEmergency' was not present in the dictionary` under the current LuaCs hook. This was observed in campaign-enabled Lua runtime run 47999290349.
+
+A fail-closed compatibility change is now part of `scripts/patch_hostile_ai_stack_11534.py`:
+- require exactly two stale `ptable["isEmergency"]` references;
+- rebind both to `ptable["hostilesOnBoard"]`;
+- update the adjacent source comments to the current API;
+- fail rather than silently patch an unexpected upstream shape.
+
+The existing Kubek refill ownership and Adaptive navigation ownership changes remain unchanged.
+
+## 3. Campaign probe correction
+
+The earlier campaign probe confirmed:
+- LuaCs is active;
+- the server starts a real fresh campaign;
+- the initial location is an outpost;
+- the mission is campaign-only;
+- the old console-command path did not produce an unlock marker;
+- the run also contained repeated MoonSharp stack-overflow and collection-index exceptions.
+
+The next test no longer relies on issuing the Adaptive command through the dedicated-server console. A test-only instrumentation patch on a temporary Workshop copy now:
+1. detects the actual campaign outpost roundStart;
+2. sets debug logging and calls Adaptive's own `R.UnlockAround(true)`;
+3. records the number of missions unlocked and first target location;
+4. selects that exact destination through `camp.Map.SelectLocation`;
+5. ends the outpost round and starts the selected campaign route;
+6. waits for Adaptive's mission scan, then requires real `HOSTILE_AE_BIND`, `HOSTILE_AE_PHASE` and `HOSTILE_AE_NAV` markers;
+7. records whether EP's pre-filter navigation hook sees the same submarine and whether EP's own `isEnemySub` predicate accepts it.
+
+This instrumentation exists only in the temporary CI package copy. The Workshop package and live game profile are not modified.
+
+## 4. Remaining error isolation
+
+The old campaign run also reported:
+- `MoonSharp.Interpreter.ScriptStackOverflowException`;
+- an `Index was out of range` exception.
+
+The missing `isEmergency` key has a precise source-level explanation and is patched. Do not claim the other two exceptions share that root until the new run proves they disappear.
+
+If they persist, isolate three temporary profiles in order:
+1. EP + LuaCs;
+2. EP + Kubek + LuaCs;
+3. EP + Kubek + Adaptive + LuaCs.
+
+This separates EP's own current-version behavior from cross-mod interactions.
+
+## 5. Cross-route inputs consumed
+
+Latest route authorities read during this round:
+- World route: `QYZ_WORLD_MAIN_V6.xml` is the current MAIN world profile (New Wrecks content, T.S.M, Astrobiology, Barotraumatic, LuaCs; no M&S).
+- Fleet route: `QYZ_FLEET_RUNTIME_ACCEPTED_V1.xml` has individual full-profile vessel round proofs; its successor substitutions remain gated on a combined fleet runtime.
+- Military route: the expanded EP and EP+Adaptive bridge has real Windows evidence for 7/7 NPC targets, 18 weapons and 36 ammo entries; the military COMBAT/FLEET integrated round also passes independently.
+
+Do not duplicate those branches' completed work. After the campaign Raider gate is settled, build a combined hostile-on-world / hostile-on-fleet validation using the current World MAIN V6 and accepted fleet profile as inputs.
+
+## 6. Current frontier
+
+1. Complete the explicit-LuaCs campaign route unlock + real Raider mission test.
+2. Confirm the `hostilesOnBoard` API patch removes the missing-key error.
+3. Determine whether stack overflow / index errors remain and isolate if needed.
+4. Restore EP MAIN status only after normal pirate Lua behavior and current AI ownership are green.
+5. Restore Adaptive's FULL_HOSTILE promotion only after real campaign bind/navigation and EP-entry relationship are proven; retain its measured CPU cost as a separate decision axis.
+6. Then test World MAIN V6 + hostile core, and accepted fleet + hostile core, without rewriting other routes' profiles.
