@@ -90,3 +90,14 @@ Rules:
 - keep Enhanced Medical Operation as a separate medical-overhaul route, never alongside NTCS/BetterHealthUI as casual QOL;
 - keep 12 Slots++ out of the BetterFabricatorUI lane.
 
+## Wave9–10 stability/client progression
+
+25. NEUTRAL V4 + Missing No 3716489248 as an isolated stability profile. Dedicated Server + true round-start already PASS; do not merge into default staging until Windows missing-entity reproduction and warning-UI decision.
+26. NEUTRAL V4 + Dont Open Debug Console On Errors 2807566753 as a client-only presentation test. Trigger a normal non-message-box error and verify the error still logs while a previously-closed console remains closed.
+
+Rules:
+- `Don't Crash` 3462357985 is HOLD and must not enter active QOL profiles; broad lifecycle finalizers are not an anti-freeze default.
+- `NetworkTweaks` 3329396988 is HOLD in QOL because network timing/policy belongs the ReboundGuard/performance route.
+- Disconnect Kill And Stun Remover 2658872348 is multiplayer-semantics OPTIONAL only; do not silently add it to single-player/default staging.
+- Dont Open Debug Console On Errors has no relative-order requirement beyond the normal isolated-client-QOL placement before the existing V4 performance/QOL tail.
+
