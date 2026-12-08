@@ -238,31 +238,6 @@ jobs:
               "                break;",
           ]
           s=s.replace(anchor,"\n".join(block)+"\n"+anchor)
-          # The server's ClientList segment is the authoritative network view of
-          # client.Character: WriteClientList emits CharacterId=0 only when no
-          # server-side character exists. Parse our own TempClient record via the
-          # current game's serializer instead of trusting noisy console output.
-          client_list_anchor="                case ServerNetSegment.ClientList: clientListId = seg.ReadUInt16(); break;"
-          if s.count(client_list_anchor) != 1:
-              raise SystemExit(f"fakeclient ClientList anchor count={s.count(client_list_anchor)}")
-          client_list_block=[
-              '                case ServerNetSegment.ClientList:',
-              '                    clientListId = seg.ReadUInt16();',
-              '                    seg.ReadByte(); // Team1Count',
-              '                    seg.ReadByte(); // Team2Count',
-              '                    int clientCount = seg.ReadByte();',
-              '                    for (int ci = 0; ci < clientCount; ci++)',
-              '                    {',
-              '                        TempClient tc = INetSerializableStruct.Read<TempClient>(seg);',
-              '                        seg.ReadPadBits();',
-              '                        if (tc.Name == name)',
-              '                        {',
-              '                            Console.WriteLine($"[fake-client] name={tc.Name} ingame={(tc.InGame ? 1 : 0)} char_id={tc.CharacterId}");',
-              '                        }',
-              '                    }',
-              '                    break;',
-          ]
-          s=s.replace(client_list_anchor,"\n".join(client_list_block))
           p.write_text(s,encoding="utf-8")
           PY
       - name: Build current-version protocol client
