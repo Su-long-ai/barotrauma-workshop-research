@@ -305,3 +305,20 @@ Current root/runtime evidence remains valid:
 The 47986240136 run predates the new CN companion; the next dedicated runtime pass validates package materialization/dependency closure with it included. The remaining real blocker is Windows client LuaCs/Harmony runtime verification and controlled missing-entity reproduction. Do not promote Missing No to MAIN until that passes.
 
 See `evidence/MISSING_NO_DEEP_AUDIT_V1.md` and `local_support/QYZ_MissingEntityGuard_CN_Compat/README.md`.
+
+## Missing No current-client ABI repair — Harmony harness PASS
+
+A deeper client compatibility check found that the original 1.0.3 client DLL references `Barotrauma.LuaCs.IAssemblyPlugin` from `Barotrauma.dll`, while current Barotrauma 1.15.34.1 exposes that interface from `LuaCsForBarotraumaPluginClient.dll`. The old client DLL therefore has a stale interface identity; the previous Dedicated Server PASS was never sufficient to prove client loadability.
+
+Upgraded `QYZ Missing Entity Guard CN Compat` into a mutually exclusive two-path client package:
+- If the legacy plugin type is loadable, patch only its 9 hard-coded warning literals to Chinese.
+- If not loadable (the current-client path), reimplement the original narrow client fail-soft behavior using reflection against current `GameClient.ReportError` and `ClientEntityEventManager.Read`, with a native Chinese modal.
+- The replacement selects only error values 0/1, leaves all other errors on vanilla handling, and does not patch the server.
+- It never installs both legacy and replacement network patches at once.
+
+Local current-client .NET 8 Release build: **0 errors**.
+Current-client Harmony harness: **PASS** — Read IL sequence matched; 1 ReportError prefix + 1 Read transpiler registered; Dispose returned both patch counts to 0/0.
+
+The 1.15.34.1 Dedicated Server root profile had already passed true round-start in Actions **47986240136** alongside Neutral and Kubek **3.5.5**. The upgraded source now needs one more package-materialization/server regression run, followed by an actual in-game Windows LuaCs load and controlled warning reproduction. Keep Missing No at OPTIONAL_TEST until that final client gate passes.
+
+See `evidence/MISSING_NO_DEEP_AUDIT_V1.md` and `local_support/QYZ_MissingEntityGuard_CN_Compat/README.md`.
