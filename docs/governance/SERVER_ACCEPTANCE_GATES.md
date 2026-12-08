@@ -44,6 +44,9 @@ A G6 receipt must exercise the campaign's real progression branch, not merely st
 - CI may use `teleportsub endoutpost` as **controlled traversal acceleration**. This is only acceptable when the travel round really started, a live client was present, the normal campaign transition changed the location, the resulting save was reopened by a second process, and the next departure really started. The receipt must record that acceleration was used.
 - Controlled traversal does not prove long-duration travel stability or rendering/FPS; those remain G7 / ClientGate concerns.
 - Merely seeing `Round ended`, `Campaign saved` or a second `Round started` without a changed campaign location is insufficient.
+- The dedicated-server console commands `end` / `endround` / `endgame` are **not** valid G6 transition drivers: they call `GameServer.EndGame` with no campaign transition and therefore can only contribute to lifecycle/G5 evidence.
+- Controlled automation may drive an outpost departure with the same production `ManageRound(end=false, continueCampaign=false)` client request used by the real game UI, after granting only the permissions needed for that test client. On a travel level, no synthetic end command is allowed: after endpoint docking the server's normal `MultiPlayerCampaign.UpdateGameModeSpecific` must observe the real `ProgressToNextLocation` condition and call `LoadNewLevel()` itself.
+
 
 The reusable cloud harness is `scripts/probe_station_transition_g6.py`; its control workflow is `.github/workflows/g6_station_transition_smoke.yml`.
 
