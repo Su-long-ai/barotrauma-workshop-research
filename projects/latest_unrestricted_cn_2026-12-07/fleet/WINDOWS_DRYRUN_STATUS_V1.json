@@ -1,6 +1,6 @@
 {
   "schema": "fleet-windows-dryrun-status-v1",
-  "observed_local_time": "+08:00 2026-12-08 12:17",
+  "observed_local_time": "+08:00 2026-12-08 12:23",
   "machine_action": "scripts/apply_active_fleet_windows.ps1 -DryRun",
   "active_source": "EXTENDED_8SHIP_DTVN",
   "profile": "projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_PLUS_DTVN_V1.xml",
@@ -21,6 +21,17 @@
   "missing_generated_source_workshop_ids": [
     "3851090051"
   ],
-  "interpretation": "Windows apply code reached source-resolution successfully. The installed client has the base V4 package surface but not the fleet-specific ship roots or the DTV-N materialization source. Do not modify config until these resources are downloaded/subscribed and DryRun returns PASS.",
-  "local_operator_task_id": "20261208-121704-c73f75e7"
+  "interpretation": "Clean rewritten Windows apply script executes under local PowerShell 5.1 and reaches source-resolution. Existing AppData/Steam/SteamCMD roots resolve the full base V4 surface. The source-fetch dry run independently reports 15 required Workshop IDs already available and exactly 8 fleet-specific IDs missing. No download or game-file write has occurred. Re-evaluate after successor promotion because the final eight missing IDs will change.",
+  "apply_dryrun_task_id": "20261208-122139-0797fb41",
+  "source_fetch_dryrun_task_id": "20261208-122305-89a7e190",
+  "apply_script_commit": "2412d4f0864d611e686ea5033ed95ef0d6f3dcff",
+  "apply_script_runtime_parse": "PASS_ON_WINDOWS_POWERSHELL_5_1",
+  "workshop_search_roots": [
+    "C:\\Users\\33086\\AppData\\Local\\Daedalic Entertainment GmbH\\Barotrauma\\WorkshopMods\\Installed",
+    "D:\\steam\\steamapps\\workshop\\content\\602960",
+    "D:\\baro_mod_sources\\steamcmd\\steamapps\\workshop\\content\\602960"
+  ],
+  "resolved_profile_packages": 17,
+  "source_requirements_resolved_ids": 15,
+  "source_requirements_missing_ids": 8
 }
