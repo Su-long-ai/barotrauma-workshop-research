@@ -25,6 +25,8 @@ on:
       - "scripts/tests/test_b0_luacs_policy_labels.py"
       - "docs/preplay/localization/support/**"
       - "scripts/tests/test_collection_declaration.py"
+      - "scripts/audit_b0_static_compat.py"
+      - "scripts/tests/test_b0_static_compat.py"
   pull_request:
     paths:
       - "README.md"
@@ -44,6 +46,8 @@ on:
       - "scripts/tests/test_b0_luacs_policy_labels.py"
       - "docs/preplay/localization/support/**"
       - "scripts/tests/test_collection_declaration.py"
+      - "scripts/audit_b0_static_compat.py"
+      - "scripts/tests/test_b0_static_compat.py"
 
 permissions:
   contents: read
@@ -67,6 +71,8 @@ jobs:
         run: python -m unittest discover -s scripts/tests -p test_stage_b0_bhu_announcement_language.py
       - name: Test B0 LuaCs policy label candidate (synthetic only)
         run: python -m unittest discover -s scripts/tests -p test_b0_luacs_policy_labels.py
+      - name: Test B0 static compatibility scanner semantics
+        run: python -m unittest scripts/tests/test_b0_static_compat.py -v
       - name: Validate navigation and current release ZIP evidence
         run: python scripts/validate_repo_status.py
       - name: Verify public pre-play receipts (private archive is checked separately)
