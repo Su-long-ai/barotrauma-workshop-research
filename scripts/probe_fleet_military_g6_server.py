@@ -95,14 +95,16 @@ def select_next():
     st,seen=get_status(timeout=12)
     return st,seen,delta
 
-def end_station_start_travel():
+def depart_station_start_travel():
+    st,seen=get_status(timeout=15)
+    if not st or st["transition"].lower()!="leavelocation":
+        return False,st,seen
     before=len(snap())
-    send("endgame",5.0)
-    send("start",1.0)
-    ok=wait_for(r"Round started\.",120,before)
-    st,seen=get_status(timeout=20)
-    return ok,st,seen
-
+    run_and_slice("qyzg6transition",1.0)
+    ok=wait_for(r"Round started\.",150,before)
+    after,seen2=get_status(timeout=25)
+    seen+=seen2
+    return ok,after,seen
 def force_arrival_and_transition():
     send("enablecheats",.5)
     run_and_slice("teleportsub endoutpost",4.0)
@@ -136,7 +138,7 @@ try:
                 events.append(run_and_slice('spawnitem "scp_556mag" cargo 2',.8))
                 selected,seen,sel=select_next();statuses+=seen;events.append(sel)
                 destination=selected["selected"] if selected else None
-                travel,travel_st,seen=end_station_start_travel();statuses+=seen
+                travel,travel_st,seen=depart_station_start_travel();statuses+=seen
                 if travel_st:statuses.append(travel_st)
                 transitioned,ready,hist,after=force_arrival_and_transition() if travel else (False,None,[],None)
                 statuses+=hist
@@ -153,7 +155,7 @@ try:
                 events.append(run_and_slice("showmoney",.7))
                 selected,seen,sel=select_next();statuses+=seen;events.append(sel)
                 destination=selected["selected"] if selected else None
-                travel,travel_st,seen=end_station_start_travel();statuses+=seen
+                travel,travel_st,seen=depart_station_start_travel();statuses+=seen
                 if travel_st:statuses.append(travel_st)
                 transitioned,ready,hist,after=force_arrival_and_transition() if travel else (False,None,[],None)
                 statuses+=hist
