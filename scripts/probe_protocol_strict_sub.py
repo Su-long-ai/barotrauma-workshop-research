@@ -60,7 +60,7 @@ try:
     send("gamemode sandbox",.5)
     sub_mark=len(text())
     send(f'sub "{args.sub}"',.8)
-    selected_rx=r"Selected sub:\\s*"+re.escape(args.sub)+r"(?:\\s|$)"
+    selected_rx=r"Selected sub:\s*"+re.escape(args.sub)+r"(?:\s|$)"
     state["selected_sub_verified"]=wait(selected_rx,8,sub_mark)
     if not state["selected_sub_verified"]:
         raise RuntimeError(f"requested submarine was not selected: {args.sub!r}; tail={text()[sub_mark:][-1600:]!r}")
@@ -102,7 +102,7 @@ try:
     mark=len(text()); send("start",1)
     state["round_started"]=wait(r"Round started\.",180,mark)
     if not state["round_started"]: raise RuntimeError("round did not start")
-    active_rx=r"Submarine:\\s*"+re.escape(args.sub)+r"(?:\\s|$)"
+    active_rx=r"Submarine:\s*"+re.escape(args.sub)+r"(?:\s|$)"
     state["active_sub_verified"]=wait(active_rx,12,mark)
     if not state["active_sub_verified"]:
         raise RuntimeError(f"round started on a different submarine than requested: {args.sub!r}; tail={text()[mark:][-2400:]!r}")
