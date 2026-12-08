@@ -76,6 +76,7 @@ Steam 核验使用合集所有者登录态下的 Facepunch.Steamworks / ISteamUG
 - [Agent 工作规范](AGENTS.md)
 - [路线状态索引](docs/ROUTE_INDEX.md)
 - [协作与提交规范](docs/WORKFLOW_STANDARD.md)
+- [分支与工作流收敛清单](docs/BRANCH_RECONCILIATION.md)
 - [机器可读状态](STATUS.json)
 
 ---
