@@ -7,6 +7,7 @@ on:
       - fleet/super-submarines-2026-12-08
     paths:
       - scripts/apply_active_fleet_windows.ps1
+      - scripts/fetch_active_fleet_sources_windows.ps1
       - scripts/fleet_materialize_local_package.py
       - projects/latest_unrestricted_cn_2026-12-07/fleet/GENERATED_LOCAL_PACKAGES_V1.json
       - .github/workflows/fleet_windows_apply_static.yml
@@ -29,16 +30,23 @@ jobs:
         run: |
           $tokens = $null
           $errors = $null
-          [void][System.Management.Automation.Language.Parser]::ParseFile(
-            (Resolve-Path "scripts/apply_active_fleet_windows.ps1"),
-            [ref]$tokens,
-            [ref]$errors
-          )
-          if ($errors.Count -gt 0) {
-            $errors | Format-List | Out-String | Write-Error
-            exit 2
+          foreach ($script in @(
+            "scripts/apply_active_fleet_windows.ps1",
+            "scripts/fetch_active_fleet_sources_windows.ps1"
+          )) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile(
+              (Resolve-Path $script),
+              [ref]$tokens,
+              [ref]$errors
+            )
+            if ($errors.Count -gt 0) {
+              $errors | Format-List | Out-String | Write-Error
+              exit 2
+            }
+            Write-Host "PowerShell parse PASS: $script"
           }
-          Write-Host "PowerShell parse PASS"
 
       - name: Validate generated-local materializer registry
         run: |
