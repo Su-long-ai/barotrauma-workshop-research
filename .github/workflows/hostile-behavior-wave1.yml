@@ -40,8 +40,12 @@ jobs:
           test "$ok" = 1
           cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
           chmod +x /tmp/sv/DedicatedServer
+          # Kubek's Linux LuaCs settings path contains the game save folder twice.
+          # Provision the exact path without modifying the Workshop package.
+          mkdir -p "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma/ModConfigs"
 
           cat > /tmp/roots.txt <<'EOF'
+          2559634234
           2518816103
           3822006749
           2510534927
@@ -137,10 +141,10 @@ jobs:
           repo=pathlib.Path(".");lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960");sv=pathlib.Path("/tmp/sv")
           targets=json.loads(pathlib.Path("/tmp/behavior_targets.json").read_text(encoding="utf-8"))
           profiles=[
-            ("AVP_ALIENS_BEHAVIOR",["2518816103","3822006749","2510534927","3659141035"],targets.get("avp_mission"),targets.get("avp_spawn")),
-            ("HIGH_DIFFICULTY_BEHAVIOR",["2518816103","3822006749","2750789266"],targets.get("hdh_mission"),None),
-            ("AI_STACK_OWNERSHIP_BEHAVIOR",["2518816103","3822006749","3790825866","3810623890"],targets.get("ep_mission"),None),
-            ("ADAPTIVE_RAIDER_OWNERSHIP_BEHAVIOR",["2518816103","3822006749","3790825866","3810623890"],{"id":"ae_raiders_small","tag":"SubmarineEncounterMission","path":"Content/Missions/AE_Raiders.xml"},None),
+            ("AVP_ALIENS_BEHAVIOR",["2559634234","2518816103","3822006749","2510534927","3659141035"],targets.get("avp_mission"),targets.get("avp_spawn")),
+            ("HIGH_DIFFICULTY_BEHAVIOR",["2559634234","2518816103","3822006749","2750789266"],targets.get("hdh_mission"),None),
+            ("AI_STACK_OWNERSHIP_BEHAVIOR",["2559634234","2518816103","3822006749","3790825866","3810623890"],targets.get("ep_mission"),None),
+            ("ADAPTIVE_RAIDER_OWNERSHIP_BEHAVIOR",["2559634234","2518816103","3822006749","3790825866","3810623890"],{"id":"ae_raiders_small","tag":"SubmarineEncounterMission","path":"Content/Missions/AE_Raiders.xml"},None),
           ]
           allids=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
           deps={}
