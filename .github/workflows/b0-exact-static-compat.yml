@@ -25,15 +25,11 @@ jobs:
           python-version: '3.12'
       - name: Validate exact profile bridge and scanner semantics
         run: python -m unittest scripts/tests/test_b0_static_compat.py -v
-      - name: Plan exact active public payloads
-        shell: python
+      - name: Plan exact locked public payloads
+        shell: bash
         run: |
-          import json, os
-          from pathlib import Path
-          root=Path(os.environ["RUNNER_TEMP"])/"b0-static"
-          root.mkdir(parents=True,exist_ok=True)
-          e=json.loads(Path("docs/preplay/collection/B0-server-evidence.json").read_text(encoding="utf-8"))
-          (root/"active-ids.txt").write_text("\n".join(e["public_workshop_active"])+"\n",encoding="utf-8")
+          mkdir -p "$RUNNER_TEMP/b0-static"
+          python scripts/verify_b0_public_payload.py plan --out "$RUNNER_TEMP/b0-static/all-ids.txt"
       - name: Download exact active public packages into a fresh anonymous library
         shell: bash
         run: |
@@ -43,7 +39,7 @@ jobs:
           sudo apt-get install -y -qq lib32gcc-s1 lib32stdc++6
           curl -fsSL --retry 3 --connect-timeout 12 --max-time 75             'https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz' -o "$root/steamcmd.tgz"
           tar -xzf "$root/steamcmd.tgz" -C "$root/sc"
-          cp "$root/active-ids.txt" "$root/missing"
+          cp "$root/all-ids.txt" "$root/missing"
           for turn in 1 2; do
             {
               printf '%s\n' '@ShutdownOnFailedCommand 0' "force_install_dir \"$root/library\"" 'login anonymous'
@@ -56,7 +52,7 @@ jobs:
               if ! test -f "$root/library/steamapps/workshop/content/602960/$id/filelist.xml" &&                  ! test -f "$root/sc/steamapps/workshop/content/602960/$id/filelist.xml"; then
                 printf '%s\n' "$id" >> "$root/missing"
               fi
-            done < "$root/active-ids.txt"
+            done < "$root/all-ids.txt"
             if ! test -s "$root/missing"; then break; fi
           done
           if test -s "$root/missing"; then
@@ -64,6 +60,11 @@ jobs:
             cat "$root/missing" >&2
             exit 2
           fi
+      - name: Bind fresh public bytes to the canonical B0 payload lock
+        shell: bash
+        run: |
+          root="$RUNNER_TEMP/b0-static"
+          python scripts/verify_b0_public_payload.py check             --content "$root/library/steamapps/workshop/content/602960"             --content "$root/sc/steamapps/workshop/content/602960"             --out "$root/PAYLOAD_RESULT.json"
       - name: Audit exact B0 active XML definitions and override surface
         shell: bash
         run: |
@@ -73,6 +74,8 @@ jobs:
         if: always()
         with:
           name: b0-exact-static-compat-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/b0-static/RESULT.json
+          path: |
+            ${{ runner.temp }}/b0-static/PAYLOAD_RESULT.json
+            ${{ runner.temp }}/b0-static/RESULT.json
           retention-days: 30
           if-no-files-found: warn
