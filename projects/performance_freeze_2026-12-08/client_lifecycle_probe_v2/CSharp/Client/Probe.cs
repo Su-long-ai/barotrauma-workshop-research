@@ -46,7 +46,7 @@ namespace QyzClientLifecycleProbeV2
         private static Type parallelLoaderType;
         private static bool hardeningPresent;
 
-        private struct GenerationState
+        public struct GenerationState
         {
             public long StartTicks;
             public long AllocatedBefore;
