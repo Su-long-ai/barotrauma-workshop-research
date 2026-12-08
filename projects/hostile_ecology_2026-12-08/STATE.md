@@ -285,3 +285,13 @@ Authoritative current facts:
 - Adaptive G4 remains open: the remaining requirement is real Raider submarine bind/navigation state, not mission-menu visibility. The Raider prefabs are hidden campaign-only encounters by design.
 - Final hostile G8 must be rebuilt against the current strong Fleet/Military baseline (D-15 + accepted military stack) rather than treating old vanilla/Guanwai-only rounds as final-composition proof. See `CROSS_ROUTE_FLEET_MILITARY_ALIGNMENT_V1.md`.
 - High Difficulty Hunting G4 remains a control-harness task until the exact `killcrawlerswarm10DH` prefab is instantiated and its state/completion is observed. Earlier random MissionMode fallbacks are not mod failures.
+
+
+## Latest correction — exact High Difficulty Hunting G4
+
+- Run `48113387974` is the authoritative High Difficulty Hunting candidate G4 proof on Barotrauma 1.15.34.1.
+- The test no longer relies on the server `mission <id>` lobby command, which selects mission **types** and caused unrelated vanilla/BT fallbacks in earlier red harness runs.
+- In a real running level, the harness resolves the authored `MissionPrefab` `killcrawlerswarm10DH`, instantiates its real `MonsterMission` with current level locations, calls the normal `Start(Level.Loaded)`, then lets the real mission `Update` state machine run.
+- Exact runtime receipt: start succeeds at `state=0`; after the authored mission monsters are eliminated, the same exact mission reaches `state=1` repeatedly, with `failed=false`, zero hard errors and zero command errors.
+- This closes **G4 candidate behavior/state**. It does **not** yet claim campaign reward settlement, G5, G6, G7 or final-composition G8.
+- Adaptive candidate G4 has been separated from EP combination topology: candidate G4 now runs LuaCs + Adaptive only; EP pirate-route occupancy is retained as an explicit G8 cross-stack problem rather than a lower-gate blocker.
