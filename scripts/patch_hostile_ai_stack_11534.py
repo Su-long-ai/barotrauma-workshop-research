@@ -81,19 +81,19 @@ def main():
     # neutralize only these broad BEFORE patches.
     global_order_hooks = [
         (
-            'Hook.Patch("PirateAI.ShipCommandTweaks.5", "Barotrauma.Character", "AddCurrentOrder", nil,\\n'
-            '        function(instance, ptable)\\n',
-            'Hook.Patch("PirateAI.ShipCommandTweaks.5", "Barotrauma.Character", "AddCurrentOrder", nil,\\n'
-            '        function(instance, ptable)\\n'
-            '            return -- QYZ 1.15.34.1: disable global AddCurrentOrder priority rewrite\\n',
+            'Hook.Patch("PirateAI.ShipCommandTweaks.5", "Barotrauma.Character", "AddCurrentOrder", nil,\n'
+            '        function(instance, ptable)\n',
+            'Hook.Patch("PirateAI.ShipCommandTweaks.5", "Barotrauma.Character", "AddCurrentOrder", nil,\n'
+            '        function(instance, ptable)\n'
+            '            return -- QYZ 1.15.34.1: disable global AddCurrentOrder priority rewrite\n',
             "ShipCommandTweaks.5/AddCurrentOrder",
         ),
         (
-            'Hook.Patch("PirateAI.ShipCommandTweaks.6", "Barotrauma.Character", "SetOrder", nil,\\n'
-            '        function(instance, ptable)\\n',
-            'Hook.Patch("PirateAI.ShipCommandTweaks.6", "Barotrauma.Character", "SetOrder", nil,\\n'
-            '        function(instance, ptable)\\n'
-            '            return -- QYZ 1.15.34.1: disable global SetOrder priority rewrite\\n',
+            'Hook.Patch("PirateAI.ShipCommandTweaks.6", "Barotrauma.Character", "SetOrder", nil,\n'
+            '        function(instance, ptable)\n',
+            'Hook.Patch("PirateAI.ShipCommandTweaks.6", "Barotrauma.Character", "SetOrder", nil,\n'
+            '        function(instance, ptable)\n'
+            '            return -- QYZ 1.15.34.1: disable global SetOrder priority rewrite\n',
             "ShipCommandTweaks.6/SetOrder",
         ),
     ]
