@@ -10,6 +10,7 @@ SOAK=Path("projects/performance_stability_current_2026-12-09/resource_soak/ACTIO
 WORKER=Path("projects/performance_stability_current_2026-12-09/enhanced_loading_worker_audit/ACTIONS_RECEIPT.json")
 PROTO=Path("projects/performance_stability_current_2026-12-09/current_b0_protocol/AGGREGATE_RECEIPT.json")
 G8=Path("projects/performance_stability_current_2026-12-09/current_b0_g8/RECEIPT.json")
+G6=Path("projects/performance_stability_current_2026-12-09/g6_current_b0/ACTIONS_RECEIPT.json")
 TARGET="workshop:3623124595"
 PROFILE_SHA="3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad"
 PASS={"PASS_EXACT","PASS_PROFILE"}
@@ -29,7 +30,7 @@ def main():
         return 1
 
     evidence_paths=(r.get("Evidence") or "").split(";")
-    for p in (SEM,LIFE,SOAK,WORKER,PROTO,G8):
+    for p in (SEM,LIFE,SOAK,WORKER,PROTO,G6,G8):
         if not p.exists():
             print(f"ERROR: required current-B0 performance evidence missing: {p}")
             return 1
@@ -78,6 +79,15 @@ def main():
     if not (worker.get("registry_id")==TARGET and payload.get("source_visible") is True
             and payload.get("binary_payloads")==[] and worker.get("historical_freeze_attribution")=="UNATTRIBUTED"):
         print("ERROR: Enhanced Loading worker/source audit no longer satisfies contract")
+        return 1
+
+    g6=json.loads(G6.read_text(encoding="utf-8"))
+    if not (g6.get("schema")=="qyz.performance.current-b0-g6-import.v1"
+            and g6.get("registry_id")==TARGET and g6.get("profile_sha256")==PROFILE_SHA
+            and g6.get("g6_verdict")=="PASS_PROFILE" and g6.get("pass") is True
+            and g6.get("historical_freeze_attribution")=="UNATTRIBUTED"
+            and all((g6.get("variants") or {}).get(k,{}).get("pass") is True for k in ("B0_BASTION","B0_D15"))):
+        print("ERROR: exact current-B0 imported G6 receipt no longer satisfies contract")
         return 1
 
     g8=json.loads(G8.read_text(encoding="utf-8"))
