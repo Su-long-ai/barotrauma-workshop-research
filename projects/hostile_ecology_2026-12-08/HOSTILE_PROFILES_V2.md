@@ -159,12 +159,21 @@ Evidence:
 - Windows full compatibility workflow PASS;
 - Linux real `XCOM_ocean_floater` mission PASS;
 - Linux bridge exact `refs=6 reads=6 writes=1`;
-- isolated campaign create/end/restart/reload gate is the current successor.
+- isolated campaign lifecycle run `47983004546` PASS:
+  - fresh campaign created;
+  - initial round started;
+  - round ended;
+  - server restarted;
+  - `hostile_xcom_lifecycle.save` rediscovered;
+  - campaign reloaded;
+  - resumed round started;
+  - same `coldcavernsoutpost` level seed persisted through reload;
+  - zero hard errors.
 
 Why still isolated:
 - broad HumanAIController / EnemyAIController / AIObjectiveCombat overlap with Kubek and other AI routes is architectural, not a narrow patch-order issue.
 
-Disposition: **OPTIONAL isolated high-intensity alternate ecosystem**.
+Disposition: **OPTIONAL isolated high-intensity alternate ecosystem; API, real mission, and basic campaign lifecycle are proven**. Remaining gates are outpost-heavy campaign evolution and multiplayer/long-soak behavior.
 
 ## 9. Fallback / stress profiles
 
