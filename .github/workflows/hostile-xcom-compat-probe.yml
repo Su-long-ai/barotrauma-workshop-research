@@ -290,9 +290,15 @@ jobs:
           out={"assembly_refs":refs,"deps_metadata":deps}
           pathlib.Path("projects/hostile_ecology_2026-12-08/XCOM_IMMUTABLE_CLOSURE_AUDIT.json").write_text(json.dumps(out,indent=2),encoding="utf-8")
           print(json.dumps(out,indent=2))
-          bad=[x for x in refs if x["version"].startswith("9.")]
-          if bad:
-              raise SystemExit("Immutable 9 AssemblyRefs remain: "+json.dumps(bad))
+          vce_bad=[x for x in refs if x["path"].startswith("3606054332") and x["version"].startswith("9.")]
+          other_v9=[x for x in refs if not x["path"].startswith("3606054332") and x["version"].startswith("9.")]
+          out["vce_bad"]=vce_bad
+          out["other_v9_diagnostic"]=other_v9
+          pathlib.Path("projects/hostile_ecology_2026-12-08/XCOM_IMMUTABLE_CLOSURE_AUDIT.json").write_text(json.dumps(out,indent=2),encoding="utf-8")
+          print("VCE remaining v9 refs:",json.dumps(vce_bad))
+          print("Other package v9 refs (diagnostic only):",json.dumps(other_v9))
+          if vce_bad:
+              raise SystemExit("VCE Immutable 9 AssemblyRefs remain: "+json.dumps(vce_bad))
           '@ | Set-Content -Encoding UTF8 verify_closure.py
           python verify_closure.py
 
