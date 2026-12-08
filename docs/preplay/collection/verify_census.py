@@ -39,7 +39,10 @@ def verify(summary, state, owner=None, ledger=None):
     need(summary['collection_visibility'] == 'Private', 'visibility')
     need(summary['confirmed_pruning_done'] is False, 'historical observation must stay immutable')
     verify_release_declaration(state)
-    need(state['observed_members'] == n and state['private_visibility_required'], 'index identity')
+    need(state['census_snapshot_members'] == n and state['private_visibility_required'], 'archived census identity')
+    need(type(state['observed_members']) is int and state['observed_members'] >= 0, 'live member count')
+    if state['whole_collection_released']:
+        need(state['observed_members'] == state['current_release']['members'], 'published count vs owner readback')
     need(state['world_subscription_closure'] == cats['WORLD_ACTIVE_9'] + cats['SUBSCRIBE_ONLY_2'], 'world scope')
     for tag, entry in summary['exact_expanded_groups'].items():
         expected = state['candidates'][tag]
@@ -66,8 +69,29 @@ def verify(summary, state, owner=None, ledger=None):
     need(len(external) == summary['distinct_external_dependency_targets'] and external == {str(r['id']) for r in s['externalReferences'] if r['available']}, 'external requirements')
     need(d['summary'] == summary, 'public aggregate vs private ledger')
 
+def verify_selection(root, state):
+    sel=state['selected_first_release']
+    raw=(root/sel['server_evidence_path']).read_bytes()
+    need(sha256(raw).hexdigest()==sel['server_evidence_sha256'], 'selected server record')
+    ev=json.loads(raw)
+    need(ev['runtime_source_git_sha']==sel['ref'] and ev['profile_sha256']==sel['source_profile_sha256'] and ev['qualifying_run']==sel['windows_run'], 'selected run/profile identity')
+    need(ev['gameplay_mod_packages']==sel['intended_active'] and ev['future_verified_native_closure_target']==sel['intended_subscriptions'], 'selected slots/closure')
+    need(len(ev['public_workshop_active'])+len(ev['required_local_support_names_in_profile_order'])==sel['intended_active'], 'native component count')
+    need(sel['owner_native_downloadable_packages_checked']==sel['intended_active'] and sel['owner_native_client_cache_recognized']+sel['owner_native_client_cache_import_waiting']==sel['intended_active'], 'host downloads vs installed')
+    trials=ev['both_ship_reloaded_same_archived_save_bytes']
+    need({a['windows_job'] for a in trials}=={sel['windows_bastion_job'],sel['windows_d15_job']} and len(trials)==2,'two exact ship jobs')
+    for a in trials:
+        save=a['same_save_readback']
+        need(save['size']>0 and re.fullmatch('[0-9a-f]{64}',save['sha256']), 'save identity')
+        rounds=a['rounds']
+        need([r['phase'] for r in rounds]==['fresh_windows_lifecycle','reload_windows_lifecycle'],'two independent phases')
+        need(all(r['ship_name']==a['ship'] and r['native_ship_identity_verified'] and r['native_exit_code']==0 and r['hold_seconds']>=20 for r in rounds), 'actual vessel/lifecycle')
+    control=ev['why_rebound_is_optional']
+    need(all(v['same_observed_level_seed'] and v['other_package_payloads_identical'] and v['payloads_removed']==['3848036735'] and not v['shared_payloads_changed'] and not v['performance_comparison_claimed'] for v in control.values()),'single-change comparison scope')
+
 if __name__ == '__main__':
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('--owner-snapshot',type=Path); p.add_argument('--private-ledger',type=Path); a=p.parse_args()
     root = HERE.parents[2]
     verify(read(HERE/'census.json'), read(root/'STATUS.json')['whole_collection'], a.owner_snapshot, a.private_ledger)
+    verify_selection(root,read(root/'STATUS.json')['whole_collection'])
     print('Collection census: PASS (scope only; not game or Steam release).')

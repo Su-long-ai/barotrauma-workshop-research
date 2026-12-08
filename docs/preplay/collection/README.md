@@ -1,8 +1,20 @@
 # 整套私人合集：现在该订阅了吗？
 
-**还没有交付整套。** 项目只维护[这一份私人 Steam 合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895)。最终目标是：点“订阅全部”即可取得本版所需的一切，在游戏中加载配套的原生预设即可按验证顺序启用。所有候选都可以继续研究，但不应该为了留存研究成果把尚未验过的条目留给玩家下载。旧 ZIP 和探索测试组不是最终合集。
+**首版选定 B0；Steam 仍是待收敛的旧目录，目前不要点全订。** 项目只维护[这一份私人 Steam 合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895)。最终目标是：点“订阅全部”即可取得本版所需的一切，在游戏中加载配套的原生预设即可按验证顺序启用。所有候选都可以继续研究，但不应该为了留存研究成果把尚未验过的条目留给玩家下载。旧 ZIP 和探索测试组不是最终合集。
 
-## 168 项逐项对账，而非将 157 项一并淘汰
+## 唯一首发选型：21 个启用项，23 个订阅成员
+
+保留探索、任务和信标、Kubek 单人船员 AI、医疗/制造与库存界面、Bastion F 和 D-15 两艘强舰，以及相应中文；六份自制支持均有本合集内的私人工坊镜像。**B0 只比 B 少一个 Anti-Rubberband 运行补丁**；该补丁虽成功加载，但两条优化路径实际回退，没有证据证明对这套玩家环境有额外性能收益。去掉它不是说更快，而是在两艘船都能玩时少挂一层。高难狩猎、主敌对生态、较大型军工内容仍独立验，未算作首版的已玩内容。
+
+| 已核实 | 范围 |
+|---|---|
+| 源清单 | [冻结 XML](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/60890d66644d370dc6e7962201cbc01f460b893e/release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml) SHA-256 `3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad`。原版 Vanilla 不计作模组；15 公开 + 6 自制 = 21 启用，另 2 仅订阅。此公开文件的六个支持使用 Local，不是给玩家交付的私有原生 XML。 |
+| Windows 专服 | [已归档的两舰证据、存档及源文件身份](B0-server-evidence.json)；[整批 8/8（5 个双进程场景 + 3 个依赖门）](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48068325889)。B0 的 [Bastion F](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48068325889/job/147484141417) 和 [D-15](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48068325889/job/147484141308) 分别从新档运行，然后在另一进程读原存档，船名两次真实匹配、两次正常退出、零硬错。D-15 从运行中船只对象按 Unicode 确认，不依赖乱码控制台。B/B0 记录到相同目的地 `LocationName.generic.1468`，公共内容及自制支持的共同下载树一致；B0 两艘船复载原保存 SHA-256 分别为 `c966fe759e3f…` 和 `e8a157f2e959…`。 |
+| Steam 只读拟收敛 | 同一私人目录内 23/23 都在，新增 0；重新校验 19 条真实依赖，无外部缺项。旧目录 168 项，拟移出 145；逐项回补清单与原序私域快照已保存。此处是**已测差集，不是执行回执**；不操作玩家订阅。 |
+| [玩家机只读回执](B0-host-preflight.json) | 已生成只含 21 个真实 Workshop ID 的原生 XML（与公开的 Local 测试源不同），Steam 下载树 21/21 齐、2 个仅订依赖也齐；本次只读观察时游戏缓存只识别 8/21，另 13 项需自然导入后再加载，不能提前点应用。没有启动游戏或改玩家配置。 |
+| 未宣称 | 公开专服没有获得真实私人 ID；结果不代表客户端 HUD/键位或渲染、长期卡死、自然任务全流程、每艘船与所有候选都通过。 |
+
+## 168 项逐项对账（原始盘点快照）
 
 已在私人环境按原顺序冻结完整成员、元数据和依赖；可回读快照，未删成员或取消个人订阅。公开的[脱敏账本摘要](census.json)汇总每一项的**唯一处置**：
 
@@ -23,7 +35,7 @@
 |---|---|
 | [探索基线](../world-first/README.md) | 5 个公开内容 + 4 份自制支持；两项只订不启。Windows / Linux 专服验证，以及 Windows 同一存档重读。用真实 9 项的原生预设做下载、文件和顺序核对。Windows [工坊结构双进程对照](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48066251732) 的四个私包使用**合成 ID**。Dot Linux 原版专服被环境的网络接口权限拦在启动前，不能算真实私人 ID 已开局。|
 | 扩展 A | [原始清单和哈希](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/5541bb95d593ffda810730754754628d9cad7d85/projects/preplay_2026-12-08/CANDIDATE_EXPANDED_A.json)：探索 + Kubek AI、医疗 UI/中文、制造/库存等。12 项公开 + 6 份支持，原生交付应启用 18，下载闭包 20。[Windows：Azimuth 新战役开局、同档另进程重入和两次正常退出](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48066720564)。|
-| 扩展 B | [原始清单和哈希](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/5541bb95d593ffda810730754754628d9cad7d85/projects/preplay_2026-12-08/CANDIDATE_EXPANDED_B.json)：再加信标、性能补丁和两艘船。16 项公开 + 6 份支持，应启用 22，下载闭包 24。**同一轮 Bastion F 开局/同档重入通过**；首轮 D-15 中文名被控制台替成问号，未按指定船验收。|
+| 扩展 B | [原始清单和哈希](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/5541bb95d593ffda810730754754628d9cad7d85/projects/preplay_2026-12-08/CANDIDATE_EXPANDED_B.json)：再加信标、性能补丁和两艘船。16 项公开 + 6 份支持，应启用 22，下载闭包 24。**同一轮 Bastion F 开局/同档重入通过**；首轮 D-15 中文名被控制台替成问号，当时不计；后续 B 和 B0 的指定船无损确认已另列于上。|
 
 [逐船 Windows 运行记录](windows-expanded-run.json)与[Linux 原版对照](linux-native-control.json)保留原始边界。B 的性能包虽加载，其两条优化路径在本轮环境自动回退，未证明帧率提高或修复卡死。
 

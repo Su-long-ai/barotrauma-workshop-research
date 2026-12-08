@@ -17,7 +17,7 @@
 | 如何用这套仓库协作 | [事实源指南](docs/REPOSITORY_GUIDE.md) · [协作流程](docs/WORKFLOW_STANDARD.md) · [Agent 指令](AGENTS.md) · [路线状态模板](docs/templates/ROUTE_STATE_TEMPLATE.md) |
 | 要找历史分支和旧工作流 | [全仓资料、分支和旧 CI 怎么找](docs/governance/README.md) · [冻结的全分支索引](docs/governance/INDEX.md) · [工作流收敛清单](docs/BRANCH_RECONCILIATION.md) |
 
-[私人 Steam 合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895)是可订阅目录，不等于游戏同时启用全部条目。**现有 168 个订阅目录成员，已测世界基线只需其中 11 个并仅启用 9 个；这不等于 168 个的整体已通过。中文探索版已过双平台专服与最终文件的本机只读预检，私发安装包不是 Steam 合集。四份自有汉化的工坊实物已核实；原生九项启用顺序与运行证据仍单列。旧 35/36 大型包未取得同级验收。**
+[私人 Steam 合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895)是可订阅目录，不等于游戏同时启用全部条目。**现在别全订：唯一首发选定 B0，目标 23 个订阅、21 个启用；实际目录尚是 168，仍待收敛与回读。B0 的 Bastion F 和 D-15 均过 Windows 专服开局、同档重载。旧探索版 11/9 是世界底座，不是整套；旧大型 ZIP 也不是 Steam 交付。**
 
 ## 分支说明
 
