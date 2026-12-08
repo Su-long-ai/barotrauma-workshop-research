@@ -1,0 +1,81 @@
+{
+  "schema": "qyz.hostile-world.registry-delta.v1",
+  "generated_utc": "2026-12-09",
+  "target": "docs/governance/GLOBAL_MOD_REGISTRY.csv",
+  "updates": [
+    {
+      "key": "workshop:3810623890",
+      "name": "Adaptive Europa",
+      "gates": {
+        "G4": "PASS_PROFILE"
+      },
+      "evidence": [
+        "Actions:48150438548",
+        "hostile-ecology-2026-12-08:projects/hostile_ecology_2026-12-08/ADAPTIVE_G4_PRODUCTION_2026-12-09.md"
+      ],
+      "note": "Real production ManageCampaign+ManageRound path: ae_raiders_small forced=false; active travel mission; real DugongPirate; HOSTILE_AE_BIND + HOSTILE_AE_NAV; 0 hard/command errors. G5/G6/G7/G8 and performance remain separate."
+    },
+    {
+      "key": "workshop:2518816103",
+      "name": "Barotraumatic",
+      "gates": {
+        "G6": "PASS_PROFILE",
+        "G7": "PASS_PROFILE"
+      },
+      "evidence": [
+        "Actions:48142632141",
+        "Actions:48142151125",
+        "agent/world-exploration-ecosystem-20261208:projects/world_exploration_2026-12-08/WORLD_MAIN_V8_G6_G7_ACCEPTANCE_2026-12-09.md"
+      ],
+      "note": "Exact World MAIN V8 profile SHA 0cea5e4440cd8180ebf93e88c0a2742316be53fc4ce97fbdf0d0b47f678a6d9d includes Barotraumatic and passes canonical production-protocol G6 relationship plus 3-round/2-reload G7. Candidate-specific G4 remains separate."
+    },
+    {
+      "key": "workshop:3745737955",
+      "name": "Astrobiology",
+      "gates": {
+        "G6": "PASS_PROFILE",
+        "G7": "PASS_PROFILE"
+      },
+      "evidence": [
+        "Actions:48142632141",
+        "Actions:48142151125",
+        "agent/world-exploration-ecosystem-20261208:projects/world_exploration_2026-12-08/WORLD_MAIN_V8_G6_G7_ACCEPTANCE_2026-12-09.md"
+      ],
+      "note": "Exact World MAIN V8 relationship closes G6/G7 coexistence. Natural authored G3 remains open and is being tested with a live protocol client; no profile-level PASS may substitute for that semantic gate."
+    },
+    {
+      "key": "workshop:2544952900",
+      "name": "ADV Beacon Stations",
+      "gates": {
+        "G6": "PASS_PROFILE",
+        "G7": "PASS_PROFILE"
+      },
+      "evidence": [
+        "Actions:48142632141",
+        "Actions:48142151125",
+        "agent/world-exploration-ecosystem-20261208:projects/world_exploration_2026-12-08/WORLD_MAIN_V8_G6_G7_ACCEPTANCE_2026-12-09.md"
+      ],
+      "note": "Current World MAIN V8 uses canonical QYZ ADV Beacon CN Runtime 1.4; exact profile G6 and G7 pass."
+    },
+    {
+      "key": "workshop:2184257427",
+      "name": "New Wrecks For Barotrauma (With sellable wrecks)",
+      "gates": {
+        "G6": "PASS_PROFILE",
+        "G7": "PASS_PROFILE"
+      },
+      "evidence": [
+        "Actions:48142632141",
+        "Actions:48142151125",
+        "agent/world-exploration-ecosystem-20261208:projects/world_exploration_2026-12-08/WORLD_MAIN_V8_G6_G7_ACCEPTANCE_2026-12-09.md"
+      ],
+      "note": "Content-only New Wrecks remains MAIN; M&S remains outside MAIN. Exact V8 G6/G7 relationship now green."
+    }
+  ],
+  "do_not_infer": [
+    "Astrobiology G3 until a natural authored creature is observed",
+    "Barotraumatic G4 until representative Cold20 natural behavior is observed",
+    "Enhanced Pirates G4 until ShipCommandTweaks root fix and production pirate1/EnemyScaling gate pass",
+    "any final G8 before the frozen combined profile completes exact combined G5/G6/G7"
+  ]
+}
