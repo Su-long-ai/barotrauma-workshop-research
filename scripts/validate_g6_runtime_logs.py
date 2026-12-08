@@ -10,6 +10,7 @@ from pathlib import Path
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 VERSION = re.compile(r"^\s*Barotrauma (?:Dedicated Server\s+|v)(\d+\.\d+\.\d+\.\d+)\b", re.M)
 SELECTED = re.compile(r"^\s*Selected (?:submarine|sub):\s*(.*?)\s*$", re.M | re.I)
+LEAVING_SUB = re.compile(r"leaving sub:\s*([^,\r\n]+)", re.I)
 
 
 def normalize_selected(raw: str) -> str:
@@ -25,11 +26,14 @@ def clean(text: str) -> str:
 def inspect(path: Path) -> dict:
     raw = clean(path.read_text(encoding="utf-8", errors="replace"))
     selected_raw = [x.strip() for x in SELECTED.findall(raw)]
+    leaving_raw = [x.strip() for x in LEAVING_SUB.findall(raw)]
     return {
         "path": str(path),
         "versions": sorted(set(VERSION.findall(raw))),
         "selected_submarines_raw": selected_raw,
         "selected_submarines": [normalize_selected(x) for x in selected_raw],
+        "transition_leaving_submarines_raw": leaving_raw,
+        "transition_leaving_submarines": [normalize_selected(x) for x in leaving_raw],
     }
 
 
@@ -53,10 +57,11 @@ def main() -> int:
             )
 
     selected = p1["selected_submarines"]
-    if args.expected_submarine not in selected:
+    leaving = p1["transition_leaving_submarines"]
+    if args.expected_submarine not in selected and args.expected_submarine not in leaving:
         errors.append(
-            f"phase1: exact selected submarine {args.expected_submarine!r} not observed; "
-            f"observed={selected!r}"
+            f"phase1: exact runtime submarine {args.expected_submarine!r} not observed in "
+            f"lobby selection or production transition; selected={selected!r}, leaving={leaving!r}"
         )
 
     receipt = {
