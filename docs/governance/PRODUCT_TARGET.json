@@ -1,0 +1,60 @@
+{
+  "schema": "qyz.product-target.v1",
+  "target_release": "B1-candidate",
+  "baseline_release": "B0",
+  "objective": "Grow the playable Chinese-first product beyond the frozen B0 rollback baseline. Prefer coherent system batches over isolated mod-count growth.",
+  "stage_order": [
+    "SELECTED",
+    "COMPOSED",
+    "RUNTIME_PASS",
+    "CLIENT_PASS",
+    "READY"
+  ],
+  "batches": [
+    {
+      "id": "military-core",
+      "stage": "COMPOSED",
+      "intent": "Add a coherent military/equipment progression rather than leaving B0 with no dedicated arsenal stack.",
+      "registry_ids": [
+        "workshop:2764968387",
+        "workshop:3341377109",
+        "workshop:2964069479",
+        "workshop:3732248096",
+        "workshop:3516482057"
+      ],
+      "artifacts": {
+        "composition": "projects/product_candidate/B1_MILITARY_CORE_V1.xml",
+        "runtime_evidence": [],
+        "client_evidence": []
+      }
+    },
+    {
+      "id": "hostile-counterbalance",
+      "stage": "SELECTED",
+      "intent": "Raise hostile ecology with the player power increase instead of shipping military growth alone.",
+      "registry_ids": [
+        "workshop:2518816103",
+        "workshop:2510534927",
+        "workshop:3790825866"
+      ],
+      "artifacts": {
+        "composition": "",
+        "runtime_evidence": [],
+        "client_evidence": []
+      }
+    },
+    {
+      "id": "fleet-expansion",
+      "stage": "SELECTED",
+      "intent": "Expand beyond the two-vessel B0 baseline with a previously audited high-value playable fleet candidate.",
+      "registry_ids": [
+        "workshop:3330701878"
+      ],
+      "artifacts": {
+        "composition": "",
+        "runtime_evidence": [],
+        "client_evidence": []
+      }
+    }
+  ]
+}

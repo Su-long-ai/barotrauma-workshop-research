@@ -1,0 +1,38 @@
+name: Product progress gate
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  product-progress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit tests
+        run: python -m unittest scripts/tests/test_product_progress_gate.py -v
+      - name: Validate product direction
+        if: github.event_name == 'pull_request'
+        run: python scripts/validate_product_progress.py --base-ref "${{ github.event.pull_request.base.sha }}" --head-ref HEAD
+      - name: Validate canonical target
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python - <<'PY'
+          import csv, json
+          from pathlib import Path
+          from scripts.validate_product_progress import load_registry, validate_target
+          target=json.loads(Path("docs/governance/PRODUCT_TARGET.json").read_text(encoding="utf-8"))
+          registry=load_registry(Path("docs/governance/GLOBAL_MOD_REGISTRY.csv").read_text(encoding="utf-8-sig"))
+          errors=validate_target(target, registry)
+          if errors:
+              raise SystemExit("\n".join(errors))
+          print("PASS: canonical product target")
+          PY
