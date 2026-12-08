@@ -23,6 +23,11 @@ def read_overrides(path):
     p=Path(path)
     if not p.exists(): return {}
     return {r["WorkshopId"]:r for r in read(p) if r.get("WorkshopId")}
+def read_sub_overrides(path):
+    p=Path(path)
+    if not p.exists(): return {}
+    return {(r.get("WorkshopId",""),r.get("SubName","")):r for r in read(p) if r.get("WorkshopId") and r.get("SubName")}
+
 def linked_entity_breakdown(r):
     refs=[x.strip() for x in str(r.get("LinkedSubmarineRefs","") or "").split(";") if x.strip()]
     if refs:
@@ -124,16 +129,21 @@ def main():
     ap.add_argument("--overrides",default="projects/latest_unrestricted_cn_2026-12-07/fleet/EXTERNAL_COMPAT_OVERRIDES_V1.csv")
     ap.add_argument("--steam-dependency-flags",default="")
     ap.add_argument("--runtime-evidence",default="projects/latest_unrestricted_cn_2026-12-07/fleet/EXTERNAL_RUNTIME_EVIDENCE_V1.csv")
+    ap.add_argument("--sub-overrides",default="projects/latest_unrestricted_cn_2026-12-07/fleet/EXTERNAL_SUB_OVERRIDES_V1.csv")
     a=ap.parse_args()
     scan=Path(a.scan_dir);out=Path(a.out_dir);out.mkdir(parents=True,exist_ok=True)
     runtime_rows=read(a.runtime_evidence) if a.runtime_evidence and Path(a.runtime_evidence).exists() else []
     runtime_by_exact={(r.get("WorkshopId",""),r.get("SubName","")):r for r in runtime_rows}
     overrides=read_overrides(a.overrides)
+    sub_overrides=read_sub_overrides(a.sub_overrides)
     steam_flags=read_overrides(a.steam_dependency_flags) if a.steam_dependency_flags else {}
     rs=read(scan/"FLEET_PLAYER_SUBS_V1.csv")
     for r in rs:
         wid=r.get("WorkshopId","")
-        ov=overrides.get(wid,{})
+        root_ov=overrides.get(wid,{})
+        sub_ov=sub_overrides.get((wid,r.get("SubName","")),{})
+        ov=dict(root_ov)
+        ov.update({k:v for k,v in sub_ov.items() if v not in {"",None}})
         sf=steam_flags.get(wid,{})
         r["ExternalOverrideReason"]=ov.get("Reason","")
         r["ExternalRequiredWorkshopIds"]=ov.get("RequiredWorkshopIds","")
@@ -351,7 +361,7 @@ def main():
          "- Explicit high-confidence English UI literals (for example Docking/Undocking, hatch controls, ammunition/fabricator labels) force HOLD_LOCALIZATION_REVIEW even when the same .sub also contains Chinese. Branding/internal identifiers alone do not trigger this gate.",
          "- HOLD_VERSION is a compatibility hold, not proof that a ship fails on 1.15.34.1.",
          "- External Workshop dependency and recent runtime-bug evidence can force a stricter HOLD than the embedded filelist alone. Steam PublishedFileDetails required-item evidence is merged when available; detected EK vs Enhanced Armaments disagreement becomes MILITARY_CONFLICT.",
-         "- LinkedSubmarine is split into craft vs payload/structural child (missiles, mines, armor plates, bay doors, elevators/colliders, etc.). Automatic CARRIER classification requires an explicit carrier/mothership name or at least 3 actual linked craft.",
+         "- LinkedSubmarine is split into craft vs payload/structural child. Declared craft references are only capability claims until their files/dependencies resolve; a per-sub override can HOLD dangling carrier links without suppressing the rest of the Workshop root.",
          "- Mega content roots that also inject missions/factions/characters/world systems remain OPTIONAL for fleet purposes instead of taking default MAIN slots; the fleet route should not drag in an unrelated overhaul just to obtain one embedded ship.",
          "- PerformanceLoadProxy is a static complexity proxy, not measured FPS. It only applies a moderate MAIN-selection penalty; strong ships are retained as OPTIONAL/HOLD rather than discarded.",
          "- PASS_GLOBAL_FLEET_SELECTED_ROUND means a separate global FLEET profile proved exact selection plus real Round started with no hard server error. It is reusable evidence, but it does not replace the final default-fleet dedicated/client gate.",
