@@ -98,6 +98,13 @@ jobs:
           print(json.dumps(compact,ensure_ascii=False,indent=2))
           print("=== MISSION_XML ===")
           print(json.dumps(out["missions"],ensure_ascii=False,indent=2))
+          guards={}
+          guard_rx=re.compile(r"(sequence|marker|receipt|record|receive|apply|award|grant|claimed|processed|contains|hash|duplicate|money|reputation|experience)",re.I)
+          for rel,hits in out["source_files"].items():
+            if any(k in rel for k in ("FactionIntrigueRewards","IntrigueRewardMarkers","IntrigueRewardReceipt","IntrigueRewardSummary")):
+              guards[rel]=[h for h in hits if guard_rx.search(h["text"])][:120]
+          print("=== CORE_DUPLICATE_GUARDS ===")
+          print(json.dumps(guards,ensure_ascii=False,indent=2))
           PY
 
       - uses: actions/upload-artifact@v4
