@@ -628,8 +628,8 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         initial_client_has_character = bool(initial_character.get("pass"))
         initial_job_receipt = sv.command_receipt("debugjobassignment", r"G6Bot|assign|job", 10, 2)
 
-        # G6 requires station -> station -> station. Pick B only if the
-        # campaign graph proves there is a distinct onward station C.
+        # G6 requires A -> station B -> clean reload -> next real travel.
+        # Pick B only if the campaign graph proves there is a distinct onward C.
         dest_ab = choose_save_adjacent(a_save, require_station=True, require_onward=True)
         # MultiPlayerCampaign.ServerRead only applies map selection when the
         # sender already has ManageMap. Grant it before sending ManageCampaign.
@@ -917,7 +917,7 @@ def main():
     p2 = phase_two(pathlib.Path(args.server), pathlib.Path(args.fake_client), outdir, args.save_name, expected_b_index, previous_a_index) if p1.get("phase_pass") else {"phase_pass": False, "skipped": "phase1 failed"}
     result = {
         "schema": "qyz.g6.station-transition.v1",
-        "scope": "production campaign transitions driven by real ManageRound client request at outposts and automatic server progression after controlled endoutpost docking; teleport only accelerates traversal",
+        "scope": "production campaign transitions driven by real ManageRound client requests at outposts and automatic server progression after controlled endpoint traversal; teleport only accelerates traversal",
         "phase1": p1,
         "save_receipt": save_receipt,
         "phase2": p2,
