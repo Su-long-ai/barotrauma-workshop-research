@@ -1,0 +1,132 @@
+name: Military FFE EA Load Order A-B V1
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - .github/workflows/military_ffe_ea_order_ab_v1.yml
+permissions: {contents: write}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: FFE_THEN_EA
+            order: "2976013863 2764968387"
+          - key: EA_THEN_FFE
+            order: "2764968387 2976013863"
+    env:
+      PROFILE_KEY: ${{ matrix.key }}
+      ORDER: ${{ matrix.order }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz -o /tmp/sc/sc.tgz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && break || sleep $((i*3))
+          done
+          test -x /tmp/sv/DedicatedServer
+          {
+            echo '@ShutdownOnFailedCommand 0';echo 'force_install_dir /tmp/lib';echo 'login anonymous'
+            for id in 2764968387 2976013863; do echo "workshop_download_item 602960 $id validate"; done
+            echo quit
+          } >/tmp/dl.txt
+          /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt || true
+          test -f /tmp/lib/steamapps/workshop/content/602960/2764968387/filelist.xml
+          test -f /tmp/lib/steamapps/workshop/content/602960/2976013863/filelist.xml
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install pexpect
+      - name: Materialize order
+        run: |
+          python - <<'PY'
+          import os,pathlib,shutil,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07");sv=pathlib.Path("/tmp/sv");lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          order=os.environ["ORDER"].split()
+          for wid in order:shutil.copytree(lib/wid,lm/wid,dirs_exist_ok=True)
+          t=ET.parse(base/"server_probe_v1/GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for wid in order:ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1/GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          PY
+      - name: Real round and compare FFE recipe closure
+        run: |
+          python - <<'PY'
+          import datetime,json,os,pathlib,pexpect,re,signal,time
+          key=os.environ["PROFILE_KEY"];log=pathlib.Path(f"/tmp/{key}.log");started=False;cursor=0
+          with log.open("w",encoding="utf-8") as lf:
+            c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+            def pump(sec,wait=False):
+              global started,cursor
+              end=time.monotonic()+sec
+              while time.monotonic()<end:
+                try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,end-time.monotonic())))
+                except Exception:continue
+                if i==0:cursor+=1;c.send("\x1b[1;1R")
+                elif i==1:
+                  started=True
+                  if wait:return True
+                elif i==2:return False
+              return started if wait else True
+            if pump(120,True):c.sendline("start");pump(55)
+            try:c.sendcontrol("c");pump(2);c.close(force=True)
+            except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          ffe=[x for x in lines if "Enhanced Armaments Fuel for the Fire Expansion" in x and re.search(r"Error in the fabrication recipe|Could not find the ingredient",x,re.I)]
+          overrides=[x for x in lines if re.search(r"Overriding .*?(Captain|Engineer|Mechanic|job)",x,re.I)]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|DirectoryNotFoundException|Could not load file or assembly",x,re.I)]
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profile":key,"order":os.environ["ORDER"].split(),
+               "server_started":started,"round_started":any("Round started" in x for x in lines),
+               "ffe_recipe_error_count":len(ffe),"ffe_recipe_errors":ffe,"override_lines":overrides,"hard_errors":hard,"tail":lines[-500:]}
+          d=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ffe_ea_order_ab_v1")/key
+          d.mkdir(parents=True,exist_ok=True);(d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          PY
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: military-ffe-order-${{ matrix.key }}
+          path: projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ffe_ea_order_ab_v1/${{ matrix.key }}
+  aggregate:
+    if: always()
+    needs: probe
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - uses: actions/download-artifact@v4
+        with: {pattern: military-ffe-order-*, merge-multiple: true, path: /tmp/r}
+      - run: |
+          python - <<'PY'
+          import json,pathlib,shutil,datetime
+          src=pathlib.Path("/tmp/r");dst=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ffe_ea_order_ab_v1");profiles={}
+          for p in src.rglob("RESULT.json"):
+            j=json.loads(p.read_text());profiles[j["profile"]]=j
+            q=dst/j["profile"];q.mkdir(parents=True,exist_ok=True);shutil.copy2(p,q/"RESULT.json")
+          result={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                  "profiles":{k:{"order":v["order"],"server_started":v["server_started"],"round_started":v["round_started"],"ffe_recipe_error_count":v["ffe_recipe_error_count"],"hard_error_count":len(v["hard_errors"])} for k,v in sorted(profiles.items())}}
+          result["recommended"]="EA_THEN_FFE" if profiles.get("EA_THEN_FFE",{}).get("ffe_recipe_error_count",999)<profiles.get("FFE_THEN_EA",{}).get("ffe_recipe_error_count",999) else "FFE_THEN_EA"
+          dst.mkdir(parents=True,exist_ok=True);(dst/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          PY
+          cp -a projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ffe_ea_order_ab_v1 /tmp/final
+          git config user.name "github-actions[bot]";git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin agent/military-industrial-2026-12-08;git reset --hard origin/agent/military-industrial-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ffe_ea_order_ab_v1
+            cp -a /tmp/final projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ffe_ea_order_ab_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ffe_ea_order_ab_v1
+            git commit -m "Compare EA FFE real-round load order V1" || exit 0
+            git push origin HEAD:agent/military-industrial-2026-12-08 && exit 0
+            sleep $((i*2))
+          done
+          exit 1
