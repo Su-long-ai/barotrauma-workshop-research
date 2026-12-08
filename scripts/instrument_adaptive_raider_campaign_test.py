@@ -91,16 +91,26 @@ pcall(function()
   if chosen==nil or other==nil then
    print("[HOSTILE_AE_CAMPAIGN_SELECT] failed=no Raider mission native_added="..tostring(n).." why="..tostring(why)); return
   end
-  local idx=-1
-  pcall(function() idx=camp.Map.Locations.IndexOf(other) end)
-  if idx==nil or idx<0 then print("[HOSTILE_AE_CAMPAIGN_SELECT] failed=destination index"); return end
-  local ok1,e1=pcall(function() camp.Map.SelectLocation(idx) end)
+  -- Barotrauma exposes a public SelectLocation(Location) overload. Use the
+  -- exact destination object returned by the native unlock instead of depending
+  -- on LuaCs exposing List<Location>.IndexOf.
+  local ok1,e1=pcall(function() camp.Map.SelectLocation(other) end)
+  local selected_ok=false
+  pcall(function() selected_ok=(camp.Map.SelectedLocation==other) end)
   local ok2,e2=pcall(function() loc.SelectMission(chosen) end)
-  if not ok1 or not ok2 then
-   print("[HOSTILE_AE_CAMPAIGN_SELECT] failed=select location="..tostring(e1).." mission="..tostring(e2)); return
+  local mission_ok=false
+  pcall(function()
+   for m in loc.SelectedMissions do if m==chosen then mission_ok=true; break end end
+  end)
+  if not ok1 or not selected_ok or not ok2 or not mission_ok then
+   print("[HOSTILE_AE_CAMPAIGN_SELECT] failed=select location="..tostring(e1)..
+         " selected_ok="..tostring(selected_ok).." mission="..tostring(e2)..
+         " mission_ok="..tostring(mission_ok)); return
   end
   syncMap(camp)
-  print("[HOSTILE_AE_CAMPAIGN_SELECT] ok mission="..tostring(idOf(chosen)).." destination="..tostring(other.DisplayName).." native_added="..tostring(n).." forced="..tostring(forced))
+  print("[HOSTILE_AE_CAMPAIGN_SELECT] ok mission="..tostring(idOf(chosen))..
+        " destination="..tostring(other.DisplayName).." selected_ok="..tostring(selected_ok)..
+        " mission_ok="..tostring(mission_ok).." native_added="..tostring(n).." forced="..tostring(forced))
  end,nil,false)
 end)
 '''
