@@ -35,7 +35,22 @@
   "policy": "Exact submarine name + exact source text. Dynamic/localization tokens excluded. Error-art/internal/proper-name/ambiguous flavor left LOCAL_GATE.",
   "root_assets_overridden": false,
   "static_result": "CANDIDATE_READY",
-  "server_runtime_gate": "PENDING",
+  "server_runtime_gate": "PASS_PROFILE",
   "client_visibility_gate": "PENDING",
-  "final_composition_gate": "PENDING"
+  "final_composition_gate": "PENDING",
+  "server_runtime_evidence": "docs/preplay/localization/MCFE_SUBTEXT_CN_RUNTIME_WAVE1_2026-12-08.md",
+  "g1_load": "PASS_PROFILE",
+  "g2_round": "PASS_PROFILE",
+  "g7_lifecycle": "PENDING",
+  "controlled_profile": {
+    "submarine": "R-30_Mongolian",
+    "run_id": 48115470955,
+    "artifact_id": 16193766022,
+    "artifact_sha256": "aceac7926b0bdf4c90bfb4072fc94f759af7a15a637bef6ca2a7d6462756af52",
+    "cumulative_patches": 8,
+    "max_residual": 0,
+    "severe_errors": 0,
+    "result": "PASS"
+  },
+  "hardening_note": "Wave 1 also found one Lua autorun repeatability sample and one invalid controlled-sub selection; these remain G7/breadth hardening and do not erase the proven G1/G2 profile."
 }
