@@ -48,7 +48,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/world_exploration_2026-12-08/generated_support/QYZ_Astrobiology_Campaign_Event_Fix_1.15.34.1 projects/world_exploration_2026-12-08/ASTROBIOLOGY_CAMPAIGN_SUPPORT_BUILD.json
+          git add projects/world_exploration_2026-12-08/ASTROBIOLOGY_CAMPAIGN_SUPPORT_BUILD.json
+          if (Test-Path projects/world_exploration_2026-12-08/generated_support/QYZ_Astrobiology_Campaign_Event_Fix_1.15.34.1) {
+            git add projects/world_exploration_2026-12-08/generated_support/QYZ_Astrobiology_Campaign_Event_Fix_1.15.34.1
+          }
           git diff --cached --quiet
           if ($LASTEXITCODE -ne 0) {
             git commit -m "world: build Astrobiology campaign Override support"
