@@ -93,13 +93,12 @@ def set_world(spec:dict):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--apply",action="store_true")
+    ap.add_argument("--world-only",action="store_true",
+                    help="promote only World V6; do not read or mutate fleet evidence/config")
     a=ap.parse_args()
 
     matrix=load(MATRIX)
     cand=load(CAND)
-    fleet=load(FLEET_RESULT)
-    fleet_spec=load(FLEET_SPEC)
-    fleet_cn=load(FLEET_CN)
     content=load(CONTENT)
 
     cmap={x.get("variant"):x for x in cand.get("results",[])}
@@ -117,58 +116,68 @@ def main():
     require(world_content.get("profile_sha256")==world_hash,
             f"WORLD_MAIN_V6 content evidence/profile hash mismatch evidence={world_content.get('profile_sha256')} current={world_hash}")
 
-    require(bool(fleet.get("pass")),"FLEET_NEXT runtime RESULT pass != true")
-    results=fleet.get("results",[])
-    require(len(results)==9,f"FLEET_NEXT result count {len(results)} != 9")
-    by_name={x.get("submarine"):x for x in results}
-    require(set(by_name)==set(FLEET_VESSELS),"FLEET_NEXT result vessel set differs from promotion set")
-    for name in FLEET_VESSELS:
-        r=by_name[name]
-        require(bool(r.get("pass")) and bool(r.get("server_started")) and bool(r.get("selected_exact")),
-                f"{name}: runtime/selection gate failed")
-        require(bool(r.get("round_signals")),f"{name}: no real-round signal")
-        require(bool(r.get("cn_runtime_pass")),f"{name}: runtime Chinese assertion failed")
+    fleet=fleet_spec=fleet_cn=None
+    results=[];observed=None
+    if not a.world_only:
+        fleet=load(FLEET_RESULT)
+        fleet_spec=load(FLEET_SPEC)
+        fleet_cn=load(FLEET_CN)
+        require(bool(fleet.get("pass")),"FLEET_NEXT runtime RESULT pass != true")
+        results=fleet.get("results",[])
+        require(len(results)==9,f"FLEET_NEXT result count {len(results)} != 9")
+        by_name={x.get("submarine"):x for x in results}
+        require(set(by_name)==set(FLEET_VESSELS),"FLEET_NEXT result vessel set differs from promotion set")
+        for name in FLEET_VESSELS:
+            r=by_name[name]
+            require(bool(r.get("pass")) and bool(r.get("server_started")) and bool(r.get("selected_exact")),
+                    f"{name}: runtime/selection gate failed")
+            require(bool(r.get("round_signals")),f"{name}: no real-round signal")
+            require(bool(r.get("cn_runtime_pass")),f"{name}: runtime Chinese assertion failed")
 
-    require(bool(fleet_cn.get("pass")) and int(fleet_cn.get("selected_count",0))==9,
-            "selected-vessel Chinese static gate is not 9/9 PASS")
-    for r in fleet_cn.get("results",[]):
-        require(not r.get("description_blockers") and not r.get("itemlabel_blockers"),
-                f"{r.get('submarine')}: selected-text blocker remains")
+        require(bool(fleet_cn.get("pass")) and int(fleet_cn.get("selected_count",0))==9,
+                "selected-vessel Chinese static gate is not 9/9 PASS")
+        for r in fleet_cn.get("results",[]):
+            require(not r.get("description_blockers") and not r.get("itemlabel_blockers"),
+                    f"{r.get('submarine')}: selected-text blocker remains")
 
-    require(FLEET_XML.exists(),"FLEET_NEXT.xml missing")
-    observed=semantic_hash(FLEET_XML)
-    require(observed==fleet.get("profile_sha256"),
-            f"FLEET_NEXT evidence/profile hash mismatch evidence={fleet.get('profile_sha256')} current={observed}")
-    require(fleet_spec.get("vessels")==FLEET_VESSELS,"FLEET_NEXT spec vessel order drifted")
+        require(FLEET_XML.exists(),"FLEET_NEXT.xml missing")
+        observed=semantic_hash(FLEET_XML)
+        require(observed==fleet.get("profile_sha256"),
+                f"FLEET_NEXT evidence/profile hash mismatch evidence={fleet.get('profile_sha256')} current={observed}")
+        require(fleet_spec.get("vessels")==FLEET_VESSELS,"FLEET_NEXT spec vessel order drifted")
+
 
     combos=matrix["combinations"]
     for name in ("CORE","FULL","COMBAT","FLEET"):
         set_world(combos[name])
 
-    # Replace the old public fleet roots atomically after World V6 additions/removals are in place.
-    fleet_spec_public=combos["FLEET"]
-    world_ids={str(x["id"]) for x in WORLD_ADD}
-    retained=[x for x in fleet_spec_public.get("workshop_additions",[]) if str(x.get("id")) in world_ids]
-    fleet_spec_public["workshop_additions"]=retained+[dict(x) for x in FLEET_ADD]
-    fleet_spec_public["fleet_sub_probes"]=list(FLEET_VESSELS)
-    fleet_spec_public["source_evidence"]="global_compat/fleet_next/runtime/RESULT.json"
-    fleet_spec_public["localization_adversarial_evidence"]="global_compat/fleet_next/SELECTED_VISIBLE_TEXT_V1.json"
-    fleet_spec_public["purpose"]="Chinese-safe 9-vessel public fleet + T.S.M 关外 baseline, on World V6"
-    fleet_spec_public["known_blockers"]=[]
-    fleet_spec_public["known_warnings"]=[
-        {"kind":"FLEET_HIGH_COMPLEXITY_CLIENT_OBSERVATION",
-         "detail":"Some selected capital ships have HIGH/EXTREME static load proxies. Dedicated real-round and CN gates pass; long client campaign FPS/transition behavior remains observational rather than a promotion blocker."}
-    ]
-    fleet_spec_public["promotion_evidence"]={
-        "runtime":"global_compat/fleet_next/runtime/RESULT.json",
-        "selected_text":"global_compat/fleet_next/SELECTED_VISIBLE_TEXT_V1.json",
-        "route_static":"projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_FINAL_VALIDATION_V1.json",
-    }
+    if not a.world_only:
+        # Replace the old public fleet roots atomically after World V6 additions/removals are in place.
+        fleet_spec_public=combos["FLEET"]
+        world_ids={str(x["id"]) for x in WORLD_ADD}
+        retained=[x for x in fleet_spec_public.get("workshop_additions",[]) if str(x.get("id")) in world_ids]
+        fleet_spec_public["workshop_additions"]=retained+[dict(x) for x in FLEET_ADD]
+        fleet_spec_public["fleet_sub_probes"]=list(FLEET_VESSELS)
+        fleet_spec_public["source_evidence"]="global_compat/fleet_next/runtime/RESULT.json"
+        fleet_spec_public["localization_adversarial_evidence"]="global_compat/fleet_next/SELECTED_VISIBLE_TEXT_V1.json"
+        fleet_spec_public["purpose"]="Chinese-safe 9-vessel public fleet + T.S.M 关外 baseline, on World V6"
+        fleet_spec_public["known_blockers"]=[]
+        fleet_spec_public["known_warnings"]=[
+            {"kind":"FLEET_HIGH_COMPLEXITY_CLIENT_OBSERVATION",
+             "detail":"Some selected capital ships have HIGH/EXTREME static load proxies. Dedicated real-round and CN gates pass; long client campaign FPS/transition behavior remains observational rather than a promotion blocker."}
+        ]
+        fleet_spec_public["promotion_evidence"]={
+            "runtime":"global_compat/fleet_next/runtime/RESULT.json",
+            "selected_text":"global_compat/fleet_next/SELECTED_VISIBLE_TEXT_V1.json",
+            "route_static":"projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_FINAL_VALIDATION_V1.json",
+        }
 
-    supports=matrix.setdefault("auto_local_support",[])
-    for rec in FLEET_SUPPORTS:
-        if not any(str(x.get("root_id"))==str(rec["root_id"]) and x.get("name")==rec["name"] for x in supports):
-            supports.append(dict(rec))
+        supports=matrix.setdefault("auto_local_support",[])
+        for rec in FLEET_SUPPORTS:
+            if not any(str(x.get("root_id"))==str(rec["root_id"]) and x.get("name")==rec["name"] for x in supports):
+                supports.append(dict(rec))
+
+
 
     # Durable public-world annotation without changing the route-owned experimental record.
     matrix["public_world_state"]={
@@ -185,18 +194,19 @@ def main():
 
     summary={
         "world_runtime_generated_utc":world.get("generated_utc"),
-        "fleet_runtime_generated_utc":fleet.get("generated_utc"),
+        "world_only":a.world_only,
+        "fleet_runtime_generated_utc":None if a.world_only else fleet.get("generated_utc"),
         "world_profile_sha256":world_hash,
         "fleet_profile_sha256":observed,
         "fleet_count":len(results),
-        "fleet_cn_runtime_all":all(bool(x.get("cn_runtime_pass")) for x in results),
-        "selected_text_pass":fleet_cn.get("pass"),
+        "fleet_cn_runtime_all":None if a.world_only else all(bool(x.get("cn_runtime_pass")) for x in results),
+        "selected_text_pass":None if a.world_only else fleet_cn.get("pass"),
         "content_generated_utc":content.get("generated_utc"),
         "apply":a.apply,
     }
     print(json.dumps(summary,ensure_ascii=False,indent=2))
     if not a.apply:
-        print("DRY_RUN_OK: all promotion gates passed; rerun with --apply")
+        print("DRY_RUN_OK:", "World V6 gates passed" if a.world_only else "World V6 + fleet gates passed", "; rerun with --apply")
         return
     tmp=MATRIX.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(matrix,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
