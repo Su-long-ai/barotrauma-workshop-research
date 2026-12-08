@@ -257,8 +257,8 @@ def main():
     outdir=ROOT/args.out; outdir.mkdir(parents=True,exist_ok=True)
 
     combos={}; failures=[]
-    def build(name,sources,additions=None):
-        seqs=[]; allmeta={}; source_paths=[]; additions=additions or []
+    def build(name,sources,additions=None,removals=None):
+        seqs=[]; allmeta={}; source_paths=[]; additions=additions or []; removals=removals or []
         for key in sources:
             if key not in profiles: raise KeyError("UNKNOWN_PROFILE:"+key)
             p=base/profiles[key]["Profile"]
@@ -276,6 +276,9 @@ def main():
                 elif k not in neworder:
                     neworder.append(k)
             order=neworder
+        removal_ids={str(x["id"] if isinstance(x,dict) else x) for x in removals}
+        if removal_ids:
+            order=[k for k in order if not (k.startswith("W:") and k[2:] in removal_ids)]
         for add in additions:
             wid=str(add["id"]); k="W:"+wid
             if k not in allmeta:
@@ -304,7 +307,7 @@ def main():
         for a,b,why in cfg.get("warning_pairs",[]):
             if a in s and b in s: warns.append({"kind":"WARNING_PAIR","ids":[a,b],"reason":why})
         return {
-            "name":name,"sources":sources,"workshop_additions":additions,"source_paths":source_paths,"generated_profile":str((generated/fn).relative_to(ROOT)),
+            "name":name,"sources":sources,"workshop_additions":additions,"workshop_removals":removals,"source_paths":source_paths,"generated_profile":str((generated/fn).relative_to(ROOT)),
             "entry_count":len(order),"workshop_count":len(ids),"local_count":len(locals_),
             "workshop_ids":ids,"local_packages":locals_,"dependency_order_edges":dependency_order_edges,
             "dependency_order_adjustments":dependency_order_adjustments,
@@ -314,14 +317,15 @@ def main():
     for name,spec in cfg["combinations"].items():
         try:
             if "sources" in spec:
-                combos[name]=build(name,spec["sources"],spec.get("workshop_additions",[]))
+                combos[name]=build(name,spec["sources"],spec.get("workshop_additions",[]),spec.get("workshop_removals",[]))
             else:
                 variants={}
                 for vn,vspec in spec.get("variants",{}).items():
                     if isinstance(vspec,dict):
                         sources=vspec.get("sources",[])
                         additions=vspec.get("workshop_additions",[])
-                        vr=build(name+"__"+vn,sources,additions)
+                        removals=vspec.get("workshop_removals",[])
+                        vr=build(name+"__"+vn,sources,additions,removals)
                         vr["known_blockers"]=list(vspec.get("known_blockers",[]) or [])
                         variants[vn]=vr
                     else:
