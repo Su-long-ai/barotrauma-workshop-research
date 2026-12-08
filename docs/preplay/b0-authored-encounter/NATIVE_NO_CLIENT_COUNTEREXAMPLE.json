@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "engine": "Barotrauma Dedicated Server 1.15.34.1",
+  "released_player_state_mutated": false,
+  "scope": "First outpost game session and selected mission were proven on both configurations; no connected player, and this special transition is not a full playthrough. Failures preserve baselines.",
+  "paired_runs": [
+    {
+      "variant": "B0",
+      "profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+      "workshop_active_count": 15,
+      "target_mission": "tsmmission_origin4",
+      "expected_species": "cyborgworm",
+      "archive_sha256": "38dcef7516e9604774b23eaa6b0f00f0935834e1887ea67f66118e21e5ec8a1a",
+      "job": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48080133852/job/147525622586",
+      "artifact": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48080133852/artifacts/16176938249",
+      "package_mission_manifest_evidence": {
+        "mod_version": "1.1.333",
+        "id": "tsmmission_origin4",
+        "relative_mission_file": "mission/Missions_origin.xml",
+        "sha256": "e894e3fa768312122976aed4365139bd0627c8de04654ca55ca401bee80ff742",
+        "explicit_species_references": [
+          "cyborgworm"
+        ],
+        "frozen_base_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+        "tested_input_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+        "mutation": "no package file edited; only stock console campaign controls during disposable run"
+      },
+      "exact_mission_selected_in_real_campaign": true,
+      "transition": [
+        "true|LeaveLocation"
+      ],
+      "engine_log_signals": {
+        "outbound_transition_message": true,
+        "initial_round_ended": true,
+        "recursive_transition_rejected": true,
+        "reload_path_in_transition_stack": true,
+        "rollback_campaign_loaded_message_only": true
+      },
+      "actual_authored_enemy_combat_round_proven": false,
+      "verified_saved_combat_progress": false,
+      "actual_outpost_round_proven": true,
+      "failure_reason": "no native expedition round after exact mission selection"
+    },
+    {
+      "variant": "B0+AA",
+      "profile_sha256": "89f3bcb306a27be12ce0c8f46ee6725e4dbe07455a78b4f8fb0090fa840f8dc7",
+      "workshop_active_count": 16,
+      "target_mission": "scp_killpsimosses",
+      "expected_species": "scp_aapsionicmoss",
+      "archive_sha256": "5e5dfd5f3b0f450eb1280c0feb21b3f95bf4df57c0f3d93aa76c1c7f3bad3aed",
+      "job": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48080133852/job/147525621831",
+      "artifact": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48080133852/artifacts/16176252484",
+      "package_mission_manifest_evidence": {
+        "mod_version": "1.0.53",
+        "id": "scp_killpsimosses",
+        "relative_mission_file": "Missions/missions.xml",
+        "sha256": "619783676fae0a7659c8f0d405743f4f81432ae70d98a005817a0ef535bafd16",
+        "explicit_species_references": [
+          "scp_aapsionicmoss"
+        ],
+        "frozen_base_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+        "tested_input_profile_sha256": "89f3bcb306a27be12ce0c8f46ee6725e4dbe07455a78b4f8fb0090fa840f8dc7",
+        "mutation": "no package file edited; only stock console campaign controls during disposable run"
+      },
+      "exact_mission_selected_in_real_campaign": true,
+      "transition": [
+        "true|LeaveLocation"
+      ],
+      "engine_log_signals": {
+        "outbound_transition_message": true,
+        "initial_round_ended": true,
+        "recursive_transition_rejected": true,
+        "reload_path_in_transition_stack": true,
+        "rollback_campaign_loaded_message_only": true
+      },
+      "actual_authored_enemy_combat_round_proven": false,
+      "verified_saved_combat_progress": false,
+      "actual_outpost_round_proven": true,
+      "failure_reason": "no native expedition round after exact mission selection"
+    }
+  ],
+  "retained_separate_base_evidence": {
+    "campaign_new_save_reload_stock_B0": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48068325889",
+    "no_hostile_player_objective_in_bastion_artifact": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48068325889/artifacts/16170768042",
+    "old_world_tsm_instantiation_only": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/5725fb0d/docs/preplay/world-first/evidence/windows/targeted-world-scenarios.json"
+  },
+  "official_transition_rule": "https://github.com/FakeFishGames/Barotrauma/blob/d0f6921309e3e172ca9e6113bea8335d5bd35324/Barotrauma/BarotraumaServer/ServerSource/GameSession/GameModes/MultiPlayerCampaign.cs#L387-L482",
+  "next_proof": "A real licensed client in a separate isolated session, connected with a living character; then leave the outpost, record exact active mission and WasSpawnedByMission actors/any direct aggression, complete the objective using gameplay, verify reward and same save with independent reopen. Without a client, construct exact stock Mission in a dedicated sandbox, not a substitute for outpost exit, real completion, reward or campaign persistence.",
+  "alternative_tradeoff": {
+    "tsm": "already in B0, full user cost lowest; start with its exact proven-selectable origin4 Cyborgworm quest; no release change inferred.",
+    "aa": "Only one Workshop item added, no rights to copy third-party assets; Windows game current AlienRuins4.png absent and stock AA historical filelist English-only, so remain opt-in even if sandbox proves behavior.",
+    "hard_hunt": "Chinese pure-XML alternative with authored monster missions; already independently saw repeatable same-seed docking warning and mission-type fallback, so do not promote without resolving them."
+  }
+}
