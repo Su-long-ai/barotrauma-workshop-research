@@ -144,3 +144,16 @@ Actual current Workshop payload audit now separates genuine QOL successors from 
 
 See `evidence/QOL_WAVE8_CURRENT_PACKAGE_AUDIT_V1.md` and `evidence/NT_GUIDE_CN_PARITY_V1.md`.
 
+## Wave8 dedicated runtime closure
+
+GitHub Actions **47978170337 PASS**:
+- Simple Scannable Plants current payload downloaded cleanly.
+- Dedicated Server started.
+- campaign reached true `Round started`.
+- compile/package errors: 0.
+- start rejections: 0.
+
+Artifact `qol-wave8-runtime` ID `16130723560`, SHA-256 `7f09ee00b9acfaa454ef0bf196dcf392a3d16de06b56d28304b7284fcf0a781b`.
+
+Remaining gate is actual scanner behavior and tag removal after plant detachment.
+
