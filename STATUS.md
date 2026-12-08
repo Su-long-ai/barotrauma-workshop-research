@@ -8,13 +8,13 @@ Barotrauma 1.15.34.1 的一键开箱包已经构建，私人 Steam 合集已通�
 
 ## 当前权威分支
 
-| 层级 | 分支 | 当前用途 | 核验提交 |
+| 层级 | 分支 | 当前用途 | 审计快照 SHA |
 |---|---|---|---|
 | 默认入口 | main | 历史研究基线 + 仓库规范入口 | 79febfbe |
 | 集成 | integration/cloud-continuation-2026-12-08 | 跨路线组合、全局门禁 | 0f6a045d |
 | 当前发布 | release/one-click-2026-12-08 | 一键包、配置、中文支持、Steam 清单 | e773d2cb |
 
-**重要：main 与 integration 已分叉，不能直接把 main 整体合入或重置。** main 有 77 个独有文件（主要是旧研究工作流），发布分支有 809 个独有文件。发布分支比 integration 多 2 个提交、没有落后提交。历史内容必须先盘点、归档和映射，再做分支收敛。
+**重要：main 与 integration 已分叉，不能直接把 main 整体合入或重置。** 表内 SHA 与文件数是治理文档提交前的审计快照；后续仅文档提交不会改变当时记录的发布包内容。 main 有 77 个独有文件（主要是旧研究工作流），发布分支有 809 个独有文件。发布分支比 integration 多 2 个提交、没有落后提交。历史内容必须先盘点、归档和映射，再做分支收敛。
 
 - [当前一键发布说明](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/README_CN.md)
 - [当前发布摘要 JSON](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/RELEASE_SUMMARY_V1.json)
