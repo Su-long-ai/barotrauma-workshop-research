@@ -91,6 +91,14 @@ for p in sorted(P.glob("*.xml")):
             err("MAIN V6 contains experimental/DLC-blocked world roots")
         if "QYZ New Wrecks CN Runtime 1.0" not in local_names:
             err("MAIN V6 must include QYZ New Wrecks CN Runtime 1.0")
+    if p.name=="QYZ_WORLD_BEACON_RICH_OPTIONAL_V3.xml":
+        req={IDS["TSM"],IDS["ASTRO"],IDS["BT"],IDS["ADV"],IDS["NW"],IDS["LUA"],IDS["BEACONS_EXT"]}
+        if not req.issubset(s): err("Beacon Rich Optional V3 is missing MAIN V6 or Beacons Extended")
+        if IDS["MSW"] in s: err("Beacon Rich Optional V3 must not silently pull M&S back in")
+        if IDS["ARE"] in s or IDS["DE"] in s or IDS["MORE_CONTENT"] in s or IDS["AA"] in s:
+            err("Beacon Rich Optional V3 contains unrelated experimental/DLC-blocked world roots")
+        if "QYZ New Wrecks CN Runtime 1.0" not in local_names:
+            err("Beacon Rich Optional V3 must retain New Wrecks CN Runtime 1.0")
     if p.name=="QYZ_WORLD_SOFA_OPTIONAL_V1.xml":
         req={IDS["TSM"],IDS["ASTRO"],IDS["BT"],IDS["ADV"],IDS["NW"],IDS["LUA"],IDS["SOFA"]}
         if not req.issubset(s): err("SOFA optional V1 is missing MAIN V6 or SOFA closure")
