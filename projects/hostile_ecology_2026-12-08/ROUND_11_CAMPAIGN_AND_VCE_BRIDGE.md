@@ -55,3 +55,23 @@ The next binary-bridge step is narrowed to the `VirtualizedTags` class:
 2. Consume the directed Adaptive Raider ownership result.
 3. Add Fake Mission exactly-once mission/reward/reputation lifecycle instrumentation.
 4. Consume military-hostile bridge output once its current source-fingerprint mismatch is reconciled; do not duplicate the military route's work.
+
+
+## Exact VCE bridge surface confirmed
+
+The follow-up API audit on the current 1.15.34.1 dedicated server confirms:
+
+- current `Barotrauma.ItemPrefab.tags` still exists but is **Private**;
+- its current field type is `ImmutableHashSet<Identifier>` from `System.Collections.Immutable 8.0.0.0`;
+- current `ItemPrefab.get_Tags()` is **Public, Virtual** and returns the same v8 type;
+- the old VCE server binary references the private field with an Immutable **9.0.0.0** signature;
+- each platform's VCE server DLL has exactly **6 reads + 1 write** of `ItemPrefab.tags`;
+- these accesses are confined to `VCE_VirtualizedMagazine.VirtualizedTags`.
+
+The Windows compatibility experiment therefore uses the narrowest bridge:
+1. retarget VCE Immutable 9 references to the server's v8;
+2. rewrite the six Windows-server field reads to the public `Tags` getter;
+3. rewrite the one field write to a tiny injected reflection helper that writes the current private `tags` field;
+4. fail closed unless the Windows server binary is exactly 6 reads + 1 write.
+
+The first bridge run correctly discovered three platform server binaries (18 reads + 3 writes total) and failed its aggregate 6+1 assertion. This was a harness-scope issue, not a semantic incompatibility. The next run scopes the field bridge to `bin/Windows/Server` while retaining version-reference normalization across the package.
