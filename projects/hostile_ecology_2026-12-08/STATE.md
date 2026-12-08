@@ -270,6 +270,6 @@ Current facts:
 - Campaign outpost unlock run 48001839021 confirms two Raider routes unlock. Direct `CampaignMode.LoadNewLevel()` inside roundStart was rejected as reentrant; the current harness drives the route after roundStart returns via `campaigninfo`, `campaigndestination 0`, `end`, and `start`.
 - Campaign run 48003816986 failed before the next round: the single-connection outpost unlocked one Raider route and selected index 0, but `end` emitted no expected end marker and the harness aborted before `start`. The `isEmergency` key error is absent; MoonSharp stack-overflow/index exceptions remain.
 - Current focused campaign runtime: run 48004957088, in progress; it now sends `end` then `start` and uses the second non-outpost round as transition proof.
-- EP exception isolation A/B: run 48005201946 pending; compares full stack against a temporary copy with only ShipCommandTweaks disabled.
+- EP exception isolation A/B: run 48005201946 in progress (duplicate latest run 48005274673 pending); compares full stack against a temporary copy with only ShipCommandTweaks disabled.
 
 Next: close the campaign Raider bind/nav gate, isolate any residual EP Lua exceptions, then consume current World MAIN V6, accepted fleet and military COMBAT/FLEET results for combined hostile validation.
