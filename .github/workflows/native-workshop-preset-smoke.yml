@@ -1,0 +1,28 @@
+name: Native Workshop preset synthetic gate
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/verify_native_workshop_preset.py'
+      - 'scripts/tests/test_verify_native_workshop_preset.py'
+      - '.github/workflows/native-workshop-preset-smoke.yml'
+  pull_request:
+    paths:
+      - 'scripts/verify_native_workshop_preset.py'
+      - 'scripts/tests/test_verify_native_workshop_preset.py'
+      - '.github/workflows/native-workshop-preset-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  windows-python311:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run only synthetic owner fixtures
+        run: python -m unittest discover -s scripts/tests -p test_verify_native_workshop_preset.py -v

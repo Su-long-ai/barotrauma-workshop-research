@@ -17,6 +17,8 @@ on:
       - ".github/workflows/repo-governance.yml"
       - "scripts/validate_repo_status.py"
       - "scripts/tests/test_validate_repo_status.py"
+      - "scripts/verify_native_workshop_preset.py"
+      - "scripts/tests/test_verify_native_workshop_preset.py"
       - "scripts/tests/test_collection_declaration.py"
   pull_request:
     paths:
@@ -29,6 +31,8 @@ on:
       - ".github/workflows/repo-governance.yml"
       - "scripts/validate_repo_status.py"
       - "scripts/tests/test_validate_repo_status.py"
+      - "scripts/verify_native_workshop_preset.py"
+      - "scripts/tests/test_verify_native_workshop_preset.py"
       - "scripts/tests/test_collection_declaration.py"
 
 permissions:
@@ -47,6 +51,8 @@ jobs:
           python-version: "3.x"
       - name: Test repository status validator
         run: python -m unittest discover -s scripts/tests -p test_validate_repo_status.py
+      - name: Test native Workshop preset gate (synthetic only)
+        run: python -m unittest discover -s scripts/tests -p test_verify_native_workshop_preset.py
       - name: Validate navigation and current release ZIP evidence
         run: python scripts/validate_repo_status.py
       - name: Verify public pre-play receipts (private archive is checked separately)
