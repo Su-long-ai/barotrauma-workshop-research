@@ -182,3 +182,16 @@ Authoritative graph: Actions **47986240136**, current Kubek 3.5.5.
 | Lua `think` | Press R + Kubek 3.5.5 | per-frame/event cadence stress; hotkey/AI client gate |
 
 The graph found **209 unique parsed method targets** across 16 roots but only **3 exact cross-root method overlaps**, so broad “many mods patch the same things” claims are not supported. The narrow overlaps above are the current evidence-backed stress targets.
+
+## Missing No Chinese warning compatibility surface
+
+| Root / companion | Exact target | Side | Interaction | Current disposition |
+|---|---|---|---|---|
+| Missing No 3716489248 | `GameClient.ReportError`, `ClientEntityEventManager.Read`, `GameServer.HandleClientError` | client + server | narrow ClientNetError 0/1 fail-soft | isolated stability candidate; server round-start PASS |
+| QYZ Missing Entity Guard CN Compat | `MissingEntityGuard.Client.Plugin.ShowWarning` | client only | transpiler replaces nine hard-coded warning `ldstr` values | source build PASS; Windows runtime pending |
+
+The companion is ordered below the Workshop root and only patches the warning-rendering method. It does not replace or modify the original error-handling prefixes/transpiler, does not touch server methods, does not add content definitions/Overrides, and does not write save data.
+
+The transpiler verifies all nine expected literals before replacing any of them. If the upstream DLL changes, it leaves the method unchanged rather than applying a partial translation. The target is not one of the shared exact method targets found in the current 16-root/209-method patch graph; nevertheless, this companion is tracked separately from the Workshop-root graph until Windows runtime acceptance is complete.
+
+Do not add this package to Neutral recommended staging. It belongs only to `QYZ_TEST_MISSING_NO_QOL_V1.xml`.
