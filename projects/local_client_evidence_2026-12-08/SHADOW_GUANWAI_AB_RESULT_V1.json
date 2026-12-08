@@ -1,0 +1,66 @@
+{
+  "schema": "qyz-local-client-shadow-guanwai-ab-v1",
+  "generated_local": "2026-12-08",
+  "target": {
+    "game": "Barotrauma 1.15.34.1",
+    "platform": "Windows",
+    "language": "Simplified Chinese"
+  },
+  "config_hashes": {
+    "pretest": "4B1053E8999B69614CF24EE2474B4F24535D2309DB327D6077BA49824F166D0D",
+    "no_shadow": "96DB7BAE0406ADD6C601338F59D5B390F505AC47AD96EED8EF4AE8AE0A0FACCB",
+    "shadow_on": "E6D52BBB6D1AD7A536629F693C4117952C398A3301FFCA4AA5845D743CAE56A0"
+  },
+  "cases": [
+    {
+      "id": "AB1",
+      "vessel": "Orca II / 逆戟鲸级II型",
+      "shadow": false,
+      "fresh": true,
+      "result": "PASS",
+      "gamescreen": true,
+      "movement": true,
+      "save_sha256": "679B711A347DAE5AF6CEC2442337992C8D62E6E8949E5EB61FEC7FD3F2DA6691"
+    },
+    {
+      "id": "AB2",
+      "vessel": "Orca II / 逆戟鲸级II型",
+      "shadow": true,
+      "fresh": true,
+      "result": "PASS",
+      "gamescreen": true,
+      "save_sha256": "510DFB3D253957F6524F5F19FF06909A11F847480C54A27257856D055D1ECBDB",
+      "peak_private_mb_approx": 4800
+    },
+    {
+      "id": "AB3",
+      "vessel": "T.S.M Guanwai / 关外",
+      "shadow": false,
+      "fresh": true,
+      "result": "PASS",
+      "gamescreen": true,
+      "movement": true,
+      "save_sha256": "0819541606DD2DC1FB380180CE4F1CD354C3EEFFE459834D111750662C8E0899",
+      "peak_private_mb_approx": 6848.5,
+      "peak_working_set_mb_approx": 5750.7
+    },
+    {
+      "id": "F0",
+      "vessel": "T.S.M Guanwai / 关外",
+      "shadow": true,
+      "fresh": true,
+      "result": "PERSISTENT_BLACK_OBSERVED_ONCE",
+      "process_responsive": true,
+      "cpu_gpu_active": true,
+      "repeat_required": true
+    }
+  ],
+  "conclusion": {
+    "shadow_alone_sufficient": false,
+    "guanwai_alone_sufficient": false,
+    "historical_freeze_attribution": "UNATTRIBUTED",
+    "current_hypothesis": "Guanwai x Shadow / high-pressure render-transition interaction OR nondeterministic transition failure",
+    "shadow_promotion": "HOLD_A_B_ONLY",
+    "next": "Repeat fresh Guanwai + Shadow ON (AB4)"
+  }
+}
