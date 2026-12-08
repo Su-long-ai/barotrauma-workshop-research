@@ -41,9 +41,9 @@ namespace QyzClientLifecycleProbeV2
         private static bool lastClientStarted;
         private static bool lastRoundRunning;
 
-        private static Type loadOptimizerType;
-        private static Type memoryManagerType;
-        private static Type parallelLoaderType;
+        private static bool enhancedPresent;
+        private static bool memoryManagerPresent;
+        private static bool parallelLoaderPresent;
         private static bool hardeningPresent;
 
         public struct GenerationState
@@ -122,9 +122,11 @@ namespace QyzClientLifecycleProbeV2
 
         private static void ResolveEnhanced()
         {
-            loadOptimizerType = FindType("FastLoadMod.LoadOptimizer");
-            memoryManagerType = FindType("FastLoadMod.MemoryManager");
-            parallelLoaderType = FindType("FastLoadMod.ParallelLoader");
+            // Store only booleans. Never retain Type/Assembly/MethodInfo references
+            // from Enhanced Loading, so this diagnostic cannot root its collectible ALC.
+            enhancedPresent = FindType("FastLoadMod.LoadOptimizer") != null;
+            memoryManagerPresent = FindType("FastLoadMod.MemoryManager") != null;
+            parallelLoaderPresent = FindType("FastLoadMod.ParallelLoader") != null;
             hardeningPresent = FindType("QyzEnhancedLoadingExceptionHardening.Plugin") != null;
         }
 
@@ -305,18 +307,20 @@ namespace QyzClientLifecycleProbeV2
                         availableIo,
                         contexts.Length,
                         contexts.Count(c => c.IsCollectible),
-                        loadOptimizerType != null,
+                        enhancedPresent,
+                        memoryManagerPresent,
+                        parallelLoaderPresent,
                         hardeningPresent,
-                        GetStatic(loadOptimizerType, "isOptimized"),
-                        GetStatic(loadOptimizerType, "isBenchmarking"),
-                        GetStatic(loadOptimizerType, "loadFinalizing"),
-                        GetStatic(loadOptimizerType, "activeLoadDepth"),
+                        GetStatic("FastLoadMod.LoadOptimizer", "isOptimized"),
+                        GetStatic("FastLoadMod.LoadOptimizer", "isBenchmarking"),
+                        GetStatic("FastLoadMod.LoadOptimizer", "loadFinalizing"),
+                        GetStatic("FastLoadMod.LoadOptimizer", "activeLoadDepth"),
                         GetExpiryMs(),
-                        GetStatic(memoryManagerType, "isManagingMemory"),
-                        GetStatic(memoryManagerType, "currentIntervalMs"),
-                        GetCount(GetStatic(parallelLoaderType, "XmlCache")),
-                        GetCount(GetStatic(parallelLoaderType, "EntityTypeCache")),
-                        GetCount(GetStatic(parallelLoaderType, "HashCache")),
+                        GetStatic("FastLoadMod.MemoryManager", "isManagingMemory"),
+                        GetStatic("FastLoadMod.MemoryManager", "currentIntervalMs"),
+                        GetCount(GetStatic("FastLoadMod.ParallelLoader", "XmlCache")),
+                        GetCount(GetStatic("FastLoadMod.ParallelLoader", "EntityTypeCache")),
+                        GetCount(GetStatic("FastLoadMod.ParallelLoader", "HashCache")),
                         GameMain.Instance?.LoadingScreenOpen ?? false,
                         Level.Loaded?.Generating ?? false,
                         GameMain.Client?.GameStarted ?? false,
@@ -366,8 +370,9 @@ namespace QyzClientLifecycleProbeV2
             catch { }
         }
 
-        private static object GetStatic(Type type, string name)
+        private static object GetStatic(string typeName, string name)
         {
+            Type type = FindType(typeName);
             if (type == null) { return "absent"; }
             const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
             try
@@ -383,7 +388,7 @@ namespace QyzClientLifecycleProbeV2
 
         private static object GetExpiryMs()
         {
-            object value = GetStatic(loadOptimizerType, "optimizationExpiryTime");
+            object value = GetStatic("FastLoadMod.LoadOptimizer", "optimizationExpiryTime");
             if (value is DateTime dt)
             {
                 return Math.Max(0.0, (dt - DateTime.UtcNow).TotalMilliseconds);
@@ -442,16 +447,18 @@ namespace QyzClientLifecycleProbeV2
                         "reason=" + reason + Environment.NewLine +
                         "phase=" + phase + Environment.NewLine +
                         "session_start_utc=" + sessionStartUtc.ToString("O") + Environment.NewLine +
-                        "enhanced_present=" + (loadOptimizerType != null) + Environment.NewLine +
+                        "enhanced_present=" + enhancedPresent + Environment.NewLine +
+                        "memory_manager_present=" + memoryManagerPresent + Environment.NewLine +
+                        "parallel_loader_present=" + parallelLoaderPresent + Environment.NewLine +
                         "hardening_present=" + hardeningPresent + Environment.NewLine +
                         "gc_latency_mode=" + GCSettings.LatencyMode + Environment.NewLine +
-                        "load_optimized=" + GetStatic(loadOptimizerType, "isOptimized") + Environment.NewLine +
-                        "load_finalizing=" + GetStatic(loadOptimizerType, "loadFinalizing") + Environment.NewLine +
-                        "active_load_depth=" + GetStatic(loadOptimizerType, "activeLoadDepth") + Environment.NewLine +
-                        "memory_managing=" + GetStatic(memoryManagerType, "isManagingMemory") + Environment.NewLine +
-                        "xml_cache_count=" + GetCount(GetStatic(parallelLoaderType, "XmlCache")) + Environment.NewLine +
-                        "entity_cache_count=" + GetCount(GetStatic(parallelLoaderType, "EntityTypeCache")) + Environment.NewLine +
-                        "hash_cache_count=" + GetCount(GetStatic(parallelLoaderType, "HashCache")) + Environment.NewLine +
+                        "load_optimized=" + GetStatic("FastLoadMod.LoadOptimizer", "isOptimized") + Environment.NewLine +
+                        "load_finalizing=" + GetStatic("FastLoadMod.LoadOptimizer", "loadFinalizing") + Environment.NewLine +
+                        "active_load_depth=" + GetStatic("FastLoadMod.LoadOptimizer", "activeLoadDepth") + Environment.NewLine +
+                        "memory_managing=" + GetStatic("FastLoadMod.MemoryManager", "isManagingMemory") + Environment.NewLine +
+                        "xml_cache_count=" + GetCount(GetStatic("FastLoadMod.ParallelLoader", "XmlCache")) + Environment.NewLine +
+                        "entity_cache_count=" + GetCount(GetStatic("FastLoadMod.ParallelLoader", "EntityTypeCache")) + Environment.NewLine +
+                        "hash_cache_count=" + GetCount(GetStatic("FastLoadMod.ParallelLoader", "HashCache")) + Environment.NewLine +
                         "working_set_bytes=" + p.WorkingSet64 + Environment.NewLine +
                         "private_bytes=" + p.PrivateMemorySize64 + Environment.NewLine +
                         "process_threads=" + p.Threads.Count + Environment.NewLine +
