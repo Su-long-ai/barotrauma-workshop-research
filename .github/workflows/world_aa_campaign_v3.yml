@@ -1,0 +1,140 @@
+name: Anomalous Artefacts V3 campaign persistence gate
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_aa_campaign_v3.yml'
+      - 'projects/world_exploration_2026-12-08/generated_support/QYZ_AA_CN_Delta_1.0/**'
+      - 'scripts/probe_interactive_campaign.py'
+      - 'scripts/probe_campaign_reload.py'
+permissions:
+  contents: write
+concurrency:
+  group: world-aa-campaign-v3-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  campaign:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare current server and AA V3 roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install pywinpty
+          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop,projects\world_exploration_2026-12-08\cloud_aa_campaign_v3 | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate 2>&1 | Tee-Object projects\world_exploration_2026-12-08\cloud_aa_campaign_v3\SERVER_DEPOT.log
+          $ids=@("2559634234","2852411866","3745737955","2518816103","2544952900","2184257427","2764968387","3169653196","2861028841")
+          foreach($id in $ids) {
+            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
+            & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate 2>&1 | Tee-Object "projects\world_exploration_2026-12-08\cloud_aa_campaign_v3\WORKSHOP_$id.log"
+            if (-not (Test-Path "C:\workshop\$id\filelist.xml")) { throw "Missing Workshop $id" }
+          }
+
+      - name: Build no-M&S AA V3 tree
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,shutil
+          server=pathlib.Path("C:/baroserver");ws=pathlib.Path("C:/workshop");root=pathlib.Path("C:/world-aa-v3")
+          if root.exists():shutil.rmtree(root)
+          shutil.copytree(server,root)
+          lm=root/"LocalMods";lm.mkdir(exist_ok=True)
+          ids=["2559634234","2852411866","3745737955","2518816103","2184257427","2544952900","2764968387","3169653196","2861028841"]
+          for wid in ids:shutil.copytree(ws/wid,lm/wid,dirs_exist_ok=True)
+          for local in ["QYZ_New_Wrecks_CN_Runtime_1.0","QYZ_AA_CN_Delta_1.0"]:
+              shutil.copytree(pathlib.Path("projects/world_exploration_2026-12-08/generated_support")/local,lm/local)
+          packages=[
+            '      <package path="LocalMods/QYZ_AA_CN_Delta_1.0/filelist.xml" enabled="true" />',
+            '      <package path="LocalMods/QYZ_New_Wrecks_CN_Runtime_1.0/filelist.xml" enabled="true" />',
+            '      <package path="LocalMods/2861028841/filelist.xml" enabled="true" />',
+          ]+[f'      <package path="LocalMods/{wid}/filelist.xml" enabled="true" />' for wid in ids if wid!="2861028841"]
+          (root/"config_player.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n<config language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true">\n'
+            '  <contentpackages>\n    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n    <regularpackages>\n'
+            +"\n".join(packages)+'\n    </regularpackages>\n  </contentpackages>\n</config>\n',encoding="utf-8")
+          (root/"serversettings.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n<serversettings name="QYZ AA V3" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="10" autorestart="false" />\n',
+            encoding="utf-8")
+          '@ | python -
+
+      - name: Create fresh AA campaign and initial round
+        shell: pwsh
+        run: |
+          python scripts/probe_interactive_campaign.py C:\world-aa-v3 projects\world_exploration_2026-12-08\cloud_aa_campaign_v3\PTY_AA_V3.txt
+
+      - name: Verify save and reload
+        shell: pwsh
+        run: |
+          $saveDir=Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
+          $files=@(Get-ChildItem -Path $saveDir -Filter "qyz-world-ci*.save" -ErrorAction SilentlyContinue)
+          if ($files.Count -lt 1) { throw "AA campaign save missing" }
+          $rows=@()
+          foreach($file in $files) {
+            $rows += [pscustomobject]@{Name=$file.Name;Length=$file.Length;SHA256=(Get-FileHash $file.FullName -Algorithm SHA256).Hash}
+          }
+          $rows | ConvertTo-Json -Depth 4 | Set-Content projects\world_exploration_2026-12-08\cloud_aa_campaign_v3\SAVE_ARTIFACTS.json
+          python scripts/probe_campaign_reload.py C:\world-aa-v3 projects\world_exploration_2026-12-08\cloud_aa_campaign_v3\PTY_AA_V3_RELOAD.txt
+
+      - name: Assert AA V3 persistence
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,re,sys
+          d=pathlib.Path("projects/world_exploration_2026-12-08/cloud_aa_campaign_v3")
+          a=json.loads((d/"PTY_AA_V3.json").read_text(encoding="utf-8"))
+          b=json.loads((d/"PTY_AA_V3_RELOAD.json").read_text(encoding="utf-8"))
+          raw=(d/"PTY_AA_V3.txt").read_text(encoding="utf-8",errors="replace")
+          severe=[x for x in raw.splitlines() if re.search(r"unhandled exception|fatal|error in content package|failed to load|duplicate identifier|failed to add the prefab|\[Lua.*ERROR",x,re.I)]
+          report={
+            "campaign_started":a.get("campaign_started",False),
+            "round_started":a.get("round_started",False),
+            "reload_pass":b.get("pass",False),
+            "aa_loaded":"Loading content package Anomalous Artefacts" in raw,
+            "aggregate_cn_loaded":"Loading content package （老虎脱粒机汉化组整合）潜渊症模组汉化补丁整合包" in raw,
+            "aa_delta_loaded":"Loading content package QYZ Anomalous Artefacts CN Delta 1.0" in raw,
+            "new_wrecks_loaded":"Loading content package New Wrecks" in raw,
+            "msw_absent":"Movable and Sellable Wrecks" not in raw,
+            "severe":severe
+          }
+          report["pass"]=all([
+            report["campaign_started"],report["round_started"],report["reload_pass"],
+            report["aa_loaded"],report["aggregate_cn_loaded"],report["aa_delta_loaded"],
+            report["new_wrecks_loaded"],report["msw_absent"],not severe
+          ])
+          (d/"AA_V3_CAMPAIGN_GATE.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=True,indent=2))
+          if not report["pass"]:sys.exit(1)
+          '@ | python -
+
+      - name: Commit AA campaign evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_aa_campaign_v3
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "Validate AA V3 campaign persistence on current server"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
