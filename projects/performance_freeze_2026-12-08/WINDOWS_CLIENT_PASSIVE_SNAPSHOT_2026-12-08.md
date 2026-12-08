@@ -85,3 +85,23 @@ Consequences:
 - because the probe has an empty Dispose despite static-event subscription, its own hot-unload lifecycle deserves cleanup before any client unload test.
 
 This is test-profile contamination, not evidence that the probe caused the prior complete freeze.
+
+
+## Session restart / current-disk preflight update
+
+A later read-only process check observed a new Barotrauma PID, proving the earlier client process had exited and a new process had started.
+
+The current `config_player.xml` was last written **before** the new process start and no longer contains `__V10_PROBE_SKIPGATE__`.
+
+Therefore:
+- the old session remains documented as V10-contaminated;
+- the new session is not automatically classified as carrying that probe;
+- the generic static-event leak reproduction remains relevant to future probe design, but is no longer used to label the current process.
+
+The new session still fails canonical FULL preflight:
+- Rebound Guard 3848036735 missing;
+- S.A.F.S 3341377109 missing;
+- multiple canonical local support packages missing;
+- extra/noncanonical Workshop/QOL entries present.
+
+So the current process is still **observation-only**, not an admissible Shadow/Enhanced/Rebound efficacy A/B control.
