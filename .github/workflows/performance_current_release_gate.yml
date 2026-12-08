@@ -1,0 +1,29 @@
+name: Performance current-release composition gate
+
+on:
+  push:
+    paths:
+      - "docs/preplay/collection/B0-server-evidence.json"
+      - "docs/preplay/collection/B0-route-membership.json"
+      - "docs/preplay/collection/B0-final-owner.json"
+      - "projects/performance_stability_continuation_2026-12-08/CURRENT_MAIN_COMPOSITION_RECEIPT.json"
+      - "scripts/validate_current_release_performance_receipt.py"
+      - ".github/workflows/performance_current_release_gate.yml"
+  pull_request:
+    paths:
+      - "docs/preplay/collection/B0-server-evidence.json"
+      - "docs/preplay/collection/B0-route-membership.json"
+      - "docs/preplay/collection/B0-final-owner.json"
+      - "projects/performance_stability_continuation_2026-12-08/CURRENT_MAIN_COMPOSITION_RECEIPT.json"
+      - "scripts/validate_current_release_performance_receipt.py"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/validate_current_release_performance_receipt.py
