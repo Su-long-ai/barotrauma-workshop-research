@@ -1,0 +1,124 @@
+{
+  "schema": "fleet-active-deployment-requirements-v1",
+  "active_source": "EXTENDED_8SHIP_DTVN",
+  "active_profile": "projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_PLUS_DTVN_V1.xml",
+  "deployable_ship_count": 8,
+  "enabled_workshops": [
+    {
+      "id": "3073925793",
+      "name": "Barotraumatic汉化"
+    },
+    {
+      "id": "3736991687",
+      "name": "Enhanced Armaments完全汉化"
+    },
+    {
+      "id": "3848036735",
+      "name": "Barotrauma Performance & Anti-Rubberband"
+    },
+    {
+      "id": "3621263586",
+      "name": "Shadow Culling"
+    },
+    {
+      "id": "3623124595",
+      "name": "Enhanced Loading"
+    },
+    {
+      "id": "2811300302",
+      "name": "BetterFabricatorUI"
+    },
+    {
+      "id": "3783463427",
+      "name": "显示物品属性-可显示详细信息"
+    },
+    {
+      "id": "2518816103",
+      "name": "Barotraumatic"
+    },
+    {
+      "id": "3218219821",
+      "name": "Artifacts and Ruins Enhanced"
+    },
+    {
+      "id": "2772926011",
+      "name": "Movable and Sellable Wrecks"
+    },
+    {
+      "id": "2389600483",
+      "name": "Beacons Extended"
+    },
+    {
+      "id": "2544952900",
+      "name": "ADV Beacon Stations"
+    },
+    {
+      "id": "2764968387",
+      "name": "Enhanced Armaments"
+    },
+    {
+      "id": "3850067179",
+      "name": "Bastion F 1.06"
+    },
+    {
+      "id": "2801643929",
+      "name": "潜龙级-镇海"
+    },
+    {
+      "id": "3851110956",
+      "name": "CRUX  欧若拉号  MK-X"
+    },
+    {
+      "id": "3116931023",
+      "name": "[LRSS]潜艇"
+    },
+    {
+      "id": "3330701878",
+      "name": "海夜曲护航型无人机母舰"
+    },
+    {
+      "id": "2911269447",
+      "name": "奇点级Singularity"
+    },
+    {
+      "id": "3744659028",
+      "name": "海鲨号MK1"
+    },
+    {
+      "id": "2852411866",
+      "name": "T.S.M MISSIONS-问君此去几时还"
+    },
+    {
+      "id": "2559634234",
+      "name": "LuaCsForBarotrauma"
+    }
+  ],
+  "enabled_workshop_count": 22,
+  "enabled_locals": [
+    {
+      "name": "QYZ Barotraumatic CN Delta 1.0.282"
+    },
+    {
+      "name": "QYZ EA CN Delta 1.45"
+    },
+    {
+      "name": "QYZ DTV-N CN Local"
+    }
+  ],
+  "enabled_local_count": 3,
+  "materialization_source_workshops": [
+    {
+      "id": "3851090051",
+      "for_local_package": "QYZ DTV-N CN Local",
+      "must_be_downloaded": true,
+      "must_not_be_enabled_as_source_root": true,
+      "builder": "scripts/fleet_build_dtvn_cn_package.py",
+      "builder_config": "",
+      "install_folder": "QYZ-DTVN-CN"
+    }
+  ],
+  "materialization_source_count": 1,
+  "source_enable_overlap": [],
+  "rule": "Materialization source Workshop roots must be downloaded but must not be enabled directly when the active profile uses their generated Local package.",
+  "windows_apply_script": "scripts/apply_active_fleet_windows.ps1"
+}
