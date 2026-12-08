@@ -10,3 +10,9 @@
 - [工件 SHA-256、精确 XML SHA-256 和存档 SHA-256 对照](INITIAL_RUN_48058096750.json)。
 
 两组均在 Windows Dedicated Server 1.15.34.1 载入当前实际下载的配置文件，实际开了新战役并持有 Azimuth 已开始回合 20 秒，生成实际存档，未记录硬错误。普通退出在该轮只有 3 秒观察且最终由隔离 runner 清理；**不是正常退出、存档重载、客户端、逐舰或某个专门事件路径的证据。** 
+
+## 第二轮：精确 Rich 重载门禁在医疗商人路径前置阻塞
+
+- [GitHub Actions #48059315411](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48059315411) · [原工件 ZIP](rich-reload-blocked.zip) · [原结果 JSON](rich-reload-blocked.json) · [完整性回执](RELOAD_ATTEMPT_48059315411.json)。
+- 同一 Rich XML SHA-256，Windows Dedicated 实际启动、确认新战役；在同一轮记录 6 次 EA 医疗商人的物品 prefab 不存在，故门禁停止。正常退出和真实重载尚未验证。该局出现错误不抹掉第一轮另一个开局样本的 PASS，也不允许仅用该 PASS 忽略错误路径。
+- 原始报告的早期静态扫描曾把 `NPCs/OutpostNpcs.xml` 中一个同名库存元素同时记为引用和定义；相同源码路径不是独立物品定义的证据。应以运行时明确缺件为准，并用实际加载的 Item 文件再复核。
