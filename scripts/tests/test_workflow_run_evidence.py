@@ -127,6 +127,32 @@ class StableWindowTests(unittest.TestCase):
         self.assertTrue(all(leaf["pages_read"] == 1 for leaf in result["windows"]))
         self.assertTrue(all(page == 1 for page, _ in calls))
 
+    @patch.object(h, "PER_PAGE", 2)
+    def test_density_split_avoids_wasting_budget_on_empty_years(self):
+        oldest = h.utc("2020-01-01T00:00:00Z")
+        newest = h.utc("2026-12-08T12:00:05Z")
+        records = [
+            run(100 + i, created=f"2026-12-08T12:00:0{i}Z")
+            for i in range(6)
+        ]
+        calls = []
+        def get(_, page, w):
+            self.assertEqual(page, 1)
+            calls.append(w)
+            matching = sorted(
+                (r for r in records if w[0] <= h.utc(r["created_at"]) <= w[1]),
+                key=lambda r: r["created_at"],
+                reverse=True,
+            )
+            return {"workflow_runs": matching[:2], "total_count": len(matching)}, len(matching) > 2
+
+        rows, result = h.stable_runs(get, newest, 10, 10, oldest=oldest)
+        self.assertEqual({r["id"] for r in rows}, {r["id"] for r in records})
+        self.assertEqual(result["coverage"], "FULL_VISIBLE")
+        self.assertLessEqual(result["requests"], 5)
+        self.assertTrue(result["search_cap_splits"])
+        self.assertTrue(all(x["strategy"] == "page-density" for x in result["search_cap_splits"]))
+
     @patch.object(h, "SEARCH_CAP", 3)
     def test_apparent_1000_search_results_are_partitioned_without_boundary_overlap(self):
         window, records = self.fixture()
