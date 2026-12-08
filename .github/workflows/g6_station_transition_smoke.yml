@@ -315,7 +315,43 @@ jobs:
             --fake-client "$FAKE" \
             --out "projects/g6_station_transition/vanilla_control" \
             --save-name "qyz-g6-ci" \
-            --sub "Dugong"
+            --sub "Dugong" \
+            --campaign-seed "QYZG6V1-01"
+
+      - name: Validate and bind immutable vanilla acceptance receipt
+        shell: bash
+        run: |
+          set -euxo pipefail
+          OUT="projects/g6_station_transition/vanilla_control"
+          python scripts/validate_g6_result.py "$OUT/RESULT.json"
+          python - <<'PY'
+          import hashlib,json,os,pathlib
+          sv=pathlib.Path(os.environ["SERVER"])
+          out=pathlib.Path("projects/g6_station_transition/vanilla_control")
+          cfg=sv/"config_player.xml"
+          binary=sv/"DedicatedServer"
+          identity={
+              "schema":"qyz.g6.runtime-identity.v1",
+              "game_version":"1.15.34.1",
+              "profile":"vanilla:config_player.xml",
+              "profile_sha256":hashlib.sha256(cfg.read_bytes()).hexdigest(),
+              "server_binary":binary.name,
+              "server_exe_sha256":hashlib.sha256(binary.read_bytes()).hexdigest(),
+              "packages":[],
+          }
+          (out/"IDENTITY.json").write_text(
+              json.dumps(identity,ensure_ascii=False,indent=2)+"\n",encoding="utf-8"
+          )
+          PY
+          python scripts/pack_g6_receipt.py \
+            --result "$OUT/RESULT.json" \
+            --identity "$OUT/IDENTITY.json" \
+            --game-version "1.15.34.1" \
+            --out "$OUT/ACCEPTANCE_RECEIPT.json" \
+            --variant "vanilla-control" \
+            --submarine "Dugong" \
+            --source-commit "$GITHUB_SHA" \
+            --evidence-status PASS_PROFILE
 
       - if: always()
         uses: actions/upload-artifact@v4
