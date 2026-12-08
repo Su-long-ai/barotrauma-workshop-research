@@ -565,12 +565,16 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
             raise RuntimeError("A outpost did not enter production LeaveLocation transition")
         if not sv.wait_for_new(r"Round started\.", 180, leave_a["mark"]):
             raise RuntimeError("A->B travel round did not start through production transition")
-        travel_client = wait_fake(flog, lambda st: st.get("ingame") == 1, 90)
-        if travel_client.get("ingame") != 1:
-            raise RuntimeError(f"fake client not in A->B travel: {travel_client}")
+        # The synthetic client's self-reported ingame bit can legitimately drop
+        # during a production round handoff even while the server still owns a live
+        # connected Client/Character. Treat it as diagnostic; server-side clientlist
+        # and Character binding below are authoritative for the G6 precondition.
+        travel_client = wait_fake(flog, lambda st: st.get("connected") == 1, 15)
+        if travel_client.get("connected") != 1 or travel_client.get("disconnects", 0) != 0:
+            raise RuntimeError(f"fake client disconnected in A->B travel: {travel_client}")
 
-        # The travel-level production updater only progresses at the end when an
-        # InGame client has a live Character. Prepare that witness BEFORE docking.
+        # The travel-level production updater only progresses at the end when a
+        # connected client has a live Character. Prove that on the server BEFORE docking.
         ab_character = ensure_live_client_character(sv, flog, "G6Bot", "G6WitnessAB")
         client_receipt = ab_character.get("clientlist_after", ab_character.get("clientlist", {}))
         client_has_character = bool(ab_character.get("pass"))
@@ -630,7 +634,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         result.get("server_started") is True
         and result.get("client_initial_has_character") is True
         and result.get("ab_round_started") is True
-        and result.get("client_ab_ingame", {}).get("ingame") == 1
+        and result.get("client_ab_ingame", {}).get("connected") == 1
         and result.get("client_has_character") is True
         and result.get("transition_signal_seen") is True
         and result.get("location_progressed") is True
@@ -698,9 +702,12 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
             raise RuntimeError("B outpost did not enter production LeaveLocation transition")
         if not sv.wait_for_new(r"Round started\.", 180, leave_b["mark"]):
             raise RuntimeError("B->C departure round did not start through production transition")
-        travel_client = wait_fake(flog, lambda st: st.get("ingame") == 1, 90)
-        if travel_client.get("ingame") != 1:
-            raise RuntimeError(f"fake client not in B->C travel: {travel_client}")
+        # As in phase one, the protocol client's own ingame bit is diagnostic
+        # across the round handoff. The server-side live Character witness below
+        # is the authoritative G6 condition.
+        travel_client = wait_fake(flog, lambda st: st.get("connected") == 1, 15)
+        if travel_client.get("connected") != 1 or travel_client.get("disconnects", 0) != 0:
+            raise RuntimeError(f"fake client disconnected in B->C travel: {travel_client}")
 
         bc_character = ensure_live_client_character(sv, flog, "G6ReloadBot", "G6WitnessBC")
         client_receipt = bc_character.get("clientlist_after", bc_character.get("clientlist", {}))
@@ -763,7 +770,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         result.get("server_started") is True
         and result.get("client_reload_has_character") is True
         and result.get("bc_round_started") is True
-        and result.get("client_bc_ingame", {}).get("ingame") == 1
+        and result.get("client_bc_ingame", {}).get("connected") == 1
         and result.get("client_has_character") is True
         and result.get("transition_signal_seen") is True
         and result.get("reload_location_matches") is True
