@@ -222,13 +222,26 @@ This closes the question of whether the current 0.4.17 client can install its pr
 
 Machine gate `performance-default-profile-matrix-v1` now passes the current generated official profiles:
 - CORE: 15 Workshop packages;
-- FULL: 22;
-- COMBAT: 19;
+- FULL: 20;
+- COMBAT: 17;
 - FLEET: 24.
 
 All four contain the required Rebound Guard + Enhanced Loading + Shadow Culling baseline, with no forbidden alternative/experimental/diagnostic performance stack and no unapproved scoped performance candidate.
 
 Evidence: `composition_matrix_v1/RESULT.json`.
+
+## Current public-default sonar disposition
+
+The current generated public defaults no longer depend on Tactical Sonar / its CN patch or Real Sonar Community:
+- FULL: 20 Workshop packages;
+- COMBAT: 17 Workshop packages;
+- Tactical Sonar 3755729681: absent;
+- Tactical Sonar CN patch 3816533832: absent;
+- Real Sonar Community 3846673823: absent.
+
+Reason: the sonar overhaul items are currently unavailable/incompatible as public Workshop dependencies, and Tactical Sonar also contaminated the first 32-client efficacy A-B with a missing-symbol C# compile failure. Historical sonar profiles remain research/HOLD evidence, not public-default requirements.
+
+The performance trio remains present in CORE/FULL/COMBAT/FLEET, and the refreshed composition matrix passes all four profiles.
 
 ## Shadow / Rebound client ownership
 
