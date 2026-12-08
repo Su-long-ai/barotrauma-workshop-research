@@ -2,9 +2,9 @@
   "schema": "qyz.ep-shipcommand-api-probe.v1",
   "workshop_id": "3790825866",
   "source_sha256": "e6c311a5733da28918701085ce8da3e6c179c68f2eb89dd67f103703e0b16111",
-  "patched_sha256": "0d5c451460f70d69ea2b6d8bf0a030cb018525be7eb372e7eded83ef322bc470",
-  "character_member_occurrences": 5,
-  "commander_member_occurrences": 0,
+  "patched_sha256": "a8754243fdde6bba7ab7ebca359f9cd1abf8afd59cfda0ec766aaefe033ec83f",
+  "character_member_occurrences": 0,
+  "commander_member_occurrences": 5,
   "member_refs": [
     {
       "line": 51,
@@ -16,7 +16,7 @@
     },
     {
       "line": 182,
-      "text": "        cmd = sm.character"
+      "text": "        cmd = sm.Commander"
     },
     {
       "line": 212,
@@ -24,19 +24,19 @@
     },
     {
       "line": 214,
-      "text": "        if not Util.FastEnemyCheck(instance.character) then return end"
+      "text": "        if not Util.FastEnemyCheck(instance.Commander) then return end"
     },
     {
       "line": 223,
-      "text": "            local ch = instance.character"
+      "text": "            local ch = instance.Commander"
     },
     {
       "line": 449,
-      "text": "                if sm ~= nil then commander = sm.character end"
+      "text": "                if sm ~= nil then commander = sm.Commander end"
     },
     {
       "line": 526,
-      "text": "        if not Util.FastEnemyCheck(sm.character) then return end"
+      "text": "        if not Util.FastEnemyCheck(sm.Commander) then return end"
     },
     {
       "line": 636,
@@ -131,7 +131,7 @@
     },
     {
       "line": 214,
-      "text": "        if not Util.FastEnemyCheck(instance.character) then return end"
+      "text": "        if not Util.FastEnemyCheck(instance.Commander) then return end"
     },
     {
       "line": 215,
@@ -167,7 +167,7 @@
     },
     {
       "line": 223,
-      "text": "            local ch = instance.character"
+      "text": "            local ch = instance.Commander"
     },
     {
       "line": 224,
