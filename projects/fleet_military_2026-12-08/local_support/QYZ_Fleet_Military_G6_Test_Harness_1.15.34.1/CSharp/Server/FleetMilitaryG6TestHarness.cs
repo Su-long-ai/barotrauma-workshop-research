@@ -10,6 +10,7 @@ namespace QYZ.FleetMilitaryG6TestHarness
         private const string StatusCommand = "qyzg6status";
         private const string SelectCommand = "qyzg6selectnext";
         private const string TransitionCommand = "qyzg6transition";
+        private const string SaveCommand = "qyzg6save";
 
         public void Initialize()
         {
@@ -26,6 +27,10 @@ namespace QYZ.FleetMilitaryG6TestHarness
                 TransitionCommand,
                 "qyzg6transition: invoke CampaignMode.LoadNewLevel using the game's normal transition state machine.",
                 _ => Transition()));
+            DebugConsole.Commands.Add(new DebugConsole.Command(
+                SaveCommand,
+                "qyzg6save: persist the current campaign using the game save path.",
+                _ => SaveCampaign()));
             LuaCsLogger.Log($"{Prefix} READY");
         }
 
@@ -92,6 +97,18 @@ namespace QYZ.FleetMilitaryG6TestHarness
             PrintStatus();
         }
 
+        private static void SaveCampaign()
+        {
+            if (GameMain.GameSession?.Campaign is null)
+            {
+                LuaCsLogger.Log($"{Prefix} SAVE_FAIL no_campaign");
+                return;
+            }
+            SaveUtil.SaveGame(GameMain.GameSession.DataPath);
+            LuaCsLogger.Log($"{Prefix} SAVE path={GameMain.GameSession.DataPath}");
+            PrintStatus();
+        }
+
         private static void Transition()
         {
             CampaignMode? campaign = Campaign;
@@ -117,7 +134,7 @@ namespace QYZ.FleetMilitaryG6TestHarness
         private static void RemoveCommands()
         {
             DebugConsole.Commands.RemoveAll(c =>
-                c.Matches(StatusCommand) || c.Matches(SelectCommand) || c.Matches(TransitionCommand));
+                c.Matches(StatusCommand) || c.Matches(SelectCommand) || c.Matches(TransitionCommand) || c.Matches(SaveCommand));
         }
 
         public void PreInitPatching() { }
