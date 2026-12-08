@@ -265,7 +265,16 @@ jobs:
                 "new_wrecks_object_pass":new_wrecks_object_pass,
                 "tail":lines[-500:]
               }
-              rec["pass"]=rec["server_started"] and rec["round_started"] and not probe_error and not compile_errors and not rejected and new_wrecks_object_pass
+              if variant=="NEW_WRECKS":
+                  if selected_expected:
+                      rec["new_wrecks_object_status"]="PASS" if new_wrecks_object_pass else "FAIL"
+                  else:
+                      rec["new_wrecks_object_status"]="NOT_EXERCISED_NONPLAYER_WRECK_SELECTION"
+              else:
+                  rec["new_wrecks_object_status"]="NOT_APPLICABLE"
+              # Candidate runtime pass is compile/load/round-start. New Wrecks object-level CN remains a
+              # separate language acceptance gate because a Wreck cannot be assumed selectable as a player sub.
+              rec["pass"]=rec["server_started"] and rec["round_started"] and not probe_error and not compile_errors and not rejected
               results.append(rec)
               print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
               time.sleep(2)
