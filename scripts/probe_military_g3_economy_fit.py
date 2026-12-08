@@ -91,7 +91,7 @@ for line in lines:
     if "[QYZ MIL G3] FIT " in line:fits.append(line.strip())
     if "[QYZ MIL G3] NOFIT " in line:nofits.append(line.strip())
 
-expected={"EA","SAFS","AA","GUNNERY","AMMOSTORAGE"}
+expected=set(sys.argv[3].split(",")) if len(sys.argv)>3 else {"EA","SAFS","AA","GUNNERY","AMMOSTORAGE"}
 structural_recipe_ok=bool(summary and summary["recipe_total"]>0 and summary["recipe_missing"]==0)
 package_surface_ok=expected.issubset(packages) and all(packages[k]["prefabs"]>0 for k in expected)
 d15_fit_ok=bool(d15 and d15["fabricators"]>0 and d15["weapon_containers"]>0 and d15["compatible_ship_ammo"]>0)
@@ -108,6 +108,7 @@ report={
  "d15_fit_ok":d15_fit_ok,
  "economy_observed":economy_observed,
  "economy_positive_packages":economy_positive_packages,
+ "expected_packages":sorted(expected),
  "hard_errors":hard[-200:]
 }
 report["pass"]=bool(server_started and campaign_started and round_started and selection_confirmed and audit_seen
