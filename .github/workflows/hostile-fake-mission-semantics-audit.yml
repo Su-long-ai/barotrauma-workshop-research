@@ -1,0 +1,98 @@
+name: Hostile Ecology Fake Mission Semantics Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-fake-mission-semantics-audit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download current Fake Mission package
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for n in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 3844806077 validate +quit || true
+            test -f /tmp/lib/steamapps/workshop/content/602960/3844806077/filelist.xml && break
+            sleep $((n*2))
+          done
+          test -f /tmp/lib/steamapps/workshop/content/602960/3844806077/filelist.xml
+
+      - name: Extract narrow mission reward and persistence semantics
+        run: |
+          python - <<'PY'
+          import json,pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960/3844806077")
+          out={"source_files":{},"missions":{},"events":{}}
+          wanted=[
+            "CSharp/Shared/FactionIntrigueRewards.cs",
+            "CSharp/Shared/IntrigueRewardMarkers.cs",
+            "CSharp/Shared/IntrigueRewardReceipt.cs",
+            "CSharp/Shared/IntrigueMissionIssuer.cs",
+            "CSharp/Shared/IntrigueMissionOffers.cs",
+            "CSharp/Shared/IntrigueStartingReputation.cs",
+            "CSharp/Shared/IntriguePatches.cs"
+          ]
+          rx=re.compile(r"(reward|reputation|credit|money|mission|complete|success|fail|save|load|marker|receipt|once|duplicate|campaign|faction)",re.I)
+          sig=re.compile(r"^\s*(?:public|private|protected|internal|static|sealed|virtual|override|async|partial|readonly|\s)+[^=;{}]+\([^;{}]*\)\s*(?:=>|\{)?\s*$")
+          for rel in wanted:
+            p=root/rel
+            if not p.exists(): continue
+            lines=p.read_text(encoding="utf-8",errors="ignore").splitlines()
+            hits=[]
+            for i,line in enumerate(lines):
+              if rx.search(line) or sig.match(line):
+                clean=line.strip()
+                if len(clean)>240: clean=clean[:240]+"…"
+                hits.append({"line":i+1,"text":clean})
+            out["source_files"][rel]=hits[:220]
+
+          for rel in ["Missions/ClaimReward.xml","Missions/RandomMissing.xml"]:
+            p=root/rel
+            if not p.exists():continue
+            r=ET.parse(p).getroot()
+            nodes=[]
+            for e in r.iter():
+              a={k:v for k,v in e.attrib.items() if re.search(r"(identifier|reward|reputation|money|credit|event|success|fail|mission|text|tag)",k,re.I)}
+              if a or e.tag.lower() in {"custommission","mission","missionaction","eventaction","statuseffect"}:
+                nodes.append({"tag":e.tag,"attrs":a})
+            out["missions"][rel]=nodes[:250]
+
+          ep=root/"Events/FakeMissionEvents.xml"
+          if ep.exists():
+            r=ET.parse(ep).getroot()
+            targets={"fi_havenreward","fi_outcastthanks","fi_prisonerdeal","fi_beaconclaim","fi_beaconjob_cargo","fi_beaconjob_people"}
+            for e in r.iter():
+              if e.attrib.get("identifier") in targets:
+                rows=[]
+                for n in e.iter():
+                  a={k:v for k,v in n.attrib.items() if re.search(r"(identifier|value|target|amount|reputation|money|credit|event|success|fail|mission)",k,re.I)}
+                  if a:rows.append({"tag":n.tag,"attrs":a})
+                out["events"][e.attrib["identifier"]]=rows[:180]
+
+          dest=pathlib.Path("projects/hostile_ecology_2026-12-08/fake_mission_semantics")
+          dest.mkdir(parents=True,exist_ok=True)
+          (dest/"SEMANTICS_AUDIT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=False,indent=2))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hostile-fake-mission-semantics
+          path: projects/hostile_ecology_2026-12-08/fake_mission_semantics
