@@ -65,3 +65,16 @@ Local CN support layers
 16. NEUTRAL V4 + QYZ Let Me Craft It CN Delta + Workshop CN patch + Let Me Craft It root.
 17. NEUTRAL V4 + 63 Stack / Jenga Champion as an optional balance-convenience profile.
 
+## Wave7 isolated progression
+
+18. NEUTRAL V4 + Press R to Reload 3413495302.
+19. NEUTRAL V4 + AutoRecycleLoot 3819670743.
+20. NEUTRAL V4 + Display Ruin Map 3426396486.
+21. Oxygen Reloader remains low-priority and must be rebound away from Q before any Item Finder combined test.
+
+Rules:
+- never combine Press R with the held Hotkey Reload-Swap profile; Press R replaces its reload function for the default QOL lane;
+- Immersive Repairs and Multiplayer crew manager REVIVED are major-profile candidates, not additions to the neutral QOL stack;
+- AutoRecycleLoot needs a Barotraumatic FractalPylon live regression and resource-economy acceptance before any default promotion;
+- Display Ruin Map must remain above/below other future `handheldstatusmonitor` owners according to exact collision testing; current V4 has no exact target hit.
+

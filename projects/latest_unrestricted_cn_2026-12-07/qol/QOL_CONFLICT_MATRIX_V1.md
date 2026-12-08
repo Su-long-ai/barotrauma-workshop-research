@@ -92,3 +92,28 @@ Current installed Kubek exposes `SmarterLoadItems` enabled by default with oxyge
 
 Do not alter the user's live Kubek configuration while a Barotrauma process is active. Use the dedicated combined test profile and an isolated copied configuration with `SmarterLoadItems` disabled.
 
+## Wave7 current-package conflict closure
+
+| Candidate | Current implementation | Main overlap | Disposition |
+|---|---|---|---|
+| Press R to Reload 3413495302 | client `Character.ControlLocalPlayer` After patch + bounded retry queue | weapon reload/input only | near-MAIN test; preferred over Hotkey Reload-Swap for reload |
+| Immersive Repairs 3114087512 | broad XML Override ownership across repair/power/reactor/turret/container/talent systems | many core/EA/EK/world ownership surfaces | major-profile only; not default QOL |
+| Multiplayer crew manager REVIVED 3584105566 | server C# character persistence/control + sidecar character data | campaign save/respawn/control semantics | HOLD default; MP major-profile only |
+| Display Ruin Map 3426396486 | full Override of `handheldstatusmonitor` | one common vanilla item | optional; no exact current V4 package hit found, but ownership gate remains |
+| AutoRecycleLoot 3819670743 | server `character.death` + `roundStart`, additive recycler container | loot/resource economy; Kubek also listens to character.death | optional; Kubek death hook only clears its own cache; no exact item-move collision found |
+| Oxygen Reloader 2958095512 | client manual tank swap | default Q key + suit/oxygen convenience | optional low-priority; rebind if Item Finder is used |
+
+### AutoRecycleLoot × Barotraumatic current recheck
+
+A November Workshop comment reported an older Fractal Pylon interaction where an invisible electrical item was recycled into the submarine. Current actual source no longer follows that path:
+- current AutoRecycle 1.0.6 snapshots only `character.Inventory.AllItemsMod` on `character.death`;
+- current Barotraumatic FractalPylon inventory contains only fulgurium, thorium and alienpowercell;
+- `pylonexplosivethunder` and `pylonelectropulse` are spawned with `spawnposition="This"` as world items, not into the corpse inventory;
+- the current recycler also excludes locked/non-player-team items and configured weapon tags during candidate transfer.
+
+Therefore the old report is retained as historical regression context, not treated as a current static blocker. A real FractalPylon mission regression is still required before MAIN/default promotion.
+
+### Press R compatibility scope
+
+The current 1.0.26 package is client-only and zero-Override. It is the preferred reload-only candidate for the Enhanced Armaments baseline. Combat Overhaul Legacy / Guns Enhanced style weapon systems must use their specific compatibility route instead of assuming this generic profile.
+

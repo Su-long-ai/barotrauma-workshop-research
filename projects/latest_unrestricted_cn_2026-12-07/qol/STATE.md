@@ -102,3 +102,17 @@ Wave6 runtime **47974418989 PASS** now additionally closes current-package Dedic
 
 All four reached `Round started` with 0 compile/package errors and 0 start rejections. Client/behavior/save/performance gates remain; see `evidence/QOL_WAVE6_DEDICATED_RUNTIME_V1.md`.
 
+## Wave7 current-package pass
+
+Current actual-package audit has produced three new active low-interference tests:
+- **Press R to Reload 3413495302** — 1.0.26 / 1.15.33.2, native Simplified Chinese, 0 definitions/Overrides, one client-local control patch; preferred reload successor over Hotkey Reload-Swap.
+- **AutoRecycleLoot 3819670743** — 1.0.6 / 1.15.34.1, native Simplified Chinese, event-driven server logic, additive recycler item. The old Barotraumatic Fractal Pylon report is no longer reproduced by the current static code path because the electrical pulse items are world-spawned rather than corpse-inventory items.
+- **Display Ruin Map 3426396486** — tiny two-file item override; no exact `handheldstatusmonitor` target hit in current V4 packages, but it remains an ownership-sensitive optional world/UI candidate.
+
+Other successful Wave7 captures:
+- Immersive Repairs is major-profile-only after confirming broad core Override ownership.
+- Multiplayer crew manager REVIVED is HOLD-default due campaign character/save/control semantics.
+- Oxygen Reloader is low-priority optional and must be rebound away from Q if Item Finder is used.
+
+Four discovery candidates (Lootbelt, Sellable Submarines, Pickable Diving Suits, Calic storage containers) still need a complete current package capture before classification.
+

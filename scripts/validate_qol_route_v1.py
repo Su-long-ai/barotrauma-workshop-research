@@ -18,6 +18,11 @@ LET_ME_CRAFT_CN = "3620327957"
 STACK63 = "3775764508"
 LMC_CN_NAME = "QYZ Let Me Craft It CN Delta 1.3.1"
 FORBIDDEN_WAVE6_DEFAULT = {"2916504564", "3708348126", "3539579595", "2887170458", "2968120662"}
+PRESS_R = "3413495302"
+AUTO_RECYCLE = "3819670743"
+RUIN_MAP = "3426396486"
+OLD_RELOAD = "2887170458"
+MP_CREW_MANAGER = "3584105566"
 QUICKINV = "3603749650"
 TMB = "3447054878"
 SORT_CONTAINER = "2891181800"
@@ -82,6 +87,10 @@ for path in PROFILES:
         errors.append(f"{path.name}: IQI {IQI} is forbidden by V4 C# isolation")
     if AI_GEAR in ids and OLD_SUIT_UP in ids:
         errors.append(f"{path.name}: AI Gear Up and superseded All Crew Suit Up coexist")
+    if PRESS_R in ids and OLD_RELOAD in ids:
+        errors.append(f"{path.name}: Press R and held Hotkey Reload-Swap coexist")
+    if MP_CREW_MANAGER in ids:
+        errors.append(f"{path.name}: multiplayer crew manager is major-profile-only and forbidden in active QOL profiles")
     bad_wave6 = sorted(FORBIDDEN_WAVE6_DEFAULT.intersection(ids))
     if bad_wave6:
         errors.append(f"{path.name}: forbidden Wave6 default candidates present {bad_wave6}")
