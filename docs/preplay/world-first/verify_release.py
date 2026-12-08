@@ -46,8 +46,14 @@ def verify(archive=None, root=ROOT):
         check(digest((ev/filename).read_bytes())==approve['gates'][gate]['evidence_sha256'],gate+' raw receipt')
     # An actual graphical client is a separate gate, never promoted by server runs.
     check(idx['windows_graphical_client']=='NOT_RUN' and linux['client_and_gameplay']=='NOT_RUN','client boundary')
+    corr=json.loads((ev/'WORLD_ADV_COUNT_CORRECTION.json').read_bytes());check(corr['checked_out_sha']==chk_sha and any(any(n>0 for n in row['adv_label_sweep_counts']) for row in corr['scenarios']), 'strict per-round beacon label hit, not cumulative')
+    rule=approve['workshop_cache_policy'];vraw=(ev/'windows-luacs-variant-server.json').read_bytes(); v=json.loads(vraw)
+    check(rule==b['workshop_cache_policy'] and rule['workshop_id']=='2559634234' and rule['runtime']['evidence_sha256']==digest(vraw) and rule['runtime']['evidence_checked_out_sha']==v['checked_out_sha'] and rule['runtime']['source_commit']==chk_sha and v['profile_file_sha256']==ph and v['status']=='PASS','tested Windows extracted cache variant')
+    check(v['official_installed_luacs_variant']['original_settings_sha256']==v['official_installed_luacs_variant']['backup_sha256']==rule['settings_raw_sha256'] and v['official_installed_luacs_variant']['observed_installed_settings_sha256']==rule['settings_cache_sha256'],'exact changes to local LuaCs settings')
+    check(all(v[k]['status']=='PASS' and not v[k]['material_errors'] and v[k]['normal_exit_code']==0 for k in ('fresh_windows_lifecycle','reload_windows_lifecycle')) and v['reload_windows_lifecycle']['listed_save_path_and_sha256_match'],'cache variant real campaign/reload')
     bridge=json.loads((ev/'WORLD_NO_BT_LINUX_TO_WINDOWS_PAYLOADS_2026-12-08.json').read_bytes())
     check(bridge['reference_sha256']==digest(original) and len(bridge['rows'])==5 and all(row['matches'] and row['linux_payload_sha256']==keyed[row['id']]['payload_sha256'] and row['tree_sha256']==approve['workshop'][row['id']]['tree_sha256'] for row in bridge['rows']),'Windows raw Steam versus Linux')
+    host=json.loads((ev/'host-check-v2-summary.json').read_bytes());check(host['exit_code']==0 and host['zip_sha256']==idx['zip_sha256'] and host['bundle_sha256']==digest(manifest) and idx['private_host_preflight']['result']=='PRECHECK_PASS' and all(host[k] is True for k in ('live_config_unchanged','localmods_unchanged','modlists_unchanged','workshop_raw_unchanged','workshop_cache_unchanged','did_not_start_or_stop_game')), 'actual host final exact no-write check')
     if archive is not None:
         check(archive.is_file() and archive.stat().st_size<8_000_000 and digest(archive.read_bytes())==idx['zip_sha256'],'private ZIP SHA256')
         with zipfile.ZipFile(archive) as z:

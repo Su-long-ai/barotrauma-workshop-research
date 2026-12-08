@@ -3,8 +3,8 @@
   "gates": {
     "installer_smoke": {
       "checked_out_sha": "2e8617d20b503e00c047d4281e0076a32f1d837d",
-      "evidence_sha256": "4cd627edd109fec91ff8536b0ba0d4255bee31c89b542991f2a8cf3fdf1e5779",
-      "evidence_url": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48061324867/artifacts/16168182427",
+      "evidence_sha256": "de9db3097583e677bba4fd18bcba4ce85eee1e48ccbe8f5a151c6efc63628e10",
+      "evidence_url": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48063824665/artifacts/16168856503",
       "profile_sha256": "929123b9e46d14f11a54551086a0736ec0b63572875e2ddf665955ca6d9d4a7a",
       "status": "PASS"
     },
@@ -48,12 +48,17 @@
   "semantic_sha256": "3a658a02cd3e1173355fd497ceda06ca0b03dd6f517267974348bf1b35712119",
   "source_commit": "2e8617d20b503e00c047d4281e0076a32f1d837d",
   "specialized_lineage": {
+    "first_playable_clean_server_json_sha256": "e3691fce8fcc7a5ba15f760f304db40222d587e70257de304543119a100eb3c9",
     "game_content_equal_to_separate_targeted_test": true,
-    "installer_harness_commit": "4884ec834effb909a29125611db68e2feb261209",
+    "installer_harness_commit": "e552023e8e1202942825bc2bc34f0fdc499565f6",
     "language_scope": "Both runtime support hooks running; bounded actual label scenarios, no GUI translation promise.",
+    "lua_variant_language_hooks_sha256": "074d9421c205e62909aeae5eb3a86518f9b41828574ba713bfb30cbe280db895",
+    "lua_variant_reproducibility_scope": "Same game XML/order and eight file trees identical, only two configured settings values and observed unchanged backup are in the ninth tree variant. Official manifest serialization is separately checked at client preflight.",
+    "official_cache_readback_sha256": "f5b35e83066a1e0661170c5b724019a713e8a6ba76a440ede19e3ce746d3fa44",
     "official_windows_no_write_preflight_sha256": "89198aad6b861164e518f6c7468d09e5b4bfc9bd7400411c6e8046b866ed256a",
     "official_windows_read_only_receipt_sha256": "6b9de92937b45c03955298df745ffb55e25d592982a8715aece7b0b54944621a",
     "official_windows_tree_bridge_receipt_sha256": "023436ddaafc2d237f974bbde0cd34b6c3d8d9e670e9f2359bd84970c1da3e9b",
+    "previous_clean_configuration_approval_sha256": "ce1ff2adcd0f27ed4424492e71d7655c49840869b3d9cf77ce6fa9099213c2a9",
     "targeted_real_scenarios": {
       "commit": "2e8617d20b503e00c047d4281e0076a32f1d837d",
       "evidence_sha256": "b796b9281a32b81331cd2c0e119f6f2ea03844d430a6cd4c6f110c40ebe1ccd4",
@@ -92,5 +97,24 @@
       "filelist_sha256": "57089ca361e21d236a0814b27146b540aff9804a291423d9e61c5f76267e3519",
       "tree_sha256": "87eae476558f334096c5eb1757eebdbba1febc5814230bb61ccdaa5f6cf34f22"
     }
+  },
+  "workshop_cache_policy": {
+    "backup_path": "Config/SettingsShared.before_LOCAL_FINAL_GATE_20261208.xml",
+    "backup_sha256": "93613484de7ea0c6a4de7752fcd786c913153375e505202a941e2d4c771483d5",
+    "runtime": {
+      "evidence_checked_out_sha": "8743efe805d427ca32f72f0a6c66b03e2ef63e2c",
+      "evidence_sha256": "a79bd7d03caa8bde6604c45b183a03521d3509d03133e35d6ced63a69652ba51",
+      "evidence_url": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48063374959/artifacts/16168283523",
+      "profile_sha256": "929123b9e46d14f11a54551086a0736ec0b63572875e2ddf665955ca6d9d4a7a",
+      "settings_sha256": "0310348f2a51e75e73c05b792c8b06efd1820b88885947148e7832b4b50e5525",
+      "source_commit": "2e8617d20b503e00c047d4281e0076a32f1d837d",
+      "source_payload_match": true,
+      "status": "PASS"
+    },
+    "schema": 1,
+    "settings_cache_sha256": "0310348f2a51e75e73c05b792c8b06efd1820b88885947148e7832b4b50e5525",
+    "settings_path": "Config/SettingsShared.xml",
+    "settings_raw_sha256": "93613484de7ea0c6a4de7752fcd786c913153375e505202a941e2d4c771483d5",
+    "workshop_id": "2559634234"
   }
 }

@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "raw_log_sha256": "b7b1a39e0c0d2874fa148ccab3b2ba341f3c3987e76a6a20bb3b888f107e5701",
+  "checked_out_sha": "2e8617d20b503e00c047d4281e0076a32f1d837d",
+  "evidence_url": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48061324867/artifacts/16168396727",
+  "rule": "Per-round positive means a positive count on that round's explicit ItemLabel sweep; cumulative alone is not positive for a later round. A beacon name is not evidence it comes from ADV unless identity is verified.",
+  "note": "The original JSON retained cumulative-positive evidence; this correction never rewrites the original artifact or claims client rendering.",
+  "scenarios": [
+    {
+      "seed": "QYZ-A7",
+      "adv_label_sweep_counts": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "adv_positive_same_round_explicit_count": true,
+      "observed_beacon_entities": [
+        "BeaconStation_ADVBS-054"
+      ],
+      "actual_tsm_identifiers": [
+        "tsmmission_origin2"
+      ]
+    },
+    {
+      "seed": "QYZ-ADV-CN1",
+      "adv_label_sweep_counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "adv_positive_same_round_explicit_count": false,
+      "observed_beacon_entities": [
+        "BeaconStation_Ajokki"
+      ],
+      "actual_tsm_identifiers": [
+        "tsmmission_origin4"
+      ]
+    }
+  ]
+}
