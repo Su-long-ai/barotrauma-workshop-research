@@ -82,7 +82,7 @@ def main():
     manifest["pass"]=not missing and len(replacements)>=18 and len(rewrites)>=4
     manifest_path.parent.mkdir(parents=True,exist_ok=True)
     manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(json.dumps({k:v for k,v in manifest.items() if k not in {"replacements","linked_path_rewrites"}},ensure_ascii=False,indent=2))
+    print(json.dumps({k:v for k,v in manifest.items() if k not in {"replacements","linked_path_rewrites"}},ensure_ascii=True,indent=2))
     if not manifest["pass"]:raise SystemExit(2)
 
 if __name__=="__main__":
