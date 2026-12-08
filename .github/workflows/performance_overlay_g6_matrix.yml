@@ -1,4 +1,4 @@
-name: Performance current-B0 single-overlay D15 G6 matrix
+name: Performance current-B0 single-overlay Bastion G6 matrix
 
 on:
   workflow_dispatch:
@@ -215,7 +215,7 @@ jobs:
           test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
           echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
 
-      - name: Run exact candidate D15 G6
+      - name: Run exact candidate Bastion G6
         shell: bash
         run: |
           set -euxo pipefail
@@ -225,7 +225,7 @@ jobs:
             --fake-client "$FAKE" \
             --out "$OUT" \
             --save-name "qyz-perf-g6-$OVERLAY_KEY" \
-            --sub "[LRSS] D-15歼星舰" \
+            --sub "Bastion F 1.06" \
             --campaign-seed "$CAMPAIGN_SEED"
           python g6-source/scripts/validate_g6_result.py "$OUT/RESULT.json"
           python g6-source/scripts/validate_g6_runtime_logs.py \
@@ -242,8 +242,8 @@ jobs:
             --game-version "1.15.34.1" \
             --out "$OUT/ACCEPTANCE_RECEIPT.json" \
             --variant "PERF_OVERLAY_$OVERLAY_KEY" \
-            --submarine "[LRSS] D-15歼星舰" \
-            --vessel-workshop-id "3116931023" \
+            --submarine "Bastion F 1.06" \
+            --vessel-workshop-id "3850067179" \
             --source-commit "$GITHUB_SHA" \
             --evidence-status PASS_PROFILE
 
@@ -269,13 +269,13 @@ jobs:
             "base_payload_lock_match":lock.get("outcome")=="MATCH",
             "overlay_identity":overlay,
             "materialized_profile_sha256":material.get("profile_sha256"),
-            "d15_acceptance_sha256":hashlib.sha256((root/"runtime/ACCEPTANCE_RECEIPT.json").read_bytes()).hexdigest(),
-            "d15_g6_pass":acc.get("pass") is True,
+            "bastion_acceptance_sha256":hashlib.sha256((root/"runtime/ACCEPTANCE_RECEIPT.json").read_bytes()).hexdigest(),
+            "bastion_g6_pass":acc.get("pass") is True,
             "g6_verdict":"PASS_PROFILE" if acc.get("pass") is True and lock.get("outcome")=="MATCH" else "BLOCKED",
-            "scope":"FROZEN_EXACT_B0_PLUS_ONE_PERFORMANCE_OVERLAY_D15_A_B_RELOAD_B_C",
+            "scope":"FROZEN_EXACT_B0_PLUS_ONE_PERFORMANCE_OVERLAY_BASTION_A_B_RELOAD_B_C",
             "historical_freeze_attribution":"UNATTRIBUTED"
           }
-          rec["pass"]=bool(rec["base_payload_lock_match"] and rec["d15_g6_pass"] and rec["materialized_profile_sha256"]==rec["candidate_profile_sha256"])
+          rec["pass"]=bool(rec["base_payload_lock_match"] and rec["bastion_g6_pass"] and rec["materialized_profile_sha256"]==rec["candidate_profile_sha256"])
           (root/"ACTIONS_RECEIPT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(rec,ensure_ascii=False,indent=2))
           if not rec["pass"]: raise SystemExit(2)
@@ -356,7 +356,7 @@ jobs:
               ev=[x for x in (row.get("Evidence") or "").split(";") if x]
               if ep not in ev: ev.append(ep)
               row["Evidence"]=";".join(ev)
-              token=f"CURRENT_B0_PLUS_{key.upper()}_D15_G6_PASS_PROFILE"
+              token=f"CURRENT_B0_PLUS_{key.upper()}_BASTION_G6_PASS_PROFILE"
               b=row.get("Blocker") or ""
               if token not in b: b=(b+";"+token).strip(";")
               row["Blocker"]=b
