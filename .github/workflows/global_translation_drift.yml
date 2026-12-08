@@ -28,7 +28,7 @@ jobs:
       - name: Download current roots and EA community translation
         run: |
           set -euxo pipefail
-          mkdir -p /tmp/sc /tmp/lib
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv
           curl -L --retry 3 --retry-delay 2 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
           tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
           cat >/tmp/dl.txt <<'EOF'
@@ -41,6 +41,7 @@ jobs:
           quit
           EOF
           /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt 2>&1 | tee /tmp/translation-drift-steamcmd.log
+          /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit 2>&1 | tee -a /tmp/translation-drift-steamcmd.log
           for id in 3822006749 2764968387 3736991687; do
             test -d "/tmp/lib/steamapps/workshop/content/602960/$id"
           done
@@ -50,6 +51,7 @@ jobs:
             --steam-content /tmp/lib/steamapps/workshop/content/602960 \
             --kubek-support global_compat/generated_support/QYZ_Kubek_CN_Full_3.5.4 \
             --ea-delta projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_EA_CN_Delta_1.45 \
+            --game-root /tmp/sv \
             --out global_compat/translation_drift/CURRENT.json
       - name: Persist current drift evidence
         if: always()
