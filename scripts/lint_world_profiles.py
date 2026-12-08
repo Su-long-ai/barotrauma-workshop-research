@@ -25,8 +25,9 @@ for p in sorted(P.glob("*.xml")):
     s=set(mods)
     def err(msg): errors.append(f"{p.name}: {msg}")
     def warn(msg): warnings.append(f"{p.name}: {msg}")
-    if IDS["NW"] in s and not {IDS["MSW"],IDS["LUA"]}.issubset(s):
-        err("New Wrecks requires Movable and Sellable Wrecks + LuaCs")
+    has_nw_cn = "QYZ New Wrecks CN Runtime 1.0" in local_names
+    if has_nw_cn and not {IDS["NW"],IDS["LUA"]}.issubset(s):
+        err("QYZ New Wrecks CN Runtime requires New Wrecks + LuaCs")
     if IDS["MSW"] in s and not {IDS["NW"],IDS["LUA"]}.issubset(s):
         err("Movable and Sellable Wrecks must not be enabled without New Wrecks + LuaCs")
     if IDS["SFB_OFFICIAL"] in s and IDS["SFB_ENHANCED"] in s:
@@ -63,11 +64,25 @@ for p in sorted(P.glob("*.xml")):
             err("MAIN_TRIAL V4 must not pull DLC-blocked world roots")
     if p.name=="QYZ_WORLD_MAIN_READY_V5.xml":
         req={IDS["TSM"],IDS["ASTRO"],IDS["BT"],IDS["ADV"],IDS["NW"],IDS["MSW"],IDS["LUA"]}
-        if not req.issubset(s): err("MAIN_READY V5 is missing strict baseline or New Wrecks dependency closure")
+        if not req.issubset(s): err("MAIN_READY V5 is missing its historical New Wrecks + M&S closure")
         if IDS["ARE"] in s or IDS["DE"] in s or IDS["MORE_CONTENT"] in s or IDS["AA"] in s:
             err("MAIN_READY V5 contains experimental/DLC-blocked world roots")
         if "QYZ New Wrecks CN Runtime 1.0" not in local_names:
             err("MAIN_READY V5 must include QYZ New Wrecks CN Runtime 1.0")
+        warn("superseded by MAIN V6 for default use; V5 retains M&S for provenance")
+    if p.name=="QYZ_WORLD_MAIN_V6.xml":
+        req={IDS["TSM"],IDS["ASTRO"],IDS["BT"],IDS["ADV"],IDS["NW"],IDS["LUA"]}
+        if not req.issubset(s): err("MAIN V6 is missing stable baseline, New Wrecks, or LuaCs")
+        if IDS["MSW"] in s: err("MAIN V6 must keep Movable and Sellable Wrecks optional")
+        if IDS["ARE"] in s or IDS["DE"] in s or IDS["MORE_CONTENT"] in s or IDS["AA"] in s:
+            err("MAIN V6 contains experimental/DLC-blocked world roots")
+        if "QYZ New Wrecks CN Runtime 1.0" not in local_names:
+            err("MAIN V6 must include QYZ New Wrecks CN Runtime 1.0")
+    if p.name=="QYZ_WORLD_OPTIONAL_SALVAGE_V1.xml":
+        req={IDS["TSM"],IDS["ASTRO"],IDS["BT"],IDS["ADV"],IDS["NW"],IDS["MSW"],IDS["LUA"]}
+        if not req.issubset(s): err("OPTIONAL_SALVAGE V1 is missing New Wrecks/M&S/LuaCs closure")
+        if "QYZ New Wrecks CN Runtime 1.0" not in local_names:
+            err("OPTIONAL_SALVAGE V1 must retain New Wrecks Chinese runtime support")
     rows.append({"profile":p.name,"mods":len(mods),"ids":mods})
 
 report={"profiles":rows,"errors":errors,"warnings":warnings}
