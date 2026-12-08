@@ -79,7 +79,7 @@ def metadata(kind):
             "run_id": os.environ.get("GITHUB_RUN_ID", ""), "client_and_gameplay": "NOT_RUN"}
 
 
-def materialize(server, library, steamcmd, entries, rec):
+def materialize(server, library, steamcmd, entries, rec, *, ea_trial=False):
     local = {}
     for filelist in sorted((RELEASE / "workshop_packages").glob("*/filelist.xml")):
         name = ET.parse(filelist).getroot().get("name")
@@ -121,6 +121,10 @@ def materialize(server, library, steamcmd, entries, rec):
                 dependency_specs.append((i, owner, {k.casefold(): v for k, v in dep.attrib.items()}))
         folder = f"preplay_{i:03d}"
         shutil.copytree(src, out / folder)
+        if ea_trial and kind=="Workshop" and owner=="2764968387":
+            from ea_merchant_compat import patch_runner_copy
+            rec["ea_merchant_compat"]=patch_runner_copy(server,out/folder)
+
         config_link = f"LocalMods/{folder}/filelist.xml"
         ET.SubElement(regular, "package", {"path": config_link})
         receipts.append({"index": i, "entry_type": kind, "workshop_id": args.get("id"),
@@ -130,6 +134,25 @@ def materialize(server, library, steamcmd, entries, rec):
                          "declared_mod_version": package_info.get("modversion"),
                          "declared_game_version": package_info.get("gameversion"),
                          "filelist_sha256": digest(package_list.read_bytes()), "materialized_config_entry": config_link})
+    if ea_trial:
+        if "ea_merchant_compat" not in rec:
+            raise ValueError("EA merchant experiment requested but EA is absent")
+        probe=out/"__qyz_ea_registry_fixture"
+        lua_name="Lua/Autorun/ea_merchant_registry_probe.lua"
+        (probe/lua_name).parent.mkdir(parents=True)
+        source=Path(__file__).with_name("ea_merchant_registry_probe.lua").read_bytes()
+        (probe/lua_name).write_bytes(source)
+        mf=('<contentpackage name="QYZ EA Registry Probe" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">'
+            f'<Other file="%ModDir%/{lua_name}" /></contentpackage>').encode()
+        (probe/"filelist.xml").write_bytes(mf)
+        config_link=f"LocalMods/{probe.name}/filelist.xml"
+        ET.SubElement(regular,"package",{"path":config_link})
+        receipts.append({"index":len(entries),"entry_type":"FixtureOnly","workshop_id":None,
+                         "profile_name":"QYZ EA Registry Probe","manifest_name":"QYZ EA Registry Probe",
+                         "manifest_altnames":"","manifest_workshop_id":"",
+                         "filelist_sha256":digest(mf),"materialized_config_entry":config_link})
+        rec["ea_registry_probe"]={"lua_sha256":digest(source),"filelist_sha256":digest(mf),
+                                  "scope":"FIXTURE_ONLY_DEFAULT_INSTALLER_UNCHANGED"}
     dependency_checks = filelist_dependencies(receipts, dependency_specs)
     rec["filelist_dependency_checks"] = dependency_checks
     if any(not row["pass"] for row in dependency_checks):
@@ -272,6 +295,12 @@ def run_server(server, artifacts, sub, rec):
             if not proc.isalive():
                 raise ValueError("server exited after entering round")
         rec["round_sustained_seconds"] = 20
+        if "ea_registry_probe" in rec:
+            marker="[QYZ EA Registry Probe] PASS scp_357round present; scp_357mag absent"
+            rec["ea_registry_probe"]["actual_round_registry_pass"]=poll(lambda t: marker in t[save_offset:],15)
+            if not rec["ea_registry_probe"]["actual_round_registry_pass"]:
+                raise ValueError("targeted item-prefab registry proof missing from fresh round")
+
     finally:
         rec.update(report_signals(snapshot()))
         stop.set()
@@ -395,6 +424,7 @@ def main():
     p.add_argument("--server", type=Path)
     p.add_argument("--library", type=Path)
     p.add_argument("--steamcmd", type=Path)
+    p.add_argument("--ea-merchant-trial",action="store_true",help="guarded instrumented compact trial")
     p.add_argument("--submarine", default="Dugong")
     p.add_argument("--profile", default=os.environ.get("PREPLAY_PROFILE", PROFILE.name))
     p.add_argument("--expected-profile-sha256", default=os.environ.get("PREPLAY_PROFILE_SHA256", ""))
@@ -441,7 +471,10 @@ def main():
             rec["requested_submarine"] = args.submarine
             if not (server / "DedicatedServer.exe").is_file():
                 raise ValueError("SteamCMD did not install Windows Dedicated Server")
-            materialize(server, args.library.resolve(), args.steamcmd.resolve(), entries, rec)
+            if args.ea_merchant_trial and args.profile!="QYZ_ONE_CLICK_PREPLAY_COMPACT_V1.xml":
+                raise ValueError("EA merchant experiment requires the exact compact profile")
+            materialize(server,args.library.resolve(),args.steamcmd.resolve(),entries,rec,
+                        ea_trial=args.ea_merchant_trial)
             run_server(server, out, args.submarine, rec)
         rec["status"] = "PASS"
     except (ValueError, OSError, subprocess.SubprocessError, KeyError, ET.ParseError, TypeError) as err:

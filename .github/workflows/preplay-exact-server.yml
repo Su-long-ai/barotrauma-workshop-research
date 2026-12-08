@@ -1,7 +1,7 @@
-name: Pre-play compact vanilla-vessel baseline (artifact only)
+name: EA merchant guarded compact experiment (artifact only)
 on:
   push:
-    branches: ['audit/preplay-compact-*']
+    branches: ['audit/preplay-ea-merchant-compat-2026-12-08']
     paths:
       - 'release/steam-ready-v1/profiles/**'
       - 'release/steam-ready-v1/workshop_packages/**'
@@ -29,7 +29,7 @@ env:
   PREPLAY_PROFILE_SHA256: ${{ inputs.profile_sha256 || '' }}
 jobs:
   windows-exact-round:
-    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && startsWith(github.ref, 'refs/heads/audit/preplay-') }}
+    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && github.ref == 'refs/heads/audit/preplay-ea-merchant-compat-2026-12-08' }}
     strategy:
       fail-fast: false
       matrix:
@@ -48,6 +48,12 @@ jobs:
           python-version: '3.11'
       - name: Install the pinned Windows ConPTY transport
         run: 'python -m pip install --only-binary=:all: pywinpty==3.1.2'
+      - name: Test the isolated merchant guard offline
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = "scripts"
+          python -m unittest discover -s scripts/tests -p test_ea_merchant_compat.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Select exact current candidate and initialize evidence
         shell: pwsh
         run: |
@@ -108,7 +114,7 @@ jobs:
       - name: Prove runtime version, startup and a real private campaign round
         shell: pwsh
         run: |
-          python scripts/preplay_exact_server.py server --server "$env:PREPLAY_SERVER" --library "$env:PREPLAY_LIBRARY" --steamcmd "$env:PREPLAY_STEAMCMD" --artifacts (Join-Path $env:RUNNER_TEMP "preplay-evidence")
+          python scripts/preplay_exact_server.py server --ea-merchant-trial --server "$env:PREPLAY_SERVER" --library "$env:PREPLAY_LIBRARY" --steamcmd "$env:PREPLAY_STEAMCMD" --artifacts (Join-Path $env:RUNNER_TEMP "preplay-evidence")
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Keep evidence even on timeout or failure
         if: ${{ always() }}
@@ -119,7 +125,7 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
   public-required-items:
-    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && startsWith(github.ref, 'refs/heads/audit/preplay-') }}
+    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && github.ref == 'refs/heads/audit/preplay-ea-merchant-compat-2026-12-08' }}
     strategy:
       fail-fast: false
       matrix:
