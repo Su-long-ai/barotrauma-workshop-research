@@ -1,0 +1,255 @@
+name: Military Hostile + Fleet Real Round V1
+concurrency:
+  group: military-hostile-fleet-round-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - .github/workflows/military_hostile_fleet_round_v1.yml
+      - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Hostile_Military_Bridge_V1/**
+
+permissions: {contents: write}
+
+jobs:
+  round:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install pexpect
+
+      - name: Reuse current Enhanced Pirates compatibility recipes
+        run: |
+          git fetch origin compat/global-adversarial-2026-12-08:refs/remotes/origin/compat/global-adversarial-2026-12-08
+          git show origin/compat/global-adversarial-2026-12-08:scripts/patch_enhanced_pirates_11534.py > /tmp/patch_ep.py
+          git fetch origin hostile-ecology-2026-12-08:refs/remotes/origin/hostile-ecology-2026-12-08
+          git show origin/hostile-ecology-2026-12-08:scripts/patch_hostile_ai_stack_11534.py > /tmp/patch_ai.py
+          test -s /tmp/patch_ep.py
+          test -s /tmp/patch_ai.py
+
+      - name: Resolve expanded military + hostile + Guanwai roots
+        run: |
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET,json
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          profile=ET.parse(base/"military_industrial/profiles/QYZ_TEST_MIL_EXPANDED_OPTIONAL_V1.xml").getroot()
+          entries=[]
+          for e in profile:
+              typ=e.tag.split("}")[-1]
+              if typ=="Workshop":entries.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif typ=="Local":entries.append({"type":"Local","name":e.attrib["name"]})
+          extras=[
+              ("2518816103","Barotraumatic"),
+              ("3822006749","Advanced AI - Smarter Bots (AI Mining Order)"),
+              ("3790825866","Enhanced Pirates and Faction Bounty - Reconstructed"),
+              ("2852411866","T.S.M MISSIONS-问君此去几时还")
+          ]
+          for wid,name in extras:
+              if not any(x.get("id")==wid for x in entries):entries.append({"type":"Workshop","id":wid,"name":name})
+          ids=[]
+          for e in entries:
+              if e["type"]=="Workshop" and e["id"] not in ids:ids.append(e["id"])
+          pathlib.Path("/tmp/profile.json").write_text(json.dumps(entries,ensure_ascii=False,indent=2),encoding="utf-8")
+          pathlib.Path("/tmp/roots.txt").write_text("\n".join(ids)+"\n")
+          print(json.dumps(entries,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Install current Linux server and dependency closure
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/sv /tmp/lib "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && test -x /tmp/sv/DedicatedServer && break
+            sleep $((i*4))
+          done
+          test -x /tmp/sv/DedicatedServer
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+
+          python - <<'PY'
+          import pathlib,re,subprocess,time,xml.etree.ElementTree as ET
+          lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          roots=[x.strip() for x in pathlib.Path("/tmp/roots.txt").read_text().splitlines() if x.strip()]
+          ids=[];queue=list(roots)
+          def get(w):
+              fl=lib/w/"filelist.xml"
+              if fl.exists():return True
+              for n in range(1,5):
+                  subprocess.run(["/tmp/sc/steamcmd.sh","+force_install_dir","/tmp/lib","+login","anonymous","+workshop_download_item","602960",w,"validate","+quit"],check=False)
+                  if fl.exists():return True
+                  time.sleep(n*2)
+              return False
+          while queue:
+              w=queue.pop(0)
+              if w in ids:continue
+              if not get(w):raise SystemExit("download failed "+w)
+              ids.append(w)
+              try:r=ET.parse(lib/w/"filelist.xml").getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency" or str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for d in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if d not in ids and d not in queue:queue.append(d)
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(ids)+"\n")
+          print("closure",len(ids),ids)
+          PY
+
+      - name: Patch Enhanced Pirates for current API and ownership
+        run: |
+          python -X utf8 /tmp/patch_ep.py /tmp/lib/steamapps/workshop/content/602960/3790825866 /tmp/enhanced-pirates-patched --report /tmp/ep_patch.json
+          python -X utf8 /tmp/patch_ai.py /tmp/enhanced-pirates-patched --report /tmp/ownership_patch.json
+
+      - name: Materialize combined stack
+        run: |
+          python - <<'PY'
+          import json,pathlib,re,shutil,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          sv=pathlib.Path("/tmp/sv");lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960");lm=sv/"LocalMods"
+          shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          entries=json.loads(pathlib.Path("/tmp/profile.json").read_text(encoding="utf-8"))
+          roots=[e["id"] for e in entries if e["type"]=="Workshop"]
+          ids=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
+          deps={}
+          for w in ids:
+              ds=[]
+              try:r=ET.parse(lib/w/"filelist.xml").getroot()
+              except Exception:r=None
+              if r is not None:
+                  for e in r.iter():
+                      if e.tag.split("}")[-1].lower()=="dependency" and str(e.attrib.get("isoptional","False")).lower()!="true":
+                          ds += re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""))
+              deps[w]=[d for d in ds if d in ids]
+          order=[];done=set();vis=set()
+          def visit(w):
+              if w in done or w in vis:return
+              vis.add(w)
+              for d in deps.get(w,[]):visit(d)
+              vis.remove(w);done.add(w);order.append(w)
+          for w in roots:visit(w)
+          for w in ids:visit(w)
+          for w in order:
+              src=pathlib.Path("/tmp/enhanced-pirates-patched") if w=="3790825866" else lib/w
+              shutil.copytree(src,lm/w,dirs_exist_ok=True)
+
+          localmap={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+              try:localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+              except Exception:pass
+          localnames=[e["name"] for e in entries if e["type"]=="Local"]
+          if "QYZ Hostile Military Bridge V1" not in localnames:localnames.append("QYZ Hostile Military Bridge V1")
+          for name in localnames:
+              src=localmap.get(name)
+              if not src:raise SystemExit("missing local package "+name)
+              shutil.copytree(src,lm/src.name,dirs_exist_ok=True)
+
+          t=ET.parse(base/"server_probe_v1/GENERATED_CONFIG_PLAYER.xml");r=t.getroot()
+          r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for w in order:ET.SubElement(regs,"package",{"path":f"LocalMods/{w}/filelist.xml"})
+          for name in localnames:
+              src=localmap[name]
+              ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1/GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          pathlib.Path("/tmp/load_order.json").write_text(json.dumps({"workshop":order,"local":localnames},ensure_ascii=False,indent=2),encoding="utf-8")
+          PY
+
+      - name: Prepare Kubek Linux config probe path
+        run: |
+          mkdir -p "/tmp/sv/Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma"
+
+      - name: Start exact Guanwai round with patched pirates and military bridge
+        run: |
+          python - <<'PY'
+          import datetime,json,pathlib,pexpect,re,signal,time
+          name="【TSM】重型火力支援舰 '关外'"
+          log=pathlib.Path("/tmp/hostile_fleet_round.log");started=False;cursor=0;probe_error=None
+          with log.open("w",encoding="utf-8") as lf:
+              c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+              def pump(seconds,wait=False):
+                  global started,cursor
+                  deadline=time.monotonic()+seconds
+                  while time.monotonic()<deadline:
+                      try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,deadline-time.monotonic())))
+                      except Exception:continue
+                      if i==0:cursor+=1;c.send("\x1b[1;1R")
+                      elif i==1:
+                          started=True
+                          if wait:return True
+                      elif i==2:return False
+                  return started if wait else True
+              try:
+                  if not pump(130,True):probe_error="server did not start"
+                  else:
+                      c.sendline("sub "+name);pump(3)
+                      c.sendline('sub "'+name.replace('"','\\\"')+'"');pump(3)
+                      c.sendline("start");pump(70)
+              except Exception as e:probe_error=repr(e)
+              finally:
+                  try:c.sendcontrol("c");pump(2);c.close(force=True)
+                  except Exception:
+                      try:c.kill(signal.SIGKILL)
+                      except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          selected=[x for x in lines if "Selected sub:" in x]
+          selected_exact=any(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I) for x in selected)
+          rounds=[x for x in lines if re.search(r"Round started|Starting a new round",x,re.I)]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp\.Interpreter\.(?:NetRuntimeException|ScriptRuntimeException)|DirectoryNotFoundException|Failed to load .*PluginInfo|Could not load file or assembly|failed to load content|duplicate identifier",x,re.I)]
+          bridge=[x for x in lines if "QYZ Hostile Military Bridge" in x]
+          summary=[x for x in bridge if "SUMMARY" in x]
+          applied=[x for x in bridge if "APPLIED" in x]
+          aa=[x for x in lines if "AdvancedArmor" in x and re.search(r"Error in the fabrication recipe|Could not find the ingredient",x,re.I)]
+          repair=[x for x in lines if "QYZ AdvancedArmor Repair Tag Bridge" in x and "SUMMARY" in x]
+          repair_ready=any("ready=True/True/True" in x and "failed=0" in x for x in repair)
+          rec={
+              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "server_started":started,"selected_exact":selected_exact,"round_started":bool(rounds),
+              "probe_error":probe_error,"hard_errors":hard,"bridge_summary":summary,"bridge_applied_count":len(applied),
+              "advancedarmor_errors":aa,"repair_bridge_summary":repair,"repair_bridge_ready":repair_ready,
+              "load_order":json.loads(pathlib.Path("/tmp/load_order.json").read_text()),"tail":lines[-900:]
+          }
+          rec["pass"]=bool(started and selected_exact and rounds and not probe_error and not hard and summary and len(applied)>0 and not aa and repair_ready)
+          d=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/hostile_fleet_round_v1");d.mkdir(parents=True,exist_ok=True)
+          (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]:raise SystemExit(2)
+          PY
+
+      - name: Persist evidence
+        if: always()
+        run: |
+          test -d projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/hostile_fleet_round_v1 || exit 0
+          cp -a projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/hostile_fleet_round_v1 /tmp/hostile-fleet-result
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin agent/military-industrial-2026-12-08
+            git reset --hard origin/agent/military-industrial-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/hostile_fleet_round_v1
+            cp -a /tmp/hostile-fleet-result projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/hostile_fleet_round_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/hostile_fleet_round_v1
+            git commit -m "Validate hostile military bridge with Guanwai real round V1" || exit 0
+            if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: military-hostile-fleet-round-v1
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/hostile_fleet_round_v1
+            /tmp/hostile_fleet_round.log
+            /tmp/ep_patch.json
+            /tmp/ownership_patch.json
+          if-no-files-found: warn
