@@ -102,7 +102,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference="Stop"
-          python -m pip install --only-binary=:all: pywinpty==3.1.2
+          python -m pip install --only-binary=:all: pywinpty==3.1.2 psutil
           $run=Join-Path $env:RUNNER_TEMP "cleanup-g7"
           $out=Join-Path $env:RUNNER_TEMP "cleanup-g7-evidence"
           $sc=Join-Path $run "sc"
