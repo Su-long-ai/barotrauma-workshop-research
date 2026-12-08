@@ -204,7 +204,13 @@ def collect_definitions(moddir, package, package_index):
             for child in node:
                 walk(child, override, child_definition_ancestor)
 
-        walk(root)
+        # A <Character> file is itself one scoped character document. Its root
+        # commonly identifies the species via speciesname rather than identifier,
+        # while nested <Item identifier="alienblood"> / <Affliction ...> nodes are
+        # inventory, blood, attack or status-effect references. They are not global
+        # ItemPrefab/AfflictionPrefab registrations and must never participate in
+        # cross-package identifier collision checks.
+        walk(root, definition_ancestor=(file_kind == "character"))
     return definitions, errors
 
 
