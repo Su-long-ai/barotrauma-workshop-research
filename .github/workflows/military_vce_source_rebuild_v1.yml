@@ -195,13 +195,16 @@ jobs:
           # while Barotrauma loads plugin assemblies from separate package directories.
           # Stage the rebuilt dependency at app base to distinguish resolver failure from ABI failure.
           shutil.copy2("rebuilt-vce/VanillaComponentsExpandedServer.dll",sv/"VanillaComponentsExpandedServer.dll")
+          dda_server=lm/"3159849099"/"bin"/"Windows"/"Server"
+          dda_server.mkdir(parents=True,exist_ok=True)
+          shutil.copy2("rebuilt-vce/VanillaComponentsExpandedServer.dll",dda_server/"VanillaComponentsExpandedServer.dll")
           t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
           regs=r.find("contentpackages").find("regularpackages");regs.clear()
           for wid in ids:ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
           ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
           shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
           resolved=json.loads(pathlib.Path("rebuilt-vce/RESOLVED.json").read_text())
-          resolved["ci_dependency_resolution_bridge"]="rebuilt VCE DLL additionally staged at server app base; diagnostic only, not shipping payload"
+          resolved["ci_dependency_resolution_bridge"]="rebuilt VCE DLL additionally staged at server app base and beside DDA server plugin; diagnostic only, not shipping payload"
           plugin_info={}
           for wid in ("3606054332","3159849099","3847821021"):
               p=lm/wid/"PluginInfo.xml"
@@ -244,6 +247,7 @@ jobs:
           d=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1")
           (d/"DDA_RUNTIME.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]: raise SystemExit(2)
           '@ | Set-Content -Encoding UTF8 analyze.py
           python analyze.py
 
