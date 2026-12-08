@@ -105,7 +105,8 @@
       "english": 22,
       "covered_by_existing_luacs_only_support": 22,
       "unchecked": [
-        "dynamic enum choices",
+        "actual interface rendering",
+        "other dynamic controls / enum choices",
         "other packages' panels"
       ],
       "direct_text_assets": [
@@ -114,7 +115,53 @@
           "english",
           "b4db6e3e01e06f8944a8a34381170e7e90e9ccf92d0c27abec667817e9ed2d94"
         ]
-      ]
+      ],
+      "csrunpolicy_options": {
+        "source_repo": "Luatrauma/LuaCsForBarotraumaPlugin",
+        "source_commit": "519d705291e0e73481adc676f5ed13881bf543cc",
+        "source_code_path": "SharedProject/SharedSource/LuaCs/Data/SettingList.cs#L103-L118",
+        "windows_client_exact_source_to_binary": {
+          "pdb": "Windows/Client/LuaCsForBarotraumaPluginClient.pdb",
+          "pdb_sha256": "75e3f388b99b836575231468cc727d1c46c53049279adf50bbbcf7bf58bc3e33",
+          "dll_sha256": "99832759ea04164a990cb6320ff47dfa510c55da7ff0259448204d2846c4c17d",
+          "matching_document_sha256": [
+            "240bd73bbb195342c1ff7bd68673df2ca37ed0e67b0f7feea895461ec7267ce0"
+          ],
+          "codeview_guid_matches": true
+        },
+        "pure_text_candidate_path": "docs/preplay/localization/support/QYZ_LuaCs_Policy_Options_CN_1.0.122",
+        "source_lookup_behavior": "Uses owner package and original setting/option names for DisplayName; uses the original string separately for onSerializedValue without substituting the Chinese label.",
+        "translated_labels": [
+          "禁用",
+          "询问",
+          "启用"
+        ],
+        "actual_windows_dry_run": {
+          "status": "STATIC_OPTIONS_PASS",
+          "script_or_setting_files": 0,
+          "raw_upstream_settings_checked": true,
+          "language_keys": [
+            "LuaCsForBarotrauma.CsRunPolicy.Disabled.DisplayName",
+            "LuaCsForBarotrauma.CsRunPolicy.Enabled.DisplayName",
+            "LuaCsForBarotrauma.CsRunPolicy.Prompt.DisplayName"
+          ],
+          "option_identity_unchanged": [
+            "Disabled",
+            "Prompt",
+            "Enabled"
+          ],
+          "installed_or_enabled": false,
+          "client_gui": "NOT_RUN",
+          "b0_checked_steam_active_public_roots": 15,
+          "b0_checked_private_support_source_trees": 6,
+          "preexisting_3_options_any_loaded_text_key_matches": 0,
+          "candidate_locale_sha256": "a120889bdac1262ff2ac896128e35d2cef92897a286cab642e4089139a532a15",
+          "candidate_manifest_sha256": "04915846904ea820acbc535b658b5e26e72470e0da106cec6a7c3a51a8df0286",
+          "tested_public_settings_sha256": "93613484de7ea0c6a4de7752fcd786c913153375e505202a941e2d4c771483d5",
+          "live_game_writes": 0,
+          "config_writes": 0
+        }
+      }
     },
     "kubek": {
       "english": 309,

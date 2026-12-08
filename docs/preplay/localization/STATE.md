@@ -6,11 +6,11 @@
 
 ## Current decision
 
-维持 B0。**BetterHealthUI 的首次公告存在确定的简中查找错误；最小修正已通过只读验证，尚未应用。** 其余重点入口有键或源字段证据，但未验玩家客户端画面。不要把 309/309 或 54/54 解读为所有界面没有英文或行为已通过。
+维持 B0。**有两个确切残留：LuaCs 的三个 C# 策略下拉标签回落英文；BetterHealthUI 首次公告的简中语言标识写错。两个最小候选已只读复验，均未应用。** 其余重点入口有键或源字段证据，但未验玩家客户端画面。不要把 309/309 或 54/54 解读为所有界面没有英文或行为已通过。
 
 | 玩家路径 | B0 查证 | 未证明 |
 |---|---|---|
-| Mods 设置 → LuaCs 分类、C# 策略、缓存与重置 | LuaCs 1.0.122 原包声明 22 个英文显示键；同版 LuaCs-only 支持 22/22，含分类、名称、提示、入口及重置。不依赖旧 Shadow Culling 支持。[官方 Config Service](https://luatrauma.github.io/Luatrauma.Docs/common/development/config-service/#part-b-define-localizationuser-display-texts) 区分设置值与显示键。 | 动态枚举项、其他模组设置页及最终画面不在 22 键计数内。 |
+| Mods 设置 → LuaCs 分类、C# 策略、缓存与重置 | LuaCs 1.0.122 原包声明 22 个英文显示键；同版 LuaCs-only 支持 22/22，含分类、名称、提示、入口及重置。不依赖旧 Shadow Culling 支持。[官方 Config Service](https://luatrauma.github.io/Luatrauma.Docs/common/development/config-service/#part-b-define-localizationuser-display-texts) 区分设置值与显示键。 | 另有 3 个实际策略标签通过独立的显示名查找，目前词条不存在，故分别回落 Disabled / Prompt / Enabled；纯文本候选补上。其余动态枚举、其他模组设置页和最终画面未穷尽。 |
 | Kubek → 设置、采矿、医护 | 3.5.6 声明的九份 English 共309个唯一键，已覆盖309/309；设置的实际源码使用 TextManager，采矿命令、提示、教程和假肢/医护类设置都有键。品牌和日志不算缺译。 | 未运行单人 GUI，未穷尽所有动态回退。[医护专服探针](../collection/B0-medic-inconclusive.json)未证明指定医护给药；也没实际下令验证采矿反馈或回舱。 |
 | BetterHealthUI → 面板/回主菜单提示 | 2.3.0.2 的54个常规英文键全覆盖：社区52＋项目已有2。 | 未验 HUD 渲染、交互和推荐治疗行为。 |
 | BetterHealthUI → 未读公告弹窗 | 社区文件在B0固定顺序排第13，根包第14；客户端插件只选择第一个匹配文件。前者7条公告的标题及正文共14字段，用的都是 SimplifiedChinese；游戏语言值 Simplified Chinese 含空格。插件按不区分大小写但保留空格的字典查找，落到 English。最小更正后可选中14个原有简中字段，公告 ID、内容和其他语言不变。 | 仅影响公告被触发且还未标记已读时；未打开客户端。根包另有4条当前英文/俄文公告，本来就不在首选文件里，不随这个语言标记修正混入。 |
@@ -21,6 +21,7 @@
 ## Completed this round
 
 - 确认 BetterHealthUI 公告的加载源和语言查找与普通 Text 不同：根插件只给客户端加载；Windows DLL 的 CodeView 与供应包 portable PDB 匹配，PDB 中存在与公告 C# 源相同的 SHA-256。未上传 C# 源代码或任何第三方模组资产。
+- LuaCs 1.0.122 编译件的 Windows Client PDB 与 DLL 的 CodeView 匹配，同时命中官方 SettingList.cs 的源摘要。三种未翻译的配置显示选项明确区分取键与保留原值。新增[独立只含 XML 的三键候选](support/QYZ_LuaCs_Policy_Options_CN_1.0.122/filelist.xml)，实际 15 公共＋6支持＋原版的已声明文本里无同名三键。不含脚本、配置内容或实际权限更改。
 - 制作[最小别名检查/私域生成器](../../../scripts/stage_b0_bhu_announcement_language.py)：只加14个空格，字节和语义双验。不复制、提交或上传第三方公告 XML；不改工坊原包、B0 顺序、安装目录或已读记录。
 - 真机 Windows 3.11.9 只读检查通过。源 SHA-256 cedc70b96b56d0ea8c65ca926ebacd54b65ac291cc9bdb1a7e40df9f43e5743a，修正预期字节 SHA-256 935f7ab035d41d5cc749d011ed8debbd313afbc770402aa8e18d912b67334e62；未在玩家机器生成文件。
 
@@ -42,4 +43,4 @@ GUI 未运行。别名修正不随当前 B0 发布，不建议因首次公告另
 
 ## Changed files
 
-本路线状态、脱敏证据、一个静态校验/生成器、九项合成用例。没有更改发布配置、订阅、游戏或其现有文件。
+本路线状态、脱敏证据、一个静态校验/生成器、十三项合成用例。没有更改发布配置、订阅、游戏或其现有文件。
