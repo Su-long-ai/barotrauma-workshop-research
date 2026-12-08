@@ -78,26 +78,26 @@ jobs:
           p=auth[0]
           s=p.read_text(encoding="utf-8",errors="ignore")
           addon=r'''
-pcall(function()
- Game.RemoveCommand("hdh_state")
- Game.AddCommand("hdh_state","test-only: print current mission states",function(args)
-  if Game==nil or Game.GameSession==nil or Game.GameSession.Missions==nil then
-   print("[HDH_STATE] no missions"); return
-  end
-  for m in Game.GameSession.Missions do
-   local id="?"
-   local st="?"
-   local done="?"
-   local failed="?"
-   pcall(function() id=tostring(m.Prefab.Identifier) end)
-   pcall(function() st=tostring(m.State) end)
-   pcall(function() done=tostring(m.Completed) end)
-   pcall(function() failed=tostring(m.Failed) end)
-   print("[HDH_STATE] id="..id.." state="..st.." completed="..done.." failed="..failed)
-  end
- end,nil,false)
-end)
-'''
+          pcall(function()
+          Game.RemoveCommand("hdh_state")
+          Game.AddCommand("hdh_state","test-only: print current mission states",function(args)
+          if Game==nil or Game.GameSession==nil or Game.GameSession.Missions==nil then
+          print("[HDH_STATE] no missions"); return
+          end
+          for m in Game.GameSession.Missions do
+          local id="?"
+          local st="?"
+          local done="?"
+          local failed="?"
+          pcall(function() id=tostring(m.Prefab.Identifier) end)
+          pcall(function() st=tostring(m.State) end)
+          pcall(function() done=tostring(m.Completed) end)
+          pcall(function() failed=tostring(m.Failed) end)
+          print("[HDH_STATE] id="..id.." state="..st.." completed="..done.." failed="..failed)
+          end
+          end,nil,false)
+          end)
+          '''
           p.write_text(s+"\n"+addon+"\n",encoding="utf-8")
           print("instrumented",p)
           PY
