@@ -131,6 +131,7 @@ def main() -> int:
             "--phase2-log", str(out / "phase2.server.txt"),
             "--expected-version", args.game_version,
             "--expected-submarine", sub,
+            "--result", str(result),
             "--out", str(runtime),
         ], timeout=60)
         rec["steps"]["runtime_identity"] = runtime_step
