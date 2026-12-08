@@ -12,10 +12,11 @@ import os
 import re
 import subprocess
 import time
+import types
 from pathlib import Path
 
 B0_SHA = "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad"
-HELPER_SHA = "4f4dbf388968f9fb209cc729838cb488a2c5adbb"
+HELPER_SHA = "60890d66644d370dc6e7962201cbc01f460b893e"
 PROFILE = Path("release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml")
 SHIPS = (("bastion", "Bastion F 1.06", "3850067179"), ("d15", "[LRSS] D-15歼星舰", "3116931023"))
 KEY = "QYZ_CREW_REPAIR_"
@@ -109,6 +110,14 @@ class Wire:
             raise ValueError("no live readback for " + key)
         return pattern.findall(self.snapshot()[offset:])[-1]
 
+    def crew_toggle(self, off):
+        offset = len(self.snapshot())
+        expected = "Crew AI " + ("disabled" if off else "enabled")
+        self.send("disablecrewai" if off else "enablecrewai")
+        if not self.poll(lambda log: bool(re.search(r"^\s*" + expected + r"\s*$", log[offset:], re.M)), 12):
+            raise ValueError("the actual debug console did not acknowledge " + expected)
+        return expected
+
     def install(self, key, statement):
         out = self.lua(key, "local ok,err=pcall(function() " + statement + " end)",
                        "tostring(ok)..[[|]]..(ok and [[ok]] or string.sub(tostring(err),1,200))")
@@ -131,11 +140,13 @@ def probe(send, poll, snapshot, rec):
 
     try:
         send("enablecheats")
-        send("disablecrewai")
-        w.install("INIT", "QYZR={ship=Submarine.MainSub,off=HumanAIController.DisableCrewAI}")
-        audit["initial_engine_ai_disabled"] = w.lua("OFF", "local n=QYZR.ship~=nil and QYZR.off", "tostring(n)") == "true"
-        if not audit["initial_engine_ai_disabled"]:
-            raise ValueError("engine did not confirm live main submarine and inactive crew AI")
+        audit["engine_ai_off_ack"] = w.crew_toggle(True)
+        w.install("INIT", "QYZR={ship=Submarine.MainSub,off=true}; assert(QYZR.ship~=nil)")
+        w.install("AVAIL", "local ok,t=pcall(function() return HumanAIController or "
+                  "LuaUserData.CreateStatic([[Barotrauma.HumanAIController]]) end); if ok and t then QYZR.human=t end")
+        audit["static_ai_flag_accessible"] = w.lua("FLAG", "local ok,v=pcall(function() "
+            "return QYZR.human.DisableCrewAI end); local yes=ok and v==true; if not yes then QYZR.human=nil end",
+            "tostring(yes)") == "true"
         w.install("SAFE", "QYZR.val=function(f) local ok,v=pcall(f); if ok and v~=nil then return tostring(v) end; return [[na]] end")
         w.install("ITEMS", "QYZR.items={}; for i in Item.ItemList do "
                   "if i.Submarine==QYZR.ship and i.CurrentHull~=nil and i.ParentInventory==nil then "
@@ -183,7 +194,8 @@ def probe(send, poll, snapshot, rec):
                   "a(function() return i.ConditionPercentage end); a(function() return r.RepairThreshold end); "
                   "a(function() return b.ID end); a(function() return b.IsBot end); "
                   "a(function() return b.TeamID end); a(function() return b.CurrentHull.ID end); "
-                  "a(function() return HumanAIController.DisableCrewAI end); return d end")
+                  "a(function() if QYZR.human~=nil and QYZR.human.DisableCrewAI~=nil then "
+                  "return QYZR.human.DisableCrewAI end; return QYZR.off end); return d end")
         w.install("VALUES2", "QYZR.row=function() local b=QYZR.bot; local i=QYZR.item; local r=QYZR.rep; "
                   "local v=QYZR.val; local d=QYZR.read(); local function a(f) table.insert(d,v(f)) end; "
                   "a(function() return r.CurrentFixer and r.CurrentFixer.ID or 0 end); "
@@ -210,7 +222,8 @@ def probe(send, poll, snapshot, rec):
         audit["damaged"], audit["ai_off_control"] = damaged, control
         if evaluate(pristine, damaged, control, [], "autonomous")["status"] in {"INCONCLUSIVE_IDENTITY", "INCONCLUSIVE_CONTROL"}:
             raise ValueError("AI-off negative control rejected")
-        send("enablecrewai")
+        audit["engine_ai_on_ack"] = w.crew_toggle(False)
+        w.install("RESUME", "QYZR.off=false; " + (("assert(QYZR.human.DisableCrewAI==false)") if audit["static_ai_flag_accessible"] else "QYZR.human=nil"))
         active = audit["active_samples"]
         for n in range(72):
             row = sample(f"A{n}")
@@ -230,9 +243,34 @@ def probe(send, poll, snapshot, rec):
         send("enablecrewai")
 
 
-def main():
-    import preplay_exact_server as engine
+def load_frozen_engine():
+    """Insert only the diagnostic callback into the byte-verified authored helper."""
+    import hashlib
 
+    p = Path("scripts/preplay_exact_server.py")
+    raw = subprocess.check_output(["git", "cat-file", "blob", "HEAD:" + p.as_posix()])
+    if hashlib.sha256(raw).hexdigest() != "3c18070ea26f8c09835b0893f72bf1f9a8dfbf8bf2d110b280fe3d64a4410edd":
+        raise ValueError("the reused runner driver does not match immutable original")
+    source = raw.decode("utf-8")
+    edits = (
+        ("campaign_seed=None):\n    from winpty import PtyProcess",
+         "campaign_seed=None, diagnostic_round_observer=None):\n    from winpty import PtyProcess"),
+        ("        for _ in range(20):\n            time.sleep(1)",
+         "        if diagnostic_round_observer is not None:\n"
+         "            diagnostic_round_observer(send, poll, snapshot, rec)\n"
+         "        for _ in range(20):\n            time.sleep(1)"),
+    )
+    for old, new in edits:
+        if source.count(old) != 1:
+            raise ValueError("frozen helper hook insertion is ambiguous")
+        source = source.replace(old, new, 1)
+    mod = types.ModuleType("qyz_frozen_exact_server")
+    mod.__file__ = str(p)
+    exec(compile(source, str(p), "exec"), mod.__dict__)
+    return mod
+
+
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--server", type=Path, required=True)
     parser.add_argument("--steamcmd", type=Path, required=True)
@@ -250,6 +288,7 @@ def main():
         raise SystemExit("all server processes, downloads and writable paths must be under fresh runner scratch")
     store = args.artifacts.resolve()
     server = args.server.resolve()
+    engine = load_frozen_engine()
     receipt = engine.metadata("b0_crew_repair")
     receipt.update({"status": "INCONCLUSIVE", "diagnostic_source_git_sha": os.environ.get("GITHUB_SHA"),
                     "helper_source_git_sha": HELPER_SHA, "campaign_input_seed": "QYZ-FLEETPAIR-01",

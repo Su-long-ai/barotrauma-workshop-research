@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 4f4dbf388968f9fb209cc729838cb488a2c5adbb
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
           path: FrozenB0
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -37,7 +37,7 @@ jobs:
           Push-Location FrozenB0
           try {
             $out = Join-Path $env:RUNNER_TEMP "preplay-evidence"
-            $expectedHelper = '4f4dbf388968f9fb209cc729838cb488a2c5adbb'
+            $expectedHelper = '60890d66644d370dc6e7962201cbc01f460b893e'
             if ((git rev-parse HEAD) -ne $expectedHelper) { throw 'Wrong frozen input tree' }
             # The shared CLI checks its own checkout; the diagnostic step keeps the actual GitHub source SHA.
             $diagnosticSha = $env:GITHUB_SHA

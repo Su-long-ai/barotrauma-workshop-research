@@ -17,7 +17,7 @@ B0 1.15.34.1 的 Bastion F 1.06 和 [LRSS] D-15歼星舰。在 GitHub 托管 Win
 ## Evidence
 
 - [首发 Windows run 48068325889](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48068325889)；[193 Kubek Bastion Windows 复验](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48079847787/job/147524604158)；[双版本输入锁](WINDOWS_B0_INPUT_LOCK.json)。
-- 新门禁的测试与结果绑定 CI 精确提交。真实行为待首次 CI；本地门禁样例覆盖错船实体/错船员、假修复、修理角色证据中断、订单与自主分离。
+- 新门禁的测试与结果绑定 CI 精确提交。[首轮 CI](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48083201791)在 GitHub 取旧临时 helper ref 时失败，未下载或启动游戏；改复用公开发行的冻结 helper 并只在内存加入诊断读回。真实行为待复跑；本地门禁样例覆盖错船实体/错船员、假修复、修理角色证据中断、订单与自主分离。
 
 ## Blockers
 
