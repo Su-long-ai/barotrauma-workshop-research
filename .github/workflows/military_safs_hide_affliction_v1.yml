@@ -58,14 +58,14 @@ jobs:
               except Exception as e:errors.append({"path":str(p.relative_to(root)),"error":str(e)});continue
               for a in r.iter():
                   ident=(a.attrib.get("identifier") or a.attrib.get("name") or "").lower()
-                  if a.tag.split("}")[-1].lower()=="affliction" and ident=="hide":
+                  if a.tag.split("}")[-1].lower()=="affliction" and ident=="hide" and "type" in a.attrib:
                       effects=[]
                       for e in a:
-                          if e.tag.split("}")[-1].lower()!="statuseffect":continue
+                          if e.tag.split("}")[-1].lower()!="effect":continue
                           lo=float(e.attrib.get("minstrength","-inf")) if e.attrib.get("minstrength") else None
                           hi=float(e.attrib.get("maxstrength","inf")) if e.attrib.get("maxstrength") else None
                           effects.append({"attrib":dict(e.attrib),"minstrength":lo,"maxstrength":hi,
-                                          "children":[{"tag":x.tag.split("}")[-1],"attrib":dict(x.attrib)} for x in e]})
+                                          "children":[{"tag":x.tag.split("}")[-1],"attrib":dict(x.attrib),"text":(x.text or "").strip()} for x in e.iter() if x is not e]})
                       overlaps=[]
                       for i,x in enumerate(effects):
                           for j,y in enumerate(effects[i+1:],i+1):
