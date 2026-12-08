@@ -80,7 +80,7 @@ jobs:
           Copy-Item -Force "$probe\Program.cs" C:\qyzheadless\Program.cs
           $proj=(Get-Content "$probe\qyz-headless.csproj" -Raw).Replace("__UPSTREAM__","C:\upstream")
           Set-Content C:\qyzheadless\qyz-headless.csproj $proj -Encoding UTF8
-          dotnet build C:\qyzheadless\qyz-headless.csproj -c Release -o C:\qyzheadless\out -p:BuildHash=$env:UPSTREAM_SHA -p:BuildBranch=master 2>&1 | Tee-Object projects\performance_stability_current_2026-12-09\headless_connect\BUILD.log
+          dotnet build C:\qyzheadless\qyz-headless.csproj -c Release -o C:\qyzheadless\out -p:Platform=x64 -p:BuildHash=$env:UPSTREAM_SHA -p:BuildBranch=master 2>&1 | Tee-Object projects\performance_stability_current_2026-12-09\headless_connect\BUILD.log
           if($LASTEXITCODE -ne 0){throw "headless build failed"}
           if(-not (Test-Path C:\qyzheadless\out\WindowsTest.dll)){throw "WindowsTest.dll missing"}
 
