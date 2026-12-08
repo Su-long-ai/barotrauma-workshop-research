@@ -44,6 +44,7 @@
 
 ## Steam 私人合集
 
+- [原生工坊预设只读门禁与重现步骤](preplay/native-preset/STATE.md)：校验原始下载、私人支持与精确顺序，不改合集或用户配置。
 - [Steam 合集 3852311895](https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895)
 - [Steam 所有者登录态同步报告](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/collection/STEAM_COLLECTION_SYNC_STATUS_V1.json)
 
