@@ -22,12 +22,12 @@ Stage meaning:
 
 ## Maintenance budget
 
-Pure maintenance is allowed because real blockers exist, but it is bounded.
+Pure maintenance is allowed because real blockers exist, but it is bounded without serializing parallel agents on one mutable counter.
 
 - Maximum consecutive maintenance PRs: **2**.
-- Each maintenance PR must decrement `maintenance_budget_remaining` by exactly one.
-- A real product delta increments `product_revision` and resets the budget to 2.
-- When the budget reaches zero, another maintenance-only PR fails CI until a product delta lands.
+- The gate computes the consecutive maintenance-merge streak from main first-parent history; maintenance PRs do **not** edit a shared counter file.
+- A real product delta increments `product_revision`; that merge becomes the new history anchor automatically.
+- After two consecutive maintenance merges, another maintenance-only PR fails CI until a product delta lands.
 
 Examples that **do not** reset the budget:
 
@@ -40,3 +40,14 @@ Examples that **do not** reset the budget:
 This does not lower compatibility standards. Existing G0-G8 and ClientGate requirements still decide whether a new composition can become READY. The purpose of this gate is to stop compatibility work from replacing product work.
 
 Machine check: `python scripts/validate_product_progress.py --base-ref <base> --head-ref <head>`.
+
+
+## Acceleration guards
+
+The product gate also protects development speed itself:
+
+- **No workflow sprawl after bootstrap.** The repository already carries a very large historical Actions surface. After this gate is installed, a PR may not increase the net number of files under `.github/workflows/`; reuse or retire an existing driver instead.
+- **Repository inventory is advisory metadata.** Pull requests only run collector unit tests when inventory code/workflows change. Full all-branch and Actions-history collection runs only on the scheduled/manual audit. Branch create/delete events do not trigger it.
+- **Inventory is not a release-semantic gate.** An Actions-history API failure cannot turn a playable release into a failed release; public Workshop payload drift remains release-semantic.
+- **Next-product compositions are minimal deltas.** A composed B1 batch must retain every B0 baseline member, preserve B0 relative load order, and contain only the declared batch plus explicit support additions.
+- **Runtime/client evidence is exact-composition bound.** Advancing to RUNTIME_PASS or CLIENT_PASS requires checked-in evidence that contains the SHA-256 of the candidate composition XML. Historical evidence from another profile cannot advance the product stage.

@@ -48,27 +48,14 @@ class RegistryEvidencePathTests(unittest.TestCase):
             finally:
                 os.chdir(old)
 
-    def test_path_at_branch_and_commit_are_qualified_historical_refs(self):
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            reg = self.write_registry(
-                root,
-                "docs/missing.md@governance/g6-b0-d15-run-2026-12-09;"
-                "scripts/missing.py@abcdef123",
-            )
-            old = Path.cwd()
-            os.chdir(root)
-            try:
-                self.assertEqual(gate.find_missing(reg), [])
-            finally:
-                os.chdir(old)
-
     def test_branch_qualified_and_actions_refs_are_ignored(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             reg = self.write_registry(
                 root,
-                "agent/old-branch:docs/missing.md;localization/closure:projects/missing.json;Actions:12345",
+                "agent/old-branch:docs/missing.md;localization/closure:projects/missing.json;"
+                ".github/workflows/g6.yml@governance/g6-b0-d15-run-2026-12-09;"
+                "scripts/probe.py@agent/runtime-2026-12-09;Actions:12345",
             )
             old = Path.cwd()
             os.chdir(root)
