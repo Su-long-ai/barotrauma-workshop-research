@@ -1,6 +1,8 @@
 import contextlib
 import io
 import json
+import os
+import subprocess
 from pathlib import Path
 import sys
 import tempfile
@@ -122,6 +124,15 @@ class BundleTests(unittest.TestCase):
         self.assertTrue(existing_local.is_dir())
         self.assertEqual(self.profile_settings.read_bytes(),b"<config>preserve</config>")
 
+    def test_default_discovery_uses_steam_game_install_directory(self):
+        lib=self.root/"Library"/"steamapps"
+        game=lib/"common"/"Barotrauma"
+        game.mkdir(parents=True)
+        (game/"Barotrauma.exe").touch()
+        (game/"config_player.xml").touch()
+        (lib/"appmanifest_602960.acf").write_text('"installdir" "Barotrauma"\n',encoding="utf-8")
+        self.assertEqual(play.data_default([lib]),game)
+
     def test_preflight_is_read_only(self):
         folder,i=self.extract()
         rec=play.preflight(folder,self.data,[self.root/"Workshop"],[self.manifest],check=lambda:False)
@@ -164,6 +175,67 @@ class BundleTests(unittest.TestCase):
         (conflict.with_name("OtherFolder")/"filelist.xml").write_bytes(b'<contentpackage name="QYZ CN"/>')
         with self.assertRaisesRegex(ValueError,"declares same name"):
             self.apply(folder)
+
+    def test_windows_pure_xml_variant_is_kept_and_not_rollback_target(self):
+        root,index=self.extract()
+        exact=index["local_packages"][0]["accepted_existing_xml_crlf"]
+        p=self.data/"LocalMods"/"QYZ_CN"
+        (p/"Texts").mkdir(parents=True)
+        for name,sha in exact.items():
+            raw=(root/"local_packages"/"QYZ_CN"/name).read_bytes().replace(b"\n",b"\r\n")
+            self.assertEqual(play.digest(raw),sha)
+            (p/name).write_bytes(raw)
+        check=play.preflight(root,self.data,[self.root/"Workshop"],[self.manifest],check=lambda:False)
+        self.assertEqual(check["existing_packages_untouched"][0]["status"],"EXPLICIT_XML_CRLF_NO_WRITE")
+        self.assertEqual(check["status"],"PRECHECK_PASS")
+        _,journal=self.apply(root)
+        self.assertEqual(len(json.loads(journal.read_text())["created"]),1)
+        play.rollback(root,self.data,journal,check=lambda:False)
+        self.assertEqual(play.files_at(p),exact)
+        self.assertFalse(play.explicit_xml_crlf({"x.xml":b"<x />\n","run.lua":b"return true\n"}))
+
+    def make_link(self, link, path):
+        if os.name=="nt":
+            r=subprocess.run(["cmd.exe","/d","/c","mklink","/J",str(link),str(path)],capture_output=True)
+            if r.returncode!=0:
+                self.skipTest("junction unavailable in this fixture")
+        else:
+            link.symlink_to(path,target_is_directory=True)
+        def cleanup():
+            if os.name=="nt":
+                link.rmdir()
+            else:
+                link.unlink()
+        self.addCleanup(cleanup)
+
+    def test_only_known_direct_reparse_targets_can_clear_name_uniqueness(self):
+        root,_=self.extract()
+        local=self.data/"LocalMods"
+        local.mkdir()
+        good=local/"Known_Workshop_Cache"
+        self.make_link(good,self.active)
+        p=play.preflight(root,self.data,[self.root/"Workshop"],[self.manifest],check=lambda:False)
+        self.assertEqual(p["status"],"PRECHECK_PASS")
+        self.assertEqual(p["local_reparse"]["in_scope_readonly"],1)
+        self.assertEqual((self.active/"filelist.xml").read_bytes(),b'<contentpackage name="Root" />\n')
+        other=self.root/"OutsideScope"; other.mkdir()
+        (other/"filelist.xml").write_bytes(b"<not intentionally parseable")
+        self.make_link(local/"Not_Authorized",other)
+        p=play.preflight(root,self.data,[self.root/"Workshop"],[self.manifest],check=lambda:False)
+        self.assertEqual(p["status"],"BLOCKED")
+        self.assertEqual(p["local_reparse"]["unresolved"],{"OUTSIDE_KNOWN_GAME_ROLES":1})
+        self.assertEqual(p["additions"],[])
+        self.assertTrue((other/"filelist.xml").is_file())
+        self.assertFalse(any((self.data/"ModLists").glob("*.xml")))
+
+    def test_selected_reparse_target_is_never_written_even_inside_scope(self):
+        root,index=self.extract()
+        local=self.data/"LocalMods"; local.mkdir()
+        self.make_link(local/"QYZ_CN",self.active)
+        p=play.preflight(root,self.data,[self.root/"Workshop"],[self.manifest],check=lambda:False)
+        self.assertEqual(p["status"],"BLOCKED")
+        self.assertIn("selected target is an existing reparse point",p["blockers"][0])
+        self.assertEqual((self.active/"content.xml").read_bytes(),b"<item/>\n")
 
     def test_reject_wrong_steam_version_active_tree_and_tamper(self):
         folder,i=self.extract()

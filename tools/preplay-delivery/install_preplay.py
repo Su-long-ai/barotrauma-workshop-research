@@ -34,8 +34,12 @@ def safe_name(name):
     return name
 
 
+def is_reparse(path):
+    return path.is_symlink() or (hasattr(path, "is_junction") and path.is_junction())
+
+
 def deny_link(path):
-    if path.is_symlink() or (path.exists() and hasattr(path, "is_junction") and path.is_junction()):
+    if is_reparse(path):
         raise ValueError(f"link/junction not accepted: {path}")
 
 
@@ -65,7 +69,8 @@ def files_at(root):
             raise ValueError(f"case-colliding package entry: {k}")
         folded.add(k.casefold())
         if path.is_file():
-            records[k] = digest(path.read_bytes())
+            with path.open("rb") as handle:
+                records[k] = hashlib.file_digest(handle,"sha256").hexdigest()
         elif not path.is_dir():
             raise ValueError(f"special package entry: {k}")
     return records
@@ -94,6 +99,27 @@ def demand_closed(check):
         raise ValueError("Barotrauma/Dedicated Server is running. Nothing is applied while it is running.")
 
 
+def explicit_xml_crlf(raw_files):
+    """Return a second exact Windows checkout variant only for pure, literal XML."""
+    if not raw_files or any(Path(k).suffix.lower()!=".xml" for k in raw_files):
+        return {}
+    result={}
+    for name,raw in raw_files.items():
+        if b"\x00" in raw or b"<!DOCTYPE" in raw.upper():
+            return {}
+        try:
+            ET.fromstring(raw)
+        except ET.ParseError:
+            return {}
+        win=raw.replace(b"\r\n",b"\n").replace(b"\n",b"\r\n")
+        if raw.replace(b"\r\n",b"\n").count(b"\r"):
+            return {}
+        if ET.canonicalize(raw.decode("utf-8-sig"))!=ET.canonicalize(win.decode("utf-8-sig")):
+            return {}
+        result[name]=digest(win)
+    return result
+
+
 def read_bundle(root):
     index = json.loads((root/"BUNDLE.json").read_text(encoding="utf-8"))
     if index.get("schema") != 1 or index["classification"] not in {"DIAGNOSTIC_NOT_FOR_INSTALL", "PREPLAY_CHECKED"}:
@@ -115,18 +141,41 @@ def read_bundle(root):
         safe_descendant(folder,root)
         if files_at(folder) != package["files"]:
             raise ValueError(f"package bytes differ: {folder.name}")
+        if package.get("accepted_existing_xml_crlf"):
+            seen=explicit_xml_crlf({k:(folder/k).read_bytes() for k in package["files"]})
+            if seen != package["accepted_existing_xml_crlf"]:
+                raise ValueError("manifest claims an invalid XML-only CRLF variant")
         x = ET.parse(folder/"filelist.xml").getroot()
         if x.get("name") != package["name"] or x.get("steamworkshopid") not in {None, "", "0"}:
             raise ValueError("unexpected package name or Steam identity")
     return index
 
 
-def data_default():
-    candidates = [Path(os.environ[x])/APP_FOLDER for x in ("LOCALAPPDATA", "APPDATA")
-                  if os.environ.get(x) and (Path(os.environ[x])/APP_FOLDER).is_dir()]
-    if len(set(candidates)) != 1:
-        raise ValueError("Barotrauma data folder missing or ambiguous. Supply --data-dir explicitly.")
-    return candidates[0]
+def data_default(steamapps):
+    """The Windows Steam install contains config_player.xml, LocalMods and ModLists;
+    AppData commonly contains only WorkshopMods. Never guess the latter as the install.
+    """
+    official=[]
+    for steam in steamapps:
+        acf=steam/"appmanifest_602960.acf"
+        if not acf.is_file():
+            continue
+        deny_link(acf)
+        raw=acf.read_text(encoding="utf-8-sig")
+        value=re.findall(r'^\s*"installdir"\s+"([^"]+)"\s*$',raw,re.M)
+        if len(value)!=1:
+            raise ValueError("Steam manifest installation directory is ambiguous")
+        candidate=steam/"common"/safe_name(value[0])
+        if (candidate/"Barotrauma.exe").is_file() and (candidate/"config_player.xml").is_file():
+            official.append(candidate)
+    matches=list(dict.fromkeys(official))
+    if not matches:
+        # Compatibility only when there actually is an initialized config there.
+        matches=list(dict.fromkeys(Path(os.environ[x])/APP_FOLDER for x in ("LOCALAPPDATA","APPDATA")
+            if os.environ.get(x) and (Path(os.environ[x])/APP_FOLDER/"config_player.xml").is_file()))
+    if len(matches)!=1:
+        raise ValueError("Barotrauma config directory missing or ambiguous. Supply --data-dir explicitly.")
+    return matches[0]
 
 
 def steam_roots():
@@ -200,48 +249,123 @@ def read_workshop(index, roots):
     return dates
 
 
-def destination_plan(root, data, index):
+def scoped_link_target(link, scanned_roots):
+    """Read link metadata; never resolve arbitrary or chained targets."""
+    try:
+        raw=os.readlink(link)
+    except OSError:
+        return None,"UNREADABLE_REPARSE"
+    if os.name=="nt":
+        for prefix in ("\\\\?\\","\\??\\"):
+            if raw.startswith(prefix):
+                raw=raw[len(prefix):]
+                break
+        if raw.startswith(("\\\\","\\??\\")) or (re.match(r"^[A-Za-z]:",raw) and not re.match(r"^[A-Za-z]:[\\/]",raw)):
+            return None,"NONLOCAL_REPARSE"
+    target=Path(raw)
+    if not target.is_absolute():
+        target=link.parent/target
+    target=Path(os.path.abspath(target))
+    scope=next((p for p in scanned_roots if target!=p and target.is_relative_to(p)),None)
+    if scope is None:
+        return None,"OUTSIDE_KNOWN_GAME_ROLES"
+    try:
+        for node in (target,*target.parents):
+            deny_link(node)
+        if not target.is_dir():
+            return None,"IN_SCOPE_TARGET_UNAVAILABLE"
+        m=target/"filelist.xml"
+        safe_descendant(m,scope)
+        if not m.is_file():
+            return None,"IN_SCOPE_FILELIST_UNAVAILABLE"
+        return m,None
+    except (ValueError,OSError):
+        return None,"CHAINED_OR_UNSAFE_REPARSE"
+
+
+def destination_plan(root, data, index, roots=()):
     deny_link(data)
     if not data.is_dir() or not (data/"config_player.xml").is_file():
-        raise ValueError("not an initialized Barotrauma data directory")
+        raise ValueError("not an initialized Barotrauma config directory")
     safe_descendant(data/"config_player.xml",data)
-    plan = []
-    selected = {p["name"].casefold(): p["directory"] for p in index["local_packages"]}
-    local = data/"LocalMods"
+    additions,blockers=[],[]
+    reused=[]
+    local=data/"LocalMods"
     safe_descendant(local,data)
+    scopes=list(dict.fromkeys([local,data/"WorkshopMods"/"Installed",*roots]))
+    index_names={p["name"].casefold():p for p in index["local_packages"]}
+    names={}
+    reparse={"scanned":0,"in_scope_readonly":0,"unresolved":{}}
     if local.exists():
-        for d in local.iterdir():
-            safe_descendant(d, data)
-            meta = d/"filelist.xml"
-            if not d.is_dir() or not meta.exists():
-                continue
-            safe_descendant(meta,data)
+        for item in sorted(local.iterdir()):
+            meta=item/"filelist.xml"
+            if is_reparse(item):
+                reparse["scanned"]+=1
+                meta,reason=scoped_link_target(item,scopes)
+                if reason:
+                    unresolved=reparse["unresolved"]
+                    unresolved[reason]=unresolved.get(reason,0)+1
+                    continue
+                reparse["in_scope_readonly"]+=1
+            else:
+                safe_descendant(item,data)
+                if not item.is_dir():
+                    continue
+                if is_reparse(meta):
+                    unresolved=reparse["unresolved"]
+                    unresolved["FILELIST_REPARSE"]=unresolved.get("FILELIST_REPARSE",0)+1
+                    continue
+                if not meta.is_file():
+                    continue
             try:
-                name = (ET.parse(meta).getroot().get("name") or "").casefold()
-            except ET.ParseError:
-                if d.name.casefold() in {x.casefold() for x in selected.values()}:
-                    raise ValueError(f"cannot read installed local package: {d.name}")
-                continue
-            if name in selected and selected[name] != d.name:
-                raise ValueError(f"existing local package declares same name: {d.name}")
+                pack=ET.parse(meta).getroot()
+                name=(pack.get("name") or "").casefold()
+                for element in pack.iter():
+                    if element.tag.rsplit("}",1)[-1].lower() in {"packagealias","modalias"}:
+                        value=(element.get("name") or (element.text or "")).strip().casefold()
+                        if value in index_names and value!=name:
+                            names.setdefault(value,[]).append(item)
+                if name in index_names:
+                    names.setdefault(name,[]).append(item)
+            except (ET.ParseError,OSError):
+                unresolved=reparse["unresolved"]
+                unresolved["FILELIST_UNPARSEABLE"]=unresolved.get("FILELIST_UNPARSEABLE",0)+1
+    if reparse["unresolved"] and index_names:
+        blockers.append("cannot prove selected local package names are unique: unresolved local paths were not opened")
     for package in index["local_packages"]:
-        directory = safe_name(package["directory"])
-        src = root/"local_packages"/directory
-        dst = local/directory
+        directory=safe_name(package["directory"])
+        src=root/"local_packages"/directory
+        dst=local/directory
+        # Never install via a link, even when its direct read-only target was in scope.
+        if is_reparse(dst):
+            blockers.append(f"selected target is an existing reparse point: {directory}")
+            continue
         safe_descendant(dst,data)
+        matching=names.get(package["name"].casefold(),[])
+        if any(p.name!=dst.name for p in matching):
+            blockers.append(f"existing local package declares same name or alias: {directory}")
+            continue
         if dst.exists():
-            if files_at(dst) != package["files"]:
-                raise ValueError(f"refusing to overwrite unknown or changed same-folder package: {directory}")
+            if not dst.is_dir():
+                blockers.append(f"refusing to overwrite non-directory: {directory}")
+                continue
+            observed=files_at(dst)
+            if observed==package["files"]:
+                reused.append({"directory":directory,"status":"RAW_EXACT_BYTES","tree_sha256":tree_digest(observed)})
+            elif package.get("accepted_existing_xml_crlf") and observed==package["accepted_existing_xml_crlf"]:
+                reused.append({"directory":directory,"status":"EXPLICIT_XML_CRLF_NO_WRITE","tree_sha256":tree_digest(observed)})
+            else:
+                blockers.append(f"refusing to overwrite unknown or changed same-folder package: {directory}")
         else:
-            plan.append(("dir",src,dst,package["files"]))
-    profile_name = safe_name(index["profile_name"])
-    dst = data/"ModLists"/profile_name
+            additions.append(("dir",src,dst,package["files"]))
+    profile_name=safe_name(index["profile_name"])
+    dst=data/"ModLists"/profile_name
     safe_descendant(dst,data)
     if dst.exists() and (not dst.is_file() or digest(dst.read_bytes()) != index["profile_sha256"]):
-        raise ValueError(f"refusing to overwrite changed same-name profile: {profile_name}")
+        blockers.append(f"refusing to overwrite changed same-name profile: {profile_name}")
     if not dst.exists():
-        plan.append(("file",root/"profile"/profile_name,dst,index["profile_sha256"]))
-    return plan
+        additions.append(("file",root/"profile"/profile_name,dst,index["profile_sha256"]))
+    return additions,blockers,reused,reparse
 
 
 @contextlib.contextmanager
@@ -271,11 +395,13 @@ def preflight(root, data, roots, appmanifests, *, check=game_running):
         demand_closed(check)
         game_build_id(appmanifests, index["steam_client_build_id"])
         read_workshop(index, roots)
-    plan = destination_plan(root,data,index)
-    return {"status": ("PRECHECK_PASS" if index["classification"] == "PREPLAY_CHECKED"
+    plan,blockers,reused,reparse = destination_plan(root,data,index,roots)
+    return {"status": ("BLOCKED" if blockers else "PRECHECK_PASS" if index["classification"] == "PREPLAY_CHECKED"
                        else "DIAGNOSTIC_OK_NOT_INSTALLABLE"),
             "profile_sha256": index["profile_sha256"],
-            "additions": [dst.relative_to(data).as_posix() for _,_,dst,_ in plan],
+            "addition_candidates": [dst.relative_to(data).as_posix() for _,_,dst,_ in plan],
+            "additions": [dst.relative_to(data).as_posix() for _,_,dst,_ in plan] if not blockers else [],
+            "blockers": blockers,"existing_packages_untouched":reused,"local_reparse":reparse,
             "game_settings_written": False}
 
 
@@ -286,12 +412,16 @@ def apply(root, data, roots, appmanifests, *, check=game_running):
     demand_closed(check)
     game_build_id(appmanifests, index["steam_client_build_id"])
     read_workshop(index, roots)
-    plan = destination_plan(root,data,index)
+    plan,blockers,_,_ = destination_plan(root,data,index,roots)
+    if blockers:
+        raise ValueError("; ".join(blockers))
     if not plan:
         return "NO_CHANGE", None
     with lock(data):
         demand_closed(check)
-        plan = destination_plan(root,data,index)
+        plan,blockers,_,_ = destination_plan(root,data,index,roots)
+        if blockers:
+            raise ValueError("; ".join(blockers))
         if not plan:
             return "NO_CHANGE", None
         backup = data/"QYZ-Preplay-Backups"
@@ -385,9 +515,9 @@ def main():
             return 0
         if not WINDOWS:
             raise ValueError("requires Windows")
-        data = (args.data_dir or data_default()).absolute()
+        steam = steam_roots() if (not args.data_dir or not args.check) else []
+        data = (args.data_dir or data_default(steam)).absolute()
         if args.action == "install" or args.check:
-            steam = steam_roots()
             roots = [p.absolute() for p in args.workshop_dir]
             roots += [s/"workshop"/"content"/"602960" for s in steam if (s/"workshop"/"content"/"602960").is_dir()]
             manifests = [p.absolute() for p in args.steam_appmanifest]
@@ -398,10 +528,17 @@ def main():
             installed = data/"WorkshopMods"/"Installed"
             if installed.is_dir():
                 roots.append(installed)
+            if steam or not args.check or index["classification"]=="PREPLAY_CHECKED":
+                for env in ("LOCALAPPDATA","APPDATA"):
+                    if os.environ.get(env):
+                        cache=Path(os.environ[env])/APP_FOLDER/"WorkshopMods"/"Installed"
+                        if cache.is_dir():
+                            roots.append(cache)
             roots = list(dict.fromkeys(roots))
             if args.check:
-                print(json.dumps(preflight(root,data,roots,manifests),ensure_ascii=True,sort_keys=True))
-                return 0
+                report=preflight(root,data,roots,manifests)
+                print(json.dumps(report,ensure_ascii=True,sort_keys=True))
+                return 2 if report["status"]=="BLOCKED" else 0
             status, receipt = apply(root,data,roots,manifests)
             print(status, str(receipt) if receipt else "")
         else:

@@ -12,7 +12,7 @@ import sys
 import xml.etree.ElementTree as ET
 import zipfile
 
-from install_preplay import digest, json_bytes, safe_name, tree_digest, SHA
+from install_preplay import digest, json_bytes, safe_name, tree_digest, explicit_xml_crlf, SHA
 
 BASE = "release/steam-ready-v1/"
 PKGS = BASE + "workshop_packages/"
@@ -98,7 +98,7 @@ def local_payload(repo,entries):
         folder=safe_name(rel.split("/")[0])
         if not folder.startswith("QYZ_"):
             raise ValueError("not a first-party QYZ package")
-        files,seen={},set()
+        files,raw_files,seen={},{},set()
         for full,foid in tree:
             if not full.startswith(PKGS+folder+"/"):
                 continue
@@ -110,8 +110,12 @@ def local_payload(repo,entries):
             seen.add(n.casefold())
             raw=repo.body(foid)
             files[n]=digest(raw)
+            raw_files[n]=raw
             payload[f"local_packages/{folder}/{n}"]=raw
         packages[name]={"name":name,"directory":folder,"files":files,"tree_sha256":tree_digest(files)}
+        variant=explicit_xml_crlf(raw_files)
+        if variant and variant!=files:
+            packages[name]["accepted_existing_xml_crlf"]=variant
     if packages.keys() != wanted:
         raise ValueError(f"missing local support: {sorted(wanted-packages.keys())}")
     return [packages[key] for k,key,_ in entries if k=="Local"],payload
