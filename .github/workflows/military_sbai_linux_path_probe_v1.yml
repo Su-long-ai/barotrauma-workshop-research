@@ -1,0 +1,69 @@
+name: Military SBAI Linux Path Probe V1
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - .github/workflows/military_sbai_linux_path_probe_v1.yml
+permissions: {contents: write}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - name: Download 3822006749
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz -o /tmp/sc/sc.tgz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          cat >/tmp/dl.txt <<EOF
+          @ShutdownOnFailedCommand 0
+          force_install_dir /tmp/lib
+          login anonymous
+          workshop_download_item 602960 3822006749 validate
+          quit
+          EOF
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt || true
+            test -f /tmp/lib/steamapps/workshop/content/602960/3822006749/filelist.xml && break
+            sleep $((i*3))
+          done
+          test -f /tmp/lib/steamapps/workshop/content/602960/3822006749/filelist.xml
+      - name: Extract path construction surface
+        run: |
+          python - <<'PY'
+          import json,pathlib,re
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960/3822006749")
+          rows=[]
+          for p in root.rglob("*.lua"):
+              txt=p.read_text(encoding="utf-8-sig",errors="replace")
+              lines=txt.splitlines()
+              for i,line in enumerate(lines):
+                  if re.search(r"Daedalic|Barotrauma|SavePath|GameMain|CorrectFilenameCase|Directory|FileSystem|path|Path",line,re.I):
+                      rows.append({"path":str(p.relative_to(root)),"line":i+1,"context":"\n".join(lines[max(0,i-4):min(len(lines),i+6)])})
+          target=root/"Lua/SBAI/Shared/constants.lua"
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/sbai_linux_path_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          result={"constants_lua":target.read_text(encoding="utf-8-sig",errors="replace") if target.exists() else None,
+                  "path_related_rows":rows}
+          (out/"PROBE.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"constants_exists":target.exists(),"path_related_count":len(rows),"sample":rows[:20]},ensure_ascii=False,indent=2))
+          if not target.exists(): raise SystemExit("constants.lua missing")
+          PY
+      - name: Commit evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/sbai_linux_path_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Probe SBAI Linux path construction V1"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
