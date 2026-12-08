@@ -1,6 +1,6 @@
 {
   "schema": "qyz.one-click-exact-compat-audit.v1",
-  "generated_utc": "2026-12-08T10:32:14.580619+00:00",
+  "generated_utc": "2026-12-08T10:55:46.810832+00:00",
   "game_version": "1.15.34.1",
   "source_profile": "release/steam-ready-v1/profiles/QYZ_ONE_CLICK_MAIN_V1.xml",
   "profile_file_sha256": "b9c45bd49c36cba369fa6d85b830295f437dac8938f731480dbb5bf433cb3873",
@@ -9,6 +9,49 @@
   "vanilla_entry_count": 1,
   "workshop_count": 26,
   "local_support_count": 8,
+  "installer_smoke": {
+    "schema": "qyz.one-click-installer-smoke.v1",
+    "generated_utc": "2026-12-08T10:49:01Z",
+    "environment": "isolated temporary LOCALAPPDATA; no live Barotrauma user data touched",
+    "main_profile_install": {
+      "status": "PASS",
+      "script": "release/steam-ready-v1/Install-QYZ-OneClick.ps1",
+      "profile": "QYZ_ONE_CLICK_MAIN_V1.xml",
+      "profile_entries": 35,
+      "local_packages_expected": 8,
+      "local_packages_resolved": 8,
+      "missing_local_packages": []
+    },
+    "fleet8_profile_prepare": {
+      "status": "PASS",
+      "script": "release/steam-ready-v1/Prepare-DTVN.ps1 after Install-QYZ-OneClick.ps1",
+      "profile": "QYZ_ONE_CLICK_FLEET_8_V1.xml",
+      "profile_entries": 36,
+      "local_packages_expected": 9,
+      "local_packages_resolved": 9,
+      "missing_local_packages": []
+    },
+    "dtvn_generation": {
+      "status": "PASS",
+      "source_workshop_id": "3851090051",
+      "source_in_collection_manifest": true,
+      "generated_package_name": "QYZ DTV-N CN Local",
+      "gameversion": "1.15.34.1",
+      "translation_keys": 12,
+      "replacement_occurrences": 20,
+      "linked_path_rewrites": 4,
+      "missing_translation_source_values": [],
+      "touched_sub_files": [
+        "DPV - 1.sub",
+        "DTV-N.sub",
+        "N-01 Shuttle.sub",
+        "Recon Drone.sub"
+      ],
+      "generated_assets_committed": false
+    },
+    "live_game_userdata_modified": false,
+    "status": "PASS"
+  },
   "workshop_cache": {
     "downloaded": 26,
     "expected": 26,
@@ -968,7 +1011,7 @@
   "release_gate": "STATIC_PASS_WITH_WARNINGS_BUT_NOT_READY_FOR_UNCONDITIONAL_RELEASE",
   "release_blockers": [
     "Exact-profile Windows Dedicated Server and true Round Started evidence are not recorded against this profile semantic hash.",
-    "CRUX and 濂囩偣 have missing item prefabs in the latest vessel integrity probe; current release profile still includes both.",
+    "CRUX and Singularity have missing item prefabs in the latest vessel integrity probe; current release profile still includes both.",
     "Steam Community Required Items HTML probe returned HTTP 429; Steam page metadata closure remains unverified."
   ],
   "scope_note": "The 166-item private Steam collection is a catalog of MAIN/OPTIONAL/EXPERIMENTAL/HOLD/support entries, not a single 166-mod active stack. This audit covers only the exact active One-Click profile: 26 Workshop + 8 local support + Vanilla."

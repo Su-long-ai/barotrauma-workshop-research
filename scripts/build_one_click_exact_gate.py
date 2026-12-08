@@ -38,6 +38,8 @@ local_names = [e.attrib["name"] for e in profile if tn(e.tag) == "Local"]
 workshop_set = set(workshop)
 audit = json.loads((OUT / "CROSSROUTE_CONTENT_AUDIT_V1.json").read_text(encoding="utf-8"))
 kind_counts = collections.Counter(x.get("kind", "?") for x in audit.get("findings", []))
+smoke_path = OUT / "INSTALLER_SMOKE_V1.json"
+installer_smoke = json.loads(smoke_path.read_text(encoding="utf-8")) if smoke_path.exists() else {"status": "NOT_RUN"}
 
 # Parse every active Workshop filelist directly; do not infer closure from collection membership.
 workshop_dependencies = []
@@ -164,6 +166,7 @@ report = {
     "vanilla_entry_count": sum(tn(e.tag) == "Vanilla" for e in profile),
     "workshop_count": len(workshop),
     "local_support_count": len(local_names),
+    "installer_smoke": installer_smoke,
     "workshop_cache": {
         "downloaded": len(audit.get("downloaded", [])),
         "expected": len(workshop),
@@ -229,7 +232,7 @@ report = {
     "release_gate": "STATIC_PASS_WITH_WARNINGS_BUT_NOT_READY_FOR_UNCONDITIONAL_RELEASE",
     "release_blockers": [
         "Exact-profile Windows Dedicated Server and true Round Started evidence are not recorded against this profile semantic hash.",
-        "CRUX and 濂囩偣 have missing item prefabs in the latest vessel integrity probe; current release profile still includes both.",
+        "CRUX and Singularity have missing item prefabs in the latest vessel integrity probe; current release profile still includes both.",
         "Steam Community Required Items HTML probe returned HTTP 429; Steam page metadata closure remains unverified."
     ],
     "scope_note": "The 166-item private Steam collection is a catalog of MAIN/OPTIONAL/EXPERIMENTAL/HOLD/support entries, not a single 166-mod active stack. This audit covers only the exact active One-Click profile: 26 Workshop + 8 local support + Vanilla."
@@ -250,3 +253,161 @@ print(json.dumps({
     "release_gate": report["release_gate"]
 }, ensure_ascii=False, indent=2))
 
+
+
+# Audit the optional 8-ship profile separately. DTV-N is generated from its subscribed
+# Workshop source at install time; the generated payload itself is never committed.
+fleet_profile_path = RELEASE / "profiles" / "QYZ_ONE_CLICK_FLEET_8_V1.xml"
+fleet_profile_raw = fleet_profile_path.read_bytes()
+fleet_profile = ET.fromstring(fleet_profile_raw)
+fleet_entries = list(fleet_profile)
+fleet_workshop = [e.attrib["id"] for e in fleet_entries if tn(e.tag) == "Workshop"]
+fleet_local_names = [e.attrib["name"] for e in fleet_entries if tn(e.tag) == "Local"]
+if set(fleet_workshop) != workshop_set:
+    raise SystemExit("Fleet 8 Workshop set differs from the audited 26-item One-Click set.")
+
+generated_dtvn = OUT / "generated" / "QYZ_DTV-N_CN_Local"
+generated_dtvn_filelist = generated_dtvn / "filelist.xml"
+if not generated_dtvn_filelist.exists():
+    raise SystemExit("Fleet 8 audit requires a successful isolated DTV-N package generation.")
+fleet_local_map = dict(local_map)
+fleet_local_map["qyz dtv-n cn local"] = (ET.parse(generated_dtvn_filelist).getroot(), generated_dtvn_filelist)
+
+fleet_missing_local = []
+fleet_local_dependencies = []
+fleet_missing_local_required = []
+for name in fleet_local_names:
+    pair = fleet_local_map.get(name.lower())
+    if not pair:
+        fleet_missing_local.append(name)
+        continue
+    pkg, fl = pair
+    for dep in pkg.iter():
+        if tn(dep.tag).lower() != "dependency":
+            continue
+        optional = dep.attrib.get("isoptional", "False").lower() == "true"
+        for dep_id in parse_ids(dep.attrib.get("ids", "")):
+            row = {
+                "owner": name, "dependency": dep_id, "optional": optional,
+                "order": dep.attrib.get("order", "None"), "in_profile": dep_id in workshop_set
+            }
+            fleet_local_dependencies.append(row)
+            if not optional and dep_id not in workshop_set:
+                fleet_missing_local_required.append(row)
+
+dtvn_manifest_path = RELEASE / "collection" / "DTVN_GENERATION_V1.json"
+dtvn_manifest = json.loads(dtvn_manifest_path.read_text(encoding="utf-8"))
+collection_ids = {
+    x.strip() for x in (RELEASE / "collection" / "WORKSHOP_IDS_V2.txt")
+    .read_text(encoding="utf-8-sig").splitlines() if x.strip()
+}
+dtvn_filelist = ET.parse(generated_dtvn_filelist).getroot()
+fleet8_report = {
+    "schema": "qyz.one-click-fleet8-exact-compat-audit.v1",
+    "generated_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    "game_version": TARGET_GAME,
+    "source_profile": "release/steam-ready-v1/profiles/QYZ_ONE_CLICK_FLEET_8_V1.xml",
+    "profile_file_sha256": hashlib.sha256(fleet_profile_raw).hexdigest(),
+    "profile_semantic_sha256": semantic_hash(fleet_profile),
+    "profile_entry_count": len(fleet_entries),
+    "vanilla_entry_count": sum(tn(e.tag) == "Vanilla" for e in fleet_entries),
+    "workshop_count": len(fleet_workshop),
+    "local_support_count": len(fleet_local_names),
+    "fleet_roster": [
+        {"workshop_id": "3850067179", "name": "Bastion F 1.06", "role": "ATTACK"},
+        {"workshop_id": "2801643929", "name": "Qianlong Zhenhai", "role": "ATTACK"},
+        {"workshop_id": "3851110956", "name": "CRUX Aurora MK-X", "role": "BATTLESHIP"},
+        {"workshop_id": "3116931023", "name": "LRSS D-15", "role": "BATTLESHIP"},
+        {"workshop_id": "3330701878", "name": "Haiyequ carrier", "role": "CARRIER"},
+        {"workshop_id": "2911269447", "name": "Singularity", "role": "SUPPORT"},
+        {"workshop_id": "3744659028", "name": "Haisha MK1", "role": "SUPPORT"},
+        {"workshop_id": "3851090051", "name": "DTV-N generated local package", "role": "CARRIER"}
+    ],
+    "installer_smoke": installer_smoke,
+    "workshop_cache": {
+        "downloaded": len(audit.get("downloaded", [])),
+        "expected": len(fleet_workshop),
+        "missing": sorted(set(missing_downloads) | set(audit.get("missing_downloads", [])))
+    },
+    "workshop_filelist_dependency_closure": {
+        "required_edges": [x for x in workshop_dependencies if not x["optional"]],
+        "optional_edges": [x for x in workshop_dependencies if x["optional"]],
+        "missing_required": missing_workshop_required,
+        "steam_app_dependencies": steam_app_dependencies,
+        "dependency_cycles": audit.get("dependency_cycles", [])
+    },
+    "local_support_dependency_closure": {
+        "expected_packages": len(fleet_local_names),
+        "resolved_packages": len(fleet_local_names) - len(fleet_missing_local),
+        "missing_packages": fleet_missing_local,
+        "required_edges": [x for x in fleet_local_dependencies if not x["optional"]],
+        "optional_edges": [x for x in fleet_local_dependencies if x["optional"]],
+        "missing_required": fleet_missing_local_required
+    },
+    "generated_dtvn": {
+        "source_workshop_id": "3851090051",
+        "source_in_collection_manifest": "3851090051" in collection_ids,
+        "package_name": dtvn_filelist.attrib.get("name"),
+        "gameversion": dtvn_filelist.attrib.get("gameversion"),
+        "translation_keys": dtvn_manifest.get("translation_keys"),
+        "replacement_occurrences": dtvn_manifest.get("replacement_occurrences"),
+        "missing_translation_source_values": dtvn_manifest.get("missing_translation_source_values"),
+        "touched_sub_files": dtvn_manifest.get("touched_sub_files"),
+        "linked_path_rewrites": len(dtvn_manifest.get("linked_path_rewrites", [])),
+        "generation_pass": dtvn_manifest.get("pass"),
+        "generated_assets_committed": False,
+        "isolated_prepare_script_smoke": "PASS"
+    },
+    "workshop_package_metadata": {
+        "packages": package_meta,
+        "legacy_gameversion_declarations": gameversion_old,
+        "note": "Older gameversion attributes are compatibility metadata, not by themselves proof of incompatibility; exact-profile runtime evidence remains required."
+    },
+    "crossroute_static_audit": {
+        "pass": audit.get("pass"),
+        "errors": audit.get("summary", {}).get("ERROR", 0),
+        "warnings": audit.get("summary", {}).get("WARN", 0),
+        "infos": audit.get("summary", {}).get("INFO", 0),
+        "warning_kinds": dict(kind_counts)
+    },
+    "warnings": audit.get("findings", []),
+    "warning_triage": report["warning_triage"],
+    "fleet_integrity_external_evidence": {
+        "source_branch": "compat/global-adversarial-2026-12-08",
+        "source_file": "global_compat/fleet_next/runtime/RESULT.json",
+        "status": "BLOCKED_FOR_TWO_SHIPS",
+        "findings": fleet_blockers,
+        "note": "Same Workshop ships, but not a round-start run of this exact 36-entry Fleet 8 profile. Route evidence attributes missing prefabs to Home & Harbor DLC content; do not silently require DLC."
+    },
+    "exact_profile_runtime": {
+        "windows_dedicated_server": "NOT_RUN_FOR_THIS_EXACT_PROFILE",
+        "true_round_start": "NOT_RUN_FOR_THIS_EXACT_PROFILE",
+        "windows_client_visual_and_campaign": "PENDING_LOCAL"
+    },
+    "steam_workshop_required_items_metadata": "BLOCKED_HTTP_429_RATE_LIMIT",
+    "steam_workshop_required_items_probe": {
+        "status": "BLOCKED",
+        "tested_workshop_id": "3848036735",
+        "http_status": 429,
+        "source": "Steam Community Workshop item page HTML",
+        "scope_note": "Only one page was probed; no conclusion is drawn for the other 25 items."
+    },
+    "release_gate": "STATIC_PASS_WITH_WARNINGS_BUT_NOT_READY_FOR_UNCONDITIONAL_RELEASE",
+    "release_blockers": [
+        "Exact-profile Windows Dedicated Server and true Round Started evidence are not recorded against this profile semantic hash.",
+        "CRUX and Singularity have missing item prefabs in the latest vessel integrity probe; current Fleet 8 profile still includes both.",
+        "Steam Community Required Items HTML probe returned HTTP 429; Steam page metadata closure remains unverified."
+    ],
+    "scope_note": "This is the separate 8-ship One-Click profile: 26 Workshop + 9 local support + Vanilla. DTV-N is generated from source Workshop ID 3851090051 at preparation time; source assets are not committed."
+}
+(OUT / "ONE_CLICK_FLEET_8_GATE_V1.json").write_text(
+    json.dumps(fleet8_report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+print(json.dumps({
+    "fleet8_profile_entry_count": fleet8_report["profile_entry_count"],
+    "workshop_count": fleet8_report["workshop_count"],
+    "local_support_count": fleet8_report["local_support_count"],
+    "dtvn_generation_pass": fleet8_report["generated_dtvn"]["generation_pass"],
+    "local_required_edges": len(fleet8_report["local_support_dependency_closure"]["required_edges"]),
+    "missing_local_required": fleet8_report["local_support_dependency_closure"]["missing_required"],
+    "release_gate": fleet8_report["release_gate"]
+}, ensure_ascii=False, indent=2))

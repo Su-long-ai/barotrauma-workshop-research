@@ -52,11 +52,51 @@
       "CRUX Aurora MK-X",
       "Singularity"
     ],
-    "steam_required_items_metadata": "HTTP 429; not verified"
+    "steam_required_items_metadata": "HTTP 429; not verified",
+    "fleet8_profile_entries": 36,
+    "fleet8_local_packages": "9/9 resolved",
+    "installer_smoke": "PASS for MAIN and FLEET_8 in isolated temporary user data"
   },
   "compatibility_blockers": [
-    "No Windows Dedicated Server and true Round Started evidence yet exists for the exact One-Click profile fingerprint.",
-    "CRUX Aurora MK-X and Singularity have missing item prefabs in the latest vessel integrity probe; keep DLC optional and replace or isolate these vessels before unconditional release.",
-    "Steam Community Required Items metadata could not be verified because the page returned HTTP 429."
+    "Neither exact One-Click profile semantic hash (MAIN 35 entries or FLEET_8 36 entries) has its own Windows Dedicated Server and true Round Started evidence.",
+    "CRUX Aurora MK-X and Singularity have missing item prefabs in the latest vessel integrity probe; both profiles include them. Keep Home & Harbor DLC optional and replace or isolate these vessels before unconditional release.",
+    "Steam Community Required Items HTML returned HTTP 429; page-level dependency closure remains unverified."
+  ],
+  "fleet8_profile": {
+    "profile": "QYZ_ONE_CLICK_FLEET_8_V1",
+    "profile_entries": 36,
+    "workshop_count": 26,
+    "local_support_count": 9,
+    "ship_count": 8,
+    "dtvn_source_workshop_id": "3851090051",
+    "dtvn_generated_local_package": "QYZ DTV-N CN Local",
+    "dtvn_translation_keys": 12,
+    "dtvn_replacement_occurrences": 20,
+    "dtvn_linked_path_rewrites": 4,
+    "dtvn_missing_translation_source_values": [],
+    "generation_pass": true,
+    "compatibility_report_path": "projects/one_click_exact_audit_2026-12-08/ONE_CLICK_FLEET_8_GATE_V1.json"
+  },
+  "main_profile": {
+    "profile": "QYZ_ONE_CLICK_MAIN_V1",
+    "profile_entries": 35,
+    "workshop_count": 26,
+    "local_support_count": 8,
+    "ship_count": 7,
+    "compatibility_report_path": "projects/one_click_exact_audit_2026-12-08/ONE_CLICK_EXACT_GATE_V1.json"
+  },
+  "installer_smoke": {
+    "status": "PASS",
+    "isolated_userdata_only": true,
+    "main_profile_entries": 35,
+    "main_local_packages_resolved": "8/8",
+    "fleet8_profile_entries": 36,
+    "fleet8_local_packages_resolved": "9/9",
+    "dtvn_prepare": "PASS"
+  },
+  "compatibility_report_paths": [
+    "projects/one_click_exact_audit_2026-12-08/ONE_CLICK_EXACT_GATE_V1.json",
+    "projects/one_click_exact_audit_2026-12-08/ONE_CLICK_FLEET_8_GATE_V1.json",
+    "projects/one_click_exact_audit_2026-12-08/INSTALLER_SMOKE_V1.json"
   ]
 }
