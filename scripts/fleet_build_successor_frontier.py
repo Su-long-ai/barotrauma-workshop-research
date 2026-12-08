@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build a ranked successor queue for the super-fleet route.
+"""Build a ranked successor queue against the current accepted fleet.
 
-The frontier keeps high-upside candidates alive instead of discarding them for one blocker.
-It prioritizes candidates that can displace a current MAIN slot once a concrete blocker is closed.
+Keep only real Player-vessel candidates. The primary action closes the highest-risk
+structural/runtime blocker; SecondaryAction records any remaining visible-text work.
 """
 from __future__ import annotations
 import argparse,csv,json
@@ -24,11 +24,8 @@ def action(r):
     elig=r.get("MainEligibilityGate","")
     lang=r.get("LocalizationGate","")
     env=r.get("FleetEnvironment","")
-    perf=r.get("PerformanceRisk","")
     if b=="HOLD_DANGLING_LINKED_CRAFT":
         return "RESOLVE_LINKED_CRAFT"
-    if b=="HOLD_LOCALIZATION_REVIEW" or lang=="HOLD_VISIBLE_ENGLISH_REVIEW":
-        return "TRANSLATE_VISIBLE_UI"
     if b=="HOLD_RUNTIME_KNOWN_BUG":
         return "REPAIR_AND_RUNTIME_RETEST"
     if env=="EK_REMASTERED" or b in {"HOLD_EK_RUNTIME","HOLD_EK_VERSION"}:
@@ -41,11 +38,23 @@ def action(r):
         return "ISOLATE_EMBEDDED_VESSEL_OR_PROFILE"
     if elig=="OPTIONAL_SMALL_CREW":
         return "SMALL_CREW_OPTIONAL_RUNTIME"
-    if perf in {"HIGH","EXTREME"}:
+    if b=="HOLD_LOCALIZATION_REVIEW" or lang=="HOLD_VISIBLE_ENGLISH_REVIEW":
+        return "TRANSLATE_VISIBLE_UI"
+    if r.get("PerformanceRisk","") in {"HIGH","EXTREME"}:
         return "PERFORMANCE_RUNTIME"
     if b=="OPTIONAL":
         return "SELECTED_VESSEL_RUNTIME"
     return "EVIDENCE_REVIEW"
+
+def secondary_action(r):
+    primary=action(r)
+    b=r.get("FinalBucket","")
+    lang=r.get("LocalizationGate","")
+    if primary!="TRANSLATE_VISIBLE_UI" and (b=="HOLD_LOCALIZATION_REVIEW" or lang=="HOLD_VISIBLE_ENGLISH_REVIEW"):
+        return "TRANSLATE_VISIBLE_UI"
+    if primary!="CURRENT_CLIENT_RUNTIME_COMPAT" and r.get("VersionCompat","")=="OLDER_LINE":
+        return "CURRENT_CLIENT_RUNTIME_COMPAT"
+    return ""
 
 def main():
     ap=argparse.ArgumentParser()
@@ -57,18 +66,20 @@ def main():
     rows=read(a.ranking);main_rows=read(a.main);out=Path(a.out_dir);out.mkdir(parents=True,exist_ok=True)
 
     main_by_role=defaultdict(list)
-    main_ids=set()
     for r in main_rows:
         if r.get("FinalBucket")=="MAIN":
             main_by_role[r.get("FleetRoleV2","")].append(r)
-            main_ids.add(r.get("WorkshopId",""))
     floor={role:min((num(r,"MainSelectionScore") for r in arr),default=0.0) for role,arr in main_by_role.items()}
 
     candidates=[]
     seen=set()
     for r in rows:
         role=r.get("FleetRoleV2","")
-        if role not in ROLES or r.get("FinalBucket") in {"MAIN","MAIN_BASELINE"}:
+        if role not in ROLES or r.get("FinalBucket") in {"MAIN","MAIN_BASELINE","HOLD_NON_FLEET_SEMANTIC"}:
+            continue
+        if r.get("MainEligibilityGate")=="HOLD_NON_VESSEL_SEMANTIC":
+            continue
+        if r.get("Classification") not in {"PLAYER_CANDIDATE","PLAYER"}:
             continue
         key=(r.get("WorkshopId",""),r.get("VesselFamilyKey","") or r.get("SubName",""))
         if key in seen: continue
@@ -77,7 +88,6 @@ def main():
         current_floor=floor.get(role,0.0)
         ratio=(score/current_floor) if current_floor>0 else 0.0
         bucket=r.get("FinalBucket","")
-        # Preserve only plausible successors: strong enough to challenge MAIN or a specifically actionable hold.
         actionable=bucket in {
             "HOLD_DANGLING_LINKED_CRAFT","HOLD_LOCALIZATION_REVIEW","HOLD_RUNTIME_KNOWN_BUG","HOLD_EK_RUNTIME",
             "HOLD_EK_VERSION","HOLD_MILITARY_CONFLICT"
@@ -89,19 +99,20 @@ def main():
         rec["ScoreVsRoleMainFloor"]=round(score-current_floor,2)
         rec["ScoreRatioToRoleMainFloor"]=round(ratio,4)
         rec["SuccessorAction"]=action(r)
+        rec["SecondaryAction"]=secondary_action(r)
         candidates.append(rec)
 
     priority={
         "RESOLVE_LINKED_CRAFT":0,
-        "TRANSLATE_VISIBLE_UI":1,
-        "REPAIR_AND_RUNTIME_RETEST":2,
-        "SELECTED_VESSEL_RUNTIME":3,
-        "PERFORMANCE_RUNTIME":4,
-        "EK_ISOLATED_RUNTIME":5,
-        "MILITARY_ROUTE_ISOLATION":6,
-        "ISOLATE_EMBEDDED_VESSEL_OR_PROFILE":7,
-        "CURRENT_CLIENT_RUNTIME_COMPAT":8,
-        "SMALL_CREW_OPTIONAL_RUNTIME":9,
+        "REPAIR_AND_RUNTIME_RETEST":1,
+        "EK_ISOLATED_RUNTIME":2,
+        "MILITARY_ROUTE_ISOLATION":3,
+        "CURRENT_CLIENT_RUNTIME_COMPAT":4,
+        "ISOLATE_EMBEDDED_VESSEL_OR_PROFILE":5,
+        "SMALL_CREW_OPTIONAL_RUNTIME":6,
+        "TRANSLATE_VISIBLE_UI":7,
+        "SELECTED_VESSEL_RUNTIME":8,
+        "PERFORMANCE_RUNTIME":9,
         "EVIDENCE_REVIEW":10,
     }
     byrole=defaultdict(list)
@@ -115,9 +126,9 @@ def main():
 
     fields=[
         "FleetRoleV2","WorkshopId","PackageName","SubName","FinalBucket","FinalBucketReason",
-        "MainEligibilityGate","LocalizationGate","FleetEnvironment","VersionCompat","PerformanceRisk",
+        "Classification","TypeRaw","MainEligibilityGate","LocalizationGate","FleetEnvironment","VersionCompat","PerformanceRisk",
         "MainSelectionScore","CurrentRoleMainFloor","ScoreVsRoleMainFloor","ScoreRatioToRoleMainFloor",
-        "SuccessorAction","ExternalOverrideReason","SteamRequiredWorkshopIds","SteamRequiredTitles",
+        "SuccessorAction","SecondaryAction","ExternalOverrideReason","SteamRequiredWorkshopIds","SteamRequiredTitles",
         "VisibleTextSamples","GameVersion","CrewMin","CrewMax","TurretCount","LargeTurretCount",
         "LinkedCraftCountV2","FleetVesselEvidenceScore"
     ]
@@ -125,22 +136,29 @@ def main():
         w=csv.DictWriter(f,fieldnames=fields,extrasaction="ignore");w.writeheader();w.writerows(chosen)
 
     md=["# Fleet successor frontier V1","",
-        "This queue preserves globally strong candidates that missed MAIN for a concrete blocker. It is ordered by ability to challenge the weakest current MAIN slot in the same role, not by a binary pass/fail mindset.",""]
+        "This queue is rebased on the accepted active roster. It excludes non-vessel payloads and keeps primary and secondary blockers separate.",""]
     for role in ROLES:
         md += [f"## {role}","",
-               "| Workshop | Submarine | Score | vs role floor | Bucket | Next action | Perf |",
-               "|---:|---|---:|---:|---|---|---|"]
+               "| Workshop | Submarine | Score | vs role floor | Bucket | Primary action | Secondary | Perf |",
+               "|---:|---|---:|---:|---|---|---|---|"]
         for r in [x for x in chosen if x["FleetRoleV2"]==role]:
-            md.append(f"| {r['WorkshopId']} | {r['SubName'].replace('|','/')} | {r.get('MainSelectionScore','')} | {r['ScoreVsRoleMainFloor']} | {r.get('FinalBucket','')} | {r['SuccessorAction']} | {r.get('PerformanceRisk','')} |")
+            md.append(f"| {r['WorkshopId']} | {r['SubName'].replace('|','/')} | {r.get('MainSelectionScore','')} | {r['ScoreVsRoleMainFloor']} | {r.get('FinalBucket','')} | {r['SuccessorAction']} | {r['SecondaryAction']} | {r.get('PerformanceRisk','')} |")
         md.append("")
     status={
         "frontier_rows":len(chosen),
         "per_role":{role:sum(r["FleetRoleV2"]==role for r in chosen) for role in ROLES},
         "actions":{},
+        "secondary_actions":{},
         "current_role_main_floor":floor,
+        "excluded_non_vessel_rows":sum(
+            1 for r in rows
+            if r.get("FinalBucket")=="HOLD_NON_FLEET_SEMANTIC" or r.get("MainEligibilityGate")=="HOLD_NON_VESSEL_SEMANTIC"
+        ),
     }
     for r in chosen:
         status["actions"][r["SuccessorAction"]]=status["actions"].get(r["SuccessorAction"],0)+1
+        if r["SecondaryAction"]:
+            status["secondary_actions"][r["SecondaryAction"]]=status["secondary_actions"].get(r["SecondaryAction"],0)+1
     (out/"FLEET_SUCCESSOR_STATUS_V1.json").write_text(json.dumps(status,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     (out/"FLEET_SUCCESSOR_FRONTIER_V1.md").write_text("\n".join(md)+"\n",encoding="utf-8")
     print(json.dumps(status,ensure_ascii=False))
