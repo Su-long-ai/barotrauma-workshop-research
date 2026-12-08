@@ -1,0 +1,495 @@
+name: Military Full Ecosystem DDA + EK COMBAT FLEET Integrated Round V1
+concurrency:
+  group: military-full-ecosystem-dda-ek-combat-fleet-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - .github/workflows/military_full_ecosystem_dda_ek_combat_fleet_round_v1.yml
+      - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Hostile_Military_Bridge_V1/**
+
+permissions: {contents: write}
+
+jobs:
+  integrated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ROOTS: "2559634234 3736991687 2764968387 3341377109 2964069479 2895083880 3732248096 2976013863 3516482057 2518816103 3822006749 3827696145 3606054332 3159849099 3847821021 2995424153 3000949045 3008781099 3012187347 3790825866 3810623890 2852411866"
+
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install pexpect
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Fetch current hostile compatibility recipes
+        run: |
+          set -euo pipefail
+          git fetch origin compat/global-adversarial-2026-12-08:refs/remotes/origin/compat/global-adversarial-2026-12-08
+          git show origin/compat/global-adversarial-2026-12-08:scripts/patch_enhanced_pirates_11534.py > /tmp/patch_ep.py
+          git fetch origin hostile-ecology-2026-12-08:refs/remotes/origin/hostile-ecology-2026-12-08
+          git show origin/hostile-ecology-2026-12-08:scripts/patch_hostile_ai_stack_11534.py > /tmp/patch_ai.py
+
+      - name: Install server and complete Workshop dependency closure
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*4))
+          done
+          test "$ok" = 1
+          printf '%s\n' $ROOTS >/tmp/targets.txt
+          cp /tmp/targets.txt /tmp/pending.txt
+          for round in 1 2 3 4; do
+            test -s /tmp/pending.txt || break
+            {
+              echo '@ShutdownOnFailedCommand 0';echo 'force_install_dir /tmp/lib';echo 'login anonymous'
+              while read id; do echo "workshop_download_item 602960 $id validate"; done </tmp/pending.txt
+              echo quit
+            } >/tmp/dl.txt
+            /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt || true
+            python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          targets=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
+          have=set(targets);new=[]
+          for wid in list(targets):
+              fl=root/wid/"filelist.xml"
+              if not fl.exists():continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency" or str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in have:have.add(dep);targets.append(dep);new.append(dep)
+          missing=[x for x in targets if not (root/x/"filelist.xml").exists()]
+          pending=list(dict.fromkeys(new+missing))
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(targets)+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(pending)+("\n" if pending else ""))
+          PY
+          done
+          test ! -s /tmp/pending.txt
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+
+      - name: Rebuild VCE Linux server against actual 1.15.34.1 assemblies
+        run: |
+          set -euo pipefail
+          git clone https://github.com/NotAlwaysTrue/Vanilla-Components-Expanded.git /tmp/vce
+          cd /tmp/vce
+          git checkout cb4a0fa1fbbb2f5f05ca02627489ca11bd3b030a
+
+          mkdir -p /tmp/vce-publicizer
+          cd /tmp/vce-publicizer
+          dotnet new console --framework net8.0 --force >/dev/null
+          dotnet add package Mono.Cecil --version 0.11.6 >/dev/null
+          cat > Program.cs <<'CS'
+          using System.Text.Json;
+          using Mono.Cecil;
+
+          static IEnumerable<TypeDefinition> Types(TypeDefinition t)
+          {
+              yield return t;
+              foreach (var n in t.NestedTypes)
+                  foreach (var x in Types(n)) yield return x;
+          }
+
+          static void Publicize(string source,string dest,IAssemblyResolver resolver)
+          {
+              var asm=AssemblyDefinition.ReadAssembly(source,new ReaderParameters{ReadWrite=false,ReadSymbols=false,AssemblyResolver=resolver});
+              foreach(var type in asm.MainModule.Types.SelectMany(Types))
+              {
+                  if(type.IsNested) type.Attributes=(type.Attributes & ~TypeAttributes.VisibilityMask)|TypeAttributes.NestedPublic;
+                  else type.Attributes=(type.Attributes & ~TypeAttributes.VisibilityMask)|TypeAttributes.Public;
+                  foreach(var field in type.Fields) field.Attributes=(field.Attributes & ~FieldAttributes.FieldAccessMask)|FieldAttributes.Public;
+                  foreach(var method in type.Methods) method.Attributes=(method.Attributes & ~MethodAttributes.MemberAccessMask)|MethodAttributes.Public;
+              }
+              asm.Write(dest);
+          }
+
+          var server="/tmp/sv";
+          var outDir="/tmp/real11534refs-linux";
+          Directory.CreateDirectory(outDir);
+          var resolver=new DefaultAssemblyResolver();
+          resolver.AddSearchDirectory(server);
+          resolver.AddSearchDirectory(Path.Combine(server,"Content"));
+          var game=new[]{"DedicatedServer.dll","BarotraumaCore.dll"};
+          var identities=new Dictionary<string,string>();
+          foreach(var n in game)
+          {
+              var src=Path.Combine(server,n);
+              if(!File.Exists(src)) throw new Exception("missing "+src);
+              Publicize(src,Path.Combine(outDir,n),resolver);
+              identities[n]=AssemblyDefinition.ReadAssembly(src).Name.FullName;
+          }
+          var deps=new List<object>();
+          foreach(var p in Directory.EnumerateFiles(server,"*.dll",SearchOption.TopDirectoryOnly))
+          {
+              var n=Path.GetFileName(p);
+              if(game.Contains(n,StringComparer.OrdinalIgnoreCase)) continue;
+              try
+              {
+                  using var a=AssemblyDefinition.ReadAssembly(p);
+                  var an=a.Name.Name;
+                  if(an.StartsWith("System.",StringComparison.Ordinal)||an=="System"||an=="netstandard"||an=="mscorlib"||an=="Microsoft.CSharp") continue;
+                  deps.Add(new{path=p,name=an,identity=a.Name.FullName});
+              }
+              catch {}
+          }
+          var evidence=new{server,gameIdentities=identities,managedDependencyRefs=deps};
+          File.WriteAllText(Path.Combine(outDir,"REFERENCE_IDENTITY.json"),JsonSerializer.Serialize(evidence,new JsonSerializerOptions{WriteIndented=true}));
+          Console.WriteLine(JsonSerializer.Serialize(evidence,new JsonSerializerOptions{WriteIndented=true}));
+          CS
+          dotnet run -c Release
+
+          python - <<'PY'
+          import json,pathlib
+          vce=pathlib.Path("/tmp/vce/CsProjectSource")
+          refs=pathlib.Path("/tmp/real11534refs-linux")
+          evidence=json.loads((refs/"REFERENCE_IDENTITY.json").read_text())
+          items=[("BarotraumaCore",refs/"BarotraumaCore.dll"),("DedicatedServer",refs/"DedicatedServer.dll")]
+          for d in evidence["managedDependencyRefs"]: items.append((d["name"],pathlib.Path(d["path"])))
+          seen=set();xml=[]
+          for name,p in items:
+              if name.lower() in seen: continue
+              seen.add(name.lower())
+              xml.append(f'''    <Reference Include="{name}">
+              <HintPath>{p.as_posix()}</HintPath>
+              <Private>false</Private>
+            </Reference>''')
+          shared=vce/"SharedProject"/"SharedItems.props"
+          shared.write_text('''<Project>
+            <ItemGroup>
+          '''+"\n".join(xml)+'''
+              <PackageReference Include="HarmonyX" Version="2.16.0" />
+            </ItemGroup>
+            <Import Project="../References.props" />
+            <PropertyGroup><GameVersion>1.15.34.1</GameVersion></PropertyGroup>
+            <ItemGroup Label="BarotraumaMetadata">
+              <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+                <_Parameter1>RepositoryUrl</_Parameter1><_Parameter2>https://github.com/NotAlwaysTrue/Vanilla-Components-Expanded</_Parameter2>
+              </AssemblyAttribute>
+              <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+                <_Parameter1>GameVersion</_Parameter1><_Parameter2>1.15.34.1</_Parameter2>
+              </AssemblyAttribute>
+            </ItemGroup>
+          </Project>
+          ''',encoding="utf-8")
+          rp=vce/"References.props"
+          s=rp.read_text(encoding="utf-8-sig")
+          s=s.replace('System.Collections.Immutable" Version="9.0.0"','System.Collections.Immutable" Version="8.0.0"')
+          rp.write_text(s,encoding="utf-8")
+          print("immutable reference pinned to 8.0.0")
+          PY
+
+          cd /tmp/vce
+          dotnet restore CsProjectSource/ServerProject/LinuxServer.csproj --force --no-cache
+          dotnet build CsProjectSource/ServerProject/LinuxServer.csproj -c Release --no-restore
+          test -f bin/Linux/Server/VanillaComponentsExpandedServer.dll
+          mkdir -p "$GITHUB_WORKSPACE/projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1"
+          cp /tmp/real11534refs-linux/REFERENCE_IDENTITY.json "$GITHUB_WORKSPACE/projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1/VCE_LINUX_REFERENCE_IDENTITY.json"
+          mkdir -p /tmp/vce-inspect
+          cd /tmp/vce-inspect
+          dotnet new console --framework net8.0 --force >/dev/null
+          dotnet add package Mono.Cecil --version 0.11.6 >/dev/null
+          cat > Program.cs <<'CS'
+          using System.Text.Json;
+          using Mono.Cecil;
+          var dll="/tmp/vce/bin/Linux/Server/VanillaComponentsExpandedServer.dll";
+          using var a=AssemblyDefinition.ReadAssembly(dll);
+          var refs=a.MainModule.AssemblyReferences.ToDictionary(x=>x.Name,x=>x.FullName);
+          var result=new{
+              sourceCommit="cb4a0fa1fbbb2f5f05ca02627489ca11bd3b030a",
+              targetGame="1.15.34.1",
+              platform="Linux",
+              assembly=a.Name.FullName,
+              immutable=refs.TryGetValue("System.Collections.Immutable",out var im)?im:null,
+              dedicated=refs.TryGetValue("DedicatedServer",out var ds)?ds:null,
+              core=refs.TryGetValue("BarotraumaCore",out var bc)?bc:null
+          };
+          Directory.CreateDirectory("/tmp/vce-linux-build");
+          File.WriteAllText("/tmp/vce-linux-build/BUILD_IDENTITY.json",JsonSerializer.Serialize(result,new JsonSerializerOptions{WriteIndented=true}));
+          Console.WriteLine(JsonSerializer.Serialize(result,new JsonSerializerOptions{WriteIndented=true}));
+          CS
+          dotnet run -c Release
+          cp /tmp/vce-linux-build/BUILD_IDENTITY.json "$GITHUB_WORKSPACE/projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1/VCE_LINUX_BUILD_IDENTITY.json"
+
+      - name: Patch hostile package compatibility residues
+        run: |
+          python -X utf8 /tmp/patch_ep.py "/tmp/lib/steamapps/workshop/content/602960/3790825866" "/tmp/enhanced-pirates-patched" --report "/tmp/ep_patch.json"
+          python -X utf8 /tmp/patch_ai.py "/tmp/enhanced-pirates-patched" --report "/tmp/ownership_patch.json"
+          python -X utf8 scripts/patch_barotraumatic_11534.py "/tmp/lib/steamapps/workshop/content/602960/2518816103" "/tmp/barotraumatic-patched" --report "/tmp/barotraumatic_patch.json"
+
+      - name: Patch SBAI Linux ModConfigs path in ephemeral payload
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("/tmp/lib/steamapps/workshop/content/602960/3822006749/Lua/SBAI/Shared/constants.lua")
+          s=p.read_text(encoding="utf-8-sig",errors="strict")
+          old='h0i.ModConfigsDirPath=ToolBox.CleanUpPath(Game.SaveFolder.."/ModConfigs")'
+          new='h0i.ModConfigsDirPath=h0i.Path.."/ModConfigs"'
+          if old not in s:
+              raise SystemExit("SBAI ModConfigs path anchor not found")
+          if s.count(old)!=1:
+              raise SystemExit(f"unexpected SBAI ModConfigs anchor count {s.count(old)}")
+          p.write_text(s.replace(old,new),encoding="utf-8")
+          out=Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/sbai_linux_path_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"PATCH_AUDIT.json").write_text(
+              '{"workshop_id":"3822006749","path":"Lua/SBAI/Shared/constants.lua","change":"use package-local h0i.Path/ModConfigs under LuaCs allowed Workshop/LocalMods root; Linux CI diagnostic only","ephemeral":true}\n',
+              encoding="utf-8")
+          PY
+
+      - name: Materialize integrated COMBAT/FLEET profile
+        run: |
+          python - <<'PY'
+          import os,pathlib,re,shutil,xml.etree.ElementTree as ET,json
+          repo=pathlib.Path(".");base=repo/"projects/latest_unrestricted_cn_2026-12-07";sv=pathlib.Path("/tmp/sv")
+          lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960");ids=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
+          roots=os.environ["ROOTS"].split();deps={}
+          for w in ids:
+              r=ET.parse(lib/w/"filelist.xml").getroot();ds=[]
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()=="dependency" and str(e.attrib.get("isoptional","False")).lower()!="true":
+                      ds+=re.findall(r"(?<!\\d)\\d{9,10}(?!\\d)",e.attrib.get("ids",""))
+              deps[w]=[d for d in ds if d in ids]
+          dep_first=[];done=set();vis=set()
+          def go(w):
+              if w in done or w in vis:return
+              vis.add(w)
+              for d in deps.get(w,[]):go(d)
+              vis.remove(w);done.add(w);dep_first.append(w)
+          for w in roots:go(w)
+          for w in ids:go(w)
+
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          for w in ids:
+              if w=="3790825866":
+                  src=pathlib.Path("/tmp/enhanced-pirates-patched")
+              elif w=="2518816103":
+                  src=pathlib.Path("/tmp/barotraumatic-patched")
+              else:
+                  src=lib/w
+              shutil.copytree(src,lm/w,dirs_exist_ok=True)
+
+          # Stage the VCE Linux DLL rebuilt against the exact current Linux DedicatedServer
+          # assemblies. DDA's Linux deps graph omits this direct dependency in its workshop build.
+          built=pathlib.Path("/tmp/vce/bin/Linux/Server/VanillaComponentsExpandedServer.dll")
+          built_deps=built.with_suffix(".deps.json")
+          if not built.exists(): raise SystemExit("rebuilt VCE Linux server DLL missing")
+          vce=lm/"3606054332"
+          vce_target=vce/"bin/Linux/Server/VanillaComponentsExpandedServer.dll"
+          vce_target.parent.mkdir(parents=True,exist_ok=True)
+          shutil.copy2(built,vce_target)
+          if built_deps.exists():shutil.copy2(built_deps,vce_target.with_suffix(".deps.json"))
+          shutil.copy2(built,sv/"VanillaComponentsExpandedServer.dll")
+          if built_deps.exists():shutil.copy2(built_deps,sv/"VanillaComponentsExpandedServer.deps.json")
+
+          dda=lm/"3159849099"
+          plugin_infos=list(dda.rglob("PluginInfo.xml"))
+          if not plugin_infos: raise SystemExit("DDA PluginInfo.xml missing")
+          for pi in plugin_infos:
+              shutil.copy2(built,pi.parent/"VanillaComponentsExpandedServer.dll")
+              if built_deps.exists():shutil.copy2(built_deps,pi.parent/"VanillaComponentsExpandedServer.deps.json")
+
+          dda_server_dirs=set()
+          for pi in plugin_infos:
+              try:
+                  pr=ET.parse(pi).getroot()
+                  for mi in pr.iter():
+                      if mi.tag.split("}")[-1].lower()!="mainassemblyinfo": continue
+                      ap=mi.attrib.get("assemblypath","")
+                      if "Linux" in mi.attrib.get("platforms","") and "Server" in mi.attrib.get("targets",""):
+                          rel=ap.replace("%ModDir%/","").replace("%ModDir%\\","")
+                          dda_server_dirs.add((dda/pathlib.Path(rel)).parent)
+              except Exception: pass
+          deps_patch=[]
+          for d in dda_server_dirs:
+              d.mkdir(parents=True,exist_ok=True)
+              shutil.copy2(built,d/"VanillaComponentsExpandedServer.dll")
+              if built_deps.exists():shutil.copy2(built_deps,d/"VanillaComponentsExpandedServer.deps.json")
+              dda_deps=d/"Deep-Diving-ArmoryServer.deps.json"
+              if dda_deps.exists():
+                  jd=json.loads(dda_deps.read_text(encoding="utf-8-sig"))
+                  tf=next(iter(jd.get("targets",{})))
+                  target=jd["targets"][tf]
+                  main_key=next((k for k in target if k.startswith("Deep-Diving-ArmoryServer/")),None)
+                  if not main_key: raise SystemExit("DDA Linux deps main target missing")
+                  target[main_key].setdefault("dependencies",{})["VanillaComponentsExpandedServer"]="1.0.0"
+                  target["VanillaComponentsExpandedServer/1.0.0"]={"runtime":{"VanillaComponentsExpandedServer.dll":{}}}
+                  jd.setdefault("libraries",{})["VanillaComponentsExpandedServer/1.0.0"]={"type":"project","serviceable":False,"sha512":""}
+                  dda_deps.write_text(json.dumps(jd,indent=2),encoding="utf-8")
+                  deps_patch.append({"path":str(dda_deps.relative_to(dda)).replace("\\\\","/"),"main_key":main_key,"target_framework":tf,"added_dependency":"VanillaComponentsExpandedServer/1.0.0"})
+
+          loader_surface={
+              "target_game":"1.15.34.1","platform":"Linux",
+              "vce_package_dll":str(vce_target.relative_to(vce)).replace("\\\\","/"),
+              "dda_plugin_infos":[str(x.relative_to(dda)).replace("\\\\","/") for x in plugin_infos],
+              "dda_server_dirs":[str(x.relative_to(dda)).replace("\\\\","/") for x in sorted(dda_server_dirs)],
+              "dda_deps_patch":deps_patch,
+              "rebuilt_vce_identity":json.loads(pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1/VCE_LINUX_BUILD_IDENTITY.json").read_text())
+          }
+          ev=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1")
+          (ev/"VCE_LINUX_LOADER_SURFACE.json").write_text(json.dumps(loader_surface,ensure_ascii=False,indent=2),encoding="utf-8")
+
+          localmap={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+              try:localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+              except Exception:pass
+
+          military_root=ET.parse(base/"military_industrial/profiles/QYZ_TEST_MIL_FULL_ECOSYSTEM_DDA_EK_COMBAT_FLEET_V1.xml").getroot()
+          military_entries=[]
+          military_ids=set()
+          for e in military_root:
+              typ=e.tag.split("}")[-1]
+              if typ=="Workshop":
+                  military_entries.append(("Workshop",e.attrib["id"],e.attrib.get("name","")))
+                  military_ids.add(e.attrib["id"])
+              elif typ=="Local":
+                  military_entries.append(("Local",e.attrib["name"],e.attrib["name"]))
+
+          # Config order is priority order; runtime content is effectively resolved bottom-up.
+          # Preserve the audited military profile byte-for-byte in relative order.
+          # For non-military closure, use dependent-before-dependency config order.
+          external=[w for w in reversed(dep_first) if w not in military_ids]
+          config_entries=list(military_entries)+[("Workshop",w,w) for w in external]+[("Local","QYZ Hostile Military Bridge V1","QYZ Hostile Military Bridge V1")]
+          ep_idx=next((i for i,x in enumerate(config_entries) if x[0]=="Workshop" and x[1]=="3790825866"),None)
+          if ep_idx is None: raise SystemExit("Enhanced Pirates entry missing")
+          # Config priority is effectively resolved bottom-up: place fix before EP so EP loads first, then the fix Override wins.
+          config_entries.insert(ep_idx,("Local","QYZ Enhanced Pirates Mutated Husk Fix 1.15.34.1","QYZ Enhanced Pirates Mutated Husk Fix 1.15.34.1"))
+
+          t=ET.parse(base/"server_probe_v1/GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          materialized=[]
+          seen=set()
+          for typ,key,name in config_entries:
+              if typ=="Workshop":
+                  rel=f"LocalMods/{key}/filelist.xml"
+              else:
+                  src=localmap.get(key)
+                  if not src:raise SystemExit("missing local support "+key)
+                  dst=lm/src.name;shutil.copytree(src,dst,dirs_exist_ok=True)
+                  rel=f"LocalMods/{src.name}/filelist.xml"
+              if rel in seen:continue
+              seen.add(rel);ET.SubElement(regs,"package",{"path":rel});materialized.append({"type":typ,"key":key,"path":rel})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1/GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          pathlib.Path("/tmp/loadorder.json").write_text(json.dumps({"entries":materialized,"external_config_order":external},ensure_ascii=False,indent=2),encoding="utf-8")
+          PY
+
+      - name: Select Guanwai and start integrated real round
+        run: |
+          python - <<'PY'
+          import datetime,json,pathlib,pexpect,re,signal,time
+          name="【TSM】重型火力支援舰 '关外'";log=pathlib.Path("/tmp/combat_fleet_integrated.log");started=False;cursor=0;probe_error=None
+          with log.open("w",encoding="utf-8") as lf:
+              c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+              def pump(seconds,wait=False):
+                  global started,cursor
+                  deadline=time.monotonic()+seconds
+                  while time.monotonic()<deadline:
+                      try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,deadline-time.monotonic())))
+                      except Exception:continue
+                      if i==0:cursor+=1;c.send("\x1b[1;1R")
+                      elif i==1:
+                          started=True
+                          if wait:return True
+                      elif i==2:return False
+                  return started if wait else True
+              try:
+                  if not pump(180,True):probe_error="server did not start"
+                  else:
+                      c.sendline("sub "+name);pump(4)
+                      c.sendline('sub "'+name.replace('"','\\\"')+'"');pump(4)
+                      c.sendline("start");pump(90)
+              except Exception as e:probe_error=repr(e)
+              finally:
+                  try:c.sendcontrol("c");pump(2);c.close(force=True)
+                  except Exception:
+                      try:c.kill(signal.SIGKILL)
+                      except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          selected=[x for x in lines if "Selected sub:" in x]
+          exact=any(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x) for x in selected)
+          rounds=[x for x in lines if "Round started" in x]
+          bridge=[x for x in lines if "QYZ Hostile Military Bridge" in x]
+          summary=[x for x in bridge if "SUMMARY" in x];applied=[x for x in bridge if "APPLIED" in x]
+          dda_lines=[x for x in lines if "DeepSlotExpanded" in x or "Deep-Diving-Armory" in x]
+          gunsmith_lines=[x for x in lines if "GunsmithFramework" in x]
+          dda_autorun=any("LocalMods/3159849099/Lua/Autorun/init.lua" in x for x in lines)
+          dda_ready=dda_autorun and any("DeepSlotExpanded" in x for x in dda_lines)
+          gunsmith_ready=any("Validation][Startup] 0 errors, 0 warnings" in x for x in gunsmith_lines)
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|(?:System\.|MoonSharp\.)[A-Za-z0-9_.]+Exception|DirectoryNotFoundException|Failed to load .*PluginInfo\.xml|Could not load file or assembly|failed to load content|Matching prefab not found|failed to spawn the character|Hash calculation returned .* expected|duplicate identifier",x,re.I)]
+          support_issues=[x for x in lines if (
+              "Duplicate affliction: 'hide'" in x or
+              "Duplicate affliction: 'mutatedhuskability'" in x or
+              "Duplicate affliction: 'EKR_ElectricParalysis'" in x or
+              "Duplicate affliction: 'EKR_electricshockwearoff'" in x or
+              ('Affliction "mutatedhuskability" contains effects with overlapping strength ranges' in x) or
+              ("AdvancedArmor" in x and re.search(r"Error in the fabrication recipe|Could not find the ingredient",x,re.I)) or
+              ("Enhanced Armaments Fuel for the Fire Expansion" in x and re.search(r"Error in the fabrication recipe|Could not find the ingredient",x,re.I)) or
+              (("Deep-Diving-Armory" in x or "GunsmithFramework" in x or "Vanilla Components Expanded" in x) and re.search(r"Error in the fabrication recipe|Could not find the ingredient|failed to load|exception",x,re.I))
+          )]
+          repair_bridge=[x for x in lines if "QYZ AdvancedArmor Repair Tag Bridge" in x and "SUMMARY" in x]
+          ek_duplicate_warnings=[x for x in lines if "Duplicate affliction:" in x and ("EKR_ElectricParalysis" in x or "EKR_electricshockwearoff" in x)]
+          ek_profile_ids=["2995424153","3000949045","3008781099","3012187347"]
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"submarine":name,
+               "server_started":started,"selected_exact":exact,"selected_lines":selected[-10:],"round_started":bool(rounds),"round_signals":rounds[-10:],
+               "bridge_summary":summary,"bridge_applied_count":len(applied),"hard_errors":hard,"support_issues":support_issues,
+               "repair_bridge_summary":repair_bridge,"dda_autorun":dda_autorun,"dda_ready":dda_ready,
+               "ek_profile_ids":ek_profile_ids,"ek_duplicate_warnings":ek_duplicate_warnings,
+               "dda_signals":dda_lines[-80:],"gunsmith_ready":gunsmith_ready,"gunsmith_signals":gunsmith_lines[-40:],
+               "probe_error":probe_error,
+               "terminal_cursor_queries_answered":cursor,"load_order":json.loads(pathlib.Path("/tmp/loadorder.json").read_text()),"tail":lines[-1200:]}
+          rec["pass"]=bool(started and exact and rounds and not probe_error and not hard and not support_issues and summary and applied and
+                           any("targets=7/7" in x and "missingPrefabs=none" in x for x in summary) and
+                           any("ready=True/True/True" in x and "failed=0" in x for x in repair_bridge) and dda_ready and gunsmith_ready)
+          d=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1")
+          d.mkdir(parents=True,exist_ok=True);(d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]:raise SystemExit(2)
+          PY
+
+      - name: Persist evidence
+        if: always()
+        run: |
+          test -d projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1 || exit 0
+          cp -a projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1 /tmp/final
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin agent/military-industrial-2026-12-08
+            git reset --hard origin/agent/military-industrial-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1
+            cp -a /tmp/final projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1
+            git commit -m "Validate rebuilt Linux VCE with DDA and EK COMBAT FLEET real round V1" || exit 0
+            if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: military-full-ecosystem-dda-ek-combat-fleet-round
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1
+            projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/sbai_linux_path_v1/PATCH_AUDIT.json
+            /tmp/combat_fleet_integrated.log
+            /tmp/ep_patch.json
+            /tmp/ownership_patch.json
+            /tmp/barotraumatic_patch.json
+          if-no-files-found: warn
