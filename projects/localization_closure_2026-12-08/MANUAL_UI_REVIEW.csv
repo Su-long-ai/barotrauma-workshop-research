@@ -7,3 +7,8 @@ WorkshopId,ReviewState,Reason
 3810738450,DIAGNOSTIC_ONLY,Multiplayer Crew Manager has native 351/351 Chinese Text coverage; remaining narrowed code hits are GUID/internal diagnostic paths rather than normal untranslated UX.
 3822006749,ENGLISH_CODE_UI_BLOCKER,Advanced AI/Kubek has substantial hard-coded English guide/settings/host/task UI beyond Text XML; pure-text support cannot close it.
 3715230190,ENGLISH_CODE_UI_BLOCKER,QOL decompile audit: visible settings/status strings are hard-coded in platform DLLs; no TextManager localization path.
+3850067179,CN_HARDCODED_OK,Bastion narrowed hits are a Chinese player-facing market string plus a regex/code fragment; no material English UI blocker in the narrowed source scan.
+3574799606,DIAGNOSTIC_ONLY,"More Orders narrowed C# hits are Harmony patch method/layout diagnostic strings, while the current 32-key settings text is covered by QYZ CN delta."
+3755568522,DIAGNOSTIC_ONLY,"Extra Info Repair Markers narrowed hit is GUID/path construction, not player-visible English UI; route evidence marks native Simplified Chinese."
+2652506080,ENGLISH_CODE_UI_BLOCKER,QOL authority decompile marks hard-coded English in DLL; absence of source literals in static scanner must not produce a false green gate.
+3461739344,ENGLISH_CODE_UI_BLOCKER,Item Finder has hard-coded English Lua UI such as Search in and Toggle key; pure Text XML cannot close it.

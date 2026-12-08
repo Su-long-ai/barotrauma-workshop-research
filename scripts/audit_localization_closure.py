@@ -43,6 +43,9 @@ WORKSHOP_SUPPORT_LINKS = {
 }
 
 LOCAL_SUPPORT_LINKS = {
+    "3725585101": [
+        ("local:QYZ_Level_Catchup_Crew_CN_Delta_1.0", "projects/localization_closure_2026-12-08/support/QYZ_Level_Catchup_Crew_CN_Delta_1.0"),
+    ],
     "2895083880": [
         ("local:QYZ_Ssparky_Gunnery_CN_Delta_1.0", "projects/localization_closure_2026-12-08/support/QYZ_Ssparky_Gunnery_CN_Delta_1.0"),
     ],
@@ -883,6 +886,8 @@ def cmd_merge(args):
         runtime = runtime_evidence.get(r["workshop_id"], {})
         runtime_state = runtime.get("RuntimeState", "")
         effective_code_review = bool(r.get("code_visible_literal_count", 0)) and manual_state not in manual_code_ok
+        declared_cn_state = (r.get("prior_chinese_state", "") or "").upper()
+        declared_code_blocker = ("HARDCODED_ENGLISH_DLL" in declared_cn_state or "HARDCODED_ENGLISH_LUA" in declared_cn_state)
         row = {
             "WorkshopId": r["workshop_id"],
             "Title": r.get("title") or r.get("manifest_title", ""),
@@ -938,7 +943,7 @@ def cmd_merge(args):
             row["FinalStaticGate"] = "DOWNLOAD_RETRY_REQUIRED"
         elif mandatory_gap_by_root.get(r["workshop_id"]):
             row["FinalStaticGate"] = "HARD_DEPENDENCY_GAP"
-        elif manual_state == "ENGLISH_CODE_UI_BLOCKER":
+        elif manual_state == "ENGLISH_CODE_UI_BLOCKER" or declared_code_blocker:
             row["FinalStaticGate"] = "CODE_UI_BLOCKER"
         elif effective_code_review:
             row["FinalStaticGate"] = "CODE_UI_REVIEW"

@@ -127,7 +127,7 @@ jobs:
 
   aggregate:
     needs: [prepare, audit]
-    if: always() && needs.prepare.result == 'success'
+    if: needs.prepare.result == 'success' && needs.audit.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -143,10 +143,28 @@ jobs:
           merge-multiple: true
       - name: Merge closure report
         run: |
+          set -euo pipefail
+          test -d /tmp/shards
+          shard_count="$(find /tmp/shards -type f -name 'shard-*.json' | wc -l)"
+          test "$shard_count" -eq 5
           rm -rf projects/localization_closure_2026-12-08/results
           python scripts/audit_localization_closure.py merge \
             --input /tmp/shards \
             --output projects/localization_closure_2026-12-08/results
+          python - <<'PY'
+          import csv,json,pathlib
+          result=pathlib.Path("projects/localization_closure_2026-12-08/results/LOCALIZATION_CLOSURE.json")
+          doc=json.loads(result.read_text(encoding="utf-8"))
+          n=int(doc.get("target_count",0))
+          if n <= 0:
+              raise SystemExit("refuse to commit empty localization aggregate")
+          csvp=pathlib.Path("projects/localization_closure_2026-12-08/results/LOCALIZATION_CLOSURE.csv")
+          with csvp.open(encoding="utf-8-sig",newline="") as f:
+              rows=list(csv.DictReader(f))
+          if len(rows) != n:
+              raise SystemExit(f"aggregate count mismatch json={n} csv={len(rows)}")
+          print("validated aggregate target_count",n)
+          PY
           find projects/localization_closure_2026-12-08/results -maxdepth 1 -type f -print
       - name: Commit results
         run: |
