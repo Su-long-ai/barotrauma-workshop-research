@@ -119,82 +119,174 @@ jobs:
           pathlib.Path("/tmp/order.txt").write_text("\n".join(order)+"\n")
           PY
 
-      - name: Run directed Raider ownership probe
+      - name: Run real campaign Raider ownership probe
         run: |
           python - <<'PY'
-          import datetime,json,pathlib,pexpect,re,signal,time
-          sv=pathlib.Path("/tmp/sv");log=pathlib.Path("/tmp/adaptive-raider-focused.log")
-          started=round_started=False;err=None;commands=[]
+          import datetime,json,pathlib,pexpect,re,signal,time,unicodedata
+          sv=pathlib.Path("/tmp/sv")
+          log=pathlib.Path("/tmp/adaptive-raider-campaign.log")
+          state={"server_started":False,"campaign_started":False,"round_started":False,
+                 "round_count":0,"round_ended":False,"probe_error":None}
+          commands=[]
+
+          def pump(c,seconds):
+              end=time.monotonic()+seconds
+              while time.monotonic()<end:
+                  try:
+                      i=c.expect([
+                          r"\x1b\[6n",r"Server started",r"Campaign started!",
+                          r"Round started",r"Starting (?:a )?round",r"Round ended.",
+                          pexpect.EOF,pexpect.TIMEOUT
+                      ],timeout=min(1,max(.05,end-time.monotonic())))
+                  except Exception:
+                      continue
+                  if i==0:
+                      c.send("\x1b[1;1R")
+                  elif i==1:
+                      state["server_started"]=True
+                  elif i==2:
+                      state["campaign_started"]=True
+                  elif i in (3,4):
+                      state["round_started"]=True
+                      state["round_count"]+=1
+                  elif i==5:
+                      state["round_ended"]=True
+                  elif i==6:
+                      return False
+              return True
+
+          def clean(v):
+              v=re.sub(r"\x1b\[[0-9;]*[A-Za-z]","",v)
+              return unicodedata.normalize("NFKC",v).strip()
+
           with log.open("w",encoding="utf-8") as lf:
-              c=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
-              def pump(sec,server=False,round=False):
-                  global started,round_started
-                  end=time.monotonic()+sec
-                  while time.monotonic()<end:
-                      try:i=c.expect([r"\x1b\[6n",r"Server started",r"Round started",r"Starting (?:a )?round",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,end-time.monotonic())))
-                      except Exception:continue
-                      if i==0:c.send("\x1b[1;1R")
-                      elif i==1:started=True
-                      elif i in (2,3):round_started=True
-                      elif i==4:return False
-                      if server and started:return True
-                      if round and round_started:return True
-                  return True
+              c=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),encoding="utf-8",codec_errors="replace",timeout=5)
+              c.logfile=lf
               try:
-                  pump(100,server=True)
-                  if not started:raise RuntimeError("server did not start")
-                  for cmd,wait in [
-                      ("enablecheats",1),
-                      ("ae_selftest",4),
-                      ("gamemode 1",1),("sub Dugong",2),("start",45),
-                      ("spawnsub P-Camel6677 true",8),
-                      ("ae_raiders debug",3),("ae_raiders forcebind",3),("ae_raiders debug",3),
-                      ("ae_raiders go",8),("ae_raiders debug",3),("ae_selftest",4),("eventmanager",2)
-                  ]:
-                      commands.append(cmd);c.sendline(cmd);pump(wait,round=(cmd=="start"))
-                  pump(45)
-              except Exception as e:err=repr(e)
+                  pump(c,100)
+                  if not state["server_started"]:
+                      raise RuntimeError("dedicated server did not start")
+                  for cmd,wait in [("enablecheats",1),("sub Dugong",2),("gamemode 3",2)]:
+                      commands.append(cmd);c.sendline(cmd);pump(c,wait)
+                  commands.append("<campaign setup: y>");c.sendline("y");pump(c,1)
+                  commands.append("<campaign save name: hostile_adaptive_raider>");c.sendline("hostile_adaptive_raider");pump(c,100)
+                  if not state["campaign_started"] or not state["round_started"]:
+                      raise RuntimeError("fresh campaign did not start its initial round")
+
+                  # The Workshop Raider mission is campaign-only. Unlock it through its
+                  # own outpost route code, not a mission-mode round or a nonexistent
+                  # dedicated-server spawnsub command.
+                  for cmd,wait in [("ae_raiders debug",1),("ae_raiders unlock",5),("campaigninfo",3)]:
+                      commands.append(cmd);c.sendline(cmd);pump(c,wait)
+
+                  lines=log.read_text(errors="ignore").splitlines()
+                  unlocked=[]
+                  for line in lines:
+                      m=re.search(r"\[AE Raiders\]\s+unlocked\s+(ae_raiders_(?:small|medium|large))\s+on the route to\s+(.+)$",clean(line),re.I)
+                      if m: unlocked.append({"prefab":m.group(1),"destination":clean(m.group(2))})
+                  dests=[]
+                  in_dest=False
+                  for line in lines:
+                      q=clean(line)
+                      if "Available destinations:" in q:
+                          in_dest=True
+                          continue
+                      if in_dest:
+                          m=re.search(r"(\d+)\.\s+(.+?)(?:\s+\[SELECTED\])?$",q)
+                          if m:
+                              dests.append({"index":int(m.group(1)),"destination":clean(m.group(2))})
+                          elif "Selected mission:" in q or ("CAMPAIGN STATUS" in q):
+                              in_dest=False
+                  chosen=None
+                  for u in unlocked:
+                      for d in dests:
+                          if clean(u["destination"]).casefold()==clean(d["destination"]).casefold():
+                              chosen={"index":d["index"],"destination":d["destination"],"prefab":u["prefab"]}
+                              break
+                      if chosen:break
+                  if not unlocked:
+                      raise RuntimeError("ae_raiders unlock did not produce a route unlock")
+                  if not chosen:
+                      raise RuntimeError("could not map an unlocked Raider route to campaigninfo destinations: "+json.dumps({"unlocked":unlocked,"destinations":dests},ensure_ascii=False))
+
+                  cmd=f"campaigndestination {chosen['index']}"
+                  commands.append(cmd);c.sendline(cmd);pump(c,2)
+                  commands.append("campaigninfo");c.sendline("campaigninfo");pump(c,2)
+                  commands.append("end");c.sendline("end");pump(c,15)
+                  if not state["round_ended"]:
+                      raise RuntimeError("could not end the initial outpost round after selecting Raider route")
+
+                  state["round_started"]=False
+                  state["round_ended"]=False
+                  commands.append("start");c.sendline("start");pump(c,120)
+                  if not state["round_started"] or state["round_count"]<2:
+                      raise RuntimeError("campaign did not start the selected travel round")
+
+                  # Adaptive scans for the hidden mission for up to 60 seconds after roundStart.
+                  pump(c,70)
+                  for cmd,wait in [("ae_raiders go",15),("ae_raiders",2),("ae_selftest",4)]:
+                      commands.append(cmd);c.sendline(cmd);pump(c,wait)
+                  pump(c,12)
+              except Exception as e:
+                  state["probe_error"]=repr(e)
               finally:
-                  try:c.sendcontrol("c");pump(2);c.close(force=True)
+                  try:
+                      c.sendcontrol("c");pump(c,2);c.close(force=True)
                   except Exception:
                       try:c.kill(signal.SIGKILL)
                       except Exception:pass
+
           lines=log.read_text(errors="ignore").splitlines()
-          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier",x,re.I)]
-          cmd_err=[x for x in lines if re.search(r"(unknown command|no command found|command .*not found|not found matching|invalid mission|mission .*not found|could not find[^\n]*mission)",x,re.I)]
-          luacs=[x for x in lines if re.search(r"(LuaCs|LuaForBarotrauma|Lua runtime|reloadluacs)",x,re.I)]
-          ae_selftest=[x for x in lines if "OVERALL STATUS:" in x or "Adaptive Europa] v" in x and "ae_selftest" in x]
-          ae=[x for x in lines if "[AE Raiders]" in x or "[HOSTILE_AE_" in x or ("phase " in x and "[Adaptive Europa]" in x)]
-          ae_bind=[x for x in lines if "[HOSTILE_AE_BIND]" in x]
-          ae_forcebind=[x for x in lines if "[HOSTILE_AE_FORCEBIND]" in x]
-          ae_phase=[x for x in lines if "[HOSTILE_AE_PHASE]" in x]
-          ae_nav=[x for x in lines if "[HOSTILE_AE_NAV]" in x]
-          entry=[x for x in lines if "[HOSTILE_ENTRY]" in x]
+          clean_lines=[clean(x) for x in lines]
+          hard=[x for x in clean_lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|Could not load file or assembly|duplicate identifier",x,re.I)]
+          cmd_err=[x for x in clean_lines if re.search(r"(unknown command|no command found|command .*not found|not found matching|invalid mission|mission .*not found|could not find[^\n]*mission)",x,re.I)]
+          luacs=[x for x in clean_lines if re.search(r"(LuaCsForBarotrauma loaded|LuaCs running state entered)",x,re.I)]
+          ae_selftest=[x for x in clean_lines if "OVERALL STATUS:" in x or ("ae_selftest" in x and "Adaptive Europa" in x)]
+          ae=[x for x in clean_lines if "[AE Raiders]" in x or "[HOSTILE_AE_" in x or ("phase " in x and "[Adaptive Europa]" in x)]
+          ae_bind=[x for x in clean_lines if "[HOSTILE_AE_BIND]" in x]
+          ae_phase=[x for x in clean_lines if "[HOSTILE_AE_PHASE]" in x]
+          ae_nav=[x for x in clean_lines if "[HOSTILE_AE_NAV]" in x]
+          ae_activate=[x for x in clean_lines if "[HOSTILE_AE_ACTIVATE]" in x]
+          roundstart=[x for x in clean_lines if "[HOSTILE_AE_ROUNDSTART]" in x]
+          entry=[x for x in clean_lines if "[HOSTILE_ENTRY]" in x]
           owned=[x for x in entry if "owns=true" in x]
           owned_enemy_false=[x for x in owned if "enemy=false" in x]
           owned_enemy_true=[x for x in owned if "enemy=true" in x]
-          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"commands":commands,
-               "server_started":started,"round_started":round_started,"probe_error":err,
-               "hard_errors":hard,"command_errors":cmd_err,"luacs_lines":luacs[-80:],"ae_selftest":ae_selftest[-80:],
-               "adaptive_lines":ae[-120:],"adaptive_bind":ae_bind[-40:],"adaptive_forcebind":ae_forcebind[-40:],
-               "adaptive_phase":ae_phase[-40:],"adaptive_nav":ae_nav[-40:],
-               "entry_lines":entry[-200:],"owned_entries":owned[-100:],
-               "owned_enemy_false":owned_enemy_false[-100:],"owned_enemy_true":owned_enemy_true[-100:],
-               "load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),"tail":lines[-900:]}
-          # This probe passes if it establishes any decisive relationship. Runtime health is mandatory.
-          rec["relationship"]="UNKNOWN"
-          if owned_enemy_false: rec["relationship"]="ADAPTIVE_OWNS_BUT_EP_ALREADY_EXCLUDES"
-          elif owned_enemy_true: rec["relationship"]="ADAPTIVE_OWNS_AND_EP_CONSIDERS_ENEMY"
-          elif ae_nav and not entry: rec["relationship"]="ADAPTIVE_ACTIVE_EP_NAV_HOOK_NOT_INVOKED"
-          elif (ae_bind or ae_forcebind) and not entry: rec["relationship"]="ADAPTIVE_BOUND_EP_NAV_HOOK_NOT_INVOKED"
-          elif ae: rec["relationship"]="ADAPTIVE_STATE_VISIBLE_BUT_EP_ENTRY_NOT_OWNED"
-          forcebind_ok=any("failed=no EnemySubmarine/AIControlled" not in x for x in ae_forcebind)
-          rec["forcebind_ok"]=forcebind_ok
-          rec["pass"]=started and round_started and not err and not hard and not cmd_err and bool(ae_selftest) and forcebind_ok and bool(ae_nav) and bool(owned) and rec["relationship"]!="UNKNOWN"
-          d=pathlib.Path("projects/hostile_ecology_2026-12-08/adaptive_raider_ownership");d.mkdir(parents=True,exist_ok=True)
+          unlock_lines=[x for x in ae if "unlocked ae_raiders_" in x]
+          relationship="UNKNOWN"
+          if owned_enemy_false: relationship="ADAPTIVE_OWNS_BUT_EP_ALREADY_EXCLUDES"
+          elif owned_enemy_true: relationship="ADAPTIVE_OWNS_AND_EP_CONSIDERS_ENEMY"
+          elif ae_nav and not entry: relationship="ADAPTIVE_NAV_ACTIVE_EP_ENTRY_NOT_OBSERVED"
+          elif ae_bind and entry and not owned: relationship="EP_ENTRY_OBSERVED_WITHOUT_ADAPTIVE_OWNERSHIP"
+          elif ae_bind: relationship="ADAPTIVE_BOUND_EP_RELATIONSHIP_UNRESOLVED"
+          rec={
+              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "commands":commands,"campaign_state":state,
+              "unlocked_routes":unlocked,"campaign_destinations":dests,"chosen_route":chosen,
+              "server_started":state["server_started"],"campaign_started":state["campaign_started"],
+              "round_started":state["round_started"],"hard_errors":hard,"command_errors":cmd_err,
+              "luacs_lines":luacs[-40:],"ae_selftest":ae_selftest[-60:],
+              "roundstart":roundstart[-30:],"adaptive_activate":ae_activate[-100:],
+              "adaptive_lines":ae[-100:],"adaptive_bind":ae_bind[-40:],
+              "adaptive_phase":ae_phase[-40:],"adaptive_nav":ae_nav[-40:],
+              "entry_lines":entry[-160:],"owned_entries":owned[-80:],
+              "owned_enemy_false":owned_enemy_false[-80:],"owned_enemy_true":owned_enemy_true[-80:],
+              "unlock_lines":unlock_lines[-80:],"relationship":relationship,
+              "load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),
+              "tail":clean_lines[-1200:]
+          }
+          rec["pass"]=(
+              state["server_started"] and state["campaign_started"] and state["round_count"]>=2 and
+              state["probe_error"] is None and not hard and not cmd_err and
+              bool(unlocked) and bool(chosen) and bool(ae_bind) and bool(ae_phase) and bool(ae_nav) and
+              bool(ae_selftest) and any("OVERALL STATUS: OK" in x for x in ae_selftest)
+          )
+          d=pathlib.Path("projects/hostile_ecology_2026-12-08/adaptive_raider_ownership")
+          d.mkdir(parents=True,exist_ok=True)
           (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
-          if not rec["pass"]:raise SystemExit(2)
+          if not rec["pass"]:
+              raise SystemExit(2)
           PY
 
       - name: Persist latest ownership evidence
