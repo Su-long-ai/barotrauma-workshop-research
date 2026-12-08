@@ -45,24 +45,21 @@ SteamInternal_SetMinidumpSteamID:  Caching Steam ID:  76561197960265728 [API loa
 [39;49m[37mAccessed texts in an unloaded text package (English). Loading the text pack... 
 [39;49m[37mAccessed texts in an unloaded text package (English). Loading the text pack... 
 [39;49m[37mAccessed texts in an unloaded text package (English). Loading the text pack... 
-[39;49m[37mAccessed texts in an unloaded text package (English). Loading the text pack... 
 [39;49m[37mSelected sub: Azimuth                                                          
 [39;49m[37mSelected shuttle: Hemulen                                                      
-[39;49m[32m[12/08/2026 03:00:12]
+[39;49m[32m[12/08/2026 03:22:50]
   Starting the server...                                 
-[39;49m[32m[12/08/2026 03:00:12]
+[39;49m[32m[12/08/2026 03:22:50]
   Using Lidgren networking. Manual port forwarding may be required. If players cannot connect to the server, you may want to use the in-game hosting menu (which uses Steamworks networking and does not require port forwarding).                                                                       
-[39;49m[32m[12/08/2026 03:00:12]
+[39;49m[32m[12/08/2026 03:22:50]
   Server started                                         
 [39;49m[32m[EnLo] ParallelLoader hooked.                                                  
 [39;49m[32m[EnLo] Dynamic MemoryManager working.                                          
 [39;49m[32m[EnLo] GenerationOptimizer hooked.                                             
-[39;49m[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=baseline (/home/runner/work/_temp/sv/ReboundGuardSettings.txt); metrics_csv=/home/runner/work/_temp/sv/ReboundGuardReports/20261208_030021_020_server_3915_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=False; diagnostic_file=/home/runner/work/_temp/sv/ReboundGuardReports/20261208_030021_020_server_3915.log; diagnostic_error=                     
+[39;49m[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=baseline (/home/runner/work/_temp/sv/ReboundGuardSettings.txt); metrics_csv=/home/runner/work/_temp/sv/ReboundGuardReports/20261208_032300_752_server_4113_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=False; diagnostic_file=/home/runner/work/_temp/sv/ReboundGuardReports/20261208_032300_752_server_4113.log; diagnostic_error=                     
 [39;49m[37m[ReboundGuard] 控制台输入 rg 查看中文运行状态 (status report)                               
 [39;49m[34m[SV] LuaCs running state entered. Running under commit 1db88e75e2, CSharp is enabled, Lua sandbox is enabled                                                   
 [39;49m[34m[SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage Advanced AI - Smarter Bots (AI Mining Order)                                             
-[39;49m[34m[SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage Tactical Sonar 2.0                                                                       
-[39;49m[34m[SV] Attempted compilation of InternalsAwareAssembly for package Tactical Sonar 2.0. Trying fallback method.                                                   
 [39;49m[34m[SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage Enhanced Loading                                                                         
 [39;49m[34m[SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage 显示物品属性-可显示详细信息                                                                           
 [39;49m[34m[SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage Movable and Sellable Wrecks                                                              
@@ -113,8 +110,6 @@ SteamInternal_SetMinidumpSteamID:  Caching Steam ID:  76561197960265728 [API loa
 [39;49m[34m[SV] [Lua] [Kubek's Advanced AI] Log file: /home/USERNAME/work/_temp/sv/LocalMods/3822006749/kubek-ai.log                                                      
 [39;49m[34m[SV] [Lua] [Kubek's Advanced AI] Log file: /home/USERNAME/.local/share/Daedalic Entertainment GmbH/Barotrauma/ModConfigs/kubek-ai.log                          
 [39;49m[37m[SV] [KAIO] Singularity Reactor pilot is off: Home & Harbor's reactor type is not loaded.                                                                      
-[39;49m[34m[SV] [Lua] - Run LocalMods/3755729681/Lua/Autorun/enhanced_sonar_settings_menu.lua                                                                             
-[39;49m[34m[SV] [Lua] - Run LocalMods/3755729681/Lua/Autorun/enhanced_sonar_real_sonar_compat.lua                                                                         
 [39;49m[34m[SV] [Lua] - Run LocalMods/2772926011/Lua/Autorun/sellablewrecks.lua           
 [39;49m[34m[SV] [Lua] - Run LocalMods/2772926011/Lua/Autorun/unlockedwrecks.lua           
 [39;49m[34m[SV] [Lua] - Run LocalMods/2772926011/Lua/Autorun/movablewrecks.lua            
@@ -129,232 +124,197 @@ SteamInternal_SetMinidumpSteamID:  Caching Steam ID:  76561197960265728 [API loa
 [39;49m[34m[SV] [Lua] - Run LocalMods/2852411866/Lua/Autorun/tsm_reload.lua               
 [39;49m[34m[SV] [Lua] [TSM换弹] Lua换弹重制 0.2.4 翘枪版已加载。                                       
 [39;49m[34m[SV] [Lua] - Run LocalMods/2852411866/Lua/Autorun/accessoriesbuff.lua          
-[39;49m[31m[SV] FluentResults::IError: Package Error: Tactical Sonar 2.0: Compilation failed for assembly InternalsAwareAssembly!
- 
-/home/USERNAME/work/_temp/sv/LocalMods/3755729681/CSharp/Server/EnhancedSonar.BotCompatibilityServer.cs(538,79): error CS0246: The type or namespace name 'EnhancedSonarNavigationController' could not be found (are you missing a using directive or an assembly reference?)
-
-/home/USERNAME/work/_temp/sv/LocalMods/3755729681/CSharp/Server/EnhancedSonarServerPlugin.cs(16,13): error CS0103: The name 'EnhancedSonarHarmonyUtil' does not exist in the current context
-
-/home/USERNAME/work/_temp/sv/LocalMods/3755729681/CSharp/Server/EnhancedSonarServerPlugin.cs(16,67): error CS0246: The type or namespace name 'EnhancedSonarNavigationController' could not be found (are you missing a using directive or an assembly reference?)
-
-/home/USERNAME/work/_temp/sv/LocalMods/3755729681/CSharp/Server/EnhancedSonarServerPlugin.cs(22,13): error CS0103: The name 'EnhancedSonarNavigationController' does not exist in the current context
-
-/home/USERNAME/work/_temp/sv/LocalMods/3755729681/CSharp/Server/EnhancedSonarServerPlugin.cs(31,13): error CS0103: The name 'EnhancedSonarNavigationController' does not exist in the current context
-
-/home/USERNAME/work/_temp/sv/LocalMods/3755729681/CSharp/Server/EnhancedSonar.BotCompatibilityServer.cs(222,20): error CS0103: The name 'EnhancedSonarTerminalIdentity' does not exist in the current context
-
-/home/USERNAME/work/_temp/sv/LocalMods/3755729681/CSharp/Server/EnhancedSonar.BotCompatibilityServer.cs(923,17): error CS0103: The name 'EnhancedSonarBotCompatibilityShared' does not exist in the current context
-
-/home/USERNAME/work/_temp/sv/LocalMods/3755729681/CSharp/Server/EnhancedSonarServerPlugin.cs(48,36): error CS0103: The name 'EnhancedSonarNavigationController' does not exist in the current context
-
-/home/USERNAME/work/_temp/sv/LocalMods/3755729681/CSharp/Server/EnhancedSonarServerPlugin.cs(50,17): error CS0103: The name 'EnhancedSonarNavigationController' does not exist in the current context
-
-/home/USERNAME/work/_temp/sv/LocalMods/3755729681/CSharp/Server/EnhancedSonarServerPlugin.cs(65,17): error CS0103: The name 'EnhancedSonarNavigationController' does not exist in the current context
-
-/home/USERNAME/work/_temp/sv/LocalMods/3755729681/CSharp/Server/EnhancedSonar.BotCompatibilityServer.cs(432,47): error CS0103: The name 'EnhancedSonarNavigationController' does not exist in the current context
-
-/home/USERNAME/work/_temp/sv/LocalMods/3755729681/CSharp/Server/EnhancedSonar.BotCompatibilityServer.cs(443,39): error CS0103: The name 'EnhancedSonarNavigationController' does not exist in the current context
-
-/home/USERNAME/work/_temp/sv/LocalMods/3755729681/CSharp/Server/EnhancedSonar.BotCompatibilityServer.cs(498,13): error CS0246: The type or namespace name 'EnhancedSonarNavigationController' could not be found (are you missing a using directive or an assembly reference?)
-
-/home/USERNAME/work/_temp/sv/LocalMods/3755729681/CSharp/Server/EnhancedSonar.BotCompatibilityServer.cs(498,60): error CS0103: The name 'EnhancedSonarNavigationController' does not exist in the current context
-
-/home/USERNAME/work/_temp/sv/LocalMods/3755729681/CSharp/Server/EnhancedSonar.BotCompatibilityServer.cs(499,39): error CS0103: The name 'EnhancedSonarNavigationController' does not exist in the current context
-
-/home/USERNAME/work/_temp/sv/LocalMods/3755729681/CSharp/Server/EnhancedSonar.BotCompatibilityServer.cs(548,39): error CS0103: The name 'EnhancedSonarNavigationController' does not exist in the current context
-
-              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:27]
-  Incoming connection from [::ffff:127.0.0.1]:35475.     
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:27]
-  Incoming connection from [::ffff:127.0.0.1]:44395.     
-[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:00:27]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:08]
+  Incoming connection from [::ffff:127.0.0.1]:52642.     
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:08]
+  Incoming connection from [::ffff:127.0.0.1]:51452.     
+[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:23:08]
   baseline_2Bot01已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:27]
+[39;49m[32m[12/08/2026 03:23:08]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:27]
-  Incoming connection from [::ffff:127.0.0.1]:44853.     
-[39;49m[36m[12/08/2026 03:00:27]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:08]
+  Incoming connection from [::ffff:127.0.0.1]:38392.     
+[39;49m[36m[12/08/2026 03:23:08]
   baseline_2Bot02已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:27]
+[39;49m[32m[12/08/2026 03:23:08]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:27]
-  Incoming connection from [::ffff:127.0.0.1]:45813.     
-[39;49m[36m[12/08/2026 03:00:27]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:08]
+  Incoming connection from [::ffff:127.0.0.1]:54939.     
+[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:23:08]
   baseline_2Bot03已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:27]
+[39;49m[32m[12/08/2026 03:23:08]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:27]
-  Incoming connection from [::ffff:127.0.0.1]:38452.     
-[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:00:27]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:08]
+  Incoming connection from [::ffff:127.0.0.1]:60298.     
+[39;49m[36m[12/08/2026 03:23:08]
   baseline_2Bot04已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:27]
+[39;49m[32m[12/08/2026 03:23:08]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:28]
-  Incoming connection from [::ffff:127.0.0.1]:42342.     
-[39;49m[36m[12/08/2026 03:00:28]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:09]
+  Incoming connection from [::ffff:127.0.0.1]:37011.     
+[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:23:09]
   baseline_2Bot05已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:28]
+[39;49m[32m[12/08/2026 03:23:09]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:28]
-  Incoming connection from [::ffff:127.0.0.1]:39964.     
-[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:00:28]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:09]
+  Incoming connection from [::ffff:127.0.0.1]:51989.     
+[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:23:09]
   baseline_2Bot06已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:28]
+[39;49m[32m[12/08/2026 03:23:09]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:28]
-  Incoming connection from [::ffff:127.0.0.1]:60051.     
-[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:00:28]
+[39;49m[36m[12/08/2026 03:23:09]
   baseline_2Bot07已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:28]
+[39;49m[32m[12/08/2026 03:23:09]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:28]
-  Incoming connection from [::ffff:127.0.0.1]:45006.     
-[39;49m[36m[12/08/2026 03:00:28]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:09]
+  Incoming connection from [::ffff:127.0.0.1]:43955.     
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:09]
+  Incoming connection from [::ffff:127.0.0.1]:45053.     
+[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:23:09]
   baseline_2Bot08已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:28]
+[39;49m[32m[12/08/2026 03:23:09]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:28]
-  Incoming connection from [::ffff:127.0.0.1]:35498.     
-[39;49m[36m[12/08/2026 03:00:28]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:09]
+  Incoming connection from [::ffff:127.0.0.1]:36344.     
+[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:23:10]
   baseline_2Bot09已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:28]
+[39;49m[32m[12/08/2026 03:23:10]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:00:28]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:10]
+  Incoming connection from [::ffff:127.0.0.1]:47122.     
+[39;49m[36m[12/08/2026 03:23:10]
   baseline_2Bot10已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:28]
+[39;49m[32m[12/08/2026 03:23:10]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:29]
-  Incoming connection from [::ffff:127.0.0.1]:45685.     
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:29]
-  Incoming connection from [::ffff:127.0.0.1]:59278.     
-[39;49m[36m[12/08/2026 03:00:29]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:10]
+  Incoming connection from [::ffff:127.0.0.1]:34176.     
+[39;49m[36m[12/08/2026 03:23:10]
   baseline_2Bot11已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:29]
+[39;49m[32m[12/08/2026 03:23:10]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:00:29]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:10]
+  Incoming connection from [::ffff:127.0.0.1]:43986.     
+[39;49m[36m[12/08/2026 03:23:10]
   baseline_2Bot12已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:29]
+[39;49m[32m[12/08/2026 03:23:10]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:29]
-  Incoming connection from [::ffff:127.0.0.1]:48662.     
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:29]
-  Incoming connection from [::ffff:127.0.0.1]:38557.     
-[39;49m[36m[12/08/2026 03:00:29]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:10]
+  Incoming connection from [::ffff:127.0.0.1]:45093.     
+[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:23:10]
   baseline_2Bot13已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:29]
+[39;49m[32m[12/08/2026 03:23:10]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:29]
-  Incoming connection from [::ffff:127.0.0.1]:35958.     
-[39;49m[36m[12/08/2026 03:00:29]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:10]
+  Incoming connection from [::ffff:127.0.0.1]:50662.     
+[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:23:11]
   baseline_2Bot14已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:29]
+[39;49m[32m[12/08/2026 03:23:11]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:00:29]
+[39;49m[32m[12/08/2026 03:23:11]
+  Incoming connection from [::ffff:127.0.0.1]:50734.     
+[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:23:11]
   baseline_2Bot15已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:29]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:11]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:30]
-  Incoming connection from [::ffff:127.0.0.1]:47600.     
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:30]
-  Incoming connection from [::ffff:127.0.0.1]:37999.     
-[39;49m[36m[12/08/2026 03:00:30]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:11]
+  Incoming connection from [::ffff:127.0.0.1]:36630.     
+[39;49m[32m[12/08/2026 03:23:11]
+  Incoming connection from [::ffff:127.0.0.1]:49949.     
+[39;49m[32m[12/08/2026 03:23:11]
+  Incoming connection from [::ffff:127.0.0.1]:44036.     
+[39;49m[36m[12/08/2026 03:23:11]
   baseline_2Bot16已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:30]
+[39;49m[32m[12/08/2026 03:23:11]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:30]
-  Incoming connection from [::ffff:127.0.0.1]:35201.     
-[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:00:30]
+[39;49m[32m[12/08/2026 03:23:11]
+  Incoming connection from [::ffff:127.0.0.1]:35294.     
+[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:23:12]
   baseline_2Bot17已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:30]
+[39;49m[32m[12/08/2026 03:23:12]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:30]
-  Incoming connection from [::ffff:127.0.0.1]:43524.     
-[39;49m[36m[12/08/2026 03:00:30]
+[39;49m[36m[12/08/2026 03:23:12]
   baseline_2Bot18已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:30]
+[39;49m[32m[12/08/2026 03:23:12]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:30]
-  Incoming connection from [::ffff:127.0.0.1]:39734.     
-[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:00:30]
+[39;49m[36m[12/08/2026 03:23:12]
   baseline_2Bot19已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:30]
+[39;49m[32m[12/08/2026 03:23:12]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:31]
-  Incoming connection from [::ffff:127.0.0.1]:50921.     
-[39;49m[36m[12/08/2026 03:00:31]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:12]
+  Incoming connection from [::ffff:127.0.0.1]:35040.     
+[39;49m[36m[12/08/2026 03:23:12]
   baseline_2Bot20已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:31]
+[39;49m[32m[12/08/2026 03:23:12]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:31]
-  Incoming connection from [::ffff:127.0.0.1]:57310.     
-[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:00:31]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:12]
+  Incoming connection from [::ffff:127.0.0.1]:48716.     
+[39;49m[36m[12/08/2026 03:23:12]
   baseline_2Bot21已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:31]
+[39;49m[32m[12/08/2026 03:23:12]
   Saving client permissions                              
-[39;49m[32m[12/08/2026 03:00:31]
-  Incoming connection from [::ffff:127.0.0.1]:50886.     
-[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:00:31]
+[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:23:12]
   baseline_2Bot22已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:31]
+[39;49m[32m[12/08/2026 03:23:12]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:31]
-  Incoming connection from [::ffff:127.0.0.1]:43680.     
-[39;49m[36m[12/08/2026 03:00:31]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:12]
+  Incoming connection from [::ffff:127.0.0.1]:58038.     
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:12]
+  Incoming connection from [::ffff:127.0.0.1]:45852.     
+[39;49m[36m[12/08/2026 03:23:12]
   baseline_2Bot23已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:31]
+[39;49m[32m[12/08/2026 03:23:12]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:31]
-  Incoming connection from [::ffff:127.0.0.1]:49705.     
-[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:00:31]
+[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:23:12]
   baseline_2Bot24已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:31]
+[39;49m[32m[12/08/2026 03:23:12]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:32]
-  Incoming connection from [::ffff:127.0.0.1]:60873.     
-[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:00:32]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:12]
+  Incoming connection from [::ffff:127.0.0.1]:56646.     
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:13]
+  Incoming connection from [::ffff:127.0.0.1]:60674.     
+[39;49m[36m[12/08/2026 03:23:13]
   baseline_2Bot25已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:32]
+[39;49m[32m[12/08/2026 03:23:13]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:32]
-  Incoming connection from [::ffff:127.0.0.1]:48064.     
-[39;49m[36m[12/08/2026 03:00:32]
+[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:23:13]
   baseline_2Bot26已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:32]
+[39;49m[32m[12/08/2026 03:23:13]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:00:32]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:13]
+  Incoming connection from [::ffff:127.0.0.1]:45898.     
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:13]
+  Incoming connection from [::ffff:127.0.0.1]:57857.     
+[39;49m[36m[12/08/2026 03:23:13]
   baseline_2Bot27已加入服务器。                                 
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:32]
+[39;49m[32m[12/08/2026 03:23:13]
   Saving client permissions                              
-[39;49m[32m[12/08/2026 03:00:32]
-  Incoming connection from [::ffff:127.0.0.1]:50948.     
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:32]
-  Incoming connection from [::ffff:127.0.0.1]:35350.     
-[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:00:32]
+[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:23:13]
   baseline_2Bot28已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:32]
+[39;49m[32m[12/08/2026 03:23:13]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:32]
-  Incoming connection from [::ffff:127.0.0.1]:59055.     
-[39;49m[36m[12/08/2026 03:00:32]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:13]
+  Incoming connection from [::ffff:127.0.0.1]:38645.     
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:13]
+  Incoming connection from [::ffff:127.0.0.1]:36970.     
+[39;49m[36m[12/08/2026 03:23:13]
   baseline_2Bot29已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:32]
+[39;49m[32m[12/08/2026 03:23:13]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:00:32]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:14]
+  Incoming connection from [::ffff:127.0.0.1]:55915.     
+[39;49m[36m[12/08/2026 03:23:14]
   baseline_2Bot30已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:32]
+[39;49m[32m[12/08/2026 03:23:14]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:33]
-  Incoming connection from [::ffff:127.0.0.1]:39383.     
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:33]
-  Incoming connection from [::ffff:127.0.0.1]:59098.     
-[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:00:33]
+[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:23:14]
   baseline_2Bot31已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:33]
+[39;49m[32m[12/08/2026 03:23:14]
   Saving client permissions                              
-[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:00:33]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:14]
+  Incoming connection from [::ffff:127.0.0.1]:36826.     
+[39;49m[30m[6n                                                                                 [6n[39;49m[36m[12/08/2026 03:23:14]
   baseline_2Bot32已加入服务器。                                 
-[39;49m[32m[12/08/2026 03:00:33]
+[39;49m[32m[12/08/2026 03:23:14]
   Saving client permissions                              
 [39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[33mWARNING: [RapSuit] 调试命令 rapsuit 已注册                                            
 [39;49m[37mgamemode sandbox                                                               
@@ -363,18 +323,18 @@ SteamInternal_SetMinidumpSteamID:  Caching Steam ID:  76561197960265728 [API loa
 [39;49m[36mSelected sub: Dugong                                                           
 [39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37mseed qyz-rebound-protocol-ab-v1                                                
 [39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37mstart                                                                          
-[39;49m[32m[12/08/2026 03:00:50]
+[39;49m[32m[12/08/2026 03:23:31]
   Starting a new round...                                
 [39;49m[30m[6n                                                                                 [6n[39;49m[33m[S.A.F.S] WARNING: Affliction "hide" contains effects with overlapping strength ranges. Only one effect can be active at a time, meaning one of the effects won't work.                                                                        
-[39;49m[30m[6n                                                                                 [6n[39;49m[31m[Tactical Sonar 2.0] Could not find the component "EnhancedSonarNavigationController" (navterminal, LocalMods/3755729681/Items/enhanced_sonar_terminal.xml)    
 [39;49m[30m[6n                                                                                 [6n[39;49m[37mLevel identifier: coldcavernsbasic                                             
 [39;49m[30m[6n                                                                                 [6n[39;49m[37mWARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.                           
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:57]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:39]
   Game mode: 沙盒模式                                        
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:57]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:39]
   Submarine: Dugong                                      
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:00:57]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:23:39]
   Level seed: qyz-rebound-protocol-ab-v1                 
+[39;49m[30m[6n                                                                                 [6n[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
 [39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
 [39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
 [39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
@@ -476,704 +436,574 @@ SteamInternal_SetMinidumpSteamID:  Caching Steam ID:  76561197960265728 [API loa
 [39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
 [39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
 [39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
-[39;49m[32m[12/08/2026 03:01:02]
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[33mWARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.                                                                 
+[39;49m[32m[12/08/2026 03:23:45]
   Round started.                                         
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[30m[6n                                                                                 [6n[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[30m[6n                                                                                 [6n[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[30m[6n                                                                                 [6n[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[30m[6n                                                                                 [6n[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
+[39;49m[31mMaximum packet size exceeded (2321 > 1170)
+  Client list size: 2303 bytes
   Chat message size: 0 bytes
   Position update size: 0 bytes
 
                        
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[31mMaximum packet size exceeded (2344 > 1170)
-  Client list size: 2326 bytes
-  Chat message size: 0 bytes
-  Position update size: 0 bytes
-
-                       
-[39;49m[30m[6n                                                                                 [6n[39;49m[33mWARNING: Running slowly (51 updates/s)!                                        
+[39;49m[30m[6n                                                                                 [6n[39;49m[33mWARNING: Running slowly (50 updates/s)!                                        
 [39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37mrg                                                                             
 [39;49m[36m深渊不卡 Rebound Guard 0.4.17                                                      
-[39;49m[37m游戏 1.15.34.1 · 服务端 Server · 配置 profile: baseline（全部优化已关闭，对照用） · 已运行 1 分 41 秒   
+[39;49m[37m游戏 1.15.34.1 · 服务端 Server · 配置 profile: baseline（全部优化已关闭，对照用） · 已运行 1 分 43 秒   
 [39;49m[36m== 性能（最近 10 秒）                                                                 
 [39;49m[37m诊断模式：轻量                                                                        
 [39;49m[37m每秒更新 60.0 次 (updates/s) · 模拟速度 1.00x                                           
-[39;49m[37m每 tick 耗时：平均 5.04 ms · 中位 P50 4.90 ms · P95 6.11 ms · P99 7.96 ms · 最慢 18.60 ms
-[39;49m[37m网络收发（服务端 GameServer.Update，不含在上面的 tick 里）：平均 1.57 ms · P99 6.98 ms · 最慢 18.53 ms · 每秒合计 94 ms                                                                  
-[39;49m[37m内存分配 125.78 MB/s · GC 次数 Gen0/1/2 = 79/3/0 · GC 暂停 165 ms · 进程内存 1507 MB       
-[39;49m[37m场景规模：物品 2942 · 角色 32 · 舱室 36 · 缝隙 48 · 物理刚体 6035                               
-[39;49m[37m已统计 5 个窗口，最近一次在 0 分 10 秒 前。                                                    
+[39;49m[37m每 tick 耗时：平均 3.26 ms · 中位 P50 3.05 ms · P95 4.01 ms · P99 5.09 ms · 最慢 22.64 ms
+[39;49m[37m网络收发（服务端 GameServer.Update，不含在上面的 tick 里）：平均 1.96 ms · P99 7.88 ms · 最慢 24.26 ms · 每秒合计 117 ms                                                                 
+[39;49m[37m内存分配 109.79 MB/s · GC 次数 Gen0/1/2 = 14/2/0 · GC 暂停 109 ms · 进程内存 1519 MB       
+[39;49m[37m场景规模：物品 2948 · 角色 32 · 舱室 36 · 缝隙 48 · 物理刚体 6264                               
+[39;49m[37m已统计 5 个窗口，最近一次在 0 分 8 秒 前。                                                     
 [39;49m[37mGC 节奏回收：关闭（沿用 .NET 的自动回收策略）                                                    
 [39;49m[36m== 优化成果（最近 10 秒 / 本次运行累计）                                                      
 [39;49m[37m要查看逐功能计数，在配置文件中开启 DetailedDiagnostics 后重启。                                     
@@ -1202,9 +1032,10 @@ SteamInternal_SetMinidumpSteamID:  Caching Steam ID:  76561197960265728 [API loa
 [39;49m[33m[已关闭] 怪物 AI 目标优先级零分配 — 设置中已关闭（profile=baseline：重启后才能打开）                        
 [39;49m[37m数据文件：游戏目录/ReboundGuardReports（*.log 文字报告，*_metrics.csv 每 10 秒一行）。命令：rg 再次输出本报告。
 [39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37mend                                                                            
-[39;49m[32m[12/08/2026 03:02:04]
+[39;49m[32m[12/08/2026 03:24:45]
   Ending the round...                                    
-[39;49m[32m[12/08/2026 03:02:05]
+[39;49m[32m[12/08/2026 03:24:46]
   Round ended.                                           
+[39;49m[30m[6n                                                                                 [6n[39;49m[33mWARNING: Running slowly (56 updates/s)!                                        
 [39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37mquit                                                                           
 [39;49m[30m[6n                                                                                 [6n
