@@ -2,6 +2,12 @@ name: Performance ItemOptimizer safe-degraded strategy matrix
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - ".github/workflows/performance_itemoptimizer_strategy_matrix.yml"
+      - "scripts/patch_itemoptimizer_profile.py"
 
 permissions:
   contents: read
