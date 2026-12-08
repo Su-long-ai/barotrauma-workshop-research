@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "receipt_id": "b0-enhanced-loading-g5-profile-2026-12-08",
+  "status": "PASS_PROFILE",
+  "game_version": "1.15.34.1",
+  "candidate_registry_ids": [
+    "workshop:3623124595"
+  ],
+  "profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "profile_semantic_sha256": "cc1a36e0b628679409451fe073279e7be146d76e38dab97720e33adcd2fb9fed",
+  "source_evidence": "docs/preplay/collection/B0-server-evidence.json",
+  "qualifying_run": 48068325889,
+  "scope": "Exact released B0 profile included Enhanced Loading during fresh and second-process archived-save reload lifecycle. This proves profile-level campaign persistence inclusion, not independent Enhanced Loading feature semantics.",
+  "ships": [
+    {
+      "ship": "Bastion F 1.06",
+      "fresh_windows_job": 147484141417,
+      "reload_windows_job": 147484141417,
+      "same_save_readback_sha256": "c966fe759e3f85ccf313f855555da473a235aac601bfcbad42a2c3417bc6e449",
+      "native_ship_identity_verified": true,
+      "enhanced_loading_marker_fresh": true,
+      "enhanced_loading_marker_reload": true
+    },
+    {
+      "ship": "[LRSS] D-15歼星舰",
+      "fresh_windows_job": 147484141308,
+      "reload_windows_job": 147484141308,
+      "same_save_readback_sha256": "e8a157f2e959ff1e39d227d9f5e6b731329b6ad89aaf4d7ef9da5370b4a9a0c3",
+      "native_ship_identity_verified": true,
+      "enhanced_loading_marker_fresh": true,
+      "enhanced_loading_marker_reload": true
+    }
+  ],
+  "second_process_reload": true,
+  "same_archived_save_bytes_reopened": true,
+  "material_errors": [],
+  "limitations": [
+    "Does not establish G6 station transition.",
+    "Does not establish client loading efficacy.",
+    "Does not transfer G5 to Rebound Guard, Shadow Culling, NoMoreRubberbanding, or QYZ exception cleanup because they are not in current B0."
+  ]
+}
