@@ -97,7 +97,8 @@ jobs:
               python - <<'PY'
           import json
           from pathlib import Path
-          r=json.loads(Path("$RUNNER_TEMP/b0-static/RESULT.json").read_text(encoding="utf-8"))
+          import os
+          r=json.loads((Path(os.environ["RUNNER_TEMP"])/"b0-static/RESULT.json").read_text(encoding="utf-8"))
           keys=[
               "outcome","profile_sha256","package_count","definition_count",
               "collision_group_count","explicit_override_group_count",
