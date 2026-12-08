@@ -206,8 +206,8 @@ jobs:
           python - <<'PY'
           import json,pathlib,hashlib,os
           root=pathlib.Path("projects/performance_stability_current_2026-12-09/current_b0_protocol")/"${{ matrix.key }}"
-          p=root/"RESULT.json"
-          result=json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"valid":False,"probe_error":"RESULT.json missing"}
+          p=root/"RESULT_${{ matrix.clients }}.json"
+          result=json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"pass":False,"probe_error":f"{p.name} missing"}
           rec={
             "schema":"qyz.performance.current-b0-protocol-actions-receipt.v1",
             "scenario":"${{ matrix.key }}",
@@ -220,15 +220,17 @@ jobs:
             "submarine":"${{ matrix.submarine }}",
             "spawn_crawlers":${{ matrix.crawlers }},
             "result_sha256":hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else None,
-            "valid":bool(result.get("valid")),
+            "probe_pass":bool(result.get("pass")),
+            "server_started":bool(result.get("server_started")),
+            "round_started":bool(result.get("round_started")),
             "hard_errors":result.get("hard_errors",[]),
             "probe_error":result.get("probe_error"),
-            "protocol_result":result.get("protocol_result"),
+            "protocol_result":result.get("last_fake_state",{}),
             "resource_summary":result.get("resource_summary"),
             "scope":"EXACT_CURRENT_B0_FINAL_COMPOSITION_PROTOCOL_STRESS",
             "historical_freeze_attribution":"UNATTRIBUTED"
           }
-          rec["pass"]=bool(rec["valid"] and not rec["hard_errors"] and not rec["probe_error"])
+          rec["pass"]=bool(rec["probe_pass"] and rec["server_started"] and rec["round_started"] and not rec["hard_errors"] and not rec["probe_error"])
           (root/"ACTIONS_RECEIPT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(rec,ensure_ascii=False,indent=2))
           if not rec["pass"]: raise SystemExit(2)
