@@ -86,6 +86,21 @@ jobs:
         run: |
           root="$RUNNER_TEMP/b0-static"
           python scripts/audit_b0_static_compat.py             --content "$root/library/steamapps/workshop/content/602960"             --content "$root/sc/steamapps/workshop/content/602960"             --out "$root/RESULT.json"
+      - name: Publish static-audit diagnostic summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo '## B0 exact static compatibility'
+            echo
+            if test -f "$RUNNER_TEMP/b0-static/RESULT.json"; then
+              echo '~~~json'
+              cat "$RUNNER_TEMP/b0-static/RESULT.json"
+              echo '~~~'
+            else
+              echo 'RESULT.json was not produced; failure occurred before the auditor started.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
