@@ -23,6 +23,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/checkout@v4
+        with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -36,7 +47,8 @@ jobs:
           set -euxo pipefail
           SC="$RUNNER_TEMP/sc"
           SV="$RUNNER_TEMP/sv"
-          mkdir -p "$SC" "$SV" "$HOME/.steam/sdk64"
+          LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
           curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
           tar -xzf "$SC/sc.tgz" -C "$SC"
           ok=0
@@ -45,9 +57,17 @@ jobs:
             sleep $((i*3))
           done
           test "$ok" = 1
+          got_luacs=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$LIB" +login anonymous +workshop_download_item 602960 2559634234 validate +quit || true
+            if test -f "$LIB/steamapps/workshop/content/602960/2559634234/filelist.xml"; then got_luacs=1; break; fi
+            sleep $((i*4))
+          done
+          test "$got_luacs" = 1
           cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
           chmod +x "$SV/DedicatedServer"
           echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
 
       - name: Configure deterministic private vanilla server
         shell: bash
@@ -83,10 +103,30 @@ jobs:
           st.write(sv/"serversettings.xml",encoding="utf-8",xml_declaration=True)
           PY
 
+      - name: Build pinned one-client keepalive harness
+        shell: bash
+        run: |
+          set -euxo pipefail
+          PUB="$LIB/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux"
+          test -f "$PUB/DedicatedServer.dll"
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj \
+            -c Release \
+            -o "$RUNNER_TEMP/fakeclients" \
+            -p:GameDir="$SERVER" \
+            -p:PubDir="$PUB"
+          test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
+          echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
+
       - name: Run controlled resource soak
         shell: bash
         run: |
-          python scripts/probe_server_resource_soak.py             --server "$SERVER"             --out "projects/performance_stability_current_2026-12-09/resource_soak_vanilla"             --seconds 150             --interval 1             --spawn-crawlers 30
+          python scripts/probe_server_resource_soak.py \
+            --server "$SERVER" \
+            --out "projects/performance_stability_current_2026-12-09/resource_soak_vanilla" \
+            --seconds 150 \
+            --interval 1 \
+            --spawn-crawlers 30 \
+            --fake-client "$FAKE"
 
       - if: always()
         uses: actions/upload-artifact@v4
