@@ -1,0 +1,32 @@
+{
+  "schema": "fleet-ai-repair-workshop-batch-v1",
+  "prerequisite": "projects/fleet_military_2026-12-08/ai_repair_d15_v1/RESULT.json pass=true",
+  "ships": [
+    {
+      "key": "D15",
+      "submarine": "[LRSS] D-15歼星舰",
+      "path_token": "3116931023"
+    },
+    {
+      "key": "BASTION",
+      "submarine": "Bastion F 1.06",
+      "path_token": "3850067179"
+    },
+    {
+      "key": "HAIYEQU_8DRONE",
+      "submarine": "海夜曲护航型无人机母舰",
+      "path_token": "3330701878"
+    },
+    {
+      "key": "SINGULARITY",
+      "submarine": "奇点级",
+      "path_token": "2911269447"
+    },
+    {
+      "key": "SEA_SHARK",
+      "submarine": "海鲨号MK1",
+      "path_token": "3744659028"
+    }
+  ],
+  "semantics": "Each ship must show a real mechanic bot executing repairsystems and increasing a deliberately damaged viable mechanical item's condition by >=5 without an injected diagnostic C# package."
+}
