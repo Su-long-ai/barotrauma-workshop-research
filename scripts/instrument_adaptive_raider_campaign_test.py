@@ -20,20 +20,43 @@ pcall(function()
   local n,why=R.UnlockAround(true)
   local loc=nil; pcall(function() loc=camp.Map.CurrentLocation end)
   if not loc then print("[HOSTILE_AE_CAMPAIGN_SELECT] failed=no current location unlocked="..tostring(n).." why="..tostring(why)); return end
-  local chosen=nil; local other=nil
-  pcall(function()
-   for m in loc.AvailableMissions do
-    if chosen==nil and isOurs(m) then
-     local dst=nil
+  local chosen=nil; local other=nil; local forced=false; local receipts={}
+  local function scan()
+   pcall(function()
+    for m in loc.AvailableMissions do
+     local mid=idOf(m); local mtype="-"; local dst=nil
+     pcall(function() mtype=tostring(m.Prefab.Type) end)
      pcall(function()
       if m.Locations[0]==loc then dst=m.Locations[1] else dst=m.Locations[0] end
      end)
-     if dst~=nil then chosen=m; other=dst end
+     receipts[#receipts+1]=mid..":"..mtype..":"..tostring(dst and dst.DisplayName or "-")
+     if chosen==nil and isOurs(m) and dst~=nil then chosen=m; other=dst end
+    end
+   end)
+  end
+  scan()
+  -- G3 already has native 5/6 natural campaign proof. G4 needs the authored
+  -- Raider behavior itself, so if this fresh outpost cannot expose the native
+  -- unlocked mission, inject one exact authored mission through the engine's
+  -- public ForceUnlockMission API rather than treating pcall success as unlock.
+  if chosen==nil then
+   local p=prefabById("ae_raiders_small"); local conn=nil
+   pcall(function() for c in loc.Connections do conn=c; break end end)
+   if p~=nil and conn~=nil then
+    local ok,res=pcall(function() return loc.ForceUnlockMission(p,conn) end)
+    if ok and res~=nil then
+     chosen=res; forced=true
+     pcall(function()
+      if chosen.Locations[0]==loc then other=chosen.Locations[1] else other=chosen.Locations[0] end
+     end)
     end
    end
-  end)
+  end
+  print("[HOSTILE_AE_UNLOCKED] native_added="..tostring(n).." why="..tostring(why)..
+        " forced="..tostring(forced).." available="..table.concat(receipts,"|")..
+        " chosen="..tostring(chosen and idOf(chosen) or "-"))
   if chosen==nil or other==nil then
-   print("[HOSTILE_AE_CAMPAIGN_SELECT] failed=no unlocked Raider mission unlocked="..tostring(n).." why="..tostring(why)); return
+   print("[HOSTILE_AE_CAMPAIGN_SELECT] failed=no Raider mission native_added="..tostring(n).." why="..tostring(why)); return
   end
   local idx=-1
   pcall(function() idx=camp.Map.Locations.IndexOf(other) end)
@@ -44,7 +67,7 @@ pcall(function()
    print("[HOSTILE_AE_CAMPAIGN_SELECT] failed=select location="..tostring(e1).." mission="..tostring(e2)); return
   end
   syncMap(camp)
-  print("[HOSTILE_AE_CAMPAIGN_SELECT] ok mission="..tostring(idOf(chosen)).." destination="..tostring(other.DisplayName).." unlocked="..tostring(n))
+  print("[HOSTILE_AE_CAMPAIGN_SELECT] ok mission="..tostring(idOf(chosen)).." destination="..tostring(other.DisplayName).." native_added="..tostring(n).." forced="..tostring(forced))
  end,nil,false)
 end)
 '''
