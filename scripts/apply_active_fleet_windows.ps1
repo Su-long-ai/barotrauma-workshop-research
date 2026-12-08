@@ -126,7 +126,7 @@ foreach ($Node in $ProfileXml.mods.ChildNodes) {
             $sourceId = [string]$rec.source_workshop_id
             $root = Resolve-GeneratedSourceRoot $sourceId
             if (-not $root) {
-                $Missing += "GeneratedSource:$Name:$sourceId"
+                $Missing += "GeneratedSource:${Name}:$sourceId"
                 continue
             }
             $folder = [string]$rec.install_folder
