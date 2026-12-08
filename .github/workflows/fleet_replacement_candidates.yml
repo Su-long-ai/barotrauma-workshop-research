@@ -1,0 +1,156 @@
+name: FLEET replacement candidate integrity gate
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - compat/global-adversarial-2026-12-08
+    paths:
+      - global_compat/fleet_replacements/REPLACEMENTS_V1.json
+      - scripts/probe_fleet_vessels.py
+      - scripts/audit_sub_visible_text.py
+      - .github/workflows/fleet_replacement_candidates.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fleet-replacement-candidates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replacements:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pexpect
+      - name: Build focused replacement profile
+        run: |
+          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
+          python scripts/global_compat_gate.py --generate-only --out /tmp/replacement-static
+          python - <<'PY'
+          import json,pathlib,xml.etree.ElementTree as ET
+          spec=json.loads(pathlib.Path("global_compat/fleet_replacements/REPLACEMENTS_V1.json").read_text(encoding="utf-8"))
+          root=ET.parse("global_compat/generated/CORE.xml").getroot()
+          root.set("name","QYZ Fleet Replacement Candidates")
+          insert=next((i for i,e in enumerate(list(root)) if e.tag.split("}")[-1]=="Local"),len(list(root)))
+          ids=[e.attrib["id"] for e in root if e.tag.split("}")[-1]=="Workshop"]
+          for rec in spec["candidates"]:
+              root.insert(insert,ET.Element("Workshop",{"id":rec["workshop_id"],"name":rec["package"]}))
+              insert+=1;ids.append(rec["workshop_id"])
+          t=ET.ElementTree(root);ET.indent(t,space="  ")
+          out=pathlib.Path("global_compat/fleet_replacements/REPLACEMENTS_V1.xml");out.parent.mkdir(parents=True,exist_ok=True)
+          t.write(out,encoding="utf-8",xml_declaration=True)
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(dict.fromkeys(ids))+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(dict.fromkeys(ids))+"\n")
+          pathlib.Path("/tmp/subs.json").write_text(json.dumps([x["submarine"] for x in spec["candidates"]],ensure_ascii=False))
+          pathlib.Path("/tmp/new_ids.txt").write_text("\n".join(x["workshop_id"] for x in spec["candidates"])+"\n")
+          PY
+      - name: Install server and close Workshop dependencies
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          for round in 1 2 3 4; do
+            test -s /tmp/pending.txt || break
+            { echo '@ShutdownOnFailedCommand 0'; echo 'force_install_dir /tmp/lib'; echo 'login anonymous'; while read id; do echo "workshop_download_item 602960 $id validate"; done </tmp/pending.txt; echo quit; } >/tmp/dl.txt
+            /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt || true
+            python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          targets=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
+          have=set(targets);new=[]
+          for wid in list(targets):
+              fl=root/wid/"filelist.xml"
+              if not fl.exists():continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency" or str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in have: have.add(dep);targets.append(dep);new.append(dep)
+          missing=[x for x in targets if not (root/x/"filelist.xml").exists()]
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(targets)+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(dict.fromkeys(new+missing))+("\n" if new or missing else ""))
+          print("new dependencies",new,"missing",missing)
+          PY
+          done
+          test ! -s /tmp/pending.txt
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+      - name: Audit selected replacement text
+        run: |
+          args=""
+          while read id; do args="$args /tmp/lib/steamapps/workshop/content/602960/$id"; done </tmp/new_ids.txt
+          python scripts/audit_sub_visible_text.py $args             --localization-root /tmp/sv             --localization-root /tmp/lib/steamapps/workshop/content/602960             --localization-root projects/latest_unrestricted_cn_2026-12-07/local_support             --localization-root global_compat/generated_support             --out global_compat/fleet_replacements/SUB_VISIBLE_TEXT_V1.json
+      - name: Materialize focused profile
+        run: |
+          python - <<'PY'
+          import pathlib,shutil,xml.etree.ElementTree as ET
+          root=pathlib.Path(".");base=root/"projects/latest_unrestricted_cn_2026-12-07";sv=pathlib.Path("/tmp/sv");lm=sv/"LocalMods"
+          shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          for wid in [x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]:
+              src=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")/wid
+              if src.exists():shutil.copytree(src,lm/wid,dirs_exist_ok=True)
+          localmap={}
+          for sr in (base/"local_support",root/"global_compat/generated_support"):
+              if not sr.exists():continue
+              for fl in sr.glob("*/filelist.xml"):
+                  try:localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+                  except Exception:pass
+          profile=ET.parse("global_compat/fleet_replacements/REPLACEMENTS_V1.xml").getroot()
+          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");rr=t.getroot()
+          rr.set("language","Simplified Chinese");rr.set("autoordermodlist","false")
+          regs=rr.find("contentpackages").find("regularpackages");regs.clear()
+          for e in profile:
+              typ=e.tag.split("}")[-1]
+              if typ=="Workshop":ET.SubElement(regs,"package",{"path":f"LocalMods/{e.attrib['id']}/filelist.xml"})
+              elif typ=="Local":
+                  src=localmap.get(e.attrib["name"])
+                  if not src:raise SystemExit("missing local "+e.attrib["name"])
+                  shutil.copytree(src,lm/src.name,dirs_exist_ok=True);ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          PY
+      - name: Probe replacements in real rounds
+        run: |
+          python scripts/probe_fleet_vessels.py             --server-dir /tmp/sv             --profile global_compat/fleet_replacements/REPLACEMENTS_V1.xml             --subs-json /tmp/subs.json             --outdir global_compat/fleet_replacements/runtime             --logdir /tmp
+      - name: Persist replacement evidence
+        if: always()
+        run: |
+          test -f global_compat/fleet_replacements/runtime/RESULT.json || exit 0
+          cp -a global_compat/fleet_replacements /tmp/fleet_replacements_current
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin compat/global-adversarial-2026-12-08
+            git reset --hard origin/compat/global-adversarial-2026-12-08
+            rm -rf global_compat/fleet_replacements
+            cp -a /tmp/fleet_replacements_current global_compat/fleet_replacements
+            git add global_compat/fleet_replacements
+            git commit -m "Probe dependency-clean fleet replacements" || exit 0
+            if git push origin HEAD:compat/global-adversarial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fleet-replacement-candidates
+          path: |
+            global_compat/fleet_replacements
+            /tmp/fleet_vessel_*.log
+          if-no-files-found: warn
