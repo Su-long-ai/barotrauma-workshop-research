@@ -1,0 +1,246 @@
+name: Hostile Enhanced Pirates exact G4 production behavior
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - '.github/workflows/hostile_ep_g4_exact.yml'
+      - 'scripts/patch_hostile_ai_stack_11534.py'
+
+permissions:
+  contents: read
+
+jobs:
+  exact-g4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pexpect
+
+      - name: Install current server and EP CORE closure
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for n in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((n*3))
+          done
+          test "$ok" = 1
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || true
+          chmod +x /tmp/sv/DedicatedServer
+          mkdir -p "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma/ModConfigs"
+
+          python - <<'PY'
+          import pathlib,re,subprocess,time,xml.etree.ElementTree as ET
+          roots=["2559634234","2518816103","3822006749","3790825866"]
+          lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          q=list(roots);seen=[];deps={}
+          while q:
+              w=q.pop(0)
+              if w in seen:continue
+              fl=lib/w/"filelist.xml"
+              for n in range(1,5):
+                  if fl.exists():break
+                  subprocess.run(["/tmp/sc/steamcmd.sh","+force_install_dir","/tmp/lib","+login","anonymous",
+                                  "+workshop_download_item","602960",w,"validate","+quit"],check=False)
+                  time.sleep(n*2)
+              if not fl.exists():raise SystemExit("download failed "+w)
+              seen.append(w);ds=[]
+              try:r=ET.parse(fl).getroot()
+              except Exception:r=None
+              if r is not None:
+                  for e in r.iter():
+                      if e.tag.split("}")[-1].lower()!="dependency" or str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                      ids=re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""))
+                      if not ids:continue
+                      d=next((x for x in ids if x in seen or x in q or (lib/x/"filelist.xml").exists()),ids[0])
+                      ds.append(d)
+                      if d not in seen and d not in q:q.append(d)
+              deps[w]=ds
+          order=[];done=set();vis=set()
+          def go(w):
+              if w in done:return
+              if w in vis:raise SystemExit("dependency cycle "+w)
+              vis.add(w)
+              for d in deps.get(w,[]):go(d)
+              vis.remove(w);done.add(w);order.append(w)
+          for w in roots:go(w)
+          for w in seen:go(w)
+          pathlib.Path("/tmp/order.txt").write_text("\n".join(order)+"\n")
+          PY
+
+      - name: Apply current EP production compatibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin compat/global-adversarial-2026-12-08:refs/remotes/origin/compat/global-adversarial-2026-12-08
+          git show origin/compat/global-adversarial-2026-12-08:scripts/patch_enhanced_pirates_11534.py > /tmp/patch_ep.py
+          python /tmp/patch_ep.py /tmp/lib/steamapps/workshop/content/602960/3790825866 /tmp/ep-patched --report /tmp/ep_api_patch.json
+          python scripts/patch_hostile_ai_stack_11534.py /tmp/ep-patched --report /tmp/ep_stack_patch.json
+
+      - name: Build exact pirate mission probe
+        shell: bash
+        run: |
+          python - <<'PY'
+          import pathlib
+          root=pathlib.Path("/tmp/ep-g4-probe");(root/"Lua/Autorun").mkdir(parents=True,exist_ok=True)
+          lua=r'''
+          print("[EP_G4] probe_loaded")
+          local exact=nil
+          Hook.Add("think","QYZ.EP.G4.ExactUpdate",function()
+            if exact~=nil then pcall(function() exact.Update(0.0166667) end) end
+          end)
+          Game.AddCommand("ep_exact_prefab","receipt exact pirate1 prefab",function(args)
+            local found=false
+            for p in MissionPrefab.Prefabs do
+              if tostring(p.Identifier)=="pirate1" then
+                found=true
+                print("[EP_G4_PREFAB] id="..tostring(p.Identifier).." type="..tostring(p.Type)..
+                      " common="..tostring(p.Commonness).." campaignonly="..tostring(p.CampaignOnly))
+              end
+            end
+            print("[EP_G4_PREFAB] found="..tostring(found))
+          end,nil,false)
+          Game.AddCommand("ep_exact_start","instantiate exact pirate1 encounter",function(args)
+            local target=nil;local carrier=nil
+            for p in MissionPrefab.Prefabs do
+              if tostring(p.Identifier)=="pirate1" then target=p;break end
+            end
+            for m in Game.GameSession.Missions do carrier=m;break end
+            if target==nil then print("[EP_G4_EXACT] failed=no_target_prefab");return end
+            if carrier==nil then print("[EP_G4_EXACT] failed=no_carrier_mission");return end
+            local ok,err=pcall(function()
+              exact=target.Instantiate(carrier.Locations,Submarine.MainSub)
+              exact.Start(Level.Loaded)
+            end)
+            print("[EP_G4_EXACT] start_ok="..tostring(ok).." err="..tostring(err)..
+                  " state="..tostring(exact and exact.State or "-"))
+          end,nil,false)
+          Game.AddCommand("ep_exact_state","receipt exact pirate mission and loaded subs",function(args)
+            if exact~=nil then
+              local id="-";local st="-"
+              pcall(function() id=tostring(exact.Prefab.Identifier) end)
+              pcall(function() st=tostring(exact.State) end)
+              print("[EP_G4_STATE] id="..id.." state="..st)
+            end
+            for sub in Submarine.Loaded do
+              local name="-";local team="-";local typev="-"
+              pcall(function() name=tostring(sub.Info.Name) end)
+              pcall(function() team=tostring(sub.TeamID) end)
+              pcall(function() typev=tostring(sub.Info.Type) end)
+              print("[EP_G4_SUB] name="..name.." team="..team.." type="..typev)
+            end
+          end,nil,false)
+          '''
+          (root/"Lua/Autorun/probe.lua").write_text(lua,encoding="utf-8")
+          (root/"filelist.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<contentpackage name="QYZ EP G4 Probe" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">\n'
+            '  <Other file="%ModDir%/Lua/Autorun/probe.lua" />\n'
+            '</contentpackage>\n',encoding="utf-8")
+          PY
+
+      - name: Materialize exact patched EP profile
+        shell: bash
+        run: |
+          python - <<'PY'
+          import pathlib,shutil,xml.etree.ElementTree as ET
+          repo=pathlib.Path(".");sv=pathlib.Path("/tmp/sv");lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          order=pathlib.Path("/tmp/order.txt").read_text().split()
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          shutil.copytree(pathlib.Path("/tmp/ep-g4-probe"),lm/"QYZ_EP_G4_Probe",dirs_exist_ok=True)
+          for w in order:
+              src=pathlib.Path("/tmp/ep-patched") if w=="3790825866" else lib/w
+              shutil.copytree(src,lm/w,dirs_exist_ok=True)
+          base=repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1"
+          t=ET.parse(base/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          ET.SubElement(regs,"package",{"path":"LocalMods/QYZ_EP_G4_Probe/filelist.xml"})
+          for w in order:ET.SubElement(regs,"package",{"path":f"LocalMods/{w}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          PY
+
+      - name: Prove real pirate sub receives production EP behavior
+        shell: bash
+        run: |
+          python - <<'PY'
+          import datetime,json,pathlib,pexpect,re,signal,time
+          sv=pathlib.Path("/tmp/sv");log=pathlib.Path("/tmp/ep-g4.log")
+          started=round_started=False;err=None;commands=[]
+          with log.open("w",encoding="utf-8") as lf:
+            c=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+            def pump(sec,wait_server=False,wait_round=False):
+              global started,round_started
+              end=time.monotonic()+sec
+              while time.monotonic()<end:
+                try:i=c.expect([r"\x1b\[6n",r"Server started",r"Round started",r"Starting (?:a )?round",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,end-time.monotonic())))
+                except Exception:continue
+                if i==0:c.send("\x1b[1;1R")
+                elif i==1:started=True
+                elif i in (2,3):round_started=True
+                elif i==4:return False
+                if wait_server and started:return True
+                if wait_round and round_started:return True
+              return True
+            def send(cmd,wait=1):commands.append(cmd);c.sendline(cmd);pump(wait)
+            try:
+              pump(120,wait_server=True)
+              if not started:raise RuntimeError("server did not start")
+              for cmd,wait in [("enablecheats",1),("gamemode 1",1),("difficulty 60",1),("mission Pirate",2),("sub Dugong",2),("start",55)]:
+                commands.append(cmd);c.sendline(cmd);pump(wait,wait_round=(cmd=="start"))
+              if not round_started:raise RuntimeError("round did not start")
+              pump(8);send("ep_exact_prefab",2);send("ep_exact_start",8)
+              for _ in range(5):
+                pump(8);send("ep_exact_state",2)
+            except Exception as e:err=repr(e)
+            finally:
+              try:c.sendcontrol("c");pump(2);c.close(force=True)
+              except Exception:
+                try:c.kill(signal.SIGKILL)
+                except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier",x,re.I)]
+          cmd_err=[x for x in lines if re.search(r"unknown command|no command found|command .*not found|invalid mission|mission .*not found",x,re.I)]
+          prefab=[x for x in lines if "[EP_G4_PREFAB]" in x]
+          exact=[x for x in lines if "[EP_G4_EXACT]" in x]
+          states=[x for x in lines if "[EP_G4_STATE]" in x and "pirate1" in x]
+          subs=[x for x in lines if "[EP_G4_SUB]" in x]
+          scaling=[x for x in lines if re.search(r"\[PirateAI\]\[EnemyScaling\].*数值加固\s+[1-9]\d*\s*项",x)]
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+               "server_started":started,"round_started":round_started,"probe_error":err,"commands":commands,
+               "prefab_receipts":prefab[-40:],"exact_start":exact[-40:],"mission_states":states[-80:],
+               "loaded_sub_receipts":subs[-160:],"production_scaling_witness":scaling[-80:],
+               "hard_errors":hard,"command_errors":cmd_err,
+               "load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),"tail":lines[-1500:]}
+          rec["pass"]=started and round_started and not err and not hard and not cmd_err and bool(exact) and bool(subs) and bool(scaling)
+          d=pathlib.Path("projects/hostile_ecology_2026-12-08/ep_g4_exact");d.mkdir(parents=True,exist_ok=True)
+          (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]:raise SystemExit(2)
+          PY
+
+      - name: Upload exact EP G4 evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostile-ep-g4-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            projects/hostile_ecology_2026-12-08/ep_g4_exact/RESULT.json
+            /tmp/ep-g4.log
+            /tmp/ep_api_patch.json
+            /tmp/ep_stack_patch.json
+          retention-days: 30
+          if-no-files-found: warn
