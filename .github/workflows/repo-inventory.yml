@@ -1,0 +1,56 @@
+name: Repository inventory
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  create:
+  delete:
+  schedule:
+    - cron: '31 2 * * 1'
+  workflow_dispatch:
+
+# Metadata only; no commit, cleanup, promotion, publishing or Steam credentials.
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: repo-inventory-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  inventory:
+    if: >-
+      (github.event_name != 'create' && github.event_name != 'delete') ||
+      github.event.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check PyYAML==6.0.3
+      - name: Test collectors
+        run: python -m unittest discover -s scripts/tests -p 'test_*inventory*.py' -v && python -m unittest discover -s scripts/tests -p 'test_workflow_run_evidence.py' -v
+      - name: Build full inventory from origin (never execute observed branch code)
+        run: |
+          git fetch --prune --no-tags origin '+refs/heads/*:refs/remotes/origin/*'
+          python scripts/repo_inventory.py --compare-refs docs/governance/refs.json --out "$RUNNER_TEMP/repo-inventory"
+      - name: Collect run receipts (missing history is not a pass)
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/workflow_run_evidence.py --repo "$GITHUB_REPOSITORY" --inventory "$RUNNER_TEMP/repo-inventory/inventory.json" --out "$RUNNER_TEMP/repo-inventory"
+      - name: Save full and partial evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: repo-inventory-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/repo-inventory/
+          retention-days: 30
+          if-no-files-found: error

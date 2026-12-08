@@ -6,11 +6,10 @@
 
 ## 60 秒获取项目状态
 
-1. 打开根目录 STATUS.md，看一句话结论、权威分支和全局阻塞。
-2. 需要程序读取时打开 STATUS.json。
-3. 需要知道实际安装内容时，切到 release/one-click-2026-12-08，阅读 release/steam-ready-v1/README_CN.md 和 RELEASE_SUMMARY_V1.json。
-4. 需要知道组合能否晋级时，阅读 integration/cloud-continuation-2026-12-08 的项目 STATUS，以及 global_compat/results/GLOBAL_STATIC_AUDIT_V1.md。
-5. 需要路线细节时，按 docs/ROUTE_INDEX.md 跳转到对应路线 STATE.md。
+1. 打开 [STATUS.md](../STATUS.md)，看一句话结论、权威入口和未验收项；程序读 [STATUS.json](../STATUS.json)。
+2. 装机看[发布说明](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/README_CN.md)；核对两个实际启用的配置看[精确审计](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/one_click_exact_audit_2026-12-08/README_CN.md)。
+3. 判断某个跨路线组合能否晋级，看[集成状态](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/integration/cloud-continuation-2026-12-08/projects/cloud_integration_2026-12-08/STATUS.md)及其门禁证据，不去发布分支猜集成进度。
+4. 找路线当前结论，按[路线索引](ROUTE_INDEX.md)打开唯一的 STATE.md。要找旧证据时再去[历史差异盘点](BRANCH_RECONCILIATION.md)。
 
 ## 分支现状与边界
 
@@ -20,13 +19,7 @@
 | integration/cloud-continuation-2026-12-08 | 当前跨路线集成 | 负责组合、冲突、门禁和晋级 |
 | release/one-click-2026-12-08 | 当前一键发布快照 | 负责交付 ZIP、配置、支持包、清单 |
 
-main 与 integration 分叉：main 相对 integration 有 106 个独有提交，integration 相对 main 有 535 个独有提交。main 有 77 个独有文件，release 有 809 个独有文件；发布分支比 integration 多 2 个提交且没有落后提交。
-
-因此当前采取“先立入口、后做历史映射”的策略。禁止直接重置 main、强制合并整条 release 或批量删除工作流。旧分支的独有工作流必须逐项判定：仍使用、已被替代、仅历史留痕、待迁移。
-
-## 分支与工作流收敛
-
-main 独有 77 个工作流，release 独有 35 个工作流，两边只有 2 个同名工作流。逐项清单和 KEEP / MERGE / REPLACE / ARCHIVE / UNKNOWN 判定规则见 docs/BRANCH_RECONCILIATION.md。未完成映射前禁止批量删除、重命名或停用旧工作流。
+main 与 integration 分叉，禁止直接重置 main、强制合并发布分支或批量删除工作流。各分支的相对关系、证据与旧工作流处置见[分支差异与收敛清单](BRANCH_RECONCILIATION.md)。
 
 ## 目录职责
 
@@ -35,7 +28,8 @@ main 独有 77 个工作流，release 独有 35 个工作流，两边只有 2 �
 | 根目录 STATUS.md / STATUS.json | 全局当前状态，唯一总入口 |
 | docs/ | 仓库规则、路线索引、协作流程和可复用模板 |
 | data/ | 候选池、原始元数据、依赖和决策数据 |
-| docs/templates/ | 路线状态模板等可复用文档模板 |\n| projects/ | 按路线组织的研究工作区；每条路线维护自己的 STATE.md |
+| docs/templates/ | 路线状态模板等可复用文档模板 |
+| projects/ | 按路线组织的研究工作区；每条路线维护自己的 STATE.md |
 | global_compat/ | 跨路线组合、生成配置、冲突与门禁证据 |
 | release/ | 可交付 ZIP、配置、安装工具、清单和本地支持包 |
 | scripts/ | 可复现分析、构建、安装、验证脚本 |
@@ -84,11 +78,11 @@ main 独有 77 个工作流，release 独有 35 个工作流，两边只有 2 �
 
 不要把 READY、PASS、OPTIONAL 混为一谈。
 
-## 当前发布的快速理解
+## 三个容易混淆的层级
 
-当前一键包目标为 Barotrauma 1.15.34.1，默认配置摘要记录 35 个条目（Vanilla 1 + 26 个 Workshop 项目 + 8 个本地支持包），默认舰队 7 艘；DTV-N 在 Workshop 下载后生成第 8 艘本地中文包。私人 Steam 合集 3852311895 保持 Private，实际 166 项，154 项公开清单全部存在。
-
-发布 README 对默认世界、军工、AI、QOL、性能与可选内容有详细说明。请以发布分支文件为准，不要从旧的 17/18 项发布说明推断当前内容。
+- 私人 Steam 合集是可订阅目录，可能同时列出默认、可选、隔离、暂缓项和支持包。
+- 实际默认启用内容看发布分支的精确配置 XML；开启八舰配置是另一套独立的 profile。
+- 路线内部 MAIN 与全局组合 READY 各自只覆盖指定对象，都不能替代精确发布配置的验收。实际数字、测试状态和证据集中在[项目总状态](../STATUS.md)。
 
 ## 冲突处理
 

@@ -6,19 +6,15 @@
 
 ## 一分钟入口
 
-- [当前项目状态](STATUS.md) — 当前发布、Steam 私人合集、全局门禁、阻塞和下一步。
-- [机器可读状态](STATUS.json) — 供脚本、agent 和自动化快速读取。
-- [路线状态索引](docs/ROUTE_INDEX.md) — 舰队、军工、敌对生态、世界、QOL、中文、性能。
-- [仓库结构与事实源规则](docs/REPOSITORY_GUIDE.md) — 哪个分支/文件才是当前事实。
-- [协作与留痕规范](docs/WORKFLOW_STANDARD.md) — 新 agent 的统一工作方式。
-- [分支与工作流收敛清单](docs/BRANCH_RECONCILIATION.md) — main 与 release 的差异、77 个旧工作流的逐项处置规则。
-- [Agent 指令](AGENTS.md) — 所有 agent 开始工作前必须遵循。\n- [路线状态模板](docs/templates/ROUTE_STATE_TEMPLATE.md) — 新路线或接手路线的统一状态格式。
+| 你想找…… | 从这里开始 |
+|---|---|
+| 怎么安装或选择舰队 | [中文安装说明](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/README_CN.md) · [下载一键 ZIP](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/QYZ_Barotrauma_OneClick_1.15.34.1.zip?raw=1) |
+| 哪些已验证、哪些还没过 | [项目状态与阻塞](STATUS.md) · [35 项主配置与 36 项八舰配置的精确审计](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/one_click_exact_audit_2026-12-08/README_CN.md) |
+| 哪条路线在做什么 | [路线索引](docs/ROUTE_INDEX.md) · [机器可读状态](STATUS.json) |
+| 如何用这套仓库协作 | [事实源指南](docs/REPOSITORY_GUIDE.md) · [协作流程](docs/WORKFLOW_STANDARD.md) · [Agent 指令](AGENTS.md) · [路线状态模板](docs/templates/ROUTE_STATE_TEMPLATE.md) |
+| 要找历史分支和旧工作流 | [全仓资料、分支和旧 CI 怎么找](docs/governance/README.md) · [冻结的全分支索引](docs/governance/INDEX.md) · [工作流收敛清单](docs/BRANCH_RECONCILIATION.md) |
 
-## 当前交付物
-
-当前一键发布快照位于 [release/one-click-2026-12-08](https://github.com/Su-long-ai/barotrauma-workshop-research/tree/release/one-click-2026-12-08)，中文安装说明见 [README_CN.md](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/README_CN.md)。
-
-私人 Steam 合集：[QYZ Barotrauma 中文战役合集 V1.1](https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895)。合集必须保持 Private，除非用户明确授权改变。
+[私人 Steam 合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895)是可订阅目录，不等于游戏同时启用全部条目。**两套发布配置已有静态与安装器烟测记录，尚无精确哈希对应的完整运行验收。**
 
 ## 分支说明
 

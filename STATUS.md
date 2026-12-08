@@ -4,22 +4,26 @@
 
 ## 一句话结论
 
-Barotrauma 1.15.34.1 的一键开箱包已经构建，私人 Steam 合集已通过所有者登录态核验；但全局 FULL / COMBAT / FLEET 的运行时证据存在 profile hash 过期问题，当前一键 ZIP 的精确组合客户端验收也尚未在发布状态文件中得到明确证明。因此：**交付包已形成，不能把所有组合都称为最终验收完成。**
+**一键包已构建；35 项主配置与 36 项八舰配置通过静态扫描和隔离安装器烟测，但两套尚未完成各自精确配置的运行验收。** Steam 私人合集经所有者核验，166 是订阅目录成员数，不是同时启用的 Mod 数。
 
 ## 当前权威分支
 
-| 层级 | 分支 | 当前用途 | 审计快照 SHA |
+| 想核对什么 | 权威入口 |
+|---|---|
+| 项目说明、规则与历史 | 默认分支 main；[历史差异盘点](docs/BRANCH_RECONCILIATION.md) |
+| 跨路线集成与组合晋级 | [集成状态](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/integration/cloud-continuation-2026-12-08/projects/cloud_integration_2026-12-08/STATUS.md) · [全局静态审计](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/integration/cloud-continuation-2026-12-08/global_compat/results/GLOBAL_STATIC_AUDIT_V1.md) |
+| 实际交付的 ZIP、配置、中文支持与订阅清单 | [中文安装说明](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/README_CN.md) · [发布摘要](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/RELEASE_SUMMARY_V1.json) |
+
+两个工作分支与 main 的职责不同；main 与 integration 分叉，不做强行重置或整分支合并。STATUS.json 中的 authority 快照字段用于审计追溯，而不是当前分支头。
+
+## 两套发布配置：精确证据
+
+| 配置 | 组成 | 静态 / 安装器烟测 | 精确运行状况 |
 |---|---|---|---|
-| 默认入口 | main | 历史研究基线 + 仓库规范入口 | 79febfbe |
-| 集成 | integration/cloud-continuation-2026-12-08 | 跨路线组合、全局门禁 | 0f6a045d |
-| 当前发布 | release/one-click-2026-12-08 | 一键包、配置、中文支持、Steam 清单 | e773d2cb |
+| [MAIN](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/one_click_exact_audit_2026-12-08/ONE_CLICK_EXACT_GATE_V1.json) | 35 项：Vanilla 1 + Workshop 26 + 本地包 8；7 艘 | 0 硬错误、18 警告；安装器 PASS | Dedicated Server、真实 round-start 未执行；Windows 客户端／战役验收待补 |
+| [FLEET_8](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/one_click_exact_audit_2026-12-08/ONE_CLICK_FLEET_8_GATE_V1.json) | 36 项：Vanilla 1 + Workshop 26 + 本地包 9；准备 DTV-N 后 8 艘 | 0 硬错误、18 警告；生成和安装准备 PASS | Dedicated Server、真实 round-start 未执行；Windows 客户端／战役验收待补 |
 
-**重要：main 与 integration 已分叉，不能直接把 main 整体合入或重置。** 表内 SHA 与文件数是治理文档提交前的审计快照；后续仅文档提交不会改变当时记录的发布包内容。 main 有 77 个独有文件（主要是旧研究工作流），发布分支有 809 个独有文件。发布分支比 integration 多 2 个提交、没有落后提交。历史内容必须先盘点、归档和映射，再做分支收敛。
-
-- [当前一键发布说明](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/README_CN.md)
-- [当前发布摘要 JSON](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/RELEASE_SUMMARY_V1.json)
-- [当前集成状态](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/integration/cloud-continuation-2026-12-08/projects/cloud_integration_2026-12-08/STATUS.md)
-- [全局静态兼容审计](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/global_compat/results/GLOBAL_STATIC_AUDIT_V1.md)
+[对照两个报告及剩余阻塞](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/one_click_exact_audit_2026-12-08/README_CN.md)。两套配置的 Workshop filelist 必需依赖及本地必需依赖闭包在该轮静态审计中通过；Steam 页面 Required Items 仍因 HTTP 429 未确认。舰船探针中的 DLC Prefab 缺失另行处理，不把 Home & Harbor 静默改成默认硬要求。
 
 ## 发布包与私人合集
 
@@ -27,11 +31,6 @@ Barotrauma 1.15.34.1 的一键开箱包已经构建，私人 Steam 合集已通�
 |---|---:|
 | 游戏版本 | 1.15.34.1 |
 | 一键 ZIP | 已构建 |
-| 发布配置条目 | 35（Vanilla 1 + Workshop 26 + 本地支持包 8） |
-| 默认 Workshop 项目 | 26 |
-| 默认本地支持包 | 8 |
-| 默认舰队玩家船 | 7 艘 |
-| DTV-N | Workshop 下载后生成第 8 艘本地中文包 |
 | Steam 合集 | [3852311895](https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895) |
 | 合集可见性 | **Private** |
 | Steam 实际成员 | 166 |
@@ -58,10 +57,10 @@ Steam 核验使用合集所有者登录态下的 Facepunch.Steamworks / ISteamUG
 ## 当前需要继续完成的工作
 
 1. 为 FULL、COMBAT、FLEET 重新生成与当前 profile **精确 hash 匹配**的 Windows runtime 和 round-start 证据。
-2. 对当前一键 ZIP 的实际默认配置做一次精确组合客户端 smoke：新战役、进入可玩场景、中文可见文本、存档/重载、日志错误。
+2. 分别为 MAIN 与 FLEET_8 补齐精确 SHA 对应的 Windows Dedicated Server、真实 round-start 和 Windows 客户端烟测。客户端检查新战役、可玩场景、中文可见文本、存档/重载、日志错误。
 3. 对需要 Home & Harbor 的配置确认 DLC 已拥有并启用。
 4. 继续处理 Kubek 等少量硬编码运行时英文；不宣称整个组合 100% 无英文。
-5. 对 main 的 77 个独有文件做保留/归档/替代映射；在此之前不删除旧工作流、不强制重置分支。
+5. 旧工作流按[历史差异盘点](docs/BRANCH_RECONCILIATION.md)跟进；没有等价和回归证据前，保留历史工作流，不强制重置分支。
 
 ## 研究范围数字不要混用
 
