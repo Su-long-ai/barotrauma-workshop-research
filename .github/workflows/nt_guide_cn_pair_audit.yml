@@ -1,0 +1,52 @@
+name: NT Guide CN pair audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: nt-guide-cn-pair-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: localization/nt-guide-cn-audit-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install SteamCMD
+        run: |
+          mkdir -p /tmp/steamcmd /tmp/steamlib
+          curl -L --retry 3 --retry-delay 2 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+      - name: Download root and CN patch
+        run: |
+          cat >/tmp/download.txt <<'EOF'
+          @ShutdownOnFailedCommand 1
+          @NoPromptForPassword 1
+          force_install_dir /tmp/steamlib
+          login anonymous
+          workshop_download_item 602960 3689560523 validate
+          workshop_download_item 602960 3723353679 validate
+          quit
+          EOF
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/download.txt
+          test -f /tmp/steamlib/steamapps/workshop/content/602960/3689560523/filelist.xml
+          test -f /tmp/steamlib/steamapps/workshop/content/602960/3723353679/filelist.xml
+      - name: Compare actual current packages
+        run: |
+          python scripts/audit_nt_guide_cn_pair.py --steamlib /tmp/steamlib --out projects/localization_closure_2026-12-08/nt_guide_cn_pair/RESULT.json
+      - name: Commit evidence
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/localization_closure_2026-12-08/nt_guide_cn_pair || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit current Neurotrauma Guide CN patch pair"
+            git push origin HEAD:localization/nt-guide-cn-audit-2026-12-08
+          fi
