@@ -1,0 +1,76 @@
+name: Hostile Enhanced Pirates Lua Source Snapshot
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-ep-lua-source-snapshot.yml
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download exact current Enhanced Pirates package
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for n in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 3790825866 validate +quit || true
+            test -f /tmp/lib/steamapps/workshop/content/602960/3790825866/filelist.xml && break
+            sleep $((n*2))
+          done
+          test -f /tmp/lib/steamapps/workshop/content/602960/3790825866/filelist.xml
+          python - <<'PY'
+          import pathlib,shutil,json,hashlib,re
+          src=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960/3790825866")
+          dst=pathlib.Path("projects/hostile_ecology_2026-12-08/enhanced_pirates_source")
+          dst.mkdir(parents=True,exist_ok=True)
+          keep=[
+            "filelist.xml",
+            "Lua/PirateAI/ShipCommandTweaks.lua",
+            "Lua/PirateAI/EnemyScaling.lua",
+            "Lua/PirateAI/LoadItems.lua",
+            "Lua/Autorun/main.lua"
+          ]
+          manifest=[]
+          for rel in keep:
+            p=src/rel
+            if not p.exists(): continue
+            q=dst/rel;q.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,q)
+            raw=p.read_bytes()
+            manifest.append({"path":rel,"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest()})
+          p=src/"Lua/PirateAI/ShipCommandTweaks.lua"
+          lines=p.read_text(encoding="utf-8",errors="ignore").splitlines() if p.exists() else []
+          contexts=[]
+          for i,line in enumerate(lines):
+            if "isEmergency" in line or "ShipCommandManager" in line or "UpdateNavigation" in line:
+              contexts.append({"line":i+1,"context":lines[max(0,i-12):min(len(lines),i+18)]})
+          (dst/"IS_EMERGENCY_CONTEXTS.json").write_text(json.dumps(contexts,ensure_ascii=False,indent=2),encoding="utf-8")
+          (dst/"SOURCE_MANIFEST.json").write_text(json.dumps({"workshop_id":"3790825866","captured_current_steamcmd":True,"files":manifest},ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"manifest":manifest,"isEmergency_contexts":len(contexts)},ensure_ascii=False,indent=2))
+          PY
+      - name: Persist exact source snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin hostile-ecology-2026-12-08
+            git reset --hard origin/hostile-ecology-2026-12-08
+            git add projects/hostile_ecology_2026-12-08/enhanced_pirates_source
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Snapshot Enhanced Pirates Lua for current runtime audit"
+            if git push origin HEAD:hostile-ecology-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
