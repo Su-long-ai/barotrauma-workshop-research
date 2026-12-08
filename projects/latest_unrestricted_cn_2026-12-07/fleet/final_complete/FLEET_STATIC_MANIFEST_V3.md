@@ -39,21 +39,22 @@ These are static candidates ranked by performance-adjusted MAIN selection score;
 | Bucket | Workshop | Submarine | MAIN score | vs 关外 | Perf | Version | Language | Why role |
 |---|---:|---|---:|---:|---|---|---|---|
 | MAIN | 3330701878 | 海夜曲级洋誓歌号 | 1905.71 | 116.59 | EXTREME | EXACT | PASS_CN_EVIDENCE | external_role_override |
+| OPTIONAL | 3724580862 | 天蝎座~Scorpio | 1745.36 |  | LOW | EXACT | PASS_CN_EVIDENCE | semantic_linked_craft_count=3 |
 
 ### ATTACK
 
 | Bucket | Workshop | Submarine | MAIN score | vs 关外 | Perf | Version | Language | Why role |
 |---|---:|---|---:|---:|---|---|---|---|
 | MAIN | 3850067179 | Bastion F 1.06 | 2020.33 |  | HIGH | EXACT | PASS_CN_EVIDENCE | explicit_attack_cruiser_destroyer_name |
+| OPTIONAL | 3724580862 | 狮子座~Leo | 1594.72 |  | LOW | EXACT | PASS_CN_EVIDENCE | external_role_override |
 | OPTIONAL | 3428506670 | NewRadiantVoyager-FIX | 1580.49 |  | MODERATE | EXACT | PASS_CN_EVIDENCE | explicit_attack_cruiser_destroyer_name |
 | OPTIONAL | 3596686509 | NewRadiantVoyager-FIX | 1580.49 |  | MODERATE | EXACT | PASS_CN_EVIDENCE | explicit_attack_cruiser_destroyer_name |
 | MAIN | 2801643929 | 潜龙级-镇海 | 1317.69 |  | MODERATE | CURRENT_LINE | PASS_CN_EVIDENCE | explicit_attack_cruiser_destroyer_name |
 | OPTIONAL | 2959089810 | G.E.C Capital Ship | 1289.5 |  | MODERATE | EXACT | PASS_LOW_VISIBLE_TEXT | explicit_attack_cruiser_destroyer_name |
+| OPTIONAL | 3724580862 | 双鱼座~Pisces | 1286.75 |  | LOW | EXACT | PASS_CN_EVIDENCE | attack_turret_count=15 |
 | OPTIONAL | 3280940832 | 红色革命 | 1221.32 |  | MODERATE | EXACT | PASS_CN_EVIDENCE | attack_turret_count=17 |
 | OPTIONAL | 3428506670 | NewRadiantVoyager-T3 | 1208.09 |  | MODERATE | EXACT | PASS_CN_EVIDENCE | explicit_attack_cruiser_destroyer_name |
 | OPTIONAL | 3596686509 | NewRadiantVoyager-T3 | 1208.09 |  | MODERATE | EXACT | PASS_CN_EVIDENCE | explicit_attack_cruiser_destroyer_name |
-| OPTIONAL | 3850592597 | Проект 1.22.85 Инновация | 1207.31 |  | MODERATE | EXACT | PASS_LOW_VISIBLE_TEXT | explicit_attack_cruiser_destroyer_name |
-| OPTIONAL | 3373237497 | 红色革命（问君） | 1205.54 |  | MODERATE | EXACT | PASS_LOW_VISIBLE_TEXT | attack_turret_count=17 |
 
 ### SUPPORT
 
@@ -68,14 +69,14 @@ These are static candidates ranked by performance-adjusted MAIN selection score;
 | OPTIONAL | 2959089810 | C.V.D Large Cargo ship | 1257.07 |  | LOW | EXACT | PASS_LOW_VISIBLE_TEXT | explicit_support_research_logistics_name |
 | OPTIONAL | 3678905054 | 迅猛龙号 | 1206.6 |  | LOW | EXACT | PASS_CN_EVIDENCE | support_facilities=5 |
 | OPTIONAL | 2959089810 | G.E.C Redge Under Construction | 1110.85 |  | LOW | EXACT | PASS_LOW_VISIBLE_TEXT | support_facilities=4 |
-| OPTIONAL | 2876864061 | 小鲸鱼—DW | 1090.35 |  | LOW | EXACT | PASS_CN_EVIDENCE | support_facilities=3 |
+| OPTIONAL | 3724580862 | 水瓶座~Aquarius | 1099.44 |  | LOW | EXACT | PASS_CN_EVIDENCE | explicit_support_research_logistics_name |
 
 ## HOLD distribution
 
 | HOLD bucket | Count |
 |---|---:|
 | HOLD_VERSION | 1469 |
-| HOLD_LOCALIZATION_REVIEW | 592 |
+| HOLD_LOCALIZATION_REVIEW | 582 |
 | HOLD_NON_FLEET_INCOMPLETE_VESSEL_EVIDENCE | 197 |
 | HOLD_EK_RUNTIME | 66 |
 | HOLD_NON_FLEET_SEMANTIC | 19 |
@@ -114,6 +115,7 @@ EK candidates are separate from the default Enhanced Armaments fleet. Old saved 
 - LinkedSubmarine is split into craft vs payload/structural child. Declared craft references are only capability claims until their files/dependencies resolve; a per-sub override can HOLD dangling carrier links without suppressing the rest of the Workshop root.
 - A deployable CARRIER MAIN slot additionally requires CarrierIntegrityGate=PASS from a current-root linked-craft resolution audit; unaudited or dangling craft claims cannot take a default carrier slot.
 - Automatic carrier role from linked children now requires at least three semantically craft-like references (shuttle/drone/fighter/bomber/艇/无人机 etc.); generic modular .sub children do not establish carrier identity.
+- When a full-V4 exact-roster accepted runtime exists, its eligible incumbents are pinned as MAIN; static rescoring alone cannot replace them. Challengers remain successors until an explicit replacement/full-profile runtime promotion.
 - Mega content roots that also inject missions/factions/characters/world systems remain OPTIONAL for fleet purposes instead of taking default MAIN slots; the fleet route should not drag in an unrelated overhaul just to obtain one embedded ship.
 - PerformanceLoadProxy is a static complexity proxy, not measured FPS. It only applies a moderate MAIN-selection penalty; strong ships are retained as OPTIONAL/HOLD rather than discarded.
 - PASS_GLOBAL_FLEET_SELECTED_ROUND means a separate global FLEET profile proved exact selection plus real Round started with no hard server error. It is reusable evidence, but it does not replace the final default-fleet dedicated/client gate.
@@ -124,8 +126,8 @@ EK candidates are separate from the default Enhanced Armaments fleet. Old saved 
 
 - parsed player candidates: **2601**
 - default MAIN (including baseline): **8**
-- OPTIONAL: **234**
-- HOLD: **2359**
+- OPTIONAL: **244**
+- HOLD: **2349**
 - EK-route candidates: **209**
 
 Files emitted: full ranking, default MAIN, per-role MAIN, OPTIONAL, HOLD, and isolated EK-route CSVs.
