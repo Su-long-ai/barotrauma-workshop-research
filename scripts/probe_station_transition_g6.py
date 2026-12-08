@@ -105,6 +105,8 @@ def inspect_save(path):
     return {
         "path": str(path),
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "save_version": root.attrib.get("version", ""),
+        "submarine_name": root.attrib.get("submarine", ""),
         "map_seed": root.attrib.get("mapseed", mp.attrib.get("seed", "")),
         "bytes": path.stat().st_size,
         "current_index": current,
@@ -115,6 +117,25 @@ def inspect_save(path):
         "connections": connections,
         "adjacent_indices": adjacent,
     }
+
+def find_saved_campaign_index(output, save_name):
+    """Resolve the exact campaign index printed by the server setup prompt."""
+    wanted = f"{save_name}.save"
+    matches = []
+    for line in clean(output).splitlines():
+        m = re.match(r"^\s*(\d+)\.\s+(.+?\.save)\s*$", line, re.I)
+        if not m:
+            continue
+        shown = m.group(2).strip().replace("\\", "/").rsplit("/", 1)[-1]
+        if shown == wanted:
+            matches.append(int(m.group(1)))
+    if len(matches) != 1:
+        raise RuntimeError(
+            f"expected exactly one saved campaign {wanted!r}, "
+            f"found indices={matches}; listing={clean(output)[-8000:]}"
+        )
+    return matches[0]
+
 
 def wait_save(save_name, predicate, timeout=90):
     end = time.monotonic() + timeout
@@ -796,11 +817,18 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         sv.send("gamemode campaign", 1)
         if not sv.wait_for(r"Do you want to start a new campaign", 15):
             raise RuntimeError("reload campaign prompt missing")
+        list_mark = sv.mark()
         sv.send("n", 1)
-        if not sv.wait_for(r"Saved campaigns:", 15):
+        if not sv.wait_for_new(r"Saved campaigns:", 15, list_mark):
             raise RuntimeError("saved campaign list missing")
+        # The batch runner intentionally keeps earlier vessel receipts in the same
+        # isolated CI home. Never assume the target campaign is index 0: bind the
+        # reload to this probe's exact save name from the server's own listing.
+        sv.pump(1)
+        save_listing = clean(sv.since(list_mark))
+        reload_save_index = find_saved_campaign_index(save_listing, save_name)
         reload_mark = sv.mark()
-        sv.send("0", 1)
+        sv.send(str(reload_save_index), 1)
         if not sv.wait_for_new(r"Campaign loaded!", 90, reload_mark):
             raise RuntimeError("campaign reload failed")
         if not sv.wait_for_new(r"Round started\.", 180, reload_mark):
@@ -850,6 +878,9 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         result = {
             "server_started": True,
             "reload_connection_attempts": connection_attempts,
+            "reload_save_name": save_name,
+            "reload_save_index": reload_save_index,
+            "reload_save_listing": save_listing[-8000:],
             "client_reload_lobby": lobby,
             "expected_b_index_from_phase1": expected_b_index,
             "previous_a_index": previous_a_index,
