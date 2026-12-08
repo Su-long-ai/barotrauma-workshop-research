@@ -1,0 +1,277 @@
+name: QOL Wave7 dedicated runtime
+
+concurrency:
+  group: qol-wave7-runtime-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'agent/qol-*'
+    paths:
+      - '.github/workflows/qol_wave6_runtime.yml'
+      - 'projects/latest_unrestricted_cn_2026-12-07/qol/profiles/QYZ_TEST_PRESS_R_RELOAD_QOL_V1.xml'
+      - 'projects/latest_unrestricted_cn_2026-12-07/qol/profiles/QYZ_TEST_AUTO_RECYCLE_LOOT_QOL_V1.xml'
+      - 'projects/latest_unrestricted_cn_2026-12-07/qol/profiles/QYZ_TEST_DISPLAY_RUIN_MAP_QOL_V1.xml'
+      - 'projects/latest_unrestricted_cn_2026-12-07/qol/profiles/QYZ_TEST_63_STACK_QOL_V1.xml'
+      - 'projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Let_Me_Craft_It_CN_Delta_1.3.1/**'
+
+permissions:
+  contents: read
+
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pexpect
+
+      - name: Build profile union
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          base=Path("projects/latest_unrestricted_cn_2026-12-07/qol/profiles")
+          profiles=[
+            "QYZ_TEST_PRESS_R_RELOAD_QOL_V1.xml",
+            "QYZ_TEST_AUTO_RECYCLE_LOOT_QOL_V1.xml",
+            "QYZ_TEST_DISPLAY_RUIN_MAP_QOL_V1.xml",
+          ]
+          ids=[]
+          for name in profiles:
+              root=ET.parse(base/name).getroot()
+              ids.extend(e.attrib["id"] for e in root if e.tag.split("}")[-1]=="Workshop")
+          ids=list(dict.fromkeys(ids))
+          Path("/tmp/qol-wave7-profiles.txt").write_text("\n".join(profiles)+"\n")
+          Path("/tmp/targets.txt").write_text("\n".join(ids)+"\n")
+          Path("/tmp/pending.txt").write_text("\n".join(ids)+"\n")
+          print("profiles",profiles)
+          print("union",len(ids),ids)
+          PY
+
+      - name: Install server and current Workshop payloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+
+          for round in 1 2 3 4; do
+            test -s /tmp/pending.txt || break
+            {
+              echo '@ShutdownOnFailedCommand 0'
+              echo 'force_install_dir /tmp/lib'
+              echo 'login anonymous'
+              while read id; do echo "workshop_download_item 602960 $id validate"; done </tmp/pending.txt
+              echo quit
+            } >/tmp/dl.txt
+            /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt 2>&1 | tee -a /tmp/qol-wave7-steamcmd.log || true
+
+            python - <<'PY'
+          from pathlib import Path
+          import re,shutil,xml.etree.ElementTree as ET
+          ws=Path("/tmp/lib/steamapps/workshop")
+          root=ws/"content/602960"
+          partial=ws/"downloads/602960"
+          root.mkdir(parents=True,exist_ok=True)
+          targets=[x.strip() for x in Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
+
+          # SteamCMD can report Failure after writing a complete payload into downloads/.
+          if partial.exists():
+              for wid in list(targets):
+                  src=partial/wid
+                  if (src/"filelist.xml").exists() and not (root/wid/"filelist.xml").exists():
+                      shutil.copytree(src,root/wid,dirs_exist_ok=True)
+
+          have=set(targets);new=[]
+          for wid in list(targets):
+              fl=root/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency":continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in have:
+                          have.add(dep);targets.append(dep);new.append(dep)
+          missing=[wid for wid in targets if not (root/wid/"filelist.xml").exists()]
+          pending=list(dict.fromkeys(new+missing))
+          Path("/tmp/targets.txt").write_text("\n".join(targets)+"\n")
+          Path("/tmp/pending.txt").write_text("\n".join(pending)+("\n" if pending else ""))
+          print("closure new",new,"missing",missing)
+          PY
+          done
+
+          test ! -s /tmp/pending.txt
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+
+      - name: Materialize Workshop and local support
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import shutil,xml.etree.ElementTree as ET
+          root=Path(".")
+          base=root/"projects/latest_unrestricted_cn_2026-12-07"
+          sv=Path("/tmp/sv")
+          lm=sv/"LocalMods"
+          shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+
+          ws=Path("/tmp/lib/steamapps/workshop/content/602960")
+          for wid in [x.strip() for x in Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]:
+              src=ws/wid
+              if src.exists(): shutil.copytree(src,lm/wid,dirs_exist_ok=True)
+
+          localmap={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+              try:localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+              except Exception:pass
+
+          needed=set()
+          profiles=base/"qol/profiles"
+          for name in Path("/tmp/qol-wave7-profiles.txt").read_text().splitlines():
+              r=ET.parse(profiles/name).getroot()
+              for e in r:
+                  if e.tag.split("}")[-1]=="Local":needed.add(e.attrib.get("name",""))
+
+          missing=[]
+          for name in sorted(needed):
+              src=localmap.get(name)
+              if src is None:
+                  missing.append(name);continue
+              shutil.copytree(src,lm/src.name,dirs_exist_ok=True)
+          if missing: raise SystemExit("missing local packages: "+repr(missing))
+          print("local packages",sorted(needed))
+          PY
+
+      - name: Probe true round start
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json,os,pathlib,pexpect,re,shutil,signal,time,xml.etree.ElementTree as ET
+          root=pathlib.Path(".")
+          base=root/"projects/latest_unrestricted_cn_2026-12-07"
+          profiles=base/"qol/profiles"
+          sv=pathlib.Path("/tmp/sv")
+
+          localmap={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+              try:localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+              except Exception:pass
+
+          results=[]
+          for filename in pathlib.Path("/tmp/qol-wave7-profiles.txt").read_text().splitlines():
+              variant=filename.removeprefix("QYZ_TEST_").removesuffix(".xml")
+              pp=profiles/filename
+              profile=ET.parse(pp).getroot()
+
+              cfg=ET.parse(base/"server_probe_v1/GENERATED_CONFIG_PLAYER.xml")
+              rr=cfg.getroot()
+              rr.set("language","Simplified Chinese")
+              rr.set("autoordermodlist","false")
+              regs=rr.find("contentpackages").find("regularpackages");regs.clear()
+              for e in profile:
+                  typ=e.tag.split("}")[-1]
+                  if typ=="Workshop":
+                      ET.SubElement(regs,"package",{"path":f"LocalMods/{e.attrib['id']}/filelist.xml"})
+                  elif typ=="Local":
+                      src=localmap.get(e.attrib["name"])
+                      if src is None: raise RuntimeError("missing local "+e.attrib["name"])
+                      ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
+              ET.indent(cfg,space="  ")
+              cfg.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+              shutil.copy(base/"server_probe_v1/GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+
+              log=pathlib.Path("/tmp")/f"qol-wave7-{variant}.log"
+              started=False;probe_error=None;cursor_queries=0
+              with log.open("w",encoding="utf-8") as lf:
+                  child=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5)
+                  child.logfile=lf
+                  def pump(seconds,wait_start=False):
+                      nonlocal_started=[False]
+                      deadline=time.monotonic()+seconds
+                      while time.monotonic()<deadline:
+                          try:i=child.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1.0,max(.05,deadline-time.monotonic())))
+                          except Exception:continue
+                          if i==0:
+                              child.send("\x1b[1;1R")
+                          elif i==1:
+                              nonlocal_started[0]=True
+                              if wait_start:return True
+                          elif i==2:return False
+                      return nonlocal_started[0]
+                  try:
+                      # DedicatedServer may emit startup text before expect loops switch phases,
+                      # so final log parsing is authoritative as well.
+                      if not pump(100,True):
+                          probe_error="server did not reach started state"
+                      else:
+                          started=True
+                          for cmd,seconds in [("gameversion",2),("gamemode campaign",2),("sub Dugong",2),("start",35),("campaigninfo",3)]:
+                              child.sendline(cmd);pump(seconds)
+                  except Exception as e:
+                      probe_error=repr(e)
+                  finally:
+                      try:child.sendcontrol("c");pump(2);child.close(force=True)
+                      except Exception:
+                          try:child.kill(signal.SIGKILL)
+                          except Exception:pass
+
+              lines=log.read_text(errors="ignore").splitlines()
+              server_started=started or any("Server started" in x for x in lines)
+              compile_errors=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",x,re.I)]
+              rejected=[x for x in lines if re.search(r"(cannot|can't|invalid|unknown command|failed).*start|start.*(cannot|can't|invalid|failed)",x,re.I)]
+              round_signals=[x for x in lines if re.search(r"(round started|starting (?:a )?round|loading.*level|campaign.*started|game started)",x,re.I)]
+              rec={
+                "variant":variant,
+                "profile":filename,
+                "tested_commit":os.environ.get("GITHUB_SHA",""),
+                "server_started":server_started,
+                "round_started":bool(round_signals),
+                "probe_error":probe_error,
+                "compile_or_package_errors":compile_errors,
+                "start_rejections":rejected,
+                "round_signals":round_signals,
+                "tail":lines[-350:],
+              }
+              rec["pass"]=server_started and bool(round_signals) and not compile_errors and not rejected
+              if rec["pass"] and probe_error=="server did not reach started state":
+                  rec["probe_error"]=None
+              results.append(rec)
+              print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+              time.sleep(1)
+
+          out=pathlib.Path("/tmp/qol-wave7-runtime")
+          out.mkdir(exist_ok=True)
+          (out/"RESULT.json").write_text(json.dumps({"tested_commit":os.environ.get("GITHUB_SHA",""),"results":[{k:v for k,v in x.items() if k!="tail"} for x in results],"all_pass":all(x["pass"] for x in results)},ensure_ascii=False,indent=2),encoding="utf-8")
+          for x in results:
+              (out/(x["variant"]+".json")).write_text(json.dumps(x,ensure_ascii=False,indent=2),encoding="utf-8")
+          if not all(x["pass"] for x in results):
+              raise SystemExit("Wave7 runtime failures: "+repr([x["variant"] for x in results if not x["pass"]]))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qol-wave7-runtime
+          path: |
+            /tmp/qol-wave7-runtime
+            /tmp/qol-wave7-*.log
+            /tmp/qol-wave7-steamcmd.log
+          if-no-files-found: warn
