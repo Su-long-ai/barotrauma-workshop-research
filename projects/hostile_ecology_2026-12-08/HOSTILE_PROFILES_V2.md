@@ -175,7 +175,26 @@ Why still isolated:
 
 Disposition: **OPTIONAL isolated high-intensity alternate ecosystem; API, real mission, and basic campaign lifecycle are proven**. Remaining gates are outpost-heavy campaign evolution and multiplayer/long-soak behavior.
 
-## 9. Fallback / stress profiles
+## 9. ANOMALOUS_EXPLORATION
+
+Root:
+- Anomalous Artefacts — 3169653196
+
+Role:
+- interior wreck/ruin threat and anomaly content rather than another open-water monster roster.
+
+Evidence:
+- current BT + Kubek stack accepts `scp_anomalousartifactruin`;
+- accepts `scp_anomalousartifactcave`;
+- accepts `scp_killpsimosses`;
+- all three command-selected paths enter real rounds with zero hard errors and zero command errors in workflow run `47983934442`.
+
+Evidence boundary:
+- the server adds/forces compatible mission types in these mission-mode probes, so this proves load/selection/round compatibility, not full target salvage objective completion or rewards.
+
+Disposition: **OPTIONAL exploration-threat layer**. Next gate is specialized ruin/cave objective completion and the known portrait/prefab regression.
+
+## 10. Fallback / stress profiles
 
 - 增强海盗、敌对派系清剿任务 — 3006663408: lower-coupling pirate fallback if Enhanced Pirates compatibility regresses.
 - Barotraumatic Nightmare — 2538084355: stress/performance only.
