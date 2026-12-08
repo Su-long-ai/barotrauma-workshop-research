@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-08T03:13:38.813092+00:00",
+  "generated_utc": "2026-12-08T03:16:45.774935+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -6012,30 +6012,22 @@
       "reasons": []
     },
     "FULL": {
-      "state": "BLOCKED",
+      "state": "READY",
       "static_pass": true,
-      "windows_runtime_pass": false,
-      "round_start_pass": false,
+      "windows_runtime_pass": true,
+      "round_start_pass": true,
       "content_blockers": [],
       "known_blockers": [],
-      "reasons": [
-        "WINDOWS_RUNTIME_NOT_PASSING_OR_STALE",
-        "ROUND_START_NOT_PASSING_OR_STALE",
-        "CONTENT_ORDER_AUDIT_MISSING_OR_STALE"
-      ]
+      "reasons": []
     },
     "COMBAT": {
-      "state": "BLOCKED",
+      "state": "READY",
       "static_pass": true,
-      "windows_runtime_pass": false,
-      "round_start_pass": false,
+      "windows_runtime_pass": true,
+      "round_start_pass": true,
       "content_blockers": [],
       "known_blockers": [],
-      "reasons": [
-        "WINDOWS_RUNTIME_NOT_PASSING_OR_STALE",
-        "ROUND_START_NOT_PASSING_OR_STALE",
-        "CONTENT_ORDER_AUDIT_MISSING_OR_STALE"
-      ]
+      "reasons": []
     },
     "FLEET": {
       "state": "BLOCKED",
@@ -6699,7 +6691,7 @@
       "branch": "agent/military-industrial-2026-12-08",
       "ref": "origin/agent/military-industrial-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 289,
+      "ahead_of_base": 300,
       "behind_base": 0,
       "changed_files": 670,
       "status_mentions": {
@@ -7534,7 +7526,7 @@
       "branch": "agent/world-exploration-ecosystem-20261208",
       "ref": "origin/agent/world-exploration-ecosystem-20261208",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 283,
+      "ahead_of_base": 284,
       "behind_base": 0,
       "changed_files": 282,
       "status_mentions": {
@@ -8324,13 +8316,13 @@
       "branch": "fleet/super-submarines-2026-12-08",
       "ref": "origin/fleet/super-submarines-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 181,
+      "ahead_of_base": 188,
       "behind_base": 0,
-      "changed_files": 223,
+      "changed_files": 244,
       "status_mentions": {
         "HOLD": 1910,
-        "OPTIONAL": 405,
-        "MAIN": 236
+        "OPTIONAL": 411,
+        "MAIN": 246
       },
       "candidate_workshop_ids": [
         "1722213203",
@@ -8777,6 +8769,7 @@
         "120003000",
         "120003110",
         "120004000",
+        "120004060",
         "120004600",
         "120005000",
         "120005100",
@@ -12123,6 +12116,23 @@
           "workshop_ids": []
         },
         {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/fleet/constellation_attack_audit_v1/scan/FLEET_PLAYER_SUBS_V1.csv",
+          "statuses": [
+            "MAIN",
+            "OPTIONAL"
+          ],
+          "workshop_ids": [
+            "3724580862"
+          ]
+        },
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/fleet/constellation_attack_audit_v1/scan/STATUS_V1.json",
+          "statuses": [
+            "MAIN_COUNT"
+          ],
+          "workshop_ids": []
+        },
+        {
           "path": "projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_carrier_audit_v1/scan/FLEET_PLAYER_SUBS_V1.csv",
           "statuses": [
             "MAIN"
@@ -12698,6 +12708,22 @@
             "3227816257",
             "3247598120"
           ]
+        },
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/fleet/redmorning_audit_v1/scan/FLEET_PLAYER_SUBS_V1.csv",
+          "statuses": [
+            "MAIN"
+          ],
+          "workshop_ids": [
+            "3844743799"
+          ]
+        },
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/fleet/redmorning_audit_v1/scan/STATUS_V1.json",
+          "statuses": [
+            "MAIN_COUNT"
+          ],
+          "workshop_ids": []
         },
         {
           "path": "projects/latest_unrestricted_cn_2026-12-07/fleet/remora_carrier_audit_v1/scan_3561528390/FLEET_PLAYER_SUBS_V1.csv",
@@ -35440,7 +35466,7 @@
       "branch": "performance/freeze-diagnostics-2026-12-08",
       "ref": "origin/performance/freeze-diagnostics-2026-12-08",
       "relation_to_base": "DIVERGED",
-      "ahead_of_base": 286,
+      "ahead_of_base": 290,
       "behind_base": 370,
       "changed_files": 218,
       "status_mentions": {
@@ -36040,45 +36066,9 @@
     {
       "kind": "ROUTE_BRANCH_DIVERGED",
       "branch": "performance/freeze-diagnostics-2026-12-08",
-      "ahead": 286,
+      "ahead": 290,
       "behind": 370,
       "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"
-    },
-    {
-      "kind": "STALE_WINDOWS_RUNTIME",
-      "combination": "FULL",
-      "expected_profile_sha256": "cecb788b526f693b585d10e9963dc1eec41bb117758fe6d6bea99dd59346da91",
-      "evidence_profile_sha256": "f55291386a8fb1f6990393ddc8be82b3187de7694e9350e128ea776960070fa4"
-    },
-    {
-      "kind": "STALE_ROUND_START_RUNTIME",
-      "combination": "FULL",
-      "expected_profile_sha256": "cecb788b526f693b585d10e9963dc1eec41bb117758fe6d6bea99dd59346da91",
-      "evidence_profile_sha256": "f55291386a8fb1f6990393ddc8be82b3187de7694e9350e128ea776960070fa4"
-    },
-    {
-      "kind": "STALE_WINDOWS_RUNTIME",
-      "combination": "COMBAT",
-      "expected_profile_sha256": "e2fe9ec2931121048f5206a257b91a913c2501c29eed303164c8da7c4b3620c6",
-      "evidence_profile_sha256": "483c7a5978dcfc1416472462f9c30eba68d797c29a2cb043ff57287f070661e7"
-    },
-    {
-      "kind": "STALE_ROUND_START_RUNTIME",
-      "combination": "COMBAT",
-      "expected_profile_sha256": "e2fe9ec2931121048f5206a257b91a913c2501c29eed303164c8da7c4b3620c6",
-      "evidence_profile_sha256": "483c7a5978dcfc1416472462f9c30eba68d797c29a2cb043ff57287f070661e7"
-    },
-    {
-      "kind": "STALE_CONTENT_PROFILE_ORDER_AUDIT",
-      "combination": "FULL",
-      "expected_profile_sha256": "cecb788b526f693b585d10e9963dc1eec41bb117758fe6d6bea99dd59346da91",
-      "evidence_profile_sha256": "f55291386a8fb1f6990393ddc8be82b3187de7694e9350e128ea776960070fa4"
-    },
-    {
-      "kind": "STALE_CONTENT_PROFILE_ORDER_AUDIT",
-      "combination": "COMBAT",
-      "expected_profile_sha256": "e2fe9ec2931121048f5206a257b91a913c2501c29eed303164c8da7c4b3620c6",
-      "evidence_profile_sha256": "483c7a5978dcfc1416472462f9c30eba68d797c29a2cb043ff57287f070661e7"
     }
   ],
   "build_failures": [],
@@ -36206,49 +36196,49 @@
       "pass": true
     },
     "composed_runtime": {
-      "generated_utc": "2026-12-08T03:11:11.023838+00:00",
+      "generated_utc": "2026-12-08T03:14:56.177910+00:00",
       "records": [
         {
           "profile": "COMBAT",
           "kind": "round_start",
           "pass": true,
-          "tested_commit": "9f6024f90b14012b743af73916b69159c7f55cb3",
-          "profile_sha256": "483c7a5978dcfc1416472462f9c30eba68d797c29a2cb043ff57287f070661e7"
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "e2fe9ec2931121048f5206a257b91a913c2501c29eed303164c8da7c4b3620c6"
         },
         {
           "profile": "COMBAT",
           "kind": "windows",
           "pass": true,
-          "tested_commit": "9f6024f90b14012b743af73916b69159c7f55cb3",
-          "profile_sha256": "483c7a5978dcfc1416472462f9c30eba68d797c29a2cb043ff57287f070661e7"
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "e2fe9ec2931121048f5206a257b91a913c2501c29eed303164c8da7c4b3620c6"
         },
         {
           "profile": "FLEET",
           "kind": "round_start",
           "pass": true,
-          "tested_commit": "9f6024f90b14012b743af73916b69159c7f55cb3",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
           "profile_sha256": "d909505493d57c56d6c1a128e967660f6e350a8e6a3fb6fba8e4aa65d2f95280"
         },
         {
           "profile": "FLEET",
           "kind": "windows",
           "pass": true,
-          "tested_commit": "9f6024f90b14012b743af73916b69159c7f55cb3",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
           "profile_sha256": "d909505493d57c56d6c1a128e967660f6e350a8e6a3fb6fba8e4aa65d2f95280"
         },
         {
           "profile": "FULL",
           "kind": "round_start",
           "pass": true,
-          "tested_commit": "9f6024f90b14012b743af73916b69159c7f55cb3",
-          "profile_sha256": "f55291386a8fb1f6990393ddc8be82b3187de7694e9350e128ea776960070fa4"
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "cecb788b526f693b585d10e9963dc1eec41bb117758fe6d6bea99dd59346da91"
         },
         {
           "profile": "FULL",
           "kind": "windows",
           "pass": true,
-          "tested_commit": "9f6024f90b14012b743af73916b69159c7f55cb3",
-          "profile_sha256": "f55291386a8fb1f6990393ddc8be82b3187de7694e9350e128ea776960070fa4"
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "cecb788b526f693b585d10e9963dc1eec41bb117758fe6d6bea99dd59346da91"
         }
       ],
       "pass": true,
@@ -36406,7 +36396,7 @@
       "all_pass": false
     },
     "fleet_runtime": {
-      "generated_utc": "2026-12-08T03:00:58.225318+00:00",
+      "generated_utc": "2026-12-08T03:14:00.931275+00:00",
       "profile": "global_compat/generated/FLEET.xml",
       "profile_sha256": "d909505493d57c56d6c1a128e967660f6e350a8e6a3fb6fba8e4aa65d2f95280",
       "results": [
@@ -36418,7 +36408,7 @@
           "selected_lines": [
             "Selected sub: Azimuth                                                          ",
             "Selected sub: Azimuth                                                          ",
-            "Selected sub: 【TSM】重型火力支援舰 '关外'                                                "
+            "\u001b[6n\u001b[1;1R                                                                                 \u001b[6n\u001b[1;1RSelected sub: 【TSM】重型火力支援舰 '关外'                                                "
           ],
           "round_signals": [
             "  Round started.                                         "
@@ -36426,7 +36416,7 @@
           "probe_error": null,
           "hard_errors": [],
           "start_rejections": [],
-          "terminal_cursor_queries_answered": 25
+          "terminal_cursor_queries_answered": 21
         },
         {
           "submarine": "Humpback Großreinigung",
@@ -36444,7 +36434,7 @@
           "probe_error": null,
           "hard_errors": [],
           "start_rejections": [],
-          "terminal_cursor_queries_answered": 21
+          "terminal_cursor_queries_answered": 24
         },
         {
           "submarine": "君王不朽号",
@@ -36462,7 +36452,7 @@
           "probe_error": null,
           "hard_errors": [],
           "start_rejections": [],
-          "terminal_cursor_queries_answered": 24
+          "terminal_cursor_queries_answered": 22
         },
         {
           "submarine": "Typhoon-L -Storozhevoy-",
@@ -36480,7 +36470,7 @@
           "probe_error": null,
           "hard_errors": [],
           "start_rejections": [],
-          "terminal_cursor_queries_answered": 20
+          "terminal_cursor_queries_answered": 31
         },
         {
           "submarine": "【LY】Yamato 大和号",
@@ -36490,7 +36480,7 @@
           "selected_lines": [
             "Selected sub: Azimuth                                                          ",
             "Selected sub: Azimuth                                                          ",
-            "Selected sub: 【LY】Yamato 大和号                                                   "
+            "\u001b[6n\u001b[1;1R                                                                                 \u001b[6n\u001b[1;1RSelected sub: 【LY】Yamato 大和号                                                   "
           ],
           "round_signals": [
             "  Round started.                                         "
@@ -36498,7 +36488,7 @@
           "probe_error": null,
           "hard_errors": [],
           "start_rejections": [],
-          "terminal_cursor_queries_answered": 23
+          "terminal_cursor_queries_answered": 24
         },
         {
           "submarine": "DA-Maelstrom (Remade)",
@@ -36516,7 +36506,7 @@
           "probe_error": null,
           "hard_errors": [],
           "start_rejections": [],
-          "terminal_cursor_queries_answered": 19
+          "terminal_cursor_queries_answered": 22
         },
         {
           "submarine": "逐灵号攻击型巡洋潜艇",
@@ -36534,7 +36524,7 @@
           "probe_error": null,
           "hard_errors": [],
           "start_rejections": [],
-          "terminal_cursor_queries_answered": 23
+          "terminal_cursor_queries_answered": 31
         },
         {
           "submarine": "迅猛龙号",
@@ -36552,13 +36542,13 @@
           "probe_error": null,
           "hard_errors": [],
           "start_rejections": [],
-          "terminal_cursor_queries_answered": 23
+          "terminal_cursor_queries_answered": 19
         }
       ],
       "pass": true
     },
     "fleet_runtime_ready": true,
-    "content_audit_generated_utc": "2026-12-08T03:03:26.677345+00:00",
+    "content_audit_generated_utc": "2026-12-08T03:13:39.571107+00:00",
     "content_blockers": []
   },
   "pass": false
