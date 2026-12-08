@@ -131,3 +131,15 @@ Next fleet successor research:
 - Highest-value battleship follow-up is current-version Shellgrinder (Workshop 3839366454; static score 4698.23; HIGH performance; visible-English localization HOLD). Audit its actual .sub, mobility/logistics, firepower, crew and generated-CN patch before deciding whether it improves on Red Morning T or merely belongs in OPTIONAL.
 - Recompute support and carrier successor floors against the new active fleet. Preserve capability diversity; do not select by score alone.
 
+## 2026-12-08 14:21 +08:00 — successor frontier V2 rebased and non-vessel false positives removed
+
+- Added reproducible `scripts/fleet_refinalize_successor_frontier.py` and cloud workflow `Fleet refinalize successor frontier against active roster`.
+- New V2 uses the formally accepted eight-vessel roster as the MAIN floor, while preserving historical `FLEET_STATIC_RANKING_V3.csv`.
+- Current role floors: ATTACK 1679.36; BATTLESHIP 2960.82; CARRIER 1905.71; SUPPORT 1548.98.
+- V2 keeps 60 successors (15 per role), excludes 19 non-vessel/non-fleet semantic false positives, and separates primary from secondary blockers. This corrects the prior frontier's mis-prioritization of EK+English candidates.
+- Attack route is effectively closed for now: RedComet is only +19.23 above the Taurus floor but has known control/ballast bugs; Leo is a useful LOW-load OPTIONAL but scores 84.64 below Taurus.
+- Battleship next high-value audit: Shellgrinder (3839366454) remains +1737.41 above the D-15 role floor, exact 1.15.34.1, but HIGH load, 2,625 items / 1,208 structures / 551 logic, 77 turrets (49 large), 4–8 crew, low mobility 23.807. Red Morning T already provides 64 large turrets at MODERATE load, while D-15 retains unique mobility/logistics; Shellgrinder is therefore a crew-efficient OPTIONAL candidate unless source-level audit finds a compensating capability.
+- Support cross-route candidate: OASIS `[PESD] Beelzebub` (3707098164) scores +338.19 but is EK-dependent, HIGH load (6,041 proxy; 3,580 items / 1,601 structures), and has substantial English UI. It is a separate EK profile experiment, not a direct MAIN replacement. Its primary gate is EK isolated runtime, secondary gate is localization.
+- Carrier frontier still has no clear lower-risk current-version upgrade over DTV-N + 海夜曲: top raw-score alternatives are older-version or EXTREME-load; MUX7 remains dangling-craft HOLD.
+- Continue with a focused Shellgrinder source audit and compare actual vessel files/text/linked craft before spending on localization/runtime. Keep OASIS as a separate optional follow-up only if Shellgrinder does not yield worthwhile MAIN/OPTIONAL expansion.
+
