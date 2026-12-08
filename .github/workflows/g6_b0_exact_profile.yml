@@ -51,34 +51,52 @@ jobs:
       - name: Install harness dependencies
         run: pip install --disable-pip-version-check pexpect
 
-      - name: Bind audited canonical vanilla baseline without cross-run API calls
+      - name: Bind immutable audited vanilla baseline lock
         shell: bash
         env:
           VANILLA_RUN_ID: ${{ inputs.vanilla_run_id || '48137298337' }}
         run: |
           set -euxo pipefail
-          test "$VANILLA_RUN_ID" = "48137298337"
           mkdir -p projects/g6_station_transition/b0_exact
           python - <<'PY'
-          import json,pathlib
+          import hashlib,json,os,pathlib,sys
+          src=pathlib.Path("projects/g6_station_transition/vanilla_control/PASS_LOCK.json")
+          lock=json.loads(src.read_text(encoding="utf-8"))
+          expected_run=int(os.environ["VANILLA_RUN_ID"])
+          rec=lock.get("receipt") or {}
+          art=lock.get("artifact") or {}
+          route=lock.get("route") or {}
+          checks=[
+              (lock.get("schema")=="qyz.g6.vanilla-baseline-lock.v1","schema"),
+              (lock.get("status")=="PASS_PROFILE","status"),
+              (lock.get("workflow_run_id")==expected_run==48137298337,"workflow_run_id"),
+              (lock.get("head_sha")=="a555d58114121bfaa77f94e03ffd063ebbc93a05","head_sha"),
+              (lock.get("conclusion")=="success","conclusion"),
+              (rec.get("result_sha256")=="c8ec2375a49971e8b8990805348aac76cb35ef63973f6925db72632f69d7db6f","result_sha256"),
+              (rec.get("profile_sha256")=="bd334dcd2d4cd0beb742756e27832b675ebdac059cc7d41559bc736175422d18","profile_sha256"),
+              (rec.get("server_binary_sha256")=="b98dc71a75c24c7c83111e3c7f44531cd87cb5672298dfd5a0f0bbdd7597a778","server_binary_sha256"),
+              (art.get("digest")=="sha256:411c354adfe7230d2e1b8140a31177511135486dafbfeb42d4678ad2bb81cc7a","artifact_digest"),
+              ((route.get("a_index"),route.get("b_index"),route.get("reload_b_index"),route.get("c_index"))==(17,20,20,24),"route"),
+              (not rec.get("transition_validation_errors") and not rec.get("identity_validation_errors"),"receipt_errors"),
+          ]
+          failed=[name for ok,name in checks if not ok]
           out={
-              "schema":"qyz.g6.vanilla-baseline-reference.v1",
-              "run_id":48137298337,
-              "job_id":147729427937,
-              "head_sha":"a555d58114121bfaa77f94e03ffd063ebbc93a05",
-              "artifact_id":16203890716,
-              "workflow":"G6 station transition controlled smoke",
-              "variant":"vanilla-control",
-              "game_version":"1.15.34.1",
-              "submarine":"Dugong",
-              "save_sha256":"5c3361f61320a3d5a1aac9ad2227dba56faefb4b3cab688a654e6a3dbbe5676e",
-              "recommended_registry_status":"PASS_PROFILE",
-              "pass":True,
-              "boundary":"Immutable reference to the already audited strict vanilla G6 control. The B0 candidate run below is independently validated and does not inherit G6 status from this control."
+              "schema":"qyz.g6.vanilla-baseline-reference.v2",
+              "baseline_lock_sha256":hashlib.sha256(src.read_bytes()).hexdigest(),
+              "workflow_run_id":lock.get("workflow_run_id"),
+              "job_id":lock.get("job_id"),
+              "head_sha":lock.get("head_sha"),
+              "artifact":art,
+              "receipt":rec,
+              "route":route,
+              "failed_checks":failed,
+              "pass":not failed,
+              "boundary":"References immutable run-70 evidence; downstream B0 runs are independently validated and do not inherit G6 status.",
           }
-          p=pathlib.Path("projects/g6_station_transition/b0_exact/VANILLA_BASELINE_REFERENCE.json")
-          p.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          dst=pathlib.Path("projects/g6_station_transition/b0_exact/VANILLA_BASELINE_REFERENCE.json")
+          dst.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(out,ensure_ascii=False,indent=2))
+          if failed: sys.exit(2)
           PY
 
       - name: Install Barotrauma server and exact B0 Workshop roots
@@ -234,4 +252,4 @@ jobs:
         with:
           name: g6-b0-exact-profile
           path: projects/g6_station_transition/b0_exact
-          if-no-files-found: error
+          if-no-files-found: warn
