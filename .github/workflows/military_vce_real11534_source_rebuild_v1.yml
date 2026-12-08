@@ -300,10 +300,36 @@ jobs:
                           rel=ap.replace("%ModDir%/","").replace("%ModDir%\\","")
                           dda_server_dirs.add((dda/pathlib.Path(rel)).parent)
               except Exception: pass
+          deps_patch=[]
           for d in dda_server_dirs:
               d.mkdir(parents=True,exist_ok=True)
               shutil.copy2(built,d/"VanillaComponentsExpandedServer.dll")
               if deps.exists():shutil.copy2(deps,d/"VanillaComponentsExpandedServer.deps.json")
+
+              # Current DDA 0.5.205 ships a Deep-Diving-ArmoryServer.deps.json that
+              # omits its direct VCE assembly reference. Add only the missing runtime
+              # graph edge for this transient compatibility diagnostic.
+              dda_deps=d/"Deep-Diving-ArmoryServer.deps.json"
+              if dda_deps.exists():
+                  jd=json.loads(dda_deps.read_text(encoding="utf-8-sig"))
+                  tf=next(iter(jd.get("targets",{})))
+                  target=jd["targets"][tf]
+                  main_key=next((k for k in target if k.startswith("Deep-Diving-ArmoryServer/")),None)
+                  if not main_key: raise SystemExit("DDA server deps main target missing")
+                  target[main_key].setdefault("dependencies",{})["VanillaComponentsExpandedServer"]="1.0.0"
+                  target["VanillaComponentsExpandedServer/1.0.0"]={
+                      "runtime":{"VanillaComponentsExpandedServer.dll":{}}
+                  }
+                  jd.setdefault("libraries",{})["VanillaComponentsExpandedServer/1.0.0"]={
+                      "type":"project","serviceable":False,"sha512":""
+                  }
+                  dda_deps.write_text(json.dumps(jd,indent=2),encoding="utf-8")
+                  deps_patch.append({
+                      "path":str(dda_deps.relative_to(dda)).replace("\\","/"),
+                      "main_key":main_key,
+                      "target_framework":tf,
+                      "added_dependency":"VanillaComponentsExpandedServer/1.0.0"
+                  })
 
           def read_if(p):
               try:return p.read_text(encoding="utf-8-sig",errors="ignore")
@@ -319,7 +345,8 @@ jobs:
               "vce_dlls":[str(x.relative_to(lm/"3606054332")).replace("\\","/") for x in (lm/"3606054332").rglob("*.dll")],
               "mirrors":[str(sv/"VanillaComponentsExpandedServer.dll")]+
                         [str(pi.parent/"VanillaComponentsExpandedServer.dll") for pi in plugin_infos]+
-                        [str(d/"VanillaComponentsExpandedServer.dll") for d in dda_server_dirs]
+                        [str(d/"VanillaComponentsExpandedServer.dll") for d in dda_server_dirs],
+              "dda_deps_patch":deps_patch
           }
           out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_real11534_source_rebuild_v1")
           out.mkdir(parents=True,exist_ok=True)
