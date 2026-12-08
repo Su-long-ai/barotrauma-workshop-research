@@ -175,7 +175,6 @@ jobs:
           python - <<'PY'
           import hashlib,json,os,pathlib,shutil,xml.etree.ElementTree as ET
           profile=pathlib.Path("projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_DDA_EK_HARDENING_V1.xml")
-          product_commit="4e586bdebb47de8707fcd1aca7987e555323b90a"
           rows=[]
           for e in ET.parse(profile).getroot():
               tag=e.tag.split("}")[-1]
@@ -237,7 +236,8 @@ jobs:
           identity={
               "schema":"qyz.g6.dda-ek-hardening.identity.v1",
               "game_version":"1.15.34.1",
-              "product_source_commit":product_commit,
+              "profile_source_branch":"integration/fleet-military-continuation-2026-12-08",
+              "profile_source_commit":os.environ.get("GITHUB_SHA"),
               "profile_path":"projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_DDA_EK_HARDENING_V1.xml",
               "profile_sha256":psha,
               "production_packages":active,
@@ -466,7 +466,7 @@ jobs:
           test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
           echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
 
-      - name: Run canonical exact-B1 G6 with Bastion
+      - name: Run exact DDA/EK G6 D-15 pass A
         shell: bash
         run: |
           set -euxo pipefail
@@ -498,7 +498,7 @@ jobs:
             --evidence-status PASS_PROFILE \
             --out "$OUT/ACCEPTANCE.json"
 
-      - name: Run canonical exact-B1 G6 with D-15
+      - name: Run exact DDA/EK G6 D-15 pass B
         shell: bash
         run: |
           set -euxo pipefail
