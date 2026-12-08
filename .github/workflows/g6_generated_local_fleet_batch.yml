@@ -1,0 +1,341 @@
+name: G6 generated-local fleet canonical batch
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - governance/g6-station-transition-harness-2026-12-08
+    paths:
+      - ".github/workflows/g6_generated_local_fleet_batch.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: g6-generated-local-fleet-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Su-long-ai/barotrauma-workshop-research
+          ref: integration/fleet-military-continuation-2026-12-08
+          path: fleet-source
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Su-long-ai/barotrauma-workshop-research
+          ref: agent/military-industrial-2026-12-08
+          path: mil-support
+
+      - uses: actions/checkout@v4
+        with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Compile canonical and inherited generator tooling
+        run: |
+          python -m py_compile \
+            scripts/probe_station_transition_g6.py \
+            scripts/validate_g6_result.py \
+            scripts/validate_g6_runtime_logs.py \
+            scripts/validate_g6_generated_vessel_provenance.py \
+            scripts/pack_g6_receipt.py \
+            scripts/apply_g6_receipt_to_registry.py \
+            scripts/materialize_g6_profile.py \
+            scripts/patch_g6_fakeclient.py \
+            scripts/run_g6_profile_vessel_batch.py \
+            fleet-source/scripts/fleet_build_localized_subpackage.py \
+            fleet-source/scripts/fleet_build_dtvn_cn_package.py \
+            fleet-source/scripts/fleet_extract_visible_literals.py \
+            fleet-source/scripts/fleet_audit_linked_sub_resolution.py
+          pip install --disable-pip-version-check pexpect
+
+      - name: Bind vanilla prerequisite and historical support tree
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import json,pathlib,sys
+          r=json.loads(pathlib.Path("projects/g6_station_transition/vanilla_control/PASS_LOCK.json").read_text(encoding="utf-8"))
+          ok=(
+              r.get("schema")=="qyz.g6.vanilla-baseline-lock.v1"
+              and r.get("workflow_run_id")==48137298337
+              and r.get("head_sha")=="a555d58114121bfaa77f94e03ffd063ebbc93a05"
+              and r.get("conclusion")=="success"
+              and (r.get("receipt") or {}).get("result_sha256")=="c8ec2375a49971e8b8990805348aac76cb35ef63973f6925db72632f69d7db6f"
+          )
+          if not ok:
+              print(json.dumps(r,ensure_ascii=False,indent=2))
+              sys.exit(2)
+          PY
+          test "$(git -C mil-support rev-parse HEAD:projects/latest_unrestricted_cn_2026-12-07/local_support)" = "e685e016c14a2d05c17297e3ff48d294f443c855"
+
+      - name: Install server, profile Workshop roots, and three source vessels
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"
+          SV="$RUNNER_TEMP/sv"
+          LIB="$RUNNER_TEMP/workshoplib"
+          WS="$LIB/steamapps/workshop/content/602960"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+
+          PROFILE="projects/g6_station_transition/profiles/QYZ_FLEET_MILITARY_CANONICAL_G6_GENERATED_LOCAL_V1.xml"
+          python - "$PROFILE" <<'PY'
+          import pathlib,sys,xml.etree.ElementTree as ET
+          ids=[]
+          for e in ET.parse(sys.argv[1]).getroot():
+              if e.tag.split("}")[-1]=="Workshop":
+                  wid=e.attrib["id"]
+                  if wid not in ids: ids.append(wid)
+          for wid in ("3724580862","3844743799","3851090051"):
+              if wid not in ids: ids.append(wid)
+          pathlib.Path("generated-g6-ids.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          print("download roots",len(ids),ids)
+          PY
+
+          DL="$RUNNER_TEMP/generated-g6-download.txt"
+          {
+            echo '@ShutdownOnFailedCommand 0'
+            echo "force_install_dir $LIB"
+            echo 'login anonymous'
+            while IFS= read -r id; do
+              test -n "$id" && echo "workshop_download_item 602960 $id validate"
+            done < generated-g6-ids.txt
+            echo 'quit'
+          } > "$DL"
+          for attempt in 1 2 3; do
+            "$SC/steamcmd.sh" +runscript "$DL" || true
+            missing=0
+            while IFS= read -r id; do
+              test -f "$WS/$id/filelist.xml" || missing=$((missing+1))
+            done < generated-g6-ids.txt
+            test "$missing" -eq 0 && break
+            sleep $((attempt*5))
+          done
+          while IFS= read -r id; do test -f "$WS/$id/filelist.xml"; done < generated-g6-ids.txt
+          test -f "$WS/2559634234/Content/Publicized/Linux/DedicatedServer.dll"
+          echo "SERVER_SOURCE=$SV" >> "$GITHUB_ENV"
+          echo "WORKSHOP_ROOT=$WS" >> "$GITHUB_ENV"
+          echo "PUB=$WS/2559634234/Content/Publicized/Linux" >> "$GITHUB_ENV"
+
+      - name: Fresh-build Taurus, Red Morning T, and DTV-N local packages
+        shell: bash
+        run: |
+          set -euxo pipefail
+          GEN="$RUNNER_TEMP/generated"
+          EVID="projects/g6_station_transition/fleet_generated_local"
+          mkdir -p "$GEN" "$EVID" "$EVID/provenance"
+
+          python fleet-source/scripts/fleet_build_localized_subpackage.py \
+            --source "$WORKSHOP_ROOT/3724580862" \
+            --out "$GEN/QYZ-TAURUS-CN" \
+            --config fleet-source/projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/TAURUS_CN_V1.json \
+            --manifest "$EVID/TAURUS_BUILD.json"
+          python fleet-source/scripts/fleet_extract_visible_literals.py \
+            --source "$GEN/QYZ-TAURUS-CN" \
+            --sub-name "金牛座~Taurus" \
+            --out "$EVID/TAURUS_TEXT.json"
+
+          python fleet-source/scripts/fleet_build_localized_subpackage.py \
+            --source "$WORKSHOP_ROOT/3844743799" \
+            --out "$GEN/QYZ-RED-MORNING-T-CN" \
+            --config fleet-source/projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/RED_MORNING_T_V1.json \
+            --manifest "$EVID/RED_BUILD.json"
+          python fleet-source/scripts/fleet_extract_visible_literals.py \
+            --source "$GEN/QYZ-RED-MORNING-T-CN" \
+            --sub-name "红晨T级超重型潜艇" \
+            --out "$EVID/RED_TEXT.json"
+
+          python fleet-source/scripts/fleet_build_dtvn_cn_package.py \
+            --source "$WORKSHOP_ROOT/3851090051" \
+            --out "$GEN/QYZ-DTVN-CN" \
+            --manifest "$EVID/DTVN_BUILD.json"
+          python fleet-source/scripts/fleet_extract_visible_literals.py \
+            --source "$GEN/QYZ-DTVN-CN" \
+            --sub-name "DTV-N" \
+            --sub-name "Bomber Drone" \
+            --sub-name "N-01 Shuttle" \
+            --sub-name "Recon Drone" \
+            --sub-name "DPV - 1" \
+            --out "$EVID/DTVN_TEXT.json"
+          python fleet-source/scripts/fleet_audit_linked_sub_resolution.py \
+            --source "$GEN/QYZ-DTVN-CN" \
+            --workshop-id 3851090051 \
+            --sub-name "DTV-N" \
+            --out "$EVID/DTVN_LINKS.json"
+
+          python - <<'PY'
+          import json,pathlib,sys
+          d=pathlib.Path("projects/g6_station_transition/fleet_generated_local")
+          checks=[
+              json.loads((d/"TAURUS_BUILD.json").read_text(encoding="utf-8")).get("pass") is True,
+              json.loads((d/"TAURUS_TEXT.json").read_text(encoding="utf-8")).get("literal_count")==0,
+              json.loads((d/"RED_BUILD.json").read_text(encoding="utf-8")).get("pass") is True,
+              json.loads((d/"RED_TEXT.json").read_text(encoding="utf-8")).get("literal_count")==0,
+              json.loads((d/"DTVN_BUILD.json").read_text(encoding="utf-8")).get("pass") is True,
+              json.loads((d/"DTVN_TEXT.json").read_text(encoding="utf-8")).get("literal_count")==0,
+              json.loads((d/"DTVN_LINKS.json").read_text(encoding="utf-8")).get("carrier_link_integrity_pass") is True,
+              json.loads((d/"DTVN_LINKS.json").read_text(encoding="utf-8")).get("resolved_craft_count")==4,
+              json.loads((d/"DTVN_LINKS.json").read_text(encoding="utf-8")).get("unresolved_craft_count")==0,
+          ]
+          if not all(checks): sys.exit(2)
+          PY
+          echo "GEN_ROOT=$GEN" >> "$GITHUB_ENV"
+          echo "GEN_EVID=$EVID" >> "$GITHUB_ENV"
+
+      - name: Materialize exact generated-local profile and prove source mappings
+        shell: bash
+        run: |
+          set -euxo pipefail
+          OUT="$RUNNER_TEMP/generated-g6-server"
+          python scripts/materialize_g6_profile.py \
+            --profile projects/g6_station_transition/profiles/QYZ_FLEET_MILITARY_CANONICAL_G6_GENERATED_LOCAL_V1.xml \
+            --server-source "$SERVER_SOURCE" \
+            --workshop-root "$WORKSHOP_ROOT" \
+            --local-root mil-support/projects/latest_unrestricted_cn_2026-12-07/local_support \
+            --local-root "$GEN_ROOT" \
+            --out-root "$OUT" \
+            --identity-out "$GEN_EVID/IDENTITY.json" \
+            --server-name "QYZ G6 Generated Fleet Canonical"
+
+          python - <<'PY'
+          import pathlib,sys
+          cfg=pathlib.Path("$RUNNER_TEMP/generated-g6-server/config_player.xml").read_text(encoding="utf-8")
+          bad=[wid for wid in ("3724580862","3844743799","3851090051") if f"LocalMods/{wid}/filelist.xml" in cfg]
+          print("source_workshops_enabled",bad)
+          if bad: sys.exit(2)
+          PY
+
+          python scripts/validate_g6_generated_vessel_provenance.py \
+            --identity "$GEN_EVID/IDENTITY.json" \
+            --build-manifest "$GEN_EVID/TAURUS_BUILD.json" \
+            --text-report "$GEN_EVID/TAURUS_TEXT.json" \
+            --source-workshop-id 3724580862 \
+            --generated-package-name "QYZ Taurus CN Local" \
+            --submarine "金牛座~Taurus" \
+            --out "$GEN_EVID/provenance/TAURUS.json"
+
+          python scripts/validate_g6_generated_vessel_provenance.py \
+            --identity "$GEN_EVID/IDENTITY.json" \
+            --build-manifest "$GEN_EVID/RED_BUILD.json" \
+            --text-report "$GEN_EVID/RED_TEXT.json" \
+            --source-workshop-id 3844743799 \
+            --generated-package-name "QYZ Red Morning T CN Local" \
+            --submarine "红晨T级超重型潜艇" \
+            --out "$GEN_EVID/provenance/RED_MORNING_T.json"
+
+          python scripts/validate_g6_generated_vessel_provenance.py \
+            --identity "$GEN_EVID/IDENTITY.json" \
+            --build-manifest "$GEN_EVID/DTVN_BUILD.json" \
+            --text-report "$GEN_EVID/DTVN_TEXT.json" \
+            --link-report "$GEN_EVID/DTVN_LINKS.json" \
+            --source-workshop-id 3851090051 \
+            --generated-package-name "QYZ DTV-N CN Local" \
+            --submarine "DTV-N" \
+            --out "$GEN_EVID/provenance/DTVN.json"
+          echo "GEN_SERVER=$OUT" >> "$GITHUB_ENV"
+
+      - name: Build canonical production-protocol witness
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python scripts/patch_g6_fakeclient.py rebound-upstream/tools/fakeclients/Program.cs
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj \
+            -c Release -o "$RUNNER_TEMP/fakeclients" \
+            -p:GameDir="$GEN_SERVER" -p:PubDir="$PUB"
+          test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
+          echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
+
+      - name: Run all three generated vessels without first-failure abort
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python scripts/run_g6_profile_vessel_batch.py \
+            --server "$GEN_SERVER" \
+            --fake-client "$FAKE" \
+            --identity "$GEN_EVID/IDENTITY.json" \
+            --batch projects/g6_station_transition/FLEET_GENERATED_LOCAL_BATCH_V1.json \
+            --out "$GEN_EVID/vessels" \
+            --game-version "1.15.34.1" \
+            --campaign-seed "QYZG6V1-01" \
+            --source-commit "$GITHUB_SHA"
+
+      - name: Dry-run explicit source-Workshop registry imports
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import json,pathlib,subprocess,sys
+          root=pathlib.Path("projects/g6_station_transition/fleet_generated_local")
+          manifest=json.loads(pathlib.Path("projects/g6_station_transition/FLEET_GENERATED_LOCAL_BATCH_V1.json").read_text(encoding="utf-8"))
+          result=json.loads((root/"vessels/BATCH_RESULT.json").read_text(encoding="utf-8"))
+          passed={r["key"]:r for r in result["records"] if r.get("pass")}
+          reports=root/"registry_dry_runs"; reports.mkdir(parents=True,exist_ok=True)
+
+          def apply(receipt, registry_ids, out):
+              cmd=[sys.executable,"scripts/apply_g6_receipt_to_registry.py","--receipt",str(receipt)]
+              for rid in registry_ids: cmd += ["--registry-id",rid]
+              p=subprocess.run(cmd,text=True,capture_output=True)
+              out.write_text(p.stdout + ("\nSTDERR:\n"+p.stderr if p.stderr else ""),encoding="utf-8")
+              return p.returncode
+
+          codes=[]
+          if passed:
+              first=next(iter(passed.values()))
+              codes.append(apply(pathlib.Path(first["acceptance_receipt"]),manifest["military_registry_ids"],reports/"MILITARY_PROFILE.json"))
+          for vessel in manifest["vessels"]:
+              rec=passed.get(vessel["key"])
+              out=reports/(vessel["key"]+".json")
+              if rec:
+                  codes.append(apply(pathlib.Path(rec["acceptance_receipt"]),[vessel["registry_id"]],out))
+              else:
+                  out.write_text(json.dumps({"pass":False,"skipped":"vessel G6 failed"},indent=2)+"\n")
+          if any(code != 0 for code in codes): sys.exit(2)
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g6-generated-local-fleet-canonical
+          path: projects/g6_station_transition/fleet_generated_local
+          if-no-files-found: warn
+
+      - name: Final batch assertion
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json,pathlib,sys
+          p=pathlib.Path("projects/g6_station_transition/fleet_generated_local/vessels/BATCH_RESULT.json")
+          if not p.exists(): raise SystemExit(2)
+          r=json.loads(p.read_text(encoding="utf-8"))
+          print(json.dumps({"total":r["total"],"passed":r["passed"],"failed":r["failed"],"pass":r["pass"]},indent=2))
+          raise SystemExit(0 if r.get("pass") else 2)
+          PY
