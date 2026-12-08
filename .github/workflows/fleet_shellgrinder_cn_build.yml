@@ -1,0 +1,129 @@
+name: Fleet Shellgrinder Chinese package build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_shellgrinder_cn_build.yml
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download Shellgrinder Workshop source
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/steamcmd
+          curl -L --retry 3 -o /tmp/sc/steamcmd.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/steamcmd.tar.gz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +force_install_dir /tmp/steamcmd +login anonymous +workshop_download_item 602960 3839366454 validate +quit
+          test -s /tmp/steamcmd/steamapps/workshop/content/602960/3839366454/filelist.xml
+
+      - name: Build isolated Chinese local package and verify shuttle closure
+        run: |
+          set -euxo pipefail
+          python -m py_compile scripts/fleet_build_localized_subpackage.py scripts/fleet_extract_visible_literals.py scripts/fleet_audit_linked_sub_resolution.py
+          python scripts/fleet_build_localized_subpackage.py \
+            --source /tmp/steamcmd/steamapps/workshop/content/602960/3839366454 \
+            --out /tmp/QYZ-SHELLGRINDER-CN \
+            --config projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/SHELLGRINDER_CN_V1.json \
+            --manifest /tmp/SHELLGRINDER_CN_BUILD_V1.json
+          python scripts/fleet_extract_visible_literals.py \
+            --source /tmp/QYZ-SHELLGRINDER-CN \
+            --out /tmp/SHELLGRINDER_CN_VISIBLE_V1.json
+          python - <<'PY'
+          import json,pathlib,subprocess,sys
+          cfg=json.loads(pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/SHELLGRINDER_CN_V1.json").read_text(encoding="utf-8"))
+          name=cfg["target_submarines"][0]
+          subprocess.run([
+              sys.executable,"scripts/fleet_audit_linked_sub_resolution.py",
+              "--source","/tmp/QYZ-SHELLGRINDER-CN",
+              "--sub-name",name,
+              "--workshop-id","3839366454",
+              "--out","/tmp/SHELLGRINDER_CN_LINKS_V1.json"
+          ],check=True)
+          build=json.loads(pathlib.Path("/tmp/SHELLGRINDER_CN_BUILD_V1.json").read_text())
+          visible=json.loads(pathlib.Path("/tmp/SHELLGRINDER_CN_VISIBLE_V1.json").read_text())
+          links=json.loads(pathlib.Path("/tmp/SHELLGRINDER_CN_LINKS_V1.json").read_text())
+          package=pathlib.Path("/tmp/QYZ-SHELLGRINDER-CN")
+          subs=list(package.rglob("*.sub"))
+          assert build["pass"],build
+          assert visible["literal_count"]==0,visible
+          assert len(subs)==2,[str(x) for x in subs]
+          assert len(build["linked_reference_rewrites"])==1,build
+          assert links["resolved_craft_count"]==1 and links["unresolved_craft_count"]==0,links
+          assert links["links"][0]["resolved_file"].endswith("EHOV-1 Interrupter.sub"),links
+          status={
+              "schema":"fleet-shellgrinder-cn-build-v1",
+              "status":"CN_PACKAGE_BUILD_AND_LINK_CLOSURE_PASS",
+              "source_workshop_id":"3839366454",
+              "generated_package_name":cfg["generated_package_name"],
+              "target_submarines":cfg["target_submarines"],
+              "build_pass":build["pass"],
+              "translation_keys":build["translation_keys"],
+              "replacement_occurrences":build["replacement_occurrences"],
+              "missing_translation_source_values":build["missing_translation_source_values"],
+              "visible_literal_count_after":visible["literal_count"],
+              "generated_sub_file_count":len(subs),
+              "removed_unselected_sub_files":build["removed_unselected_sub_files"],
+              "linked_reference_rewrites":build["linked_reference_rewrites"],
+              "resolved_linked_craft_count":links["resolved_craft_count"],
+              "unresolved_linked_craft_count":links["unresolved_craft_count"],
+              "linked_craft":links["links"],
+              "runtime_gate":"PENDING_FULL_V4_OPTIONAL_PROFILE",
+          }
+          pathlib.Path("/tmp/SHELLGRINDER_CN_STATUS_V1.json").write_text(json.dumps(status,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(status,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Persist Shellgrinder CN build evidence
+        run: |
+          set -euxo pipefail
+          dst=projects/latest_unrestricted_cn_2026-12-07/fleet/shellgrinder_audit_v1
+          mkdir -p "$dst"
+          cp /tmp/SHELLGRINDER_CN_BUILD_V1.json "$dst/"
+          cp /tmp/SHELLGRINDER_CN_VISIBLE_V1.json "$dst/"
+          cp /tmp/SHELLGRINDER_CN_LINKS_V1.json "$dst/"
+          cp /tmp/SHELLGRINDER_CN_STATUS_V1.json "$dst/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch origin fleet/super-submarines-2026-12-08
+            git reset --hard origin/fleet/super-submarines-2026-12-08
+            mkdir -p "$dst"
+            cp /tmp/SHELLGRINDER_CN_BUILD_V1.json "$dst/"
+            cp /tmp/SHELLGRINDER_CN_VISIBLE_V1.json "$dst/"
+            cp /tmp/SHELLGRINDER_CN_LINKS_V1.json "$dst/"
+            cp /tmp/SHELLGRINDER_CN_STATUS_V1.json "$dst/"
+            git add "$dst"
+            git commit -m "Record Shellgrinder Chinese package and shuttle closure" || exit 0
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-shellgrinder-cn-build
+          path: |
+            /tmp/SHELLGRINDER_CN_BUILD_V1.json
+            /tmp/SHELLGRINDER_CN_VISIBLE_V1.json
+            /tmp/SHELLGRINDER_CN_LINKS_V1.json
+            /tmp/SHELLGRINDER_CN_STATUS_V1.json
+          if-no-files-found: warn
