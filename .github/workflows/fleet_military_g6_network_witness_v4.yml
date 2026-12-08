@@ -59,7 +59,7 @@ jobs:
           dotnet build "$dst\QyzHeadlessConnector.csproj" -c Release --nologo 2>&1 |
             Tee-Object projects\fleet_military_2026-12-08\g6_network_v4_HEADLESS_BUILD.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $dll="$dst\bin\Release\net8.0\QyzHeadlessConnector.dll"
+          $dll="$dst\bin\Release\net8.0\WindowsTest.dll"
           if(-not(Test-Path $dll)){throw "Headless executable dll missing"}
           "HEADLESS_DLL=$dll" | Out-File $env:GITHUB_ENV -Append
       - name: Install current dedicated server and exact profile roots
@@ -191,7 +191,9 @@ jobs:
           Copy-Item C:\qyz-headless-ready.txt projects\fleet_military_2026-12-08\g6_network_v4\HEADLESS_READY.txt -ErrorAction SilentlyContinue
           Copy-Item C:\qyz-headless-out.log projects\fleet_military_2026-12-08\g6_network_v4\HEADLESS_OUT.log -ErrorAction SilentlyContinue
           Copy-Item C:\qyz-headless-err.log projects\fleet_military_2026-12-08\g6_network_v4\HEADLESS_ERR.log -ErrorAction SilentlyContinue
-          Copy-Item $env:HEADLESS_TRACE projects\fleet_military_2026-12-08\g6_network_v4\HEADLESS_TRACE.log -ErrorAction SilentlyContinue
+          if($env:HEADLESS_TRACE){
+            Copy-Item $env:HEADLESS_TRACE projects\fleet_military_2026-12-08\g6_network_v4\HEADLESS_TRACE.log -ErrorAction SilentlyContinue
+          }
 
       - name: Aggregate strict network-backed G6
         if: always()
