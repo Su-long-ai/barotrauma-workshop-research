@@ -1,0 +1,71 @@
+name: Build Astrobiology campaign Override support
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - 'scripts/build_astrobiology_campaign_support.py'
+      - '.github/workflows/world_astrobiology_campaign_support.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: world-astrobiology-campaign-support-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download current Astrobiology package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\depot,C:\astro,projects\world_exploration_2026-12-08\generated_support | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 602960 -pubfile 3745737955 -dir C:\astro -validate
+          if (-not (Test-Path C:\astro\filelist.xml)) { throw "Astrobiology filelist missing" }
+      - name: Build exact Override support
+        shell: pwsh
+        run: |
+          $out="projects\world_exploration_2026-12-08\generated_support\QYZ_Astrobiology_Campaign_Event_Fix_1.15.34.1"
+          if (Test-Path $out) { Remove-Item -Recurse -Force $out }
+          python scripts/build_astrobiology_campaign_support.py --source C:\astro --out $out --report projects\world_exploration_2026-12-08\ASTROBIOLOGY_CAMPAIGN_SUPPORT_BUILD.json
+      - name: Commit generated support and build receipt
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/generated_support/QYZ_Astrobiology_Campaign_Event_Fix_1.15.34.1 projects/world_exploration_2026-12-08/ASTROBIOLOGY_CAMPAIGN_SUPPORT_BUILD.json
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "world: build Astrobiology campaign Override support"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
+      - name: Upload generated support
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astrobiology-campaign-support-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            projects/world_exploration_2026-12-08/generated_support/QYZ_Astrobiology_Campaign_Event_Fix_1.15.34.1
+            projects/world_exploration_2026-12-08/ASTROBIOLOGY_CAMPAIGN_SUPPORT_BUILD.json
+          if-no-files-found: warn
