@@ -2,6 +2,11 @@ name: Product revision 5 Haiyequ fleet exact runtime V2
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - integration/fleet-military-continuation-2026-12-08
+    paths:
+      - '.github/workflows/product_b1_haiyequ_fleet_runtime.yml'
 
 permissions:
   contents: write
