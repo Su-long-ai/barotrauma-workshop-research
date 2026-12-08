@@ -227,6 +227,13 @@ jobs:
           dotnet run -c Release
           cp /tmp/vce-linux-build/BUILD_IDENTITY.json "$GITHUB_WORKSPACE/projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_ek_combat_fleet_round_v1/VCE_LINUX_BUILD_IDENTITY.json"
 
+      - name: Extract DDA human-AI weapon and ammo XML links
+        run: |
+          set -euo pipefail
+          python scripts/dda_ai_weapon_surface.py \
+            --package "$RUNNER_TEMP/lib/steamapps/workshop/content/602960/3159849099" \
+            --out "$GITHUB_WORKSPACE/projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_ek_combat_fleet_round_v1/DDA_AI_WEAPON_SURFACE.json"
+
       - name: Patch hostile package compatibility residues
         run: |
           python -X utf8 /tmp/patch_ep.py "/tmp/lib/steamapps/workshop/content/602960/3790825866" "/tmp/enhanced-pirates-patched" --report "/tmp/ep_patch.json"
