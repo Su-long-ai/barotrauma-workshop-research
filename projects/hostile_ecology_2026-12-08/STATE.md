@@ -252,3 +252,13 @@ Current authoritative follow-up: `ROUND_13_CROSS_PLATFORM_CLOSURES.md`.
 - Current profile authority: `HOSTILE_PROFILES_V2.md`.
 - Machine-readable roots/patch/isolation table: `HOSTILE_PROFILE_ROOTS_V2.csv`.
 - `HOSTILE_PROFILES_V1.md` is retained as history and must not override V2 runtime status.
+
+
+## Latest correction — Round 14 LuaCs harness
+
+Authoritative correction: `ROUND_14_LUACS_HARNESS_REPAIR.md`.
+
+- V4 production collection already includes LuaCsForBarotrauma `2559634234`; no user-side dependency repair is required.
+- Several reduced hostile Linux behavior harnesses omitted explicit LuaCs. Their mission/round/performance evidence remains valid, but Lua hook/AI ownership claims are re-opened.
+- All future Lua-dependent hostile gates must include `2559634234`.
+- Adaptive Raider ownership is being re-run with explicit LuaCs plus dual-side EP/Adaptive instrumentation.
