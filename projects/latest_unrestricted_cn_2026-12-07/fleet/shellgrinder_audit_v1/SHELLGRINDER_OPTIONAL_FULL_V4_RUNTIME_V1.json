@@ -1,0 +1,1311 @@
+{
+  "schema": "fleet-shellgrinder-optional-full-v4-runtime-v1",
+  "generated_utc": "2026-12-08T07:06:21.501599+00:00",
+  "tested_commit": "1965a4f49e8b50683dba65fcf4de69361a77eff1",
+  "active_profile": {
+    "source": "SUCCESSOR_8SHIP_V1",
+    "profile": "projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml",
+    "profile_sha256": "e6a118760c98550a82fa5180be49c143cf28241b0f23e15fc491c55787dc7a64",
+    "runtime_evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/successor_combo_v1/RESULT.json",
+    "active_ship_count": 8,
+    "role_counts": {
+      "ATTACK": 2,
+      "BATTLESHIP": 2,
+      "CARRIER": 2,
+      "SUPPORT": 2
+    },
+    "direct_workshop_count": 23
+  },
+  "materialized_profile": [
+    {
+      "kind": "Local",
+      "name": "QYZ Barotraumatic CN Delta 1.0.282",
+      "folder": "QYZ_BT_CN_Delta_1.0.282"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3073925793",
+      "name": "Barotraumatic汉化"
+    },
+    {
+      "kind": "Local",
+      "name": "QYZ EA CN Delta 1.45",
+      "folder": "QYZ_EA_CN_Delta_1.45"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3736991687",
+      "name": "Enhanced Armaments完全汉化"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3848036735",
+      "name": "Barotrauma Performance & Anti-Rubberband"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3621263586",
+      "name": "Shadow Culling"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3623124595",
+      "name": "Enhanced Loading"
+    },
+    {
+      "kind": "Workshop",
+      "id": "2811300302",
+      "name": "BetterFabricatorUI"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3783463427",
+      "name": "显示物品属性-可显示详细信息"
+    },
+    {
+      "kind": "Workshop",
+      "id": "2518816103",
+      "name": "Barotraumatic"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3218219821",
+      "name": "Artifacts and Ruins Enhanced"
+    },
+    {
+      "kind": "Workshop",
+      "id": "2772926011",
+      "name": "Movable and Sellable Wrecks"
+    },
+    {
+      "kind": "Workshop",
+      "id": "2389600483",
+      "name": "Beacons Extended"
+    },
+    {
+      "kind": "Workshop",
+      "id": "2544952900",
+      "name": "ADV Beacon Stations"
+    },
+    {
+      "kind": "Workshop",
+      "id": "2764968387",
+      "name": "Enhanced Armaments"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3850067179",
+      "name": "Bastion F 1.06"
+    },
+    {
+      "kind": "Local",
+      "name": "QYZ Taurus CN Local",
+      "folder": "QYZ-TAURUS-CN"
+    },
+    {
+      "kind": "Local",
+      "name": "QYZ Red Morning T CN Local",
+      "folder": "QYZ-RED-MORNING-T-CN"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3116931023",
+      "name": "[LRSS]潜艇"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3330701878",
+      "name": "海夜曲护航型无人机母舰"
+    },
+    {
+      "kind": "Workshop",
+      "id": "2911269447",
+      "name": "奇点级Singularity"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3744659028",
+      "name": "海鲨号MK1"
+    },
+    {
+      "kind": "Local",
+      "name": "QYZ DTV-N CN Local",
+      "folder": "QYZ-DTVN-CN"
+    },
+    {
+      "kind": "Workshop",
+      "id": "2852411866",
+      "name": "T.S.M MISSIONS-问君此去几时还"
+    },
+    {
+      "kind": "Workshop",
+      "id": "2559634234",
+      "name": "LuaCsForBarotrauma"
+    },
+    {
+      "kind": "OPTIONAL_LOCAL",
+      "name": "QYZ Shellgrinder CN Local",
+      "folder": "QYZ-SHELLGRINDER-CN"
+    }
+  ],
+  "package_gates": {
+    "DTVN": {
+      "build": {
+        "source_workshop_id": "3851090051",
+        "source_package_name": "DTV-N",
+        "generated_package_name": "QYZ DTV-N CN Local",
+        "translation_keys": 12,
+        "replacement_occurrences": 20,
+        "missing_translation_source_values": [],
+        "touched_sub_files": [
+          "DPV - 1.sub",
+          "DTV-N.sub",
+          "N-01 Shuttle.sub",
+          "Recon Drone.sub"
+        ],
+        "linked_path_rewrites": [
+          {
+            "submarine": "DTV-N",
+            "from": "LocalMods/DTV-N/Bomber Drone.sub",
+            "to": "%ModDir%/Bomber Drone.sub"
+          },
+          {
+            "submarine": "DTV-N",
+            "from": "LocalMods/DTV-N/N-01 Shuttle.sub",
+            "to": "%ModDir%/N-01 Shuttle.sub"
+          },
+          {
+            "submarine": "DTV-N",
+            "from": "LocalMods/DTV-N/Recon Drone.sub",
+            "to": "%ModDir%/Recon Drone.sub"
+          },
+          {
+            "submarine": "DTV-N",
+            "from": "LocalMods/DTV-N/DPV - 1.sub",
+            "to": "%ModDir%/DPV - 1.sub"
+          }
+        ],
+        "replacements": [
+          {
+            "submarine": "DPV - 1",
+            "file": "DPV - 1.sub",
+            "tag": "submarine",
+            "attribute": "description",
+            "from": "Diver Propulsion Vehicle",
+            "to": "潜水推进载具"
+          },
+          {
+            "submarine": "DTV-N",
+            "file": "DTV-N.sub",
+            "tag": "submarine",
+            "attribute": "description",
+            "from": "This model is a heavily refitted version of the transport ships used by the descendants of Europa. It is equipped with a variety of modules and weaponry, and features an expanded hangar bay designed to accommodate drones and combat shuttles.",
+            "to": "本舰由木卫二后裔使用的运输舰深度改装而来，配备多种模块与武器，并扩建了机库，可容纳无人机和战斗穿梭艇。"
+          },
+          {
+            "submarine": "DTV-N",
+            "file": "DTV-N.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "Fuel",
+            "to": "燃料"
+          },
+          {
+            "submarine": "DTV-N",
+            "file": "DTV-N.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "Battery",
+            "to": "电池"
+          },
+          {
+            "submarine": "DTV-N",
+            "file": "DTV-N.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "Coils",
+            "to": "线圈"
+          },
+          {
+            "submarine": "DTV-N",
+            "file": "DTV-N.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "Recon",
+            "to": "侦察"
+          },
+          {
+            "submarine": "DTV-N",
+            "file": "DTV-N.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "Bomber",
+            "to": "轰炸"
+          },
+          {
+            "submarine": "DTV-N",
+            "file": "DTV-N.sub",
+            "tag": "linkedsubmarine",
+            "attribute": "description",
+            "from": "It is versatile, from recon, transport and combat, but it is disadvantageous for long-term operations due to its high battery consumption, and it is difficult to control, requiring a capable crew to operate it smoothly.",
+            "to": "该穿梭艇兼顾侦察、运输与战斗，但耗电较高，不利于长期作业，且操控难度较高，需要熟练船员才能稳定发挥。"
+          },
+          {
+            "submarine": "DTV-N",
+            "file": "DTV-N.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "DEPTH CHARGE",
+            "to": "深水炸弹"
+          },
+          {
+            "submarine": "DTV-N",
+            "file": "DTV-N.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "! CAUTION !",
+            "to": "！警告！"
+          },
+          {
+            "submarine": "DTV-N",
+            "file": "DTV-N.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "N - 01 Shuttle",
+            "to": "N-01 穿梭艇"
+          },
+          {
+            "submarine": "DTV-N",
+            "file": "DTV-N.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "! CAUTION !",
+            "to": "！警告！"
+          },
+          {
+            "submarine": "DTV-N",
+            "file": "DTV-N.sub",
+            "tag": "linkedsubmarine",
+            "attribute": "description",
+            "from": "This is a small, rugged reconnaissance drone. It is easy to control and offers a wide field of view, but it is slow and difficult to resupply.",
+            "to": "这是一架小型坚固的侦察无人机，操控简单、视野开阔，但速度较慢且补给不便。"
+          },
+          {
+            "submarine": "DTV-N",
+            "file": "DTV-N.sub",
+            "tag": "linkedsubmarine",
+            "attribute": "description",
+            "from": "Diver Propulsion Vehicle",
+            "to": "潜水推进载具"
+          },
+          {
+            "submarine": "N-01 Shuttle",
+            "file": "N-01 Shuttle.sub",
+            "tag": "submarine",
+            "attribute": "description",
+            "from": "It is versatile, from recon, transport and combat, but it is disadvantageous for long-term operations due to its high battery consumption, and it is difficult to control, requiring a capable crew to operate it smoothly.",
+            "to": "该穿梭艇兼顾侦察、运输与战斗，但耗电较高，不利于长期作业，且操控难度较高，需要熟练船员才能稳定发挥。"
+          },
+          {
+            "submarine": "N-01 Shuttle",
+            "file": "N-01 Shuttle.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "DEPTH CHARGE",
+            "to": "深水炸弹"
+          },
+          {
+            "submarine": "N-01 Shuttle",
+            "file": "N-01 Shuttle.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "! CAUTION !",
+            "to": "！警告！"
+          },
+          {
+            "submarine": "N-01 Shuttle",
+            "file": "N-01 Shuttle.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "N - 01 Shuttle",
+            "to": "N-01 穿梭艇"
+          },
+          {
+            "submarine": "N-01 Shuttle",
+            "file": "N-01 Shuttle.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "! CAUTION !",
+            "to": "！警告！"
+          },
+          {
+            "submarine": "Recon Drone",
+            "file": "Recon Drone.sub",
+            "tag": "submarine",
+            "attribute": "description",
+            "from": "This is a small, rugged reconnaissance drone. It is easy to control and offers a wide field of view, but it is slow and difficult to resupply.",
+            "to": "这是一架小型坚固的侦察无人机，操控简单、视野开阔，但速度较慢且补给不便。"
+          }
+        ],
+        "does_not_vendor_workshop_assets_in_git": true,
+        "pass": true
+      },
+      "visible": {
+        "source": "/tmp/dtvn-cn",
+        "submarines": [
+          "Bomber Drone",
+          "DPV - 1",
+          "DTV-N",
+          "N-01 Shuttle",
+          "Recon Drone"
+        ],
+        "literal_count": 0,
+        "by_submarine": {},
+        "records": []
+      },
+      "links": {
+        "workshop_id": "3851090051",
+        "submarine": "DTV-N",
+        "target_file": "DTV-N.sub",
+        "declared_linked_count": 4,
+        "declared_craft_count": 4,
+        "resolved_craft_count": 4,
+        "unresolved_craft_count": 0,
+        "links": [
+          {
+            "ref": "%ModDir%/Bomber Drone.sub",
+            "payload_like": false,
+            "resolved": true,
+            "ambiguous_matches": [],
+            "resolved_file": "Bomber Drone.sub",
+            "resolved_sub_name": "Bomber Drone",
+            "resolved_type": "Player",
+            "resolved_class": ""
+          },
+          {
+            "ref": "%ModDir%/N-01 Shuttle.sub",
+            "payload_like": false,
+            "resolved": true,
+            "ambiguous_matches": [],
+            "resolved_file": "N-01 Shuttle.sub",
+            "resolved_sub_name": "N-01 Shuttle",
+            "resolved_type": "Player",
+            "resolved_class": ""
+          },
+          {
+            "ref": "%ModDir%/Recon Drone.sub",
+            "payload_like": false,
+            "resolved": true,
+            "ambiguous_matches": [],
+            "resolved_file": "Recon Drone.sub",
+            "resolved_sub_name": "Recon Drone",
+            "resolved_type": "Player",
+            "resolved_class": ""
+          },
+          {
+            "ref": "%ModDir%/DPV - 1.sub",
+            "payload_like": false,
+            "resolved": true,
+            "ambiguous_matches": [],
+            "resolved_file": "DPV - 1.sub",
+            "resolved_sub_name": "DPV - 1",
+            "resolved_type": "Player",
+            "resolved_class": ""
+          }
+        ],
+        "carrier_link_integrity_pass": true
+      }
+    },
+    "Taurus": {
+      "build": {
+        "source_workshop_id": "3724580862",
+        "source_package_name": "星座潜艇",
+        "generated_package_name": "QYZ Taurus CN Local",
+        "target_submarines": [
+          "金牛座~Taurus"
+        ],
+        "target_files": [
+          "金牛座~Taurus.sub"
+        ],
+        "target_game_version": "1.15.34.1",
+        "translation_keys": 1,
+        "replacement_occurrences": 2,
+        "missing_translation_source_values": [],
+        "linked_reference_rewrites": [],
+        "expected_linked_reference_rewrites": 0,
+        "removed_unselected_sub_files": [],
+        "touched_sub_files": [
+          "金牛座~Taurus.sub"
+        ],
+        "kept_content_types": [
+          "submarine"
+        ],
+        "forbidden_source_content_types": [],
+        "does_not_vendor_workshop_assets_in_git": true,
+        "replacements": [
+          {
+            "submarine": "金牛座~Taurus",
+            "file": "金牛座~Taurus.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "Toggle signal in",
+            "normalized_from": "Toggle signal in",
+            "to": "切换信号输入"
+          },
+          {
+            "submarine": "金牛座~Taurus",
+            "file": "金牛座~Taurus.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "Toggle signal in",
+            "normalized_from": "Toggle signal in",
+            "to": "切换信号输入"
+          }
+        ],
+        "pass": true
+      },
+      "visible": {
+        "source": "/tmp/taurus-cn",
+        "submarines": [
+          "金牛座~Taurus"
+        ],
+        "literal_count": 0,
+        "by_submarine": {},
+        "records": []
+      }
+    },
+    "RedMorning": {
+      "build": {
+        "source_workshop_id": "3844743799",
+        "source_package_name": "红晨级重型潜艇",
+        "generated_package_name": "QYZ Red Morning T CN Local",
+        "target_submarines": [
+          "红晨T级超重型潜艇"
+        ],
+        "target_files": [
+          "红晨T级超重型潜艇.sub"
+        ],
+        "target_game_version": "1.15.34.1",
+        "translation_keys": 4,
+        "replacement_occurrences": 4,
+        "missing_translation_source_values": [],
+        "linked_reference_rewrites": [],
+        "expected_linked_reference_rewrites": 0,
+        "removed_unselected_sub_files": [],
+        "touched_sub_files": [
+          "红晨T级超重型潜艇.sub"
+        ],
+        "kept_content_types": [
+          "item",
+          "submarine",
+          "text"
+        ],
+        "forbidden_source_content_types": [],
+        "does_not_vendor_workshop_assets_in_git": true,
+        "replacements": [
+          {
+            "submarine": "红晨T级超重型潜艇",
+            "file": "红晨T级超重型潜艇.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Undocking",
+            "normalized_from": "Undocking",
+            "to": "解除对接"
+          },
+          {
+            "submarine": "红晨T级超重型潜艇",
+            "file": "红晨T级超重型潜艇.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Docking",
+            "normalized_from": "Docking",
+            "to": "对接"
+          },
+          {
+            "submarine": "红晨T级超重型潜艇",
+            "file": "红晨T级超重型潜艇.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Close Hatch",
+            "normalized_from": "Close Hatch",
+            "to": "关闭舱门"
+          },
+          {
+            "submarine": "红晨T级超重型潜艇",
+            "file": "红晨T级超重型潜艇.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Open Hatch",
+            "normalized_from": "Open Hatch",
+            "to": "打开舱门"
+          }
+        ],
+        "pass": true
+      },
+      "visible": {
+        "source": "/tmp/redmorning-cn",
+        "submarines": [
+          "红晨T级超重型潜艇"
+        ],
+        "literal_count": 0,
+        "by_submarine": {},
+        "records": []
+      }
+    },
+    "Shellgrinder": {
+      "build": {
+        "source_workshop_id": "3839366454",
+        "source_package_name": "Shellgrinder",
+        "generated_package_name": "QYZ Shellgrinder CN Local",
+        "target_submarines": [
+          "EHOV-1 Interrupter",
+          "셸그라인더"
+        ],
+        "target_files": [
+          "EHOV-1 Interrupter.sub",
+          "셸그라인더.sub"
+        ],
+        "target_game_version": "1.15.34.1",
+        "translation_keys": 25,
+        "replacement_occurrences": 49,
+        "missing_translation_source_values": [],
+        "linked_reference_rewrites": [
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "attribute": "filepath",
+            "from": "LocalMods/Shellgrinder/./EHOV-1 Interrupter.sub",
+            "to": "%ModDir%/EHOV-1 Interrupter.sub"
+          }
+        ],
+        "expected_linked_reference_rewrites": 1,
+        "removed_unselected_sub_files": [
+          "DSV Shellgrinder.sub",
+          "Shellgrinder.sub"
+        ],
+        "touched_sub_files": [
+          "EHOV-1 Interrupter.sub",
+          "셸그라인더.sub"
+        ],
+        "kept_content_types": [
+          "submarine"
+        ],
+        "forbidden_source_content_types": [],
+        "does_not_vendor_workshop_assets_in_git": true,
+        "replacements": [
+          {
+            "submarine": "EHOV-1 Interrupter",
+            "file": "EHOV-1 Interrupter.sub",
+            "tag": "submarine",
+            "attribute": "description",
+            "from": "ED-1의 모든 무인, 무선 장비들을 전부 떼어내자 선체엔 더 많은 무장과 더 두꺼운 장갑을 위한 공간이 생겨났습니다. 정비공들은 그 공간을 정말 알차게 활용했고, 극도로 비좁은 EHOV-1(Expendable Human-Occupied Vehicle-1)이 탄생했습니다.",
+            "normalized_from": "ED-1의 모든 무인, 무선 장비들을 전부 떼어내자 선체엔 더 많은 무장과 더 두꺼운 장갑을 위한 공간이 생겨났습니다. 정비공들은 그 공간을 정말 알차게 활용했고, 극도로 비좁은 EHOV-1(Expendable Human-Occupied Vehicle-1)이 탄생했습니다.",
+            "to": "拆除 ED-1 上所有无人化与无线设备后，艇体腾出了更多空间，可以安装更强的武器和更厚的装甲。维修人员充分利用了这些空间，最终打造出空间极其狭窄的 EHOV-1（载人消耗型潜航器）。"
+          },
+          {
+            "submarine": "EHOV-1 Interrupter",
+            "file": "EHOV-1 Interrupter.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Undocking",
+            "normalized_from": "Undocking",
+            "to": "解除对接"
+          },
+          {
+            "submarine": "EHOV-1 Interrupter",
+            "file": "EHOV-1 Interrupter.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Docking",
+            "normalized_from": "Docking",
+            "to": "对接"
+          },
+          {
+            "submarine": "EHOV-1 Interrupter",
+            "file": "EHOV-1 Interrupter.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Close Hatch",
+            "normalized_from": "Close Hatch",
+            "to": "关闭舱门"
+          },
+          {
+            "submarine": "EHOV-1 Interrupter",
+            "file": "EHOV-1 Interrupter.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Open Hatch",
+            "normalized_from": "Open Hatch",
+            "to": "打开舱门"
+          },
+          {
+            "submarine": "EHOV-1 Interrupter",
+            "file": "EHOV-1 Interrupter.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "SUPPLY",
+            "normalized_from": "SUPPLY",
+            "to": "补给"
+          },
+          {
+            "submarine": "EHOV-1 Interrupter",
+            "file": "EHOV-1 Interrupter.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "CAB",
+            "normalized_from": "CAB",
+            "to": "驾驶舱"
+          },
+          {
+            "submarine": "EHOV-1 Interrupter",
+            "file": "EHOV-1 Interrupter.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": " CAB",
+            "normalized_from": "CAB",
+            "to": "驾驶舱"
+          },
+          {
+            "submarine": "EHOV-1 Interrupter",
+            "file": "EHOV-1 Interrupter.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "WP",
+            "normalized_from": "WP",
+            "to": "武器平台"
+          },
+          {
+            "submarine": "EHOV-1 Interrupter",
+            "file": "EHOV-1 Interrupter.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "[Ship]",
+            "normalized_from": "[Ship]",
+            "to": "[母舰]"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Undocking",
+            "normalized_from": "Undocking",
+            "to": "解除对接"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Docking",
+            "normalized_from": "Docking",
+            "to": "对接"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Close Hatch",
+            "normalized_from": "Close Hatch",
+            "to": "关闭舱门"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Open Hatch",
+            "normalized_from": "Open Hatch",
+            "to": "打开舱门"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Undocking",
+            "normalized_from": "Undocking",
+            "to": "解除对接"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Docking",
+            "normalized_from": "Docking",
+            "to": "对接"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Close Hatch",
+            "normalized_from": "Close Hatch",
+            "to": "关闭舱门"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Open Hatch",
+            "normalized_from": "Open Hatch",
+            "to": "打开舱门"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "X/Y 좌표:",
+            "normalized_from": "X/Y 좌표:",
+            "to": "X/Y 坐标:"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "V/H 속도:",
+            "normalized_from": "V/H 속도:",
+            "to": "垂直/水平速度:"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "rough flood estimation",
+            "normalized_from": "rough flood estimation",
+            "to": "粗略进水估算"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Fire detection",
+            "normalized_from": "Fire detection",
+            "to": "火灾探测"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Undocking",
+            "normalized_from": "Undocking",
+            "to": "解除对接"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Docking",
+            "normalized_from": "Docking",
+            "to": "对接"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Close Hatch",
+            "normalized_from": "Close Hatch",
+            "to": "关闭舱门"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Open Hatch",
+            "normalized_from": "Open Hatch",
+            "to": "打开舱门"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Auto reactor circuit",
+            "normalized_from": "Auto reactor circuit",
+            "to": "反应堆自动控制回路"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "OUTPUT RELAY",
+            "normalized_from": "OUTPUT RELAY",
+            "to": "输出继电器"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Number of buzzin' talented crew circuit",
+            "normalized_from": "Number of buzzin' talented crew circuit",
+            "to": "蜂鸣式船员计数回路"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Reactor Upgrade Level Select Circuit",
+            "normalized_from": "Reactor Upgrade Level Select Circuit",
+            "to": "反应堆升级档位选择回路"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "maxpower value",
+            "normalized_from": "maxpower value",
+            "to": "最大功率值"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Correction value converter",
+            "normalized_from": "Correction value converter",
+            "to": "修正值转换器"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "This circuit limits the maximum engine output to a preset value.",
+            "normalized_from": "This circuit limits the maximum engine output to a preset value.",
+            "to": "此电路将引擎最大输出限制为预设值。"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "This indicates an engine power-limited state.",
+            "normalized_from": "This indicates an engine power-limited state.",
+            "to": "此指示器表示引擎输出已受到功率限制。"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "[Drone]",
+            "normalized_from": "[Drone]",
+            "to": "[无人机]"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "                                                                                   40x53mm",
+            "normalized_from": "40x53mm",
+            "to": "40×53毫米"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "                                                                                   762x51mm",
+            "normalized_from": "762x51mm",
+            "to": "7.62×51毫米"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "              STAY BACK!",
+            "normalized_from": "STAY BACK!",
+            "to": "请保持距离！"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "                                                                                   762x51mm",
+            "normalized_from": "762x51mm",
+            "to": "7.62×51毫米"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "linkedsubmarine",
+            "attribute": "description",
+            "from": "ED-1의 모든 무인, 무선 장비들을 전부 떼어내자 선체엔 더 많은 무장과 더 두꺼운 장갑을 위한 공간이 생겨났습니다. 정비공들은 그 공간을 정말 알차게 활용했고, 극도로 비좁은 EHOV-1(Expendable Human-Occupied Vehicle-1)이 탄생했습니다.",
+            "normalized_from": "ED-1의 모든 무인, 무선 장비들을 전부 떼어내자 선체엔 더 많은 무장과 더 두꺼운 장갑을 위한 공간이 생겨났습니다. 정비공들은 그 공간을 정말 알차게 활용했고, 극도로 비좁은 EHOV-1(Expendable Human-Occupied Vehicle-1)이 탄생했습니다.",
+            "to": "拆除 ED-1 上所有无人化与无线设备后，艇体腾出了更多空间，可以安装更强的武器和更厚的装甲。维修人员充分利用了这些空间，最终打造出空间极其狭窄的 EHOV-1（载人消耗型潜航器）。"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Undocking",
+            "normalized_from": "Undocking",
+            "to": "解除对接"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Docking",
+            "normalized_from": "Docking",
+            "to": "对接"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Close Hatch",
+            "normalized_from": "Close Hatch",
+            "to": "关闭舱门"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Open Hatch",
+            "normalized_from": "Open Hatch",
+            "to": "打开舱门"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "SUPPLY",
+            "normalized_from": "SUPPLY",
+            "to": "补给"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "CAB",
+            "normalized_from": "CAB",
+            "to": "驾驶舱"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": " CAB",
+            "normalized_from": "CAB",
+            "to": "驾驶舱"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "WP",
+            "normalized_from": "WP",
+            "to": "武器平台"
+          },
+          {
+            "submarine": "셸그라인더",
+            "file": "셸그라인더.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "[Ship]",
+            "normalized_from": "[Ship]",
+            "to": "[母舰]"
+          }
+        ],
+        "pass": true
+      },
+      "visible": {
+        "source": "/tmp/shellgrinder-cn",
+        "submarines": "ALL",
+        "literal_count": 0,
+        "by_submarine": {},
+        "records": []
+      },
+      "links": {
+        "workshop_id": "3839366454",
+        "submarine": "셸그라인더",
+        "target_file": "셸그라인더.sub",
+        "declared_linked_count": 1,
+        "declared_craft_count": 1,
+        "resolved_craft_count": 1,
+        "unresolved_craft_count": 0,
+        "links": [
+          {
+            "ref": "%ModDir%/EHOV-1 Interrupter.sub",
+            "payload_like": false,
+            "resolved": true,
+            "ambiguous_matches": [],
+            "resolved_file": "EHOV-1 Interrupter.sub",
+            "resolved_sub_name": "EHOV-1 Interrupter",
+            "resolved_type": "Player",
+            "resolved_class": ""
+          }
+        ],
+        "carrier_link_integrity_pass": false
+      }
+    }
+  },
+  "active_ship_count": 8,
+  "optional_player_sub_count": 2,
+  "test_count": 10,
+  "passed_count": 10,
+  "results": [
+    {
+      "kind": "ACTIVE",
+      "role": "ATTACK",
+      "workshop_id": "3850067179",
+      "submarine": "Bastion F 1.06",
+      "server_started": true,
+      "selected_exact": true,
+      "round_started": true,
+      "hard_errors": [],
+      "start_rejections": [],
+      "probe_error": null,
+      "selected_lines": [
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: Bastion F 1.06                                                   ",
+        "Selected sub: Bastion F 1.06                                                   "
+      ],
+      "round_signals": [
+        "  Starting a new round...                                ",
+        "  Round started.                                         "
+      ],
+      "cursor_queries_answered": 20,
+      "pass": true
+    },
+    {
+      "kind": "ACTIVE",
+      "role": "ATTACK",
+      "workshop_id": "3724580862",
+      "submarine": "金牛座~Taurus",
+      "server_started": true,
+      "selected_exact": true,
+      "round_started": true,
+      "hard_errors": [],
+      "start_rejections": [],
+      "probe_error": null,
+      "selected_lines": [
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: 金牛座~Taurus                                                       "
+      ],
+      "round_signals": [
+        "  Starting a new round...                                ",
+        "  Round started.                                         "
+      ],
+      "cursor_queries_answered": 21,
+      "pass": true
+    },
+    {
+      "kind": "ACTIVE",
+      "role": "BATTLESHIP",
+      "workshop_id": "3116931023",
+      "submarine": "[LRSS] D-15歼星舰",
+      "server_started": true,
+      "selected_exact": true,
+      "round_started": true,
+      "hard_errors": [],
+      "start_rejections": [],
+      "probe_error": null,
+      "selected_lines": [
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: [LRSS] D-15歼星舰                                                   "
+      ],
+      "round_signals": [
+        "  Starting a new round...                                ",
+        "  Round started.                                         "
+      ],
+      "cursor_queries_answered": 19,
+      "pass": true
+    },
+    {
+      "kind": "ACTIVE",
+      "role": "BATTLESHIP",
+      "workshop_id": "3844743799",
+      "submarine": "红晨T级超重型潜艇",
+      "server_started": true,
+      "selected_exact": true,
+      "round_started": true,
+      "hard_errors": [],
+      "start_rejections": [],
+      "probe_error": null,
+      "selected_lines": [
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: 红晨T级超重型潜艇                                                        "
+      ],
+      "round_signals": [
+        "  Starting a new round...                                ",
+        "  Round started.                                         "
+      ],
+      "cursor_queries_answered": 23,
+      "pass": true
+    },
+    {
+      "kind": "ACTIVE",
+      "role": "CARRIER",
+      "workshop_id": "3851090051",
+      "submarine": "DTV-N",
+      "server_started": true,
+      "selected_exact": true,
+      "round_started": true,
+      "hard_errors": [],
+      "start_rejections": [],
+      "probe_error": null,
+      "selected_lines": [
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: DTV-N                                                            ",
+        "Selected sub: DTV-N                                                            "
+      ],
+      "round_signals": [
+        "  Starting a new round...                                ",
+        "  Round started.                                         "
+      ],
+      "cursor_queries_answered": 27,
+      "pass": true
+    },
+    {
+      "kind": "ACTIVE",
+      "role": "CARRIER",
+      "workshop_id": "3330701878",
+      "submarine": "海夜曲级洋誓歌号",
+      "server_started": true,
+      "selected_exact": true,
+      "round_started": true,
+      "hard_errors": [],
+      "start_rejections": [],
+      "probe_error": null,
+      "selected_lines": [
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: 海夜曲级洋誓歌号                                                         "
+      ],
+      "round_signals": [
+        "  Starting a new round...                                ",
+        "  Round started.                                         "
+      ],
+      "cursor_queries_answered": 22,
+      "pass": true
+    },
+    {
+      "kind": "ACTIVE",
+      "role": "SUPPORT",
+      "workshop_id": "2911269447",
+      "submarine": "奇点级",
+      "server_started": true,
+      "selected_exact": true,
+      "round_started": true,
+      "hard_errors": [],
+      "start_rejections": [],
+      "probe_error": null,
+      "selected_lines": [
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: 奇点级                                                              "
+      ],
+      "round_signals": [
+        "  Starting a new round...                                ",
+        "  Round started.                                         "
+      ],
+      "cursor_queries_answered": 20,
+      "pass": true
+    },
+    {
+      "kind": "ACTIVE",
+      "role": "SUPPORT",
+      "workshop_id": "3744659028",
+      "submarine": "海鲨号MK1",
+      "server_started": true,
+      "selected_exact": true,
+      "round_started": true,
+      "hard_errors": [],
+      "start_rejections": [],
+      "probe_error": null,
+      "selected_lines": [
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: 海鲨号MK1                                                           "
+      ],
+      "round_signals": [
+        "  Starting a new round...                                ",
+        "  Round started.                                         "
+      ],
+      "cursor_queries_answered": 35,
+      "pass": true
+    },
+    {
+      "kind": "OPTIONAL",
+      "role": "BATTLESHIP_OPTIONAL",
+      "workshop_id": "3839366454",
+      "submarine": "셸그라인더",
+      "server_started": true,
+      "selected_exact": true,
+      "round_started": true,
+      "hard_errors": [],
+      "start_rejections": [],
+      "probe_error": null,
+      "selected_lines": [
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: 셸그라인더                                                            "
+      ],
+      "round_signals": [
+        "  Starting a new round...                                ",
+        "  Round started.                                         "
+      ],
+      "cursor_queries_answered": 21,
+      "pass": true
+    },
+    {
+      "kind": "OPTIONAL",
+      "role": "SHUTTLE_OPTIONAL",
+      "workshop_id": "3839366454",
+      "submarine": "EHOV-1 Interrupter",
+      "server_started": true,
+      "selected_exact": true,
+      "round_started": true,
+      "hard_errors": [],
+      "start_rejections": [],
+      "probe_error": null,
+      "selected_lines": [
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: EHOV-1 Interrupter (shuttle)                                     ",
+        "Selected sub: EHOV-1 Interrupter (shuttle)                                     "
+      ],
+      "round_signals": [
+        "  Starting a new round...                                ",
+        "  Round started.                                         "
+      ],
+      "cursor_queries_answered": 20,
+      "pass": true
+    }
+  ],
+  "all_pass": true,
+  "active_index_modified": false,
+  "promotion_allowed": false,
+  "classification": "OPTIONAL_RUNTIME_PASS"
+}
