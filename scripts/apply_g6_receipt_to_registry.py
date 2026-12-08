@@ -85,8 +85,19 @@ def main() -> int:
             errors.append(f"{rid}: G6 is not required")
             continue
         wid = str(row.get("WorkshopId") or "")
-        if wid and wid not in package_ids:
-            errors.append(f"{rid}: WorkshopId {wid} is absent from receipt profile identity")
+        source_proof = receipt.get("vessel_source_proof")
+        generated_source_match = bool(
+            isinstance(source_proof, dict)
+            and source_proof.get("schema") == "qyz.g6.generated-vessel-source-proof.v1"
+            and source_proof.get("pass") is True
+            and str(source_proof.get("source_workshop_id") or "") == wid
+            and str(source_proof.get("source_workshop_id") or "") == vessel_id
+        )
+        if wid and wid not in package_ids and not generated_source_match:
+            errors.append(
+                f"{rid}: WorkshopId {wid} is absent from receipt profile identity "
+                "and no matching generated-vessel source proof is present"
+            )
             continue
         if row.get("PrimaryRoute") == "fleet":
             if not vessel_id:
