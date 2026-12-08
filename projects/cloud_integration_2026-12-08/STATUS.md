@@ -228,3 +228,52 @@ This section supersedes stale route details above when they conflict.
   - network ms/s ratio 0.9404.
 - max update spike worsened in the sampled optimized runs, so promotion is based on whole-system benefit, not a claim of monotonic improvement on every metric.
 - a new Rebound parallel-path 32-client isolation benchmark is currently running on the performance branch.
+
+
+## 2026-12-08 05:37Z QOL Windows client closure
+
+Authoritative evidence:
+- `projects/local_client_evidence_2026-12-08/QOL_KUBEK_CLIENT_GATE_V1.md`.
+
+Client profile:
+- current QOL staging + Kubek Advanced AI 3.5.5;
+- 32 active regular packages;
+- Shadow intentionally removed for this acceptance pass so render variance did not contaminate QOL conclusions;
+- LuaCs C# explicitly enabled (`CsRunPolicy=Enabled`, `IsCsEnabledForSession=true`).
+
+Real Windows-client lifecycle:
+- startup/C#/Lua initialization PASS;
+- fresh Orca campaign PASS;
+- real GameScreen PASS;
+- movement PASS;
+- save `存档13` created (SHA256 `4058120AECA22CACBD5E1299F514318C77DFCE5C374A4450CDCC2D02B69F5A1E`);
+- normal Windows close request -> eventual clean process exit PASS;
+- second startup PASS;
+- save reload PASS;
+- Kubek automation reinitialized PASS;
+- post-reload movement PASS;
+- no recent client ModConfigs/Workshop log matches for compile/fatal/error patterns.
+
+QOL decisions from the combined client:
+- BetterHealthUI: **combined-client PASS**; real localized health UI rendered without layout break.
+- QuickInventoryKeys: **combined-client PASS**; OemTilde hand-swap worked in GameScreen and its health-window suppression behaved as designed.
+- More Orders LeftAlt: **PASS_WITH_CONTEXTUAL_KEY_REUSE**; source limits the broadcast modifier to order submission and does not globally steal vanilla interaction-label LeftAlt.
+- Press R to Reload: **OPTIONAL_REQUIRES_REBIND** for this user/profile. Current keymap already has `Attack=R` and `ToggleChatMode=R`; ReloadKey is also R. Preserve the user's combat bindings rather than silently rewriting them.
+
+Chinese-first corrections:
+- Kubek 3.5.5 keyed-text closure does **not** imply zero runtime English. Real client output includes hard-coded/mixed strings such as `Auto - standing by`, `Auto - retrieving supplies`, `Taking the ...`, ammo/supply shortage sentences. Status: `RUNTIME_HARDCODED_ENGLISH_GAP`.
+- QoL Medical Icons contains a literal pause-menu label `Medical Icons` in current Lua source. Status: `RUNTIME_HARDCODED_ENGLISH_GAP`.
+- These are localization/UX gaps, not stability failures. No Workshop package was modified or uploaded.
+
+Local cleanup:
+- QOL staging rolled back with the route's own guarded rollback.
+- Barotrauma is not running.
+- local worktree is clean.
+- live `config_player.xml` restored to pre-test SHA256 `69537A4F00D31AEDD0D3F54E0D74CDF8DABC56E93A40D154A6617DC7B2448EFF`.
+
+### FLEET harness correction in progress
+- accepted 8-ship roster remains authoritative; do not demote ships due integration harness failures.
+- global profile generator now honors `generated_local_additions`, so `QYZ DTV-N CN Local` survives automatic FLEET regeneration.
+- Workshop downloader was hardened from batch/filelist-only acceptance to per-package retry materialization.
+- this recovered 潜龙级-镇海 and 海鲨号MK1 in the integration vessel gate.
+- remaining DTV-N test failure was an integration-only Python helper drift (`VISIBLE_TEXT_ATTRS` import); generator has now been decoupled from that scanner constant and a successor 8-vessel run is active.
