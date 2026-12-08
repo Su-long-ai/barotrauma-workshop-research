@@ -23,6 +23,16 @@ The order above matches the current generated CORE/FULL/COMBAT/FLEET profiles. I
 
 Important client ownership rule: Shadow Culling patches LightManager.UpdateObstructVision before Rebound. Rebound then detects the foreign owner and deliberately does not install only its LOS vertex-array allocation transpiler. Real Windows client evidence matches this fail-closed ownership; other Rebound client paths continue to install. Reordering either package reopens this edge.
 
+## Public-default content baseline
+
+Current generated public defaults use the no-sonar-overhaul baseline:
+- FULL: 20 Workshop packages;
+- COMBAT: 17 Workshop packages;
+- Tactical Sonar 3755729681 and its CN patch 3816533832 are not default members;
+- Real Sonar Community 3846673823 is not used as a replacement.
+
+This change removes an unavailable/unstable external dependency without changing the performance trio. Performance evidence that explicitly used the older sonar-containing FULL is historical; current-FULL promotion gates are being rerun against the 20-package baseline.
+
 ## Promotion gates
 
 P02 Shadow Culling:
@@ -144,7 +154,7 @@ Still open:
 - human-client Rebound correction feel under latency/jitter;
 - final client-only rendering/loading composition A/B.
 
-Actual current FULL-stack server lifecycle is now CLEAR:
+Previous sonar-containing FULL server lifecycle was CLEAR. The current 20-package no-sonar FULL is being revalidated by the same gate:
 - exact current FULL profile includes T.S.M + Rebound + the composed stack;
 - two StartRound -> EndRound cycles PASS;
 - each EndRound unloads the Level;
