@@ -164,6 +164,9 @@ def main():
         "dtvn_build_script":active.get("dtvn_build_script","scripts/fleet_build_dtvn_cn_package.py"),
         "successor_replacements":replacements,
         "extension_state":"SUCCESSOR_COMBO_ACCEPTED",
+        "generated_local_registry":"projects/latest_unrestricted_cn_2026-12-07/fleet/GENERATED_LOCAL_PACKAGES_V1.json",
+        "windows_apply_script":"scripts/apply_active_fleet_windows.ps1",
+        "deployment_rule":"Generated fleet Local packages must be freshly reconstructed from downloaded Workshop sources and pass install-time validation; source Workshop roots are materialization inputs, not automatically active packages.",
     }
     ACTIVE.write_text(json.dumps(new_active,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
