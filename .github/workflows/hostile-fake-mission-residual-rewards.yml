@@ -1,0 +1,77 @@
+name: Hostile Ecology Fake Mission Residual Reward Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-fake-mission-residual-rewards.yml
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download current Fake Mission
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for n in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 3844806077 validate +quit || true
+            test -f /tmp/lib/steamapps/workshop/content/602960/3844806077/filelist.xml && break
+            sleep $((n*2))
+          done
+          test -f /tmp/lib/steamapps/workshop/content/602960/3844806077/filelist.xml
+
+      - name: Classify Grant callsites by nearby durable guard evidence
+        run: |
+          python - <<'PY'
+          import json,pathlib,re
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960/3844806077")
+          guarded=[];residual=[]
+          durable=[
+            re.compile(r"RewardClaimed",re.I),
+            re.compile(r"Rewards\.Any\(",re.I),
+            re.compile(r"Source\s*==",re.I),
+            re.compile(r"Source\s*!=",re.I),
+            re.compile(r"Contains\(",re.I),
+            re.compile(r"HashSet",re.I),
+            re.compile(r"Dictionary",re.I),
+            re.compile(r"processed|claimed|awarded|granted",re.I),
+          ]
+          for p in root.rglob("*.cs"):
+            if p.name=="FactionIntrigueRewards.cs":continue
+            src=p.read_text(encoding="utf-8",errors="ignore").splitlines()
+            for i,line in enumerate(src):
+              if "FactionIntrigueRewards.Grant(" not in line:continue
+              lo=max(0,i-36);hi=min(len(src),i+18);ctx=src[lo:hi]
+              evidence=[]
+              for j,x in enumerate(ctx,lo):
+                if any(rx.search(x) for rx in durable):
+                  evidence.append({"line":j+1,"text":x.strip()[:320]})
+              rec={
+                "file":str(p.relative_to(root)),"call_line":i+1,
+                "call":line.strip()[:320],"guard_evidence":evidence,
+                "context":[{"line":j+1,"text":src[j].strip()[:320]} for j in range(lo,hi)]
+              }
+              (guarded if evidence else residual).append(rec)
+          out={"guarded_count":len(guarded),"residual_count":len(residual),
+               "guarded":[{"file":x["file"],"call_line":x["call_line"],"call":x["call"],"guard_evidence":x["guard_evidence"]} for x in guarded],
+               "residual":residual}
+          d=pathlib.Path("projects/hostile_ecology_2026-12-08/fake_mission_semantics");d.mkdir(parents=True,exist_ok=True)
+          (d/"RESIDUAL_REWARD_AUDIT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"guarded_count":len(guarded),"residual_count":len(residual),
+                            "residual":[{"file":x["file"],"call_line":x["call_line"],"call":x["call"]} for x in residual]},ensure_ascii=False,indent=2))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hostile-fake-mission-residual-rewards
+          path: projects/hostile_ecology_2026-12-08/fake_mission_semantics/RESIDUAL_REWARD_AUDIT.json
