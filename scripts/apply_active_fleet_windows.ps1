@@ -1,6 +1,7 @@
 param(
     [string]$BarotraumaDir = "D:\steam\steamapps\common\Barotrauma",
-    [switch]$DryRun
+    [switch]$DryRun,
+    [switch]$ValidateGenerated
 )
 
 $ErrorActionPreference = "Stop"
@@ -197,7 +198,41 @@ if ($Missing.Count -gt 0) {
 }
 
 if ($DryRun) {
-    Write-Host "DryRun PASS: all required sources resolved; no files changed."
+    if ($ValidateGenerated) {
+        $ValidationRoot = Join-Path $env:TEMP ("QYZ-Fleet-DryRun-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
+        New-Item -ItemType Directory -Force -Path $ValidationRoot | Out-Null
+        try {
+            foreach ($e in $Plan) {
+                if ($e.Action -ne "GenerateFleetLocal") { continue }
+                $folder = Split-Path ([string]$e.Destination) -Leaf
+                $tmpOut = Join-Path $ValidationRoot $folder
+                $tmpManifest = Join-Path $ValidationRoot ($folder + "_BUILD_MANIFEST.json")
+                $args = @(
+                    $Materializer,
+                    "--name", [string]$e.Name,
+                    "--workshop-content-root", [string]$e.WorkshopContentRoot,
+                    "--out", $tmpOut,
+                    "--manifest", $tmpManifest
+                )
+                & python @args
+                if ($LASTEXITCODE -ne 0) {
+                    throw "DryRun generated-local validation failed: $($e.Name) (exit $LASTEXITCODE)"
+                }
+                $fl = Join-Path $tmpOut "filelist.xml"
+                if (-not (Test-Path $fl)) {
+                    throw "DryRun generated-local validation produced no filelist.xml: $($e.Name)"
+                }
+                [xml]$localXml = Get-Content -Raw -Encoding UTF8 $fl
+                if ([string]$localXml.contentpackage.name -ne [string]$e.Name) {
+                    throw "DryRun generated-local package name mismatch: $($e.Name)"
+                }
+                Write-Host ("Generated-local fresh validation PASS: " + [string]$e.Name)
+            }
+        } finally {
+            if (Test-Path $ValidationRoot) { Remove-Item -Recurse -Force $ValidationRoot }
+        }
+    }
+    Write-Host "DryRun PASS: all required sources resolved; no game files changed."
     exit 0
 }
 
