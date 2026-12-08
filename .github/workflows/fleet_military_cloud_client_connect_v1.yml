@@ -1,0 +1,156 @@
+name: Fleet Military cloud client connect V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/fleet-military-continuation-2026-12-08
+    paths:
+      - '.github/workflows/fleet_military_cloud_client_connect_v1.yml'
+      - 'scripts/probe_cloud_client_connect.py'
+
+concurrency:
+  group: fleet-military-cloud-client-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  connect:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install vanilla 1.15.34.1 dedicated server
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install pywinpty
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,projects\fleet_military_2026-12-08\cloud_client_connect_v1 | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          $oldNative=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false
+          $ErrorActionPreference="Continue"
+          & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 |
+            Tee-Object projects\fleet_military_2026-12-08\cloud_client_connect_v1\SERVER_INSTALL.log
+          $ErrorActionPreference="Stop"
+          $PSNativeCommandUseErrorActionPreference=$oldNative
+          $global:LASTEXITCODE=0
+          if (-not (Test-Path C:\baroserver\DedicatedServer.exe)) { throw "DedicatedServer missing" }
+
+          @'
+          <?xml version="1.0" encoding="utf-8"?>
+          <config version="1.15.34.1" language="English" verboselogging="true" savedebugconsolelogs="true" autoordermodlist="false">
+            <contentpackages>
+              <corepackage path="Content/ContentPackages/Vanilla.xml" />
+              <regularpackages />
+            </contentpackages>
+          </config>
+          '@ | Set-Content C:\baroserver\config_player.xml -Encoding UTF8
+
+          @'
+          <?xml version="1.0" encoding="utf-8"?>
+          <serversettings name="QYZ G6 Cloud Client Probe" ServerName="QYZ G6 Cloud Client Probe"
+            IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false"
+            RequireAuthentication="False" StartWhenClientsReady="False" AllowSpectating="True"
+            MaxPlayers="4" AutoRestart="False" GameModeIdentifier="sandbox" />
+          '@ | Set-Content C:\baroserver\serversettings.xml -Encoding UTF8
+
+      - name: Build exact upstream Windows client source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sha="d0f6921309e3e172ca9e6113bea8335d5bd35324"
+          git clone --filter=blob:none --no-checkout https://github.com/FakeFishGames/Barotrauma.git C:\upstream
+          git -C C:\upstream fetch --depth=1 origin $sha
+          git -C C:\upstream checkout --detach FETCH_HEAD
+          git -C C:\upstream rev-parse HEAD | Set-Content projects\fleet_military_2026-12-08\cloud_client_connect_v1\UPSTREAM_SHA.txt
+
+          if (-not (Test-Path C:\upstream\Barotrauma\BarotraumaShared\Content\ContentPackages\Vanilla.xml)) {
+            New-Item -ItemType Directory -Force C:\upstream\Barotrauma\BarotraumaShared\Content | Out-Null
+            Copy-Item -Recurse -Force C:\baroserver\Content\* C:\upstream\Barotrauma\BarotraumaShared\Content\
+          }
+
+          dotnet build C:\upstream\Barotrauma\BarotraumaClient\WindowsClient.csproj -c Release -p:Platform=x64 -p:BuildHash=$sha -p:BuildBranch=master 2>&1 |
+            Tee-Object projects\fleet_military_2026-12-08\cloud_client_connect_v1\CLIENT_BUILD.log
+          if ($LASTEXITCODE -ne 0) { throw "client build failed" }
+
+          $exe=Get-ChildItem C:\upstream\Barotrauma\bin -Filter Barotrauma.exe -Recurse | Select-Object -First 1
+          if (-not $exe) { throw "Barotrauma.exe missing after build" }
+          $clientRoot=$exe.DirectoryName
+          $clientRoot | Set-Content projects\fleet_military_2026-12-08\cloud_client_connect_v1\CLIENT_ROOT.txt
+          (Get-FileHash $exe.FullName -Algorithm SHA256).Hash | Set-Content projects\fleet_military_2026-12-08\cloud_client_connect_v1\CLIENT_EXE_SHA256.txt
+
+          if (Test-Path (Join-Path $clientRoot "steam_api64.dll")) {
+            Rename-Item (Join-Path $clientRoot "steam_api64.dll") "steam_api64.dll.disabled"
+          }
+
+          @'
+          <?xml version="1.0" encoding="utf-8"?>
+          <config version="1.15.34.1" language="English" verboselogging="true" savedebugconsolelogs="true"
+            pauseonfocuslost="false" autoordermodlist="false">
+            <graphicssettings display="0" width="800" height="600" vsync="false" framelimit="30" displaymode="Windowed"
+              particlelimit="100" specularity="false" chromaticaberration="false" losmode="Transparent"
+              hudscale="1" inventoryscale="1" lightmapscale="0.25" visiblelightlimit="10" textscale="1" radialdistortion="false" />
+            <audio musicvolume="0" soundvolume="0" uivolume="0" voicechatvolume="0" microphonevolume="0"
+              muteonfocuslost="false" dynamicrangecompressionenabled="false" usedirectionalvoicechat="false"
+              voipattenuationenabled="false" voicesetting="Disabled" audiooutputdevice="" voicecapturedevice="" noisegatethreshold="0" disablevoicechatfilters="true" />
+            <contentpackages>
+              <corepackage path="Content/ContentPackages/Vanilla.xml" />
+              <regularpackages />
+            </contentpackages>
+          </config>
+          '@ | Set-Content (Join-Path $clientRoot "config_player.xml") -Encoding UTF8
+
+      - name: Connect exact cloud-built client to local dedicated server
+        shell: pwsh
+        run: |
+          $clientRoot=(Get-Content projects\fleet_military_2026-12-08\cloud_client_connect_v1\CLIENT_ROOT.txt -Raw).Trim()
+          python scripts/probe_cloud_client_connect.py C:\baroserver $clientRoot projects\fleet_military_2026-12-08\cloud_client_connect_v1\RESULT.json
+
+      - name: Persist receipt
+        if: always()
+        shell: pwsh
+        run: |
+          @'
+          import hashlib,json,pathlib
+          d=pathlib.Path("projects/fleet_military_2026-12-08/cloud_client_connect_v1")
+          p=d/"RESULT.json"
+          r=json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"pass":False,"missing_result":True}
+          r["upstream_sha"]=(d/"UPSTREAM_SHA.txt").read_text().strip() if (d/"UPSTREAM_SHA.txt").exists() else None
+          r["client_exe_sha256"]=(d/"CLIENT_EXE_SHA256.txt").read_text().strip() if (d/"CLIENT_EXE_SHA256.txt").exists() else None
+          r["server_exe_sha256"]=hashlib.sha256(pathlib.Path("C:/baroserver/DedicatedServer.exe").read_bytes()).hexdigest() if pathlib.Path("C:/baroserver/DedicatedServer.exe").exists() else None
+          (d/"RECEIPT.json").write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(r,ensure_ascii=True,indent=2))
+          '@ | python -
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/fleet_military_2026-12-08/cloud_client_connect_v1
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "[fleet-military] record cloud client connection probe V1"
+            for($i=1;$i -le 5;$i++) {
+              git pull --rebase origin integration/fleet-military-continuation-2026-12-08
+              git push origin HEAD:integration/fleet-military-continuation-2026-12-08
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-military-cloud-client-connect-v1
+          path: |
+            projects/fleet_military_2026-12-08/cloud_client_connect_v1
+          if-no-files-found: warn
