@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$PlanPath = Join-Path $RepoRoot "docs\preplay\qol\client_acceptance\B0_QOL_CLIENT_OVERLAY_V1.json"
+$PlanPath = Join-Path $RepoRoot "docs\preplay\qol\client_acceptance\B0_QOL_CLIENT_OVERLAY_V2.json"
 $Plan = Get-Content -Raw -Encoding UTF8 $PlanPath | ConvertFrom-Json
 
 $Game = (Resolve-Path $BarotraumaDir).Path
@@ -64,6 +64,21 @@ function Get-BaseStatus {
 
     $missingWorkshopPayloads = @($overlayIds | Where-Object { -not (Resolve-WorkshopFileList $_) })
 
+    $replacementPathProblems = @()
+    foreach ($replacement in @($Plan.same_owner_replacements)) {
+        $suffix = ([string]$replacement.active_path_suffix -replace "\\","/").ToLowerInvariant()
+        $matches = @($paths | Where-Object {
+            (($_ -replace "\\","/").ToLowerInvariant()).EndsWith($suffix)
+        })
+        if ($matches.Count -ne 1) {
+            $replacementPathProblems += [ordered]@{
+                Name = [string]$replacement.package_name
+                ExpectedSuffix = [string]$replacement.active_path_suffix
+                MatchCount = $matches.Count
+            }
+        }
+    }
+
     return [ordered]@{
         RegularPackageCount = $paths.Count
         ExpectedBaseCount = [int]$Plan.base_regular_package_count
@@ -71,11 +86,13 @@ function Get-BaseStatus {
         ForbiddenActiveIds = $forbidden
         OverlayWorkshopIdsAlreadyActive = $overlayAlreadyActive
         MissingOverlayWorkshopPayloads = $missingWorkshopPayloads
+        SameOwnerReplacementPathProblems = $replacementPathProblems
         BaseMatched = (
             $paths.Count -eq [int]$Plan.base_regular_package_count -and
             $missingPublic.Count -eq 0 -and
             $forbidden.Count -eq 0 -and
-            $overlayAlreadyActive.Count -eq 0
+            $overlayAlreadyActive.Count -eq 0 -and
+            $replacementPathProblems.Count -eq 0
         )
     }
 }
@@ -134,7 +151,8 @@ if ($Action -eq "Prepare") {
     Copy-Item -Force $ConfigPath (Join-Path $backup "config_player.xml")
 
     $installed = @()
-    foreach ($addition in @($Plan.additions | Where-Object { $_.kind -eq "local_support" })) {
+    $localUnits = @($Plan.additions | Where-Object { $_.kind -eq "local_support" }) + @($Plan.same_owner_replacements)
+    foreach ($addition in $localUnits) {
         $src = Get-CanonicalLocalSource $addition
         $leaf = Split-Path $src -Leaf
         $dst = Join-Path $LocalModsRoot $leaf
@@ -151,6 +169,7 @@ if ($Action -eq "Prepare") {
             Destination=$dst
             PriorBackup=$prior
             RelativePath=("LocalMods/" + $leaf + "/filelist.xml")
+            Mode=([string]$addition.kind)
         }
     }
 
