@@ -9,6 +9,8 @@ S7_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/optional_s7_v1/RESUL
 S7_ISOLATED_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/s7_isolated_v1/RESULT.json"
 S7_ISOLATED_LOCAL_NAME="RCP S-7 Isolated"
 RUNTIME_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_main_v1/RESULT.json"
+DTVN_CN_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_cn_v1/RESULT.json"
+DTVN_LOCAL_NAME="QYZ DTV-N CN Local"
 
 def rows(path):
     with Path(path).open("r",encoding="utf-8-sig",newline="") as f:
@@ -122,6 +124,26 @@ def main():
             "deployment_status":"RUNTIME_ACCEPTED",
             **validate(accepted_path,[x[0] for x in additions])
         }
+
+    dtvn=Path(DTVN_CN_RESULT)
+    if dtvn.exists():
+        data=json.loads(dtvn.read_text(encoding="utf-8"))
+        if data.get("pass") and data.get("runtime",{}).get("pass"):
+            base_for_dtvn=accepted_path if runtime_ok else default_path
+            dt=add_local(clone_tree(base_for_dtvn),DTVN_LOCAL_NAME,"QYZ Fleet + DTV-N CN Candidate V1")
+            dt_path=out/"QYZ_FLEET_PLUS_DTVN_CN_CANDIDATE_V1.xml";write(dt,dt_path)
+            manifest["dtvn_cn_candidate"]={
+                "profile":str(dt_path),
+                "classification":"EA_TSM_INCREMENTAL_RUNTIME_PASS_PENDING_FULL_V4_8SHIP",
+                "source_workshop_id":"3851090051",
+                "source_submarine":"DTV-N",
+                "local_package_name":DTVN_LOCAL_NAME,
+                "build_script":"scripts/fleet_build_dtvn_cn_package.py",
+                "does_not_enable_original_workshop_root":True,
+                "translation_literal_count_after":data.get("text_after",{}).get("literal_count"),
+                "resolved_craft_count":data.get("links_after",{}).get("resolved_craft_count"),
+                **validate(dt_path,[],[DTVN_LOCAL_NAME])
+            }
 
     isolated=Path(S7_ISOLATED_RESULT)
     if isolated.exists():
