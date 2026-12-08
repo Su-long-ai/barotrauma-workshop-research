@@ -12,6 +12,10 @@ ORIGINAL = "3471496395"
 IQI = "3702794488"
 LUACS = "2559634234"
 AI_GEAR = "3851478070"
+KUBEK = "3822006749"
+KUBEK_CN_NAME = "QYZ Kubek CN Full 3.5.4"
+OLD_KUBEK_CN_NAME = "QYZ Kubek CN Full 3.5.2"
+KUBEK_CN = BASE / "local_support" / "QYZ_Kubek_CN_Full_3.5.4"
 OLD_SUIT_UP = "3768475510"
 LET_ME_CRAFT = "3586526700"
 LET_ME_CRAFT_CN = "3620327957"
@@ -94,6 +98,10 @@ for path in PROFILES:
         errors.append(f"{path.name}: IQI {IQI} is forbidden by V4 C# isolation")
     if AI_GEAR in ids and OLD_SUIT_UP in ids:
         errors.append(f"{path.name}: AI Gear Up and superseded All Crew Suit Up coexist")
+    if KUBEK in ids and locals_.count(KUBEK_CN_NAME) != 1:
+        errors.append(f"{path.name}: Kubek profile must carry exactly one {KUBEK_CN_NAME}")
+    if OLD_KUBEK_CN_NAME in locals_:
+        errors.append(f"{path.name}: stale Kubek support {OLD_KUBEK_CN_NAME} is forbidden; use {KUBEK_CN_NAME}")
     if PRESS_R in ids and OLD_RELOAD in ids:
         errors.append(f"{path.name}: Press R and held Hotkey Reload-Swap coexist")
     if MP_CREW_MANAGER in ids:
@@ -201,6 +209,20 @@ for token in ("[count]", "[value]", "[error]"):
     if token not in mi_text:
         errors.append(f"Medical Icons CN delta lost placeholder {token}")
 
+# Validate current Kubek 3.5.4 CN support closure.
+if not (KUBEK_CN / "filelist.xml").exists() or not (KUBEK_CN / "Texts" / "SimplifiedChinese.xml").exists():
+    errors.append("Kubek 3.5.4 CN support files missing")
+else:
+    kubek_manifest = ET.parse(KUBEK_CN / "filelist.xml").getroot()
+    kubek_deps = {e.attrib.get("ids") for e in kubek_manifest.findall("Dependency")}
+    if KUBEK not in kubek_deps:
+        errors.append(f"Kubek 3.5.4 CN dependency mismatch: {sorted(kubek_deps)}")
+    kubek_text = ET.parse(KUBEK_CN / "Texts" / "SimplifiedChinese.xml").getroot()
+    kubek_override = kubek_text.find("Override")
+    kubek_keys = [e.tag for e in list(kubek_override or [])]
+    if len(kubek_keys) != 309 or len(set(kubek_keys)) != 309:
+        errors.append(f"Kubek 3.5.4 CN key closure mismatch: total={len(kubek_keys)} unique={len(set(kubek_keys))}")
+
 # Validate the two-key Let Me Craft live-patch closure.
 lmc = BASE / "local_support" / "QYZ_Let_Me_Craft_It_CN_Delta_1.3.1"
 if not (lmc / "filelist.xml").exists() or not (lmc / "Texts" / "SimplifiedChinese.xml").exists():
@@ -269,4 +291,4 @@ if not by_id.get(NT_GUIDE, {}).get("Decision", "").startswith("OPTIONAL_WITH_NTC
 
 if errors:
     raise SystemExit("\n".join(errors))
-print(f"QOL route static validation PASS: {len(PROFILES)} profiles, {len(decisions)} decisions; ConditionBars CN 4/4; More Orders CN 32/32; Medical Icons CN 37/37; Wave8 override/profile isolation OK")
+print(f"QOL route static validation PASS: {len(PROFILES)} profiles, {len(decisions)} decisions; ConditionBars CN 4/4; More Orders CN 32/32; Medical Icons CN 37/37; Kubek CN 309/309; Wave8 override/profile isolation OK")
