@@ -50,15 +50,15 @@ The earlier campaign probe confirmed:
 - the run also contained repeated MoonSharp stack-overflow and collection-index exceptions.
 
 The next test no longer relies on issuing the Adaptive command through the dedicated-server console. A test-only instrumentation patch on a temporary Workshop copy now:
-1. detects the actual campaign outpost roundStart;
-2. sets debug logging and calls Adaptive's own `R.UnlockAround(true)`;
-3. records the number of missions unlocked and first target location;
-4. selects that exact destination through `camp.Map.SelectLocation`;
-5. ends the outpost round and starts the selected campaign route;
-6. waits for Adaptive's mission scan, then requires real `HOSTILE_AE_BIND`, `HOSTILE_AE_PHASE` and `HOSTILE_AE_NAV` markers;
+1. detects the actual campaign outpost roundStart and records campaign/outpost/location/connection count;
+2. enables debug logging and calls Adaptive's own `R.UnlockAround(true)`;
+3. records every unlocked Raider prefab and the first unlocked route;
+4. returns from roundStart without starting a level transition inside the hook (an in-hook `CampaignMode.LoadNewLevel()` attempt was rejected because it can re-enter campaign callbacks);
+5. after roundStart returns, the workflow queries `campaigninfo`, selects the first destination with `campaigndestination 0`, then issues `end` and `start`;
+6. waits for the next non-outpost round and Adaptive's mission scan, then requires real `HOSTILE_AE_BIND`, `HOSTILE_AE_PHASE` and `HOSTILE_AE_NAV` markers;
 7. records whether EP's pre-filter navigation hook sees the same submarine and whether EP's own `isEnemySub` predicate accepts it.
 
-This instrumentation exists only in the temporary CI package copy. The Workshop package and live game profile are not modified.
+The current selection uses destination index 0 as a provisional mapping; the route log and campaigninfo output must agree before the result is promoted. This instrumentation exists only in the temporary CI package copy. The Workshop package and live game profile are not modified.
 
 ## 4. Remaining error isolation
 
@@ -120,6 +120,6 @@ The fresh campaign outpost probe proves the actual Adaptive unlock path works:
 - `ae_raiders_medium` unlocked to `托姆斯代尔航路居住哨站`;
 - first Raider destination selected.
 
-The run did not reach the next campaign round because the dedicated-server `end` console command only ends the round; it does not perform the campaign's `LoadNewLevel` transition. The test-only hook is now corrected to call the public `CampaignMode.LoadNewLevel()` after selecting the destination, matching the actual server transition path. New run: 48002986093.
+The run did not reach the next campaign round because the dedicated-server `end` command did not produce the expected round-ended marker. A direct `CampaignMode.LoadNewLevel()` call from inside roundStart was then found to risk re-entering campaign callbacks and was removed. The current harness now drives the transition only after roundStart returns, using `campaigninfo`, `campaigndestination 0`, `end`, and `start`. Current run: 48003816986.
 
 The old `isEmergency` missing-key error is absent after the two-reference `hostilesOnBoard` patch. The separate MoonSharp stack-overflow and collection-index exceptions remain under investigation; do not attribute them to the parameter rename without a clean A/B.
