@@ -1,50 +1,36 @@
-# Barotrauma Workshop Research
+# QYZ Barotrauma 中文战役合集
 
-A bounded research workspace for building our own Barotrauma mod collection for the latest stable release.
+面向简体中文玩家的 Barotrauma 1.15.34.1 一键开箱配置与持续兼容研究。
 
-## Root candidate universe
+> **先看 STATUS.md。** 这里是唯一项目总入口；不要从旧报告、旧 PR 或历史分支猜当前状态。
 
-Independent/root gameplay mods come only from the union of two Steam Workshop leaderboards:
+## 一分钟入口
 
-- Top Rated All Time — top 1000.
-- Total Unique Subscribers — top 1000.
-- Overlap: 512.
-- Final root universe: **1,488 unique Workshop IDs**.
+- [当前项目状态](STATUS.md) — 当前发布、Steam 私人合集、全局门禁、阻塞和下一步。
+- [机器可读状态](STATUS.json) — 供脚本、agent 和自动化快速读取。
+- [路线状态索引](docs/ROUTE_INDEX.md) — 舰队、军工、敌对生态、世界、QOL、中文、性能。
+- [仓库结构与事实源规则](docs/REPOSITORY_GUIDE.md) — 哪个分支/文件才是当前事实。
+- [协作与留痕规范](docs/WORKFLOW_STANDARD.md) — 新 agent 的统一工作方式。
+- [Agent 指令](AGENTS.md) — 所有 agent 开始工作前必须遵循。
 
-See `data/candidate_universe/DUAL_TOP1000_MERGED_1488.csv`.
+## 当前交付物
 
-The earlier 5,243-item ecosystem survey is background research only and cannot introduce new root mods.
+当前一键发布快照位于 [release/one-click-2026-12-08](https://github.com/Su-long-ai/barotrauma-workshop-research/tree/release/one-click-2026-12-08)，中文安装说明见 [README_CN.md](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/README_CN.md)。
 
-## Support closure
+私人 Steam 合集：[QYZ Barotrauma 中文战役合集 V1.1](https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895)。合集必须保持 Private，除非用户明确授权改变。
 
-The 1,488 limit applies to **mod bodies / root candidates**, not to support files.
+## 分支说明
 
-An in-pool root may bring along pool-external:
-- dependencies/frameworks;
-- author-declared Required items;
-- Chinese/localization packs;
-- compatibility patches;
-- current repair/fixed forks;
-- directly linked support modules required for that root to work as intended.
+- main：默认入口、历史研究基线和治理规范；目前不是最新发布内容的唯一事实源。
+- integration/cloud-continuation-2026-12-08：跨路线集成和全局兼容门禁。
+- release/one-click-2026-12-08：当前一键包、配置、中文支持和 Steam 清单。
 
-These are support closure, not independent candidates.
+main 与 integration 已分叉。完成历史文件映射前，不得强制重置、整分支合并或批量删除工作流。
 
-See `data/candidate_universe/SUPPORT_CLOSURE_POLICY.md`.
+## 仓库原则
 
-## Scope
-
-- Timebox: roughly one focused workday.
-- Game target: latest stable Barotrauma, currently 1.15.34.1.
-- No additional broad full-site candidate crawl.
-- No mass download of the 1,488 root universe.
-- No scheduler, dashboard or long-term automation project.
-
-## Repository layout
-
-- `data/candidate_universe/`: authoritative dual-board root set and support-closure policy.
-- `data/candidate_refresh_2026-12-06/`: current latest-version screening, decisions and test configurations.
-- `data/2026-12-06/`: archived broad ecosystem snapshot; background only.
-- `RESEARCH_STATE.md`: current task and stop conditions.
-- `CLOUD_RUNBOOK.md`: cloud/offline continuity notes.
-
-This repository indexes public Workshop metadata and does not redistribute mod packages.
+- 当前状态只认 STATUS.md / STATUS.json。
+- 每条路线只维护一个当前 STATE.md。
+- 静态、编译、服务器启动、round-start、客户端、可视化和性能是独立门禁。
+- 所有晋级结论必须匹配当前游戏版本、Mod 版本和 profile hash。
+- 历史证据归档而不是删除；私人合集与用户实时配置不得擅自改变。
