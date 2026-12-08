@@ -93,3 +93,12 @@ The aggregate behavior workflow remains red only because the Adaptive Raider own
 - **Enhanced Pirates + Kubek + Adaptive normal pirate path**: `pirate1` real round PASS, 24 pressure samples, zero hard errors and zero command errors. Mean sampled CPU ~12.01%; max sampled CPU 120.7%; mean RSS ~598.14 MiB; max RSS ~598.28 MiB.
 
 These proofs must not be downgraded merely because a later, narrower Adaptive Raider ownership assertion failed inside the same aggregate job.
+
+
+## Evil Fish namespace semantic closure
+
+The follow-up namespace semantic gate is now green: workflow run `47983755888`.
+
+The fail-closed 15-token rewrite preserves one actual `Items.xml` prefab definition and exactly 12 character loot/drop references, all pointing to `evilfish_fishscale`. Together with the already-green namespaced `killfish` real mission run `47974105186`, the identifier/drop linkage is closed.
+
+The raw package remains incompatible beside Barotraumatic because the original `fishscale` identifier collision is material. The namespace patch is therefore mandatory, not optional.
