@@ -59,7 +59,7 @@ def main():
 
     soak=json.loads(SOAK.read_text(encoding="utf-8"))
     long=[x for x in soak.get("cases",[]) if x.get("name")=="300s-long-residency-one-client-keepalive"]
-    if not (soak.get("profile_sha256")==PROFILE_SHA and soak.get("verdict")=="PASS_EXACT_LONG_RESIDENCY"
+    if not (soak.get("base_profile_sha256")==PROFILE_SHA and soak.get("verdict")=="PASS_EXACT_LONG_RESIDENCY"
             and soak.get("historical_freeze_attribution")=="UNATTRIBUTED" and len(long)==1
             and long[0].get("valid") is True and int(long[0].get("sample_count",0))>=300
             and (long[0].get("fake_keepalive") or {}).get("lobby_ready") is True
