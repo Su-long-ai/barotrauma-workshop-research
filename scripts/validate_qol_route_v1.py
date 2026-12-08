@@ -23,6 +23,13 @@ AUTO_RECYCLE = "3819670743"
 RUIN_MAP = "3426396486"
 OLD_RELOAD = "2887170458"
 MP_CREW_MANAGER = "3584105566"
+SIMPLE_PLANTS = "3701257910"
+NO_ROLE_V2 = "2848335074"
+SUIT_LIGHT = "3297568863"
+EMO = "3258325564"
+SLOTS12 = "2989335840"
+NT_GUIDE = "3689560523"
+PRESS_R_GE = "3457759775"
 QUICKINV = "3603749650"
 TMB = "3447054878"
 SORT_CONTAINER = "2891181800"
@@ -91,6 +98,13 @@ for path in PROFILES:
         errors.append(f"{path.name}: Press R and held Hotkey Reload-Swap coexist")
     if MP_CREW_MANAGER in ids:
         errors.append(f"{path.name}: multiplayer crew manager is major-profile-only and forbidden in active QOL profiles")
+    wave8_forbidden = [x for x in (NO_ROLE_V2, SUIT_LIGHT, EMO, SLOTS12) if x in ids]
+    if wave8_forbidden:
+        errors.append(f"{path.name}: Wave8 major/override HOLD candidate entered active QOL profile {wave8_forbidden}")
+    if PRESS_R_GE in ids:
+        errors.append(f"{path.name}: Press R GE patch is Guns Enhanced-profile-only, not an active neutral QOL root")
+    if NT_GUIDE in ids:
+        errors.append(f"{path.name}: NT Guide is NTCS-profile-only and CN-partial; do not put it in neutral QOL profiles")
     bad_wave6 = sorted(FORBIDDEN_WAVE6_DEFAULT.intersection(ids))
     if bad_wave6:
         errors.append(f"{path.name}: forbidden Wave6 default candidates present {bad_wave6}")
@@ -212,7 +226,7 @@ if not gate.exists():
 
 decisions = list(csv.DictReader((QOL / "QOL_DECISIONS_V1.csv").open(encoding="utf-8")))
 by_id = {r["WorkshopId"]: r for r in decisions}
-for required in ["2811300302","3231293294",FIXED,ORIGINAL,"3715230190",IQI,QUICKINV,"3157899228",SORT_CONTAINER,ALL_JOBS_OLD,ALL_JOBS_LUA,MORE_ORDERS,JANITOR,IO_STORAGE,"2652506080","3732248096",FSD,QUICK_SWAP,RICHER_MERCHANT,ORDER_TO_REST,REPAIR_KEY,MEDICAL_ICONS,"2920200449","3651612324",GAIN_XP_JOB,MORE_XP,EXTRAXP,LEVEL_CATCHUP,GRID_INV,ADV_INV,BETTER_MERGE,REPAIR_MARKERS,"3476781710",UNCONSCIOUS_HB]:
+for required in ["2811300302","3231293294",FIXED,ORIGINAL,"3715230190",IQI,QUICKINV,"3157899228",SORT_CONTAINER,ALL_JOBS_OLD,ALL_JOBS_LUA,MORE_ORDERS,JANITOR,IO_STORAGE,"2652506080","3732248096",FSD,QUICK_SWAP,RICHER_MERCHANT,ORDER_TO_REST,REPAIR_KEY,MEDICAL_ICONS,"2920200449","3651612324",GAIN_XP_JOB,MORE_XP,EXTRAXP,LEVEL_CATCHUP,GRID_INV,ADV_INV,BETTER_MERGE,REPAIR_MARKERS,"3476781710",UNCONSCIOUS_HB,SIMPLE_PLANTS,NO_ROLE_V2,SUIT_LIGHT,EMO,SLOTS12,NT_GUIDE,PRESS_R_GE]:
     if required not in by_id:
         errors.append(f"decision ledger missing {required}")
 
@@ -243,7 +257,16 @@ if not by_id.get(LEVEL_CATCHUP, {}).get("Decision", "").startswith("OPTIONAL_TES
     errors.append("Level Catchup Crew must remain isolated before promotion")
 if not by_id.get(REPAIR_MARKERS, {}).get("Decision", "").startswith("OPTIONAL_TEST"):
     errors.append("Extra Info Repair Markers must remain isolated before promotion")
+if not by_id.get(SIMPLE_PLANTS, {}).get("Decision", "").startswith("OPTIONAL_TEST"):
+    errors.append("Simple Scannable Plants must remain isolated before promotion")
+for held in (NO_ROLE_V2, SUIT_LIGHT, SLOTS12):
+    if not by_id.get(held, {}).get("Decision", "").startswith("HOLD"):
+        errors.append(f"Wave8 override-heavy candidate {held} must remain HOLD")
+if not by_id.get(EMO, {}).get("Decision", "").startswith("OPTIONAL_MAJOR"):
+    errors.append("Enhanced Medical Operation must remain major-profile-only")
+if not by_id.get(NT_GUIDE, {}).get("Decision", "").startswith("OPTIONAL_WITH_NTCS"):
+    errors.append("NT Guide must remain NTCS-only while CN is partial")
 
 if errors:
     raise SystemExit("\n".join(errors))
-print(f"QOL route static validation PASS: {len(PROFILES)} profiles, {len(decisions)} decisions; ConditionBars CN 4/4; More Orders CN 32/32; Medical Icons CN 37/37; Wave5 holds/progression isolation OK")
+print(f"QOL route static validation PASS: {len(PROFILES)} profiles, {len(decisions)} decisions; ConditionBars CN 4/4; More Orders CN 32/32; Medical Icons CN 37/37; Wave8 override/profile isolation OK")

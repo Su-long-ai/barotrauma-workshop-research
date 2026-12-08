@@ -78,3 +78,15 @@ Rules:
 - AutoRecycleLoot needs a Barotraumatic FractalPylon live regression and resource-economy acceptance before any default promotion;
 - Display Ruin Map must remain above/below other future `handheldstatusmonitor` owners according to exact collision testing; current V4 has no exact target hit.
 
+## Wave8 isolated progression
+
+22. NEUTRAL V4 + Simple Scannable Plants 3701257910.
+23. Neurotrauma In-Game Guide is **NTCS_ISOLATED-only**; do not place it in Neutral while its 206-key Simplified-Chinese gap remains.
+24. Press R GE patch 3457759775 is support for Guns Enhanced 3371925534 only; do not stack it with the neutral Enhanced Armaments reload profile.
+
+Rules:
+- keep No Role Balance v2 out of active profiles because its tiny file count hides six complete Job overrides;
+- keep Diving Suit Light out of EA/EK-rich profiles because it owns full suit definitions and exactly overlaps EA on combatdivingsuit;
+- keep Enhanced Medical Operation as a separate medical-overhaul route, never alongside NTCS/BetterHealthUI as casual QOL;
+- keep 12 Slots++ out of the BetterFabricatorUI lane.
+

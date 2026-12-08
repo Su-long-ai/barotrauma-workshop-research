@@ -130,3 +130,17 @@ Remaining higher-layer gates:
 - AutoRecycleLoot: actual loot/economy/Kubek behavior plus a live Barotraumatic FractalPylon regression.
 - Display Ruin Map: handheld status monitor / ruin-map behavior.
 
+## Wave8 low-interference successor pass
+
+Actual current Workshop payload audit now separates genuine QOL successors from misleadingly small full-override packages:
+
+- **Simple Scannable Plants 3701257910** is the strongest new world/scanner convenience candidate: 1.1, two files, zero Lua/DLL/Override, only additive EventSets. It supersedes the failed-to-recapture older Lua scanner route for this collection.
+- **No Role Balance v2** is HOLD despite only three files because it fully owns all six vanilla Job definitions.
+- **Diving Suit Light** is HOLD because its single Override wrapper contains complete copied suit definitions and exactly collides with Enhanced Armaments on `combatdivingsuit`.
+- **Enhanced Medical Operation** is current 1.15.34.1 but is a 240-file/575-override medical overhaul with English-only text; it belongs a separate major medical profile, not the QOL default.
+- **12 Slots++** is HOLD under the BetterFabricatorUI-centered fabrication lane.
+- **Press R GE Compatible Patch** is retained only as Guns Enhanced profile support.
+- **Neurotrauma In-Game Guide** is useful but NTCS-only and currently **CN-partial**: 1740 Simplified-Chinese unique keys vs 1896 English, 206 English keys missing from Chinese. Base NTCS remains independently 819/819 closed.
+
+See `evidence/QOL_WAVE8_CURRENT_PACKAGE_AUDIT_V1.md` and `evidence/NT_GUIDE_CN_PARITY_V1.md`.
+

@@ -117,3 +117,29 @@ Therefore the old report is retained as historical regression context, not treat
 
 The current 1.0.26 package is client-only and zero-Override. It is the preferred reload-only candidate for the Enhanced Armaments baseline. Combat Overhaul Legacy / Guns Enhanced style weapon systems must use their specific compatibility route instead of assuming this generic profile.
 
+## Wave8 current-package closure
+
+| Candidate | Actual implementation | Current ecosystem implication | Disposition |
+|---|---|---|---|
+| No Role Balance v2 2848335074 | full Override of all six vanilla Job definitions | copies skill/itemset/AI-objective surfaces and fights job/AI ownership | HOLD |
+| Simple Scannable Plants 3701257910 | two additive EventSets; zero code/Override | adds/removes `ore` tag on wild plants for mineral scanner visibility | near-MAIN optional; low interference |
+| Diving Suit Light 3297568863 | one wrapper containing full copied diving-suit Item definitions | exact `combatdivingsuit` ownership overlap with Enhanced Armaments | HOLD |
+| Enhanced Medical Operation 3258325564 | 240 files; 59 definitions; 575 Override children | complete medical/armor/health overhaul | major medical profile only; English-only current payload |
+| 12 Slots++ 2989335840 | replaces vanilla fabricator/deconstructor/medical machine definitions | stale full-layout ownership against BetterFabricatorUI/current UI lane | HOLD |
+| Press R GE Patch 3457759775 | single Lua patch `Character.Control` | only meaningful with Guns Enhanced 3371925534 | profile support only |
+| Neurotrauma In-Game Guide 3689560523 | Lua guide/chat/pause UI over NT pages | NTCS-only; Chinese pages lag English by 206 unique keys | OPTIONAL_WITH_NTCS_CN_PARTIAL |
+
+### Simple Scannable Plants mechanism
+
+The live payload has only `filelist.xml` and `MakeScannableEvent.xml`. It does not override plant items. At level start it tags attached items with `plant` as `ore`; a periodic 10-second event removes `ore` after the plant is detached. This preserves current/modded plant definitions and is structurally preferable to the older Lua scanner route.
+
+### Neurotrauma Guide localization boundary
+
+Current unique leaf-key parity from the live package:
+- English: 1896
+- Simplified Chinese: 1740
+- missing from Chinese: 206
+- extra/stale Chinese-only keys: 50
+
+The base NTCS route remains separately closed at 819/819 by its existing QYZ support. The Guide's partial translation is an add-on limitation and must not downgrade the accepted NTCS root evidence.
+
