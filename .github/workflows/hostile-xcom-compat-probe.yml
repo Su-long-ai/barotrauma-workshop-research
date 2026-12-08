@@ -8,6 +8,7 @@ on:
     paths:
       - .github/workflows/hostile-xcom-compat-probe.yml
       - scripts/patch_xcom_11534.py
+      - .github/workflows/hostile-vce-api-bridge-audit.yml
 
 permissions:
   contents: read
@@ -76,43 +77,144 @@ jobs:
           python scripts/patch_xcom_11534.py "$base\3428506670" "$env:RUNNER_TEMP\xcom-patched" --report "projects\hostile_ecology_2026-12-08\XCOM_PATCH_AUDIT.json"
           Copy-Item "$base\3606054332" "$env:RUNNER_TEMP\vce-patched" -Recurse -Force
 
-      - name: Retarget all VCE binaries from Immutable 9 to current server Immutable 8
+      - name: Bridge VCE Immutable 9 and ItemPrefab.tags to current server API
         shell: pwsh
         run: |
-          $proj=Join-Path $env:RUNNER_TEMP "cecil-all"
-          dotnet new console -n CecilAll -o $proj --framework net8.0
+          $proj=Join-Path $env:RUNNER_TEMP "cecil-vce-bridge"
+          dotnet new console -n CecilVceBridge -o $proj --framework net8.0
           dotnet add $proj package Mono.Cecil --version 0.11.6
           @'
           using System;
+          using System.Collections.Generic;
           using System.IO;
+          using System.Linq;
+          using System.Reflection;
           using Mono.Cecil;
+          using Mono.Cecil.Cil;
+
+          static IEnumerable<TypeDefinition> AllTypes(IEnumerable<TypeDefinition> roots)
+          {
+              foreach(var t in roots)
+              {
+                  yield return t;
+                  foreach(var n in AllTypes(t.NestedTypes)) yield return n;
+              }
+          }
+
           var root=args[0];
-          int total=0, patchedAssemblies=0;
-          foreach(var path in Directory.EnumerateFiles(root,"*.dll",SearchOption.AllDirectories))
+          var serverAssembly=args[1];
+          var server=AssemblyDefinition.ReadAssembly(serverAssembly);
+          var itemPrefab=server.MainModule.GetType("Barotrauma.ItemPrefab")
+              ?? throw new Exception("current ItemPrefab type not found");
+          var currentTags=itemPrefab.Fields.SingleOrDefault(f=>f.Name=="tags")
+              ?? throw new Exception("current ItemPrefab.tags field not found");
+          var currentGetter=itemPrefab.Methods.SingleOrDefault(m=>m.Name=="get_Tags" && m.Parameters.Count==0)
+              ?? throw new Exception("current ItemPrefab.Tags getter not found");
+          Console.WriteLine($"current tags field: {currentTags.FullName} attrs={currentTags.Attributes} scope={currentTags.FieldType.Scope}");
+          Console.WriteLine($"current Tags getter: {currentGetter.FullName} attrs={currentGetter.Attributes}");
+
+          int immutableRefs=0, patchedAssemblies=0, tagReads=0, tagWrites=0;
+          foreach(var dll in Directory.EnumerateFiles(root,"*.dll",SearchOption.AllDirectories))
           {
               AssemblyDefinition asm;
-              try { asm=AssemblyDefinition.ReadAssembly(path,new ReaderParameters{ReadWrite=true}); }
+              try { asm=AssemblyDefinition.ReadAssembly(dll,new ReaderParameters{ReadWrite=true}); }
               catch { continue; }
-              int n=0;
-              foreach(var r in asm.MainModule.AssemblyReferences)
+
+              int localRefs=0;
+              foreach(var ar in asm.MainModule.AssemblyReferences)
               {
-                  if(r.Name=="System.Collections.Immutable" && r.Version==new Version(9,0,0,0))
+                  if(ar.Name=="System.Collections.Immutable" && ar.Version.Major==9)
                   {
-                      r.Version=new Version(8,0,0,0); n++; total++;
+                      ar.Version=new Version(8,0,0,0);
+                      immutableRefs++; localRefs++;
                   }
               }
-              if(n>0)
+
+              bool changed=localRefs>0;
+              if(Path.GetFileName(dll).Equals("VanillaComponentsExpandedServer.dll",StringComparison.OrdinalIgnoreCase))
+              {
+                  var mod=asm.MainModule;
+                  var getter=mod.ImportReference(currentGetter);
+                  var itemPrefabRef=mod.ImportReference(itemPrefab);
+                  var tagsType=mod.ImportReference(currentGetter.ReturnType);
+
+                  if(mod.Types.Any(t=>t.FullName=="HostileCompat.Vce11534Bridge"))
+                      throw new Exception("unexpected pre-existing Vce11534Bridge");
+
+                  var helper=new TypeDefinition(
+                      "HostileCompat","Vce11534Bridge",
+                      Mono.Cecil.TypeAttributes.NotPublic | Mono.Cecil.TypeAttributes.Abstract | Mono.Cecil.TypeAttributes.Sealed,
+                      mod.TypeSystem.Object);
+                  mod.Types.Add(helper);
+
+                  var setTags=new MethodDefinition(
+                      "SetTags",
+                      Mono.Cecil.MethodAttributes.Public | Mono.Cecil.MethodAttributes.Static | Mono.Cecil.MethodAttributes.HideBySig,
+                      mod.TypeSystem.Void);
+                  setTags.Parameters.Add(new ParameterDefinition("prefab",Mono.Cecil.ParameterAttributes.None,itemPrefabRef));
+                  setTags.Parameters.Add(new ParameterDefinition("value",Mono.Cecil.ParameterAttributes.None,tagsType));
+                  helper.Methods.Add(setTags);
+
+                  var getTypeFromHandle=mod.ImportReference(typeof(Type).GetMethod("GetTypeFromHandle",new[]{typeof(RuntimeTypeHandle)})!);
+                  var getField=mod.ImportReference(typeof(Type).GetMethod("GetField",new[]{typeof(string),typeof(BindingFlags)})!);
+                  var setValue=mod.ImportReference(typeof(FieldInfo).GetMethod("SetValue",new[]{typeof(object),typeof(object)})!);
+                  var il=setTags.Body.GetILProcessor();
+                  il.Append(il.Create(OpCodes.Ldtoken,itemPrefabRef));
+                  il.Append(il.Create(OpCodes.Call,getTypeFromHandle));
+                  il.Append(il.Create(OpCodes.Ldstr,"tags"));
+                  il.Append(il.Create(OpCodes.Ldc_I4,(int)(BindingFlags.Instance|BindingFlags.NonPublic)));
+                  il.Append(il.Create(OpCodes.Callvirt,getField));
+                  il.Append(il.Create(OpCodes.Ldarg_0));
+                  il.Append(il.Create(OpCodes.Ldarg_1));
+                  il.Append(il.Create(OpCodes.Callvirt,setValue));
+                  il.Append(il.Create(OpCodes.Ret));
+
+                  foreach(var t in AllTypes(mod.Types))
+                  foreach(var m in t.Methods)
+                  {
+                      if(!m.HasBody || m==setTags) continue;
+                      foreach(var ins in m.Body.Instructions)
+                      {
+                          if(ins.Operand is not FieldReference fr ||
+                             fr.DeclaringType.FullName!="Barotrauma.ItemPrefab" ||
+                             fr.Name!="tags") continue;
+
+                          if(ins.OpCode==OpCodes.Ldfld)
+                          {
+                              ins.OpCode=OpCodes.Callvirt;
+                              ins.Operand=getter;
+                              tagReads++;
+                          }
+                          else if(ins.OpCode==OpCodes.Stfld)
+                          {
+                              ins.OpCode=OpCodes.Call;
+                              ins.Operand=setTags;
+                              tagWrites++;
+                          }
+                          else
+                          {
+                              throw new Exception($"unsupported ItemPrefab.tags opcode {ins.OpCode} in {m.FullName}");
+                          }
+                      }
+                  }
+                  changed=true;
+              }
+
+              if(changed)
               {
                   asm.Write();
                   patchedAssemblies++;
-                  Console.WriteLine($"patched {n} refs in {path}");
+                  Console.WriteLine($"patched {dll} immutableRefs={localRefs}");
               }
               asm.Dispose();
           }
-          Console.WriteLine($"patchedAssemblies={patchedAssemblies} totalRefs={total}");
-          if(total<1) throw new Exception("no Immutable 9 references found");
+
+          Console.WriteLine($"patchedAssemblies={patchedAssemblies} immutableRefs={immutableRefs} tagReads={tagReads} tagWrites={tagWrites}");
+          if(immutableRefs<1) throw new Exception("no Immutable 9 references found");
+          if(tagReads!=6 || tagWrites!=1)
+              throw new Exception($"fail-closed tags signature mismatch: expected 6 reads + 1 write, got {tagReads} + {tagWrites}");
           '@ | Set-Content -Encoding UTF8 "$proj\Program.cs"
-          dotnet run --project $proj -- "$env:RUNNER_TEMP\vce-patched"
+          dotnet run --project $proj -- "$env:RUNNER_TEMP\vce-patched" "$env:SERVER\DedicatedServer.dll"
 
           Get-ChildItem "$env:RUNNER_TEMP\vce-patched" -Recurse -Filter *.deps.json | ForEach-Object {
             $s=Get-Content $_.FullName -Raw
@@ -121,6 +223,7 @@ jobs:
             $s=[regex]::Replace($s,'("System\.Collections\.Immutable"\s*:\s*")9\.0\.0(?:\.0)?(")','$18.0.0$2')
             Set-Content -Encoding utf8 $_.FullName $s
           }
+
 
       - name: Materialize patched isolated profile
         shell: pwsh
