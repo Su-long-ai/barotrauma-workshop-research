@@ -1,0 +1,30 @@
+name: Performance freeze witness gate
+
+on:
+  push:
+    paths:
+      - "docs/governance/GLOBAL_MOD_REGISTRY.csv"
+      - "docs/governance/FREEZE_WITNESS_POLICY.md"
+      - "docs/governance/freeze_witness/**"
+      - "scripts/validate_freeze_witness.py"
+      - ".github/workflows/performance_freeze_witness_gate.yml"
+  pull_request:
+    paths:
+      - "docs/governance/GLOBAL_MOD_REGISTRY.csv"
+      - "docs/governance/FREEZE_WITNESS_POLICY.md"
+      - "docs/governance/freeze_witness/**"
+      - "scripts/validate_freeze_witness.py"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate global registry
+        run: python scripts/validate_global_mod_registry.py
+      - name: Validate freeze witness causality
+        run: python scripts/validate_freeze_witness.py
