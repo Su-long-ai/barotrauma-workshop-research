@@ -225,3 +225,45 @@ Run `48135703660` moved the production path through the first half of G6:
 The second DedicatedServer process itself reached `Server started`, but the fresh protocol witness received no network response for the single 80-second connection attempt. This is a control-channel/rebind failure, not campaign-state evidence. Earlier run 55 had already shown that a clean second-process B reload can work, so the canonical probe now retries only the network witness connection (bounded, recorded attempts) while never retrying or mutating campaign state.
 
 No registry row is promoted from runs 61 or 66.
+
+
+## 2026-12-08 run 70: canonical vanilla G6 PASS
+
+Workflow run `48137298337`, job `147729427937`, head `a555d58114121bfaa77f94e03ffd063ebbc93a05` completed successfully with the canonical fixed-seed harness.
+
+Immutable downstream baseline: `projects/g6_station_transition/vanilla_control/PASS_LOCK.json`.
+
+Observed proof chain:
+
+- fixed campaign seed `QYZG6V1-01`;
+- A index 17 -> selected B index 20;
+- production `ManageCampaign` selection packet was consumed and `ManageMap` was granted before selection;
+- production `ManageRound` departure packet was consumed;
+- A->B entered a real travel round;
+- controlled traversal acceleration used `teleportsub endoutpost` only after the real travel round had started;
+- the server executed the production transition and persisted B = `Arnthor Prospecting Outpost`, index 20;
+- the B outpost round started;
+- a fresh second DedicatedServer process loaded the same campaign save and the same B index 20;
+- the production client selected distinct onward C index 24 (`Yelland Linea`) and sent the second `ManageRound` departure;
+- the reloaded B campaign entered a real B->C travel round;
+- strict G6 result validation, identity packing, and artifact upload all passed;
+- no registry row was promoted by the vanilla control.
+
+Frozen evidence identities:
+
+- RESULT SHA256: `c8ec2375a49971e8b8990805348aac76cb35ef63973f6925db72632f69d7db6f`;
+- vanilla profile SHA256: `bd334dcd2d4cd0beb742756e27832b675ebdac059cc7d41559bc736175422d18`;
+- Linux DedicatedServer binary SHA256: `b98dc71a75c24c7c83111e3c7f44531cd87cb5672298dfd5a0f0bbdd7597a778`;
+- artifact `g6-station-transition-vanilla-control`, artifact id `16203890716`, artifact digest `sha256:411c354adfe7230d2e1b8140a31177511135486dafbfeb42d4678ad2bb81cc7a`.
+
+This closes the original PTY/control-channel blocker for vanilla. Downstream mod/profile rows still require their own exact-profile identity and candidate/profile evidence; vanilla PASS is only the control prerequisite.
+
+## Evidence-layer separation after vanilla PASS
+
+The G6 infrastructure now deliberately separates three claims:
+
+1. **Vanilla control** — `qyz.g6.vanilla-baseline-lock.v1` proves the control path itself is viable and freezes the successful run-70 identities. It never promotes a mod.
+2. **Profile/candidate runtime** — `qyz.g6.acceptance-receipt.v1` binds a strict station-transition result to profile SHA256, server binary SHA256, package identities, and (for new batches) observed runtime version/vessel log identity. This can recommend `PASS_PROFILE` or `PASS_EXACT`.
+3. **Registry import** — `apply_g6_receipt_to_registry.py` targets explicit RegistryIds only. The global registry validator now rejects G6 `PASS_PROFILE/PASS_EXACT` rows without a hashed receipt token whose status matches the CSV state.
+
+A successful profile run therefore cannot silently become a broad per-mod exact claim, and a CSV edit cannot manufacture G6 PASS without a machine-addressable receipt.
