@@ -43,6 +43,19 @@ def validate(payload: dict) -> list[str]:
     require(errors, p2.get("selected_destination_reached") is True, "phase2 selected destination not proven")
     require(errors, p2.get("reload_location_matches") is True, "B reload proof missing")
 
+    for label, phase, location_key in (
+        ("phase1", p1, "destination_ab_location"),
+        ("phase2", p2, "destination_bc_location"),
+    ):
+        loc = phase.get(location_key) or {}
+        loc_type = str(loc.get("type", "")).strip().lower()
+        require(errors, bool(loc), f"{label} selected destination metadata missing")
+        require(
+            errors,
+            bool(loc_type) and loc_type not in {"none", "endlocation"},
+            f"{label} selected destination is not a station location: {loc!r}",
+        )
+
     for label, phase, selection_key, leave_key in (
         ("phase1", p1, "selection_ab_production_request", "leave_a_production_request"),
         ("phase2", p2, "selection_bc_production_request", "leave_b_production_request"),
