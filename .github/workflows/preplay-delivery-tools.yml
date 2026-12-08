@@ -1,0 +1,26 @@
+name: Pre-play ZIP tools (fixture only)
+on:
+  push:
+    branches: ['tools/preplay-verified-delivery']
+    paths: ['tools/preplay-delivery/**', '.github/workflows/preplay-delivery-tools.yml']
+  pull_request:
+    paths: ['tools/preplay-delivery/**', '.github/workflows/preplay-delivery-tools.yml']
+permissions:
+  contents: read
+jobs:
+  fixture:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify deterministic ZIP, read-only check, install and rollback (isolated fixtures only)
+        working-directory: tools/preplay-delivery
+        run: python -m unittest -v test_preplay_delivery
