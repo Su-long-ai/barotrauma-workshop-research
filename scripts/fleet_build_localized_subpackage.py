@@ -45,8 +45,11 @@ def main():
     ap.add_argument("--manifest",required=True)
     a=ap.parse_args()
     source=Path(a.source);out=Path(a.out);cfg=json.loads(Path(a.config).read_text(encoding="utf-8"))
-    wanted=set(cfg["target_submarines"]);translations=dict(cfg["translations"])
-    if not wanted or not translations:raise SystemExit("target_submarines/translations must be non-empty")
+    wanted=set(cfg["target_submarines"]);translations=dict(cfg.get("translations",{}))
+    allow_no_translation=bool(cfg.get("allow_no_translation",False))
+    if not wanted:raise SystemExit("target_submarines must be non-empty")
+    if not translations and not allow_no_translation:
+        raise SystemExit("translations must be non-empty unless allow_no_translation=true")
     if not (source/"filelist.xml").exists():raise SystemExit("source filelist.xml missing")
 
     tree=ET.parse(source/"filelist.xml");root=tree.getroot()
@@ -103,6 +106,7 @@ def main():
         "source_package_name":root.attrib.get("name",""),
         "generated_package_name":cfg["generated_package_name"],
         "target_submarines":sorted(wanted),
+        "target_files":sorted(str(v[0].relative_to(source)).replace("\\","/") for v in targets.values()),
         "target_game_version":cfg.get("target_game_version",""),
         "translation_keys":len(translations),
         "replacement_occurrences":len(replacements),
@@ -114,7 +118,8 @@ def main():
         "replacements":replacements,
     }
     expected_min=int(cfg.get("expected_min_replacements",len(translations)))
-    manifest["pass"]=not missing and len(replacements)>=expected_min and len(touched)==len(wanted)
+    text_change_ok=(len(touched)==len(wanted)) if translations else allow_no_translation
+    manifest["pass"]=not missing and len(replacements)>=expected_min and text_change_ok and len(targets)==len(wanted)
     Path(a.manifest).parent.mkdir(parents=True,exist_ok=True)
     Path(a.manifest).write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({k:v for k,v in manifest.items() if k!="replacements"},ensure_ascii=False,indent=2))
