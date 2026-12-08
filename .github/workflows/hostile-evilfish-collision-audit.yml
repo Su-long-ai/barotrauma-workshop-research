@@ -1,0 +1,96 @@
+name: Hostile Ecology Evil Fish Collision Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-evilfish-collision-audit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download Barotraumatic and Evil Fish
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for id in 2518816103 3637873201; do
+            ok=0
+            for n in 1 2 3 4; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit || true
+              if test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml"; then ok=1; break; fi
+              sleep $((n*2))
+            done
+            test "$ok" = 1
+          done
+
+      - name: Compare exact fishscale definitions and references
+        run: |
+          python - <<'PY'
+          import copy,hashlib,json,pathlib,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          ids=["2518816103","3637873201"]
+          report={"definitions":{},"references":{}}
+          def norm(e):
+              x=copy.deepcopy(e)
+              def clean(n):
+                  n.attrib=dict(sorted(n.attrib.items(),key=lambda kv:kv[0].lower()))
+                  if n.text: n.text=n.text.strip()
+                  if n.tail: n.tail=None
+                  for c in list(n): clean(c)
+              clean(x)
+              return ET.tostring(x,encoding="unicode")
+          for wid in ids:
+              defs=[];refs=[]
+              for p in (root/wid).rglob("*.xml"):
+                  try:r=ET.parse(p).getroot()
+                  except Exception:continue
+                  for e in r.iter():
+                      ident=(e.attrib.get("identifier") or "").lower()
+                      if ident=="fishscale":
+                          rec={
+                            "path":str(p.relative_to(root/wid)),
+                            "tag":e.tag,
+                            "depth_attrs":dict(e.attrib),
+                            "xml":norm(e)
+                          }
+                          if e.tag.lower()=="item" and any((a.get("identifier") or "").lower()=="fishscale" for a in [e.attrib]):
+                            if e in list(r) or p.name.lower() in {"items.xml","creatureitems.xml"}:
+                              defs.append(rec)
+                            else: refs.append(rec)
+                          else: refs.append(rec)
+              report["definitions"][wid]=defs
+              report["references"][wid]=refs[:200]
+          d=report["definitions"]
+          a=d["2518816103"][0]["xml"] if d["2518816103"] else ""
+          b=d["3637873201"][0]["xml"] if d["3637873201"] else ""
+          report["same_normalized_xml"]=a==b
+          report["sha256"]={
+            "2518816103":hashlib.sha256(a.encode()).hexdigest() if a else None,
+            "3637873201":hashlib.sha256(b.encode()).hexdigest() if b else None
+          }
+          out=pathlib.Path("projects/hostile_ecology_2026-12-08/evilfish_collision")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"FISHSCALE_AUDIT.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          if not d["2518816103"] or not d["3637873201"]:
+              raise SystemExit("missing exact top-level fishscale definition")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hostile-evilfish-fishscale-audit
+          path: projects/hostile_ecology_2026-12-08/evilfish_collision
