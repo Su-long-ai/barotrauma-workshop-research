@@ -237,6 +237,15 @@ jobs:
           print(json.dumps({"profile_sha256":psha,"active_count":len(active)},indent=2))
           PY
 
+          # Freeze two clean copies before either vessel mutates selected-sub/config state.
+          BASTION="$RUNNER_TEMP/b1server-bastion"
+          D15="$RUNNER_TEMP/b1server-d15"
+          rm -rf "$BASTION" "$D15"
+          cp -a "$SERVER" "$BASTION"
+          cp -a "$SERVER" "$D15"
+          echo "B1SERVER_BASTION=$BASTION" >> "$GITHUB_ENV"
+          echo "B1SERVER_D15=$D15" >> "$GITHUB_ENV"
+
       - name: Make protocol client explicitly ready for round start
         shell: bash
         run: |
@@ -448,15 +457,23 @@ jobs:
           OUT="projects/product_candidate_runtime/b1_military_core_g6_v1/bastion"
           rm -f "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/"*.save 2>/dev/null || true
           python g6-source/scripts/probe_station_transition_g6.py \
-            --server "$SERVER" \
+            --server "$B1SERVER_BASTION" \
             --fake-client "$FAKE" \
             --out "$OUT" \
             --save-name "qyz-b1-military-g6-bastion" \
             --sub "Bastion F 1.06"
           python g6-source/scripts/validate_g6_result.py "$OUT/RESULT.json"
+          python g6-source/scripts/validate_g6_runtime_logs.py \
+            --phase1-log "$OUT/phase1.server.txt" \
+            --phase2-log "$OUT/phase2.server.txt" \
+            --expected-version "1.15.34.1" \
+            --expected-submarine "Bastion F 1.06" \
+            --result "$OUT/RESULT.json" \
+            --out "$OUT/RUNTIME_IDENTITY.json"
           python g6-source/scripts/pack_g6_receipt.py \
             --result "$OUT/RESULT.json" \
             --identity "projects/product_candidate_runtime/b1_military_core_g6_v1/IDENTITY.json" \
+            --runtime-log-identity "$OUT/RUNTIME_IDENTITY.json" \
             --game-version "1.15.34.1" \
             --variant "B1_MILITARY_CORE_BASTION" \
             --submarine "Bastion F 1.06" \
@@ -472,15 +489,23 @@ jobs:
           OUT="projects/product_candidate_runtime/b1_military_core_g6_v1/d15"
           rm -f "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/"*.save 2>/dev/null || true
           python g6-source/scripts/probe_station_transition_g6.py \
-            --server "$SERVER" \
+            --server "$B1SERVER_D15" \
             --fake-client "$FAKE" \
             --out "$OUT" \
             --save-name "qyz-b1-military-g6-d15" \
             --sub "[LRSS] D-15歼星舰"
           python g6-source/scripts/validate_g6_result.py "$OUT/RESULT.json"
+          python g6-source/scripts/validate_g6_runtime_logs.py \
+            --phase1-log "$OUT/phase1.server.txt" \
+            --phase2-log "$OUT/phase2.server.txt" \
+            --expected-version "1.15.34.1" \
+            --expected-submarine "[LRSS] D-15歼星舰" \
+            --result "$OUT/RESULT.json" \
+            --out "$OUT/RUNTIME_IDENTITY.json"
           python g6-source/scripts/pack_g6_receipt.py \
             --result "$OUT/RESULT.json" \
             --identity "projects/product_candidate_runtime/b1_military_core_g6_v1/IDENTITY.json" \
+            --runtime-log-identity "$OUT/RUNTIME_IDENTITY.json" \
             --game-version "1.15.34.1" \
             --variant "B1_MILITARY_CORE_D15" \
             --submarine "[LRSS] D-15歼星舰" \
@@ -509,7 +534,7 @@ jobs:
               }
           }
           result["profile_g6_pass"]=bool(
-              identity.get("product_source_commit")=="15afb9d9dc0287491baf098e5ba6673504dc5fae"
+              identity.get("product_source_commit")=="4e586bdebb47de8707fcd1aca7987e555323b90a"
               and identity.get("active_count")==identity.get("expected_active_count")
               and public.get("outcome")=="MATCH"
               and bastion.get("pass") and d15.get("pass")
