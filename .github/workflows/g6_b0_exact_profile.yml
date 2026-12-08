@@ -215,12 +215,12 @@ jobs:
               "vanilla_baseline_run":int(os.environ["VANILLA_RUN_ID"]),
               "campaign_seed":"QYZG6V1-01",
               "profile_sha256":ident["profile_sha256"],
-              "payload_lock_pass":lock["pass"],
+              "payload_lock_pass":lock.get("outcome")=="MATCH",
               "variants":{
                   "B0_BASTION":{"pass":bastion["pass"],"receipt_sha256":hashlib.sha256((root/"bastion/ACCEPTANCE_RECEIPT.json").read_bytes()).hexdigest()},
                   "B0_D15":{"pass":d15["pass"],"receipt_sha256":hashlib.sha256((root/"d15/ACCEPTANCE_RECEIPT.json").read_bytes()).hexdigest()},
               },
-              "pass":bool(lock["pass"] and bastion["pass"] and d15["pass"]),
+              "pass":bool(lock.get("outcome")=="MATCH" and bastion["pass"] and d15["pass"]),
               "registry_promotion":"dry-run only; explicit importer reports are attached",
           }
           (root/"BATCH_RESULT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
