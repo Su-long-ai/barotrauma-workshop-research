@@ -1,0 +1,206 @@
+name: Hostile Core Lua Runtime Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-core-lua-runtime-windows.yml
+      - scripts/patch_hostile_ai_stack_11534.py
+
+permissions:
+  contents: read
+
+jobs:
+  patched-pirates:
+    runs-on: windows-latest
+    timeout-minutes: 50
+    env:
+      PROFILE: CORE_LUA_WINDOWS
+      ROOTS: "2559634234 2518816103 3822006749 3790825866"
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Reuse compatibility recipe from global route
+        shell: pwsh
+        run: |
+          git fetch origin compat/global-adversarial-2026-12-08:refs/remotes/origin/compat/global-adversarial-2026-12-08
+          git show origin/compat/global-adversarial-2026-12-08:scripts/patch_enhanced_pirates_11534.py | Out-File -Encoding utf8 patch_enhanced_pirates_11534.py
+          if(-not(Test-Path patch_enhanced_pirates_11534.py)){throw "missing compatibility recipe"}
+
+      - name: Install server and prepare paths
+        shell: pwsh
+        run: |
+          $env:SERVER=Join-Path $env:RUNNER_TEMP "sv"
+          $env:LIB=Join-Path $env:RUNNER_TEMP "lib"
+          $env:STEAMCMD=Join-Path $env:RUNNER_TEMP "sc\steamcmd.exe"
+          "SERVER=$env:SERVER" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "LIB=$env:LIB" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "STEAMCMD=$env:STEAMCMD" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          New-Item -ItemType Directory -Force -Path $env:SERVER,$env:LIB,(Split-Path $env:STEAMCMD)|Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile "$env:RUNNER_TEMP\steamcmd.zip"
+          Expand-Archive "$env:RUNNER_TEMP\steamcmd.zip" -DestinationPath (Split-Path $env:STEAMCMD) -Force
+          foreach($n in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & $env:STEAMCMD +force_install_dir $env:SERVER +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path "$env:SERVER\DedicatedServer.exe"){break}
+            Start-Sleep -Seconds ($n*3)
+          }
+          if(-not(Test-Path "$env:SERVER\DedicatedServer.exe")){throw "server install failed"}
+
+      - name: Download dependency closure
+        shell: pwsh
+        run: |
+          @'
+          import os,pathlib,re,subprocess,time,xml.etree.ElementTree as ET
+          lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"; steam=os.environ["STEAMCMD"]
+          roots=os.environ["ROOTS"].split(); ids=[]; queue=list(roots)
+          def get(w):
+              fl=lib/w/"filelist.xml"
+              if fl.exists():return True
+              for n in range(1,5):
+                  subprocess.run([steam,"+force_install_dir",os.environ["LIB"],"+login","anonymous","+workshop_download_item","602960",w,"validate","+quit"],check=False)
+                  if fl.exists():return True
+                  time.sleep(n*2)
+              return False
+          while queue:
+              w=queue.pop(0)
+              if w in ids:continue
+              if not get(w):raise SystemExit("download failed "+w)
+              ids.append(w)
+              r=ET.parse(lib/w/"filelist.xml").getroot()
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency" or str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for d in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if d not in ids and d not in queue:queue.append(d)
+          pathlib.Path("targets.txt").write_text("\n".join(ids)+"\n")
+          '@ | Set-Content -Encoding UTF8 close_deps.py
+          python close_deps.py
+
+      - name: Apply Enhanced Pirates 1.15.34.1 compatibility recipe
+        shell: pwsh
+        run: |
+          python patch_enhanced_pirates_11534.py "$env:LIB\steamapps\workshop\content\602960\3790825866" "$env:RUNNER_TEMP\enhanced-pirates-patched" --report "projects\hostile_ecology_2026-12-08\PATCH_AUDIT_$env:PROFILE.json"
+
+      - name: Instrument live Lua package loading
+        shell: pwsh
+        run: |
+          python scripts/patch_hostile_ai_stack_11534.py "$env:RUNNER_TEMP\enhanced-pirates-patched" --report "$env:RUNNER_TEMP\ownership_patch.json"
+          Copy-Item "$env:LIB\steamapps\workshop\content\602960\3822006749" "$env:RUNNER_TEMP\kubek-patched" -Recurse -Force
+          @'
+          import os,pathlib,json
+          tmp=pathlib.Path(os.environ["RUNNER_TEMP"])
+          k=tmp/"kubek-patched"
+          auth=sorted(k.glob("Lua/Autorun/*.lua"))
+          if not auth: raise SystemExit("Kubek Autorun missing")
+          kp=auth[0]
+          kp.write_text('print("[HOSTILE_WIN_KUBEK_AUTORUN]")\n'+kp.read_text(encoding="utf-8",errors="ignore"),encoding="utf-8")
+          ep=tmp/"enhanced-pirates-patched"/"Lua/PirateAI/EnemyScaling.lua"
+          if not ep.exists(): raise SystemExit("EP EnemyScaling missing")
+          ep.write_text('print("[HOSTILE_WIN_EP_ENEMYSCALING_LOAD]")\n'+ep.read_text(encoding="utf-8",errors="ignore"),encoding="utf-8")
+          (tmp/"win_lua_instrument.json").write_text(json.dumps({"kubek":str(kp),"ep":str(ep)},indent=2),encoding="utf-8")
+          '@ | Set-Content -Encoding UTF8 instrument_live_lua.py
+          python instrument_live_lua.py
+
+      - name: Materialize profile
+        shell: pwsh
+        run: |
+          @'
+          import os,pathlib,re,shutil,xml.etree.ElementTree as ET
+          repo=pathlib.Path(".");sv=pathlib.Path(os.environ["SERVER"]);lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
+          ids=pathlib.Path("targets.txt").read_text().split();roots=os.environ["ROOTS"].split()
+          deps={}
+          for w in ids:
+              r=ET.parse(lib/w/"filelist.xml").getroot();ds=[]
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()=="dependency" and str(e.attrib.get("isoptional","False")).lower()!="true":
+                      ds+=re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""))
+              deps[w]=[d for d in ds if d in ids]
+          order=[];done=set();vis=set()
+          def go(w):
+              if w in done or w in vis:return
+              vis.add(w)
+              for d in deps.get(w,[]):go(d)
+              vis.remove(w);done.add(w);order.append(w)
+          for w in roots:go(w)
+          for w in ids:go(w)
+          order=[x for x in order if x!="2559634234"];order.insert(0,"2559634234")
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          for w in order:
+              if w=="3790825866": src=pathlib.Path(os.environ["RUNNER_TEMP"])/"enhanced-pirates-patched"
+              elif w=="3822006749": src=pathlib.Path(os.environ["RUNNER_TEMP"])/"kubek-patched"
+              else: src=lib/w
+              shutil.copytree(src,lm/w,dirs_exist_ok=True)
+          t=ET.parse(repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for w in order:ET.SubElement(regs,"package",{"path":f"LocalMods/{w}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          pathlib.Path("order.txt").write_text("\n".join(order)+"\n")
+          '@ | Set-Content -Encoding UTF8 materialize.py
+          python materialize.py
+
+      - name: Prove Windows Lua runtime and real pirate1 round
+        shell: pwsh
+        run: |
+          @'
+          import datetime,json,os,pathlib,re,subprocess,time
+          sv=pathlib.Path(os.environ["SERVER"]);tmp=pathlib.Path(os.environ["RUNNER_TEMP"])
+          out=tmp/"core-win-lua.out.txt";err=tmp/"core-win-lua.err.txt"
+          started=round_started=False;commands=[]
+          with out.open("w",encoding="utf-8") as fo,err.open("w",encoding="utf-8") as fe:
+              p=subprocess.Popen([str(sv/"DedicatedServer.exe")],cwd=sv,stdin=subprocess.PIPE,stdout=fo,stderr=fe,text=True)
+              deadline=time.time()+140
+              while time.time()<deadline and p.poll() is None:
+                  time.sleep(2)
+                  txt=out.read_text(errors="ignore") if out.exists() else ""
+                  if "Server started" in txt:started=True;break
+              if started and p.poll() is None:
+                  for cmd,wait in [("enablecheats",1),("gamemode 1",1),("mission pirate1",2),("sub Dugong",2),("start",60)]:
+                      commands.append(cmd);p.stdin.write(cmd+"\n");p.stdin.flush();time.sleep(wait)
+                      txt=out.read_text(errors="ignore") if out.exists() else ""
+                      if re.search(r"(Round started|Starting (?:a )?round)",txt,re.I):round_started=True
+                  if round_started: time.sleep(60)
+              if p.poll() is None:
+                  p.terminate()
+                  try:p.wait(6)
+                  except subprocess.TimeoutExpired:p.kill()
+          text="\n".join(x.read_text(errors="ignore") for x in (out,err) if x.exists());lines=text.splitlines()
+          if any(re.search(r"(Round started|Starting (?:a )?round)",x,re.I) for x in lines):round_started=True
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier",x,re.I)]
+          cmd_err=[x for x in lines if re.search(r"(unknown command|no command found|command .*not found|invalid mission|mission .*not found)",x,re.I)]
+          luacs=[x for x in lines if re.search(r"(LuaCsForBarotrauma loaded|LuaCs running state entered)",x,re.I)]
+          kubek=[x for x in lines if "[HOSTILE_WIN_KUBEK_AUTORUN]" in x]
+          ep=[x for x in lines if "[HOSTILE_WIN_EP_ENEMYSCALING_LOAD]" in x]
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"server_started":started,"round_started":round_started,
+               "commands":commands,"hard_errors":hard,"command_errors":cmd_err,"luacs":luacs[-30:],"kubek":kubek[-20:],"ep":ep[-20:],
+               "load_order":pathlib.Path("order.txt").read_text().splitlines(),"tail":lines[-1000:]}
+          rec["pass"]=started and round_started and not hard and not cmd_err and bool(luacs) and bool(kubek) and bool(ep)
+          d=pathlib.Path("projects/hostile_ecology_2026-12-08/core_lua_runtime_windows");d.mkdir(parents=True,exist_ok=True)
+          (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]:raise SystemExit(2)
+          '@ | Set-Content -Encoding UTF8 run_core_lua.py
+          python run_core_lua.py
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostile-core-lua-runtime-windows
+          path: |
+            projects/hostile_ecology_2026-12-08/PATCH_AUDIT_CORE_LUA_WINDOWS.json
+            projects/hostile_ecology_2026-12-08/core_lua_runtime_windows/RESULT.json
+            ${{ runner.temp }}\core-win-lua.out.txt
+            ${{ runner.temp }}\core-win-lua.err.txt
+            ${{ runner.temp }}\ownership_patch.json
+            ${{ runner.temp }}\win_lua_instrument.json
+          if-no-files-found: warn
