@@ -25,6 +25,8 @@ def action(r):
     lang=r.get("LocalizationGate","")
     env=r.get("FleetEnvironment","")
     perf=r.get("PerformanceRisk","")
+    if b=="HOLD_DANGLING_LINKED_CRAFT":
+        return "RESOLVE_LINKED_CRAFT"
     if b=="HOLD_LOCALIZATION_REVIEW" or lang=="HOLD_VISIBLE_ENGLISH_REVIEW":
         return "TRANSLATE_VISIBLE_UI"
     if b=="HOLD_RUNTIME_KNOWN_BUG":
@@ -90,16 +92,17 @@ def main():
         candidates.append(rec)
 
     priority={
-        "TRANSLATE_VISIBLE_UI":0,
-        "REPAIR_AND_RUNTIME_RETEST":1,
-        "SELECTED_VESSEL_RUNTIME":2,
-        "PERFORMANCE_RUNTIME":3,
-        "EK_ISOLATED_RUNTIME":4,
-        "MILITARY_ROUTE_ISOLATION":5,
-        "ISOLATE_EMBEDDED_VESSEL_OR_PROFILE":6,
-        "CURRENT_CLIENT_RUNTIME_COMPAT":7,
-        "SMALL_CREW_OPTIONAL_RUNTIME":8,
-        "EVIDENCE_REVIEW":9,
+        "RESOLVE_LINKED_CRAFT":0,
+        "TRANSLATE_VISIBLE_UI":1,
+        "REPAIR_AND_RUNTIME_RETEST":2,
+        "SELECTED_VESSEL_RUNTIME":3,
+        "PERFORMANCE_RUNTIME":4,
+        "EK_ISOLATED_RUNTIME":5,
+        "MILITARY_ROUTE_ISOLATION":6,
+        "ISOLATE_EMBEDDED_VESSEL_OR_PROFILE":7,
+        "CURRENT_CLIENT_RUNTIME_COMPAT":8,
+        "SMALL_CREW_OPTIONAL_RUNTIME":9,
+        "EVIDENCE_REVIEW":10,
     }
     byrole=defaultdict(list)
     for r in candidates: byrole[r["FleetRoleV2"]].append(r)
