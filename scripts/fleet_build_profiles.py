@@ -6,6 +6,8 @@ from pathlib import Path
 BASE_DEFAULT="projects/latest_unrestricted_cn_2026-12-07/decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V4.xml"
 MAIN_CSV="projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_DEFAULT_MAIN_V3.csv"
 S7_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/optional_s7_v1/RESULT.json"
+S7_ISOLATED_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/s7_isolated_v1/RESULT.json"
+S7_ISOLATED_LOCAL_NAME="RCP S-7 Isolated"
 
 def rows(path):
     with Path(path).open("r",encoding="utf-8-sig",newline="") as f:
@@ -31,17 +33,31 @@ def add_workshops(tree, additions, profile_name):
     ET.indent(tree,space="  ")
     return tree
 
+def add_local(tree,name,profile_name):
+    root=tree.getroot();root.set("name",profile_name)
+    if any(e.tag=="Local" and e.attrib.get("name")==name for e in root):
+        return tree
+    children=list(root);insert_at=len(children)
+    for i,e in enumerate(children):
+        if e.tag=="Workshop" and e.attrib.get("id") in {"2852411866","2559634234"}:
+            insert_at=min(insert_at,i)
+    root.insert(insert_at,ET.Element("Local",{"name":name}))
+    ET.indent(tree,space="  ")
+    return tree
+
 def write(tree,path):
     Path(path).parent.mkdir(parents=True,exist_ok=True)
     tree.write(path,encoding="utf-8",xml_declaration=True)
 
-def validate(path, expected):
+def validate(path, expected, expected_locals=()):
     tree=ET.parse(path);root=tree.getroot()
     ids=[e.attrib.get("id") for e in root if e.tag=="Workshop"]
+    locals_=[e.attrib.get("name") for e in root if e.tag=="Local"]
     assert len(ids)==len(set(ids)),f"duplicate Workshop IDs in {path}"
     for wid in expected: assert wid in ids,(path,wid)
+    for name in expected_locals: assert name in locals_,(path,name)
     assert "2764968387" in ids and "2852411866" in ids and "2559634234" in ids
-    return {"workshop_count":len(ids),"workshop_ids":ids}
+    return {"workshop_count":len(ids),"workshop_ids":ids,"local_packages":locals_}
 
 def main():
     ap=argparse.ArgumentParser()
@@ -72,17 +88,32 @@ def main():
             "note":"Comparison/reference baseline; package remains in foundation profile, but fresh all-field scan found residual English UI."
         }
     }
-    s7p=Path(S7_RESULT)
-    if s7p.exists():
-        data=json.loads(s7p.read_text(encoding="utf-8"))
-        if data.get("text_gate",{}).get("text_gate_pass") and data.get("runtime",{}).get("pass"):
-            s7=add_workshops(clone_tree(default_path),[("3506299288","RCP")],"QYZ Fleet Optional S7 Carrier V1")
-            s7_path=out/"QYZ_FLEET_OPTIONAL_S7_V1.xml";write(s7,s7_path)
-            manifest["optional_s7"]={
+    isolated=Path(S7_ISOLATED_RESULT)
+    if isolated.exists():
+        data=json.loads(isolated.read_text(encoding="utf-8"))
+        if data.get("pass") and data.get("runtime",{}).get("pass"):
+            s7=add_local(clone_tree(default_path),S7_ISOLATED_LOCAL_NAME,"QYZ Fleet Default + Isolated S7 V1")
+            s7_path=out/"QYZ_FLEET_DEFAULT_ISOLATED_S7_V1.xml";write(s7,s7_path)
+            manifest["isolated_s7"]={
                 "profile":str(s7_path),
-                "classification":"OPTIONAL_CARRIER_ISOLATED_RCP_MEGA_ROOT",
-                **validate(s7_path,["3506299288"])
+                "classification":"PROMOTABLE_DEFAULT_CARRIER_ISOLATED_LOCAL",
+                "source_workshop_id":"3506299288",
+                "source_submarine":"RCP - S-7 SWARMER",
+                "local_package_name":S7_ISOLATED_LOCAL_NAME,
+                "build_script":"scripts/fleet_build_s7_isolated_package.py",
+                "does_not_enable_full_rcp_root":True,
+                **validate(s7_path,[],[S7_ISOLATED_LOCAL_NAME])
             }
+    else:
+        s7p=Path(S7_RESULT)
+        if s7p.exists():
+            data=json.loads(s7p.read_text(encoding="utf-8"))
+            if data.get("text_gate",{}).get("text_gate_pass") and data.get("runtime",{}).get("pass"):
+                manifest["optional_s7_full_root"]={
+                    "classification":"EVIDENCE_ONLY_NOT_DEFAULT",
+                    "source_workshop_id":"3506299288",
+                    "note":"Full RCP root runtime passes, but it injects jobs/events/characters/items/other submarines. Use only until the isolated package passes."
+                }
     (out/"FLEET_PROFILE_MANIFEST_V1.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(manifest,ensure_ascii=False,indent=2))
 
