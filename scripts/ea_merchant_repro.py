@@ -25,8 +25,8 @@ PROFILE_LOCKS = {
     COMPACT: ("b7cc870de8bc12722712acd7e4187376f74ea77a9d2a51178b07ccadb4d937a0", 19, 13, 7),
 }
 EXPECTED_FILELIST = "1d08a223bec4696443a32826d7a13e3d15f71c1fa6028de21d397acd9a2581bf"
-# Bootstrap observation is restricted to CI; a publishable experiment requires this lock.
-SOURCE_TREE = None
+# Windows SteamCMD validated app 602960 / Workshop 2764968387 (run 48063773662).
+SOURCE_TREE = "f811e50dd3aded440205a66dd8d5b592bb9965908d6d0629a70a002fb40aff66"
 NEGATIVE = "qyz_ci_ea_stock"
 POSITIVE = "qyz_ci_ea_patched"
 
@@ -106,7 +106,7 @@ def expected_manifest(before):
 
 
 @contextmanager
-def isolated_ea_copy(source, name, raw, *, harvest_unlocked=False):
+def isolated_ea_copy(source, name, raw):
     """Yield only an exclusive temp EA copy; remove it at context exit (including exceptions)."""
     lock=profile_lock(name,raw)
     source=workshop_source(source)
@@ -114,11 +114,7 @@ def isolated_ea_copy(source, name, raw, *, harvest_unlocked=False):
     require(digest(after)==EXPERIMENT_PATCHED_NPC_SHA, "EA patched XML does not match native-verified bytes")
     stock = inventory(source)
     before_hash=tree_sha(stock)
-    if SOURCE_TREE is None:
-        require(harvest_unlocked and os.environ.get("GITHUB_ACTIONS")=="true" and os.environ.get("RUNNER_OS")=="Windows",
-                "full source tree hash has not been accepted yet; no default staging")
-    else:
-        require(before_hash==SOURCE_TREE, "EA full input tree drift; no output produced")
+    require(before_hash==SOURCE_TREE, "EA full input tree drift; no output produced")
     with TemporaryDirectory(prefix="qyz-ea-merchant-") as temp:
         staged=Path(temp)/EA
         require(not staged.is_relative_to(source),"temporary destination overlaps checked Steam source")
@@ -132,7 +128,7 @@ def isolated_ea_copy(source, name, raw, *, harvest_unlocked=False):
         want["filelist.xml"]="F:"+EXPECTED_FILELIST
         require(inventory(staged)==want and inventory(source)==stock,
                 "EA copied tree not the exact two-file transform, or original source drifted")
-        receipt.update({"profile":lock,"input_tree_accepted":SOURCE_TREE is not None,
+        receipt.update({"profile":lock,"input_tree_accepted":True,
                         "input_tree_sha256":before_hash,"patched_tree_sha256":tree_sha(want),
                         "input_file_count":sum(value.startswith("F:") for value in stock.values()),
                         "input_directory_count":sum(value=="D" for value in stock.values()),

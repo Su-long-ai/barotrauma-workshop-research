@@ -3,6 +3,9 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
+
+import ea_merchant_repro as repro
 
 from ea_merchant_repro import (
     BASE, COMPACT, RICH, inventory, profile_lock, tree_sha, workshop_source,
@@ -57,6 +60,44 @@ class EAReproTests(unittest.TestCase):
             self.assertEqual(workshop_source(q),q)
             with self.assertRaisesRegex(ValueError,"Steam/SteamCMD"):
                 workshop_source(Path(a))
+
+    def test_staging_both_profiles_never_writes_source_and_cleans_up_even_on_error(self):
+        def raw(name):
+            return subprocess.check_output(["git","show",f"{BASE}:release/steam-ready-v1/profiles/{name}"])
+        with TemporaryDirectory() as a:
+            source=Path(a)/"steamapps/workshop/content/602960/2764968387"
+            (source/"NPCs").mkdir(parents=True)
+            f=source/"NPCs/demo.xml"
+            f.write_bytes(b"stock npc")
+            (source/"filelist.xml").write_bytes(b"stock manifest")
+            (source/"unrelated.txt").write_bytes(b"stock extra resource")
+            rows=repro.inventory(source)
+            replacement=b"patched npc"
+            next_manifest=b"patched manifest"
+            with patch.multiple(repro, SOURCE_TREE=repro.tree_sha(rows),
+                                prepare_overlay=lambda _: (Path("NPCs/demo.xml"), replacement, {}),
+                                EXPERIMENT_PATCHED_NPC_SHA=repro.digest(replacement),
+                                EXPECTED_FILELIST=repro.digest(next_manifest),
+                                expected_manifest=lambda _: next_manifest):
+                seen=[]
+                for profile in (RICH,COMPACT):
+                    with repro.isolated_ea_copy(source,profile,raw(profile)) as (target,r):
+                        self.assertTrue(target.exists())
+                        self.assertEqual(r["profile"]["name"],profile)
+                        self.assertEqual(repro.inventory(source),rows)
+                        self.assertEqual((target/"NPCs/demo.xml").read_bytes(),replacement)
+                        seen.append(r["patched_tree_sha256"])
+                    self.assertFalse(target.parent.exists())
+                self.assertEqual(seen[0],seen[1])
+                with self.assertRaisesRegex(RuntimeError,"intentional exception"):
+                    with repro.isolated_ea_copy(source,RICH,raw(RICH)) as (target,_):
+                        raise RuntimeError("intentional exception")
+                self.assertFalse(target.parent.exists())
+                self.assertEqual(repro.inventory(source),rows)
+                (source/"unrelated.txt").write_bytes(b"drift outside the two touched files")
+                with self.assertRaisesRegex(ValueError,"full input tree drift"):
+                    with repro.isolated_ea_copy(source,RICH,raw(RICH)):
+                        self.fail("unrelated byte drift must not create a stage")
 
     def test_expected_stock_error_cannot_hide_unrelated_or_pre_control_failure(self):
         old='Tried to spawn "merchantmedical" with the item "scp_357mag". Matching item prefab not found.'

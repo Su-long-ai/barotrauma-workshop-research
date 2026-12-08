@@ -6,6 +6,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import threading
@@ -80,6 +81,26 @@ def metadata(kind):
             "run_id": os.environ.get("GITHUB_RUN_ID", ""), "client_and_gameplay": "NOT_RUN"}
 
 
+def remove_experiment_tree(path, cleanup):
+    # Only pre-registered, exclusive runner folders created by this process.
+    def remove_readonly(func, filename, error):
+        if not isinstance(error[1], PermissionError):
+            raise error[1]
+        os.chmod(filename,stat.S_IWRITE)
+        func(filename)
+    for attempt in range(8):
+        try:
+            shutil.rmtree(path,onerror=remove_readonly)
+            cleanup[path.name]=not path.exists()
+            return
+        except FileNotFoundError:
+            cleanup[path.name]=True
+            return
+        except PermissionError:
+            time.sleep(0.4)
+    cleanup[path.name]=False
+
+
 def materialize(server, library, steamcmd, entries, rec, *, ea=None):
     local = {}
     for filelist in sorted((RELEASE / "workshop_packages").glob("*/filelist.xml")):
@@ -125,9 +146,9 @@ def materialize(server, library, steamcmd, entries, rec, *, ea=None):
         if ea and kind=="Workshop" and owner=="2764968387":
             from ea_merchant_repro import controls_xml, inventory, isolated_ea_copy, tree_sha
             from ea_merchant_compat import NPC, safe_locate
-            with isolated_ea_copy(src,ea["name"],ea["profile"],harvest_unlocked=True) as (copy,receipt):
+            with isolated_ea_copy(src,ea["name"],ea["profile"]) as (copy,receipt):
                 target.mkdir()
-                ea["stack"].callback(shutil.rmtree,target)
+                ea["stack"].callback(remove_experiment_tree,target,ea["cleanup"])
                 shutil.copytree(copy,target,dirs_exist_ok=True)
                 if tree_sha(inventory(target))!=receipt["patched_tree_sha256"]:
                     raise ValueError("runtime EA target copy failed exact tree readback")
@@ -151,7 +172,7 @@ def materialize(server, library, steamcmd, entries, rec, *, ea=None):
         probe=out/"__qyz_ea_registry_fixture"
         lua_name="Lua/Autorun/ea_merchant_registry_probe.lua"
         probe.mkdir()
-        ea["stack"].callback(shutil.rmtree,probe)
+        ea["stack"].callback(remove_experiment_tree,probe,ea["cleanup"])
         (probe/lua_name).parent.mkdir(parents=True)
         source=Path(__file__).with_name("ea_merchant_registry_probe.lua").read_bytes()
         (probe/lua_name).write_bytes(source)
@@ -227,6 +248,14 @@ def report_signals(text):
 EXPECTED_OLD = re.compile(r'Tried to spawn "merchantmedical" with the item "scp_357mag"\. Matching item prefab not found\.',re.I)
 AMMO_LOG = "[QYZ EA Item Probe] created=scp_357round"
 GUN_LOG = "[QYZ EA Item Probe] created=scp_python"
+KNOWN_NIGHTCLUB = re.compile(r'\[Enhanced Armaments\] Tried to spawn "merchantnightclub" with the item "scp_m27"\. Matching item prefab not found\.',re.I)
+
+
+def omit_known_rich_blocker_for_diagnostic_poll(text, enabled):
+    if not enabled:
+        return text
+    return "".join(line for line in text.splitlines(keepends=True) if not KNOWN_NIGHTCLUB.search(line))
+
 
 
 def merchant_control_result(positive, negative):
@@ -288,11 +317,15 @@ def run_server(server, artifacts, sub, rec):
         with lock:
             return terminal_text("".join(chunks))
 
+    diagnostic_rich=rec.get("ea_profile_lock",{}).get("name")=="QYZ_ONE_CLICK_PREPLAY_V1.xml"
+    def hard_errors_diagnostic(text):
+        return report_signals(omit_known_rich_blocker_for_diagnostic_poll(text,diagnostic_rich))["material_errors"]
+
     def poll(predicate, limit):
         deadline = time.monotonic() + limit
         while time.monotonic() < deadline:
             text = snapshot()
-            if not proc.isalive() or report_signals(text)["material_errors"]:
+            if not proc.isalive() or hard_errors_diagnostic(text):
                 return False
             if predicate(text):
                 return True
@@ -379,7 +412,7 @@ def run_server(server, artifacts, sub, rec):
                 negative=snapshot()[stock_offset:]
                 if len(EXPECTED_OLD.findall(negative))>=6:
                     break
-                if report_signals(omit_expected_stock_errors(snapshot(),stock_offset))["material_errors"]:
+                if hard_errors_diagnostic(omit_expected_stock_errors(snapshot(),stock_offset)):
                     break
                 time.sleep(0.25)
             time.sleep(2)
@@ -394,7 +427,11 @@ def run_server(server, artifacts, sub, rec):
         rec.update(report_signals(omit_expected_stock_errors(snapshot(),stock_offset)))
         stop.set()
         if proc.isalive():
-            proc.terminate(force=True)  # Only this isolated GitHub runner's child.
+            try:
+                proc.terminate(force=True)  # Only this isolated GitHub runner's child.
+            except PermissionError as err:
+                if proc.isalive():
+                    rec["runner_process_termination_error"]=str(err)
         thread.join(timeout=5)
     if rec["observed_server_versions"] != [EXPECTED] or rec["material_errors"]:
         raise ValueError("wrong or unverified server version, or material runtime errors")
@@ -564,14 +601,20 @@ def main():
             rec["requested_submarine"] = args.submarine
             if not (server / "DedicatedServer.exe").is_file():
                 raise ValueError("SteamCMD did not install Windows Dedicated Server")
-            with ExitStack() as stack:
-                ea={"name":args.profile,"profile":raw_profile,"stack":stack} if args.ea_merchant_trial else None
-                materialize(server,args.library.resolve(),args.steamcmd.resolve(),entries,rec,ea=ea)
-                run_server(server, out, args.submarine, rec)
-            if args.ea_merchant_trial:
-                rec["ea_staged_targets_removed"]=True
-                if not rec["requested_submarine_confirmed"]:
-                    raise ValueError("requested submarine not confirmed")
+            cleanup={}
+            try:
+                with ExitStack() as stack:
+                    ea={"name":args.profile,"profile":raw_profile,"stack":stack,"cleanup":cleanup} if args.ea_merchant_trial else None
+                    materialize(server,args.library.resolve(),args.steamcmd.resolve(),entries,rec,ea=ea)
+                    run_server(server, out, args.submarine, rec)
+            finally:
+                if args.ea_merchant_trial:
+                    rec["ea_staged_cleanup"]=cleanup
+                    rec["ea_staged_targets_removed"]=len(cleanup)==2 and all(cleanup.values())
+                    rec["separate_rich_blocker_count"]=sum(bool(KNOWN_NIGHTCLUB.search(x)) for x in rec.get("material_errors",[]))
+            if args.ea_merchant_trial and (not rec["requested_submarine_confirmed"]
+                                           or not rec["ea_staged_targets_removed"] or rec.get("runner_process_termination_error")):
+                raise ValueError("requested submarine, process shutdown, or experiment cleanup not confirmed")
 
         rec["status"] = "PASS"
     except (ValueError, OSError, subprocess.SubprocessError, KeyError, ET.ParseError, TypeError) as err:
