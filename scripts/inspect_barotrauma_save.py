@@ -29,6 +29,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("save")
     ap.add_argument("--out")
+    ap.add_argument("--needle",action="append",default=[])
     args=ap.parse_args()
     path=Path(args.save)
     files=list(entries(path))
@@ -64,7 +65,11 @@ def main():
       "map":{"currentlocation":current,"selectedlocation":selected,"seed":mp.attrib.get("seed","") if mp is not None else "",
              "current":locs.get(str(current)),"selected":locs.get(str(selected))},
       "bank":dict(bank.attrib) if bank is not None else None,
-      "metadata":metadata,"contained_files":[n for n,_ in files],"subfiles":subfiles
+      "metadata":metadata,"contained_files":[n for n,_ in files],"subfiles":subfiles,
+      "needle_counts":{needle:{
+          "all_files":sum(data.lower().count(needle.encode("utf-8").lower()) for _,data in files),
+          "sub_files":sum(data.lower().count(needle.encode("utf-8").lower()) for name,data in files if name.lower().endswith(".sub"))
+        } for needle in args.needle}
     }
     out=json.dumps(rec,ensure_ascii=False,indent=2)
     if args.out: Path(args.out).write_text(out,encoding="utf-8")
