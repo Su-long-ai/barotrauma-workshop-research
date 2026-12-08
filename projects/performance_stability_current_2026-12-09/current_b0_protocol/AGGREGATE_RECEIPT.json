@@ -4,25 +4,43 @@
   "base_source_sha": "60890d66644d370dc6e7962201cbc01f460b893e",
   "profile": "QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml",
   "profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
-  "workflow_run_id": 48143198519,
-  "workflow_head_sha": "2f8cfb71c59d207bac75c860452b3fe63e334f1f",
   "fake_client_source": "NewBlackovo/mod-optimization@8bd21ea459c9e0bdba90fa4b636006acf42901e5",
   "required_scenarios": [
     "clients8",
     "clients32",
-    "d15-hostile32"
+    "bastion-hostile32"
   ],
   "scenario_receipts": {
     "clients8": "projects/performance_stability_current_2026-12-09/current_b0_protocol/clients8/ACTIONS_RECEIPT.json",
     "clients32": "projects/performance_stability_current_2026-12-09/current_b0_protocol/clients32/ACTIONS_RECEIPT.json",
-    "d15-hostile32": "projects/performance_stability_current_2026-12-09/current_b0_protocol/d15-hostile32/ACTIONS_RECEIPT.json"
+    "d15-hostile32": "projects/performance_stability_current_2026-12-09/current_b0_protocol/d15-hostile32/ACTIONS_RECEIPT.json",
+    "bastion-hostile32": "projects/performance_stability_current_2026-12-09/current_b0_protocol/bastion-hostile32/ACTIONS_RECEIPT.json"
   },
   "scenario_result_sha256": {
     "clients8": "db4c946d2fdd988182d7c5dc750ca451d2bf85e849a4ebd5de63d146e0a60759",
     "clients32": "4430dcad0a9ff34f35690f920394346660027644395ceb0c4e150dfe004636b9",
-    "d15-hostile32": "be9ca9c987950ddae6008e6e913ab1aff25bfe1bc0debafe66a1e1aa78828828"
+    "d15-hostile32": "be9ca9c987950ddae6008e6e913ab1aff25bfe1bc0debafe66a1e1aa78828828",
+    "bastion-hostile32": "090b249456431a626410490c78f88e37908cd4f4eb68be86f3de5ae8619ee077"
   },
   "all_pass": true,
-  "evidence_boundary": "Exact released B0 composition only. Proves 8/32 protocol load and D-15 plus 30 crawler plus 32-client composite stress; does not substitute for G6 station transitions or graphical client acceptance.",
-  "historical_freeze_attribution": "UNATTRIBUTED"
+  "evidence_boundary": "Exact released B0 composition. Required evidence proves 8-client and 32-client protocol load plus a strict-identity Bastion F 1.06 + 30 crawler + 32-client 120-second composite stress. The historical D15-labeled composite remains only as identity-unproven pressure evidence and is not used for the required scenario set. Graphical client acceptance and G6 remain separate.",
+  "historical_freeze_attribution": "UNATTRIBUTED",
+  "legacy_scenarios": {
+    "d15-hostile32": {
+      "receipt": "projects/performance_stability_current_2026-12-09/current_b0_protocol/d15-hostile32/ACTIONS_RECEIPT.json",
+      "result_sha256": "be9ca9c987950ddae6008e6e913ab1aff25bfe1bc0debafe66a1e1aa78828828",
+      "submarine_identity_unproven": true,
+      "provenance_correction": "projects/performance_stability_current_2026-12-09/current_b0_protocol/LEGACY_D15_LABEL_CORRECTION.json"
+    }
+  },
+  "workflow_runs": {
+    "base_protocol": {
+      "run_id": 48143198519,
+      "head_sha": "2f8cfb71c59d207bac75c860452b3fe63e334f1f"
+    },
+    "strict_bastion_composite": {
+      "run_id": 48158351330,
+      "head_sha": "c5cb4723a65bf9b4c7a16181dc1d0ac8cadeb3a3"
+    }
+  }
 }
