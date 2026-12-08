@@ -1,5 +1,5 @@
 import unittest
-from scripts.validate_product_progress import classify, validate_transition
+from scripts.validate_product_progress import classify, classify_b0_release_progress, validate_transition
 
 class ProductProgressGateTests(unittest.TestCase):
     def target(self, stage="SELECTED"):
@@ -31,6 +31,42 @@ class ProductProgressGateTests(unittest.TestCase):
     def test_stage_regression_rejected(self):
         with self.assertRaises(ValueError):
             classify(self.target("RUNTIME_PASS"), self.target("COMPOSED"))
+
+    def registry_row(self, g3="NOT_PROVEN", client="PENDING", client_required="YES"):
+        return {
+            "ReleaseRole":"B0_ACTIVE",
+            "RequiredServerGates":"G0|G3",
+            "G0_Package":"PASS_EXACT",
+            "G3_Content":g3,
+            "ClientRequired":client_required,
+            "ClientGate":client,
+        }
+
+    def test_b0_required_gate_closure_is_product_progress_without_b1_revision(self):
+        base={"workshop:1":self.registry_row(g3="NOT_PROVEN")}
+        head={"workshop:1":self.registry_row(g3="PASS_EXACT")}
+        delta=classify_b0_release_progress(base,head)
+        self.assertEqual(delta,[("workshop:1","G3","NOT_PROVEN","PASS_EXACT")])
+        self.assertEqual(validate_transition(self.state(3),self.state(3),[],99,delta),[])
+
+    def test_b0_mandatory_client_closure_is_product_progress(self):
+        base={"workshop:1":self.registry_row(client="PENDING")}
+        head={"workshop:1":self.registry_row(client="PASS_PROFILE")}
+        delta=classify_b0_release_progress(base,head)
+        self.assertEqual(delta,[("workshop:1","ClientGate","PENDING","PASS_PROFILE")])
+        self.assertEqual(validate_transition(self.state(3),self.state(3),[],99,delta),[])
+
+    def test_b0_gate_regression_is_rejected(self):
+        base={"workshop:1":self.registry_row(g3="PASS_EXACT")}
+        head={"workshop:1":self.registry_row(g3="NOT_PROVEN")}
+        with self.assertRaises(ValueError):
+            classify_b0_release_progress(base,head)
+
+    def test_b0_contract_weakening_is_not_progress(self):
+        base={"workshop:1":self.registry_row(client_required="YES")}
+        head={"workshop:1":self.registry_row(client_required="CONDITIONAL")}
+        with self.assertRaises(ValueError):
+            classify_b0_release_progress(base,head)
 
 if __name__ == "__main__":
     unittest.main()
