@@ -49,7 +49,11 @@ def launch_client():
     env=os.environ.copy()
     env["SDL_AUDIODRIVER"]="dummy"
     env["FNA_AUDIO_DISABLE_SOUND"]="1"
-    return subprocess.Popen([str(exe),"-connect","QYZ Performance G6","127.0.0.1:27015","-username","QYZPERFG6"],cwd=str(exe.parent),env=env)
+    return subprocess.Popen(
+        [str(exe),"-connect","QYZ Performance G6","127.0.0.1:27015","-username","QYZPERFG6","-skipintro"],
+        cwd=str(exe.parent),env=env,
+        stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL
+    )
 
 def wait_client_connected(client,timeout=100):
     end=time.time()+timeout
@@ -140,7 +144,7 @@ def arrive_and_transition():
     return transitioned,st,hist,after
 
 server_started=wait_for(r"Server started",60)
-client=None;client_connected=False;client_evidence=[];statuses=[];events=[]
+client=None;client_connected=False;client_evidence=[];statuses=[];events=[];client_started_at=time.time();client_exit_code=None
 campaign_ok=False;phase_ok=False
 try:
     if server_started:
@@ -200,10 +204,15 @@ finally:
     if server.isalive():
         try:send("exit",1.0)
         except Exception:pass
-    if client is not None and client.poll() is None:
-        client.terminate()
-        try:client.wait(10)
-        except subprocess.TimeoutExpired:client.kill()
+    if client is not None:
+        client_exit_code=client.poll()
+        if client_exit_code is None:
+            client.terminate()
+            try:client_exit_code=client.wait(10)
+            except subprocess.TimeoutExpired:
+                client.kill()
+                try:client_exit_code=client.wait(5)
+                except Exception:client_exit_code=None
     time.sleep(1);stop=True
     try:
         if server.isalive():server.terminate(force=True)
@@ -215,11 +224,37 @@ hard=[x for x in lines if re.search(
     r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|duplicate identifier|Duplicate affliction|Compilation failed|error CS\d{4}|MoonSharp.*Exception",
     x,re.I)]
 harness=[x for x in lines if "[QYZ G6 Harness]" in x]
+client_logs=[]
+try:
+    roots=[client_root]
+    localapp=os.environ.get("LOCALAPPDATA")
+    if localapp:
+        roots.append(pathlib.Path(localapp)/"Daedalic Entertainment GmbH"/"Barotrauma")
+    seen=set()
+    for root in roots:
+        if not root.exists(): continue
+        for p in root.rglob("*.log"):
+            try:
+                st=p.stat()
+                if st.st_mtime < client_started_at-5: continue
+                key=str(p.resolve()).lower()
+                if key in seen: continue
+                seen.add(key)
+                body=p.read_text(encoding="utf-8",errors="replace")
+                client_logs.append({"path":str(p),"mtime":st.st_mtime,"tail":body[-12000:]})
+            except Exception as e:
+                client_logs.append({"path":str(p),"error":repr(e)})
+    client_logs=sorted(client_logs,key=lambda x:x.get("mtime",0))[-20:]
+except Exception as e:
+    client_logs=[{"collector_error":repr(e)}]
+
 report={
  "phase":phase,"campaign_seed":campaign_seed,"server_started":server_started,"client_connected":client_connected,
+ "client_exit_code":client_exit_code,
  "campaign_ok":campaign_ok,"phase_ok":phase_ok,
  "client_list_evidence":client_evidence[-80:],"statuses":statuses[-120:],
  "harness_lines":harness[-160:],"events":[x[-5000:] for x in events],
+ "client_logs":client_logs,
  "hard_errors":hard[-300:]
 }
 report["pass"]=bool(server_started and client_connected and campaign_ok and phase_ok and not hard)
