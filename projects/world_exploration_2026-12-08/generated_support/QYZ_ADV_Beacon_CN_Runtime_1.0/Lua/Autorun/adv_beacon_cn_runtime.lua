@@ -301,6 +301,7 @@ local EXACT = {
 }
 
 local TOTAL_PATCHED = 0
+local PENDING_SIGNAL_PATCH = {}
 
 local function normalizeSource(value)
     local v = tostring(value or "")
@@ -450,7 +451,14 @@ end)
 Hook.Add("signalReceived", "qyz.adv.cn.signal", function(signal, connection)
     if connection == nil or connection.Item == nil then return end
     if tostring(connection.Name) ~= "set_text" then return end
-    Timer.Wait(function() patchItem(connection.Item) end, 1)
+    local item = connection.Item
+    if not isScoped(item) then return end
+    if PENDING_SIGNAL_PATCH[item] then return end
+    PENDING_SIGNAL_PATCH[item] = true
+    Timer.Wait(function()
+        PENDING_SIGNAL_PATCH[item] = nil
+        patchItem(item)
+    end, 1)
 end)
 )
     if x then return "橙线：下一班穿梭艇" .. x .. "分钟后到达……" end
