@@ -25,7 +25,7 @@ send("sub Azimuth",2)
 for seed in seeds:
     if not p.isalive():break
     send("seed "+seed,1)
-    send("startgame",23)
+    send("startgame",38)
     send("endgame",6)
 if p.isalive():send("exit",2)
 time.sleep(1);stop=True
@@ -37,11 +37,14 @@ with lock:text="".join(buf)
 out.write_text(text,encoding="utf-8",errors="replace")
 lines=text.splitlines()
 patch_lines=[x for x in lines if "[QYZ ADV CN] patched ItemLabel count=" in x]
-counts=[]
+counts=[]; cumulative=[]
 for x in patch_lines:
     m=re.search(r"patched ItemLabel count=(\d+)",x)
     if m:counts.append(int(m.group(1)))
+    m2=re.search(r"cumulative=(\d+)",x)
+    if m2:cumulative.append(int(m2.group(1)))
 positive=[n for n in counts if n>0]
+positive_cumulative=[n for n in cumulative if n>0]
 unresolved_lines=[x for x in lines if "[QYZ ADV CN] unresolved ItemLabel count=" in x]
 unresolved_counts=[]
 for x in unresolved_lines:
@@ -58,7 +61,10 @@ report={
     "msw_loaded":any("Loading content package Movable and Sellable Wrecks" in x for x in lines),
     "patch_counts":counts,
     "positive_patch_counts":positive,
+    "cumulative_patch_counts":cumulative,
+    "positive_cumulative_counts":positive_cumulative,
     "max_patch_count":max(counts) if counts else 0,
+    "max_cumulative_patch_count":max(cumulative) if cumulative else 0,
     "unresolved_counts":unresolved_counts,
     "max_unresolved_count":max(unresolved_counts) if unresolved_counts else None,
     "unresolved_samples":[x for x in lines if "[QYZ ADV CN] unresolved samples=" in x][-40:],
@@ -66,8 +72,8 @@ report={
 }
 report["pass"]=all([
     report["rounds_started"]==len(seeds),report["adv_loaded"],report["support_loaded"],
-    report["new_wrecks_loaded"],not report["msw_loaded"],bool(positive),
-    bool(unresolved_counts),all(n==0 for n in unresolved_counts),not severe
+    report["new_wrecks_loaded"],not report["msw_loaded"],bool(positive_cumulative),
+    len(unresolved_counts)==report["rounds_started"],all(n==0 for n in unresolved_counts),not severe
 ])
 (out.with_suffix(".json")).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=True,indent=2))
