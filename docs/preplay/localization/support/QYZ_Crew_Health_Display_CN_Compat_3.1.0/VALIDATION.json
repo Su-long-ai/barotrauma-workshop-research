@@ -48,12 +48,24 @@
   "gate_interpretation": {
     "G0_Package": "PASS_EXACT",
     "ClientGate": "PENDING",
-    "G7_Lifecycle": "PENDING",
-    "G8_FinalComposition": "PENDING"
+    "G7_Lifecycle": "PASS_PROFILE",
+    "G8_FinalComposition": "PASS_PROFILE"
   },
   "limitations": [
-    "Cloud IL and Harmony fixture validation are not a live Barotrauma graphical-client test.",
-    "Real Windows LuaCs loading, rendered HUD/settings Simplified-Chinese visibility, Alt+U behavior, overlap with BetterHealthUI and performance remain client acceptance gates.",
-    "The root Workshop package declares gameversion 1.15.33.2 and therefore still needs runtime/client monitoring on 1.15.34.1."
-  ]
+    "Cloud IL/Harmony validation and Dedicated Server lifecycle are not a live Barotrauma graphical-client test.",
+    "Real Windows LuaCs loading, rendered HUD/settings Simplified-Chinese visibility, Alt+U behavior, overlap with BetterHealthUI and client performance remain ClientGate work.",
+    "The root Workshop package declares gameversion 1.15.33.2 and remains monitored for future drift."
+  ],
+  "b1_qol_runtime_evidence": {
+    "action_run": 48156079292,
+    "job_id": 147795667376,
+    "artifact_id": 16212972248,
+    "artifact_digest": "sha256:e7b0c688b5eebfbb85418c7655a3bf96d9d05fb94f805934a14592d0b6725196",
+    "composition": "projects/product_candidate/B1_QOL_CLIENT_V1.xml",
+    "composition_sha256": "e3db86389fdcfe809374a38e982a4250c73ee4bd40c8c5a040d3af89160f1086",
+    "exact_package_count": 26,
+    "real_round_cycles": 2,
+    "hard_errors": 0,
+    "interpretation": "Exact-composition Dedicated Server package/runtime safety only. Graphical UI/input/render/language semantics remain ClientGate work."
+  }
 }
