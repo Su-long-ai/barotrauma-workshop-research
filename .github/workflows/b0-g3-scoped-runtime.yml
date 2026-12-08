@@ -34,6 +34,10 @@ jobs:
         shell: pwsh
         run: python -m pip install --disable-pip-version-check pywinpty
 
+      - name: Compile scoped probe before expensive downloads
+        shell: pwsh
+        run: python -m py_compile scripts/probe_b0_g3_scoped_runtime.py
+
       - name: Download current 1.15.34.1 server and current Workshop payloads with SteamCMD
         shell: pwsh
         run: |
