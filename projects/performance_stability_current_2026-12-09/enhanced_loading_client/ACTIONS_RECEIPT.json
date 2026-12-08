@@ -1,0 +1,64 @@
+{
+  "schema": "qyz.performance.enhanced-loading-client-gate.v1",
+  "registry_id": "workshop:3623124595",
+  "workshop_id": "3623124595",
+  "title": "Enhanced Loading",
+  "verdict": "PASS_PROFILE",
+  "game_version": "1.15.34.1",
+  "mod_version": "2.2",
+  "package_identity": {
+    "filelist_sha256": "583eb7410ca7637f5cd353dc4f9c0d48238fcab10053690f7b4ab755bc9424fa",
+    "code_sha256": "0e84ca88c0549633fa281522dd48fa1e7edb4edf90a6566eb7017e773a04f813",
+    "current_b0_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+    "canonical_payload_lock": {
+      "ref": "main / metadata lineage 9289b5f847ffbcb2d2adeee53109aed1beed3371",
+      "blob_sha": "62c33c69cd09e9573e36f116287b3efe5734206d",
+      "tree_sha256": "edcce74994b7cae0614eff9c77b0b4f85b892f85f155c18cbe8e012839bdae23"
+    },
+    "windows_snapshot": {
+      "branch": "integration/cloud-continuation-2026-12-08",
+      "path": "projects/latest_unrestricted_cn_2026-12-07/profiles/ACTIVE_WORKSHOP_SNAPSHOT_WINDOWS_V2.json",
+      "blob_sha": "a1b7752d0c748f8d1ffb8908470c6042c49ad16a",
+      "filelist_sha256": "583eb7410ca7637f5cd353dc4f9c0d48238fcab10053690f7b4ab755bc9424fa",
+      "code_sha256": "0e84ca88c0549633fa281522dd48fa1e7edb4edf90a6566eb7017e773a04f813"
+    }
+  },
+  "windows_client_acceptance": {
+    "branch": "integration/cloud-continuation-2026-12-08",
+    "path": "projects/latest_unrestricted_cn_2026-12-07/client_acceptance/NEUTRAL_V4_CLIENT_ACCEPTANCE_V1.json",
+    "blob_sha": "d35689953915b3df81928a15065ec4e1e2f5c73f",
+    "profile": "NEUTRAL V4",
+    "language": "Simplified Chinese",
+    "status": "PASS",
+    "checks": {
+      "main_menu": true,
+      "new_campaign_created": true,
+      "campaign_generation": true,
+      "entered_playable_round": true,
+      "movement_input": true,
+      "autosave_created": true,
+      "graceful_exit": true,
+      "full_profile_restart": true,
+      "existing_save_listed": true,
+      "existing_save_loaded": true,
+      "playable_after_reload": true,
+      "movement_after_reload": true,
+      "material_runtime_errors": 0,
+      "smoke_collector_pass": true
+    },
+    "runtime_note": "Enhanced Loading 2.2 compiled and initialized; completed loading screen proceeded under the accepted Windows client run."
+  },
+  "governance_closure": {
+    "ref": "main",
+    "path": "docs/governance/ENHANCED_LOADING_CLIENT_GATE_CLOSURE_2026-12-09.md",
+    "blob_sha": "ed5dd85e01821687d168c78dc2b52e712b46fccc",
+    "migration_only": true
+  },
+  "cloud_official_client_lane": {
+    "status": "BLOCKED_ENVIRONMENT",
+    "reason": "GitHub runner lacks Steam client bootstrap and complete graphical client Content; this does not override the accepted exact package Windows client receipt."
+  },
+  "evidence_boundary": "Package/profile client acceptance for byte-identical Enhanced Loading 2.2. This does not claim every B0 mod has exact graphical acceptance in the same 21-package composition.",
+  "historical_freeze_attribution": "UNATTRIBUTED",
+  "pass": true
+}
