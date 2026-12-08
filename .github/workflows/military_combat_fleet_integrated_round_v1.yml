@@ -117,35 +117,61 @@ jobs:
               r=ET.parse(lib/w/"filelist.xml").getroot();ds=[]
               for e in r.iter():
                   if e.tag.split("}")[-1].lower()=="dependency" and str(e.attrib.get("isoptional","False")).lower()!="true":
-                      ds+=re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""))
+                      ds+=re.findall(r"(?<!\\d)\\d{9,10}(?!\\d)",e.attrib.get("ids",""))
               deps[w]=[d for d in ds if d in ids]
-          order=[];done=set();vis=set()
+          dep_first=[];done=set();vis=set()
           def go(w):
               if w in done or w in vis:return
               vis.add(w)
               for d in deps.get(w,[]):go(d)
-              vis.remove(w);done.add(w);order.append(w)
+              vis.remove(w);done.add(w);dep_first.append(w)
           for w in roots:go(w)
           for w in ids:go(w)
+
           lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
-          for w in order:
+          for w in ids:
               src=pathlib.Path("/tmp/enhanced-pirates-patched") if w=="3790825866" else lib/w
               shutil.copytree(src,lm/w,dirs_exist_ok=True)
+
           localmap={}
           for fl in (base/"local_support").glob("*/filelist.xml"):
               try:localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
               except Exception:pass
-          military=ET.parse(base/"military_industrial/profiles/QYZ_TEST_MIL_EXPANDED_OPTIONAL_V1.xml").getroot()
-          wanted=[e.attrib["name"] for e in military if e.tag.split("}")[-1]=="Local"]+["QYZ Hostile Military Bridge V1"]
+
+          military_root=ET.parse(base/"military_industrial/profiles/QYZ_TEST_MIL_EXPANDED_OPTIONAL_V1.xml").getroot()
+          military_entries=[]
+          military_ids=set()
+          for e in military_root:
+              typ=e.tag.split("}")[-1]
+              if typ=="Workshop":
+                  military_entries.append(("Workshop",e.attrib["id"],e.attrib.get("name","")))
+                  military_ids.add(e.attrib["id"])
+              elif typ=="Local":
+                  military_entries.append(("Local",e.attrib["name"],e.attrib["name"]))
+
+          # Config order is priority order; runtime content is effectively resolved bottom-up.
+          # Preserve the audited military profile byte-for-byte in relative order.
+          # For non-military closure, use dependent-before-dependency config order.
+          external=[w for w in reversed(dep_first) if w not in military_ids]
+          config_entries=list(military_entries)+[("Workshop",w,w) for w in external]+[("Local","QYZ Hostile Military Bridge V1","QYZ Hostile Military Bridge V1")]
+
           t=ET.parse(base/"server_probe_v1/GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
           regs=r.find("contentpackages").find("regularpackages");regs.clear()
-          for w in order:ET.SubElement(regs,"package",{"path":f"LocalMods/{w}/filelist.xml"})
-          for name in wanted:
-              src=localmap[name];dst=lm/src.name;shutil.copytree(src,dst,dirs_exist_ok=True)
-              ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
+          materialized=[]
+          seen=set()
+          for typ,key,name in config_entries:
+              if typ=="Workshop":
+                  rel=f"LocalMods/{key}/filelist.xml"
+              else:
+                  src=localmap.get(key)
+                  if not src:raise SystemExit("missing local support "+key)
+                  dst=lm/src.name;shutil.copytree(src,dst,dirs_exist_ok=True)
+                  rel=f"LocalMods/{src.name}/filelist.xml"
+              if rel in seen:continue
+              seen.add(rel);ET.SubElement(regs,"package",{"path":rel});materialized.append({"type":typ,"key":key,"path":rel})
           ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
           shutil.copy(base/"server_probe_v1/GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
-          pathlib.Path("/tmp/loadorder.json").write_text(json.dumps({"workshop":order,"locals":wanted},ensure_ascii=False,indent=2),encoding="utf-8")
+          pathlib.Path("/tmp/loadorder.json").write_text(json.dumps({"entries":materialized,"external_config_order":external},ensure_ascii=False,indent=2),encoding="utf-8")
           PY
 
       - name: Select Guanwai and start integrated real round
@@ -186,12 +212,20 @@ jobs:
           bridge=[x for x in lines if "QYZ Hostile Military Bridge" in x]
           summary=[x for x in bridge if "SUMMARY" in x];applied=[x for x in bridge if "APPLIED" in x]
           hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp\..*Exception|DirectoryNotFoundException|Failed to load .*PluginInfo\.xml|Could not load file or assembly|failed to load content|duplicate identifier",x,re.I)]
+          support_issues=[x for x in lines if (
+              "Duplicate affliction: 'hide'" in x or
+              ("AdvancedArmor" in x and re.search(r"Error in the fabrication recipe|Could not find the ingredient",x,re.I)) or
+              ("Enhanced Armaments Fuel for the Fire Expansion" in x and re.search(r"Error in the fabrication recipe|Could not find the ingredient",x,re.I))
+          )]
+          repair_bridge=[x for x in lines if "QYZ AdvancedArmor Repair Tag Bridge" in x and "SUMMARY" in x]
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"submarine":name,
                "server_started":started,"selected_exact":exact,"selected_lines":selected[-10:],"round_started":bool(rounds),"round_signals":rounds[-10:],
-               "bridge_summary":summary,"bridge_applied_count":len(applied),"hard_errors":hard,"probe_error":probe_error,
+               "bridge_summary":summary,"bridge_applied_count":len(applied),"hard_errors":hard,"support_issues":support_issues,
+               "repair_bridge_summary":repair_bridge,"probe_error":probe_error,
                "terminal_cursor_queries_answered":cursor,"load_order":json.loads(pathlib.Path("/tmp/loadorder.json").read_text()),"tail":lines[-1000:]}
-          rec["pass"]=bool(started and exact and rounds and not probe_error and not hard and summary and applied and
-                           any("targets=7/7" in x and "missingPrefabs=none" in x for x in summary))
+          rec["pass"]=bool(started and exact and rounds and not probe_error and not hard and not support_issues and summary and applied and
+                           any("targets=7/7" in x and "missingPrefabs=none" in x for x in summary) and
+                           any("ready=True/True/True" in x and "failed=0" in x for x in repair_bridge))
           d=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/combat_fleet_integrated_round_v1")
           d.mkdir(parents=True,exist_ok=True);(d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
