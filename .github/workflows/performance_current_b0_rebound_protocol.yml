@@ -98,7 +98,15 @@ jobs:
             while read -r id; do echo "workshop_download_item 602960 $id validate"; done </tmp/ids
             echo quit
           } >"$RUNNER_TEMP/dl.txt"
-          "$SC/steamcmd.sh" +runscript "$RUNNER_TEMP/dl.txt"
+          for attempt in 1 2 3 4; do
+            "$SC/steamcmd.sh" +runscript "$RUNNER_TEMP/dl.txt" || true
+            missing=0
+            while read -r id; do
+              test -f "$LIB/steamapps/workshop/content/602960/$id/filelist.xml" || missing=1
+            done </tmp/ids
+            if [ "$missing" = 0 ]; then break; fi
+            sleep $((attempt*5))
+          done
           while read -r id; do test -f "$LIB/steamapps/workshop/content/602960/$id/filelist.xml"; done </tmp/ids
           cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
           chmod +x "$SV/DedicatedServer"
