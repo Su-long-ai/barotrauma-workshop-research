@@ -194,7 +194,7 @@ def report_signals(text):
             "round_marker": bool(ROUND.search(text))}
 
 
-def run_server(server, artifacts, sub, rec, reload_save=None, campaign_seed=None):
+def run_server(server, artifacts, sub, rec, reload_save=None, campaign_seed=None, diagnostic_round_observer=None):
     from winpty import PtyProcess
 
     env = {k: v for k, v in os.environ.items() if not k.startswith(("GITHUB_", "ACTIONS_"))}
@@ -343,6 +343,8 @@ def run_server(server, artifacts, sub, rec, reload_save=None, campaign_seed=None
                 "matches_exact_expected":len(values)==1 and values[0]==acceptable}
             if not rec["unicode_vessel_engine_readback"]["matches_exact_expected"]:
                 raise ValueError("active submarine engine name does not byte/codepoint-match")
+        if diagnostic_round_observer is not None:
+            diagnostic_round_observer(send, poll, snapshot, rec)
         for _ in range(20):
             time.sleep(1)
             if not proc.isalive():
