@@ -1,0 +1,145 @@
+name: Performance current-B0 cleanup normal-round G2
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - ".github/workflows/performance_current_b0_cleanup_g2.yml"
+      - "support/qyz-enhanced-loading-exception-cleanup/**"
+      - "scripts/probe_server_resource_soak.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-current-b0-cleanup-g2
+  cancel-in-progress: true
+
+jobs:
+  linux-normal-round:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      B0_SOURCE_SHA: 60890d66644d370dc6e7962201cbc01f460b893e
+      B0_PROFILE: QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml
+      B0_PROFILE_SHA256: 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.B0_SOURCE_SHA }}
+          path: preplay-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install probe dependencies
+        run: pip install --disable-pip-version-check pexpect psutil
+
+      - name: Resolve pinned B0 and install current Linux server/packages
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import hashlib,json,os,pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("preplay-source/release/steam-ready-v1/profiles")/os.environ["B0_PROFILE"]
+          raw=p.read_bytes(); sha=hashlib.sha256(raw).hexdigest()
+          if sha!=os.environ["B0_PROFILE_SHA256"]: raise SystemExit("profile SHA drift "+sha)
+          rows=[]
+          for e in ET.fromstring(raw):
+              t=e.tag.split("}")[-1]
+              if t=="Vanilla": rows.append({"type":"Vanilla"})
+              elif t=="Workshop": rows.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif t=="Local": rows.append({"type":"Local","name":e.attrib["name"]})
+          pathlib.Path("/tmp/b0.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          pathlib.Path("/tmp/ids").write_text("\n".join(x["id"] for x in rows if x["type"]=="Workshop")+"\n",encoding="ascii")
+          PY
+          SC="$RUNNER_TEMP/sc"; SV="$RUNNER_TEMP/sv"; LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          {
+            echo '@ShutdownOnFailedCommand 0'
+            echo "force_install_dir $LIB"
+            echo 'login anonymous'
+            while read -r id; do echo "workshop_download_item 602960 $id validate"; done </tmp/ids
+            echo quit
+          } >"$RUNNER_TEMP/dl.txt"
+          "$SC/steamcmd.sh" +runscript "$RUNNER_TEMP/dl.txt"
+          while read -r id; do test -f "$LIB/steamapps/workshop/content/602960/$id/filelist.xml"; done </tmp/ids
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+
+      - name: Materialize exact B0 plus cleanup only
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,pathlib,shutil,xml.etree.ElementTree as ET
+          root=pathlib.Path.cwd(); sv=pathlib.Path(os.environ["SERVER"]); lib=pathlib.Path(os.environ["LIB"])
+          rows=json.loads(pathlib.Path("/tmp/b0.json").read_text(encoding="utf-8"))
+          localroot=root/"preplay-source/release/steam-ready-v1/workshop_packages"
+          localmap={}
+          for fl in localroot.glob("*/filelist.xml"):
+              try:name=ET.parse(fl).getroot().attrib.get("name","")
+              except ET.ParseError:continue
+              if name:localmap[name]=fl.parent
+          lm=sv/"LocalMods"; shutil.rmtree(lm,ignore_errors=True); lm.mkdir()
+          tree=ET.parse(root/"preplay-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml")
+          cfg=tree.getroot(); cfg.set("language","English"); cfg.set("verboselogging","true"); cfg.set("savedebugconsolelogs","true"); cfg.set("autoordermodlist","false")
+          regs=cfg.find("contentpackages").find("regularpackages"); regs.clear()
+          materialized=[]
+          for i,row in enumerate(rows):
+              if row["type"]=="Vanilla":continue
+              if row["type"]=="Workshop":
+                  src=lib/"steamapps/workshop/content/602960"/row["id"]; folder=row["id"]
+              else:
+                  src=localmap.get(row["name"])
+                  if src is None:raise SystemExit("missing local "+row["name"])
+                  folder=src.name
+              shutil.copytree(src,lm/folder,dirs_exist_ok=True)
+              ET.SubElement(regs,"package",{"path":f"LocalMods/{folder}/filelist.xml","enabled":"true"})
+              materialized.append({"index":i,**row,"folder":folder})
+          cleanup=root/"support/qyz-enhanced-loading-exception-cleanup"
+          shutil.copytree(cleanup,lm/"QYZ_ENLO_CLEANUP",dirs_exist_ok=True)
+          ET.SubElement(regs,"package",{"path":"LocalMods/QYZ_ENLO_CLEANUP/filelist.xml","enabled":"true"})
+          ET.indent(tree,space="  "); tree.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(root/"preplay-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          def th(p):
+              h=hashlib.sha256()
+              for f in sorted(x for x in p.rglob("*") if x.is_file()):
+                  h.update(f.relative_to(p).as_posix().encode());h.update(b"\0");h.update(f.read_bytes());h.update(b"\0")
+              return h.hexdigest()
+          out=root/"projects/performance_stability_current_2026-12-09/cleanup_g2"
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"IDENTITY.json").write_text(json.dumps({
+             "schema":"qyz.performance.current-b0-cleanup-g2-identity.v1",
+             "baseline_source_sha":os.environ["B0_SOURCE_SHA"],
+             "baseline_profile_sha256":os.environ["B0_PROFILE_SHA256"],
+             "baseline_order":materialized,
+             "overlay":{"name":"QYZ Enhanced Loading Exception Cleanup","tree_sha256":th(cleanup)},
+             "scope":"EXACT_B0_PLUS_CLEANUP_NORMAL_ROUND_NOT_G8"
+          },ensure_ascii=False,indent=2),encoding="utf-8")
+          PY
+
+      - name: Run normal high-load round
+        shell: bash
+        run: |
+          python scripts/probe_server_resource_soak.py             --server "$SERVER"             --out projects/performance_stability_current_2026-12-09/cleanup_g2             --seconds 90             --interval 1             --spawn-crawlers 30             --seed qyz-current-b0-cleanup-g2
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-current-b0-cleanup-g2
+          path: projects/performance_stability_current_2026-12-09/cleanup_g2/
+          if-no-files-found: error
