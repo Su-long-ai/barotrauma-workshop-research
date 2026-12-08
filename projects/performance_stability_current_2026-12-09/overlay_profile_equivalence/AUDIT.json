@@ -1,0 +1,53 @@
+{
+  "schema": "qyz.performance.overlay-profile-semantic-equivalence.v1",
+  "base_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "base_source_sha": "60890d66644d370dc6e7962201cbc01f460b893e",
+  "canonicalization": "Ordered content-package entries; Workshop=(type,id,name), Local=(type,name), Vanilla=(type). XML attribute order and formatting are ignored; package order is preserved.",
+  "candidates": {
+    "rebound": {
+      "registry_id": "workshop:3848036735",
+      "overlay": {
+        "type": "Workshop",
+        "id": "3848036735",
+        "name": "Rebound Guard"
+      },
+      "semantic_sha256": "0560fe57819d2b93d8223714075ca0e3ee4cc51410a255e7344ad95566b3975f",
+      "entry_count": 23,
+      "g5_raw_profile_sha256": "0838980d50857a22f112ffb1bcc5a29bb24c1c8682ed4c403c7e90a03de627b7",
+      "g7_raw_profile_sha256_recovered_from_run": "2b35c9c159f912de0ac0c567a7786b3d30ecad90d172f48341a9e0178c17776d",
+      "g7_run_id": 48121117878,
+      "same_ordered_composition": true
+    },
+    "nomore": {
+      "registry_id": "workshop:3818688419",
+      "overlay": {
+        "type": "Workshop",
+        "id": "3818688419",
+        "name": "NoMoreRubberbanding"
+      },
+      "semantic_sha256": "b6d0ff6d3912155e40252e92783a7110a02500b0150a67dbe51fbd5f2f4277a6",
+      "entry_count": 23,
+      "g5_raw_profile_sha256": "c4bb52a636549f5c56539e51ea031c0e48bbcb270cc7f132d75e140bf996bf9e",
+      "g7_raw_profile_sha256_recovered_from_run": "753830d2ca2da344a49a7e994d77ac3eb6291fc3ac2f411904b1f5f4f955d1e6",
+      "g7_run_id": 48122466684,
+      "same_ordered_composition": true
+    },
+    "shadow": {
+      "registry_id": "workshop:3621263586",
+      "overlay": {
+        "type": "Workshop",
+        "id": "3621263586",
+        "name": "Shadow Culling"
+      },
+      "semantic_sha256": "dcdf7230114cf1d6e36611f6b3118feb7c605a49d957ca29576ae397b111b14e",
+      "entry_count": 23,
+      "g5_raw_profile_sha256": "7b80080dd5088b47ed45be3f35d7b99231de04ce43eb26d1bbc2a126d71d15c2",
+      "g7_raw_profile_sha256_recovered_from_run": "b0da6a69cfb767006b7e38903b9711e15eb9e676a7c77bcccb38e38a4d6f0710",
+      "g7_run_id": 48122597210,
+      "same_ordered_composition": true
+    }
+  },
+  "raw_hash_mismatch_explanation": "G5 writes the appended Workshop attributes in name,id insertion order while G7 writes id,name; ElementTree preserves attribute insertion order, changing raw bytes without changing ordered package semantics.",
+  "use_boundary": "This audit may establish exact ordered composition equivalence across G5/G7/G6 only when each workflow starts from the pinned base profile, appends exactly the listed single overlay at the same final position, and no other package/order mutation is present. Runtime receipts remain separately required.",
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
