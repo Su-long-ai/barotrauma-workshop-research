@@ -110,11 +110,53 @@ jobs:
           from pathlib import Path
           p=Path("rebound-upstream/tools/fakeclients/Program.cs")
           s=p.read_text(encoding="utf-8")
+          # The upstream load client always reports campaign-save id 0, which makes
+          # a campaign server resend the same save every few seconds. Mirror the real
+          # client's campaign SyncIds acknowledgement using the values supplied in
+          # QUERY_STARTGAME so the protocol client behaves like a campaign client.
+          field_anchor="    ushort lobbyId, chatId, clientListId, eventId, inputId;"
+          if s.count(field_anchor) != 1:
+              raise SystemExit(f"fakeclient field anchor count={s.count(field_anchor)}")
+          s=s.replace(field_anchor,field_anchor+"\n    ushort campaignSaveId; byte campaignId; readonly List<ushort> campaignUpdateIds = new List<ushort>();")
+
+          send_anchor="    void SendLobby()"
+          if s.count(send_anchor) != 1:
+              raise SystemExit(f"fakeclient SendLobby anchor count={s.count(send_anchor)}")
+          helper=[
+              "    void WriteCampaignAck(IWriteMessage outmsg)",
+              "    {",
+              "        if (campaignSaveId == 0) { outmsg.WriteUInt16(0); return; }",
+              "        outmsg.WriteUInt16(campaignSaveId);",
+              "        outmsg.WriteByte(campaignId);",
+              "        foreach (ushort id in campaignUpdateIds) outmsg.WriteUInt16(id);",
+              "        outmsg.WriteBoolean(false); // CampaignCharacterDiscarded",
+              "    }",
+              "",
+          ]
+          s=s.replace(send_anchor,"\n".join(helper)+send_anchor)
+          no_save="            outmsg.WriteUInt16(0);      // no campaign save"
+          if s.count(no_save) != 2:
+              raise SystemExit(f"fakeclient campaign ack anchor count={s.count(no_save)}")
+          s=s.replace(no_save,"            WriteCampaignAck(outmsg);")
+
           anchor="            case ServerPacketHeader.STARTGAME:"
           if s.count(anchor) != 1:
               raise SystemExit(f"fakeclient STARTGAME anchor count={s.count(anchor)}")
           block=[
               "            case ServerPacketHeader.QUERY_STARTGAME:",
+              "                // Consume the same campaign identity fields as the real client.",
+              "                msg.ReadString(); // sub name",
+              "                msg.ReadString(); // sub hash",
+              "                bool hasEnemySub = msg.ReadBoolean();",
+              "                if (hasEnemySub) { msg.ReadString(); msg.ReadString(); }",
+              "                msg.ReadBoolean(); // using shuttle",
+              "                msg.ReadString();  // shuttle name",
+              "                msg.ReadString();  // shuttle hash",
+              "                campaignId = msg.ReadByte();",
+              "                campaignSaveId = msg.ReadUInt16();",
+              "                campaignUpdateIds.Clear();",
+              "                foreach (MultiPlayerCampaign.NetFlags flag in Enum.GetValues(typeof(MultiPlayerCampaign.NetFlags)))",
+              "                    campaignUpdateIds.Add(msg.ReadUInt16());",
               "                // G6 control: ready, non-AFK, non-spectating; server assigns normal character.",
               "                IWriteMessage ready = new WriteOnlyMessage();",
               "                ready.WriteByte((byte)ClientPacketHeader.RESPONSE_STARTGAME);",
