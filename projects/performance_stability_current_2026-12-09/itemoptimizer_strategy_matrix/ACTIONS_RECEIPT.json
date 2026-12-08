@@ -1,0 +1,76 @@
+{
+  "schema": "qyz.performance.itemoptimizer-strategy-matrix-receipt.v1",
+  "registry_id": "workshop:3706355579",
+  "workflow_run_id": 48153285098,
+  "workflow_job_id": 147785798481,
+  "workflow_head_sha": "eee89d7156c0e0c75df1a86cb23572495ed562dc",
+  "artifact": {
+    "id": 16213645211,
+    "name": "performance-itemoptimizer-strategy-matrix",
+    "digest": "sha256:6aebacf98ca141277323f1f7ccc52e9d0876f44814b6ded57fcdec772f7bf044",
+    "expires_at": "2027-03-08T20:23:53Z"
+  },
+  "base_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "seed": "qyz-itemoptimizer-strategy-matrix-v1",
+  "order": [
+    "CONTROL#1",
+    "ALL_OFF#1",
+    "MINIMAL#1",
+    "DEFAULT#1",
+    "DEFAULT#2",
+    "MINIMAL#2",
+    "ALL_OFF#2",
+    "CONTROL#2"
+  ],
+  "all_arms_valid": true,
+  "safety_witness": {
+    "all_off": {
+      "safe_takeover_fallback": true,
+      "current_start_round_hook": true,
+      "stale_start_round_hook": false
+    },
+    "minimal": {
+      "safe_takeover_fallback": true,
+      "current_start_round_hook": true,
+      "stale_start_round_hook": false
+    },
+    "default": {
+      "safe_takeover_fallback": true,
+      "current_start_round_hook": true,
+      "stale_start_round_hook": false
+    }
+  },
+  "comparison": {
+    "all_off": {
+      "rss_mb_mean_delta_pct": 0.9152534154585279,
+      "rss_mb_peak_delta_pct": 0.7695997627706896,
+      "cpu_pct_mean_delta_pct": 1.2108200944611403,
+      "cpu_pct_p95_delta_pct": 32.400000000000006,
+      "threads_peak_delta_pct": -3.8461538461538436
+    },
+    "minimal": {
+      "rss_mb_mean_delta_pct": 4.126620348306109,
+      "rss_mb_peak_delta_pct": 2.2831575917737323,
+      "cpu_pct_mean_delta_pct": 6.732503220266195,
+      "cpu_pct_p95_delta_pct": 15.200000000000014,
+      "threads_peak_delta_pct": -3.8461538461538436
+    },
+    "default": {
+      "rss_mb_mean_delta_pct": 2.2690108087844774,
+      "rss_mb_peak_delta_pct": 0.4896343005660331,
+      "cpu_pct_mean_delta_pct": 13.782739373121489,
+      "cpu_pct_p95_delta_pct": 28.400000000000002,
+      "threads_peak_delta_pct": -1.9230769230769273
+    }
+  },
+  "promotion_frontier": [],
+  "decision": {
+    "current_default": "HOLD",
+    "safe_degraded_default": "NOT_RECOMMENDED",
+    "all_off": "NOT_RECOMMENDED_IN_CRAWLER_STRESS",
+    "minimal": "NOT_RECOMMENDED_IN_CRAWLER_STRESS",
+    "next_research": "Target strategy-specific workloads instead of broad crawler stress: server hash-set/network work under 32 clients, ground-item throttling under item-heavy scenes, cold-storage skip under large inactive inventories."
+  },
+  "evidence_boundary": "This matrix is a 30-crawler whole-profile stress screen. It does not prove that every individual ItemOptimizer strategy is harmful under the workload it was designed to optimize.",
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
