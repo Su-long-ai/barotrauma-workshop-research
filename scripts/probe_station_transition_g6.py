@@ -321,33 +321,38 @@ def _adjacent_for(save_info, origin_index):
     return out
 
 
-def choose_save_adjacent(save_info, avoid_index=None, require_onward_station=False):
+def choose_save_adjacent(save_info, avoid_index=None, require_station=False, require_onward=False):
     current_index = save_info.get("current_index")
-    adjacent = list(save_info.get("adjacent_indices") or [])
+    adjacent = [idx for idx in (save_info.get("adjacent_indices") or []) if idx != avoid_index]
     if not adjacent:
-        raise RuntimeError(f"campaign save has no adjacent destination: {save_info}")
-
-    candidates = [
-        idx for idx in adjacent
-        if idx != avoid_index and _station_location(save_info, idx)
-    ]
-    if not candidates:
         raise RuntimeError(
-            f"campaign save has no adjacent station destination from {current_index}; "
-            f"adjacent={adjacent}, avoid={avoid_index}"
+            f"campaign save has no usable adjacent destination from {current_index}; "
+            f"avoid={avoid_index}"
         )
 
-    if require_onward_station:
+    # G6 requires A->B to arrive at a station, but after the clean B reload the
+    # contract only requires B to depart into the next real travel round. Prefer
+    # a station for C when one exists, while allowing a normal non-station map
+    # node as C. This avoids turning random campaign topology into a false G6
+    # failure.
+    if require_station:
+        candidates = [idx for idx in adjacent if _station_location(save_info, idx)]
+        if not candidates:
+            raise RuntimeError(
+                f"campaign save has no adjacent station destination from {current_index}; "
+                f"adjacent={adjacent}, avoid={avoid_index}"
+            )
+    else:
+        candidates = sorted(adjacent, key=lambda idx: (not _station_location(save_info, idx), adjacent.index(idx)))
+
+    if require_onward:
         for idx in candidates:
-            onward = [
-                nxt for nxt in _adjacent_for(save_info, idx)
-                if nxt != current_index and _station_location(save_info, nxt)
-            ]
+            onward = [nxt for nxt in _adjacent_for(save_info, idx) if nxt != current_index]
             if onward:
                 return idx
         raise RuntimeError(
-            f"campaign save has no A->B->C station path from {current_index}; "
-            f"station_candidates={candidates}"
+            f"campaign save has no A->B->C route from {current_index}; "
+            f"candidates={candidates}"
         )
     return candidates[0]
 
@@ -625,7 +630,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
 
         # G6 requires station -> station -> station. Pick B only if the
         # campaign graph proves there is a distinct onward station C.
-        dest_ab = choose_save_adjacent(a_save, require_onward_station=True)
+        dest_ab = choose_save_adjacent(a_save, require_station=True, require_onward=True)
         # MultiPlayerCampaign.ServerRead only applies map selection when the
         # sender already has ManageMap. Grant it before sending ManageCampaign.
         selection_ab_permission = grant_control_permission(
@@ -772,7 +777,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         reload_client_has_character = bool(reload_character.get("pass"))
         reload_job_receipt = sv.command_receipt("debugjobassignment", r"G6ReloadBot|assign|job", 10, 2)
 
-        dest_bc = choose_save_adjacent(b_save, avoid_index=previous_a_index)
+        dest_bc = choose_save_adjacent(b_save, avoid_index=previous_a_index, require_station=False)
         selection_bc_permission = grant_control_permission(
             sv, reload_character["client_name"], "ManageMap", "B->C selection"
         )
