@@ -130,12 +130,14 @@ def main():
     ap.add_argument("--steam-dependency-flags",default="")
     ap.add_argument("--runtime-evidence",default="projects/latest_unrestricted_cn_2026-12-07/fleet/EXTERNAL_RUNTIME_EVIDENCE_V1.csv")
     ap.add_argument("--sub-overrides",default="projects/latest_unrestricted_cn_2026-12-07/fleet/EXTERNAL_SUB_OVERRIDES_V1.csv")
+    ap.add_argument("--carrier-integrity",default="projects/latest_unrestricted_cn_2026-12-07/fleet/EXTERNAL_CARRIER_INTEGRITY_V1.csv")
     a=ap.parse_args()
     scan=Path(a.scan_dir);out=Path(a.out_dir);out.mkdir(parents=True,exist_ok=True)
     runtime_rows=read(a.runtime_evidence) if a.runtime_evidence and Path(a.runtime_evidence).exists() else []
     runtime_by_exact={(r.get("WorkshopId",""),r.get("SubName","")):r for r in runtime_rows}
     overrides=read_overrides(a.overrides)
     sub_overrides=read_sub_overrides(a.sub_overrides)
+    carrier_integrity=read_sub_overrides(a.carrier_integrity)
     steam_flags=read_overrides(a.steam_dependency_flags) if a.steam_dependency_flags else {}
     rs=read(scan/"FLEET_PLAYER_SUBS_V1.csv")
     for r in rs:
@@ -166,6 +168,17 @@ def main():
         r["LinkedPayloadCountV2"]=linked_payload
         r["FleetRoleV2"]=role(r,ov)
         r["FleetRoleReason"]=role_reason(r,ov)
+        ci=carrier_integrity.get((wid,r.get("SubName","")),{})
+        if r["FleetRoleV2"]=="CARRIER":
+            r["CarrierIntegrityGate"]=ci.get("CarrierIntegrityGate","NOT_AUDITED")
+            r["ResolvedLinkedCraftCount"]=ci.get("ResolvedCraftCount","")
+            r["UnresolvedLinkedCraftCount"]=ci.get("UnresolvedCraftCount","")
+            r["CarrierIntegrityEvidence"]=ci.get("EvidenceFile","")
+        else:
+            r["CarrierIntegrityGate"]="NOT_APPLICABLE"
+            r["ResolvedLinkedCraftCount"]=""
+            r["UnresolvedLinkedCraftCount"]=""
+            r["CarrierIntegrityEvidence"]=""
         r["RoleScoreV2"]=round(role_score(r,r["FleetRoleV2"]),2)
         load=performance_load(r)
         r["PerformanceLoadProxy"]=round(load,2)
@@ -269,6 +282,7 @@ def main():
             and r.get("FleetRoleV2") in {"BATTLESHIP","CARRIER","ATTACK","SUPPORT"}
             and r.get("LocalizationGate") in {"PASS_CN_EVIDENCE","PASS_LOW_VISIBLE_TEXT"}
             and r.get("MainEligibilityGate")=="PASS"
+            and (r.get("FleetRoleV2")!="CARRIER" or r.get("CarrierIntegrityGate")=="PASS")
         ):
             groups[r["FleetRoleV2"]].append(r)
     main=[]
@@ -362,6 +376,7 @@ def main():
          "- HOLD_VERSION is a compatibility hold, not proof that a ship fails on 1.15.34.1.",
          "- External Workshop dependency and recent runtime-bug evidence can force a stricter HOLD than the embedded filelist alone. Steam PublishedFileDetails required-item evidence is merged when available; detected EK vs Enhanced Armaments disagreement becomes MILITARY_CONFLICT.",
          "- LinkedSubmarine is split into craft vs payload/structural child. Declared craft references are only capability claims until their files/dependencies resolve; a per-sub override can HOLD dangling carrier links without suppressing the rest of the Workshop root.",
+         "- A deployable CARRIER MAIN slot additionally requires CarrierIntegrityGate=PASS from a current-root linked-craft resolution audit; unaudited or dangling craft claims cannot take a default carrier slot.",
          "- Mega content roots that also inject missions/factions/characters/world systems remain OPTIONAL for fleet purposes instead of taking default MAIN slots; the fleet route should not drag in an unrelated overhaul just to obtain one embedded ship.",
          "- PerformanceLoadProxy is a static complexity proxy, not measured FPS. It only applies a moderate MAIN-selection penalty; strong ships are retained as OPTIONAL/HOLD rather than discarded.",
          "- PASS_GLOBAL_FLEET_SELECTED_ROUND means a separate global FLEET profile proved exact selection plus real Round started with no hard server error. It is reusable evidence, but it does not replace the final default-fleet dedicated/client gate.",
