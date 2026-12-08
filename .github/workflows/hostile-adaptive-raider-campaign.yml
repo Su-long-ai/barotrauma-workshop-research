@@ -157,12 +157,14 @@ jobs:
           hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier",x,re.I)]
           cmd_err=[x for x in lines if re.search(r"(unknown command|no command found|command .*not found|not found matching|invalid mission|mission .*not found)",x,re.I)]
           selected=[x for x in lines if "[HOSTILE_AE_CAMPAIGN_SELECT]" in x]
+          unlocked=[x for x in lines if "[HOSTILE_AE_UNLOCKED]" in x or "[HOSTILE_AE_DIRECT]" in x]
           selftest=[x for x in lines if "OVERALL STATUS:" in x]
           ae_bind=[x for x in lines if "[HOSTILE_AE_BIND]" in x]
           ae_nav=[x for x in lines if "[HOSTILE_AE_NAV]" in x]
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"server_started":started,
                "campaign_started":campaign_started,"round_count":round_count,"probe_error":err,"commands":commands,
-               "hard_errors":hard,"command_errors":cmd_err,"campaign_selection":selected[-40:],"selftest":selftest[-40:],
+               "hard_errors":hard,"command_errors":cmd_err,"campaign_selection":selected[-40:],
+               "unlock_receipts":unlocked[-80:],"selftest":selftest[-40:],
                "adaptive_bind":ae_bind[-80:],"adaptive_nav":ae_nav[-80:],
                "relationship":"CANDIDATE_G4_ISOLATED","load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),"tail":lines[-1400:]}
           rec["pass"]=started and campaign_started and round_count>=2 and not err and not hard and not cmd_err and any(" ok " in (" "+x+" ") or "] ok " in x for x in selected) and bool(ae_bind) and bool(ae_nav)
