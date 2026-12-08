@@ -70,9 +70,9 @@ def main():
 
     protocol=json.loads(PROTO.read_text(encoding="utf-8"))
     if not (protocol.get("profile_sha256")==PROFILE_SHA and protocol.get("all_pass") is True
-            and set(protocol.get("required_scenarios",[]))=={"clients8","clients32","d15-hostile32"}
+            and set(protocol.get("required_scenarios",[]))=={"clients8","clients32","bastion-hostile32"}
             and protocol.get("historical_freeze_attribution")=="UNATTRIBUTED"):
-        print("ERROR: exact current-B0 8/32/D15-hostile protocol stress no longer satisfies contract")
+        print("ERROR: exact current-B0 8/32/strict-Bastion-hostile protocol stress no longer satisfies contract")
         return 1
 
     worker=json.loads(WORKER.read_text(encoding="utf-8"))
@@ -122,7 +122,7 @@ def main():
         return 1
 
     print("PASS: current-B0 Enhanced Loading has G1/G2/G5/G6/G7, fresh exact G8, and exact-package Windows ClientGate acceptance evidence")
-    print("PASS: fixed-seed semantics, Windows 8-cycle lifecycle, 300s residency, exact 8/32/D15-hostile stress, and source-visible worker audit are pinned")
+    print("PASS: fixed-seed semantics, Windows 8-cycle lifecycle, 300s residency, exact 8/32/strict-Bastion-hostile stress, and source-visible worker audit are pinned")
     print("PASS: historical complete freeze remains UNATTRIBUTED")
     return 0
 
