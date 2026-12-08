@@ -1,0 +1,90 @@
+{
+  "definitions": [
+    {
+      "path": "Weapons.xml",
+      "attrib": {
+        "identifier": "hide",
+        "amount": "1"
+      },
+      "xml": "<Affliction identifier=\"hide\" amount=\"1\" />\n      ",
+      "effects": []
+    },
+    {
+      "path": "afflictions.xml",
+      "attrib": {
+        "name": "hide",
+        "identifier": "hide",
+        "type": "concealed",
+        "limbspecific": "false",
+        "duration": "0.2",
+        "showiconthreshold": "1000",
+        "maxstrength": "1"
+      },
+      "xml": "<Affliction name=\"hide\" identifier=\"hide\" type=\"concealed\" limbspecific=\"false\" duration=\"0.2\" showiconthreshold=\"1000\" maxstrength=\"1\">\n    <icon texture=\"Content/UI/CommandUIAtlas.png\" sourcerect=\"896,768,128,128\" color=\"10,193,114,255\" origin=\"0,0\" />\n    <Effect minstrength=\"0\" maxstrength=\"1\" strengthchange=\"-0.6\">\n      <StatusEffect target=\"Character\" indetectable=\"true\" />\n    </Effect>\n    <Effect minstrength=\"0\" maxstrength=\"10\" mingrainstrength=\"0.0\" maxgrainstrength=\"1.0\" strengthchange=\"-1.0\" minbodytint=\"150,150,150,0\" maxbodytint=\"150,150,150,255\" minspeedmultiplier=\"1.0\" maxspeedmultiplier=\"5.0\" />\n    <icon texture=\"Content/UI/MainIconsAtlas.png\" sourcerect=\"0,0,128,128\" color=\"255,255,255,255\" origin=\"0,0\" />\n  </Affliction>\n  ",
+      "effects": [
+        {
+          "attrib": {
+            "minstrength": "0",
+            "maxstrength": "1",
+            "strengthchange": "-0.6"
+          },
+          "xml": "<Effect minstrength=\"0\" maxstrength=\"1\" strengthchange=\"-0.6\">\n      <StatusEffect target=\"Character\" indetectable=\"true\" />\n    </Effect>\n    ",
+          "min": "0",
+          "max": "1"
+        },
+        {
+          "attrib": {
+            "minstrength": "0",
+            "maxstrength": "10",
+            "mingrainstrength": "0.0",
+            "maxgrainstrength": "1.0",
+            "strengthchange": "-1.0",
+            "minbodytint": "150,150,150,0",
+            "maxbodytint": "150,150,150,255",
+            "minspeedmultiplier": "1.0",
+            "maxspeedmultiplier": "5.0"
+          },
+          "xml": "<Effect minstrength=\"0\" maxstrength=\"10\" mingrainstrength=\"0.0\" maxgrainstrength=\"1.0\" strengthchange=\"-1.0\" minbodytint=\"150,150,150,0\" maxbodytint=\"150,150,150,255\" minspeedmultiplier=\"1.0\" maxspeedmultiplier=\"5.0\" />\n    ",
+          "min": "0",
+          "max": "10"
+        }
+      ]
+    }
+  ],
+  "overlaps": [
+    {
+      "path": "afflictions.xml",
+      "a": 0,
+      "b": 1,
+      "a_range": [
+        0.0,
+        1.0
+      ],
+      "b_range": [
+        0.0,
+        10.0
+      ],
+      "overlap": [
+        0.0,
+        1.0
+      ],
+      "a_attrib": {
+        "minstrength": "0",
+        "maxstrength": "1",
+        "strengthchange": "-0.6"
+      },
+      "b_attrib": {
+        "minstrength": "0",
+        "maxstrength": "10",
+        "mingrainstrength": "0.0",
+        "maxgrainstrength": "1.0",
+        "strengthchange": "-1.0",
+        "minbodytint": "150,150,150,0",
+        "maxbodytint": "150,150,150,255",
+        "minspeedmultiplier": "1.0",
+        "maxspeedmultiplier": "5.0"
+      }
+    }
+  ],
+  "xml_parse_errors": []
+}
