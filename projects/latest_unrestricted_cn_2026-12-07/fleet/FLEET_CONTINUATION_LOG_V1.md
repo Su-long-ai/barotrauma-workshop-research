@@ -54,3 +54,20 @@ Windows deployment gap found:
 
 Do not call the fleet deployment complete solely because the server-side active index is ACCEPTED. The Windows application path must also pass its static gate and later a dry-run/real local application smoke when the client is safely closed.
 
+## 2026-12-08 12:10 +08:00 — Windows materialization gate reached full static PASS
+
+Evidence:
+- GitHub Actions run `47984215234` completed SUCCESS.
+- `Parse PowerShell script`: PASS.
+- `Validate generated-local materializer registry`: PASS.
+- `Validate active fleet profile materialization closure`: PASS.
+- Earlier failures were useful gate findings, not runtime fleet failures:
+  1. PowerShell string interpolation `$Name:` was invalid; fixed with delimited variable interpolation.
+  2. DTV-N code registry had an install folder that the JSON registry did not yet record; the single-source metadata was aligned.
+
+Additional hardening after that PASS:
+- `fleet_materialize_local_package.py` now resolves builders/recipes/validators relative to its repository root, not the caller's current working directory.
+- Every generated Local package now runs a fresh install-time visible-English audit; DTV-N additionally reruns carrier linked-craft closure and requires exactly 4 resolved / 0 unresolved craft.
+- The canonical active fleet index now points to the generated-local registry and Windows fleet apply script and states that source Workshop roots are materialization inputs, not automatically active packages.
+- Latest static run remains queued to revalidate these extra hardening changes after the three full-V4 successor jobs release runner capacity.
+
