@@ -133,3 +133,27 @@ The control client now sends a minimal full `NetCharacterInfo` in `RESPONSE_STAR
 
 No candidate G6 status changed.
 
+
+### Run 48124442411
+
+Result: **FALSE_NEGATIVE_PERMISSION_RECEIPT**
+
+Observed:
+
+- the vanilla control reached a live campaign round with the protocol client connected;
+- the server transferred the campaign save successfully;
+- no material package/compile/fatal error was recorded;
+- the harness stopped before sending the production transition request because terminal capture did not contain the expected human-readable `Granted ManageRound permissions ...` line.
+
+Root cause:
+
+The dedicated-server `giveperm` command mutates the server-side Client permission synchronously, while its `NewMessage(...)` console text is only a diagnostic rendering surface. Under heavy file-transfer/protocol output that line is not a reliable PTY receipt. The harness therefore made terminal wording stricter than the actual server state and rejected the control before testing the real transition.
+
+Fix:
+
+- keep `ManageRound` + `ManageMap` grants;
+- fail immediately only on explicit command rejection;
+- record visible grant/showperm text as diagnostics only;
+- make the subsequent production `ManageRound(false,false)` request plus real `Transitioning to`, `Round started`, and saved `currentlocation` advancement the authoritative proof.
+
+This preserves fail-closed behavior: if `ManageMap` was not actually applied, the production campaign-transition path cannot advance and G6 still fails.
