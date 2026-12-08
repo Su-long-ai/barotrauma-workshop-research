@@ -49,11 +49,12 @@ A single `Segment.ClipFrom(Shadow,...)` can return up to **3 output segments**.
 There is no explicit maximum for `shadowClippingOccluders.Count`.
 
 Therefore:
-- even ignoring fragment growth, the nested shadow-vs-shadow structure is at least quadratic-like in dense cases;
-- when clipping repeatedly splits surviving segments, the amount of inner work can exceed a simple `S²` model;
-- the source contains no hard per-frame work budget or early bailout based on segment count/time.
+- each other-shadow comparison can be repeated for every currently surviving clip segment;
+- the source contains no hard per-frame work budget or early bailout based on segment count/time;
+- a synthetic exact-source test now demonstrates linear fragment growth and quadratic `ClipFrom` calls for one farthest-shadow iteration;
+- **superquadratic or exponential growth is not established** by the current evidence.
 
-This is the strongest static long-frame risk found in the current Shadow Culling implementation.
+This remains the strongest static long-frame risk found in the current Shadow Culling implementation.
 
 ### 3. Shadow prediction while moving
 
@@ -156,3 +157,64 @@ Current source evidence supports:
 - **server risk:** low/orthogonal because the feature is client render-focused.
 
 The previous complete freeze remains **F0 / UNATTRIBUTED**.
+
+
+## Exact-source fragmentation experiment V1
+
+A reproducible microbenchmark now extracts the exact `Segment.cs`, `Shadow.cs`, `Ray2D.cs`, `RayRange.cs` and `Quadrant.cs` from the installed 3.2.3 source archive and calls the real `Segment.ClipFrom(Shadow,...)` implementation.
+
+Reproduction:
+`shadow_geometry_fragmentation_v1/RunGeometryAudit.ps1`
+
+Evidence:
+`shadow_geometry_fragmentation_v1/RESULT_V1.json`
+
+Exact package archive:
+- Workshop ID: `3621263586`;
+- mod version: `3.2.3`;
+- game version: `1.15.34.1`;
+- `ShadowCulling.zip` SHA-256: `8790AE492A57DFBA03C9CA69FA31765F9FDB16409C566D69379D7226BC8021DE`.
+
+### Scenario
+
+The harness models the first `FilterOutOccludedShadows` iteration:
+- one farthest shadow with a single initial occluder segment;
+- N nearer shadows remain in the linked list and are processed sequentially;
+- each near source edge has original length 2 world units, above the source's 1-unit rejection threshold;
+- endpoint extension of 1 unit per side is reproduced;
+- near intervals are disjoint within the far shadow's angular span.
+
+At N=1,024:
+- the far edge ends with 1,025 fragments;
+- the first farthest-shadow pass performs **524,800 exact ClipFrom calls**;
+- this is exactly `N(N+1)/2` for this constructed geometry.
+
+| Near shadows | Remaining fragments | ClipFrom calls |
+|---:|---:|---:|
+| 64 | 65 | 2,080 |
+| 128 | 129 | 8,256 |
+| 256 | 257 | 32,896 |
+| 512 | 513 | 131,328 |
+| 768 | 769 | 295,296 |
+| 1,024 | 1,025 | 524,800 |
+
+This confirms:
+- fragment count grows linearly in this adversarial pattern;
+- the first farthest-shadow iteration grows quadratically in ClipFrom calls;
+- there is no fixed fragment cap in the observed path.
+
+### Limits
+
+This is a geometry microbenchmark, not a game-scene reproduction:
+- fragment storage uses `List<Segment>`, not the mod's `PooledLinkedList`;
+- the harness does not model camera WorldView/AABB admission, full convex hull construction, or the complete quadrant-mask calculation;
+- it does not run the remaining outer-shadow iterations;
+- elapsed milliseconds were measured on .NET 10.0.15 after roll-forward from a net8.0 target and are not Barotrauma frame timings.
+
+The operation counts are the primary result. The test does **not** establish that an ordinary campaign produces 1,024 such shadows, nor does it establish superquadratic growth. It supplies a concrete high-complexity input for the next client probe.
+
+## Runtime follow-up
+
+The new `shadow_client_probe_v2` records full-arm frame p50/p95/p99/max and directly times `PerformEntityCulling`, without periodic render-loop file writes. Its A/B toggle is in-memory and does not modify the persistent Shadow Culling setting.
+
+The client runtime test remains NOT RUN. Use a clean canonical profile and a user-approved test window before drawing any conclusion about real-world impact.
