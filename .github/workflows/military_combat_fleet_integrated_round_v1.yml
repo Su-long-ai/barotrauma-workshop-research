@@ -86,6 +86,26 @@ jobs:
           python -X utf8 /tmp/patch_ep.py "/tmp/lib/steamapps/workshop/content/602960/3790825866" "/tmp/enhanced-pirates-patched" --report "/tmp/ep_patch.json"
           python -X utf8 /tmp/patch_ai.py "/tmp/enhanced-pirates-patched" --report "/tmp/ownership_patch.json"
 
+      - name: Patch SBAI Linux ModConfigs path in ephemeral payload
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("/tmp/lib/steamapps/workshop/content/602960/3822006749/Lua/SBAI/Shared/constants.lua")
+          s=p.read_text(encoding="utf-8-sig",errors="strict")
+          old='h0i.ModConfigsDirPath=ToolBox.CleanUpPath(Game.SaveFolder.."/ModConfigs")'
+          new='h0i.ModConfigsDirPath=Game.SaveFolder.."/ModConfigs"'
+          if old not in s:
+              raise SystemExit("SBAI ModConfigs path anchor not found")
+          if s.count(old)!=1:
+              raise SystemExit(f"unexpected SBAI ModConfigs anchor count {s.count(old)}")
+          p.write_text(s.replace(old,new),encoding="utf-8")
+          out=Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/sbai_linux_path_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"PATCH_AUDIT.json").write_text(
+              '{"workshop_id":"3822006749","path":"Lua/SBAI/Shared/constants.lua","change":"remove CleanUpPath around Game.SaveFolder/ModConfigs","ephemeral":true}\n',
+              encoding="utf-8")
+          PY
+
       - name: Materialize integrated COMBAT/FLEET profile
         run: |
           python - <<'PY'
@@ -165,7 +185,7 @@ jobs:
           rounds=[x for x in lines if "Round started" in x]
           bridge=[x for x in lines if "QYZ Hostile Military Bridge" in x]
           summary=[x for x in bridge if "SUMMARY" in x];applied=[x for x in bridge if "APPLIED" in x]
-          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|Failed to load .*PluginInfo\.xml|Could not load file or assembly|failed to load content|duplicate identifier",x,re.I)]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp\..*Exception|DirectoryNotFoundException|Failed to load .*PluginInfo\.xml|Could not load file or assembly|failed to load content|duplicate identifier",x,re.I)]
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"submarine":name,
                "server_started":started,"selected_exact":exact,"selected_lines":selected[-10:],"round_started":bool(rounds),"round_signals":rounds[-10:],
                "bridge_summary":summary,"bridge_applied_count":len(applied),"hard_errors":hard,"probe_error":probe_error,
@@ -203,6 +223,7 @@ jobs:
           name: military-combat-fleet-integrated-round
           path: |
             projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/combat_fleet_integrated_round_v1
+            projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/sbai_linux_path_v1/PATCH_AUDIT.json
             /tmp/combat_fleet_integrated.log
             /tmp/ep_patch.json
             /tmp/ownership_patch.json
