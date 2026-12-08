@@ -31,3 +31,16 @@ For 3638836658:
 - `ClientGate` -> `PASS_PROFILE`
 
 This does not alter the root package's separate lifecycle/G6 bookkeeping and does not claim future Workshop revisions are automatically accepted. Drift remains monitored.
+
+
+## Private QYZ delta
+
+The same accepted V4 pairing also included `QYZ BetterHealthUI CN Delta 2.3.0.2`. The QOL decision record explicitly says Workshop 3638836658 is paired with root 3231293294 **plus QYZ delta in accepted V4**.
+
+Therefore the private support package's graphical-client visibility is not merely server-profile proven:
+
+- `support:QYZ BetterHealthUI CN Delta 2.3.0.2 / ClientGate` -> `PASS_PROFILE`
+- keep `G8=PASS_PROFILE`
+- keep drift monitoring for any future root/support revision.
+
+This is limited to the accepted V4/B0 package pairing; it is not a blanket assertion for future versions.
