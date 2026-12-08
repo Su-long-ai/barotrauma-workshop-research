@@ -2,6 +2,11 @@ name: Fleet S7 minimal isolated support gate
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_s7_isolated_support.yml
 
 permissions:
   contents: write
