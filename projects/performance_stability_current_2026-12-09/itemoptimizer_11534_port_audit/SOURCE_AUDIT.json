@@ -1,0 +1,28 @@
+{
+  "schema": "qyz.performance.itemoptimizer-11534-port-audit.v1",
+  "registry_id": "workshop:3706355579",
+  "game_version": "1.15.34.1",
+  "itemoptimizer_source": {
+    "repository": "yosu-ovo/ItemOptimizer",
+    "commit": "892e00ae0b79a52824209d2c86d3c28ba8296e78",
+    "takeover": "CSharp/Shared/Patches/MapEntity/UpdateAllTakeover.cs"
+  },
+  "game_source": {
+    "repository": "FakeFishGames/Barotrauma",
+    "commit": "d0f6921309e3e172ca9e6113bea8335d5bd35324",
+    "file": "Barotrauma/BarotraumaShared/SharedSource/Map/MapEntity.cs"
+  },
+  "findings": [
+    "Barotrauma 1.15.34.1 MapEntity.UpdateAll no longer has mapEntityUpdateTick, MapEntityUpdateInterval or PoweredUpdateInterval.",
+    "Current vanilla updates Hulls and Structures every frame, resets and shuffles Gaps every frame, updates Powered.UpdatePower every frame, calls Item.UpdatePendingConditionUpdates every frame, then iterates Item.ItemList every frame.",
+    "ItemOptimizer takeover still increments the removed mapEntityUpdateTick, derives isMapFrame/isPowerFrame, scales deltaTime by the old intervals, conditionally runs Hull/Structure/Power/Item work, separately handles LuaCs priority items, and replaces the entire vanilla method.",
+    "Therefore replacing the removed intervals with constant 1 is compile compatibility only. It is not evidence that the takeover is a faithful 1.15.34.1 semantic port.",
+    "The current compatibility patch deliberately fail-closes the takeover when the removed tick reflection target is absent, while allowing peripheral patches to be researched independently."
+  ],
+  "decision": {
+    "core_takeover_status": "REQUIRES_SEMANTIC_REDESIGN_NOT_TRIVIAL_API_SHIM",
+    "current_safe_degraded_status": "RESEARCH_ONLY",
+    "next_experiment": "Measure peripheral strategy subsets against exact B0; only attempt a new takeover after a source-level semantic equivalence design and fixed-seed runtime proof."
+  },
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
