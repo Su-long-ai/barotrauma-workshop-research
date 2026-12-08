@@ -73,6 +73,24 @@ The stress and long-residency semantics are now separated:
 - 30-Crawler pressure window: 90 s;
 - no-enemy long residency: 300 s.
 
+### Exact current-B0 footprint signal
+
+Run `48114408569` successfully materialized the pinned B0 profile and downloaded all 15 Workshop roots before running the earlier 180-second pressure form of the probe. The round naturally ended at about 120 seconds, so the job result is a harness/stress-duration failure rather than a G7 failure.
+
+Observed while the exact B0 round remained live:
+
+- hard/material errors: 0
+- responsiveness barriers: PASS at ~20/40/60/80/100 s
+- samples: 121
+- RSS mean: ~1049.99 MiB
+- RSS peak: ~1052.98 MiB
+- last-quartile RSS minus first-quartile RSS: **-7.97 MiB**
+- threads: 22.0 first-quartile mean → 22.0 last-quartile mean; peak 23
+- CPU mean: ~21.17%
+- CPU p95: ~23.9%
+
+Compared with the vanilla control, this is a **profile footprint signal only**: B0 carries much more content and roughly doubles the observed RSS in this scenario, so it is not an Enhanced Loading A/B efficacy claim. Crucially, neither run showed monotonic RSS/thread growth during the valid live-round window.
+
 ## Cross-route lifecycle signal to investigate
 
 The latest fleet/military branch has a reusable Windows ConPTY + psutil lifecycle probe. Its four-cycle route result passes lifecycle semantics with no hard errors but records:
