@@ -1,0 +1,40 @@
+{
+  "schema": "fleet-military-g6-generated-local-batch-v1",
+  "prerequisite": "base official-network G6 V4 pass=true",
+  "source_workshops_enabled": false,
+  "ships": [
+    {
+      "key": "TAURUS",
+      "submarine": "金牛座~Taurus",
+      "path_token": "QYZ Taurus CN Local"
+    },
+    {
+      "key": "RED_MORNING_T",
+      "submarine": "红晨T级超重型潜艇",
+      "path_token": "QYZ Red Morning T CN Local"
+    },
+    {
+      "key": "DTVN",
+      "submarine": "DTV-N",
+      "path_token": "QYZ DTV-N CN Local"
+    }
+  ],
+  "sentinels": [
+    "scp_smg9mp",
+    "scp_556mag"
+  ],
+  "generated_requirements": {
+    "taurus": {
+      "visible_literals": 0
+    },
+    "red_morning": {
+      "visible_literals": 0
+    },
+    "dtvn": {
+      "visible_literals": 0,
+      "resolved_craft": 4,
+      "unresolved_craft": 0,
+      "carrier_link_integrity": true
+    }
+  }
+}
