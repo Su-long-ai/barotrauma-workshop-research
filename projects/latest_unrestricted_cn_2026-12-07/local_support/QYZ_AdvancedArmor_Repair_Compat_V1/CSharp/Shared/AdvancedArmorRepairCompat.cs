@@ -3,10 +3,6 @@ using System.Linq;
 using System.Reflection;
 using Barotrauma;
 
-[assembly: IgnoreAccessChecksTo("Barotrauma")]
-[assembly: IgnoreAccessChecksTo("BarotraumaCore")]
-[assembly: IgnoreAccessChecksTo("DedicatedServer")]
-
 namespace QYZ.AdvancedArmorRepairCompat
 {
     public sealed class AdvancedArmorRepairCompat : IAssemblyPlugin
