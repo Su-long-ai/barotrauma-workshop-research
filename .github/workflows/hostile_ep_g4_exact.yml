@@ -97,25 +97,8 @@ jobs:
           import pathlib
           p=pathlib.Path("/tmp/ep-patched/Lua/PirateAI/EnemyScaling.lua")
           s=p.read_text(encoding="utf-8")
-          old='''local function applyNumbersToSub(sub)
-    if not isEnemySub(sub) then return end
-    local role, _, ti = classified(sub)
-    if role == nil then return end
-    applyNumbers(sub, role, PROFILES[role], ti)
-end'''
-          new='''local function applyNumbersToSub(sub)
-    local enemy=isEnemySub(sub)
-    local name="?"; pcall(function() name=tostring(sub.Info and sub.Info.Name or "?") end)
-    if not enemy then
-        print("[EP_G4_SCALE_ROUTE] sub="..name.." enemy=false")
-        return
-    end
-    local role, _, ti = classified(sub)
-    print("[EP_G4_SCALE_ROUTE] sub="..name.." enemy=true role="..tostring(role).." tier="..tostring(ti))
-    if role == nil then return end
-    local applied=applyNumbers(sub, role, PROFILES[role], ti)
-    print("[EP_G4_SCALE_APPLIED] sub="..name.." role="..tostring(role).." tier="..tostring(ti).." applied="..tostring(applied))
-end'''
+          old="local function applyNumbersToSub(sub)\n    if not isEnemySub(sub) then return end\n    local role, _, ti = classified(sub)\n    if role == nil then return end\n    applyNumbers(sub, role, PROFILES[role], ti)\nend"
+          new="local function applyNumbersToSub(sub)\n    local enemy=isEnemySub(sub)\n    local name=\"?\"; pcall(function() name=tostring(sub.Info and sub.Info.Name or \"?\") end)\n    if not enemy then\n        print(\"[EP_G4_SCALE_ROUTE] sub=\"..name..\" enemy=false\")\n        return\n    end\n    local role, _, ti = classified(sub)\n    print(\"[EP_G4_SCALE_ROUTE] sub=\"..name..\" enemy=true role=\"..tostring(role)..\" tier=\"..tostring(ti))\n    if role == nil then return end\n    local applied=applyNumbers(sub, role, PROFILES[role], ti)\n    print(\"[EP_G4_SCALE_APPLIED] sub=\"..name..\" role=\"..tostring(role)..\" tier=\"..tostring(ti)..\" applied=\"..tostring(applied))\nend"
           if s.count(old)!=1: raise SystemExit("EnemyScaling applyNumbersToSub drifted")
           p.write_text(s.replace(old,new,1),encoding="utf-8")
           PY
