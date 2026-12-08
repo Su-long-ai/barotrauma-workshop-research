@@ -1,0 +1,216 @@
+name: Fleet S7 minimal isolated support gate
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  isolated-s7:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - run: pip install pexpect
+
+      - name: Download server and exact source roots
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          printf '%s\n' 2559634234 2764968387 2852411866 3506299288 >/tmp/targets.txt
+          while read -r id; do
+            ok=0
+            for i in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit || true
+              if test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml"; then ok=1; break; fi
+              sleep $((i*3))
+            done
+            test "$ok" = 1
+          done </tmp/targets.txt
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+
+      - name: Build minimal self-contained S7 package
+        run: |
+          set -euxo pipefail
+          out=projects/latest_unrestricted_cn_2026-12-07/fleet/s7_isolated_v1
+          mkdir -p "$out"
+          rm -f "$out/BUILD_MANIFEST.json" "$out/RESULT.json"
+          python -m py_compile scripts/fleet_build_s7_isolated_package.py scripts/fleet_scan_subs.py
+          python scripts/fleet_build_s7_isolated_package.py \
+            --source /tmp/lib/steamapps/workshop/content/602960/3506299288 \
+            --out /tmp/s7-isolated \
+            --manifest "$out/BUILD_MANIFEST.json"
+          python - <<'PY'
+          import json,pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/s7_isolated_v1/BUILD_MANIFEST.json")
+          m=json.loads(p.read_text())
+          assert m["pass"],m
+          forbidden={"jobs","job","character","randomevents","randomevent","talents","talent","talenttrees","talenttree","beaconstation","nonplayersubmarine","missions","mission","factions","faction"}
+          root=ET.parse("/tmp/s7-isolated/filelist.xml").getroot()
+          active=[e.tag.split("}")[-1].lower() for e in root]
+          assert not (set(active)&forbidden),(set(active)&forbidden)
+          assert any(x in {"submarine","submarinefile"} for x in active),active
+          print(json.dumps({"active_types":sorted(set(active)),"counts":m["active_content_counts"],"rewrites":m["rewrites"]},ensure_ascii=False,indent=2))
+          PY
+
+      - name: Fresh all-field scan of generated isolated package
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/isolib/steamapps/workshop/content/602960
+          cp -a /tmp/s7-isolated /tmp/isolib/steamapps/workshop/content/602960/3506299288
+          printf '3506299288\n' >/tmp/s7-only.txt
+          python scripts/fleet_scan_subs.py \
+            --steamlib /tmp/isolib \
+            --targets /tmp/s7-only.txt \
+            --output-dir /tmp/s7-isolated-scan
+          python - <<'PY'
+          import csv,json,pathlib
+          p=pathlib.Path("/tmp/s7-isolated-scan/FLEET_PLAYER_SUBS_V1.csv")
+          with p.open(encoding="utf-8-sig",newline="") as f: rows=list(csv.DictReader(f))
+          matches=[r for r in rows if r["SubName"]=="RCP - S-7 SWARMER"]
+          assert len(matches)==1,[(r["SubName"],r["SubFile"]) for r in rows]
+          r=matches[0]
+          check={
+            "submarine":r["SubName"],
+            "game_version":r["GameVersion"],
+            "content_types":r["ContentTypes"],
+            "declared_sub_entries":r["DeclaredSubEntries"],
+            "visible_english_literal_count":int(float(r.get("VisibleEnglishLiteralCount") or 0)),
+            "visible_english_literal_samples":r.get("VisibleEnglishLiteralSamples",""),
+            "localization_status":r["LocalizationStatus"],
+            "linked_craft_count":int(float(r.get("LinkedCraftCount") or 0)),
+            "linked_craft_refs":r.get("LinkedCraftRefs",""),
+          }
+          assert check["visible_english_literal_count"]==0,check
+          assert check["localization_status"]!="VISIBLE_ENGLISH_REVIEW",check
+          assert check["linked_craft_count"]>=3,check
+          pathlib.Path("/tmp/s7-isolated-scan-check.json").write_text(json.dumps(check,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(check,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Materialize EA TSM plus generated S7 package only
+        run: |
+          python - <<'PY'
+          import pathlib,shutil,xml.etree.ElementTree as ET
+          project=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          sv=pathlib.Path("/tmp/sv");lm=sv/"LocalMods"
+          shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          wr=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          for wid in ("2559634234","2764968387","2852411866"):
+              shutil.copytree(wr/wid,lm/wid,dirs_exist_ok=True)
+          shutil.copytree("/tmp/s7-isolated",lm/"RCP-S7-Isolated",dirs_exist_ok=True)
+          tree=ET.parse(project/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml")
+          rr=tree.getroot();rr.set("language","Simplified Chinese");rr.set("autoordermodlist","false")
+          regs=rr.find("contentpackages").find("regularpackages");regs.clear()
+          for p in (
+              "LocalMods/2559634234/filelist.xml",
+              "LocalMods/2764968387/filelist.xml",
+              "LocalMods/2852411866/filelist.xml",
+              "LocalMods/RCP-S7-Isolated/filelist.xml",
+          ):
+              ET.SubElement(regs,"package",{"path":p})
+          ET.indent(tree,space="  ");tree.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(project/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          PY
+
+      - name: Exact isolated-package selected round probe
+        run: |
+          python - <<'PY'
+          import json,pathlib,pexpect,re,signal,time
+          name="RCP - S-7 SWARMER";log=pathlib.Path("/tmp/s7-isolated-runtime.log")
+          cursor=0;server_started=False
+          with log.open("w",encoding="utf-8") as lf:
+              c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5)
+              c.logfile=lf
+              def pump(seconds,stop_on_started=False):
+                  global cursor,server_started
+                  deadline=time.monotonic()+seconds
+                  while time.monotonic()<deadline:
+                      try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,deadline-time.monotonic())))
+                      except Exception:continue
+                      if i==0:cursor+=1;c.send("\x1b[1;1R")
+                      elif i==1:
+                          server_started=True
+                          if stop_on_started:return True
+                      elif i==2:return False
+                  return server_started if stop_on_started else True
+              try:
+                  assert pump(100,True),"server did not start"
+                  c.sendline("sub "+name);pump(3)
+                  c.sendline('sub "'+name+'"');pump(3)
+                  c.sendline("start");pump(50)
+              finally:
+                  try:c.sendcontrol("c");pump(2);c.close(force=True)
+                  except Exception:
+                      try:c.kill(signal.SIGKILL)
+                      except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          selected=[x for x in lines if "Selected sub:" in x]
+          exact=any(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I) for x in selected)
+          rounds=[x for x in lines if re.search(r"Round started|Starting (?:a )?(?:new )?round|loading.*level",x,re.I)]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",x,re.I)]
+          missing=[x for x in lines if re.search(r"(could not find|not found|missing).*(submarine|item|prefab|file)|failed to load",x,re.I)]
+          rec={
+            "workshop_id":"3506299288","submarine":name,
+            "profile":"LuaCs + Enhanced Armaments + T.S.M + generated RCP-S7-Isolated",
+            "server_started":server_started,"selected_exact":exact,"round_started":bool(rounds),
+            "hard_errors":hard[-40:],"missing_reference_signals":missing[-40:],
+            "selected_lines":selected[-8:],"round_signals":rounds[-20:],"cursor_queries_answered":cursor,
+          }
+          rec["pass"]=bool(server_started and exact and rounds and not hard and not missing)
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/s7_isolated_v1")
+          build=json.loads((base/"BUILD_MANIFEST.json").read_text())
+          scan=json.loads(pathlib.Path("/tmp/s7-isolated-scan-check.json").read_text())
+          result={"build":build,"scan":scan,"runtime":rec,"pass":bool(build["pass"] and rec["pass"])}
+          (base/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(rec,ensure_ascii=False,indent=2))
+          if not result["pass"]:raise SystemExit(2)
+          PY
+
+      - name: Persist recipe evidence only
+        if: always()
+        run: |
+          test -d projects/latest_unrestricted_cn_2026-12-07/fleet/s7_isolated_v1 || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -a projects/latest_unrestricted_cn_2026-12-07/fleet/s7_isolated_v1 /tmp/s7_isolated_v1
+          for i in 1 2 3 4; do
+            git fetch origin fleet/super-submarines-2026-12-08
+            git reset --hard origin/fleet/super-submarines-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/fleet/s7_isolated_v1
+            cp -a /tmp/s7_isolated_v1 projects/latest_unrestricted_cn_2026-12-07/fleet/s7_isolated_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/fleet/s7_isolated_v1
+            git commit -m "Validate minimal isolated S-7 support package" || exit 0
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-s7-isolated-support-evidence
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/fleet/s7_isolated_v1
+            /tmp/s7-isolated-runtime.log
+            /tmp/s7-isolated-scan
+            /tmp/s7-isolated-scan-check.json
+          if-no-files-found: warn
