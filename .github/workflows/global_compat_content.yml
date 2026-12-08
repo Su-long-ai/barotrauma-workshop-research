@@ -29,12 +29,13 @@ jobs:
         run: |
           git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
           python scripts/global_compat_gate.py --generate-only --out /tmp/content-static
+          python scripts/build_fleet_next_profile.py
       - name: Build focused cross-route target union
         run: |
           python - <<'PY'
           import pathlib,xml.etree.ElementTree as ET
           ids=[]
-          for fn in ("global_compat/generated/FULL.xml","global_compat/generated/COMBAT.xml","global_compat/generated/FLEET.xml"):
+          for fn in ("global_compat/generated/FULL.xml","global_compat/generated/COMBAT.xml","global_compat/generated/FLEET.xml","global_compat/fleet_next/FLEET_NEXT.xml"):
               r=ET.parse(fn).getroot()
               ids += [e.attrib["id"] for e in r if e.tag.split("}")[-1]=="Workshop"]
           # Cross-route adversarial roots. Required dependencies are auto-closed below.
