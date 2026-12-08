@@ -16,7 +16,7 @@ Root order:
 4. Enhanced Pirates and Faction Bounty - Reconstructed — 3790825866, **patched compatibility copy**
 
 Required transforms:
-- apply the fail-closed Enhanced Pirates 1.15.34.1 API patch;
+- apply the fail-closed Enhanced Pirates 1.15.34.1 API patch, including the current `CalculateImportance(bool hostilesOnBoard)` argument-key bridge (exactly two stale `isEmergency` references);
 - apply the hostile AI ownership patch:
   - Kubek owns battery/oxygen refill selection;
   - EP keeps weapon/ammo restock;
@@ -29,7 +29,8 @@ Evidence:
 
 Evidence correction:
 - the reduced Linux pressure harness that produced the 24-sample result omitted explicit LuaCs. Its round/performance evidence remains valid, but it does not certify EP/Kubek Lua behavior.
-- Lua-dependent AI ownership is being re-run with `2559634234` explicitly enabled under Round 14.
+- explicit-LuaCs campaign testing exposed the stale `isEmergency` hook key; it is now rebound to the current `hostilesOnBoard` argument in the temporary compatibility copy.
+- Lua-dependent AI ownership is being re-run with `2559634234` explicitly enabled under Round 15.
 
 Disposition: **MAIN candidate with production dependency already satisfied by V4; Lua-AI cross-stack behavior revalidation active**.
 
@@ -227,6 +228,7 @@ Do **not** merge `WAR_ALT` or `XCOM_ISOLATED` into the default merely because th
 
 1. Adaptive Raider: campaign route bind/navigation and focused EP-entry ownership relationship.
 2. Enhanced Pirates: revalidate explicit-LuaCs normal pirate behavior after the 1.15.34.1 `hostilesOnBoard` argument-key repair.
+3. After both gates, consume World MAIN V6 and accepted fleet profiles in a combined hostile validation; do not duplicate the military branch's existing EP/Adaptive bridge evidence.
 2. Evil Fish: finish namespace semantic/drop proof and then keep the patch as a required compatibility layer.
 3. XCOM: isolated campaign lifecycle, then broader outpost/multiplayer soak.
 4. AVP-Predators: dedicated two-hunt + predator-sub runtime gate.
