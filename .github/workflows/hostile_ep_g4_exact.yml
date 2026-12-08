@@ -105,23 +105,8 @@ jobs:
           enable_new="function EnemyScaling.Enable()\n    print(\"[EP_G4_SCALE_ENABLE] called enabled=\"..tostring(ENABLED))\n    if not ENABLED then return end"
           if s.count(enable_old)!=1: raise SystemExit("EnemyScaling Enable drifted")
           s=s.replace(enable_old,enable_new,1)
-          round_old='''    Hook.Add("roundStart", "PirateAI.EnemyScaling.RoundStart", function()
-        Timer.Wait(function()
-            applyNumbersAllLoaded()
-            Timer.Wait(applyNumbersAllLoaded, SUBLOADED_DELAY_MS)
-        end, ROUNDSTART_DELAY_MS)
-    end)'''
-          round_new='''    Hook.Add("roundStart", "PirateAI.EnemyScaling.RoundStart", function()
-        print("[EP_G4_SCALE_ROUNDSTART] fired")
-        Timer.Wait(function()
-            print("[EP_G4_SCALE_SCAN] first")
-            applyNumbersAllLoaded()
-            Timer.Wait(function()
-                print("[EP_G4_SCALE_SCAN] second")
-                applyNumbersAllLoaded()
-            end, SUBLOADED_DELAY_MS)
-        end, ROUNDSTART_DELAY_MS)
-    end)'''
+          round_old="    Hook.Add(\"roundStart\", \"PirateAI.EnemyScaling.RoundStart\", function()\n        Timer.Wait(function()\n            applyNumbersAllLoaded()\n            Timer.Wait(applyNumbersAllLoaded, SUBLOADED_DELAY_MS)\n        end, ROUNDSTART_DELAY_MS)\n    end)"
+          round_new="    Hook.Add(\"roundStart\", \"PirateAI.EnemyScaling.RoundStart\", function()\n        print(\"[EP_G4_SCALE_ROUNDSTART] fired\")\n        Timer.Wait(function()\n            print(\"[EP_G4_SCALE_SCAN] first\")\n            applyNumbersAllLoaded()\n            Timer.Wait(function()\n                print(\"[EP_G4_SCALE_SCAN] second\")\n                applyNumbersAllLoaded()\n            end, SUBLOADED_DELAY_MS)\n        end, ROUNDSTART_DELAY_MS)\n    end)"
           if s.count(round_old)!=1: raise SystemExit("EnemyScaling roundStart drifted")
           s=s.replace(round_old,round_new,1)
           p.write_text(s,encoding="utf-8")
