@@ -189,11 +189,17 @@ jobs:
             }
           }
           Copy-Item C:\qyz-headless-ready.txt projects\fleet_military_2026-12-08\g6_network_v4\HEADLESS_READY.txt -ErrorAction SilentlyContinue
-          Copy-Item C:\qyz-headless-out.log projects\fleet_military_2026-12-08\g6_network_v4\HEADLESS_OUT.log -ErrorAction SilentlyContinue
-          Copy-Item C:\qyz-headless-err.log projects\fleet_military_2026-12-08\g6_network_v4\HEADLESS_ERR.log -ErrorAction SilentlyContinue
+          Copy-Item C:\qyz-headless-out.log projects\fleet_military_2026-12-08\g6_network_v4\HEADLESS_OUT.txt -ErrorAction SilentlyContinue
+          Copy-Item C:\qyz-headless-err.log projects\fleet_military_2026-12-08\g6_network_v4\HEADLESS_ERR.txt -ErrorAction SilentlyContinue
           if($env:HEADLESS_TRACE){
-            Copy-Item $env:HEADLESS_TRACE projects\fleet_military_2026-12-08\g6_network_v4\HEADLESS_TRACE.log -ErrorAction SilentlyContinue
+            Copy-Item $env:HEADLESS_TRACE projects\fleet_military_2026-12-08\g6_network_v4\HEADLESS_TRACE.txt -ErrorAction SilentlyContinue
           }
+          Write-Host "=== HEADLESS STDOUT ==="
+          Get-Content C:\qyz-headless-out.log -ErrorAction SilentlyContinue | Select-Object -Last 300
+          Write-Host "=== HEADLESS STDERR ==="
+          Get-Content C:\qyz-headless-err.log -ErrorAction SilentlyContinue | Select-Object -Last 300
+          Write-Host "=== HEADLESS TRACE ==="
+          if($env:HEADLESS_TRACE){Get-Content $env:HEADLESS_TRACE -ErrorAction SilentlyContinue | Select-Object -Last 300}
 
       - name: Aggregate strict network-backed G6
         if: always()
@@ -217,7 +223,7 @@ jobs:
             "identity":ident,"phases":{"A_to_B":ab,"B_to_C":bc,"reload_C":cr},
             "locations":{"A":A,"B":B,"reload_B":B2,"C":C,"reload_C":C2},
             "sentinels":sent,"network_connection_receipts":ready,
-            "headless_trace_present":(d/"HEADLESS_TRACE.log").exists(),
+            "headless_trace_present":(d/"HEADLESS_TRACE.txt").exists(),
             "network_witness_bound_each_phase":[bool(x and x.get("network_witness_bound")) for x in phases],
             "gate_scope":"SERVER G6 with real official HeadlessNetworkClient connection; graphical client UX remains separate ClientGate"
           }
