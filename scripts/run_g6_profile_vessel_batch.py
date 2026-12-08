@@ -19,26 +19,77 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
+def _tail(value, limit: int = 12000) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, bytes):
+        value = value.decode("utf-8", errors="replace")
+    return str(value)[-limit:]
+
+
 def run(cmd: list[str], timeout: int = 900) -> dict:
     started = time.time()
-    p = subprocess.run(
-        cmd,
-        cwd=ROOT,
-        text=True,
-        capture_output=True,
-        timeout=timeout,
-    )
-    return {
-        "command": cmd,
-        "returncode": p.returncode,
-        "stdout_tail": p.stdout[-12000:],
-        "stderr_tail": p.stderr[-12000:],
-        "duration_seconds": round(time.time() - started, 3),
-    }
+    try:
+        p = subprocess.run(
+            cmd,
+            cwd=ROOT,
+            text=True,
+            capture_output=True,
+            timeout=timeout,
+        )
+        return {
+            "command": cmd,
+            "returncode": p.returncode,
+            "timed_out": False,
+            "stdout_tail": _tail(p.stdout),
+            "stderr_tail": _tail(p.stderr),
+            "duration_seconds": round(time.time() - started, 3),
+        }
+    except subprocess.TimeoutExpired as e:
+        return {
+            "command": cmd,
+            "returncode": 124,
+            "timed_out": True,
+            "timeout_seconds": timeout,
+            "stdout_tail": _tail(e.stdout),
+            "stderr_tail": _tail(e.stderr),
+            "duration_seconds": round(time.time() - started, 3),
+        }
 
 
 def sha256(path: pathlib.Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write_snapshot(args, manifest: dict, records: list[dict], *, complete: bool) -> dict:
+    expected_total = len(manifest.get("vessels") or [])
+    result = {
+        "schema": "qyz.g6.vessel-batch-result.v2",
+        "batch_manifest": str(args.batch),
+        "batch_manifest_sha256": sha256(args.batch),
+        "profile_identity": str(args.identity),
+        "profile_identity_sha256": sha256(args.identity),
+        "campaign_seed": args.campaign_seed,
+        "game_version": args.game_version,
+        "source_commit": args.source_commit,
+        "expected_total": expected_total,
+        "total": len(records),
+        "completed_records": len(records),
+        "complete": bool(complete and len(records) == expected_total),
+        "passed": sum(bool(x.get("pass")) for x in records),
+        "failed": sum(not bool(x.get("pass")) for x in records),
+        "records": records,
+    }
+    result["pass"] = (
+        result["complete"]
+        and result["expected_total"] > 0
+        and result["failed"] == 0
+    )
+    target = args.out / "BATCH_RESULT.json"
+    tmp = target.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(target)
+    return result
 
 
 def main() -> int:
@@ -75,6 +126,7 @@ def main() -> int:
                 "vessel_workshop_id": wid, "pass": False,
                 "error": "manifest vessel missing key/submarine/vessel_workshop_id",
             })
+            write_snapshot(args, manifest, records, complete=False)
             continue
         if key in seen_keys or wid in seen_wids:
             records.append({
@@ -82,6 +134,7 @@ def main() -> int:
                 "vessel_workshop_id": wid, "pass": False,
                 "error": "duplicate key or vessel_workshop_id in manifest",
             })
+            write_snapshot(args, manifest, records, complete=False)
             continue
         seen_keys.add(key)
         seen_wids.add(wid)
@@ -113,6 +166,7 @@ def main() -> int:
         if probe["returncode"] != 0 or not result.exists():
             rec.update({"pass": False, "error": "probe failed or RESULT.json missing"})
             records.append(rec)
+            write_snapshot(args, manifest, records, complete=False)
             continue
 
         strict = run([
@@ -122,6 +176,7 @@ def main() -> int:
         if strict["returncode"] != 0:
             rec.update({"pass": False, "error": "strict G6 result validation failed"})
             records.append(rec)
+            write_snapshot(args, manifest, records, complete=False)
             continue
 
         runtime = out / "RUNTIME_IDENTITY.json"
@@ -138,6 +193,7 @@ def main() -> int:
         if runtime_step["returncode"] != 0:
             rec.update({"pass": False, "error": "runtime version/vessel identity failed"})
             records.append(rec)
+            write_snapshot(args, manifest, records, complete=False)
             continue
 
         acceptance = out / "ACCEPTANCE_RECEIPT.json"
@@ -166,6 +222,7 @@ def main() -> int:
         if pack["returncode"] != 0 or not acceptance.exists():
             rec.update({"pass": False, "error": "acceptance receipt packing failed"})
             records.append(rec)
+            write_snapshot(args, manifest, records, complete=False)
             continue
 
         packed = json.loads(acceptance.read_text(encoding="utf-8"))
@@ -178,26 +235,9 @@ def main() -> int:
         if not rec["pass"]:
             rec["error"] = "packed acceptance receipt is not passing"
         records.append(rec)
+        write_snapshot(args, manifest, records, complete=False)
 
-    result = {
-        "schema": "qyz.g6.vessel-batch-result.v1",
-        "batch_manifest": str(args.batch),
-        "batch_manifest_sha256": sha256(args.batch),
-        "profile_identity": str(args.identity),
-        "profile_identity_sha256": sha256(args.identity),
-        "campaign_seed": args.campaign_seed,
-        "game_version": args.game_version,
-        "source_commit": args.source_commit,
-        "total": len(records),
-        "passed": sum(bool(x.get("pass")) for x in records),
-        "failed": sum(not bool(x.get("pass")) for x in records),
-        "records": records,
-    }
-    result["pass"] = result["total"] > 0 and result["failed"] == 0
-    (args.out / "BATCH_RESULT.json").write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    result = write_snapshot(args, manifest, records, complete=True)
     print(json.dumps({
         "schema": result["schema"],
         "total": result["total"],
