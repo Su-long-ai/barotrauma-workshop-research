@@ -10,6 +10,7 @@ import subprocess
 import sys
 import threading
 import time
+from contextlib import ExitStack
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -79,7 +80,7 @@ def metadata(kind):
             "run_id": os.environ.get("GITHUB_RUN_ID", ""), "client_and_gameplay": "NOT_RUN"}
 
 
-def materialize(server, library, steamcmd, entries, rec, *, ea_trial=False):
+def materialize(server, library, steamcmd, entries, rec, *, ea=None):
     local = {}
     for filelist in sorted((RELEASE / "workshop_packages").glob("*/filelist.xml")):
         name = ET.parse(filelist).getroot().get("name")
@@ -120,11 +121,20 @@ def materialize(server, library, steamcmd, entries, rec, *, ea_trial=False):
             if tag(dep).casefold() == "dependency":
                 dependency_specs.append((i, owner, {k.casefold(): v for k, v in dep.attrib.items()}))
         folder = f"preplay_{i:03d}"
-        shutil.copytree(src, out / folder)
-        if ea_trial and kind=="Workshop" and owner=="2764968387":
-            from ea_merchant_compat import patch_runner_copy, normalize_runner_manifest
-            rec["ea_merchant_compat"]=patch_runner_copy(server,out/folder)
-            rec["ea_merchant_manifest_delta"]=normalize_runner_manifest(server,out/folder,rec["ea_merchant_compat"])
+        target=out/folder
+        if ea and kind=="Workshop" and owner=="2764968387":
+            from ea_merchant_repro import controls_xml, inventory, isolated_ea_copy, tree_sha
+            from ea_merchant_compat import NPC, safe_locate
+            with isolated_ea_copy(src,ea["name"],ea["profile"],harvest_unlocked=True) as (copy,receipt):
+                target.mkdir()
+                ea["stack"].callback(shutil.rmtree,target)
+                shutil.copytree(copy,target,dirs_exist_ok=True)
+                if tree_sha(inventory(target))!=receipt["patched_tree_sha256"]:
+                    raise ValueError("runtime EA target copy failed exact tree readback")
+                rec["ea_merchant_compat"]=receipt
+                ea["controls"]=controls_xml(safe_locate(src,NPC).read_bytes(),safe_locate(copy,NPC).read_bytes())
+        else:
+            shutil.copytree(src, target)
 
         config_link = f"LocalMods/{folder}/filelist.xml"
         ET.SubElement(regular, "package", {"path": config_link})
@@ -135,16 +145,19 @@ def materialize(server, library, steamcmd, entries, rec, *, ea_trial=False):
                          "declared_mod_version": package_info.get("modversion"),
                          "declared_game_version": package_info.get("gameversion"),
                          "filelist_sha256": digest(package_list.read_bytes()), "materialized_config_entry": config_link})
-    if ea_trial:
+    if ea:
         if "ea_merchant_compat" not in rec:
             raise ValueError("EA merchant experiment requested but EA is absent")
         probe=out/"__qyz_ea_registry_fixture"
         lua_name="Lua/Autorun/ea_merchant_registry_probe.lua"
+        probe.mkdir()
+        ea["stack"].callback(shutil.rmtree,probe)
         (probe/lua_name).parent.mkdir(parents=True)
         source=Path(__file__).with_name("ea_merchant_registry_probe.lua").read_bytes()
         (probe/lua_name).write_bytes(source)
+        (probe/"controls.xml").write_bytes(ea["controls"])
         mf=('<contentpackage name="QYZ EA Registry Probe" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">'
-            f'<Other file="%ModDir%/{lua_name}" /></contentpackage>').encode()
+            f'<Other file="%ModDir%/{lua_name}" /><NPCSets file="%ModDir%/controls.xml" /></contentpackage>').encode()
         (probe/"filelist.xml").write_bytes(mf)
         config_link=f"LocalMods/{probe.name}/filelist.xml"
         ET.SubElement(regular,"package",{"path":config_link})
@@ -153,6 +166,7 @@ def materialize(server, library, steamcmd, entries, rec, *, ea_trial=False):
                          "manifest_altnames":"","manifest_workshop_id":"",
                          "filelist_sha256":digest(mf),"materialized_config_entry":config_link})
         rec["ea_registry_probe"]={"lua_sha256":digest(source),"filelist_sha256":digest(mf),
+                                  "npc_controls_sha256":digest(ea["controls"]),
                                   "scope":"FIXTURE_ONLY_DEFAULT_INSTALLER_UNCHANGED"}
     dependency_checks = filelist_dependencies(receipts, dependency_specs)
     rec["filelist_dependency_checks"] = dependency_checks
@@ -208,6 +222,28 @@ def report_signals(text):
             "material_errors": [s for s in text.splitlines() if HARD.search(s)][:100],
             "server_started": bool(re.search(r"^\s*Server started\b", text, re.M | re.I)),
             "round_marker": bool(ROUND.search(text))}
+
+
+EXPECTED_OLD = re.compile(r'Tried to spawn "merchantmedical" with the item "scp_357mag"\. Matching item prefab not found\.',re.I)
+AMMO_LOG = "[QYZ EA Item Probe] created=scp_357round"
+GUN_LOG = "[QYZ EA Item Probe] created=scp_python"
+
+
+def merchant_control_result(positive, negative):
+    return {"patched_cartridges_created":positive.count(AMMO_LOG),
+            "patched_guns_created":positive.count(GUN_LOG),
+            "patched_missing_prefab":len(EXPECTED_OLD.findall(positive)),
+            "stock_cartridges_created":negative.count(AMMO_LOG),
+            "stock_guns_created":negative.count(GUN_LOG),
+            "stock_missing_prefab":len(EXPECTED_OLD.findall(negative))}
+
+
+def omit_expected_stock_errors(text, offset):
+    if offset is None:
+        return text
+    before,after=text[:offset],text[offset:]
+    return before+"".join(line for line in after.splitlines(keepends=True) if not EXPECTED_OLD.search(line))
+
 
 
 def run_server(server, artifacts, sub, rec):
@@ -266,6 +302,7 @@ def run_server(server, artifacts, sub, rec):
     def send(command):
         proc.write(command + "\r\n")
 
+    stock_offset=None
     try:
         rec["startup_observed_while_alive"] = poll(lambda t: "Server started" in t, 165)
         if not rec["startup_observed_while_alive"]:
@@ -319,8 +356,42 @@ def run_server(server, artifacts, sub, rec):
             if mismatch:
                 raise ValueError("engine did not accept the verified isolated EA digest")
 
+            from ea_merchant_repro import NEGATIVE, POSITIVE
+            original_start=len(snapshot())
+            send("spawnnpc outpostnpcs1 merchantmedical inside 1 false")
+            time.sleep(4)
+            original=snapshot()[original_start:]
+            rec["ea_registry_probe"]["natural_active_named_merchant_probe"]={
+                "command_sent":True, "weapon_created":GUN_LOG in original,
+                "cartridges_created":original.count(AMMO_LOG),
+                "note":"May be overridden by another package or select an unarmed/random alternate loadout."}
+            start=len(snapshot())
+            send("spawnnpc "+POSITIVE+" merchantmedical inside 1 false")
+            if not poll(lambda t:t[start:].count(AMMO_LOG)>=6 and GUN_LOG in t[start:],30):
+                rec["ea_registry_probe"]["merchant_control"]=merchant_control_result(snapshot()[start:],"")
+                raise ValueError("native patched merchant did not equip its deterministic third loadout")
+            time.sleep(2)
+            stock_offset=len(snapshot())
+            positive=snapshot()[start:stock_offset]
+            send("spawnnpc "+NEGATIVE+" merchantmedical inside 1 false")
+            t_end=time.monotonic()+30
+            while time.monotonic()<t_end and proc.isalive():
+                negative=snapshot()[stock_offset:]
+                if len(EXPECTED_OLD.findall(negative))>=6:
+                    break
+                if report_signals(omit_expected_stock_errors(snapshot(),stock_offset))["material_errors"]:
+                    break
+                time.sleep(0.25)
+            time.sleep(2)
+            measured=merchant_control_result(positive,snapshot()[stock_offset:])
+            rec["ea_registry_probe"]["merchant_control"]=measured
+            if (not proc.isalive() or measured!={"patched_cartridges_created":6,"patched_guns_created":1,
+                    "patched_missing_prefab":0,"stock_cartridges_created":0,"stock_guns_created":1,
+                    "stock_missing_prefab":6}):
+                raise ValueError("stock/patched native merchant challenge did not meet paired expectations")
+
     finally:
-        rec.update(report_signals(snapshot()))
+        rec.update(report_signals(omit_expected_stock_errors(snapshot(),stock_offset)))
         stop.set()
         if proc.isalive():
             proc.terminate(force=True)  # Only this isolated GitHub runner's child.
@@ -442,7 +513,7 @@ def main():
     p.add_argument("--server", type=Path)
     p.add_argument("--library", type=Path)
     p.add_argument("--steamcmd", type=Path)
-    p.add_argument("--ea-merchant-trial",action="store_true",help="guarded instrumented compact trial")
+    p.add_argument("--ea-merchant-trial",action="store_true",help="guarded paired rich/compact merchant trial")
     p.add_argument("--submarine", default="Dugong")
     p.add_argument("--profile", default=os.environ.get("PREPLAY_PROFILE", PROFILE.name))
     p.add_argument("--expected-profile-sha256", default=os.environ.get("PREPLAY_PROFILE_SHA256", ""))
@@ -462,6 +533,10 @@ def main():
             raise ValueError("profile symlink escapes the release profiles directory")
         raw_profile = (subprocess.check_output(["git", "cat-file", "blob", "HEAD:" + profile_path.as_posix()])
                        if os.environ.get("GITHUB_ACTIONS") == "true" else None)
+        if args.ea_merchant_trial:
+            from ea_merchant_repro import profile_lock
+            raw_profile = raw_profile if raw_profile is not None else profile_path.read_bytes()
+            rec["ea_profile_lock"]=profile_lock(args.profile,raw_profile)
         entries, ids, info = profile(profile_path, raw_profile)
         rec.update(info)
         if args.expected_profile_sha256 and info["profile_file_sha256"] != args.expected_profile_sha256.lower():
@@ -489,11 +564,15 @@ def main():
             rec["requested_submarine"] = args.submarine
             if not (server / "DedicatedServer.exe").is_file():
                 raise ValueError("SteamCMD did not install Windows Dedicated Server")
-            if args.ea_merchant_trial and args.profile!="QYZ_ONE_CLICK_PREPLAY_COMPACT_V1.xml":
-                raise ValueError("EA merchant experiment requires the exact compact profile")
-            materialize(server,args.library.resolve(),args.steamcmd.resolve(),entries,rec,
-                        ea_trial=args.ea_merchant_trial)
-            run_server(server, out, args.submarine, rec)
+            with ExitStack() as stack:
+                ea={"name":args.profile,"profile":raw_profile,"stack":stack} if args.ea_merchant_trial else None
+                materialize(server,args.library.resolve(),args.steamcmd.resolve(),entries,rec,ea=ea)
+                run_server(server, out, args.submarine, rec)
+            if args.ea_merchant_trial:
+                rec["ea_staged_targets_removed"]=True
+                if not rec["requested_submarine_confirmed"]:
+                    raise ValueError("requested submarine not confirmed")
+
         rec["status"] = "PASS"
     except (ValueError, OSError, subprocess.SubprocessError, KeyError, ET.ParseError, TypeError) as err:
         rec["failure"] = str(err)

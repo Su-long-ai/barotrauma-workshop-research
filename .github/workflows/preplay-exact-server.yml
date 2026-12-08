@@ -1,20 +1,23 @@
-name: EA merchant guarded compact experiment (artifact only)
+name: EA merchant reproducibility and paired NPC challenge (evidence only)
 on:
   push:
-    branches: ['audit/preplay-ea-merchant-compat-2026-12-08']
+    branches: ['audit/preplay-ea-merchant-repro-2026-12-08']
     paths:
       - 'release/steam-ready-v1/profiles/**'
       - 'release/steam-ready-v1/workshop_packages/**'
       - 'projects/preplay_2026-12-08/STEAM_REQUIRED_ITEMS_LIVE_2026-12-08.json'
       - 'release/steam-ready-v1/collection/WORKSHOP_IDS_V2.txt'
       - 'scripts/preplay_exact_server.py'
+      - 'scripts/ea_merchant*.py'
+      - 'scripts/ea_merchant*.lua'
+      - 'scripts/tests/test_ea_merchant*.py'
       - '.github/workflows/preplay-exact-server.yml'
   workflow_dispatch:
     inputs:
       profile:
         description: Filename in release/steam-ready-v1/profiles
         required: true
-        default: QYZ_ONE_CLICK_PREPLAY_COMPACT_V1.xml
+        default: QYZ_ONE_CLICK_PREPLAY_V1.xml
         type: string
       profile_sha256:
         description: Required expected SHA-256 of the exact XML for a manual run
@@ -29,11 +32,11 @@ env:
   PREPLAY_PROFILE_SHA256: ${{ inputs.profile_sha256 || '' }}
 jobs:
   windows-exact-round:
-    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && github.ref == 'refs/heads/audit/preplay-ea-merchant-compat-2026-12-08' }}
+    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && github.ref == 'refs/heads/audit/preplay-ea-merchant-repro-2026-12-08' }}
     strategy:
       fail-fast: false
       matrix:
-        profile: ${{ fromJSON(inputs.profile && format('[{0}]', toJSON(inputs.profile)) || '["QYZ_ONE_CLICK_PREPLAY_COMPACT_V1.xml"]') }}
+        profile: ${{ fromJSON(inputs.profile && format('[{0}]', toJSON(inputs.profile)) || '["QYZ_ONE_CLICK_PREPLAY_V1.xml"]') }}
     env:
       PREPLAY_PROFILE: ${{ matrix.profile }}
     runs-on: windows-latest
@@ -42,6 +45,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 16
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -52,13 +56,13 @@ jobs:
         shell: pwsh
         run: |
           $env:PYTHONPATH = "scripts"
-          python -m unittest discover -s scripts/tests -p test_ea_merchant_compat.py -v
+          python -m unittest discover -s scripts/tests -p 'test_ea_merchant*.py' -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Select exact current candidate and initialize evidence
         shell: pwsh
         run: |
           $out = Join-Path $env:RUNNER_TEMP "preplay-evidence"
-          python scripts/preplay_exact_server.py plan --artifacts $out
+          python scripts/preplay_exact_server.py plan --ea-merchant-trial --artifacts $out
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install Windows server and download only the profile's Workshop packages
         shell: pwsh
@@ -125,11 +129,11 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
   public-required-items:
-    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && github.ref == 'refs/heads/audit/preplay-ea-merchant-compat-2026-12-08' }}
+    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && github.ref == 'refs/heads/audit/preplay-ea-merchant-repro-2026-12-08' }}
     strategy:
       fail-fast: false
       matrix:
-        profile: ${{ fromJSON(inputs.profile && format('[{0}]', toJSON(inputs.profile)) || '["QYZ_ONE_CLICK_PREPLAY_COMPACT_V1.xml"]') }}
+        profile: ${{ fromJSON(inputs.profile && format('[{0}]', toJSON(inputs.profile)) || '["QYZ_ONE_CLICK_PREPLAY_V1.xml"]') }}
     env:
       PREPLAY_PROFILE: ${{ matrix.profile }}
     runs-on: ubuntu-latest
@@ -138,12 +142,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 16
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Verify Steamworks recursive Required Items subscription closure
-        run: python scripts/preplay_exact_server.py required --artifacts "$RUNNER_TEMP/preplay-required"
+        run: python scripts/preplay_exact_server.py required --ea-merchant-trial --artifacts "$RUNNER_TEMP/preplay-required"
       - name: Keep subscription closure evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
