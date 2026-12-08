@@ -180,7 +180,7 @@ def collision_groups(definitions):
     return sorted(out, key=lambda x: (x["classification"], x["tag"], x["identifier"].casefold()))
 
 
-def audit(content_roots):
+def audit(content_roots, support_root=SUPPORT_ROOT):
     server = json.loads(SERVER.read_text(encoding="utf-8"))
     raw, entries = profile_entries()
     profile_hash = sha256_bytes(raw)
@@ -196,7 +196,7 @@ def audit(content_roots):
     if len(entries) != server.get("gameplay_mod_packages") or len(entries) != 21:
         raise ValueError("exact B0 package count is not canonical 21")
 
-    supports = support_index()
+    supports = support_index(support_root)
     resolved = []
     definitions = []
     parse_errors = []
@@ -244,11 +244,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--content", type=Path, action="append", default=[])
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--support-root", type=Path, default=SUPPORT_ROOT)
     ap.add_argument("--strict-unmanaged", action="store_true")
     args = ap.parse_args()
     if not args.content:
         ap.error("at least one --content root is required")
-    report = audit(args.content)
+    report = audit(args.content, args.support_root)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
