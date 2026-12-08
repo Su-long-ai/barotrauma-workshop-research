@@ -203,6 +203,7 @@ jobs:
             --phase2-log "$OUT/phase2.server.txt" \
             --expected-version "1.15.34.1" \
             --expected-submarine "Bastion F 1.06" \
+            --result "$OUT/RESULT.json" \
             --out "$OUT/RUNTIME_IDENTITY.json"
           python scripts/pack_g6_receipt.py             --result "$OUT/RESULT.json"             --identity projects/g6_station_transition/b0_exact/IDENTITY.json             --runtime-log-identity "$OUT/RUNTIME_IDENTITY.json"             --game-version "1.15.34.1"             --out "$OUT/ACCEPTANCE_RECEIPT.json"             --variant "B0_BASTION"             --submarine "Bastion F 1.06"             --vessel-workshop-id "3850067179"             --source-commit "$GITHUB_SHA"             --evidence-status PASS_PROFILE
 
@@ -218,6 +219,7 @@ jobs:
             --phase2-log "$OUT/phase2.server.txt" \
             --expected-version "1.15.34.1" \
             --expected-submarine "[LRSS] D-15歼星舰" \
+            --result "$OUT/RESULT.json" \
             --out "$OUT/RUNTIME_IDENTITY.json"
           python scripts/pack_g6_receipt.py             --result "$OUT/RESULT.json"             --identity projects/g6_station_transition/b0_exact/IDENTITY.json             --runtime-log-identity "$OUT/RUNTIME_IDENTITY.json"             --game-version "1.15.34.1"             --out "$OUT/ACCEPTANCE_RECEIPT.json"             --variant "B0_D15"             --submarine "[LRSS] D-15歼星舰"             --vessel-workshop-id "3116931023"             --source-commit "$GITHUB_SHA"             --evidence-status PASS_PROFILE
 
