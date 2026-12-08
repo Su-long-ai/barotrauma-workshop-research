@@ -87,7 +87,18 @@ jobs:
           static IEnumerable<TypeDefinition> AllTypes(IEnumerable<TypeDefinition> roots) {
             foreach(var t in roots){yield return t;foreach(var n in AllTypes(t.NestedTypes))yield return n;}
           }
-          var root=args[0];var server=AssemblyDefinition.ReadAssembly(args[1]);
+          var root=args[0];
+          AssemblyDefinition? server=null;
+          string? serverPath=null;
+          foreach(var candidate in Directory.EnumerateFiles(args[1],"*.dll",SearchOption.AllDirectories)){
+            try{
+              var a=AssemblyDefinition.ReadAssembly(candidate);
+              if(a.MainModule.GetType("Barotrauma.ItemPrefab")!=null){server=a;serverPath=candidate;break;}
+              a.Dispose();
+            }catch{}
+          }
+          if(server==null) throw new Exception("server assembly containing Barotrauma.ItemPrefab not found under "+args[1]);
+          Console.WriteLine("serverAssembly="+serverPath);
           var itemPrefab=server.MainModule.GetType("Barotrauma.ItemPrefab") ?? throw new Exception("ItemPrefab missing");
           var getter=itemPrefab.Methods.Single(m=>m.Name=="get_Tags" && m.Parameters.Count==0);
           int reads=0,writes=0,refs=0;
@@ -127,7 +138,7 @@ jobs:
           Console.WriteLine($"refs={refs} reads={reads} writes={writes}");
           if(refs<1||reads!=6||writes!=1)throw new Exception($"fail-closed mismatch refs={refs} reads={reads} writes={writes}");
           CS
-          dotnet run --project /tmp/vcebridge -- /tmp/vce-patched /tmp/sv/Barotrauma.dll
+          dotnet run --project /tmp/vcebridge -- /tmp/vce-patched /tmp/sv
 
           find /tmp/vce-patched -name '*.deps.json' -type f -print0 | xargs -0 sed -i             -e 's/System.Collections.Immutable\/9\.0\.0\.0/System.Collections.Immutable\/8.0.0.0/g'             -e 's/System.Collections.Immutable\/9\.0\.0/System.Collections.Immutable\/8.0.0/g'             -e 's/"System.Collections.Immutable": "9\.0\.0\.0"/"System.Collections.Immutable": "8.0.0"/g'             -e 's/"System.Collections.Immutable": "9\.0\.0"/"System.Collections.Immutable": "8.0.0"/g'
 
