@@ -184,3 +184,34 @@ Live-machine guard validation passed while Barotrauma was running:
 
 See `evidence/QOL_STAGING_WINDOWS_GUARD_V1.md`. Actual sync/install/activation remains blocked until the game exits.
 
+## Recommended staging + Kubek 3.5.4 runtime closure
+
+GitHub Actions **47983029005 PASS** tested both the recommended Neutral-derived QOL staging profile and the same staging stack plus current Kubek 3.5.4:
+- both servers started;
+- both reached true `Round started`;
+- compile/package errors: 0;
+- start rejections: 0;
+- Kubek local support is current **3.5.4**, validated **309/309** Simplified-Chinese keys.
+
+Artifact `qol-staging-runtime` ID **16133139919**, SHA-256 `0c0acde72638a522c2ec7472d72d7e3661ed7e7bfedf6029e80f6d715fe791d9`.
+
+The old QOL stress-profile reference to Kubek CN 3.5.2 has been removed. The route validator now rejects stale Kubek support and requires current 3.5.4 support whenever Kubek is in a QOL profile. Static gate **47983060806 PASS**.
+
+This closes server/package/round-start composition with Kubek, not client bot/order semantics. More Orders × Kubek, HUD/UI behavior and client performance remain Windows acceptance items. See `evidence/QOL_STAGING_KUBEK_RUNTIME_V1.md`.
+
+## Wave9 targeted successor pass
+
+Wave9 stays inside the existing 1,488 universe and does not restart generic discovery.
+
+- **Missing No 3716489248** is the highest-value unresolved target: stability/fail-soft behavior could have collection-wide value, but current package/source capture is still required before promotion.
+- **Hide Your Items / Cloaker 3573721556** actual payload is 1.6 / game 1.13.4.0, five XML/text files, no code, native Simplified Chinese. A read-only scan of the current installed Workshop XML set found **0 occurrences of Cloaker**; it remains low-priority cosmetic OPTIONAL and is not added to recommended staging.
+- Soundproof Walls is routed to an audio-major profile, not default low-interference QOL.
+- Enhanced Immersion is default-HOLD for camera/visual risk.
+- Better Charging is gameplay/balance convenience, not default QOL.
+- Traumatic Presence is default-HOLD external presence.
+- Sandbox Menu is default-HOLD debug/admin tooling.
+- In Game Character Customizer remains an optional major cosmetic profile pending actual current package capture.
+
+Seven Wave9 roots hit Valve's generic anonymous SteamCMD `Failure` locally. Those are recorded strictly as capture failures, not compatibility failures. The registered rolling auditor now has a `wave9` batch and is being used for independent GitHub-side recapture.
+
+See `evidence/QOL_WAVE9_SUCCESSOR_AUDIT_V1.md`.
