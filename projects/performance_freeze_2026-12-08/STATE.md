@@ -18,12 +18,15 @@ Authoritative branch: `performance/freeze-diagnostics-2026-12-08`
   - isolated and FULL two-round lifecycle pass;
   - current FULL passes protocol-level multiplayer smoke at both 8 and 32 clients: all clients connected and entered the round, 0 disconnects, 0 hard errors, clean EndRound.
 
-- **Enhanced Loading 2.2 — SERVER LIFECYCLE + FIXED-SEED GENERATION SEMANTICS CLEAR / CLIENT EFFICACY OPEN**
+- **Enhanced Loading 2.2 + verified exception cleanup hardening — SERVER LIFECYCLE + SEMANTICS + EXCEPTION CLEANUP CLEAR / CLIENT EFFICACY OPEN**
   - exact package compiles/loads;
   - T02 and T04 repeated two-round lifecycle pass;
   - GenerationOptimizer / MemoryManager / ParallelLoader activate;
   - fixed-seed A-B-B-A against current FULL passes: 4/4 valid, CONTROL repeatable on stable generation invariants, ENHANCED repeatable, CONTROL == ENHANCED, differences={};
   - live post-RoundStarted Item/MapEntity counts remain observational only because the CONTROL arm itself varies there;
+  - controlled failure injection proves bare 2.2 leaves `GCSettings.LatencyMode=SustainedLowLatency` after a `Level.Generate` exception;
+  - local `QYZ Enhanced Loading Exception Cleanup Hardening 1.0.0` restores the exact pre-generation mode in a Harmony finalizer while preserving the original exception;
+  - independent hardening proof is valid, server-responsive, and zero-hard-error;
   - real client loading benefit and repeated client transition timing remain open.
 
 - **Shadow Culling 3.2.3 — SERVER-INCLUSION CLEAR / CLIENT RENDER OPEN**
@@ -150,10 +153,15 @@ The accepted A-B-B-A run uses seed `qyz-enhanced-semantic-v1` against the curren
 
 Live Item/MapEntity snapshots after `RoundStarted` are retained as observations but are not semantic gates because the current FULL CONTROL itself creates a variable number of runtime items after the generation endpoint.
 
+Enhanced exception-path status:
+- bare 2.2 cleanup gap: REPRODUCED;
+- narrow exception-only finalizer hardening: VERIFIED;
+- authority: `enhanced_exception_cleanup_v1/RESULT.json` and `enhanced_exception_hardening_v1/RESULT.json`.
+
 Remaining Enhanced work is client-side:
 - actual load-time benefit;
 - repeated client transition/task cleanup;
-- interaction with final client profile.
+- interaction with final client profile including the verified hardening.
 
 ## Adaptive Europa performance evidence
 
