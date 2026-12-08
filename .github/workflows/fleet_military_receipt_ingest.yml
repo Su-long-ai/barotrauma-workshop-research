@@ -13,6 +13,10 @@ on:
       - 'projects/fleet_military_2026-12-08/g6_network_v4/**'
       - 'projects/fleet_military_2026-12-08/full_final_g8_v1/**'
       - 'projects/fleet_military_2026-12-08/dda_ek_hardening_v1/**'
+      - 'projects/fleet_military_2026-12-08/equipment_progression_v1/**'
+      - 'projects/fleet_military_2026-12-08/g3_economy_fit_v2/RESULT.json'
+      - 'projects/fleet_military_2026-12-08/g3_expanded_ffe_tide_v1/RESULT.json'
+      - 'scripts/build_military_progression_receipt.py'
       - 'scripts/ingest_fleet_military_gate_receipts.py'
 
 permissions:
@@ -34,6 +38,8 @@ jobs:
           python-version: '3.11'
       - name: Validate registry before ingest
         run: python scripts/validate_global_mod_registry.py
+      - name: Enforce military equipment progression receipt
+        run: python scripts/build_military_progression_receipt.py --check
       - name: Dry-run strict receipt ingest
         run: python scripts/ingest_fleet_military_gate_receipts.py --dry-run
       - name: Apply strict receipt ingest
