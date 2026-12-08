@@ -133,3 +133,16 @@ The current server accepts all three selected identifiers and enters a real roun
 - `scp_killpsimosses`.
 
 The server emits fallback mission-type warnings and adds compatible mission types during these mission-mode probes. Therefore this is recorded as **command-selected real-round compatibility**, not as proof that the exact ruin/cave salvage objective was completed or rewarded. The next gate is objective-level salvage completion plus the previously reported portrait/prefab regression.
+
+
+## High Difficulty Hunting reward definition
+
+Static mission audit run `47984565173` extracts the current `killcrawlerswarm10DH` definition:
+
+- reward: **4000 mk**;
+- reputation: **location +2**, **clowns +3**;
+- targets: 7–10 `Crawler_largeSubspecies` plus 3–5 `Crawlerbroodmother_mSubspecies`;
+- success message: `藻类爬行者群已被清除`;
+- player-facing completion message says to return to station for the reward.
+
+This complements the already-green real-round + ~120-second pressure proof. It does **not** yet prove that killing the targets on 1.15.34.1 produces exactly the declared bank/reputation settlement; that remains the next behavior gate.
