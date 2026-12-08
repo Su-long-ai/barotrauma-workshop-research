@@ -8,6 +8,7 @@ REGISTRY = Path("docs/governance/GLOBAL_MOD_REGISTRY.csv")
 FIELDS = ("LocalizationEvidence", "Evidence", "Source")
 LOCAL_PREFIXES = ("docs/", "projects/", "release/", "scripts/", "data/", ".github/")
 PIN_RE = re.compile(r"^(.*)@[0-9a-fA-F]{7,40}$")
+BRANCH_SUFFIX_RE = re.compile(r"^(.+)@([A-Za-z0-9._/-]+)$")
 
 
 def normalize_local_ref(token: str):
@@ -17,7 +18,11 @@ def normalize_local_ref(token: str):
     token = token.split("#", 1)[0]
     match = PIN_RE.match(token)
     if match:
-        token = match.group(1)
+        return match.group(1)
+    # Historical evidence is also allowed as "repo/path@branch-or-tag".
+    # Such refs do not claim that the path exists on the current checkout.
+    if BRANCH_SUFFIX_RE.match(token):
+        return None
     return token
 
 
