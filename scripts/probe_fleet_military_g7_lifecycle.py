@@ -5,6 +5,9 @@ from winpty import PtyProcess
 
 root=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2])
 cycles=int(sys.argv[3]) if len(sys.argv)>3 else 4
+sub_name=sys.argv[4] if len(sys.argv)>4 else "[LRSS] D-15歼星舰"
+assert_token=sys.argv[5] if len(sys.argv)>5 else ""
+save_name=sys.argv[6] if len(sys.argv)>6 else "qyz-fm-g7"
 p=PtyProcess.spawn(str(root/"DedicatedServer.exe"),cwd=str(root),dimensions=(220,90))
 proc=psutil.Process(p.pid)
 buf=[];lock=threading.Lock();stop=False
@@ -36,12 +39,13 @@ def metrics():
 server_started=wait_for(r"Server started",50)
 records=[]
 if server_started:
-    send('sub "[LRSS] D-15歼星舰"',1.2)
+    send('sub "'+sub_name.replace('"','\\\"')+'"',1.2)
     send("gamemode campaign",.8)
     wait_for(r"Do you want to start a new campaign",10);send("y",.5)
-    wait_for(r"Enter a save name",10);send("qyz-fm-g7",1.0)
+    wait_for(r"Enter a save name",10);send(save_name,1.0)
     start0=len(snap())
     ok=wait_for(r"Round started\.",100,start0)
+    if ok and assert_token: send("qyzfleetassert "+assert_token,.7)
     records.append({"cycle":1,"round_started":ok,"metrics_after_start":metrics()})
     for c in range(2,cycles+1):
         before_end=len(snap());send("endgame",4.0)
@@ -50,6 +54,7 @@ if server_started:
         records[-1].update(rec)
         before_start=len(snap());send("start",1.0)
         ok=wait_for(r"Round started\.",100,before_start)
+        if ok and assert_token: send("qyzfleetassert "+assert_token,.7)
         records.append({"cycle":c,"round_started":ok,"metrics_after_start":metrics()})
     before_end=len(snap());send("endgame",4.0)
     records[-1]["end_command_seen"]=">>> endgame" in snap()[before_end:]
@@ -63,14 +68,25 @@ text=snap();out.with_suffix(".txt").write_text(text,encoding="utf-8",errors="rep
 clean=re.sub(r"\x1b\[[0-9;?]*[A-Za-z]","",text);lines=clean.splitlines()
 hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|duplicate identifier|Duplicate affliction|Compilation failed|error CS\d{4}|MoonSharp.*Exception",x,re.I)]
 round_count=sum(1 for x in lines if re.search(r"Round started\.",x,re.I))
+path_assert=[x for x in lines if "[QYZ FLEET ASSERT]" in x]
+path_assert_count=sum(1 for x in path_assert if "matched=True" in x or "matched=true" in x)
+selected=[x for x in lines if "Selected sub:" in x]
+selected_exact=any(re.search(r"Selected sub:\\s*"+re.escape(sub_name)+r"\\s*$",x,re.I) for x in selected)
+m=re.match(r"^[\\x00-\\x7f]+",sub_name)
+prefix=(m.group(0).rstrip() if m else "")
+selected_console_prefix_match=bool(prefix and any(("Selected sub: "+prefix).lower() in x.lower() for x in selected))
+identity_confirmed=(path_assert_count>=cycles if assert_token else (selected_exact or selected_console_prefix_match))
 rss=[r.get("metrics_after_start",{}).get("rss") for r in records if isinstance(r.get("metrics_after_start",{}).get("rss"),int)]
 report={
  "server_started":server_started,"requested_cycles":cycles,"records":records,
  "observed_round_started_lines":round_count,"hard_errors":hard[-300:],
+ "submarine":sub_name,"path_assert_token":assert_token,"save_name":save_name,"path_assert_count":path_assert_count,"path_assert_lines":path_assert[-50:],
+ "selected_lines":selected[-30:],"selected_exact":selected_exact,
+ "selected_console_prefix_match":selected_console_prefix_match,"identity_confirmed":identity_confirmed,
  "rss_start_bytes":rss[0] if rss else None,"rss_end_bytes":rss[-1] if rss else None,
  "rss_growth_bytes":(rss[-1]-rss[0]) if len(rss)>=2 else None
 }
-report["pass"]=bool(server_started and len(records)==cycles and all(r.get("round_started") and r.get("end_command_seen") for r in records) and round_count>=cycles and not hard)
+report["pass"]=bool(server_started and len(records)==cycles and all(r.get("round_started") and r.get("end_command_seen") for r in records) and round_count>=cycles and identity_confirmed and not hard)
 out.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=True,indent=2))
 if not report["pass"]:sys.exit(2)

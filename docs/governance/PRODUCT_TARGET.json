@@ -13,7 +13,7 @@
   "batches": [
     {
       "id": "military-core",
-      "stage": "COMPOSED",
+      "stage": "RUNTIME_PASS",
       "intent": "Add a coherent military/equipment progression rather than leaving B0 with no dedicated arsenal stack.",
       "registry_ids": [
         "workshop:2764968387",
@@ -24,7 +24,10 @@
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_MILITARY_CORE_V1.xml",
-        "runtime_evidence": [],
+        "runtime_evidence": [
+          "projects/product_candidate/runtime/b1_military_core_v1/RESULT.json",
+          "projects/product_candidate/runtime/b1_military_core_v1/BINDING.json"
+        ],
         "client_evidence": []
       },
       "inherits_batches": [],
