@@ -1,0 +1,264 @@
+name: Fleet Military G6 executable network-witness A-B-C V4
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/fleet-military-continuation-2026-12-08
+    paths:
+      - '.github/workflows/fleet_military_g6_network_witness_v4.yml'
+      - 'projects/fleet_military_2026-12-08/headless_exec/**'
+      - 'projects/fleet_military_2026-12-08/local_support/QYZ_Fleet_Military_G6_Test_Harness_1.15.34.1/**'
+      - 'scripts/probe_fleet_military_g6_server.py'
+      - 'scripts/materialize_fleet_military_profile.py'
+      - 'projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_G6_V1.xml'
+      - 'projects/fleet_military_2026-12-08/headless/QyzExternalHeadlessWitnessTests.cs'
+      - 'projects/fleet_military_2026-12-08/local_support/QYZ_Fleet_Military_G6_Test_Harness_1.15.34.1/**'
+      - 'scripts/probe_fleet_military_g6_server.py'
+      - 'projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_G6_V1.xml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fleet-military-g6-network-v4-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  g6:
+    runs-on: windows-2025
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Validate drivers and install PTY
+        shell: pwsh
+        run: |
+          python -m py_compile scripts/materialize_fleet_military_profile.py scripts/probe_fleet_military_g6_server.py scripts/inspect_barotrauma_save.py
+          python -m pip install pywinpty
+
+      - name: Build executable pinned official HeadlessNetworkClient connector
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          git clone --filter=blob:none --no-checkout https://github.com/FakeFishGames/Barotrauma.git C:\baro-src
+          git -C C:\baro-src checkout d0f6921309e3e172ca9e6113bea8335d5bd35324
+          $dst="C:\baro-src\Barotrauma\QyzHeadlessConnector"
+          New-Item -ItemType Directory -Force $dst | Out-Null
+          Copy-Item -Force projects\fleet_military_2026-12-08\headless_exec\QyzHeadlessConnector.csproj "$dst\QyzHeadlessConnector.csproj"
+          Copy-Item -Force projects\fleet_military_2026-12-08\headless_exec\Program.cs "$dst\Program.cs"
+          Copy-Item -Force C:\baro-src\Barotrauma\BarotraumaTest\ClientServer\HeadlessNetworkClient.cs "$dst\HeadlessNetworkClient.cs"
+          dotnet build "$dst\QyzHeadlessConnector.csproj" -c Release --nologo 2>&1 |
+            Tee-Object projects\fleet_military_2026-12-08\g6_network_v4_HEADLESS_BUILD.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $dll="$dst\bin\Release\net8.0\QyzHeadlessConnector.dll"
+          if(-not(Test-Path $dll)){throw "Headless executable dll missing"}
+          "HEADLESS_DLL=$dll" | Out-File $env:GITHUB_ENV -Append
+      - name: Install current dedicated server and exact profile roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop,C:\historical,projects\fleet_military_2026-12-08\g6_network_v4 | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4) {
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 |
+              Tee-Object -Append projects\fleet_military_2026-12-08\g6_network_v4\SERVER_STEAMCMD.log
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if (Test-Path C:\baroserver\DedicatedServer.exe) { break }
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if (-not (Test-Path C:\baroserver\DedicatedServer.exe)) { throw "server install failed" }
+
+          @'
+          import pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_G6_V1.xml")
+          ids=[]
+          for e in ET.parse(p).getroot():
+              if e.tag.split("}")[-1]=="Workshop" and e.attrib["id"] not in ids:ids.append(e.attrib["id"])
+          pathlib.Path("g6_ids.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          '@ | python -
+          $dl="C:\workshop-download.txt"
+          "@ShutdownOnFailedCommand 0"|Set-Content $dl
+          "force_install_dir C:\workshoplib"|Add-Content $dl
+          "login anonymous"|Add-Content $dl
+          Get-Content g6_ids.txt|Where-Object{$_.Trim()}|ForEach-Object{"workshop_download_item 602960 $($_.Trim()) validate"|Add-Content $dl}
+          "quit"|Add-Content $dl
+          $old=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+          & C:\steamcmd\steamcmd.exe +runscript $dl 2>&1 | Tee-Object projects\fleet_military_2026-12-08\g6_network_v4\WORKSHOP_STEAMCMD.log
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+          Get-Content g6_ids.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();$src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            if(-not(Test-Path "$src\filelist.xml")){throw "Workshop $id missing"}
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+          git fetch origin agent/military-industrial-2026-12-08
+          git rev-parse origin/agent/military-industrial-2026-12-08 | Set-Content projects\fleet_military_2026-12-08\g6_network_v4\HISTORICAL_SUPPORT_COMMIT.txt
+          git archive --format=zip --output=C:\historical.zip origin/agent/military-industrial-2026-12-08 projects/latest_unrestricted_cn_2026-12-07/local_support
+          Expand-Archive C:\historical.zip C:\historical -Force
+
+      - name: Materialize exact D15 military G6 profile
+        shell: pwsh
+        run: |
+          python scripts/materialize_fleet_military_profile.py --profile projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_G6_V1.xml --server-source C:\baroserver --workshop-root C:\workshop --local-root "C:\historical\projects\latest_unrestricted_cn_2026-12-07\local_support" --local-root "projects\fleet_military_2026-12-08\local_support" --out-root C:\fm-g6-network --identity-out projects\fleet_military_2026-12-08\g6_network_v4\IDENTITY.json --server-name "QYZ G6 Network Witness"
+
+      - name: Start executable official headless witness
+        shell: pwsh
+        run: |
+          $ready="C:\qyz-headless-ready.txt";$stop="C:\qyz-headless-stop.txt";$trace="C:\qyz-headless-trace.txt"
+          Remove-Item $ready,$stop,$trace -Force -ErrorAction SilentlyContinue
+          $env:QYZ_EXTERNAL_PORT="27015"
+          $env:QYZ_EXTERNAL_PASSWORD=""
+          $env:QYZ_READY_FILE=$ready
+          $env:QYZ_STOP_FILE=$stop
+          $env:QYZ_TRACE_FILE=$trace
+          $env:QYZ_MAX_SECONDS="1800"
+          $p=Start-Process dotnet -ArgumentList @($env:HEADLESS_DLL) -RedirectStandardOutput C:\qyz-headless-out.log -RedirectStandardError C:\qyz-headless-err.log -PassThru
+          $p.Id | Set-Content C:\qyz-headless.pid
+          "HEADLESS_READY=$ready"|Out-File $env:GITHUB_ENV -Append
+          "HEADLESS_STOP=$stop"|Out-File $env:GITHUB_ENV -Append
+          "HEADLESS_TRACE=$trace"|Out-File $env:GITHUB_ENV -Append
+          Start-Sleep -Seconds 2
+          if ($p.HasExited) {
+            Get-Content C:\qyz-headless-out.log -ErrorAction SilentlyContinue
+            Get-Content C:\qyz-headless-err.log -ErrorAction SilentlyContinue
+            throw "Headless executable exited before server phases"
+          }
+          if(-not(Test-Path $trace)){throw "Headless executable did not create trace"}
+      - name: Process 1 - network-backed A to B
+        id: ab
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python scripts/probe_fleet_military_g6_server.py C:\fm-g6-network projects\fleet_military_2026-12-08\g6_network_v4\AB.json create_ab qyz-fm-g6-net
+
+      - name: Inspect B save
+        if: steps.ab.outcome == 'success'
+        shell: pwsh
+        run: |
+          $saveDir=Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
+          $save=Get-ChildItem $saveDir -Filter "qyz-fm-g6-net*.save" | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+          if(-not $save){throw "B save missing"}
+          python scripts/inspect_barotrauma_save.py $save.FullName --needle scp_smg9mp --needle scp_556mag --out projects\fleet_military_2026-12-08\g6_network_v4\SAVE_B.json
+
+      - name: Process 2 - reload B and network-backed B to C
+        id: bc
+        if: steps.ab.outcome == 'success'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python scripts/probe_fleet_military_g6_server.py C:\fm-g6-network projects\fleet_military_2026-12-08\g6_network_v4\BC.json reload_bc qyz-fm-g6-net
+
+      - name: Inspect C save
+        if: steps.bc.outcome == 'success'
+        shell: pwsh
+        run: |
+          $saveDir=Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
+          $save=Get-ChildItem $saveDir -Filter "qyz-fm-g6-net*.save" | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+          if(-not $save){throw "C save missing"}
+          python scripts/inspect_barotrauma_save.py $save.FullName --needle scp_smg9mp --needle scp_556mag --out projects\fleet_military_2026-12-08\g6_network_v4\SAVE_C.json
+
+      - name: Process 3 - reload C
+        id: cr
+        if: steps.bc.outcome == 'success'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python scripts/probe_fleet_military_g6_server.py C:\fm-g6-network projects\fleet_military_2026-12-08\g6_network_v4\C_RELOAD.json reload_c qyz-fm-g6-net
+
+      - name: Stop headless witness and capture network receipt
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType File -Force $env:HEADLESS_STOP | Out-Null
+          $pidValue=Get-Content C:\qyz-headless.pid -ErrorAction SilentlyContinue
+          if($pidValue){
+            try { Wait-Process -Id ([int]$pidValue) -Timeout 45 -ErrorAction Stop } catch {
+              Stop-Process -Id ([int]$pidValue) -Force -ErrorAction SilentlyContinue
+            }
+          }
+          Copy-Item C:\qyz-headless-ready.txt projects\fleet_military_2026-12-08\g6_network_v4\HEADLESS_READY.txt -ErrorAction SilentlyContinue
+          Copy-Item C:\qyz-headless-out.log projects\fleet_military_2026-12-08\g6_network_v4\HEADLESS_OUT.log -ErrorAction SilentlyContinue
+          Copy-Item C:\qyz-headless-err.log projects\fleet_military_2026-12-08\g6_network_v4\HEADLESS_ERR.log -ErrorAction SilentlyContinue
+          Copy-Item $env:HEADLESS_TRACE projects\fleet_military_2026-12-08\g6_network_v4\HEADLESS_TRACE.log -ErrorAction SilentlyContinue
+
+      - name: Aggregate strict network-backed G6
+        if: always()
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,sys
+          d=pathlib.Path("projects/fleet_military_2026-12-08/g6_network_v4")
+          def read(n):
+              p=d/n
+              return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+          def needle(s,n):
+              return ((s or {}).get("needle_counts",{}).get(n,{}) or {}).get("all_files",0)
+          ident=read("IDENTITY.json");ab=read("AB.json");bc=read("BC.json");cr=read("C_RELOAD.json");sb=read("SAVE_B.json");sc=read("SAVE_C.json")
+          ready=(d/"HEADLESS_READY.txt").read_text(encoding="utf-8",errors="replace").splitlines() if (d/"HEADLESS_READY.txt").exists() else []
+          A=(ab or {}).get("origin");B=(ab or {}).get("final");B2=(bc or {}).get("origin");C=(bc or {}).get("final");C2=(cr or {}).get("final")
+          sent={"scp_smg9mp_B":needle(sb,"scp_smg9mp"),"scp_smg9mp_C":needle(sc,"scp_smg9mp"),
+                "scp_556mag_B":needle(sb,"scp_556mag"),"scp_556mag_C":needle(sc,"scp_556mag")}
+          phases=[ab,bc,cr]
+          receipt={
+            "identity":ident,"phases":{"A_to_B":ab,"B_to_C":bc,"reload_C":cr},
+            "locations":{"A":A,"B":B,"reload_B":B2,"C":C,"reload_C":C2},
+            "sentinels":sent,"network_connection_receipts":ready,
+            "headless_trace_present":(d/"HEADLESS_TRACE.log").exists(),
+            "network_witness_bound_each_phase":[bool(x and x.get("network_witness_bound")) for x in phases],
+            "gate_scope":"SERVER G6 with real official HeadlessNetworkClient connection; graphical client UX remains separate ClientGate"
+          }
+          phase_ok=all(x and x.get("pass") for x in phases)
+          loc_ok=all([A,B,B2,C,C2]) and A!=B and B==B2 and B!=C and C==C2
+          sentinel_ok=all(isinstance(v,int) and v>0 for v in sent.values())
+          network_ok=len(ready)>=1 and receipt["headless_trace_present"] and all(receipt["network_witness_bound_each_phase"])
+          receipt["pass"]=bool(ident and phase_ok and loc_ok and sentinel_ok and network_ok)
+          (d/"RESULT.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"pass":receipt["pass"],"locations":receipt["locations"],"sentinels":sent,
+                            "headless_connections":len(ready),"witness":receipt["network_witness_bound_each_phase"]},ensure_ascii=True,indent=2))
+          if not receipt["pass"]:sys.exit(2)
+          '@ | python -
+
+      - name: Persist G6 V4 evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/fleet_military_2026-12-08/g6_network_v4
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "[fleet-military] record network-backed A-B-C G6 V4"
+            for($i=1;$i -le 5;$i++) {
+              git pull --rebase origin integration/fleet-military-continuation-2026-12-08
+              git push origin HEAD:integration/fleet-military-continuation-2026-12-08
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-military-g6-network-v4
+          path: |
+            projects/fleet_military_2026-12-08/g6_network_v4
+            projects/fleet_military_2026-12-08/g6_network_v4_HEADLESS_BUILD.log
+
+      - name: Enforce G6 V4
+        if: always()
+        shell: pwsh
+        run: |
+          python -c "import json,sys,pathlib; p=pathlib.Path('projects/fleet_military_2026-12-08/g6_network_v4/RESULT.json'); r=json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}; sys.exit(0 if r.get('pass') else 2)"
