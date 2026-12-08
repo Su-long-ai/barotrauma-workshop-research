@@ -90,6 +90,36 @@ jobs:
           python /tmp/patch_ep.py /tmp/lib/steamapps/workshop/content/602960/3790825866 /tmp/ep-patched --report /tmp/ep_api_patch.json
           python scripts/patch_hostile_ai_stack_11534.py /tmp/ep-patched --report /tmp/ep_stack_patch.json
 
+      - name: Inventory production PirateAI require closure and trace Init chain
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json,pathlib,re
+          root=pathlib.Path("/tmp/ep-patched")
+          main=root/"Lua/PirateAI/Main.lua"
+          text=main.read_text(encoding="utf-8")
+          req=sorted(set(re.findall(r'require\\(["\\\'](PirateAI\\.[^"\\\']+)["\\\']\\)',text)))
+          rows=[]
+          for mod in req:
+              rel=pathlib.Path("Lua")/pathlib.Path(*mod.split(".")); rel=rel.with_suffix(".lua")
+              rows.append({"module":mod,"path":rel.as_posix(),"exists":(root/rel).is_file()})
+          report={"required":len(rows),"missing":[r for r in rows if not r["exists"]],"rows":rows}
+          pathlib.Path("/tmp/ep_module_closure.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=True,indent=2))
+          init=root/"Lua/Autorun/Init.lua"
+          src=init.read_text(encoding="utf-8")
+          traced='''print("[EP_G4_INIT] start initialized="..tostring(PirateAI_ModInitialized))
+if PirateAI_ModInitialized then print("[EP_G4_INIT] skipped=already_initialized"); return end
+PirateAI_ModInitialized = true
+local okMain, mainOrErr = pcall(require, "PirateAI.Main")
+print("[EP_G4_INIT] require_main_ok="..tostring(okMain).." result="..tostring(mainOrErr))
+if not okMain then return end
+local okInit, initErr = pcall(mainOrErr.Initialize)
+print("[EP_G4_INIT] initialize_ok="..tostring(okInit).." err="..tostring(initErr))
+'''
+          init.write_text(traced,encoding="utf-8")
+          PY
+
       - name: Instrument production EnemyScaling receipts without changing behavior
         shell: bash
         run: |
@@ -235,7 +265,7 @@ jobs:
               for cmd,wait in [("enablecheats",1),("gamemode 1",1),("difficulty 60",1),("mission Pirate",2),("sub Dugong",2),("start",55)]:
                 commands.append(cmd);c.sendline(cmd);pump(wait,wait_round=(cmd=="start"))
               if not round_started:raise RuntimeError("round did not start")
-              pump(8);send("ep_active",2);send("ep_exact_prefab",2);send("ep_exact_start",8)
+              pump(8);send("ep_active",2);send("ep_exact_prefab",2)
               for _ in range(5):
                 pump(8);send("ep_exact_state",2)
             except Exception as e:err=repr(e)
@@ -252,6 +282,7 @@ jobs:
           states=[x for x in lines if "[EP_G4_STATE]" in x and "pirate1" in x]
           subs=[x for x in lines if "[EP_G4_SUB]" in x]
           active=[x for x in lines if "[EP_G4_ACTIVE]" in x]
+          init_trace=[x for x in lines if "[EP_G4_INIT]" in x]
           scale_enable=[x for x in lines if "[EP_G4_SCALE_ENABLE]" in x]
           scale_round=[x for x in lines if "[EP_G4_SCALE_ROUNDSTART]" in x or "[EP_G4_SCALE_SCAN]" in x]
           scale_route=[x for x in lines if "[EP_G4_SCALE_ROUTE]" in x]
@@ -261,7 +292,9 @@ jobs:
                "server_started":started,"round_started":round_started,"probe_error":err,"commands":commands,
                "prefab_receipts":prefab[-40:],"active_missions":active[-80:],
                "exact_start":exact[-40:],"mission_states":states[-80:],
-               "loaded_sub_receipts":subs[-160:],"scale_enable":scale_enable[-40:],
+               "loaded_sub_receipts":subs[-160:],"init_trace":init_trace[-80:],
+               "module_closure":json.loads(pathlib.Path("/tmp/ep_module_closure.json").read_text()),
+               "scale_enable":scale_enable[-40:],
                "scale_round":scale_round[-80:],"scale_route":scale_route[-160:],
                "scale_applied":scale_applied[-80:],"production_scaling_witness":scaling[-80:],
                "hard_errors":hard,"command_errors":cmd_err,
