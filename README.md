@@ -8,14 +8,15 @@
 
 | 你想找…… | 从这里开始 |
 |---|---|
-| 怎么安装或选择舰队 | [中文安装说明](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/README_CN.md) · [下载一键 ZIP](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/QYZ_Barotrauma_OneClick_1.15.34.1.zip?raw=1) |
+| 首个通过双平台专服验收的版本，是否能装？ | [中文探索版：证据及玩家电脑试装状态](docs/preplay/world-first/README.md) |
+| 历史大型一键包、如何选择旧舰队 | [中文安装说明](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/README_CN.md) · [下载一键 ZIP](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/QYZ_Barotrauma_OneClick_1.15.34.1.zip?raw=1) |
 | 哪些已验证、哪些还没过 | [项目状态与阻塞](STATUS.md) · [35 项主配置与 36 项八舰配置的精确审计](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/one_click_exact_audit_2026-12-08/README_CN.md) |
 | 新合集怎么筛、旧内容去哪了 | [游玩前准入与路线吸收](docs/preplay/PREPLAY_INTAKE.md)（两套待验配置，不是发布） · [按 Mod 查历史验收](docs/preplay/HISTORICAL_ACCEPTANCE.md) |
 | 哪条路线在做什么 | [路线索引](docs/ROUTE_INDEX.md) · [机器可读状态](STATUS.json) |
 | 如何用这套仓库协作 | [事实源指南](docs/REPOSITORY_GUIDE.md) · [协作流程](docs/WORKFLOW_STANDARD.md) · [Agent 指令](AGENTS.md) · [路线状态模板](docs/templates/ROUTE_STATE_TEMPLATE.md) |
 | 要找历史分支和旧工作流 | [全仓资料、分支和旧 CI 怎么找](docs/governance/README.md) · [冻结的全分支索引](docs/governance/INDEX.md) · [工作流收敛清单](docs/BRANCH_RECONCILIATION.md) |
 
-[私人 Steam 合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895)是可订阅目录，不等于游戏同时启用全部条目。**两套发布配置已有静态与安装器烟测记录，尚无精确哈希对应的完整运行验收。**
+[私人 Steam 合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895)是可订阅目录，不等于游戏同时启用全部条目。**166 个订阅目录成员不等于同时启用 166 个。中文探索版已过双平台专服；玩家电脑上的只读安装预检仍有差异待解决。旧 35/36 大型包未取得同级验收。**
 
 ## 分支说明
 
