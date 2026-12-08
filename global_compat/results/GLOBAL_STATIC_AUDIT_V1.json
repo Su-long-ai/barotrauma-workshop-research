@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-08T04:00:40.834054+00:00",
+  "generated_utc": "2026-12-08T04:03:42.765311+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -2428,12 +2428,7 @@
           "hard_findings": [],
           "warnings": [],
           "pass": true,
-          "known_blockers": [
-            {
-              "kind": "OBJECT_LEVEL_CN_RUNTIME_ACCEPTANCE_REQUIRED",
-              "detail": "Server compile/load/true round-start is evaluated independently. The previous object-CN probe attempted to select 50L1-TUD3_Wrecked as a player submarine while campaign setup was waiting for Y/N, so it never instantiated the target wreck. Static runtime-support closure remains valid, but exact spawned-wreck ItemLabel replacement still needs a wreck encounter/object-level probe."
-            }
-          ]
+          "known_blockers": []
         },
         "MODSETTINGS_CN": {
           "name": "EXPERIMENTAL__MODSETTINGS_CN",
@@ -5996,6 +5991,208 @@
               "detail": "Route evidence proves the expanded military stack starts cleanly and is language-closed: 868 unique Item IDs, 0 duplicate Item IDs, only three intentional EA↔FFE Job Override targets. Global cross-route runtime/content validation plus client weapon/armor pacing, turret fit, inventory geometry and economy acceptance remain before promotion."
             }
           ]
+        },
+        "WORLD_MAIN_V6": {
+          "name": "EXPERIMENTAL__WORLD_MAIN_V6",
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "2184257427",
+              "name": "New Wrecks For Barotrauma (With sellable wrecks)"
+            },
+            {
+              "id": "3745737955",
+              "name": "Astrobiology"
+            }
+          ],
+          "source_paths": [
+            "projects/latest_unrestricted_cn_2026-12-07/decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V4.xml"
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__WORLD_MAIN_V6.xml",
+          "entry_count": 23,
+          "workshop_count": 17,
+          "local_count": 5,
+          "workshop_ids": [
+            "3073925793",
+            "3736991687",
+            "3621263586",
+            "3623124595",
+            "2811300302",
+            "3783463427",
+            "2518816103",
+            "3218219821",
+            "2772926011",
+            "2389600483",
+            "2544952900",
+            "2764968387",
+            "2559634234",
+            "3848036735",
+            "2852411866",
+            "2184257427",
+            "3745737955"
+          ],
+          "local_packages": [
+            "QYZ Barotraumatic CN Delta 1.0.282",
+            "QYZ EA CN Delta 1.46",
+            "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+            "QYZ T.S.M CN Delta 1.0",
+            "QYZ New Wrecks CN Runtime 1.0"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.46",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.46",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "L:QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+              "dependency": "W:3218219821",
+              "order": "Below",
+              "resolved_by": "id:3218219821"
+            },
+            {
+              "owner": "L:QYZ T.S.M CN Delta 1.0",
+              "dependency": "W:2852411866",
+              "order": "Below",
+              "resolved_by": "id:2852411866"
+            },
+            {
+              "owner": "L:QYZ New Wrecks CN Runtime 1.0",
+              "dependency": "W:2184257427",
+              "order": "Below",
+              "resolved_by": "id:2184257427"
+            },
+            {
+              "owner": "L:QYZ New Wrecks CN Runtime 1.0",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3621263586",
+              "from": 6,
+              "to": 3
+            },
+            {
+              "package": "W:3623124595",
+              "from": 7,
+              "to": 4
+            },
+            {
+              "package": "W:2811300302",
+              "from": 8,
+              "to": 5
+            },
+            {
+              "package": "W:3783463427",
+              "from": 9,
+              "to": 6
+            },
+            {
+              "package": "W:2518816103",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 8
+            },
+            {
+              "package": "W:3218219821",
+              "from": 11,
+              "to": 9
+            },
+            {
+              "package": "W:2772926011",
+              "from": 12,
+              "to": 10
+            },
+            {
+              "package": "W:2389600483",
+              "from": 13,
+              "to": 11
+            },
+            {
+              "package": "W:2544952900",
+              "from": 14,
+              "to": 12
+            },
+            {
+              "package": "W:2764968387",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.46",
+              "from": 3,
+              "to": 14
+            },
+            {
+              "package": "W:2559634234",
+              "from": 17,
+              "to": 15
+            },
+            {
+              "package": "W:3848036735",
+              "from": 5,
+              "to": 16
+            },
+            {
+              "package": "W:2852411866",
+              "from": 16,
+              "to": 17
+            }
+          ],
+          "hard_findings": [],
+          "warnings": [],
+          "pass": true,
+          "known_blockers": []
         }
       },
       "pass": false
@@ -6238,12 +6435,7 @@
               "name": "New Wrecks For Barotrauma (With sellable wrecks)"
             }
           ],
-          "known_blockers": [
-            {
-              "kind": "OBJECT_LEVEL_CN_RUNTIME_ACCEPTANCE_REQUIRED",
-              "detail": "Server compile/load/true round-start is evaluated independently. The previous object-CN probe attempted to select 50L1-TUD3_Wrecked as a player submarine while campaign setup was waiting for Y/N, so it never instantiated the target wreck. Static runtime-support closure remains valid, but exact spawned-wreck ItemLabel replacement still needs a wreck encounter/object-level probe."
-            }
-          ],
+          "known_blockers": [],
           "generated_profile": "global_compat/generated/EXPERIMENTAL__NEW_WRECKS.xml"
         },
         "MODSETTINGS_CN": {
@@ -6682,6 +6874,27 @@
             }
           ],
           "generated_profile": "global_compat/generated/EXPERIMENTAL__MIL_EXPANDED_GLOBAL.xml"
+        },
+        "WORLD_MAIN_V6": {
+          "state": "EXPERIMENTAL",
+          "static_pass": true,
+          "runtime_status": "NOT_TESTED",
+          "profile_sha256": "3b152d0c3a01410392492064df40a47af3ea0bc97266c1f1abd87130a8571975",
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "2184257427",
+              "name": "New Wrecks For Barotrauma (With sellable wrecks)"
+            },
+            {
+              "id": "3745737955",
+              "name": "Astrobiology"
+            }
+          ],
+          "known_blockers": [],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__WORLD_MAIN_V6.xml"
         }
       }
     }
@@ -6691,9 +6904,9 @@
       "branch": "agent/military-industrial-2026-12-08",
       "ref": "origin/agent/military-industrial-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 316,
+      "ahead_of_base": 321,
       "behind_base": 0,
-      "changed_files": 677,
+      "changed_files": 680,
       "status_mentions": {
         "OPTIONAL": 30,
         "MAIN": 43,
@@ -7123,9 +7336,9 @@
       "branch": "agent/qol-ui-campaign-2026-12-08",
       "ref": "origin/agent/qol-ui-campaign-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 77,
+      "ahead_of_base": 78,
       "behind_base": 0,
-      "changed_files": 81,
+      "changed_files": 82,
       "status_mentions": {
         "MAIN": 13,
         "OPTIONAL": 44,
@@ -7234,7 +7447,10 @@
         "2989335840",
         "3073925793",
         "3114087512",
+        "3123289876",
+        "3127723131",
         "3141693350",
+        "3153737715",
         "3157899228",
         "3169182250",
         "3189828754",
@@ -7244,8 +7460,10 @@
         "3291935932",
         "3297568863",
         "3342076717",
+        "3349452723",
         "3356750073",
         "3371925534",
+        "3393519245",
         "3406279065",
         "3413495302",
         "3420322034",
@@ -7258,6 +7476,7 @@
         "3497161557",
         "3522626080",
         "3539579595",
+        "3573721556",
         "3574385658",
         "3574799606",
         "3584105566",
@@ -7276,8 +7495,10 @@
         "3702794488",
         "3708348126",
         "3715230190",
+        "3716489248",
         "3721049839",
         "3725585101",
+        "3726361404",
         "3732248096",
         "3736991687",
         "3741216694",
@@ -7579,9 +7800,9 @@
       "branch": "agent/world-exploration-ecosystem-20261208",
       "ref": "origin/agent/world-exploration-ecosystem-20261208",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 291,
+      "ahead_of_base": 294,
       "behind_base": 0,
-      "changed_files": 287,
+      "changed_files": 293,
       "status_mentions": {
         "EXPERIMENTAL": 83,
         "MAIN": 84,
@@ -8369,9 +8590,9 @@
       "branch": "fleet/super-submarines-2026-12-08",
       "ref": "origin/fleet/super-submarines-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 207,
+      "ahead_of_base": 214,
       "behind_base": 0,
-      "changed_files": 265,
+      "changed_files": 269,
       "status_mentions": {
         "HOLD": 1910,
         "OPTIONAL": 411,
@@ -12817,9 +13038,9 @@
       "branch": "hostile-ecology-2026-12-08",
       "ref": "origin/hostile-ecology-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 183,
+      "ahead_of_base": 189,
       "behind_base": 0,
-      "changed_files": 95,
+      "changed_files": 96,
       "status_mentions": {
         "HOLD": 9,
         "OPTIONAL": 18,
@@ -12996,7 +13217,7 @@
       "branch": "integration/cloud-continuation-2026-12-08",
       "ref": "origin/integration/cloud-continuation-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 119,
+      "ahead_of_base": 120,
       "behind_base": 0,
       "changed_files": 268,
       "status_mentions": {},
@@ -32616,9 +32837,9 @@
       "branch": "localization/adv-beacon-cn-runtime-2026-12-08",
       "ref": "origin/localization/adv-beacon-cn-runtime-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 59,
+      "ahead_of_base": 60,
       "behind_base": 0,
-      "changed_files": 97,
+      "changed_files": 102,
       "status_mentions": {
         "MAIN": 1
       },
@@ -36263,9 +36484,9 @@
       "branch": "performance/freeze-diagnostics-2026-12-08",
       "ref": "origin/performance/freeze-diagnostics-2026-12-08",
       "relation_to_base": "DIVERGED",
-      "ahead_of_base": 299,
+      "ahead_of_base": 301,
       "behind_base": 370,
-      "changed_files": 222,
+      "changed_files": 223,
       "status_mentions": {
         "MAIN": 13,
         "HOLD": 13,
@@ -36861,7 +37082,7 @@
     {
       "kind": "ROUTE_BRANCH_DIVERGED",
       "branch": "performance/freeze-diagnostics-2026-12-08",
-      "ahead": 299,
+      "ahead": 301,
       "behind": 370,
       "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"
     }
