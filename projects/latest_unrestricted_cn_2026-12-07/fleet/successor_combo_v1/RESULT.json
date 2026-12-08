@@ -1,0 +1,530 @@
+{
+  "generated_utc": "2026-12-08T04:29:18.297551+00:00",
+  "tested_commit": "c3471aa4eb5796762e595a7040eec7ccbcec7611",
+  "plan": {
+    "schema": "fleet-successor-combo-plan-v1",
+    "source_active_index": "projects/latest_unrestricted_cn_2026-12-07/fleet/ACTIVE_FLEET_INDEX_V1.json",
+    "source_active_profile": "projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_PLUS_DTVN_V1.xml",
+    "evaluated": {
+      "RED_MORNING_T": {
+        "role": "BATTLESHIP",
+        "workshop_id": "3844743799",
+        "submarine": "红晨T级超重型潜艇",
+        "local_package": "QYZ Red Morning T CN Local",
+        "recipe": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/RED_MORNING_T_V1.json",
+        "replaces_workshop_id": "3851110956",
+        "replaces_submarine": "CRUX  欧若拉号  MK-X",
+        "individual_test_replaces_workshop_id": "3116931023",
+        "individual_test_replaces_submarine": "[LRSS] D-15歼星舰",
+        "individual_full_v4_pass": true,
+        "individual_test_replacement": {
+          "workshop_id": "3116931023",
+          "submarine": "[LRSS] D-15歼星舰"
+        },
+        "main_selection_score": 5008.29,
+        "evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/substitution_full_v4_v1/RED_MORNING_T/RESULT.json"
+      },
+      "LEO": {
+        "role": "ATTACK",
+        "workshop_id": "3724580862",
+        "submarine": "狮子座~Leo",
+        "local_package": "QYZ Leo Isolated Local",
+        "recipe": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/LEO_ISOLATED_V1.json",
+        "replaces_workshop_id": "2801643929",
+        "replaces_submarine": "潜龙级-镇海",
+        "individual_full_v4_pass": true,
+        "individual_test_replacement": {
+          "workshop_id": "2801643929",
+          "submarine": "潜龙级-镇海"
+        },
+        "main_selection_score": 1594.72,
+        "evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/substitution_full_v4_v1/LEO/RESULT.json"
+      },
+      "TAURUS": {
+        "role": "ATTACK",
+        "workshop_id": "3724580862",
+        "submarine": "金牛座~Taurus",
+        "local_package": "QYZ Taurus CN Local",
+        "recipe": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/TAURUS_CN_V1.json",
+        "replaces_workshop_id": "2801643929",
+        "replaces_submarine": "潜龙级-镇海",
+        "individual_full_v4_pass": true,
+        "individual_test_replacement": {
+          "workshop_id": "2801643929",
+          "submarine": "潜龙级-镇海"
+        },
+        "main_selection_score": 1679.36,
+        "evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/substitution_full_v4_v1/TAURUS/RESULT.json"
+      }
+    },
+    "replacements": [
+      {
+        "variant": "RED_MORNING_T",
+        "role": "BATTLESHIP",
+        "workshop_id": "3844743799",
+        "submarine": "红晨T级超重型潜艇",
+        "local_package": "QYZ Red Morning T CN Local",
+        "recipe": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/RED_MORNING_T_V1.json",
+        "replaces_workshop_id": "3851110956",
+        "replaces_submarine": "CRUX  欧若拉号  MK-X",
+        "individual_test_replaces_workshop_id": "3116931023",
+        "individual_test_replaces_submarine": "[LRSS] D-15歼星舰",
+        "main_selection_score": 5008.29
+      },
+      {
+        "variant": "TAURUS",
+        "role": "ATTACK",
+        "workshop_id": "3724580862",
+        "submarine": "金牛座~Taurus",
+        "local_package": "QYZ Taurus CN Local",
+        "recipe": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/TAURUS_CN_V1.json",
+        "replaces_workshop_id": "2801643929",
+        "replaces_submarine": "潜龙级-镇海",
+        "main_selection_score": 1679.36
+      }
+    ],
+    "replacement_count": 2,
+    "requires_combined_full_v4_runtime": true,
+    "promotion_allowed": false,
+    "note": "Individual full-V4 substitution PASS is a coexistence gate. Final replacements are chosen for global fleet diversity and must pass one combined exact 8-vessel full-V4 + DTV-N runtime before active-index promotion. Red Morning's individual gate may replace D-15, while the final combined target deliberately replaces CRUX to preserve D-15's unique mobility/logistics."
+  },
+  "materialized_profile": [
+    {
+      "kind": "Local",
+      "name": "QYZ Barotraumatic CN Delta 1.0.282",
+      "folder": "QYZ_BT_CN_Delta_1.0.282"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3073925793",
+      "name": "Barotraumatic汉化"
+    },
+    {
+      "kind": "Local",
+      "name": "QYZ EA CN Delta 1.45",
+      "folder": "QYZ_EA_CN_Delta_1.45"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3736991687",
+      "name": "Enhanced Armaments完全汉化"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3848036735",
+      "name": "Barotrauma Performance & Anti-Rubberband"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3621263586",
+      "name": "Shadow Culling"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3623124595",
+      "name": "Enhanced Loading"
+    },
+    {
+      "kind": "Workshop",
+      "id": "2811300302",
+      "name": "BetterFabricatorUI"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3783463427",
+      "name": "显示物品属性-可显示详细信息"
+    },
+    {
+      "kind": "Workshop",
+      "id": "2518816103",
+      "name": "Barotraumatic"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3218219821",
+      "name": "Artifacts and Ruins Enhanced"
+    },
+    {
+      "kind": "Workshop",
+      "id": "2772926011",
+      "name": "Movable and Sellable Wrecks"
+    },
+    {
+      "kind": "Workshop",
+      "id": "2389600483",
+      "name": "Beacons Extended"
+    },
+    {
+      "kind": "Workshop",
+      "id": "2544952900",
+      "name": "ADV Beacon Stations"
+    },
+    {
+      "kind": "Workshop",
+      "id": "2764968387",
+      "name": "Enhanced Armaments"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3850067179",
+      "name": "Bastion F 1.06"
+    },
+    {
+      "kind": "Local",
+      "name": "QYZ Taurus CN Local",
+      "variant": "TAURUS",
+      "folder": "QYZ-Successor-TAURUS",
+      "replaces_workshop": "2801643929"
+    },
+    {
+      "kind": "Local",
+      "name": "QYZ Red Morning T CN Local",
+      "variant": "RED_MORNING_T",
+      "folder": "QYZ-Successor-RED_MORNING_T",
+      "replaces_workshop": "3851110956"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3116931023",
+      "name": "[LRSS]潜艇"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3330701878",
+      "name": "海夜曲护航型无人机母舰"
+    },
+    {
+      "kind": "Workshop",
+      "id": "2911269447",
+      "name": "奇点级Singularity"
+    },
+    {
+      "kind": "Workshop",
+      "id": "3744659028",
+      "name": "海鲨号MK1"
+    },
+    {
+      "kind": "Local",
+      "name": "QYZ DTV-N CN Local",
+      "folder": "QYZ-DTVN-CN"
+    },
+    {
+      "kind": "Workshop",
+      "id": "2852411866",
+      "name": "T.S.M MISSIONS-问君此去几时还"
+    },
+    {
+      "kind": "Workshop",
+      "id": "2559634234",
+      "name": "LuaCsForBarotrauma"
+    }
+  ],
+  "generated_candidates": {
+    "RED_MORNING_T": {
+      "folder": "/tmp/successor-red_morning_t",
+      "build": {
+        "source_workshop_id": "3844743799",
+        "source_package_name": "红晨级重型潜艇",
+        "generated_package_name": "QYZ Red Morning T CN Local",
+        "target_submarines": [
+          "红晨T级超重型潜艇"
+        ],
+        "target_files": [
+          "红晨T级超重型潜艇.sub"
+        ],
+        "target_game_version": "1.15.34.1",
+        "translation_keys": 4,
+        "replacement_occurrences": 4,
+        "missing_translation_source_values": [],
+        "touched_sub_files": [
+          "红晨T级超重型潜艇.sub"
+        ],
+        "kept_content_types": [
+          "item",
+          "submarine",
+          "text"
+        ],
+        "forbidden_source_content_types": [],
+        "does_not_vendor_workshop_assets_in_git": true,
+        "replacements": [
+          {
+            "submarine": "红晨T级超重型潜艇",
+            "file": "红晨T级超重型潜艇.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Undocking",
+            "to": "解除对接"
+          },
+          {
+            "submarine": "红晨T级超重型潜艇",
+            "file": "红晨T级超重型潜艇.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Docking",
+            "to": "对接"
+          },
+          {
+            "submarine": "红晨T级超重型潜艇",
+            "file": "红晨T级超重型潜艇.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Close Hatch",
+            "to": "关闭舱门"
+          },
+          {
+            "submarine": "红晨T级超重型潜艇",
+            "file": "红晨T级超重型潜艇.sub",
+            "tag": "label",
+            "attribute": "header",
+            "from": "Open Hatch",
+            "to": "打开舱门"
+          }
+        ],
+        "pass": true
+      },
+      "text_after": {
+        "source": "/tmp/successor-red_morning_t",
+        "submarines": [
+          "红晨T级超重型潜艇"
+        ],
+        "literal_count": 0,
+        "by_submarine": {},
+        "records": []
+      }
+    },
+    "TAURUS": {
+      "folder": "/tmp/successor-taurus",
+      "build": {
+        "source_workshop_id": "3724580862",
+        "source_package_name": "星座潜艇",
+        "generated_package_name": "QYZ Taurus CN Local",
+        "target_submarines": [
+          "金牛座~Taurus"
+        ],
+        "target_files": [
+          "金牛座~Taurus.sub"
+        ],
+        "target_game_version": "1.15.34.1",
+        "translation_keys": 1,
+        "replacement_occurrences": 2,
+        "missing_translation_source_values": [],
+        "touched_sub_files": [
+          "金牛座~Taurus.sub"
+        ],
+        "kept_content_types": [
+          "submarine"
+        ],
+        "forbidden_source_content_types": [],
+        "does_not_vendor_workshop_assets_in_git": true,
+        "replacements": [
+          {
+            "submarine": "金牛座~Taurus",
+            "file": "金牛座~Taurus.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "Toggle signal in",
+            "to": "切换信号输入"
+          },
+          {
+            "submarine": "金牛座~Taurus",
+            "file": "金牛座~Taurus.sub",
+            "tag": "itemlabel",
+            "attribute": "text",
+            "from": "Toggle signal in",
+            "to": "切换信号输入"
+          }
+        ],
+        "pass": true
+      },
+      "text_after": {
+        "source": "/tmp/successor-taurus",
+        "submarines": [
+          "金牛座~Taurus"
+        ],
+        "literal_count": 0,
+        "by_submarine": {},
+        "records": []
+      }
+    }
+  },
+  "results": [
+    {
+      "workshop_id": "3850067179",
+      "role": "ATTACK",
+      "submarine": "Bastion F 1.06",
+      "server_started": true,
+      "selected_exact": true,
+      "round_started": true,
+      "hard_errors": [],
+      "start_rejections": [],
+      "probe_error": null,
+      "selected_lines": [
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: Bastion F 1.06                                                   ",
+        "Selected sub: Bastion F 1.06                                                   "
+      ],
+      "round_signals": [
+        "  Starting a new round...                                ",
+        "  Round started.                                         "
+      ],
+      "cursor_queries_answered": 23,
+      "pass": true
+    },
+    {
+      "workshop_id": "3116931023",
+      "role": "BATTLESHIP",
+      "submarine": "[LRSS] D-15歼星舰",
+      "server_started": true,
+      "selected_exact": true,
+      "round_started": true,
+      "hard_errors": [],
+      "start_rejections": [],
+      "probe_error": null,
+      "selected_lines": [
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: Azimuth                                                          ",
+        "\u001b[6n\u001b[1;1R                                                                                 \u001b[6n\u001b[1;1RSelected sub: [LRSS] D-15歼星舰                                                   "
+      ],
+      "round_signals": [
+        "  Starting a new round...                                ",
+        "  Round started.                                         "
+      ],
+      "cursor_queries_answered": 29,
+      "pass": true
+    },
+    {
+      "workshop_id": "3851090051",
+      "role": "CARRIER",
+      "submarine": "DTV-N",
+      "server_started": true,
+      "selected_exact": true,
+      "round_started": true,
+      "hard_errors": [],
+      "start_rejections": [],
+      "probe_error": null,
+      "selected_lines": [
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: DTV-N                                                            ",
+        "Selected sub: DTV-N                                                            "
+      ],
+      "round_signals": [
+        "  Starting a new round...                                ",
+        "  Round started.                                         "
+      ],
+      "cursor_queries_answered": 27,
+      "pass": true
+    },
+    {
+      "workshop_id": "3330701878",
+      "role": "CARRIER",
+      "submarine": "海夜曲级洋誓歌号",
+      "server_started": true,
+      "selected_exact": true,
+      "round_started": true,
+      "hard_errors": [],
+      "start_rejections": [],
+      "probe_error": null,
+      "selected_lines": [
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: 海夜曲级洋誓歌号                                                         "
+      ],
+      "round_signals": [
+        "  Starting a new round...                                ",
+        "  Round started.                                         "
+      ],
+      "cursor_queries_answered": 20,
+      "pass": true
+    },
+    {
+      "workshop_id": "2911269447",
+      "role": "SUPPORT",
+      "submarine": "奇点级",
+      "server_started": true,
+      "selected_exact": true,
+      "round_started": true,
+      "hard_errors": [],
+      "start_rejections": [],
+      "probe_error": null,
+      "selected_lines": [
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: 奇点级                                                              "
+      ],
+      "round_signals": [
+        "  Starting a new round...                                ",
+        "  Round started.                                         "
+      ],
+      "cursor_queries_answered": 24,
+      "pass": true
+    },
+    {
+      "workshop_id": "3744659028",
+      "role": "SUPPORT",
+      "submarine": "海鲨号MK1",
+      "server_started": true,
+      "selected_exact": true,
+      "round_started": true,
+      "hard_errors": [],
+      "start_rejections": [],
+      "probe_error": null,
+      "selected_lines": [
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: 海鲨号MK1                                                           "
+      ],
+      "round_signals": [
+        "  Starting a new round...                                ",
+        "  Round started.                                         "
+      ],
+      "cursor_queries_answered": 27,
+      "pass": true
+    },
+    {
+      "workshop_id": "3844743799",
+      "role": "BATTLESHIP",
+      "submarine": "红晨T级超重型潜艇",
+      "server_started": true,
+      "selected_exact": true,
+      "round_started": true,
+      "hard_errors": [],
+      "start_rejections": [],
+      "probe_error": null,
+      "selected_lines": [
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: 红晨T级超重型潜艇                                                        "
+      ],
+      "round_signals": [
+        "  Starting a new round...                                ",
+        "  Round started.                                         "
+      ],
+      "cursor_queries_answered": 29,
+      "pass": true
+    },
+    {
+      "workshop_id": "3724580862",
+      "role": "ATTACK",
+      "submarine": "金牛座~Taurus",
+      "server_started": true,
+      "selected_exact": true,
+      "round_started": true,
+      "hard_errors": [],
+      "start_rejections": [],
+      "probe_error": null,
+      "selected_lines": [
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: Azimuth                                                          ",
+        "Selected sub: 金牛座~Taurus                                                       "
+      ],
+      "round_signals": [
+        "  Starting a new round...                                ",
+        "  Round started.                                         "
+      ],
+      "cursor_queries_answered": 24,
+      "pass": true
+    }
+  ],
+  "pass": true,
+  "promotion_allowed": true
+}

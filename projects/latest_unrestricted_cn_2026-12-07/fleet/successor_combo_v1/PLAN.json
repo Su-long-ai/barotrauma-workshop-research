@@ -1,0 +1,87 @@
+{
+  "schema": "fleet-successor-combo-plan-v1",
+  "source_active_index": "projects/latest_unrestricted_cn_2026-12-07/fleet/ACTIVE_FLEET_INDEX_V1.json",
+  "source_active_profile": "projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_PLUS_DTVN_V1.xml",
+  "evaluated": {
+    "RED_MORNING_T": {
+      "role": "BATTLESHIP",
+      "workshop_id": "3844743799",
+      "submarine": "红晨T级超重型潜艇",
+      "local_package": "QYZ Red Morning T CN Local",
+      "recipe": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/RED_MORNING_T_V1.json",
+      "replaces_workshop_id": "3851110956",
+      "replaces_submarine": "CRUX  欧若拉号  MK-X",
+      "individual_test_replaces_workshop_id": "3116931023",
+      "individual_test_replaces_submarine": "[LRSS] D-15歼星舰",
+      "individual_full_v4_pass": true,
+      "individual_test_replacement": {
+        "workshop_id": "3116931023",
+        "submarine": "[LRSS] D-15歼星舰"
+      },
+      "main_selection_score": 5008.29,
+      "evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/substitution_full_v4_v1/RED_MORNING_T/RESULT.json"
+    },
+    "LEO": {
+      "role": "ATTACK",
+      "workshop_id": "3724580862",
+      "submarine": "狮子座~Leo",
+      "local_package": "QYZ Leo Isolated Local",
+      "recipe": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/LEO_ISOLATED_V1.json",
+      "replaces_workshop_id": "2801643929",
+      "replaces_submarine": "潜龙级-镇海",
+      "individual_full_v4_pass": true,
+      "individual_test_replacement": {
+        "workshop_id": "2801643929",
+        "submarine": "潜龙级-镇海"
+      },
+      "main_selection_score": 1594.72,
+      "evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/substitution_full_v4_v1/LEO/RESULT.json"
+    },
+    "TAURUS": {
+      "role": "ATTACK",
+      "workshop_id": "3724580862",
+      "submarine": "金牛座~Taurus",
+      "local_package": "QYZ Taurus CN Local",
+      "recipe": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/TAURUS_CN_V1.json",
+      "replaces_workshop_id": "2801643929",
+      "replaces_submarine": "潜龙级-镇海",
+      "individual_full_v4_pass": true,
+      "individual_test_replacement": {
+        "workshop_id": "2801643929",
+        "submarine": "潜龙级-镇海"
+      },
+      "main_selection_score": 1679.36,
+      "evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/substitution_full_v4_v1/TAURUS/RESULT.json"
+    }
+  },
+  "replacements": [
+    {
+      "variant": "RED_MORNING_T",
+      "role": "BATTLESHIP",
+      "workshop_id": "3844743799",
+      "submarine": "红晨T级超重型潜艇",
+      "local_package": "QYZ Red Morning T CN Local",
+      "recipe": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/RED_MORNING_T_V1.json",
+      "replaces_workshop_id": "3851110956",
+      "replaces_submarine": "CRUX  欧若拉号  MK-X",
+      "individual_test_replaces_workshop_id": "3116931023",
+      "individual_test_replaces_submarine": "[LRSS] D-15歼星舰",
+      "main_selection_score": 5008.29
+    },
+    {
+      "variant": "TAURUS",
+      "role": "ATTACK",
+      "workshop_id": "3724580862",
+      "submarine": "金牛座~Taurus",
+      "local_package": "QYZ Taurus CN Local",
+      "recipe": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/TAURUS_CN_V1.json",
+      "replaces_workshop_id": "2801643929",
+      "replaces_submarine": "潜龙级-镇海",
+      "main_selection_score": 1679.36
+    }
+  ],
+  "replacement_count": 2,
+  "requires_combined_full_v4_runtime": true,
+  "promotion_allowed": true,
+  "note": "Individual full-V4 substitution PASS is a coexistence gate. Final replacements are chosen for global fleet diversity and must pass one combined exact 8-vessel full-V4 + DTV-N runtime before active-index promotion. Red Morning's individual gate may replace D-15, while the final combined target deliberately replaces CRUX to preserve D-15's unique mobility/logistics."
+}

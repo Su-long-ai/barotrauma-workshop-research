@@ -39,22 +39,6 @@ Decision implication: Red Morning T is not merely a higher-score duplicate; it i
 
 Decision implication: both successors trade mobility for far lower entity/logic load and higher weapon density. Taurus has the stronger static score, lower load, heavier gun mix and smaller crew requirement; its only extra complexity is one deterministic visible-text replacement already proven to zero literal-English in isolated runtime. If both full-V4 substitutions pass, Taurus is the default attack successor; Leo remains the simpler no-translation fallback.
 
-## Selected combined-target net delta
-
-Final combined target if runtime passes: replace `潜龙级-镇海` with `金牛座~Taurus`, and replace `CRUX 欧若拉 MK-X` with `红晨 T`; keep Bastion and D-15.
-
-Static deltas across the two replaced slots:
-- MainSelectionScore: **+2381.94** total.
-- PerformanceLoadProxy: **-5453.60** total.
-- ItemCount: **-3019**.
-- StructureCount: **-1168**.
-- LogicItemCount: **-595**.
-- TurretCount: **+22**.
-- LargeTurretCount: **+44**.
-- The main regression is mobility in the two replaced slots and Red Morning's higher crew demand. This is why D-15 is deliberately retained: its extreme MobilityIndex and stronger logistics/support surface preserve fleet-level capability diversity.
-
-This is a global-fleet optimization, not a scalar-score optimization: lower runtime load and much higher heavy firepower are accepted only if the combined full-V4 eight-vessel runtime gate passes, while the retained D-15 covers the largest mobility/logistics regression.
-
 ## Promotion discipline
 
 1. Individual isolated runtime PASS does not promote.
