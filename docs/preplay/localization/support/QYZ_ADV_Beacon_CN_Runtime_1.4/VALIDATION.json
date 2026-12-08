@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "generated_utc": "2026-12-08T16:00:00Z",
+  "package": "QYZ ADV Beacon CN Runtime 1.4",
+  "package_filelist_blob": "2b49761851cecfdb7b86d4641f8fe2b625b2a47c",
+  "package_text_blob": "ba5417c6c6c8ba817e5da0809cec97cbaceb6fd1",
+  "package_lua_blob": "292151a186311b44ddbdbdbc1f8303685fa27c32",
+  "root_workshop_id": "2544952900",
+  "required_luacs_workshop_id": "2559634234",
+  "gameversion": "1.15.34.1",
+  "source_route_branch": "localization/adv-beacon-cn-runtime-2026-12-08",
+  "source_raw_log": "projects/localization_closure_2026-12-08/adv_beacon_runtime_v14/ADV_CN_RUNTIME_V14.txt",
+  "source_raw_log_blob": "9c59a0adaaa0bbabcb9ac8a7b0a167f97f09c6ea",
+  "source_original_report_blob": "09418e0d0faa3a0f5c728115400151cdea564058",
+  "analyzer_bug": "V14 analyzer checked literal runtime support loaded v1.3 while the support emitted v1.4.",
+  "corrected_analyzer_commit": "cc4324f97f99ea07806ecba2cec331550ae20714",
+  "corrected_analyzer_blob": "b6c987c54b43da13458b95ce0aa022365a65c2fa",
+  "reanalysis_commit": "bd49e583da2da7c6f7e67ea06d599a1550719edd",
+  "runtime": {
+    "rounds_started": 12,
+    "expected_rounds": 12,
+    "adv_loaded": true,
+    "support_loaded": true,
+    "support_version": "1.4",
+    "new_wrecks_loaded": true,
+    "max_cumulative_patch_count": 33,
+    "unresolved_samples": 12,
+    "max_unresolved": 0,
+    "severe_errors": 0
+  },
+  "corrected_pass": true,
+  "gate_interpretation": {
+    "G0_Package": "PASS_EXACT",
+    "G1_Load": "PASS_PROFILE",
+    "G2_Round": "PASS_PROFILE",
+    "G7_Lifecycle": "PASS_PROFILE",
+    "G8_FinalComposition": "PENDING",
+    "ClientGate": "PENDING"
+  },
+  "limitations": [
+    "Reanalysis uses the exact committed raw log; no runtime was rerun.",
+    "This is isolated MAIN-V6 route evidence, not exact B0 final-composition evidence.",
+    "Graphical client visibility/input remains a LOCAL_GATE.",
+    "Current B0 keeps QYZ ADV Beacon CN Runtime 1.0 until G8/client acceptance proves an upgrade."
+  ]
+}

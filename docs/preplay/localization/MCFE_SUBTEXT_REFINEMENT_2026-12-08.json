@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "generated_utc": "2026-12-08T16:40:00Z",
+  "workshop_id": "3696204435",
+  "title": "More Content for Europa",
+  "source_context": "localization/subtext-world-2026-12-08:projects/localization_closure_2026-12-08/subtext_contexts_final/SUBTEXT_CONTEXTS.csv",
+  "source_context_blob": "dc778c78aefec3885efc5bee70179084228dfcd0",
+  "semantic_candidate_instances": 1332,
+  "unique_candidate_texts": 150,
+  "classes": {
+    "RUNTIME_CIRCUITBOX_HEADER": {
+      "instances": 1090,
+      "unique": 12,
+      "dominant": [
+        [
+          "SIGNAL_IN_1",
+          99
+        ],
+        [
+          "SIGNAL_IN_2",
+          99
+        ],
+        [
+          "SIGNAL_IN_3",
+          99
+        ],
+        [
+          "SIGNAL_IN_4",
+          99
+        ],
+        [
+          "SIGNAL_IN_5",
+          99
+        ],
+        [
+          "SIGNAL_OUT_1",
+          99
+        ],
+        [
+          "SIGNAL_OUT_2",
+          99
+        ],
+        [
+          "Undocking",
+          99
+        ],
+        [
+          "Docking",
+          99
+        ],
+        [
+          "Close Hatch",
+          99
+        ],
+        [
+          "Open Hatch",
+          99
+        ],
+        [
+          "Set color of the battery indicators",
+          1
+        ]
+      ]
+    },
+    "RUNTIME_ITEMLABEL": {
+      "instances": 159,
+      "unique": 57
+    },
+    "SUB_SELECTION_NAME": {
+      "instances": 45,
+      "unique": 45
+    },
+    "SUB_SELECTION_DESCRIPTION": {
+      "instances": 35,
+      "unique": 35
+    },
+    "OTHER_VISIBLE_FIELD": {
+      "instances": 3,
+      "unique": 3
+    }
+  },
+  "text_layer": {
+    "canonical_support": "docs/preplay/localization/support/QYZ_MCFE_CN_Delta_1.0",
+    "root_english_keys": 1205,
+    "root_chinese_keys": 1200,
+    "root_chinese_nonempty": 1199,
+    "pre_support_missing_visible": 7,
+    "post_support_missing_visible": 0,
+    "post_support_placeholder_mismatches": 0,
+    "result": "CLOSED"
+  },
+  "next_lanes": [
+    {
+      "lane": "ItemLabel runtime",
+      "scope": "159 instances / 57 source texts",
+      "approach": "reuse Beacons/ADV exact submarine-name + exact source-text ItemLabel patching; do not global-replace",
+      "state": "READY_FOR_TRANSLATION_MAP"
+    },
+    {
+      "lane": "CircuitBox headers",
+      "scope": "1090 instances / 12 source texts",
+      "approach": "confirm current LuaCs/runtime CircuitBox header API first; then patch only MCFE-owned boxes",
+      "state": "API_REVIEW_REQUIRED"
+    },
+    {
+      "lane": "selection names/descriptions",
+      "scope": "83 instances",
+      "approach": "client metadata/localization path review; do not copy 303 root .sub assets merely for text",
+      "state": "CLIENT_METADATA_REVIEW_REQUIRED"
+    }
+  ],
+  "decisions": [
+    "Do not treat 1332 as 1332 independent translations.",
+    "Do not build a 150-string global replacement layer.",
+    "Keep SUB_TEXT_REVIEW until the three lanes above are resolved or explicitly accepted as LOCAL_GATE.",
+    "Reuse the already-canonical seven-key pure Text delta; do not regenerate it."
+  ]
+}
