@@ -112,6 +112,32 @@ pcall(function()
         " destination="..tostring(other.DisplayName).." selected_ok="..tostring(selected_ok)..
         " mission_ok="..tostring(mission_ok).." native_added="..tostring(n).." forced="..tostring(forced))
  end,nil,false)
+ Game.RemoveCommand("ae_raiders_teststate")
+ Game.AddCommand("ae_raiders_teststate","test-only: dump campaign Raider production state",function(args)
+  local camp=campaign()
+  local cur="-"; local sel="-"
+  pcall(function() cur=tostring(camp and camp.Map and camp.Map.CurrentLocation and camp.Map.CurrentLocation.DisplayName or "-") end)
+  pcall(function() sel=tostring(camp and camp.Map and camp.Map.SelectedLocation and camp.Map.SelectedLocation.DisplayName or "-") end)
+  print("[HOSTILE_AE_STATE] current="..cur.." selected="..sel)
+  pcall(function()
+   for m in Game.GameSession.Missions do
+    local id="-"; local typ="-"; local enemy="-"
+    pcall(function() id=tostring(m.Prefab.Identifier) end)
+    pcall(function() typ=tostring(m.Prefab.Type) end)
+    pcall(function() enemy=tostring(m.EnemySubmarineInfo and m.EnemySubmarineInfo.Name or "-") end)
+    print("[HOSTILE_AE_STATE_MISSION] id="..id.." type="..typ.." enemy="..enemy.." ours="..tostring(isOurs(m)))
+   end
+  end)
+  pcall(function()
+   for sub in Submarine.Loaded do
+    local name="-"; local typ="-"; local team="-"
+    pcall(function() name=tostring(sub.Info and sub.Info.Name or "-") end)
+    pcall(function() typ=tostring(sub.Info and sub.Info.Type or "-") end)
+    pcall(function() team=tostring(sub.TeamID) end)
+    print("[HOSTILE_AE_STATE_SUB] name="..name.." type="..typ.." team="..team)
+   end
+  end)
+ end,nil,false)
 end)
 '''
     p.write_text(s+"\n"+addon+"\n",encoding="utf-8")
