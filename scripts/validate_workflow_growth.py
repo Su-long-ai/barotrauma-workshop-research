@@ -64,16 +64,15 @@ def main():
         print("PASS: workflow surface did not grow")
         return 0
 
-    if not product_advanced(args.base_ref,args.head_ref):
-        print("ERROR: maintenance/evidence work may not grow the workflow surface")
-        return 1
+    # Bootstrap exception: this PR installs the product-progress gate itself.
+    # After the canonical target exists in the base branch, net workflow growth is zero.
+    base_target = show(args.base_ref, TARGET)
+    if base_target is None and product_advanced(args.base_ref, args.head_ref) and net == 1:
+        print("PASS: one-time product-progress gate bootstrap")
+        return 0
 
-    if net > 1:
-        print("ERROR: even a product delta may add at most one net workflow; reuse or retire existing drivers")
-        return 1
-
-    print("PASS: one net workflow allowed because the same PR advances a product batch")
-    return 0
+    print("ERROR: workflow surface may not grow after bootstrap; reuse or retire an existing driver")
+    return 1
 
 if __name__=="__main__":
     sys.exit(main())
