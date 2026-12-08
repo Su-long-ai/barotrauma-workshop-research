@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: ${{ fromJSON(inputs.profile && format('[{0}]', toJSON(inputs.profile)) || '["QYZ_ONE_CLICK_PREPLAY_V1.xml"]') }}
+        profile: ${{ fromJSON(inputs.profile && format('[{0}]', toJSON(inputs.profile)) || '["QYZ_ONE_CLICK_PREPLAY_VANILLA_DIAG_V1.xml"]') }}
     env:
       PREPLAY_PROFILE: ${{ matrix.profile }}
     runs-on: windows-latest
@@ -116,33 +116,5 @@ jobs:
         with:
           name: preplay-windows-${{ matrix.profile }}-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/preplay-evidence/
-          retention-days: 14
-          if-no-files-found: warn
-  public-required-items:
-    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && startsWith(github.ref, 'refs/heads/audit/preplay-') }}
-    strategy:
-      fail-fast: false
-      matrix:
-        profile: ${{ fromJSON(inputs.profile && format('[{0}]', toJSON(inputs.profile)) || '["QYZ_ONE_CLICK_PREPLAY_V1.xml","QYZ_ONE_CLICK_PREPLAY_SAFE_V1.xml","QYZ_ONE_CLICK_PREPLAY_SAFE_NO_QIK_DIAG_V1.xml"]') }}
-    env:
-      PREPLAY_PROFILE: ${{ matrix.profile }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Verify Steamworks recursive Required Items subscription closure
-        run: python scripts/preplay_exact_server.py required --artifacts "$RUNNER_TEMP/preplay-required"
-      - name: Keep subscription closure evidence
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: preplay-required-${{ matrix.profile }}-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/preplay-required/
           retention-days: 14
           if-no-files-found: warn

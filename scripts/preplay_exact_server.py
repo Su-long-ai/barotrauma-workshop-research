@@ -360,6 +360,21 @@ def run_server(server, artifacts, sub, rec, reload_save=None):
     return None
 
 
+def verify_server_load_plan(server, rec):
+    root = ET.parse(server / "config_player.xml").getroot()
+    core = root.find("contentpackages/corepackage")
+    regular = root.find("contentpackages/regularpackages")
+    if core is None or regular is None:
+        raise ValueError("server reserialized config without a core or package list")
+    path = lambda e: e.get("path", "").replace("\\", "/")
+    actual = [path(e) for e in regular if str(e.get("enabled", "true")).casefold() == "true"]
+    expected = [row["materialized_config_entry"] for row in rec["normalized_load_order"]]
+    if (path(core) != "Content/ContentPackages/Vanilla.xml" or actual != expected
+            or root.get("autoordermodlist", "").casefold() != "false"):
+        raise ValueError("enabled package order/core/auto-order changed before save reload")
+    return digest(json.dumps([path(core), actual], separators=(",", ":")).encode())
+
+
 def file_receipt(path):
     with path.open("rb") as f:
         content_sha = hashlib.file_digest(f, "sha256").hexdigest()
@@ -385,7 +400,15 @@ def medical_merchant_source_check(server, rec):
     # for this runner, not an earlier Workshop summary or a lucky world seed.
     merchant_inventory_refs, prefab_definitions, matched_files = [], [], []
     for row in rec["normalized_load_order"]:
-        base = (server / row["materialized_config_entry"]).parent
+        manifest = server / row["materialized_config_entry"]
+        base = manifest.parent
+        manifest_root = ET.parse(manifest).getroot()
+        item_files = set()
+        for e in manifest_root.iter():
+            file = e.get("file", "").replace("\\", "/")
+            prefix = "%ModDir%/"
+            if tag(e).casefold() == "item" and file.casefold().startswith(prefix.casefold()):
+                item_files.add((base / file[len(prefix):]).resolve())
         for file in base.rglob("*.xml"):
             raw = file.read_bytes()
             if b"scp_357mag" not in raw.lower() and b"merchantmedical" not in raw.lower():
@@ -400,7 +423,8 @@ def medical_merchant_source_check(server, rec):
                 continue
             for e in root.iter():
                 attrs = {k.casefold(): v.casefold() for k, v in e.attrib.items()}
-                if attrs.get("identifier") == "scp_357mag" and tag(e).casefold() == "item":
+                if (attrs.get("identifier") == "scp_357mag" and tag(e).casefold() == "item"
+                        and file.resolve() in item_files and tag(root).casefold() in {"item", "items", "override"}):
                     prefab_definitions.append(location)
                 if attrs.get("identifier") == "merchantmedical":
                     for d in e.iter():
@@ -581,6 +605,7 @@ def main():
             materialize(server, args.library.resolve(), args.steamcmd.resolve(), entries, rec)
             rec["medical_merchant_extra_gate"] = medical_merchant_source_check(server, rec)
             rec["package_payload_fingerprints"], bound_files = package_payloads(server, rec)
+            rec["load_plan_before_creation_sha256"] = verify_server_load_plan(server, rec)
             fresh = {}
             rec["fresh_windows_lifecycle"] = fresh
             save_path = run_server(server, out, args.submarine, fresh)
@@ -594,6 +619,9 @@ def main():
             rec["package_payload_drift_before_reload"] = drift
             if drift:
                 raise ValueError("initial runtime modified a bound package source file")
+            rec["load_plan_before_reload_sha256"] = verify_server_load_plan(server, rec)
+            if rec["load_plan_before_creation_sha256"] != rec["load_plan_before_reload_sha256"]:
+                raise ValueError("canonical enabled load plan changed before reload")
             rec["reloaded_save_input"] = before_reload
             reload = {}
             rec["reload_windows_lifecycle"] = reload
