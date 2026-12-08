@@ -56,6 +56,27 @@ jobs:
           Copy-Item -Force projects\fleet_military_2026-12-08\headless_exec\QyzHeadlessConnector.csproj "$dst\QyzHeadlessConnector.csproj"
           Copy-Item -Force projects\fleet_military_2026-12-08\headless_exec\Program.cs "$dst\Program.cs"
           Copy-Item -Force C:\baro-src\Barotrauma\BarotraumaTest\ClientServer\HeadlessNetworkClient.cs "$dst\HeadlessNetworkClient.cs"
+          @'
+          from pathlib import Path
+          p=Path(r"C:\baro-src\Barotrauma\QyzHeadlessConnector\HeadlessNetworkClient.cs")
+          s=p.read_text(encoding="utf-8-sig")
+          s=s.replace(
+              "            ClientPeer = new LidgrenClientPeer(new LidgrenEndpoint(address, port), callbacks, Option.None);",
+              "            testOutputHelper.WriteLine(\"[QYZ HNC] BEFORE_PEER_CTOR\");\n"
+              "            ClientPeer = new LidgrenClientPeer(new LidgrenEndpoint(address, port), callbacks, Option.None);\n"
+              "            testOutputHelper.WriteLine(\"[QYZ HNC] AFTER_PEER_CTOR\");")
+          s=s.replace(
+              "            ClientPeer.Start();",
+              "            testOutputHelper.WriteLine(\"[QYZ HNC] BEFORE_PEER_START\");\n"
+              "            ClientPeer.Start();\n"
+              "            testOutputHelper.WriteLine(\"[QYZ HNC] AFTER_PEER_START\");")
+          s=s.replace(
+              "            TaskPool.Update(); // Start() adds a task to the TaskPool, so we need to update it to continue",
+              "            testOutputHelper.WriteLine(\"[QYZ HNC] BEFORE_TASKPOOL_UPDATE\");\n"
+              "            TaskPool.Update(); // Start() adds a task to the TaskPool, so we need to update it to continue\n"
+              "            testOutputHelper.WriteLine(\"[QYZ HNC] AFTER_TASKPOOL_UPDATE\");")
+          p.write_text(s,encoding="utf-8")
+          '@ | python -
           dotnet build "$dst\QyzHeadlessConnector.csproj" -c Release -p:Platform=x64 --nologo 2>&1 |
             Tee-Object projects\fleet_military_2026-12-08\g6_network_v4_HEADLESS_BUILD.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
