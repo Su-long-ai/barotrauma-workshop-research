@@ -129,4 +129,4 @@ The old `isEmergency` missing-key error is absent after the two-reference `hosti
 
 A matched campaign-outpost A/B now compares the full EP+Kubek+Adaptive+LuaCs stack against the same temporary stack with only `ShipCommandTweaks.Enable()` disabled. It preserves the current `hostilesOnBoard` API patch and all other EP/Adaptive instrumentation. The diagnostic records ScriptStackOverflowException and index-range counts, plus CPU/RSS, to determine whether ShipCommandTweaks is causal or merely correlated.
 
-Workflow: `hostile-ep-shipcommand-isolation.yml`, current run 48005201946 (pending).
+Workflow: `hostile-ep-shipcommand-isolation.yml`, run 48005201946 (in progress); a duplicate latest push run 48005274673 is pending.
