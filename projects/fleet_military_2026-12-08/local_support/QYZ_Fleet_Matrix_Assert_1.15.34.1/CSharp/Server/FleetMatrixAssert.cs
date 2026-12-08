@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Barotrauma;
 
 namespace QYZ.FleetMatrixAssert
@@ -7,6 +8,17 @@ namespace QYZ.FleetMatrixAssert
     {
         private const string Prefix = "[QYZ FLEET ASSERT]";
         private const string CommandName = "qyzfleetassert";
+        private static readonly Dictionary<string,string> ExpectedNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["3850067179"] = "Bastion F 1.06",
+            ["3116931023"] = "[LRSS] D-15歼星舰",
+            ["3330701878"] = "海夜曲级洋誓歌号",
+            ["2911269447"] = "奇点级",
+            ["3744659028"] = "海鲨号MK1",
+            ["QYZ-TAURUS-CN"] = "金牛座~Taurus",
+            ["QYZ-RED-MORNING-T-CN"] = "红晨T级超重型潜艇",
+            ["QYZ-DTVN-CN"] = "DTV-N",
+        };
 
         public void Initialize()
         {
@@ -19,9 +31,12 @@ namespace QYZ.FleetMatrixAssert
                     string token = args.Length > 0 ? args[0] : string.Empty;
                     string path = Submarine.MainSub?.Info?.FilePath ?? string.Empty;
                     string name = Submarine.MainSub?.Info?.Name ?? "null";
-                    bool matched = !string.IsNullOrWhiteSpace(token) &&
-                                   path.Contains(token, StringComparison.OrdinalIgnoreCase);
-                    LuaCsLogger.Log($"{Prefix} name={name} path={path} token={token} matched={matched}");
+                    bool pathMatched = !string.IsNullOrWhiteSpace(token) &&
+                                       path.Contains(token, StringComparison.OrdinalIgnoreCase);
+                    bool nameMatched = ExpectedNames.TryGetValue(token, out string expectedName) &&
+                                       string.Equals(name, expectedName, StringComparison.Ordinal);
+                    bool matched = pathMatched || nameMatched;
+                    LuaCsLogger.Log($"{Prefix} name={name} path={path} token={token} expected={expectedName ?? "null"} pathMatched={pathMatched} nameMatched={nameMatched} matched={matched}");
                 }));
             LuaCsLogger.Log($"{Prefix} READY");
         }
