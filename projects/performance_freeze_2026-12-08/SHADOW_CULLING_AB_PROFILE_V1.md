@@ -70,3 +70,18 @@ The V2 Release compile gate passes against exact Barotrauma 1.15.34.1 + current 
 `shadow_client_probe_v2/COMPILE_GATE_V2.json`.
 
 Runtime status remains NOT RUN. Do not install the probe or toggle culling while the user is using a live campaign without an explicit test window.
+
+
+## Preferred V2 toggle path
+
+For controlled client measurements, prefer the V2 probe's in-memory gate override over the manual `shadowcullingtoggle` command:
+
+- V2 temporarily overrides `Plugin.IsCullingAllowed` with a Harmony prefix;
+- on disable it invokes `Plugin.TryClearAll()` to clear stale culling state;
+- on re-enable it removes only the probe override;
+- it does **not** call the persistent `CullingEnabled` BooleanSetting setter;
+- on Dispose the override is removed.
+
+This avoids writing Shadow Culling's `ModConfig.xml` during A/B. The user's original setting must already be enabled; the probe fails closed rather than forcing a pre-disabled setting on.
+
+Final V2 compile evidence: `shadow_client_probe_v2/COMPILE_GATE_V2.json`.
