@@ -157,3 +157,16 @@ Fix:
 - make the subsequent production `ManageRound(false,false)` request plus real `Transitioning to`, `Round started`, and saved `currentlocation` advancement the authoritative proof.
 
 This preserves fail-closed behavior: if `ManageMap` was not actually applied, the production campaign-transition path cannot advance and G6 still fails.
+
+
+## 2026-12-08 source-verified ManageMap ordering fix
+
+Official Barotrauma source commit `d0f6921309e3e172ca9e6113bea8335d5bd35324` was checked before changing the harness:
+
+- `GameServer.ClientReadServerCommand` dispatches `ClientPermissions.ManageCampaign` to `MultiPlayerCampaign.ServerRead`.
+- `MultiPlayerCampaign.ServerRead` only applies `Map.SelectLocation(...)` when `AllowedToManageCampaign(sender, ClientPermissions.ManageMap)` is already true.
+- The previous G6 harness sent the production `ManageCampaign` selection packet before granting `ManageMap`, so a correctly encoded packet could be parsed and then legitimately ignored.
+- Commit `fbbdd7923773b0ef5d090c078b919cceec4b5aa0` grants `ManageMap` before the A->B/B->C selection packet. The transition request still uses the real `SERVER_COMMAND / ManageRound` path.
+- Commits `c95c38d56fa22ee3b8a260fe434cfb5a56fcbc71` and `77911370bab1249dc39e164ecd4a8bbebb666bf3` make persisted arrival at the selected destination and actual B/C outpost round starts mandatory, preventing random-route or partial-transition false positives.
+
+These are harness/control fixes only. They do not promote any registry row until a complete receipt passes.
