@@ -82,3 +82,32 @@ This is why a zero-client dedicated-server stop/reload sequence remains G5 evide
 ## Next
 
 The latest control workflow is intentionally kept isolated from B0. Only after the vanilla A -> B -> reload -> B -> C control passes will the same harness be attached to exact B0, New Wrecks, military and XCOM profiles.
+
+
+### Run 48105793408
+
+Result: **DESTINATION_TEXT_RECEIPT_REJECTED**
+
+All setup/build steps passed. A real campaign save was written, but the harness required the noisy server console to emit a fresh `"<location> selected."` line after `campaigndestination`. File-transfer redraw traffic obscured that textual receipt, so the run stopped before claiming travel.
+
+Fix: destination selection is now proven from the campaign save itself. After ending the source outpost round, `GameSession.xml` must contain `selectedlocation >= 0` and `selectedlocation != currentlocation`. Console text is diagnostic only.
+
+### Run 48107312733
+
+Result: **HARNESS_PATCH_FAILURE_BEFORE_GAME**
+
+A parallel protocol-client hardening patch correctly attempted to acknowledge the campaign save/update IDs supplied by `QUERY_STARTGAME`, preventing the load-test client from repeatedly advertising campaign-save ID zero. The first patch assumed two `no campaign save` source lines had identical whitespace; upstream uses two different alignments, so only one anchor matched.
+
+Fix: retain the ACK design but replace both source sites using a whitespace-tolerant regular expression. This failure occurred before fake-client compilation and is not gameplay evidence.
+
+### Current protocol-client contract
+
+The G6 control client now aims to behave like a normal ready campaign client without injecting a custom or cheat character:
+
+- consume the full `QUERY_STARTGAME` payload including campaign ID, save ID and all campaign update IDs;
+- send `RESPONSE_STARTGAME` with ReadyToStart=true, AFK=false, Spectating=false and CampaignCharacterDiscarded=false;
+- leave custom CharacterInfo absent so the server's normal start path assigns a job and creates the campaign character;
+- acknowledge the observed campaign save/update IDs in subsequent lobby/in-game sync packets;
+- require `clientlist` to show `playing <character>` before a G6 transition is accepted.
+
+The saved campaign state, not terminal wording, remains authoritative for selected/current location.
