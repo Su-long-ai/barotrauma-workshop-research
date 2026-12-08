@@ -22,10 +22,12 @@ jobs:
             root_id: '3827696145'
             root_name: GunsmithFramework
             support: QYZ_GunsmithFramework_CN_Delta_1.0.6
+            support_name: QYZ GunsmithFramework CN Delta 1.0.6
           - key: mcfe
             root_id: '3696204435'
             root_name: More Content for Europa
             support: QYZ_MCFE_CN_Delta_1.0
+            support_name: QYZ More Content for Europa CN Delta 1.0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -72,6 +74,7 @@ jobs:
           key="${{ matrix.key }}"
           root_name="${{ matrix.root_name }}"
           support="${{ matrix.support }}"
+          support_name="${{ matrix.support_name }}"
           root=pathlib.Path("C:/qyz-support-runtime-"+key)
           out=pathlib.Path("projects/localization_runtime_evidence")/key/"RUNTIME.txt"
           p=PtyProcess.spawn(str(root/"DedicatedServer.exe"),cwd=str(root),dimensions=(200,70))
@@ -102,7 +105,7 @@ jobs:
             "key":key,
             "rounds_started":sum("Round started." in x for x in lines),
             "root_loaded":any(("Loading content package "+root_name) in x for x in lines),
-            "support_loaded":any(("Loading content package "+support) in x for x in lines),
+            "support_loaded":any(("Loading content package "+support_name) in x for x in lines),
             "severe":severe
           }
           report["pass"]=report["rounds_started"]>=1 and report["root_loaded"] and report["support_loaded"] and not severe
