@@ -118,12 +118,30 @@ jobs:
           field_anchor="    ushort lobbyId, chatId, clientListId, eventId, inputId;"
           if s.count(field_anchor) != 1:
               raise SystemExit(f"fakeclient field anchor count={s.count(field_anchor)}")
-          s=s.replace(field_anchor,field_anchor+"\n    ushort campaignSaveId; byte campaignId; readonly List<ushort> campaignUpdateIds = new List<ushort>();\n    readonly Dictionary<byte, int> fileSizes = new Dictionary<byte, int>();\n    readonly Dictionary<byte, int> fileExpected = new Dictionary<byte, int>();\n    DateTime nextCharacterInfoSend = DateTime.MinValue;")
+          s=s.replace(field_anchor,field_anchor+"\n    ushort campaignSaveId; byte campaignId; readonly List<ushort> campaignUpdateIds = new List<ushort>();\n    readonly Dictionary<byte, int> fileSizes = new Dictionary<byte, int>();\n    readonly Dictionary<byte, int> fileExpected = new Dictionary<byte, int>();\n    DateTime nextCharacterInfoSend = DateTime.MinValue;\n    string g6ControlFile => Path.Combine(gameDir, \"qyz_g6_manage_round.flag\");")
 
           send_anchor="    void SendLobby()"
           if s.count(send_anchor) != 1:
               raise SystemExit(f"fakeclient SendLobby anchor count={s.count(send_anchor)}")
           helper=[
+              "    void SendManageRoundStart()",
+              "    {",
+              "        IWriteMessage req = new WriteOnlyMessage();",
+              "        req.WriteByte((byte)ClientPacketHeader.SERVER_COMMAND);",
+              "        req.WriteUInt16((UInt16)ClientPermissions.ManageRound);",
+              "        req.WriteBoolean(false); // round start / campaign level transition request",
+              "        req.WriteBoolean(false); // continueCampaign",
+              "        Send(req, DeliveryMethod.Reliable);",
+              "        Console.WriteLine($\"[fake-g6] manage_round_start name={name}\");",
+              "    }",
+              "",
+              "    void PollG6Control()",
+              "    {",
+              "        if (!File.Exists(g6ControlFile)) return;",
+              "        try { File.Delete(g6ControlFile); } catch { }",
+              "        SendManageRoundStart();",
+              "    }",
+              "",
               "    void SendCharacterInfo()", 
               "    {",
               "        // Match the real client's SendSpectateStatus path: this is enough for",
@@ -238,6 +256,10 @@ jobs:
               "                break;",
           ]
           s=s.replace(anchor,"\n".join(block)+"\n"+anchor)
+          tick_anchor="        if (finalized) SendIngame(); else SendLobby();"
+          if s.count(tick_anchor) != 1:
+              raise SystemExit(f"fakeclient tick anchor count={s.count(tick_anchor)}")
+          s=s.replace(tick_anchor,"        PollG6Control();\\n"+tick_anchor)
           p.write_text(s,encoding="utf-8")
           PY
       - name: Build current-version protocol client
