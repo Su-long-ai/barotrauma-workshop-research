@@ -88,6 +88,23 @@ jobs:
           print("[HDH_STATE] id="..id.." state="..st.." completed="..done.." failed="..failed)
           end
           end,nil,false)
+          Game.AddCommand("hdh_prefab","test-only: receipt exact prefab and lobby mission type",function(args)
+          local found=false
+          pcall(function()
+           for p in MissionPrefab.Prefabs do
+            if tostring(p.Identifier)=="killcrawlerswarm10DH" then
+             found=true
+             print("[HDH_PREFAB] id="..tostring(p.Identifier).." type="..tostring(p.Type)..
+                   " campaignonly="..tostring(p.CampaignOnly).." single="..tostring(p.SingleplayerOnly)..
+                   " multi="..tostring(p.MultiplayerOnly).." common="..tostring(p.Commonness)..
+                   " min="..tostring(p.MinLevelDifficulty).." max="..tostring(p.MaxLevelDifficulty))
+            end
+           end
+           local xs={}
+           for t in GameMain.NetLobbyScreen.MissionTypes do xs[#xs+1]=tostring(t) end
+           print("[HDH_PREFAB] lobbytypes="..table.concat(xs,",").." found="..tostring(found))
+          end)
+          end,nil,false)
           end)
           '''
           (root/"Lua/Autorun/probe.lua").write_text(lua,encoding="utf-8")
@@ -192,7 +209,7 @@ jobs:
               try:
                   pump(120,wait_server=True)
                   if not started:raise RuntimeError("server did not start")
-                  for cmd,wait in [("enablecheats",1),("gamemode 1",1),("difficulty 100",1),("mission qyz_hdh_g4",2),("sub Dugong",2),("start",55)]:
+                  for cmd,wait in [("enablecheats",1),("gamemode 1",1),("difficulty 100",1),("mission qyz_hdh_g4",2),("hdh_prefab",2),("sub Dugong",2),("start",55)]:
                       commands.append(cmd);c.sendline(cmd);pump(wait,wait_round=(cmd=="start"))
                   if not round_started:raise RuntimeError("round did not start")
                   pump(12)
