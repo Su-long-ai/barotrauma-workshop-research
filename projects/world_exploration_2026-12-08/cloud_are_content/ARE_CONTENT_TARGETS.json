@@ -1,0 +1,460 @@
+{
+  "item_targets": [
+    {
+      "tag": "Item",
+      "identifier": "alientrinket1",
+      "attrs": {
+        "name": "",
+        "identifier": "alientrinket1",
+        "category": "Alien",
+        "maxstacksize": "8",
+        "Tags": "alien,smallitem,smallalienartifact",
+        "scale": "0.25",
+        "impactsoundtag": "impact_metal_heavy"
+      },
+      "file": "Content/Items/Alien/alienitems.xml"
+    },
+    {
+      "tag": "Item",
+      "identifier": "oxygeniteshard",
+      "attrs": {
+        "identifier": "oxygeniteshard"
+      },
+      "file": "Content/Items/Alien/alienitems.xml"
+    },
+    {
+      "tag": "Item",
+      "identifier": "devourerartifact",
+      "attrs": {
+        "name": "Devourer Artifact",
+        "identifier": "devourerartifact",
+        "category": "Alien",
+        "Tags": "mediumitem,alien,alienartifact,devourerartifact",
+        "description": "When placed on a corpse, the artifact seems to devour the body and extract its genes.",
+        "sonarsize": "30",
+        "scale": "0.5",
+        "impactsoundtag": "impact_metal_heavy",
+        "allowsellingwhenbroken": "true",
+        "hideconditionbar": "true"
+      },
+      "file": "Content/Items/Alien/devourerartifact.xml"
+    },
+    {
+      "tag": "Item",
+      "identifier": "dementonite",
+      "attrs": {
+        "identifier": "dementonite",
+        "amount": "3"
+      },
+      "file": "Content/Items/Alien/devourerartifact.xml"
+    },
+    {
+      "tag": "Item",
+      "identifier": "skyholderartifact",
+      "attrs": {
+        "name": "",
+        "identifier": "skyholderartifact",
+        "category": "Alien",
+        "Tags": "mediumitem,alien,alienartifact,dangerous",
+        "description": "Drains both water and oxygen. Further research may allow for extraction of alien material.",
+        "sonarsize": "30",
+        "scale": "0.5",
+        "impactsoundtag": "impact_metal_heavy",
+        "allowsellingwhenbroken": "true",
+        "hideconditionbar": "true"
+      },
+      "file": "Content/Items/Alien/identified_artifacts.xml"
+    },
+    {
+      "tag": "Item",
+      "identifier": "thermalartifact",
+      "attrs": {
+        "name": "",
+        "identifier": "thermalartifact",
+        "category": "Alien",
+        "Tags": "mediumitem,alien,alienartifact,dangerous",
+        "description": "Causes bursts of fire and steam. Further research may allow for extraction of alien material.",
+        "sonarsize": "30",
+        "scale": "0.5",
+        "impactsoundtag": "impact_metal_heavy"
+      },
+      "file": "Content/Items/Alien/identified_artifacts.xml"
+    },
+    {
+      "tag": "Item",
+      "identifier": "unidentifiedartifact",
+      "attrs": {
+        "name": "Alien Artifact",
+        "identifier": "unidentifiedartifact",
+        "category": "Hidden",
+        "Tags": "",
+        "description": "An unidentified alien artifact. Its effects and purpose are unknown.",
+        "scale": "0.5",
+        "impactsoundtag": "impact_metal_heavy",
+        "hideinmenus": "true"
+      },
+      "file": "Content/Items/Alien/unidentified_artifacts.xml"
+    },
+    {
+      "tag": "Item",
+      "identifier": "skyholderartifactunidentified",
+      "attrs": {
+        "name": "Alien Artifact",
+        "nameidentifier": "unidentifiedartifact",
+        "identifier": "skyholderartifactunidentified",
+        "category": "Alien",
+        "Tags": "mediumitem,alien,unidentifiedalienartifact,alienartifact,dangerous",
+        "sonarsize": "30",
+        "scale": "0.5",
+        "impactsoundtag": "impact_metal_heavy",
+        "allowsellingwhenbroken": "true",
+        "hideconditionbar": "true"
+      },
+      "file": "Content/Items/Alien/unidentified_artifacts.xml"
+    },
+    {
+      "tag": "Item",
+      "identifier": "serumunidentified",
+      "attrs": {
+        "name": "Unknown Serum",
+        "identifier": "serumunidentified",
+        "category": "Hidden",
+        "Tags": "",
+        "description": "An unknown serum. Its effects and purpose are unknown.",
+        "scale": "0.5",
+        "impactsoundtag": "impact_metal_light",
+        "hideinmenus": "true"
+      },
+      "file": "Content/Items/Medical/medical.xml"
+    },
+    {
+      "tag": "Item",
+      "identifier": "stabilozine",
+      "attrs": {
+        "identifier": "stabilozine"
+      },
+      "file": "Content/Items/Medical/medical.xml"
+    },
+    {
+      "tag": "Item",
+      "identifier": "op_researchterminal",
+      "attrs": {
+        "name": "",
+        "identifier": "op_researchterminal",
+        "tags": "geneticresearchstation,artifactcontainer",
+        "width": "494",
+        "height": "297",
+        "texturescale": "1.0,1.0",
+        "scale": "0.5",
+        "category": "Machine"
+      },
+      "file": "Content/Items/Misc/misc.xml"
+    },
+    {
+      "tag": "Item",
+      "identifier": "artifacttransportcase",
+      "attrs": {
+        "name": "",
+        "identifier": "artifacttransportcase",
+        "category": "Equipment",
+        "tags": "largeitem,mobilecontainer,artifactcontainer,poweredcontainer",
+        "cargocontaineridentifier": "metalcrate",
+        "showcontentsintooltip": "true",
+        "Scale": "0.5",
+        "fireproof": "true",
+        "description": "",
+        "impactsoundtag": "impact_soft"
+      },
+      "file": "Content/Items/Misc/misc.xml"
+    }
+  ],
+  "character_targets": [
+    {
+      "speciesname": "HumanMutant",
+      "file": "Content/Characters/HumanMutant/HumanMutant.xml"
+    }
+  ],
+  "mission_prefabs": [
+    {
+      "tag": "SalvageMission",
+      "identifier": "badvibrationsartifactruins",
+      "attrs": {
+        "identifier": "badvibrationsartifactruins",
+        "tags": "",
+        "type": "SalvageRuin",
+        "description": "",
+        "difficulty": "3",
+        "commonness": "0",
+        "reward": "3500",
+        "achievementidentifier": "artifactmission",
+        "sonaricon": "artifact",
+        "spawntype": "ruin",
+        "itemidentifier": "psychosisartifact_event",
+        "containertag": "artifactholder",
+        "requireruin": "true",
+        "PickedUpMessage": "missionmessage.artifactsalvage.pickedup"
+      },
+      "file": "Content/Missions.xml"
+    },
+    {
+      "tag": "SalvageMission",
+      "identifier": "salvageartifactruins",
+      "attrs": {
+        "identifier": "salvageartifactruins",
+        "textidentifier": "salvageskyholderartifactruins",
+        "tags": "salvage,salvageartifact",
+        "type": "Salvage",
+        "difficulty": "3",
+        "commonness": "100",
+        "reward": "3500",
+        "achievementidentifier": "artifactmission",
+        "sonaricon": "artifact",
+        "spawntype": "ruin",
+        "itemtag": "unidentifiedalienartifact",
+        "existingItemTag": "alienartifact",
+        "containertag": "artifactholder",
+        "requireruin": "true"
+      },
+      "file": "Content/Missions.xml"
+    },
+    {
+      "tag": "SalvageMission",
+      "identifier": "salvageartifactcave",
+      "attrs": {
+        "identifier": "salvageartifactcave",
+        "textidentifier": "salvagethermalartifactcave",
+        "tags": "salvage,salvageartifact",
+        "type": "Salvage",
+        "difficulty": "3",
+        "commonness": "100",
+        "reward": "3500",
+        "achievementidentifier": "artifactmission",
+        "sonaricon": "artifact",
+        "spawntype": "cave",
+        "itemtag": "unidentifiedalienartifact",
+        "existingitemtag": "alienartifact"
+      },
+      "file": "Content/Missions.xml"
+    },
+    {
+      "tag": "SalvageMission",
+      "identifier": "salvageartifactabyss",
+      "attrs": {
+        "identifier": "salvageartifactabyss",
+        "textidentifier": "salvagethermalartifactcave",
+        "description": "missiondescription.salvageartifactabyss",
+        "tags": "salvage,salvageartifactabyss",
+        "type": "Salvage",
+        "difficulty": "4",
+        "commonness": "100",
+        "reward": "6000",
+        "achievementidentifier": "artifactmission",
+        "sonaricon": "artifact",
+        "spawntype": "AbyssCave",
+        "itemtag": "unidentifiedalienartifact",
+        "existingitemtag": "alienartifact"
+      },
+      "file": "Content/Missions.xml"
+    }
+  ],
+  "event_prefabs": [
+    {
+      "tag": "ScriptedEvent",
+      "identifier": "recallteleport",
+      "attrs": {
+        "identifier": "recallteleport"
+      },
+      "file": "Content/Events/ItemEvents.xml"
+    },
+    {
+      "tag": "ScriptedEvent",
+      "identifier": "recallteleportdevice",
+      "attrs": {
+        "identifier": "recallteleportdevice"
+      },
+      "file": "Content/Events/ItemEvents.xml"
+    },
+    {
+      "tag": "ScriptedEvent",
+      "identifier": "locateruin",
+      "attrs": {
+        "identifier": "locateruin"
+      },
+      "file": "Content/Events/ItemEvents.xml"
+    }
+  ],
+  "ruin_modules": [
+    {
+      "name": "ARE_Ruin_Hallway_Horizontal",
+      "file": "Content/Modules/ARE_Ruin_Hallway_Horizontal.sub"
+    },
+    {
+      "name": "ARE_Ruin_Hallway_Vertical",
+      "file": "Content/Modules/ARE_Ruin_Hallway_Vertical.sub"
+    },
+    {
+      "name": "ARE_Ruin_Chasm_01",
+      "file": "Content/Modules/ARE_Ruin_Chasm_01.sub"
+    },
+    {
+      "name": "ARE_Ruin_Chasm_02",
+      "file": "Content/Modules/ARE_Ruin_Chasm_02.sub"
+    },
+    {
+      "name": "ARE_Ruin_Chasm_03",
+      "file": "Content/Modules/ARE_Ruin_Chasm_03.sub"
+    },
+    {
+      "name": "ARE_Ruin_Chasm_Offices_01",
+      "file": "Content/Modules/ARE_Ruin_Chasm_Offices_01.sub"
+    },
+    {
+      "name": "ARE_Ruin_Entrance_01",
+      "file": "Content/Modules/ARE_Ruin_Entrance_01.sub"
+    },
+    {
+      "name": "ARE_Ruin_Entrance_02",
+      "file": "Content/Modules/ARE_Ruin_Entrance_02.sub"
+    },
+    {
+      "name": "ARE_Ruin_Entrance_03",
+      "file": "Content/Modules/ARE_Ruin_Entrance_03.sub"
+    },
+    {
+      "name": "ARE_Ruin_Entrance_Shuttle_01",
+      "file": "Content/Modules/ARE_Ruin_Entrance_Shuttle_01.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_3WayN",
+      "file": "Content/Modules/ARE_Ruin_Room_3WayN.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Chambers_01",
+      "file": "Content/Modules/ARE_Ruin_Room_Chambers_01.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Chambers_02",
+      "file": "Content/Modules/ARE_Ruin_Room_Chambers_02.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Chambers_4Way",
+      "file": "Content/Modules/ARE_Ruin_Room_Chambers_4Way.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_DeadEnd_01_L",
+      "file": "Content/Modules/ARE_Ruin_Room_DeadEnd_01_L.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_DeadEnd_01_R",
+      "file": "Content/Modules/ARE_Ruin_Room_DeadEnd_01_R.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Generator_01",
+      "file": "Content/Modules/ARE_Ruin_Room_Generator_01.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Generator_02",
+      "file": "Content/Modules/ARE_Ruin_Room_Generator_02.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Hallway_Sphere",
+      "file": "Content/Modules/ARE_Ruin_Room_Hallway_Sphere.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Incubation_01_L",
+      "file": "Content/Modules/ARE_Ruin_Room_Incubation_01_L.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Incubation_01_R",
+      "file": "Content/Modules/ARE_Ruin_Room_Incubation_01_R.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Passages_01",
+      "file": "Content/Modules/ARE_Ruin_Room_Passages_01.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Passages_02",
+      "file": "Content/Modules/ARE_Ruin_Room_Passages_02.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Quarters_Current",
+      "file": "Content/Modules/ARE_Ruin_Room_Quarters_Current.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Research_01",
+      "file": "Content/Modules/ARE_Ruin_Room_Research_01.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Security_01",
+      "file": "Content/Modules/ARE_Ruin_Room_Security_01.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Spire_01",
+      "file": "Content/Modules/ARE_Ruin_Room_Spire_01.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Storage_01_L",
+      "file": "Content/Modules/ARE_Ruin_Room_Storage_01_L.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Storage_01_R",
+      "file": "Content/Modules/ARE_Ruin_Room_Storage_01_R.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Tunnels_01",
+      "file": "Content/Modules/ARE_Ruin_Room_Tunnels_01.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Tunnels_02_L",
+      "file": "Content/Modules/ARE_Ruin_Room_Tunnels_02_L.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Tunnels_02_R",
+      "file": "Content/Modules/ARE_Ruin_Room_Tunnels_02_R.sub"
+    },
+    {
+      "name": "ARE_Ruin_Room_Waterhole_01",
+      "file": "Content/Modules/ARE_Ruin_Room_Waterhole_01.sub"
+    },
+    {
+      "name": "ARE_Ruin_Shrine_01",
+      "file": "Content/Modules/ARE_Ruin_Shrine_01.sub"
+    },
+    {
+      "name": "ARE_Ruin_Vault_Large_01",
+      "file": "Content/Modules/ARE_Ruin_Vault_Large_01.sub"
+    },
+    {
+      "name": "ARE_Ruin_Vault_Small_01",
+      "file": "Content/Modules/ARE_Ruin_Vault_Small_01.sub"
+    },
+    {
+      "name": "ARE_Ruin_Vault_Small_02",
+      "file": "Content/Modules/ARE_Ruin_Vault_Small_02.sub"
+    },
+    {
+      "name": "ARE_Ruin_Workshop_01",
+      "file": "Content/Modules/ARE_Ruin_Workshop_01.sub"
+    },
+    {
+      "name": "ARE_Ruin_Maze_Hazards_01",
+      "file": "Content/Modules/ARE_Ruin_Maze_Hazards_01.sub"
+    },
+    {
+      "name": "ARE_Ruin_Maze_Toxins_01",
+      "file": "Content/Modules/ARE_Ruin_Maze_Toxins_01.sub"
+    },
+    {
+      "name": "ARE_Ruin_Maze_Husks_01",
+      "file": "Content/Modules/ARE_Ruin_Maze_Husks_01.sub"
+    }
+  ],
+  "counts": {
+    "all_items": 299,
+    "chosen_items": 12,
+    "characters": 1,
+    "missions": 4,
+    "events": 3,
+    "ruin_modules": 41
+  }
+}
