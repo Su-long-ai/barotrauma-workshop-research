@@ -1,0 +1,68 @@
+name: Hostile Adaptive Lua Load Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-adaptive-lua-load-audit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download current Adaptive Europa
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for n in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 3810623890 validate +quit || true
+            test -f /tmp/lib/steamapps/workshop/content/602960/3810623890/filelist.xml && break
+            sleep $((n*2))
+          done
+          test -f /tmp/lib/steamapps/workshop/content/602960/3810623890/filelist.xml
+
+      - name: Audit Lua registration and bootstrap chain
+        run: |
+          python - <<'PY'
+          import json,pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960/3810623890")
+          fl=root/"filelist.xml"
+          raw=fl.read_text(encoding="utf-8",errors="ignore")
+          tree=ET.parse(fl).getroot()
+          entries=[]
+          for e in tree.iter():
+              entries.append({"tag":e.tag,"attrs":dict(e.attrib),"text":(e.text or "").strip()})
+          lua_files=sorted(str(p.relative_to(root)) for p in root.rglob("*.lua"))
+          refs=[]
+          for p in root.rglob("*"):
+              if not p.is_file() or p.suffix.lower() not in {".lua",".xml",".cs"}: continue
+              txt=p.read_text(encoding="utf-8",errors="ignore")
+              if re.search(r"(ae_raiders|LuaCs|require\s*\(|dofile\s*\(|Hook\.Add|Hook\.Patch|Game\.AddCommand|Lua/)",txt,re.I):
+                  hits=[]
+                  for i,line in enumerate(txt.splitlines(),1):
+                      if re.search(r"(ae_raiders|LuaCs|require\s*\(|dofile\s*\(|Hook\.Add|Hook\.Patch|Game\.AddCommand|Lua/)",line,re.I):
+                          hits.append({"line":i,"text":line.strip()[:500]})
+                  refs.append({"file":str(p.relative_to(root)),"hits":hits[:160]})
+          rec={"filelist_raw":raw,"filelist_entries":entries,"lua_files":lua_files,"bootstrap_refs":refs}
+          d=pathlib.Path("projects/hostile_ecology_2026-12-08/adaptive_lua_load");d.mkdir(parents=True,exist_ok=True)
+          (d/"AUDIT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print("=== FILELIST ===")
+          print(raw)
+          print("=== LUA FILES ===")
+          print("\n".join(lua_files))
+          print("=== BOOTSTRAP REFS ===")
+          print(json.dumps(refs,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hostile-adaptive-lua-load-audit
+          path: projects/hostile_ecology_2026-12-08/adaptive_lua_load/AUDIT.json
