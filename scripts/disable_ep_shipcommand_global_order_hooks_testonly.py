@@ -13,7 +13,7 @@ PATCHES = [
         '        function(instance, ptable)\n',
         'Hook.Patch("PirateAI.ShipCommandTweaks.5", "Barotrauma.Character", "AddCurrentOrder", nil,\n'
         '        function(instance, ptable)\n'
-        '            return -- HOSTILE_TEST: neutralize global AddCurrentOrder rewrite\n',
+        '            if true then return end -- HOSTILE_TEST: neutralize global AddCurrentOrder rewrite\n',
         "ShipCommandTweaks.5/AddCurrentOrder",
     ),
     (
@@ -21,7 +21,7 @@ PATCHES = [
         '        function(instance, ptable)\n',
         'Hook.Patch("PirateAI.ShipCommandTweaks.6", "Barotrauma.Character", "SetOrder", nil,\n'
         '        function(instance, ptable)\n'
-        '            return -- HOSTILE_TEST: neutralize global SetOrder rewrite\n',
+        '            if true then return end -- HOSTILE_TEST: neutralize global SetOrder rewrite\n',
         "ShipCommandTweaks.6/SetOrder",
     ),
 ]
