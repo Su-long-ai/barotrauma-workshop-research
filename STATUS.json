@@ -107,7 +107,15 @@
     "missing_count": 0,
     "duplicate_count": 0,
     "mutations_performed": 0,
-    "privacy_changed": false
+    "privacy_changed": false,
+    "policy": {
+      "maintained_collections": 1,
+      "collection_role": "single_subscription_catalog_for_default_and_optional_content",
+      "separate_optional_collection": false,
+      "visibility": "Private",
+      "default_activation_rule": "Only exact-profile runtime-verified stable content is enabled by the default profile; collection membership does not imply activation.",
+      "membership_quality_rule": "Every retained or added member must have an explicit category, Chinese-language status, dependency status, and compatibility evidence."
+    }
   },
   "gates": {
     "global_static_audit": "PASS",
