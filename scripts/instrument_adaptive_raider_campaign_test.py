@@ -11,7 +11,16 @@ def main():
     s=p.read_text(encoding="utf-8")
     if "ae_raiders_testprepare" in s:
         raise RuntimeError("testprepare already present")
+    unlock_anchor="if ok and unlocked~=nil then"
+    if s.count(unlock_anchor)!=1:
+        raise RuntimeError(f"patched UnlockMission success anchor count={s.count(unlock_anchor)}")
+    s=s.replace(
+        unlock_anchor,
+        "if ok and unlocked~=nil then\n       if __qyzLastUnlockedRaider==nil then __qyzLastUnlockedRaider=unlocked end",
+        1,
+    )
     addon=r'''
+__qyzLastUnlockedRaider=nil
 pcall(function()
  Game.RemoveCommand("ae_raiders_testprepare")
  Game.AddCommand("ae_raiders_testprepare","test-only: unlock/select a real campaign Raider mission",function(args)
@@ -35,15 +44,29 @@ pcall(function()
    end)
   end
   scan()
+  if chosen==nil and __qyzLastUnlockedRaider~=nil and isOurs(__qyzLastUnlockedRaider) then
+   chosen=__qyzLastUnlockedRaider
+   pcall(function()
+    if chosen.Locations[0]==loc then other=chosen.Locations[1] else other=chosen.Locations[0] end
+   end)
+   print("[HOSTILE_AE_DIRECT] id="..tostring(idOf(chosen)).." destination="..
+         tostring(other and other.DisplayName or "-"))
+  end
   -- G3 already has native 5/6 natural campaign proof. G4 needs the authored
   -- Raider behavior itself, so if this fresh outpost cannot expose the native
   -- unlocked mission, inject one exact authored mission through the engine's
   -- public ForceUnlockMission API rather than treating pcall success as unlock.
+  local force_p_found=false; local force_conn_found=false
+  local force_ok=false; local force_res=false; local force_err="-"
   if chosen==nil then
    local p=prefabById("ae_raiders_small"); local conn=nil
+   force_p_found=(p~=nil)
    pcall(function() for c in loc.Connections do conn=c; break end end)
+   force_conn_found=(conn~=nil)
    if p~=nil and conn~=nil then
     local ok,res=pcall(function() return loc.ForceUnlockMission(p,conn) end)
+    force_ok=ok; force_res=(res~=nil)
+    if not ok then force_err=tostring(res) end
     if ok and res~=nil then
      chosen=res; forced=true
      pcall(function()
@@ -54,6 +77,10 @@ pcall(function()
   end
   print("[HOSTILE_AE_UNLOCKED] native_added="..tostring(n).." why="..tostring(why)..
         " forced="..tostring(forced).." available="..table.concat(receipts,"|")..
+        " direct="..tostring(__qyzLastUnlockedRaider and idOf(__qyzLastUnlockedRaider) or "-")..
+        " p_found="..tostring(force_p_found).." conn_found="..tostring(force_conn_found)..
+        " force_ok="..tostring(force_ok).." force_res="..tostring(force_res)..
+        " force_err="..tostring(force_err)..
         " chosen="..tostring(chosen and idOf(chosen) or "-"))
   if chosen==nil or other==nil then
    print("[HOSTILE_AE_CAMPAIGN_SELECT] failed=no Raider mission native_added="..tostring(n).." why="..tostring(why)); return
