@@ -1,0 +1,66 @@
+{
+  "schema": "qyz.g6.vessel-batch.v1",
+  "batch_key": "fleet-generated-local-v1",
+  "profile": "projects/g6_station_transition/profiles/QYZ_FLEET_MILITARY_CANONICAL_G6_GENERATED_LOCAL_V1.xml",
+  "generation_source": {
+    "branch": "integration/fleet-military-continuation-2026-12-08",
+    "builders": [
+      "scripts/fleet_build_localized_subpackage.py",
+      "scripts/fleet_build_dtvn_cn_package.py",
+      "scripts/fleet_extract_visible_literals.py",
+      "scripts/fleet_audit_linked_sub_resolution.py"
+    ],
+    "recipes_root": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes"
+  },
+  "historical_local_support": {
+    "branch": "agent/military-industrial-2026-12-08",
+    "tree_path": "projects/latest_unrestricted_cn_2026-12-07/local_support",
+    "git_tree_sha1": "e685e016c14a2d05c17297e3ff48d294f443c855"
+  },
+  "source_workshops": [
+    "3724580862",
+    "3844743799",
+    "3851090051"
+  ],
+  "military_registry_ids": [
+    "workshop:2764968387",
+    "workshop:2895083880",
+    "workshop:2964069479",
+    "workshop:2976013863",
+    "workshop:3341377109",
+    "workshop:3516482057",
+    "workshop:3732248096"
+  ],
+  "vessels": [
+    {
+      "key": "TAURUS",
+      "submarine": "金牛座~Taurus",
+      "vessel_workshop_id": "3724580862",
+      "registry_id": "workshop:3724580862",
+      "generated_package_name": "QYZ Taurus CN Local",
+      "vessel_source_proof": "projects/g6_station_transition/fleet_generated_local/provenance/TAURUS.json"
+    },
+    {
+      "key": "RED_MORNING_T",
+      "submarine": "红晨T级超重型潜艇",
+      "vessel_workshop_id": "3844743799",
+      "registry_id": "workshop:3844743799",
+      "generated_package_name": "QYZ Red Morning T CN Local",
+      "vessel_source_proof": "projects/g6_station_transition/fleet_generated_local/provenance/RED_MORNING_T.json"
+    },
+    {
+      "key": "DTVN",
+      "submarine": "DTV-N",
+      "vessel_workshop_id": "3851090051",
+      "registry_id": "workshop:3851090051",
+      "generated_package_name": "QYZ DTV-N CN Local",
+      "vessel_source_proof": "projects/g6_station_transition/fleet_generated_local/provenance/DTVN.json"
+    }
+  ],
+  "import_policy": {
+    "military": "one successful receipt from this exact generated-local profile may support PASS_PROFILE for explicitly listed military rows",
+    "fleet": "each source Workshop fleet row requires its own live vessel receipt plus passing generated-vessel source proof",
+    "source_workshops_enabled": false,
+    "automatic_write": false
+  }
+}
