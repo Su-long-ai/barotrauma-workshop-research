@@ -118,12 +118,31 @@ jobs:
           field_anchor="    ushort lobbyId, chatId, clientListId, eventId, inputId;"
           if s.count(field_anchor) != 1:
               raise SystemExit(f"fakeclient field anchor count={s.count(field_anchor)}")
-          s=s.replace(field_anchor,field_anchor+"\n    ushort campaignSaveId; byte campaignId; readonly List<ushort> campaignUpdateIds = new List<ushort>();\n    readonly Dictionary<byte, int> fileSizes = new Dictionary<byte, int>();\n    readonly Dictionary<byte, int> fileExpected = new Dictionary<byte, int>();")
+          s=s.replace(field_anchor,field_anchor+"\n    ushort campaignSaveId; byte campaignId; readonly List<ushort> campaignUpdateIds = new List<ushort>();\n    readonly Dictionary<byte, int> fileSizes = new Dictionary<byte, int>();\n    readonly Dictionary<byte, int> fileExpected = new Dictionary<byte, int>();\n    DateTime nextCharacterInfoSend = DateTime.MinValue;")
 
           send_anchor="    void SendLobby()"
           if s.count(send_anchor) != 1:
               raise SystemExit(f"fakeclient SendLobby anchor count={s.count(send_anchor)}")
           helper=[
+              "    void SendCharacterInfo()", 
+              "    {",
+              "        IWriteMessage info = new WriteOnlyMessage();",
+              "        info.WriteByte((byte)ClientPacketHeader.UPDATE_CHARACTERINFO);",
+              "        info.WriteBoolean(false); // SpectateOnly",
+              "        info.WriteBoolean(false); // CampaignCharacterDiscarded",
+              "        info.WriteBoolean(true);  // full NetCharacterInfo follows",
+              "        info.WritePadBits();",
+              "        info.WriteNetSerializableStruct(new NetCharacterInfo(",
+              "            NewName: string.Empty,",
+              "            Tags: System.Collections.Immutable.ImmutableArray<Identifier>.Empty,",
+              "            HairIndex: 0, BeardIndex: 0, MoustacheIndex: 0, FaceAttachmentIndex: 0,",
+              "            SkinColor: Microsoft.Xna.Framework.Color.White,",
+              "            HairColor: Microsoft.Xna.Framework.Color.Black,",
+              "            FacialHairColor: Microsoft.Xna.Framework.Color.Black,",
+              "            JobVariants: System.Collections.Immutable.ImmutableArray<NetJobVariant>.Empty));",
+              "        Send(info, DeliveryMethod.Reliable);",
+              "    }",
+              "",
               "    void SendFileAck(byte id, int expecting, int lastSeen, bool reliable)",
               "    {",
               "        IWriteMessage ack = new WriteOnlyMessage();",
@@ -181,6 +200,10 @@ jobs:
               "",
           ]
           s=s.replace(send_anchor,"\n".join(helper)+send_anchor)
+          lobby_body_anchor="    void SendLobby()\n    {"
+          if s.count(lobby_body_anchor) != 1:
+              raise SystemExit(f"fakeclient SendLobby body anchor count={s.count(lobby_body_anchor)}")
+          s=s.replace(lobby_body_anchor,lobby_body_anchor+"\n        if (DateTime.UtcNow >= nextCharacterInfoSend) { SendCharacterInfo(); nextCharacterInfoSend = DateTime.UtcNow.AddSeconds(1); }")
           campaign_ack_pattern=r"(?m)^(?P<indent>\s*)outmsg\.WriteUInt16\(0\);\s*// no campaign save\s*$"
           s,n=re.subn(campaign_ack_pattern,r"\g<indent>WriteCampaignAck(outmsg);",s)
           if n != 2:
@@ -214,19 +237,8 @@ jobs:
               "                ready.WriteBoolean(false); // AFK",
               "                ready.WriteBoolean(false); // Spectating",
               "                ready.WriteBoolean(false); // CampaignCharacterDiscarded",
-              "                ready.WriteBoolean(true);  // full CharacterInfo follows",
+              "                ready.WriteBoolean(false); // CharacterInfo already supplied in lobby",
               "                ready.WritePadBits();",
-              "                ready.WriteNetSerializableStruct(new NetCharacterInfo(",
-              "                    NewName: string.Empty,",
-              "                    Tags: System.Collections.Immutable.ImmutableArray<Identifier>.Empty,",
-              "                    HairIndex: 0,",
-              "                    BeardIndex: 0,",
-              "                    MoustacheIndex: 0,",
-              "                    FaceAttachmentIndex: 0,",
-              "                    SkinColor: Microsoft.Xna.Framework.Color.White,",
-              "                    HairColor: Microsoft.Xna.Framework.Color.Black,",
-              "                    FacialHairColor: Microsoft.Xna.Framework.Color.Black,",
-              "                    JobVariants: System.Collections.Immutable.ImmutableArray<NetJobVariant>.Empty));",
               "                Send(ready, DeliveryMethod.Reliable);",
               "                break;",
           ]
