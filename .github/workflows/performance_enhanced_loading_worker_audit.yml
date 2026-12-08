@@ -1,0 +1,119 @@
+name: Performance Enhanced Loading worker source audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - ".github/workflows/performance_enhanced_loading_worker_audit.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-enhanced-loading-worker-audit
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/stability-current-main-2026-12-09
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download exact current Enhanced Loading Workshop payload
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"
+          LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$LIB"
+          curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz | tar -xz -C "$SC"
+          got=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$LIB" +login anonymous +workshop_download_item 602960 3623124595 validate +quit || true
+            if test -f "$LIB/steamapps/workshop/content/602960/3623124595/filelist.xml"; then got=1; break; fi
+            sleep $((i*4))
+          done
+          test "$got" = 1
+          echo "PKG=$LIB/steamapps/workshop/content/602960/3623124595" >> "$GITHUB_ENV"
+
+      - name: Inventory and audit worker lifecycle primitives
+        shell: bash
+        run: |
+          set -euxo pipefail
+          OUT="projects/performance_stability_current_2026-12-09/enhanced_loading_worker_audit"
+          mkdir -p "$OUT"
+          python - <<'PY'
+          import hashlib,json,os,pathlib,re
+          root=pathlib.Path(os.environ["PKG"])
+          files=[]
+          textual=[]
+          binaries=[]
+          patterns={
+            "task":re.compile(r"\bTask(?:<|\.|\b)|Task\.Run|TaskFactory|async\b|await\b",re.I),
+            "thread":re.compile(r"\bThread\b|ThreadStart|ThreadPool|Parallel\.",re.I),
+            "cancel":re.compile(r"CancellationToken|CancellationTokenSource|\.Cancel\(|Dispose\(",re.I),
+            "lifecycle":re.compile(r"EndRound|StartRound|OnLoadCompleted|Dispose\s*\(|Unload|Shutdown|Stop\s*\(",re.I),
+            "loading":re.compile(r"load|loading|loader|worker|queue",re.I),
+          }
+          for p in sorted(root.rglob("*")):
+            if not p.is_file(): continue
+            rel=p.relative_to(root).as_posix()
+            data=p.read_bytes()
+            rec={"path":rel,"size":len(data),"sha256":hashlib.sha256(data).hexdigest()}
+            files.append(rec)
+            if p.suffix.lower() in {".cs",".lua",".xml",".txt",".json",".md",".yml",".yaml",".config"}:
+              text=data.decode("utf-8",errors="replace")
+              hits=[]
+              for i,line in enumerate(text.splitlines(),1):
+                cats=[k for k,rx in patterns.items() if rx.search(line)]
+                if cats:
+                  hits.append({"line":i,"categories":cats,"text":line[:500]})
+              textual.append({"path":rel,"hits":hits})
+            elif p.suffix.lower() in {".dll",".exe"}:
+              binaries.append(rec)
+          filelist=(root/"filelist.xml").read_text(encoding="utf-8",errors="replace")
+          report={
+            "schema":"qyz.performance.enhanced-loading-worker-audit.v1",
+            "workshop_id":"3623124595",
+            "filelist_sha256":hashlib.sha256((root/"filelist.xml").read_bytes()).hexdigest(),
+            "filelist":filelist,
+            "file_count":len(files),
+            "files":files,
+            "textual_audit":textual,
+            "binary_payloads":binaries,
+            "source_visible":any(x["path"].lower().endswith((".cs",".lua")) for x in textual),
+            "boundary":"Static Workshop-payload audit only. Binary-only worker internals require runtime evidence; absence of source hits is not cleanup proof.",
+            "historical_freeze_attribution":"UNATTRIBUTED"
+          }
+          out=pathlib.Path("projects/performance_stability_current_2026-12-09/enhanced_loading_worker_audit")
+          (out/"RESULT.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print("AUDIT_SUMMARY="+json.dumps({
+            "file_count":report["file_count"],
+            "source_visible":report["source_visible"],
+            "binary_payloads":binaries,
+            "text_hits":sum(len(x["hits"]) for x in textual),
+            "filelist_sha256":report["filelist_sha256"]
+          },ensure_ascii=False))
+          for item in textual:
+            if item["hits"]:
+              print("FILE",item["path"])
+              for h in item["hits"][:120]:
+                print(f'  L{h["line"]} [{"|".join(h["categories"])}] {h["text"]}')
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-enhanced-loading-worker-audit
+          path: projects/performance_stability_current_2026-12-09/enhanced_loading_worker_audit/
+          if-no-files-found: warn
