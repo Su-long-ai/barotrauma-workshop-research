@@ -113,6 +113,22 @@ def main():
         rec["travel_client_witness"]=travel_witness
         if not travel_witness.get("pass"): raise RuntimeError("travel client witness not live")
 
+        # Use the game's official server command to bind the normal witness to the
+        # already-connected protocol client. A connected spectator (character_id=0)
+        # still triggers the dedicated server's 120s no-live-player round shutdown.
+        sv.send('setclientcharacter "AstroG3Bot" "AstroG3WitnessTravel"',1)
+        bind_deadline=time.monotonic()+25
+        bound=None
+        while time.monotonic()<bind_deadline:
+            st=g6.fake_state(flog)
+            if st.get("ingame")==1 and int(st.get("character_id") or 0)!=0:
+                bound=st
+                break
+            sv.pump(.5)
+        rec["travel_client_bound"]=bound or g6.fake_state(flog)
+        if not bound:
+            raise RuntimeError(f"official setclientcharacter did not bind live witness: {rec['travel_client_bound']}")
+
         # No event/spawn/monster command below. Leave the route geometry untouched and
         # use the authored 120 s MinMissionTime fallback for the prealpha set.
         start=time.monotonic()
