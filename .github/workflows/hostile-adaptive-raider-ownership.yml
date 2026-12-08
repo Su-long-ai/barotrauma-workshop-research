@@ -138,8 +138,9 @@ jobs:
                   for cmd,wait in [
                       ("enablecheats",1),
                       ("ae_selftest",4),
-                      ("gamemode 1",1),("mission ae_raiders_small",2),("sub Dugong",2),("start",55),
-                      ("ae_raiders debug",3),("ae_raiders go",5),("ae_raiders debug",3),("ae_selftest",4),("eventmanager",2)
+                      ("gamemode 1",1),("mission pirate1",2),("sub Dugong",2),("start",55),
+                      ("ae_raiders debug",3),("ae_raiders forcebind",3),("ae_raiders debug",3),
+                      ("ae_raiders go",8),("ae_raiders debug",3),("ae_selftest",4),("eventmanager",2)
                   ]:
                       commands.append(cmd);c.sendline(cmd);pump(wait,round=(cmd=="start"))
                   pump(45)
@@ -156,6 +157,7 @@ jobs:
           ae_selftest=[x for x in lines if "OVERALL STATUS:" in x or "Adaptive Europa] v" in x and "ae_selftest" in x]
           ae=[x for x in lines if "[AE Raiders]" in x or "[HOSTILE_AE_" in x or ("phase " in x and "[Adaptive Europa]" in x)]
           ae_bind=[x for x in lines if "[HOSTILE_AE_BIND]" in x]
+          ae_forcebind=[x for x in lines if "[HOSTILE_AE_FORCEBIND]" in x]
           ae_phase=[x for x in lines if "[HOSTILE_AE_PHASE]" in x]
           ae_nav=[x for x in lines if "[HOSTILE_AE_NAV]" in x]
           entry=[x for x in lines if "[HOSTILE_ENTRY]" in x]
@@ -165,7 +167,8 @@ jobs:
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"commands":commands,
                "server_started":started,"round_started":round_started,"probe_error":err,
                "hard_errors":hard,"command_errors":cmd_err,"luacs_lines":luacs[-80:],"ae_selftest":ae_selftest[-80:],
-               "adaptive_lines":ae[-120:],"adaptive_bind":ae_bind[-40:],"adaptive_phase":ae_phase[-40:],"adaptive_nav":ae_nav[-40:],
+               "adaptive_lines":ae[-120:],"adaptive_bind":ae_bind[-40:],"adaptive_forcebind":ae_forcebind[-40:],
+               "adaptive_phase":ae_phase[-40:],"adaptive_nav":ae_nav[-40:],
                "entry_lines":entry[-200:],"owned_entries":owned[-100:],
                "owned_enemy_false":owned_enemy_false[-100:],"owned_enemy_true":owned_enemy_true[-100:],
                "load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),"tail":lines[-900:]}
@@ -174,9 +177,11 @@ jobs:
           if owned_enemy_false: rec["relationship"]="ADAPTIVE_OWNS_BUT_EP_ALREADY_EXCLUDES"
           elif owned_enemy_true: rec["relationship"]="ADAPTIVE_OWNS_AND_EP_CONSIDERS_ENEMY"
           elif ae_nav and not entry: rec["relationship"]="ADAPTIVE_ACTIVE_EP_NAV_HOOK_NOT_INVOKED"
-          elif ae_bind and not entry: rec["relationship"]="ADAPTIVE_BOUND_EP_NAV_HOOK_NOT_INVOKED"
+          elif (ae_bind or ae_forcebind) and not entry: rec["relationship"]="ADAPTIVE_BOUND_EP_NAV_HOOK_NOT_INVOKED"
           elif ae: rec["relationship"]="ADAPTIVE_STATE_VISIBLE_BUT_EP_ENTRY_NOT_OWNED"
-          rec["pass"]=started and round_started and not err and not hard and not cmd_err and bool(ae_selftest) and bool(ae_bind) and bool(ae_nav) and rec["relationship"]!="UNKNOWN"
+          forcebind_ok=any("failed=no AIControlled" not in x for x in ae_forcebind)
+          rec["forcebind_ok"]=forcebind_ok
+          rec["pass"]=started and round_started and not err and not hard and not cmd_err and bool(ae_selftest) and forcebind_ok and bool(ae_nav) and bool(owned) and rec["relationship"]!="UNKNOWN"
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/adaptive_raider_ownership");d.mkdir(parents=True,exist_ok=True)
           (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
