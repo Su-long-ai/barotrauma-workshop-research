@@ -154,6 +154,10 @@ jobs:
           # For non-military closure, use dependent-before-dependency config order.
           external=[w for w in reversed(dep_first) if w not in military_ids]
           config_entries=list(military_entries)+[("Workshop",w,w) for w in external]+[("Local","QYZ Hostile Military Bridge V1","QYZ Hostile Military Bridge V1")]
+          ep_idx=next((i for i,x in enumerate(config_entries) if x[0]=="Workshop" and x[1]=="3790825866"),None)
+          if ep_idx is None: raise SystemExit("Enhanced Pirates entry missing")
+          # Config priority is effectively resolved bottom-up: place fix before EP so EP loads first, then the fix Override wins.
+          config_entries.insert(ep_idx,("Local","QYZ Enhanced Pirates Mutated Husk Fix 1.15.34.1","QYZ Enhanced Pirates Mutated Husk Fix 1.15.34.1"))
 
           t=ET.parse(base/"server_probe_v1/GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
           regs=r.find("contentpackages").find("regularpackages");regs.clear()
@@ -214,6 +218,8 @@ jobs:
           hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|(?:System\.|MoonSharp\.)[A-Za-z0-9_.]+Exception|DirectoryNotFoundException|Failed to load .*PluginInfo\.xml|Could not load file or assembly|failed to load content|Matching prefab not found|failed to spawn the character|duplicate identifier",x,re.I)]
           support_issues=[x for x in lines if (
               "Duplicate affliction: 'hide'" in x or
+              "Duplicate affliction: 'mutatedhuskability'" in x or
+              ('Affliction "mutatedhuskability" contains effects with overlapping strength ranges' in x) or
               ("AdvancedArmor" in x and re.search(r"Error in the fabrication recipe|Could not find the ingredient",x,re.I)) or
               ("Enhanced Armaments Fuel for the Fire Expansion" in x and re.search(r"Error in the fabrication recipe|Could not find the ingredient",x,re.I))
           )]
