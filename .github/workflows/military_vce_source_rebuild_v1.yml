@@ -49,7 +49,7 @@ jobs:
           print(p.read_text())
           PY
 
-      - name: Pin exact Barotrauma 1.15.34.1 reference assemblies
+      - name: Pin VCE-compatible Barotrauma 1.15.33.2 reference assemblies
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -64,11 +64,11 @@ jobs:
               if old not in s:
                   raise SystemExit(f"missing package reference {pkg}")
           s=s.replace('Include="Barotrauma.ReferenceAssemblies.Vanilla" GeneratePathProperty="true" Version="*"',
-                      'Include="Barotrauma.ReferenceAssemblies.Vanilla" GeneratePathProperty="true" Version="1.15.34.1"')
+                      'Include="Barotrauma.ReferenceAssemblies.Vanilla" GeneratePathProperty="true" Version="1.15.33.2"')
           s=s.replace('Include="Barotrauma.ReferenceAssemblies.Vanilla.Publicized" GeneratePathProperty="true" Version="*"',
-                      'Include="Barotrauma.ReferenceAssemblies.Vanilla.Publicized" GeneratePathProperty="true" Version="1.15.34.1"')
+                      'Include="Barotrauma.ReferenceAssemblies.Vanilla.Publicized" GeneratePathProperty="true" Version="1.15.33.2"')
           s=s.replace('Include="Barotrauma.ReferenceAssemblies.Libraries" Version="*"',
-                      'Include="Barotrauma.ReferenceAssemblies.Libraries" Version="1.15.34.1"')
+                      'Include="Barotrauma.ReferenceAssemblies.Libraries" Version="1.15.33.2"')
           p.write_text(s)
           print(p.read_text())
           PY
@@ -101,6 +101,7 @@ jobs:
           targets=assets.get("libraries",{})
           resolved={
               "source_commit":"cb4a0fa1fbbb2f5f05ca02627489ca11bd3b030a",
+              "reference_target":"1.15.33.2 compatibility baseline; runtime target remains 1.15.34.1",
               "deps_matches":versions,
               "asset_matches":sorted(k for k in targets if
                   k.startswith("System.Collections.Immutable/") or
@@ -244,7 +245,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1
           if ! git diff --cached --quiet; then
-            git commit -m "Test exact 1.15.34.1 VCE source rebuild with DDA"
+            git commit -m "Test 1.15.33.2-reference VCE rebuild on current DDA runtime"
             for i in 1 2 3 4; do
               git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
               if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
@@ -256,7 +257,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: vce-exact-rebuild-dda-runtime
+          name: vce-compat-rebuild-dda-runtime
           path: |
             projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1
             ${{ runner.temp }}\out.txt
