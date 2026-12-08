@@ -239,12 +239,13 @@ A focused VCE/current-ItemPrefab binary bridge audit is the next XCOM step. XCOM
 
 Current authoritative follow-up: `ROUND_13_CROSS_PLATFORM_CLOSURES.md`.
 
-- XCOM:TFTA isolated route: Windows full startup workflow PASS + Linux real `XCOM_ocean_floater` round PASS with current XCOM/VCE compatibility bridges.
+- XCOM:TFTA isolated route: Windows compatibility bridge PASS + Linux real `XCOM_ocean_floater` PASS + isolated campaign create/initial-round/end/restart/save-reload/resumed-round PASS (run `47983004546`). API recovery is closed; remaining XCOM work is outpost-heavy evolution, multiplayer and longer soak.
 - EuropaWar: real `killEWmonster1` mission PASS; isolated OPTIONAL, not MAIN.
 - Military x Enhanced Pirates bridge: both EP and EP+Adaptive Windows profiles PASS.
-- Evil Fish: material `fishscale` collision repaired by fail-closed namespace patch; real `killfish` round PASS; loot semantics remain.
+- Evil Fish: material `fishscale` collision repaired by fail-closed namespace patch; real `killfish` round PASS; semantic audit run `47983755888` proves 1 renamed prefab + 12 renamed character loot/drop references. Namespace patch is mandatory; only balance/economy soak remains.
 - Fake Mission: campaign create/end/restart/reload PASS plus final static reward guard audits PASS; direct repeated-settlement A/B remains.
-- Adaptive Raider: real `ae_raiders_small` round healthy, but EP yield ownership marker remains unproven. A dedicated state-machine audit now replaces repeated full behavior-wave reruns for this issue.
+- AVP-Aliens and High Difficulty Hunting: real mission + ~120-second pressure subprofiles PASS even though the aggregate behavior workflow later failed on the separate Raider assertion.
+- Adaptive Raider: real `ae_raiders_small` round healthy. The focused dual-side instrumentation now owns the remaining question: prove Adaptive bind/navigation activity and whether EP EnemyScaling enters the same submarine at all.
 
 ## Current profile handoff
 
