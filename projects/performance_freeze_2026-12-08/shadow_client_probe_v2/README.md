@@ -19,12 +19,14 @@ The culling method is timed with a lightweight Stopwatch timestamp pair. The pro
 Write one or more lines to `shadowprobe_commands.txt` in the game working directory:
 
 - `phase sc_a`
-- `disable` — disables Shadow Culling in place and invokes its own `TryClearAll` cleanup
-- `phase sc_b`
-- `enable` — re-enables culling
-- `phase sc_a2`
-- `snapshot`
-- `status`
+- wait at least 60 seconds for the enabled arm
+- write both lines together: `disable` then `phase sc_b`
+- wait at least 60 seconds for the disabled arm
+- write both lines together: `enable` then `phase sc_a2`
+- wait at least 60 seconds for the re-enabled arm
+- `snapshot` or `status`
+
+The probe flushes statistics only at phase changes/snapshots, not on a timer. This avoids periodic sort/file-write work inside the measured render loop. The `disable` command invokes Shadow Culling's own `TryClearAll` cleanup; `enable` only restores the boolean.
 
 The package stays loaded for all arms. Do not remove/re-add the Workshop package between A/B arms.
 
