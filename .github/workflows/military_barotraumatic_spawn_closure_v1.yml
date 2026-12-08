@@ -1,0 +1,132 @@
+name: Military Barotraumatic Spawn Closure V1
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - .github/workflows/military_barotraumatic_spawn_closure_v1.yml
+permissions: {contents: write}
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - name: Download current Barotraumatic
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz -o /tmp/sc/sc.tgz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          cat >/tmp/dl.txt <<EOF
+          @ShutdownOnFailedCommand 0
+          force_install_dir /tmp/lib
+          login anonymous
+          workshop_download_item 602960 2518816103 validate
+          quit
+          EOF
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt || true
+            test -f /tmp/lib/steamapps/workshop/content/602960/2518816103/filelist.xml && break
+            sleep $((i*3))
+          done
+          test -f /tmp/lib/steamapps/workshop/content/602960/2518816103/filelist.xml
+
+      - name: Audit registered SpawnAction species closure
+        run: |
+          python - <<'PY'
+          import json,pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960/2518816103")
+          fl=ET.parse(root/"filelist.xml").getroot()
+
+          def resolve(s):
+              s=s.replace("%ModDir%/","").replace("%ModDir%\\","")
+              s=re.sub(r"%ModDir:[^%]+%[/\\]?","",s)
+              return root/pathlib.PurePosixPath(s.replace("\\","/"))
+
+          registered_events=[]
+          registered_chars=[]
+          for e in fl:
+              tag=e.tag.split("}")[-1].lower()
+              p=e.attrib.get("file","")
+              if tag=="randomevents": registered_events.append(p)
+              if tag=="character": registered_chars.append(p)
+
+          species={}
+          parse_errors=[]
+          for raw in registered_chars:
+              p=resolve(raw)
+              if not p.exists():
+                  parse_errors.append({"kind":"missing_registered_character_file","file":raw});continue
+              try:xr=ET.parse(p).getroot()
+              except Exception as ex:
+                  parse_errors.append({"kind":"character_parse","file":raw,"error":str(ex)});continue
+              nodes=[xr]+list(xr.iter())
+              for n in nodes:
+                  if n.tag.split("}")[-1].lower()=="character":
+                      sp=n.attrib.get("SpeciesName") or n.attrib.get("speciesname")
+                      if sp: species.setdefault(sp.lower(),[]).append(str(p.relative_to(root)))
+
+          spawns=[]
+          for raw in registered_events:
+              p=resolve(raw)
+              if not p.exists():
+                  parse_errors.append({"kind":"missing_registered_event_file","file":raw});continue
+              try:xr=ET.parse(p).getroot()
+              except Exception as ex:
+                  parse_errors.append({"kind":"event_parse","file":raw,"error":str(ex)});continue
+              parent={}
+              for par in xr.iter():
+                  for ch in par: parent[id(ch)]=par
+              for n in xr.iter():
+                  if n.tag.split("}")[-1].lower()!="spawnaction":continue
+                  sp=n.attrib.get("SpeciesName") or n.attrib.get("speciesname")
+                  if not sp:continue
+                  anc=parent.get(id(n));event_id=None
+                  while anc is not None:
+                      if anc.tag.split("}")[-1].lower() in ("scriptedevent","event","monsterevent"):
+                          event_id=anc.attrib.get("identifier") or anc.attrib.get("name")
+                          break
+                      anc=parent.get(id(anc))
+                  spawns.append({"species":sp,"species_key":sp.lower(),"file":str(p.relative_to(root)),"event":event_id,"attrib":dict(n.attrib)})
+
+          undefined=[x for x in spawns if x["species_key"] not in species]
+          by_species={}
+          for x in undefined:
+              by_species.setdefault(x["species"],[]).append({"file":x["file"],"event":x["event"],"attrib":x["attrib"]})
+
+          result={
+            "workshop_id":"2518816103",
+            "package":dict(fl.attrib),
+            "registered_random_event_files":registered_events,
+            "registered_character_files_count":len(registered_chars),
+            "defined_species_count":len(species),
+            "spawn_action_count":len(spawns),
+            "undefined_spawn_action_count":len(undefined),
+            "undefined_species":by_species,
+            "watcherwanderer_defined":"watcherwanderer" in species,
+            "watcherwanderer_spawn_refs":[x for x in spawns if x["species_key"]=="watcherwanderer"],
+            "parse_errors":parse_errors
+          }
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/barotraumatic_spawn_closure_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(result,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Persist evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/barotraumatic_spawn_closure_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit current Barotraumatic registered spawn closure V1"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
