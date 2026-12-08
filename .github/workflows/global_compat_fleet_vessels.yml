@@ -178,6 +178,9 @@ jobs:
           for i in 1 2 3 4; do
             git fetch origin compat/global-adversarial-2026-12-08
             git reset --hard origin/compat/global-adversarial-2026-12-08
+            # RESULT.json created by this job is untracked until persistence. Without cleaning it,
+            # the CAS timestamp guard compares the incoming result to itself and always declares stale.
+            git clean -fd -- "$OUTDIR"
             python scripts/global_compat_gate.py --generate-only --out /tmp/fleet-cas-static >/tmp/fleet-cas.log
             python scripts/build_fleet_next_profile.py >/tmp/fleet-next-build.log
             set +e
