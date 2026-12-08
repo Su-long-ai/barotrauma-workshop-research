@@ -119,6 +119,13 @@ jobs:
           for w in order:ET.SubElement(regs,"package",{"path":f"LocalMods/{w}/filelist.xml"})
           ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
           shutil.copy(base/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          st=ET.parse(sv/"serversettings.xml")
+          sr=st.getroot()
+          sr.set("RequireAuthentication","False")
+          sr.set("IsPublic","False")
+          sr.set("StartWhenClientsReady","False")
+          sr.set("AutoRestart","False")
+          st.write(sv/"serversettings.xml",encoding="utf-8",xml_declaration=True)
           pathlib.Path("/tmp/order.txt").write_text("\n".join(order)+"\n")
           PY
 
