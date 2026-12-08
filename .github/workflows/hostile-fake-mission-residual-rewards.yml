@@ -69,6 +69,11 @@ jobs:
           (d/"RESIDUAL_REWARD_AUDIT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({"guarded_count":len(guarded),"residual_count":len(residual),
                             "residual":[{"file":x["file"],"call_line":x["call_line"],"call":x["call"]} for x in residual]},ensure_ascii=False,indent=2))
+          print("=== RESIDUAL_CONTEXTS ===")
+          for x in residual:
+            print("###",x["file"],x["call_line"])
+            for row in x["context"]:
+              print(f'{row["line"]}: {row["text"]}')
           PY
 
       - uses: actions/upload-artifact@v4
