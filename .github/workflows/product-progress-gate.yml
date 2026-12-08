@@ -19,12 +19,27 @@ jobs:
           python-version: '3.12'
       - name: Unit tests
         run: python -m unittest scripts/tests/test_product_progress_gate.py scripts/tests/test_workflow_growth_gate.py -v
+      - name: Resolve current PR base from synthetic merge ref
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          base_ref="$(git rev-parse HEAD^1)"
+          head_ref="$(git rev-parse HEAD)"
+          event_base="${{ github.event.pull_request.base.sha }}"
+          echo "PR_BASE_REF=$base_ref" >> "$GITHUB_ENV"
+          echo "merge_ref=$head_ref"
+          echo "current_base_parent=$base_ref"
+          echo "event_base_sha=$event_base"
+          if [ "$base_ref" != "$event_base" ]; then
+            echo "NOTICE: pull_request.base.sha is stale relative to the current synthetic merge parent; using HEAD^1."
+          fi
       - name: Validate product direction
         if: github.event_name == 'pull_request'
-        run: python scripts/validate_product_progress.py --base-ref "${{ github.event.pull_request.base.sha }}" --head-ref HEAD
+        run: python scripts/validate_product_progress.py --base-ref "$PR_BASE_REF" --head-ref HEAD
       - name: Prevent workflow sprawl
         if: github.event_name == 'pull_request'
-        run: python scripts/validate_workflow_growth.py --base-ref "${{ github.event.pull_request.base.sha }}" --head-ref HEAD
+        run: python scripts/validate_workflow_growth.py --base-ref "$PR_BASE_REF" --head-ref HEAD
       - name: Validate canonical target
         if: github.event_name == 'workflow_dispatch'
         run: |
