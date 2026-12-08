@@ -190,6 +190,9 @@ jobs:
                   try:c.kill(signal.SIGKILL)
                   except Exception:pass
           s=log.read_text(errors="ignore")
+          print("RUNTIME_LOG_TAIL_START")
+          print(s[-12000:])
+          print("RUNTIME_LOG_TAIL_END")
           selected=bool(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",s,re.I))
           round_started=bool(re.search(r"Round started|Starting (?:a )?(?:new )?round|loading.*level",s,re.I))
           m=re.search(r"\[QYZ Fleet CN\]\["+re.escape(wid)+r"\] patched (?:ItemLabel|CircuitBoxLabel) count=(\d+)",s)

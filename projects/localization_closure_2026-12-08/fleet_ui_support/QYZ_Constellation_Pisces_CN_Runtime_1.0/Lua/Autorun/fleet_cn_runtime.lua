@@ -6,8 +6,20 @@ local LABELS = {
     ["Open Hatch"] = "打开舱门",
 }
 
-LuaUserData.RegisterType("Barotrauma.NetLimitedString")
-local NetLimitedString = LuaUserData.CreateStatic("Barotrauma.NetLimitedString", true)
+print("[QYZ Fleet CN][3724580862] phase=begin")
+
+local registerOk, registerErr = pcall(function()
+    LuaUserData.RegisterType("Barotrauma.NetLimitedString")
+end)
+print("[QYZ Fleet CN][3724580862] register NetLimitedString ok=" .. tostring(registerOk) .. " err=" .. tostring(registerErr))
+
+local staticOk, NetLimitedString = pcall(function()
+    return LuaUserData.CreateStatic("Barotrauma.NetLimitedString", true)
+end)
+print("[QYZ Fleet CN][3724580862] create NetLimitedString static ok=" .. tostring(staticOk) .. " value=" .. tostring(NetLimitedString))
+if not staticOk or NetLimitedString == nil then
+    return
+end
 
 local function patchItem(item)
     if item == nil or item.Submarine == nil or item.Submarine.Info == nil then return 0 end
@@ -15,15 +27,19 @@ local function patchItem(item)
     local box = item:GetComponentString("CircuitBox")
     if box == nil or box.Labels == nil then return 0 end
     local changed = 0
-    for i = 1, #box.Labels do
-        local node = box.Labels[i]
+    for _, node in pairs(box.Labels) do
         if node ~= nil and node.HeaderText ~= nil then
             local old = tostring(node.HeaderText.Value)
             local replacement = LABELS[old]
             if replacement ~= nil then
-                local body = node.BodyText
-                box.RenameLabel(node, node.Color, NetLimitedString(replacement), body)
-                changed = changed + 1
+                local ok, err = pcall(function()
+                    node.EditText(NetLimitedString(replacement), node.BodyText)
+                end)
+                if ok then
+                    changed = changed + 1
+                else
+                    print("[QYZ Fleet CN][3724580862] EditText failed old=" .. old .. " err=" .. tostring(err))
+                end
             end
         end
     end
