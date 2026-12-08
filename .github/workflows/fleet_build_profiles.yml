@@ -30,6 +30,7 @@ jobs:
           rm -rf "$out"
           python -m py_compile scripts/fleet_build_profiles.py
           python scripts/fleet_build_profiles.py --out-dir "$out"
+          python scripts/fleet_publish_active_index.py
           python - <<'PY'
           import json,pathlib,xml.etree.ElementTree as ET
           root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/profiles")
@@ -63,7 +64,7 @@ jobs:
             git reset --hard origin/fleet/super-submarines-2026-12-08
             rm -rf projects/latest_unrestricted_cn_2026-12-07/fleet/profiles
             cp -a /tmp/fleet_profiles projects/latest_unrestricted_cn_2026-12-07/fleet/profiles
-            git add projects/latest_unrestricted_cn_2026-12-07/fleet/profiles
+            git add projects/latest_unrestricted_cn_2026-12-07/fleet/profiles projects/latest_unrestricted_cn_2026-12-07/fleet/ACTIVE_FLEET_INDEX_V1.json
             git commit -m "Build gated super-fleet profiles" || exit 0
             if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
             sleep $((i*2))
@@ -73,5 +74,7 @@ jobs:
         if: always()
         with:
           name: fleet-gated-profiles
-          path: projects/latest_unrestricted_cn_2026-12-07/fleet/profiles
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/fleet/profiles
+            projects/latest_unrestricted_cn_2026-12-07/fleet/ACTIVE_FLEET_INDEX_V1.json
           if-no-files-found: warn
