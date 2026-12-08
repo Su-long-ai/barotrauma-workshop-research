@@ -36,12 +36,22 @@ jobs:
         run: |
           $ErrorActionPreference="Stop"
           python -m pip install pywinpty
-          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop,C:\historical,projects\fleet_military_2026-12-08\g5_campaign_v1 | Out-Null
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop,C:\historical,projects\fleet_military_2026-12-08\g5_campaign_v1 | Out-Null
 
-          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
-          Expand-Archive C:\depot.zip C:\depot -Force
-          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate 2>&1 |
-            Tee-Object projects\fleet_military_2026-12-08\g5_campaign_v1\SERVER_DEPOT.log
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4) {
+            $oldNative=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false
+            $ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 |
+              Tee-Object -Append projects\fleet_military_2026-12-08\g5_campaign_v1\SERVER_STEAMCMD.log
+            $ErrorActionPreference="Stop"
+            $PSNativeCommandUseErrorActionPreference=$oldNative
+            $global:LASTEXITCODE=0
+            if (Test-Path C:\baroserver\DedicatedServer.exe) { break }
+            Start-Sleep -Seconds (4*$attempt)
+          }
           if (-not (Test-Path C:\baroserver\DedicatedServer.exe)) { throw "DedicatedServer missing" }
 
           @'
@@ -58,14 +68,28 @@ jobs:
           '@ | python -
 
           $roots=(Get-Content roots.json -Raw | ConvertFrom-Json).workshop
+          $dlScript="C:\workshop-download.txt"
+          "@ShutdownOnFailedCommand 0" | Set-Content $dlScript
+          "force_install_dir C:\workshoplib" | Add-Content $dlScript
+          "login anonymous" | Add-Content $dlScript
           foreach($r in $roots) {
             $id=[string]$r.id
-            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
-            & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate 2>&1 |
-              Tee-Object "projects\fleet_military_2026-12-08\g5_campaign_v1\WORKSHOP_$id.log"
-            if (-not (Get-ChildItem -Path "C:\workshop\$id" -Filter filelist.xml -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1)) {
-              throw "Workshop $id has no filelist.xml"
-            }
+            "workshop_download_item 602960 $id validate" | Add-Content $dlScript
+          }
+          "quit" | Add-Content $dlScript
+          $oldNative=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false
+          $ErrorActionPreference="Continue"
+          & C:\steamcmd\steamcmd.exe +runscript $dlScript 2>&1 |
+            Tee-Object projects\fleet_military_2026-12-08\g5_campaign_v1\WORKSHOP_STEAMCMD.log
+          $ErrorActionPreference="Stop"
+          $PSNativeCommandUseErrorActionPreference=$oldNative
+          $global:LASTEXITCODE=0
+          foreach($r in $roots) {
+            $id=[string]$r.id
+            $src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            if (-not (Test-Path "$src\filelist.xml")) { throw "Workshop $id has no filelist.xml" }
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
           }
 
           git fetch origin agent/military-industrial-2026-12-08
@@ -125,7 +149,7 @@ jobs:
                   identity["packages"].append({"type":"Local","name":name,"tree_sha256":treehash(src),"filelist":regular[-1]})
 
           config=['<?xml version="1.0" encoding="utf-8"?>',
-                  '<config version="1.15.34.1" language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true" autoordermodlist="true">',
+                  '<config version="1.15.34.1" language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true" autoordermodlist="false">',
                   '  <contentpackages>','    <corepackage path="Content/ContentPackages/Vanilla.xml" />','    <regularpackages>']
           config += [f'      <package path="{p}" enabled="true" />' for p in regular]
           config += ['    </regularpackages>','  </contentpackages>','</config>']
