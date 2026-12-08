@@ -222,3 +222,15 @@ Run `48117257475` is a PASS for current-B0 Windows server G7 lifecycle/resource 
 
 Therefore the earlier fleet/military four-cycle +~304 MB RSS observation is not evidence of a sustained current-B0 leak; the longer exact-B0 run shows early warm-up followed by a lower plateau. This strengthens G7 only; G6 and final G8 remain separate.
 
+## Official client depot availability
+
+Run `48119291383` directly requested Windows client depot `602961` at public manifest `1646995716997024636` using anonymous SteamCMD.
+
+Steam returned:
+
+`Depot download failed : missing license for depot (No subscription)`
+
+No `Barotrauma.exe`, `MainIconsAtlas.png`, `MapHUD.png`, or `waterbump.png` was delivered. Artifact ID: `16195410172`; artifact SHA-256: `76c7fb77b761f6e2b143f8d660ed028854300f4c538420cb358d0131539bb6a9`.
+
+**Decision:** stop anonymous client-depot retries. The cloud official-client path must use either an upstream-supported headless/no-render path or a narrowly scoped test bootstrap. This is a harness availability issue, not a mod failure and not a freeze attribution.
+
