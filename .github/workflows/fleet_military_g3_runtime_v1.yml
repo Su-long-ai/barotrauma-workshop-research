@@ -1,4 +1,4 @@
-name: Fleet Military G3 runtime content V1
+name: Fleet Military G3+G7 runtime V1
 
 on:
   workflow_dispatch:
@@ -35,7 +35,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference="Stop"
-          python -m pip install pywinpty
+          python -m pip install pywinpty psutil
           New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop,C:\historical,projects\fleet_military_2026-12-08\g3_runtime_v1 | Out-Null
           Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
           Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
@@ -133,11 +133,29 @@ jobs:
           python scripts/select_military_runtime_samples.py mil_roots.json projects\fleet_military_2026-12-08\g3_runtime_v1\SAMPLES.json
 
       - name: Instantiate representative content in real D-15 round
+        id: g3
+        continue-on-error: true
         shell: pwsh
         run: |
           python scripts/probe_military_g3_runtime.py C:\fm-g3 projects\fleet_military_2026-12-08\g3_runtime_v1\SAMPLES.json projects\fleet_military_2026-12-08\g3_runtime_v1\RESULT.json
 
-      - name: Persist G3 evidence
+      - name: Exercise four real round lifecycle cycles
+        id: g7
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python scripts/probe_fleet_military_g7_lifecycle.py C:\fm-g3 projects\fleet_military_2026-12-08\g3_runtime_v1\G7_RESULT.json 4
+
+      - name: Enforce G3 and G7 outcomes
+        if: always()
+        shell: pwsh
+        run: |
+          Write-Host "G3 outcome: ${{ steps.g3.outcome }}"
+          Write-Host "G7 outcome: ${{ steps.g7.outcome }}"
+          if ("${{ steps.g3.outcome }}" -ne "success") { throw "G3 runtime content gate failed" }
+          if ("${{ steps.g7.outcome }}" -ne "success") { throw "G7 lifecycle gate failed" }
+
+      - name: Persist G3 and G7 evidence
         if: always()
         shell: pwsh
         run: |
@@ -146,7 +164,7 @@ jobs:
           git add projects/fleet_military_2026-12-08/g3_runtime_v1
           git diff --cached --quiet
           if ($LASTEXITCODE -ne 0) {
-            git commit -m "[fleet-military] record military G3 runtime content V1"
+            git commit -m "[fleet-military] record military G3+G7 runtime V1"
             for($i=1;$i -le 5;$i++) {
               git pull --rebase origin integration/fleet-military-continuation-2026-12-08
               git push origin HEAD:integration/fleet-military-continuation-2026-12-08
@@ -159,6 +177,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fleet-military-g3-runtime-v1
+          name: fleet-military-g3-g7-runtime-v1
           path: projects/fleet_military_2026-12-08/g3_runtime_v1
           if-no-files-found: error
