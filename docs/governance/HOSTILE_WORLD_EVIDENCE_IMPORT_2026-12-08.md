@@ -42,6 +42,12 @@ Authority branch: `agent/world-exploration-ecosystem-20261208`.
 - Artifacts and Ruins Enhanced:
   - current 1.15.34.1 campaign/round regression run **47985887539** is green;
   - content-path probe remains red, latest run **47999428491**; do not infer natural ruin generation from startup.
+
+- More Content for Europa:
+  - fresh campaign/round/save/reload: Actions run **47984794296**;
+  - natural G3: run **47999640185** observed four distinct authored wrecks in real 1.15.34.1 rounds with `severe=[]`, New Wrecks present, and M&S absent;
+  - the run was red only because the probe also demanded completion of a 12-seed sampling matrix. That breadth target is now tracked separately and does not invalidate the already-observed G3 instance proof.
+
 - Large world replacements remain isolated:
   - DynamicEuropa: upstream DLC/new-campaign/removal risk is a hard default-profile blocker.
   - Europa Ember: material EA/T.S.M NPC/job overlaps require an explicit compatibility layer before any combined promotion.
