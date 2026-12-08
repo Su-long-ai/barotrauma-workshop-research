@@ -579,7 +579,7 @@ def main():
                 raise ValueError("Steam Required Items subscription closure is incomplete for the private collection manifest")
         else:
             if (not args.server or not args.library or not args.steamcmd
-                    or not re.fullmatch(r"[\w .()\-]{1,100}", args.submarine)):
+                    or not re.fullmatch(r"[\w .()\[\]\-]{1,100}", args.submarine)):
                 raise ValueError("missing ephemeral runner locations or invalid submarine name")
             if os.environ.get("RUNNER_OS") != "Windows" or os.environ.get("GITHUB_ACTIONS") != "true":
                 raise ValueError("runtime execution allowed only in an isolated Windows GitHub Actions runner")
