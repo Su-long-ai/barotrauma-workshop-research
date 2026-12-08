@@ -57,10 +57,12 @@ jobs:
           (d/"AUDIT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print("=== FILELIST ===")
           print(raw)
-          print("=== LUA FILES ===")
-          print("\n".join(lua_files))
-          print("=== BOOTSTRAP REFS ===")
-          print(json.dumps(refs,ensure_ascii=False,indent=2))
+          autorun=root/"Lua/Autorun/main.lua"
+          print("=== AUTORUN_MAIN ===")
+          print(autorun.read_text(encoding="utf-8",errors="ignore") if autorun.exists() else "<missing>")
+          print("=== LUA_REGISTRATION_SUMMARY ===")
+          lua_entries=[x for x in entries if "lua" in x["tag"].lower() or any("lua" in str(v).lower() for v in x["attrs"].values())]
+          print(json.dumps({"lua_entries":lua_entries,"lua_file_count":len(lua_files),"has_ae_raiders":("Lua/ae_raiders.lua" in lua_files)},ensure_ascii=False,indent=2))
           PY
       - uses: actions/upload-artifact@v4
         with:
