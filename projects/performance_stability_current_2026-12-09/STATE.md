@@ -371,3 +371,44 @@ The canonical vanilla G6 control remains PASS_PROFILE and cannot be inherited by
 
 - The dedicated exact-B0 server batch was manually retriggered after the run-70 lock, authoritative B0 payload verifier and reusable fake-client fixes. Its latest fast failure occurred before the game transition state machine; the baseline lock was revalidated locally, so no mod/freeze claim is made from that failure.
 - The performance Windows official-client exact-B0 G6 lane now uses fixed campaign seed `QYZG6V1-01`, avoids dead-end B destinations by requiring an onward C connection, and retries Workshop downloads. Its latest run reached a long runtime window before failing. The workflow already persists per-phase `AB.json`, `BC.json`, `C_RELOAD.json`, save inspections and aggregate `RESULT.json`; diagnosis is waiting only on temporary GitHub Actions log/artifact API rate limiting.
+
+
+## Continuation: exact-B0 multiplayer stress and G6 convergence
+
+### Exact released-B0 multiplayer/composite stress is now durable evidence
+
+Workflow run `48143198519` at `2f8cfb71c59d207bac75c860452b3fe63e334f1f` passed all three exact released-B0 scenarios against profile SHA `3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad`:
+
+- 8 protocol clients: 8 connected / 8 ingame / 0 disconnects; no hard errors; thread range 21-25, last 22.
+- 32 protocol clients: 32 connected / 32 ingame / 0 disconnects; no hard errors; thread range 21-27, last 22.
+- D-15 + 30 crawler + 32 protocol clients: 32 connected / 32 ingame / 0 disconnects over the 120 s composite arm; no hard errors; thread range 21-25, last 22.
+
+Normalized receipts are committed under `current_b0_protocol/`, with `AGGREGATE_RECEIPT.json` requiring all three scenarios. Historical complete-freeze attribution remains **UNATTRIBUTED**.
+
+The fresh G8 builder and current-B0 acceptance validator now both require this exact-B0 aggregate. Therefore multiplayer/composite stress can no longer disappear while an old G8/registry value remains green.
+
+### G6 has become the sole server-side release blocker for Enhanced Loading
+
+Canonical vanilla G6 is already independently PASS, but it is deliberately **not transferred** to Enhanced Loading/B0.
+
+The exact-B0 G6 branch initially failed before game runtime because the B0 public-payload lock was incorrectly requested from historical source commit `60890d6`, where that metadata file did not yet exist. The metadata first exists at `9289b5f847ffbcb2d2adeee53109aed1beed3371`, which carries the matching current release profile SHA. The G6 workflows now keep:
+- frozen B0 profile/local package source: `60890d66644d370dc6e7962201cbc01f460b893e`;
+- frozen payload lock/server evidence/STATUS metadata: `9289b5f847ffbcb2d2adeee53109aed1beed3371`.
+
+After this separation, G6 tooling run `48151382079` passed, and exact-B0 batch run `48151389185` advanced through profile materialization, 17 public-root payload-tree verification, canonical protocol witness build, and into real Bastion G6 runtime.
+
+A strict importer now exists at `.github/workflows/performance_import_exact_b0_g6.yml`. It refuses vanilla inheritance and only promotes Enhanced Loading G6 after an exact-B0 artifact proves profile hash, payload lock MATCH, and both Bastion/D15 G6 variants PASS.
+
+### Official-client G6 remains an independent corroborating lane
+
+The earlier Windows official-client lane loaded server+B0+harness without material errors but did not actually connect the client, so no A->B transition started. This is a client-harness failure, not a mod failure. The probe now adds `-skipintro`, records the client exit code, and collects fresh client debug/log tails; run `48151168764` is the diagnostic rerun. Graphical/FPS client acceptance remains separate from server G6.
+
+### ItemOptimizer remains repairable HOLD, not discarded
+
+The first compatibility ABBA produced four valid pressure arms and no hard errors, but its witness collector incorrectly looked for `SERVER.txt` while the soak probe writes `server.txt`. That explains the two missing semantic witnesses and is fixed in commit `19dac1b7c1ba48ffd684fa07b5a51289bdd21daf`.
+
+The same first ABBA also observed about +0.85% mean RSS and +10.24% mean CPU for the safe-degraded ItemOptimizer arm. This is an observation, not historical-freeze causality. The rerun explicitly separates:
+- compatibility/safety witness PASS;
+- promotion recommendation, which requires actual whole-profile benefit.
+
+Because the removed `mapEntityUpdateTick` causes the core UpdateAll takeover to fail closed, future ItemOptimizer work should test useful peripheral subsets rather than promote the current default bundle merely because it compiles.
