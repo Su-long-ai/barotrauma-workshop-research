@@ -1,0 +1,123 @@
+name: Beacons Extended CN natural target sampling
+on:
+  push:
+    branches:
+      - agent/qol-localization-closure-2026-12-08
+    paths:
+      - '.github/workflows/beacons-extended-cn-natural-target.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: loc-beacons-cn-natural-target-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sample:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare current world stack
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install pywinpty
+          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop,projects\localization_runtime_evidence\beacons_natural_target | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate
+          $ids=@("2559634234","2852411866","3745737955","2518816103","2544952900","2184257427","2389600483")
+          foreach($id in $ids) {
+            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
+            & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate
+            if (-not (Test-Path "C:\workshop\$id\filelist.xml")) { throw "Missing Workshop $id" }
+          }
+      - name: Build world profile plus final-order support
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,shutil
+          root=pathlib.Path("C:/beacons-natural-target")
+          if root.exists():shutil.rmtree(root)
+          shutil.copytree(pathlib.Path("C:/baroserver"),root)
+          lm=root/"LocalMods";lm.mkdir(exist_ok=True)
+          ids=["2559634234","2852411866","3745737955","2518816103","2544952900","2184257427","2389600483"]
+          for wid in ids:shutil.copytree(pathlib.Path("C:/workshop")/wid,lm/wid,dirs_exist_ok=True)
+          shutil.copytree(pathlib.Path("docs/preplay/localization/support/QYZ_Beacons_Extended_CN_Runtime_1.0"),lm/"QYZ_Beacons_Extended_CN_Runtime_1.0")
+          packages=[
+            '      <package path="LocalMods/QYZ_Beacons_Extended_CN_Runtime_1.0/filelist.xml" enabled="true" />',
+          ]+[f'      <package path="LocalMods/{wid}/filelist.xml" enabled="true" />' for wid in ids]
+          (root/"config_player.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<config language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true">\n  <contentpackages>\n    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n    <regularpackages>\n'+"\n".join(packages)+'\n    </regularpackages>\n  </contentpackages>\n</config>\n',encoding="utf-8")
+          (root/"serversettings.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<serversettings name="QYZ Beacons Natural Target" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="10" autorestart="false" />\n',encoding="utf-8")
+          '@ | python -
+      - name: Sample 32 natural rounds
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,time,json,re,threading
+          from winpty import PtyProcess
+          root=pathlib.Path("C:/beacons-natural-target")
+          out=pathlib.Path("projects/localization_runtime_evidence/beacons_natural_target/BEACONS_NATURAL_TARGET_V1.txt")
+          seeds=[f"QYZ-BE-CN-TARGET-{i}" for i in range(1,33)]
+          p=PtyProcess.spawn(str(root/"DedicatedServer.exe"),cwd=str(root),dimensions=(220,80))
+          buf=[];lock=threading.Lock();stop=False
+          def reader():
+              while not stop and p.isalive():
+                  try:
+                      s=p.read(4096)
+                      if s:
+                          with lock:buf.append(s)
+                  except Exception:break
+          t=threading.Thread(target=reader,daemon=True);t.start()
+          def send(s,d):
+              with lock:buf.append("\n>>> "+s+"\n")
+              p.write(s+"\r\n");time.sleep(d)
+          time.sleep(15);send("sub Azimuth",2)
+          for seed in seeds:
+              if not p.isalive():break
+              send("seed "+seed,1);send("startgame",22);send("endgame",5)
+          if p.isalive():send("exit",2)
+          stop=True
+          try:
+              if p.isalive():p.terminate(force=True)
+          except Exception:pass
+          t.join(timeout=3)
+          with lock:text="".join(buf)
+          out.write_text(text,encoding="utf-8",errors="replace")
+          lines=text.splitlines()
+          patch=[];audit=[]
+          for x in lines:
+              m=re.search(r"\[QYZ BEACONS CN\] patched ItemLabel count=(\d+) cumulative=(\d+)",x)
+              if m:patch.append({"batch":int(m.group(1)),"cumulative":int(m.group(2))})
+              m=re.search(r"\[QYZ BEACONS CN\] target labels observed=(\d+) residual=(\d+) cumulative=(\d+)",x)
+              if m:audit.append({"observed":int(m.group(1)),"residual":int(m.group(2)),"cumulative":int(m.group(3))})
+          severe=[x for x in lines if re.search(r"unhandled exception|fatal|error in content package|failed to load|duplicate identifier|failed to add the prefab|\[Lua.*ERROR",x,re.I)]
+          max_cumulative=max([x["cumulative"] for x in patch+audit] or [0])
+          report={
+            "seeds":seeds,"rounds_started":sum("Round started." in x for x in lines),
+            "beacons_loaded":any("Loading content package Beacons Extended" in x for x in lines),
+            "luacs_loaded":any("Loading content package LuaCsForBarotrauma" in x for x in lines),
+            "support_loaded":any(re.search(r"\[QYZ BEACONS CN\] runtime support loaded v\d+(?:\.\d+)*",x) for x in lines),
+            "patch_sweeps":len(patch),"audit_sweeps":len(audit),"max_cumulative":max_cumulative,
+            "max_residual":max([x["residual"] for x in audit] or [0]),
+            "target_translation_observed":max_cumulative>0,
+            "severe":severe
+          }
+          report["runtime_pass"]=all([
+            report["rounds_started"]==len(seeds),report["beacons_loaded"],report["luacs_loaded"],report["support_loaded"],
+            report["patch_sweeps"]>=len(seeds),report["audit_sweeps"]==len(seeds),report["max_residual"]==0,not severe
+          ])
+          out.with_suffix(".json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=True,indent=2))
+          if not report["runtime_pass"]:raise SystemExit(1)
+          '@ | python -
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: beacons-natural-target-v1
+          path: projects/localization_runtime_evidence/beacons_natural_target/
+          if-no-files-found: error
