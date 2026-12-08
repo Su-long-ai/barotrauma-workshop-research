@@ -278,16 +278,24 @@ def run_server(server, artifacts, sub, rec, reload_save=None):
             send("n")
             if not poll(lambda t: "Select a save file to load" in t[offset:] and "Saved campaigns:" in t[offset:], 45):
                 raise ValueError("server did not list the existing multiplayer campaigns")
-            choices = re.findall(r"^\s*(\d+)\.\s+[^\n]*[\\/]" + re.escape(reload_save["name"]) + r"\s*$",
-                                 snapshot()[offset:], re.M | re.I)
-            if len(choices) != 1:
-                raise ValueError("the authenticated on-disk save did not have one unambiguous console index")
-            rec["listed_save_index"] = int(choices[0])
+            expected_path = Path(reload_save["verified_path"]).resolve()
+            listed = re.findall(r"^\s*(\d+)\.\s+([^\n]+\.save)\s*$",
+                                snapshot()[offset:], re.M | re.I)
+            choices = [(idx, Path(raw.strip()).resolve()) for idx, raw in listed
+                       if Path(raw.strip()).is_absolute() and Path(raw.strip()).resolve() == expected_path]
+            if len(choices) != 1 or file_receipt(choices[0][1]) != {k: reload_save[k] for k in ("name","size","sha256")}:
+                raise ValueError("the authenticated on-disk save did not have one unambiguous matching console path and index")
+            rec["listed_save_index"] = int(choices[0][0])
+            rec["listed_save_path_and_sha256_match"] = True
             save_offset = len(snapshot())
-            send(choices[0])
+            send(choices[0][0])
             rec["campaign_reload_confirmed"] = poll(
-                lambda t: "Campaign loaded!" in t[save_offset:] and "Loading save file:" in t[save_offset:]
-                          and reload_save["name"] in t[save_offset:], 60)
+                lambda t: bool(re.search(r"^\s*Campaign loaded!\s*$", t[save_offset:], re.M)), 60)
+            actual_loads = re.findall(r"^\s*Loading save file:\s*([^\n]+\.save)\s*$",
+                                      snapshot()[save_offset:], re.M | re.I)
+            if actual_loads and any(Path(x.strip()).resolve() != expected_path for x in actual_loads):
+                raise ValueError("server reported a different actual load path")
+            rec["verbose_loader_path_line_observed"] = bool(actual_loads)
             if not rec["campaign_reload_confirmed"]:
                 raise ValueError("the server did not confirm reloading the selected save")
             rec["round_after_reload"] = poll(lambda t: report_signals(t[save_offset:])["round_marker"], 160)
@@ -355,6 +363,10 @@ def run_server(server, artifacts, sub, rec, reload_save=None):
         raise ValueError("wrong or unverified server version, or material runtime errors")
     selection = re.compile(r"Selected (?:submarine|sub):\s*" + re.escape(sub) + r"(?:\s*$|\s+\()", re.I | re.M)
     rec["requested_submarine_confirmed"] = bool(selection.search(snapshot()))
+    rec["actual_round_submarine_confirmed"] = bool(
+        re.search(r"^\s*Submarine:\s*" + re.escape(sub) + r"\s*$", snapshot(), re.M | re.I))
+    if not rec["actual_round_submarine_confirmed"]:
+        raise ValueError("the actual active round did not report the intended submarine")
     if not reload_save:
         return save_path
     return None
@@ -597,7 +609,7 @@ def main():
             rec["reloaded_save_input"] = before_reload
             reload = {}
             rec["reload_windows_lifecycle"] = reload
-            run_server(server, out, args.submarine, reload, reload_save=before_reload)
+            run_server(server, out, args.submarine, reload, reload_save={**before_reload, "verified_path": str(saved_path.resolve())})
             reload["status"] = "PASS"
         rec["status"] = "PASS"
     except (ValueError, OSError, subprocess.SubprocessError, KeyError, ET.ParseError, TypeError) as err:

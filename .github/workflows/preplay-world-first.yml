@@ -25,8 +25,6 @@ jobs:
         include:
           - profile: QYZ_ONE_CLICK_PREPLAY_WORLD_NO_BT_V1.xml
             digest: 929123b9e46d14f11a54551086a0736ec0b63572875e2ddf665955ca6d9d4a7a
-          - profile: QYZ_ONE_CLICK_PREPLAY_WORLD_V1.xml
-            digest: 5583b15283a6d02adbf62f2584102ea50e291ca2bc07a9fce181c71e2d1463cd
     env:
       PREPLAY_PROFILE: ${{ matrix.profile }}
       PREPLAY_PROFILE_SHA256: ${{ matrix.digest }}
@@ -123,8 +121,6 @@ jobs:
         include:
           - profile: QYZ_ONE_CLICK_PREPLAY_WORLD_NO_BT_V1.xml
             digest: 929123b9e46d14f11a54551086a0736ec0b63572875e2ddf665955ca6d9d4a7a
-          - profile: QYZ_ONE_CLICK_PREPLAY_WORLD_V1.xml
-            digest: 5583b15283a6d02adbf62f2584102ea50e291ca2bc07a9fce181c71e2d1463cd
     env:
       PREPLAY_PROFILE: ${{ matrix.profile }}
       PREPLAY_PROFILE_SHA256: ${{ matrix.digest }}
@@ -148,5 +144,51 @@ jobs:
         with:
           name: preplay-required-${{ matrix.profile }}-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/preplay-required/
+          retention-days: 14
+          if-no-files-found: warn
+  installer-exact-fixture:
+    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && github.ref == 'refs/heads/audit/preplay-world-first-2026-12-08' }}
+    runs-on: windows-latest
+    timeout-minutes: 7
+    env:
+      PREPLAY_PROFILE: QYZ_ONE_CLICK_PREPLAY_WORLD_NO_BT_V1.xml
+      PREPLAY_PROFILE_SHA256: 929123b9e46d14f11a54551086a0736ec0b63572875e2ddf665955ca6d9d4a7a
+      INSTALLER_HARNESS_COMMIT: 4884ec834effb909a29125611db68e2feb261209
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          ref: 4884ec834effb909a29125611db68e2feb261209
+          persist-credentials: false
+          path: harness
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test Windows install, dry-run, rollback and exact candidate archive
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP "world-installer-exact"
+          New-Item -ItemType Directory $out | Out-Null
+          $bundle = Join-Path $out "QYZ_WORLD_FIRST_DIAGNOSTIC.zip"
+          $harness = Join-Path $env:GITHUB_WORKSPACE "harness/tools/preplay-delivery"
+          $src = Join-Path $env:GITHUB_WORKSPACE "candidate"
+          Push-Location $harness
+          try {
+            python -m unittest -v test_preplay_delivery 2>&1 | Tee-Object (Join-Path $out "fixtures.log")
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            python build_preplay_delivery.py --repo $src --commit $env:GITHUB_SHA --profile $env:PREPLAY_PROFILE --candidate projects/preplay_2026-12-08/CANDIDATE_WORLD_NO_BT.json --receipt projects/preplay_2026-12-08/STEAM_REQUIRED_ITEMS_LIVE_2026-12-08.json --out $bundle
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            python "$src/projects/preplay_2026-12-08/check_world_installer_artifact.py" $bundle $env:PREPLAY_PROFILE_SHA256
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-installer-exact-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/world-installer-exact/
           retention-days: 14
           if-no-files-found: warn
