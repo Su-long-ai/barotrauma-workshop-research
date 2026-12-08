@@ -260,6 +260,11 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         if lobby.get("connected") != 1:
             raise RuntimeError(f"fake client did not connect: {lobby}")
 
+        # Let the protocol client deliver UPDATE_CHARACTERINFO before campaign creation.
+        # Initial campaign outposts can start immediately; late CharacterInfo cannot
+        # retroactively create the player's character for that already-started round.
+        sv.pump(2)
+
         sv.send(f'sub "{sub}"', 1)
         sv.send("gamemode campaign", 1)
         if not sv.wait_for(r"Do you want to start a new campaign", 15):
@@ -402,6 +407,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
         if lobby.get("connected") != 1:
             raise RuntimeError(f"reload fake client did not connect: {lobby}")
 
+        sv.pump(2)
         sv.send("gamemode campaign", 1)
         if not sv.wait_for(r"Do you want to start a new campaign", 15):
             raise RuntimeError("reload campaign prompt missing")
