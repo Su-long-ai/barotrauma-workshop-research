@@ -250,7 +250,7 @@ jobs:
           }
 
           $status = Invoke-Overlay "Status"
-          if (-not $status.BaseStatus.BaseMatched) { throw "Synthetic B0 did not match before Prepare" }
+          if (-not $status.BaseStatus.BaseMatched) { throw ("Synthetic B0 did not match before Prepare: " + ($status.BaseStatus | ConvertTo-Json -Depth 8 -Compress)) }
           if ($status.BaseStatus.RegularPackageCount -ne 21) { throw "Synthetic B0 package count is not 21" }
 
           $prepare = Invoke-Overlay "Prepare"
