@@ -1,7 +1,7 @@
 import pathlib,time,json,re,sys,threading
 from winpty import PtyProcess
 root=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2]);out.parent.mkdir(parents=True,exist_ok=True)
-seeds=[f"QYZ-ADV-CN-V11-{i}" for i in range(1,13)]
+seeds=[f"QYZ-ADV-CN-V12-{i}" for i in range(1,13)]
 p=PtyProcess.spawn(str(root/"DedicatedServer.exe"),cwd=str(root),dimensions=(200,70))
 buf=[];lock=threading.Lock();stop=False
 def reader():
