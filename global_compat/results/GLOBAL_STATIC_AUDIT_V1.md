@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-08T04:24:22.913999+00:00
+Generated: 2026-12-08T04:24:45.790649+00:00
 
 Overall static gate: **PASS**
 
@@ -23,11 +23,11 @@ Overall static gate: **PASS**
 ## Route branch intake
 
 - agent/military-industrial-2026-12-08: ahead=364, changed_files=699, candidate_ids=24, statuses={"OPTIONAL": 30, "MAIN": 42, "HOLD": 23}
-- agent/qol-ui-campaign-2026-12-08: ahead=118, changed_files=92, candidate_ids=82, statuses={"MAIN": 14, "OPTIONAL": 56, "HOLD": 70, "EXPERIMENTAL": 1}
-- agent/world-exploration-ecosystem-20261208: ahead=338, changed_files=331, candidate_ids=77, statuses={"EXPERIMENTAL": 85, "MAIN": 90, "OPTIONAL": 65, "HOLD": 56}
-- fleet/super-submarines-2026-12-08: ahead=246, changed_files=276, candidate_ids=374, statuses={"HOLD": 1910, "OPTIONAL": 411, "MAIN": 246}
-- hostile-ecology-2026-12-08: ahead=232, changed_files=107, candidate_ids=27, statuses={"HOLD": 10, "OPTIONAL": 25, "MAIN": 10}
-- integration/cloud-continuation-2026-12-08: ahead=135, changed_files=273, candidate_ids=0, statuses={}
+- agent/qol-ui-campaign-2026-12-08: ahead=119, changed_files=92, candidate_ids=82, statuses={"MAIN": 14, "OPTIONAL": 56, "HOLD": 70, "EXPERIMENTAL": 1}
+- agent/world-exploration-ecosystem-20261208: ahead=341, changed_files=331, candidate_ids=77, statuses={"EXPERIMENTAL": 85, "MAIN": 90, "OPTIONAL": 65, "HOLD": 56}
+- fleet/super-submarines-2026-12-08: ahead=247, changed_files=276, candidate_ids=374, statuses={"HOLD": 1910, "OPTIONAL": 411, "MAIN": 246}
+- hostile-ecology-2026-12-08: ahead=233, changed_files=107, candidate_ids=27, statuses={"HOLD": 10, "OPTIONAL": 25, "MAIN": 10}
+- integration/cloud-continuation-2026-12-08: ahead=136, changed_files=273, candidate_ids=0, statuses={}
 - integration/fleet-cn-runtime-2026-12-08: ahead=87, changed_files=219, candidate_ids=0, statuses={}
 - integration/fleet-final-complete-2026-12-08: ahead=72, changed_files=191, candidate_ids=0, statuses={}
 - integration/hostile-runtime-rounds-2026-12-08: ahead=69, changed_files=200, candidate_ids=0, statuses={}
