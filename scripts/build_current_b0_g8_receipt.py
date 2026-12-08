@@ -84,7 +84,7 @@ def main() -> int:
         errors.append("Enhanced Loading source/worker audit invalid")
 
     protocol=docs.get("protocol_stress",{})
-    required_scenarios={"clients8","clients32","d15-hostile32"}
+    required_scenarios={"clients8","clients32","bastion-hostile32"}
     if not (protocol.get("profile_sha256")==PROFILE_SHA and protocol.get("all_pass") is True
             and set(protocol.get("required_scenarios",[]))==required_scenarios
             and protocol.get("historical_freeze_attribution")=="UNATTRIBUTED"):
@@ -117,7 +117,7 @@ def main() -> int:
             "G8 closure is for the exact released B0 composition; research overlays are explicitly excluded.",
             "This receipt aggregates already-pinned exact-profile runtime evidence and does not transfer optional-mod evidence into B0.",
             "G6 must be candidate/profile-specific and backed by the exact-B0 imported Bastion+D15 receipt; the successful vanilla control alone cannot satisfy this receipt.",
-            "Exact-B0 8/32 protocol load and D-15+30-crawler+32-client stress are mandatory corroborating stability evidence for this final composition."
+            "Exact-B0 8/32 protocol load and strict Bastion+30-crawler+32-client stress are mandatory corroborating stability evidence for this final composition."
         ]
     }
     out_path.parent.mkdir(parents=True,exist_ok=True)
