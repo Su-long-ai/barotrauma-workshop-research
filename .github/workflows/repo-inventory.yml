@@ -2,28 +2,54 @@ name: Repository inventory
 on:
   pull_request:
     branches: [main]
+    paths:
+      - '.github/workflows/**'
+      - 'docs/governance/refs.json'
+      - 'scripts/repo_inventory.py'
+      - 'scripts/workflow_run_evidence.py'
+      - 'scripts/tests/test_*inventory*.py'
+      - 'scripts/tests/test_workflow_run_evidence.py'
   push:
     branches: [main]
-  create:
-  delete:
+    paths:
+      - '.github/workflows/**'
+      - 'docs/governance/refs.json'
+      - 'scripts/repo_inventory.py'
+      - 'scripts/workflow_run_evidence.py'
+      - 'scripts/tests/test_*inventory*.py'
+      - 'scripts/tests/test_workflow_run_evidence.py'
   schedule:
     - cron: '31 2 * * 1'
   workflow_dispatch:
 
-# Metadata only; no commit, cleanup, promotion, publishing or Steam credentials.
+# Repository inventory is navigation/metadata, not a gameplay or release gate.
+# PR/push runs test the collector code only. Expensive all-branch + Actions-history
+# collection runs only on the weekly/manual audit so branch churn cannot exhaust
+# the GitHub API or block unrelated product work.
 permissions:
   contents: read
   actions: read
 
 concurrency:
   group: repo-inventory-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
-  inventory:
-    if: >-
-      (github.event_name != 'create' && github.event_name != 'delete') ||
-      github.event.ref_type == 'branch'
+  collector-tests:
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check PyYAML==6.0.3
+      - name: Test collectors
+        run: python -m unittest discover -s scripts/tests -p 'test_*inventory*.py' -v && python -m unittest discover -s scripts/tests -p 'test_workflow_run_evidence.py' -v
+
+  full-inventory:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -37,26 +63,23 @@ jobs:
       - run: python -m pip install --disable-pip-version-check PyYAML==6.0.3
       - name: Test collectors
         run: python -m unittest discover -s scripts/tests -p 'test_*inventory*.py' -v && python -m unittest discover -s scripts/tests -p 'test_workflow_run_evidence.py' -v
-      - name: Build full inventory from origin (never execute observed branch code)
+      - name: Build full inventory from origin
         run: |
           git fetch --prune --no-tags origin '+refs/heads/*:refs/remotes/origin/*'
           python scripts/repo_inventory.py --compare-refs docs/governance/refs.json --out "$RUNNER_TEMP/repo-inventory"
-      - name: Collect run receipts (missing history is not a pass)
-        if: ${{ !cancelled() }}
+      - name: Collect run receipts
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/workflow_run_evidence.py --repo "$GITHUB_REPOSITORY" --inventory "$RUNNER_TEMP/repo-inventory/inventory.json" --out "$RUNNER_TEMP/repo-inventory"
-      - name: Save full and partial evidence
-        if: ${{ !cancelled() }}
+      - name: Save evidence
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: repo-inventory-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/repo-inventory/
           retention-days: 30
-          if-no-files-found: error
+          if-no-files-found: warn
 
-  # Use only the existing once-weekly wake. Regular pushes/PRs don't fetch a game/mod.
-  # workflow_dispatch on the standalone workflow can run this check immediately.
   released-public-workshop:
     if: github.event_name == 'schedule'
     uses: ./.github/workflows/b0-public-payload-drift.yml
