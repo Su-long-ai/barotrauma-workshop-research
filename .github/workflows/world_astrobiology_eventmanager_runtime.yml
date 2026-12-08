@@ -1,0 +1,213 @@
+name: Astrobiology EventManager runtime observer
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_astrobiology_eventmanager_runtime.yml'
+      - 'scripts/probe_astrobiology_eventmanager_runtime.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: world-astrobiology-eventmanager-runtime-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  observe:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare current server and exact BT plus Astrobiology fixture
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install pywinpty
+          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop,projects\world_exploration_2026-12-08\astrobiology_eventmanager_runtime | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate
+          if (-not (Test-Path C:\baroserver\DedicatedServer.exe)) { throw "DedicatedServer missing" }
+          foreach($id in @("2559634234","2518816103","3745737955")) {
+            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
+            & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate
+            if (-not (Test-Path "C:\workshop\$id\filelist.xml")) { throw "Missing Workshop $id" }
+          }
+
+      - name: Build observation-only EventManager probe fixture
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,shutil
+          server=pathlib.Path("C:/baroserver")
+          ws=pathlib.Path("C:/workshop")
+          root=pathlib.Path("C:/world-astro-em")
+          if root.exists(): shutil.rmtree(root)
+          shutil.copytree(server,root)
+          lm=root/"LocalMods";lm.mkdir(exist_ok=True)
+          for wid in ["2559634234","2518816103","3745737955"]:
+              shutil.copytree(ws/wid,lm/wid,dirs_exist_ok=True)
+          probe=lm/"QYZ_Astrobiology_EM_Probe_1.0"
+          (probe/"Lua/Autorun").mkdir(parents=True)
+          lua=r'''
+          local TARGETS={
+            pelagica=true,radula=true,carybdea=true,cyprinus=true,
+            carybdea_small=true,carybdea_medium=true,sphyrna=true
+          }
+          local seen={}
+          local function ensure(name)
+            local ok,d=pcall(function() return LuaUserData.RegisterType(name) end)
+            if ok then return d end
+            return nil
+          end
+          local emd=ensure("Barotrauma.EventManager")
+          local esd=ensure("Barotrauma.EventSet")
+          if emd~=nil then
+            for _,f in ipairs({"pendingEventSets","roundDuration","distanceTraveled","eventCoolDown","eventThreshold"}) do
+              pcall(function() LuaUserData.MakeFieldAccessible(emd,f) end)
+            end
+          end
+          if esd~=nil then pcall(function() LuaUserData.MakeFieldAccessible(esd,"Identifier") end) end
+          print("[QYZ Astro EM] probe_loaded em_registered="..tostring(emd~=nil).." es_registered="..tostring(esd~=nil))
+
+          local function scan(label)
+            local count=0;local names={}
+            for c in Character.CharacterList do
+              if c~=nil then
+                local sp=string.lower(tostring(c.SpeciesName or ""))
+                if TARGETS[sp] then
+                  count=count+1;table.insert(names,sp)
+                  local key=sp..":"..tostring(c.ID or c)
+                  if not seen[key] then
+                    seen[key]=true
+                    print("[QYZ Astro Probe] target="..key.." species="..sp.." dead="..tostring(c.IsDead).." label="..label)
+                  end
+                end
+              end
+            end
+            print("[QYZ Astro Probe] summary label="..label.." count="..tostring(count).." names="..table.concat(names,","))
+          end
+
+          local function emstate(label)
+            local em=Game.GameSession and Game.GameSession.EventManager or nil
+            if em==nil then print("[QYZ Astro EM] label="..label.." failed=no-event-manager");return end
+            local pending={};local active={}
+            pcall(function()
+              for es in em.pendingEventSets do
+                local id=string.lower(tostring(es.Identifier or "?"))
+                if string.find(id,"astrobiology",1,true) or string.find(id,"carybdea",1,true)
+                  or string.find(id,"pelagica",1,true) or string.find(id,"radula",1,true)
+                  or string.find(id,"cyprinus",1,true) or string.find(id,"sphyrna",1,true) then
+                  table.insert(pending,id)
+                end
+              end
+            end)
+            pcall(function()
+              for ev in em.ActiveEvents do
+                local id="?"
+                pcall(function() id=tostring(ev.Prefab and ev.Prefab.Identifier or "?") end)
+                if string.find(string.lower(id),"astro",1,true) or string.find(string.lower(id),"cary",1,true)
+                  or string.find(string.lower(id),"pelag",1,true) or string.find(string.lower(id),"radula",1,true)
+                  or string.find(string.lower(id),"cypr",1,true) or string.find(string.lower(id),"sphyr",1,true) then
+                  table.insert(active,id)
+                end
+              end
+            end)
+            local rd,dist,cd,thr,intensity="nil","nil","nil","nil","nil"
+            pcall(function() rd=tostring(em.roundDuration) end)
+            pcall(function() dist=tostring(em.distanceTraveled) end)
+            pcall(function() cd=tostring(em.eventCoolDown) end)
+            pcall(function() thr=tostring(em.eventThreshold) end)
+            pcall(function() intensity=tostring(em.CurrentIntensity) end)
+            print("[QYZ Astro EM] label="..label.." round="..rd.." distance="..dist..
+              " cooldown="..cd.." threshold="..thr.." intensity="..intensity..
+              " pending="..table.concat(pending,",").." active="..table.concat(active,","))
+          end
+
+          Game.AddCommand("qyz_astro_progress","test-only move main submarine along current real route",function(args)
+            if Level.Loaded==nil or Submarine.MainSub==nil then print("[QYZ Astro EM] progress failed=no-level-or-sub");return end
+            local pct=tonumber(args and args[1] or nil)
+            if pct==nil then return end
+            local a=Level.Loaded.StartPosition;local b=Level.Loaded.EndPosition
+            local p=a+(b-a)*(pct/100.0)
+            Submarine.MainSub.SetPosition(p)
+            print("[QYZ Astro EM] progress pct="..tostring(pct).." x="..tostring(p.X).." y="..tostring(p.Y))
+          end,nil,false)
+          Game.AddCommand("qyz_astro_emstate","observation-only EventManager state",function(args)
+            emstate(tostring(args and args[1] or "manual"))
+          end,nil,false)
+          Game.AddCommand("qyz_astro_scan","observation-only Astrobiology character scan",function(args)
+            scan(tostring(args and args[1] or "manual"))
+          end,nil,false)
+          Hook.Add("roundStart","qyz.astro.em.reset",function()
+            seen={}
+            Timer.Wait(function() emstate("round_t2");scan("round_t2") end,2000)
+          end)
+          '''
+          (probe/"Lua/Autorun/probe.lua").write_text(lua,encoding="utf-8")
+          (probe/"filelist.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<contentpackage name="QYZ Astrobiology EM Probe 1.0" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">\n'
+            '  <Other file="%ModDir%/Lua/Autorun/probe.lua" />\n'
+            '</contentpackage>\n',encoding="utf-8")
+          packages=[
+            '      <package path="LocalMods/2559634234/filelist.xml" enabled="true" />',
+            '      <package path="LocalMods/2518816103/filelist.xml" enabled="true" />',
+            '      <package path="LocalMods/3745737955/filelist.xml" enabled="true" />',
+            '      <package path="LocalMods/QYZ_Astrobiology_EM_Probe_1.0/filelist.xml" enabled="true" />',
+          ]
+          (root/"config_player.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<config language="English" verboselogging="true" savedebugconsolelogs="true" autoordermodlist="false">\n'
+            '  <contentpackages>\n'
+            '    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n'
+            '    <regularpackages>\n'+"\n".join(packages)+'\n    </regularpackages>\n'
+            '  </contentpackages>\n'
+            '</config>\n',encoding="utf-8")
+          (root/"serversettings.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<serversettings name="QYZ Astro EM Observer" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="10" autorestart="false" />\n',
+            encoding="utf-8")
+          '@ | python -
+
+      - name: Observe natural EventManager path through 130 seconds
+        shell: pwsh
+        run: |
+          python scripts/probe_astrobiology_eventmanager_runtime.py C:\world-astro-em projects\world_exploration_2026-12-08\astrobiology_eventmanager_runtime\RESULT.json
+
+      - name: Commit runtime observation
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/astrobiology_eventmanager_runtime
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "world: persist Astrobiology EventManager runtime observation"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
+      - name: Upload runtime observation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astrobiology-eventmanager-runtime-${{ github.sha }}-${{ github.run_attempt }}
+          path: projects/world_exploration_2026-12-08/astrobiology_eventmanager_runtime
+          if-no-files-found: warn
