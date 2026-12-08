@@ -1,0 +1,41 @@
+{
+  "schema": "qyz.performance.actions-receipt.v1",
+  "subject": "Rebound Guard",
+  "registry_id": "workshop:3848036735",
+  "evidence": "paired pressure ABBA",
+  "workflow": "Performance current-B0 Rebound paired pressure ABBA",
+  "run_id": 48132240105,
+  "job_id": 147711197309,
+  "head_sha": "0128ee147305156a21ba62202c5141b85910b2c6",
+  "all_runs_valid": true,
+  "seed": "qyz-current-b0-rebound-paired-abba-v1",
+  "comparison": {
+    "rss_mb_mean": {
+      "control": 1281.45986328125,
+      "rebound": 1293.3301106770832,
+      "delta_pct": 0.9263066082646487
+    },
+    "rss_mb_peak": {
+      "control": 1283.681640625,
+      "rebound": 1294.521484375,
+      "delta_pct": 0.8444339629818387
+    },
+    "cpu_pct_mean": {
+      "control": 24.784166666666664,
+      "rebound": 25.634999999999998,
+      "delta_pct": 3.432971319054512
+    },
+    "cpu_pct_p95": {
+      "control": 25.4,
+      "rebound": 25.9,
+      "delta_pct": 1.9685039370078705
+    },
+    "threads_peak": {
+      "control": 25,
+      "rebound": 30,
+      "delta_pct": 20
+    }
+  },
+  "interpretation": "All four arms were valid on the same runner. Rebound shows a small resource overhead and a higher thread peak, but per-arm thread counts decline rather than accumulate; this receipt is an observation, not leak/freeze causality or G8 proof.",
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
