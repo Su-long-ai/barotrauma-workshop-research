@@ -127,3 +127,55 @@ No performance candidate is promoted by this round yet.
 - Historic freeze attribution remains F0 / UNATTRIBUTED.
 
 The current jobs must produce exact receipts before any registry status moves.
+
+## Current-B0 pressure / empty-server lifetime result
+
+Run `48115981566` split the exact pinned B0 resource test into a 90-second pressure arm and an attempted 300-second no-enemy arm.
+
+### 90-second pressure arm — VALID
+
+- pinned B0 profile SHA-256: `3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad`
+- 30 Crawlers
+- server started / round started / explicit end: yes
+- responsiveness barriers: PASS at ~20/40/60/80 s
+- hard/material errors: 0
+- samples: 90
+- RSS mean: ~1068.43 MiB
+- RSS peak: ~1069.79 MiB
+- last-quartile minus first-quartile RSS: **-4.66 MiB**
+- threads: ~23.45 first quartile -> ~21.73 last quartile; peak 28
+- CPU mean: ~16.65%; p95 ~17.9%
+
+This is useful high-load G7 supporting evidence. It is not a full long-duration G7 by itself.
+
+### Attempted 300-second no-enemy arm — harness shape invalid after ~120 s
+
+The server stayed responsive and produced no hard errors through ~100 s, then naturally ended the empty round around 120 s. During the valid live-round window:
+
+- samples: 121
+- RSS mean: ~1070.95 MiB
+- RSS peak: ~1082.83 MiB
+- last-quartile minus first-quartile RSS: **-46.24 MiB**
+- threads: ~24.77 first quartile -> ~22.07 last quartile; peak 35
+- CPU mean: ~17.40%; p95 ~18.9%
+
+Upstream 1.15.34.1 `GameServer.Update` explains the 120-second boundary: with zero connected clients,
+`connectedClients.All(...)` evaluates true for `isCrewDown`; the release-server no-player/no-respawn branch then advances `EndRoundTimer` with `EndRoundDelay = 120.0f` and calls `EndGame`.
+
+**Classification:** expected vanilla empty-server lifecycle, not a freeze, not a B0 regression, and not evidence of a memory leak. Do not patch production server semantics merely to force a longer soak. The >120 s long-residency test will be rerun once the official cloud client can remain connected with a real server-side Character.
+
+## Current-B0 Enhanced Loading exception cleanup proof
+
+Run `48116459134` is a PASS for the narrow current-B0 cleanup claim:
+
+- pre-generation GC mode: `Interactive`
+- injected Enhanced Loading exception path before throw: `SustainedLowLatency`
+- cleanup finalizer before/after: `SustainedLowLatency -> Interactive`
+- observer finalizer sees: `Interactive`
+- original exception remains observable as `System.InvalidOperationException`
+- server remains responsive to `gameversion` after the fault
+- hard/material errors: 0
+
+The persisted receipt is `projects/performance_stability_current_2026-12-09/enhanced_cleanup_current_b0/RESULT.json`.
+This proves only the narrow exception cleanup on the exact pinned B0 package set plus the isolated test overlay. It does **not** promote normal-round G2, G5, G6, G7 or G8 and does not attribute historical freezes.
+
