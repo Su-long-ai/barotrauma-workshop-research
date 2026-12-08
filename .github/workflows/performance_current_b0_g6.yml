@@ -87,19 +87,22 @@ jobs:
           "login anonymous" | Add-Content $dl
           Get-Content b0-g6-ids.txt | ForEach-Object { "workshop_download_item 602960 $_ validate" | Add-Content $dl }
           "quit" | Add-Content $dl
-          $oldNative=$PSNativeCommandUseErrorActionPreference
-          $PSNativeCommandUseErrorActionPreference=$false
-          $ErrorActionPreference="Continue"
-          & C:\steamcmd\steamcmd.exe +runscript $dl 2>&1 |
-            Tee-Object projects\performance_stability_current_2026-12-09\g6_current_b0\WORKSHOP_STEAMCMD.log
-          $ErrorActionPreference="Stop"
-          $PSNativeCommandUseErrorActionPreference=$oldNative
-          $global:LASTEXITCODE=0
-          Get-Content b0-g6-ids.txt | ForEach-Object {
-            if (-not (Test-Path "C:\workshoplib\steamapps\workshop\content\602960\$_\filelist.xml")) {
-              throw "Workshop $_ missing filelist.xml"
-            }
+          $ids=@(Get-Content b0-g6-ids.txt)
+          foreach($attempt in 1..4) {
+            $oldNative=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false
+            $ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +runscript $dl 2>&1 |
+              Tee-Object -Append projects\performance_stability_current_2026-12-09\g6_current_b0\WORKSHOP_STEAMCMD.log
+            $ErrorActionPreference="Stop"
+            $PSNativeCommandUseErrorActionPreference=$oldNative
+            $global:LASTEXITCODE=0
+            $missing=@($ids | Where-Object {-not(Test-Path "C:\workshoplib\steamapps\workshop\content\602960\$_\filelist.xml")})
+            if(-not $missing.Count){break}
+            Start-Sleep -Seconds ($attempt*5)
           }
+          $missing=@($ids | Where-Object {-not(Test-Path "C:\workshoplib\steamapps\workshop\content\602960\$_\filelist.xml")})
+          if($missing.Count){throw "missing workshop: $($missing -join ',')"}
 
       - name: Build official upstream Windows client with network-only startup gate bypass
         shell: pwsh
