@@ -7,8 +7,10 @@ from pathlib import Path
 REGISTRY = Path("docs/governance/GLOBAL_MOD_REGISTRY.csv")
 PASS = {"PASS_PROFILE", "PASS_EXACT"}
 STALE_G6 = re.compile(
-    r"(?:\bG6\b.{0,60}\b(?:PENDING|remain(?:s)?\s+open|not\s+established)\b"
-    r"|station\s+transition.{0,60}\b(?:PENDING|remain(?:s)?\s+open|not\s+established)\b)",
+    r"(?:\bG6\b(?:\s+station\s+transition)?|\bstation\s+transition\b)"
+    r"(?:\s+(?:gate|status))?\s*[:=;,-]?\s*"
+    r"(?:is\s+)?(?:still\s+)?"
+    r"(?:PENDING|remain(?:s)?\s+(?:PENDING|open)|not\s+established)\b",
     re.IGNORECASE,
 )
 
