@@ -43,11 +43,11 @@ def main() -> None:
         "navigation ownership"
     )
 
-    activate='local mine,other=ourMission()\n    if not mine or other then return false end\n    local s=findSub(mine)\n    if not s then return false end'
+    activate=' local mine,other=ourMission()\n if not mine or other then return false end\n local s=findSub(mine)\n if not s then return false end'
     activate_new='local mine,other=ourMission()\n    local mission_id=idOf(mine)\n    local mission_sub="-"\n    pcall(function() mission_sub=tostring(mine and mine.EnemySubmarineInfo and mine.EnemySubmarineInfo.Name or "-") end)\n    print("[HOSTILE_AE_ACTIVATE] mission="..mission_id.." other="..tostring(other).." expected_sub="..mission_sub)\n    if not mine or other then return false end\n    local s=findSub(mine)\n    if not s then print("[HOSTILE_AE_ACTIVATE] mission="..mission_id.." expected_sub="..mission_sub.." loaded_sub=none"); return false end\n    print("[HOSTILE_AE_ACTIVATE] mission="..mission_id.." expected_sub="..mission_sub.." loaded_sub="..tostring(s.Info and s.Info.Name or "-").." type="..tostring(s.Info and s.Info.Type or "-"))'
     s=replace_once(s,activate,activate_new,"campaign mission activation")
 
-    round='reset(); st.scanUntil=now()+60\n local outpost=false; pcall(function() outpost=Level.IsLoadedOutpost==true end)'
+    round=' reset(); st.scanUntil=now()+60\n local outpost=false; pcall(function() outpost=Level.IsLoadedOutpost==true end)'
     round_new='reset(); st.scanUntil=now()+60\n local outpost=false; pcall(function() outpost=Level.IsLoadedOutpost==true end)\n local camp=campaign()\n local location="-"; local routes=0\n pcall(function() if camp and camp.Map and camp.Map.CurrentLocation then location=tostring(camp.Map.CurrentLocation.DisplayName); routes=camp.Map.CurrentLocation.Connections.Count end end)\n print("[HOSTILE_AE_ROUNDSTART] campaign="..tostring(camp~=nil).." outpost="..tostring(outpost).." location="..location.." routes="..tostring(routes))'
     s=replace_once(s,round,round_new,"campaign round-start context")
     # Test-only deterministic ownership injection. It does not alter the Workshop package on disk:
