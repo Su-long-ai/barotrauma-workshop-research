@@ -122,9 +122,17 @@ jobs:
                       e.tag=ns+"MonsterMission"
                   type_key=next((k for k in e.attrib if k.lower()=="type"),"type")
                   e.attrib[type_key]="qyz_hdh_g4"
+                  # MissionMode removes CampaignOnly prefabs after matching the requested
+                  # type. Disable only this routing flag in the temporary CI copy so the
+                  # exact authored prefab can be selected; mission logic/rewards/targets
+                  # remain untouched.
+                  campaign_key=next((k for k in e.attrib if k.lower()=="campaignonly"),"campaignonly")
+                  old_campaign=e.attrib.get(campaign_key,"")
+                  e.attrib[campaign_key]="false"
                   hits.append({"file":str(p.relative_to(root)),"tag_before":local,
                                "tag_after":e.tag.split("}")[-1],"type_before":old_type,
-                               "type_after":"qyz_hdh_g4","identifier":ident})
+                               "type_after":"qyz_hdh_g4","campaignonly_before":old_campaign,
+                               "campaignonly_after":"false","identifier":ident})
                   changed=True
               if changed:
                   tree.write(p,encoding="utf-8",xml_declaration=True)
