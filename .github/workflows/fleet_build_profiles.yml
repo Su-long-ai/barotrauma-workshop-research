@@ -1,0 +1,77 @@
+name: Fleet build gated profiles
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_build_profiles.yml
+
+permissions:
+  contents: write
+
+jobs:
+  profiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build candidate and runtime-accepted profiles
+        run: |
+          set -euxo pipefail
+          out=projects/latest_unrestricted_cn_2026-12-07/fleet/profiles
+          rm -rf "$out"
+          python -m py_compile scripts/fleet_build_profiles.py
+          python scripts/fleet_build_profiles.py --out-dir "$out"
+          python - <<'PY'
+          import json,pathlib,xml.etree.ElementTree as ET
+          root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/profiles")
+          m=json.loads((root/"FLEET_PROFILE_MANIFEST_V1.json").read_text())
+          cand=pathlib.Path(m["candidate"]["profile"])
+          assert cand.exists(),cand
+          ET.parse(cand)
+          rg=m["candidate"]["runtime_gate"]
+          if rg["status"]=="PASS":
+              accepted=m.get("runtime_accepted")
+              assert accepted and pathlib.Path(accepted["profile"]).exists(),m
+              ET.parse(accepted["profile"])
+          else:
+              assert m.get("runtime_accepted") is None,m
+          # Full RCP root must never be smuggled into the default candidate/accepted profiles.
+          for key in ("candidate","runtime_accepted"):
+              rec=m.get(key)
+              if not rec: continue
+              ids=set(rec.get("workshop_ids",[]))
+              assert "3506299288" not in ids,(key,ids)
+          print(json.dumps(m,ensure_ascii=False,indent=2))
+          PY
+      - name: Commit profile evidence
+        run: |
+          set -euxo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -a projects/latest_unrestricted_cn_2026-12-07/fleet/profiles /tmp/fleet_profiles
+          for i in 1 2 3 4; do
+            git fetch origin fleet/super-submarines-2026-12-08
+            git reset --hard origin/fleet/super-submarines-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/fleet/profiles
+            cp -a /tmp/fleet_profiles projects/latest_unrestricted_cn_2026-12-07/fleet/profiles
+            git add projects/latest_unrestricted_cn_2026-12-07/fleet/profiles
+            git commit -m "Build gated super-fleet profiles" || exit 0
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-gated-profiles
+          path: projects/latest_unrestricted_cn_2026-12-07/fleet/profiles
+          if-no-files-found: warn
