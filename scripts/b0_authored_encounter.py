@@ -14,6 +14,8 @@ BASE_SHA = "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad"
 PLUS_SHA = "89f3bcb306a27be12ce0c8f46ee6725e4dbe07455a78b4f8fb0090fa840f8dc7"
 AA_ID = "3169653196"
 V = os.environ.get("PREPLAY_ENCOUNTER", "B0")
+if V != "B0":
+    raise ValueError("this controlled run is restricted to stock B0")
 if V not in {"B0", "B0+AA"}:
     raise ValueError("unknown frozen encounter profile")
 IS_PLUS = V == "B0+AA"
@@ -127,13 +129,28 @@ def encounter_round(send,poll,snapshot,result):
                      'local ok,rr=pcall(function() return Game.GameSession.Campaign.GetAvailableTransition() end);'
                      'print([[QYZ_]]..[[THREAT_TRANSITION=]]..tostring(ok)..[[|]]..tostring(rr))',"TRANSITION=")
         rec["native_transition_readback"] = re.findall(PREFIX+r"TRANSITION=([A-Za-z0-9_|]+)",part)
-        # The native campaign departure path enforces its own stock transition checks.
-        pos=len(snapshot())
-        send("lua Game.GameSession.Campaign.LoadNewLevel()")
-        if not poll(lambda s: engine.ROUND.search(s[pos:]) is not None,135):
-            rec["failure"]="no native expedition round after exact mission selection"
+        rec["method"] = "controlled GameSession.StartRound with the selected authored mission and stock adjacent LevelData"
+        rec["native_player_campaign_departure_tested_here"] = False
+        # The previous no-client native transition correctly followed the
+        # rollback path. Here we exercise the lower level GameSession API as a
+        # diagnostic, without fabricating a connected client or claiming transit.
+        part = command(send,poll,snapshot,
+            'local ss=Game.GameSession;local cam=ss.Campaign;local mp=cam.Map;local here=mp.CurrentLocation;'
+            'local dest=mp.SelectedLocation;local edge=mp.SelectedConnection;local selected=nil;'
+            'for _,m in pairs(here.SelectedMissions) do if tostring(m.Prefab.Identifier)==[['+MISSION+']] then selected=m end end;'
+            'if not selected or not dest or not edge then print([[QYZ_]]..[[THREAT_CONTROLLED=missing_inputs]]) else '
+            'local lvl=edge.LevelData;local ok,err=pcall(function() ss.EndRound([[QYZ controlled mission fixture]],0,nil,false,false);'
+            'mp.SelectLocation(dest);here.SelectMission(selected);ss.StartRound(lvl,false) end);'
+            'local live=Level.Loaded and Level.Loaded.LevelData;local match=live~=nil and (live==lvl or (live.Seed==lvl.Seed and live.Type==lvl.Type));'
+            'print([[QYZ_]]..[[THREAT_CONTROLLED=]]..tostring(ok)..[[|]]..tostring(ss.IsRunning)..[[|]]..tostring(Level.Loaded and Level.Loaded.Type)..[[|]]..tostring(match));'
+            'if not ok then print([[QYZ controlled round note: ]]..tostring(err)) end end',
+            "CONTROLLED=",135)
+        rec["controlled_session_round_readback"] = re.findall(PREFIX+r"CONTROLLED=([A-Za-z0-9_|]+)",part)
+        rec["real_controlled_route_round_started"] = bool(re.search(PREFIX+r"CONTROLLED=true\|true\|[A-Za-z0-9_]+\|true",part))
+        if not rec["real_controlled_route_round_started"]:
+            rec["failure"]="stock GameSession did not report an active connection-level round in the controlled mission harness"
             return
-        rec["real_native_expedition_round_started"] = True
+
         first=None
         for _ in range(7):
             first=read_active(send,poll,snapshot)
@@ -141,7 +158,7 @@ def encounter_round(send,poll,snapshot,result):
                 break
             time.sleep(4)
         rec["authored_expedition_readback"]=first
-        if not (first and first["mission"] and first["alive_exact_authored_enemy_objects"]):
+        if not (first and first["mission"] and first["alive_exact_authored_enemy_objects"] and not rec["before_departure"]["alive_exact_authored_enemy_objects"]):
             rec["failure"]="no paired instantiated exact mission and live WasSpawnedByMission target of expected species"
             return
         rec["status"]="AUTHORED_ENCOUNTER_PROVEN"
