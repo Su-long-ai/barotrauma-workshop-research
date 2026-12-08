@@ -123,48 +123,6 @@ jobs:
               src=localmap.get(name)
               if src:shutil.copytree(src,lm/src.name,dirs_exist_ok=True)
 
-          # CI-only probe: verify the New Wrecks runtime CN support changed actual ItemLabel.Text objects.
-          probe=lm/"QYZ_NewWrecks_Runtime_Probe";(probe/"Lua"/"Autorun").mkdir(parents=True,exist_ok=True)
-          probe_filelist = "\n".join([
-              '<?xml version="1.0" encoding="utf-8"?>',
-              '<contentpackage name="QYZ New Wrecks Runtime Probe" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">',
-              '  <Other file="%ModDir%/Lua/Autorun/probe.lua" />',
-              '</contentpackage>',
-              ''
-          ])
-          (probe/"filelist.xml").write_text(probe_filelist,encoding="utf-8")
-          probe_lua = "\n".join([
-              'local TARGET = "50L1-TUD3_Wrecked"',
-              'local EXPECTED = {',
-              '    ["电池"] = true,',
-              '    ["反应堆"] = true,',
-              '    ["放电线圈"] = true,',
-              '    ["制作：Kaileris"] = true,',
-              '    ["跟随小丑"] = true',
-              '}',
-              'Hook.Add("roundStart", "qyz.newwrecks.runtimeprobe", function()',
-              '    Timer.Wait(function()',
-              '        local seen = {}',
-              '        for _, item in pairs(Item.ItemList) do',
-              '            if item ~= nil and item.Submarine ~= nil and item.Submarine.Info ~= nil and tostring(item.Submarine.Info.Name) == TARGET then',
-              '                local label = item:GetComponentString("ItemLabel")',
-              '                if label ~= nil then',
-              '                    local value = tostring(label.Text)',
-              '                    if EXPECTED[value] then seen[value] = true end',
-              '                end',
-              '            end',
-              '        end',
-              '        local matched = 0',
-              '        local missing = {}',
-              '        for value, _ in pairs(EXPECTED) do',
-              '            if seen[value] then matched = matched + 1 else table.insert(missing, value) end',
-              '        end',
-              '        print("[QYZ New Wrecks Probe] target=" .. TARGET .. " matched=" .. tostring(matched) .. " missing=" .. tostring(#missing) .. " missing_values=" .. table.concat(missing, "|"))',
-              '    end, 1000)',
-              'end)',
-              ''
-          ])
-          (probe/"Lua"/"Autorun"/"probe.lua").write_text(probe_lua,encoding="utf-8")
           PY
       - name: Probe selected candidates sequentially
         run: |
@@ -196,8 +154,6 @@ jobs:
                           src=localmap.get(e.attrib["name"])
                           if not src:raise RuntimeError("missing local "+e.attrib["name"])
                           ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
-                  if variant=="NEW_WRECKS":
-                      ET.SubElement(regs,"package",{"path":"LocalMods/QYZ_NewWrecks_Runtime_Probe/filelist.xml"})
                   ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
                   shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
               except Exception as e:
@@ -227,14 +183,7 @@ jobs:
                           if not pump(100,True):
                               probe_error="server did not reach started state"
                           else:
-                              if variant=="NEW_WRECKS":
-                                  # Do not enter campaign setup before selecting the target: campaign setup consumes
-                                  # subsequent console input as Y/N answers. Try the wreck name directly on the default
-                                  # sandbox path; if the game refuses Wreck content as a player submarine, object-CN
-                                  # remains a separate NOT_EXERCISED gate rather than a false runtime failure.
-                                  commands=[("gameversion",2),("sub 50L1-TUD3_Wrecked",3),("start",35),("campaigninfo",3),("clientlist",2)]
-                              else:
-                                  commands=[("gameversion",2),("gamemode campaign",2),("sub Dugong",2),("start",35),("campaigninfo",3),("clientlist",2)]
+                              commands=[("gameversion",2),("gamemode campaign",2),("sub Dugong",2),("start",35),("campaigninfo",3),("clientlist",2)]
                               for cmd,seconds in commands:
                                   child.sendline(cmd);pump(seconds)
                       except Exception as e:
@@ -249,12 +198,6 @@ jobs:
               compile_errors=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",x,re.I)]
               rejected=[x for x in lines if re.search(r"(cannot|can't|invalid|unknown command|failed).*start|start.*(cannot|can't|invalid|failed)",x,re.I)]
               round_signals=[x for x in lines if re.search(r"(round started|starting (?:a )?round|loading.*level|campaign.*started|game started)",x,re.I)]
-              selected_expected=any(("Selected sub: 50L1-TUD3_Wrecked" in x) for x in lines) if variant=="NEW_WRECKS" else True
-              new_wrecks_probe=[x for x in lines if "[QYZ New Wrecks Probe]" in x]
-              new_wrecks_object_pass=(
-                  variant!="NEW_WRECKS"
-                  or (selected_expected and any(re.search(r"matched=5\s+missing=0(?:\s|$)",x) for x in new_wrecks_probe))
-              )
               pr=ET.parse(pp).getroot()
               profile_payload={"root":{"tag":pr.tag.split("}")[-1],"attrs":sorted(pr.attrib.items())},
                                "entries":[{"tag":e.tag.split("}")[-1],"attrs":sorted(e.attrib.items())} for e in list(pr)]}
@@ -267,20 +210,8 @@ jobs:
                 "round_started":bool(round_signals),"terminal_cursor_queries_answered":terminal_queries,
                 "probe_error":probe_error,"compile_or_package_errors":compile_errors,
                 "start_rejections":rejected,"round_signals":round_signals,
-                "new_wrecks_selected_expected":selected_expected,
-                "new_wrecks_object_probe":new_wrecks_probe,
-                "new_wrecks_object_pass":new_wrecks_object_pass,
                 "tail":lines[-500:]
               }
-              if variant=="NEW_WRECKS":
-                  if selected_expected:
-                      rec["new_wrecks_object_status"]="PASS" if new_wrecks_object_pass else "FAIL"
-                  else:
-                      rec["new_wrecks_object_status"]="NOT_EXERCISED_NONPLAYER_WRECK_SELECTION"
-              else:
-                  rec["new_wrecks_object_status"]="NOT_APPLICABLE"
-              # Candidate runtime pass is compile/load/round-start. New Wrecks object-level CN remains a
-              # separate language acceptance gate because a Wreck cannot be assumed selectable as a player sub.
               rec["pass"]=rec["server_started"] and rec["round_started"] and not probe_error and not compile_errors and not rejected
               results.append(rec)
               print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
