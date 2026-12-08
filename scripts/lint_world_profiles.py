@@ -26,8 +26,15 @@ for p in sorted(P.glob("*.xml")):
     def err(msg): errors.append(f"{p.name}: {msg}")
     def warn(msg): warnings.append(f"{p.name}: {msg}")
     has_nw_cn = "QYZ New Wrecks CN Runtime 1.0" in local_names
+    has_adv_cn = "QYZ ADV Beacon CN Runtime 1.0" in local_names
+    if IDS["NW"] in s and not has_nw_cn:
+        err("profile contains New Wrecks but is missing QYZ New Wrecks CN Runtime 1.0")
     if has_nw_cn and not {IDS["NW"],IDS["LUA"]}.issubset(s):
         err("QYZ New Wrecks CN Runtime requires New Wrecks + LuaCs")
+    if IDS["ADV"] in s and not has_adv_cn:
+        err("profile contains ADV Beacon Stations but is missing QYZ ADV Beacon CN Runtime 1.0")
+    if has_adv_cn and not {IDS["ADV"],IDS["LUA"]}.issubset(s):
+        err("QYZ ADV Beacon CN Runtime requires ADV Beacon Stations + LuaCs")
     if IDS["MSW"] in s and not {IDS["NW"],IDS["LUA"]}.issubset(s):
         err("Movable and Sellable Wrecks must not be enabled without New Wrecks + LuaCs")
     if IDS["SFB_OFFICIAL"] in s and IDS["SFB_ENHANCED"] in s:
