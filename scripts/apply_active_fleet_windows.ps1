@@ -1,5 +1,6 @@
 param(
     [string]$BarotraumaDir = "D:\steam\steamapps\common\Barotrauma",
+    [string]$SteamCmdPath = "D:\baro_mod_sources\steamcmd\steamcmd.exe",
     [switch]$DryRun,
     [switch]$ValidateGenerated
 )
@@ -28,6 +29,12 @@ $ProfileNative = $ProfileRel.Replace('/', [System.IO.Path]::DirectorySeparatorCh
 $ProfilePath = Join-Path $RepoRoot $ProfileNative
 if (-not (Test-Path $ProfilePath)) { throw "Active fleet profile missing: $ProfilePath" }
 [xml]$ProfileXml = Get-Content -Raw -Encoding UTF8 $ProfilePath
+if ($Active.profile_sha256) {
+    $actualProfileHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $ProfilePath).Hash.ToLowerInvariant()
+    if ($actualProfileHash -ne ([string]$Active.profile_sha256).ToLowerInvariant()) {
+        throw "Active fleet profile hash mismatch: expected $($Active.profile_sha256), got $actualProfileHash"
+    }
+}
 
 $GeneratedRegistry = Get-Content -Raw -Encoding UTF8 $GeneratedRegistryPath | ConvertFrom-Json
 $GeneratedMap = @{}
@@ -51,7 +58,14 @@ if (-not (Test-Path $Materializer)) { throw "Fleet materializer missing: $Materi
 # by the current config. This lets the fleet reuse an existing SteamCMD cache
 # without enabling a source-only Workshop package.
 $WorkshopSearchRoots = New-Object System.Collections.Generic.List[string]
-foreach ($root in @($WorkshopInstalledRoot,$WorkshopRoot)) {
+$SteamCmdCacheRoot = $null
+if ($SteamCmdPath) {
+    $steamCmdParent = Split-Path $SteamCmdPath -Parent
+    if ($steamCmdParent) {
+        $SteamCmdCacheRoot = Join-Path $steamCmdParent "steamapps\workshop\content\602960"
+    }
+}
+foreach ($root in @($WorkshopInstalledRoot,$WorkshopRoot,$SteamCmdCacheRoot)) {
     if ($root -and (Test-Path $root) -and (-not $WorkshopSearchRoots.Contains($root))) {
         $WorkshopSearchRoots.Add($root)
     }
