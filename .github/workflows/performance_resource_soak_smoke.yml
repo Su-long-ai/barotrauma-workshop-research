@@ -1,0 +1,96 @@
+name: Performance resource-soak infrastructure smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - "scripts/probe_server_resource_soak.py"
+      - ".github/workflows/performance_resource_soak_smoke.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-resource-soak-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux-vanilla-control:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install probe dependencies
+        run: pip install --disable-pip-version-check pexpect psutil
+
+      - name: Install current Barotrauma dedicated server
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"
+          SV="$RUNNER_TEMP/sv"
+          mkdir -p "$SC" "$SV" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+
+      - name: Configure deterministic private vanilla server
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os,pathlib,xml.etree.ElementTree as ET
+          sv=pathlib.Path(os.environ["SERVER"])
+          root=ET.Element("config",{
+              "language":"English",
+              "verboselogging":"true",
+              "savedebugconsolelogs":"true",
+              "autoordermodlist":"false",
+          })
+          cps=ET.SubElement(root,"contentpackages")
+          ET.SubElement(cps,"corepackage",{"path":"Content/ContentPackages/Vanilla.xml"})
+          ET.SubElement(cps,"regularpackages")
+          cfg=ET.ElementTree(root)
+          ET.indent(cfg,space="  ")
+          cfg.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+
+          st=ET.ElementTree(ET.Element("serversettings",{
+              "name":"QYZ Performance Resource Smoke",
+              "IsPublic":"False",
+              "password":"",
+              "port":"27015",
+              "queryport":"27016",
+              "enableupnp":"false",
+              "RequireAuthentication":"False",
+              "MaxPlayers":"4",
+              "autorestart":"false",
+          }))
+          ET.indent(st,space="  ")
+          st.write(sv/"serversettings.xml",encoding="utf-8",xml_declaration=True)
+          PY
+
+      - name: Run controlled resource soak
+        shell: bash
+        run: |
+          python scripts/probe_server_resource_soak.py             --server "$SERVER"             --out "projects/performance_stability_current_2026-12-09/resource_soak_vanilla"             --seconds 150             --interval 1             --spawn-crawlers 30
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-resource-soak-vanilla
+          path: projects/performance_stability_current_2026-12-09/resource_soak_vanilla
+          if-no-files-found: error
