@@ -3,7 +3,7 @@ from winpty import PtyProcess
 
 SEVERE_RE = re.compile(
     r"unhandled exception|fatal|error in content package|failed to load|duplicate identifier|"
-    r"failed to add the prefab|\\[Lua.*ERROR|MoonSharp.*Exception|ScriptStackOverflowException",
+    r"failed to add the prefab|\[Lua.*ERROR|MoonSharp.*Exception|ScriptStackOverflowException",
     re.I,
 )
 
@@ -57,7 +57,7 @@ def start_travel(s, save_name, pre_start=None):
     if not s.wait(r"Enter a save name",15):raise RuntimeError("save-name prompt missing")
     mark=s.mark(); s.send(save_name,1)
     if not s.wait(r"Campaign started!",80,mark):raise RuntimeError("campaign did not start")
-    if not s.wait(r"Round started\\.?\\s*$",80,mark):raise RuntimeError("initial round did not start")
+    if not s.wait(r"Round started\.?\s*$",80,mark):raise RuntimeError("initial round did not start")
     s.send("enablecheats",1)
     s.send("endgame",5)
     s.send("campaigndestination 0",2)
@@ -66,7 +66,7 @@ def start_travel(s, save_name, pre_start=None):
     for cmd in pre_start or []:
         out=s.command(cmd,2); receipts.append({"command":cmd,"output":out[-8000:]})
     travel_mark=s.mark(); s.send("startgame",2)
-    if not s.wait(r"Round started\\.?\\s*$",90,travel_mark):
+    if not s.wait(r"Round started\.?\s*$",90,travel_mark):
         raise RuntimeError("travel round did not start")
     return receipts
 
@@ -81,7 +81,7 @@ def run_astro(root,out):
         if re.search(r"can't find|could not find|invalid parameters|unknown command",spawn_output,re.I):
             raise RuntimeError("Pelagica spawn command rejected: "+spawn_output[-3000:])
         m=s.mark(); s.send("qyz_g3_scan astro",2)
-        s.wait(r"\\[QYZ Scoped G3\\].*astro_species=pelagica",15,m)
+        s.wait(r"\[QYZ Scoped G3\].*astro_species=pelagica",15,m)
     except Exception as e:err=repr(e)
     finally:s.close()
     text=log.read_text(encoding="utf-8",errors="replace")
@@ -110,7 +110,7 @@ def run_beacons(root,out):
         if not re.search(r"Setting ForceBeaconStation to:.*BeaconCRO01",forced,re.I|re.S):
             raise RuntimeError("forcebeacon did not accept BeaconCRO01: "+forced[-5000:])
         m=s.mark(); s.send("qyz_g3_scan beacon",2)
-        s.wait(r"\\[QYZ Scoped G3\\].*(BeaconCRO01|type=.*Beacon)",15,m)
+        s.wait(r"\[QYZ Scoped G3\].*(BeaconCRO01|type=.*Beacon)",15,m)
     except Exception as e:err=repr(e)
     finally:s.close()
     text=log.read_text(encoding="utf-8",errors="replace")
