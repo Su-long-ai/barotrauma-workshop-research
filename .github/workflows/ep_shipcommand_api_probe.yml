@@ -1,0 +1,110 @@
+name: EP ShipCommand API Probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/fleet-military-continuation-2026-12-08
+    paths:
+      - '.github/workflows/ep_shipcommand_api_probe.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          ref: compat/global-adversarial-2026-12-08
+          path: compat-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: hostile-ecology-2026-12-08
+          path: hostile-source
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download exact Enhanced Pirates source and apply current compatibility chain
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"
+          LIB="$RUNNER_TEMP/lib"
+          OUT="projects/hostile_ecology_2026-12-08/ep_shipcommand_api_probe"
+          mkdir -p "$SC" "$LIB" "$OUT"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          cat > "$RUNNER_TEMP/dl.txt" <<EOF
+          @ShutdownOnFailedCommand 1
+          force_install_dir $LIB
+          login anonymous
+          workshop_download_item 602960 3790825866 validate
+          quit
+          EOF
+          "$SC/steamcmd.sh" +runscript "$RUNNER_TEMP/dl.txt"
+          SRC="$LIB/steamapps/workshop/content/602960/3790825866"
+          test -f "$SRC/Lua/PirateAI/ShipCommandTweaks.lua"
+          PYTHONUTF8=1 PYTHONIOENCODING=utf-8 python compat-source/scripts/patch_enhanced_pirates_11534.py "$SRC" "$RUNNER_TEMP/ep-patched" --report "$OUT/EP_PATCH.json"
+          PYTHONUTF8=1 PYTHONIOENCODING=utf-8 python hostile-source/scripts/patch_hostile_ai_stack_11534.py "$RUNNER_TEMP/ep-patched" --report "$OUT/HOSTILE_PATCH.json"
+
+          SRC="$SRC" PATCHED="$RUNNER_TEMP/ep-patched" OUT="$OUT" python - <<'PY'
+          import hashlib,json,os,pathlib,re
+          src=pathlib.Path(os.environ["SRC"])/"Lua/PirateAI/ShipCommandTweaks.lua"
+          patched=pathlib.Path(os.environ["PATCHED"])/"Lua/PirateAI/ShipCommandTweaks.lua"
+          out=pathlib.Path(os.environ["OUT"])
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          text=patched.read_text(encoding="utf-8")
+          lines=text.splitlines()
+          refs=[]
+          for i,line in enumerate(lines,1):
+              if ".character" in line or ".Commander" in line or "ShipCommandManager" in line:
+                  refs.append({"line":i,"text":line})
+          window=[]
+          for i in range(max(1,214-20),min(len(lines),214+20)+1):
+              window.append({"line":i,"text":lines[i-1]})
+          data={
+            "schema":"qyz.ep-shipcommand-api-probe.v1",
+            "workshop_id":"3790825866",
+            "source_sha256":sha(src),
+            "patched_sha256":sha(patched),
+            "character_member_occurrences":text.count(".character"),
+            "commander_member_occurrences":text.count(".Commander"),
+            "member_refs":refs,
+            "line_214_window":window
+          }
+          (out/"RESULT.json").write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(data,ensure_ascii=True,indent=2))
+          PY
+
+      - name: Persist probe
+        shell: bash
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/hostile_ecology_2026-12-08/ep_shipcommand_api_probe
+          git commit -m "[hostile] capture EP ShipCommandManager API drift" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin integration/fleet-military-continuation-2026-12-08
+            if git push origin HEAD:integration/fleet-military-continuation-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep-shipcommand-api-probe
+          path: projects/hostile_ecology_2026-12-08/ep_shipcommand_api_probe
