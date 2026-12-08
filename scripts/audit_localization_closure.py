@@ -688,12 +688,24 @@ def classify_cn(rec):
 def cmd_merge(args):
     paths = sorted(pathlib.Path(args.input).rglob("*.json"))
     recs = []
+    input_scopes = set()
     for p in paths:
         try:
             doc = json.loads(p.read_text(encoding="utf-8"))
         except Exception:
             continue
+        if doc.get("scope"):
+            input_scopes.add(doc.get("scope"))
         recs.extend(doc.get("targets", []))
+    audit_scope = "all" if "all" in input_scopes else ("priority" if "priority" in input_scopes else "unknown")
+    known_catalog_ids = {
+        r.get("WorkshopId", "") for r in read_csv(MANIFEST) if r.get("WorkshopId")
+    }
+    external_catalog = BASE / "EXTERNAL_TARGETS.csv"
+    if external_catalog.exists():
+        known_catalog_ids.update(
+            r.get("WorkshopId", "") for r in read_csv(external_catalog) if r.get("WorkshopId")
+        )
     byid = {r["workshop_id"]: r for r in recs}
     recs = sorted(byid.values(), key=lambda r: (r.get("activation", ""), r.get("group", ""), r.get("manifest_title", ""), r["workshop_id"]))
 
@@ -723,6 +735,7 @@ def cmd_merge(args):
     external_ids = {r.get("WorkshopId", "") for r in external_rows if r.get("WorkshopId")}
 
     mandatory_gap_by_root = defaultdict(list)
+    dependency_scope_incomplete_by_root = defaultdict(list)
     steam_gap_by_root = defaultdict(list)
     dep_graph = defaultdict(set)
     for rec in recs:
@@ -741,7 +754,16 @@ def cmd_merge(args):
                     for rid in available_ids:
                         dep_graph[root_id].add(rid)
                 elif dep_ids:
-                    mandatory_gap_by_root[root_id].append("/".join(dep_ids))
+                    # In a priority audit, a known package can simply be outside this run's
+                    # target set. Only call it a hard gap if the alternatives are unknown,
+                    # or if an audited record exists but failed.
+                    audited_failed = any(rid in byid for rid in dep_ids)
+                    known_but_unscanned = any(rid in known_catalog_ids for rid in dep_ids)
+                    token = "/".join(dep_ids)
+                    if audited_failed or not known_but_unscanned or audit_scope == "all":
+                        mandatory_gap_by_root[root_id].append(token)
+                    else:
+                        dependency_scope_incomplete_by_root[root_id].append(token)
         for rid in rec.get("required_ids", []):
             dep_rec = byid.get(rid)
             if dep_rec is None or dep_rec.get("status") != "AUDITED":
@@ -957,6 +979,7 @@ def cmd_merge(args):
             "SubVisibleEnglish": r.get("sub_visible_english_count", ""),
             "SubVisibleChinese": r.get("sub_visible_chinese_count", ""),
             "HardDependencyGaps": ";".join(sorted(set(mandatory_gap_by_root.get(r["workshop_id"], [])))),
+            "DependencyScopeIncomplete": ";".join(sorted(set(dependency_scope_incomplete_by_root.get(r["workshop_id"], [])))),
             "SteamRequiredGaps": ";".join(sorted(set(steam_gap_by_root.get(r["workshop_id"], [])))),
             "ManualUIReview": manual_state,
             "ManualUIReason": manual.get("Reason", ""),
@@ -990,6 +1013,8 @@ def cmd_merge(args):
             row["FinalStaticGate"] = "DOWNLOAD_RETRY_REQUIRED"
         elif mandatory_gap_by_root.get(r["workshop_id"]):
             row["FinalStaticGate"] = "HARD_DEPENDENCY_GAP"
+        elif dependency_scope_incomplete_by_root.get(r["workshop_id"]):
+            row["FinalStaticGate"] = "DEPENDENCY_SCOPE_INCOMPLETE"
         elif manual_state == "ENGLISH_CODE_UI_BLOCKER" or declared_code_blocker:
             row["FinalStaticGate"] = "CODE_UI_BLOCKER"
         elif effective_code_review:
@@ -1074,7 +1099,7 @@ def cmd_merge(args):
                     "Source": "FilelistDependency", "Names": dep.get("names", ""),
                     "Order": dep.get("order", ""), "Optional": dep.get("optional", ""),
                 })
-    fields = ["WorkshopId","Title","Activation","Group","PriorChineseState","ClosureState","ChineseStatus","ComposedChineseStatus","FinalStaticGate","EffectiveCompatibilityGate","RuntimeEvidence","RuntimeEvidenceReason","GameVersion","GameVersionExact","VersionState","EnglishKeys","ChineseKeys","ChineseNonemptyKeys","MissingVisibleKeys","PlaceholderMismatches","XMLVisibleLiterals","CodeVisibleLiterals","SubFilesParsed","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","SteamRequiredGaps","ManualUIReview","ManualUIReason","FleetSubTextReview","FleetSubTextReason","RequiredIds","LoadOrderNotes","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","ComposedPlaceholderConflicts","ComposedOverrideKeys"]
+    fields = ["WorkshopId","Title","Activation","Group","PriorChineseState","ClosureState","ChineseStatus","ComposedChineseStatus","FinalStaticGate","EffectiveCompatibilityGate","RuntimeEvidence","RuntimeEvidenceReason","GameVersion","GameVersionExact","VersionState","EnglishKeys","ChineseKeys","ChineseNonemptyKeys","MissingVisibleKeys","PlaceholderMismatches","XMLVisibleLiterals","CodeVisibleLiterals","SubFilesParsed","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","DependencyScopeIncomplete","SteamRequiredGaps","ManualUIReview","ManualUIReason","FleetSubTextReview","FleetSubTextReason","RequiredIds","LoadOrderNotes","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","ComposedPlaceholderConflicts","ComposedOverrideKeys"]
     write_csv(out / "LOCALIZATION_CLOSURE.csv", summary_rows, fields)
 
     final_rows = []
@@ -1112,12 +1137,13 @@ def cmd_merge(args):
             "SubVisibleEnglish": row.get("SubVisibleEnglish", ""),
             "SubVisibleChinese": row.get("SubVisibleChinese", ""),
             "HardDependencyGaps": row.get("HardDependencyGaps", ""),
+            "DependencyScopeIncomplete": row.get("DependencyScopeIncomplete", ""),
             "SteamRequiredGaps": row.get("SteamRequiredGaps", ""),
             "ManualUIReview": row.get("ManualUIReview", ""),
             "FleetSubTextReview": row.get("FleetSubTextReview", ""),
         })
     final_rows.sort(key=lambda r: ({"MAIN": 0, "OPTIONAL": 1, "EXPERIMENTAL": 2}[r["FinalTier"]], r["Title"], r["WorkshopId"]))
-    final_fields = ["FinalTier","WorkshopId","Title","Activation","Group","DeclaredChineseState","ComposedChineseStatus","EffectiveCompatibilityGate","FinalStaticGate","RuntimeEvidence","GameVersion","VersionState","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","SteamRequiredGaps","ManualUIReview","FleetSubTextReview"]
+    final_fields = ["FinalTier","WorkshopId","Title","Activation","Group","DeclaredChineseState","ComposedChineseStatus","EffectiveCompatibilityGate","FinalStaticGate","RuntimeEvidence","GameVersion","VersionState","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","DependencyScopeIncomplete","SteamRequiredGaps","ManualUIReview","FleetSubTextReview"]
     write_csv(out / "FINAL_CANDIDATE_CLOSURE.csv", final_rows, final_fields)
 
     final_tier_counts = Counter(r["FinalTier"] for r in final_rows)
@@ -1361,14 +1387,15 @@ def cmd_merge(args):
         ["Type","WorkshopA","TitleA","WorkshopB","TitleB","Rule","Reason","Evidence"],
     )
     dep_gap_rows = []
-    for root_id in sorted(set(mandatory_gap_by_root) | set(steam_gap_by_root)):
+    for root_id in sorted(set(mandatory_gap_by_root) | set(dependency_scope_incomplete_by_root) | set(steam_gap_by_root)):
         dep_gap_rows.append({
             "RootWorkshopId": root_id,
             "Title": (byid.get(root_id, {}).get("title") or byid.get(root_id, {}).get("manifest_title", "")),
             "MandatoryFilelistGaps": ";".join(sorted(set(mandatory_gap_by_root.get(root_id, [])))),
+            "DependencyScopeIncomplete": ";".join(sorted(set(dependency_scope_incomplete_by_root.get(root_id, [])))),
             "SteamRequiredGaps": ";".join(sorted(set(steam_gap_by_root.get(root_id, [])))),
         })
-    write_csv(out / "DEPENDENCY_GAPS.csv", dep_gap_rows, ["RootWorkshopId","Title","MandatoryFilelistGaps","SteamRequiredGaps"])
+    write_csv(out / "DEPENDENCY_GAPS.csv", dep_gap_rows, ["RootWorkshopId","Title","MandatoryFilelistGaps","DependencyScopeIncomplete","SteamRequiredGaps"])
     (out / "DEPENDENCY_CYCLES.json").write_text(
         json.dumps({"generated_utc": utcnow(), "mandatory_filelist_cycles": cycles}, ensure_ascii=False, indent=2),
         encoding="utf-8",
@@ -1379,7 +1406,7 @@ def cmd_merge(args):
         ["RootWorkshopId","Support","Path","State","PackageName","GameVersion","ModVersion","ChineseKeys","TextFiles","Dependencies"],
     )
     (out / "PURE_TEXT_PATCH_QUEUE.json").write_text(json.dumps({"generated_utc": utcnow(), "candidates": patchable}, ensure_ascii=False, indent=2), encoding="utf-8")
-    (out / "LOCALIZATION_CLOSURE.json").write_text(json.dumps({"generated_utc": utcnow(), "target_count": len(recs), "targets": recs}, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out / "LOCALIZATION_CLOSURE.json").write_text(json.dumps({"generated_utc": utcnow(), "scope": audit_scope, "target_count": len(recs), "targets": recs}, ensure_ascii=False, indent=2), encoding="utf-8")
     counts = Counter(row["ChineseStatus"] for row in summary_rows)
     composed_counts = Counter(row["ComposedChineseStatus"] for row in summary_rows if row["Activation"] != "WITH_ROOT")
     gate_counts = Counter(row["FinalStaticGate"] for row in summary_rows if row["Activation"] != "WITH_ROOT")
@@ -1390,6 +1417,7 @@ def cmd_merge(args):
         "# Localization / version / dependency closure",
         "",
         "Generated: " + utcnow(),
+        "Audit scope: **%s**" % audit_scope,
         "Audited targets: **%s**" % len(recs),
         "",
         "## Chinese closure states",
@@ -1410,6 +1438,7 @@ def cmd_merge(args):
         "",
         "- Legacy-version headers requiring runtime gate: **%s**" % len(version_drift),
         "- Mandatory filelist dependency roots with unavailable dependencies: **%s**" % len(mandatory_gap_by_root),
+        "- Roots with known dependencies outside this partial audit scope: **%s**" % len(dependency_scope_incomplete_by_root),
         "- Mandatory filelist dependency cycles: **%s**" % len(cycles),
         "- External Steam required-item IDs not present/available in this audit set: **%s**" % len(external_deps),
         "- Pure-text patch candidates: **%s**" % len(patchable),
@@ -1421,7 +1450,7 @@ def cmd_merge(args):
         "",
     ]
     (out / "STATUS.md").write_text("\n".join(md), encoding="utf-8")
-    print(json.dumps({"targets": len(recs), "states": dict(counts), "composed_states": dict(composed_counts), "final_gates": dict(gate_counts), "effective_gates": dict(effective_gate_counts), "patchable": len(patchable), "code_hits": len(code_rows), "legacy_version_headers": len(version_drift), "mandatory_dependency_gap_roots": len(mandatory_gap_by_root), "dependency_cycles": cycles, "external_deps": external_deps}, ensure_ascii=False))
+    print(json.dumps({"targets": len(recs), "states": dict(counts), "composed_states": dict(composed_counts), "final_gates": dict(gate_counts), "effective_gates": dict(effective_gate_counts), "patchable": len(patchable), "code_hits": len(code_rows), "legacy_version_headers": len(version_drift), "mandatory_dependency_gap_roots": len(mandatory_gap_by_root), "dependency_scope_incomplete_roots": len(dependency_scope_incomplete_by_root), "dependency_cycles": cycles, "external_deps": external_deps}, ensure_ascii=False))
 
 def main():
     ap = argparse.ArgumentParser()
