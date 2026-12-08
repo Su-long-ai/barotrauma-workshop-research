@@ -13,6 +13,14 @@ on:
       - governance/g6-station-transition-harness-2026-12-08
     paths:
       - ".github/workflows/g6_b0_exact_profile.yml"
+      - "scripts/verify_b0_public_payload.py"
+      - "scripts/patch_g6_fakeclient.py"
+      - "scripts/materialize_g6_profile.py"
+      - "scripts/probe_station_transition_g6.py"
+      - "scripts/validate_g6_result.py"
+      - "scripts/validate_g6_runtime_logs.py"
+      - "scripts/pack_g6_receipt.py"
+      - "scripts/apply_g6_receipt_to_registry.py"
 
 permissions:
   contents: read
