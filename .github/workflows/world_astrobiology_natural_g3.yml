@@ -144,6 +144,9 @@ jobs:
               "  Timer.Wait(function() inspect(\"t8\") end,8000)",
               "  Timer.Wait(function() inspect(\"t16\") end,16000)",
               "  Timer.Wait(function() inspect(\"t26\") end,26000)",
+              "  Timer.Wait(function() inspect(\"t65\") end,65000)",
+              "  Timer.Wait(function() inspect(\"t125\") end,125000)",
+              "  Timer.Wait(function() inspect(\"t140\") end,140000)",
               "end)",
           ]
           (probe/"Lua/Autorun/probe.lua").write_text("\n".join(lua)+"\n",encoding="utf-8")
@@ -172,7 +175,7 @@ jobs:
               encoding="utf-8")
           '@ | python -
 
-      - name: Run 12 deterministic real rounds without forcing Astrobiology events or spawns
+      - name: Run real campaign travel past the authored 120s milestone without forcing events or spawns
         shell: pwsh
         run: |
           python scripts/probe_astrobiology_generation.py C:\world-astrobiology-g3 projects\world_exploration_2026-12-08\cloud_astrobiology_natural_g3\ASTRO_NATURAL_G3.txt
