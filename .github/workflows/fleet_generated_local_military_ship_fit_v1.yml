@@ -1,0 +1,143 @@
+name: Fleet Generated Local military ship-fit matrix V1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fit:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validate builders and probes
+        shell: pwsh
+        run: |
+          python -m py_compile scripts/build_active_generated_fleet_locals.py scripts/materialize_fleet_military_profile.py scripts/probe_fleet_military_ship_fit.py
+          python -m pip install pywinpty
+
+      - name: Install current server and required Workshop bytes
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop,C:\historical,C:\generated,projects\fleet_military_2026-12-08\fleet_generated_fit_v1 | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+
+          @'
+          import pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_GENERATED_LOCAL_MILITARY_FIT_V1.xml")
+          ids=[]
+          for e in ET.parse(p).getroot():
+              if e.tag.split("}")[-1]=="Workshop" and e.attrib["id"] not in ids:ids.append(e.attrib["id"])
+          for x in ["3724580862","3844743799","3851090051"]:
+              if x not in ids:ids.append(x)
+          pathlib.Path("generated_fit_ids.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          '@ | python -
+          "@ShutdownOnFailedCommand 0"|Set-Content C:\dl.txt
+          "force_install_dir C:\workshoplib"|Add-Content C:\dl.txt
+          "login anonymous"|Add-Content C:\dl.txt
+          Get-Content generated_fit_ids.txt|Where-Object{$_.Trim()}|ForEach-Object{"workshop_download_item 602960 $($_.Trim()) validate"|Add-Content C:\dl.txt}
+          "quit"|Add-Content C:\dl.txt
+          $old=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+          & C:\steamcmd\steamcmd.exe +runscript C:\dl.txt
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+          Get-Content generated_fit_ids.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();$src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            if(-not(Test-Path "$src\filelist.xml")){throw "Workshop $id missing"}
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+          git fetch origin agent/military-industrial-2026-12-08
+          git archive --format=zip --output=C:\historical.zip origin/agent/military-industrial-2026-12-08 projects/latest_unrestricted_cn_2026-12-07/local_support
+          Expand-Archive C:\historical.zip C:\historical -Force
+
+      - name: Fresh-build and validate all three generated locals
+        shell: pwsh
+        run: |
+          python scripts/build_active_generated_fleet_locals.py --workshop-root C:\workshop --out-root C:\generated --evidence-dir projects\fleet_military_2026-12-08\fleet_generated_fit_v1
+
+      - name: Materialize only generated locals plus military MAIN
+        shell: pwsh
+        run: |
+          python scripts/materialize_fleet_military_profile.py --profile projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_GENERATED_LOCAL_MILITARY_FIT_V1.xml --server-source C:\baroserver --workshop-root C:\workshop --local-root "C:\historical\projects\latest_unrestricted_cn_2026-12-07\local_support" --local-root "projects\fleet_military_2026-12-08\local_support" --local-root C:\generated --out-root C:\fm-generated-fit --identity-out projects\fleet_military_2026-12-08\fleet_generated_fit_v1\IDENTITY.json --server-name "QYZ Generated Fleet Military Fit"
+          @'
+          import pathlib,sys
+          cfg=pathlib.Path("C:/fm-generated-fit/config_player.xml").read_text(encoding="utf-8")
+          bad=[x for x in ["3724580862","3844743799","3851090051"] if f"LocalMods/{x}/filelist.xml" in cfg]
+          print("enabled_source_workshops",bad)
+          if bad:sys.exit(2)
+          '@ | python -
+
+      - name: Run Taurus Red Morning and DTV-N ship-fit probes
+        id: audit
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,subprocess,sys
+          d=pathlib.Path("projects/fleet_military_2026-12-08/fleet_generated_fit_v1")
+          ships=[
+            ("TAURUS","金牛座~Taurus","QYZ-TAURUS-CN"),
+            ("RED_MORNING_T","红晨T级超重型潜艇","QYZ-RED-MORNING-T-CN"),
+            ("DTVN","DTV-N","QYZ-DTVN-CN")
+          ]
+          rows=[]
+          for key,name,token in ships:
+              p=d/f"{key}.json"
+              rc=subprocess.run([sys.executable,"scripts/probe_fleet_military_ship_fit.py","C:/fm-generated-fit",str(p),name,token]).returncode
+              j=json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+              rows.append({"key":key,"result":j,"rc":rc,"pass":rc==0 and bool(j.get("pass"))})
+          result={"ships":rows,"pass":all(x["pass"] for x in rows)}
+          (d/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"pass":result["pass"],"ships":[{"key":x["key"],"pass":x["pass"],"weaponContainers":x["result"].get("weapon_containers"),"compatible":x["result"].get("compatible_ship_ammo"),"package_fit":x["result"].get("package_fit")} for x in rows]},ensure_ascii=True,indent=2))
+          if not result["pass"]:sys.exit(2)
+          '@ | python -
+
+      - name: Persist generated-local ship-fit evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/fleet_military_2026-12-08/fleet_generated_fit_v1
+          git diff --cached --quiet
+          if($LASTEXITCODE -ne 0){
+            git commit -m "[fleet-military] record generated-local fleet military ship-fit matrix"
+            for($i=1;$i -le 5;$i++){
+              git pull --rebase origin integration/fleet-military-continuation-2026-12-08
+              git push origin HEAD:integration/fleet-military-continuation-2026-12-08
+              if($LASTEXITCODE -eq 0){exit 0}
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-generated-local-military-fit-v1
+          path: projects/fleet_military_2026-12-08/fleet_generated_fit_v1
+
+      - name: Enforce generated ship-fit matrix
+        if: always()
+        shell: pwsh
+        run: |
+          if ("${{ steps.audit.outcome }}" -ne "success") { throw "generated-local military ship-fit matrix failed" }
