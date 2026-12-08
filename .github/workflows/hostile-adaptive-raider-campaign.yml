@@ -261,9 +261,11 @@ jobs:
                   if mission_idx<0 or mission_idx>254:
                       raise RuntimeError(f"invalid Raider mission byte index {mission_idx}")
 
-                  # End the source-outpost round. Do not use console 'start': from here
-                  # selection and round start are committed by the connected client.
-                  send("end",30)
+                  # Mirror the proven G6 production sequence exactly:
+                  # select the Raider route while still in the source outpost, then
+                  # use ManageRound to leave that outpost. Console "end" would end the
+                  # source round before the production selection is committed and can
+                  # start another outpost round with SelectedMissions never activated.
                   send('giveperm "AdaptiveG4Bot01" ManageMap',1)
                   send('giveperm "AdaptiveG4Bot01" ManageRound',1)
 
@@ -281,16 +283,29 @@ jobs:
                   send("ae_raiders_teststate",4)
                   pre_start=server_text()
 
+                  before_second=round_count
+                  transition_mark=len(server_text())
                   control.write_text("transition:adaptive-raider\n",encoding="utf-8")
                   round_sent,round_window=wait_fake(
                       r"\[fake-g6\]\s+manage_round_start\s+name=AdaptiveG4Bot01",10)
                   if not round_sent or control.exists():
                       raise RuntimeError("ManageRound start packet was not proven")
 
-                  before_second=round_count
+                  # The proven G6 boundary requires the production server to enter
+                  # LeaveLocation/Transitioning before the next real travel round.
+                  transition_deadline=time.monotonic()+45
+                  transition_seen=False
+                  while time.monotonic()<transition_deadline:
+                      if re.search(r"Transitioning to ",server_text()[transition_mark:],re.I):
+                          transition_seen=True
+                          break
+                      pump(.25)
+                  if not transition_seen:
+                      raise RuntimeError("production ManageRound did not enter Raider travel transition")
+
                   pump(100)
                   if round_count<=before_second:
-                      raise RuntimeError("production ManageRound did not start Raider route")
+                      raise RuntimeError("production ManageRound did not start Raider travel round")
                   send("ae_raiders_teststate",4)
                   for cmd,wait in [("ae_raiders debug",3),("ae_selftest",4),("eventmanager",2)]:
                       send(cmd,wait)
