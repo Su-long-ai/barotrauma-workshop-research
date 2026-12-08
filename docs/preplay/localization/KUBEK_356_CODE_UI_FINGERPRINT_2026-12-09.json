@@ -1,0 +1,78 @@
+{
+  "schema": "qyz.kubek-356-code-ui-decision.v1",
+  "generated_utc": "2026-12-08T19:12:40Z",
+  "workshop_id": "3822006749",
+  "title": "Advanced AI - Smarter Bots",
+  "current_root": {
+    "modversion": "3.5.6",
+    "gameversion": "1.15.34.1",
+    "filelist_sha256": "b0572ae9f0641f5582d6d24243aa98faa97c72769524b50132d1e01fc9271473",
+    "code_file_count": 171,
+    "config_gui": {
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "bytes": 129067,
+      "sha256": "635c6973425473cfbfb66fd8c7265a052e82a12b327842286e2ca0c8df5b3bc6"
+    }
+  },
+  "current_exact_run": {
+    "action_run": 48138857766,
+    "artifact_id": 16202258867,
+    "artifact_digest": "sha256:3bcd91ee1fc3a633544f890bead12f410c75e662142ffcfbff347e199e9b573d"
+  },
+  "hardcoded_ui_fingerprint": {
+    "candidate_lines": 213,
+    "unique_literal_fingerprints": 221,
+    "by_scope": {
+      "shared": 96,
+      "client": 87,
+      "server": 30
+    },
+    "top_files": [
+      [
+        "Lua/SBAI/Client/configGui.lua",
+        50
+      ],
+      [
+        "Lua/SBAI/Client/guide.lua",
+        26
+      ],
+      [
+        "CSharp/Shared/KAIOOreRun.cs",
+        21
+      ],
+      [
+        "Lua/SBAI/Server/Modules/ProsthFit.lua",
+        19
+      ],
+      [
+        "CSharp/Shared/KAIOGates.cs",
+        8
+      ],
+      [
+        "CSharp/Shared/KAIOOreRunPlan.cs",
+        6
+      ],
+      [
+        "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+        6
+      ],
+      [
+        "CSharp/Shared/KAIOAmmoSpot.cs",
+        5
+      ],
+      [
+        "CSharp/Shared/KAIOProsthFit.cs",
+        5
+      ]
+    ],
+    "stores_raw_third_party_strings": false
+  },
+  "decision": {
+    "text_xml_support": "CURRENT_309_OF_309_RETAINED",
+    "code_ui": "BROAD_CURRENT_ROOT_SURFACE",
+    "narrow_string_shim": "REJECTED_FOR_NOW",
+    "LocalizationCompatibilityGate": "CODE_UI_BLOCKER",
+    "ClientGate": "BLOCKED",
+    "rationale": "Current 3.5.6 exact evidence spans client, shared C# and server Lua/C# surfaces. A narrow literal replacement shim would be incomplete and brittle; retain the behavior-neutral 309/309 XML support and require a purpose-built current-root UI/localization integration or upstream localization hooks."
+  }
+}
