@@ -1,0 +1,146 @@
+name: Fleet Shellgrinder source audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_shellgrinder_audit.yml
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download exact Workshop root
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/steamcmd
+          curl -L --retry 3 -o /tmp/sc/steamcmd.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/steamcmd.tar.gz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +force_install_dir /tmp/steamcmd +login anonymous +workshop_download_item 602960 3839366454 validate +quit
+          test -s /tmp/steamcmd/steamapps/workshop/content/602960/3839366454/filelist.xml
+
+      - name: Scan every declared submarine and visible UI literal
+        run: |
+          set -euxo pipefail
+          python -m py_compile scripts/fleet_scan_subs.py scripts/fleet_extract_visible_literals.py
+          printf '3839366454\n' >/tmp/shellgrinder_ids.txt
+          python scripts/fleet_scan_subs.py \
+            --steamlib /tmp/steamcmd \
+            --targets /tmp/shellgrinder_ids.txt \
+            --output-dir /tmp/scan
+          python scripts/fleet_extract_visible_literals.py \
+            --source /tmp/steamcmd/steamapps/workshop/content/602960/3839366454 \
+            --out /tmp/visible.json
+          python - <<'PY'
+          import csv,json,pathlib,xml.etree.ElementTree as ET
+          source=pathlib.Path("/tmp/steamcmd/steamapps/workshop/content/602960/3839366454")
+          root=ET.parse(source/"filelist.xml").getroot()
+          def local(tag):return tag.split("}")[-1].lower()
+          def attrs(e):return {k.lower():v for k,v in e.attrib.items()}
+          meta=attrs(root)
+          filelist_subs=[]
+          deps=[]
+          for e in root.iter():
+              t=local(e.tag);a=attrs(e)
+              if t in {"submarine","submarinefile"} or a.get("file","").lower().endswith(".sub"):
+                  filelist_subs.append(a.get("file",""))
+              if t=="dependency":
+                  deps.append({"id":a.get("steamworkshopid",a.get("workshopid","")),"name":a.get("name",a.get("modname","")),"optional":a.get("isoptional","")})
+          scan=pathlib.Path("/tmp/scan")
+          with (scan/"FLEET_SUB_SCAN_RAW_V1.csv").open(encoding="utf-8-sig",newline="") as f:
+              rows=list(csv.DictReader(f))
+          rows=[r for r in rows if r.get("WorkshopId")=="3839366454"]
+          visible=json.loads(pathlib.Path("/tmp/visible.json").read_text(encoding="utf-8"))
+          fields=[
+              "SubName","SubFile","Classification","ClassReason","TypeRaw","TagsRaw","SubClass","Tier",
+              "GameVersion","CrewMin","CrewMax","Width","Height","AreaProxy","HullCount","StructureCount",
+              "ItemCount","TurretCount","LargeTurretCount","EngineCount","EngineForceTotal","MobilityIndex",
+              "LogicItemCount","SupportItemCount","StorageItemCount","FabricatorCount","DeconstructorCount",
+              "DockingPortCount","LinkedSubmarineCount","LinkedSubmarineRefs","LinkedCraftCount","LinkedCraftRefs",
+              "VisibleTextCount","VisibleCJKChars","VisibleAsciiLetters","VisibleEnglishLiteralCount",
+              "VisibleEnglishLiteralSamples","FleetEnvironment","MilitaryCompat","DependencyIds","DependencyNames",
+              "CombatScore","SupportScore","ArmorScore","AutomationScore","MobilityScore"
+          ]
+          subs=[{k:r.get(k,"") for k in fields} for r in rows]
+          out={
+              "schema":"fleet-shellgrinder-source-audit-v1",
+              "workshop_id":"3839366454",
+              "package_name":meta.get("name",""),
+              "mod_version":meta.get("modversion",""),
+              "game_version":meta.get("gameversion",""),
+              "declared_workshop_id":meta.get("steamworkshopid",""),
+              "declared_submarine_entries":filelist_subs,
+              "filelist_dependencies":deps,
+              "parsed_submarine_count":len(rows),
+              "player_candidate_count":sum(r.get("Classification")=="PLAYER_CANDIDATE" for r in rows),
+              "submarines":subs,
+              "visible_literal_count":visible["literal_count"],
+              "visible_literals_by_submarine":visible["by_submarine"],
+              "visible_literal_samples":visible["records"][:100],
+              "scan_failures":list(csv.DictReader((scan/"FLEET_SCAN_FAILURES_V1.csv").open(encoding="utf-8-sig",newline=""))),
+          }
+          pathlib.Path("/tmp/SHELLGRINDER_AUDIT_V1.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({
+              "package_name":out["package_name"],"game_version":out["game_version"],
+              "parsed_submarine_count":out["parsed_submarine_count"],
+              "player_candidate_count":out["player_candidate_count"],
+              "visible_literal_count":out["visible_literal_count"],
+              "visible_literals_by_submarine":out["visible_literals_by_submarine"],
+              "filelist_dependencies":deps,
+              "submarines":subs,
+              "scan_failures":out["scan_failures"]
+          },ensure_ascii=False,indent=2))
+          PY
+
+      - name: Persist Shellgrinder source audit
+        run: |
+          set -euxo pipefail
+          dst=projects/latest_unrestricted_cn_2026-12-07/fleet/shellgrinder_audit_v1
+          mkdir -p "$dst"
+          cp /tmp/SHELLGRINDER_AUDIT_V1.json "$dst/"
+          cp /tmp/visible.json "$dst/SHELLGRINDER_VISIBLE_LITERALS_V1.json"
+          cp /tmp/scan/FLEET_SUB_SCAN_RAW_V1.csv "$dst/"
+          cp /tmp/scan/FLEET_WORKSHOP_SUMMARY_V1.csv "$dst/"
+          cp /tmp/scan/FLEET_SCAN_FAILURES_V1.csv "$dst/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch origin fleet/super-submarines-2026-12-08
+            git reset --hard origin/fleet/super-submarines-2026-12-08
+            mkdir -p "$dst"
+            cp /tmp/SHELLGRINDER_AUDIT_V1.json "$dst/"
+            cp /tmp/visible.json "$dst/SHELLGRINDER_VISIBLE_LITERALS_V1.json"
+            cp /tmp/scan/FLEET_SUB_SCAN_RAW_V1.csv "$dst/"
+            cp /tmp/scan/FLEET_WORKSHOP_SUMMARY_V1.csv "$dst/"
+            cp /tmp/scan/FLEET_SCAN_FAILURES_V1.csv "$dst/"
+            git add "$dst"
+            git commit -m "Record Shellgrinder source and UI audit" || exit 0
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-shellgrinder-source-audit
+          path: |
+            /tmp/SHELLGRINDER_AUDIT_V1.json
+            /tmp/visible.json
+            /tmp/scan
+          if-no-files-found: warn
