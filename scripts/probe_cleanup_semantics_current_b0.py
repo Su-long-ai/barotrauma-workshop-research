@@ -2,7 +2,7 @@
 """Current-B0 fixed-seed semantic A/B for the cleanup support success path.
 
 CONTROL is the exact pinned B0 profile.
-CLEANUP is the exact pinned B0 profile plus QYZ Cleanup Loading Exception Cleanup.
+CLEANUP is the exact pinned B0 profile plus QYZ Enhanced Loading Exception Cleanup.
 A test-only generation fingerprint probe is appended to both arms.
 The run order is CONTROL, CLEANUP, CLEANUP, CONTROL.
 
@@ -319,8 +319,8 @@ def main() -> int:
         ],
         "interpretation": (
             "PASS means the pinned current-B0 profile is semantically stable across an "
-            "A-B-B-A where the only production package removed in CONTROL is Cleanup "
-            "Loading. Dynamic post-RoundStarted Item/MapEntity observations are not gates."
+            "CONTROL-CLEANUP-CLEANUP-CONTROL where the only composition difference is the "
+            "narrow cleanup support. Dynamic post-RoundStarted Item/MapEntity observations are not gates."
         ),
     }
     (outdir / "RESULT.json").write_text(
