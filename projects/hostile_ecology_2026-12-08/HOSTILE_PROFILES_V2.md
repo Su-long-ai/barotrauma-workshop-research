@@ -1,0 +1,195 @@
+# Hostile Ecology Profiles V2
+
+Target: Barotrauma 1.15.34.1  
+Authority: use together with `STATE.md`, `ROUND_13_CROSS_PLATFORM_CLOSURES.md`, and `HOSTILE_ROUTE_MATRIX_V1.csv`.
+
+This supersedes the runtime status sections of `HOSTILE_PROFILES_V1.md`.
+
+## 1. CORE_HOSTILE
+
+Default hostile-human / hostile-sub core.
+
+Root order:
+1. Barotraumatic — 2518816103
+2. Kubek Advanced AI — 3822006749
+3. Enhanced Pirates and Faction Bounty - Reconstructed — 3790825866, **patched compatibility copy**
+
+Required transforms:
+- apply the fail-closed Enhanced Pirates 1.15.34.1 API patch;
+- apply the hostile AI ownership patch:
+  - Kubek owns battery/oxygen refill selection;
+  - EP keeps weapon/ammo restock;
+  - normal EP navigation remains active.
+
+Evidence:
+- Windows compile/load/startup PASS;
+- real `pirate1` round PASS;
+- 24-sample ~120-second normal pirate pressure run PASS with zero hard/command errors.
+
+Disposition: **MAIN**.
+
+## 2. FULL_HOSTILE
+
+CORE_HOSTILE + Adaptive Europa — 3810623890.
+
+Why use it:
+- unique persistent adaptation/director behavior;
+- special Raider encounters;
+- additional tactical pressure beyond ordinary pirate AI.
+
+Known cost:
+- 30-Crawler A/B previously measured roughly 1.349x mean CPU and 1.400x p95 CPU versus the comparison profile.
+
+Ownership status:
+- the normal EP + Adaptive `pirate1` path is already runtime/pressure proven;
+- special `ae_raiders_small` itself starts and soaks cleanly;
+- the remaining question is only whether EP ever considers the Adaptive-owned Raider sub an EP enemy before the defensive ownership guard.
+- this narrow relationship is owned by `hostile-adaptive-raider-ownership.yml`; do not rerun the full behavior matrix to answer it.
+
+Disposition: **MAIN when performance budget accepts Adaptive**.
+
+## 3. AVP_THEME
+
+Additive xenomorph/predator threat layer.
+
+Roots:
+- AVP-Aliens — 2510534927
+- AVP-Aliens CN patch — 3659141035
+- AVP-Predators — 2542258497
+
+Aliens evidence:
+- zero exact Barotraumatic top-level definition collisions;
+- no Lua/C# patch surface;
+- real `killxenoqueen` round PASS;
+- explicit `Xenok-seriesqueenchestburster` spawn PASS;
+- 24-sample ~120-second pressure run PASS with zero hard/command errors.
+
+Predators:
+- current full AVP startup already passes;
+- dedicated runtime gate now covers `killpredhuntingparty1`, `killpredhuntingparty2`, and `predpirate1` independently.
+
+Disposition: **OPTIONAL theme layer**; Aliens is already behavior-proven, Predators awaits its dedicated runtime result.
+
+## 4. HARD_MISSIONS
+
+Root:
+- 高难狩猎 — 2750789266
+
+Evidence:
+- current-version package;
+- 29 MonsterMission definitions + one EventSet;
+- zero exact Barotraumatic top-level definition collisions;
+- real `killcrawlerswarm10DH` round PASS;
+- 24-sample ~120-second pressure run PASS with zero hard/command errors.
+
+Remaining gate:
+- completion/reward semantics and long mixed-event pacing, not basic compatibility/performance.
+
+Disposition: **OPTIONAL**.
+
+## 5. FACTION_INTRIGUE
+
+Root:
+- Fake Mission — 3844806077
+
+Evidence:
+- campaign create -> initial round -> end -> restart -> save reload PASS against baseline A/B;
+- reward call-site audit completed;
+- Haven reward path consumes/removes the relevant outcast state;
+- Beacon claim persists ownership before grant and consumes the choice metadata;
+- receipt sequence dedupe protects synchronization/UI state.
+
+Important limitation:
+- `CanGrant` is resource availability, **not** the idempotence lock;
+- a direct representative repeated-settlement runtime A/B is still preferred before declaring server-side exactly-once behavior fully proven.
+
+Disposition: **OPTIONAL, campaign lifecycle + static reward guards proven**.
+
+## 6. BOSS_OPTION
+
+Root:
+- Evil Fish That Kills You — 3637873201, **namespace-patched copy only**
+
+Required transform:
+- rename Evil Fish's exact `fishscale` token to `evilfish_fishscale` fail-closed.
+
+Evidence:
+- all 15 exact tokens rewrite together;
+- patched `killfish` real mission round PASS beside Barotraumatic + Kubek;
+- dedicated semantic audit classifies the actual Items.xml prefab separately from character loot/drop references.
+
+Disposition: **OPTIONAL narrow boss module**. Never use the raw colliding copy beside Barotraumatic.
+
+## 7. WAR_ALT
+
+Root:
+- EuropaWar — 2902324647
+
+Evidence:
+- old manifest but pure-content route;
+- zero exact BT/Kubek top-level definition collisions;
+- corrected real `killEWmonster1` round PASS with zero hard/command errors.
+
+Why isolated:
+- very broad hostile-human/alien/Cthulhu content duplicates the same ecological role that Barotraumatic already occupies.
+
+Disposition: **OPTIONAL isolated broad alternative**, not a default additive layer.
+
+## 8. XCOM_ISOLATED
+
+Roots:
+- XCOM:TFTA — 3428506670
+- XCOM Alien Intelligence Patch — 3797834409
+- Affliction Resistance Rework(Cs) — 3561979908
+- Vanilla Components Expanded — 3606054332
+- recursive required dependencies
+
+Required transforms:
+- fail-closed XCOM 1.15.34.1 source compatibility patch;
+- VCE binary bridge:
+  - current `ItemPrefab.tags` private Immutable v8 field;
+  - six old VCE field reads -> public `Tags` getter;
+  - one old VCE field write -> injected narrow bridge;
+  - VCE Immutable 9 references -> current server v8;
+  - exact 6-read/1-write signature required.
+
+Evidence:
+- Windows full compatibility workflow PASS;
+- Linux real `XCOM_ocean_floater` mission PASS;
+- Linux bridge exact `refs=6 reads=6 writes=1`;
+- isolated campaign create/end/restart/reload gate is the current successor.
+
+Why still isolated:
+- broad HumanAIController / EnemyAIController / AIObjectiveCombat overlap with Kubek and other AI routes is architectural, not a narrow patch-order issue.
+
+Disposition: **OPTIONAL isolated high-intensity alternate ecosystem**.
+
+## 9. Fallback / stress profiles
+
+- 增强海盗、敌对派系清剿任务 — 3006663408: lower-coupling pirate fallback if Enhanced Pirates compatibility regresses.
+- Barotraumatic Nightmare — 2538084355: stress/performance only.
+- Enhanced Husks — 3101033027: isolated infection ecology candidate; never stack with Improved Husks.
+- Improved Husks — 2085783214: HOLD unless fresh compatibility evidence changes.
+- Time of Sins — 3776732396: isolated faction-war alternative.
+- Dickard's Wrath — 3382275716 and BT-EW-T.S.M EventSet ALPHA — 3146260597: implementation/event references, not default layers.
+
+## Recommended assembly order
+
+For the main hostile collection, grow by role rather than by package count:
+
+1. `CORE_HOSTILE`
+2. add Adaptive -> `FULL_HOSTILE` if CPU budget accepts it
+3. add `AVP_THEME`
+4. add `HARD_MISSIONS`
+5. add `FACTION_INTRIGUE`
+6. add namespace-patched `BOSS_OPTION` if the boss is wanted
+
+Do **not** merge `WAR_ALT` or `XCOM_ISOLATED` into the default merely because their isolated runtime gates pass.
+
+## Active residuals
+
+1. Adaptive Raider: focused EP-entry ownership relationship.
+2. Evil Fish: finish namespace semantic/drop proof and then keep the patch as a required compatibility layer.
+3. XCOM: isolated campaign lifecycle, then broader outpost/multiplayer soak.
+4. AVP-Predators: dedicated two-hunt + predator-sub runtime gate.
+5. Fake Mission: representative repeated settlement A/B.
