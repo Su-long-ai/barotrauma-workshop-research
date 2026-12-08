@@ -115,10 +115,12 @@ Required transform:
 
 Evidence:
 - all 15 exact tokens rewrite together;
+- exactly one renamed `Items.xml` prefab remains;
+- exactly 12 character loot/drop references point to `evilfish_fishscale`;
 - patched `killfish` real mission round PASS beside Barotraumatic + Kubek;
-- dedicated semantic audit classifies the actual Items.xml prefab separately from character loot/drop references.
+- namespace semantic workflow run `47983755888` PASS.
 
-Disposition: **OPTIONAL narrow boss module**. Never use the raw colliding copy beside Barotraumatic.
+Disposition: **OPTIONAL narrow boss module, compatibility closure proven with the namespace patch**. Never use the raw colliding copy beside Barotraumatic. Remaining work is balance/economy soak rather than identifier integrity.
 
 ## 7. WAR_ALT
 
