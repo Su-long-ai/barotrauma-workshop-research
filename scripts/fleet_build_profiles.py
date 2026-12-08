@@ -11,6 +11,7 @@ S7_ISOLATED_LOCAL_NAME="RCP S-7 Isolated"
 RUNTIME_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_main_v1/RESULT.json"
 DTVN_CN_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_cn_v1/RESULT.json"
 DTVN_LOCAL_NAME="QYZ DTV-N CN Local"
+DTVN_FULL_V4_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_dtvn_v1/RESULT.json"
 
 def rows(path):
     with Path(path).open("r",encoding="utf-8-sig",newline="") as f:
@@ -144,6 +145,32 @@ def main():
                 "resolved_craft_count":data.get("links_after",{}).get("resolved_craft_count"),
                 **validate(dt_path,[],[DTVN_LOCAL_NAME])
             }
+
+            fullp=Path(DTVN_FULL_V4_RESULT)
+            if fullp.exists():
+                fd=json.loads(fullp.read_text(encoding="utf-8"))
+                expected={(r["WorkshopId"],r["SubName"]) for r in fleet}|{("3851090051","DTV-N")}
+                got={(str(x.get("workshop_id","")),str(x.get("submarine",""))) for x in fd.get("results",[])}
+                passed={(str(x.get("workshop_id","")),str(x.get("submarine",""))) for x in fd.get("results",[]) if x.get("pass")}
+                full_ok=bool(fd.get("pass")) and got==expected and passed==expected
+                if full_ok:
+                    accepted8=add_local(clone_tree(accepted_path if runtime_ok else default_path),DTVN_LOCAL_NAME,"QYZ Fleet Runtime Accepted + DTV-N V1")
+                    accepted8_path=out/"QYZ_FLEET_RUNTIME_ACCEPTED_PLUS_DTVN_V1.xml";write(accepted8,accepted8_path)
+                    manifest["dtvn_cn_runtime_accepted"]={
+                        "profile":str(accepted8_path),
+                        "classification":"FULL_V4_8SHIP_RUNTIME_ACCEPTED",
+                        "deployment_status":"RUNTIME_ACCEPTED",
+                        "source_workshop_id":"3851090051",
+                        "source_submarine":"DTV-N",
+                        "local_package_name":DTVN_LOCAL_NAME,
+                        "build_script":"scripts/fleet_build_dtvn_cn_package.py",
+                        "full_v4_result":str(fullp),
+                        "tested_commit":fd.get("tested_commit",""),
+                        "result_count":len(got),
+                        "exact_roster_match":got==expected,
+                        "all_expected_passed":passed==expected,
+                        **validate(accepted8_path,[],[DTVN_LOCAL_NAME])
+                    }
 
     isolated=Path(S7_ISOLATED_RESULT)
     if isolated.exists():
