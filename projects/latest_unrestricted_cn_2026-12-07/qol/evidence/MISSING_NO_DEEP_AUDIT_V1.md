@@ -50,7 +50,7 @@ Behavior:
 
 This is therefore a narrow fail-soft network/entity-event intervention, not a blanket catch-all replacement for server error handling.
 
-## Localization / UX blocker
+## Original localization / UX issue
 
 The client warning UI is hard-coded English in the DLL. It includes:
 - title `Missing Entity Guard`;
@@ -60,11 +60,11 @@ The client warning UI is hard-coded English in the DLL. It includes:
 
 No TextManager localization surface is used for those strings.
 
-A normal XML text support package cannot close this without code-level replacement/forking.
+A normal XML text support package cannot close this; the route therefore uses a narrowly scoped client-only Harmony transpiler rather than a text Override.
 
 ## Current route decision
 
-**OPTIONAL_TEST_STABILITY_CN_BLOCKED**.
+**OPTIONAL_TEST_STABILITY_CN_PATCH_READY_CLIENT_GATE**.
 
 Reasons to keep:
 - potentially high collection-wide stability value;
@@ -72,12 +72,11 @@ Reasons to keep:
 - zero content-definition/Override collision surface.
 
 Promotion blockers:
-1. Barotrauma 1.15.34.1 Dedicated Server load + true round-start.
-2. Windows client load and actual missing-entity-event reproduction/fail-soft verification.
-3. Decide whether to accept the hard-coded English/profane warning or replace/fork it before Chinese-first default promotion.
-4. Multiplayer regression: confirm non-0/1 client errors still reach vanilla handling.
+1. Windows client load and actual missing-entity-event reproduction/fail-soft verification.
+2. Verify the QYZ client-only transpiler is loaded after Missing No and replaces all nine warning literals at runtime.
+3. Multiplayer regression: confirm non-0/1 client errors still reach vanilla handling.
 
-The isolated profile is `QYZ_TEST_MISSING_NO_QOL_V1.xml`.
+The isolated profile is `QYZ_TEST_MISSING_NO_QOL_V1.xml`; it now includes `QYZ Missing Entity Guard CN Compat` immediately after Workshop 3716489248.
 
 ## Dedicated runtime closure
 
@@ -103,3 +102,56 @@ Remaining promotion blockers:
 1. Windows client load and deliberate missing-entity/event reproduction.
 2. Verify non-0/1 errors remain on vanilla handling in a live multiplayer path.
 3. Replace or explicitly accept the hard-coded English/profane warning UI before Chinese-first MAIN.
+
+## Current 1.15.34.1 runtime + Kubek 3.5.5 closure
+
+The newest combined staging run is GitHub Actions **47986240136 — PASS** on tested commit `f68d6583065d2e2d664ce668e0a2bfc25217ab3c`.
+
+Three profiles all reached a true `Round started` on Barotrauma **1.15.34.1**:
+- `QYZ_TEST_QOL_STAGING_RECOMMENDED_V1.xml`
+- `QYZ_TEST_QOL_STAGING_KUBEK_V1.xml` with current Kubek **3.5.5**
+- `QYZ_TEST_MISSING_NO_QOL_V1.xml`
+
+All three had 0 compile/package errors and 0 start rejections.
+
+Artifact:
+- `qol-staging-runtime`
+- ID **16134812298**
+- SHA-256 `94dca7881525f573d6858cc1c9fd931d6dc88cf16235cb9a62c2f7002bd18d62`
+
+The earlier 3.5.4 evidence is historical only. Current Kubek support is 3.5.5 with 309/309 CN keys. The 47986240136 run revalidated the Missing No server profile before the new CN support companion was added; the next runtime pass includes the companion for dependency/materialization regression, while the client-only patch still needs Windows runtime verification.
+
+## QYZ Missing Entity Guard CN compatibility patch
+
+A pure XML localization delta is impossible because the warning strings are embedded directly in the client DLL. A source-only client compatibility package has now been added:
+
+`local_support/QYZ_MissingEntityGuard_CN_Compat`
+
+Files:
+- `filelist.xml`: depends on Workshop 3716489248 and is ordered below the root.
+- `ModConfig.xml`: one `Target="Client"`, `IsScript="true"` assembly; no server assembly.
+- `CSharp/Client/Plugin.cs`: Harmony transpiler targeting only `MissingEntityGuard.Client.Plugin.ShowWarning`.
+
+Exact IL verification with ILSpyCmd 11.2.0.10050 found **9/9** expected `ldstr` literals in the current 1.0.3 client DLL:
+1. `Missing Entity Guard`
+2. `A network entity/event failed to load.\n\n`
+3. `Error: `
+4. `Expected id: `
+5. `Event id: `
+6. `Entity id: `
+7. Full fail-soft explanatory sentence
+8. `open console`
+9. Profane dismiss-button label
+
+The companion replaces these with Simplified Chinese while preserving the original modal, diagnostic IDs, button behavior, throttling and all fail-soft logic. Its transpiler is **fail-closed**: if all nine exact literals are not present, it leaves the original method untouched rather than applying a partial translation.
+
+Local .NET 8 Release compile against the installed Barotrauma 1.15.34.1 client assembly, current 0Harmony and LuaCs client API: **0 errors** (two reference-resolution warnings from transitive LuaCs dependency versions). The same source has been added to the isolated QOL profile and is covered by the route static validator, which checks package dependency, Client-only IsScript configuration, exact 9/9 literal map, and fail-closed guard.
+
+This is source-build/static readiness, **not yet an in-game proof** that LuaCs loads the script and Harmony applies the transpiler. No live configuration was changed.
+
+## Next acceptance
+
+1. Run static route validator and dedicated staging runtime with the CN companion included; verify package materialization and dependency closure.
+2. Once the running game is safely closed, run the isolated Windows client profile and confirm the script compiles/loads.
+3. Trigger a controlled missing-entity/event warning and verify all nine UI strings are Chinese.
+4. Verify a non-0/1 error still follows vanilla handling and that disposal/reload removes the transpiler cleanly.
