@@ -77,7 +77,7 @@ jobs:
               "            testOutputHelper.WriteLine(\"[QYZ HNC] AFTER_TASKPOOL_UPDATE\");")
           p.write_text(s,encoding="utf-8")
           '@ | python -
-          dotnet build "$dst\QyzHeadlessConnector.csproj" -c Release -p:Platform=x64 --nologo 2>&1 |
+          dotnet build "$dst\QyzHeadlessConnector.csproj" -c Release --nologo 2>&1 |
             Tee-Object projects\fleet_military_2026-12-08\g6_network_v4_HEADLESS_BUILD.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $dll="$dst\bin\Release\net8.0\WindowsTest.dll"
