@@ -86,10 +86,28 @@ jobs:
       - name: Build deterministic pending queue from current main registry
         run: |
           git fetch --no-tags --depth=1 origin main
+          MAIN_SHA="$(git rev-parse FETCH_HEAD)"
           git show FETCH_HEAD:docs/governance/GLOBAL_MOD_REGISTRY.csv > "$RUNNER_TEMP/main-registry.csv"
           python scripts/plan_g6_pending.py \
             --registry "$RUNNER_TEMP/main-registry.csv" \
             --out "$RUNNER_TEMP/g6-pending.json" >/dev/null
+          python - "$RUNNER_TEMP/g6-pending.json" "$MAIN_SHA" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json,sys
+          p=json.load(open(sys.argv[1],encoding="utf-8"))
+          print("## Current-main G6 queue")
+          print(f"- main: `{sys.argv[2]}`")
+          print(f"- required + PENDING: **{p['g6_pending_required']}**")
+          print(f"- G6-only required gap: **{p['g6_only_required_gap']}**")
+          print(f"- routes: `{json.dumps(p['counts_by_route'],ensure_ascii=False,sort_keys=True)}`")
+          print(f"- other-gap counts: `{json.dumps(p['counts_by_other_required_gap_count'],sort_keys=True)}`")
+          PY
+
+      - name: Upload deterministic current-main G6 queue
+        uses: actions/upload-artifact@v4
+        with:
+          name: g6-current-main-pending-${{ github.run_id }}
+          path: ${{ runner.temp }}/g6-pending.json
+          if-no-files-found: error
           python - "$RUNNER_TEMP/g6-pending.json" <<'PY'
           import json,sys
           p=json.load(open(sys.argv[1],encoding="utf-8"))
