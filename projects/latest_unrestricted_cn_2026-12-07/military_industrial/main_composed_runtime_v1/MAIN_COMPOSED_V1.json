@@ -1,12 +1,15 @@
 {
-  "generated_utc": "2026-12-07T17:42:44.111086+00:00",
+  "generated_utc": "2026-12-08T03:13:39.944870+00:00",
   "profile": "MAIN_COMPOSED_V1",
   "server_started": true,
   "material_error_count": 0,
   "material_errors": [],
   "compile_sequence": [
     "[LuaCsForBarotraumaPluginServer] LuaCsForBarotrauma loaded",
-    "[SV] LuaCs running state entered. Running under commit 1db88e75e2, CSharp is enabled, Lua sandbox is enabled"
+    "[SV] LuaCs running state entered. Running under commit 1db88e75e2, CSharp is enabled, Lua sandbox is enabled",
+    "[SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1",
+    "[SV] Activating IAssemblyPlugin instances",
+    "[SV] - Instantiating AdvancedArmorRepairTagBridge"
   ],
   "override_lines": [
     "[Enhanced Armaments] WARNING: Potential error in item variant \"smgmagazinedepletedfuel\": the base item \"smgmagazine\" requires x2 \"steel\" to fabricate. The variant only overrides the required item, not the amount, resulting in a requirement of x2 \"steel\". Specify the amount in the variant to fix this.",
@@ -65,6 +68,16 @@
       "id": "3732248096",
       "name": "Ammo Storage",
       "filelist": "LocalMods/3732248096/filelist.xml"
+    },
+    {
+      "type": "Local",
+      "name": "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1",
+      "filelist": "LocalMods/QYZ_AdvancedArmor_Repair_Tag_Bridge_1.15.34.1/filelist.xml"
+    },
+    {
+      "type": "Local",
+      "name": "QYZ SAFS Hide Effect Fix 1.15.34.1",
+      "filelist": "LocalMods/QYZ_SAFS_Hide_Effect_Fix_1.15.34.1/filelist.xml"
     }
   ],
   "tail": [
@@ -83,6 +96,7 @@
     "Accessed texts in an unloaded text package (English). Loading the text pack...",
     "Accessed texts in an unloaded text package (English). Loading the text pack...",
     "Accessed texts in an unloaded text package (English). Loading the text pack...",
+    "[S.A.F.S] Duplicate affliction: 'hide' defined in S.A.F.S is already defined in the previously loaded content package QYZ SAFS Hide Effect Fix 1.15.34.1. You may need to adjust the mod load order to make sure S.A.F.S is loaded first.",
     "Accessed texts in an unloaded text package (English). Loading the text pack...",
     "Accessed texts in an unloaded text package (English). Loading the text pack...",
     "[Enhanced Armaments] WARNING: Potential error in item variant \"smgmagazinedepletedfuel\": the base item \"smgmagazine\" requires x2 \"steel\" to fabricate. The variant only overrides the required item, not the amount, resulting in a requirement of x2 \"steel\". Specify the amount in the variant to fix this.",
@@ -96,15 +110,20 @@
     "   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)",
     "   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)",
     "   at Barotrauma.IO.File.Open(String path, FileMode mode, FileAccess access, Nullable`1 share, Boolean catchUnauthorizedAccessExceptions) in <DEV>\\Barotrauma\\BarotraumaShared\\SharedSource\\Utils\\SafeIO.cs:line 556",
-    "   at DMD<DMD<>?50916422::Barotrauma.XMLExtensions::TryLoadXml>(String filePath, Exception& exception)",
+    "   at DMD<DMD<>?13154536::Barotrauma.XMLExtensions::TryLoadXml>(String filePath, Exception& exception)",
     "WARNING: File \"serversettings.xml\" not found. Starting the server with default settings.",
-    "[12/07/2026 17:41:05]",
+    "[12/08/2026 03:12:00]",
     "  Starting the server...",
-    "[12/07/2026 17:41:05]",
+    "[12/08/2026 03:12:00]",
     "  Using Lidgren networking. Manual port forwarding may be required. If players cannot connect to the server, you may want to use the in-game hosting menu (which uses Steamworks networking and does not require port forwarding).",
-    "[12/07/2026 17:41:05]",
+    "[12/08/2026 03:12:00]",
     "  Server started",
     "[SV] LuaCs running state entered. Running under commit 1db88e75e2, CSharp is enabled, Lua sandbox is enabled",
+    "[SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1",
+    "[SV] Activating IAssemblyPlugin instances",
+    "[SV] - Instantiating AdvancedArmorRepairTagBridge",
+    "[SV] [QYZ AdvancedArmor Repair Tag Bridge] Initialize",
+    "[SV] [QYZ AdvancedArmor Repair Tag Bridge] SUMMARY standardAdded=1 divingAdded=10 exosuitAdded=2 ready=True/True/True failed=0",
     "[SV] [Lua] Executing scripts",
     "[SV] [Lua] - Run LocalMods/2559634234/Lua/LuaSetup.lua",
     "",
