@@ -61,25 +61,25 @@
         {
           "id": "3850067179",
           "name": "Bastion F 1.06",
-          "route": "fleet/final_complete",
+          "route": "fleet/accepted_extended_v1",
           "decision": "MAIN",
           "role": "ATTACK",
           "gameversion": "1.15.34.1",
           "localization_gate": "PASS_CN_EVIDENCE"
         },
         {
-          "id": "3724580862",
-          "name": "星座潜艇 / 双鱼座~Pisces",
-          "route": "fleet/final_complete",
+          "id": "2801643929",
+          "name": "潜龙级-镇海",
+          "route": "fleet/accepted_extended_v1",
           "decision": "MAIN",
           "role": "ATTACK",
-          "gameversion": "1.15.34.1",
-          "localization_gate": "PASS_WITH_FLEET_RUNTIME_CN"
+          "gameversion": "1.15.33.2",
+          "localization_gate": "PASS_CN_EVIDENCE"
         },
         {
           "id": "3851110956",
           "name": "CRUX 欧若拉号 MK-X",
-          "route": "fleet/final_complete",
+          "route": "fleet/accepted_extended_v1",
           "decision": "MAIN",
           "role": "BATTLESHIP",
           "gameversion": "1.15.34.1",
@@ -88,7 +88,7 @@
         {
           "id": "3116931023",
           "name": "[LRSS] D-15歼星舰",
-          "route": "fleet/final_complete",
+          "route": "fleet/accepted_extended_v1",
           "decision": "MAIN",
           "role": "BATTLESHIP",
           "gameversion": "1.15.34.1",
@@ -96,35 +96,26 @@
         },
         {
           "id": "3330701878",
-          "name": "海夜曲护航型无人机母舰",
-          "route": "fleet/final_complete",
+          "name": "海夜曲级洋誓歌号",
+          "route": "fleet/accepted_extended_v1",
           "decision": "MAIN",
           "role": "CARRIER",
           "gameversion": "1.15.34.1",
           "localization_gate": "PASS_CN_EVIDENCE"
         },
         {
-          "id": "2888671244",
-          "name": "Humpback Großreinigung",
-          "route": "fleet/final_complete",
-          "decision": "MAIN",
-          "role": "CARRIER",
-          "gameversion": "1.15.33.2",
-          "localization_gate": "PASS_WITH_FLEET_RUNTIME_CN"
-        },
-        {
-          "id": "3113876886",
-          "name": "Typhoon class 台风级战略核潜艇",
-          "route": "fleet/final_complete",
+          "id": "2911269447",
+          "name": "奇点级",
+          "route": "fleet/accepted_extended_v1",
           "decision": "MAIN",
           "role": "SUPPORT",
           "gameversion": "1.15.34.1",
-          "localization_gate": "PASS_WITH_FLEET_RUNTIME_CN"
+          "localization_gate": "PASS_CN_EVIDENCE"
         },
         {
-          "id": "2911269447",
-          "name": "奇点级Singularity",
-          "route": "fleet/final_complete",
+          "id": "3744659028",
+          "name": "海鲨号MK1",
+          "route": "fleet/accepted_extended_v1",
           "decision": "MAIN",
           "role": "SUPPORT",
           "gameversion": "1.15.34.1",
@@ -135,46 +126,43 @@
       "route_branch_globs": [
         "fleet/*"
       ],
-      "source_evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_DEFAULT_MAIN_V3.csv",
+      "source_evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/ACTIVE_FLEET_INDEX_V1.json",
       "fleet_sub_probes": [
         "Bastion F 1.06",
-        "双鱼座~Pisces",
+        "潜龙级-镇海",
         "CRUX  欧若拉号  MK-X",
         "[LRSS] D-15歼星舰",
-        "【TSM】重型火力支援舰 '关外'",
+        "DTV-N",
         "海夜曲级洋誓歌号",
-        "Humpback Großreinigung",
-        "Typhoon-Is-C -100th-",
-        "奇点级"
+        "奇点级",
+        "海鲨号MK1"
       ],
       "known_warnings": [
         {
           "kind": "FLEET_PERFORMANCE_GATE",
           "workshop_id": "3330701878",
-          "detail": "海夜曲级洋誓歌号 is EXTREME on the static load proxy; retain for its six-craft carrier role, but require client FPS/AI/drone acceptance."
+          "detail": "海夜曲级洋誓歌号 remains EXTREME on the static load proxy; retain for carrier role but require client FPS/AI/drone acceptance."
         },
         {
-          "kind": "CURRENT_LINE_NOT_EXACT",
-          "workshop_id": "2888671244",
-          "detail": "Humpback Großreinigung declares 1.15.33.2; selected because it reduces carrier-route performance pressure versus Remora Plus, but still requires current-client acceptance."
+          "kind": "GENERATED_LOCAL_MAIN",
+          "workshop_id": "3851090051",
+          "detail": "DTV-N is generated at test/install time from the subscribed Workshop root; the generated package closes visible English and rewrites linked-craft paths without vendoring Workshop assets in git."
         },
         {
-          "kind": "FLEET_CN_RUNTIME_SUPPORT",
-          "workshop_id": "2888671244",
-          "detail": "Fresh all-field selected-vessel audit exposed 18 player-visible English labels; QYZ Fleet MAIN CN Runtime 1.0 maps them without editing the submarine package."
-        },
-        {
-          "kind": "FLEET_CN_RUNTIME_SUPPORT",
-          "workshop_id": "3113876886",
-          "detail": "Fresh selected-vessel audit exposed 15 player-visible English labels on Typhoon-Is-C -100th-; narrow runtime CN support is required."
-        },
-        {
-          "kind": "FLEET_CN_RUNTIME_SUPPORT",
-          "workshop_id": "3724580862",
-          "detail": "Fresh selected-vessel audit exposed 4 docking/hatch labels on 双鱼座~Pisces; narrow runtime CN support is required."
+          "kind": "CLIENT_RENDER_GATE",
+          "detail": "Shadow Culling remains HOLD/A-B_ONLY for heavy-fleet client promotion after one Guanwai+Shadow black transition; OrcaII+Shadow and Guanwai-no-Shadow controls pass."
         }
       ],
-      "purpose": "fleet final_complete latest role-balanced 9-vessel MAIN including T.S.M 关外 baseline; selected from 2,601 parsed player candidates with performance-adjusted, semantic-vessel, version and Chinese-first gates"
+      "purpose": "accepted 8-vessel role-balanced fleet (2 attack / 2 battleship / 2 carrier / 2 support) from ACTIVE_FLEET_INDEX_V1, with generated DTV-N Chinese local package; T.S.M root remains in the global composition and Guanwai is separately client-gated.",
+      "generated_local_additions": [
+        {
+          "name": "QYZ DTV-N CN Local",
+          "source_workshop_id": "3851090051",
+          "role": "CARRIER",
+          "decision": "MAIN",
+          "localization_gate": "PASS_GENERATED_CN_ZERO_VISIBLE_ENGLISH"
+        }
+      ]
     },
     "EXPERIMENTAL": {
       "variants": {
