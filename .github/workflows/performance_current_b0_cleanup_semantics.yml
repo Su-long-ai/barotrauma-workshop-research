@@ -1,0 +1,133 @@
+name: Performance current-B0 cleanup success-path semantic ABBA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - ".github/workflows/performance_current_b0_cleanup_semantics.yml"
+      - "scripts/probe_cleanup_semantics_current_b0.py"
+      - "support/qyz-enhanced-loading-exception-cleanup/**"
+      - "projects/performance_stability_current_2026-12-09/generation_fingerprint_probe/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-current-b0-cleanup-semantics
+  cancel-in-progress: true
+
+jobs:
+  linux-current-b0-cleanup-semantic-abba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      B0_SOURCE_SHA: 60890d66644d370dc6e7962201cbc01f460b893e
+      B0_PROFILE: QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml
+      B0_PROFILE_SHA256: 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.B0_SOURCE_SHA }}
+          path: preplay-source
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install probe dependency
+        run: pip install --disable-pip-version-check pexpect
+
+      - name: Resolve exact pinned B0
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("preplay-source/release/steam-ready-v1/profiles")/os.environ["B0_PROFILE"]
+          raw=p.read_bytes()
+          sha=hashlib.sha256(raw).hexdigest()
+          if sha != os.environ["B0_PROFILE_SHA256"]:
+              raise SystemExit(f"profile sha mismatch: {sha}")
+          rows=[]
+          for e in ET.fromstring(raw):
+              typ=e.tag.split("}")[-1]
+              if typ=="Vanilla":
+                  rows.append({"type":"Vanilla"})
+              elif typ=="Workshop":
+                  rows.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif typ=="Local":
+                  rows.append({"type":"Local","name":e.attrib["name"]})
+              else:
+                  raise SystemExit("unexpected profile entry "+typ)
+          pathlib.Path("/tmp/b0-profile.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          ids=[r["id"] for r in rows if r["type"]=="Workshop"]
+          pathlib.Path("/tmp/b0-ids.txt").write_text("\n".join(ids)+"\n",encoding="ascii")
+          out=pathlib.Path("projects/performance_stability_current_2026-12-09/cleanup_semantics_current_b0")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"IDENTITY.json").write_text(json.dumps({
+            "schema":"qyz.performance.current-b0-cleanup-success-semantics-identity.v1",
+            "source_sha":os.environ["B0_SOURCE_SHA"],
+            "profile":os.environ["B0_PROFILE"],
+            "profile_sha256":sha,
+            "control":"exact pinned B0",
+            "cleanup":"exact pinned B0 + QYZ Enhanced Loading Exception Cleanup",
+            "scope":"SUCCESS_PATH_TEST_OVERLAY_NOT_G8"
+          },ensure_ascii=False,indent=2),encoding="utf-8")
+          PY
+
+      - name: Install current Linux server and exact B0 Workshop roots
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"; SV="$RUNNER_TEMP/sv"; LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+
+          {
+            echo '@ShutdownOnFailedCommand 0'
+            echo "force_install_dir $LIB"
+            echo 'login anonymous'
+            while read -r id; do echo "workshop_download_item 602960 $id validate"; done </tmp/b0-ids.txt
+            echo quit
+          } >"$RUNNER_TEMP/b0-dl.txt"
+          "$SC/steamcmd.sh" +runscript "$RUNNER_TEMP/b0-dl.txt"
+          while read -r id; do
+            test -f "$LIB/steamapps/workshop/content/602960/$id/filelist.xml"
+          done </tmp/b0-ids.txt
+
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+
+      - name: Run exact-B0 CONTROL-CLEANUP-CLEANUP-CONTROL
+        shell: bash
+        run: |
+          python scripts/probe_cleanup_semantics_current_b0.py \
+            --server "$SERVER" \
+            --library "$LIB" \
+            --profile-json /tmp/b0-profile.json \
+            --local-root preplay-source/release/steam-ready-v1/workshop_packages \
+            --config-template preplay-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml \
+            --server-settings preplay-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_SERVERSETTINGS.xml \
+            --probe projects/performance_stability_current_2026-12-09/generation_fingerprint_probe \
+            --cleanup support/qyz-enhanced-loading-exception-cleanup \
+            --out projects/performance_stability_current_2026-12-09/cleanup_semantics_current_b0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-current-b0-cleanup-semantic-abba
+          path: projects/performance_stability_current_2026-12-09/cleanup_semantics_current_b0/
+          if-no-files-found: warn
