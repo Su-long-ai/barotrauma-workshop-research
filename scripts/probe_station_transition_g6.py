@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import argparse, hashlib, json, os, pathlib, re, subprocess, time
+import xml.etree.ElementTree as ET
 import pexpect
+from inspect_barotrauma_save import entries, attr_int
 
 ANSI_RE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 HARD_RE = re.compile(
@@ -29,6 +31,59 @@ def parse_info(text):
             if m:
                 destinations.append({"index": int(m.group(1)), "name": m.group(2).strip()})
     return {"current_location": current, "destinations": destinations[-20:]}
+
+def save_path_for(save_name):
+    roots = [
+        pathlib.Path.home() / ".local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer",
+    ]
+    for root in roots:
+        p = root / f"{save_name}.save"
+        if p.exists():
+            return p
+    return None
+
+def inspect_save(path):
+    if path is None or not pathlib.Path(path).exists():
+        return None
+    path = pathlib.Path(path)
+    files = list(entries(path))
+    game = next((b for n, b in files if n.lower() == "gamesession.xml"), None)
+    if game is None:
+        return None
+    root = ET.fromstring(game)
+    mode = root.find("MultiPlayerCampaign")
+    if mode is None:
+        mode = root.find("multiplayercampaign")
+    mp = mode.find("map") if mode is not None else None
+    if mp is None:
+        return None
+    current = attr_int(mp, "currentlocation")
+    selected = attr_int(mp, "selectedlocation")
+    locs = {}
+    for e in mp.findall("location"):
+        i = attr_int(e, "i")
+        if i >= 0:
+            locs[i] = {"name": e.attrib.get("name", ""), "type": e.attrib.get("type", "")}
+    return {
+        "path": str(path),
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "bytes": path.stat().st_size,
+        "current_index": current,
+        "selected_index": selected,
+        "current": locs.get(current),
+        "selected": locs.get(selected),
+    }
+
+def wait_save(save_name, predicate, timeout=90):
+    end = time.monotonic() + timeout
+    last = None
+    while time.monotonic() < end:
+        p = save_path_for(save_name)
+        last = inspect_save(p)
+        if last is not None and predicate(last):
+            return last
+        time.sleep(1)
+    return last
 
 def fake_state(fake_log):
     if not fake_log.exists():
@@ -99,9 +154,16 @@ class Server:
         return self.log_path.read_text(encoding="utf-8", errors="replace")
 
     def info(self, settle=2.0):
-        before = len(self.text())
         self.send("campaigninfo", settle)
-        return parse_info(self.text()[before:])
+        full = self.text()
+        parsed = parse_info(full)
+        clean_lines = clean(full).splitlines()
+        markers = [i for i, line in enumerate(clean_lines) if "CAMPAIGN STATUS" in line]
+        if markers:
+            parsed["raw_status_tail"] = clean_lines[markers[-1]:markers[-1] + 40]
+        else:
+            parsed["raw_status_tail"] = clean_lines[-80:]
+        return parsed
 
     def stop(self):
         try:
@@ -194,6 +256,9 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         if in_game.get("ingame") != 1:
             raise RuntimeError(f"fake client not in initial campaign round: {in_game}")
 
+        a_save = wait_save(save_name, lambda x: x.get("current_index", -1) >= 0, 45)
+        if not a_save:
+            raise RuntimeError("initial campaign save receipt missing")
         info_a = sv.info(3)
         dest_ab = choose_destination(info_a, False)
         sv.send(f"campaigndestination {dest_ab}", 2)
@@ -213,6 +278,11 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         sv.send("teleportsub endoutpost", 2)
         transition_seen = sv.wait_for(r"Round ended\.|Campaign saved|Saving the game to", 120)
         sv.pump(15)
+        b_save = wait_save(
+            save_name,
+            lambda x: x.get("current_index", -1) >= 0 and x.get("current_index") != a_save.get("current_index"),
+            60,
+        )
         info_b = sv.info(4)
 
         result = {
@@ -220,12 +290,14 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
             "client_initial_lobby": lobby,
             "client_initial_ingame": in_game,
             "a": info_a,
+            "a_save": a_save,
             "destination_ab_index": dest_ab,
             "ab_round_started": True,
             "client_ab_ingame": travel_client,
             "controlled_acceleration": "teleportsub endoutpost",
             "transition_signal_seen": transition_seen,
             "b_after_arrival": info_b,
+            "b_save": b_save,
             "hard_errors": [x for x in clean(sv.text()).splitlines() if HARD_RE.search(x)][-100:],
         }
     except Exception as e:
@@ -233,9 +305,9 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
     finally:
         stop_fake(fakeproc, ff)
         sv.stop()
-    a_loc = (result.get("a") or {}).get("current_location")
-    b_loc = (result.get("b_after_arrival") or {}).get("current_location")
-    result["location_progressed"] = bool(a_loc and b_loc and a_loc != b_loc)
+    a_idx = (result.get("a_save") or {}).get("current_index")
+    b_idx = (result.get("b_save") or {}).get("current_index")
+    result["location_progressed"] = bool(a_idx is not None and b_idx is not None and a_idx >= 0 and b_idx >= 0 and a_idx != b_idx)
     result["phase_pass"] = (
         result.get("server_started") is True
         and result.get("ab_round_started") is True
@@ -248,7 +320,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
     (outdir / "phase1.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     return result
 
-def phase_two(server_root, fake_dll, outdir, expected_b):
+def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
     slog = outdir / "phase2.server.txt"
     flog = outdir / "phase2.fake.txt"
     sv = Server(server_root, slog)
@@ -271,10 +343,22 @@ def phase_two(server_root, fake_dll, outdir, expected_b):
         sv.send("0", 1)
         if not sv.wait_for(r"Campaign loaded!", 90):
             raise RuntimeError("campaign reload failed")
+        if not sv.wait_for(r"Round started\.", 180):
+            raise RuntimeError("reloaded B outpost round did not start")
+        reload_client = wait_fake(flog, lambda st: st.get("ingame") == 1, 90)
+        if reload_client.get("ingame") != 1:
+            raise RuntimeError(f"fake client not in reloaded B outpost: {reload_client}")
+        b_save = wait_save(save_name, lambda x: x.get("current_index", -1) >= 0, 30)
+        if not b_save:
+            raise RuntimeError("reloaded B save receipt missing")
         info_b = sv.info(4)
-
+        if not info_b.get("destinations"):
+            raise RuntimeError(f"campaigninfo did not expose B destinations: {info_b.get('raw_status_tail')}")
         dest_bc = choose_destination(info_b, True)
         sv.send(f"campaigndestination {dest_bc}", 2)
+        sv.send("end", 8)
+        sv.wait_for(r"Round ended\.", 30)
+        wait_fake(flog, lambda st: st.get("lobby") == 1, 45)
         sv.send("start", 2)
         if not sv.wait_for(r"Round started\.", 180):
             raise RuntimeError("B->C departure round did not start")
@@ -286,19 +370,27 @@ def phase_two(server_root, fake_dll, outdir, expected_b):
         sv.send("teleportsub endoutpost", 2)
         transition_seen = sv.wait_for(r"Round ended\.|Campaign saved|Saving the game to", 120)
         sv.pump(15)
+        c_save = wait_save(
+            save_name,
+            lambda x: x.get("current_index", -1) >= 0 and x.get("current_index") != b_save.get("current_index"),
+            60,
+        )
         info_c = sv.info(4)
 
         result = {
             "server_started": True,
             "client_reload_lobby": lobby,
-            "expected_b_from_phase1": expected_b,
+            "expected_b_index_from_phase1": expected_b_index,
+            "client_reload_ingame": reload_client,
             "b_after_reload": info_b,
+            "b_save": b_save,
             "destination_bc_index": dest_bc,
             "bc_round_started": True,
             "client_bc_ingame": travel_client,
             "controlled_acceleration": "teleportsub endoutpost",
             "transition_signal_seen": transition_seen,
             "c_after_arrival": info_c,
+            "c_save": c_save,
             "hard_errors": [x for x in clean(sv.text()).splitlines() if HARD_RE.search(x)][-100:],
         }
     except Exception as e:
@@ -306,10 +398,10 @@ def phase_two(server_root, fake_dll, outdir, expected_b):
     finally:
         stop_fake(fakeproc, ff)
         sv.stop()
-    loaded_b = (result.get("b_after_reload") or {}).get("current_location")
-    c_loc = (result.get("c_after_arrival") or {}).get("current_location")
-    result["reload_location_matches"] = bool(expected_b and loaded_b and expected_b == loaded_b)
-    result["location_progressed"] = bool(loaded_b and c_loc and loaded_b != c_loc)
+    loaded_b = (result.get("b_save") or {}).get("current_index")
+    c_idx = (result.get("c_save") or {}).get("current_index")
+    result["reload_location_matches"] = bool(expected_b_index is not None and loaded_b == expected_b_index)
+    result["location_progressed"] = bool(loaded_b is not None and c_idx is not None and loaded_b >= 0 and c_idx >= 0 and loaded_b != c_idx)
     result["phase_pass"] = (
         result.get("server_started") is True
         and result.get("bc_round_started") is True
@@ -350,8 +442,8 @@ def main():
         save_receipt.append({"path": str(p), "size": p.stat().st_size, "mtime": p.stat().st_mtime, "sha256": h})
     (outdir / "save_receipt.json").write_text(json.dumps(save_receipt, indent=2), encoding="utf-8")
 
-    expected_b = (p1.get("b_after_arrival") or {}).get("current_location")
-    p2 = phase_two(pathlib.Path(args.server), pathlib.Path(args.fake_client), outdir, expected_b) if p1.get("phase_pass") else {"phase_pass": False, "skipped": "phase1 failed"}
+    expected_b_index = (p1.get("b_save") or {}).get("current_index")
+    p2 = phase_two(pathlib.Path(args.server), pathlib.Path(args.fake_client), outdir, args.save_name, expected_b_index) if p1.get("phase_pass") else {"phase_pass": False, "skipped": "phase1 failed"}
     result = {
         "schema": "qyz.g6.station-transition.v1",
         "scope": "controlled campaign transition using one real protocol client; teleportsub endoutpost only accelerates traversal",
