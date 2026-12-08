@@ -105,62 +105,42 @@ jobs:
            print("[HDH_PREFAB] lobbytypes="..table.concat(xs,",").." found="..tostring(found))
           end)
           end,nil,false)
+          local __hdhExactMission=nil
+          Hook.Add("think","QYZ.HDH.G4.ExactUpdate",function()
+           if __hdhExactMission~=nil then
+            pcall(function() __hdhExactMission.Update(0.0166667) end)
+           end
+          end)
+          Game.AddCommand("hdh_exact_start","test-only: instantiate exact HDH prefab in current real level",function(args)
+           local target=nil; local carrier=nil
+           pcall(function()
+            for p in MissionPrefab.Prefabs do
+             if tostring(p.Identifier)=="killcrawlerswarm10DH" then target=p; break end
+            end
+            for m in Game.GameSession.Missions do carrier=m; break end
+           end)
+           if target==nil then print("[HDH_EXACT] failed=no_target_prefab"); return end
+           if carrier==nil then print("[HDH_EXACT] failed=no_carrier_mission"); return end
+           local ok,err=pcall(function()
+            __hdhExactMission=target.Instantiate(carrier.Locations,Submarine.MainSub)
+            __hdhExactMission.Start(Level.Loaded)
+           end)
+           print("[HDH_EXACT] start_ok="..tostring(ok).." err="..tostring(err)..
+                 " state="..tostring(__hdhExactMission and __hdhExactMission.State or "-"))
+          end,nil,false)
+          Game.AddCommand("hdh_exact_state","test-only: print exact HDH mission state",function(args)
+           if __hdhExactMission==nil then print("[HDH_EXACT_STATE] none"); return end
+           local id="-";local st="-";local done="-";local failed="-"
+           pcall(function() id=tostring(__hdhExactMission.Prefab.Identifier) end)
+           pcall(function() st=tostring(__hdhExactMission.State) end)
+           pcall(function() done=tostring(__hdhExactMission.Completed) end)
+           pcall(function() failed=tostring(__hdhExactMission.Failed) end)
+           print("[HDH_EXACT_STATE] id="..id.." state="..st.." completed="..done.." failed="..failed)
+          end,nil,false)
           end)
           '''
           (root/"Lua/Autorun/probe.lua").write_text(lua,encoding="utf-8")
           (root/"filelist.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<contentpackage name="QYZ HDH G4 Probe" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">\n  <Other file="%ModDir%/Lua/Autorun/probe.lua" />\n</contentpackage>\n',encoding="utf-8")
-          PY
-
-      - name: Give the exact HDH prefab a unique test-only mission type
-        run: |
-          cp -a /tmp/lib/steamapps/workshop/content/602960/2750789266 /tmp/hdh-g4-exact
-          python - <<'PY'
-          import json,pathlib,xml.etree.ElementTree as ET
-          root=pathlib.Path("/tmp/hdh-g4-exact")
-          target="killcrawlerswarm10DH"
-          hits=[]
-          for p in root.rglob("*.xml"):
-              try: tree=ET.parse(p)
-              except Exception: continue
-              changed=False
-              for e in tree.getroot().iter():
-                  ident=next((v for k,v in e.attrib.items() if k.lower()=="identifier"),None)
-                  if ident!=target: continue
-                  raw_tag=e.tag
-                  local=raw_tag.split("}")[-1]
-                  ns=raw_tag[:-len(local)] if raw_tag.endswith(local) else ""
-                  attrs_before=dict(e.attrib)
-                  old_type=next((v for k,v in e.attrib.items() if k.lower()=="type"),"")
-                  # Old packages may use <Mission type="Monster">. Current Barotrauma
-                  # supports the equivalent class-explicit <MonsterMission> form, after
-                  # which Type is an arbitrary selector string.
-                  if local.lower()=="mission":
-                      if old_type.lower()!="monster":
-                          raise SystemExit(f"unexpected legacy class type {old_type!r} in {p}")
-                      e.tag=ns+"MonsterMission"
-                  type_key=next((k for k in e.attrib if k.lower()=="type"),"type")
-                  e.attrib[type_key]="qyz_hdh_g4"
-                  # MissionMode removes CampaignOnly prefabs after matching the requested
-                  # type. Disable only this routing flag in the temporary CI copy so the
-                  # exact authored prefab can be selected; mission logic/rewards/targets
-                  # remain untouched.
-                  campaign_key=next((k for k in e.attrib if k.lower()=="campaignonly"),"campaignonly")
-                  old_campaign=e.attrib.get(campaign_key,"")
-                  e.attrib[campaign_key]="false"
-                  hits.append({"file":str(p.relative_to(root)),"tag_before":local,
-                               "tag_after":e.tag.split("}")[-1],"type_before":old_type,
-                               "type_after":"qyz_hdh_g4","campaignonly_before":old_campaign,
-                               "campaignonly_after":"false","identifier":ident,
-                               "attrs_before":attrs_before})
-                  changed=True
-              if changed:
-                  tree.write(p,encoding="utf-8",xml_declaration=True)
-          if len(hits)!=1:
-              raise SystemExit(f"expected exactly one HDH mission prefab, found {len(hits)}: {hits}")
-          pathlib.Path("/tmp/hdh_exact_mission_patch.json").write_text(
-              json.dumps({"test_only":True,"target":target,"hits":hits},ensure_ascii=False,indent=2),
-              encoding="utf-8")
-          print(json.dumps(hits,ensure_ascii=False,indent=2))
           PY
 
       - name: Materialize profile
@@ -172,8 +152,7 @@ jobs:
           order=[x for x in roots if x in ids]+[x for x in ids if x not in roots]
           lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
           for w in order:
-              src=pathlib.Path("/tmp/hdh-g4-exact") if w=="2750789266" else lib/w
-              shutil.copytree(src,lm/w,dirs_exist_ok=True)
+              shutil.copytree(lib/w,lm/w,dirs_exist_ok=True)
           shutil.copytree(pathlib.Path("/tmp/hdh-g4-probe"),lm/"QYZ_HDH_G4_Probe",dirs_exist_ok=True)
           base=repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1"
           t=ET.parse(base/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
@@ -209,15 +188,16 @@ jobs:
               try:
                   pump(120,wait_server=True)
                   if not started:raise RuntimeError("server did not start")
-                  for cmd,wait in [("enablecheats",1),("gamemode 1",1),("difficulty 100",1),("mission qyz_hdh_g4",2),("hdh_prefab",2),("sub Dugong",2),("start",55)]:
+                  for cmd,wait in [("enablecheats",1),("gamemode 1",1),("difficulty 100",1),("mission Monster",2),("hdh_prefab",2),("sub Dugong",2),("start",55)]:
                       commands.append(cmd);c.sendline(cmd);pump(wait,wait_round=(cmd=="start"))
                   if not round_started:raise RuntimeError("round did not start")
-                  pump(12)
-                  commands.append("hdh_state");c.sendline("hdh_state");pump(3)
+                  pump(8)
+                  commands.append("hdh_exact_start");c.sendline("hdh_exact_start");pump(5)
+                  commands.append("hdh_exact_state");c.sendline("hdh_exact_state");pump(3)
                   commands.append("killmonsters");c.sendline("killmonsters");pump(5)
-                  commands.append("hdh_state");c.sendline("hdh_state");pump(10)
-                  commands.append("hdh_state");c.sendline("hdh_state");pump(20)
-                  commands.append("hdh_state");c.sendline("hdh_state");pump(10)
+                  commands.append("hdh_exact_state");c.sendline("hdh_exact_state");pump(10)
+                  commands.append("hdh_exact_state");c.sendline("hdh_exact_state");pump(20)
+                  commands.append("hdh_exact_state");c.sendline("hdh_exact_state");pump(10)
                   commands.append("eventmanager");c.sendline("eventmanager");pump(3)
               except Exception as e:err=repr(e)
               finally:
@@ -231,11 +211,12 @@ jobs:
           completion=[x for x in lines if re.search(r"(藻类爬行者群已被清除|mission.*(success|complete)|completed mission|mission completed|successstate)",x,re.I)]
           kill=[x for x in lines if re.search(r"(killmonsters|killed.*monsters|AI-controlled enemies)",x,re.I)]
           states=[x for x in lines if "[HDH_STATE]" in x]
-          target_states=[x for x in states if "killcrawlerswarm10DH" in x]
-          completed_states=[x for x in target_states if re.search(r"completed=(?:true|True)",x)]
+          exact=[x for x in lines if "[HDH_EXACT]" in x or "[HDH_EXACT_STATE]" in x]
+          target_states=[x for x in exact if "killcrawlerswarm10DH" in x]
+          completed_states=[x for x in target_states if re.search(r"state=(?:1|2|3)(?:\s|$)",x)]
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"server_started":started,"round_started":round_started,
                "probe_error":err,"commands":commands,"hard_errors":hard,"command_errors":cmd_err,
-               "mission_states":states[-120:],"target_states":target_states[-80:],"completed_states":completed_states[-40:],
+               "mission_states":states[-120:],"exact_mission_receipts":exact[-120:],"target_states":target_states[-80:],"completed_states":completed_states[-40:],
                "completion_signals":completion[-100:],"kill_signals":kill[-60:],
                "load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),"tail":lines[-1000:]}
           rec["pass"]=started and round_started and not err and not hard and not cmd_err and bool(completed_states)
@@ -252,4 +233,3 @@ jobs:
           path: |
             projects/hostile_ecology_2026-12-08/high_difficulty_reward/COMPLETION_RUNTIME.json
             /tmp/hdh-completion.log
-            /tmp/hdh_exact_mission_patch.json
