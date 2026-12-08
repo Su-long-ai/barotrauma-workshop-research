@@ -1,0 +1,191 @@
+name: Performance ItemOptimizer 1.15.34.1 compatibility probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - ".github/workflows/performance_itemoptimizer_compat_probe.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-itemoptimizer-compat-probe
+  cancel-in-progress: true
+
+jobs:
+  windows-compat:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/stability-current-main-2026-12-09
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          path: b0-source
+          sparse-checkout: |
+            projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install server and exact Workshop packages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sc=Join-Path $env:RUNNER_TEMP "sc"
+          $sv=Join-Path $env:RUNNER_TEMP "sv"
+          $lib=Join-Path $env:RUNNER_TEMP "lib"
+          New-Item -ItemType Directory -Force $sc,$sv,$lib | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\steamcmd.zip"
+          Expand-Archive "$sc\steamcmd.zip" "$sc" -Force
+          $exe=Join-Path $sc "steamcmd.exe"
+
+          foreach($i in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false
+            $ErrorActionPreference="Continue"
+            & $exe +force_install_dir $sv +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop"
+            $PSNativeCommandUseErrorActionPreference=$old
+            $global:LASTEXITCODE=0
+            if(Test-Path "$sv\DedicatedServer.exe"){break}
+            Start-Sleep -Seconds ($i*4)
+          }
+          if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "server install failed"}
+
+          $ids=@("2559634234","3706355579")
+          foreach($attempt in 1..4){
+            $script=Join-Path $env:RUNNER_TEMP "dl-$attempt.txt"
+            "@ShutdownOnFailedCommand 0"|Set-Content $script
+            "force_install_dir $lib"|Add-Content $script
+            "login anonymous"|Add-Content $script
+            foreach($id in $ids){"workshop_download_item 602960 $id validate"|Add-Content $script}
+            "quit"|Add-Content $script
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false
+            $ErrorActionPreference="Continue"
+            & $exe +runscript $script
+            $ErrorActionPreference="Stop"
+            $PSNativeCommandUseErrorActionPreference=$old
+            $global:LASTEXITCODE=0
+            $missing=@($ids | Where-Object {-not(Test-Path "$lib\steamapps\workshop\content\602960\$_\filelist.xml")})
+            if(-not $missing.Count){break}
+            Start-Sleep -Seconds ($attempt*5)
+          }
+          $missing=@($ids | Where-Object {-not(Test-Path "$lib\steamapps\workshop\content\602960\$_\filelist.xml")})
+          if($missing.Count){throw "missing workshop: $($missing -join ',')"}
+
+          "SERVER=$sv"|Out-File $env:GITHUB_ENV -Append
+          "LIB=$lib"|Out-File $env:GITHUB_ENV -Append
+
+      - name: Materialize isolated LuaCs plus ItemOptimizer
+        shell: pwsh
+        run: |
+          $lm=Join-Path $env:SERVER "LocalMods"
+          if(Test-Path $lm){Remove-Item -Recurse -Force $lm}
+          New-Item -ItemType Directory -Force $lm | Out-Null
+          Copy-Item -Recurse -Force "$env:LIB\steamapps\workshop\content\602960\2559634234" "$lm\2559634234"
+          Copy-Item -Recurse -Force "$env:LIB\steamapps\workshop\content\602960\3706355579" "$lm\3706355579"
+
+          @'
+          import pathlib, xml.etree.ElementTree as ET
+          src=pathlib.Path("b0-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml")
+          dst=pathlib.Path(__import__("os").environ["SERVER"])/"config_player.xml"
+          tree=ET.parse(src); root=tree.getroot(); root.set("language","Simplified Chinese")
+          regular=root.find("contentpackages").find("regularpackages"); regular.clear()
+          for wid in ("2559634234","3706355579"):
+              ET.SubElement(regular,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
+          ET.indent(tree,space="  "); tree.write(dst,encoding="utf-8",xml_declaration=True)
+          '@ | python -
+
+      - name: Apply minimal ephemeral 1.15.34.1 compile shim
+        shell: pwsh
+        run: |
+          @'
+          import hashlib,json,os,pathlib
+          root=pathlib.Path(os.environ["SERVER"])/"LocalMods"/"3706355579"
+          p=root/"CSharp"/"Shared"/"Patches"/"MapEntity"/"UpdateAllTakeover.cs"
+          s=p.read_text(encoding="utf-8-sig")
+          original=s
+          edits=[
+            ("int mapInterval = MapEntity.MapEntityUpdateInterval;","int mapInterval = 1;"),
+            ("int powerInterval = MapEntity.PoweredUpdateInterval;","int powerInterval = 1;"),
+            ("if (!item.IsActive || item.IsLayerHidden || item.IsInRemoveQueue) return;",
+             "if (!item.IsActive || item.IsDisabled || item.IsInRemoveQueue) return;"),
+          ]
+          counts={}
+          for old,new in edits:
+              n=s.count(old); counts[old]=n
+              if n!=1: raise SystemExit(f"expected exactly one occurrence: {old!r}, got {n}")
+              s=s.replace(old,new)
+          p.write_text(s,encoding="utf-8")
+          out=pathlib.Path("projects/performance_stability_current_2026-12-09/itemoptimizer_compat")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"PATCH_IDENTITY.json").write_text(json.dumps({
+            "schema":"qyz.performance.itemoptimizer-compat-ephemeral.v1",
+            "workshop_id":"3706355579",
+            "scope":"CI_ONLY_NOT_REDISTRIBUTED",
+            "source_sha256":hashlib.sha256(original.encode()).hexdigest(),
+            "patched_sha256":hashlib.sha256(s.encode()).hexdigest(),
+            "edits":{
+              "MapEntity.MapEntityUpdateInterval":"constant 1 (compile-only; takeover still fail-closes if legacy tick field is absent)",
+              "MapEntity.PoweredUpdateInterval":"constant 1 (compile-only; takeover still fail-closes if legacy tick field is absent)",
+              "Item.IsLayerHidden":"Item.IsDisabled (current Item.Update runtime guard)"
+            },
+            "historical_freeze_attribution":"UNATTRIBUTED"
+          },indent=2),encoding="utf-8")
+          '@ | python -
+
+      - name: Run isolated compile/load probe
+        shell: pwsh
+        run: |
+          @'
+          import json,os,pathlib,re,subprocess,time
+          sv=pathlib.Path(os.environ["SERVER"])
+          p=subprocess.Popen([str(sv/"DedicatedServer.exe")],cwd=sv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding="utf-8",errors="replace")
+          lines=[]; deadline=time.time()+75
+          while time.time()<deadline and p.poll() is None:
+              line=p.stdout.readline()
+              if line:
+                  lines.append(line.rstrip())
+                  if "Server started" in line and time.time()+20<deadline:
+                      deadline=min(deadline,time.time()+25)
+              else:
+                  time.sleep(.1)
+          if p.poll() is None: p.kill()
+          try:p.wait(timeout=10)
+          except:pass
+          material=[x for x in lines if re.search(r"error CS\d{4}|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error",x,re.I)]
+          io=[x for x in lines if re.search(r"ItemOptimizer|UpdateAllTakeover|mapEntityUpdateTick|Activating IAssemblyPlugin|Compiling assembly",x,re.I)]
+          rec={
+            "schema":"qyz.performance.itemoptimizer-compat-probe.v1",
+            "server_started":any("Server started" in x for x in lines),
+            "material_errors":material[:200],
+            "itemoptimizer_lines":io[:300],
+            "compile_clean":not any(re.search(r"error CS\d{4}|Compilation failed for assembly|Package Error:",x,re.I) for x in material),
+            "takeover_fail_closed":any("FAILED to find mapEntityUpdateTick" in x and "fallback to vanilla" in x for x in lines),
+            "historical_freeze_attribution":"UNATTRIBUTED",
+            "tail":lines[-160:]
+          }
+          out=pathlib.Path("projects/performance_stability_current_2026-12-09/itemoptimizer_compat")
+          (out/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(rec,ensure_ascii=False,indent=2))
+          if not rec["server_started"]: raise SystemExit(2)
+          '@ | python -
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-itemoptimizer-compat-probe
+          path: projects/performance_stability_current_2026-12-09/itemoptimizer_compat/
+          if-no-files-found: warn
