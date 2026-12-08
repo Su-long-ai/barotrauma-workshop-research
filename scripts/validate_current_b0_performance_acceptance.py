@@ -9,6 +9,7 @@ LIFE=Path("projects/performance_stability_current_2026-12-09/windows_b0_lifecycl
 SOAK=Path("projects/performance_stability_current_2026-12-09/resource_soak/ACTIONS_RECEIPT.json")
 WORKER=Path("projects/performance_stability_current_2026-12-09/enhanced_loading_worker_audit/ACTIONS_RECEIPT.json")
 PROTO=Path("projects/performance_stability_current_2026-12-09/current_b0_protocol/AGGREGATE_RECEIPT.json")
+G8=Path("projects/performance_stability_current_2026-12-09/current_b0_g8/RECEIPT.json")
 TARGET="workshop:3623124595"
 PROFILE_SHA="3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad"
 PASS={"PASS_EXACT","PASS_PROFILE"}
@@ -28,7 +29,7 @@ def main():
         return 1
 
     evidence_paths=(r.get("Evidence") or "").split(";")
-    for p in (SEM,LIFE,SOAK,WORKER,PROTO):
+    for p in (SEM,LIFE,SOAK,WORKER,PROTO,G8):
         if not p.exists():
             print(f"ERROR: required current-B0 performance evidence missing: {p}")
             return 1
@@ -79,6 +80,14 @@ def main():
         print("ERROR: Enhanced Loading worker/source audit no longer satisfies contract")
         return 1
 
+    g8=json.loads(G8.read_text(encoding="utf-8"))
+    if not (g8.get("schema")=="qyz.performance.current-b0-g8-final.v1"
+            and g8.get("profile_sha256")==PROFILE_SHA and g8.get("pass") is True
+            and g8.get("recommended_registry_status")=="PASS_PROFILE"
+            and g8.get("historical_freeze_attribution")=="UNATTRIBUTED"):
+        print("ERROR: fresh exact current-B0 G8 receipt no longer satisfies contract")
+        return 1
+
     if bad:
         print("PENDING: current-B0 performance acceptance not closed")
         for g,v in bad.items(): print(f"  {g}={v}")
@@ -92,7 +101,7 @@ def main():
         print("ERROR: historical freeze witness causality guard changed")
         return 1
 
-    print("PASS: current-B0 Enhanced Loading has G1/G2/G5/G6/G7/G8 acceptance evidence")
+    print("PASS: current-B0 Enhanced Loading has G1/G2/G5/G6/G7 and fresh exact G8 acceptance evidence")
     print("PASS: fixed-seed semantics, Windows 8-cycle lifecycle, 300s residency, exact 8/32/D15-hostile stress, and source-visible worker audit are pinned")
     print("PASS: historical complete freeze remains UNATTRIBUTED")
     return 0
