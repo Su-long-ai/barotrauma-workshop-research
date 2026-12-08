@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "source_main_sha": "0e4b0919ab52dd92f912f49d01b7cf62c5f895ba",
+  "game_version": "1.15.34.1",
+  "release": "B0",
+  "b0_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "b0_profile_semantic_sha256": "cc1a36e0b628679409451fe073279e7be146d76e38dab97720e33adcd2fb9fed",
+  "owner_full_target_sha": "0c16f9e37264bfa714b3d18cbfe44203c7f578c49f9ae4e6aba8a71bd327541f",
+  "owner_final_steam_order_sha": "ff850581099c9f6575004e00549664febb7de34c8719b657a8e7144f5f8e564c",
+  "performance_public_active": [
+    "3623124595"
+  ],
+  "performance_researched_not_in_release": [
+    "3621263586",
+    "3848036735"
+  ],
+  "performance_private_support_not_in_release": [
+    "support:qyz-enhanced-loading-exception-cleanup"
+  ],
+  "rebound_b0_disposition": {
+    "workshop_id": "3848036735",
+    "included": false,
+    "bastion_ab_pair_passed": true,
+    "d15_ab_pair_passed": true,
+    "same_observed_level_seed": true,
+    "performance_comparison_claimed": false
+  },
+  "gate_posture": {
+    "G5_campaign_persistence": "B0_EVIDENCE_EXISTS",
+    "G6_station_transition": "PENDING",
+    "G7_lifecycle": "B0_EVIDENCE_EXISTS_FOR_RELEASED_STACK",
+    "G8_exact_final_composition": {
+      "3623124595": "PASS_PROFILE",
+      "3621263586": "PENDING",
+      "3848036735": "PENDING",
+      "support:qyz-enhanced-loading-exception-cleanup": "PENDING"
+    }
+  },
+  "interpretation": [
+    "The current released B0 performance route contains Enhanced Loading only.",
+    "Rebound Guard was explicitly tested as an optional delta and removed from B0; those A/B receipts are compatibility evidence, not a performance efficacy claim.",
+    "Shadow Culling and the QYZ Enhanced Loading exception cleanup support package are not members of current B0.",
+    "Older performance-branch FULL/CORE/COMBAT/FLEET composition results do not transfer G8 to current B0."
+  ]
+}
