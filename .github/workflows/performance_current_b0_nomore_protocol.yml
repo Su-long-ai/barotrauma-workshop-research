@@ -1,0 +1,328 @@
+name: Performance current-B0 plus NoMore 8-32 protocol and composite load
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - ".github/workflows/performance_current_b0_nomore_protocol.yml"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: performance-current-b0-nomore-protocol
+  cancel-in-progress: true
+
+jobs:
+  scenario:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: clients8
+            clients: 8
+            seconds: 75
+            submarine: "Dugong"
+            crawlers: 0
+          - key: clients32
+            clients: 32
+            seconds: 75
+            submarine: "Dugong"
+            crawlers: 0
+          - key: d15-hostile32
+            clients: 32
+            seconds: 120
+            submarine: "[LRSS] D-15歼星舰"
+            crawlers: 30
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      B0_SOURCE_SHA: 60890d66644d370dc6e7962201cbc01f460b893e
+      B0_PROFILE: QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml
+      B0_PROFILE_SHA256: 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
+      NOMORE_ID: "3818688419"
+      SCENARIO_KEY: ${{ matrix.key }}
+      CLIENTS: ${{ matrix.clients }}
+      SECONDS: ${{ matrix.seconds }}
+      SUBMARINE: ${{ matrix.submarine }}
+      CRAWLERS: ${{ matrix.crawlers }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/stability-current-main-2026-12-09
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.B0_SOURCE_SHA }}
+          path: preplay-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install probe dependencies
+        run: pip install --disable-pip-version-check pexpect psutil
+
+      - name: Resolve exact B0 plus NoMore
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("preplay-source/release/steam-ready-v1/profiles")/os.environ["B0_PROFILE"]
+          raw=p.read_bytes();sha=hashlib.sha256(raw).hexdigest()
+          if sha!=os.environ["B0_PROFILE_SHA256"]:raise SystemExit("profile drift "+sha)
+          rows=[]
+          for e in ET.fromstring(raw):
+              t=e.tag.split("}")[-1]
+              if t=="Vanilla":rows.append({"type":"Vanilla"})
+              elif t=="Workshop":rows.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif t=="Local":rows.append({"type":"Local","name":e.attrib["name"]})
+          if any(r.get("id")==os.environ["NOMORE_ID"] for r in rows):raise SystemExit("NoMore already in B0")
+          pathlib.Path("/tmp/b0.json").write_text(json.dumps(rows,ensure_ascii=False),encoding="utf-8")
+          ids=list(dict.fromkeys([r["id"] for r in rows if r["type"]=="Workshop"]+[os.environ["NOMORE_ID"],"2559634234"]))
+          pathlib.Path("/tmp/ids").write_text("\n".join(ids)+"\n",encoding="ascii")
+          PY
+
+      - name: Install server and exact roots
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc";SV="$RUNNER_TEMP/sv";LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 4 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*4))
+          done
+          test "$ok" = 1
+          {
+            echo '@ShutdownOnFailedCommand 0'
+            echo "force_install_dir $LIB"
+            echo 'login anonymous'
+            while read -r id; do echo "workshop_download_item 602960 $id validate"; done </tmp/ids
+            echo quit
+          } >"$RUNNER_TEMP/dl.txt"
+          for attempt in 1 2 3 4; do
+            "$SC/steamcmd.sh" +runscript "$RUNNER_TEMP/dl.txt" || true
+            missing=0
+            while read -r id; do test -f "$LIB/steamapps/workshop/content/602960/$id/filelist.xml" || missing=1; done </tmp/ids
+            test "$missing" = 0 && break
+            sleep $((attempt*5))
+          done
+          while read -r id; do test -f "$LIB/steamapps/workshop/content/602960/$id/filelist.xml"; done </tmp/ids
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+
+      - name: Materialize exact B0 plus NoMore
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,pathlib,shutil,xml.etree.ElementTree as ET
+          root=pathlib.Path.cwd();sv=pathlib.Path(os.environ["SERVER"]);lib=pathlib.Path(os.environ["LIB"])
+          rows=json.loads(pathlib.Path("/tmp/b0.json").read_text(encoding="utf-8"))
+          localroot=root/"preplay-source/release/steam-ready-v1/workshop_packages"
+          localmap={}
+          for fl in localroot.glob("*/filelist.xml"):
+              try:name=ET.parse(fl).getroot().attrib.get("name","")
+              except ET.ParseError:continue
+              if name:localmap[name]=fl.parent
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          tree=ET.parse(root/"preplay-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml")
+          cfg=tree.getroot();cfg.set("language","English");cfg.set("verboselogging","true");cfg.set("savedebugconsolelogs","true");cfg.set("autoordermodlist","false")
+          regs=cfg.find("contentpackages").find("regularpackages");regs.clear()
+          for row in rows:
+              if row["type"]=="Vanilla":continue
+              if row["type"]=="Workshop":src=lib/"steamapps/workshop/content/602960"/row["id"];folder=row["id"]
+              else:
+                  src=localmap.get(row["name"])
+                  if src is None:raise SystemExit("missing local "+row["name"])
+                  folder=src.name
+              shutil.copytree(src,lm/folder,dirs_exist_ok=True)
+              ET.SubElement(regs,"package",{"path":f"LocalMods/{folder}/filelist.xml","enabled":"true"})
+          wid=os.environ["NOMORE_ID"];src=lib/"steamapps/workshop/content/602960"/wid
+          shutil.copytree(src,lm/wid,dirs_exist_ok=True)
+          ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml","enabled":"true"})
+          ET.indent(tree,space="  ");tree.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          settings=ET.parse(root/"preplay-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_SERVERSETTINGS.xml")
+          sr=settings.getroot();sr.set("RequireAuthentication","False");sr.set("MaxPlayers","40");sr.set("IsPublic","False");sr.set("ServerName","QYZ NoMore Protocol")
+          ET.indent(settings,space="  ");settings.write(sv/"serversettings.xml",encoding="utf-8",xml_declaration=True)
+          out=root/"projects/performance_stability_current_2026-12-09/nomore_protocol"/os.environ["SCENARIO_KEY"]
+          out.mkdir(parents=True,exist_ok=True)
+          fl=src/"filelist.xml"
+          (out/"IDENTITY.json").write_text(json.dumps({
+            "schema":"qyz.performance.current-b0-nomore-protocol-identity.v1",
+            "base_source_sha":os.environ["B0_SOURCE_SHA"],
+            "base_profile_sha256":os.environ["B0_PROFILE_SHA256"],
+            "overlay_workshop_id":wid,
+            "overlay_filelist_sha256":hashlib.sha256(fl.read_bytes()).hexdigest(),
+            "scenario":os.environ["SCENARIO_KEY"],
+            "scope":"EXACT_B0_PLUS_NOMORE_PROTOCOL_RESEARCH_NOT_G8",
+            "historical_freeze_attribution":"UNATTRIBUTED"
+          },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          PY
+
+      - name: Build pinned protocol clients
+        shell: bash
+        run: |
+          set -euxo pipefail
+          PUB="$LIB/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux"
+          test -f "$PUB/DedicatedServer.dll"
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj -c Release -o "$RUNNER_TEMP/fakeclients" -p:GameDir="$SERVER" -p:PubDir="$PUB"
+          test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
+          echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
+
+      - name: Run protocol/composite scenario
+        shell: bash
+        run: |
+          set -euxo pipefail
+          OUT="projects/performance_stability_current_2026-12-09/nomore_protocol/$SCENARIO_KEY"
+          python scripts/probe_current_b0_protocol_clients.py \
+            --server "$SERVER" \
+            --fake-client "$FAKE" \
+            --out "$OUT" \
+            --clients "$CLIENTS" \
+            --seconds "$SECONDS" \
+            --sub "$SUBMARINE" \
+            --spawn-crawlers "$CRAWLERS" \
+            --seed "qyz-current-b0-nomore-$SCENARIO_KEY"
+          python - <<'PY'
+          import hashlib,json,os,pathlib
+          out=pathlib.Path("projects/performance_stability_current_2026-12-09/nomore_protocol")/os.environ["SCENARIO_KEY"]
+          p=out/f"RESULT_{os.environ['CLIENTS']}.json"
+          d=json.loads(p.read_text(encoding="utf-8"))
+          rec={
+            "schema":"qyz.performance.current-b0-nomore-protocol-scenario.v1",
+            "scenario":os.environ["SCENARIO_KEY"],
+            "clients":int(os.environ["CLIENTS"]),
+            "seconds":int(os.environ["SECONDS"]),
+            "submarine":os.environ["SUBMARINE"],
+            "spawn_crawlers":int(os.environ["CRAWLERS"]),
+            "result_sha256":hashlib.sha256(p.read_bytes()).hexdigest(),
+            "probe_pass":d.get("pass") is True,
+            "hard_errors":d.get("hard_errors",[]),
+            "probe_error":d.get("probe_error"),
+            "last_fake_state":d.get("last_fake_state"),
+            "resource_summary":d.get("resource_summary"),
+            "historical_freeze_attribution":"UNATTRIBUTED"
+          }
+          rec["pass"]=bool(rec["probe_pass"] and not rec["hard_errors"] and rec["probe_error"] is None)
+          (out/"SCENARIO_RECEIPT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(rec,ensure_ascii=False,indent=2))
+          if not rec["pass"]:raise SystemExit(2)
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-current-b0-nomore-${{ matrix.key }}
+          path: projects/performance_stability_current_2026-12-09/nomore_protocol/${{ matrix.key }}/
+          if-no-files-found: warn
+
+  aggregate:
+    needs: scenario
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/stability-current-main-2026-12-09
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: performance-current-b0-nomore-*
+          path: imported
+          merge-multiple: false
+
+      - name: Validate all three scenarios and persist evidence
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import csv,json,pathlib,shutil
+          keys=["clients8","clients32","d15-hostile32"]
+          dstroot=pathlib.Path("projects/performance_stability_current_2026-12-09/nomore_protocol")
+          results={}
+          errors=[]
+          for key in keys:
+              roots=list(pathlib.Path("imported").glob(f"performance-current-b0-nomore-{key}/**/SCENARIO_RECEIPT.json"))
+              if not roots:
+                  errors.append(key+":missing receipt");continue
+              src=roots[0];d=json.loads(src.read_text(encoding="utf-8"))
+              if not (d.get("schema")=="qyz.performance.current-b0-nomore-protocol-scenario.v1"
+                      and d.get("scenario")==key and d.get("pass") is True
+                      and d.get("historical_freeze_attribution")=="UNATTRIBUTED"):
+                  errors.append(key+":failed contract");continue
+              out=dstroot/key;out.mkdir(parents=True,exist_ok=True)
+              for name in ("SCENARIO_RECEIPT.json","IDENTITY.json",f"RESULT_{d['clients']}.json"):
+                  p=src.parent/name
+                  if p.exists():shutil.copy2(p,out/name)
+              results[key]=d
+          agg={
+            "schema":"qyz.performance.current-b0-nomore-protocol-aggregate.v1",
+            "base_profile_sha256":"3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+            "overlay_workshop_id":"3818688419",
+            "required_scenarios":keys,
+            "results":results,
+            "errors":errors,
+            "all_pass":not errors and set(results)==set(keys),
+            "evidence_boundary":"Protocol-level client and server load evidence; does not satisfy real graphical/input ClientGate.",
+            "historical_freeze_attribution":"UNATTRIBUTED"
+          }
+          dstroot.mkdir(parents=True,exist_ok=True)
+          (dstroot/"AGGREGATE_RECEIPT.json").write_text(json.dumps(agg,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          if not agg["all_pass"]:raise SystemExit("NoMore protocol aggregate failed: "+repr(errors))
+          reg=pathlib.Path("docs/governance/GLOBAL_MOD_REGISTRY.csv")
+          with reg.open(encoding="utf-8",newline="") as f:
+              rows=list(csv.DictReader(f));fields=list(rows[0].keys())
+          hit=[r for r in rows if r.get("RegistryId")=="workshop:3818688419"]
+          if len(hit)!=1:raise SystemExit("NoMore registry row missing/duplicate")
+          row=hit[0];ep=str(dstroot/"AGGREGATE_RECEIPT.json")
+          ev=[x for x in (row.get("Evidence") or "").split(";") if x]
+          if ep not in ev:ev.append(ep)
+          row["Evidence"]=";".join(ev)
+          token="CURRENT_B0_PLUS_NOMORE_8_32_D15_HOSTILE32_PROTOCOL_STRESS_PASS"
+          b=row.get("Blocker") or ""
+          if token not in b:b=(b+";"+token).strip(";")
+          row["Blocker"]=b
+          with reg.open("w",encoding="utf-8",newline="") as f:
+              w=csv.DictWriter(f,fieldnames=fields,lineterminator="\n");w.writeheader();w.writerows(rows)
+          PY
+          python scripts/validate_global_mod_registry.py
+
+      - name: Commit NoMore protocol evidence
+        shell: bash
+        run: |
+          set -euxo pipefail
+          git config user.name "qyz-performance-evidence"
+          git config user.email "qyz-performance-evidence@invalid.local"
+          git add projects/performance_stability_current_2026-12-09/nomore_protocol docs/governance/GLOBAL_MOD_REGISTRY.csv
+          git commit -m "Persist NoMore current-B0 multiplayer stress evidence"
+          for attempt in 1 2 3 4; do
+            git fetch origin performance/stability-current-main-2026-12-09
+            if git rebase origin/performance/stability-current-main-2026-12-09 && git push origin HEAD:performance/stability-current-main-2026-12-09; then exit 0; fi
+            git rebase --abort || true
+            sleep $((attempt*3))
+          done
+          exit 2
