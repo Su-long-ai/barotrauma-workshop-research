@@ -272,8 +272,12 @@ else:
     }
     if len(missing_keys) != 9 or len(set(missing_keys)) != 9 or set(missing_keys) != expected_missing_keys:
         errors.append(f"Missing No CN warning literal map mismatch: count={len(missing_keys)} keys={missing_keys}")
-    if "matched != WarningText.Count" not in missing_source or "AccessTools.Method(targetType, \"ShowWarning\")" not in missing_source:
-        errors.append("Missing No CN transpiler lost fail-closed or exact ShowWarning target gate")
+    if "matched != LegacyWarningText.Count" not in missing_source or "AccessTools.Method(legacy, \"ShowWarning\")" not in missing_source:
+        errors.append("Missing No CN legacy localization path lost fail-closed or exact ShowWarning target gate")
+    if "FindType(\"GameClient\", \"Barotrauma.Networking.GameClient\")" not in missing_source or "FindType(\"ClientEntityEventManager\", \"Barotrauma.Networking.ClientEntityEventManager\")" not in missing_source:
+        errors.append("Missing No CN current-client reflection fallback target map missing")
+    if "ShowReportErrorWarning" not in missing_source or "TranspileReadEntityEvents" not in missing_source or "LastReadTranspilePatched = patched" not in missing_source:
+        errors.append("Missing No CN current-client fail-soft patch/harness diagnostics missing")
 
 # Validate the two-key Let Me Craft live-patch closure.
 lmc = BASE / "local_support" / "QYZ_Let_Me_Craft_It_CN_Delta_1.3.1"
