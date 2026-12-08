@@ -62,8 +62,13 @@ def wait_client_connected(client,timeout=100):
     return False,evidence
 
 status_rx=re.compile(
-    r"\[QYZ G6 Harness\] STATUS current=(.*?) selected=(.*?) transition=(\S+) "
-    r"nextSeed=(.*?) sub=(.*?) atStart=(\S+) atEnd=(\S+) connected=(\d+) alive=(\d+)",
+    r"\[QYZ G6 Harness\] STATUS current=(.*?) "
+    r"(?:currentId=.*? currentIndex=\S+ )?"
+    r"selected=(.*?) "
+    r"(?:selectedId=.*? selectedIndex=\S+ )?"
+    r"transition=(\S+) nextSeed=(.*?) sub=(.*?) "
+    r"(?:subPath=.*? )?"
+    r"atStart=(\S+) atEnd=(\S+) connected=(\d+) alive=(\d+)",
     re.I)
 
 def get_status(timeout=15,require_alive=False):
