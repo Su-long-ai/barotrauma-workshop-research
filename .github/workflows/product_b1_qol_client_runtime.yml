@@ -129,7 +129,28 @@ jobs:
             Copy-Item -Recurse -Force $src "C:\workshop\$id"
           }
 
-          python product-source/scripts/verify_b0_public_payload.py check --content "C:\workshoplib\steamapps\workshop\content\602960" --out "$ev\B0_PUBLIC_PAYLOAD.json"
+          @'
+          import importlib.util,json,pathlib
+          script=pathlib.Path("product-source/scripts/verify_b0_public_payload.py")
+          spec=importlib.util.spec_from_file_location("b0_public",script)
+          m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+          data=pathlib.Path("product-source/docs/preplay/collection")
+          lock=m.load(data/"B0-public-payload-lock.json")
+          release=m.load(data/"B0-server-evidence.json")
+          whole=m.load(pathlib.Path("product-source/STATUS.json"))["whole_collection"]
+          m.require_current(lock,whole)
+          root=pathlib.Path("C:/workshoplib/steamapps/workshop/content/602960")
+          result=m.run(lock,release,[root])
+          active_ok=all(x["result"]=="MATCH" for x in result["active"])
+          result["active_outcome"]="MATCH" if active_ok else "NOT_MATCHED"
+          result["runtime_candidate_policy"]="Only 15 enabled B0 public roots are mandatory for the 26-package candidate; two subscribe-only IDs are recorded but cannot fail this candidate runtime."
+          pathlib.Path(r"$ev\B0_PUBLIC_PAYLOAD.json").write_text(
+              json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          for x in result["active"]+result["subscribe_only"]:
+              print(x["id"],x["result"])
+          if not active_ok:
+              raise SystemExit(1)
+          '@ | python -
 
       - name: Materialize exact 26-package QOL candidate
         shell: pwsh
@@ -240,7 +261,7 @@ jobs:
           }
           r["pass"]=bool(
               bind and ident and len(ident.get("packages",[]))==26
-              and public and public.get("outcome")=="MATCH"
+              and public and public.get("active_outcome")=="MATCH"
               and required_w.issubset(got_w)
               and required_l.issubset(got_l)
               and life and life.get("pass")
@@ -251,7 +272,8 @@ jobs:
               "composition_repo_sha256":(bind or {}).get("composition_repo_sha256"),
               "runtime_worktree_sha256":(bind or {}).get("runtime_worktree_sha256"),
               "package_count":len((ident or {}).get("packages",[])),
-              "b0_public_payload":(public or {}).get("outcome"),
+              "b0_public_payload_active":(public or {}).get("active_outcome"),
+              "subscribe_only":(public or {}).get("subscribe_only"),
               "lifecycle_pass":bool(life and life.get("pass")),
               "rounds":(life or {}).get("observed_round_started_lines"),
               "hard_errors":len((life or {}).get("hard_errors",[])),
