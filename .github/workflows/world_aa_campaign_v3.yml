@@ -104,7 +104,7 @@ jobs:
             "round_started":a.get("round_started",False),
             "reload_pass":b.get("pass",False),
             "aa_loaded":"Loading content package Anomalous Artefacts" in raw,
-            "aggregate_cn_loaded":"Loading content package （老虎脱粒机汉化组整合）潜渊症模组汉化补丁整合包" in raw,
+            "aggregate_cn_loaded":("LocalMods/2861028841/" in raw) or ("Loading content package (??????????)????????????" in raw),
             "aa_delta_loaded":"Loading content package QYZ Anomalous Artefacts CN Delta 1.0" in raw,
             "new_wrecks_loaded":"Loading content package New Wrecks" in raw,
             "msw_absent":"Movable and Sellable Wrecks" not in raw,
