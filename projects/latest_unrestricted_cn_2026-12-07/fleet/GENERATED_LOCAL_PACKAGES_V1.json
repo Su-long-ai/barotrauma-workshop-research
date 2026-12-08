@@ -23,6 +23,51 @@
         "4/4 child craft exact selected rounds pass",
         "8/8 whole-roster exact selected rounds pass under full V4"
       ]
+    },
+    "QYZ Red Morning T CN Local": {
+      "source_workshop_id": "3844743799",
+      "source_package_name": "红晨级重型潜艇",
+      "target_game_version": "1.15.34.1",
+      "builder": "scripts/fleet_build_localized_subpackage.py",
+      "builder_config": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/RED_MORNING_T_V1.json",
+      "materializer": "scripts/fleet_materialize_local_package.py",
+      "install_folder": "QYZ-RED-MORNING-T-CN",
+      "state": "SUCCESSOR_CANDIDATE_NOT_ACTIVE",
+      "generated_assets_policy": "Workshop assets are reconstructed from the user's subscribed/current Workshop root and are not vendored in git.",
+      "validation": {
+        "isolated_runtime": "projects/latest_unrestricted_cn_2026-12-07/fleet/redmorning_cn_v1/RESULT.json",
+        "combined_runtime_pending": "projects/latest_unrestricted_cn_2026-12-07/fleet/successor_combo_v1/RESULT.json"
+      }
+    },
+    "QYZ Leo Isolated Local": {
+      "source_workshop_id": "3724580862",
+      "source_package_name": "星座潜艇",
+      "target_game_version": "1.15.34.1",
+      "builder": "scripts/fleet_build_localized_subpackage.py",
+      "builder_config": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/LEO_ISOLATED_V1.json",
+      "materializer": "scripts/fleet_materialize_local_package.py",
+      "install_folder": "QYZ-LEO-ISOLATED",
+      "state": "SUCCESSOR_FALLBACK_NOT_ACTIVE",
+      "generated_assets_policy": "Workshop assets are reconstructed from the user's subscribed/current Workshop root and are not vendored in git.",
+      "validation": {
+        "isolated_runtime": "projects/latest_unrestricted_cn_2026-12-07/fleet/constellation_attack_runtime_v1/RESULT.json",
+        "combined_runtime_pending": "projects/latest_unrestricted_cn_2026-12-07/fleet/successor_combo_v1/RESULT.json"
+      }
+    },
+    "QYZ Taurus CN Local": {
+      "source_workshop_id": "3724580862",
+      "source_package_name": "星座潜艇",
+      "target_game_version": "1.15.34.1",
+      "builder": "scripts/fleet_build_localized_subpackage.py",
+      "builder_config": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/TAURUS_CN_V1.json",
+      "materializer": "scripts/fleet_materialize_local_package.py",
+      "install_folder": "QYZ-TAURUS-CN",
+      "state": "SUCCESSOR_CANDIDATE_NOT_ACTIVE",
+      "generated_assets_policy": "Workshop assets are reconstructed from the user's subscribed/current Workshop root and are not vendored in git.",
+      "validation": {
+        "isolated_runtime": "projects/latest_unrestricted_cn_2026-12-07/fleet/constellation_attack_runtime_v1/RESULT.json",
+        "combined_runtime_pending": "projects/latest_unrestricted_cn_2026-12-07/fleet/successor_combo_v1/RESULT.json"
+      }
     }
   }
 }
