@@ -1,0 +1,141 @@
+{
+  "schema": "qyz.performance.current-b0-itemoptimizer-compat-pressure-abba.v2",
+  "seed": "qyz-current-b0-itemoptimizer-compat-abba-v1",
+  "order": [
+    "CONTROL#1",
+    "ITEM_COMPAT#1",
+    "ITEM_COMPAT#2",
+    "CONTROL#2"
+  ],
+  "base_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "single_research_difference": "Workshop 3706355579 with ephemeral safe-degraded compatibility patch",
+  "all_runs_valid": true,
+  "safe_takeover_fallback_witness": false,
+  "current_start_round_hook_witness": false,
+  "stale_start_round_hook_error": false,
+  "failure_reasons": [
+    "safe_takeover_fallback_witness_missing",
+    "current_start_round_hook_witness_missing"
+  ],
+  "comparison": {
+    "rss_mb_mean": {
+      "control_mean": 1317.3716471354167,
+      "item_mean": 1328.5938151041669,
+      "delta": 11.222167968750227,
+      "delta_pct": 0.8518604444806899
+    },
+    "rss_mb_peak": {
+      "control_mean": 1318.990234375,
+      "item_mean": 1329.875,
+      "delta": 10.884765625,
+      "delta_pct": 0.8252347395246495
+    },
+    "cpu_pct_mean": {
+      "control_mean": 24.097499999999997,
+      "item_mean": 26.56583333333333,
+      "delta": 2.4683333333333337,
+      "delta_pct": 10.24310958951482
+    },
+    "cpu_pct_p95": {
+      "control_mean": 27.0,
+      "item_mean": 28.9,
+      "delta": 1.8999999999999986,
+      "delta_pct": 7.037037037037042
+    },
+    "threads_peak": {
+      "control_mean": 23.5,
+      "item_mean": 22.5,
+      "delta": -1.0,
+      "delta_pct": -4.255319148936165
+    }
+  },
+  "arm_results": {
+    "control_1": {
+      "valid": true,
+      "probe_error": null,
+      "hard_errors": [],
+      "summary": {
+        "sample_count": 60,
+        "rss_mb_mean": 1359.2468098958334,
+        "rss_mb_peak": 1361.31640625,
+        "rss_mb_first_quartile_mean": 1357.1098958333334,
+        "rss_mb_last_quartile_mean": 1361.28203125,
+        "rss_mb_quartile_delta": 4.172135416666606,
+        "threads_first_quartile_mean": 22.266666666666666,
+        "threads_last_quartile_mean": 22.0,
+        "threads_quartile_delta": -0.2666666666666657,
+        "threads_peak": 23,
+        "threads_strictly_nondecreasing": false,
+        "cpu_pct_mean": 22.494999999999997,
+        "cpu_pct_p95": 25.1
+      }
+    },
+    "item_1": {
+      "valid": true,
+      "probe_error": null,
+      "hard_errors": [],
+      "summary": {
+        "sample_count": 60,
+        "rss_mb_mean": 1316.8452473958334,
+        "rss_mb_peak": 1316.98828125,
+        "rss_mb_first_quartile_mean": 1316.6421875,
+        "rss_mb_last_quartile_mean": 1316.9580729166667,
+        "rss_mb_quartile_delta": 0.31588541666656056,
+        "threads_first_quartile_mean": 22.066666666666666,
+        "threads_last_quartile_mean": 22.0,
+        "threads_quartile_delta": -0.06666666666666643,
+        "threads_peak": 23,
+        "threads_strictly_nondecreasing": false,
+        "cpu_pct_mean": 24.834999999999997,
+        "cpu_pct_p95": 28.9
+      }
+    },
+    "item_2": {
+      "valid": true,
+      "probe_error": null,
+      "hard_errors": [],
+      "summary": {
+        "sample_count": 60,
+        "rss_mb_mean": 1340.3423828125,
+        "rss_mb_peak": 1342.76171875,
+        "rss_mb_first_quartile_mean": 1338.2684895833333,
+        "rss_mb_last_quartile_mean": 1342.7078125,
+        "rss_mb_quartile_delta": 4.439322916666697,
+        "threads_first_quartile_mean": 22.0,
+        "threads_last_quartile_mean": 21.733333333333334,
+        "threads_quartile_delta": -0.2666666666666657,
+        "threads_peak": 22,
+        "threads_strictly_nondecreasing": false,
+        "cpu_pct_mean": 28.296666666666667,
+        "cpu_pct_p95": 28.9
+      }
+    },
+    "control_2": {
+      "valid": true,
+      "probe_error": null,
+      "hard_errors": [],
+      "summary": {
+        "sample_count": 60,
+        "rss_mb_mean": 1275.496484375,
+        "rss_mb_peak": 1276.6640625,
+        "rss_mb_first_quartile_mean": 1274.5979166666666,
+        "rss_mb_last_quartile_mean": 1276.340625,
+        "rss_mb_quartile_delta": 1.7427083333334394,
+        "threads_first_quartile_mean": 22.666666666666668,
+        "threads_last_quartile_mean": 21.733333333333334,
+        "threads_quartile_delta": -0.9333333333333336,
+        "threads_peak": 24,
+        "threads_strictly_nondecreasing": false,
+        "cpu_pct_mean": 25.7,
+        "cpu_pct_p95": 28.9
+      }
+    }
+  },
+  "pass": false,
+  "interpretation": "Same-runner A-B-B-A research comparison. Original Workshop remains HOLD. Any failure is persisted before the job exits so harness defects and real runtime regressions remain distinguishable.",
+  "historical_freeze_attribution": "UNATTRIBUTED",
+  "source_run_id": 48141339745,
+  "source_head_sha": "2cae3ba83e5f914a345a7ae8ed721153d2968c93",
+  "artifact_name": "performance-current-b0-itemoptimizer-compat-abba",
+  "import_boundary": "Imported from immutable Actions artifact; a failed ABBA remains failed evidence and is not promoted."
+}
