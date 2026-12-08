@@ -56,7 +56,9 @@ def profile(path=PROFILE, raw=None):
     if (tag(root) != "mods" or not entries or entries[0] != ("Vanilla", {})
             or sum(kind == "Vanilla" for kind, _ in entries) != 1
             or any(kind not in {"Vanilla", "Workshop", "Local"} for kind, _ in entries)
-            or not items or len(set(items)) != len(items)
+            or (not items and not (path.name == "QYZ_ONE_CLICK_PREPLAY_VANILLA_DIAG_V1.xml"
+                                  and entries == [("Vanilla", {})]))
+            or len(set(items)) != len(items)
             or any(not ID.fullmatch(item) for item in items)
             or any(not n for n in names) or len(set(names)) != len(names)):
         raise ValueError("malformed profile: unknown, empty, or duplicate entries")
@@ -90,6 +92,8 @@ def materialize(server, library, steamcmd, entries, rec):
     out.mkdir(exist_ok=True)  # Steam ships an empty LocalMods directory; fresh fixture subfolders remain exclusive.
     template = ET.parse(TEMPLATE / "GENERATED_CONFIG_PLAYER.xml")
     root = template.getroot()
+    root.set("verboselogging", "true")
+    root.set("savedebugconsolelogs", "true")
     root.set("language", "English")  # Evidence parser uses the known server console strings.
     root.set("autoordermodlist", "false")
     packages = root.find("contentpackages")
@@ -119,10 +123,10 @@ def materialize(server, library, steamcmd, entries, rec):
         for dep in package_info.iter():
             if tag(dep).casefold() == "dependency":
                 dependency_specs.append((i, owner, {k.casefold(): v for k, v in dep.attrib.items()}))
-        folder = f"preplay_{i:03d}"
+        folder = args["id"] if kind == "Workshop" else src.name
         shutil.copytree(src, out / folder)
         config_link = f"LocalMods/{folder}/filelist.xml"
-        ET.SubElement(regular, "package", {"path": config_link})
+        ET.SubElement(regular, "package", {"path": config_link, "enabled": "true"})
         receipts.append({"index": i, "entry_type": kind, "workshop_id": args.get("id"),
                          "profile_name": args.get("name"), "manifest_name": package_info.get("name"),
                          "manifest_altnames": package_info.get("altnames", ""),
@@ -140,11 +144,15 @@ def materialize(server, library, steamcmd, entries, rec):
     if [x.get("path") for x in ET.parse(config).getroot().find("contentpackages/regularpackages")] != [
             row["materialized_config_entry"] for row in receipts]:
         raise ValueError("materialized package order failed readback")
-    settings = ET.parse(TEMPLATE / "GENERATED_SERVERSETTINGS.xml")
-    for k, v in {"IsPublic": "False", "enableupnp": "false", "SaveServerLogs": "False",
-                 "AutoRestart": "False", "ServerName": "QYZ pre-play isolated runner"}.items():
-        settings.getroot().set(k, v)
-    settings.write(server / "serversettings.xml", encoding="utf-8", xml_declaration=True)
+    # Use the exact isolated host options of the previously good Windows world runner.
+    settings = ET.Element("serversettings", {
+        "name": "QYZ pre-play isolated runner", "IsPublic": "False", "password": "",
+        "port": "27015", "queryport": "27016", "enableupnp": "false", "PlayStyle": "Casual",
+        "MaxPlayers": "10", "autorestart": "false",
+    })
+    settings_path = server / "serversettings.xml"
+    ET.ElementTree(settings).write(settings_path, encoding="utf-8", xml_declaration=True)
+    rec["host_settings_sha256"] = digest(settings_path.read_bytes())
     rec["normalized_load_order"] = receipts
     rec["materialized_config_sha256"] = digest(config.read_bytes())
     rec["server_exe_sha256"] = digest((server / "DedicatedServer.exe").read_bytes())
@@ -198,7 +206,7 @@ def run_server(server, artifacts, sub, rec):
     # Proven in the world-route New Wrecks campaign probe: Windows Barotrauma
     # explicitly disables command input when its standard handles are pipes.
     rec["terminal_transport"] = "Windows ConPTY (stdout/stderr merged)"
-    proc = PtyProcess.spawn(str(server / "DedicatedServer.exe"), cwd=str(server), env=env, dimensions=(240, 60))
+    proc = PtyProcess.spawn(str(server / "DedicatedServer.exe"), cwd=str(server), env=env, dimensions=(65, 180))
     chunks = []
     lock = threading.Lock()
     stop = threading.Event()
@@ -241,8 +249,19 @@ def run_server(server, artifacts, sub, rec):
 
     def send(command):
         proc.write(command + "\r\n")
+        rec.setdefault("controller_commands", []).append(command)
 
+    started_at = time.time()
     try:
+        # The known-good world runner sends a benign early probe. Command
+        # attempts and echoes do not constitute evidence of server readiness.
+        for _ in range(2):
+            time.sleep(8)
+            if proc.isalive() and "Server started" not in snapshot():
+                try:
+                    send("gameversion")
+                except (EOFError, OSError) as err:
+                    rec["early_probe_error"] = str(err)
         rec["startup_observed_while_alive"] = poll(lambda t: "Server started" in t, 165)
         if not rec["startup_observed_while_alive"]:
             raise ValueError("server failed exact profile startup, timed out, or printed hard errors")
@@ -272,11 +291,26 @@ def run_server(server, artifacts, sub, rec):
             if not proc.isalive():
                 raise ValueError("server exited after entering round")
         rec["round_sustained_seconds"] = 20
+        save_locations = {Path(env["LOCALAPPDATA"]), Path(os.environ["LOCALAPPDATA"])}
+        saves = [p for root in save_locations
+                 for p in (root / "Daedalic Entertainment GmbH/Barotrauma/Multiplayer").glob("qyz-preplay-ci*.save")
+                 if p.stat().st_size and p.stat().st_mtime >= started_at - 1]
+        rec["fresh_campaign_save_receipts"] = [{"name": p.name, "size": p.stat().st_size,
+                                               "sha256": digest(p.read_bytes())} for p in saves]
+        if not saves:
+            raise ValueError("campaign console report was not backed by a new on-disk save")
     finally:
         rec.update(report_signals(snapshot()))
         stop.set()
         if proc.isalive():
-            proc.terminate(force=True)  # Only this isolated GitHub runner's child.
+            try:
+                send("exit")
+                time.sleep(3)
+                rec["console_exit_confirmed"] = not proc.isalive()
+                if proc.isalive():
+                    rec["forced_runner_cleanup"] = bool(proc.terminate(force=True))
+            except (EOFError, OSError) as err:
+                rec["cleanup_note"] = str(err)
         thread.join(timeout=5)
     if rec["observed_server_versions"] != [EXPECTED] or rec["material_errors"]:
         raise ValueError("wrong or unverified server version, or material runtime errors")
@@ -395,7 +429,7 @@ def main():
     p.add_argument("--server", type=Path)
     p.add_argument("--library", type=Path)
     p.add_argument("--steamcmd", type=Path)
-    p.add_argument("--submarine", default="Dugong")
+    p.add_argument("--submarine", default="Azimuth")
     p.add_argument("--profile", default=os.environ.get("PREPLAY_PROFILE", PROFILE.name))
     p.add_argument("--expected-profile-sha256", default=os.environ.get("PREPLAY_PROFILE_SHA256", ""))
     p.add_argument("--required-receipt", type=Path,
@@ -422,7 +456,7 @@ def main():
             raise ValueError("runner checkout SHA mismatch")
         if args.step == "plan":
             out.mkdir(parents=True, exist_ok=True)
-            (out / "workshop_ids.txt").write_text("\n".join(ids) + "\n", encoding="ascii")
+            (out / "workshop_ids.txt").write_text("".join(f"{wid}\n" for wid in ids), encoding="ascii")
             rec["workshop_ids"] = ids
         elif args.step == "required":
             rec["steamworks"] = required_receipt(args.required_receipt, args.collection_manifest, ids)

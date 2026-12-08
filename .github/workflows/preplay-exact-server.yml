@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: ${{ fromJSON(inputs.profile && format('[{0}]', toJSON(inputs.profile)) || '["QYZ_ONE_CLICK_PREPLAY_V1.xml","QYZ_ONE_CLICK_PREPLAY_SAFE_V1.xml"]') }}
+        profile: ${{ fromJSON(inputs.profile && format('[{0}]', toJSON(inputs.profile)) || '["QYZ_ONE_CLICK_PREPLAY_V1.xml","QYZ_ONE_CLICK_PREPLAY_SAFE_V1.xml","QYZ_ONE_CLICK_PREPLAY_SAFE_NO_QIK_DIAG_V1.xml","QYZ_ONE_CLICK_PREPLAY_VANILLA_DIAG_V1.xml"]') }}
     env:
       PREPLAY_PROFILE: ${{ matrix.profile }}
     runs-on: windows-latest
@@ -123,7 +123,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: ${{ fromJSON(inputs.profile && format('[{0}]', toJSON(inputs.profile)) || '["QYZ_ONE_CLICK_PREPLAY_V1.xml","QYZ_ONE_CLICK_PREPLAY_SAFE_V1.xml"]') }}
+        profile: ${{ fromJSON(inputs.profile && format('[{0}]', toJSON(inputs.profile)) || '["QYZ_ONE_CLICK_PREPLAY_V1.xml","QYZ_ONE_CLICK_PREPLAY_SAFE_V1.xml","QYZ_ONE_CLICK_PREPLAY_SAFE_NO_QIK_DIAG_V1.xml"]') }}
     env:
       PREPLAY_PROFILE: ${{ matrix.profile }}
     runs-on: ubuntu-latest
