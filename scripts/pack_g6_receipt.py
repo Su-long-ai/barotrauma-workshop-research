@@ -92,8 +92,9 @@ def main() -> int:
             "B": (p1.get("b_save") or {}).get("current"),
             "B_index": (p1.get("b_save") or {}).get("current_index"),
             "reload_B_index": (p2.get("b_save") or {}).get("current_index"),
-            "C": (p2.get("c_save") or {}).get("current"),
-            "C_index": (p2.get("c_save") or {}).get("current_index"),
+            "C_target": p2.get("destination_bc_location"),
+            "C_target_index": p2.get("destination_bc_index"),
+            "B_to_C_round_started": p2.get("bc_round_started"),
         },
         "selected_destinations": {
             "A_to_B": p1.get("destination_ab_location"),
