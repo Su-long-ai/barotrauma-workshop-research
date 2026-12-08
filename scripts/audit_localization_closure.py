@@ -980,6 +980,19 @@ def cmd_merge(args):
         fleet_subtext_state = fleet_subtext.get("EffectiveState", "")
         runtime = runtime_evidence.get(r["workshop_id"], {})
         runtime_state = runtime.get("RuntimeState", "")
+        binding = support_bindings.get(r["workshop_id"], {})
+        validated_root_version = (binding.get("ValidatedRootModVersion") or "").strip()
+        actual_root_version = (r.get("modversion") or "").strip()
+        support_version_state = ""
+        if binding:
+            if not validated_root_version:
+                support_version_state = "UNPINNED"
+            elif actual_root_version == validated_root_version:
+                support_version_state = "MATCH"
+            elif actual_root_version:
+                support_version_state = "DRIFT"
+            else:
+                support_version_state = "ROOT_VERSION_UNKNOWN"
         effective_code_review = bool(r.get("code_visible_literal_count", 0)) and manual_state not in manual_code_ok
         declared_cn_state = (r.get("prior_chinese_state", "") or "").upper()
         declared_code_blocker = ("HARDCODED_ENGLISH_DLL" in declared_cn_state or "HARDCODED_ENGLISH_LUA" in declared_cn_state)
