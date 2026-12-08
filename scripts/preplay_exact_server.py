@@ -194,7 +194,7 @@ def report_signals(text):
             "round_marker": bool(ROUND.search(text))}
 
 
-def run_server(server, artifacts, sub, rec, reload_save=None):
+def run_server(server, artifacts, sub, rec, reload_save=None, expected_save_path=None):
     from winpty import PtyProcess
 
     env = {k: v for k, v in os.environ.items() if not k.startswith(("GITHUB_", "ACTIONS_"))}
@@ -278,18 +278,28 @@ def run_server(server, artifacts, sub, rec, reload_save=None):
             send("n")
             if not poll(lambda t: "Select a save file to load" in t[offset:] and "Saved campaigns:" in t[offset:], 45):
                 raise ValueError("server did not list the existing multiplayer campaigns")
-            choices = re.findall(r"^\s*(\d+)\.\s+[^\n]*[\\/]" + re.escape(reload_save["name"]) + r"\s*$",
-                                 snapshot()[offset:], re.M | re.I)
-            if len(choices) != 1:
+            choices = listed_save_choices(snapshot()[offset:], reload_save["name"])
+            if len(choices) != 1 or expected_save_path is None:
                 raise ValueError("the authenticated on-disk save did not have one unambiguous console index")
-            rec["listed_save_index"] = int(choices[0])
+            selected, listed_path = choices[0]
+            selected_path = Path(listed_path)
+            if (selected_path.resolve() != expected_save_path.resolve()
+                    or file_receipt(selected_path) != reload_save):
+                raise ValueError("console listing refers to a different save path or changed save bytes")
+            rec["listed_save_index"] = int(selected)
+            rec["listed_save_hash_verified"] = True
             save_offset = len(snapshot())
-            send(choices[0])
-            rec["campaign_reload_confirmed"] = poll(
-                lambda t: "Campaign loaded!" in t[save_offset:] and "Loading save file:" in t[save_offset:]
-                          and reload_save["name"] in t[save_offset:], 60)
+            send(selected)
+            rec["campaign_reload_confirmed"] = poll(lambda t: "Campaign loaded!" in t[save_offset:], 60)
             if not rec["campaign_reload_confirmed"]:
                 raise ValueError("the server did not confirm reloading the selected save")
+            # Some builds emit this line only with verbose game logging. When
+            # present it must agree, but the verified listing/index, immutable
+            # save bytes and independent loaded/status/round markers suffice.
+            echo = re.findall(r"^\s*Loading save file:\s*(.+?\.save)\s*$", snapshot()[save_offset:], re.M | re.I)
+            rec["debug_save_path_echo_observed"] = bool(echo)
+            if any(Path(e.strip()).resolve() != selected_path.resolve() for e in echo):
+                raise ValueError("server reported loading a different file")
             rec["round_after_reload"] = poll(lambda t: report_signals(t[save_offset:])["round_marker"], 160)
             if not rec["round_after_reload"]:
                 raise ValueError("no real resumed Round started confirmation")
@@ -358,6 +368,11 @@ def run_server(server, artifacts, sub, rec, reload_save=None):
     if not reload_save:
         return save_path
     return None
+
+
+def listed_save_choices(text, basename):
+    return re.findall(r"^\s*(\d+)\.\s+([A-Za-z]:[\\/][^\r\n]*[\\/]" + re.escape(basename) + r")\s*$",
+                      text, re.M | re.I)
 
 
 def verify_server_load_plan(server, rec):
@@ -625,7 +640,7 @@ def main():
             rec["reloaded_save_input"] = before_reload
             reload = {}
             rec["reload_windows_lifecycle"] = reload
-            run_server(server, out, args.submarine, reload, reload_save=before_reload)
+            run_server(server, out, args.submarine, reload, reload_save=before_reload, expected_save_path=save_path)
             reload["status"] = "PASS"
         rec["status"] = "PASS"
     except (ValueError, OSError, subprocess.SubprocessError, KeyError, ET.ParseError, TypeError) as err:
