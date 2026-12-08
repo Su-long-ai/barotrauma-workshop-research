@@ -1,0 +1,61 @@
+{
+  "schema": "qyz.product-candidate.qol-client.v1",
+  "target_release": "B1-candidate",
+  "batch_id": "qol-client-cn",
+  "base": {
+    "release": "B0",
+    "game_version": "1.15.34.1",
+    "package_count": 21,
+    "profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad"
+  },
+  "additions": [
+    {
+      "registry_id": "support:QYZ LuaCs Policy Options CN 1.0.122",
+      "mode": "add_local_support",
+      "anchor_workshop_id": "2559634234"
+    },
+    {
+      "registry_id": "support:QYZ ConditionBars Fixed CN Delta 1.1",
+      "mode": "add_local_support",
+      "anchor_workshop_id": "2811300302"
+    },
+    {
+      "registry_id": "workshop:3847124130",
+      "mode": "add_workshop",
+      "anchor_workshop_id": "2811300302"
+    },
+    {
+      "registry_id": "support:QYZ Crew Health Display CN Compat 3.1.0",
+      "mode": "add_local_support",
+      "anchor_workshop_id": "3638836658"
+    },
+    {
+      "registry_id": "workshop:3715230190",
+      "mode": "add_workshop",
+      "anchor_workshop_id": "3638836658"
+    }
+  ],
+  "auxiliary_same_owner_candidate": {
+    "package_name": "QYZ BetterHealthUI CN Delta 2.3.0.2",
+    "mode": "replace_same_owner_support_contents",
+    "source": "docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2",
+    "package_count_delta": 0,
+    "registry_membership": "existing B0 support identity; not a new batch registry id"
+  },
+  "composed_package_count": 26,
+  "source_overlay": "docs/preplay/qol/client_acceptance/B0_QOL_CLIENT_OVERLAY_V2.json",
+  "acceptance_checklist": "docs/preplay/qol/client_acceptance/B0_QOL_CLIENT_ACCEPTANCE_V2.md",
+  "current_evidence_boundary": {
+    "static_composition": "PASS",
+    "server_package_round_evidence": "individual roots/supports already present where applicable",
+    "combined_runtime": "NOT_YET_CREDITED",
+    "graphical_client": "PENDING",
+    "final_G8": "PENDING"
+  },
+  "promotion_path": [
+    "COMPOSED: exact B0 + five additions and owner replacement plan is machine-validated",
+    "RUNTIME_PASS: run combined exact composition through required runtime/lifecycle gates",
+    "CLIENT_PASS: one Windows graphical session covers LuaCs labels, ConditionBars, Crew Health, overlap/performance and persistence",
+    "READY: registry required gates + exact final composition close"
+  ]
+}
