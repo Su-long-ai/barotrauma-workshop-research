@@ -8,6 +8,7 @@ on:
     paths:
       - .github/workflows/hostile-adaptive-raider-ownership.yml
       - scripts/instrument_adaptive_raider_ep_entry.py
+      - scripts/instrument_adaptive_raider_state_runtime.py
 
 permissions:
   contents: read
@@ -64,13 +65,15 @@ jobs:
           pathlib.Path("/tmp/ids.txt").write_text("\n".join(seen)+"\n")
           PY
 
-      - name: Patch and instrument Enhanced Pirates temporary copy
+      - name: Patch and instrument temporary EP and Adaptive copies
         run: |
           git fetch origin compat/global-adversarial-2026-12-08:refs/remotes/origin/compat/global-adversarial-2026-12-08
           git show origin/compat/global-adversarial-2026-12-08:scripts/patch_enhanced_pirates_11534.py > /tmp/patch_ep.py
           python /tmp/patch_ep.py /tmp/lib/steamapps/workshop/content/602960/3790825866 /tmp/ep-patched --report /tmp/ep_patch.json
           python scripts/patch_hostile_ai_stack_11534.py /tmp/ep-patched --report /tmp/ownership_patch.json
           python scripts/instrument_adaptive_raider_ep_entry.py /tmp/ep-patched --report /tmp/entry_probe.json
+          cp -a /tmp/lib/steamapps/workshop/content/602960/3810623890 /tmp/adaptive-patched
+          python scripts/instrument_adaptive_raider_state_runtime.py /tmp/adaptive-patched --report /tmp/adaptive_probe.json
 
       - name: Materialize focused stack
         run: |
@@ -95,7 +98,9 @@ jobs:
           for w in roots:go(w)
           lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
           for w in order:
-              src=pathlib.Path("/tmp/ep-patched") if w=="3790825866" else lib/w
+              if w=="3790825866": src=pathlib.Path("/tmp/ep-patched")
+              elif w=="3810623890": src=pathlib.Path("/tmp/adaptive-patched")
+              else: src=lib/w
               shutil.copytree(src,lm/w,dirs_exist_ok=True)
           base=repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1"
           t=ET.parse(base/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
@@ -145,20 +150,27 @@ jobs:
           lines=log.read_text(errors="ignore").splitlines()
           hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier",x,re.I)]
           cmd_err=[x for x in lines if re.search(r"(unknown command|invalid mission|mission .*not found|could not find[^\n]*mission)",x,re.I)]
-          ae=[x for x in lines if "[AE Raiders]" in x or "phase " in x and "[Adaptive Europa]" in x]
+          ae=[x for x in lines if "[AE Raiders]" in x or "[HOSTILE_AE_" in x or ("phase " in x and "[Adaptive Europa]" in x)]
+          ae_bind=[x for x in lines if "[HOSTILE_AE_BIND]" in x]
+          ae_phase=[x for x in lines if "[HOSTILE_AE_PHASE]" in x]
+          ae_nav=[x for x in lines if "[HOSTILE_AE_NAV]" in x]
           entry=[x for x in lines if "[HOSTILE_ENTRY]" in x]
           owned=[x for x in entry if "owns=true" in x]
           owned_enemy_false=[x for x in owned if "enemy=false" in x]
           owned_enemy_true=[x for x in owned if "enemy=true" in x]
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"commands":commands,
                "server_started":started,"round_started":round_started,"probe_error":err,
-               "hard_errors":hard,"command_errors":cmd_err,"adaptive_lines":ae[-80:],"entry_lines":entry[-200:],
-               "owned_entries":owned[-100:],"owned_enemy_false":owned_enemy_false[-100:],"owned_enemy_true":owned_enemy_true[-100:],
+               "hard_errors":hard,"command_errors":cmd_err,"adaptive_lines":ae[-120:],
+               "adaptive_bind":ae_bind[-40:],"adaptive_phase":ae_phase[-40:],"adaptive_nav":ae_nav[-40:],
+               "entry_lines":entry[-200:],"owned_entries":owned[-100:],
+               "owned_enemy_false":owned_enemy_false[-100:],"owned_enemy_true":owned_enemy_true[-100:],
                "load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),"tail":lines[-900:]}
           # This probe passes if it establishes any decisive relationship. Runtime health is mandatory.
           rec["relationship"]="UNKNOWN"
           if owned_enemy_false: rec["relationship"]="ADAPTIVE_OWNS_BUT_EP_ALREADY_EXCLUDES"
           elif owned_enemy_true: rec["relationship"]="ADAPTIVE_OWNS_AND_EP_CONSIDERS_ENEMY"
+          elif ae_nav and not entry: rec["relationship"]="ADAPTIVE_ACTIVE_EP_NAV_HOOK_NOT_INVOKED"
+          elif ae_bind and not entry: rec["relationship"]="ADAPTIVE_BOUND_EP_NAV_HOOK_NOT_INVOKED"
           elif ae: rec["relationship"]="ADAPTIVE_STATE_VISIBLE_BUT_EP_ENTRY_NOT_OWNED"
           rec["pass"]=started and round_started and not err and not hard and not cmd_err and rec["relationship"]!="UNKNOWN"
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/adaptive_raider_ownership");d.mkdir(parents=True,exist_ok=True)
@@ -177,3 +189,4 @@ jobs:
             /tmp/ep_patch.json
             /tmp/ownership_patch.json
             /tmp/entry_probe.json
+            /tmp/adaptive_probe.json
