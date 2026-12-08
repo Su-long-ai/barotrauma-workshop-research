@@ -27,11 +27,15 @@ for p in sorted(P.glob("*.xml")):
     try: root=ET.parse(p).getroot()
     except Exception as e:
         errors.append(f"{p.name}: invalid XML: {e}"); continue
-    mods=[]; local_names=[]
+    mods=[]; local_names=[]; order_keys=[]
     for el in root:
         wid=el.attrib.get("id")
-        if wid: mods.append(wid)
-        if str(el.tag).lower()=="local" and el.attrib.get("name"): local_names.append(el.attrib.get("name"))
+        if wid:
+            mods.append(wid)
+            order_keys.append("id:"+wid)
+        if str(el.tag).lower()=="local" and el.attrib.get("name"):
+            local_names.append(el.attrib.get("name"))
+            order_keys.append("local:"+el.attrib.get("name"))
     s=set(mods)
     def err(msg): errors.append(f"{p.name}: {msg}")
     def warn(msg): warnings.append(f"{p.name}: {msg}")
@@ -134,6 +138,36 @@ for p in sorted(P.glob("*.xml")):
             err("MAIN V7 must use canonical QYZ ADV Beacon CN Runtime 1.4")
         if has_adv_cn_v10:
             err("MAIN V7 must not retain superseded QYZ ADV Beacon CN Runtime 1.0")
+    if p.name=="QYZ_WORLD_MAIN_V8.xml":
+        req={IDS["TSM"],IDS["ASTRO"],IDS["BT"],IDS["ADV"],IDS["NW"],IDS["LUA"],IDS["EA"],IDS["EA_CN"]}
+        if not req.issubset(s): err("MAIN V8 is missing stable world/EA/LuaCs closure")
+        if IDS["MSW"] in s or IDS["ARE"] in s or IDS["DE"] in s or IDS["MORE_CONTENT"] in s or IDS["AA"] in s:
+            err("MAIN V8 contains optional/experimental world roots")
+        required_local=[
+            "QYZ Barotraumatic CN Delta 1.0.282",
+            "QYZ New Wrecks CN Runtime 1.0",
+            "QYZ ADV Beacon CN Runtime 1.4",
+            "QYZ EA CN Delta 1.45",
+        ]
+        for name in required_local:
+            if name not in local_names: err("MAIN V8 missing "+name)
+        def before(a,b):
+            return order_keys.index(a)<order_keys.index(b)
+        checks=[
+            ("id:"+IDS["NW"],"local:QYZ New Wrecks CN Runtime 1.0"),
+            ("id:"+IDS["LUA"],"local:QYZ New Wrecks CN Runtime 1.0"),
+            ("id:"+IDS["ADV"],"local:QYZ ADV Beacon CN Runtime 1.4"),
+            ("id:"+IDS["LUA"],"local:QYZ ADV Beacon CN Runtime 1.4"),
+            ("id:"+IDS["BT"],"local:QYZ Barotraumatic CN Delta 1.0.282"),
+            ("id:3073925793","local:QYZ Barotraumatic CN Delta 1.0.282"),
+            ("id:"+IDS["EA"],"local:QYZ EA CN Delta 1.45"),
+            ("id:"+IDS["EA_CN"],"local:QYZ EA CN Delta 1.45"),
+        ]
+        if all(x in order_keys for pair in checks for x in pair):
+            for dep,support in checks:
+                if not before(dep,support): err("MAIN V8 dependency order violation: "+dep+" must precede "+support)
+        if not has_adv_cn_v14 or has_adv_cn_v10:
+            err("MAIN V8 must use only canonical ADV Beacon CN Runtime 1.4")
     if p.name=="QYZ_WORLD_BEACON_RICH_OPTIONAL_V3.xml":
         req={IDS["TSM"],IDS["ASTRO"],IDS["BT"],IDS["ADV"],IDS["NW"],IDS["LUA"],IDS["BEACONS_EXT"]}
         if not req.issubset(s): err("Beacon Rich Optional V3 is missing MAIN V6 or Beacons Extended")
