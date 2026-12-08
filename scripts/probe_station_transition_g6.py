@@ -298,15 +298,58 @@ def choose_destination(info, prefer_nonzero=False):
                 return d["index"]
     return dests[0]["index"]
 
-def choose_save_adjacent(save_info, avoid_index=None):
+def _station_location(save_info, idx):
+    loc = (save_info.get("locations") or {}).get(idx)
+    if loc is None:
+        loc = (save_info.get("locations") or {}).get(str(idx))
+    loc_type = str((loc or {}).get("type", "")).strip().lower()
+    # Vanilla location types with a generated station/outpost are non-None.
+    # EndLocation is a special terminal and is not a normal G6 station target.
+    return bool(loc_type and loc_type not in {"none", "endlocation"})
+
+
+def _adjacent_for(save_info, origin_index):
+    out = []
+    for pair in save_info.get("connections") or []:
+        if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+            continue
+        a, b = pair
+        if a == origin_index and b not in out:
+            out.append(b)
+        elif b == origin_index and a not in out:
+            out.append(a)
+    return out
+
+
+def choose_save_adjacent(save_info, avoid_index=None, require_onward_station=False):
+    current_index = save_info.get("current_index")
     adjacent = list(save_info.get("adjacent_indices") or [])
     if not adjacent:
         raise RuntimeError(f"campaign save has no adjacent destination: {save_info}")
-    if avoid_index is not None:
-        for idx in adjacent:
-            if idx != avoid_index:
+
+    candidates = [
+        idx for idx in adjacent
+        if idx != avoid_index and _station_location(save_info, idx)
+    ]
+    if not candidates:
+        raise RuntimeError(
+            f"campaign save has no adjacent station destination from {current_index}; "
+            f"adjacent={adjacent}, avoid={avoid_index}"
+        )
+
+    if require_onward_station:
+        for idx in candidates:
+            onward = [
+                nxt for nxt in _adjacent_for(save_info, idx)
+                if nxt != current_index and _station_location(save_info, nxt)
+            ]
+            if onward:
                 return idx
-    return adjacent[0]
+        raise RuntimeError(
+            f"campaign save has no A->B->C station path from {current_index}; "
+            f"station_candidates={candidates}"
+        )
+    return candidates[0]
 
 def request_campaign_selection(server_root, fake_log, current_index, selected_index, label):
     """Select the next campaign location through the real ManageCampaign packet path."""
@@ -580,7 +623,9 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         initial_client_has_character = bool(initial_character.get("pass"))
         initial_job_receipt = sv.command_receipt("debugjobassignment", r"G6Bot|assign|job", 10, 2)
 
-        dest_ab = choose_save_adjacent(a_save)
+        # G6 requires station -> station -> station. Pick B only if the
+        # campaign graph proves there is a distinct onward station C.
+        dest_ab = choose_save_adjacent(a_save, require_onward_station=True)
         # MultiPlayerCampaign.ServerRead only applies map selection when the
         # sender already has ManageMap. Grant it before sending ManageCampaign.
         selection_ab_permission = grant_control_permission(
@@ -593,6 +638,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
             "a": info_a,
             "a_save": a_save,
             "destination_ab_index": dest_ab,
+            "destination_ab_location": (a_save.get("locations") or {}).get(dest_ab, (a_save.get("locations") or {}).get(str(dest_ab))),
             "selection_ab_permission": selection_ab_permission,
             "selection_ab_production_request": selection_ab,
             "client_initial_character_witness": initial_character,
@@ -737,6 +783,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
             "b_after_reload": info_b,
             "b_save": b_save,
             "destination_bc_index": dest_bc,
+            "destination_bc_location": (b_save.get("locations") or {}).get(dest_bc, (b_save.get("locations") or {}).get(str(dest_bc))),
             "selection_bc_permission": selection_bc_permission,
             "selection_bc_production_request": selection_bc,
             "client_reload_character_witness": reload_character,
