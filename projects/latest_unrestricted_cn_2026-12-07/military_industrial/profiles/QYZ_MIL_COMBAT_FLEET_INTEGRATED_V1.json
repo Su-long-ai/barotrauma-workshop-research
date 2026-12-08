@@ -1,0 +1,84 @@
+{
+  "name": "QYZ Military COMBAT/FLEET Integrated V1",
+  "status": "HARDENING_GATE_ACTIVE",
+  "target_gameversion": "1.15.34.1",
+  "base_profile": "QYZ_TEST_MIL_EXPANDED_OPTIONAL_V1.xml",
+  "base_profile_policy": "Preserve the exact relative order of every Workshop and Local entry in the audited Expanded Military profile.",
+  "external_workshop_roots": [
+    {
+      "id": "2518816103",
+      "name": "Barotraumatic",
+      "role": "hostile creature/event ecosystem",
+      "patch_recipe": "scripts/patch_barotraumatic_11534.py"
+    },
+    {
+      "id": "3822006749",
+      "name": "Kubek / SBAI package",
+      "role": "hostile/combat AI support",
+      "linux_ci_patch": "Lua/SBAI/Shared/constants.lua: h0i.ModConfigsDirPath=h0i.Path..'/ModConfigs'"
+    },
+    {
+      "id": "3790825866",
+      "name": "Enhanced Pirates and Faction Bounty - Reconstructed",
+      "role": "hostile human/faction combat",
+      "patch_recipe_source": "compat/global-adversarial-2026-12-08:scripts/patch_enhanced_pirates_11534.py"
+    },
+    {
+      "id": "3810623890",
+      "name": "Adaptive AI layer",
+      "role": "hostile AI ownership/behavior",
+      "ownership_patch_source": "hostile-ecology-2026-12-08:scripts/patch_hostile_ai_stack_11534.py"
+    },
+    {
+      "id": "2852411866",
+      "name": "T.S.M MISSIONS-问君此去几时还",
+      "role": "fleet baseline / Guanwai"
+    }
+  ],
+  "crossroute_local_support": [
+    {
+      "name": "QYZ Enhanced Pirates Mutated Husk Fix 1.15.34.1",
+      "position": "before Enhanced Pirates in config priority",
+      "reason": "Merge three overlapping mutatedhuskability Effects into one without changing values."
+    },
+    {
+      "name": "QYZ Hostile Military Bridge V1",
+      "position": "after external Workshop closure in current test profile",
+      "reason": "Tiered EA/FFE/Tide weapon+ammo migration for selected hostile human NPC itemsets."
+    }
+  ],
+  "barotraumatic_patch": {
+    "reason": "Current 1.0.282 formally registers Events/TESTevents.xml, a debug SPAWNALLBTCMONSTERS event. Deterministic audit finds 18 SpawnAction species without current registered Character prefabs.",
+    "action": "Remove only TESTevents.xml RandomEvents registration; do not delete normal events or re-add removed creatures.",
+    "deterministic_evidence": "hardening/barotraumatic_spawn_closure_v1/"
+  },
+  "sbai_linux_ci_patch": {
+    "reason": "Original Game.SaveFolder/CleanUpPath composition duplicates user-data path on Linux; bare ModConfigs violates LuaCs write sandbox.",
+    "validated_action": "Use package-local h0i.Path/ModConfigs under allowed LocalMods root.",
+    "isolated_runtime_evidence": "hardening/sbai_linux_path_v1/RUNTIME.json",
+    "deployment_note": "CI compatibility workaround only until a durable user-side config path strategy is chosen."
+  },
+  "required_gates": {
+    "server_started": true,
+    "submarine": "【TSM】重型火力支援舰 '关外'",
+    "selected_exact": true,
+    "round_started": true,
+    "hostile_bridge_targets": "7/7",
+    "hostile_bridge_missing_prefabs": "none",
+    "advancedarmor_repair_bridge": "ready=True/True/True failed=0",
+    "support_issues": 0,
+    "hard_errors": 0,
+    "forbidden_runtime_patterns": [
+      "System.*Exception",
+      "MoonSharp.*Exception",
+      "DirectoryNotFoundException",
+      "Matching prefab not found",
+      "failed to spawn the character",
+      "Duplicate affliction: 'hide'",
+      "Duplicate affliction: 'mutatedhuskability'",
+      "Affliction \"mutatedhuskability\" contains effects with overlapping strength ranges"
+    ]
+  },
+  "evidence_workflow": ".github/workflows/military_combat_fleet_integrated_round_v1.yml",
+  "result_path": "hardening/combat_fleet_integrated_round_v1/RESULT.json"
+}
