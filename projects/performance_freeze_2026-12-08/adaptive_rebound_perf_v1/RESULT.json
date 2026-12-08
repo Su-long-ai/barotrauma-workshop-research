@@ -1,9 +1,10 @@
 {
-  "generated_utc": "2026-12-07T19:16:48.846162+00:00",
-  "tested_performance_commit": "06afea654e0e09b3b215dca2ad01460f59bab2e5",
+  "generated_utc": "2026-12-08T02:50:01.764039+00:00",
+  "tested_performance_commit": "d3a8d0a840f32d731a65e9c6f128ead778a46795",
   "compat_source_branch": "compat/global-adversarial-2026-12-08",
   "spawned_crawlers": 60,
-  "sample_seconds_per_run": 120,
+  "sample_seconds_per_run": 45,
+  "fixed_level_seed": "qyz-adaptive-rebound-v2",
   "run_order": [
     "COMBAT#1",
     "ADAPTIVE#1",
@@ -19,9 +20,9 @@
       "profile_sha256": "389be3be8324dd6aa08b4dd64f804d6bc1ccb80403410b9326ae83e64924dcb9",
       "server_started": true,
       "round_started": true,
-      "probe_error": "RuntimeError('round ended during measurement at sample 59')",
+      "probe_error": null,
       "hard_errors": [],
-      "round_ended_seen": true,
+      "round_ended_seen": false,
       "active_round_checks": [
         {
           "sample": 0,
@@ -37,292 +38,231 @@
           "sample": 30,
           "round_ended_seen": false,
           "no_level_seen": false
-        },
-        {
-          "sample": 45,
-          "round_ended_seen": false,
-          "no_level_seen": false
         }
       ],
-      "sample_count": 59,
+      "sample_count": 45,
       "samples": [
         {
-          "cpu_pct": 15.666566405683838,
-          "rss_kb": 1198968
+          "cpu_pct": 14.582887814858356,
+          "rss_kb": 1685196
         },
         {
-          "cpu_pct": 17.98672860022245,
-          "rss_kb": 1199040
+          "cpu_pct": 16.989569118123335,
+          "rss_kb": 1685196
         },
         {
-          "cpu_pct": 16.987622868940466,
-          "rss_kb": 1199092
+          "cpu_pct": 16.98867315893362,
+          "rss_kb": 1685228
         },
         {
-          "cpu_pct": 13.990977078972321,
-          "rss_kb": 1199092
+          "cpu_pct": 17.98880606966914,
+          "rss_kb": 1685236
         },
         {
-          "cpu_pct": 14.989114575234558,
-          "rss_kb": 1199096
+          "cpu_pct": 16.988983986014908,
+          "rss_kb": 1685260
         },
         {
-          "cpu_pct": 16.988234475437675,
-          "rss_kb": 1199096
+          "cpu_pct": 15.988573270466407,
+          "rss_kb": 1685260
         },
         {
-          "cpu_pct": 13.99113886610183,
-          "rss_kb": 1199096
+          "cpu_pct": 14.990270085512424,
+          "rss_kb": 1685260
         },
         {
-          "cpu_pct": 14.989968488237901,
-          "rss_kb": 1199096
+          "cpu_pct": 14.990489433883583,
+          "rss_kb": 1685260
         },
         {
-          "cpu_pct": 14.988883794111874,
-          "rss_kb": 1199096
+          "cpu_pct": 14.990686316572905,
+          "rss_kb": 1685256
         },
         {
-          "cpu_pct": 15.993259544805316,
-          "rss_kb": 1199096
+          "cpu_pct": 16.989568201249618,
+          "rss_kb": 1685204
         },
         {
-          "cpu_pct": 15.988144598922316,
-          "rss_kb": 1199052
+          "cpu_pct": 17.988696191132462,
+          "rss_kb": 1685204
         },
         {
-          "cpu_pct": 14.989810855948363,
-          "rss_kb": 1199052
+          "cpu_pct": 18.98758663738506,
+          "rss_kb": 1685204
         },
         {
-          "cpu_pct": 11.990802850369933,
-          "rss_kb": 1199052
+          "cpu_pct": 17.98929847215664,
+          "rss_kb": 1685224
         },
         {
-          "cpu_pct": 14.989020452584487,
-          "rss_kb": 1199056
+          "cpu_pct": 17.988503008072517,
+          "rss_kb": 1685228
         },
         {
-          "cpu_pct": 12.991834774754151,
-          "rss_kb": 1199056
+          "cpu_pct": 17.989418767795964,
+          "rss_kb": 1685228
         },
         {
-          "cpu_pct": 11.88365084981858,
-          "rss_kb": 1199056
+          "cpu_pct": 15.124849983702898,
+          "rss_kb": 1685228
         },
         {
-          "cpu_pct": 12.991948967176814,
-          "rss_kb": 1199056
+          "cpu_pct": 17.989912372516237,
+          "rss_kb": 1685228
         },
         {
-          "cpu_pct": 14.990689477644201,
-          "rss_kb": 1199048
+          "cpu_pct": 19.98748557544371,
+          "rss_kb": 1685228
         },
         {
-          "cpu_pct": 15.98785522547434,
-          "rss_kb": 1199048
+          "cpu_pct": 18.988275708152212,
+          "rss_kb": 1685220
         },
         {
-          "cpu_pct": 14.989866116002263,
-          "rss_kb": 1199052
+          "cpu_pct": 19.987512381901826,
+          "rss_kb": 1685256
         },
         {
-          "cpu_pct": 15.989224605710897,
-          "rss_kb": 1199052
+          "cpu_pct": 17.988536085837595,
+          "rss_kb": 1685256
         },
         {
-          "cpu_pct": 12.991740137438859,
-          "rss_kb": 1199052
+          "cpu_pct": 18.988353246687833,
+          "rss_kb": 1685252
         },
         {
-          "cpu_pct": 13.990218878373051,
-          "rss_kb": 1199052
+          "cpu_pct": 17.990920270394398,
+          "rss_kb": 1685256
         },
         {
-          "cpu_pct": 16.98963131295832,
-          "rss_kb": 1199048
+          "cpu_pct": 17.988050376242587,
+          "rss_kb": 1685256
         },
         {
-          "cpu_pct": 14.98970015731016,
-          "rss_kb": 1199048
+          "cpu_pct": 12.991729244303338,
+          "rss_kb": 1685256
         },
         {
-          "cpu_pct": 16.988846125975403,
-          "rss_kb": 1199052
+          "cpu_pct": 13.99099346584857,
+          "rss_kb": 1685264
         },
         {
-          "cpu_pct": 14.992395377308132,
-          "rss_kb": 1199052
+          "cpu_pct": 10.992815183938076,
+          "rss_kb": 1685264
         },
         {
-          "cpu_pct": 16.988826567688324,
-          "rss_kb": 1199052
+          "cpu_pct": 17.98875486955603,
+          "rss_kb": 1685268
         },
         {
-          "cpu_pct": 15.991350390512881,
-          "rss_kb": 1199052
+          "cpu_pct": 15.989908784555926,
+          "rss_kb": 1685268
         },
         {
-          "cpu_pct": 15.988237469681966,
-          "rss_kb": 1199064
+          "cpu_pct": 17.98889694699335,
+          "rss_kb": 1685268
         },
         {
-          "cpu_pct": 17.822012516901797,
-          "rss_kb": 1199116
+          "cpu_pct": 15.123633938522241,
+          "rss_kb": 1685276
         },
         {
-          "cpu_pct": 14.99055752276915,
-          "rss_kb": 1199116
+          "cpu_pct": 15.990321602005567,
+          "rss_kb": 1685288
         },
         {
-          "cpu_pct": 16.98701398837717,
-          "rss_kb": 1199116
+          "cpu_pct": 19.988032884879246,
+          "rss_kb": 1685324
         },
         {
-          "cpu_pct": 13.990549649532161,
-          "rss_kb": 1199116
+          "cpu_pct": 14.991080996396757,
+          "rss_kb": 1685324
         },
         {
-          "cpu_pct": 35.97419297733828,
-          "rss_kb": 1200456
+          "cpu_pct": 15.989543430209899,
+          "rss_kb": 1685324
         },
         {
-          "cpu_pct": 38.975025388357565,
-          "rss_kb": 1182148
+          "cpu_pct": 17.98998495738435,
+          "rss_kb": 1685332
         },
         {
-          "cpu_pct": 17.984786974439505,
-          "rss_kb": 1182148
+          "cpu_pct": 18.988766739305003,
+          "rss_kb": 1685332
         },
         {
-          "cpu_pct": 16.98795988535888,
-          "rss_kb": 1182148
+          "cpu_pct": 71.96137933516985,
+          "rss_kb": 1572648
         },
         {
-          "cpu_pct": 16.988453271092112,
-          "rss_kb": 1182148
+          "cpu_pct": 17.988723373001754,
+          "rss_kb": 1572656
         },
         {
-          "cpu_pct": 15.988850127397683,
-          "rss_kb": 1182156
+          "cpu_pct": 16.98891753447994,
+          "rss_kb": 1572656
         },
         {
-          "cpu_pct": 15.989917749242297,
-          "rss_kb": 1182156
+          "cpu_pct": 17.98811034474094,
+          "rss_kb": 1572656
         },
         {
-          "cpu_pct": 16.99189894225984,
-          "rss_kb": 1182156
+          "cpu_pct": 15.989696958816237,
+          "rss_kb": 1572656
         },
         {
-          "cpu_pct": 16.992459799873302,
-          "rss_kb": 1182156
+          "cpu_pct": 17.98863183227262,
+          "rss_kb": 1572656
         },
         {
-          "cpu_pct": 17.989640755318995,
-          "rss_kb": 1182148
+          "cpu_pct": 16.988635639064594,
+          "rss_kb": 1572656
         },
         {
-          "cpu_pct": 16.98735476599818,
-          "rss_kb": 1182148
-        },
-        {
-          "cpu_pct": 14.582244781137366,
-          "rss_kb": 1182148
-        },
-        {
-          "cpu_pct": 15.989953991605807,
-          "rss_kb": 1182148
-        },
-        {
-          "cpu_pct": 16.988002817590523,
-          "rss_kb": 1182148
-        },
-        {
-          "cpu_pct": 15.990009218380369,
-          "rss_kb": 1182164
-        },
-        {
-          "cpu_pct": 14.99017349157081,
-          "rss_kb": 1182164
-        },
-        {
-          "cpu_pct": 16.98893176192427,
-          "rss_kb": 1182168
-        },
-        {
-          "cpu_pct": 15.989933984778082,
-          "rss_kb": 1182168
-        },
-        {
-          "cpu_pct": 15.989541704467142,
-          "rss_kb": 1182172
-        },
-        {
-          "cpu_pct": 16.99035421911268,
-          "rss_kb": 1182172
-        },
-        {
-          "cpu_pct": 15.989930069709457,
-          "rss_kb": 1182164
-        },
-        {
-          "cpu_pct": 15.987770730339554,
-          "rss_kb": 1182164
-        },
-        {
-          "cpu_pct": 17.987296364019116,
-          "rss_kb": 1182164
-        },
-        {
-          "cpu_pct": 15.990367210908097,
-          "rss_kb": 1182164
-        },
-        {
-          "cpu_pct": 16.987749046946828,
-          "rss_kb": 1182172
+          "cpu_pct": 15.989759806045436,
+          "rss_kb": 1572648
         }
       ],
-      "cpu_mean": 16.497444467731334,
-      "cpu_p95": 17.987296364019116,
-      "rss_mean_kb": 1192212.406779661,
-      "rss_peak_kb": 1200456,
+      "cpu_mean": 18.185649431115465,
+      "cpu_p95": 19.98748557544371,
+      "rss_mean_kb": 1665236.5333333334,
+      "rss_peak_kb": 1685332,
       "rebound_status_lines": [
         "\u001b[39;49m\u001b[37m[ReboundGuard] Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8                                                                  ",
         "\u001b[39;49m\u001b[37m[ReboundGuard] reference enumeration lifetime fix not installed: unknown code or competing patch                                                               ",
         "\u001b[39;49m\u001b[37m[ReboundGuard] Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805                                                 ",
-        "\u001b[39;49m\u001b[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/tmp/sv/ReboundGuardReports/20261207_185959_655_server_3227_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/tmp/sv/ReboundGuardReports/20261207_185959_655_server_3227.log; diagnostic_error=                      ",
+        "\u001b[39;49m\u001b[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/tmp/sv/ReboundGuardReports/20261208_023533_486_server_3041_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/tmp/sv/ReboundGuardReports/20261208_023533_486_server_3041.log; diagnostic_error=                      ",
         "\u001b[39;49m\u001b[37m[ReboundGuard] 控制台输入 rg 查看中文运行状态 (status report)                               ",
         "\u001b[39;49m\u001b[34m[SV] [WeaponMaster] weapon tags installed on 461 prefabs                       ",
         "\u001b[39;49m\u001b[30m\u001b[6n                                                                                 \u001b[6n\u001b[39;49m\u001b[37mWARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.                           "
       ],
       "rebound_report_files": [
-        "20261207_185959_655_server_3227.log"
+        "20261208_023533_486_server_3041.log"
       ],
       "rebound_report_lines": [
-        "2026-12-07T18:59:59.6775160Z method evidence: StatusEffect.AddNearbyTargets(Vector2,List`1); il_sha256=A7E11427DC3F972503CAD358024ADEC443834C796FB89BB55D88630833F85BBE",
-        "2026-12-07T18:59:59.6776233Z method evidence: ContactSolver.InitializeVelocityConstraints(); il_sha256=BE4F1BF0B8D0C6A16EEA85A92CFBD124874D732DAC4FD96868DB8A006E4FA87D",
-        "2026-12-07T18:59:59.7158028Z server position queue membership index installed; incremental dequeue and weak per-queue reuse; FIFO and packet budgets unchanged",
-        "2026-12-07T18:59:59.7319242Z unique entity event index installed: per-entity buckets for CreateEvent's duplicate check; list, order and ids unchanged",
-        "2026-12-07T18:59:59.7442284Z pending entity event index installed: CreateEvent's per-event cleanup runs once per state change, duplicate scan per entity; same list, same ids",
-        "2026-12-07T18:59:59.8135479Z position interval shortcut installed: resting items whose base interval has not elapsed skip the per-client distance computation; same decisions",
-        "2026-12-07T18:59:59.8150080Z Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8",
-        "2026-12-07T18:59:59.8166247Z reference enumeration lifetime fix not installed: unknown code or competing patch",
-        "2026-12-07T18:59:59.8372056Z container no-op nearby-search guard installed",
-        "2026-12-07T18:59:59.8702126Z native constraint preparation parallel path installed",
-        "2026-12-07T18:59:59.8964433Z nearby item identifier/tag index installed; native distances and target order retained",
-        "2026-12-07T18:59:59.9028069Z collider double-update fix installed: enabled character colliders update once per tick",
-        "2026-12-07T18:59:59.9065203Z Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805",
-        "2026-12-07T18:59:59.9146213Z active body index installed: O(1) ActiveBodyList membership",
-        "2026-12-07T18:59:59.9201760Z voltage fast path installed: allocation-free Powered.Voltage",
-        "2026-12-07T18:59:59.9288094Z upgrade sanity fast path installed: per-prefab CanBeApplied/GetMaxLevel/GetRealUpgradeLevel reuse; same loops, same fixes",
-        "2026-12-07T18:59:59.9393722Z cleanable item index installed: occurrence counts beside Item._cleanableItems; list contents and order unchanged",
-        "2026-12-07T18:59:59.9698765Z auto item placer fast path installed: container classification via the union of preferred-container ids; same result, same RNG use",
-        "2026-12-07T18:59:59.9963529Z physics joint timer skip installed: unread Island.JointUpdateTime stopwatch calls removed; physics unchanged",
-        "2026-12-07T19:00:00.0027872Z enum range cache installed: network serializer enum ranges cached per type",
-        "2026-12-07T19:00:00.0143441Z AI target priority fast path installed: allocation-free target priority lookup in monster AI (same predicate, same MaxBy rule)",
-        "2026-12-07T19:00:00.0271248Z property change list cache installed: per-item editable-property lists for WritePropertyChange, validated by component/dictionary versions",
-        "2026-12-07T19:00:00.0397898Z ordered parallel velocity solver installed; dependency batches, original arithmetic and per-body order"
+        "2026-12-08T02:35:33.5051811Z method evidence: StatusEffect.AddNearbyTargets(Vector2,List`1); il_sha256=A7E11427DC3F972503CAD358024ADEC443834C796FB89BB55D88630833F85BBE",
+        "2026-12-08T02:35:33.5052675Z method evidence: ContactSolver.InitializeVelocityConstraints(); il_sha256=BE4F1BF0B8D0C6A16EEA85A92CFBD124874D732DAC4FD96868DB8A006E4FA87D",
+        "2026-12-08T02:35:33.5392490Z server position queue membership index installed; incremental dequeue and weak per-queue reuse; FIFO and packet budgets unchanged",
+        "2026-12-08T02:35:33.5526073Z unique entity event index installed: per-entity buckets for CreateEvent's duplicate check; list, order and ids unchanged",
+        "2026-12-08T02:35:33.5631048Z pending entity event index installed: CreateEvent's per-event cleanup runs once per state change, duplicate scan per entity; same list, same ids",
+        "2026-12-08T02:35:33.6030230Z position interval shortcut installed: resting items whose base interval has not elapsed skip the per-client distance computation; same decisions",
+        "2026-12-08T02:35:33.6045247Z Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8",
+        "2026-12-08T02:35:33.6059654Z reference enumeration lifetime fix not installed: unknown code or competing patch",
+        "2026-12-08T02:35:33.6327960Z container no-op nearby-search guard installed",
+        "2026-12-08T02:35:33.6611259Z native constraint preparation parallel path installed",
+        "2026-12-08T02:35:33.6847889Z nearby item identifier/tag index installed; native distances and target order retained",
+        "2026-12-08T02:35:33.6900396Z collider double-update fix installed: enabled character colliders update once per tick",
+        "2026-12-08T02:35:33.6931323Z Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805",
+        "2026-12-08T02:35:33.6996020Z active body index installed: O(1) ActiveBodyList membership",
+        "2026-12-08T02:35:33.7040315Z voltage fast path installed: allocation-free Powered.Voltage",
+        "2026-12-08T02:35:33.7109400Z upgrade sanity fast path installed: per-prefab CanBeApplied/GetMaxLevel/GetRealUpgradeLevel reuse; same loops, same fixes",
+        "2026-12-08T02:35:33.7198693Z cleanable item index installed: occurrence counts beside Item._cleanableItems; list contents and order unchanged",
+        "2026-12-08T02:35:33.7374960Z auto item placer fast path installed: container classification via the union of preferred-container ids; same result, same RNG use",
+        "2026-12-08T02:35:33.7471432Z physics joint timer skip installed: unread Island.JointUpdateTime stopwatch calls removed; physics unchanged",
+        "2026-12-08T02:35:33.7511657Z enum range cache installed: network serializer enum ranges cached per type",
+        "2026-12-08T02:35:33.7808316Z AI target priority fast path installed: allocation-free target priority lookup in monster AI (same predicate, same MaxBy rule)",
+        "2026-12-08T02:35:33.7916432Z property change list cache installed: per-item editable-property lists for WritePropertyChange, validated by component/dictionary versions",
+        "2026-12-08T02:35:33.8032781Z ordered parallel velocity solver installed; dependency batches, original arithmetic and per-body order"
       ]
     },
     {
@@ -331,9 +271,9 @@
       "profile_sha256": "80ab763737f901227c06655f9de3f23105ca01ca96df248f4fb8454727ffd5a4",
       "server_started": true,
       "round_started": true,
-      "probe_error": "RuntimeError('round ended during measurement at sample 68')",
+      "probe_error": null,
       "hard_errors": [],
-      "round_ended_seen": true,
+      "round_ended_seen": false,
       "active_round_checks": [
         {
           "sample": 0,
@@ -349,333 +289,231 @@
           "sample": 30,
           "round_ended_seen": false,
           "no_level_seen": false
-        },
-        {
-          "sample": 45,
-          "round_ended_seen": false,
-          "no_level_seen": false
-        },
-        {
-          "sample": 60,
-          "round_ended_seen": false,
-          "no_level_seen": false
         }
       ],
-      "sample_count": 68,
+      "sample_count": 45,
       "samples": [
         {
-          "cpu_pct": 28.6244248654979,
-          "rss_kb": 1749960
+          "cpu_pct": 26.468762788311658,
+          "rss_kb": 1791032
         },
         {
-          "cpu_pct": 22.987608001192655,
-          "rss_kb": 1749960
+          "cpu_pct": 23.985319209729955,
+          "rss_kb": 1791148
         },
         {
-          "cpu_pct": 25.980949287069162,
-          "rss_kb": 1749960
+          "cpu_pct": 25.983605098708196,
+          "rss_kb": 1791264
         },
         {
-          "cpu_pct": 31.978030836990744,
-          "rss_kb": 1749960
+          "cpu_pct": 23.984398580441972,
+          "rss_kb": 1795472
         },
         {
-          "cpu_pct": 27.981552909409636,
-          "rss_kb": 1749960
+          "cpu_pct": 45.972817560215155,
+          "rss_kb": 1796324
         },
         {
-          "cpu_pct": 27.979233449204898,
-          "rss_kb": 1749960
+          "cpu_pct": 30.98001451381688,
+          "rss_kb": 1800556
         },
         {
-          "cpu_pct": 29.980352915363028,
-          "rss_kb": 1749968
+          "cpu_pct": 25.983095917459163,
+          "rss_kb": 1804928
         },
         {
-          "cpu_pct": 21.984887983727447,
-          "rss_kb": 1749968
+          "cpu_pct": 24.98454775677872,
+          "rss_kb": 1805044
         },
         {
-          "cpu_pct": 20.98642358877018,
-          "rss_kb": 1749968
+          "cpu_pct": 25.98298280917117,
+          "rss_kb": 1805160
         },
         {
-          "cpu_pct": 22.984526954361467,
-          "rss_kb": 1749968
+          "cpu_pct": 24.984760320580282,
+          "rss_kb": 1805276
         },
         {
-          "cpu_pct": 26.98129815601486,
-          "rss_kb": 1749972
+          "cpu_pct": 24.98448700709473,
+          "rss_kb": 1805396
         },
         {
-          "cpu_pct": 56.9623940540334,
-          "rss_kb": 1750000
+          "cpu_pct": 47.97346328688958,
+          "rss_kb": 1811892
         },
         {
-          "cpu_pct": 35.97773596960436,
-          "rss_kb": 1750012
+          "cpu_pct": 53.964496757582026,
+          "rss_kb": 1757424
         },
         {
-          "cpu_pct": 30.979048002422697,
-          "rss_kb": 1750024
+          "cpu_pct": 24.984341413799303,
+          "rss_kb": 1757476
         },
         {
-          "cpu_pct": 27.98170852502763,
-          "rss_kb": 1750024
+          "cpu_pct": 23.984624943995886,
+          "rss_kb": 1757520
         },
         {
-          "cpu_pct": 28.092674782215227,
-          "rss_kb": 1750028
+          "cpu_pct": 23.765220243562815,
+          "rss_kb": 1757508
         },
         {
-          "cpu_pct": 27.982946464866597,
-          "rss_kb": 1750028
+          "cpu_pct": 26.979168951985272,
+          "rss_kb": 1757544
         },
         {
-          "cpu_pct": 34.9781059093216,
-          "rss_kb": 1750028
+          "cpu_pct": 26.98130799737098,
+          "rss_kb": 1757544
         },
         {
-          "cpu_pct": 29.98073500927887,
-          "rss_kb": 1750028
+          "cpu_pct": 23.98440433295758,
+          "rss_kb": 1757544
         },
         {
-          "cpu_pct": 26.98281240720462,
-          "rss_kb": 1750028
+          "cpu_pct": 24.98354573684296,
+          "rss_kb": 1757544
         },
         {
-          "cpu_pct": 27.98183167651041,
-          "rss_kb": 1750036
+          "cpu_pct": 25.984737708398995,
+          "rss_kb": 1757544
         },
         {
-          "cpu_pct": 24.984123838506715,
-          "rss_kb": 1750036
+          "cpu_pct": 25.982166853975396,
+          "rss_kb": 1757544
         },
         {
-          "cpu_pct": 30.981229464467454,
-          "rss_kb": 1750036
+          "cpu_pct": 25.982825793858588,
+          "rss_kb": 1757544
         },
         {
-          "cpu_pct": 34.978116466104524,
-          "rss_kb": 1750036
+          "cpu_pct": 27.98278686436786,
+          "rss_kb": 1757544
         },
         {
-          "cpu_pct": 29.98767689404468,
-          "rss_kb": 1749984
+          "cpu_pct": 26.982297292498764,
+          "rss_kb": 1757544
         },
         {
-          "cpu_pct": 29.98124568148313,
-          "rss_kb": 1750020
+          "cpu_pct": 25.9831358016068,
+          "rss_kb": 1757544
         },
         {
-          "cpu_pct": 27.983168963363823,
-          "rss_kb": 1750024
+          "cpu_pct": 24.98431005316167,
+          "rss_kb": 1757540
         },
         {
-          "cpu_pct": 27.983659865281645,
-          "rss_kb": 1750024
+          "cpu_pct": 25.983216842626426,
+          "rss_kb": 1757544
         },
         {
-          "cpu_pct": 23.98415604253432,
-          "rss_kb": 1750024
+          "cpu_pct": 25.983425666452753,
+          "rss_kb": 1757544
         },
         {
-          "cpu_pct": 31.977579144225608,
-          "rss_kb": 1750024
+          "cpu_pct": 29.98157955737293,
+          "rss_kb": 1757544
         },
         {
-          "cpu_pct": 31.327456680909822,
-          "rss_kb": 1750024
+          "cpu_pct": 23.223523584471188,
+          "rss_kb": 1757540
         },
         {
-          "cpu_pct": 32.98014895152625,
-          "rss_kb": 1750024
+          "cpu_pct": 27.982831357683246,
+          "rss_kb": 1757556
         },
         {
-          "cpu_pct": 30.979171278106477,
-          "rss_kb": 1750024
+          "cpu_pct": 24.98445102684125,
+          "rss_kb": 1757576
         },
         {
-          "cpu_pct": 27.98124604551935,
-          "rss_kb": 1750016
+          "cpu_pct": 26.9827118257581,
+          "rss_kb": 1758488
         },
         {
-          "cpu_pct": 30.981411431973477,
-          "rss_kb": 1750024
+          "cpu_pct": 27.982058100219557,
+          "rss_kb": 1758488
         },
         {
-          "cpu_pct": 34.97836147615328,
-          "rss_kb": 1750380
+          "cpu_pct": 22.984431518295516,
+          "rss_kb": 1758488
         },
         {
-          "cpu_pct": 30.976599007070522,
-          "rss_kb": 1751360
+          "cpu_pct": 24.982859085501957,
+          "rss_kb": 1758488
         },
         {
-          "cpu_pct": 30.9784833058282,
-          "rss_kb": 1752232
+          "cpu_pct": 26.98293871483309,
+          "rss_kb": 1758516
         },
         {
-          "cpu_pct": 28.98054738717828,
-          "rss_kb": 1753220
+          "cpu_pct": 24.98279479891292,
+          "rss_kb": 1758556
         },
         {
-          "cpu_pct": 28.97919557468411,
-          "rss_kb": 1754228
+          "cpu_pct": 24.984467980743354,
+          "rss_kb": 1758676
         },
         {
-          "cpu_pct": 47.973671041885346,
-          "rss_kb": 1754924
+          "cpu_pct": 26.982547175818382,
+          "rss_kb": 1758892
         },
         {
-          "cpu_pct": 34.98111177379141,
-          "rss_kb": 1760624
+          "cpu_pct": 25.9843922149728,
+          "rss_kb": 1758984
         },
         {
-          "cpu_pct": 28.981972923021303,
-          "rss_kb": 1762452
+          "cpu_pct": 24.989113742488357,
+          "rss_kb": 1759056
         },
         {
-          "cpu_pct": 30.978938008647855,
-          "rss_kb": 1763464
+          "cpu_pct": 27.982768742681845,
+          "rss_kb": 1759240
         },
         {
-          "cpu_pct": 28.98136813925605,
-          "rss_kb": 1763936
-        },
-        {
-          "cpu_pct": 29.704870077208824,
-          "rss_kb": 1765908
-        },
-        {
-          "cpu_pct": 36.97398196350341,
-          "rss_kb": 1765908
-        },
-        {
-          "cpu_pct": 30.980004173166577,
-          "rss_kb": 1768596
-        },
-        {
-          "cpu_pct": 30.979991974921777,
-          "rss_kb": 1769468
-        },
-        {
-          "cpu_pct": 28.982326490359927,
-          "rss_kb": 1769468
-        },
-        {
-          "cpu_pct": 29.980428895938534,
-          "rss_kb": 1770468
-        },
-        {
-          "cpu_pct": 30.978553671207294,
-          "rss_kb": 1772080
-        },
-        {
-          "cpu_pct": 36.97559688254591,
-          "rss_kb": 1773100
-        },
-        {
-          "cpu_pct": 27.981490579759615,
-          "rss_kb": 1774464
-        },
-        {
-          "cpu_pct": 27.983035872145507,
-          "rss_kb": 1774492
-        },
-        {
-          "cpu_pct": 22.984403174739924,
-          "rss_kb": 1774492
-        },
-        {
-          "cpu_pct": 21.985117746155964,
-          "rss_kb": 1774492
-        },
-        {
-          "cpu_pct": 24.984995910314726,
-          "rss_kb": 1774508
-        },
-        {
-          "cpu_pct": 24.983511906466696,
-          "rss_kb": 1778584
-        },
-        {
-          "cpu_pct": 32.97766841334614,
-          "rss_kb": 1778620
-        },
-        {
-          "cpu_pct": 30.78860154462064,
-          "rss_kb": 1782896
-        },
-        {
-          "cpu_pct": 33.97870306634226,
-          "rss_kb": 1782896
-        },
-        {
-          "cpu_pct": 26.983529739151006,
-          "rss_kb": 1782896
-        },
-        {
-          "cpu_pct": 22.985226176919898,
-          "rss_kb": 1782896
-        },
-        {
-          "cpu_pct": 27.98351314944152,
-          "rss_kb": 1786772
-        },
-        {
-          "cpu_pct": 25.982446155448113,
-          "rss_kb": 1786772
-        },
-        {
-          "cpu_pct": 26.982084759145934,
-          "rss_kb": 1786768
-        },
-        {
-          "cpu_pct": 25.982268504788376,
-          "rss_kb": 1790864
+          "cpu_pct": 24.978172374462424,
+          "rss_kb": 1759240
         }
       ],
-      "cpu_mean": 29.72547458766602,
-      "cpu_p95": 35.97773596960436,
-      "rss_mean_kb": 1760064.5294117648,
-      "rss_peak_kb": 1790864,
+      "cpu_mean": 27.438131331228856,
+      "cpu_p95": 30.98001451381688,
+      "rss_mean_kb": 1769262.5777777778,
+      "rss_peak_kb": 1811892,
       "rebound_status_lines": [
         "\u001b[39;49m\u001b[37m[ReboundGuard] Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8                                                                  ",
         "\u001b[39;49m\u001b[37m[ReboundGuard] reference enumeration lifetime fix not installed: unknown code or competing patch                                                               ",
         "\u001b[39;49m\u001b[37m[ReboundGuard] Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805                                                 ",
-        "\u001b[39;49m\u001b[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/tmp/sv/ReboundGuardReports/20261207_190248_446_server_3309_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/tmp/sv/ReboundGuardReports/20261207_190248_446_server_3309.log; diagnostic_error=                      ",
+        "\u001b[39;49m\u001b[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/tmp/sv/ReboundGuardReports/20261208_023801_130_server_3114_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/tmp/sv/ReboundGuardReports/20261208_023801_130_server_3114.log; diagnostic_error=                      ",
         "\u001b[39;49m\u001b[37m[ReboundGuard] 控制台输入 rg 查看中文运行状态 (status report)                               ",
         "\u001b[39;49m\u001b[34m[SV] [WeaponMaster] weapon tags installed on 461 prefabs                       ",
         "\u001b[39;49m\u001b[30m\u001b[6n                                                                                 \u001b[6n\u001b[39;49m\u001b[37mWARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.                           "
       ],
       "rebound_report_files": [
-        "20261207_190248_446_server_3309.log"
+        "20261208_023801_130_server_3114.log"
       ],
       "rebound_report_lines": [
-        "2026-12-07T19:02:48.4729774Z method evidence: StatusEffect.AddNearbyTargets(Vector2,List`1); il_sha256=A7E11427DC3F972503CAD358024ADEC443834C796FB89BB55D88630833F85BBE",
-        "2026-12-07T19:02:48.4730659Z method evidence: ContactSolver.InitializeVelocityConstraints(); il_sha256=BE4F1BF0B8D0C6A16EEA85A92CFBD124874D732DAC4FD96868DB8A006E4FA87D",
-        "2026-12-07T19:02:48.5231871Z server position queue membership index installed; incremental dequeue and weak per-queue reuse; FIFO and packet budgets unchanged",
-        "2026-12-07T19:02:48.5409882Z unique entity event index installed: per-entity buckets for CreateEvent's duplicate check; list, order and ids unchanged",
-        "2026-12-07T19:02:48.5540116Z pending entity event index installed: CreateEvent's per-event cleanup runs once per state change, duplicate scan per entity; same list, same ids",
-        "2026-12-07T19:02:48.6038264Z position interval shortcut installed: resting items whose base interval has not elapsed skip the per-client distance computation; same decisions",
-        "2026-12-07T19:02:48.6054115Z Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8",
-        "2026-12-07T19:02:48.6070339Z reference enumeration lifetime fix not installed: unknown code or competing patch",
-        "2026-12-07T19:02:48.6307143Z container no-op nearby-search guard installed",
-        "2026-12-07T19:02:48.6735580Z native constraint preparation parallel path installed",
-        "2026-12-07T19:02:48.6999820Z nearby item identifier/tag index installed; native distances and target order retained",
-        "2026-12-07T19:02:48.7063091Z collider double-update fix installed: enabled character colliders update once per tick",
-        "2026-12-07T19:02:48.7106469Z Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805",
-        "2026-12-07T19:02:48.7191668Z active body index installed: O(1) ActiveBodyList membership",
-        "2026-12-07T19:02:48.7246086Z voltage fast path installed: allocation-free Powered.Voltage",
-        "2026-12-07T19:02:48.7526305Z upgrade sanity fast path installed: per-prefab CanBeApplied/GetMaxLevel/GetRealUpgradeLevel reuse; same loops, same fixes",
-        "2026-12-07T19:02:48.7630678Z cleanable item index installed: occurrence counts beside Item._cleanableItems; list contents and order unchanged",
-        "2026-12-07T19:02:48.7854751Z auto item placer fast path installed: container classification via the union of preferred-container ids; same result, same RNG use",
-        "2026-12-07T19:02:48.7974031Z physics joint timer skip installed: unread Island.JointUpdateTime stopwatch calls removed; physics unchanged",
-        "2026-12-07T19:02:48.8021581Z enum range cache installed: network serializer enum ranges cached per type",
-        "2026-12-07T19:02:48.8124061Z AI target priority fast path installed: allocation-free target priority lookup in monster AI (same predicate, same MaxBy rule)",
-        "2026-12-07T19:02:48.8257815Z property change list cache installed: per-item editable-property lists for WritePropertyChange, validated by component/dictionary versions",
-        "2026-12-07T19:02:48.8579065Z ordered parallel velocity solver installed; dependency batches, original arithmetic and per-body order"
+        "2026-12-08T02:38:01.1482870Z method evidence: StatusEffect.AddNearbyTargets(Vector2,List`1); il_sha256=A7E11427DC3F972503CAD358024ADEC443834C796FB89BB55D88630833F85BBE",
+        "2026-12-08T02:38:01.1483568Z method evidence: ContactSolver.InitializeVelocityConstraints(); il_sha256=BE4F1BF0B8D0C6A16EEA85A92CFBD124874D732DAC4FD96868DB8A006E4FA87D",
+        "2026-12-08T02:38:01.1807719Z server position queue membership index installed; incremental dequeue and weak per-queue reuse; FIFO and packet budgets unchanged",
+        "2026-12-08T02:38:01.1937412Z unique entity event index installed: per-entity buckets for CreateEvent's duplicate check; list, order and ids unchanged",
+        "2026-12-08T02:38:01.2132909Z pending entity event index installed: CreateEvent's per-event cleanup runs once per state change, duplicate scan per entity; same list, same ids",
+        "2026-12-08T02:38:01.2526697Z position interval shortcut installed: resting items whose base interval has not elapsed skip the per-client distance computation; same decisions",
+        "2026-12-08T02:38:01.2540838Z Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8",
+        "2026-12-08T02:38:01.2554549Z reference enumeration lifetime fix not installed: unknown code or competing patch",
+        "2026-12-08T02:38:01.2725531Z container no-op nearby-search guard installed",
+        "2026-12-08T02:38:01.2997850Z native constraint preparation parallel path installed",
+        "2026-12-08T02:38:01.3215004Z nearby item identifier/tag index installed; native distances and target order retained",
+        "2026-12-08T02:38:01.3268025Z collider double-update fix installed: enabled character colliders update once per tick",
+        "2026-12-08T02:38:01.3299300Z Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805",
+        "2026-12-08T02:38:01.3363089Z active body index installed: O(1) ActiveBodyList membership",
+        "2026-12-08T02:38:01.3404411Z voltage fast path installed: allocation-free Powered.Voltage",
+        "2026-12-08T02:38:01.3468716Z upgrade sanity fast path installed: per-prefab CanBeApplied/GetMaxLevel/GetRealUpgradeLevel reuse; same loops, same fixes",
+        "2026-12-08T02:38:01.3550156Z cleanable item index installed: occurrence counts beside Item._cleanableItems; list contents and order unchanged",
+        "2026-12-08T02:38:01.3929011Z auto item placer fast path installed: container classification via the union of preferred-container ids; same result, same RNG use",
+        "2026-12-08T02:38:01.4023534Z physics joint timer skip installed: unread Island.JointUpdateTime stopwatch calls removed; physics unchanged",
+        "2026-12-08T02:38:01.4066384Z enum range cache installed: network serializer enum ranges cached per type",
+        "2026-12-08T02:38:01.4137643Z AI target priority fast path installed: allocation-free target priority lookup in monster AI (same predicate, same MaxBy rule)",
+        "2026-12-08T02:38:01.4234214Z property change list cache installed: per-item editable-property lists for WritePropertyChange, validated by component/dictionary versions",
+        "2026-12-08T02:38:01.4339672Z ordered parallel velocity solver installed; dependency batches, original arithmetic and per-body order"
       ]
     },
     {
@@ -684,9 +522,9 @@
       "profile_sha256": "80ab763737f901227c06655f9de3f23105ca01ca96df248f4fb8454727ffd5a4",
       "server_started": true,
       "round_started": true,
-      "probe_error": "RuntimeError('round ended during measurement at sample 64')",
+      "probe_error": null,
       "hard_errors": [],
-      "round_ended_seen": true,
+      "round_ended_seen": false,
       "active_round_checks": [
         {
           "sample": 0,
@@ -702,318 +540,232 @@
           "sample": 30,
           "round_ended_seen": false,
           "no_level_seen": false
-        },
-        {
-          "sample": 45,
-          "round_ended_seen": false,
-          "no_level_seen": false
-        },
-        {
-          "sample": 60,
-          "round_ended_seen": false,
-          "no_level_seen": false
         }
       ],
-      "sample_count": 64,
+      "sample_count": 45,
       "samples": [
         {
-          "cpu_pct": 26.46593761722481,
-          "rss_kb": 1665684
+          "cpu_pct": 23.763697550542375,
+          "rss_kb": 1577588
         },
         {
-          "cpu_pct": 32.978133683569844,
-          "rss_kb": 1665688
+          "cpu_pct": 39.974550122714255,
+          "rss_kb": 1581708
         },
         {
-          "cpu_pct": 29.983951299952604,
-          "rss_kb": 1670228
+          "cpu_pct": 27.981121137568753,
+          "rss_kb": 1581748
         },
         {
-          "cpu_pct": 30.97983813546386,
-          "rss_kb": 1670240
+          "cpu_pct": 25.98099427914088,
+          "rss_kb": 1585832
         },
         {
-          "cpu_pct": 30.980163463294545,
-          "rss_kb": 1670240
+          "cpu_pct": 25.980698860874096,
+          "rss_kb": 1585836
         },
         {
-          "cpu_pct": 26.981628101499773,
-          "rss_kb": 1673880
+          "cpu_pct": 23.98360353749054,
+          "rss_kb": 1585836
         },
         {
-          "cpu_pct": 56.96425817495879,
-          "rss_kb": 1674060
+          "cpu_pct": 24.983711844079316,
+          "rss_kb": 1585836
         },
         {
-          "cpu_pct": 34.97822028646403,
-          "rss_kb": 1678032
+          "cpu_pct": 25.982434756859707,
+          "rss_kb": 1585836
         },
         {
-          "cpu_pct": 31.979139655433713,
-          "rss_kb": 1678056
+          "cpu_pct": 27.980688735939502,
+          "rss_kb": 1585836
         },
         {
-          "cpu_pct": 30.980179314994334,
-          "rss_kb": 1678056
+          "cpu_pct": 25.984559714772555,
+          "rss_kb": 1589952
         },
         {
-          "cpu_pct": 30.98670304796324,
-          "rss_kb": 1682128
+          "cpu_pct": 24.9818449687875,
+          "rss_kb": 1589952
         },
         {
-          "cpu_pct": 29.981901994517447,
-          "rss_kb": 1682136
+          "cpu_pct": 24.984690181365615,
+          "rss_kb": 1589952
         },
         {
-          "cpu_pct": 31.98690711917743,
-          "rss_kb": 1682140
+          "cpu_pct": 22.990096487167126,
+          "rss_kb": 1589952
         },
         {
-          "cpu_pct": 39.96804450924422,
-          "rss_kb": 1682184
+          "cpu_pct": 24.984634699505378,
+          "rss_kb": 1594036
         },
         {
-          "cpu_pct": 31.979455630198768,
-          "rss_kb": 1686268
+          "cpu_pct": 27.98195605949268,
+          "rss_kb": 1594036
         },
         {
-          "cpu_pct": 31.329624510776284,
-          "rss_kb": 1688684
+          "cpu_pct": 23.231569555347107,
+          "rss_kb": 1594044
         },
         {
-          "cpu_pct": 31.980566113543617,
-          "rss_kb": 1690404
+          "cpu_pct": 26.98318782801026,
+          "rss_kb": 1598076
         },
         {
-          "cpu_pct": 30.977802793453623,
-          "rss_kb": 1690404
+          "cpu_pct": 22.985646107603277,
+          "rss_kb": 1598076
         },
         {
-          "cpu_pct": 36.97367614758378,
-          "rss_kb": 1690404
+          "cpu_pct": 24.984034077943733,
+          "rss_kb": 1598076
         },
         {
-          "cpu_pct": 31.979238918196234,
-          "rss_kb": 1694396
+          "cpu_pct": 23.984346736023046,
+          "rss_kb": 1598084
         },
         {
-          "cpu_pct": 30.9806668865988,
-          "rss_kb": 1694400
+          "cpu_pct": 27.98280325221142,
+          "rss_kb": 1602184
         },
         {
-          "cpu_pct": 28.982143434840896,
-          "rss_kb": 1694412
+          "cpu_pct": 24.983653994666668,
+          "rss_kb": 1602208
         },
         {
-          "cpu_pct": 28.98219334041114,
-          "rss_kb": 1694420
+          "cpu_pct": 22.98495873494463,
+          "rss_kb": 1602208
         },
         {
-          "cpu_pct": 26.98287537211194,
-          "rss_kb": 1698516
+          "cpu_pct": 22.985437920586524,
+          "rss_kb": 1602204
         },
         {
-          "cpu_pct": 29.981711335975287,
-          "rss_kb": 1698516
+          "cpu_pct": 21.985740532377385,
+          "rss_kb": 1602240
         },
         {
-          "cpu_pct": 27.982910025341102,
-          "rss_kb": 1698516
+          "cpu_pct": 21.985803458904694,
+          "rss_kb": 1606316
         },
         {
-          "cpu_pct": 24.983055167884896,
-          "rss_kb": 1702616
+          "cpu_pct": 24.98608752159206,
+          "rss_kb": 1606316
         },
         {
-          "cpu_pct": 24.983971458158187,
-          "rss_kb": 1702608
+          "cpu_pct": 22.9848666948138,
+          "rss_kb": 1606320
         },
         {
-          "cpu_pct": 21.984865179114266,
-          "rss_kb": 1702612
+          "cpu_pct": 24.984370452423484,
+          "rss_kb": 1606320
         },
         {
-          "cpu_pct": 23.98346551107406,
-          "rss_kb": 1706700
+          "cpu_pct": 24.984104787740502,
+          "rss_kb": 1610428
         },
         {
-          "cpu_pct": 27.005112436674665,
-          "rss_kb": 1706704
+          "cpu_pct": 22.684379376869014,
+          "rss_kb": 1610472
         },
         {
-          "cpu_pct": 26.98250028357893,
-          "rss_kb": 1710816
+          "cpu_pct": 27.980771390053334,
+          "rss_kb": 1610480
         },
         {
-          "cpu_pct": 22.986509516390825,
-          "rss_kb": 1710836
+          "cpu_pct": 24.983362429722717,
+          "rss_kb": 1614568
         },
         {
-          "cpu_pct": 24.983256471344202,
-          "rss_kb": 1710836
+          "cpu_pct": 23.98530501911664,
+          "rss_kb": 1614576
         },
         {
-          "cpu_pct": 27.98175351825828,
-          "rss_kb": 1710880
+          "cpu_pct": 23.98533769111274,
+          "rss_kb": 1614588
         },
         {
-          "cpu_pct": 67.95993890725165,
-          "rss_kb": 1723240
+          "cpu_pct": 48.964894472016674,
+          "rss_kb": 1616084
         },
         {
-          "cpu_pct": 31.9811520040112,
-          "rss_kb": 1723296
+          "cpu_pct": 54.96563070567031,
+          "rss_kb": 1575300
         },
         {
-          "cpu_pct": 29.982102124172066,
-          "rss_kb": 1728628
+          "cpu_pct": 27.981782935908385,
+          "rss_kb": 1575296
         },
         {
-          "cpu_pct": 73.95739137185603,
-          "rss_kb": 1691032
+          "cpu_pct": 24.98472478898935,
+          "rss_kb": 1575296
         },
         {
-          "cpu_pct": 22.985964586136262,
-          "rss_kb": 1691032
+          "cpu_pct": 23.990491416708423,
+          "rss_kb": 1575304
         },
         {
-          "cpu_pct": 23.9855425942725,
-          "rss_kb": 1691060
+          "cpu_pct": 22.985841893671267,
+          "rss_kb": 1558916
         },
         {
-          "cpu_pct": 23.9858285009188,
-          "rss_kb": 1691016
+          "cpu_pct": 22.985964287501623,
+          "rss_kb": 1558916
         },
         {
-          "cpu_pct": 26.983956580678292,
-          "rss_kb": 1662312
+          "cpu_pct": 20.986646197024903,
+          "rss_kb": 1558916
         },
         {
-          "cpu_pct": 28.982859507905566,
-          "rss_kb": 1662312
+          "cpu_pct": 19.98774021971915,
+          "rss_kb": 1558908
         },
         {
-          "cpu_pct": 22.986306183926246,
-          "rss_kb": 1662312
-        },
-        {
-          "cpu_pct": 27.54484319104813,
-          "rss_kb": 1662304
-        },
-        {
-          "cpu_pct": 24.98413155369863,
-          "rss_kb": 1662324
-        },
-        {
-          "cpu_pct": 24.98491073793453,
-          "rss_kb": 1662324
-        },
-        {
-          "cpu_pct": 31.982186529763023,
-          "rss_kb": 1662328
-        },
-        {
-          "cpu_pct": 28.97944505350053,
-          "rss_kb": 1662332
-        },
-        {
-          "cpu_pct": 24.98484634090716,
-          "rss_kb": 1662332
-        },
-        {
-          "cpu_pct": 27.980506456820116,
-          "rss_kb": 1662332
-        },
-        {
-          "cpu_pct": 26.982618202095054,
-          "rss_kb": 1662332
-        },
-        {
-          "cpu_pct": 23.9844532534142,
-          "rss_kb": 1662332
-        },
-        {
-          "cpu_pct": 31.980331808116823,
-          "rss_kb": 1662332
-        },
-        {
-          "cpu_pct": 26.98013169611838,
-          "rss_kb": 1662332
-        },
-        {
-          "cpu_pct": 26.984896715217786,
-          "rss_kb": 1662324
-        },
-        {
-          "cpu_pct": 28.98151938351748,
-          "rss_kb": 1662324
-        },
-        {
-          "cpu_pct": 26.98200497236986,
-          "rss_kb": 1662324
-        },
-        {
-          "cpu_pct": 27.97955103320807,
-          "rss_kb": 1662324
-        },
-        {
-          "cpu_pct": 34.0260000216694,
-          "rss_kb": 1662328
-        },
-        {
-          "cpu_pct": 29.981560590697647,
-          "rss_kb": 1662328
-        },
-        {
-          "cpu_pct": 28.981262975897977,
-          "rss_kb": 1662328
-        },
-        {
-          "cpu_pct": 84.93958485160431,
-          "rss_kb": 1663992
+          "cpu_pct": 23.984894960745546,
+          "rss_kb": 1558908
         }
       ],
-      "cpu_mean": 31.33122169037494,
-      "cpu_p95": 39.96804450924422,
-      "rss_mean_kb": 1682012.75,
-      "rss_peak_kb": 1728628,
+      "cpu_mean": 26.15497027502931,
+      "cpu_p95": 27.98280325221142,
+      "rss_mean_kb": 1591412.5333333334,
+      "rss_peak_kb": 1616084,
       "rebound_status_lines": [
         "\u001b[39;49m\u001b[37m[ReboundGuard] Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8                                                                  ",
         "\u001b[39;49m\u001b[37m[ReboundGuard] reference enumeration lifetime fix not installed: unknown code or competing patch                                                               ",
         "\u001b[39;49m\u001b[37m[ReboundGuard] Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805                                                 ",
-        "\u001b[39;49m\u001b[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/tmp/sv/ReboundGuardReports/20261207_190545_964_server_3418_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/tmp/sv/ReboundGuardReports/20261207_190545_964_server_3418.log; diagnostic_error=                      ",
+        "\u001b[39;49m\u001b[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/tmp/sv/ReboundGuardReports/20261208_024029_159_server_3300_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/tmp/sv/ReboundGuardReports/20261208_024029_159_server_3300.log; diagnostic_error=                      ",
         "\u001b[39;49m\u001b[37m[ReboundGuard] 控制台输入 rg 查看中文运行状态 (status report)                               ",
         "\u001b[39;49m\u001b[34m[SV] [WeaponMaster] weapon tags installed on 461 prefabs                       ",
         "\u001b[39;49m\u001b[30m\u001b[6n                                                                                 \u001b[6n\u001b[39;49m\u001b[37mWARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.                           ",
         "\u001b[39;49m\u001b[37m数据文件：游戏目录/ReboundGuardReports（*.log 文字报告，*_metrics.csv 每 10 秒一行）。命令：rg 再次输出本报告。"
       ],
       "rebound_report_files": [
-        "20261207_190545_964_server_3418.log"
+        "20261208_024029_159_server_3300.log"
       ],
       "rebound_report_lines": [
-        "2026-12-07T19:05:45.9864454Z method evidence: StatusEffect.AddNearbyTargets(Vector2,List`1); il_sha256=A7E11427DC3F972503CAD358024ADEC443834C796FB89BB55D88630833F85BBE",
-        "2026-12-07T19:05:45.9865577Z method evidence: ContactSolver.InitializeVelocityConstraints(); il_sha256=BE4F1BF0B8D0C6A16EEA85A92CFBD124874D732DAC4FD96868DB8A006E4FA87D",
-        "2026-12-07T19:05:46.0377521Z server position queue membership index installed; incremental dequeue and weak per-queue reuse; FIFO and packet budgets unchanged",
-        "2026-12-07T19:05:46.0546876Z unique entity event index installed: per-entity buckets for CreateEvent's duplicate check; list, order and ids unchanged",
-        "2026-12-07T19:05:46.0677989Z pending entity event index installed: CreateEvent's per-event cleanup runs once per state change, duplicate scan per entity; same list, same ids",
-        "2026-12-07T19:05:46.1163683Z position interval shortcut installed: resting items whose base interval has not elapsed skip the per-client distance computation; same decisions",
-        "2026-12-07T19:05:46.1178269Z Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8",
-        "2026-12-07T19:05:46.1194148Z reference enumeration lifetime fix not installed: unknown code or competing patch",
-        "2026-12-07T19:05:46.1425859Z container no-op nearby-search guard installed",
-        "2026-12-07T19:05:46.1930099Z native constraint preparation parallel path installed",
-        "2026-12-07T19:05:46.2307861Z nearby item identifier/tag index installed; native distances and target order retained",
-        "2026-12-07T19:05:46.2491672Z collider double-update fix installed: enabled character colliders update once per tick",
-        "2026-12-07T19:05:46.2538384Z Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805",
-        "2026-12-07T19:05:46.2653583Z active body index installed: O(1) ActiveBodyList membership",
-        "2026-12-07T19:05:46.2720375Z voltage fast path installed: allocation-free Powered.Voltage",
-        "2026-12-07T19:05:46.2844110Z upgrade sanity fast path installed: per-prefab CanBeApplied/GetMaxLevel/GetRealUpgradeLevel reuse; same loops, same fixes",
-        "2026-12-07T19:05:46.3049095Z cleanable item index installed: occurrence counts beside Item._cleanableItems; list contents and order unchanged",
-        "2026-12-07T19:05:46.3557013Z auto item placer fast path installed: container classification via the union of preferred-container ids; same result, same RNG use",
-        "2026-12-07T19:05:46.3676883Z physics joint timer skip installed: unread Island.JointUpdateTime stopwatch calls removed; physics unchanged",
-        "2026-12-07T19:05:46.3725225Z enum range cache installed: network serializer enum ranges cached per type",
-        "2026-12-07T19:05:46.3813853Z AI target priority fast path installed: allocation-free target priority lookup in monster AI (same predicate, same MaxBy rule)",
-        "2026-12-07T19:05:46.3936052Z property change list cache installed: per-item editable-property lists for WritePropertyChange, validated by component/dictionary versions",
-        "2026-12-07T19:05:46.4070494Z ordered parallel velocity solver installed; dependency batches, original arithmetic and per-body order"
+        "2026-12-08T02:40:29.1834112Z method evidence: StatusEffect.AddNearbyTargets(Vector2,List`1); il_sha256=A7E11427DC3F972503CAD358024ADEC443834C796FB89BB55D88630833F85BBE",
+        "2026-12-08T02:40:29.1835054Z method evidence: ContactSolver.InitializeVelocityConstraints(); il_sha256=BE4F1BF0B8D0C6A16EEA85A92CFBD124874D732DAC4FD96868DB8A006E4FA87D",
+        "2026-12-08T02:40:29.2427440Z server position queue membership index installed; incremental dequeue and weak per-queue reuse; FIFO and packet budgets unchanged",
+        "2026-12-08T02:40:29.2595791Z unique entity event index installed: per-entity buckets for CreateEvent's duplicate check; list, order and ids unchanged",
+        "2026-12-08T02:40:29.2707848Z pending entity event index installed: CreateEvent's per-event cleanup runs once per state change, duplicate scan per entity; same list, same ids",
+        "2026-12-08T02:40:29.3147138Z position interval shortcut installed: resting items whose base interval has not elapsed skip the per-client distance computation; same decisions",
+        "2026-12-08T02:40:29.3162403Z Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8",
+        "2026-12-08T02:40:29.3178024Z reference enumeration lifetime fix not installed: unknown code or competing patch",
+        "2026-12-08T02:40:29.3616420Z container no-op nearby-search guard installed",
+        "2026-12-08T02:40:29.3993554Z native constraint preparation parallel path installed",
+        "2026-12-08T02:40:29.4281884Z nearby item identifier/tag index installed; native distances and target order retained",
+        "2026-12-08T02:40:29.4359857Z collider double-update fix installed: enabled character colliders update once per tick",
+        "2026-12-08T02:40:29.4403003Z Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805",
+        "2026-12-08T02:40:29.4493503Z active body index installed: O(1) ActiveBodyList membership",
+        "2026-12-08T02:40:29.4555643Z voltage fast path installed: allocation-free Powered.Voltage",
+        "2026-12-08T02:40:29.4653408Z upgrade sanity fast path installed: per-prefab CanBeApplied/GetMaxLevel/GetRealUpgradeLevel reuse; same loops, same fixes",
+        "2026-12-08T02:40:29.4773782Z cleanable item index installed: occurrence counts beside Item._cleanableItems; list contents and order unchanged",
+        "2026-12-08T02:40:29.5027506Z auto item placer fast path installed: container classification via the union of preferred-container ids; same result, same RNG use",
+        "2026-12-08T02:40:29.5264312Z physics joint timer skip installed: unread Island.JointUpdateTime stopwatch calls removed; physics unchanged",
+        "2026-12-08T02:40:29.5324925Z enum range cache installed: network serializer enum ranges cached per type",
+        "2026-12-08T02:40:29.5424404Z AI target priority fast path installed: allocation-free target priority lookup in monster AI (same predicate, same MaxBy rule)",
+        "2026-12-08T02:40:29.5566118Z property change list cache installed: per-item editable-property lists for WritePropertyChange, validated by component/dictionary versions",
+        "2026-12-08T02:40:29.5718566Z ordered parallel velocity solver installed; dependency batches, original arithmetic and per-body order"
       ]
     },
     {
@@ -1022,9 +774,9 @@
       "profile_sha256": "80ab763737f901227c06655f9de3f23105ca01ca96df248f4fb8454727ffd5a4",
       "server_started": true,
       "round_started": true,
-      "probe_error": "RuntimeError('round ended during measurement at sample 61')",
+      "probe_error": null,
       "hard_errors": [],
-      "round_ended_seen": true,
+      "round_ended_seen": false,
       "active_round_checks": [
         {
           "sample": 0,
@@ -1040,306 +792,232 @@
           "sample": 30,
           "round_ended_seen": false,
           "no_level_seen": false
-        },
-        {
-          "sample": 45,
-          "round_ended_seen": false,
-          "no_level_seen": false
-        },
-        {
-          "sample": 60,
-          "round_ended_seen": false,
-          "no_level_seen": false
         }
       ],
-      "sample_count": 61,
+      "sample_count": 45,
       "samples": [
         {
-          "cpu_pct": 31.86522299110081,
-          "rss_kb": 1325088
+          "cpu_pct": 19.989703174232055,
+          "rss_kb": 1722864
         },
         {
-          "cpu_pct": 26.981682783117535,
-          "rss_kb": 1325100
+          "cpu_pct": 39.97285950766408,
+          "rss_kb": 1722892
         },
         {
-          "cpu_pct": 28.978815037266624,
-          "rss_kb": 1325108
+          "cpu_pct": 24.983845095985576,
+          "rss_kb": 1722908
         },
         {
-          "cpu_pct": 27.978781144189934,
-          "rss_kb": 1329204
+          "cpu_pct": 23.984563079497683,
+          "rss_kb": 1722908
         },
         {
-          "cpu_pct": 49.96870939430176,
-          "rss_kb": 1329416
+          "cpu_pct": 21.9854382088255,
+          "rss_kb": 1722908
         },
         {
-          "cpu_pct": 32.97606435666307,
-          "rss_kb": 1329428
+          "cpu_pct": 23.984790165242213,
+          "rss_kb": 1722908
         },
         {
-          "cpu_pct": 26.98177580709255,
-          "rss_kb": 1333352
+          "cpu_pct": 22.98549178743787,
+          "rss_kb": 1722908
         },
         {
-          "cpu_pct": 26.98188627726892,
-          "rss_kb": 1333352
+          "cpu_pct": 23.98510369157535,
+          "rss_kb": 1722908
         },
         {
-          "cpu_pct": 30.986856491002197,
-          "rss_kb": 1333352
+          "cpu_pct": 25.98439595447996,
+          "rss_kb": 1722916
         },
         {
-          "cpu_pct": 26.97868441123327,
-          "rss_kb": 1337456
+          "cpu_pct": 18.988497660577654,
+          "rss_kb": 1722916
         },
         {
-          "cpu_pct": 26.982060275692852,
-          "rss_kb": 1337456
+          "cpu_pct": 17.989212894410546,
+          "rss_kb": 1722916
         },
         {
-          "cpu_pct": 33.97551123294109,
-          "rss_kb": 1337460
+          "cpu_pct": 16.989300851875054,
+          "rss_kb": 1722916
         },
         {
-          "cpu_pct": 24.983878028426982,
-          "rss_kb": 1341552
+          "cpu_pct": 18.987969526316466,
+          "rss_kb": 1722916
         },
         {
-          "cpu_pct": 25.98369806169025,
-          "rss_kb": 1341560
+          "cpu_pct": 21.98659591577265,
+          "rss_kb": 1722912
         },
         {
-          "cpu_pct": 26.98348899196913,
-          "rss_kb": 1341564
+          "cpu_pct": 23.98363577344214,
+          "rss_kb": 1722912
         },
         {
-          "cpu_pct": 27.005315556180452,
-          "rss_kb": 1341584
+          "cpu_pct": 19.98360306481506,
+          "rss_kb": 1722912
         },
         {
-          "cpu_pct": 28.982360552843232,
-          "rss_kb": 1345684
+          "cpu_pct": 21.98959094126395,
+          "rss_kb": 1722856
         },
         {
-          "cpu_pct": 26.9822507247047,
-          "rss_kb": 1345688
+          "cpu_pct": 22.985222984025963,
+          "rss_kb": 1722856
         },
         {
-          "cpu_pct": 23.984385757137648,
-          "rss_kb": 1345680
+          "cpu_pct": 22.985427009421784,
+          "rss_kb": 1722856
         },
         {
-          "cpu_pct": 28.983738673417637,
-          "rss_kb": 1349772
+          "cpu_pct": 24.984535422046775,
+          "rss_kb": 1722860
         },
         {
-          "cpu_pct": 29.98105817731023,
-          "rss_kb": 1349852
+          "cpu_pct": 22.983803405676223,
+          "rss_kb": 1722860
         },
         {
-          "cpu_pct": 28.9816382483652,
-          "rss_kb": 1349852
+          "cpu_pct": 22.985280019805863,
+          "rss_kb": 1722860
         },
         {
-          "cpu_pct": 31.977765891350778,
-          "rss_kb": 1349852
+          "cpu_pct": 23.984090057925496,
+          "rss_kb": 1722860
         },
         {
-          "cpu_pct": 27.981443210530838,
-          "rss_kb": 1349856
+          "cpu_pct": 22.98530386328285,
+          "rss_kb": 1722860
         },
         {
-          "cpu_pct": 26.982972422234607,
-          "rss_kb": 1353916
+          "cpu_pct": 23.98704342248199,
+          "rss_kb": 1722860
         },
         {
-          "cpu_pct": 26.98221976947851,
-          "rss_kb": 1353936
+          "cpu_pct": 23.97946532874255,
+          "rss_kb": 1722856
         },
         {
-          "cpu_pct": 26.98246442016296,
-          "rss_kb": 1353936
+          "cpu_pct": 27.982463446122708,
+          "rss_kb": 1722856
         },
         {
-          "cpu_pct": 23.9851793657889,
-          "rss_kb": 1357744
+          "cpu_pct": 23.984525759610413,
+          "rss_kb": 1722864
         },
         {
-          "cpu_pct": 30.979557612258073,
-          "rss_kb": 1357956
+          "cpu_pct": 24.98379501088023,
+          "rss_kb": 1722864
         },
         {
-          "cpu_pct": 27.983240473495783,
-          "rss_kb": 1357988
+          "cpu_pct": 23.985244733158435,
+          "rss_kb": 1722872
         },
         {
-          "cpu_pct": 25.925733515375388,
-          "rss_kb": 1362064
+          "cpu_pct": 22.683702955722104,
+          "rss_kb": 1722928
         },
         {
-          "cpu_pct": 30.98016637356412,
-          "rss_kb": 1362104
+          "cpu_pct": 22.985022683397624,
+          "rss_kb": 1722928
         },
         {
-          "cpu_pct": 31.979250327384573,
-          "rss_kb": 1362120
+          "cpu_pct": 23.984770965614683,
+          "rss_kb": 1722928
         },
         {
-          "cpu_pct": 26.981153017070657,
-          "rss_kb": 1362120
+          "cpu_pct": 22.985757473011002,
+          "rss_kb": 1722928
         },
         {
-          "cpu_pct": 31.978789779868727,
-          "rss_kb": 1366216
+          "cpu_pct": 21.98666412079767,
+          "rss_kb": 1722936
         },
         {
-          "cpu_pct": 27.981776979670187,
-          "rss_kb": 1366220
+          "cpu_pct": 19.987535193415653,
+          "rss_kb": 1722936
         },
         {
-          "cpu_pct": 30.975996143019373,
-          "rss_kb": 1366220
+          "cpu_pct": 24.984550028969007,
+          "rss_kb": 1722936
         },
         {
-          "cpu_pct": 25.98087275157715,
-          "rss_kb": 1366248
+          "cpu_pct": 24.984512250762567,
+          "rss_kb": 1722936
         },
         {
-          "cpu_pct": 24.98404111894315,
-          "rss_kb": 1370360
+          "cpu_pct": 24.983724827150848,
+          "rss_kb": 1722936
         },
         {
-          "cpu_pct": 26.985423337845276,
-          "rss_kb": 1370364
+          "cpu_pct": 21.99060781140571,
+          "rss_kb": 1722936
         },
         {
-          "cpu_pct": 28.982146447125967,
-          "rss_kb": 1370404
+          "cpu_pct": 23.985068143796642,
+          "rss_kb": 1722936
         },
         {
-          "cpu_pct": 24.98455457334798,
-          "rss_kb": 1374468
+          "cpu_pct": 20.9864851023362,
+          "rss_kb": 1722936
         },
         {
-          "cpu_pct": 24.983068449867382,
-          "rss_kb": 1374468
+          "cpu_pct": 23.984317709959786,
+          "rss_kb": 1722928
         },
         {
-          "cpu_pct": 22.985168130709585,
-          "rss_kb": 1374468
+          "cpu_pct": 26.982142462617336,
+          "rss_kb": 1722932
         },
         {
-          "cpu_pct": 23.98314879211341,
-          "rss_kb": 1374484
-        },
-        {
-          "cpu_pct": 25.38959109373081,
-          "rss_kb": 1378636
-        },
-        {
-          "cpu_pct": 27.981927005004962,
-          "rss_kb": 1378672
-        },
-        {
-          "cpu_pct": 29.980207157175393,
-          "rss_kb": 1378672
-        },
-        {
-          "cpu_pct": 24.983522891965567,
-          "rss_kb": 1378672
-        },
-        {
-          "cpu_pct": 21.98565029583716,
-          "rss_kb": 1382732
-        },
-        {
-          "cpu_pct": 22.98507627266372,
-          "rss_kb": 1382752
-        },
-        {
-          "cpu_pct": 28.982416947285472,
-          "rss_kb": 1382768
-        },
-        {
-          "cpu_pct": 24.98459707085936,
-          "rss_kb": 1386288
-        },
-        {
-          "cpu_pct": 24.989511727001798,
-          "rss_kb": 1386840
-        },
-        {
-          "cpu_pct": 27.982123340683106,
-          "rss_kb": 1387388
-        },
-        {
-          "cpu_pct": 28.980903178753287,
-          "rss_kb": 1387404
-        },
-        {
-          "cpu_pct": 24.98778636982635,
-          "rss_kb": 1390920
-        },
-        {
-          "cpu_pct": 28.980861473797177,
-          "rss_kb": 1390928
-        },
-        {
-          "cpu_pct": 23.985069414214614,
-          "rss_kb": 1391052
-        },
-        {
-          "cpu_pct": 25.983326161820376,
-          "rss_kb": 1391056
-        },
-        {
-          "cpu_pct": 48.06706899022812,
-          "rss_kb": 1395348
+          "cpu_pct": 23.98507027714175,
+          "rss_kb": 1722932
         }
       ],
-      "cpu_mean": 28.200715332254866,
-      "cpu_p95": 31.979250327384573,
-      "rss_mean_kb": 1359937.7049180327,
-      "rss_peak_kb": 1395348,
+      "cpu_mean": 23.400682883615413,
+      "cpu_p95": 25.98439595447996,
+      "rss_mean_kb": 1722901.1555555556,
+      "rss_peak_kb": 1722936,
       "rebound_status_lines": [
         "\u001b[39;49m\u001b[37m[ReboundGuard] Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8                                                                  ",
         "\u001b[39;49m\u001b[37m[ReboundGuard] reference enumeration lifetime fix not installed: unknown code or competing patch                                                               ",
         "\u001b[39;49m\u001b[37m[ReboundGuard] Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805                                                 ",
-        "\u001b[39;49m\u001b[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/tmp/sv/ReboundGuardReports/20261207_190841_799_server_3495_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/tmp/sv/ReboundGuardReports/20261207_190841_799_server_3495.log; diagnostic_error=                      ",
+        "\u001b[39;49m\u001b[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/tmp/sv/ReboundGuardReports/20261208_024258_986_server_3365_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/tmp/sv/ReboundGuardReports/20261208_024258_986_server_3365.log; diagnostic_error=                      ",
         "\u001b[39;49m\u001b[37m[ReboundGuard] 控制台输入 rg 查看中文运行状态 (status report)                               ",
         "\u001b[39;49m\u001b[34m[SV] [WeaponMaster] weapon tags installed on 461 prefabs                       ",
         "\u001b[39;49m\u001b[30m\u001b[6n                                                                                 \u001b[6n\u001b[39;49m\u001b[37mWARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.                           ",
         "\u001b[39;49m\u001b[37m数据文件：游戏目录/ReboundGuardReports（*.log 文字报告，*_metrics.csv 每 10 秒一行）。命令：rg 再次输出本报告。"
       ],
       "rebound_report_files": [
-        "20261207_190841_799_server_3495.log"
+        "20261208_024258_986_server_3365.log"
       ],
       "rebound_report_lines": [
-        "2026-12-07T19:08:41.8261756Z method evidence: StatusEffect.AddNearbyTargets(Vector2,List`1); il_sha256=A7E11427DC3F972503CAD358024ADEC443834C796FB89BB55D88630833F85BBE",
-        "2026-12-07T19:08:41.8262974Z method evidence: ContactSolver.InitializeVelocityConstraints(); il_sha256=BE4F1BF0B8D0C6A16EEA85A92CFBD124874D732DAC4FD96868DB8A006E4FA87D",
-        "2026-12-07T19:08:41.8793387Z server position queue membership index installed; incremental dequeue and weak per-queue reuse; FIFO and packet budgets unchanged",
-        "2026-12-07T19:08:41.9113060Z unique entity event index installed: per-entity buckets for CreateEvent's duplicate check; list, order and ids unchanged",
-        "2026-12-07T19:08:41.9474245Z pending entity event index installed: CreateEvent's per-event cleanup runs once per state change, duplicate scan per entity; same list, same ids",
-        "2026-12-07T19:08:42.0161364Z position interval shortcut installed: resting items whose base interval has not elapsed skip the per-client distance computation; same decisions",
-        "2026-12-07T19:08:42.0181623Z Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8",
-        "2026-12-07T19:08:42.0202901Z reference enumeration lifetime fix not installed: unknown code or competing patch",
-        "2026-12-07T19:08:42.0494417Z container no-op nearby-search guard installed",
-        "2026-12-07T19:08:42.0959705Z native constraint preparation parallel path installed",
-        "2026-12-07T19:08:42.1251876Z nearby item identifier/tag index installed; native distances and target order retained",
-        "2026-12-07T19:08:42.1324678Z collider double-update fix installed: enabled character colliders update once per tick",
-        "2026-12-07T19:08:42.1361883Z Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805",
-        "2026-12-07T19:08:42.1520780Z active body index installed: O(1) ActiveBodyList membership",
-        "2026-12-07T19:08:42.1578104Z voltage fast path installed: allocation-free Powered.Voltage",
-        "2026-12-07T19:08:42.1663970Z upgrade sanity fast path installed: per-prefab CanBeApplied/GetMaxLevel/GetRealUpgradeLevel reuse; same loops, same fixes",
-        "2026-12-07T19:08:42.1770007Z cleanable item index installed: occurrence counts beside Item._cleanableItems; list contents and order unchanged",
-        "2026-12-07T19:08:42.2000906Z auto item placer fast path installed: container classification via the union of preferred-container ids; same result, same RNG use",
-        "2026-12-07T19:08:42.2125700Z physics joint timer skip installed: unread Island.JointUpdateTime stopwatch calls removed; physics unchanged",
-        "2026-12-07T19:08:42.2175551Z enum range cache installed: network serializer enum ranges cached per type",
-        "2026-12-07T19:08:42.2268169Z AI target priority fast path installed: allocation-free target priority lookup in monster AI (same predicate, same MaxBy rule)",
-        "2026-12-07T19:08:42.2393836Z property change list cache installed: per-item editable-property lists for WritePropertyChange, validated by component/dictionary versions",
-        "2026-12-07T19:08:42.2528713Z ordered parallel velocity solver installed; dependency batches, original arithmetic and per-body order"
+        "2026-12-08T02:42:59.0054414Z method evidence: StatusEffect.AddNearbyTargets(Vector2,List`1); il_sha256=A7E11427DC3F972503CAD358024ADEC443834C796FB89BB55D88630833F85BBE",
+        "2026-12-08T02:42:59.0055149Z method evidence: ContactSolver.InitializeVelocityConstraints(); il_sha256=BE4F1BF0B8D0C6A16EEA85A92CFBD124874D732DAC4FD96868DB8A006E4FA87D",
+        "2026-12-08T02:42:59.0396872Z server position queue membership index installed; incremental dequeue and weak per-queue reuse; FIFO and packet budgets unchanged",
+        "2026-12-08T02:42:59.0580563Z unique entity event index installed: per-entity buckets for CreateEvent's duplicate check; list, order and ids unchanged",
+        "2026-12-08T02:42:59.0752069Z pending entity event index installed: CreateEvent's per-event cleanup runs once per state change, duplicate scan per entity; same list, same ids",
+        "2026-12-08T02:42:59.1372032Z position interval shortcut installed: resting items whose base interval has not elapsed skip the per-client distance computation; same decisions",
+        "2026-12-08T02:42:59.1390368Z Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8",
+        "2026-12-08T02:42:59.1408905Z reference enumeration lifetime fix not installed: unknown code or competing patch",
+        "2026-12-08T02:42:59.1966026Z container no-op nearby-search guard installed",
+        "2026-12-08T02:42:59.2454462Z native constraint preparation parallel path installed",
+        "2026-12-08T02:42:59.2841859Z nearby item identifier/tag index installed; native distances and target order retained",
+        "2026-12-08T02:42:59.2926107Z collider double-update fix installed: enabled character colliders update once per tick",
+        "2026-12-08T02:42:59.2973297Z Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805",
+        "2026-12-08T02:42:59.3070251Z active body index installed: O(1) ActiveBodyList membership",
+        "2026-12-08T02:42:59.3134961Z voltage fast path installed: allocation-free Powered.Voltage",
+        "2026-12-08T02:42:59.3243929Z upgrade sanity fast path installed: per-prefab CanBeApplied/GetMaxLevel/GetRealUpgradeLevel reuse; same loops, same fixes",
+        "2026-12-08T02:42:59.3372698Z cleanable item index installed: occurrence counts beside Item._cleanableItems; list contents and order unchanged",
+        "2026-12-08T02:42:59.3636248Z auto item placer fast path installed: container classification via the union of preferred-container ids; same result, same RNG use",
+        "2026-12-08T02:42:59.3859970Z physics joint timer skip installed: unread Island.JointUpdateTime stopwatch calls removed; physics unchanged",
+        "2026-12-08T02:42:59.3917488Z enum range cache installed: network serializer enum ranges cached per type",
+        "2026-12-08T02:42:59.4016855Z AI target priority fast path installed: allocation-free target priority lookup in monster AI (same predicate, same MaxBy rule)",
+        "2026-12-08T02:42:59.4154120Z property change list cache installed: per-item editable-property lists for WritePropertyChange, validated by component/dictionary versions",
+        "2026-12-08T02:42:59.4303108Z ordered parallel velocity solver installed; dependency batches, original arithmetic and per-body order"
       ]
     },
     {
@@ -1348,12 +1026,9 @@
       "profile_sha256": "80ab763737f901227c06655f9de3f23105ca01ca96df248f4fb8454727ffd5a4",
       "server_started": true,
       "round_started": true,
-      "probe_error": "RuntimeError('round ended during measurement at sample 61')",
-      "hard_errors": [
-        "\u001b[39;49m\u001b[31m[SV] FluentResults::IError: Package Error: 显示物品属性-可显示详细信息: Compilation failed for assembly InternalsAwareAssembly!",
-        "/tmp/sv/LocalMods/3783463427/CSharp/Server/ItemInfoServer.cs(15,22): error CS0759: No defining declaration found for implementing declaration of partial method 'Plugin.OnLoad()'"
-      ],
-      "round_ended_seen": true,
+      "probe_error": null,
+      "hard_errors": [],
+      "round_ended_seen": false,
       "active_round_checks": [
         {
           "sample": 0,
@@ -1369,306 +1044,231 @@
           "sample": 30,
           "round_ended_seen": false,
           "no_level_seen": false
-        },
-        {
-          "sample": 45,
-          "round_ended_seen": false,
-          "no_level_seen": false
-        },
-        {
-          "sample": 60,
-          "round_ended_seen": false,
-          "no_level_seen": false
         }
       ],
-      "sample_count": 61,
+      "sample_count": 45,
       "samples": [
         {
-          "cpu_pct": 21.6023451600945,
-          "rss_kb": 1337860
+          "cpu_pct": 25.38289367373867,
+          "rss_kb": 1607680
         },
         {
-          "cpu_pct": 18.98819725938297,
-          "rss_kb": 1337964
+          "cpu_pct": 24.984194873400163,
+          "rss_kb": 1607680
         },
         {
-          "cpu_pct": 21.985655920494413,
-          "rss_kb": 1338076
+          "cpu_pct": 23.987886069560194,
+          "rss_kb": 1607684
         },
         {
-          "cpu_pct": 51.97055488680537,
-          "rss_kb": 1340204
+          "cpu_pct": 27.97846466798263,
+          "rss_kb": 1607696
         },
         {
-          "cpu_pct": 58.95674172884865,
-          "rss_kb": 1302864
+          "cpu_pct": 48.97201141809164,
+          "rss_kb": 1607780
         },
         {
-          "cpu_pct": 27.983197125505683,
-          "rss_kb": 1302880
+          "cpu_pct": 27.982171914681896,
+          "rss_kb": 1607796
         },
         {
-          "cpu_pct": 19.985692802122344,
-          "rss_kb": 1302880
+          "cpu_pct": 24.984462512546514,
+          "rss_kb": 1607796
         },
         {
-          "cpu_pct": 18.98759172273357,
-          "rss_kb": 1302872
+          "cpu_pct": 23.9855989504475,
+          "rss_kb": 1607796
         },
         {
-          "cpu_pct": 18.989276299930523,
-          "rss_kb": 1302872
+          "cpu_pct": 22.98515246494295,
+          "rss_kb": 1607792
         },
         {
-          "cpu_pct": 19.9878617513292,
-          "rss_kb": 1302872
+          "cpu_pct": 23.98533776302676,
+          "rss_kb": 1607760
         },
         {
-          "cpu_pct": 24.984413923091342,
-          "rss_kb": 1302908
+          "cpu_pct": 23.98435402251042,
+          "rss_kb": 1607760
         },
         {
-          "cpu_pct": 28.979883903388735,
-          "rss_kb": 1302908
+          "cpu_pct": 25.982644476901328,
+          "rss_kb": 1607712
         },
         {
-          "cpu_pct": 21.986279198629806,
-          "rss_kb": 1302908
+          "cpu_pct": 26.982758260314505,
+          "rss_kb": 1607716
         },
         {
-          "cpu_pct": 19.98755075401487,
-          "rss_kb": 1302916
+          "cpu_pct": 25.986300256382926,
+          "rss_kb": 1607716
         },
         {
-          "cpu_pct": 20.986323737476585,
-          "rss_kb": 1302920
+          "cpu_pct": 25.983764642289227,
+          "rss_kb": 1607716
         },
         {
-          "cpu_pct": 20.52485082312994,
-          "rss_kb": 1302920
+          "cpu_pct": 23.224812885406124,
+          "rss_kb": 1607716
         },
         {
-          "cpu_pct": 27.982635040034438,
-          "rss_kb": 1302920
+          "cpu_pct": 28.979878082472776,
+          "rss_kb": 1607716
         },
         {
-          "cpu_pct": 20.986349324149785,
-          "rss_kb": 1302920
+          "cpu_pct": 21.985606441189155,
+          "rss_kb": 1607708
         },
         {
-          "cpu_pct": 20.987581312335543,
-          "rss_kb": 1303016
+          "cpu_pct": 19.987233214745,
+          "rss_kb": 1607716
         },
         {
-          "cpu_pct": 24.983385249340138,
-          "rss_kb": 1303204
+          "cpu_pct": 20.98561629070981,
+          "rss_kb": 1607716
         },
         {
-          "cpu_pct": 20.991584494768848,
-          "rss_kb": 1303396
+          "cpu_pct": 21.986282758188555,
+          "rss_kb": 1607716
         },
         {
-          "cpu_pct": 20.985009463414737,
-          "rss_kb": 1303396
+          "cpu_pct": 22.985305011814678,
+          "rss_kb": 1607716
         },
         {
-          "cpu_pct": 23.982660176950667,
-          "rss_kb": 1303396
+          "cpu_pct": 22.98576096468278,
+          "rss_kb": 1607720
         },
         {
-          "cpu_pct": 19.98758932602386,
-          "rss_kb": 1303396
+          "cpu_pct": 19.987609620832643,
+          "rss_kb": 1607720
         },
         {
-          "cpu_pct": 20.985815267745586,
-          "rss_kb": 1303396
+          "cpu_pct": 22.984734206099308,
+          "rss_kb": 1607716
         },
         {
-          "cpu_pct": 22.985703604914374,
-          "rss_kb": 1303396
+          "cpu_pct": 25.983795517728502,
+          "rss_kb": 1607716
         },
         {
-          "cpu_pct": 18.987928500406497,
-          "rss_kb": 1303396
+          "cpu_pct": 20.985357865272448,
+          "rss_kb": 1607716
         },
         {
-          "cpu_pct": 19.987178504810675,
-          "rss_kb": 1303396
+          "cpu_pct": 24.982926717847416,
+          "rss_kb": 1607716
         },
         {
-          "cpu_pct": 27.982574411435877,
-          "rss_kb": 1303340
+          "cpu_pct": 26.983316431316705,
+          "rss_kb": 1607708
         },
         {
-          "cpu_pct": 23.98498410476107,
-          "rss_kb": 1303340
+          "cpu_pct": 22.98554163460056,
+          "rss_kb": 1607708
         },
         {
-          "cpu_pct": 21.60401166621008,
-          "rss_kb": 1303340
+          "cpu_pct": 21.600306065969153,
+          "rss_kb": 1607708
         },
         {
-          "cpu_pct": 17.991948225337005,
-          "rss_kb": 1303340
+          "cpu_pct": 23.983875736276527,
+          "rss_kb": 1607720
         },
         {
-          "cpu_pct": 26.983025437410873,
-          "rss_kb": 1303352
+          "cpu_pct": 24.983833036594632,
+          "rss_kb": 1607780
         },
         {
-          "cpu_pct": 36.98092634761796,
-          "rss_kb": 1303364
+          "cpu_pct": 22.984390702679132,
+          "rss_kb": 1607792
         },
         {
-          "cpu_pct": 27.982251361639648,
-          "rss_kb": 1303364
+          "cpu_pct": 25.98173686556004,
+          "rss_kb": 1607792
         },
         {
-          "cpu_pct": 25.9866320606822,
-          "rss_kb": 1303364
+          "cpu_pct": 21.985467012697477,
+          "rss_kb": 1607792
         },
         {
-          "cpu_pct": 24.984056948723847,
-          "rss_kb": 1303364
+          "cpu_pct": 21.99053643861482,
+          "rss_kb": 1607792
         },
         {
-          "cpu_pct": 24.98388689198715,
-          "rss_kb": 1303368
+          "cpu_pct": 21.986421889405452,
+          "rss_kb": 1607796
         },
         {
-          "cpu_pct": 21.986068747400378,
-          "rss_kb": 1303380
+          "cpu_pct": 20.98823498191589,
+          "rss_kb": 1607796
         },
         {
-          "cpu_pct": 21.984983333014437,
-          "rss_kb": 1303404
+          "cpu_pct": 22.98341872747722,
+          "rss_kb": 1607796
         },
         {
-          "cpu_pct": 26.97932525742613,
-          "rss_kb": 1303404
+          "cpu_pct": 27.981718060561057,
+          "rss_kb": 1608904
         },
         {
-          "cpu_pct": 25.982742859796232,
-          "rss_kb": 1304668
+          "cpu_pct": 22.985809273914445,
+          "rss_kb": 1609416
         },
         {
-          "cpu_pct": 25.981739539797715,
-          "rss_kb": 1305416
+          "cpu_pct": 21.98573156801038,
+          "rss_kb": 1609844
         },
         {
-          "cpu_pct": 22.98590963739127,
-          "rss_kb": 1306172
+          "cpu_pct": 22.98577205994028,
+          "rss_kb": 1610256
         },
         {
-          "cpu_pct": 21.985222346991794,
-          "rss_kb": 1306916
-        },
-        {
-          "cpu_pct": 25.38388848477235,
-          "rss_kb": 1308280
-        },
-        {
-          "cpu_pct": 24.984720793876235,
-          "rss_kb": 1309588
-        },
-        {
-          "cpu_pct": 24.98702273986986,
-          "rss_kb": 1310256
-        },
-        {
-          "cpu_pct": 22.98603104414399,
-          "rss_kb": 1310872
-        },
-        {
-          "cpu_pct": 21.98590639640845,
-          "rss_kb": 1310872
-        },
-        {
-          "cpu_pct": 27.981580453109135,
-          "rss_kb": 1312244
-        },
-        {
-          "cpu_pct": 25.982832648793764,
-          "rss_kb": 1313564
-        },
-        {
-          "cpu_pct": 24.983525738211473,
-          "rss_kb": 1314804
-        },
-        {
-          "cpu_pct": 24.98217224722145,
-          "rss_kb": 1314888
-        },
-        {
-          "cpu_pct": 23.983800933127277,
-          "rss_kb": 1315500
-        },
-        {
-          "cpu_pct": 19.985157363373926,
-          "rss_kb": 1316532
-        },
-        {
-          "cpu_pct": 20.986735061276715,
-          "rss_kb": 1317604
-        },
-        {
-          "cpu_pct": 25.984205215032524,
-          "rss_kb": 1317876
-        },
-        {
-          "cpu_pct": 22.990226417936764,
-          "rss_kb": 1317888
-        },
-        {
-          "cpu_pct": 20.985197419471927,
-          "rss_kb": 1317888
-        },
-        {
-          "cpu_pct": 30.784268697541023,
-          "rss_kb": 1322200
+          "cpu_pct": 23.98478786415888,
+          "rss_kb": 1610876
         }
       ],
-      "cpu_mean": 24.55782619825679,
-      "cpu_p95": 28.979883903388735,
-      "rss_mean_kb": 1308619.737704918,
-      "rss_peak_kb": 1340204,
+      "cpu_mean": 24.478973642077758,
+      "cpu_p95": 27.981718060561057,
+      "rss_mean_kb": 1607974.7555555555,
+      "rss_peak_kb": 1610876,
       "rebound_status_lines": [
         "\u001b[39;49m\u001b[37m[ReboundGuard] Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8                                                                  ",
         "\u001b[39;49m\u001b[37m[ReboundGuard] reference enumeration lifetime fix not installed: unknown code or competing patch                                                               ",
         "\u001b[39;49m\u001b[37m[ReboundGuard] Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805                                                 ",
-        "\u001b[39;49m\u001b[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/tmp/sv/ReboundGuardReports/20261207_191135_160_server_3651_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/tmp/sv/ReboundGuardReports/20261207_191135_160_server_3651.log; diagnostic_error=                      ",
+        "\u001b[39;49m\u001b[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/tmp/sv/ReboundGuardReports/20261208_024529_645_server_3443_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/tmp/sv/ReboundGuardReports/20261208_024529_645_server_3443.log; diagnostic_error=                      ",
         "\u001b[39;49m\u001b[37m[ReboundGuard] 控制台输入 rg 查看中文运行状态 (status report)                               ",
-        "\u001b[39;49m\u001b[34m[SV] Attempted compilation of InternalsAwareAssembly for package 显示物品属性-可显示详细信息. Trying fallback method.                                                       ",
         "\u001b[39;49m\u001b[34m[SV] [WeaponMaster] weapon tags installed on 461 prefabs                       ",
         "\u001b[39;49m\u001b[30m\u001b[6n                                                                                 \u001b[6n\u001b[39;49m\u001b[37mWARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.                           "
       ],
       "rebound_report_files": [
-        "20261207_191135_160_server_3651.log"
+        "20261208_024529_645_server_3443.log"
       ],
       "rebound_report_lines": [
-        "2026-12-07T19:11:35.1913704Z method evidence: StatusEffect.AddNearbyTargets(Vector2,List`1); il_sha256=A7E11427DC3F972503CAD358024ADEC443834C796FB89BB55D88630833F85BBE",
-        "2026-12-07T19:11:35.1914886Z method evidence: ContactSolver.InitializeVelocityConstraints(); il_sha256=BE4F1BF0B8D0C6A16EEA85A92CFBD124874D732DAC4FD96868DB8A006E4FA87D",
-        "2026-12-07T19:11:35.2759703Z server position queue membership index installed; incremental dequeue and weak per-queue reuse; FIFO and packet budgets unchanged",
-        "2026-12-07T19:11:35.2981365Z unique entity event index installed: per-entity buckets for CreateEvent's duplicate check; list, order and ids unchanged",
-        "2026-12-07T19:11:35.3151445Z pending entity event index installed: CreateEvent's per-event cleanup runs once per state change, duplicate scan per entity; same list, same ids",
-        "2026-12-07T19:11:35.4049399Z position interval shortcut installed: resting items whose base interval has not elapsed skip the per-client distance computation; same decisions",
-        "2026-12-07T19:11:35.4083829Z Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8",
-        "2026-12-07T19:11:35.4106263Z reference enumeration lifetime fix not installed: unknown code or competing patch",
-        "2026-12-07T19:11:35.4399472Z container no-op nearby-search guard installed",
-        "2026-12-07T19:11:35.4851955Z native constraint preparation parallel path installed",
-        "2026-12-07T19:11:35.5306733Z nearby item identifier/tag index installed; native distances and target order retained",
-        "2026-12-07T19:11:35.5390254Z collider double-update fix installed: enabled character colliders update once per tick",
-        "2026-12-07T19:11:35.5438150Z Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805",
-        "2026-12-07T19:11:35.5534620Z active body index installed: O(1) ActiveBodyList membership",
-        "2026-12-07T19:11:35.5605939Z voltage fast path installed: allocation-free Powered.Voltage",
-        "2026-12-07T19:11:35.5717783Z upgrade sanity fast path installed: per-prefab CanBeApplied/GetMaxLevel/GetRealUpgradeLevel reuse; same loops, same fixes",
-        "2026-12-07T19:11:35.5844845Z cleanable item index installed: occurrence counts beside Item._cleanableItems; list contents and order unchanged",
-        "2026-12-07T19:11:35.6128734Z auto item placer fast path installed: container classification via the union of preferred-container ids; same result, same RNG use",
-        "2026-12-07T19:11:35.6290504Z physics joint timer skip installed: unread Island.JointUpdateTime stopwatch calls removed; physics unchanged",
-        "2026-12-07T19:11:35.6357341Z enum range cache installed: network serializer enum ranges cached per type",
-        "2026-12-07T19:11:35.6473200Z AI target priority fast path installed: allocation-free target priority lookup in monster AI (same predicate, same MaxBy rule)",
-        "2026-12-07T19:11:35.6641054Z property change list cache installed: per-item editable-property lists for WritePropertyChange, validated by component/dictionary versions",
-        "2026-12-07T19:11:35.6814046Z ordered parallel velocity solver installed; dependency batches, original arithmetic and per-body order"
+        "2026-12-08T02:45:29.6637768Z method evidence: StatusEffect.AddNearbyTargets(Vector2,List`1); il_sha256=A7E11427DC3F972503CAD358024ADEC443834C796FB89BB55D88630833F85BBE",
+        "2026-12-08T02:45:29.6638669Z method evidence: ContactSolver.InitializeVelocityConstraints(); il_sha256=BE4F1BF0B8D0C6A16EEA85A92CFBD124874D732DAC4FD96868DB8A006E4FA87D",
+        "2026-12-08T02:45:29.7060963Z server position queue membership index installed; incremental dequeue and weak per-queue reuse; FIFO and packet budgets unchanged",
+        "2026-12-08T02:45:29.7193280Z unique entity event index installed: per-entity buckets for CreateEvent's duplicate check; list, order and ids unchanged",
+        "2026-12-08T02:45:29.7298555Z pending entity event index installed: CreateEvent's per-event cleanup runs once per state change, duplicate scan per entity; same list, same ids",
+        "2026-12-08T02:45:29.7692409Z position interval shortcut installed: resting items whose base interval has not elapsed skip the per-client distance computation; same decisions",
+        "2026-12-08T02:45:29.7705539Z Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8",
+        "2026-12-08T02:45:29.7719106Z reference enumeration lifetime fix not installed: unknown code or competing patch",
+        "2026-12-08T02:45:29.7886580Z container no-op nearby-search guard installed",
+        "2026-12-08T02:45:29.8181880Z native constraint preparation parallel path installed",
+        "2026-12-08T02:45:29.8483046Z nearby item identifier/tag index installed; native distances and target order retained",
+        "2026-12-08T02:45:29.8535725Z collider double-update fix installed: enabled character colliders update once per tick",
+        "2026-12-08T02:45:29.8566404Z Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805",
+        "2026-12-08T02:45:29.8628289Z active body index installed: O(1) ActiveBodyList membership",
+        "2026-12-08T02:45:29.8670945Z voltage fast path installed: allocation-free Powered.Voltage",
+        "2026-12-08T02:45:29.8736128Z upgrade sanity fast path installed: per-prefab CanBeApplied/GetMaxLevel/GetRealUpgradeLevel reuse; same loops, same fixes",
+        "2026-12-08T02:45:29.8818876Z cleanable item index installed: occurrence counts beside Item._cleanableItems; list contents and order unchanged",
+        "2026-12-08T02:45:29.8991833Z auto item placer fast path installed: container classification via the union of preferred-container ids; same result, same RNG use",
+        "2026-12-08T02:45:29.9085920Z physics joint timer skip installed: unread Island.JointUpdateTime stopwatch calls removed; physics unchanged",
+        "2026-12-08T02:45:29.9124903Z enum range cache installed: network serializer enum ranges cached per type",
+        "2026-12-08T02:45:29.9196117Z AI target priority fast path installed: allocation-free target priority lookup in monster AI (same predicate, same MaxBy rule)",
+        "2026-12-08T02:45:29.9292228Z property change list cache installed: per-item editable-property lists for WritePropertyChange, validated by component/dictionary versions",
+        "2026-12-08T02:45:29.9399017Z ordered parallel velocity solver installed; dependency batches, original arithmetic and per-body order"
       ]
     },
     {
@@ -1677,9 +1277,9 @@
       "profile_sha256": "389be3be8324dd6aa08b4dd64f804d6bc1ccb80403410b9326ae83e64924dcb9",
       "server_started": true,
       "round_started": true,
-      "probe_error": "RuntimeError('round ended during measurement at sample 63')",
+      "probe_error": null,
       "hard_errors": [],
-      "round_ended_seen": true,
+      "round_ended_seen": false,
       "active_round_checks": [
         {
           "sample": 0,
@@ -1695,354 +1295,272 @@
           "sample": 30,
           "round_ended_seen": false,
           "no_level_seen": false
-        },
-        {
-          "sample": 45,
-          "round_ended_seen": false,
-          "no_level_seen": false
-        },
-        {
-          "sample": 60,
-          "round_ended_seen": false,
-          "no_level_seen": false
         }
       ],
-      "sample_count": 63,
+      "sample_count": 45,
       "samples": [
         {
-          "cpu_pct": 13.500670325833418,
-          "rss_kb": 1612032
+          "cpu_pct": 15.122449835664048,
+          "rss_kb": 1656264
         },
         {
-          "cpu_pct": 11.9923541546841,
-          "rss_kb": 1612032
+          "cpu_pct": 14.990290938461307,
+          "rss_kb": 1656268
         },
         {
-          "cpu_pct": 17.986305388954154,
-          "rss_kb": 1612032
+          "cpu_pct": 15.988791745065564,
+          "rss_kb": 1656292
         },
         {
-          "cpu_pct": 18.9874178546463,
-          "rss_kb": 1612032
+          "cpu_pct": 15.98984010356777,
+          "rss_kb": 1656324
         },
         {
-          "cpu_pct": 12.991291534553865,
-          "rss_kb": 1612044
+          "cpu_pct": 12.99146512706993,
+          "rss_kb": 1656324
         },
         {
-          "cpu_pct": 13.993899149757857,
-          "rss_kb": 1612048
+          "cpu_pct": 17.9882640248317,
+          "rss_kb": 1656332
         },
         {
-          "cpu_pct": 14.987904506269919,
-          "rss_kb": 1612080
+          "cpu_pct": 17.98822623823412,
+          "rss_kb": 1656324
         },
         {
-          "cpu_pct": 12.99205191735838,
-          "rss_kb": 1607964
+          "cpu_pct": 16.992846793171164,
+          "rss_kb": 1656324
         },
         {
-          "cpu_pct": 11.993116742536317,
-          "rss_kb": 1607964
+          "cpu_pct": 17.988881054629452,
+          "rss_kb": 1656372
         },
         {
-          "cpu_pct": 12.991391903722402,
-          "rss_kb": 1607964
+          "cpu_pct": 15.989415886102337,
+          "rss_kb": 1656368
         },
         {
-          "cpu_pct": 13.991499226791223,
-          "rss_kb": 1607964
+          "cpu_pct": 18.98740700104216,
+          "rss_kb": 1656316
         },
         {
-          "cpu_pct": 13.994141940230431,
-          "rss_kb": 1607964
+          "cpu_pct": 17.98818501830396,
+          "rss_kb": 1656328
         },
         {
-          "cpu_pct": 12.992200093697386,
-          "rss_kb": 1607968
+          "cpu_pct": 16.993165094101535,
+          "rss_kb": 1656328
         },
         {
-          "cpu_pct": 16.989251291458764,
-          "rss_kb": 1607912
+          "cpu_pct": 17.988426624068126,
+          "rss_kb": 1656328
         },
         {
-          "cpu_pct": 17.98823012115221,
-          "rss_kb": 1607928
+          "cpu_pct": 16.988905853731985,
+          "rss_kb": 1656328
         },
         {
-          "cpu_pct": 14.043708979773426,
-          "rss_kb": 1607932
+          "cpu_pct": 17.287810709290376,
+          "rss_kb": 1656328
         },
         {
-          "cpu_pct": 11.99288319524872,
-          "rss_kb": 1607932
+          "cpu_pct": 17.988079515563424,
+          "rss_kb": 1656328
         },
         {
-          "cpu_pct": 13.993266174444887,
-          "rss_kb": 1607932
+          "cpu_pct": 17.988835337280264,
+          "rss_kb": 1656332
         },
         {
-          "cpu_pct": 12.993201982707623,
-          "rss_kb": 1607932
+          "cpu_pct": 16.988866601105403,
+          "rss_kb": 1656332
         },
         {
-          "cpu_pct": 12.993983577700927,
-          "rss_kb": 1607932
+          "cpu_pct": 12.99088877520394,
+          "rss_kb": 1656332
         },
         {
-          "cpu_pct": 14.990496699664583,
-          "rss_kb": 1607932
+          "cpu_pct": 12.991625208641617,
+          "rss_kb": 1656332
         },
         {
-          "cpu_pct": 14.994317228740107,
-          "rss_kb": 1607924
+          "cpu_pct": 9.996351951310842,
+          "rss_kb": 1656332
         },
         {
-          "cpu_pct": 13.991039382863796,
-          "rss_kb": 1607924
+          "cpu_pct": 9.993938356580646,
+          "rss_kb": 1656332
         },
         {
-          "cpu_pct": 13.990780523341142,
-          "rss_kb": 1607932
+          "cpu_pct": 9.993825315029985,
+          "rss_kb": 1656332
         },
         {
-          "cpu_pct": 12.991089944042244,
-          "rss_kb": 1607932
+          "cpu_pct": 8.994338405758379,
+          "rss_kb": 1656324
         },
         {
-          "cpu_pct": 13.991688279551903,
-          "rss_kb": 1607932
+          "cpu_pct": 10.993261669266632,
+          "rss_kb": 1656320
         },
         {
-          "cpu_pct": 14.988798825670797,
-          "rss_kb": 1607932
+          "cpu_pct": 15.989789272345927,
+          "rss_kb": 1656324
         },
         {
-          "cpu_pct": 13.991241664605203,
-          "rss_kb": 1607928
+          "cpu_pct": 11.992220227010705,
+          "rss_kb": 1656324
         },
         {
-          "cpu_pct": 13.9906868055206,
-          "rss_kb": 1607928
+          "cpu_pct": 9.993714503231597,
+          "rss_kb": 1656328
         },
         {
-          "cpu_pct": 11.994772750004893,
-          "rss_kb": 1607932
+          "cpu_pct": 9.993765119798828,
+          "rss_kb": 1656328
         },
         {
-          "cpu_pct": 13.50548136573049,
-          "rss_kb": 1607932
+          "cpu_pct": 9.181606824714716,
+          "rss_kb": 1656336
         },
         {
-          "cpu_pct": 14.988885516555106,
-          "rss_kb": 1607932
+          "cpu_pct": 11.992466272725165,
+          "rss_kb": 1656388
         },
         {
-          "cpu_pct": 15.9901916644028,
-          "rss_kb": 1607940
+          "cpu_pct": 9.99354233284172,
+          "rss_kb": 1656392
         },
         {
-          "cpu_pct": 17.98837902146765,
-          "rss_kb": 1607940
+          "cpu_pct": 10.993038834046743,
+          "rss_kb": 1656392
         },
         {
-          "cpu_pct": 16.989230968209952,
-          "rss_kb": 1607988
+          "cpu_pct": 8.99475066351253,
+          "rss_kb": 1656392
         },
         {
-          "cpu_pct": 12.992220011803962,
-          "rss_kb": 1607996
+          "cpu_pct": 10.992990517470286,
+          "rss_kb": 1656392
         },
         {
-          "cpu_pct": 14.990546256974977,
-          "rss_kb": 1607996
+          "cpu_pct": 41.97283920785744,
+          "rss_kb": 1658564
         },
         {
-          "cpu_pct": 15.989956053013202,
-          "rss_kb": 1607996
+          "cpu_pct": 29.980410619819466,
+          "rss_kb": 1565520
         },
         {
-          "cpu_pct": 12.99227741628863,
-          "rss_kb": 1607996
+          "cpu_pct": 8.994288384029959,
+          "rss_kb": 1565520
         },
         {
-          "cpu_pct": 9.99396819046972,
-          "rss_kb": 1607996
+          "cpu_pct": 9.993513590082399,
+          "rss_kb": 1565520
         },
         {
-          "cpu_pct": 12.992246578031622,
-          "rss_kb": 1607984
+          "cpu_pct": 8.994362450542823,
+          "rss_kb": 1565528
         },
         {
-          "cpu_pct": 14.989767355234562,
-          "rss_kb": 1607984
+          "cpu_pct": 9.99347489048616,
+          "rss_kb": 1565528
         },
         {
-          "cpu_pct": 15.990093944917042,
-          "rss_kb": 1607984
+          "cpu_pct": 8.994183749182756,
+          "rss_kb": 1565528
         },
         {
-          "cpu_pct": 16.989351210579063,
-          "rss_kb": 1607992
+          "cpu_pct": 8.994255584820161,
+          "rss_kb": 1565528
         },
         {
-          "cpu_pct": 15.99024821920215,
-          "rss_kb": 1607992
-        },
-        {
-          "cpu_pct": 15.126879334111681,
-          "rss_kb": 1607992
-        },
-        {
-          "cpu_pct": 10.995213519670763,
-          "rss_kb": 1607992
-        },
-        {
-          "cpu_pct": 13.99174586335219,
-          "rss_kb": 1607992
-        },
-        {
-          "cpu_pct": 14.990928119922733,
-          "rss_kb": 1607992
-        },
-        {
-          "cpu_pct": 11.995375207080377,
-          "rss_kb": 1607992
-        },
-        {
-          "cpu_pct": 18.988259198559305,
-          "rss_kb": 1607992
-        },
-        {
-          "cpu_pct": 16.989904055331024,
-          "rss_kb": 1608000
-        },
-        {
-          "cpu_pct": 16.98948914673217,
-          "rss_kb": 1608008
-        },
-        {
-          "cpu_pct": 11.99225499398672,
-          "rss_kb": 1608008
-        },
-        {
-          "cpu_pct": 14.990095399395129,
-          "rss_kb": 1608008
-        },
-        {
-          "cpu_pct": 14.989143093851967,
-          "rss_kb": 1608008
-        },
-        {
-          "cpu_pct": 18.98815771264573,
-          "rss_kb": 1608000
-        },
-        {
-          "cpu_pct": 17.990084854684245,
-          "rss_kb": 1608000
-        },
-        {
-          "cpu_pct": 16.989842011316668,
-          "rss_kb": 1608000
-        },
-        {
-          "cpu_pct": 11.992551378369324,
-          "rss_kb": 1608000
-        },
-        {
-          "cpu_pct": 14.042220432004349,
-          "rss_kb": 1608000
-        },
-        {
-          "cpu_pct": 11.99197062017323,
-          "rss_kb": 1608000
-        },
-        {
-          "cpu_pct": 56.96045605779695,
-          "rss_kb": 1608252
+          "cpu_pct": 8.994440221693852,
+          "rss_kb": 1565516
         }
       ],
-      "cpu_mean": 15.217001538688779,
-      "cpu_p95": 17.990084854684245,
-      "rss_mean_kb": 1608424.888888889,
-      "rss_peak_kb": 1612080,
+      "cpu_mean": 14.315867476650887,
+      "cpu_p95": 17.988881054629452,
+      "rss_mean_kb": 1640239.822222222,
+      "rss_peak_kb": 1658564,
       "rebound_status_lines": [
         "\u001b[39;49m\u001b[37m[ReboundGuard] Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8                                                                  ",
         "\u001b[39;49m\u001b[37m[ReboundGuard] reference enumeration lifetime fix not installed: unknown code or competing patch                                                               ",
         "\u001b[39;49m\u001b[37m[ReboundGuard] Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805                                                 ",
-        "\u001b[39;49m\u001b[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/tmp/sv/ReboundGuardReports/20261207_191425_342_server_3721_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/tmp/sv/ReboundGuardReports/20261207_191425_342_server_3721.log; diagnostic_error=                      ",
+        "\u001b[39;49m\u001b[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/tmp/sv/ReboundGuardReports/20261208_024757_168_server_3505_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/tmp/sv/ReboundGuardReports/20261208_024757_168_server_3505.log; diagnostic_error=                      ",
         "\u001b[39;49m\u001b[37m[ReboundGuard] 控制台输入 rg 查看中文运行状态 (status report)                               ",
         "\u001b[39;49m\u001b[34m[SV] [WeaponMaster] weapon tags installed on 461 prefabs                       ",
         "\u001b[39;49m\u001b[30m\u001b[6n                                                                                 \u001b[6n\u001b[39;49m\u001b[37mWARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.                           "
       ],
       "rebound_report_files": [
-        "20261207_191425_342_server_3721.log"
+        "20261208_024757_168_server_3505.log"
       ],
       "rebound_report_lines": [
-        "2026-12-07T19:14:25.3709570Z method evidence: StatusEffect.AddNearbyTargets(Vector2,List`1); il_sha256=A7E11427DC3F972503CAD358024ADEC443834C796FB89BB55D88630833F85BBE",
-        "2026-12-07T19:14:25.3710628Z method evidence: ContactSolver.InitializeVelocityConstraints(); il_sha256=BE4F1BF0B8D0C6A16EEA85A92CFBD124874D732DAC4FD96868DB8A006E4FA87D",
-        "2026-12-07T19:14:25.4387990Z server position queue membership index installed; incremental dequeue and weak per-queue reuse; FIFO and packet budgets unchanged",
-        "2026-12-07T19:14:25.4601454Z unique entity event index installed: per-entity buckets for CreateEvent's duplicate check; list, order and ids unchanged",
-        "2026-12-07T19:14:25.4763965Z pending entity event index installed: CreateEvent's per-event cleanup runs once per state change, duplicate scan per entity; same list, same ids",
-        "2026-12-07T19:14:25.5404865Z position interval shortcut installed: resting items whose base interval has not elapsed skip the per-client distance computation; same decisions",
-        "2026-12-07T19:14:25.5423287Z Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8",
-        "2026-12-07T19:14:25.5443516Z reference enumeration lifetime fix not installed: unknown code or competing patch",
-        "2026-12-07T19:14:25.5711990Z container no-op nearby-search guard installed",
-        "2026-12-07T19:14:25.6176274Z native constraint preparation parallel path installed",
-        "2026-12-07T19:14:25.6598110Z nearby item identifier/tag index installed; native distances and target order retained",
-        "2026-12-07T19:14:25.6682805Z collider double-update fix installed: enabled character colliders update once per tick",
-        "2026-12-07T19:14:25.6730231Z Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805",
-        "2026-12-07T19:14:25.7021929Z active body index installed: O(1) ActiveBodyList membership",
-        "2026-12-07T19:14:25.7096394Z voltage fast path installed: allocation-free Powered.Voltage",
-        "2026-12-07T19:14:25.7207494Z upgrade sanity fast path installed: per-prefab CanBeApplied/GetMaxLevel/GetRealUpgradeLevel reuse; same loops, same fixes",
-        "2026-12-07T19:14:25.7340605Z cleanable item index installed: occurrence counts beside Item._cleanableItems; list contents and order unchanged",
-        "2026-12-07T19:14:25.7632112Z auto item placer fast path installed: container classification via the union of preferred-container ids; same result, same RNG use",
-        "2026-12-07T19:14:25.7791434Z physics joint timer skip installed: unread Island.JointUpdateTime stopwatch calls removed; physics unchanged",
-        "2026-12-07T19:14:25.7852067Z enum range cache installed: network serializer enum ranges cached per type",
-        "2026-12-07T19:14:25.7963658Z AI target priority fast path installed: allocation-free target priority lookup in monster AI (same predicate, same MaxBy rule)",
-        "2026-12-07T19:14:25.8123295Z property change list cache installed: per-item editable-property lists for WritePropertyChange, validated by component/dictionary versions",
-        "2026-12-07T19:14:25.8293099Z ordered parallel velocity solver installed; dependency batches, original arithmetic and per-body order"
+        "2026-12-08T02:47:57.1904734Z method evidence: StatusEffect.AddNearbyTargets(Vector2,List`1); il_sha256=A7E11427DC3F972503CAD358024ADEC443834C796FB89BB55D88630833F85BBE",
+        "2026-12-08T02:47:57.1905625Z method evidence: ContactSolver.InitializeVelocityConstraints(); il_sha256=BE4F1BF0B8D0C6A16EEA85A92CFBD124874D732DAC4FD96868DB8A006E4FA87D",
+        "2026-12-08T02:47:57.2343428Z server position queue membership index installed; incremental dequeue and weak per-queue reuse; FIFO and packet budgets unchanged",
+        "2026-12-08T02:47:57.2518728Z unique entity event index installed: per-entity buckets for CreateEvent's duplicate check; list, order and ids unchanged",
+        "2026-12-08T02:47:57.2756087Z pending entity event index installed: CreateEvent's per-event cleanup runs once per state change, duplicate scan per entity; same list, same ids",
+        "2026-12-08T02:47:57.3456993Z position interval shortcut installed: resting items whose base interval has not elapsed skip the per-client distance computation; same decisions",
+        "2026-12-08T02:47:57.3475011Z Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8",
+        "2026-12-08T02:47:57.3492559Z reference enumeration lifetime fix not installed: unknown code or competing patch",
+        "2026-12-08T02:47:57.3726485Z container no-op nearby-search guard installed",
+        "2026-12-08T02:47:57.4094122Z native constraint preparation parallel path installed",
+        "2026-12-08T02:47:57.4388325Z nearby item identifier/tag index installed; native distances and target order retained",
+        "2026-12-08T02:47:57.4462615Z collider double-update fix installed: enabled character colliders update once per tick",
+        "2026-12-08T02:47:57.4502565Z Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805",
+        "2026-12-08T02:47:57.4587001Z active body index installed: O(1) ActiveBodyList membership",
+        "2026-12-08T02:47:57.4647297Z voltage fast path installed: allocation-free Powered.Voltage",
+        "2026-12-08T02:47:57.4741020Z upgrade sanity fast path installed: per-prefab CanBeApplied/GetMaxLevel/GetRealUpgradeLevel reuse; same loops, same fixes",
+        "2026-12-08T02:47:57.4940843Z cleanable item index installed: occurrence counts beside Item._cleanableItems; list contents and order unchanged",
+        "2026-12-08T02:47:57.5173241Z auto item placer fast path installed: container classification via the union of preferred-container ids; same result, same RNG use",
+        "2026-12-08T02:47:57.5300588Z physics joint timer skip installed: unread Island.JointUpdateTime stopwatch calls removed; physics unchanged",
+        "2026-12-08T02:47:57.5351038Z enum range cache installed: network serializer enum ranges cached per type",
+        "2026-12-08T02:47:57.5436534Z AI target priority fast path installed: allocation-free target priority lookup in monster AI (same predicate, same MaxBy rule)",
+        "2026-12-08T02:47:57.5562054Z property change list cache installed: per-item editable-property lists for WritePropertyChange, validated by component/dictionary versions",
+        "2026-12-08T02:47:57.5699815Z ordered parallel velocity solver installed; dependency batches, original arithmetic and per-body order"
       ]
     }
   ],
   "aggregate": {
     "COMBAT": {
-      "cpu_mean": 15.857223003210056,
-      "cpu_p95": 17.98869060935168,
-      "rss_mean_kb": 1400318.647834275,
-      "rss_peak_kb": 1406268.0,
+      "cpu_mean": 16.250758453883176,
+      "cpu_p95": 18.98818331503658,
+      "rss_mean_kb": 1652738.177777778,
+      "rss_peak_kb": 1671948.0,
       "runs": 2,
       "all_round_started": true
     },
     "ADAPTIVE": {
-      "cpu_mean": 27.141650392961406,
-      "cpu_p95": 32.478809936496546,
-      "rss_mean_kb": 1534342.1335583413,
-      "rss_peak_kb": 1565534.0,
+      "cpu_mean": 25.958552486653307,
+      "cpu_p95": 29.480866287188967,
+      "rss_mean_kb": 1688618.6666666665,
+      "rss_peak_kb": 1711384.0,
       "runs": 2,
       "all_round_started": true
     },
     "ADAPTIVE_REBOUND": {
-      "cpu_mean": 29.765968511314902,
-      "cpu_p95": 35.9736474183144,
-      "rss_mean_kb": 1520975.2274590163,
-      "rss_peak_kb": 1561988.0,
+      "cpu_mean": 24.77782657932236,
+      "cpu_p95": 26.983599603345688,
+      "rss_mean_kb": 1657156.8444444444,
+      "rss_peak_kb": 1669510.0,
       "runs": 2,
       "all_round_started": true
     }
   },
   "ratios": {
     "adaptive_vs_combat": {
-      "cpu_mean": 1.7116269593652678,
-      "cpu_p95": 1.8055127325171723,
-      "rss_mean": 1.0957092772643902,
-      "rss_peak": 1.1132543725662534
+      "cpu_mean": 1.5973748277853714,
+      "cpu_p95": 1.5525901450426447,
+      "rss_mean": 1.0217097235190225,
+      "rss_peak": 1.0235868579644822
     },
     "adaptive_rebound_vs_adaptive": {
-      "cpu_mean": 1.0966897031078868,
-      "cpu_p95": 1.1076036187486873,
-      "rss_mean": 0.9912881841624688,
-      "rss_peak": 0.9977349581676285
+      "cpu_mean": 0.9545149557958588,
+      "cpu_p95": 0.9152919503953493,
+      "rss_mean": 0.9813683084030288,
+      "rss_peak": 0.9755320839741403
     }
   }
 }
