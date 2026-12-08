@@ -1,0 +1,169 @@
+name: Hostile AVP Predators Behavior
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-avp-predators-behavior.yml
+
+permissions:
+  contents: read
+
+jobs:
+  behavior:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install pexpect psutil
+
+      - name: Install server and dependency closure
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for n in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((n*3))
+          done
+          test "$ok" = 1
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || true
+          chmod +x /tmp/sv/DedicatedServer
+          python - <<'PY'
+          import pathlib,re,subprocess,time,xml.etree.ElementTree as ET
+          roots=["2518816103","3822006749","2542258497"]
+          lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          q=list(roots);seen=[]
+          while q:
+              w=q.pop(0)
+              if w in seen:continue
+              fl=lib/w/"filelist.xml"
+              for n in range(1,5):
+                  if fl.exists():break
+                  subprocess.run(["/tmp/sc/steamcmd.sh","+force_install_dir","/tmp/lib","+login","anonymous","+workshop_download_item","602960",w,"validate","+quit"],check=False)
+                  time.sleep(n)
+              if not fl.exists():raise SystemExit("download failed "+w)
+              seen.append(w)
+              r=ET.parse(fl).getroot()
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()=="dependency" and str(e.attrib.get("isoptional","False")).lower()!="true":
+                      cand=re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""))
+                      if not cand:continue
+                      d=next((x for x in cand if (lib/x/"filelist.xml").exists()),cand[0])
+                      if d not in seen and d not in q:q.append(d)
+          pathlib.Path("/tmp/ids.txt").write_text("\n".join(seen)+"\n")
+          print("closure",seen)
+          PY
+
+      - name: Materialize stack
+        run: |
+          python - <<'PY'
+          import pathlib,re,shutil,xml.etree.ElementTree as ET
+          repo=pathlib.Path(".");sv=pathlib.Path("/tmp/sv");lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          ids=pathlib.Path("/tmp/ids.txt").read_text().split();roots=["2518816103","3822006749","2542258497"];deps={}
+          for w in ids:
+              r=ET.parse(lib/w/"filelist.xml").getroot();ds=[]
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()=="dependency" and str(e.attrib.get("isoptional","False")).lower()!="true":
+                      cand=re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""))
+                      d=next((x for x in cand if x in ids),None)
+                      if d:ds.append(d)
+              deps[w]=ds
+          order=[];done=set();vis=set()
+          def go(w):
+              if w in done or w in vis:return
+              vis.add(w)
+              for d in deps.get(w,[]):go(d)
+              vis.remove(w);done.add(w);order.append(w)
+          for w in roots:go(w)
+          for w in ids:go(w)
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          for w in order:shutil.copytree(lib/w,lm/w,dirs_exist_ok=True)
+          base=repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1"
+          t=ET.parse(base/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for w in order:ET.SubElement(regs,"package",{"path":f"LocalMods/{w}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          pathlib.Path("/tmp/order.txt").write_text("\n".join(order)+"\n")
+          PY
+
+      - name: Run three real Predator mission paths
+        run: |
+          python - <<'PY'
+          import datetime,json,pathlib,pexpect,psutil,re,signal,statistics,time
+          sv=pathlib.Path("/tmp/sv");outroot=pathlib.Path("projects/hostile_ecology_2026-12-08/avp_predators_behavior");outroot.mkdir(parents=True,exist_ok=True)
+          missions=[("killpredhuntingparty1",120),("killpredhuntingparty2",35),("predpirate1",35)]
+          order=pathlib.Path("/tmp/order.txt").read_text().splitlines()
+          results=[]
+          for mission,soak in missions:
+              log=pathlib.Path("/tmp")/(mission+".log");started=round_started=False;err=None;commands=[];samples=[]
+              with log.open("w",encoding="utf-8") as lf:
+                  c=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+                  proc=psutil.Process(c.pid);proc.cpu_percent(None)
+                  def pump(sec,server=False,round=False,sample=False):
+                      nonlocal_started=None
+                      global started,round_started
+                      end=time.monotonic()+sec;next_sample=time.monotonic()
+                      while time.monotonic()<end:
+                          now=time.monotonic()
+                          if sample and now>=next_sample:
+                              try:samples.append({"t":round(now,3),"cpu":proc.cpu_percent(None),"rss":proc.memory_info().rss})
+                              except Exception:pass
+                              next_sample=now+5
+                          try:i=c.expect([r"\x1b\[6n",r"Server started",r"Round started",r"Starting (?:a )?round",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,end-time.monotonic())))
+                          except Exception:continue
+                          if i==0:c.send("\x1b[1;1R")
+                          elif i==1:started=True
+                          elif i in (2,3):round_started=True
+                          elif i==4:return False
+                          if server and started:return True
+                          if round and round_started:return True
+                      return True
+                  try:
+                      pump(100,server=True)
+                      if not started:raise RuntimeError("server did not start")
+                      for cmd,wait in [("enablecheats",1),("gamemode 1",1),(f"mission {mission}",2),("sub Dugong",2),("start",55)]:
+                          commands.append(cmd);c.sendline(cmd);pump(wait,round=(cmd=="start"))
+                      if round_started:
+                          commands.append("eventmanager");c.sendline("eventmanager");pump(2)
+                          pump(soak,sample=True)
+                  except Exception as e:err=repr(e)
+                  finally:
+                      try:c.sendcontrol("c");pump(2);c.close(force=True)
+                      except Exception:
+                          try:c.kill(signal.SIGKILL)
+                          except Exception:pass
+              lines=log.read_text(errors="ignore").splitlines()
+              hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier",x,re.I)]
+              cmd_err=[x for x in lines if re.search(r"(unknown command|invalid mission|mission .*not found|could not find[^\n]*mission)",x,re.I)]
+              cpus=[s["cpu"] for s in samples];rss=[s["rss"] for s in samples]
+              rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"mission":mission,"commands":commands,
+                   "server_started":started,"round_started":round_started,"probe_error":err,"hard_errors":hard,"command_errors":cmd_err,
+                   "sample_count":len(samples),"cpu_mean":statistics.mean(cpus) if cpus else None,"cpu_max":max(cpus) if cpus else None,
+                   "rss_mean_mb":statistics.mean(rss)/1048576 if rss else None,"rss_max_mb":max(rss)/1048576 if rss else None,
+                   "load_order":order,"tail":lines[-800:]}
+              rec["pass"]=started and round_started and not err and not hard and not cmd_err and (mission!="killpredhuntingparty1" or len(samples)>=20)
+              (outroot/(mission+".json")).write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+              print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+              results.append(rec)
+          summary={"pass":all(x["pass"] for x in results),"missions":[{"mission":x["mission"],"pass":x["pass"],"sample_count":x["sample_count"]} for x in results]}
+          (outroot/"SUMMARY.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
+          if not summary["pass"]:raise SystemExit(2)
+          PY
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostile-avp-predators-behavior
+          path: |
+            projects/hostile_ecology_2026-12-08/avp_predators_behavior
+            /tmp/killpredhuntingparty1.log
+            /tmp/killpredhuntingparty2.log
+            /tmp/predpirate1.log
