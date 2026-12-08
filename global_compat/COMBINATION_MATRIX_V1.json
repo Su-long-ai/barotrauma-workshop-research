@@ -683,6 +683,55 @@
               "detail": "Current 2.0.6 / 1.15.34.1, native Simplified Chinese and no XML Override. Require save/load, late-join, bot, missionCompleted and long-round behavior proof before default campaign promotion."
             }
           ]
+        },
+        "MIL_EXPANDED_GLOBAL": {
+          "sources": [
+            "BETTER_HEALTH_UI",
+            "KUBEK",
+            "TACTICAL_SONAR"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3341377109",
+              "name": "S.A.F.S"
+            },
+            {
+              "id": "3745737955",
+              "name": "Astrobiology"
+            },
+            {
+              "id": "2964069479",
+              "name": "先进装甲AdvancedArmor"
+            },
+            {
+              "id": "2895083880",
+              "name": "Ssparky's Gunnery"
+            },
+            {
+              "id": "3732248096",
+              "name": "Ammo Storage"
+            },
+            {
+              "id": "2976013863",
+              "name": "Enhanced Armaments Fuel for the Fire Expansion"
+            },
+            {
+              "id": "3516482057",
+              "name": "Tidebreaker Arsenals"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "CLIENT_BALANCE_VISUAL_ECONOMY_GATE",
+              "detail": "Route evidence proves the expanded military stack starts cleanly and is language-closed: 868 unique Item IDs, 0 duplicate Item IDs, only three intentional EA↔FFE Job Override targets. Global cross-route runtime/content validation plus client weapon/armor pacing, turret fit, inventory geometry and economy acceptance remain before promotion."
+            }
+          ],
+          "route_evidence": {
+            "runtime": "agent/military-industrial-2026-12-08/projects/latest_unrestricted_cn_2026-12-07/military_industrial/expanded_optional_runtime_v1/RESULT.json",
+            "ffe_cn": "global_compat/generated_support/QYZ_FFE_CN_Delta_1.6.12/VALIDATION.json",
+            "tide_cn": "global_compat/generated_support/QYZ_Tidebreaker_CN_Delta_1.0.59/VALIDATION.json",
+            "static_summary": "868 unique Item IDs; 0 duplicate Item IDs; three intentional EA↔FFE Job Override targets"
+          }
         }
       },
       "runtime": "selected_variant",
@@ -775,6 +824,7 @@
     "2518816103": "QYZ Barotraumatic CN Delta 1.0.282",
     "2764968387": "QYZ EA CN Delta 1.45",
     "2852411866": "QYZ T.S.M CN Delta 1.0",
+    "2976013863": "QYZ FFE CN Delta 1.6.12",
     "2995424153": "QYZ EK Armory CN Delta 1.0.83",
     "3000949045": "QYZ EK Gunnery CN Delta 1.0.39",
     "3008781099": "QYZ EK Utilities CN Delta 1.0.50",
@@ -794,6 +844,7 @@
   "translation_binding_evidence": {
     "2184257427": "global_compat/generated_support/QYZ_New_Wrecks_CN_Runtime_1.0/VALIDATION.json",
     "2852411866": "global_compat/generated_support/QYZ_TSM_CN_Delta_1.0/VALIDATION.json",
+    "2976013863": "global_compat/generated_support/QYZ_FFE_CN_Delta_1.6.12/VALIDATION.json",
     "3218219821": "global_compat/generated_support/QYZ_ARE_CN_Delta_1.0/VALIDATION.json",
     "3516482057": "global_compat/generated_support/QYZ_Tidebreaker_CN_Delta_1.0.59/VALIDATION.json",
     "3574799606": "global_compat/generated_support/QYZ_More_Orders_CN_Delta_1.2.2/VALIDATION.json",
@@ -836,6 +887,11 @@
       "root_id": "3748775860",
       "name": "QYZ Medical Icons CN Delta 2.1.1",
       "evidence": "agent/qol-ui-campaign-2026-12-08 live text capture 47899039505"
+    },
+    {
+      "root_id": "2976013863",
+      "name": "QYZ FFE CN Delta 1.6.12",
+      "evidence": "military route visible-item closure + hardening + runtime PASS"
     }
   ],
   "route_holds": [
@@ -897,6 +953,7 @@
   "translation_binding_versions": {
     "2184257427": "3.15",
     "2852411866": "1.1.333",
+    "2976013863": "1.6.12",
     "3218219821": "1.0.19",
     "3516482057": "1.0.59",
     "3574799606": "1.2.2",
