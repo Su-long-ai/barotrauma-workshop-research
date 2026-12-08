@@ -25,29 +25,27 @@ This is the strongest additive wreck option because it expands the **type** of w
 Profile:
 - `QYZ_WORLD_SOFA_OPTIONAL_V1.xml`
 
-## 2. [BOS]Wrecks — PENDING_CURRENT_IDENTITY+RUNTIME_GATE
+## 2. [BOS]Wrecks — OPTIONAL_WRECKS_ORDERED
 
 Workshop: 2776997644
 
-Static strengths:
-- 15 wreck entries;
-- no runtime code;
-- zero Override nodes;
-- built-in English / Russian / Simplified Chinese text package;
-- high-confidence visible-text scan leaves only the 15 technical submarine internal names.
+Closed runtime evidence:
+- 15 wreck entries, 13 unique against New Wrecks;
+- no runtime code / zero Override nodes;
+- built-in Simplified Chinese support;
+- 8/8 current real rounds;
+- natural unique BOS generation observed: `Herja_Wrecked`, `Typhon2_Wrecked`, `Orca2_Wrecked`;
+- dependency errors: 0;
+- severe errors: 0.
 
-Open issue:
-- two internal submarine names overlap New Wrecks:
-  - `Berilia_Wrecked2`
-  - `Winterhalter_Wrecked`
+Material caveat:
+- `Berilia_Wrecked2` and `Winterhalter_Wrecked` collide by internal name with New Wrecks;
+- both pairs are raw-different and normalized-semantic-different, so this is real shadow risk rather than duplicate content.
 
-Current workflow:
-- `world_bos_optional_runtime.yml`
-- compares raw + normalized semantic hashes for the two overlapping .sub definitions;
-- then runs 8 real rounds on MAIN V6;
-- requires natural generation of a **BOS-unique** wreck, so the overlapping names cannot fake the pass.
-
-Decision waits on this gate.
+Policy:
+- use `QYZ_WORLD_BOS_OPTIONAL_V1.xml`;
+- keep New Wrecks above BOS;
+- SOFA remains the preferred first additive wreck extension because it has zero name overlap and adds a more distinct station/beacon wreck category.
 
 ## 3. Ssparky's Reduxed Wreck Collection — LOCALIZATION_GATED_SECONDARY
 
