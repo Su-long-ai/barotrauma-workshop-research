@@ -372,12 +372,35 @@ local function patchItem(item)
     return true
 end
 
+local function countUnresolved()
+    local unresolved = 0
+    local samples = {}
+    for _, item in pairs(Item.ItemList) do
+        if isScoped(item) then
+            local label = item:GetComponentString("ItemLabel")
+            if label ~= nil then
+                local raw = tostring(label.Text)
+                if raw ~= "[CurrentBiomeName]" and string.find(raw, "%a%a%a%a") ~= nil then
+                    unresolved = unresolved + 1
+                    if #samples < 12 then table.insert(samples, raw) end
+                end
+            end
+        end
+    end
+    print("[QYZ ADV CN] unresolved ItemLabel count=" .. tostring(unresolved))
+    if #samples > 0 then
+        print("[QYZ ADV CN] unresolved samples=" .. table.concat(samples, " || "))
+    end
+    return unresolved
+end
+
 local function patchAll()
     local changed = 0
     for _, item in pairs(Item.ItemList) do
         if patchItem(item) then changed = changed + 1 end
     end
     print("[QYZ ADV CN] patched ItemLabel count=" .. tostring(changed))
+    countUnresolved()
 end
 
 print("[QYZ ADV CN] runtime support loaded")
