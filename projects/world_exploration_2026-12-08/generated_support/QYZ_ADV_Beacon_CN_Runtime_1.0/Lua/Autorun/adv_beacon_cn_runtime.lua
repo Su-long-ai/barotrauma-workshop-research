@@ -63,6 +63,7 @@ local ADV_SUBS = {
 }
 
 local EXACT = {
+    ["Europalines is pleased to welcome you on board. Please take your seat & fasten your seatbelt. The departure is comming soon."] = "欧罗巴线路公司欢迎您登艇。请就座并系好安全带，穿梭艇即将出发。",
     ["ADV BEACON STATIONS"] = "高级信标站",
     ["The shipyard 67 is proud to announce the release of the \"ARONNAX\", a new explorer class submarine."] = "67号船厂隆重宣布推出全新探索级潜艇“阿罗纳克斯”。",
     ["SYSTEM ONLINE"] = "系统在线",
