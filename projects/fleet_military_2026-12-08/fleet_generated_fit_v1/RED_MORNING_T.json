@@ -2,26 +2,30 @@
   "server_started": true,
   "campaign_started": true,
   "round_started": true,
-  "path_assert_matched": false,
-  "shipfit_line": null,
-  "sub": null,
-  "path": null,
-  "items": null,
-  "fabricators": null,
-  "containers": null,
-  "weapon_containers": null,
-  "stores": null,
-  "ship_ammo": null,
-  "compatible_ship_ammo": null,
-  "incompatible_ship_ammo": null,
-  "package_fit": {},
-  "hard_errors": [
-    "[SV] FluentResults::IError: Package Error: QYZ Fleet Matrix Assert 1.15.34.1: Compilation failed for assembly InternalsAwareAssembly!",
-    "(7,12): error CS0433: The type 'IgnoresAccessChecksToAttribute' exists in both 'HongChenMod, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null' and 'MonoMod.Utils, Version=25.0.11.0, Culture=neutral, PublicKeyToken=null'",
-    "(8,12): error CS0433: The type 'IgnoresAccessChecksToAttribute' exists in both 'HongChenMod, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null' and 'MonoMod.Utils, Version=25.0.11.0, Culture=neutral, PublicKeyToken=null'",
-    "[SV] FluentResults::IError: Package Error: QYZ Military G3 Runtime Audit 1.15.34.1: Compilation failed for assembly InternalsAwareAssembly!",
-    "(7,12): error CS0433: The type 'IgnoresAccessChecksToAttribute' exists in both 'HongChenMod, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null' and 'MonoMod.Utils, Version=25.0.11.0, Culture=neutral, PublicKeyToken=null'",
-    "(8,12): error CS0433: The type 'IgnoresAccessChecksToAttribute' exists in both 'HongChenMod, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null' and 'MonoMod.Utils, Version=25.0.11.0, Culture=neutral, PublicKeyToken=null'"
-  ],
-  "pass": false
+  "probe_transport": "external LuaCs console; no diagnostic C# content package",
+  "shipfit_line": "[SV] [Lua] QYZ_SHIPFIT|??T??????|LocalMods/QYZ-RED-MORNING-T-CN/./??T??????.sub|1670|216|89|145|81|END                                                                                       ",
+  "sub": "??T??????",
+  "path": "LocalMods/QYZ-RED-MORNING-T-CN/./??T??????.sub",
+  "items": 1670,
+  "containers": 216,
+  "weapon_containers": 89,
+  "ship_ammo": 145,
+  "compatible_ship_ammo": 81,
+  "package_fit": {
+    "EA": {
+      "ship_ammo": 32,
+      "compatible": 24
+    },
+    "GUNNERY": {
+      "ship_ammo": 43,
+      "compatible": 19
+    },
+    "AMMOSTORAGE": {
+      "ship_ammo": 10,
+      "compatible": 0
+    }
+  },
+  "hard_errors": [],
+  "path_assert_matched": true,
+  "pass": true
 }
