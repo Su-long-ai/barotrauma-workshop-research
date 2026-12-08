@@ -34,24 +34,38 @@ jobs:
         shell: pwsh
         run: python -m pip install --disable-pip-version-check pywinpty
 
-      - name: Download current 1.15.34.1 server and current Workshop payloads
+      - name: Download current 1.15.34.1 server and current Workshop payloads with SteamCMD
         shell: pwsh
         run: |
           $ErrorActionPreference="Stop"
-          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop,projects\g3_scoped_runtime_2026-12-09 | Out-Null
-          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
-          Expand-Archive C:\depot.zip C:\depot -Force
-          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate
-          if(-not (Test-Path C:\baroserver\DedicatedServer.exe)) { throw "DedicatedServer missing" }
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshop,C:\workshoplib,projects\g3_scoped_runtime_2026-12-09 | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+
+          $serverOk=$false
+          for($i=1;$i -le 4;$i++) {
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit
+            if(Test-Path C:\baroserver\DedicatedServer.exe) { $serverOk=$true; break }
+            Start-Sleep -Seconds (3*$i)
+          }
+          if(-not $serverOk) { throw "DedicatedServer missing" }
+
           foreach($id in @("2559634234","3745737955","2389600483")) {
-            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
-            $ok=$false
+            $src=$null
             for($i=1;$i -le 4;$i++) {
-              & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate
-              if(Test-Path "C:\workshop\$id\filelist.xml") { $ok=$true; break }
-              Start-Sleep -Seconds (2*$i)
+              & C:\steamcmd\steamcmd.exe +force_install_dir C:\workshoplib +login anonymous +workshop_download_item 602960 $id validate +quit
+              foreach($candidate in @(
+                "C:\workshoplib\steamapps\workshop\content\602960\$id",
+                "C:\steamcmd\steamapps\workshop\content\602960\$id"
+              )) {
+                if(Test-Path "$candidate\filelist.xml") { $src=$candidate; break }
+              }
+              if($src) { break }
+              Start-Sleep -Seconds (3*$i)
             }
-            if(-not $ok) { throw "Workshop download failed: $id" }
+            if(-not $src) { throw "Workshop download failed: $id" }
+            if(Test-Path "C:\workshop\$id") { Remove-Item -Recurse -Force "C:\workshop\$id" }
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
           }
 
       - name: Require exact B0 public byte identity for both G3 candidates
