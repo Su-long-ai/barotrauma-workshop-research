@@ -160,7 +160,7 @@ jobs:
           names=["control_1","item_1","item_2","control_2"]
           docs={n:json.loads((d/n/"RESULT.json").read_text(encoding="utf-8")) for n in names}
           all_valid=all(bool(x.get("valid")) for x in docs.values())
-          item_text="\n".join((d/n/"SERVER.txt").read_text(encoding="utf-8",errors="replace") for n in ["item_1","item_2"] if (d/n/"SERVER.txt").exists())
+          item_text="\n".join((d/n/"server.txt").read_text(encoding="utf-8",errors="replace") for n in ["item_1","item_2"] if (d/n/"server.txt").exists())
           safe_witness="UpdateAllTakeover disabled (reflection fallback) (OnLoadCompleted)" in item_text
           start_hook_witness="Round lifecycle: StartRound postfix registered on " in item_text
           stale_hook="Round lifecycle: GameSession.StartRound not found!" in item_text
@@ -186,7 +186,10 @@ jobs:
           if not safe_witness: reasons.append("safe_takeover_fallback_witness_missing")
           if not start_hook_witness: reasons.append("current_start_round_hook_witness_missing")
           if stale_hook: reasons.append("stale_start_round_hook_returned")
-          passed=not reasons
+          safety_pass=not reasons
+          cpu_delta=((cmp.get("cpu_pct_mean") or {}).get("delta_pct")) if cmp else None
+          promotion_recommended=bool(safety_pass and cpu_delta is not None and cpu_delta <= 0)
+          passed=safety_pass
           out={
             "schema":"qyz.performance.current-b0-itemoptimizer-compat-pressure-abba.v2",
             "seed":"qyz-current-b0-itemoptimizer-compat-abba-v1",
@@ -201,7 +204,14 @@ jobs:
             "comparison":cmp,
             "arm_results":arm_diag,
             "pass":passed,
-            "interpretation":"Same-runner A-B-B-A research comparison. Original Workshop remains HOLD. Any failure is persisted before the job exits so harness defects and real runtime regressions remain distinguishable.",
+            "safety_harness_pass":safety_pass,
+            "promotion_recommended":promotion_recommended,
+            "promotion_reason":(
+                "NOT_RECOMMENDED_CPU_REGRESSION" if safety_pass and cpu_delta is not None and cpu_delta > 0
+                else "RESEARCH_ONLY_NO_MEASURED_GAIN" if safety_pass
+                else "SAFETY_WITNESS_INCOMPLETE"
+            ),
+            "interpretation":"Same-runner A-B-B-A research comparison. Passing the compatibility/safety witnesses is not a promotion decision: the original Workshop remains HOLD unless semantics are safe and the measured whole-profile benefit is positive.",
             "historical_freeze_attribution":"UNATTRIBUTED"
           }
           (d/"RESULT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
