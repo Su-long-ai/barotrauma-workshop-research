@@ -7,10 +7,9 @@ on:
       - 'scripts/preplay_exact_server.py'
       - 'scripts/run_world_candidate_g7.ps1'
       - '.github/workflows/world_candidate_g7_endurance_v2.yml'
-      - 'release/steam-ready-v1/profiles/QYZ_WORLD_G7_ARE_V1.xml'
-      - 'release/steam-ready-v1/profiles/QYZ_WORLD_G7_MORE_CONTENT_V1.xml'
-      - 'release/steam-ready-v1/profiles/QYZ_WORLD_G7_ANOMALOUS_V1.xml'
       - 'release/steam-ready-v1/profiles/QYZ_WORLD_MAIN_V7.xml'
+      - 'projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_EA_CN_Delta_1.45/**'
+      - 'projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging/QYZ_Barotraumatic_CN_Delta_1.0.282/**'
   workflow_dispatch:
 
 permissions:
@@ -28,12 +27,6 @@ jobs:
       max-parallel: 3
       matrix:
         include:
-          - candidate: are
-            profile: QYZ_WORLD_G7_ARE_V1.xml
-          - candidate: more-content
-            profile: QYZ_WORLD_G7_MORE_CONTENT_V1.xml
-          - candidate: anomalous
-            profile: QYZ_WORLD_G7_ANOMALOUS_V1.xml
           - candidate: main-v7
             profile: QYZ_WORLD_MAIN_V7.xml
     env:
@@ -48,6 +41,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Stage existing MAIN V7 local supports
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $dst="release/steam-ready-v1/workshop_packages"
+          New-Item -ItemType Directory -Force $dst | Out-Null
+          Copy-Item -Recurse -Force "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_EA_CN_Delta_1.45" "$dst/QYZ_EA_CN_Delta_1.45"
+          Copy-Item -Recurse -Force "projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging/QYZ_Barotraumatic_CN_Delta_1.0.282" "$dst/QYZ_Barotraumatic_CN_Delta_1.0.282"
       - name: Install pinned Windows ConPTY
         run: 'python -m pip install --only-binary=:all: pywinpty==3.1.2'
       - name: Run exact candidate G7 lifecycle
