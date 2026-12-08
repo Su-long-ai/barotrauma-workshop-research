@@ -119,6 +119,10 @@ def main() -> None:
     (out / "FLEET_SUCCESSOR_FRONTIER_V1.md").replace(out / "FLEET_SUCCESSOR_FRONTIER_V2.md")
     (out / "FLEET_SUCCESSOR_STATUS_V1.json").replace(out / "FLEET_SUCCESSOR_STATUS_V2.json")
 
+    md_path = out / "FLEET_SUCCESSOR_FRONTIER_V2.md"
+    md_text = md_path.read_text(encoding="utf-8")
+    md_path.write_text(md_text.replace("# Fleet successor frontier V1", "# Fleet successor frontier V2", 1), encoding="utf-8")
+
     status = json.loads((out / "FLEET_SUCCESSOR_STATUS_V2.json").read_text(encoding="utf-8"))
     status.update(
         {
@@ -142,7 +146,7 @@ def main() -> None:
         "accepted_roster": str(ACCEPTED),
         "combined_runtime_evidence": str(COMBINED_RESULT),
         "active_main_rows": len(active_rows),
-        "active_role_counts": status.get("current_role_main_floor", {}),
+        "active_role_main_floor": status.get("current_role_main_floor", {}),
         "frontier_rows": status.get("frontier_rows", 0),
         "per_role": status.get("per_role", {}),
         "frontier_csv": str(out / "FLEET_SUCCESSOR_FRONTIER_V2.csv"),
