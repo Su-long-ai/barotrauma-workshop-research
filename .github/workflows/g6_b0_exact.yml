@@ -1,0 +1,440 @@
+name: G6 exact B0 station transition
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: g6-exact-b0-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vanilla-g6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          path: preplay-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install harness dependencies
+        run: pip install --disable-pip-version-check pexpect
+
+      - name: Install Barotrauma 1.15.34.1 server and exact B0 public payload
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"
+          SV="$RUNNER_TEMP/sv"
+          LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64" projects/g6_station_transition/b0_exact
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          test -x "$SV/DedicatedServer" || chmod +x "$SV/DedicatedServer"
+
+          python scripts/verify_b0_public_payload.py plan --out "$RUNNER_TEMP/b0-download-ids.txt"
+          for attempt in 1 2 3; do
+            DL="$RUNNER_TEMP/b0-download-$attempt.txt"
+            {
+              echo '@ShutdownOnFailedCommand 0'
+              echo "force_install_dir $LIB"
+              echo 'login anonymous'
+              while read -r id; do
+                test -n "$id" && echo "workshop_download_item 602960 $id validate"
+              done < "$RUNNER_TEMP/b0-download-ids.txt"
+              echo quit
+            } > "$DL"
+            "$SC/steamcmd.sh" +runscript "$DL" || true
+            missing=0
+            while read -r id; do
+              test -f "$LIB/steamapps/workshop/content/602960/$id/filelist.xml" || missing=1
+            done < "$RUNNER_TEMP/b0-download-ids.txt"
+            test "$missing" = 0 && break
+            sleep $((attempt*4))
+          done
+
+          while read -r id; do
+            test -f "$LIB/steamapps/workshop/content/602960/$id/filelist.xml"
+          done < "$RUNNER_TEMP/b0-download-ids.txt"
+
+          python scripts/verify_b0_public_payload.py check             --content "$LIB/steamapps/workshop/content/602960"             --out projects/g6_station_transition/b0_exact/PUBLIC_PAYLOAD.json
+
+          test -f "$LIB/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux/DedicatedServer.dll"
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+
+      - name: Materialize exact B0 profile in locked order
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,pathlib,shutil,xml.etree.ElementTree as ET
+          profile=pathlib.Path("preplay-source/release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml")
+          raw=profile.read_bytes()
+          sha=hashlib.sha256(raw).hexdigest()
+          expected="3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad"
+          if sha != expected:
+              raise SystemExit(f"B0 profile SHA drift: {sha}")
+          rows=[]
+          for e in ET.fromstring(raw):
+              tag=e.tag.split("}")[-1]
+              if tag=="Vanilla":
+                  rows.append({"type":"Vanilla"})
+              elif tag=="Workshop":
+                  rows.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif tag=="Local":
+                  rows.append({"type":"Local","name":e.attrib["name"]})
+
+          sv=pathlib.Path(os.environ["SERVER"])
+          lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
+          localroot=pathlib.Path("preplay-source/release/steam-ready-v1/workshop_packages")
+          localmap={}
+          for fl in localroot.glob("*/filelist.xml"):
+              try:
+                  name=ET.parse(fl).getroot().attrib.get("name","")
+              except ET.ParseError:
+                  continue
+              if name:
+                  localmap[name]=fl.parent
+
+          lm=sv/"LocalMods"
+          if lm.exists(): shutil.rmtree(lm)
+          lm.mkdir(parents=True)
+          regs=[]; active=[]
+          for i,row in enumerate(rows):
+              if row["type"]=="Vanilla": continue
+              if row["type"]=="Workshop":
+                  src=lib/row["id"]; folder=row["id"]
+              else:
+                  src=localmap.get(row["name"])
+                  if src is None: raise SystemExit("missing local B0 support "+row["name"])
+                  folder=src.name
+              if not (src/"filelist.xml").is_file():
+                  raise SystemExit("missing B0 package filelist: "+str(src))
+              shutil.copytree(src,lm/folder,dirs_exist_ok=True)
+              rel=f"LocalMods/{folder}/filelist.xml"
+              regs.append(rel)
+              active.append({"index":i,**row,"folder":folder,"filelist":rel})
+
+          root=ET.Element("config",{
+              "version":"1.15.34.1","language":"English","verboselogging":"false",
+              "savedebugconsolelogs":"true","autoordermodlist":"false"
+          })
+          cps=ET.SubElement(root,"contentpackages")
+          ET.SubElement(cps,"corepackage",{"path":"Content/ContentPackages/Vanilla.xml"})
+          rp=ET.SubElement(cps,"regularpackages")
+          for rel in regs:
+              ET.SubElement(rp,"package",{"path":rel,"enabled":"true"})
+          tree=ET.ElementTree(root); ET.indent(tree,space="  ")
+          tree.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+
+          sp=sv/"serversettings.xml"
+          sr=ET.Element("serversettings",{
+              "name":"QYZ Exact B0 G6","ServerName":"QYZ Exact B0 G6","IsPublic":"False",
+              "password":"","port":"27015","queryport":"27016","enableupnp":"false",
+              "RequireAuthentication":"False","MaxPlayers":"4","autorestart":"false",
+              "StartWhenClientsReady":"False","AllowSpectating":"True"
+          })
+          st=ET.ElementTree(sr); ET.indent(st,space="  ")
+          st.write(sp,encoding="utf-8",xml_declaration=True)
+
+          lock=json.loads(pathlib.Path("docs/preplay/collection/B0-public-payload-lock.json").read_text(encoding="utf-8"))
+          identity={
+              "schema":"qyz.g6.exact-b0.identity.v1",
+              "game_version":"1.15.34.1",
+              "profile_path":str(profile),
+              "profile_sha256":sha,
+              "expected_profile_sha256":expected,
+              "collection":lock["collection"],
+              "public_lock_profile_sha256":lock["profile_sha256"],
+              "production_packages":active,
+              "active_count":len(active),
+              "scope":"EXACT_B0_21_ENABLED_PRODUCTION_PACKAGES_NO_TEST_MOD_OVERLAY"
+          }
+          out=pathlib.Path("projects/g6_station_transition/b0_exact")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"IDENTITY.json").write_text(json.dumps(identity,ensure_ascii=False,indent=2),encoding="utf-8")
+          if len(active)!=21:
+              raise SystemExit(f"expected 21 enabled B0 packages, got {len(active)}")
+          PY
+
+      - name: Make protocol client explicitly ready for round start
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path("rebound-upstream/tools/fakeclients/Program.cs")
+          s=p.read_text(encoding="utf-8")
+          # The upstream load client always reports campaign-save id 0, which makes
+          # a campaign server resend the same save every few seconds. Mirror the real
+          # client's campaign SyncIds acknowledgement using the values supplied in
+          # QUERY_STARTGAME so the protocol client behaves like a campaign client.
+          field_anchor="    ushort lobbyId, chatId, clientListId, eventId, inputId;"
+          if s.count(field_anchor) != 1:
+              raise SystemExit(f"fakeclient field anchor count={s.count(field_anchor)}")
+          s=s.replace(field_anchor,field_anchor+"\n    ushort campaignSaveId; byte campaignId; readonly List<ushort> campaignUpdateIds = new List<ushort>();\n    readonly Dictionary<byte, int> fileSizes = new Dictionary<byte, int>();\n    readonly Dictionary<byte, int> fileExpected = new Dictionary<byte, int>();\n    DateTime nextCharacterInfoSend = DateTime.MinValue;\n    string g6ControlFile => Path.Combine(Environment.GetEnvironmentVariable(\"BARO_DIR\") ?? Directory.GetCurrentDirectory(), \"qyz_g6_manage_round.flag\");")
+
+          send_anchor="    void SendLobby()"
+          if s.count(send_anchor) != 1:
+              raise SystemExit(f"fakeclient SendLobby anchor count={s.count(send_anchor)}")
+          helper=[
+              "    void SendCampaignSelection(ushort currentLoc, ushort selectedLoc)",
+              "    {",
+              "        IWriteMessage req = new WriteOnlyMessage();",
+              "        req.WriteByte((byte)ClientPacketHeader.SERVER_COMMAND);",
+              "        req.WriteUInt16((UInt16)ClientPermissions.ManageCampaign);",
+              "        req.WriteUInt16(currentLoc);",
+              "        req.WriteUInt16(selectedLoc);",
+              "        req.WriteUInt16(UInt16.MaxValue); // no debug teleport",
+              "        req.WriteByte(0); // selected missions",
+              "        req.WriteBoolean(false); // hull repairs",
+              "        req.WriteBoolean(false); // item repairs",
+              "        req.WriteBoolean(false); // lost shuttles",
+              "        req.WriteByte(0); // buy crate stores",
+              "        req.WriteByte(0); // sub-sell crate stores",
+              "        req.WriteByte(0); // purchased item stores",
+              "        req.WriteByte(0); // sold item stores",
+              "        req.WriteUInt16(0); // purchased upgrades",
+              "        req.WriteUInt16(0); // purchased item swaps",
+              "        Send(req, DeliveryMethod.Reliable);",
+              "        Console.WriteLine($\"[fake-g6] select_map current={currentLoc} selected={selectedLoc} name={name}\");",
+              "    }",
+              "",
+              "    void SendManageRoundStart()",
+              "    {"
+              "        IWriteMessage req = new WriteOnlyMessage();",
+              "        req.WriteByte((byte)ClientPacketHeader.SERVER_COMMAND);",
+              "        req.WriteUInt16((UInt16)ClientPermissions.ManageRound);",
+              "        req.WriteBoolean(false); // round start / campaign level transition request",
+              "        req.WriteBoolean(false); // continueCampaign",
+              "        Send(req, DeliveryMethod.Reliable);",
+              "        Console.WriteLine($\"[fake-g6] manage_round_start name={name}\");",
+              "    }",
+              "",
+              "    void PollG6Control()",
+              "    {",
+              "        if (!File.Exists(g6ControlFile)) return;",
+              "        string command = \"\";",
+              "        try { command = File.ReadAllText(g6ControlFile).Trim(); } catch { }",
+              "        try { File.Delete(g6ControlFile); } catch { }",
+              "        if (command.StartsWith(\"select:\", StringComparison.OrdinalIgnoreCase))",
+              "        {",
+              "            string[] parts = command.Split(\":\");",
+              "            if (parts.Length == 3 && UInt16.TryParse(parts[1], out ushort currentLoc) && UInt16.TryParse(parts[2], out ushort selectedLoc))",
+              "            {",
+              "                SendCampaignSelection(currentLoc, selectedLoc);",
+              "                return;",
+              "            }",
+              "            Console.WriteLine($\"[fake-g6] invalid_control command={command}\");",
+              "            return;",
+              "        }",
+              "        SendManageRoundStart();",
+              "    }",
+              "",
+              "    void SendCharacterInfo()", 
+              "    {",
+              "        // Match the real client's SendSpectateStatus path: this is enough for",
+              "        // StartGame to include the client; the server creates default CharacterInfo",
+              "        // and assigns a legal job when no full CharacterInfo was supplied.",
+              "        IWriteMessage info = new WriteOnlyMessage();",
+              "        info.WriteByte((byte)ClientPacketHeader.UPDATE_CHARACTERINFO);",
+              "        info.WriteBoolean(false); // SpectateOnly",
+              "        info.WriteBoolean(false); // CampaignCharacterDiscarded",
+              "        info.WriteBoolean(false); // no full CharacterInfo",
+              "        info.WritePadBits();",
+              "        Send(info, DeliveryMethod.Reliable);",
+              "    }",
+              "",
+              "    void SendFileAck(byte id, int expecting, int lastSeen, bool reliable)",
+              "    {",
+              "        IWriteMessage ack = new WriteOnlyMessage();",
+              "        ack.WriteByte((byte)ClientPacketHeader.FILE_REQUEST);",
+              "        ack.WriteByte((byte)FileTransferMessageType.Data);",
+              "        ack.WriteByte(id);",
+              "        ack.WriteInt32(expecting);",
+              "        ack.WriteInt32(lastSeen);",
+              "        Send(ack, reliable ? DeliveryMethod.Reliable : DeliveryMethod.Unreliable);",
+              "    }",
+              "",
+              "    void ReadFileTransfer(IReadMessage msg)",
+              "    {",
+              "        FileTransferMessageType type = (FileTransferMessageType)msg.ReadByte();",
+              "        if (type == FileTransferMessageType.Initiate)",
+              "        {",
+              "            byte id = msg.ReadByte();",
+              "            msg.ReadByte(); // FileTransferType",
+              "            int size = msg.ReadInt32();",
+              "            msg.ReadString(); // file name",
+              "            if (!fileSizes.ContainsKey(id)) fileSizes[id] = size;",
+              "            if (!fileExpected.ContainsKey(id)) fileExpected[id] = 0;",
+              "            SendFileAck(id, fileExpected[id], fileExpected[id], true);",
+              "            return;",
+              "        }",
+              "        if (type == FileTransferMessageType.Data)",
+              "        {",
+              "            byte id = msg.ReadByte();",
+              "            int offset = msg.ReadInt32();",
+              "            int len = msg.ReadUInt16();",
+              "            msg.ReadBytes(len);",
+              "            int expecting = fileExpected.TryGetValue(id, out int cur) ? cur : 0;",
+              "            if (offset == expecting) expecting += len;",
+              "            fileExpected[id] = expecting;",
+              "            int size = fileSizes.TryGetValue(id, out int knownSize) ? knownSize : expecting;",
+              "            SendFileAck(id, expecting, offset, expecting >= size);",
+              "            return;",
+              "        }",
+              "        if (type == FileTransferMessageType.Cancel)",
+              "        {",
+              "            byte id = msg.ReadByte();",
+              "            fileSizes.Remove(id);",
+              "            fileExpected.Remove(id);",
+              "        }",
+              "    }",
+              "",
+              "    void WriteCampaignAck(IWriteMessage outmsg)",
+              "    {",
+              "        if (campaignSaveId == 0) { outmsg.WriteUInt16(0); return; }",
+              "        outmsg.WriteUInt16(campaignSaveId);",
+              "        outmsg.WriteByte(campaignId);",
+              "        foreach (ushort id in campaignUpdateIds) outmsg.WriteUInt16(id);",
+              "        outmsg.WriteBoolean(false); // CampaignCharacterDiscarded",
+              "    }",
+              "",
+          ]
+          s=s.replace(send_anchor,"\n".join(helper)+send_anchor)
+          lobby_body_anchor="    void SendLobby()\n    {"
+          if s.count(lobby_body_anchor) != 1:
+              raise SystemExit(f"fakeclient SendLobby body anchor count={s.count(lobby_body_anchor)}")
+          s=s.replace(lobby_body_anchor,lobby_body_anchor+"\n        if (DateTime.UtcNow >= nextCharacterInfoSend) { SendCharacterInfo(); nextCharacterInfoSend = DateTime.UtcNow.AddSeconds(1); }")
+          campaign_ack_pattern=r"(?m)^(?P<indent>\s*)outmsg\.WriteUInt16\(0\);\s*// no campaign save\s*$"
+          s,n=re.subn(campaign_ack_pattern,r"\g<indent>WriteCampaignAck(outmsg);",s)
+          if n != 2:
+              raise SystemExit(f"fakeclient campaign ack anchor count={n}")
+
+          anchor="            case ServerPacketHeader.STARTGAME:"
+          if s.count(anchor) != 1:
+              raise SystemExit(f"fakeclient STARTGAME anchor count={s.count(anchor)}")
+          block=[
+              "            case ServerPacketHeader.FILE_TRANSFER:",
+              "                ReadFileTransfer(msg);",
+              "                break;",
+              "            case ServerPacketHeader.QUERY_STARTGAME:",
+              "                // Consume the same campaign identity fields as the real client.",
+              "                msg.ReadString(); // sub name",
+              "                msg.ReadString(); // sub hash",
+              "                bool hasEnemySub = msg.ReadBoolean();",
+              "                if (hasEnemySub) { msg.ReadString(); msg.ReadString(); }",
+              "                msg.ReadBoolean(); // using shuttle",
+              "                msg.ReadString();  // shuttle name",
+              "                msg.ReadString();  // shuttle hash",
+              "                campaignId = msg.ReadByte();",
+              "                campaignSaveId = msg.ReadUInt16();",
+              "                campaignUpdateIds.Clear();",
+              "                foreach (MultiPlayerCampaign.NetFlags flag in Enum.GetValues(typeof(MultiPlayerCampaign.NetFlags)))",
+              "                    campaignUpdateIds.Add(msg.ReadUInt16());",
+              "                // G6 control: ready, non-AFK, non-spectating; server assigns normal character.",
+              "                IWriteMessage ready = new WriteOnlyMessage();",
+              "                ready.WriteByte((byte)ClientPacketHeader.RESPONSE_STARTGAME);",
+              "                ready.WriteBoolean(true);  // ReadyToStart",
+              "                ready.WriteBoolean(false); // AFK",
+              "                ready.WriteBoolean(false); // Spectating",
+              "                ready.WriteBoolean(false); // CampaignCharacterDiscarded",
+              "                ready.WriteBoolean(false); // CharacterInfo already supplied in lobby",
+              "                ready.WritePadBits();",
+              "                Send(ready, DeliveryMethod.Reliable);",
+              "                break;",
+          ]
+          s=s.replace(anchor,"\n".join(block)+"\n"+anchor)
+          tick_anchor="        if (finalized) SendIngame(); else SendLobby();"
+          if s.count(tick_anchor) != 1:
+              raise SystemExit(f"fakeclient tick anchor count={s.count(tick_anchor)}")
+          s=s.replace(tick_anchor,"        PollG6Control();\n"+tick_anchor)
+          p.write_text(s,encoding="utf-8")
+          PY
+      - name: Build current-version protocol client
+        shell: bash
+        run: |
+          set -euxo pipefail
+          PUB="$LIB/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux"
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj -c Release -o "$RUNNER_TEMP/fakeclients" \
+            -p:GameDir="$SERVER" -p:PubDir="$PUB"
+          test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
+          echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
+
+      - name: Run exact B0 G6 with Bastion
+        shell: bash
+        run: |
+          rm -f "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/"*.save 2>/dev/null || true
+          python scripts/probe_station_transition_g6.py             --server "$SERVER"             --fake-client "$FAKE"             --out "projects/g6_station_transition/b0_exact/bastion"             --save-name "qyz-b0-g6-bastion"             --sub "Bastion F 1.06"
+
+      - name: Run exact B0 G6 with D-15
+        shell: bash
+        run: |
+          rm -f "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/"*.save 2>/dev/null || true
+          python scripts/probe_station_transition_g6.py             --server "$SERVER"             --fake-client "$FAKE"             --out "projects/g6_station_transition/b0_exact/d15"             --save-name "qyz-b0-g6-d15"             --sub "[LRSS] D-15歼星舰"
+
+      - name: Aggregate exact B0 G6 receipt
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib,json,pathlib
+          root=pathlib.Path("projects/g6_station_transition/b0_exact")
+          identity=json.loads((root/"IDENTITY.json").read_text(encoding="utf-8"))
+          public=json.loads((root/"PUBLIC_PAYLOAD.json").read_text(encoding="utf-8"))
+          bastion=json.loads((root/"bastion/RESULT.json").read_text(encoding="utf-8"))
+          d15=json.loads((root/"d15/RESULT.json").read_text(encoding="utf-8"))
+          result={
+              "schema":"qyz.g6.exact-b0.v1",
+              "identity":identity,
+              "public_payload_outcome":public.get("outcome"),
+              "vessels":{
+                  "Bastion F 1.06":{"pass":bastion.get("pass"),"result":"bastion/RESULT.json"},
+                  "[LRSS] D-15歼星舰":{"pass":d15.get("pass"),"result":"d15/RESULT.json"}
+              },
+              "profile_g6_pass":bool(
+                  identity.get("profile_sha256")==identity.get("expected_profile_sha256")
+                  and identity.get("active_count")==21
+                  and public.get("outcome")=="MATCH"
+                  and bastion.get("pass") and d15.get("pass")
+              )
+          }
+          (root/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(result,ensure_ascii=False,indent=2))
+          raise SystemExit(0 if result["profile_g6_pass"] else 2)
+          PY
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g6-station-transition-exact-b0
+          path: projects/g6_station_transition/b0_exact
+          if-no-files-found: warn
