@@ -1,0 +1,81 @@
+name: FLEET_NEXT selected-vessel Chinese gate
+concurrency:
+  group: fleet-next-selected-cn-${{ github.ref }}
+  cancel-in-progress: true
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - compat/global-adversarial-2026-12-08
+    paths:
+      - scripts/audit_fleet_next_selected_text.py
+      - global_compat/fleet_next/FLEET_NEXT_SPEC_V1.json
+      - global_compat/generated_support/QYZ_Fleet_MAIN_CN_Runtime_1.0/**
+      - .github/workflows/fleet_next_selected_cn.yml
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Resolve selected roots
+        run: |
+          python - <<'PY'
+          import json,pathlib
+          s=json.loads(pathlib.Path("global_compat/fleet_next/FLEET_NEXT_SPEC_V1.json").read_text(encoding="utf-8"))
+          ids=[x["id"] for x in s["additions"]]+["2852411866"]
+          pathlib.Path("/tmp/ids.txt").write_text("\n".join(dict.fromkeys(ids))+"\n")
+          PY
+      - name: Install current game and selected Workshop roots
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit
+          { echo '@ShutdownOnFailedCommand 0'; echo 'force_install_dir /tmp/lib'; echo 'login anonymous'; while read id; do echo "workshop_download_item 602960 $id validate"; done </tmp/ids.txt; echo quit; } >/tmp/dl.txt
+          /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt 2>&1 | tee /tmp/fleet-next-cn-steamcmd.log
+          while read id; do test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml"; done </tmp/ids.txt
+      - name: Audit exact selected submarines after current CN-key and runtime mappings
+        run: |
+          python scripts/audit_fleet_next_selected_text.py \
+            --steam-root /tmp/lib/steamapps/workshop/content/602960 \
+            --spec global_compat/fleet_next/FLEET_NEXT_SPEC_V1.json \
+            --runtime-lua global_compat/generated_support/QYZ_Fleet_MAIN_CN_Runtime_1.0/Lua/Autorun/fleet_main_cn_runtime.lua \
+            --localization-root /tmp/sv \
+            --localization-root /tmp/lib/steamapps/workshop/content/602960 \
+            --localization-root projects/latest_unrestricted_cn_2026-12-07/local_support \
+            --localization-root global_compat/generated_support \
+            --out global_compat/fleet_next/SELECTED_VISIBLE_TEXT_V1.json
+      - name: Persist selected-vessel language evidence
+        if: always()
+        run: |
+          test -f global_compat/fleet_next/SELECTED_VISIBLE_TEXT_V1.json || exit 1
+          cp global_compat/fleet_next/SELECTED_VISIBLE_TEXT_V1.json /tmp/selected.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin compat/global-adversarial-2026-12-08
+            git reset --hard origin/compat/global-adversarial-2026-12-08
+            mkdir -p global_compat/fleet_next
+            cp /tmp/selected.json global_compat/fleet_next/SELECTED_VISIBLE_TEXT_V1.json
+            git add global_compat/fleet_next/SELECTED_VISIBLE_TEXT_V1.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Audit exact FLEET_NEXT selected-vessel visible text"
+            if git push origin HEAD:compat/global-adversarial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fleet-next-selected-cn
+          path: |
+            global_compat/fleet_next/SELECTED_VISIBLE_TEXT_V1.json
+            /tmp/fleet-next-cn-steamcmd.log
+          if-no-files-found: warn
