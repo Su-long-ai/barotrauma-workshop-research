@@ -88,7 +88,9 @@ Environment.SetEnvironmentVariable("SteamAppId", "602960");
 Environment.SetEnvironmentVariable("PATH", gameDir + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH"));
 
 var manifest = ReadManifest(manifestPath, out var manifestCount);
-var manifestHash = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(manifestPath))).ToLowerInvariant();
+var manifestText = (await File.ReadAllTextAsync(manifestPath, Encoding.UTF8)).TrimStart('\uFEFF');
+var normalizedManifest = manifestText.Replace("\r\n", "\n").Replace("\r", "\n");
+var manifestHash = Convert.ToHexString(SHA256.HashData(new UTF8Encoding(false).GetBytes(normalizedManifest))).ToLowerInvariant();
 var added = new List<Dictionary<string, object?>>();
 
 SteamClient.Init(602960, false);

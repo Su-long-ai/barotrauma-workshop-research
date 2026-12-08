@@ -14,7 +14,8 @@ def main() -> int:
     manifest_path = Path(args.manifest)
     report_path = Path(args.report)
     raw = manifest_path.read_bytes()
-    ids = [line.strip().lstrip("\ufeff") for line in raw.decode("utf-8-sig").splitlines()
+    normalized_text = raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
+    ids = [line.strip() for line in normalized_text.splitlines()
            if line.strip() and not line.lstrip().startswith("#")]
     if any(not item.isdigit() or int(item) <= 0 for item in ids):
         raise SystemExit("FAIL: manifest contains a non-numeric or zero Workshop ID")
@@ -22,7 +23,7 @@ def main() -> int:
         raise SystemExit("FAIL: manifest contains duplicate Workshop IDs")
 
     report = json.loads(report_path.read_text(encoding="utf-8"))
-    expected_hash = hashlib.sha256(raw).hexdigest()
+    expected_hash = hashlib.sha256(normalized_text.encode("utf-8")).hexdigest()
     checks = {
         "manifest hash matches": report.get("manifestSha256") == expected_hash,
         "manifest count matches": report.get("manifestCount") == len(ids),
