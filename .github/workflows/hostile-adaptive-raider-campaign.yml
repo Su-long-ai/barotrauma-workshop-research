@@ -8,6 +8,7 @@ on:
     paths:
       - .github/workflows/hostile-adaptive-raider-campaign.yml
       - scripts/instrument_adaptive_raider_campaign_test.py
+      - scripts/patch_adaptive_raider_11534.py
 
 permissions:
   contents: read
@@ -64,9 +65,10 @@ jobs:
           pathlib.Path("/tmp/ids.txt").write_text("\n".join(seen)+"\n")
           PY
 
-      - name: Instrument isolated Adaptive candidate
+      - name: Patch and instrument isolated Adaptive candidate
         run: |
           cp -a /tmp/lib/steamapps/workshop/content/602960/3810623890 /tmp/adaptive-patched
+          python scripts/patch_adaptive_raider_11534.py /tmp/adaptive-patched --report /tmp/adaptive_unlock_patch.json
           python scripts/instrument_adaptive_raider_state_runtime.py /tmp/adaptive-patched --report /tmp/adaptive_probe.json
           python scripts/instrument_adaptive_raider_campaign_test.py /tmp/adaptive-patched --report /tmp/campaign_probe.json
 
