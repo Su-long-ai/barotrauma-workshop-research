@@ -10,6 +10,7 @@ on:
       - 'release/steam-ready-v1/profiles/QYZ_WORLD_G7_ARE_V1.xml'
       - 'release/steam-ready-v1/profiles/QYZ_WORLD_G7_MORE_CONTENT_V1.xml'
       - 'release/steam-ready-v1/profiles/QYZ_WORLD_G7_ANOMALOUS_V1.xml'
+      - 'release/steam-ready-v1/profiles/QYZ_WORLD_MAIN_V7.xml'
   workflow_dispatch:
 
 permissions:
@@ -33,6 +34,8 @@ jobs:
             profile: QYZ_WORLD_G7_MORE_CONTENT_V1.xml
           - candidate: anomalous
             profile: QYZ_WORLD_G7_ANOMALOUS_V1.xml
+          - candidate: main-v7
+            profile: QYZ_WORLD_MAIN_V7.xml
     env:
       PREPLAY_PROFILE: ${{ matrix.profile }}
     runs-on: windows-latest
