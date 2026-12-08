@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-08T04:06:33.656449+00:00
+Generated: 2026-12-08T04:09:11.375208+00:00
 
 Overall static gate: **PASS**
 
@@ -22,11 +22,11 @@ Overall static gate: **PASS**
 
 ## Route branch intake
 
-- agent/military-industrial-2026-12-08: ahead=326, changed_files=687, candidate_ids=24, statuses={"OPTIONAL": 30, "MAIN": 43, "HOLD": 23}
-- agent/qol-ui-campaign-2026-12-08: ahead=85, changed_files=83, candidate_ids=77, statuses={"MAIN": 13, "OPTIONAL": 50, "HOLD": 66, "EXPERIMENTAL": 1}
-- agent/world-exploration-ecosystem-20261208: ahead=298, changed_files=296, candidate_ids=77, statuses={"EXPERIMENTAL": 85, "MAIN": 84, "OPTIONAL": 56, "HOLD": 56}
-- fleet/super-submarines-2026-12-08: ahead=218, changed_files=269, candidate_ids=374, statuses={"HOLD": 1910, "OPTIONAL": 411, "MAIN": 246}
-- hostile-ecology-2026-12-08: ahead=195, changed_files=100, candidate_ids=27, statuses={"HOLD": 10, "OPTIONAL": 24, "MAIN": 10}
+- agent/military-industrial-2026-12-08: ahead=338, changed_files=690, candidate_ids=24, statuses={"OPTIONAL": 30, "MAIN": 43, "HOLD": 23}
+- agent/qol-ui-campaign-2026-12-08: ahead=90, changed_files=85, candidate_ids=78, statuses={"MAIN": 13, "OPTIONAL": 51, "HOLD": 66, "EXPERIMENTAL": 1}
+- agent/world-exploration-ecosystem-20261208: ahead=301, changed_files=297, candidate_ids=77, statuses={"EXPERIMENTAL": 85, "MAIN": 84, "OPTIONAL": 56, "HOLD": 56}
+- fleet/super-submarines-2026-12-08: ahead=222, changed_files=269, candidate_ids=374, statuses={"HOLD": 1910, "OPTIONAL": 411, "MAIN": 246}
+- hostile-ecology-2026-12-08: ahead=200, changed_files=100, candidate_ids=27, statuses={"HOLD": 10, "OPTIONAL": 24, "MAIN": 10}
 - integration/cloud-continuation-2026-12-08: ahead=120, changed_files=268, candidate_ids=0, statuses={}
 - integration/fleet-cn-runtime-2026-12-08: ahead=87, changed_files=219, candidate_ids=0, statuses={}
 - integration/fleet-final-complete-2026-12-08: ahead=72, changed_files=191, candidate_ids=0, statuses={}
@@ -35,7 +35,7 @@ Overall static gate: **PASS**
 - integration/performance-selective-2026-12-08: ahead=20, changed_files=90, candidate_ids=0, statuses={}
 - integration/tidebreaker-cn-1.0.59: ahead=57, changed_files=146, candidate_ids=0, statuses={}
 - localization/adv-beacon-cn-runtime-2026-12-08: ahead=60, changed_files=102, candidate_ids=0, statuses={"MAIN": 1}
-- localization/closure-2026-12-08: ahead=60, changed_files=97, candidate_ids=0, statuses={"MAIN": 1}
+- localization/closure-2026-12-08: ahead=62, changed_files=102, candidate_ids=0, statuses={"MAIN": 1}
 - localization/closure-hardening-2026-12-08: ahead=53, changed_files=93, candidate_ids=0, statuses={"MAIN": 1}
 - localization/fleet-ui-support-2026-12-08: ahead=58, changed_files=103, candidate_ids=0, statuses={"MAIN": 1}
 - localization/reference-compose-2026-12-08: ahead=56, changed_files=96, candidate_ids=0, statuses={"MAIN": 1}
