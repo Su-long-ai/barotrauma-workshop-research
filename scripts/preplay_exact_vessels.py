@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import re
+import signal
 import subprocess
 import sys
 import time
@@ -136,6 +137,8 @@ def run_vessel(server, art, name, config, settings, shared, *, soak_seconds=20):
     sustained = False
     queries = 0
     error = None
+    cleanup_warning = None
+    cleanup_blocking = False
     with raw_log.open("w", encoding="utf-8") as transcript:
         child = pexpect.spawn(str(server / "DedicatedServer"), cwd=str(server), env=env,
                               encoding="utf-8", codec_errors="replace", echo=False)
@@ -195,11 +198,26 @@ def run_vessel(server, art, name, config, settings, shared, *, soak_seconds=20):
         except (OSError, RuntimeError, pexpect.ExceptionPexpect) as exc:
             error = str(exc)
         finally:
-            # pexpect owns this isolated PID. It cannot act on another process.
-            child.close(force=True)
+            # Exit only this isolated runner PID. Cleanup must not erase the
+            # recorded command/round phases or mask the original probe error.
+            try:
+                child.close(force=True)
+            except (OSError, pexpect.ExceptionPexpect) as exc:
+                cleanup_warning = str(exc)
+                try:
+                    if child.isalive():
+                        child.kill(signal.SIGKILL)
+                        deadline = time.monotonic() + 8
+                        while child.isalive() and time.monotonic() < deadline:
+                            time.sleep(0.1)
+                    cleanup_blocking = child.isalive()
+                except (OSError, pexpect.ExceptionPexpect) as cleanup_exc:
+                    cleanup_warning += "; " + str(cleanup_exc)
+                    cleanup_blocking = True
     result = evidence(*(clean(s) for s in segments), name, sustained, shared)
     result["probe_error"], result["terminal_cursor_queries_answered"] = error, queries
-    if error:
+    result["cleanup_warning"], result["cleanup_blocking"] = cleanup_warning, cleanup_blocking
+    if error or cleanup_blocking:
         result["status"] = "FAIL"
     for label, raw in zip(("startup", "selection", "round"), segments):
         (art / (label + ".log")).write_text(clean(raw), "utf-8")
@@ -334,6 +352,10 @@ def main():
                              ensure_ascii=True), flush=True)
             if result["status"] != "PASS":
                 failures.append(wid)
+            if result.get("cleanup_blocking"):
+                # Do not let a lingering previous server affect the next case.
+                rec["failure"] = "could not confirm isolated server exit"
+                break
         rec["failed_or_review_vessels"] = failures
         rec["tested_count"] = len(rec["results"])
         rec["status"] = "FAIL_OR_REVIEW" if failures else "INCOMPLETE" if cfg.omit else "PASS"
