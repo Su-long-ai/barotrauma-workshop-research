@@ -119,3 +119,26 @@ Enhanced Loading remains a MAIN performance candidate because:
 But its risk classification is **MEDIUM-HIGH for generation semantics**, distinct from its now-low observed isolated server lifecycle risk.
 
 The previous complete freeze remains UNATTRIBUTED.
+
+
+## Accepted fixed-seed semantic gate — 2026-12-08
+
+Authority: `enhanced_generation_equivalence_v1/RESULT.json`, target 1.15.34.1 current Linux Dedicated Server, current FULL base.
+
+Run order: CONTROL#1 -> ENHANCED#1 -> ENHANCED#2 -> CONTROL#2.
+Seed: `qyz-enhanced-semantic-v1`.
+
+Accepted result:
+- all_runs_valid = true;
+- control_repeat_equal = true;
+- enhanced_repeat_equal = true;
+- semantic_equal = true;
+- differences = {}.
+
+The equality gate covers native Level.EqualityCheckValues, generation endpoint entity counts, level metadata/topology, level-cell structural hash, stable world counts and submarine structural hash.
+
+Post-RoundStarted live Item/MapEntity counts and hashes are intentionally non-gating observations. They vary even between CONTROL repetitions in the current FULL content stack, while the native generation endpoint and stable topology remain identical.
+
+Disposition: **server generation semantics CLEAR for the tested fixed-seed FULL profile**.
+
+Still open: real Windows client loading-time efficacy and repeated client transition/task cleanup.
