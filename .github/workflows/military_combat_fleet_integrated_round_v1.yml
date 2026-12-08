@@ -221,7 +221,7 @@ jobs:
           rounds=[x for x in lines if "Round started" in x]
           bridge=[x for x in lines if "QYZ Hostile Military Bridge" in x]
           summary=[x for x in bridge if "SUMMARY" in x];applied=[x for x in bridge if "APPLIED" in x]
-          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|(?:System\.|MoonSharp\.)[A-Za-z0-9_.]+Exception|DirectoryNotFoundException|Failed to load .*PluginInfo\.xml|Could not load file or assembly|failed to load content|Matching prefab not found|failed to spawn the character|duplicate identifier",x,re.I)]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|(?:System\.|MoonSharp\.)[A-Za-z0-9_.]+Exception|DirectoryNotFoundException|Failed to load .*PluginInfo\.xml|Could not load file or assembly|failed to load content|Matching prefab not found|failed to spawn the character|Hash calculation returned .* expected|duplicate identifier",x,re.I)]
           support_issues=[x for x in lines if (
               "Duplicate affliction: 'hide'" in x or
               "Duplicate affliction: 'mutatedhuskability'" in x or
