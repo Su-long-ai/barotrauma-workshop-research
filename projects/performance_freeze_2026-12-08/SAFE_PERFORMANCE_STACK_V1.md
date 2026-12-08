@@ -6,12 +6,12 @@ This is the current promotion plan, not a claim that every combination is alread
 
 ## MAIN candidate stack
 
-Performance-only subset:
+Performance-only subset in the current official generated order:
 
 1. LuaCsForBarotrauma / required C# framework
-2. Enhanced Loading 2.2 (3623124595)
-3. Rebound Guard / Barotrauma Performance & Anti-Rubberband 0.4.17 (3848036735)
-4. Shadow Culling 3.2.3 (3621263586)
+2. Shadow Culling 3.2.3 (3621263586)
+3. Enhanced Loading 2.2 (3623124595)
+4. Rebound Guard / Barotrauma Performance & Anti-Rubberband 0.4.17 (3848036735)
 
 Why this is the current best default hypothesis:
 - Enhanced Loading owns load/generation/memory transitions, not MapEntity.UpdateAll or Item.Update.
@@ -19,7 +19,9 @@ Why this is the current best default hypothesis:
 - Shadow Culling owns client draw/render paths and has no network/MapEntity/Item ownership.
 - all three exact current packages declare 1.15.34.1.
 
-The order above is a test-profile ordering only. Final content-package load order is promoted only after Harmony-owner/runtime logs confirm no order-sensitive patch failure.
+The order above matches the current generated CORE/FULL/COMBAT/FLEET profiles. It is now part of the tested composition contract.
+
+Important client ownership rule: Shadow Culling patches LightManager.UpdateObstructVision before Rebound. Rebound then detects the foreign owner and deliberately does not install only its LOS vertex-array allocation transpiler. Real Windows client evidence matches this fail-closed ownership; other Rebound client paths continue to install. Reordering either package reopens this edge.
 
 ## Promotion gates
 
@@ -30,24 +32,25 @@ P02 Shadow Culling:
 - client p95 frame time no worse than control.
 
 P03 Enhanced Loading:
-- initial campaign load;
-- mission level generation;
-- StartRound;
-- EndRound / unload;
-- second StartRound;
-- no stale load/generation state or task.
+- server compile/load: CLEAR;
+- repeated StartRound -> EndRound -> second StartRound: CLEAR;
+- fixed-seed current-FULL generation semantics: CLEAR (A-B-B-A, 4/4 valid, stable invariants identical);
+- still open: real Windows client load-time efficacy and repeated client transition/task cleanup.
 
 P04 Rebound Guard:
-- exact patch/fingerprint checks install or explicitly fall back;
-- no correction/input backlog regression;
-- no entity-event queue regression;
-- ClientWriteIngame and server update metrics improve or stay neutral;
-- plugin/LuaCs unload work drains within its bounded lifetime policy.
+- exact patch/fingerprint state: CLEAR on server; strong real-Windows client installation evidence;
+- repeated server lifecycle: CLEAR;
+- current FULL protocol multiplayer correctness: CLEAR at 8 and 32 clients, 0 disconnects / 0 hard errors;
+- current-FULL 32-client baseline/optimized efficacy A/B: RUNNING;
+- still open: human-client correction feel under latency/jitter and client frame-time efficacy.
 
 P05 composition:
-- only after P02/P03/P04 pass in isolation;
-- repeat all transition + network + client draw gates;
-- compare active-feature logs with isolated profiles so a "pass" caused by silent fallback is not mistaken for optimization success.
+- CORE/FULL/COMBAT/FLEET default composition matrix: CLEAR;
+- FULL repeated server lifecycle: CLEAR;
+- FULL Rebound feature-state equality vs isolated/main-trio: CLEAR;
+- FULL 8/32-client protocol multiplayer correctness: CLEAR;
+- compare active-feature logs with isolated profiles so a "pass" caused by silent fallback is not mistaken for optimization success;
+- client draw/loading gates remain the main unfinished composition work.
 
 ## OPTIONAL / scoped
 
@@ -136,11 +139,10 @@ Therefore the server-side promotion state is now:
 
 Still open:
 - Shadow Culling client rendering/frame-time/disposal;
-- Enhanced Loading real client load/generation efficacy and client worker cleanup;
-- Rebound Guard real multiplayer correction/input/entity-event behavior;
-- client-only rendering/loading behavior and efficacy;
-- real multiplayer correction/input/entity-event behavior;
-- generation semantic equivalence for Enhanced Loading against the final world stack.
+- Enhanced Loading real Windows client load-time efficacy and repeated client worker/task cleanup;
+- Rebound Guard 32-client efficacy A/B (server correctness is already clear);
+- human-client Rebound correction feel under latency/jitter;
+- final client-only rendering/loading composition A/B.
 
 Actual current FULL-stack server lifecycle is now CLEAR:
 - exact current FULL profile includes T.S.M + Rebound + the composed stack;
@@ -150,3 +152,13 @@ Actual current FULL-stack server lifecycle is now CLEAR:
 - zero material errors;
 - Rebound reports 18 installed paths + the same 3 known fail-closed paths as C01/C06;
 - the installed/fallback feature-state set is exactly equal to C06, so T.S.M's shared GameScreen.Update / GameSession.EndRound patches did not force an additional Rebound fallback in this run.
+
+
+## Current accepted cross-route pressure result
+
+Corrected 60-Crawler fixed-seed COMBAT / ADAPTIVE / ADAPTIVE+Rebound benchmark is valid.
+
+- ADAPTIVE vs COMBAT: CPU mean 1.597x, CPU P95 1.553x, RSS mean 1.022x.
+- ADAPTIVE+Rebound vs ADAPTIVE: CPU mean 0.955x, CPU P95 0.915x, RSS mean 0.981x.
+
+Interpretation: Adaptive adds meaningful gameplay workload; Rebound recovers part of that cost but does not erase it. This is a trade-off, not a reason to automatically discard Adaptive.
