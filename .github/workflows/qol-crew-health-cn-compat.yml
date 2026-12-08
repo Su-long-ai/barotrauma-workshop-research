@@ -1,0 +1,188 @@
+name: QOL Crew Health CN compat gate
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/qol-clientgate-closure-2026-12-09
+    paths:
+      - 'docs/preplay/localization/support/QYZ_Crew_Health_Display_CN_Compat_3.1.0/**'
+      - '.github/workflows/qol-crew-health-cn-compat.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download exact current Crew Health root
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/tools /tmp/crew-health-gate
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+          dotnet tool install ilspycmd --tool-path /tmp/tools
+          id=3715230190
+          ok=0
+          for n in 1 2 3; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/crew-health-gate +login anonymous +workshop_download_item 602960 "$id" validate +quit >"/tmp/crew-health-gate/steam-$n.log" 2>&1 || true
+            root="/tmp/crew-health-gate/steamapps/workshop/content/602960/$id"
+            if test -f "$root/filelist.xml"; then ok=1; break; fi
+            sleep $((n*2))
+          done
+          test "$ok" = 1
+          dll="$(find "$root/Windows" -type f -iname '*.dll' | head -n 1)"
+          test -n "$dll"
+          /tmp/tools/ilspycmd -il "$dll" > /tmp/crew-health-gate/windows.il
+          sha256sum "$root/filelist.xml" "$dll"
+
+      - name: Verify exact IL localization closure and support shape
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, json, re, xml.etree.ElementTree as ET
+
+          support=Path("docs/preplay/localization/support/QYZ_Crew_Health_Display_CN_Compat_3.1.0")
+          plugin=(support/"CSharp/Client/Plugin.cs").read_text(encoding="utf-8")
+          keys=re.findall(r'\["([^"\\]*(?:\\.[^"\\]*)*)"\]\s*=',plugin)
+          keys=[bytes(k,"utf-8").decode("unicode_escape") for k in keys]
+          if len(keys) != 38 or len(set(keys)) != 38:
+              raise SystemExit(f"expected 38 unique translation keys, got {len(keys)} / {len(set(keys))}")
+
+          il=Path("/tmp/crew-health-gate/windows.il").read_text(encoding="utf-8",errors="replace")
+          il_strings=[]
+          for m in re.finditer(r'ldstr\s+"((?:\\.|[^"\\])*)"',il):
+              raw=m.group(1)
+              try: value=bytes(raw,"utf-8").decode("unicode_escape")
+              except Exception: value=raw
+              il_strings.append(value)
+          missing=sorted(set(keys)-set(il_strings))
+          if missing:
+              raise SystemExit("current Windows DLL literal drift: " + " | ".join(missing))
+
+          mod=ET.parse(support/"ModConfig.xml").getroot()
+          assembly=mod.find("Assembly")
+          if assembly is None or assembly.attrib.get("Target")!="Client" or assembly.attrib.get("IsScript")!="true":
+              raise SystemExit("support must stay client-only IsScript")
+
+          package=ET.parse(support/"filelist.xml").getroot()
+          dep=package.find("Dependency")
+          if dep is None or dep.attrib.get("ids")!="3715230190" or dep.attrib.get("order")!="Below":
+              raise SystemExit("support dependency/order drift")
+
+          root=Path("/tmp/crew-health-gate/steamapps/workshop/content/602960/3715230190")
+          dll=next((root/"Windows").rglob("*.dll"))
+          receipt={
+              "schema":"qyz.crew-health-cn-compat-gate.v1",
+              "workshop_id":"3715230190",
+              "translation_keys":len(keys),
+              "missing_current_windows_il":missing,
+              "filelist_sha256":hashlib.sha256((root/"filelist.xml").read_bytes()).hexdigest(),
+              "windows_dll":dll.relative_to(root).as_posix(),
+              "windows_dll_sha256":hashlib.sha256(dll.read_bytes()).hexdigest(),
+              "client_only":True,
+              "dependency_order":"Below",
+          }
+          Path("/tmp/crew-health-gate/receipt.json").write_text(
+              json.dumps(receipt,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(receipt,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Compile and run fail-closed Harmony fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          h=/tmp/crew-health-gate/harness
+          mkdir -p "$h"
+          cp docs/preplay/localization/support/QYZ_Crew_Health_Display_CN_Compat_3.1.0/CSharp/Client/Plugin.cs "$h/Plugin.cs"
+          cat > "$h/Harness.csproj" <<'EOF'
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <OutputType>Exe</OutputType>
+              <TargetFramework>net8.0</TargetFramework>
+              <ImplicitUsings>enable</ImplicitUsings>
+              <Nullable>enable</Nullable>
+              <AssemblyName>CrewHealthDisplayClient</AssemblyName>
+            </PropertyGroup>
+            <ItemGroup>
+              <PackageReference Include="Lib.Harmony" Version="2.3.6" />
+            </ItemGroup>
+          </Project>
+          EOF
+          cat > "$h/Stubs.cs" <<'EOF'
+          using System;
+          namespace Barotrauma.LuaCs
+          {
+              public interface IAssemblyPlugin : IDisposable { void Initialize(); }
+          }
+          namespace Barotrauma.LuaCs.Events
+          {
+              public interface IEvent { }
+              public interface IEvent<T> : IEvent { }
+              public interface IEventPluginPreInitialize { void PreInitPatching(); }
+              public interface IEventPluginInitialize { }
+              public interface IEventPluginLoadCompleted { void OnLoadCompleted(); }
+              public interface IEventService { }
+          }
+          EOF
+          cat > "$h/Fixture.cs" <<'EOF'
+          using System.Runtime.CompilerServices;
+          namespace CrewHealthDisplayMod
+          {
+              public static class Fixture
+              {
+                  [MethodImpl(MethodImplOptions.NoInlining)]
+                  public static string Render() => string.Join("|", new[]
+                  {
+                      "Unknown","Crew Health","Editor Health","SET","No visible crew ("," crew)",
+                      "No drawable characters ("," characters)","DOWN ","DISTANT","LOADING","DEAD",
+                      "Crew Health Display",
+                      "Press Alt+U to show or hide the panel. Changes apply and save immediately.",
+                      "SIZE","Scale (","Panel scale multiplier","Opacity (",
+                      "Opacity of the panel background, text and health bars","POSITION",
+                      "X (0 left, 1 right)","Normalized horizontal panel position",
+                      "Y (0 top, 1 bottom)","Normalized vertical panel position",
+                      "Hide AI crew","Hide AI-controlled crew members.","Disabled in Character Editor debug mode.",
+                      "Hide dead crew","Hide dead crew members and remembered death rows.",
+                      "Hide crew above threshold","Hide crew members whose health percent is above the threshold.",
+                      "Always show self","Keep showing your own health even when healthy crew are hidden.",
+                      "Healthy threshold (%)","Percent unit. 50 means 50% health.",
+                      "Reset","Close","Crew Health Display Settings"
+                  });
+              }
+          }
+          EOF
+          cat > "$h/Program.cs" <<'EOF'
+          using QYZ.CrewHealthDisplayCN;
+          var plugin = new Plugin();
+          plugin.PreInitPatching();
+          Console.WriteLine(Plugin.LastInitStatus);
+          if (!Plugin.LastInitStatus.StartsWith("installed; literals=38;", StringComparison.Ordinal))
+              return 2;
+          string rendered=CrewHealthDisplayMod.Fixture.Render();
+          if (rendered.Contains("Crew Health Display", StringComparison.Ordinal) ||
+              rendered.Contains("Press Alt+U", StringComparison.Ordinal) ||
+              rendered.Contains("Hide AI crew", StringComparison.Ordinal) ||
+              !rendered.Contains("船员血量显示", StringComparison.Ordinal) ||
+              !rendered.Contains("按 Alt+U", StringComparison.Ordinal) ||
+              !rendered.Contains("隐藏 AI 船员", StringComparison.Ordinal))
+              return 3;
+          plugin.Dispose();
+          return 0;
+          EOF
+          dotnet run --project "$h/Harness.csproj" -c Release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crew-health-cn-compat-gate
+          path: /tmp/crew-health-gate/receipt.json
+          if-no-files-found: error
+          retention-days: 90
