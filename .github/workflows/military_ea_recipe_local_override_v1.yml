@@ -1,0 +1,188 @@
+name: Military EA Recipe Local Override V1
+concurrency:
+  group: military-ea-recipe-local-override-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - .github/workflows/military_ea_recipe_local_override_v1.yml
+
+permissions: {contents: write}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install pexpect
+
+      - name: Install current server and EA
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/sv /tmp/lib "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && test -x /tmp/sv/DedicatedServer && break
+            sleep $((i*4))
+          done
+          test -x /tmp/sv/DedicatedServer
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 2764968387 validate +quit || true
+            test -f /tmp/lib/steamapps/workshop/content/602960/2764968387/filelist.xml && break
+            sleep $((i*2))
+          done
+          test -f /tmp/lib/steamapps/workshop/content/602960/2764968387/filelist.xml
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+
+      - name: Generate narrow local override from current EA item definition
+        run: |
+          python - <<'PY'
+          import copy,json,pathlib,shutil,xml.etree.ElementTree as ET
+          ea=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960/2764968387")
+          matches=[]
+          for xp in ea.rglob("*.xml"):
+              try:r=ET.parse(xp).getroot()
+              except Exception:continue
+              for n in r.iter():
+                  if n.attrib.get("identifier")=="smgmagazinedepletedfuel":
+                      matches.append((xp,n))
+          if len(matches)!=1:
+              raise SystemExit(f"expected one smgmagazinedepletedfuel definition, got {[(str(p),n.tag) for p,n in matches]}")
+          src_path,node=matches[0]
+          patched=copy.deepcopy(node)
+          allowed={"munition_propulsion","depletedfuel","munition_jacket"}
+          changed=[]
+          for fab_idx,fab in enumerate([x for x in patched if x.tag.split("}")[-1].lower()=="fabricate"]):
+              for req in fab.iter():
+                  if req.tag.split("}")[-1].lower()!="requireditem":continue
+                  ident=req.attrib.get("identifier") or req.attrib.get("identifiers") or req.attrib.get("tag") or ""
+                  if ident.lower() in allowed and "amount" not in req.attrib:
+                      req.set("amount","1")
+                      changed.append({"fabricate_index":fab_idx,"ingredient":ident})
+          if len(changed)!=6:
+              raise SystemExit(f"expected 6 missing amounts, got {len(changed)}: {changed}")
+
+          support=pathlib.Path("/tmp/sv/LocalMods/QYZ_EA_Recipe_Fix_1.45")
+          (support/"Items").mkdir(parents=True)
+          root=ET.Element("Items");ov=ET.SubElement(root,"Override");ov.append(patched)
+          t=ET.ElementTree(root);ET.indent(t,space="  ");t.write(support/"Items/RecipeFix.xml",encoding="utf-8",xml_declaration=True)
+          filelist=ET.Element("contentpackage",{
+              "name":"QYZ EA Recipe Fix 1.45",
+              "modversion":"1.0.0",
+              "corepackage":"False",
+              "gameversion":"1.15.34.1"
+          })
+          ET.SubElement(filelist,"Dependency",{
+              "names":"Enhanced Armaments","ids":"2764968387","SteamAppIds":"","isoptional":"False","order":"Below"
+          })
+          ET.SubElement(filelist,"Item",{"file":"%ModDir%/Items/RecipeFix.xml"})
+          ft=ET.ElementTree(filelist);ET.indent(ft,space="  ");ft.write(support/"filelist.xml",encoding="utf-8",xml_declaration=True)
+
+          dst=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ea_recipe_local_override_v1/generated_support")
+          dst.mkdir(parents=True,exist_ok=True)
+          shutil.copytree(support,dst/"QYZ_EA_Recipe_Fix_1.45",dirs_exist_ok=True)
+          evidence={
+              "source_path":str(src_path.relative_to(ea)).replace("\\","/"),
+              "changed":changed,
+              "source_item_attrib":dict(node.attrib),
+              "patched_item_attrib":dict(patched.attrib)
+          }
+          (dst/"GENERATION.json").write_text(json.dumps(evidence,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(evidence,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Materialize unmodified EA + local override
+        run: |
+          python - <<'PY'
+          import pathlib,shutil,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07");sv=pathlib.Path("/tmp/sv");lm=sv/"LocalMods"
+          shutil.copytree("/tmp/lib/steamapps/workshop/content/602960/2764968387",lm/"2764968387")
+          t=ET.parse(base/"server_probe_v1/GENERATED_CONFIG_PLAYER.xml");r=t.getroot()
+          r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          ET.SubElement(regs,"package",{"path":"LocalMods/QYZ_EA_Recipe_Fix_1.45/filelist.xml"})
+          ET.SubElement(regs,"package",{"path":"LocalMods/2764968387/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1/GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          PY
+
+      - name: Validate local override without Workshop hash mutation
+        run: |
+          python - <<'PY'
+          import datetime,json,pathlib,pexpect,re,signal,time
+          log=pathlib.Path("/tmp/ea-local.log");started=False;cursor=0;probe_error=None
+          with log.open("w",encoding="utf-8") as lf:
+              c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+              def pump(seconds,wait=False):
+                  global started,cursor
+                  deadline=time.monotonic()+seconds
+                  while time.monotonic()<deadline:
+                      try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,deadline-time.monotonic())))
+                      except Exception:continue
+                      if i==0:cursor+=1;c.send("\x1b[1;1R")
+                      elif i==1:
+                          started=True
+                          if wait:return True
+                      elif i==2:return False
+                  return started if wait else True
+              try:pump(100,True)
+              except Exception as e:probe_error=repr(e)
+              finally:
+                  try:c.sendcontrol("c");pump(2);c.close(force=True)
+                  except Exception:
+                      try:c.kill(signal.SIGKILL)
+                      except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          warning=[x for x in lines if "Enhanced Armaments" in x and "smgmagazinedepletedfuel" in x and "Potential error in item variant" in x]
+          hasherr=[x for x in lines if re.search(r"Hash calculation returned|expectedhash|expected hash",x,re.I)]
+          hard=[x for x in lines if re.search(r"Package Error:|Unhandled Exception|Fatal Error|failed to load content|duplicate identifier|duplicate prefab|Could not load content",x,re.I)]
+          override=[x for x in lines if "smgmagazinedepletedfuel" in x and re.search(r"overrid",x,re.I)]
+          gen=json.loads(pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ea_recipe_local_override_v1/generated_support/GENERATION.json").read_text())
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"server_started":started,
+               "probe_error":probe_error,"recipe_warning_count":len(warning),"recipe_warnings":warning,
+               "hash_error_count":len(hasherr),"hash_errors":hasherr,"hard_errors":hard,
+               "override_lines":override,"changed_count":len(gen["changed"]),"tail":lines[-400:]}
+          rec["pass"]=bool(started and not probe_error and not hard and len(warning)==0 and len(hasherr)==0 and len(gen["changed"])==6)
+          d=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ea_recipe_local_override_v1")
+          (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]:raise SystemExit(2)
+          PY
+
+      - name: Persist evidence
+        if: always()
+        run: |
+          test -d projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ea_recipe_local_override_v1 || exit 0
+          cp -a projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ea_recipe_local_override_v1 /tmp/ea-local-final
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin agent/military-industrial-2026-12-08
+            git reset --hard origin/agent/military-industrial-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ea_recipe_local_override_v1
+            cp -a /tmp/ea-local-final projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ea_recipe_local_override_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ea_recipe_local_override_v1
+            git commit -m "Validate local EA depleted-fuel recipe override V1" || exit 0
+            if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: military-ea-recipe-local-override-v1
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ea_recipe_local_override_v1
+            /tmp/ea-local.log
+          if-no-files-found: warn
