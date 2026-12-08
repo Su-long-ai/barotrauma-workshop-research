@@ -1,0 +1,25 @@
+{
+  "schema": "qyz.performance.official-client-g6-cloud-blocker.v1",
+  "registry_id": "workshop:3623124595",
+  "workflow_run_id": 48151168764,
+  "workflow_job_id": 147778376387,
+  "workflow_head_sha": "05aee2b0eb321ddd9f23626539f517eaa25d84a6",
+  "client_exit_code": 1,
+  "client_connected": false,
+  "server_material_errors": [],
+  "blocker_class": "CLOUD_CLIENT_BOOTSTRAP_EXTERNAL_TO_MOD",
+  "evidence": [
+    "Official upstream Windows client compiled successfully.",
+    "Exact B0 server and isolated G6 harness materialized successfully.",
+    "Client exited before network connection.",
+    "Client log reports SteamApi_Init failure because no Steam client install directory exists on the GitHub runner.",
+    "Client log reports missing client-only UI/map sprites such as Content/UI/UIAtlasGeneral.png, Content/UI/noise.png, Content/Map/MapHUD.png and Content/Map/LocationPortraits/MainMenu1.png.",
+    "The runner therefore lacks a complete licensed graphical-client runtime/content environment; this result is not evidence of an Enhanced Loading runtime failure."
+  ],
+  "disposition": {
+    "server_g6": "DO_NOT_BLOCK; use exact-B0 canonical protocol G6",
+    "graphical_client_gate": "LOCAL_OR_COMPLETE_CLIENT_RUNTIME_REQUIRED",
+    "retry_cloud_lane": "ONLY_IF_COMPLETE_CLIENT_CONTENT_AND_STEAM_BOOTSTRAP_ARE_AVAILABLE"
+  },
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
