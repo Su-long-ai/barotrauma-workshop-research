@@ -108,6 +108,7 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
+          import re
           p=Path("rebound-upstream/tools/fakeclients/Program.cs")
           s=p.read_text(encoding="utf-8")
           # The upstream load client always reports campaign-save id 0, which makes
@@ -134,10 +135,10 @@ jobs:
               "",
           ]
           s=s.replace(send_anchor,"\n".join(helper)+send_anchor)
-          no_save="            outmsg.WriteUInt16(0);      // no campaign save"
-          if s.count(no_save) != 2:
-              raise SystemExit(f"fakeclient campaign ack anchor count={s.count(no_save)}")
-          s=s.replace(no_save,"            WriteCampaignAck(outmsg);")
+          campaign_ack_pattern=r"(?m)^(?P<indent>\s*)outmsg\.WriteUInt16\(0\);\s*// no campaign save\s*$"
+          s,n=re.subn(campaign_ack_pattern,r"\g<indent>WriteCampaignAck(outmsg);",s)
+          if n != 2:
+              raise SystemExit(f"fakeclient campaign ack anchor count={n}")
 
           anchor="            case ServerPacketHeader.STARTGAME:"
           if s.count(anchor) != 1:
