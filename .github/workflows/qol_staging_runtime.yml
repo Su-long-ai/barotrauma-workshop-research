@@ -11,6 +11,7 @@ on:
       - 'agent/qol-*'
     paths:
       - '.github/workflows/qol_staging_runtime.yml'
+      - 'scripts/qol_patch_graph.py'
       - 'projects/latest_unrestricted_cn_2026-12-07/qol/profiles/QYZ_TEST_QOL_STAGING_RECOMMENDED_V1.xml'
       - 'projects/latest_unrestricted_cn_2026-12-07/qol/profiles/QYZ_TEST_QOL_STAGING_KUBEK_V1.xml'
       - 'projects/latest_unrestricted_cn_2026-12-07/qol/profiles/QYZ_TEST_MISSING_NO_QOL_V1.xml'
@@ -161,6 +162,53 @@ jobs:
           if missing: raise SystemExit("missing local packages: "+repr(missing))
           print("local packages",sorted(needed))
           PY
+
+      - name: Build exact QOL patch-target graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/qol-patchgraph/decompiled /tmp/ilspy
+          dotnet tool install ilspycmd --tool-path /tmp/ilspy >/tmp/qol-patchgraph/ilspy-install.log 2>&1 || true
+
+          cat > /tmp/qol-patch-ids.txt <<'EOF'
+          2811300302
+          3231293294
+          3847124130
+          3157899228
+          3603749650
+          3342076717
+          3748775860
+          3574799606
+          3413495302
+          3701257910
+          3822006749
+          3716489248
+          3783463427
+          3848036735
+          3623124595
+          3621263586
+          EOF
+
+          if test -x /tmp/ilspy/ilspycmd; then
+            while read id; do
+              root="/tmp/sv/LocalMods/$id"
+              test -d "$root" || continue
+              n=0
+              while IFS= read -r -d '' dll; do
+                n=$((n+1))
+                out="/tmp/qol-patchgraph/decompiled/$id/$n"
+                mkdir -p "$out"
+                /tmp/ilspy/ilspycmd -p -o "$out" "$dll" >/tmp/qol-patchgraph/ilspy-$id-$n.log 2>&1 || true
+              done < <(find "$root" -type f -iname '*.dll' -size -8M -print0)
+            done < /tmp/qol-patch-ids.txt
+          fi
+
+          python scripts/qol_patch_graph.py \
+            --root /tmp/sv/LocalMods \
+            --ids-file /tmp/qol-patch-ids.txt \
+            --decompiled /tmp/qol-patchgraph/decompiled \
+            --json-out /tmp/qol-patchgraph/QOL_PATCH_TARGET_GRAPH.json \
+            --md-out /tmp/qol-patchgraph/QOL_PATCH_TARGET_GRAPH.md
 
       - name: Probe true round start
         shell: bash
