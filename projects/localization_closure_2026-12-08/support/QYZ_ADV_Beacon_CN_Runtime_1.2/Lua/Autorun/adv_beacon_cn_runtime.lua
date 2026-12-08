@@ -390,7 +390,7 @@ local function dynamic(text)
     x = string.match(v, "^NEXT SHUTTLE IN%s+(.+)%s+MIN$")
     if x then return "下一班穿梭艇" .. x .. "分钟后到达" end
 
-    local destination, minutes = string.match(v, "^ORANGE LINE:%s*NEXT SHUTTLE TO%s+\\\"([^\\\"]+)\\\"%s+IN%s+(%d+)%s+MIN%.%.%.$")
+    local destination, minutes = string.match(v, [[^ORANGE LINE:%s*NEXT SHUTTLE TO%s+"([^"]+)"%s+IN%s+(%d+)%s+MIN%.%.%.$]])
     if destination and minutes then
         if destination == "KRYTOGORSK CITY" then destination = "克里托戈尔斯克城" end
         return "橙线：下一班前往“" .. destination .. "”的穿梭艇将在" .. minutes .. "分钟后到达……"
