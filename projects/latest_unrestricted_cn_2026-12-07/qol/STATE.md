@@ -116,3 +116,17 @@ Other successful Wave7 captures:
 
 Four discovery candidates (Lootbelt, Sellable Submarines, Pickable Diving Suits, Calic storage containers) still need a complete current package capture before classification.
 
+## Wave7 dedicated runtime closure
+
+GitHub Actions **47976237074 PASS** on current Workshop payloads and Barotrauma 1.15.34.1:
+- Press R to Reload profile: server started + true round-start; 0 compile/package errors; 0 start rejections.
+- AutoRecycleLoot profile: server started + true round-start; 0 compile/package errors; 0 start rejections.
+- Display Ruin Map profile: server started + true round-start; 0 compile/package errors; 0 start rejections.
+
+Artifact `qol-wave7-runtime` ID `16130002717`, SHA-256 `531a3683dbe644159fd166b886b0d4cc1b5f9a1572ebd2c0c86c323a2d41fc6b`.
+
+Remaining higher-layer gates:
+- Press R: Windows-client R input and representative EA weapons.
+- AutoRecycleLoot: actual loot/economy/Kubek behavior plus a live Barotraumatic FractalPylon regression.
+- Display Ruin Map: handheld status monitor / ruin-map behavior.
+
