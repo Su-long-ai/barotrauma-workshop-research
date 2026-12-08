@@ -6,20 +6,19 @@ on:
     branches:
       - performance/stability-current-main-2026-12-09
     paths:
-      - "scripts/probe_windows_lifecycle_resources.py"
       - ".github/workflows/performance_current_b0_windows_lifecycle.yml"
+      - "scripts/probe_windows_lifecycle_resources.py"
 
 permissions:
   contents: read
 
 concurrency:
-  group: performance-current-b0-windows-lifecycle-${{ github.ref }}
+  group: performance-current-b0-windows-lifecycle
   cancel-in-progress: true
 
 env:
-  B0_SOURCE_SHA: 60890d66644d370dc6e7962201cbc01f460b893e
-  B0_PROFILE: QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml
-  B0_PROFILE_SHA256: 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
+  PREPLAY_PROFILE: QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml
+  PREPLAY_PROFILE_SHA256: 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
 
 jobs:
   windows-current-b0:
@@ -27,106 +26,113 @@ jobs:
     timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          persist-credentials: false
 
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.B0_SOURCE_SHA }}
-          path: preplay-source
+          ref: performance/stability-current-main-2026-12-09
+          path: performance-lane
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install exact runner dependencies
-        shell: pwsh
+      - name: Install pinned Windows ConPTY and resource sampler
         run: python -m pip install --only-binary=:all: pywinpty==3.1.2 psutil
 
       - name: Plan exact pinned B0
         shell: pwsh
         run: |
-          $ErrorActionPreference="Stop"
-          $out=Join-Path $env:RUNNER_TEMP "preplay-evidence"
-          Push-Location preplay-source
-          try {
-            $env:GITHUB_SHA=$env:B0_SOURCE_SHA
-            python scripts/preplay_exact_server.py plan --artifacts $out --profile $env:B0_PROFILE --expected-profile-sha256 $env:B0_PROFILE_SHA256
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          } finally { Pop-Location }
+          $out = Join-Path $env:RUNNER_TEMP "preplay-evidence"
+          $env:GITHUB_SHA = "60890d66644d370dc6e7962201cbc01f460b893e"
+          python scripts/preplay_exact_server.py plan --artifacts $out --profile "$env:PREPLAY_PROFILE" --expected-profile-sha256 "$env:PREPLAY_PROFILE_SHA256"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Install current Windows server and exact B0 Workshop roots
+      - name: Install Windows server and exact B0 Workshop packages
         shell: pwsh
         run: |
-          $ErrorActionPreference="Stop"
-          $run=Join-Path $env:RUNNER_TEMP "preplay"
-          $out=Join-Path $env:RUNNER_TEMP "preplay-evidence"
-          $sc=Join-Path $run "sc"
-          $server=Join-Path $run "server"
-          $lib=Join-Path $run "library"
+          $ErrorActionPreference = "Stop"
+          $run = Join-Path $env:RUNNER_TEMP "preplay"
+          $out = Join-Path $env:RUNNER_TEMP "preplay-evidence"
+          $sc = Join-Path $run "sc"
+          $server = Join-Path $run "server"
+          $lib = Join-Path $run "library"
           New-Item -ItemType Directory -Path $sc,$server,$lib -Force | Out-Null
           Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\steamcmd.zip" -TimeoutSec 75
           Expand-Archive "$sc\steamcmd.zip" "$sc"
-          $exe=Join-Path $sc "steamcmd.exe"
-          $required=@(Get-Content (Join-Path $out "workshop_ids.txt"))
-          $log=Join-Path $out "steamcmd-download.log"
-          $PSNativeCommandUseErrorActionPreference=$false
-          $ErrorActionPreference="Continue"
+          $exe = Join-Path $sc "steamcmd.exe"
+          $required = @(Get-Content (Join-Path $out "workshop_ids.txt"))
+          $download = Join-Path $out "steamcmd-download.log"
+          $PSNativeCommandUseErrorActionPreference = $false
+          $ErrorActionPreference = "Continue"
           Push-Location $sc
           try {
-            $serverInstalled=$false
-            for($i=1;$i -le 3;$i++) {
-              & $exe +force_install_dir $server +login anonymous +app_update 1026340 validate +quit 2>&1 | Out-String -Stream | Tee-Object -FilePath $log -Append
-              if($LASTEXITCODE -eq 0 -and (Test-Path "$server\DedicatedServer.exe")) {$serverInstalled=$true;break}
-              Start-Sleep -Seconds (3*$i)
+            $serverInstalled = $false
+            for ($i=1; $i -le 3; $i++) {
+              & $exe +force_install_dir $server +login anonymous +app_update 1026340 validate +quit 2>&1 |
+                Out-String -Stream | Tee-Object -FilePath $download -Append
+              if ($LASTEXITCODE -eq 0 -and (Test-Path "$server\DedicatedServer.exe")) {
+                $serverInstalled = $true
+                break
+              }
+              Start-Sleep -Seconds (3 * $i)
             }
-            if(-not $serverInstalled){throw "Windows DedicatedServer install failed"}
-            $missing=$required
-            for($i=1;$i -le 3 -and $missing.Count -gt 0;$i++) {
-              $commands=Join-Path $run "download.txt"
-              @("@ShutdownOnFailedCommand 0",('force_install_dir "'+$lib+'"'),"login anonymous") + @($missing|ForEach-Object{"workshop_download_item 602960 $_ validate"}) + @("quit") | Set-Content -Encoding ascii $commands
-              & $exe +runscript $commands 2>&1 | Out-String -Stream | Tee-Object -FilePath $log -Append
-              $missing=@($required|Where-Object{-not ((Test-Path "$lib\steamapps\workshop\content\602960\$_\filelist.xml") -or (Test-Path "$sc\steamapps\workshop\content\602960\$_\filelist.xml"))})
-              if($missing.Count){Start-Sleep -Seconds (3*$i)}
+            if (-not $serverInstalled) { throw "SteamCMD failed to install Windows Dedicated Server" }
+            $missing = $required
+            for ($i=1; $i -le 3 -and $missing.Count -gt 0; $i++) {
+              $commands = Join-Path $run "download.txt"
+              @("@ShutdownOnFailedCommand 0", ('force_install_dir "' + $lib + '"'), "login anonymous") +
+                @($missing | ForEach-Object { "workshop_download_item 602960 $_ validate" }) + @("quit") |
+                Set-Content -Encoding ascii $commands
+              & $exe +runscript $commands 2>&1 | Out-String -Stream | Tee-Object -FilePath $download -Append
+              $missing = @($required | Where-Object {
+                -not ((Test-Path "$lib\steamapps\workshop\content\602960\$_\filelist.xml") -or
+                      (Test-Path "$sc\steamapps\workshop\content\602960\$_\filelist.xml"))
+              })
+              if ($missing.Count -ne 0) { Start-Sleep -Seconds (4 * $i) }
             }
-            if($missing.Count){throw ("Missing B0 Workshop filelists: "+($missing -join ","))}
-          } finally {Pop-Location}
-          @("PREPLAY_SERVER=$server","PREPLAY_LIBRARY=$lib","PREPLAY_STEAMCMD=$sc") | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-
-      - name: Reuse exact preplay materializer and prove fresh plus reload
-        shell: pwsh
-        run: |
-          $ErrorActionPreference="Stop"
-          $out=Join-Path $env:RUNNER_TEMP "preplay-evidence"
-          Push-Location preplay-source
-          try {
-            $env:GITHUB_SHA=$env:B0_SOURCE_SHA
-            python scripts/preplay_exact_server.py server --server "$env:PREPLAY_SERVER" --library "$env:PREPLAY_LIBRARY" --steamcmd "$env:PREPLAY_STEAMCMD" --artifacts $out --profile $env:B0_PROFILE --expected-profile-sha256 $env:B0_PROFILE_SHA256 --submarine "[LRSS] D-15歼星舰"
-            if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
-          } finally {Pop-Location}
-
-      - name: Record exact runtime identity
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force projects\performance_stability_current_2026-12-09\windows_b0_lifecycle | Out-Null
-          @'
-          import hashlib,json,os,pathlib
-          server=pathlib.Path(os.environ["PREPLAY_SERVER"])
-          rec={
-            "schema":"qyz.performance.current-b0-windows-identity.v1",
-            "source_sha":os.environ["B0_SOURCE_SHA"],
-            "profile":os.environ["B0_PROFILE"],
-            "profile_sha256":os.environ["B0_PROFILE_SHA256"],
-            "server_exe_sha256":hashlib.sha256((server/"DedicatedServer.exe").read_bytes()).hexdigest(),
-            "game_target":"1.15.34.1",
-            "scope":"exact pinned B0 after authoritative preplay fresh+reload materialization"
+            if ($missing.Count -ne 0) { throw ("Missing Workshop filelists: " + ($missing -join ",")) }
+          } finally {
+            Pop-Location
           }
-          pathlib.Path("projects/performance_stability_current_2026-12-09/windows_b0_lifecycle/IDENTITY.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
-          print(json.dumps(rec,ensure_ascii=True,indent=2))
-          '@ | python -
+          @("PREPLAY_SERVER=$server","PREPLAY_LIBRARY=$lib","PREPLAY_STEAMCMD=$sc") |
+            Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Reuse accepted materializer and prove exact fresh plus reload
+        shell: pwsh
+        run: |
+          $env:GITHUB_SHA = "60890d66644d370dc6e7962201cbc01f460b893e"
+          python scripts/preplay_exact_server.py server --server "$env:PREPLAY_SERVER" --library "$env:PREPLAY_LIBRARY" --steamcmd "$env:PREPLAY_STEAMCMD" --artifacts (Join-Path $env:RUNNER_TEMP "preplay-evidence") --profile "$env:PREPLAY_PROFILE" --expected-profile-sha256 "$env:PREPLAY_PROFILE_SHA256" --submarine "[LRSS] D-15歼星舰"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Run eight-cycle current-B0 lifecycle resource probe
         shell: pwsh
         run: |
-          python scripts/probe_windows_lifecycle_resources.py "$env:PREPLAY_SERVER" projects\performance_stability_current_2026-12-09\windows_b0_lifecycle\RESULT.json 8 "[LRSS] D-15歼星舰" qyz-perf-b0-g7
+          New-Item -ItemType Directory -Force performance-lane\projects\performance_stability_current_2026-12-09\windows_b0_lifecycle | Out-Null
+          python performance-lane\scripts\probe_windows_lifecycle_resources.py "$env:PREPLAY_SERVER" performance-lane\projects\performance_stability_current_2026-12-09\windows_b0_lifecycle\RESULT.json 8 "[LRSS] D-15歼星舰" qyz-perf-b0-g7
+
+      - name: Record exact identity
+        if: always()
+        shell: pwsh
+        run: |
+          @'
+          import hashlib,json,os,pathlib
+          d=pathlib.Path("performance-lane/projects/performance_stability_current_2026-12-09/windows_b0_lifecycle")
+          d.mkdir(parents=True,exist_ok=True)
+          server=pathlib.Path(os.environ["PREPLAY_SERVER"])
+          rec={
+            "source_sha":"60890d66644d370dc6e7962201cbc01f460b893e",
+            "profile":os.environ["PREPLAY_PROFILE"],
+            "profile_sha256":os.environ["PREPLAY_PROFILE_SHA256"],
+            "server_exe_sha256":hashlib.sha256((server/"DedicatedServer.exe").read_bytes()).hexdigest() if (server/"DedicatedServer.exe").exists() else None,
+            "game_target":"1.15.34.1"
+          }
+          (d/"IDENTITY.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(rec,ensure_ascii=True,indent=2))
+          '@ | python -
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -134,5 +140,5 @@ jobs:
           name: performance-current-b0-windows-lifecycle
           path: |
             ${{ runner.temp }}/preplay-evidence/
-            projects/performance_stability_current_2026-12-09/windows_b0_lifecycle/
+            performance-lane/projects/performance_stability_current_2026-12-09/windows_b0_lifecycle/
           if-no-files-found: warn
