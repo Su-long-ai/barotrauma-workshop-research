@@ -1,6 +1,6 @@
 # Final MAIN / OPTIONAL / EXPERIMENTAL closure
 
-Generated: 2026-12-08T02:45:00.269345+00:00
+Generated: 2026-12-08T02:54:45.698688+00:00
 Finalized roots in this audit: **91**
 
 ## Tier counts
@@ -13,17 +13,17 @@ Finalized roots in this audit: **91**
 
 - **ALTERNATIVE_ROUTE_GATE**: 4
 - **CLIENT_ACCEPTANCE_GATE**: 1
-- **CLOSED_RUNTIME_PROVEN**: 5
-- **CODE_UI_BLOCKER**: 2
-- **CODE_UI_REVIEW**: 8
+- **CLOSED_RUNTIME_PROVEN**: 7
+- **CODE_UI_BLOCKER**: 4
+- **CODE_UI_REVIEW**: 4
 - **FEATURE_NETWORK_TRANSITION_GATE**: 1
 - **HOLD_RUNTIME_BLOCKED**: 1
 - **PATCH_REQUIRED_RUNTIME_GATE**: 1
 - **PERFORMANCE_GATE**: 1
 - **STARTUP_PROVEN_FUNCTIONAL_GATE**: 3
-- **STATIC_CLOSED**: 29
+- **STATIC_CLOSED**: 33
 - **SUB_TEXT_REVIEW**: 13
-- **TEXT_GAP**: 5
+- **TEXT_GAP**: 1
 - **TRANSITION_RUNTIME_GATE**: 1
 - **VERSION_RUNTIME_GATE**: 16
 
@@ -33,9 +33,6 @@ Finalized roots in this audit: **91**
 - Adaptive Europa (3810623890, MAIN): PERFORMANCE_GATE
 - Advanced AI - Smarter Bots (AI Mining Order) (3822006749, MAIN): CODE_UI_BLOCKER
 - Barotrauma Performance & Anti-Rubberband (3848036735, MAIN): FEATURE_NETWORK_TRANSITION_GATE
-- Barotraumatic (2518816103, MAIN): TEXT_GAP
-- Bastion F 1.06 (3850067179, MAIN): CODE_UI_REVIEW
-- Enhanced Armaments (2764968387, MAIN): TEXT_GAP
 - Enhanced Loading (3623124595, MAIN): TRANSITION_RUNTIME_GATE
 - Enhanced Pirates and Faction Bounty - Reconstructed 增强海盗与派系清剿_重构版 (3790825866, MAIN): PATCH_REQUIRED_RUNTIME_GATE
 - New Wrecks For Barotrauma (With sellable wrecks) (2184257427, MAIN): STARTUP_PROVEN_FUNCTIONAL_GATE
@@ -48,17 +45,14 @@ Finalized roots in this audit: **91**
 - Beacon Variety [Beacon Reworks] (3166241648, OPTIONAL): SUB_TEXT_REVIEW
 - Beacons Extended (2389600483, OPTIONAL): SUB_TEXT_REVIEW
 - Better Submarine Upgrades - 更好的潜艇升级 (3786423733, OPTIONAL): VERSION_RUNTIME_GATE
+- Better XP Rates (2652506080, OPTIONAL): CODE_UI_BLOCKER
 - Contender (3845510546, OPTIONAL): SUB_TEXT_REVIEW
 - Crew Health Display  船员血量显示 (3715230190, OPTIONAL): CODE_UI_BLOCKER
-- Enhanced Armaments Fuel for the Fire Expansion (2976013863, OPTIONAL): TEXT_GAP
 - Evil Fish That Kills You (3637873201, OPTIONAL): VERSION_RUNTIME_GATE
-- Extra Info Repair Markers (3755568522, OPTIONAL): CODE_UI_REVIEW
 - Facehurt's Beacon Stations (3138798239, OPTIONAL): SUB_TEXT_REVIEW
 - Fake Mission (3844806077, OPTIONAL): CODE_UI_REVIEW
 - Immersive Repairs (3114087512, OPTIONAL): SUB_TEXT_REVIEW
-- Item Finder Mod (3461739344, OPTIONAL): CODE_UI_REVIEW
-- Level Catchup Crew (3725585101, OPTIONAL): TEXT_GAP
-- More Orders (3574799606, OPTIONAL): CODE_UI_REVIEW
+- Item Finder Mod (3461739344, OPTIONAL): CODE_UI_BLOCKER
 - NoMoreRubberbanding (3818688419, OPTIONAL): ALTERNATIVE_ROUTE_GATE
 - QoL - Medical Icons (3748775860, OPTIONAL): CODE_UI_REVIEW
 - QuickInventoryKeys (3603749650, OPTIONAL): VERSION_RUNTIME_GATE
