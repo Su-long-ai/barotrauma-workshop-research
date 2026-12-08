@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-08T04:04:35.942953+00:00
+Generated: 2026-12-08T04:05:15.915794+00:00
 
 Overall static gate: **PASS**
 
@@ -10,7 +10,7 @@ Overall static gate: **PASS**
 - **FULL**: PASS; 20 Workshop + 6 local packages; sources=BETTER_HEALTH_UI,KUBEK
 - **COMBAT**: PASS; 17 Workshop + 5 local packages; sources=KUBEK
 - **FLEET**: PASS; 24 Workshop + 4 local packages; sources=NEUTRAL
-- **EXPERIMENTAL**: REAL_SONAR=FAIL, NTCS=PASS, EK_REMASTERED=PASS, VWO=PASS, BAROVERHAUL=PASS, COL=PASS, BAROTRAUMA_3D=PASS, HOSTILE_PIRATES=PASS, ADAPTIVE_EUROPA=PASS, NEW_WRECKS=PASS, MODSETTINGS_CN=PASS, DDA_BLOCKED=PASS, QOL_CONDITIONBARS=PASS, QOL_CREW_HEALTH=PASS, QOL_COMBINED=PASS, MIL_MAIN_GLOBAL=PASS, TIDEBREAKER_GLOBAL=PASS, QOL_MORE_ORDERS=PASS, QOL_REMOVE_GUI=PASS, QOL_QUICK_INVENTORY=PASS, QOL_TOOMANYBARO=PASS, QOL_WRECK_LOCATOR=PASS, QOL_ALL_JOBS_LUA=PASS, QOL_MEDICAL_ICONS=PASS, QOL_REPAIR_MARKERS=PASS, QOL_LEVEL_CATCHUP=PASS, MIL_EXPANDED_GLOBAL=PASS, WORLD_MAIN_V6=PASS
+- **EXPERIMENTAL**: REAL_SONAR=FAIL, NTCS=PASS, EK_REMASTERED=PASS, VWO=PASS, BAROVERHAUL=PASS, COL=PASS, BAROTRAUMA_3D=PASS, HOSTILE_PIRATES=PASS, ADAPTIVE_EUROPA=PASS, NEW_WRECKS=PASS, MODSETTINGS_CN=PASS, DDA_BLOCKED=PASS, QOL_CONDITIONBARS=PASS, QOL_CREW_HEALTH=PASS, QOL_COMBINED=PASS, MIL_MAIN_GLOBAL=PASS, TIDEBREAKER_GLOBAL=PASS, QOL_MORE_ORDERS=PASS, QOL_REMOVE_GUI=PASS, QOL_QUICK_INVENTORY=PASS, QOL_TOOMANYBARO=PASS, QOL_WRECK_LOCATOR=PASS, QOL_ALL_JOBS_LUA=PASS, QOL_MEDICAL_ICONS=PASS, QOL_REPAIR_MARKERS=PASS, QOL_LEVEL_CATCHUP=PASS, MIL_EXPANDED_GLOBAL=PASS, WORLD_MAIN_V6=PASS, QOL_AI_GEAR_UP=PASS, QOL_PRESS_R_RELOAD=PASS, QOL_AUTO_RECYCLE_LOOT=PASS, QOL_SCANNABLE_PLANTS=PASS, HOSTILE_AVP_ALIENS=PASS, HOSTILE_EUROPAWAR=PASS, HOSTILE_HIGH_DIFFICULTY_HUNTING=PASS
 
 ## Promotion state
 
@@ -22,11 +22,11 @@ Overall static gate: **PASS**
 
 ## Route branch intake
 
-- agent/military-industrial-2026-12-08: ahead=322, changed_files=681, candidate_ids=24, statuses={"OPTIONAL": 30, "MAIN": 43, "HOLD": 23}
-- agent/qol-ui-campaign-2026-12-08: ahead=79, changed_files=82, candidate_ids=77, statuses={"MAIN": 13, "OPTIONAL": 48, "HOLD": 63, "EXPERIMENTAL": 1}
+- agent/military-industrial-2026-12-08: ahead=323, changed_files=681, candidate_ids=24, statuses={"OPTIONAL": 30, "MAIN": 43, "HOLD": 23}
+- agent/qol-ui-campaign-2026-12-08: ahead=82, changed_files=82, candidate_ids=77, statuses={"MAIN": 13, "OPTIONAL": 48, "HOLD": 63, "EXPERIMENTAL": 1}
 - agent/world-exploration-ecosystem-20261208: ahead=295, changed_files=294, candidate_ids=77, statuses={"EXPERIMENTAL": 85, "MAIN": 84, "OPTIONAL": 56, "HOLD": 56}
 - fleet/super-submarines-2026-12-08: ahead=216, changed_files=269, candidate_ids=374, statuses={"HOLD": 1910, "OPTIONAL": 411, "MAIN": 246}
-- hostile-ecology-2026-12-08: ahead=192, changed_files=98, candidate_ids=27, statuses={"HOLD": 10, "OPTIONAL": 24, "MAIN": 10}
+- hostile-ecology-2026-12-08: ahead=193, changed_files=98, candidate_ids=27, statuses={"HOLD": 10, "OPTIONAL": 24, "MAIN": 10}
 - integration/cloud-continuation-2026-12-08: ahead=120, changed_files=268, candidate_ids=0, statuses={}
 - integration/fleet-cn-runtime-2026-12-08: ahead=87, changed_files=219, candidate_ids=0, statuses={}
 - integration/fleet-final-complete-2026-12-08: ahead=72, changed_files=191, candidate_ids=0, statuses={}

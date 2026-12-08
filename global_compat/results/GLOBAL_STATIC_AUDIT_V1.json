@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-08T04:04:35.942953+00:00",
+  "generated_utc": "2026-12-08T04:05:15.915794+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -6217,6 +6217,1431 @@
           "warnings": [],
           "pass": true,
           "known_blockers": []
+        },
+        "QOL_AI_GEAR_UP": {
+          "name": "EXPERIMENTAL__QOL_AI_GEAR_UP",
+          "sources": [
+            "KUBEK"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3851478070",
+              "name": "AI Gear Up"
+            }
+          ],
+          "workshop_removals": [],
+          "source_paths": [
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml"
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_AI_GEAR_UP.xml",
+          "entry_count": 23,
+          "workshop_count": 17,
+          "local_count": 5,
+          "workshop_ids": [
+            "3073925793",
+            "3736991687",
+            "3822006749",
+            "3621263586",
+            "3623124595",
+            "2811300302",
+            "3783463427",
+            "2518816103",
+            "3218219821",
+            "2772926011",
+            "2389600483",
+            "2544952900",
+            "2764968387",
+            "2559634234",
+            "3848036735",
+            "2852411866",
+            "3851478070"
+          ],
+          "local_packages": [
+            "QYZ Kubek CN Full 3.5.5",
+            "QYZ Barotraumatic CN Delta 1.0.282",
+            "QYZ EA CN Delta 1.46",
+            "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+            "QYZ T.S.M CN Delta 1.0"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.46",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.46",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "L:QYZ Kubek CN Full 3.5.5",
+              "dependency": "W:3822006749",
+              "order": "Below",
+              "resolved_by": "id:3822006749"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "L:QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+              "dependency": "W:3218219821",
+              "order": "Below",
+              "resolved_by": "id:3218219821"
+            },
+            {
+              "owner": "L:QYZ T.S.M CN Delta 1.0",
+              "dependency": "W:2852411866",
+              "order": "Below",
+              "resolved_by": "id:2852411866"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3822006749",
+              "from": 6,
+              "to": 3
+            },
+            {
+              "package": "L:QYZ Kubek CN Full 3.5.5",
+              "from": 5,
+              "to": 4
+            },
+            {
+              "package": "W:3621263586",
+              "from": 8,
+              "to": 5
+            },
+            {
+              "package": "W:3623124595",
+              "from": 9,
+              "to": 6
+            },
+            {
+              "package": "W:2811300302",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "W:3783463427",
+              "from": 11,
+              "to": 8
+            },
+            {
+              "package": "W:2518816103",
+              "from": 12,
+              "to": 9
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 10
+            },
+            {
+              "package": "W:3218219821",
+              "from": 13,
+              "to": 11
+            },
+            {
+              "package": "W:2772926011",
+              "from": 14,
+              "to": 12
+            },
+            {
+              "package": "W:2389600483",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "W:2544952900",
+              "from": 16,
+              "to": 14
+            },
+            {
+              "package": "W:2764968387",
+              "from": 17,
+              "to": 15
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.46",
+              "from": 3,
+              "to": 16
+            },
+            {
+              "package": "W:2559634234",
+              "from": 19,
+              "to": 17
+            },
+            {
+              "package": "W:3848036735",
+              "from": 7,
+              "to": 18
+            },
+            {
+              "package": "W:2852411866",
+              "from": 18,
+              "to": 19
+            }
+          ],
+          "hard_findings": [],
+          "warnings": [],
+          "pass": true,
+          "known_blockers": [
+            {
+              "kind": "KUBEK_BEHAVIOR_OWNERSHIP_CONFIG_GATE",
+              "detail": "Current 1.2.1 / 1.15.34.1, native Simplified Chinese, zero content Overrides; standalone and Kubek-combined Dedicated Server true-round PASS. Before client/behavior acceptance, disable Kubek SmarterLoadItems so suit/refill ownership is explicit; verify F6/Shift UI, bot gear/refill and campaign persistence."
+            }
+          ]
+        },
+        "QOL_PRESS_R_RELOAD": {
+          "name": "EXPERIMENTAL__QOL_PRESS_R_RELOAD",
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3413495302",
+              "name": "Press R to Reload"
+            }
+          ],
+          "workshop_removals": [],
+          "source_paths": [
+            "projects/latest_unrestricted_cn_2026-12-07/decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V4.xml"
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_PRESS_R_RELOAD.xml",
+          "entry_count": 21,
+          "workshop_count": 16,
+          "local_count": 4,
+          "workshop_ids": [
+            "3073925793",
+            "3736991687",
+            "3621263586",
+            "3623124595",
+            "2811300302",
+            "3783463427",
+            "2518816103",
+            "3218219821",
+            "2772926011",
+            "2389600483",
+            "2544952900",
+            "2764968387",
+            "2559634234",
+            "3848036735",
+            "2852411866",
+            "3413495302"
+          ],
+          "local_packages": [
+            "QYZ Barotraumatic CN Delta 1.0.282",
+            "QYZ EA CN Delta 1.46",
+            "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+            "QYZ T.S.M CN Delta 1.0"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.46",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.46",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "L:QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+              "dependency": "W:3218219821",
+              "order": "Below",
+              "resolved_by": "id:3218219821"
+            },
+            {
+              "owner": "L:QYZ T.S.M CN Delta 1.0",
+              "dependency": "W:2852411866",
+              "order": "Below",
+              "resolved_by": "id:2852411866"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3621263586",
+              "from": 6,
+              "to": 3
+            },
+            {
+              "package": "W:3623124595",
+              "from": 7,
+              "to": 4
+            },
+            {
+              "package": "W:2811300302",
+              "from": 8,
+              "to": 5
+            },
+            {
+              "package": "W:3783463427",
+              "from": 9,
+              "to": 6
+            },
+            {
+              "package": "W:2518816103",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 8
+            },
+            {
+              "package": "W:3218219821",
+              "from": 11,
+              "to": 9
+            },
+            {
+              "package": "W:2772926011",
+              "from": 12,
+              "to": 10
+            },
+            {
+              "package": "W:2389600483",
+              "from": 13,
+              "to": 11
+            },
+            {
+              "package": "W:2544952900",
+              "from": 14,
+              "to": 12
+            },
+            {
+              "package": "W:2764968387",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.46",
+              "from": 3,
+              "to": 14
+            },
+            {
+              "package": "W:2559634234",
+              "from": 17,
+              "to": 15
+            },
+            {
+              "package": "W:3848036735",
+              "from": 5,
+              "to": 16
+            },
+            {
+              "package": "W:2852411866",
+              "from": 16,
+              "to": 17
+            }
+          ],
+          "hard_findings": [],
+          "warnings": [],
+          "pass": true,
+          "known_blockers": [
+            {
+              "kind": "WINDOWS_CLIENT_RELOAD_BEHAVIOR_GATE",
+              "detail": "Current package 1.0.26 / game 1.15.33.2, native Simplified Chinese, zero definitions/Overrides, Dedicated Server true-round PASS. Require representative Enhanced Armaments client reload, partial-mag merge, launcher/multi-slot and dual-wield behavior."
+            }
+          ]
+        },
+        "QOL_AUTO_RECYCLE_LOOT": {
+          "name": "EXPERIMENTAL__QOL_AUTO_RECYCLE_LOOT",
+          "sources": [
+            "KUBEK"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3819670743",
+              "name": "AutoRecycleLoot(自动回收战利品)"
+            }
+          ],
+          "workshop_removals": [],
+          "source_paths": [
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml"
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_AUTO_RECYCLE_LOOT.xml",
+          "entry_count": 23,
+          "workshop_count": 17,
+          "local_count": 5,
+          "workshop_ids": [
+            "3073925793",
+            "3736991687",
+            "3822006749",
+            "3621263586",
+            "3623124595",
+            "2811300302",
+            "3783463427",
+            "2518816103",
+            "3218219821",
+            "2772926011",
+            "2389600483",
+            "2544952900",
+            "2764968387",
+            "2559634234",
+            "3848036735",
+            "2852411866",
+            "3819670743"
+          ],
+          "local_packages": [
+            "QYZ Kubek CN Full 3.5.5",
+            "QYZ Barotraumatic CN Delta 1.0.282",
+            "QYZ EA CN Delta 1.46",
+            "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+            "QYZ T.S.M CN Delta 1.0"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.46",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.46",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "L:QYZ Kubek CN Full 3.5.5",
+              "dependency": "W:3822006749",
+              "order": "Below",
+              "resolved_by": "id:3822006749"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "L:QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+              "dependency": "W:3218219821",
+              "order": "Below",
+              "resolved_by": "id:3218219821"
+            },
+            {
+              "owner": "L:QYZ T.S.M CN Delta 1.0",
+              "dependency": "W:2852411866",
+              "order": "Below",
+              "resolved_by": "id:2852411866"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3822006749",
+              "from": 6,
+              "to": 3
+            },
+            {
+              "package": "L:QYZ Kubek CN Full 3.5.5",
+              "from": 5,
+              "to": 4
+            },
+            {
+              "package": "W:3621263586",
+              "from": 8,
+              "to": 5
+            },
+            {
+              "package": "W:3623124595",
+              "from": 9,
+              "to": 6
+            },
+            {
+              "package": "W:2811300302",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "W:3783463427",
+              "from": 11,
+              "to": 8
+            },
+            {
+              "package": "W:2518816103",
+              "from": 12,
+              "to": 9
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 10
+            },
+            {
+              "package": "W:3218219821",
+              "from": 13,
+              "to": 11
+            },
+            {
+              "package": "W:2772926011",
+              "from": 14,
+              "to": 12
+            },
+            {
+              "package": "W:2389600483",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "W:2544952900",
+              "from": 16,
+              "to": 14
+            },
+            {
+              "package": "W:2764968387",
+              "from": 17,
+              "to": 15
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.46",
+              "from": 3,
+              "to": 16
+            },
+            {
+              "package": "W:2559634234",
+              "from": 19,
+              "to": 17
+            },
+            {
+              "package": "W:3848036735",
+              "from": 7,
+              "to": 18
+            },
+            {
+              "package": "W:2852411866",
+              "from": 18,
+              "to": 19
+            }
+          ],
+          "hard_findings": [],
+          "warnings": [],
+          "pass": true,
+          "known_blockers": [
+            {
+              "kind": "LOOT_ECONOMY_BEHAVIOR_GATE",
+              "detail": "Current 1.0.6 / 1.15.34.1, native Simplified Chinese, event-driven server Lua and true-round PASS. Require actual monster-loot transfer, campaign economy effect, Kubek coexistence and live Barotraumatic FractalPylon regression; unlimited-range auto-loot remains a balance choice."
+            }
+          ]
+        },
+        "QOL_SCANNABLE_PLANTS": {
+          "name": "EXPERIMENTAL__QOL_SCANNABLE_PLANTS",
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3701257910",
+              "name": "Simple Scannable Plants"
+            }
+          ],
+          "workshop_removals": [],
+          "source_paths": [
+            "projects/latest_unrestricted_cn_2026-12-07/decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V4.xml"
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_SCANNABLE_PLANTS.xml",
+          "entry_count": 21,
+          "workshop_count": 16,
+          "local_count": 4,
+          "workshop_ids": [
+            "3073925793",
+            "3736991687",
+            "3621263586",
+            "3623124595",
+            "2811300302",
+            "3783463427",
+            "2518816103",
+            "3218219821",
+            "2772926011",
+            "2389600483",
+            "2544952900",
+            "2764968387",
+            "2559634234",
+            "3848036735",
+            "2852411866",
+            "3701257910"
+          ],
+          "local_packages": [
+            "QYZ Barotraumatic CN Delta 1.0.282",
+            "QYZ EA CN Delta 1.46",
+            "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+            "QYZ T.S.M CN Delta 1.0"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.46",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.46",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "L:QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+              "dependency": "W:3218219821",
+              "order": "Below",
+              "resolved_by": "id:3218219821"
+            },
+            {
+              "owner": "L:QYZ T.S.M CN Delta 1.0",
+              "dependency": "W:2852411866",
+              "order": "Below",
+              "resolved_by": "id:2852411866"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3621263586",
+              "from": 6,
+              "to": 3
+            },
+            {
+              "package": "W:3623124595",
+              "from": 7,
+              "to": 4
+            },
+            {
+              "package": "W:2811300302",
+              "from": 8,
+              "to": 5
+            },
+            {
+              "package": "W:3783463427",
+              "from": 9,
+              "to": 6
+            },
+            {
+              "package": "W:2518816103",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 8
+            },
+            {
+              "package": "W:3218219821",
+              "from": 11,
+              "to": 9
+            },
+            {
+              "package": "W:2772926011",
+              "from": 12,
+              "to": 10
+            },
+            {
+              "package": "W:2389600483",
+              "from": 13,
+              "to": 11
+            },
+            {
+              "package": "W:2544952900",
+              "from": 14,
+              "to": 12
+            },
+            {
+              "package": "W:2764968387",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.46",
+              "from": 3,
+              "to": 14
+            },
+            {
+              "package": "W:2559634234",
+              "from": 17,
+              "to": 15
+            },
+            {
+              "package": "W:3848036735",
+              "from": 5,
+              "to": 16
+            },
+            {
+              "package": "W:2852411866",
+              "from": 16,
+              "to": 17
+            }
+          ],
+          "hard_findings": [],
+          "warnings": [],
+          "pass": true,
+          "known_blockers": [
+            {
+              "kind": "SCANNER_BEHAVIOR_GATE",
+              "detail": "Low-interference additive RandomEvents only, zero Overrides/Lua/DLL, Dedicated Server true-round PASS. Verify wild plants appear in mineral scanner and temporary ore tag is removed after detachment without affecting unintended plants."
+            }
+          ]
+        },
+        "HOSTILE_AVP_ALIENS": {
+          "name": "EXPERIMENTAL__HOSTILE_AVP_ALIENS",
+          "sources": [
+            "KUBEK"
+          ],
+          "workshop_additions": [
+            {
+              "id": "2510534927",
+              "name": "AVP-Aliens"
+            },
+            {
+              "id": "3659141035",
+              "name": "AVP-Aliens CN"
+            }
+          ],
+          "workshop_removals": [],
+          "source_paths": [
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml"
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_AVP_ALIENS.xml",
+          "entry_count": 24,
+          "workshop_count": 18,
+          "local_count": 5,
+          "workshop_ids": [
+            "3073925793",
+            "3736991687",
+            "3822006749",
+            "3621263586",
+            "3623124595",
+            "2811300302",
+            "3783463427",
+            "2518816103",
+            "3218219821",
+            "2772926011",
+            "2389600483",
+            "2544952900",
+            "2764968387",
+            "2559634234",
+            "3848036735",
+            "2852411866",
+            "2510534927",
+            "3659141035"
+          ],
+          "local_packages": [
+            "QYZ Kubek CN Full 3.5.5",
+            "QYZ Barotraumatic CN Delta 1.0.282",
+            "QYZ EA CN Delta 1.46",
+            "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+            "QYZ T.S.M CN Delta 1.0"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.46",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.46",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "L:QYZ Kubek CN Full 3.5.5",
+              "dependency": "W:3822006749",
+              "order": "Below",
+              "resolved_by": "id:3822006749"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "L:QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+              "dependency": "W:3218219821",
+              "order": "Below",
+              "resolved_by": "id:3218219821"
+            },
+            {
+              "owner": "L:QYZ T.S.M CN Delta 1.0",
+              "dependency": "W:2852411866",
+              "order": "Below",
+              "resolved_by": "id:2852411866"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3822006749",
+              "from": 6,
+              "to": 3
+            },
+            {
+              "package": "L:QYZ Kubek CN Full 3.5.5",
+              "from": 5,
+              "to": 4
+            },
+            {
+              "package": "W:3621263586",
+              "from": 8,
+              "to": 5
+            },
+            {
+              "package": "W:3623124595",
+              "from": 9,
+              "to": 6
+            },
+            {
+              "package": "W:2811300302",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "W:3783463427",
+              "from": 11,
+              "to": 8
+            },
+            {
+              "package": "W:2518816103",
+              "from": 12,
+              "to": 9
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 10
+            },
+            {
+              "package": "W:3218219821",
+              "from": 13,
+              "to": 11
+            },
+            {
+              "package": "W:2772926011",
+              "from": 14,
+              "to": 12
+            },
+            {
+              "package": "W:2389600483",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "W:2544952900",
+              "from": 16,
+              "to": 14
+            },
+            {
+              "package": "W:2764968387",
+              "from": 17,
+              "to": 15
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.46",
+              "from": 3,
+              "to": 16
+            },
+            {
+              "package": "W:2559634234",
+              "from": 19,
+              "to": 17
+            },
+            {
+              "package": "W:3848036735",
+              "from": 7,
+              "to": 18
+            },
+            {
+              "package": "W:2852411866",
+              "from": 18,
+              "to": 19
+            }
+          ],
+          "hard_findings": [],
+          "warnings": [],
+          "pass": true,
+          "known_blockers": [
+            {
+              "kind": "SPAWN_PRESSURE_BALANCE_GATE",
+              "detail": "Route behavior proof: real killxenoqueen round, explicit queen chestburster spawn accepted, ~120s pressure sample, zero hard/command errors. Remaining decision is aggregate spawn/difficulty pressure beside Barotraumatic, not compatibility recovery."
+            }
+          ]
+        },
+        "HOSTILE_EUROPAWAR": {
+          "name": "EXPERIMENTAL__HOSTILE_EUROPAWAR",
+          "sources": [
+            "KUBEK"
+          ],
+          "workshop_additions": [
+            {
+              "id": "2902324647",
+              "name": "EuropaWar"
+            }
+          ],
+          "workshop_removals": [],
+          "source_paths": [
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml"
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_EUROPAWAR.xml",
+          "entry_count": 23,
+          "workshop_count": 17,
+          "local_count": 5,
+          "workshop_ids": [
+            "3073925793",
+            "3736991687",
+            "3822006749",
+            "3621263586",
+            "3623124595",
+            "2811300302",
+            "3783463427",
+            "2518816103",
+            "3218219821",
+            "2772926011",
+            "2389600483",
+            "2544952900",
+            "2764968387",
+            "2559634234",
+            "3848036735",
+            "2852411866",
+            "2902324647"
+          ],
+          "local_packages": [
+            "QYZ Kubek CN Full 3.5.5",
+            "QYZ Barotraumatic CN Delta 1.0.282",
+            "QYZ EA CN Delta 1.46",
+            "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+            "QYZ T.S.M CN Delta 1.0"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.46",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.46",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "L:QYZ Kubek CN Full 3.5.5",
+              "dependency": "W:3822006749",
+              "order": "Below",
+              "resolved_by": "id:3822006749"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "L:QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+              "dependency": "W:3218219821",
+              "order": "Below",
+              "resolved_by": "id:3218219821"
+            },
+            {
+              "owner": "L:QYZ T.S.M CN Delta 1.0",
+              "dependency": "W:2852411866",
+              "order": "Below",
+              "resolved_by": "id:2852411866"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3822006749",
+              "from": 6,
+              "to": 3
+            },
+            {
+              "package": "L:QYZ Kubek CN Full 3.5.5",
+              "from": 5,
+              "to": 4
+            },
+            {
+              "package": "W:3621263586",
+              "from": 8,
+              "to": 5
+            },
+            {
+              "package": "W:3623124595",
+              "from": 9,
+              "to": 6
+            },
+            {
+              "package": "W:2811300302",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "W:3783463427",
+              "from": 11,
+              "to": 8
+            },
+            {
+              "package": "W:2518816103",
+              "from": 12,
+              "to": 9
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 10
+            },
+            {
+              "package": "W:3218219821",
+              "from": 13,
+              "to": 11
+            },
+            {
+              "package": "W:2772926011",
+              "from": 14,
+              "to": 12
+            },
+            {
+              "package": "W:2389600483",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "W:2544952900",
+              "from": 16,
+              "to": 14
+            },
+            {
+              "package": "W:2764968387",
+              "from": 17,
+              "to": 15
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.46",
+              "from": 3,
+              "to": 16
+            },
+            {
+              "package": "W:2559634234",
+              "from": 19,
+              "to": 17
+            },
+            {
+              "package": "W:3848036735",
+              "from": 7,
+              "to": 18
+            },
+            {
+              "package": "W:2852411866",
+              "from": 18,
+              "to": 19
+            }
+          ],
+          "hard_findings": [],
+          "warnings": [],
+          "pass": true,
+          "known_blockers": [
+            {
+              "kind": "BROAD_ENEMY_ROUTE_ISOLATION",
+              "detail": "Real killEWmonster1 mission round PASS beside Barotraumatic + Kubek with zero hard/command errors. Keep isolated OPTIONAL because >40-enemy/event surface broadly duplicates Barotraumatic ecology."
+            }
+          ]
+        },
+        "HOSTILE_HIGH_DIFFICULTY_HUNTING": {
+          "name": "EXPERIMENTAL__HOSTILE_HIGH_DIFFICULTY_HUNTING",
+          "sources": [
+            "KUBEK"
+          ],
+          "workshop_additions": [
+            {
+              "id": "2750789266",
+              "name": "高难狩猎"
+            }
+          ],
+          "workshop_removals": [],
+          "source_paths": [
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml"
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_HIGH_DIFFICULTY_HUNTING.xml",
+          "entry_count": 23,
+          "workshop_count": 17,
+          "local_count": 5,
+          "workshop_ids": [
+            "3073925793",
+            "3736991687",
+            "3822006749",
+            "3621263586",
+            "3623124595",
+            "2811300302",
+            "3783463427",
+            "2518816103",
+            "3218219821",
+            "2772926011",
+            "2389600483",
+            "2544952900",
+            "2764968387",
+            "2559634234",
+            "3848036735",
+            "2852411866",
+            "2750789266"
+          ],
+          "local_packages": [
+            "QYZ Kubek CN Full 3.5.5",
+            "QYZ Barotraumatic CN Delta 1.0.282",
+            "QYZ EA CN Delta 1.46",
+            "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+            "QYZ T.S.M CN Delta 1.0"
+          ],
+          "dependency_order_edges": [
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:2518816103",
+              "order": "Below",
+              "resolved_by": "id:2518816103"
+            },
+            {
+              "owner": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "dependency": "W:3073925793",
+              "order": "Below",
+              "resolved_by": "id:3073925793"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.46",
+              "dependency": "W:2764968387",
+              "order": "Below",
+              "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ EA CN Delta 1.46",
+              "dependency": "W:3736991687",
+              "order": "Below",
+              "resolved_by": "id:3736991687"
+            },
+            {
+              "owner": "L:QYZ Kubek CN Full 3.5.5",
+              "dependency": "W:3822006749",
+              "order": "Below",
+              "resolved_by": "id:3822006749"
+            },
+            {
+              "owner": "W:3848036735",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "W:2852411866",
+              "dependency": "W:2559634234",
+              "order": "Below",
+              "resolved_by": "id:2559634234"
+            },
+            {
+              "owner": "L:QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+              "dependency": "W:3218219821",
+              "order": "Below",
+              "resolved_by": "id:3218219821"
+            },
+            {
+              "owner": "L:QYZ T.S.M CN Delta 1.0",
+              "dependency": "W:2852411866",
+              "order": "Below",
+              "resolved_by": "id:2852411866"
+            }
+          ],
+          "dependency_order_adjustments": [
+            {
+              "package": "W:3073925793",
+              "from": 2,
+              "to": 1
+            },
+            {
+              "package": "W:3736991687",
+              "from": 4,
+              "to": 2
+            },
+            {
+              "package": "W:3822006749",
+              "from": 6,
+              "to": 3
+            },
+            {
+              "package": "L:QYZ Kubek CN Full 3.5.5",
+              "from": 5,
+              "to": 4
+            },
+            {
+              "package": "W:3621263586",
+              "from": 8,
+              "to": 5
+            },
+            {
+              "package": "W:3623124595",
+              "from": 9,
+              "to": 6
+            },
+            {
+              "package": "W:2811300302",
+              "from": 10,
+              "to": 7
+            },
+            {
+              "package": "W:3783463427",
+              "from": 11,
+              "to": 8
+            },
+            {
+              "package": "W:2518816103",
+              "from": 12,
+              "to": 9
+            },
+            {
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
+              "to": 10
+            },
+            {
+              "package": "W:3218219821",
+              "from": 13,
+              "to": 11
+            },
+            {
+              "package": "W:2772926011",
+              "from": 14,
+              "to": 12
+            },
+            {
+              "package": "W:2389600483",
+              "from": 15,
+              "to": 13
+            },
+            {
+              "package": "W:2544952900",
+              "from": 16,
+              "to": 14
+            },
+            {
+              "package": "W:2764968387",
+              "from": 17,
+              "to": 15
+            },
+            {
+              "package": "L:QYZ EA CN Delta 1.46",
+              "from": 3,
+              "to": 16
+            },
+            {
+              "package": "W:2559634234",
+              "from": 19,
+              "to": 17
+            },
+            {
+              "package": "W:3848036735",
+              "from": 7,
+              "to": 18
+            },
+            {
+              "package": "W:2852411866",
+              "from": 18,
+              "to": 19
+            }
+          ],
+          "hard_findings": [],
+          "warnings": [],
+          "pass": true,
+          "known_blockers": [
+            {
+              "kind": "MISSION_REWARD_AND_PRESSURE_GATE",
+              "detail": "Real killcrawlerswarm10DH mission round PASS, 120s pressure sampling, zero hard/command errors. Remaining gates are mission completion/reward semantics and aggregate encounter pressure."
+            }
+          ]
         }
       },
       "pass": false
@@ -6919,6 +8344,164 @@
           ],
           "known_blockers": [],
           "generated_profile": "global_compat/generated/EXPERIMENTAL__WORLD_MAIN_V6.xml"
+        },
+        "QOL_AI_GEAR_UP": {
+          "state": "EXPERIMENTAL",
+          "static_pass": true,
+          "runtime_status": "NOT_TESTED",
+          "profile_sha256": "597542dadc5f2fc6a9c69697f7760a5ae25118df65fa4d4f2e55b3e16938dd0d",
+          "sources": [
+            "KUBEK"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3851478070",
+              "name": "AI Gear Up"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "KUBEK_BEHAVIOR_OWNERSHIP_CONFIG_GATE",
+              "detail": "Current 1.2.1 / 1.15.34.1, native Simplified Chinese, zero content Overrides; standalone and Kubek-combined Dedicated Server true-round PASS. Before client/behavior acceptance, disable Kubek SmarterLoadItems so suit/refill ownership is explicit; verify F6/Shift UI, bot gear/refill and campaign persistence."
+            }
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_AI_GEAR_UP.xml"
+        },
+        "QOL_PRESS_R_RELOAD": {
+          "state": "EXPERIMENTAL",
+          "static_pass": true,
+          "runtime_status": "NOT_TESTED",
+          "profile_sha256": "e19f08316e98202b508ba71708c41ed0b0ccfcbb655a08f1b6725804ae1f50a7",
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3413495302",
+              "name": "Press R to Reload"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "WINDOWS_CLIENT_RELOAD_BEHAVIOR_GATE",
+              "detail": "Current package 1.0.26 / game 1.15.33.2, native Simplified Chinese, zero definitions/Overrides, Dedicated Server true-round PASS. Require representative Enhanced Armaments client reload, partial-mag merge, launcher/multi-slot and dual-wield behavior."
+            }
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_PRESS_R_RELOAD.xml"
+        },
+        "QOL_AUTO_RECYCLE_LOOT": {
+          "state": "EXPERIMENTAL",
+          "static_pass": true,
+          "runtime_status": "NOT_TESTED",
+          "profile_sha256": "42758515fd62f299518847b98097b6587b3b2286f773d14d6762fd9c0fce4a43",
+          "sources": [
+            "KUBEK"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3819670743",
+              "name": "AutoRecycleLoot(自动回收战利品)"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "LOOT_ECONOMY_BEHAVIOR_GATE",
+              "detail": "Current 1.0.6 / 1.15.34.1, native Simplified Chinese, event-driven server Lua and true-round PASS. Require actual monster-loot transfer, campaign economy effect, Kubek coexistence and live Barotraumatic FractalPylon regression; unlimited-range auto-loot remains a balance choice."
+            }
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_AUTO_RECYCLE_LOOT.xml"
+        },
+        "QOL_SCANNABLE_PLANTS": {
+          "state": "EXPERIMENTAL",
+          "static_pass": true,
+          "runtime_status": "NOT_TESTED",
+          "profile_sha256": "0167d0e2c5989028df89628f4fc693455ceb87a299a2551dc25b9ef4370bce0b",
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3701257910",
+              "name": "Simple Scannable Plants"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "SCANNER_BEHAVIOR_GATE",
+              "detail": "Low-interference additive RandomEvents only, zero Overrides/Lua/DLL, Dedicated Server true-round PASS. Verify wild plants appear in mineral scanner and temporary ore tag is removed after detachment without affecting unintended plants."
+            }
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_SCANNABLE_PLANTS.xml"
+        },
+        "HOSTILE_AVP_ALIENS": {
+          "state": "EXPERIMENTAL",
+          "static_pass": true,
+          "runtime_status": "NOT_TESTED",
+          "profile_sha256": "07a8b0f2e12cdfe856d83153f7abc726f520b24483447b01481bcb54b4f331a5",
+          "sources": [
+            "KUBEK"
+          ],
+          "workshop_additions": [
+            {
+              "id": "2510534927",
+              "name": "AVP-Aliens"
+            },
+            {
+              "id": "3659141035",
+              "name": "AVP-Aliens CN"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "SPAWN_PRESSURE_BALANCE_GATE",
+              "detail": "Route behavior proof: real killxenoqueen round, explicit queen chestburster spawn accepted, ~120s pressure sample, zero hard/command errors. Remaining decision is aggregate spawn/difficulty pressure beside Barotraumatic, not compatibility recovery."
+            }
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_AVP_ALIENS.xml"
+        },
+        "HOSTILE_EUROPAWAR": {
+          "state": "EXPERIMENTAL",
+          "static_pass": true,
+          "runtime_status": "NOT_TESTED",
+          "profile_sha256": "530251714e47f16dfb899c25e3dd22793dd1431816be661ea094d273790b8390",
+          "sources": [
+            "KUBEK"
+          ],
+          "workshop_additions": [
+            {
+              "id": "2902324647",
+              "name": "EuropaWar"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "BROAD_ENEMY_ROUTE_ISOLATION",
+              "detail": "Real killEWmonster1 mission round PASS beside Barotraumatic + Kubek with zero hard/command errors. Keep isolated OPTIONAL because >40-enemy/event surface broadly duplicates Barotraumatic ecology."
+            }
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_EUROPAWAR.xml"
+        },
+        "HOSTILE_HIGH_DIFFICULTY_HUNTING": {
+          "state": "EXPERIMENTAL",
+          "static_pass": true,
+          "runtime_status": "NOT_TESTED",
+          "profile_sha256": "8d8858f9baba31f39dadb5d04e0c9f2c591de61978006555d98ecda3660478e0",
+          "sources": [
+            "KUBEK"
+          ],
+          "workshop_additions": [
+            {
+              "id": "2750789266",
+              "name": "高难狩猎"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "MISSION_REWARD_AND_PRESSURE_GATE",
+              "detail": "Real killcrawlerswarm10DH mission round PASS, 120s pressure sampling, zero hard/command errors. Remaining gates are mission completion/reward semantics and aggregate encounter pressure."
+            }
+          ],
+          "generated_profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_HIGH_DIFFICULTY_HUNTING.xml"
         }
       }
     }
@@ -6928,7 +8511,7 @@
       "branch": "agent/military-industrial-2026-12-08",
       "ref": "origin/agent/military-industrial-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 322,
+      "ahead_of_base": 323,
       "behind_base": 0,
       "changed_files": 681,
       "status_mentions": {
@@ -7360,7 +8943,7 @@
       "branch": "agent/qol-ui-campaign-2026-12-08",
       "ref": "origin/agent/qol-ui-campaign-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 79,
+      "ahead_of_base": 82,
       "behind_base": 0,
       "changed_files": 82,
       "status_mentions": {
@@ -13099,7 +14682,7 @@
       "branch": "hostile-ecology-2026-12-08",
       "ref": "origin/hostile-ecology-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 192,
+      "ahead_of_base": 193,
       "behind_base": 0,
       "changed_files": 98,
       "status_mentions": {
