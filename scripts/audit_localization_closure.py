@@ -110,7 +110,7 @@ LOCAL_SUPPORT_LINKS = {
         ("workshop:3852323337", "projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging/QYZ_ModSettings_CN_Delta_1.0"),
     ],
     "2764968387": [
-        ("local:QYZ_EA_CN_Delta_1.45", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_EA_CN_Delta_1.45"),
+        ("local:QYZ_EA_CN_Delta_1.46", "projects/localization_closure_2026-12-08/support/QYZ_EA_CN_Delta_1.46"),
     ],
     "2518816103": [
         ("local:QYZ_BT_CN_Delta_1.0.282", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_BT_CN_Delta_1.0.282"),
@@ -134,7 +134,7 @@ LOCAL_SUPPORT_LINKS = {
         ("local:QYZ_NTCS_CN_Delta_2.0.18", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_NTCS_CN_Delta_2.0.18"),
     ],
     "3822006749": [
-        ("local:QYZ_Kubek_CN_Full_3.5.4", "projects/localization_closure_2026-12-08/support/QYZ_Kubek_CN_Full_3.5.4"),
+        ("local:QYZ_Kubek_CN_Full_3.5.5", "projects/localization_closure_2026-12-08/support/QYZ_Kubek_CN_Full_3.5.5"),
     ],
     "2852411866": [
         ("local:QYZ_TSM_CN_Delta_1.0", "projects/localization_closure_2026-12-08/support/QYZ_TSM_CN_Delta_1.0"),
