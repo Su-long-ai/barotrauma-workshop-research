@@ -66,6 +66,17 @@ jobs:
             Tee-Object projects\fleet_military_2026-12-08\headless_discovery_v1\BUILD.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Stage pinned upstream game Content for official tests
+        shell: pwsh
+        run: |
+          $testDir=Split-Path $env:TEST_PROJECT -Parent
+          $testBin=Join-Path $testDir "bin\Release\net8.0"
+          $sourceContent="C:\baro-src\Barotrauma\BarotraumaClient\Content"
+          if (-not (Test-Path "$sourceContent\ContentPackages\Vanilla.xml")) { throw "Pinned upstream Content/Vanilla.xml missing" }
+          Remove-Item -Recurse -Force (Join-Path $testBin "Content") -ErrorAction SilentlyContinue
+          Copy-Item -Recurse -Force $sourceContent (Join-Path $testBin "Content")
+          if (-not (Test-Path (Join-Path $testBin "Content\ContentPackages\Vanilla.xml"))) { throw "Staged Vanilla.xml missing" }
+
       - name: Run official Lidgren headless smoke
         id: test
         continue-on-error: true
