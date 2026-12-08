@@ -118,7 +118,7 @@ jobs:
           field_anchor="    ushort lobbyId, chatId, clientListId, eventId, inputId;"
           if s.count(field_anchor) != 1:
               raise SystemExit(f"fakeclient field anchor count={s.count(field_anchor)}")
-          s=s.replace(field_anchor,field_anchor+"\n    ushort campaignSaveId; byte campaignId; readonly List<ushort> campaignUpdateIds = new List<ushort>();\n    readonly Dictionary<byte, int> fileSizes = new Dictionary<byte, int>();\n    readonly Dictionary<byte, int> fileExpected = new Dictionary<byte, int>();\n    DateTime nextCharacterInfoSend = DateTime.MinValue;\n    string g6ControlFile => Path.Combine(gameDir, \"qyz_g6_manage_round.flag\");")
+          s=s.replace(field_anchor,field_anchor+"\n    ushort campaignSaveId; byte campaignId; readonly List<ushort> campaignUpdateIds = new List<ushort>();\n    readonly Dictionary<byte, int> fileSizes = new Dictionary<byte, int>();\n    readonly Dictionary<byte, int> fileExpected = new Dictionary<byte, int>();\n    DateTime nextCharacterInfoSend = DateTime.MinValue;\n    string g6ControlFile => Path.Combine(Environment.GetEnvironmentVariable(\"BARO_DIR\") ?? Directory.GetCurrentDirectory(), \"qyz_g6_manage_round.flag\");")
 
           send_anchor="    void SendLobby()"
           if s.count(send_anchor) != 1:
