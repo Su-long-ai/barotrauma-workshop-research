@@ -1,0 +1,86 @@
+name: Import ItemOptimizer ABBA evidence
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - ".github/workflows/performance_import_itemoptimizer_abba.yml"
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: performance-import-itemoptimizer-abba
+  cancel-in-progress: true
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SOURCE_RUN_ID: "48141339745"
+      SOURCE_HEAD_SHA: "2cae3ba83e5f914a345a7ae8ed721153d2968c93"
+      ARTIFACT_NAME: performance-current-b0-itemoptimizer-compat-abba
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/stability-current-main-2026-12-09
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          run-id: ${{ env.SOURCE_RUN_ID }}
+          github-token: ${{ github.token }}
+          path: imported
+
+      - name: Validate and normalize imported result
+        shell: bash
+        run: |
+          set -euxo pipefail
+          find imported -maxdepth 4 -type f -print
+          src="$(find imported -type f -name RESULT.json | head -n1)"
+          test -n "$src"
+          mkdir -p projects/performance_stability_current_2026-12-09/itemoptimizer_compat_abba
+          python - "$src" <<'PY'
+          import json,pathlib,sys,os
+          src=pathlib.Path(sys.argv[1])
+          d=json.loads(src.read_text(encoding="utf-8"))
+          if not str(d.get("schema","")).startswith("qyz.performance.current-b0-itemoptimizer-compat-pressure-abba."):
+              raise SystemExit("unexpected ABBA result schema")
+          d["source_run_id"]=int(os.environ["SOURCE_RUN_ID"])
+          d["source_head_sha"]=os.environ["SOURCE_HEAD_SHA"]
+          d["artifact_name"]=os.environ["ARTIFACT_NAME"]
+          d["import_boundary"]="Imported from immutable Actions artifact; a failed ABBA remains failed evidence and is not promoted."
+          out=pathlib.Path("projects/performance_stability_current_2026-12-09/itemoptimizer_compat_abba/LATEST_RESULT.json")
+          out.write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({
+            "pass":d.get("pass"),
+            "failure_reasons":d.get("failure_reasons"),
+            "all_runs_valid":d.get("all_runs_valid"),
+            "safe_takeover_fallback_witness":d.get("safe_takeover_fallback_witness"),
+            "current_start_round_hook_witness":d.get("current_start_round_hook_witness"),
+            "comparison":d.get("comparison"),
+            "arm_results":d.get("arm_results")
+          },ensure_ascii=False,indent=2))
+          PY
+
+      - name: Commit immutable diagnostic evidence
+        shell: bash
+        run: |
+          set -euxo pipefail
+          git config user.name "qyz-performance-evidence"
+          git config user.email "qyz-performance-evidence@invalid.local"
+          git add projects/performance_stability_current_2026-12-09/itemoptimizer_compat_abba/LATEST_RESULT.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Import ItemOptimizer ABBA diagnostic evidence from run $SOURCE_RUN_ID"
+          for attempt in 1 2 3; do
+            git fetch origin performance/stability-current-main-2026-12-09
+            git rebase origin/performance/stability-current-main-2026-12-09 && git push origin HEAD:performance/stability-current-main-2026-12-09 && exit 0
+            git rebase --abort || true
+            sleep $((attempt*3))
+          done
+          exit 2
