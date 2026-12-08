@@ -1,4 +1,4 @@
-name: Astrobiology campaign-compatible natural G3 matrix
+name: Astrobiology natural G3 instance matrix
 
 on:
   workflow_dispatch:
@@ -8,7 +8,6 @@ on:
     paths:
       - '.github/workflows/world_astrobiology_natural_g3.yml'
       - 'scripts/probe_astrobiology_generation.py'
-      - 'scripts/patch_astrobiology_campaign_11534.py'
 
 permissions:
   contents: write
@@ -107,14 +106,6 @@ jobs:
           if not species: raise SystemExit("No Astrobiology Character species extracted")
           '@ | python -
 
-      - name: Apply narrow Astrobiology campaign eligibility candidate patch
-        shell: pwsh
-        run: |
-          $ErrorActionPreference="Stop"
-          if (Test-Path C:\astro-patched) { Remove-Item -Recurse -Force C:\astro-patched }
-          Copy-Item -Recurse -Force C:\workshop\3745737955 C:\astro-patched
-          python scripts/patch_astrobiology_campaign_11534.py C:\astro-patched --report projects\world_exploration_2026-12-08\cloud_astrobiology_natural_g3\ASTRO_CAMPAIGN_PATCH.json
-
       - name: Build BT plus Astrobiology real-round fixture with observation-only Lua probe
         shell: pwsh
         run: |
@@ -126,9 +117,8 @@ jobs:
           if root.exists(): shutil.rmtree(root)
           shutil.copytree(server,root)
           lm=root/"LocalMods"; lm.mkdir(exist_ok=True)
-          for wid in ["2559634234","2518816103"]:
+          for wid in ["2559634234","2518816103","3745737955"]:
               shutil.copytree(ws/wid,lm/wid,dirs_exist_ok=True)
-          shutil.copytree(pathlib.Path("C:/astro-patched"),lm/"3745737955",dirs_exist_ok=True)
           inv=json.loads(pathlib.Path("projects/world_exploration_2026-12-08/cloud_astrobiology_natural_g3/ASTROBIOLOGY_TARGETS.json").read_text(encoding="utf-8"))
           targets=sorted(inv["species"])
           probe=lm/"QYZ_Astrobiology_Natural_Probe_1.0"
