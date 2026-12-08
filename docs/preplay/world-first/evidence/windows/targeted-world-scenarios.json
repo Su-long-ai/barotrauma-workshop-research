@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "profile_file_sha256": "929123b9e46d14f11a54551086a0736ec0b63572875e2ddf665955ca6d9d4a7a",
+  "source_commit": "2e8617d20b503e00c047d4281e0076a32f1d837d",
+  "scenarios": [
+    {
+      "seed": "QYZ-A7",
+      "actual_vessel": true,
+      "true_round": true,
+      "spawned_subs": [
+        "Azimuth TYPE=0",
+        "Gnandin City TYPE=1",
+        "Structure_Wrecked TYPE=3",
+        "BeaconStation_ADVBS-054 TYPE=4",
+        "Hemulen TYPE=0"
+      ],
+      "TSM_mission_instantiated": true,
+      "TSM_actual_missions": {
+        "tsmmission_origin2": {
+          "path": "mission/Missions_origin.xml",
+          "file_sha256": "e894e3fa768312122976aed4365139bd0627c8de04654ca55ca401bee80ff742",
+          "tag": "MonsterMission"
+        }
+      },
+      "new_wrecks_positive_localized": true,
+      "adv_positive_localized": true
+    },
+    {
+      "seed": "QYZ-ADV-CN1",
+      "actual_vessel": true,
+      "true_round": true,
+      "spawned_subs": [
+        "Azimuth TYPE=0",
+        "Ruin (QYZ-ADV-CN1) TYPE=6",
+        "Gnandin City TYPE=1",
+        "Venture_Wrecked TYPE=3",
+        "BeaconStation_Ajokki TYPE=4",
+        "Hemulen TYPE=0"
+      ],
+      "TSM_mission_instantiated": true,
+      "TSM_actual_missions": {
+        "tsmmission_origin4": {
+          "path": "mission/Missions_origin.xml",
+          "file_sha256": "e894e3fa768312122976aed4365139bd0627c8de04654ca55ca401bee80ff742",
+          "tag": "MonsterMission"
+        }
+      },
+      "new_wrecks_positive_localized": false,
+      "adv_positive_localized": true
+    }
+  ],
+  "boundaries": "Native console commands and read-only Lua observations; no added test mod; no mission completion, shop UI, or GUI claimed.",
+  "medical_inventory_static_check": {
+    "status": "NO_EXACT_RAW_REFERENCE_FOUND_RUNTIME_SPAWN_NOT_PROVEN",
+    "runtime_merchant_spawn_pass": false,
+    "merchant_inventory_refs": [],
+    "item_prefab_definitions": [],
+    "unparsed_files": [],
+    "boundary": "Package XML supports static triage only; not proof of effective override or a healthy medical merchant."
+  },
+  "package_payload_fingerprints": [
+    {
+      "folder": "3745737955",
+      "file_count": 35,
+      "payload_sha256": "36f11030386d106f3117f1813f30d36cd80c8bed78865981bc3a504d4bdb6d22"
+    },
+    {
+      "folder": "2184257427",
+      "file_count": 36,
+      "payload_sha256": "cd4a091f541c9a8a4813bbb05697e3af2129074c0b97ddad928b3b8f9f4cb588"
+    },
+    {
+      "folder": "2544952900",
+      "file_count": 62,
+      "payload_sha256": "964f0367357200c20f745b4f8c4479a1f18813902132822880cc6e97b20e7b30"
+    },
+    {
+      "folder": "2559634234",
+      "file_count": 132,
+      "payload_sha256": "d9789fd282543f3ec34e18a4eb429ec80b493a999adaef2b1593162188dc1f4e"
+    },
+    {
+      "folder": "QYZ_LuaCs_Settings_CN_1.0",
+      "file_count": 2,
+      "payload_sha256": "88e7c66dad11a1623516f025330a37c909ae905615d911673c84e88fcc5fd8e8"
+    },
+    {
+      "folder": "QYZ_New_Wrecks_CN_Runtime_1.0",
+      "file_count": 5,
+      "payload_sha256": "2b7f46b72836ba0e84f98616fda308079ce8879a2de1dc2b4848d4b83dfe9b5d"
+    },
+    {
+      "folder": "QYZ_ADV_Beacon_CN_Runtime_1.0",
+      "file_count": 5,
+      "payload_sha256": "d23cfc5dc441d7f9b75c75aba6e88b1f80e73a0f90565a1e9c2a930958262c80"
+    },
+    {
+      "folder": "2852411866",
+      "file_count": 1882,
+      "payload_sha256": "eaec26c36b5a49e207ff9e6e32370f872d44ad08d9b16f1e8b347ceb45ec2916"
+    },
+    {
+      "folder": "QYZ_TSM_CN_Delta_1.0",
+      "file_count": 3,
+      "payload_sha256": "f78dd499ae06f326cd2c498c1ce4f3619731fedaa4764702af083c3aada9fced"
+    }
+  ],
+  "current_TSM_mission_definitions": 73,
+  "medical_merchant": {
+    "same_round_live_humans_before": 3,
+    "same_round_live_humans_after": 4,
+    "native_command": "spawnnpc outpostnpcs1 merchantmedical inside 2 false",
+    "pass": true
+  },
+  "normal_exit": true,
+  "runtime_signals": {
+    "observed_server_versions": [
+      "1.15.34.1"
+    ],
+    "material_errors": [],
+    "server_started": true,
+    "round_marker": true
+  },
+  "command_errors": [],
+  "active_file_drift": []
+}

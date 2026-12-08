@@ -1,8 +1,10 @@
 # 唯一合集：游玩前准入与路线吸收
 
-**候选不限来源或数量，默认列表只收游玩前门禁全部通过的内容。** 本页收录已吸收的证据及两套待验配置，不是已发布合集。只维护现有私人 Steam 合集 3852311895；没有在这轮改成员、订阅清单、可见性或用户正在玩的配置。
+**候选不限来源或数量，默认列表只收游玩前门禁全部通过的内容。** 本页区分已吸收的候选、两套大型未交付组合，以及首发专服验收版。只维护现有私人 Steam 合集 3852311895；没有在这轮改成员、订阅清单、可见性或用户正在玩的配置。
 
-## 当前待验
+[首发世界版：冻结清单与实际验收](world-first/README.md)
+
+## 大型候选的状态（不是首发）
 
 | 配置 | 内容 | 已知排除 |
 |---|---:|---|
@@ -11,7 +13,9 @@
 
 - **Steam 已读证据**：北京时间 19:55 的所有者只读 Steamworks 查询核实了 **30/30 个公开项目**。丰富版软依赖递归覆盖 25 个项目、13 条边；额外的 M&S 与 3846835191 都在私人合集订阅列表中，但没有放入启用配置。保守版 21 个项目、8 条边，没有启用表之外的软依赖。这覆盖本次查询范围，不是 154 个旧目录条目的全量依赖状态，也不表示 Steam 玩家账户已实际下载每项。
 - **软边不等于引擎启动要求**：New Wrecks 和 M&S 在工坊有互指软边。[世界路线 V6](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/7136a0208dc21d4159eb3459a45bc21aa849b1a2/projects/world_exploration_2026-12-08/cloud_new_wrecks_main_campaign/MAIN_V6_CAMPAIGN_GATE.json)已实测启用 New Wrecks、不启用 M&S 的新战役、开局、重载均通过；不能把这份范围证据迁给丰富版。旧网页 429 只保留为历史，不再是此次候选工坊依赖结论。
-- **独立 CI**：[首次两套精确校验](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48054998108)的公开依赖检查两项通过。两套完整 Workshop 下载后，Windows 校验均在进入运行测试前因 Steam 预建目录触发探针错误。不能据此判定 MOD 不兼容。[第二次校验](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48055449863)已越过目录问题，确认 Windows 专服 1.15.34.1 与两个配置的文件依赖；仍未通过专服启动、未证明真实开局或客户端通过。[候选分支](https://github.com/Su-long-ai/barotrauma-workshop-research/tree/audit/preplay-2026-12-08)保留后续同哈希运行证据。要进入唯一默认组合，必须以本轮精确配置对应的可核实结果为准。
+- **早期诊断（下述不是最新结论）**：[首次两套精确校验](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48054998108)的公开依赖检查两项通过。两套完整 Workshop 下载后，Windows 校验均在进入运行测试前因 Steam 预建目录触发探针错误。不能据此判定 MOD 不兼容。[第二次校验](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48055449863)已越过目录问题，确认 Windows 专服 1.15.34.1 与两个配置的文件依赖；仍未通过专服启动、未证明真实开局或客户端通过。[候选分支](https://github.com/Su-long-ai/barotrauma-workshop-research/tree/audit/preplay-2026-12-08)保留后续同哈希运行证据。要进入唯一默认组合，必须以本轮精确配置对应的可核实结果为准。
+
+- **后续真运行**：旧大组合已完成特定样本的 Windows 首次开局；更换场景后 rich 与另一套 compact 均命中 EA 医疗商人缺物品。早期 CI 工具故障不是 mod 缺陷，这一条后续缺物品则是引擎实际观测。新世界首版不启用 EA。详见 [Windows 原始通过与失败对照](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/dd7a083fceff9e256ca3770d64856d4e85d994ee/projects/preplay_2026-12-08/windows_evidence/README.md)、[按五艘舰及各组合记账](https://github.com/Su-long-ai/barotrauma-workshop-research/tree/af49053c99cbd38f412256278118b5564baab17e/projects/preplay_2026-12-08/evidence/fleet-exact-2026-12-08)。
 
 ## 与旧 19 项版的关系
 

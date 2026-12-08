@@ -47,3 +47,5 @@ jobs:
         run: python -m unittest discover -s scripts/tests -p test_validate_repo_status.py
       - name: Validate navigation and current release ZIP evidence
         run: python scripts/validate_repo_status.py
+      - name: Verify public pre-play receipts (private archive is checked separately)
+        run: python docs/preplay/world-first/verify_release.py

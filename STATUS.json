@@ -155,7 +155,8 @@
     "integration_status": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/integration/cloud-continuation-2026-12-08/projects/cloud_integration_2026-12-08/STATUS.md",
     "global_audit": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/integration/cloud-continuation-2026-12-08/global_compat/results/GLOBAL_STATIC_AUDIT_V1.md",
     "branch_reconciliation": "docs/BRANCH_RECONCILIATION.md",
-    "one_click_audit": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/one_click_exact_audit_2026-12-08/README_CN.md"
+    "one_click_audit": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/one_click_exact_audit_2026-12-08/README_CN.md",
+    "first_playable": "docs/preplay/world-first/README.md"
   },
   "route_entries": {
     "fleet": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/latest_unrestricted_cn_2026-12-07/fleet/STATE.md",
@@ -165,5 +166,28 @@
     "qol": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/qol_2026-12-08/STATE.md",
     "localization": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/localization_closure_2026-12-08/STATE.md",
     "performance": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/performance_freeze_2026-12-08/STATE.md"
+  },
+  "first_playable": {
+    "scope": "private delivery; dedicated server tested; not live client or full campaign completion",
+    "game_version": "1.15.34.1",
+    "source_commit": "2e8617d20b503e00c047d4281e0076a32f1d837d",
+    "profile_sha256": "929123b9e46d14f11a54551086a0736ec0b63572875e2ddf665955ca6d9d4a7a",
+    "archive_basename": "QYZ_Barotrauma_World_First_1.15.34.1.zip",
+    "zip_sha256": "b333330c857c49abac6744238362756f38c1bb92994a28b89ace08898a2a3728",
+    "classification": "PREPLAY_CHECKED",
+    "windows_graphical_client": "NOT_RUN",
+    "release_status": "BLOCKED_ON_REAL_WINDOWS_INSTALLED_CACHE",
+    "steam_visibility": "Private",
+    "active_workshop": 5,
+    "subscribe_only": 2,
+    "local_chinese_support": 4,
+    "windows_run_id": 48061324867,
+    "linux_run_id": 48060663823,
+    "private_host_preflight": {
+      "result": "BLOCKED",
+      "exit_code": 2,
+      "game_mutations": 0,
+      "reason": "Active cache differs from raw downloaded Workshop: translated manifest metadata plus user-local LuaCs settings and a backup; strict installer did not change the game."
+    }
   }
 }
