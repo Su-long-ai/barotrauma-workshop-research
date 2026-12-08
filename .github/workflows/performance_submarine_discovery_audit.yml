@@ -1,0 +1,113 @@
+name: Cross-platform Bastion and D15 Workshop discoverability audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - ".github/workflows/performance_submarine_discovery_audit.yml"
+      - "scripts/audit_submarine_workshop_discovery.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-submarine-discovery-audit
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/stability-current-main-2026-12-09
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download Bastion and D15
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"; LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$LIB"
+          curl -L --retry 4 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          {
+            echo '@ShutdownOnFailedCommand 0'
+            echo "force_install_dir $LIB"
+            echo 'login anonymous'
+            echo 'workshop_download_item 602960 3850067179 validate'
+            echo 'workshop_download_item 602960 3116931023 validate'
+            echo quit
+          } > "$RUNNER_TEMP/dl.txt"
+          for attempt in 1 2 3 4; do
+            "$SC/steamcmd.sh" +runscript "$RUNNER_TEMP/dl.txt" || true
+            test -f "$LIB/steamapps/workshop/content/602960/3850067179/filelist.xml" &&
+            test -f "$LIB/steamapps/workshop/content/602960/3116931023/filelist.xml" && break
+            sleep $((attempt*5))
+          done
+          echo "CONTENT=$LIB/steamapps/workshop/content/602960" >> "$GITHUB_ENV"
+      - name: Audit Linux package discovery
+        run: |
+          python scripts/audit_submarine_workshop_discovery.py --content-root "$CONTENT" --ids 3850067179 3116931023 --out projects/performance_stability_current_2026-12-09/submarine_discovery/linux
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: submarine-discovery-linux
+          path: projects/performance_stability_current_2026-12-09/submarine_discovery/linux/
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/stability-current-main-2026-12-09
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download Bastion and D15
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sc=Join-Path $env:RUNNER_TEMP "sc"
+          $lib=Join-Path $env:RUNNER_TEMP "lib"
+          New-Item -ItemType Directory -Force $sc,$lib | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile (Join-Path $sc "steamcmd.zip")
+          Expand-Archive (Join-Path $sc "steamcmd.zip") $sc -Force
+          $exe=Join-Path $sc "steamcmd.exe"
+          $script=Join-Path $env:RUNNER_TEMP "dl.txt"
+          @(
+            "@ShutdownOnFailedCommand 0",
+            "force_install_dir $lib",
+            "login anonymous",
+            "workshop_download_item 602960 3850067179 validate",
+            "workshop_download_item 602960 3116931023 validate",
+            "quit"
+          ) | Set-Content -Encoding ascii $script
+          foreach($i in 1..4) {
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false
+            $ErrorActionPreference="Continue"
+            & $exe +runscript $script
+            $ErrorActionPreference="Stop"
+            $PSNativeCommandUseErrorActionPreference=$old
+            $global:LASTEXITCODE=0
+            $a=Test-Path "$lib\steamapps\workshop\content\602960\3850067179\filelist.xml"
+            $b=Test-Path "$lib\steamapps\workshop\content\602960\3116931023\filelist.xml"
+            if($a -and $b){break}
+            Start-Sleep -Seconds ($i*5)
+          }
+          "CONTENT=$lib\steamapps\workshop\content\602960" | Out-File $env:GITHUB_ENV -Append
+      - name: Audit Windows package discovery
+        shell: pwsh
+        run: |
+          python scripts/audit_submarine_workshop_discovery.py --content-root "$env:CONTENT" --ids 3850067179 3116931023 --out projects/performance_stability_current_2026-12-09/submarine_discovery/windows
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: submarine-discovery-windows
+          path: projects/performance_stability_current_2026-12-09/submarine_discovery/windows/
