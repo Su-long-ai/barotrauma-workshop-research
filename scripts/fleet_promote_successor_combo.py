@@ -5,6 +5,8 @@ import argparse
 import csv
 import hashlib
 import json
+import subprocess
+import sys
 import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
@@ -167,6 +169,7 @@ def main():
         "generated_local_registry":"projects/latest_unrestricted_cn_2026-12-07/fleet/GENERATED_LOCAL_PACKAGES_V1.json",
         "windows_apply_script":"scripts/apply_active_fleet_windows.ps1",
         "deployment_rule":"Generated fleet Local packages must be freshly reconstructed from downloaded Workshop sources and pass install-time validation; source Workshop roots are materialization inputs, not automatically active packages.",
+        "deployment_requirements":"projects/latest_unrestricted_cn_2026-12-07/fleet/ACTIVE_DEPLOYMENT_REQUIREMENTS_V1.json",
     }
     ACTIVE.write_text(json.dumps(new_active,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
@@ -183,6 +186,11 @@ def main():
         elif name in {"QYZ Red Morning T CN Local","QYZ Leo Isolated Local","QYZ Taurus CN Local"}:
             rec["state"]="SUCCESSOR_FALLBACK_NOT_ACTIVE"
     GENERATED_REGISTRY.write_text(json.dumps(registry,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+
+    req_script=Path("scripts/fleet_build_deployment_requirements.py")
+    if not req_script.exists():
+        raise SystemExit(f"deployment requirements generator missing: {req_script}")
+    subprocess.run([sys.executable,str(req_script)],check=True)
 
     print(json.dumps({"status":status,"active":new_active,"generated_registry_states":{
         k:v.get("state","") for k,v in registry.get("packages",{}).items()
