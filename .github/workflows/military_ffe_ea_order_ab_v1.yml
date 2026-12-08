@@ -105,7 +105,10 @@ jobs:
       - uses: actions/checkout@v4
         with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
       - uses: actions/download-artifact@v4
-        with: {pattern: military-ffe-order-*, merge-multiple: true, path: /tmp/r}
+        with:
+          pattern: military-ffe-order-*
+          merge-multiple: false
+          path: /tmp/r
       - run: |
           python - <<'PY'
           import json,pathlib,shutil,datetime
