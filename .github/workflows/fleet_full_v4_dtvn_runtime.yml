@@ -1,0 +1,295 @@
+name: Fleet full V4 + DTV-N 8-ship runtime gate
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_full_v4_dtvn_runtime.yml
+
+permissions:
+  contents: write
+
+jobs:
+  full-v4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - run: pip install pexpect
+
+      - name: Resolve exact DTV-N candidate profile and 8-ship roster
+        run: |
+          python - <<'PY'
+          import csv,json,pathlib,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          manifest=json.loads((base/"fleet/profiles/FLEET_PROFILE_MANIFEST_V1.json").read_text())
+          accepted=manifest.get("runtime_accepted")
+          dtvn=manifest.get("dtvn_cn_candidate")
+          assert accepted and accepted.get("deployment_status")=="RUNTIME_ACCEPTED",manifest
+          assert dtvn and dtvn.get("classification")=="EA_TSM_INCREMENTAL_RUNTIME_PASS_PENDING_FULL_V4_8SHIP",manifest
+          profile=pathlib.Path(dtvn["profile"])
+          assert profile.exists(),profile
+          with (base/"fleet/final_complete/FLEET_DEFAULT_MAIN_V3.csv").open(encoding="utf-8-sig",newline="") as f:
+              rows=[r for r in csv.DictReader(f) if r.get("FinalBucket")=="MAIN"]
+          runtime=json.loads((base/"fleet/runtime_main_v1/RESULT.json").read_text())
+          expected={(r["WorkshopId"],r["SubName"]) for r in rows}
+          passed={(str(x.get("workshop_id","")),str(x.get("submarine",""))) for x in runtime.get("results",[]) if x.get("pass")}
+          assert runtime.get("pass") and passed==expected,(runtime.get("pass"),expected-passed,passed-expected)
+          dres=json.loads((base/"fleet/dtvn_cn_v1/RESULT.json").read_text())
+          assert dres.get("pass") and dres.get("runtime",{}).get("pass"),dres
+          rows.append({"WorkshopId":"3851090051","FleetRoleV2":"CARRIER","SubName":"DTV-N",
+                       "SteamRequiredWorkshopIds":"","ExternalRequiredWorkshopIds":""})
+
+          root=ET.parse(profile).getroot()
+          ids=[e.attrib["id"] for e in root if e.tag=="Workshop"]
+          locals_=[e.attrib["name"] for e in root if e.tag=="Local"]
+          extras=[]
+          for r in rows:
+              for col in ("SteamRequiredWorkshopIds","ExternalRequiredWorkshopIds"):
+                  extras += [x.strip() for x in str(r.get(col,"") or "").split(";") if x.strip()]
+          roots=list(dict.fromkeys(ids+extras+["3851090051"]))
+          pathlib.Path("/tmp/profile_path.txt").write_text(str(profile))
+          pathlib.Path("/tmp/profile_workshop_ids.txt").write_text("\n".join(ids)+"\n")
+          pathlib.Path("/tmp/root_ids.txt").write_text("\n".join(roots)+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(roots)+"\n")
+          pathlib.Path("/tmp/local_names.json").write_text(json.dumps(locals_,ensure_ascii=False),encoding="utf-8")
+          pathlib.Path("/tmp/main_rows.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"profile":str(profile),"profile_workshops":len(ids),"download_roots":len(roots),"locals":locals_,
+                            "main":[(r["FleetRoleV2"],r["WorkshopId"],r["SubName"]) for r in rows],"ship_count":len(rows)},ensure_ascii=False,indent=2))
+          PY
+
+      - name: Install server and close Workshop dependency graph
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*4))
+          done
+          test "$ok" = 1
+          : >/tmp/fleet-full-v4-steamcmd.log
+          for round in 1 2 3 4; do
+            test -s /tmp/pending.txt || break
+            cp /tmp/pending.txt /tmp/this_round.txt
+            : >/tmp/pending.txt
+            while read -r id; do
+              test -n "$id" || continue
+              got=0
+              for try in 1 2 3; do
+                /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit 2>&1 | tee -a /tmp/fleet-full-v4-steamcmd.log || true
+                if test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml"; then got=1; break; fi
+                sleep $((try*3))
+              done
+              if test "$got" = 0; then echo "$id" >>/tmp/pending.txt; fi
+            done </tmp/this_round.txt
+            python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET
+          wr=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          roots=[x.strip() for x in pathlib.Path("/tmp/root_ids.txt").read_text().splitlines() if x.strip()]
+          pending=[x.strip() for x in pathlib.Path("/tmp/pending.txt").read_text().splitlines() if x.strip()]
+          known=set(roots); discovered=[]
+          for wid in list(known):
+              fl=wr/wid/"filelist.xml"
+              if not fl.exists():continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency":continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in known:
+                          known.add(dep);discovered.append(dep)
+          missing=[x for x in discovered if not (wr/x/"filelist.xml").exists()]
+          merged=list(dict.fromkeys(pending+missing))
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(merged)+("\n" if merged else ""))
+          pathlib.Path("/tmp/root_ids.txt").write_text("\n".join(sorted(known))+"\n")
+          print("discovered",discovered,"missing",missing)
+          PY
+          done
+          if test -s /tmp/pending.txt; then echo "unresolved Workshop roots:" >&2; cat /tmp/pending.txt >&2; exit 2; fi
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+
+      - name: Build generated Chinese DTV-N local package
+        run: |
+          set -euxo pipefail
+          python -m py_compile scripts/fleet_build_dtvn_cn_package.py scripts/fleet_extract_visible_literals.py scripts/fleet_audit_linked_sub_resolution.py
+          python scripts/fleet_build_dtvn_cn_package.py \
+            --source /tmp/lib/steamapps/workshop/content/602960/3851090051 \
+            --out /tmp/dtvn-cn --manifest /tmp/dtvn-build.json
+          python scripts/fleet_extract_visible_literals.py \
+            --source /tmp/dtvn-cn \
+            --sub-name "DTV-N" --sub-name "Bomber Drone" --sub-name "N-01 Shuttle" \
+            --sub-name "Recon Drone" --sub-name "DPV - 1" \
+            --out /tmp/dtvn-visible.json
+          python scripts/fleet_audit_linked_sub_resolution.py \
+            --source /tmp/dtvn-cn --workshop-id 3851090051 --sub-name "DTV-N" \
+            --out /tmp/dtvn-links.json
+          python - <<'PY'
+          import json
+          b=json.load(open("/tmp/dtvn-build.json"))
+          t=json.load(open("/tmp/dtvn-visible.json"))
+          l=json.load(open("/tmp/dtvn-links.json"))
+          assert b["pass"] and t["literal_count"]==0 and l["carrier_link_integrity_pass"],(b,t,l)
+          assert l["resolved_craft_count"]==4 and l["unresolved_craft_count"]==0,l
+          PY
+
+      - name: Materialize exact V4 profile order
+        run: |
+          python - <<'PY'
+          import json,pathlib,shutil,xml.etree.ElementTree as ET
+          root=pathlib.Path(".");base=root/"projects/latest_unrestricted_cn_2026-12-07";sv=pathlib.Path("/tmp/sv")
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          wr=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          ids=[x.strip() for x in pathlib.Path("/tmp/root_ids.txt").read_text().splitlines() if x.strip()]
+          for wid in ids:
+              src=wr/wid
+              if not src.exists():raise SystemExit("missing downloaded root "+wid)
+              shutil.copytree(src,lm/wid,dirs_exist_ok=True)
+
+          localmap={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+              try:localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+              except Exception:pass
+
+          profile=pathlib.Path(pathlib.Path("/tmp/profile_path.txt").read_text().strip())
+          pt=ET.parse(profile);pr=pt.getroot()
+          tree=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");cfg=tree.getroot()
+          cfg.set("language","Simplified Chinese");cfg.set("autoordermodlist","false")
+          regs=cfg.find("contentpackages").find("regularpackages");regs.clear()
+          materialized=[]
+          for e in pr:
+              if e.tag=="Vanilla":continue
+              if e.tag=="Workshop":
+                  wid=e.attrib["id"]
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
+                  materialized.append({"kind":"Workshop","id":wid,"name":e.attrib.get("name","")})
+              elif e.tag=="Local":
+                  name=e.attrib["name"]
+                  if name=="QYZ DTV-N CN Local":
+                      src=pathlib.Path("/tmp/dtvn-cn");folder="QYZ-DTVN-CN"
+                  else:
+                      src=localmap.get(name);folder=src.name if src else ""
+                  if not src or not pathlib.Path(src).exists():raise SystemExit("missing local support package: "+name)
+                  dst=lm/folder;shutil.copytree(src,dst,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{folder}/filelist.xml"})
+                  materialized.append({"kind":"Local","name":name,"folder":folder})
+          ET.indent(tree,space="  ");tree.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          pathlib.Path("/tmp/materialized_profile.json").write_text(json.dumps(materialized,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(materialized,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Start all 8 fleet vessels under full V4 + generated DTV-N
+        run: |
+          python - <<'PY'
+          import datetime,hashlib,json,os,pathlib,pexpect,re,signal,time
+          rows=json.loads(pathlib.Path("/tmp/main_rows.json").read_text(encoding="utf-8"))
+          profile=pathlib.Path(pathlib.Path("/tmp/profile_path.txt").read_text().strip())
+          results=[]
+          hard_re=re.compile(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",re.I)
+          reject_re=re.compile(r"Failed to start a new round|Could not find submarine|submarine .* not found",re.I)
+          for idx,row in enumerate(rows,1):
+              name=row["SubName"];log=pathlib.Path("/tmp")/f"fleet_full_v4_{idx:02d}.log"
+              started=False;cursor=0;probe_error=None
+              with log.open("w",encoding="utf-8") as lf:
+                  c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5)
+                  c.logfile=lf
+                  def pump(seconds,until_started=False):
+                      global started,cursor
+                      deadline=time.monotonic()+seconds
+                      while time.monotonic()<deadline:
+                          try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1.0,max(.05,deadline-time.monotonic())))
+                          except Exception:continue
+                          if i==0:cursor+=1;c.send("\x1b[1;1R")
+                          elif i==1:
+                              started=True
+                              if until_started:return True
+                          elif i==2:return False
+                      return started if until_started else True
+                  try:
+                      if not pump(150,True):probe_error="server did not reach started state"
+                      else:
+                          c.sendline("sub "+name);pump(3)
+                          c.sendline('sub "'+name.replace('"','\\\"')+'"');pump(3)
+                          c.sendline("start");pump(60)
+                  except Exception as e:probe_error=repr(e)
+                  finally:
+                      try:c.sendcontrol("c");pump(2);c.close(force=True)
+                      except Exception:
+                          try:c.kill(signal.SIGKILL)
+                          except Exception:pass
+              lines=log.read_text(errors="ignore").splitlines()
+              selected=[x for x in lines if "Selected sub:" in x]
+              exact=any(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I) for x in selected)
+              rounds=[x for x in lines if re.search(r"Round started|Starting (?:a )?(?:new )?round|loading.*level",x,re.I)]
+              hard=[x for x in lines if hard_re.search(x)]
+              rejected=[]
+              if exact:
+                  exact_i=max(i for i,x in enumerate(lines) if re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I))
+                  rejected=[x for x in lines[exact_i+1:] if reject_re.search(x)]
+              else:
+                  rejected=[x for x in lines if reject_re.search(x)]
+              rec={"workshop_id":row["WorkshopId"],"role":row["FleetRoleV2"],"submarine":name,
+                   "server_started":started,"selected_exact":exact,"round_started":bool(rounds),
+                   "hard_errors":hard[-40:],"start_rejections":rejected[-20:],"probe_error":probe_error,
+                   "selected_lines":selected[-8:],"round_signals":rounds[-20:],"cursor_queries_answered":cursor}
+              rec["pass"]=bool(started and exact and rounds and not hard and not rejected and not probe_error)
+              results.append(rec);print(json.dumps(rec,ensure_ascii=False,indent=2));time.sleep(1)
+
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_dtvn_v1");out.mkdir(parents=True,exist_ok=True)
+          summary={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                   "tested_commit":os.environ.get("GITHUB_SHA",""),
+                   "profile":str(profile),"profile_sha256":hashlib.sha256(profile.read_bytes()).hexdigest(),
+                   "materialized_profile":json.loads(pathlib.Path("/tmp/materialized_profile.json").read_text()),
+                   "results":results}
+          summary["pass"]=len(results)==len(rows) and all(x["pass"] for x in results)
+          (out/"RESULT.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          if not summary["pass"]:raise SystemExit(2)
+          PY
+
+      - name: Persist full V4 runtime evidence
+        if: always()
+        run: |
+          test -f projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_dtvn_v1/RESULT.json || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -a projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_dtvn_v1 /tmp/runtime_full_v4_dtvn_v1
+          for i in 1 2 3 4; do
+            git fetch origin fleet/super-submarines-2026-12-08
+            git reset --hard origin/fleet/super-submarines-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_dtvn_v1
+            cp -a /tmp/runtime_full_v4_dtvn_v1 projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_dtvn_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_dtvn_v1
+            git commit -m "Probe 8-ship fleet with DTV-N under full V4 composition" || exit 0
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-full-v4-dtvn-runtime
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_dtvn_v1
+            /tmp/fleet_full_v4_*.log
+            /tmp/dtvn-build.json
+            /tmp/dtvn-visible.json
+            /tmp/dtvn-links.json
+            /tmp/fleet-full-v4-steamcmd.log
+            /tmp/materialized_profile.json
+          if-no-files-found: warn
