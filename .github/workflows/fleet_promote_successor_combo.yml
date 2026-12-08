@@ -55,6 +55,7 @@ jobs:
           assert active["deployable_ship_count"]==8,active
           assert status["status"]=="FULL_V4_8SHIP_SUCCESSOR_ACCEPTED",status
           assert status["deployable_ship_count"]==8,status
+          registry=json.loads((root/"GENERATED_LOCAL_PACKAGES_V1.json").read_text())
           profile=pathlib.Path(active["profile"])
           assert profile.exists(),profile
           rr=ET.parse(profile).getroot()
@@ -63,6 +64,8 @@ jobs:
           for rep in status["replacements"]:
               assert rep["workshop_id"] not in ids,(rep,ids)
               assert rep["local_package"] in locals_,(rep,locals_)
+              assert registry["packages"][rep["local_package"]]["state"]=="ACTIVE_SUCCESSOR",(rep,registry["packages"][rep["local_package"]])
+          assert registry["packages"]["QYZ DTV-N CN Local"]["state"]=="ACTIVE",registry["packages"]["QYZ DTV-N CN Local"]
           with (root/"accepted_successor_v1/FLEET_ACCEPTED_SUCCESSOR_V1.csv").open(encoding="utf-8-sig",newline="") as f:
               rows=list(csv.DictReader(f))
           assert len(rows)==8,rows
@@ -80,6 +83,7 @@ jobs:
           cp -a "$root/accepted_successor_v1" /tmp/accepted_successor_v1
           cp "$root/ACTIVE_FLEET_INDEX_V1.json" /tmp/ACTIVE_FLEET_INDEX_V1.json
           cp "$root/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml" /tmp/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml
+          cp "$root/GENERATED_LOCAL_PACKAGES_V1.json" /tmp/GENERATED_LOCAL_PACKAGES_V1.json
           for i in 1 2 3 4 5 6; do
             git fetch origin fleet/super-submarines-2026-12-08
             git reset --hard origin/fleet/super-submarines-2026-12-08
@@ -87,7 +91,8 @@ jobs:
             cp -a /tmp/accepted_successor_v1 "$root/accepted_successor_v1"
             cp /tmp/ACTIVE_FLEET_INDEX_V1.json "$root/ACTIVE_FLEET_INDEX_V1.json"
             cp /tmp/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml "$root/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml"
-            git add "$root/accepted_successor_v1" "$root/ACTIVE_FLEET_INDEX_V1.json" "$root/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml"
+            cp /tmp/GENERATED_LOCAL_PACKAGES_V1.json "$root/GENERATED_LOCAL_PACKAGES_V1.json"
+            git add "$root/accepted_successor_v1" "$root/ACTIVE_FLEET_INDEX_V1.json" "$root/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml" "$root/GENERATED_LOCAL_PACKAGES_V1.json"
             git commit -m "Promote combined successor fleet to active index" || exit 0
             if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
             sleep $((i*2))
@@ -102,4 +107,5 @@ jobs:
             projects/latest_unrestricted_cn_2026-12-07/fleet/accepted_successor_v1
             projects/latest_unrestricted_cn_2026-12-07/fleet/ACTIVE_FLEET_INDEX_V1.json
             projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml
+            projects/latest_unrestricted_cn_2026-12-07/fleet/GENERATED_LOCAL_PACKAGES_V1.json
           if-no-files-found: error
