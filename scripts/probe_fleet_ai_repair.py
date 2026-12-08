@@ -101,8 +101,10 @@ if server_started:
             campaign_started=wait_for(r"Campaign started!",90)
             round_started=wait_for(r"Round started\.",120)
             if round_started:
-                send("spawn mechanic inside 1 true QYZRepairBot",1.8)
-                time.sleep(2)
+                send("enablecheats",.8)
+                send("spawn mechanic inside 1 true QYZRepairMech",1.5)
+                send("spawn engineer inside 1 true QYZRepairEng",1.5)
+                time.sleep(4)
                 st=len(snap());lua_cmd(setup_lua,1.0);wait_for(r"QYZ_REPAIR_SETUP\|.*?\|END",30,st)
                 for delay in [10,15,20,max(1,observe_seconds-45)]:
                     time.sleep(delay)
