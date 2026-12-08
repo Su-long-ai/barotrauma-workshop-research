@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "source_route": "integration/fleet-final-complete-2026-12-08",
   "source_artifact": "projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_DEFAULT_MAIN_V3.csv",
   "source_validation": "projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_FINAL_VALIDATION_V1.json",
@@ -7,7 +7,7 @@
     "pass": true,
     "main_rows": 9
   },
-  "policy": "exact latest route MAIN set; T.S.M root already exists in CORE and is not duplicated in additions",
+  "policy": "global Chinese-first projection of latest route ranking: preserve ATTACK/BATTLESHIP/CARRIER slots; replace route MAIN SUPPORT blockers Patchwork/Typhoon with the highest-value current-version CN-safe SUPPORT alternatives",
   "additions": [
     {
       "id": "3850067179",
@@ -34,18 +34,22 @@
       "name": "海夜曲护航型无人机母舰"
     },
     {
-      "id": "2947218169",
-      "name": "The Patchwork Minelayer"
+      "id": "2911269447",
+      "name": "奇点级Singularity"
     },
     {
-      "id": "3113876886",
-      "name": "Typhoon class 台风级战略核潜艇"
+      "id": "3744659028",
+      "name": "海鲨号MK1"
     }
   ],
   "local_support": [
     {
-      "name": "QYZ Fleet MAIN CN Runtime 1.0",
-      "evidence": "global_compat/generated_support/QYZ_Fleet_MAIN_CN_Runtime_1.0/VALIDATION.json"
+      "name": "QYZ Fleet NEXT CN Runtime 1.1",
+      "evidence": "global_compat/generated_support/QYZ_Fleet_NEXT_CN_Runtime_1.1/VALIDATION.json"
+    },
+    {
+      "name": "QYZ Constellation Pisces CN Runtime 1.0",
+      "evidence": "global_compat/generated_support/QYZ_Constellation_Pisces_CN_Runtime_1.0/VALIDATION.json"
     }
   ],
   "vessels": [
@@ -56,8 +60,8 @@
     "【TSM】重型火力支援舰 '关外'",
     "Remora Plus",
     "海夜曲级洋誓歌号",
-    "The Patchwork Minelayer [FPS+]",
-    "Typhoon-Is-C -100th-"
+    "奇点级",
+    "海鲨号MK1"
   ],
   "route_static_notes": {
     "candidate_pool": 2601,
@@ -69,5 +73,50 @@
       "SUPPORT": 2
     },
     "validation_errors": 0
+  },
+  "visible_text_allowlist": {
+    "Remora Plus": {
+      "itemlabel": [
+        {
+          "text": "ALTLAS WI8 . 1-03",
+          "reason": "manufacturer/model code; not an English instruction or status label"
+        }
+      ]
+    }
+  },
+  "global_projection_notes": {
+    "replaced_route_main": [
+      {
+        "id": "2947218169",
+        "submarine": "The Patchwork Minelayer [FPS+]",
+        "reason": "English-only description + 31 unresolved ItemLabel literals; HIGH performance risk"
+      },
+      {
+        "id": "3113876886",
+        "submarine": "Typhoon-Is-C -100th-",
+        "reason": "bilingual description + 28 unresolved selected-vessel ItemLabel literals in exact gate; HIGH performance risk"
+      }
+    ],
+    "support_replacements": [
+      {
+        "id": "2911269447",
+        "submarine": "奇点级",
+        "gameversion": "1.15.34.1",
+        "localization_gate": "PASS_CN_EVIDENCE",
+        "visible_english_ui_gate": "PASS",
+        "performance_risk": "MODERATE",
+        "main_selection_score": 1494.95
+      },
+      {
+        "id": "3744659028",
+        "submarine": "海鲨号MK1",
+        "gameversion": "1.15.34.1",
+        "localization_gate": "PASS_CN_EVIDENCE",
+        "visible_english_ui_gate": "PASS",
+        "performance_risk": "LOW",
+        "main_selection_score": 1468.98
+      }
+    ],
+    "rationale": "small score tradeoff for current-version Chinese closure and materially lower maintenance/performance risk"
   }
 }
