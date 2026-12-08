@@ -1,0 +1,127 @@
+name: Fleet Military upstream headless connector discovery V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/fleet-military-continuation-2026-12-08
+    paths:
+      - '.github/workflows/fleet_military_upstream_headless_discovery_v1.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fleet-military-upstream-headless-discovery-v1-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  discover:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Clone pinned Barotrauma source and discover test project
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force projects\fleet_military_2026-12-08\headless_discovery_v1 | Out-Null
+          git clone --filter=blob:none --no-checkout https://github.com/FakeFishGames/Barotrauma.git C:\baro-src
+          git -C C:\baro-src checkout d0f6921309e3e172ca9e6113bea8335d5bd35324
+          $test=Get-ChildItem C:\baro-src -Recurse -Filter ClientServerTests.cs | Select-Object -First 1
+          if (-not $test) { throw "ClientServerTests.cs not found" }
+          $dir=$test.Directory
+          $project=$null
+          while($dir -and -not $project) {
+            $project=Get-ChildItem $dir.FullName -Filter *.csproj -File -ErrorAction SilentlyContinue | Select-Object -First 1
+            $dir=$dir.Parent
+          }
+          if (-not $project) {
+            $project=Get-ChildItem C:\baro-src -Recurse -Filter *.csproj | Where-Object {
+              Select-String -Path $_.FullName -Pattern 'BarotraumaTest|TestProject|xunit' -Quiet
+            } | Select-Object -First 1
+          }
+          if (-not $project) { throw "Barotrauma test csproj not found" }
+          $obj=[ordered]@{
+            upstream_commit="d0f6921309e3e172ca9e6113bea8335d5bd35324"
+            test_source=$test.FullName
+            test_project=$project.FullName
+            project_relative=$project.FullName.Replace("C:\baro-src\","")
+          }
+          $obj | ConvertTo-Json | Set-Content projects\fleet_military_2026-12-08\headless_discovery_v1\DISCOVERY.json
+          "TEST_PROJECT=$($project.FullName)" | Out-File $env:GITHUB_ENV -Append
+          Get-Content $project.FullName | Set-Content projects\fleet_military_2026-12-08\headless_discovery_v1\TEST_PROJECT.csproj
+          Get-Content projects\fleet_military_2026-12-08\headless_discovery_v1\DISCOVERY.json
+
+      - name: Build official test project
+        shell: pwsh
+        run: |
+          dotnet build "$env:TEST_PROJECT" -c Release --nologo 2>&1 |
+            Tee-Object projects\fleet_military_2026-12-08\headless_discovery_v1\BUILD.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run official Lidgren headless smoke
+        id: test
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          dotnet test "$env:TEST_PROJECT" -c Release --no-build --nologo --filter "FullyQualifiedName~ClientServerTests.TestLidgren" 2>&1 |
+            Tee-Object projects\fleet_military_2026-12-08\headless_discovery_v1\TEST.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Record result
+        if: always()
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,os
+          d=pathlib.Path("projects/fleet_military_2026-12-08/headless_discovery_v1")
+          disc=json.loads((d/"DISCOVERY.json").read_text(encoding="utf-8-sig")) if (d/"DISCOVERY.json").exists() else {}
+          log=(d/"TEST.log").read_text(encoding="utf-8-sig",errors="replace") if (d/"TEST.log").exists() else ""
+          r={
+            "upstream_commit":"d0f6921309e3e172ca9e6113bea8335d5bd35324",
+            "discovery":disc,
+            "official_headless_test_seen":"TestLidgren" in log or "Passed" in log,
+            "official_test_passed":"Failed:     0" in log or "Passed!" in log or "Test Run Successful" in log,
+            "note":"Discovery only. This does not prove an in-game character or G6 transition."
+          }
+          (d/"RESULT.json").write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(r,ensure_ascii=True,indent=2))
+          '@ | python -
+
+      - name: Persist evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/fleet_military_2026-12-08/headless_discovery_v1
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "[fleet-military] record upstream headless connector discovery"
+            for($i=1;$i -le 5;$i++) {
+              git pull --rebase origin integration/fleet-military-continuation-2026-12-08
+              git push origin HEAD:integration/fleet-military-continuation-2026-12-08
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-military-upstream-headless-discovery-v1
+          path: projects/fleet_military_2026-12-08/headless_discovery_v1
+
+      - name: Enforce discovery build
+        if: always()
+        shell: pwsh
+        run: |
+          if ("${{ steps.test.outcome }}" -ne "success") { throw "Official upstream headless smoke did not build/run cleanly" }
