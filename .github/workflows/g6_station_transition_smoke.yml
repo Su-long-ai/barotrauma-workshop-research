@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: g6-station-transition-\${{ github.ref }}
+  group: g6-station-transition-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -108,30 +108,28 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
-          import re
           p=Path("rebound-upstream/tools/fakeclients/Program.cs")
           s=p.read_text(encoding="utf-8")
-          pattern=r'(?P<pre>\s*case ServerPacketHeader\.UPDATE_INGAME:\s*ReadIngame\(msg\);\s*break;\s*\n)(?P<next>\s*case ServerPacketHeader\.STARTGAME:)'
-          insert=r'''\g<pre>            case ServerPacketHeader.QUERY_STARTGAME:
-                // G6 control: reply like a ready, non-AFK, non-spectating client.
-                // The server still assigns/spawns the normal campaign character.
-                IWriteMessage ready = new WriteOnlyMessage();
-                ready.WriteByte((byte)ClientPacketHeader.RESPONSE_STARTGAME);
-                ready.WriteBoolean(true);  // ReadyToStart
-                ready.WriteBoolean(false); // AFK
-                ready.WriteBoolean(false); // Spectating
-                ready.WriteBoolean(false); // CampaignCharacterDiscarded
-                ready.WriteBoolean(false); // no custom CharacterInfo
-                ready.WritePadBits();
-                Send(ready, DeliveryMethod.Reliable);
-                break;
-\g<next>'''
-          s2,n=re.subn(pattern,insert,s,count=1,flags=re.M)
-          if n != 1:
-              raise SystemExit(f"fakeclient QUERY_STARTGAME patch count={n}")
-          p.write_text(s2,encoding="utf-8")
+          anchor="            case ServerPacketHeader.STARTGAME:"
+          if s.count(anchor) != 1:
+              raise SystemExit(f"fakeclient STARTGAME anchor count={s.count(anchor)}")
+          block=[
+              "            case ServerPacketHeader.QUERY_STARTGAME:",
+              "                // G6 control: ready, non-AFK, non-spectating; server assigns normal character.",
+              "                IWriteMessage ready = new WriteOnlyMessage();",
+              "                ready.WriteByte((byte)ClientPacketHeader.RESPONSE_STARTGAME);",
+              "                ready.WriteBoolean(true);  // ReadyToStart",
+              "                ready.WriteBoolean(false); // AFK",
+              "                ready.WriteBoolean(false); // Spectating",
+              "                ready.WriteBoolean(false); // CampaignCharacterDiscarded",
+              "                ready.WriteBoolean(false); // no custom CharacterInfo",
+              "                ready.WritePadBits();",
+              "                Send(ready, DeliveryMethod.Reliable);",
+              "                break;",
+          ]
+          s=s.replace(anchor,"\n".join(block)+"\n"+anchor)
+          p.write_text(s,encoding="utf-8")
           PY
-
       - name: Build current-version protocol client
         shell: bash
         run: |
