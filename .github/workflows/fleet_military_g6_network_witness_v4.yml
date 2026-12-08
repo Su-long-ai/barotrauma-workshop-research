@@ -181,7 +181,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          New-Item -ItemType File -Force $env:HEADLESS_STOP | Out-Null
+          if($env:HEADLESS_STOP){ New-Item -ItemType File -Force $env:HEADLESS_STOP | Out-Null }
           $pidValue=Get-Content C:\qyz-headless.pid -ErrorAction SilentlyContinue
           if($pidValue){
             try { Wait-Process -Id ([int]$pidValue) -Timeout 45 -ErrorAction Stop } catch {
@@ -199,7 +199,7 @@ jobs:
         run: |
           @'
           import json,pathlib,sys
-          d=pathlib.Path("projects/fleet_military_2026-12-08/g6_network_v4")
+          d=pathlib.Path("projects/fleet_military_2026-12-08/g6_network_v4");d.mkdir(parents=True,exist_ok=True)
           def read(n):
               p=d/n
               return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
