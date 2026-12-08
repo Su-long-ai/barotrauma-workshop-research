@@ -23,7 +23,6 @@ $CacheRoot = Join-Path $SteamCmdRoot "steamapps\workshop\content\602960"
 $SearchRoots = New-Object System.Collections.Generic.List[string]
 foreach ($root in @($InstalledRoot,$GameWorkshopRoot,$CacheRoot)) {
     if ($root -and (Test-Path $root) -and (-not $SearchRoots.Contains($root))) {
-        $WorkshopSearchRoots = $null
         $SearchRoots.Add($root)
     }
 }
