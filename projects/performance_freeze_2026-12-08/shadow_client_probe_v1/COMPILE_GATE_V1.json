@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "gate": "shadow-client-probe-windows-compile-v1",
+  "target_game_version": "1.15.34.1",
+  "target": "current Windows LuaCs Publicized client assemblies",
+  "source": "projects/performance_freeze_2026-12-08/shadow_client_probe_v1/CSharp/Client/Probe.cs",
+  "compile": {
+    "pass": true,
+    "errors": 0,
+    "warnings": [
+      "standalone SDK reference-resolution warnings for System.Collections.Immutable/System.Reflection.Metadata version skew"
+    ],
+    "required_runtime_references": [
+      "Barotrauma.dll",
+      "BarotraumaCore.dll",
+      "LuaCsForBarotraumaPluginClient.dll",
+      "0Harmony.dll",
+      "MonoGame.Framework.Windows.NetStandard.dll",
+      "XNATypes.dll"
+    ]
+  },
+  "scope": "compile/API compatibility only; runtime Shadow ON/OFF/ON still required"
+}
