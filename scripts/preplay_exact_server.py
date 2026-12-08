@@ -583,10 +583,10 @@ def main():
             rec["package_payload_fingerprints"], bound_files = package_payloads(server, rec)
             fresh = {}
             rec["fresh_windows_lifecycle"] = fresh
-            save = run_server(server, out, args.submarine, fresh)
+            save_path = run_server(server, out, args.submarine, fresh)
             fresh["status"] = "PASS"
-            assert save is not None
-            before_reload = file_receipt(save)
+            assert save_path is not None
+            before_reload = file_receipt(save_path)
             if before_reload != fresh["fresh_campaign_save_receipts"][0]:
                 raise ValueError("save hash changed between initial normal exit and reload")
             drift = [p.relative_to(server).as_posix() for p, sha in bound_files
