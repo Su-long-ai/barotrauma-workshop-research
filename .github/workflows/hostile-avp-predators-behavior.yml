@@ -107,7 +107,7 @@ jobs:
               with log.open("w",encoding="utf-8") as lf:
                   c=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
                   proc=psutil.Process(c.pid);proc.cpu_percent(None)
-                  def pump(sec,server=False,round=False,sample=False):
+                  def pump(sec,server=False,wait_round=False,sample=False):
                       nonlocal_started=None
                       global started,round_started
                       end=time.monotonic()+sec;next_sample=time.monotonic()
@@ -124,13 +124,13 @@ jobs:
                           elif i in (2,3):round_started=True
                           elif i==4:return False
                           if server and started:return True
-                          if round and round_started:return True
+                          if wait_round and round_started:return True
                       return True
                   try:
                       pump(100,server=True)
                       if not started:raise RuntimeError("server did not start")
                       for cmd,wait in [("enablecheats",1),("gamemode 1",1),(f"mission {mission}",2),("sub Dugong",2),("start",55)]:
-                          commands.append(cmd);c.sendline(cmd);pump(wait,round=(cmd=="start"))
+                          commands.append(cmd);c.sendline(cmd);pump(wait,wait_round=(cmd=="start"))
                       if round_started:
                           commands.append("eventmanager");c.sendline("eventmanager");pump(2)
                           pump(soak,sample=True)
