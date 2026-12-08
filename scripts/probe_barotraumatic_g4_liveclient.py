@@ -7,7 +7,7 @@ selected route until EventManager.distanceTraveled >= 0.20. It never forces an
 event or spawns a target creature.
 """
 from __future__ import annotations
-import argparse,importlib.util,json,pathlib,re,time
+import argparse,importlib.util,json,pathlib,re,sys,time
 
 HARD_RE=re.compile(
     r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|"
@@ -17,9 +17,20 @@ HARD_RE=re.compile(
 )
 
 def load_g6(path):
-    spec=importlib.util.spec_from_file_location("qyz_g6_canonical",path)
-    if spec is None or spec.loader is None: raise RuntimeError("cannot load G6 module")
-    mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod);return mod
+    path=path.resolve()
+    sibling=str(path.parent)
+    added=sibling not in sys.path
+    if added: sys.path.insert(0,sibling)
+    try:
+        spec=importlib.util.spec_from_file_location("qyz_g6_canonical",path)
+        if spec is None or spec.loader is None: raise RuntimeError("cannot load canonical G6 module")
+        mod=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    finally:
+        if added:
+            try: sys.path.remove(sibling)
+            except ValueError: pass
 
 def last_distance(text):
     vals=[]
