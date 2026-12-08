@@ -26,7 +26,7 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
-          ref: 15afb9d9dc0287491baf098e5ba6673504dc5fae
+          ref: 4e586bdebb47de8707fcd1aca7987e555323b90a
           path: product-source
           persist-credentials: false
 
@@ -38,7 +38,7 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
-          ref: governance/g6-b0-d15-run-2026-12-09
+          ref: ec3112aff906a2ef94c54a4237cbf1cd9a9b72a0
           path: g6-source
           persist-credentials: false
 
@@ -160,7 +160,7 @@ jobs:
           python - <<'PY'
           import hashlib,json,os,pathlib,shutil,xml.etree.ElementTree as ET
           profile=pathlib.Path("product-source/projects/product_candidate/B1_MILITARY_CORE_V1.xml")
-          product_commit="15afb9d9dc0287491baf098e5ba6673504dc5fae"
+          product_commit="4e586bdebb47de8707fcd1aca7987e555323b90a"
           rows=[]
           for e in ET.parse(profile).getroot():
               tag=e.tag.split("}")[-1]
@@ -441,17 +441,53 @@ jobs:
           test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
           echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
 
-      - name: Run exact B0 G6 with Bastion
+      - name: Run canonical exact-B1 G6 with Bastion
         shell: bash
         run: |
+          set -euxo pipefail
+          OUT="projects/product_candidate_runtime/b1_military_core_g6_v1/bastion"
           rm -f "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/"*.save 2>/dev/null || true
-          python g6-source/scripts/probe_station_transition_g6.py             --server "$SERVER"             --fake-client "$FAKE"             --out "projects/product_candidate_runtime/b1_military_core_g6_v1/bastion"             --save-name "qyz-b1-military-g6-bastion"             --sub "Bastion F 1.06"
+          python g6-source/scripts/probe_station_transition_g6.py \
+            --server "$SERVER" \
+            --fake-client "$FAKE" \
+            --out "$OUT" \
+            --save-name "qyz-b1-military-g6-bastion" \
+            --sub "Bastion F 1.06"
+          python g6-source/scripts/validate_g6_result.py "$OUT/RESULT.json"
+          python g6-source/scripts/pack_g6_receipt.py \
+            --result "$OUT/RESULT.json" \
+            --identity "projects/product_candidate_runtime/b1_military_core_g6_v1/IDENTITY.json" \
+            --game-version "1.15.34.1" \
+            --variant "B1_MILITARY_CORE_BASTION" \
+            --submarine "Bastion F 1.06" \
+            --vessel-workshop-id "3850067179" \
+            --source-commit "ec3112aff906a2ef94c54a4237cbf1cd9a9b72a0" \
+            --evidence-status PASS_PROFILE \
+            --out "$OUT/ACCEPTANCE.json"
 
-      - name: Run exact B0 G6 with D-15
+      - name: Run canonical exact-B1 G6 with D-15
         shell: bash
         run: |
+          set -euxo pipefail
+          OUT="projects/product_candidate_runtime/b1_military_core_g6_v1/d15"
           rm -f "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/"*.save 2>/dev/null || true
-          python g6-source/scripts/probe_station_transition_g6.py             --server "$SERVER"             --fake-client "$FAKE"             --out "projects/product_candidate_runtime/b1_military_core_g6_v1/d15"             --save-name "qyz-b1-military-g6-d15"             --sub "[LRSS] D-15歼星舰"
+          python g6-source/scripts/probe_station_transition_g6.py \
+            --server "$SERVER" \
+            --fake-client "$FAKE" \
+            --out "$OUT" \
+            --save-name "qyz-b1-military-g6-d15" \
+            --sub "[LRSS] D-15歼星舰"
+          python g6-source/scripts/validate_g6_result.py "$OUT/RESULT.json"
+          python g6-source/scripts/pack_g6_receipt.py \
+            --result "$OUT/RESULT.json" \
+            --identity "projects/product_candidate_runtime/b1_military_core_g6_v1/IDENTITY.json" \
+            --game-version "1.15.34.1" \
+            --variant "B1_MILITARY_CORE_D15" \
+            --submarine "[LRSS] D-15歼星舰" \
+            --vessel-workshop-id "3116931023" \
+            --source-commit "ec3112aff906a2ef94c54a4237cbf1cd9a9b72a0" \
+            --evidence-status PASS_PROFILE \
+            --out "$OUT/ACCEPTANCE.json"
 
       - name: Aggregate exact B1 military-core G6 receipt
         shell: bash
