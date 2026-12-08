@@ -18,6 +18,12 @@ def main():
         if rec["id"] in existing: continue
         root.insert(insert_at,ET.Element("Workshop",{"id":rec["id"],"name":rec["name"]}))
         insert_at+=1; existing.add(rec["id"])
+    existing_local={e.attrib.get("name") for e in list(root) if tn(e.tag)=="Local"}
+    for rec in spec.get("local_support",[]):
+        name=rec["name"]
+        if name in existing_local: continue
+        root.append(ET.Element("Local",{"name":name}))
+        existing_local.add(name)
     tree=ET.ElementTree(root);ET.indent(tree,space="  ")
     out=pathlib.Path(a.out);out.parent.mkdir(parents=True,exist_ok=True)
     tree.write(out,encoding="utf-8",xml_declaration=True)
