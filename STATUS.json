@@ -172,11 +172,11 @@
     "game_version": "1.15.34.1",
     "source_commit": "2e8617d20b503e00c047d4281e0076a32f1d837d",
     "profile_sha256": "929123b9e46d14f11a54551086a0736ec0b63572875e2ddf665955ca6d9d4a7a",
-    "archive_basename": "QYZ_Barotrauma_World_First_1.15.34.1.zip",
-    "zip_sha256": "b333330c857c49abac6744238362756f38c1bb92994a28b89ace08898a2a3728",
+    "archive_basename": "QYZ_Barotrauma_World_First_1.15.34.1_V2.zip",
+    "zip_sha256": "8000616c66e90be1e01d023b653c26741b29546aa0f1bbaf066bf069722990e6",
     "classification": "PREPLAY_CHECKED",
     "windows_graphical_client": "NOT_RUN",
-    "release_status": "BLOCKED_ON_REAL_WINDOWS_INSTALLED_CACHE",
+    "release_status": "PRIVATE_FALLBACK_PACKAGE_PRECHECK_PASS__WORKSHOP_ONLY_PENDING",
     "steam_visibility": "Private",
     "active_workshop": 5,
     "subscribe_only": 2,
@@ -184,10 +184,26 @@
     "windows_run_id": 48061324867,
     "linux_run_id": 48060663823,
     "private_host_preflight": {
-      "result": "BLOCKED",
-      "exit_code": 2,
+      "result": "PRECHECK_PASS",
+      "utc": "2026-12-08T12:54:09Z",
+      "exit_code": 0,
+      "active_and_subscribe_only_found": 7,
+      "project_junctions": 205,
+      "undetermined_junctions": 0,
       "game_mutations": 0,
-      "reason": "Active cache differs from raw downloaded Workshop: translated manifest metadata plus user-local LuaCs settings and a backup; strict installer did not change the game."
+      "bundle_sha256": "af9c0f65310c9b03e75fab1451a2dd2b67f8c4f43ea01ce99b9050b76642138c",
+      "scope": "Exact V2 archive on Windows Python 3.11.9; no install or user play. Existing non-raw settings only admitted by exact variant runtime; V1 prior failed record retained."
+    },
+    "windows_installed_variant_run": 48063374959,
+    "installer_v2_fixtures_run": 48063824665,
+    "endurance_windows_run": 48062144767,
+    "steam_native_delivery": {
+      "status": "PENDING",
+      "single_existing_collection": true,
+      "current_subscription_catalog_is_exact_profile": false,
+      "frozen_download_only_alternatives": 2,
+      "workshop_realization_of_local_supports_reverified": false,
+      "privacy": "Private; keeps private item IDs outside the public repo"
     }
   }
 }

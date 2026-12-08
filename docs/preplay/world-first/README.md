@@ -4,9 +4,11 @@
 
 ## 当前判定
 
-**游戏配方通过 Windows/Linux 专服验收，玩家电脑安装门禁仍为 BLOCKED。** 正式 ZIP（101,867 字节，SHA256 `b333330c857c49abac6744238362756f38c1bb92994a28b89ace08898a2a3728`）在两个独立目录重复构建一致。ZIP 内只含自有安装器、4 个本地中文支持和启用清单，不含第三方工坊包；不在公共仓库分发本机用的汉化。这个哈希不能证明对有既存本地修改的游戏可安全安装。
+**同一游戏配方的双平台专服、当地缓存变体回归及用户电脑正式包 V2 的只读预检都已通过。全工坊订阅版本仍是另一项验收。** 私发 V2（112,407 字节，SHA256 `8000616c66e90be1e01d023b653c26741b29546aa0f1bbaf066bf069722990e6`）是当前已验证的过渡安装方式，不把 ZIP 当 Steam 合集，不把 166 个订阅项等同于启用清单。
 
-正式包对玩家电脑只读检查返回退出码 2，并未修改配置、`LocalMods`、`ModLists` 或存档。ADV、T.S.M、仅订阅的 M&S 在 Steam 原始下载和游戏提取缓存间各仅 `filelist.xml` 不同；LuaCs 还有实际设置文件改动与备份。已经安装的同名文件不能只看同版本号就忽略，也不要删除缓存或覆盖用户设置。解锁条件是合法游戏提取差异可核实、真实配置与插件行为经定向验证，并在同一台电脑用最终 ZIP 无写入复查成功。
+[新版安装器](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48063824665) 在 Windows/Linux Python 3.11 各 19/19。Windows 本机正式包于 12:54:09 UTC **只读检查 `PRECHECK_PASS`，退出0，已有七个所需下载均核实，未安装或改游戏**。其中 ADV、T.S.M 的提取清单仅发生可复核的官方改写；LuaCs 另有两个本地设置值和对应备份。[严格复现该变体的 Windows 专服](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48063374959) 对同一配方、新战役、重复读入与实际 T.S.M C# 编译和 Lua 运行均验明；批准仅针对确定文件 SHA，不宽免其他差异。[第一版拒绝且无改动的回执](evidence/windows/host-check-v1-summary.json)保留作为反例。原始下载、游戏提取缓存、临时专服与用户实玩仍分开记。
+
+**Steam 原生交付：** 继续使用同一私人合集。五个工坊本体和两项仅订阅依赖都在内，四份中文支持要逐份匹配已有工坊实物或按许可上架，再按九项启用内容的实际 ID/顺序验收；不需要再创建合集。Steam“订阅全部”是下载，不冒充游戏已正确启用。游戏的[原生预设实现](https://github.com/FakeFishGames/Barotrauma/blob/d0f6921309e3e172ca9e6113bea8335d5bd35324/Barotrauma/BarotraumaClient/ClientSource/Steam/WorkshopMenu/Mutable/ModListPreset.cs#L148-L219)按本地 ModLists 清单读取精确顺序。公开仓库不复制私有成员标识或玩家私域文件。
 
 ## 冻结内容
 
@@ -29,9 +31,18 @@
 
 [rich/safe 的首轮专服开局及后续反例](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/dd7a083fceff9e256ca3770d64856d4e85d994ee/projects/preplay_2026-12-08/windows_evidence/README.md) 不作为首发配置通行证。[rich/safe 各五艘舰的原始结果](https://github.com/Su-long-ai/barotrauma-workshop-research/tree/af49053c99cbd38f412256278118b5564baab17e/projects/preplay_2026-12-08/evidence/fleet-exact-2026-12-08)已独立归档；[Barotraumatic 两个名字的实际游戏包溯源](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48060074001)不涉及本配置，不可把此缺陷归给 Azimuth 或所有舰艇。
 
+## 加测与范围更正
+- [三轮持续运行及两次真实重入的永久回执](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/308e5d4ec4bd3439bfa63c13d079604776b8b516/projects/preplay_2026-12-08/world_endurance/ROUND_01_2026-12-08.md)：同一服务器程序、启用顺序和 9 个包，三轮持续 95.281、95.281、95.266 秒。18/18 次状态查询在战役内得到响应，最慢 0.531 秒；两次从上次存档按 SHA 恢复，三次正常结束退出，零硬错误。不能据此声称同进程跨站、交易完成、实机 FPS 或图形客户端不会卡死。
+- [逐轮原始日志更正](evidence/windows/WORLD_ADV_COUNT_CORRECTION.json)：`QYZ-A7` 的 `BeaconStation_ADVBS-054` 真实生成，本轮就有正数新标签；下一次 `QYZ-ADV-CN1` 虽有信标，但本轮新改标签计数为 0。不能把累计计数当作第二轮也新增，不能从内部名称推断玩家语言全部正确。
+
+## 下一次有更新时
+1. 对照工坊原始整树与游戏提取副本；更新了任一模组、中文包或引擎设置，先留候选并记录原始/启用/本地 SHA。工坊收录并不自动变更唯一默认列表。
+2. 针对同一冻结输入重新运行依赖、安装器、Windows 保存重入、针对性实际内容、Linux 指定种子等相应门禁；玩法、客户端画面与性能各自留证，不能用启动顶替。
+3. 正式包应重复构建；原样 ZIP 走玩家电脑只读预检，拒绝未识别差异，测试时不改玩家配置。把准入结果和精确范围同步到本页、STATUS.md 与 STATUS.json，维护同一私人合集，不另建合集。
+
 ## 如何核验
 
-- [最终 Windows 同一来源三项通过](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48061324867)：[保存与再进局](evidence/windows/server.json)、[真实任务/商人及生成建筑](evidence/windows/targeted-world-scenarios.json)、[安装器](evidence/windows/installer-exact-summary.json)、[工坊依赖](evidence/windows/required.json)。指定默认船 Azimuth，两次正常退出，82,367 字节存档被第二个进程按 SHA 实际读回。医疗商人由 3 变为 4、实生 T.S.M 任务 `tsmmission_origin2` / `tsmmission_origin4`，并读到汉化后残骸与信标名称；不声称任务完成或已见所有地形。
+- [最终 Windows 同一来源三项通过](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48061324867)：[保存与再进局](evidence/windows/server.json)、[真实任务/商人及生成建筑](evidence/windows/targeted-world-scenarios.json)、[安装器](evidence/windows/installer-exact-summary.json)、[工坊依赖](evidence/windows/required.json)。指定默认船 Azimuth，两次正常退出，82,367 字节存档被第二个进程按 SHA 实际读回。医疗商人由 3 变为 4、实生 T.S.M 任务 `tsmmission_origin2` / `tsmmission_origin4`，服务端补丁在同一局里确实改写了生成物的残骸与信标标签（不是读取玩家屏幕）；不声称任务完成或已见所有地形。
 - [本机 Steam 原始下载对 Linux 整树](evidence/windows/WORLD_NO_BT_LINUX_TO_WINDOWS_PAYLOADS_2026-12-08.json)：5/5 完整下载匹配。不等于实际正在使用的提取缓存也相同。[已有私人合集只读确认](evidence/windows/STEAM_OWNER_WORLD_NO_BT_7_COVERAGE_2026-12-08.json)：需用的 5 个＋额外只订阅的 2 个均在，无重复、无更改。
 - 在主线检出后运行 `python docs/preplay/world-first/verify_release.py` 只查公开回执。不公开复制自有本地包；有获授权的私发 ZIP 时，可以把 ZIP 路径作为额外参数，程序同时复验原始 ZIP、全部本地支持文件和加载顺序，并且不运行安装器。
 - 用户的本地存档、实机画面、FPS、真人交互及长战役是否卡死均不能从这些证据推出。

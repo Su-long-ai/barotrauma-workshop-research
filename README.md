@@ -16,7 +16,7 @@
 | 如何用这套仓库协作 | [事实源指南](docs/REPOSITORY_GUIDE.md) · [协作流程](docs/WORKFLOW_STANDARD.md) · [Agent 指令](AGENTS.md) · [路线状态模板](docs/templates/ROUTE_STATE_TEMPLATE.md) |
 | 要找历史分支和旧工作流 | [全仓资料、分支和旧 CI 怎么找](docs/governance/README.md) · [冻结的全分支索引](docs/governance/INDEX.md) · [工作流收敛清单](docs/BRANCH_RECONCILIATION.md) |
 
-[私人 Steam 合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895)是可订阅目录，不等于游戏同时启用全部条目。**166 个订阅目录成员不等于同时启用 166 个。中文探索版已过双平台专服；玩家电脑上的只读安装预检仍有差异待解决。旧 35/36 大型包未取得同级验收。**
+[私人 Steam 合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895)是可订阅目录，不等于游戏同时启用全部条目。**166 个订阅目录成员不等于同时启用 166 个。中文探索版已过双平台专服与最终文件的本机只读预检，私发安装包不是 Steam 合集。相同内容的纯工坊版本仍需独立验收。旧 35/36 大型包未取得同级验收。**
 
 ## 分支说明
 
