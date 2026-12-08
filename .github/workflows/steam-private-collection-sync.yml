@@ -1,0 +1,38 @@
+name: Steam private collection sync gate
+
+on:
+  push:
+    branches:
+      - steam/collection-sync-2026-12-08
+      - release/one-click-2026-12-08
+    paths:
+      - "release/steam-ready-v1/collection/WORKSHOP_IDS_V2.txt"
+      - "release/steam-ready-v1/collection/STEAM_COLLECTION_SYNC_STATUS_V1.json"
+      - "tools/steam-collection-sync/**"
+      - ".github/workflows/steam-private-collection-sync.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate private collection snapshot
+        run: |
+          python tools/steam-collection-sync/validate_collection_sync.py \
+            --manifest release/steam-ready-v1/collection/WORKSHOP_IDS_V2.txt \
+            --report release/steam-ready-v1/collection/STEAM_COLLECTION_SYNC_STATUS_V1.json
+      - name: Archive cloud sync report
+        uses: actions/upload-artifact@v4
+        with:
+          name: steam-private-collection-sync
+          path: release/steam-ready-v1/collection/STEAM_COLLECTION_SYNC_STATUS_V1.json
+          if-no-files-found: error
