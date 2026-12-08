@@ -1,42 +1,71 @@
 {
   "server_started": true,
+  "reload_connection_attempts": [
+    {
+      "attempt": 1,
+      "state": {
+        "t": 30,
+        "connected": 1,
+        "lobby": 0,
+        "ingame": 0,
+        "disconnects": 0,
+        "last_error": "none",
+        "line": "[fake] t=30s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none",
+        "character_id": 0
+      }
+    }
+  ],
+  "reload_save_name": "qyz-b1-military-g6-bastion",
+  "reload_save_index": 0,
+  "reload_save_listing": "                                                                                 n                                                                              \nSaved campaigns:                                                               \n   0. /home/runner/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/qyz-b1-military-g6-bastion.save                                             \n   >>Select a save file to load (0 - 0):                                       \n                                                                                 ",
   "client_reload_lobby": {
-    "t": 80,
+    "t": 30,
     "connected": 1,
     "lobby": 0,
     "ingame": 0,
     "disconnects": 0,
     "last_error": "none",
-    "line": "[fake] t=80s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none",
+    "line": "[fake] t=30s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none",
     "character_id": 0
   },
-  "expected_b_index_from_phase1": 183,
+  "expected_b_index_from_phase1": 64,
+  "previous_a_index": 25,
   "client_reload_ingame": {
-    "t": 110,
+    "t": 60,
     "connected": 1,
     "lobby": 0,
     "ingame": 1,
     "disconnects": 0,
     "last_error": "none",
-    "line": "[fake] t=110s connected=1 lobby=0 ingame=1 recv_kb=183 sent_kb=25 msgs_in=307 events=1725 disconnects=0 last_error=none",
+    "line": "[fake] t=60s connected=1 lobby=0 ingame=1 recv_kb=184 sent_kb=31 msgs_in=327 events=1791 disconnects=0 last_error=none",
     "character_id": 0
   },
   "b_after_reload": {
-    "current_location": "钱德尔裂隙设施",
+    "current_location": "登维采站",
     "destinations": [
       {
         "index": 0,
-        "name": "圣马斯克居住哨站",
+        "name": "艾尔科诺斯特哨站",
         "selected": false
       },
       {
         "index": 1,
-        "name": "科里克航路居住哨站",
+        "name": "怀荒枢纽",
         "selected": false
       },
       {
         "index": 2,
-        "name": "西奥苏勘探哨站",
+        "name": "萨尔索勒哨站",
+        "selected": false
+      },
+      {
+        "index": 3,
+        "name": "莫伊图拉居住哨站",
+        "selected": false
+      },
+      {
+        "index": 4,
+        "name": "沃巴斯",
         "selected": false
       }
     ],
@@ -45,873 +74,922 @@
     "raw_status_tail": [
       "********* CAMPAIGN STATUS *********                                            ",
       "   Money: 7500                                                                 ",
-      "   Current location: 钱德尔裂隙设施                                                   ",
+      "   Current location: 登维采站                                                      ",
       "   Available destinations:                                                     ",
-      "     0. 圣马斯克居住哨站                                                               ",
-      "     1. 科里克航路居住哨站                                                              ",
-      "     2. 西奥苏勘探哨站                                                                ",
+      "     0. 艾尔科诺斯特哨站                                                               ",
+      "     1. 怀荒枢纽                                                                   ",
+      "     2. 萨尔索勒哨站                                                                 ",
+      "     3. 莫伊图拉居住哨站                                                               ",
+      "     4. 沃巴斯                                                                    ",
       "                                                                                 [SV] [Lua] [QYZ ADV CN] patched ItemLabel count=0 cumulative=0                 ",
-      "                                                                                 [12/08/2026 20:22:32]",
-      "  Chance Shah: 现在就加入联盟公共教育计划！                            ",
+      "                                                                                 [12/08/2026 20:37:15]",
+      "  Terrance Day: 现在就加入联盟公共教育计划！                           ",
+      "                                                                                 "
+    ]
+  },
+  "b_after_selection": {
+    "current_location": "登维采站",
+    "destinations": [
+      {
+        "index": 0,
+        "name": "艾尔科诺斯特哨站",
+        "selected": false
+      },
+      {
+        "index": 1,
+        "name": "怀荒枢纽",
+        "selected": true
+      },
+      {
+        "index": 2,
+        "name": "萨尔索勒哨站",
+        "selected": false
+      },
+      {
+        "index": 3,
+        "name": "莫伊图拉居住哨站",
+        "selected": false
+      },
+      {
+        "index": 4,
+        "name": "沃巴斯",
+        "selected": false
+      }
+    ],
+    "selected_destination_index": 1,
+    "selected_destination_name": "怀荒枢纽",
+    "raw_status_tail": [
+      "********* CAMPAIGN STATUS *********                                            ",
+      "   Money: 7500                                                                 ",
+      "   Current location: 登维采站                                                      ",
+      "   Available destinations:                                                     ",
+      "     0. 艾尔科诺斯特哨站                                                               ",
+      "     1. 怀荒枢纽 [SELECTED]                                                        ",
+      "     2. 萨尔索勒哨站                                                                 ",
+      "     3. 莫伊图拉居住哨站                                                               ",
+      "     4. 沃巴斯                                                                    ",
       "                                                                                 "
     ]
   },
   "b_save": {
     "path": "/home/runner/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/qyz-b1-military-g6-bastion.save",
-    "sha256": "686e8b60330023d4227bd4426c324a1454d381e025ca2eff658e481e84c2ad14",
-    "bytes": 125568,
-    "current_index": 183,
+    "sha256": "a8e4a4bb13dcf8b32844fd12e2530ad9eb3e4e333c8f5ad0fbab32bf56ec26b6",
+    "save_version": "1.15.34.1",
+    "submarine_name": "Bastion F 1.06",
+    "map_seed": "QYZG6V1-01",
+    "bytes": 126376,
+    "current_index": 64,
     "selected_index": -1,
     "current": {
-      "name": "钱德尔裂隙设施",
+      "name": "登维采站",
       "type": "Military"
     },
     "selected": null,
     "locations": {
       "0": {
-        "name": "扎莫罗斯卡坞堡",
-        "type": "Military"
+        "name": "细雨梳航路矿区",
+        "type": "Mine"
       },
       "1": {
-        "name": "萨耳珀冬航路",
-        "type": "None"
-      },
-      "2": {
-        "name": "克雷托戈尔斯克哨站",
-        "type": "Outpost"
-      },
-      "3": {
-        "name": "长安站",
-        "type": "tsm_city"
-      },
-      "4": {
-        "name": "镇渊枢纽",
-        "type": "tsm_military"
-      },
-      "5": {
-        "name": "格拉",
-        "type": "None"
-      },
-      "6": {
-        "name": "新洲哨站",
-        "type": "Outpost"
-      },
-      "7": {
-        "name": "索拉瑞恩哨站",
-        "type": "Outpost"
-      },
-      "8": {
-        "name": "格洛科斯航路研究中心",
-        "type": "Research"
-      },
-      "9": {
-        "name": "普济站",
-        "type": "tsm_city"
-      },
-      "10": {
-        "name": "库里研究设施",
-        "type": "Research"
-      },
-      "11": {
-        "name": "希佩里诺尔航路",
-        "type": "None"
-      },
-      "12": {
-        "name": "聂斯拉哨站",
-        "type": "Abandoned"
-      },
-      "13": {
-        "name": "虫窟站",
-        "type": "Military"
-      },
-      "14": {
-        "name": "阿加弗航路",
-        "type": "None"
-      },
-      "15": {
-        "name": "安索玛",
-        "type": "None"
-      },
-      "16": {
-        "name": "瑙耳",
-        "type": "None"
-      },
-      "17": {
-        "name": "安索玛研究中心",
-        "type": "Research"
-      },
-      "18": {
-        "name": "伊诺航路",
-        "type": "None"
-      },
-      "19": {
-        "name": "巴萨孔枢纽",
-        "type": "tsm_military"
-      },
-      "20": {
-        "name": "里维尔开采设施",
-        "type": "Mine"
-      },
-      "21": {
-        "name": "格乌卡拉克哨站",
-        "type": "Abandoned"
-      },
-      "22": {
-        "name": "维萨斯居住哨站",
-        "type": "Outpost"
-      },
-      "23": {
-        "name": "格南丁矿坑",
-        "type": "tsm_mine"
-      },
-      "24": {
-        "name": "巴力喷口",
-        "type": "None"
-      },
-      "25": {
-        "name": "和谐航路",
-        "type": "None"
-      },
-      "26": {
-        "name": "纳贝斯混沌哨站",
-        "type": "Abandoned"
-      },
-      "27": {
-        "name": "高提纳弯道",
-        "type": "None"
-      },
-      "28": {
-        "name": "希尔德莫尔",
-        "type": "None"
-      },
-      "29": {
-        "name": "夏普提托航路",
-        "type": "None"
-      },
-      "30": {
-        "name": "新西伯利亚坞堡",
-        "type": "Military"
-      },
-      "31": {
-        "name": "斯卡尼",
-        "type": "None"
-      },
-      "32": {
-        "name": "水桶居住哨站",
-        "type": "Outpost"
-      },
-      "33": {
-        "name": "卡德摩斯航路矿区",
-        "type": "Mine"
-      },
-      "34": {
-        "name": "巴斯特哨站",
-        "type": "Outpost"
-      },
-      "35": {
-        "name": "塞特坞堡",
-        "type": "Military"
-      },
-      "36": {
-        "name": "安佳德尼尔异星生物研究机构",
-        "type": "Research"
-      },
-      "37": {
-        "name": "鲨驿矿坑",
-        "type": "tsm_mine"
-      },
-      "38": {
-        "name": "阿多尼斯航路",
-        "type": "None"
-      },
-      "39": {
-        "name": "兰德卡夫特勘探哨站",
-        "type": "Mine"
-      },
-      "40": {
-        "name": "贝勒诺斯门萨开采设施",
-        "type": "Mine"
-      },
-      "41": {
-        "name": "诺姆站",
-        "type": "Military"
-      },
-      "42": {
-        "name": "高普斯",
-        "type": "None"
-      },
-      "43": {
-        "name": "贝纳拉格特湾开采设施",
-        "type": "Mine"
-      },
-      "44": {
-        "name": "玛娜曼",
-        "type": "None"
-      },
-      "45": {
-        "name": "耶兰航路居住哨站",
-        "type": "Outpost"
-      },
-      "46": {
-        "name": "细雨梳航路异星生物研究机构",
-        "type": "Research"
-      },
-      "47": {
-        "name": "沃莫",
-        "type": "None"
-      },
-      "48": {
-        "name": "镇九溟枢纽",
-        "type": "tsm_military"
-      },
-      "49": {
-        "name": "武潘枢纽",
-        "type": "tsm_military"
-      },
-      "50": {
-        "name": "沃塔",
-        "type": "None"
-      },
-      "51": {
-        "name": "圣林矿坑",
-        "type": "tsm_mine"
-      },
-      "52": {
-        "name": "萨巴提斑",
-        "type": "None"
-      },
-      "53": {
-        "name": "宾斯茅斯勘探哨站",
-        "type": "Mine"
-      },
-      "54": {
-        "name": "欧菲穆斯航路居住哨站",
-        "type": "Outpost"
-      },
-      "55": {
-        "name": "埃奇昂航路研究中心",
-        "type": "Research"
-      },
-      "56": {
-        "name": "西里西亚弯道",
-        "type": "None"
-      },
-      "57": {
-        "name": "萨尔索勒设施",
-        "type": "Military"
-      },
-      "58": {
-        "name": "凯利斯哨站",
-        "type": "Abandoned"
-      },
-      "59": {
-        "name": "亚武里",
-        "type": "None"
-      },
-      "60": {
-        "name": "怀朔站",
-        "type": "tsm_city"
-      },
-      "61": {
-        "name": "海克塔",
-        "type": "None"
-      },
-      "62": {
-        "name": "凯尔莱斯坎湾",
-        "type": "None"
-      },
-      "63": {
-        "name": "凯尔马里奥湾",
-        "type": "None"
-      },
-      "64": {
-        "name": "巴特顿航路居住哨站",
-        "type": "Outpost"
-      },
-      "65": {
-        "name": "梅亨航路哨站",
-        "type": "Outpost"
-      },
-      "66": {
-        "name": "托波尔",
-        "type": "None"
-      },
-      "67": {
-        "name": "提尔",
-        "type": "None"
-      },
-      "68": {
-        "name": "沃尔斯通生物医学研究中心",
-        "type": "Research"
-      },
-      "69": {
-        "name": "沃巴斯",
-        "type": "None"
-      },
-      "70": {
-        "name": "亚萨",
-        "type": "None"
-      },
-      "71": {
-        "name": "移山矿坑",
-        "type": "tsm_mine"
-      },
-      "72": {
-        "name": "博伊斯勘探哨站",
-        "type": "Mine"
-      },
-      "73": {
-        "name": "凤凰航路",
-        "type": "None"
-      },
-      "74": {
-        "name": "莫伊图拉",
-        "type": "None"
-      },
-      "75": {
-        "name": "孙图",
-        "type": "None"
-      },
-      "76": {
-        "name": "破壳者",
-        "type": "None"
-      },
-      "77": {
-        "name": "西奥苏哨站",
-        "type": "Outpost"
-      },
-      "78": {
-        "name": "米诺斯航路",
-        "type": "None"
-      },
-      "79": {
-        "name": "红木卫枢纽",
-        "type": "tsm_military"
-      },
-      "80": {
-        "name": "塞柯雷德斑哨站",
-        "type": "Abandoned"
-      },
-      "81": {
-        "name": "沃塔站",
-        "type": "City"
-      },
-      "82": {
-        "name": "永安站",
-        "type": "tsm_city"
-      },
-      "83": {
-        "name": "明港枢纽",
-        "type": "tsm_military"
-      },
-      "84": {
-        "name": "瑟拉斑哨站",
-        "type": "Abandoned"
-      },
-      "85": {
-        "name": "托特普混沌",
-        "type": "None"
-      },
-      "86": {
-        "name": "纽埃尔斯泰德居住哨站",
-        "type": "Outpost"
-      },
-      "87": {
-        "name": "二郎神异星生物研究机构",
-        "type": "Research"
-      },
-      "88": {
-        "name": "乌代乌斯航路",
-        "type": "None"
-      },
-      "89": {
-        "name": "乌西-图尔库",
-        "type": "uusi-turcu"
-      },
-      "90": {
-        "name": "盖格",
-        "type": "None"
-      },
-      "91": {
-        "name": "深溟矿坑",
-        "type": "tsm_mine"
-      },
-      "92": {
-        "name": "木卫二之眼",
-        "type": "EndLocation"
-      },
-      "93": {
-        "name": "托姆斯代尔航路哨站",
-        "type": "Outpost"
-      },
-      "94": {
-        "name": "利比亚航路研究中心",
-        "type": "Research"
-      },
-      "95": {
-        "name": "卡斯塔利亚斑矿坑",
-        "type": "tsm_mine"
-      },
-      "96": {
-        "name": "布鲁内斯哨站",
-        "type": "Outpost"
-      },
-      "97": {
-        "name": "科纳马拉混沌",
-        "type": "None"
-      },
-      "98": {
-        "name": "胡罗尼亚哨站",
-        "type": "Outpost"
-      },
-      "99": {
-        "name": "波欧提亚斑",
-        "type": "None"
-      },
-      "100": {
-        "name": "艾尔科诺斯特勘探哨站",
-        "type": "Mine"
-      },
-      "101": {
-        "name": "武安枢纽",
-        "type": "tsm_military"
-      },
-      "102": {
-        "name": "新上海站",
-        "type": "tsm_city"
-      },
-      "103": {
-        "name": "德尔斐弯道",
-        "type": "None"
-      },
-      "104": {
-        "name": "波欧提亚斑",
-        "type": "None"
-      },
-      "105": {
-        "name": "古斯拉格",
-        "type": "None"
-      },
-      "106": {
-        "name": "贝里斯设施",
-        "type": "Military"
-      },
-      "107": {
-        "name": "贝卢斯航路",
-        "type": "None"
-      },
-      "108": {
-        "name": "塞米利克研究中心",
-        "type": "Research"
-      },
-      "109": {
-        "name": "希尔德莫尔哨站",
-        "type": "Outpost"
-      },
-      "110": {
-        "name": "塔奥",
-        "type": "Military"
-      },
-      "111": {
-        "name": "佩拉贡航路",
-        "type": "None"
-      },
-      "112": {
-        "name": "艾尔科诺斯特研究设施",
-        "type": "Research"
-      },
-      "113": {
-        "name": "拉斯莫混沌",
-        "type": "None"
-      },
-      "114": {
-        "name": "新成都站",
-        "type": "tsm_city"
-      },
-      "115": {
         "name": "布鲁",
         "type": "None"
       },
-      "116": {
-        "name": "融水研究设施",
-        "type": "Research"
+      "2": {
+        "name": "镇渊枢纽",
+        "type": "tsm_military"
       },
-      "117": {
-        "name": "阿伦混沌哨站",
+      "3": {
+        "name": "伊禾加哨站",
         "type": "Abandoned"
       },
-      "118": {
-        "name": "木卫二之眼",
-        "type": "EndLocation"
-      },
-      "119": {
-        "name": "莫伊图拉居住哨站",
-        "type": "Outpost"
-      },
-      "120": {
-        "name": "维萨斯异星生物研究机构",
-        "type": "Research"
-      },
-      "121": {
-        "name": "乌代乌斯航路",
-        "type": "None"
-      },
-      "122": {
-        "name": "钱德尔裂隙哨站",
-        "type": "Outpost"
-      },
-      "123": {
-        "name": "贝卢斯航路矿区",
-        "type": "Mine"
-      },
-      "124": {
-        "name": "玉嶂枢纽",
+      "4": {
+        "name": "贝尔格莱德枢纽",
         "type": "tsm_military"
       },
-      "125": {
-        "name": "斯卡尼",
+      "5": {
+        "name": "穆瑞亚混沌",
         "type": "None"
       },
-      "126": {
-        "name": "莫伊尔卡乌斯",
+      "6": {
+        "name": "斯塔尔登航路",
         "type": "None"
       },
-      "127": {
-        "name": "抚冥站",
-        "type": "tsm_city"
-      },
-      "128": {
-        "name": "贝里斯异星生物研究机构",
-        "type": "Research"
-      },
-      "129": {
-        "name": "和谐航路",
-        "type": "None"
-      },
-      "130": {
-        "name": "塔苏斯航路",
-        "type": "None"
-      },
-      "131": {
-        "name": "诺姆矿区",
-        "type": "Mine"
-      },
-      "132": {
-        "name": "米尔达",
-        "type": "None"
-      },
-      "133": {
-        "name": "武川枢纽",
-        "type": "tsm_military"
-      },
-      "134": {
-        "name": "其米",
-        "type": "None"
-      },
-      "135": {
-        "name": "戴菲尔德生物医学研究中心",
-        "type": "Research"
-      },
-      "136": {
-        "name": "梅亨航路勘探哨站",
-        "type": "Mine"
-      },
-      "137": {
-        "name": "恩沃斯卡",
-        "type": "None"
-      },
-      "138": {
-        "name": "孙图居住哨站",
+      "7": {
+        "name": "塞特居住哨站",
         "type": "Outpost"
       },
-      "139": {
-        "name": "萨耳珀冬航路哨站",
-        "type": "Outpost"
-      },
-      "140": {
-        "name": "海墙枢纽",
-        "type": "tsm_military"
-      },
-      "141": {
-        "name": "布鲁内斯哨站",
-        "type": "Outpost"
-      },
-      "142": {
-        "name": "帕威尔站",
-        "type": "Military"
-      },
-      "143": {
-        "name": "多尔戈夫斯科伊设施",
-        "type": "Military"
-      },
-      "144": {
-        "name": "卡斯塔利亚斑",
+      "8": {
+        "name": "佩拉贡航路",
         "type": "None"
       },
-      "145": {
-        "name": "玉嶂枢纽",
-        "type": "tsm_military"
-      },
-      "146": {
-        "name": "欧龙冢",
+      "9": {
+        "name": "贝勒诺斯门萨",
         "type": "None"
       },
-      "147": {
-        "name": "新莫斯科哨站",
-        "type": "Outpost"
-      },
-      "148": {
-        "name": "斯帕尔蒂航路",
-        "type": "None"
-      },
-      "149": {
-        "name": "鲨驿矿坑",
-        "type": "tsm_mine"
-      },
-      "150": {
-        "name": "特鲁杜尔矿",
-        "type": "Mine"
-      },
-      "151": {
-        "name": "希尔德莫尔居住哨站",
-        "type": "Outpost"
-      },
-      "152": {
-        "name": "梅里瓦莱航路",
-        "type": "None"
-      },
-      "153": {
-        "name": "海墙枢纽",
-        "type": "tsm_military"
-      },
-      "154": {
-        "name": "格洛科斯航路",
-        "type": "None"
-      },
-      "155": {
-        "name": "安文",
-        "type": "None"
-      },
-      "156": {
-        "name": "埃厄尔库瓦湾勘探哨站",
-        "type": "Mine"
-      },
-      "157": {
-        "name": "博伊斯",
-        "type": "None"
-      },
-      "158": {
-        "name": "圣马斯克居住哨站",
-        "type": "Outpost"
-      },
-      "159": {
-        "name": "新西伯利亚居住哨站",
-        "type": "Outpost"
-      },
-      "160": {
-        "name": "快帆谷",
-        "type": "None"
-      },
-      "161": {
-        "name": "曼德尔废土",
-        "type": "None"
-      },
-      "162": {
-        "name": "海达尔裂隙",
-        "type": "None"
-      },
-      "163": {
-        "name": "布鲁哨站",
-        "type": "Abandoned"
-      },
-      "164": {
-        "name": "索拉瑞恩",
-        "type": "None"
-      },
-      "165": {
-        "name": "里维尔坞堡",
-        "type": "Military"
-      },
-      "166": {
-        "name": "安娜站",
-        "type": "Military"
-      },
-      "167": {
-        "name": "快帆谷",
-        "type": "None"
-      },
-      "168": {
-        "name": "沃塔",
-        "type": "None"
-      },
-      "169": {
-        "name": "诺泰居住哨站",
-        "type": "Outpost"
-      },
-      "170": {
-        "name": "维拉莫之隙哨站",
-        "type": "Outpost"
-      },
-      "171": {
-        "name": "乌代乌斯航路",
-        "type": "None"
-      },
-      "172": {
-        "name": "安佳德尼尔",
-        "type": "None"
-      },
-      "173": {
-        "name": "曼德尔废土",
-        "type": "None"
-      },
-      "174": {
-        "name": "怀荒枢纽",
-        "type": "tsm_military"
-      },
-      "175": {
-        "name": "新伊阿佩特斯",
-        "type": "newiapetus"
-      },
-      "176": {
-        "name": "莱耶哨站",
-        "type": "Abandoned"
-      },
-      "177": {
-        "name": "武安枢纽",
-        "type": "tsm_military"
-      },
-      "178": {
-        "name": "盖格枢纽",
-        "type": "tsm_military"
-      },
-      "179": {
-        "name": "达格伦研究设施",
-        "type": "Research"
-      },
-      "180": {
-        "name": "北极星站",
-        "type": "tsm_city"
-      },
-      "181": {
-        "name": "格乌卡拉克",
-        "type": "None"
-      },
-      "182": {
-        "name": "沃莫",
-        "type": "None"
-      },
-      "183": {
-        "name": "钱德尔裂隙设施",
-        "type": "Military"
-      },
-      "184": {
-        "name": "希尔德莫尔",
-        "type": "City"
-      },
-      "185": {
-        "name": "移山矿坑",
-        "type": "tsm_mine"
-      },
-      "186": {
-        "name": "高普斯",
-        "type": "None"
-      },
-      "187": {
-        "name": "鲨驿矿坑",
-        "type": "tsm_mine"
-      },
-      "188": {
-        "name": "达格伦",
-        "type": "None"
-      },
-      "189": {
-        "name": "安娜",
-        "type": "None"
-      },
-      "190": {
-        "name": "水桶居住哨站",
-        "type": "Outpost"
-      },
-      "191": {
-        "name": "斯帕尔蒂航路",
-        "type": "None"
-      },
-      "192": {
-        "name": "阿斯特里乌斯航路",
-        "type": "None"
-      },
-      "193": {
-        "name": "凯尔莱斯坎湾异星生物研究机构",
-        "type": "Research"
-      },
-      "194": {
-        "name": "红木卫枢纽",
-        "type": "tsm_military"
-      },
-      "195": {
-        "name": "东达",
-        "type": "None"
-      },
-      "196": {
-        "name": "阿伦混沌",
-        "type": "None"
-      },
-      "197": {
-        "name": "孙图",
-        "type": "None"
-      },
-      "198": {
-        "name": "翁加林纳航路居住哨站",
-        "type": "Outpost"
-      },
-      "199": {
+      "10": {
         "name": "沉岳矿坑",
         "type": "tsm_mine"
       },
-      "200": {
-        "name": "格南丁矿坑",
-        "type": "tsm_mine"
-      },
-      "201": {
-        "name": "二郎神",
-        "type": "Military"
-      },
-      "202": {
-        "name": "卡特雷乌斯航路居住哨站",
-        "type": "Outpost"
-      },
-      "203": {
-        "name": "戴菲尔德",
+      "11": {
+        "name": "高普斯",
         "type": "None"
       },
-      "204": {
-        "name": "科里克航路居住哨站",
+      "12": {
+        "name": "安文居住哨站",
         "type": "Outpost"
       },
-      "205": {
+      "13": {
+        "name": "融水站",
+        "type": "Military"
+      },
+      "14": {
+        "name": "破壳者哨站",
+        "type": "Abandoned"
+      },
+      "15": {
+        "name": "钱德尔裂隙异星生物研究机构",
+        "type": "Research"
+      },
+      "16": {
+        "name": "巴斯特",
+        "type": "None"
+      },
+      "17": {
+        "name": "圣林矿坑",
+        "type": "tsm_mine"
+      },
+      "18": {
+        "name": "梅内克湾",
+        "type": "None"
+      },
+      "19": {
+        "name": "翁加林纳航路居住哨站",
+        "type": "Outpost"
+      },
+      "20": {
+        "name": "帕尔迪斯基枢纽",
+        "type": "tsm_military"
+      },
+      "21": {
+        "name": "瑟雷斯斑",
+        "type": "None"
+      },
+      "22": {
+        "name": "怀朔站",
+        "type": "tsm_city"
+      },
+      "23": {
+        "name": "莫里哨站",
+        "type": "Abandoned"
+      },
+      "24": {
+        "name": "新西伯利亚哨站",
+        "type": "Outpost"
+      },
+      "25": {
+        "name": "艾尔科诺斯特哨站",
+        "type": "Outpost"
+      },
+      "26": {
+        "name": "莫伊尔卡乌斯异星生物研究机构",
+        "type": "Research"
+      },
+      "27": {
+        "name": "雷西奥之城",
+        "type": "City"
+      },
+      "28": {
+        "name": "玛娜曼",
+        "type": "None"
+      },
+      "29": {
+        "name": "埃厄尔库瓦湾居住哨站",
+        "type": "Outpost"
+      },
+      "30": {
+        "name": "海达尔裂隙",
+        "type": "None"
+      },
+      "31": {
+        "name": "欧菲穆斯航路居住哨站",
+        "type": "Outpost"
+      },
+      "32": {
+        "name": "塔拉设施",
+        "type": "Military"
+      },
+      "33": {
+        "name": "移山矿坑",
+        "type": "tsm_mine"
+      },
+      "34": {
+        "name": "泰勒法萨航路",
+        "type": "None"
+      },
+      "35": {
+        "name": "胡罗尼亚设施",
+        "type": "Military"
+      },
+      "36": {
+        "name": "怀荒枢纽",
+        "type": "tsm_military"
+      },
+      "37": {
         "name": "凡诺伊矿坑",
         "type": "tsm_mine"
       },
-      "206": {
-        "name": "西奥苏勘探哨站",
+      "38": {
+        "name": "博尔沃门萨研究设施",
+        "type": "Research"
+      },
+      "39": {
+        "name": "埃奇昂航路",
+        "type": "None"
+      },
+      "40": {
+        "name": "肯内特航路",
+        "type": "None"
+      },
+      "41": {
+        "name": "斯卡迪熔炉居住哨站",
+        "type": "Outpost"
+      },
+      "42": {
+        "name": "格拉",
+        "type": "None"
+      },
+      "43": {
+        "name": "提尔",
+        "type": "None"
+      },
+      "44": {
+        "name": "阿提斯",
+        "type": "None"
+      },
+      "45": {
+        "name": "西顿弯道",
+        "type": "None"
+      },
+      "46": {
+        "name": "阿热诺尔航路",
+        "type": "None"
+      },
+      "47": {
+        "name": "德尔斐弯道",
+        "type": "None"
+      },
+      "48": {
+        "name": "瑟拉斑",
+        "type": "None"
+      },
+      "49": {
+        "name": "塞米利克哨站",
+        "type": "Outpost"
+      },
+      "50": {
+        "name": "武川枢纽",
+        "type": "tsm_military"
+      },
+      "51": {
+        "name": "蒂尼亚航路勘探哨站",
         "type": "Mine"
       },
-      "207": {
-        "name": "安索玛勘探哨站",
+      "52": {
+        "name": "金州研究设施",
+        "type": "Research"
+      },
+      "53": {
+        "name": "阿多尼斯航路勘探哨站",
         "type": "Mine"
+      },
+      "54": {
+        "name": "明港枢纽",
+        "type": "tsm_military"
+      },
+      "55": {
+        "name": "阿尔卑斯波利亚航路",
+        "type": "None"
+      },
+      "56": {
+        "name": "斯帕尔蒂航路",
+        "type": "None"
+      },
+      "57": {
+        "name": "阿恩索尔居住哨站",
+        "type": "Outpost"
+      },
+      "58": {
+        "name": "曼德尔废土",
+        "type": "None"
+      },
+      "59": {
+        "name": "英萃站",
+        "type": "tsm_city"
+      },
+      "60": {
+        "name": "丹科生物医学研究中心",
+        "type": "Research"
+      },
+      "61": {
+        "name": "欧龙冢",
+        "type": "None"
+      },
+      "62": {
+        "name": "沃尔斯通矿",
+        "type": "Mine"
+      },
+      "63": {
+        "name": "恩布拉",
+        "type": "None"
+      },
+      "64": {
+        "name": "登维采站",
+        "type": "Military"
+      },
+      "65": {
+        "name": "贝里斯",
+        "type": "None"
+      },
+      "66": {
+        "name": "会津枢纽",
+        "type": "tsm_military"
+      },
+      "67": {
+        "name": "卡拉尼什",
+        "type": "None"
+      },
+      "68": {
+        "name": "克所努斯航路",
+        "type": "None"
+      },
+      "69": {
+        "name": "阿尼德研究设施",
+        "type": "Research"
+      },
+      "70": {
+        "name": "莫伊图拉居住哨站",
+        "type": "Outpost"
+      },
+      "71": {
+        "name": "萨尔索勒哨站",
+        "type": "Outpost"
+      },
+      "72": {
+        "name": "库里站",
+        "type": "Military"
+      },
+      "73": {
+        "name": "阿斯特里乌斯航路",
+        "type": "None"
+      },
+      "74": {
+        "name": "利比亚航路矿坑",
+        "type": "tsm_mine"
+      },
+      "75": {
+        "name": "多尔戈夫斯科伊开采设施",
+        "type": "Mine"
+      },
+      "76": {
+        "name": "古斯拉格",
+        "type": "None"
+      },
+      "77": {
+        "name": "塞特哨站",
+        "type": "Outpost"
+      },
+      "78": {
+        "name": "快帆谷哨站",
+        "type": "Outpost"
+      },
+      "79": {
+        "name": "纳贝斯混沌哨站",
+        "type": "Abandoned"
+      },
+      "80": {
+        "name": "凯尔莱斯坎湾",
+        "type": "None"
+      },
+      "81": {
+        "name": "索拉瑞恩",
+        "type": "None"
+      },
+      "82": {
+        "name": "我恨山枢纽",
+        "type": "tsm_military"
+      },
+      "83": {
+        "name": "武潘枢纽",
+        "type": "tsm_military"
+      },
+      "84": {
+        "name": "凯利斯哨站",
+        "type": "Abandoned"
+      },
+      "85": {
+        "name": "孙图勘探哨站",
+        "type": "Mine"
+      },
+      "86": {
+        "name": "贝卢斯航路异星生物研究机构",
+        "type": "Research"
+      },
+      "87": {
+        "name": "阿尼德",
+        "type": "Military"
+      },
+      "88": {
+        "name": "巴力喷口哨站",
+        "type": "Abandoned"
+      },
+      "89": {
+        "name": "木卫二之眼",
+        "type": "EndLocation"
+      },
+      "90": {
+        "name": "凤凰航路",
+        "type": "None"
+      },
+      "91": {
+        "name": "戴菲尔德",
+        "type": "None"
+      },
+      "92": {
+        "name": "巴特顿航路",
+        "type": "None"
+      },
+      "93": {
+        "name": "克雷托戈尔斯克哨站",
+        "type": "Outpost"
+      },
+      "94": {
+        "name": "格洛科斯航路",
+        "type": "None"
+      },
+      "95": {
+        "name": "新上海站",
+        "type": "tsm_city"
+      },
+      "96": {
+        "name": "贝格罗特",
+        "type": "None"
+      },
+      "97": {
+        "name": "沃巴斯",
+        "type": "None"
+      },
+      "98": {
+        "name": "卡德摩斯航路居住哨站",
+        "type": "Outpost"
+      },
+      "99": {
+        "name": "红木卫枢纽",
+        "type": "tsm_military"
+      },
+      "100": {
+        "name": "萼形虫窟",
+        "type": "None"
+      },
+      "101": {
+        "name": "海克塔",
+        "type": "None"
+      },
+      "102": {
+        "name": "千钧山矿坑",
+        "type": "tsm_mine"
+      },
+      "103": {
+        "name": "木卫二之眼",
+        "type": "EndLocation"
+      },
+      "104": {
+        "name": "维拉莫之隙哨站",
+        "type": "Outpost"
+      },
+      "105": {
+        "name": "维萨斯哨站",
+        "type": "Outpost"
+      },
+      "106": {
+        "name": "得罗尔哨站",
+        "type": "Abandoned"
+      },
+      "107": {
+        "name": "玛尔卡姆之炉",
+        "type": "None"
+      },
+      "108": {
+        "name": "泰克塔穆斯航路",
+        "type": "None"
+      },
+      "109": {
+        "name": "萨耳珀冬航路",
+        "type": "None"
+      },
+      "110": {
+        "name": "聂斯拉",
+        "type": "None"
+      },
+      "111": {
+        "name": "诺姆",
+        "type": "None"
+      },
+      "112": {
+        "name": "穆林哨站",
+        "type": "Outpost"
+      },
+      "113": {
+        "name": "希尔德莫尔",
+        "type": "None"
+      },
+      "114": {
+        "name": "萨巴提斑",
+        "type": "None"
+      },
+      "115": {
+        "name": "卡拉尼什",
+        "type": "None"
+      },
+      "116": {
+        "name": "千钧山矿坑",
+        "type": "tsm_mine"
+      },
+      "117": {
+        "name": "莫伊图拉",
+        "type": "None"
+      },
+      "118": {
+        "name": "里维尔城",
+        "type": "City"
+      },
+      "119": {
+        "name": "科加沃斯托克",
+        "type": "Military"
+      },
+      "120": {
+        "name": "水桶生物医学研究中心",
+        "type": "Research"
+      },
+      "121": {
+        "name": "千钧山矿坑",
+        "type": "tsm_mine"
+      },
+      "122": {
+        "name": "拉斯莫混沌",
+        "type": "None"
+      },
+      "123": {
+        "name": "兰德卡夫特站",
+        "type": "Military"
+      },
+      "124": {
+        "name": "破壳者",
+        "type": "None"
+      },
+      "125": {
+        "name": "怀荒枢纽",
+        "type": "tsm_military"
+      },
+      "126": {
+        "name": "新古内研究设施",
+        "type": "Research"
+      },
+      "127": {
+        "name": "修格斯裂隙",
+        "type": "None"
+      },
+      "128": {
+        "name": "宾斯茅斯矿",
+        "type": "Mine"
+      },
+      "129": {
+        "name": "约库尔居住哨站",
+        "type": "Outpost"
+      },
+      "130": {
+        "name": "萼形虫窟",
+        "type": "None"
+      },
+      "131": {
+        "name": "卡斯塔利亚斑",
+        "type": "None"
+      },
+      "132": {
+        "name": "阿恩索尔",
+        "type": "None"
+      },
+      "133": {
+        "name": "提尔哨站",
+        "type": "Outpost"
+      },
+      "134": {
+        "name": "恩沃斯卡",
+        "type": "None"
+      },
+      "135": {
+        "name": "沃塔坞堡",
+        "type": "Military"
+      },
+      "136": {
+        "name": "贝纳拉格特湾居住哨站",
+        "type": "Outpost"
+      },
+      "137": {
+        "name": "曼德尔废土哨站",
+        "type": "Abandoned"
+      },
+      "138": {
+        "name": "西里马拉异星生物研究机构",
+        "type": "Research"
+      },
+      "139": {
+        "name": "西里马拉矿",
+        "type": "Mine"
+      },
+      "140": {
+        "name": "阿斯蒂斯航路",
+        "type": "None"
+      },
+      "141": {
+        "name": "阿尼德勘探哨站",
+        "type": "Mine"
+      },
+      "142": {
+        "name": "贝尔格莱德枢纽",
+        "type": "tsm_military"
+      },
+      "143": {
+        "name": "新成都站",
+        "type": "tsm_city"
+      },
+      "144": {
+        "name": "乌塔提卡",
+        "type": "None"
+      },
+      "145": {
+        "name": "深溟矿坑",
+        "type": "tsm_mine"
+      },
+      "146": {
+        "name": "阿佩普生物医学研究中心",
+        "type": "Research"
+      },
+      "147": {
+        "name": "凯尔马里奥湾哨站",
+        "type": "Outpost"
+      },
+      "148": {
+        "name": "新伊阿佩特斯",
+        "type": "newiapetus"
+      },
+      "149": {
+        "name": "巴拉格坦",
+        "type": "None"
+      },
+      "150": {
+        "name": "蒂尼亚航路",
+        "type": "None"
+      },
+      "151": {
+        "name": "萼形虫窟哨站",
+        "type": "Abandoned"
+      },
+      "152": {
+        "name": "安索玛",
+        "type": "None"
+      },
+      "153": {
+        "name": "乌西-图尔库",
+        "type": "uusi-turcu"
+      },
+      "154": {
+        "name": "索拉瑞恩哨站",
+        "type": "Outpost"
+      },
+      "155": {
+        "name": "得罗尔",
+        "type": "None"
+      },
+      "156": {
+        "name": "海墙枢纽",
+        "type": "tsm_military"
+      },
+      "157": {
+        "name": "古斯拉格研究中心",
+        "type": "Research"
+      },
+      "158": {
+        "name": "北极星站",
+        "type": "tsm_city"
+      },
+      "159": {
+        "name": "萨耳珀冬航路",
+        "type": "None"
+      },
+      "160": {
+        "name": "阿热诺尔航路",
+        "type": "None"
+      },
+      "161": {
+        "name": "多尔戈夫斯科伊城",
+        "type": "City"
+      },
+      "162": {
+        "name": "贝里斯研究中心",
+        "type": "Research"
+      },
+      "163": {
+        "name": "沃塔设施",
+        "type": "Military"
+      },
+      "164": {
+        "name": "梅亨航路",
+        "type": "None"
+      },
+      "165": {
+        "name": "塔苏斯航路",
+        "type": "None"
+      },
+      "166": {
+        "name": "阿尼德勘探哨站",
+        "type": "Mine"
+      },
+      "167": {
+        "name": "阿尼德",
+        "type": "None"
+      },
+      "168": {
+        "name": "布拉默顿站",
+        "type": "City"
+      },
+      "169": {
+        "name": "新南汇设施",
+        "type": "Military"
+      },
+      "170": {
+        "name": "卡拉尼什生物医学研究中心",
+        "type": "Research"
+      },
+      "171": {
+        "name": "高提纳弯道",
+        "type": "None"
+      },
+      "172": {
+        "name": "博尔沃门萨",
+        "type": "None"
+      },
+      "173": {
+        "name": "西奥苏矿区",
+        "type": "Mine"
+      },
+      "174": {
+        "name": "穆瑞亚混沌哨站",
+        "type": "Abandoned"
+      },
+      "175": {
+        "name": "玛尔卡姆之炉",
+        "type": "None"
+      },
+      "176": {
+        "name": "里维尔站",
+        "type": "Military"
+      },
+      "177": {
+        "name": "丹科居住哨站",
+        "type": "Outpost"
+      },
+      "178": {
+        "name": "托姆斯代尔航路",
+        "type": "None"
+      },
+      "179": {
+        "name": "海墙枢纽",
+        "type": "tsm_military"
+      },
+      "180": {
+        "name": "莱耶矿坑",
+        "type": "tsm_mine"
+      },
+      "181": {
+        "name": "梅亨航路居住哨站",
+        "type": "Outpost"
+      },
+      "182": {
+        "name": "雷西奥研究中心",
+        "type": "Research"
+      },
+      "183": {
+        "name": "阿佩普哨站",
+        "type": "Outpost"
+      },
+      "184": {
+        "name": "圣马斯克居住哨站",
+        "type": "Outpost"
+      },
+      "185": {
+        "name": "阿伦混沌",
+        "type": "None"
+      },
+      "186": {
+        "name": "佩拉贡航路矿区",
+        "type": "Mine"
+      },
+      "187": {
+        "name": "莫哈纳西利湾居住哨站",
+        "type": "Outpost"
+      },
+      "188": {
+        "name": "移山矿坑",
+        "type": "tsm_mine"
+      },
+      "189": {
+        "name": "希尔德莫尔异星生物研究机构",
+        "type": "Research"
+      },
+      "190": {
+        "name": "奥山",
+        "type": "None"
+      },
+      "191": {
+        "name": "阿尔卑斯波利亚航路",
+        "type": "None"
+      },
+      "192": {
+        "name": "高提纳弯道",
+        "type": "None"
+      },
+      "193": {
+        "name": "新莫斯科研究设施",
+        "type": "Research"
+      },
+      "194": {
+        "name": "塞柯雷德斑",
+        "type": "None"
+      },
+      "195": {
+        "name": "长安站",
+        "type": "tsm_city"
+      },
+      "196": {
+        "name": "巴拉格坦矿区",
+        "type": "Mine"
+      },
+      "197": {
+        "name": "阿佩普居住哨站",
+        "type": "Outpost"
+      },
+      "198": {
+        "name": "埃吉尔之墓哨站",
+        "type": "Abandoned"
+      },
+      "199": {
+        "name": "达格伦",
+        "type": "None"
+      },
+      "200": {
+        "name": "诺泰",
+        "type": "None"
+      },
+      "201": {
+        "name": "阿加弗航路生物医学研究中心",
+        "type": "Research"
+      },
+      "202": {
+        "name": "巴特顿航路矿",
+        "type": "Mine"
+      },
+      "203": {
+        "name": "新古内生物医学研究中心",
+        "type": "Research"
+      },
+      "204": {
+        "name": "金州站",
+        "type": "Military"
+      },
+      "205": {
+        "name": "耶兰航路居住哨站",
+        "type": "Outpost"
+      },
+      "206": {
+        "name": "萼形虫窟哨站",
+        "type": "Abandoned"
+      },
+      "207": {
+        "name": "梅亨航路居住哨站",
+        "type": "Outpost"
+      },
+      "208": {
+        "name": "肯内特航路",
+        "type": "None"
+      },
+      "209": {
+        "name": "提尔",
+        "type": "None"
       }
     },
     "connections": [
       [
-        2,
-        3
-      ],
-      [
-        4,
-        5
-      ],
-      [
-        5,
+        1,
         6
       ],
       [
@@ -919,27 +997,31 @@
         8
       ],
       [
-        8,
-        30
+        1,
+        9
       ],
       [
-        9,
-        10
+        10,
+        11
       ],
       [
-        11,
-        12
+        2,
+        11
+      ],
+      [
+        12,
+        13
       ],
       [
         14,
         15
       ],
       [
-        16,
-        17
+        4,
+        9
       ],
       [
-        9,
+        16,
         17
       ],
       [
@@ -947,771 +1029,731 @@
         19
       ],
       [
-        0,
-        20
-      ],
-      [
-        1,
-        21
-      ],
-      [
-        22,
-        23
-      ],
-      [
-        24,
-        25
-      ],
-      [
         10,
-        18
-      ],
-      [
-        26,
-        27
-      ],
-      [
-        16,
-        27
-      ],
-      [
-        12,
-        28
-      ],
-      [
-        13,
-        29
-      ],
-      [
-        0,
-        30
-      ],
-      [
-        25,
-        29
-      ],
-      [
-        2,
-        32
-      ],
-      [
-        0,
-        34
-      ],
-      [
-        15,
-        21
-      ],
-      [
-        1,
-        11
-      ],
-      [
-        35,
-        32
-      ],
-      [
-        36,
-        27
-      ],
-      [
-        3,
-        37
-      ],
-      [
-        25,
-        38
-      ],
-      [
-        19,
-        39
-      ],
-      [
-        7,
-        40
-      ],
-      [
-        8,
-        41
-      ],
-      [
-        39,
-        42
-      ],
-      [
-        5,
-        42
-      ],
-      [
-        41,
-        30
-      ],
-      [
-        27,
-        17
-      ],
-      [
-        6,
-        42
-      ],
-      [
-        10,
-        43
-      ],
-      [
-        14,
-        44
-      ],
-      [
-        21,
-        44
-      ],
-      [
-        23,
-        45
-      ],
-      [
-        33,
-        45
+        19
       ],
       [
         38,
-        46
+        20
       ],
       [
-        29,
-        46
+        13,
+        21
       ],
       [
-        37,
-        40
+        0,
+        22
       ],
       [
-        34,
-        47
+        23,
+        24
       ],
       [
-        20,
-        47
-      ],
-      [
-        43,
-        48
+        22,
+        16
       ],
       [
         18,
+        20
+      ],
+      [
+        4,
+        28
+      ],
+      [
+        21,
+        27
+      ],
+      [
+        17,
+        14
+      ],
+      [
+        11,
+        29
+      ],
+      [
+        8,
+        30
+      ],
+      [
+        15,
+        31
+      ],
+      [
+        23,
+        31
+      ],
+      [
+        0,
+        32
+      ],
+      [
+        16,
+        33
+      ],
+      [
+        3,
+        34
+      ],
+      [
+        34,
+        35
+      ],
+      [
+        0,
+        36
+      ],
+      [
+        19,
+        37
+      ],
+      [
+        29,
+        39
+      ],
+      [
+        3,
+        39
+      ],
+      [
+        1,
+        40
+      ],
+      [
+        24,
+        41
+      ],
+      [
+        41,
+        31
+      ],
+      [
+        9,
+        42
+      ],
+      [
+        42,
+        43
+      ],
+      [
+        4,
+        43
+      ],
+      [
+        6,
+        44
+      ],
+      [
+        40,
+        44
+      ],
+      [
+        37,
+        20
+      ],
+      [
+        45,
+        46
+      ],
+      [
+        5,
+        46
+      ],
+      [
+        32,
+        36
+      ],
+      [
+        7,
+        47
+      ],
+      [
+        47,
+        30
+      ],
+      [
+        28,
+        43
+      ],
+      [
+        30,
         48
+      ],
+      [
+        32,
+        49
       ],
       [
         22,
         49
       ],
       [
-        31,
-        46
+        45,
+        28
       ],
       [
-        30,
+        38,
         50
       ],
       [
-        34,
+        20,
         50
-      ],
-      [
-        6,
-        51
-      ],
-      [
-        11,
-        52
-      ],
-      [
-        17,
-        43
-      ],
-      [
-        35,
-        53
-      ],
-      [
-        31,
-        54
-      ],
-      [
-        30,
-        55
-      ],
-      [
-        11,
-        56
-      ],
-      [
-        12,
-        56
-      ],
-      [
-        19,
-        48
-      ],
-      [
-        32,
-        57
       ],
       [
         14,
+        31
+      ],
+      [
+        39,
+        51
+      ],
+      [
+        34,
+        51
+      ],
+      [
+        35,
+        52
+      ],
+      [
+        13,
+        53
+      ],
+      [
+        21,
+        53
+      ],
+      [
+        13,
+        54
+      ],
+      [
+        24,
+        55
+      ],
+      [
+        29,
+        57
+      ],
+      [
+        41,
         58
+      ],
+      [
+        38,
+        59
+      ],
+      [
+        12,
+        55
+      ],
+      [
+        54,
+        55
+      ],
+      [
+        19,
+        60
+      ],
+      [
+        11,
+        60
+      ],
+      [
+        26,
+        48
+      ],
+      [
+        22,
+        61
+      ],
+      [
+        16,
+        61
+      ],
+      [
+        37,
+        62
+      ],
+      [
+        46,
+        63
+      ],
+      [
+        25,
+        64
+      ],
+      [
+        36,
+        64
+      ],
+      [
+        42,
+        65
+      ],
+      [
+        30,
+        66
+      ],
+      [
+        40,
+        67
+      ],
+      [
+        9,
+        67
+      ],
+      [
+        47,
+        52
+      ],
+      [
+        33,
+        68
+      ],
+      [
+        27,
+        69
+      ],
+      [
+        25,
+        70
+      ],
+      [
+        53,
+        69
+      ],
+      [
+        68,
+        61
+      ],
+      [
+        48,
+        66
+      ],
+      [
+        60,
+        62
+      ],
+      [
+        32,
+        71
+      ],
+      [
+        57,
+        60
+      ],
+      [
+        20,
+        72
+      ],
+      [
+        62,
+        72
+      ],
+      [
+        71,
+        64
+      ],
+      [
+        44,
+        73
+      ],
+      [
+        67,
+        73
+      ],
+      [
+        65,
+        67
+      ],
+      [
+        48,
+        74
+      ],
+      [
+        26,
+        74
+      ],
+      [
+        58,
+        75
+      ],
+      [
+        55,
+        75
+      ],
+      [
+        56,
+        59
       ],
       [
         27,
         59
       ],
       [
-        33,
-        53
+        49,
+        71
       ],
       [
-        25,
-        60
-      ],
-      [
-        21,
-        61
-      ],
-      [
-        1,
-        61
-      ],
-      [
-        12,
-        62
-      ],
-      [
-        39,
-        63
-      ],
-      [
-        42,
-        63
-      ],
-      [
-        3,
+        70,
         64
       ],
       [
-        2,
-        57
+        43,
+        76
       ],
       [
-        51,
-        65
-      ],
-      [
-        24,
-        65
-      ],
-      [
-        11,
-        61
-      ],
-      [
-        3,
-        57
-      ],
-      [
-        64,
-        57
-      ],
-      [
-        60,
-        65
-      ],
-      [
-        52,
-        66
-      ],
-      [
-        56,
-        66
-      ],
-      [
-        36,
-        67
-      ],
-      [
-        59,
-        67
-      ],
-      [
-        23,
-        49
-      ],
-      [
-        8,
-        68
-      ],
-      [
-        40,
-        68
-      ],
-      [
-        44,
-        69
-      ],
-      [
-        69,
-        61
-      ],
-      [
-        68,
-        81
-      ],
-      [
-        55,
-        70
-      ],
-      [
-        50,
-        70
-      ],
-      [
-        46,
-        71
-      ],
-      [
-        54,
-        71
+        28,
+        76
       ],
       [
         49,
-        72
-      ],
-      [
-        45,
-        72
-      ],
-      [
-        62,
-        73
-      ],
-      [
-        68,
-        74
-      ],
-      [
-        41,
-        74
-      ],
-      [
-        58,
-        69
-      ],
-      [
-        56,
-        75
-      ],
-      [
-        62,
-        75
-      ],
-      [
-        46,
-        76
-      ],
-      [
-        68,
         77
       ],
       [
-        38,
-        76
+        61,
+        77
       ],
       [
-        53,
-        72
+        31,
+        78
       ],
       [
         58,
         78
       ],
       [
-        48,
+        14,
         79
       ],
       [
-        60,
-        76
-      ],
-      [
-        17,
-        80
-      ],
-      [
-        43,
-        80
-      ],
-      [
-        64,
-        81
-      ],
-      [
-        66,
-        82
-      ],
-      [
-        53,
-        83
-      ],
-      [
-        55,
-        74
-      ],
-      [
-        42,
-        86
-      ],
-      [
-        43,
-        87
-      ],
-      [
-        65,
-        88
-      ],
-      [
-        47,
-        70
-      ],
-      [
-        48,
-        87
-      ],
-      [
-        57,
-        89
-      ],
-      [
-        85,
-        86
+        31,
+        79
       ],
       [
         52,
-        90
-      ],
-      [
-        19,
-        84
-      ],
-      [
-        43,
-        91
-      ],
-      [
-        59,
         80
       ],
       [
-        79,
-        84
-      ],
-      [
-        78,
-        69
-      ],
-      [
-        90,
-        82
-      ],
-      [
-        49,
-        93
-      ],
-      [
-        76,
-        88
-      ],
-      [
-        70,
-        94
-      ],
-      [
-        71,
-        95
-      ],
-      [
-        32,
-        89
-      ],
-      [
-        83,
-        89
-      ],
-      [
-        53,
-        89
+        66,
+        80
       ],
       [
         73,
-        75
+        74
       ],
       [
-        77,
-        96
+        65,
+        81
+      ],
+      [
+        43,
+        81
+      ],
+      [
+        51,
+        82
+      ],
+      [
+        34,
+        82
+      ],
+      [
+        63,
+        83
+      ],
+      [
+        63,
+        76
+      ],
+      [
+        51,
+        84
       ],
       [
         59,
-        97
+        85
       ],
       [
-        80,
-        97
+        50,
+        85
       ],
       [
-        61,
+        86,
+        59
+      ],
+      [
+        53,
+        87
+      ],
+      [
+        69,
+        88
+      ],
+      [
+        78,
         90
       ],
       [
-        91,
-        80
-      ],
-      [
-        87,
+        62,
         91
       ],
       [
-        42,
-        98
+        76,
+        92
       ],
       [
-        6,
+        54,
+        93
+      ],
+      [
+        72,
+        94
+      ],
+      [
+        50,
+        94
+      ],
+      [
+        90,
+        79
+      ],
+      [
+        48,
+        95
+      ],
+      [
+        52,
+        82
+      ],
+      [
+        91,
+        96
+      ],
+      [
+        60,
+        96
+      ],
+      [
+        87,
+        93
+      ],
+      [
+        64,
+        97
+      ],
+      [
+        55,
         98
       ],
       [
         93,
-        99
-      ],
-      [
-        72,
-        99
-      ],
-      [
-        86,
         98
       ],
       [
-        74,
-        100
-      ],
-      [
-        55,
-        100
-      ],
-      [
-        76,
-        101
-      ],
-      [
-        71,
-        101
-      ],
-      [
-        82,
-        75
-      ],
-      [
-        76,
-        102
-      ],
-      [
-        51,
-        98
-      ],
-      [
-        83,
+        70,
         99
+      ],
+      [
+        97,
+        99
+      ],
+      [
+        66,
+        100
+      ],
+      [
+        95,
+        100
+      ],
+      [
+        94,
+        91
+      ],
+      [
+        43,
+        101
+      ],
+      [
+        92,
+        101
+      ],
+      [
+        87,
+        88
+      ],
+      [
+        94,
+        85
       ],
       [
         77,
-        103
-      ],
-      [
-        57,
         104
       ],
       [
-        81,
+        61,
         104
       ],
       [
-        78,
+        68,
+        104
+      ],
+      [
+        59,
         105
       ],
       [
-        67,
-        106
-      ],
-      [
-        89,
-        104
+        85,
+        105
       ],
       [
         84,
+        106
+      ],
+      [
+        67,
+        107
+      ],
+      [
+        81,
+        107
+      ],
+      [
+        76,
+        108
+      ],
+      [
+        80,
+        100
+      ],
+      [
+        94,
+        109
+      ],
+      [
+        86,
+        110
+      ],
+      [
+        83,
+        108
+      ],
+      [
+        74,
+        111
+      ],
+      [
+        75,
+        98
+      ],
+      [
+        68,
+        112
+      ],
+      [
+        92,
+        114
+      ],
+      [
+        90,
+        115
+      ],
+      [
+        95,
+        111
+      ],
+      [
+        77,
+        116
+      ],
+      [
+        80,
+        82
+      ],
+      [
+        81,
+        117
+      ],
+      [
+        84,
+        82
+      ],
+      [
+        71,
+        116
+      ],
+      [
+        96,
+        102
+      ],
+      [
+        78,
+        118
+      ],
+      [
+        75,
+        118
+      ],
+      [
+        97,
+        119
+      ],
+      [
+        71,
+        119
+      ],
+      [
+        109,
+        120
+      ],
+      [
+        81,
+        121
+      ],
+      [
+        121,
+        117
+      ],
+      [
+        101,
+        121
+      ],
+      [
+        85,
+        122
+      ],
+      [
+        120,
+        122
+      ],
+      [
+        79,
+        123
+      ],
+      [
+        115,
+        123
+      ],
+      [
+        99,
+        124
+      ],
+      [
+        118,
+        98
+      ],
+      [
+        113,
         107
       ],
       [
         77,
-        108
-      ],
-      [
-        70,
-        109
-      ],
-      [
-        81,
-        110
-      ],
-      [
-        69,
-        111
-      ],
-      [
-        110,
-        104
-      ],
-      [
-        70,
-        100
-      ],
-      [
-        90,
-        111
-      ],
-      [
-        85,
-        112
-      ],
-      [
-        74,
-        103
-      ],
-      [
-        73,
-        113
-      ],
-      [
-        80,
-        114
-      ],
-      [
-        88,
-        98
-      ],
-      [
-        75,
-        115
-      ],
-      [
-        113,
-        115
-      ],
-      [
-        87,
-        116
-      ],
-      [
-        79,
-        116
-      ],
-      [
-        67,
-        97
-      ],
-      [
-        106,
-        97
-      ],
-      [
-        107,
-        116
-      ],
-      [
-        109,
-        100
-      ],
-      [
-        103,
-        108
-      ],
-      [
-        111,
         125
-      ],
-      [
-        82,
-        125
-      ],
-      [
-        105,
-        117
-      ],
-      [
-        69,
-        117
-      ],
-      [
-        101,
-        119
-      ],
-      [
-        95,
-        119
-      ],
-      [
-        114,
-        97
-      ],
-      [
-        96,
-        120
-      ],
-      [
-        108,
-        120
-      ],
-      [
-        95,
-        121
-      ],
-      [
-        105,
-        121
-      ],
-      [
-        83,
-        122
-      ],
-      [
-        89,
-        122
-      ],
-      [
-        89,
-        123
       ],
       [
         104,
-        123
-      ],
-      [
-        102,
-        124
-      ],
-      [
-        101,
-        124
-      ],
-      [
-        75,
         125
       ],
       [
@@ -1719,676 +1761,706 @@
         126
       ],
       [
-        91,
-        127
-      ],
-      [
-        80,
-        127
-      ],
-      [
-        109,
-        128
-      ],
-      [
-        94,
-        128
-      ],
-      [
-        88,
-        129
-      ],
-      [
         102,
-        129
-      ],
-      [
-        110,
-        120
-      ],
-      [
-        99,
-        122
-      ],
-      [
-        116,
         126
       ],
       [
-        86,
-        131
+        112,
+        104
+      ],
+      [
+        115,
+        118
+      ],
+      [
+        116,
+        125
+      ],
+      [
+        117,
+        107
+      ],
+      [
+        111,
+        127
+      ],
+      [
+        74,
+        127
       ],
       [
         98,
+        128
+      ],
+      [
+        109,
+        129
+      ],
+      [
+        111,
+        130
+      ],
+      [
+        110,
         131
       ],
       [
-        99,
-        132
-      ],
-      [
-        112,
+        105,
         131
       ],
       [
-        133,
+        82,
         132
       ],
       [
         93,
-        132
-      ],
-      [
-        115,
-        134
-      ],
-      [
-        106,
         128
       ],
       [
-        98,
-        129
+        119,
+        133
       ],
       [
-        89,
-        136
+        116,
+        133
       ],
       [
-        103,
-        138
-      ],
-      [
-        135,
-        97
-      ],
-      [
-        137,
-        119
-      ],
-      [
-        98,
-        139
-      ],
-      [
-        111,
-        117
+        100,
+        130
       ],
       [
         108,
-        140
+        134
       ],
       [
-        109,
-        142
+        91,
+        129
+      ],
+      [
+        112,
+        123
+      ],
+      [
+        124,
+        133
+      ],
+      [
+        80,
+        135
+      ],
+      [
+        100,
+        135
       ],
       [
         114,
-        143
+        134
       ],
       [
-        125,
-        144
+        121,
+        137
       ],
       [
-        142,
-        128
+        114,
+        137
       ],
       [
-        143,
-        97
-      ],
-      [
-        113,
-        145
-      ],
-      [
-        111,
-        146
-      ],
-      [
-        144,
-        146
-      ],
-      [
-        136,
-        122
-      ],
-      [
-        134,
-        145
-      ],
-      [
-        138,
-        140
-      ],
-      [
-        100,
+        131,
         138
       ],
       [
-        120,
-        147
+        102,
+        140
       ],
       [
-        140,
-        147
+        88,
+        141
       ],
       [
-        131,
-        139
+        105,
+        122
       ],
       [
-        124,
-        129
-      ],
-      [
-        127,
-        148
-      ],
-      [
-        126,
-        148
-      ],
-      [
-        99,
-        149
-      ],
-      [
-        122,
-        149
-      ],
-      [
-        100,
+        118,
         142
       ],
       [
-        146,
-        117
+        106,
+        140
       ],
       [
-        119,
-        124
-      ],
-      [
-        121,
-        117
-      ],
-      [
-        128,
-        150
-      ],
-      [
-        136,
-        151
-      ],
-      [
-        137,
-        152
-      ],
-      [
-        135,
-        153
-      ],
-      [
-        97,
-        154
-      ],
-      [
-        123,
-        151
-      ],
-      [
-        130,
-        151
-      ],
-      [
-        132,
-        149
-      ],
-      [
-        122,
-        156
-      ],
-      [
-        131,
-        155
+        82,
+        140
       ],
       [
         126,
-        157
-      ],
-      [
-        132,
-        158
-      ],
-      [
-        100,
-        159
-      ],
-      [
-        107,
-        141
-      ],
-      [
-        134,
-        160
+        143
       ],
       [
         139,
-        129
-      ],
-      [
-        121,
-        161
-      ],
-      [
-        125,
-        160
-      ],
-      [
-        150,
-        162
-      ],
-      [
-        126,
-        141
-      ],
-      [
-        146,
-        163
-      ],
-      [
-        161,
-        117
-      ],
-      [
-        119,
-        164
-      ],
-      [
-        124,
-        165
-      ],
-      [
-        164,
-        165
-      ],
-      [
-        157,
-        141
+        143
       ],
       [
         127,
-        166
+        144
       ],
       [
-        163,
-        167
+        88,
+        128
       ],
       [
-        144,
-        167
-      ],
-      [
-        151,
-        168
+        82,
+        135
       ],
       [
         130,
-        168
+        145
       ],
       [
-        147,
-        169
-      ],
-      [
-        140,
-        169
-      ],
-      [
-        140,
-        170
-      ],
-      [
-        138,
-        170
-      ],
-      [
-        166,
-        171
-      ],
-      [
-        148,
-        171
-      ],
-      [
-        152,
-        164
-      ],
-      [
-        160,
-        167
-      ],
-      [
-        143,
-        166
-      ],
-      [
-        157,
-        171
-      ],
-      [
-        145,
-        172
-      ],
-      [
-        153,
-        173
-      ],
-      [
-        154,
-        173
-      ],
-      [
-        156,
-        174
+        144,
+        145
       ],
       [
         136,
-        174
+        104
       ],
       [
-        138,
-        175
+        132,
+        146
       ],
       [
-        159,
-        175
+        135,
+        146
       ],
       [
-        117,
-        176
-      ],
-      [
-        155,
-        177
-      ],
-      [
-        139,
-        177
-      ],
-      [
-        155,
-        178
-      ],
-      [
-        178,
-        179
-      ],
-      [
-        159,
-        180
-      ],
-      [
-        142,
-        180
-      ],
-      [
-        160,
-        172
-      ],
-      [
-        139,
-        181
-      ],
-      [
-        129,
-        181
+        133,
+        147
       ],
       [
         141,
-        178
+        128
+      ],
+      [
+        142,
+        148
+      ],
+      [
+        98,
+        148
+      ],
+      [
+        135,
+        149
+      ],
+      [
+        100,
+        149
+      ],
+      [
+        131,
+        150
+      ],
+      [
+        122,
+        150
+      ],
+      [
+        137,
+        151
+      ],
+      [
+        134,
+        151
+      ],
+      [
+        147,
+        152
+      ],
+      [
+        116,
+        152
+      ],
+      [
+        104,
+        153
+      ],
+      [
+        125,
+        153
+      ],
+      [
+        104,
+        154
+      ],
+      [
+        134,
+        155
+      ],
+      [
+        125,
+        152
+      ],
+      [
+        107,
+        156
       ],
       [
         117,
-        182
+        156
       ],
       [
-        158,
-        183
+        122,
+        157
+      ],
+      [
+        145,
+        158
+      ],
+      [
+        139,
+        159
+      ],
+      [
+        137,
+        156
+      ],
+      [
+        142,
+        160
+      ],
+      [
+        123,
+        161
+      ],
+      [
+        138,
+        162
+      ],
+      [
+        120,
+        157
+      ],
+      [
+        122,
+        163
+      ],
+      [
+        143,
+        164
+      ],
+      [
+        118,
+        166
+      ],
+      [
+        159,
+        164
+      ],
+      [
+        134,
+        167
+      ],
+      [
+        133,
+        168
+      ],
+      [
+        129,
+        169
+      ],
+      [
+        126,
+        169
+      ],
+      [
+        141,
+        170
+      ],
+      [
+        129,
+        157
+      ],
+      [
+        146,
+        171
+      ],
+      [
+        107,
+        172
+      ],
+      [
+        166,
+        160
+      ],
+      [
+        115,
+        161
+      ],
+      [
+        171,
+        173
+      ],
+      [
+        135,
+        173
       ],
       [
         162,
+        174
+      ],
+      [
+        150,
+        174
+      ],
+      [
+        128,
+        175
+      ],
+      [
+        170,
+        175
+      ],
+      [
+        167,
+        155
+      ],
+      [
+        128,
+        176
+      ],
+      [
+        154,
+        177
+      ],
+      [
+        136,
+        177
+      ],
+      [
+        132,
+        178
+      ],
+      [
+        171,
+        178
+      ],
+      [
+        151,
+        167
+      ],
+      [
+        140,
+        178
+      ],
+      [
+        166,
+        161
+      ],
+      [
+        130,
+        179
+      ],
+      [
+        158,
+        179
+      ],
+      [
+        158,
+        180
+      ],
+      [
+        144,
+        180
+      ],
+      [
+        124,
+        168
+      ],
+      [
+        176,
+        175
+      ],
+      [
+        163,
+        174
+      ],
+      [
+        161,
+        177
+      ],
+      [
+        149,
+        179
+      ],
+      [
+        165,
+        172
+      ],
+      [
+        148,
+        176
+      ],
+      [
+        153,
+        181
+      ],
+      [
+        154,
+        181
+      ],
+      [
+        164,
+        169
+      ],
+      [
+        173,
+        179
+      ],
+      [
+        160,
+        176
+      ],
+      [
+        152,
+        183
+      ],
+      [
+        152,
         184
+      ],
+      [
+        170,
+        182
+      ],
+      [
+        147,
+        184
+      ],
+      [
+        156,
+        185
       ],
       [
         151,
         185
       ],
       [
-        172,
-        186
+        168,
+        184
+      ],
+      [
+        153,
+        183
       ],
       [
         157,
-        187
+        186
       ],
       [
         163,
-        182
+        186
       ],
       [
-        184,
+        187,
         188
       ],
       [
-        173,
-        188
-      ],
-      [
-        173,
-        189
-      ],
-      [
-        158,
-        190
-      ],
-      [
-        149,
-        190
-      ],
-      [
-        156,
-        191
-      ],
-      [
-        150,
-        180
-      ],
-      [
-        156,
-        190
+        157,
+        169
       ],
       [
         176,
+        189
+      ],
+      [
+        156,
+        190
+      ],
+      [
+        171,
+        191
+      ],
+      [
+        164,
         192
       ],
       [
-        182,
-        192
-      ],
-      [
-        165,
+        160,
         193
       ],
       [
         174,
-        185
-      ],
-      [
-        170,
         194
-      ],
-      [
-        175,
-        194
-      ],
-      [
-        154,
-        166
-      ],
-      [
-        184,
-        180
-      ],
-      [
-        191,
-        185
-      ],
-      [
-        129,
-        193
-      ],
-      [
-        177,
-        195
-      ],
-      [
-        181,
-        195
-      ],
-      [
-        189,
-        166
-      ],
-      [
-        167,
-        196
-      ],
-      [
-        160,
-        196
-      ],
-      [
-        179,
-        197
-      ],
-      [
-        155,
-        197
-      ],
-      [
-        164,
-        198
-      ],
-      [
-        161,
-        198
-      ],
-      [
-        182,
-        167
-      ],
-      [
-        191,
-        190
-      ],
-      [
-        161,
-        199
-      ],
-      [
-        176,
-        199
-      ],
-      [
-        193,
-        198
-      ],
-      [
-        185,
-        200
-      ],
-      [
-        151,
-        200
-      ],
-      [
-        177,
-        197
-      ],
-      [
-        171,
-        201
-      ],
-      [
-        187,
-        201
-      ],
-      [
-        175,
-        202
-      ],
-      [
-        180,
-        202
-      ],
-      [
-        187,
-        203
       ],
       [
         178,
-        203
+        188
       ],
       [
-        183,
-        204
-      ],
-      [
-        181,
-        205
+        161,
+        195
       ],
       [
         193,
-        205
+        195
       ],
       [
-        183,
-        206
+        157,
+        196
       ],
       [
-        190,
-        206
+        187,
+        192
       ],
       [
-        140,
-        207
-      ],
-      [
-        170,
-        207
-      ],
-      [
-        166,
-        201
+        194,
+        197
       ],
       [
         186,
-        118
+        197
+      ],
+      [
+        189,
+        198
+      ],
+      [
+        175,
+        198
+      ],
+      [
+        167,
+        199
+      ],
+      [
+        172,
+        200
+      ],
+      [
+        156,
+        200
+      ],
+      [
+        183,
+        181
+      ],
+      [
+        192,
+        169
+      ],
+      [
+        191,
+        201
+      ],
+      [
+        173,
+        201
+      ],
+      [
+        190,
+        185
+      ],
+      [
+        175,
+        202
+      ],
+      [
+        182,
+        202
+      ],
+      [
+        179,
+        203
+      ],
+      [
+        158,
+        203
+      ],
+      [
+        191,
+        188
+      ],
+      [
+        182,
+        194
+      ],
+      [
+        177,
+        181
+      ],
+      [
+        196,
+        169
+      ],
+      [
+        161,
+        204
+      ],
+      [
+        168,
+        205
+      ],
+      [
+        190,
+        200
+      ],
+      [
+        186,
+        206
+      ],
+      [
+        196,
+        206
+      ],
+      [
+        180,
+        200
+      ],
+      [
+        167,
+        185
+      ],
+      [
+        184,
+        207
+      ],
+      [
+        152,
+        207
+      ],
+      [
+        193,
+        208
+      ],
+      [
+        176,
+        208
+      ],
+      [
+        205,
+        209
+      ],
+      [
+        184,
+        209
+      ],
+      [
+        5,
+        103
       ]
     ],
     "adjacent_indices": [
-      158,
-      204,
-      206
+      25,
+      36,
+      71,
+      70,
+      97
     ]
   },
   "client_reload_character_receipt": {
     "ok": true,
     "command": "clientlist",
-    "output": "                                                                                 clientlist                                                                     \n***************                                                                \n- 1: G6ReloadBot01 playing G6ReloadBot01, 127.0.0.1:47399, Some<AccountId>(UNAUTHENTICATED_G6ReloadBot01), ping 16 ms                                          \n***************                                                                \n                                                                                 "
+    "output": "                                                                                 clientlist                                                                     \n***************                                                                \n- 1: G6ReloadBot01 playing G6ReloadBot01, 127.0.0.1:47572, Some<AccountId>(UNAUTHENTICATED_G6ReloadBot01), ping 16 ms                                          \n***************                                                                \n                                                                                 "
   },
   "client_reload_character_witness": {
     "mode": "NATURAL_SERVER_CHARACTER",
@@ -2397,7 +2469,7 @@
     "clientlist": {
       "ok": true,
       "command": "clientlist",
-      "output": "                                                                                 clientlist                                                                     \n***************                                                                \n- 1: G6ReloadBot01 playing G6ReloadBot01, 127.0.0.1:47399, Some<AccountId>(UNAUTHENTICATED_G6ReloadBot01), ping 16 ms                                          \n***************                                                                \n                                                                                 "
+      "output": "                                                                                 clientlist                                                                     \n***************                                                                \n- 1: G6ReloadBot01 playing G6ReloadBot01, 127.0.0.1:47572, Some<AccountId>(UNAUTHENTICATED_G6ReloadBot01), ping 16 ms                                          \n***************                                                                \n                                                                                 "
     },
     "prepared": true,
     "pass": true
@@ -2405,29 +2477,42 @@
   "client_reload_job_receipt": {
     "ok": true,
     "command": "debugjobassignment",
-    "output": "[SV] [Lua] [QYZ ADV CN] patched ItemLabel count=0 cumulative=0                 \n                                                                                                                                                                  debugjobassignment                                                             \nNo suitable jobs available for G6ReloadBot01 (karma 100). Assigning a random job: 医生.                                                                          \n                                                                                 WARNING: Running slowly (49 updates/s)!                                        \n                                                                                 [SV] [Lua] [QYZ ADV CN] patched ItemLabel count=0 cumulative=0                 \n[SV] [Lua] [QYZ ADV CN] unresolved ItemLabel count=0                           \n"
+    "output": "[SV] [Lua] [QYZ ADV CN] patched ItemLabel count=0 cumulative=0                 \n                                                                                                                                                                  debugjobassignment                                                             \nNo suitable jobs available for G6ReloadBot01 (karma 100). Assigning a random job: 机械师.                                                                         \n                                                                                 WARNING: Running slowly (49 updates/s)!                                        \n                                                                                 "
   },
   "client_reload_has_character": true,
-  "destination_bc_index": 158,
+  "destination_bc_index": 36,
+  "destination_bc_location": {
+    "name": "怀荒枢纽",
+    "type": "tsm_military"
+  },
+  "selection_bc_permission": {
+    "permission": "ManageMap",
+    "label": "B->C selection",
+    "output": "[SV] [Lua] [QYZ ADV CN] patched ItemLabel count=0 cumulative=0                 \n                                                                                 [SV] [Lua] [QYZ ADV CN] unresolved ItemLabel count=0                           \n                                                                                                                                                                  giveperm \"G6ReloadBot01\" ManageMap                                             \nValid permissions are:                                                         \n - None                                                                        \n - ManageRound                                                                 \n - Kick                                                                        \n - Ban                                                                         \n - Unban                                                                       \n - SelectSub                                                                   \n - SelectMode                                                                  \n - ManageCampaign                                                              \n - ConsoleCommands                                                             \n - ServerLog                                                                   \n - ManageSettings                                                              \n - ManagePermissions                                                           \n - KarmaImmunity                                                               \n - ManageMoney                                                                 \n - SellInventoryItems                                                          \n - SellSubItems                                                                \n - ManageMap                                                                   \n - ManageHires                                                                 \n - ManageBotTalents                                                            \n - SpamImmunity                                                                \n - All                                                                         \n[12/08/2026 20:37:20]\n  Saving client permissions                              \nGranted ManageMap permissions to G6ReloadBot01.                                \n                                                                                 ",
+    "receipt_visible": true,
+    "explicit_rejection": false
+  },
   "selection_bc_production_request": {
-    "current_index": 183,
-    "selected_index": 158,
+    "current_index": 64,
+    "selected_index": 36,
     "flag_consumed": true,
     "send_marker_seen": true,
-    "fake_tail_after_send": "[fake-g6] select_map current=183 selected=158 name=G6ReloadBot01\n"
+    "fake_tail_after_send": "[fake-g6] select_map current=64 selected=36 name=G6ReloadBot01\n"
   },
   "leave_b_production_request": {
     "client_name": "G6ReloadBot01",
     "grants": [
       {
         "permission": "ManageRound",
-        "output": "                                                                                                                                                                  giveperm \"G6ReloadBot01\" ManageRound                                           \nValid permissions are:                                                         \n - None                                                                        \n - ManageRound                                                                 \n - Kick                                                                        \n - Ban                                                                         \n - Unban                                                                       \n - SelectSub                                                                   \n - SelectMode                                                                  \n - ManageCampaign                                                              \n - ConsoleCommands                                                             \n - ServerLog                                                                   \n - ManageSettings                                                              \n - ManagePermissions                                                           \n - KarmaImmunity                                                               \n - ManageMoney                                                                 \n - SellInventoryItems                                                          \n - SellSubItems                                                                \n - ManageMap                                                                   \n - ManageHires                                                                 \n - ManageBotTalents                                                            \n - SpamImmunity                                                                \n - All                                                                         \n[12/08/2026 20:22:37]\n  Saving client permissions                              \nGranted ManageRound permissions to G6ReloadBot01.                              \n                                                                                 ",
+        "label": "leave-B",
+        "output": "                                                                                 giveperm \"G6ReloadBot01\" ManageRound                                           \nValid permissions are:                                                         \n - None                                                                        \n - ManageRound                                                                 \n - Kick                                                                        \n - Ban                                                                         \n - Unban                                                                       \n - SelectSub                                                                   \n - SelectMode                                                                  \n - ManageCampaign                                                              \n - ConsoleCommands                                                             \n - ServerLog                                                                   \n - ManageSettings                                                              \n - ManagePermissions                                                           \n - KarmaImmunity                                                               \n - ManageMoney                                                                 \n - SellInventoryItems                                                          \n - SellSubItems                                                                \n - ManageMap                                                                   \n - ManageHires                                                                 \n - ManageBotTalents                                                            \n - SpamImmunity                                                                \n - All                                                                         \n[12/08/2026 20:37:23]\n  Saving client permissions                              \nGranted ManageRound permissions to G6ReloadBot01.                              \n                                                                                 ",
         "receipt_visible": true,
         "explicit_rejection": false
       },
       {
         "permission": "ManageMap",
-        "output": "                                                                                 giveperm \"G6ReloadBot01\" ManageMap                                             \nValid permissions are:                                                         \n - None                                                                        \n - ManageRound                                                                 \n - Kick                                                                        \n - Ban                                                                         \n - Unban                                                                       \n - SelectSub                                                                   \n - SelectMode                                                                  \n - ManageCampaign                                                              \n - ConsoleCommands                                                             \n - ServerLog                                                                   \n - ManageSettings                                                              \n - ManagePermissions                                                           \n - KarmaImmunity                                                               \n - ManageMoney                                                                 \n - SellInventoryItems                                                          \n - SellSubItems                                                                \n - ManageMap                                                                   \n - ManageHires                                                                 \n - ManageBotTalents                                                            \n - SpamImmunity                                                                \n - All                                                                         \n[12/08/2026 20:22:38]\n  Saving client permissions                              \nGranted ManageMap permissions to G6ReloadBot01.                                \n                                                                                 ",
+        "label": "leave-B",
+        "output": "                                                                                 giveperm \"G6ReloadBot01\" ManageMap                                             \nValid permissions are:                                                         \n - None                                                                        \n - ManageRound                                                                 \n - Kick                                                                        \n - Ban                                                                         \n - Unban                                                                       \n - SelectSub                                                                   \n - SelectMode                                                                  \n - ManageCampaign                                                              \n - ConsoleCommands                                                             \n - ServerLog                                                                   \n - ManageSettings                                                              \n - ManagePermissions                                                           \n - KarmaImmunity                                                               \n - ManageMoney                                                                 \n - SellInventoryItems                                                          \n - SellSubItems                                                                \n - ManageMap                                                                   \n - ManageHires                                                                 \n - ManageBotTalents                                                            \n - SpamImmunity                                                                \n - All                                                                         \n[12/08/2026 20:37:24]\n  Saving client permissions                              \nGranted ManageMap permissions to G6ReloadBot01.                                \n                                                                                 ",
         "receipt_visible": true,
         "explicit_rejection": false
       }
@@ -2440,2417 +2525,23 @@
     "flag": "/home/runner/work/_temp/sv/qyz_g6_manage_round.flag",
     "flag_consumed": true,
     "send_marker_seen": true,
-    "fake_tail_after_send": "[fake] t=10s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=20s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=30s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=40s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=50s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=60s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=70s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=80s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=90s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=100s connected=1 lobby=0 ingame=0 recv_kb=133 sent_kb=12 msgs_in=222 events=0 disconnects=0 last_error=none\n[fake] t=110s connected=1 lobby=0 ingame=1 recv_kb=183 sent_kb=25 msgs_in=307 events=1725 disconnects=0 last_error=none\n[fake-g6] select_map current=183 selected=158 name=G6ReloadBot01\n[fake] t=120s connected=1 lobby=0 ingame=1 recv_kb=300 sent_kb=39 msgs_in=504 events=2059 disconnects=0 last_error=none\n[fake-g6] manage_round_start name=G6ReloadBot01\n",
-    "mark": 28636
+    "fake_tail_after_send": "[fake] t=10s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=20s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=30s connected=1 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=0 events=0 disconnects=0 last_error=none\n[fake] t=40s connected=1 lobby=1 ingame=0 recv_kb=5 sent_kb=4 msgs_in=85 events=0 disconnects=0 last_error=none\n[fake] t=50s connected=1 lobby=0 ingame=0 recv_kb=134 sent_kb=18 msgs_in=242 events=0 disconnects=0 last_error=none\n[fake] t=60s connected=1 lobby=0 ingame=1 recv_kb=184 sent_kb=31 msgs_in=327 events=1791 disconnects=0 last_error=none\n[fake-g6] select_map current=64 selected=36 name=G6ReloadBot01\n[fake] t=70s connected=1 lobby=0 ingame=1 recv_kb=302 sent_kb=45 msgs_in=527 events=2142 disconnects=0 last_error=none\n[fake-g6] manage_round_start name=G6ReloadBot01\n",
+    "mark": 32866
   },
+  "transition_signal_seen": true,
   "bc_round_started": true,
   "client_bc_ingame": {
-    "t": 130,
+    "t": 90,
     "connected": 1,
     "lobby": 0,
-    "ingame": 0,
+    "ingame": 1,
     "disconnects": 0,
     "last_error": "none",
-    "line": "[fake] t=130s connected=1 lobby=0 ingame=0 recv_kb=369 sent_kb=52 msgs_in=610 events=2090 disconnects=0 last_error=none",
+    "line": "[fake] t=90s connected=1 lobby=0 ingame=1 recv_kb=439 sent_kb=72 msgs_in=743 events=2928 disconnects=0 last_error=none",
     "character_id": 0
-  },
-  "controlled_acceleration": "teleportsub endoutpost",
-  "dock_receipt": {
-    "ok": true,
-    "command": "teleportsub endoutpost",
-    "output": "                                                                                 teleportsub endoutpost                                                         \nTransitioning to LocationName.city.48193 (current location: 钱德尔裂隙设施, selected location: 圣马斯克居住哨站, leaving sub: Bastion F 1.06, at start: False, at end: True, transition type: ProgressToNextLocation)                                         \n[12/08/2026 20:22:53]\n  Ending the round...                                    \n[12/08/2026 20:22:54]\n  Round ended.                                           \n                                                                                 [SV] [Lua] [QYZ ADV CN] patched ItemLabel count=0 cumulative=0                 \n"
-  },
-  "client_character_receipt": {
-    "ok": true,
-    "command": "clientlist",
-    "output": "                                                                                                                                                                  clientlist                                                                     \n***************                                                                \n- 1: G6ReloadBot01 playing G6ReloadBot01, 127.0.0.1:47399, Some<AccountId>(UNAUTHENTICATED_G6ReloadBot01), ping 16 ms                                          \n***************                                                                \n                                                                                 [SV] [Lua] [QYZ ADV CN] patched ItemLabel count=0 cumulative=0                 \n                                                                                 "
-  },
-  "client_character_witness": {
-    "mode": "NATURAL_SERVER_CHARACTER",
-    "client_name": "G6ReloadBot01",
-    "character_name": "G6ReloadBot01",
-    "clientlist": {
-      "ok": true,
-      "command": "clientlist",
-      "output": "                                                                                                                                                                  clientlist                                                                     \n***************                                                                \n- 1: G6ReloadBot01 playing G6ReloadBot01, 127.0.0.1:47399, Some<AccountId>(UNAUTHENTICATED_G6ReloadBot01), ping 16 ms                                          \n***************                                                                \n                                                                                 [SV] [Lua] [QYZ ADV CN] patched ItemLabel count=0 cumulative=0                 \n                                                                                 "
-    },
-    "prepared": true,
-    "pass": true
-  },
-  "client_has_character": true,
-  "transition_signal_seen": true,
-  "c_outpost_round_started": true,
-  "c_after_arrival": {
-    "current_location": "圣马斯克居住哨站",
-    "destinations": [
-      {
-        "index": 0,
-        "name": "米尔达",
-        "selected": false
-      },
-      {
-        "index": 1,
-        "name": "钱德尔裂隙设施",
-        "selected": false
-      },
-      {
-        "index": 2,
-        "name": "水桶居住哨站",
-        "selected": false
-      }
-    ],
-    "selected_destination_index": null,
-    "selected_destination_name": null,
-    "raw_status_tail": [
-      "********* CAMPAIGN STATUS *********                                            ",
-      "   Money: 7500                                                                 ",
-      "   Current location: 圣马斯克居住哨站                                                  ",
-      "   Available destinations:                                                     ",
-      "     0. 米尔达                                                                    ",
-      "     1. 钱德尔裂隙设施                                                                ",
-      "     2. 水桶居住哨站                                                                 ",
-      "[SV] [Lua] [QYZ ADV CN] patched ItemLabel count=0 cumulative=0                 ",
-      "                                                                                 [SV] [Lua] [QYZ ADV CN] patched ItemLabel count=0 cumulative=0                 ",
-      "                                                                                 Character spawn data for \"Roselle Callahan\" caused the length of the message to exceed 255 bytes (205 + 53)                                                    ",
-      "                                                                                 [SV] [Lua] [QYZ ADV CN] patched ItemLabel count=0 cumulative=0                 ",
-      "                                                                                 [SV] [Lua] [QYZ ADV CN] patched ItemLabel count=0 cumulative=0                 ",
-      "[SV] [Lua] [QYZ ADV CN] unresolved ItemLabel count=0                           ",
-      "                                                                                 [12/08/2026 20:23:10]",
-      "  Christine Hocker: 现在就加入联盟公共教育计划！                       ",
-      "                                                                                 "
-    ]
-  },
-  "c_save": {
-    "path": "/home/runner/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/qyz-b1-military-g6-bastion.save",
-    "sha256": "3c2d2a05cc158849a179d260b3e3fe066988e9a5f3f58b4dd63053875afe58cd",
-    "bytes": 129757,
-    "current_index": 158,
-    "selected_index": -1,
-    "current": {
-      "name": "圣马斯克居住哨站",
-      "type": "Outpost"
-    },
-    "selected": null,
-    "locations": {
-      "0": {
-        "name": "扎莫罗斯卡坞堡",
-        "type": "Military"
-      },
-      "1": {
-        "name": "萨耳珀冬航路",
-        "type": "None"
-      },
-      "2": {
-        "name": "克雷托戈尔斯克哨站",
-        "type": "Outpost"
-      },
-      "3": {
-        "name": "长安站",
-        "type": "tsm_city"
-      },
-      "4": {
-        "name": "镇渊枢纽",
-        "type": "tsm_military"
-      },
-      "5": {
-        "name": "格拉",
-        "type": "None"
-      },
-      "6": {
-        "name": "新洲哨站",
-        "type": "Outpost"
-      },
-      "7": {
-        "name": "索拉瑞恩哨站",
-        "type": "Outpost"
-      },
-      "8": {
-        "name": "格洛科斯航路研究中心",
-        "type": "Research"
-      },
-      "9": {
-        "name": "普济站",
-        "type": "tsm_city"
-      },
-      "10": {
-        "name": "库里研究设施",
-        "type": "Research"
-      },
-      "11": {
-        "name": "希佩里诺尔航路",
-        "type": "None"
-      },
-      "12": {
-        "name": "聂斯拉哨站",
-        "type": "Abandoned"
-      },
-      "13": {
-        "name": "虫窟站",
-        "type": "Military"
-      },
-      "14": {
-        "name": "阿加弗航路",
-        "type": "None"
-      },
-      "15": {
-        "name": "安索玛",
-        "type": "None"
-      },
-      "16": {
-        "name": "瑙耳",
-        "type": "None"
-      },
-      "17": {
-        "name": "安索玛研究中心",
-        "type": "Research"
-      },
-      "18": {
-        "name": "伊诺航路",
-        "type": "None"
-      },
-      "19": {
-        "name": "巴萨孔枢纽",
-        "type": "tsm_military"
-      },
-      "20": {
-        "name": "里维尔开采设施",
-        "type": "Mine"
-      },
-      "21": {
-        "name": "格乌卡拉克哨站",
-        "type": "Abandoned"
-      },
-      "22": {
-        "name": "维萨斯居住哨站",
-        "type": "Outpost"
-      },
-      "23": {
-        "name": "格南丁矿坑",
-        "type": "tsm_mine"
-      },
-      "24": {
-        "name": "巴力喷口",
-        "type": "None"
-      },
-      "25": {
-        "name": "和谐航路",
-        "type": "None"
-      },
-      "26": {
-        "name": "纳贝斯混沌哨站",
-        "type": "Abandoned"
-      },
-      "27": {
-        "name": "高提纳弯道",
-        "type": "None"
-      },
-      "28": {
-        "name": "希尔德莫尔",
-        "type": "None"
-      },
-      "29": {
-        "name": "夏普提托航路",
-        "type": "None"
-      },
-      "30": {
-        "name": "新西伯利亚坞堡",
-        "type": "Military"
-      },
-      "31": {
-        "name": "斯卡尼",
-        "type": "None"
-      },
-      "32": {
-        "name": "水桶居住哨站",
-        "type": "Outpost"
-      },
-      "33": {
-        "name": "卡德摩斯航路矿区",
-        "type": "Mine"
-      },
-      "34": {
-        "name": "巴斯特哨站",
-        "type": "Outpost"
-      },
-      "35": {
-        "name": "塞特坞堡",
-        "type": "Military"
-      },
-      "36": {
-        "name": "安佳德尼尔异星生物研究机构",
-        "type": "Research"
-      },
-      "37": {
-        "name": "鲨驿矿坑",
-        "type": "tsm_mine"
-      },
-      "38": {
-        "name": "阿多尼斯航路",
-        "type": "None"
-      },
-      "39": {
-        "name": "兰德卡夫特勘探哨站",
-        "type": "Mine"
-      },
-      "40": {
-        "name": "贝勒诺斯门萨开采设施",
-        "type": "Mine"
-      },
-      "41": {
-        "name": "诺姆站",
-        "type": "Military"
-      },
-      "42": {
-        "name": "高普斯",
-        "type": "None"
-      },
-      "43": {
-        "name": "贝纳拉格特湾开采设施",
-        "type": "Mine"
-      },
-      "44": {
-        "name": "玛娜曼",
-        "type": "None"
-      },
-      "45": {
-        "name": "耶兰航路居住哨站",
-        "type": "Outpost"
-      },
-      "46": {
-        "name": "细雨梳航路异星生物研究机构",
-        "type": "Research"
-      },
-      "47": {
-        "name": "沃莫",
-        "type": "None"
-      },
-      "48": {
-        "name": "镇九溟枢纽",
-        "type": "tsm_military"
-      },
-      "49": {
-        "name": "武潘枢纽",
-        "type": "tsm_military"
-      },
-      "50": {
-        "name": "沃塔",
-        "type": "None"
-      },
-      "51": {
-        "name": "圣林矿坑",
-        "type": "tsm_mine"
-      },
-      "52": {
-        "name": "萨巴提斑",
-        "type": "None"
-      },
-      "53": {
-        "name": "宾斯茅斯勘探哨站",
-        "type": "Mine"
-      },
-      "54": {
-        "name": "欧菲穆斯航路居住哨站",
-        "type": "Outpost"
-      },
-      "55": {
-        "name": "埃奇昂航路研究中心",
-        "type": "Research"
-      },
-      "56": {
-        "name": "西里西亚弯道",
-        "type": "None"
-      },
-      "57": {
-        "name": "萨尔索勒设施",
-        "type": "Military"
-      },
-      "58": {
-        "name": "凯利斯哨站",
-        "type": "Abandoned"
-      },
-      "59": {
-        "name": "亚武里",
-        "type": "None"
-      },
-      "60": {
-        "name": "怀朔站",
-        "type": "tsm_city"
-      },
-      "61": {
-        "name": "海克塔",
-        "type": "None"
-      },
-      "62": {
-        "name": "凯尔莱斯坎湾",
-        "type": "None"
-      },
-      "63": {
-        "name": "凯尔马里奥湾",
-        "type": "None"
-      },
-      "64": {
-        "name": "巴特顿航路居住哨站",
-        "type": "Outpost"
-      },
-      "65": {
-        "name": "梅亨航路哨站",
-        "type": "Outpost"
-      },
-      "66": {
-        "name": "托波尔",
-        "type": "None"
-      },
-      "67": {
-        "name": "提尔",
-        "type": "None"
-      },
-      "68": {
-        "name": "沃尔斯通生物医学研究中心",
-        "type": "Research"
-      },
-      "69": {
-        "name": "沃巴斯",
-        "type": "None"
-      },
-      "70": {
-        "name": "亚萨",
-        "type": "None"
-      },
-      "71": {
-        "name": "移山矿坑",
-        "type": "tsm_mine"
-      },
-      "72": {
-        "name": "博伊斯勘探哨站",
-        "type": "Mine"
-      },
-      "73": {
-        "name": "凤凰航路",
-        "type": "None"
-      },
-      "74": {
-        "name": "莫伊图拉",
-        "type": "None"
-      },
-      "75": {
-        "name": "孙图",
-        "type": "None"
-      },
-      "76": {
-        "name": "破壳者",
-        "type": "None"
-      },
-      "77": {
-        "name": "西奥苏哨站",
-        "type": "Outpost"
-      },
-      "78": {
-        "name": "米诺斯航路",
-        "type": "None"
-      },
-      "79": {
-        "name": "红木卫枢纽",
-        "type": "tsm_military"
-      },
-      "80": {
-        "name": "塞柯雷德斑哨站",
-        "type": "Abandoned"
-      },
-      "81": {
-        "name": "沃塔站",
-        "type": "City"
-      },
-      "82": {
-        "name": "永安站",
-        "type": "tsm_city"
-      },
-      "83": {
-        "name": "明港枢纽",
-        "type": "tsm_military"
-      },
-      "84": {
-        "name": "瑟拉斑哨站",
-        "type": "Abandoned"
-      },
-      "85": {
-        "name": "托特普混沌",
-        "type": "None"
-      },
-      "86": {
-        "name": "纽埃尔斯泰德居住哨站",
-        "type": "Outpost"
-      },
-      "87": {
-        "name": "二郎神异星生物研究机构",
-        "type": "Research"
-      },
-      "88": {
-        "name": "乌代乌斯航路",
-        "type": "None"
-      },
-      "89": {
-        "name": "乌西-图尔库",
-        "type": "uusi-turcu"
-      },
-      "90": {
-        "name": "盖格",
-        "type": "None"
-      },
-      "91": {
-        "name": "深溟矿坑",
-        "type": "tsm_mine"
-      },
-      "92": {
-        "name": "木卫二之眼",
-        "type": "EndLocation"
-      },
-      "93": {
-        "name": "托姆斯代尔航路哨站",
-        "type": "Outpost"
-      },
-      "94": {
-        "name": "利比亚航路研究中心",
-        "type": "Research"
-      },
-      "95": {
-        "name": "卡斯塔利亚斑矿坑",
-        "type": "tsm_mine"
-      },
-      "96": {
-        "name": "布鲁内斯哨站",
-        "type": "Outpost"
-      },
-      "97": {
-        "name": "科纳马拉混沌",
-        "type": "None"
-      },
-      "98": {
-        "name": "胡罗尼亚哨站",
-        "type": "Outpost"
-      },
-      "99": {
-        "name": "波欧提亚斑",
-        "type": "None"
-      },
-      "100": {
-        "name": "艾尔科诺斯特勘探哨站",
-        "type": "Mine"
-      },
-      "101": {
-        "name": "武安枢纽",
-        "type": "tsm_military"
-      },
-      "102": {
-        "name": "新上海站",
-        "type": "tsm_city"
-      },
-      "103": {
-        "name": "德尔斐弯道",
-        "type": "None"
-      },
-      "104": {
-        "name": "波欧提亚斑",
-        "type": "None"
-      },
-      "105": {
-        "name": "古斯拉格",
-        "type": "None"
-      },
-      "106": {
-        "name": "贝里斯设施",
-        "type": "Military"
-      },
-      "107": {
-        "name": "贝卢斯航路",
-        "type": "None"
-      },
-      "108": {
-        "name": "塞米利克研究中心",
-        "type": "Research"
-      },
-      "109": {
-        "name": "希尔德莫尔哨站",
-        "type": "Outpost"
-      },
-      "110": {
-        "name": "塔奥",
-        "type": "Military"
-      },
-      "111": {
-        "name": "佩拉贡航路",
-        "type": "None"
-      },
-      "112": {
-        "name": "艾尔科诺斯特研究设施",
-        "type": "Research"
-      },
-      "113": {
-        "name": "拉斯莫混沌",
-        "type": "None"
-      },
-      "114": {
-        "name": "新成都站",
-        "type": "tsm_city"
-      },
-      "115": {
-        "name": "布鲁",
-        "type": "None"
-      },
-      "116": {
-        "name": "融水研究设施",
-        "type": "Research"
-      },
-      "117": {
-        "name": "阿伦混沌哨站",
-        "type": "Abandoned"
-      },
-      "118": {
-        "name": "木卫二之眼",
-        "type": "EndLocation"
-      },
-      "119": {
-        "name": "莫伊图拉居住哨站",
-        "type": "Outpost"
-      },
-      "120": {
-        "name": "维萨斯异星生物研究机构",
-        "type": "Research"
-      },
-      "121": {
-        "name": "乌代乌斯航路",
-        "type": "None"
-      },
-      "122": {
-        "name": "钱德尔裂隙哨站",
-        "type": "Outpost"
-      },
-      "123": {
-        "name": "贝卢斯航路矿区",
-        "type": "Mine"
-      },
-      "124": {
-        "name": "玉嶂枢纽",
-        "type": "tsm_military"
-      },
-      "125": {
-        "name": "斯卡尼",
-        "type": "None"
-      },
-      "126": {
-        "name": "莫伊尔卡乌斯",
-        "type": "None"
-      },
-      "127": {
-        "name": "抚冥站",
-        "type": "tsm_city"
-      },
-      "128": {
-        "name": "贝里斯异星生物研究机构",
-        "type": "Research"
-      },
-      "129": {
-        "name": "和谐航路",
-        "type": "None"
-      },
-      "130": {
-        "name": "塔苏斯航路",
-        "type": "None"
-      },
-      "131": {
-        "name": "诺姆矿区",
-        "type": "Mine"
-      },
-      "132": {
-        "name": "米尔达",
-        "type": "None"
-      },
-      "133": {
-        "name": "武川枢纽",
-        "type": "tsm_military"
-      },
-      "134": {
-        "name": "其米",
-        "type": "None"
-      },
-      "135": {
-        "name": "戴菲尔德生物医学研究中心",
-        "type": "Research"
-      },
-      "136": {
-        "name": "梅亨航路勘探哨站",
-        "type": "Mine"
-      },
-      "137": {
-        "name": "恩沃斯卡",
-        "type": "None"
-      },
-      "138": {
-        "name": "孙图居住哨站",
-        "type": "Outpost"
-      },
-      "139": {
-        "name": "萨耳珀冬航路哨站",
-        "type": "Outpost"
-      },
-      "140": {
-        "name": "海墙枢纽",
-        "type": "tsm_military"
-      },
-      "141": {
-        "name": "布鲁内斯哨站",
-        "type": "Outpost"
-      },
-      "142": {
-        "name": "帕威尔站",
-        "type": "Military"
-      },
-      "143": {
-        "name": "多尔戈夫斯科伊设施",
-        "type": "Military"
-      },
-      "144": {
-        "name": "卡斯塔利亚斑",
-        "type": "None"
-      },
-      "145": {
-        "name": "玉嶂枢纽",
-        "type": "tsm_military"
-      },
-      "146": {
-        "name": "欧龙冢",
-        "type": "None"
-      },
-      "147": {
-        "name": "新莫斯科哨站",
-        "type": "Outpost"
-      },
-      "148": {
-        "name": "斯帕尔蒂航路",
-        "type": "None"
-      },
-      "149": {
-        "name": "鲨驿矿坑",
-        "type": "tsm_mine"
-      },
-      "150": {
-        "name": "特鲁杜尔矿",
-        "type": "Mine"
-      },
-      "151": {
-        "name": "希尔德莫尔居住哨站",
-        "type": "Outpost"
-      },
-      "152": {
-        "name": "梅里瓦莱航路",
-        "type": "None"
-      },
-      "153": {
-        "name": "海墙枢纽",
-        "type": "tsm_military"
-      },
-      "154": {
-        "name": "格洛科斯航路",
-        "type": "None"
-      },
-      "155": {
-        "name": "安文",
-        "type": "None"
-      },
-      "156": {
-        "name": "埃厄尔库瓦湾勘探哨站",
-        "type": "Mine"
-      },
-      "157": {
-        "name": "博伊斯",
-        "type": "None"
-      },
-      "158": {
-        "name": "圣马斯克居住哨站",
-        "type": "Outpost"
-      },
-      "159": {
-        "name": "新西伯利亚居住哨站",
-        "type": "Outpost"
-      },
-      "160": {
-        "name": "快帆谷",
-        "type": "None"
-      },
-      "161": {
-        "name": "曼德尔废土",
-        "type": "None"
-      },
-      "162": {
-        "name": "海达尔裂隙",
-        "type": "None"
-      },
-      "163": {
-        "name": "布鲁哨站",
-        "type": "Abandoned"
-      },
-      "164": {
-        "name": "索拉瑞恩",
-        "type": "None"
-      },
-      "165": {
-        "name": "里维尔坞堡",
-        "type": "Military"
-      },
-      "166": {
-        "name": "安娜站",
-        "type": "Military"
-      },
-      "167": {
-        "name": "快帆谷",
-        "type": "None"
-      },
-      "168": {
-        "name": "沃塔",
-        "type": "None"
-      },
-      "169": {
-        "name": "诺泰居住哨站",
-        "type": "Outpost"
-      },
-      "170": {
-        "name": "维拉莫之隙哨站",
-        "type": "Outpost"
-      },
-      "171": {
-        "name": "乌代乌斯航路",
-        "type": "None"
-      },
-      "172": {
-        "name": "安佳德尼尔",
-        "type": "None"
-      },
-      "173": {
-        "name": "曼德尔废土",
-        "type": "None"
-      },
-      "174": {
-        "name": "怀荒枢纽",
-        "type": "tsm_military"
-      },
-      "175": {
-        "name": "新伊阿佩特斯",
-        "type": "newiapetus"
-      },
-      "176": {
-        "name": "莱耶哨站",
-        "type": "Abandoned"
-      },
-      "177": {
-        "name": "武安枢纽",
-        "type": "tsm_military"
-      },
-      "178": {
-        "name": "盖格枢纽",
-        "type": "tsm_military"
-      },
-      "179": {
-        "name": "达格伦研究设施",
-        "type": "Research"
-      },
-      "180": {
-        "name": "北极星站",
-        "type": "tsm_city"
-      },
-      "181": {
-        "name": "格乌卡拉克",
-        "type": "None"
-      },
-      "182": {
-        "name": "沃莫",
-        "type": "None"
-      },
-      "183": {
-        "name": "钱德尔裂隙设施",
-        "type": "Military"
-      },
-      "184": {
-        "name": "希尔德莫尔",
-        "type": "City"
-      },
-      "185": {
-        "name": "移山矿坑",
-        "type": "tsm_mine"
-      },
-      "186": {
-        "name": "高普斯",
-        "type": "None"
-      },
-      "187": {
-        "name": "鲨驿矿坑",
-        "type": "tsm_mine"
-      },
-      "188": {
-        "name": "达格伦",
-        "type": "None"
-      },
-      "189": {
-        "name": "安娜",
-        "type": "None"
-      },
-      "190": {
-        "name": "水桶居住哨站",
-        "type": "Outpost"
-      },
-      "191": {
-        "name": "斯帕尔蒂航路",
-        "type": "None"
-      },
-      "192": {
-        "name": "阿斯特里乌斯航路",
-        "type": "None"
-      },
-      "193": {
-        "name": "凯尔莱斯坎湾异星生物研究机构",
-        "type": "Research"
-      },
-      "194": {
-        "name": "红木卫枢纽",
-        "type": "tsm_military"
-      },
-      "195": {
-        "name": "东达",
-        "type": "None"
-      },
-      "196": {
-        "name": "阿伦混沌",
-        "type": "None"
-      },
-      "197": {
-        "name": "孙图",
-        "type": "None"
-      },
-      "198": {
-        "name": "翁加林纳航路居住哨站",
-        "type": "Outpost"
-      },
-      "199": {
-        "name": "沉岳矿坑",
-        "type": "tsm_mine"
-      },
-      "200": {
-        "name": "格南丁矿坑",
-        "type": "tsm_mine"
-      },
-      "201": {
-        "name": "二郎神",
-        "type": "Military"
-      },
-      "202": {
-        "name": "卡特雷乌斯航路居住哨站",
-        "type": "Outpost"
-      },
-      "203": {
-        "name": "戴菲尔德",
-        "type": "None"
-      },
-      "204": {
-        "name": "科里克航路居住哨站",
-        "type": "Outpost"
-      },
-      "205": {
-        "name": "凡诺伊矿坑",
-        "type": "tsm_mine"
-      },
-      "206": {
-        "name": "西奥苏勘探哨站",
-        "type": "Mine"
-      },
-      "207": {
-        "name": "安索玛勘探哨站",
-        "type": "Mine"
-      }
-    },
-    "connections": [
-      [
-        2,
-        3
-      ],
-      [
-        4,
-        5
-      ],
-      [
-        5,
-        6
-      ],
-      [
-        7,
-        8
-      ],
-      [
-        8,
-        30
-      ],
-      [
-        9,
-        10
-      ],
-      [
-        11,
-        12
-      ],
-      [
-        14,
-        15
-      ],
-      [
-        16,
-        17
-      ],
-      [
-        9,
-        17
-      ],
-      [
-        18,
-        19
-      ],
-      [
-        0,
-        20
-      ],
-      [
-        1,
-        21
-      ],
-      [
-        22,
-        23
-      ],
-      [
-        24,
-        25
-      ],
-      [
-        10,
-        18
-      ],
-      [
-        26,
-        27
-      ],
-      [
-        16,
-        27
-      ],
-      [
-        12,
-        28
-      ],
-      [
-        13,
-        29
-      ],
-      [
-        0,
-        30
-      ],
-      [
-        25,
-        29
-      ],
-      [
-        2,
-        32
-      ],
-      [
-        0,
-        34
-      ],
-      [
-        15,
-        21
-      ],
-      [
-        1,
-        11
-      ],
-      [
-        35,
-        32
-      ],
-      [
-        36,
-        27
-      ],
-      [
-        3,
-        37
-      ],
-      [
-        25,
-        38
-      ],
-      [
-        19,
-        39
-      ],
-      [
-        7,
-        40
-      ],
-      [
-        8,
-        41
-      ],
-      [
-        39,
-        42
-      ],
-      [
-        5,
-        42
-      ],
-      [
-        41,
-        30
-      ],
-      [
-        27,
-        17
-      ],
-      [
-        6,
-        42
-      ],
-      [
-        10,
-        43
-      ],
-      [
-        14,
-        44
-      ],
-      [
-        21,
-        44
-      ],
-      [
-        23,
-        45
-      ],
-      [
-        33,
-        45
-      ],
-      [
-        38,
-        46
-      ],
-      [
-        29,
-        46
-      ],
-      [
-        37,
-        40
-      ],
-      [
-        34,
-        47
-      ],
-      [
-        20,
-        47
-      ],
-      [
-        43,
-        48
-      ],
-      [
-        18,
-        48
-      ],
-      [
-        22,
-        49
-      ],
-      [
-        31,
-        46
-      ],
-      [
-        30,
-        50
-      ],
-      [
-        34,
-        50
-      ],
-      [
-        6,
-        51
-      ],
-      [
-        11,
-        52
-      ],
-      [
-        17,
-        43
-      ],
-      [
-        35,
-        53
-      ],
-      [
-        31,
-        54
-      ],
-      [
-        30,
-        55
-      ],
-      [
-        11,
-        56
-      ],
-      [
-        12,
-        56
-      ],
-      [
-        19,
-        48
-      ],
-      [
-        32,
-        57
-      ],
-      [
-        14,
-        58
-      ],
-      [
-        27,
-        59
-      ],
-      [
-        33,
-        53
-      ],
-      [
-        25,
-        60
-      ],
-      [
-        21,
-        61
-      ],
-      [
-        1,
-        61
-      ],
-      [
-        12,
-        62
-      ],
-      [
-        39,
-        63
-      ],
-      [
-        42,
-        63
-      ],
-      [
-        3,
-        64
-      ],
-      [
-        2,
-        57
-      ],
-      [
-        51,
-        65
-      ],
-      [
-        24,
-        65
-      ],
-      [
-        11,
-        61
-      ],
-      [
-        3,
-        57
-      ],
-      [
-        64,
-        57
-      ],
-      [
-        60,
-        65
-      ],
-      [
-        52,
-        66
-      ],
-      [
-        56,
-        66
-      ],
-      [
-        36,
-        67
-      ],
-      [
-        59,
-        67
-      ],
-      [
-        23,
-        49
-      ],
-      [
-        8,
-        68
-      ],
-      [
-        40,
-        68
-      ],
-      [
-        44,
-        69
-      ],
-      [
-        69,
-        61
-      ],
-      [
-        68,
-        81
-      ],
-      [
-        55,
-        70
-      ],
-      [
-        50,
-        70
-      ],
-      [
-        46,
-        71
-      ],
-      [
-        54,
-        71
-      ],
-      [
-        49,
-        72
-      ],
-      [
-        45,
-        72
-      ],
-      [
-        62,
-        73
-      ],
-      [
-        68,
-        74
-      ],
-      [
-        41,
-        74
-      ],
-      [
-        58,
-        69
-      ],
-      [
-        56,
-        75
-      ],
-      [
-        62,
-        75
-      ],
-      [
-        46,
-        76
-      ],
-      [
-        68,
-        77
-      ],
-      [
-        38,
-        76
-      ],
-      [
-        53,
-        72
-      ],
-      [
-        58,
-        78
-      ],
-      [
-        48,
-        79
-      ],
-      [
-        60,
-        76
-      ],
-      [
-        17,
-        80
-      ],
-      [
-        43,
-        80
-      ],
-      [
-        64,
-        81
-      ],
-      [
-        66,
-        82
-      ],
-      [
-        53,
-        83
-      ],
-      [
-        55,
-        74
-      ],
-      [
-        42,
-        86
-      ],
-      [
-        43,
-        87
-      ],
-      [
-        65,
-        88
-      ],
-      [
-        47,
-        70
-      ],
-      [
-        48,
-        87
-      ],
-      [
-        57,
-        89
-      ],
-      [
-        85,
-        86
-      ],
-      [
-        52,
-        90
-      ],
-      [
-        19,
-        84
-      ],
-      [
-        43,
-        91
-      ],
-      [
-        59,
-        80
-      ],
-      [
-        79,
-        84
-      ],
-      [
-        78,
-        69
-      ],
-      [
-        90,
-        82
-      ],
-      [
-        49,
-        93
-      ],
-      [
-        76,
-        88
-      ],
-      [
-        70,
-        94
-      ],
-      [
-        71,
-        95
-      ],
-      [
-        32,
-        89
-      ],
-      [
-        83,
-        89
-      ],
-      [
-        53,
-        89
-      ],
-      [
-        73,
-        75
-      ],
-      [
-        77,
-        96
-      ],
-      [
-        59,
-        97
-      ],
-      [
-        80,
-        97
-      ],
-      [
-        61,
-        90
-      ],
-      [
-        91,
-        80
-      ],
-      [
-        87,
-        91
-      ],
-      [
-        42,
-        98
-      ],
-      [
-        6,
-        98
-      ],
-      [
-        93,
-        99
-      ],
-      [
-        72,
-        99
-      ],
-      [
-        86,
-        98
-      ],
-      [
-        74,
-        100
-      ],
-      [
-        55,
-        100
-      ],
-      [
-        76,
-        101
-      ],
-      [
-        71,
-        101
-      ],
-      [
-        82,
-        75
-      ],
-      [
-        76,
-        102
-      ],
-      [
-        51,
-        98
-      ],
-      [
-        83,
-        99
-      ],
-      [
-        77,
-        103
-      ],
-      [
-        57,
-        104
-      ],
-      [
-        81,
-        104
-      ],
-      [
-        78,
-        105
-      ],
-      [
-        67,
-        106
-      ],
-      [
-        89,
-        104
-      ],
-      [
-        84,
-        107
-      ],
-      [
-        77,
-        108
-      ],
-      [
-        70,
-        109
-      ],
-      [
-        81,
-        110
-      ],
-      [
-        69,
-        111
-      ],
-      [
-        110,
-        104
-      ],
-      [
-        70,
-        100
-      ],
-      [
-        90,
-        111
-      ],
-      [
-        85,
-        112
-      ],
-      [
-        74,
-        103
-      ],
-      [
-        73,
-        113
-      ],
-      [
-        80,
-        114
-      ],
-      [
-        88,
-        98
-      ],
-      [
-        75,
-        115
-      ],
-      [
-        113,
-        115
-      ],
-      [
-        87,
-        116
-      ],
-      [
-        79,
-        116
-      ],
-      [
-        67,
-        97
-      ],
-      [
-        106,
-        97
-      ],
-      [
-        107,
-        116
-      ],
-      [
-        109,
-        100
-      ],
-      [
-        103,
-        108
-      ],
-      [
-        111,
-        125
-      ],
-      [
-        82,
-        125
-      ],
-      [
-        105,
-        117
-      ],
-      [
-        69,
-        117
-      ],
-      [
-        101,
-        119
-      ],
-      [
-        95,
-        119
-      ],
-      [
-        114,
-        97
-      ],
-      [
-        96,
-        120
-      ],
-      [
-        108,
-        120
-      ],
-      [
-        95,
-        121
-      ],
-      [
-        105,
-        121
-      ],
-      [
-        83,
-        122
-      ],
-      [
-        89,
-        122
-      ],
-      [
-        89,
-        123
-      ],
-      [
-        104,
-        123
-      ],
-      [
-        102,
-        124
-      ],
-      [
-        101,
-        124
-      ],
-      [
-        75,
-        125
-      ],
-      [
-        91,
-        126
-      ],
-      [
-        91,
-        127
-      ],
-      [
-        80,
-        127
-      ],
-      [
-        109,
-        128
-      ],
-      [
-        94,
-        128
-      ],
-      [
-        88,
-        129
-      ],
-      [
-        102,
-        129
-      ],
-      [
-        110,
-        120
-      ],
-      [
-        99,
-        122
-      ],
-      [
-        116,
-        126
-      ],
-      [
-        86,
-        131
-      ],
-      [
-        98,
-        131
-      ],
-      [
-        99,
-        132
-      ],
-      [
-        112,
-        131
-      ],
-      [
-        133,
-        132
-      ],
-      [
-        93,
-        132
-      ],
-      [
-        115,
-        134
-      ],
-      [
-        106,
-        128
-      ],
-      [
-        98,
-        129
-      ],
-      [
-        89,
-        136
-      ],
-      [
-        103,
-        138
-      ],
-      [
-        135,
-        97
-      ],
-      [
-        137,
-        119
-      ],
-      [
-        98,
-        139
-      ],
-      [
-        111,
-        117
-      ],
-      [
-        108,
-        140
-      ],
-      [
-        109,
-        142
-      ],
-      [
-        114,
-        143
-      ],
-      [
-        125,
-        144
-      ],
-      [
-        142,
-        128
-      ],
-      [
-        143,
-        97
-      ],
-      [
-        113,
-        145
-      ],
-      [
-        111,
-        146
-      ],
-      [
-        144,
-        146
-      ],
-      [
-        136,
-        122
-      ],
-      [
-        134,
-        145
-      ],
-      [
-        138,
-        140
-      ],
-      [
-        100,
-        138
-      ],
-      [
-        120,
-        147
-      ],
-      [
-        140,
-        147
-      ],
-      [
-        131,
-        139
-      ],
-      [
-        124,
-        129
-      ],
-      [
-        127,
-        148
-      ],
-      [
-        126,
-        148
-      ],
-      [
-        99,
-        149
-      ],
-      [
-        122,
-        149
-      ],
-      [
-        100,
-        142
-      ],
-      [
-        146,
-        117
-      ],
-      [
-        119,
-        124
-      ],
-      [
-        121,
-        117
-      ],
-      [
-        128,
-        150
-      ],
-      [
-        136,
-        151
-      ],
-      [
-        137,
-        152
-      ],
-      [
-        135,
-        153
-      ],
-      [
-        97,
-        154
-      ],
-      [
-        123,
-        151
-      ],
-      [
-        130,
-        151
-      ],
-      [
-        132,
-        149
-      ],
-      [
-        122,
-        156
-      ],
-      [
-        131,
-        155
-      ],
-      [
-        126,
-        157
-      ],
-      [
-        132,
-        158
-      ],
-      [
-        100,
-        159
-      ],
-      [
-        107,
-        141
-      ],
-      [
-        134,
-        160
-      ],
-      [
-        139,
-        129
-      ],
-      [
-        121,
-        161
-      ],
-      [
-        125,
-        160
-      ],
-      [
-        150,
-        162
-      ],
-      [
-        126,
-        141
-      ],
-      [
-        146,
-        163
-      ],
-      [
-        161,
-        117
-      ],
-      [
-        119,
-        164
-      ],
-      [
-        124,
-        165
-      ],
-      [
-        164,
-        165
-      ],
-      [
-        157,
-        141
-      ],
-      [
-        127,
-        166
-      ],
-      [
-        163,
-        167
-      ],
-      [
-        144,
-        167
-      ],
-      [
-        151,
-        168
-      ],
-      [
-        130,
-        168
-      ],
-      [
-        147,
-        169
-      ],
-      [
-        140,
-        169
-      ],
-      [
-        140,
-        170
-      ],
-      [
-        138,
-        170
-      ],
-      [
-        166,
-        171
-      ],
-      [
-        148,
-        171
-      ],
-      [
-        152,
-        164
-      ],
-      [
-        160,
-        167
-      ],
-      [
-        143,
-        166
-      ],
-      [
-        157,
-        171
-      ],
-      [
-        145,
-        172
-      ],
-      [
-        153,
-        173
-      ],
-      [
-        154,
-        173
-      ],
-      [
-        156,
-        174
-      ],
-      [
-        136,
-        174
-      ],
-      [
-        138,
-        175
-      ],
-      [
-        159,
-        175
-      ],
-      [
-        117,
-        176
-      ],
-      [
-        155,
-        177
-      ],
-      [
-        139,
-        177
-      ],
-      [
-        155,
-        178
-      ],
-      [
-        178,
-        179
-      ],
-      [
-        159,
-        180
-      ],
-      [
-        142,
-        180
-      ],
-      [
-        160,
-        172
-      ],
-      [
-        139,
-        181
-      ],
-      [
-        129,
-        181
-      ],
-      [
-        141,
-        178
-      ],
-      [
-        117,
-        182
-      ],
-      [
-        158,
-        183
-      ],
-      [
-        162,
-        184
-      ],
-      [
-        151,
-        185
-      ],
-      [
-        172,
-        186
-      ],
-      [
-        157,
-        187
-      ],
-      [
-        163,
-        182
-      ],
-      [
-        184,
-        188
-      ],
-      [
-        173,
-        188
-      ],
-      [
-        173,
-        189
-      ],
-      [
-        158,
-        190
-      ],
-      [
-        149,
-        190
-      ],
-      [
-        156,
-        191
-      ],
-      [
-        150,
-        180
-      ],
-      [
-        156,
-        190
-      ],
-      [
-        176,
-        192
-      ],
-      [
-        182,
-        192
-      ],
-      [
-        165,
-        193
-      ],
-      [
-        174,
-        185
-      ],
-      [
-        170,
-        194
-      ],
-      [
-        175,
-        194
-      ],
-      [
-        154,
-        166
-      ],
-      [
-        184,
-        180
-      ],
-      [
-        191,
-        185
-      ],
-      [
-        129,
-        193
-      ],
-      [
-        177,
-        195
-      ],
-      [
-        181,
-        195
-      ],
-      [
-        189,
-        166
-      ],
-      [
-        167,
-        196
-      ],
-      [
-        160,
-        196
-      ],
-      [
-        179,
-        197
-      ],
-      [
-        155,
-        197
-      ],
-      [
-        164,
-        198
-      ],
-      [
-        161,
-        198
-      ],
-      [
-        182,
-        167
-      ],
-      [
-        191,
-        190
-      ],
-      [
-        161,
-        199
-      ],
-      [
-        176,
-        199
-      ],
-      [
-        193,
-        198
-      ],
-      [
-        185,
-        200
-      ],
-      [
-        151,
-        200
-      ],
-      [
-        177,
-        197
-      ],
-      [
-        171,
-        201
-      ],
-      [
-        187,
-        201
-      ],
-      [
-        175,
-        202
-      ],
-      [
-        180,
-        202
-      ],
-      [
-        187,
-        203
-      ],
-      [
-        178,
-        203
-      ],
-      [
-        183,
-        204
-      ],
-      [
-        181,
-        205
-      ],
-      [
-        193,
-        205
-      ],
-      [
-        183,
-        206
-      ],
-      [
-        190,
-        206
-      ],
-      [
-        140,
-        207
-      ],
-      [
-        170,
-        207
-      ],
-      [
-        166,
-        201
-      ],
-      [
-        186,
-        118
-      ]
-    ],
-    "adjacent_indices": [
-      132,
-      183,
-      190
-    ]
   },
   "hard_errors": [],
   "reload_location_matches": true,
-  "location_progressed": true,
+  "onward_destination_valid": true,
   "phase_pass": true
 }
