@@ -1,0 +1,80 @@
+name: Fleet refinalize successor frontier against active roster
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - scripts/fleet_refinalize_successor_frontier.py
+      - scripts/fleet_build_successor_frontier.py
+      - projects/latest_unrestricted_cn_2026-12-07/fleet/accepted_successor_v1/FLEET_ACCEPTED_SUCCESSOR_V1.csv
+      - projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_STATIC_RANKING_V3.csv
+
+permissions:
+  contents: write
+
+jobs:
+  frontier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Rebase successor frontier on accepted 8-ship roster
+        run: |
+          set -euxo pipefail
+          python -m py_compile scripts/fleet_refinalize_successor_frontier.py scripts/fleet_build_successor_frontier.py
+          python scripts/fleet_refinalize_successor_frontier.py
+          python - <<'PY'
+          import csv,json,pathlib
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/successor_frontier_v2")
+          status=json.loads((out/"FLEET_SUCCESSOR_STATUS_V2.json").read_text())
+          manifest=json.loads((out/"MANIFEST_V2.json").read_text())
+          with (out/"FLEET_ACTIVE_MAIN_V1.csv").open(encoding="utf-8-sig",newline="") as f:
+              active=list(csv.DictReader(f))
+          with (out/"FLEET_SUCCESSOR_FRONTIER_V2.csv").open(encoding="utf-8-sig",newline="") as f:
+              frontier=list(csv.DictReader(f))
+          assert len(active)==8,len(active)
+          assert len(frontier)==status["frontier_rows"],(len(frontier),status)
+          assert status["current_role_main_floor"]["ATTACK"]==1679.36,status
+          assert status["current_role_main_floor"]["BATTLESHIP"]==2960.82,status
+          assert status["current_role_main_floor"]["CARRIER"]==1905.71,status
+          assert status["current_role_main_floor"]["SUPPORT"]==1548.98,status
+          promoted={(r["WorkshopId"],r["SubName"]) for r in active}
+          remaining={(r["WorkshopId"],r["SubName"]) for r in frontier}
+          assert not (promoted & remaining),promoted & remaining
+          print(json.dumps({"manifest":manifest,"active_count":len(active),"frontier_count":len(frontier)},ensure_ascii=False,indent=2))
+          PY
+
+      - name: Persist rebased frontier
+        run: |
+          set -euxo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          path=projects/latest_unrestricted_cn_2026-12-07/fleet/successor_frontier_v2
+          for i in 1 2 3 4 5; do
+            git fetch origin fleet/super-submarines-2026-12-08
+            git reset --hard origin/fleet/super-submarines-2026-12-08
+            # Recompute after each fetch so a concurrent fleet commit cannot leave stale output.
+            python scripts/fleet_refinalize_successor_frontier.py
+            git add "$path"
+            git commit -m "Rebase successor frontier on accepted 8-ship fleet" || exit 0
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-successor-frontier-v2
+          path: projects/latest_unrestricted_cn_2026-12-07/fleet/successor_frontier_v2
+          if-no-files-found: warn
