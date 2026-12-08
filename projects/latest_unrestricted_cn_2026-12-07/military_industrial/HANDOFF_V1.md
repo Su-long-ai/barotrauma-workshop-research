@@ -82,12 +82,14 @@ EK Definitive remains mutually exclusive with the Remastered-suite route.
 - 278 concrete Override targets
 - seven exact shared EA Job Override targets
 - broad job/location/outpost-generation integration
-- required VCE 2.1.0 is currently binary-incompatible with current server
-- normal error chain: missing System.Collections.Immutable 9 -> after controlled injection, `Barotrauma.ItemPrefab.tags` ABI failure
-- VCE metadata probe: **PENDING**
-- transient ABI-rewrite diagnostic runtime: **PENDING/NOT_COMMITTED**
+- stock Workshop VCE 2.1.0 is binary-incompatible with current server
+- stock error chain: missing System.Collections.Immutable 9 -> after controlled injection, `Barotrauma.ItemPrefab.tags` ABI failure
+- metadata probe and binary visibility/rebind diagnostics are complete; binary surgery did not close stock VCE
+- source successor: pinned upstream VCE source `cb4a0fa1fbbb2f5f05ca02627489ca11bd3b030a`
+- VCE rebuilt against 1.15.33.2 publicized **server** refs + Immutable8, with dependency-first effective package order, now loads current DDA on Windows Dedicated Server 1.15.34.1 with **0 material errors**
+- Linux real-round + Windows-client compatibility matrix: **ACTIVE**
 
-Decision: keep `HOLD_RUNTIME_BLOCKED` unless an upstream/current-API VCE build or a single maintainable exact ABI migration closes the dependency. Do not keep performing open-ended binary surgery through a chain of unrelated API breaks.
+Decision: stock DDA/VCE remains `HOLD_RUNTIME_BLOCKED`; the rebuilt-source route is a separate isolated compatibility candidate. Do not merge it into EA MAIN even if the remaining gates pass because DDA is a broad 1198-item / 278-Override alternate military ecosystem.
 
 ### Animated Arms
 Startup with EA passes, but 2,842 direct Override targets plus C#/Lua make it a systemic combat engine layer. HOLD_SYSTEMIC.
@@ -145,4 +147,27 @@ Headless/static work does not prove:
 - total economy/progression pacing with FFE/Tide enabled
 - client AI behavior for systemic combat mods
 
-Those are the only reasons the validated high-content route is not blindly promoted to the default live collection.
+Those remain gameplay/client acceptance reasons rather than unresolved static/server blockers for MAIN. Successor hardening also keeps DDA source-compat and the final hostile+fleet integrated gate isolated until their stricter current evidence closes.
+
+
+## 9. Successor / hardening handoff
+
+Current durable additions after MAIN closure:
+
+- MAIN + Expanded support-fix real rounds: **PASS**. `QYZ SAFS Hide Effect Fix 1.15.34.1` removes the broken overlapping `hide` effect without duplicate-affliction regression; `QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1` closes the three missing repair tag classes. Target repair/SAFS warnings are 0 in both profiles.
+- FFE/Tide current CN deltas: **0 current visible missing** and runtime PASS. Tidebreaker is no longer a CN-blocked candidate; FFE is `OPTIONAL_HIGH_VALUE_CN`.
+- Clean EA/FFE real-round A/B: both list orders PASS with 0 FFE recipe errors. Do not infer a real EA/FFE conflict from the separate hash-invalid EA recipe diagnostic.
+- Hostile Military Bridge: Windows + real-round PASS both with and without Adaptive. 7/7 NPC targets, 18 itemsets, 18 weapons, 36 ammo entries, no missing military prefab. Status: `OPTIONAL_CROSSROUTE_READY`.
+- Expanded Military + TSM Guanwai: exact selected submarine + real Round started PASS.
+- Final COMBAT/FLEET integrated gate remains **ACTIVE** until the Kubek/SBAI Linux ModConfigs path exception is eliminated under the strict matcher. Earlier apparent green was explicitly rejected.
+- EA depleted-fuel SMG explicit-amount patch remains a proposal only: the six edits remove the warning semantically, but mutating the Workshop payload in place breaks expected hash and is not an accepted deployment method.
+
+Primary successor evidence:
+- `HARDENING_LEDGER_V2.md`
+- `hardening/support_fixes_round_v1/RESULT.json`
+- `hardening/hostile_bridge_round_v1/RESULT.json`
+- `hardening/fleet_guanwai_round_v1/RESULT.json`
+- `hardening/ffe_ea_order_ab_v1/RESULT.json`
+- `hardening/vce_source_rebuild_v1/`
+- `hardening/sbai_linux_path_v1/`
+- `hardening/combat_fleet_integrated_round_v1/RESULT.json`
