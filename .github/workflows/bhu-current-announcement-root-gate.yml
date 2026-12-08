@@ -1,0 +1,88 @@
+name: BetterHealthUI current announcement root drift gate
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/bhu-current-announcement-root-gate.yml'
+      - 'docs/preplay/localization/upgrade-current/**'
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/bhu-current-announcement-root-gate.yml'
+      - 'docs/preplay/localization/upgrade-current/**'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download current BetterHealthUI root
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/bhu
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+          id=3231293294
+          ok=0
+          for n in 1 2 3; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/bhu +login anonymous +workshop_download_item 602960 "$id" validate +quit >"/tmp/bhu/steam-$n.log" 2>&1 || true
+            root="/tmp/bhu/steamapps/workshop/content/602960/$id"
+            if test -f "$root/filelist.xml"; then ok=1; break; fi
+            sleep $((n*2))
+          done
+          test "$ok" = 1
+
+      - name: Pin exact current Windows binary
+        shell: python
+        run: |
+          from pathlib import Path
+          import hashlib, json, xml.etree.ElementTree as ET
+
+          root=Path("/tmp/bhu/steamapps/workshop/content/602960/3231293294")
+          manifest=ET.parse(root/"filelist.xml").getroot()
+          dlls=[p for p in root.rglob("*.dll") if "windows" in p.as_posix().lower()]
+          if len(dlls) != 1:
+              raise SystemExit(f"expected one Windows DLL, got {[p.as_posix() for p in dlls]}")
+          dll=dlls[0]
+          filelist_sha=hashlib.sha256((root/"filelist.xml").read_bytes()).hexdigest()
+          dll_sha=hashlib.sha256(dll.read_bytes()).hexdigest()
+
+          expected_filelist="b51b67f219b0839b858acd619d9acecbf5c4850bf72b617b1f6a10cc483e807b"
+          expected_dll="f134dffb37257c172c6753c443480959fda4b5ea9658b39c6d08c4f540ae889c"
+          if manifest.attrib.get("modversion") != "2.3.0.2":
+              raise SystemExit("BetterHealthUI version drift: "+manifest.attrib.get("modversion",""))
+          if filelist_sha != expected_filelist:
+              raise SystemExit("BetterHealthUI filelist drift: "+filelist_sha)
+          if dll_sha != expected_dll:
+              raise SystemExit("BetterHealthUI Windows DLL drift: "+dll_sha)
+
+          receipt={
+              "schema":"qyz.bhu-current-announcement-root.v1",
+              "workshop_id":"3231293294",
+              "name":manifest.attrib.get("name",""),
+              "modversion":manifest.attrib.get("modversion",""),
+              "gameversion":manifest.attrib.get("gameversion",""),
+              "filelist_sha256":filelist_sha,
+              "windows_dll":dll.relative_to(root).as_posix(),
+              "windows_dll_sha256":dll_sha,
+              "matches_b0_probe_binary":True,
+          }
+          out=Path("/tmp/bhu/current-bhu-root.json")
+          out.write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(out.read_text(encoding="utf-8"))
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: current-bhu-announcement-root
+          path: /tmp/bhu/current-bhu-root.json
+          if-no-files-found: error
+          retention-days: 90
