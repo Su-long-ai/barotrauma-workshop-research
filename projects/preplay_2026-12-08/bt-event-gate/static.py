@@ -6,7 +6,8 @@ from xml.etree import ElementTree as ET
 
 BT="2518816103"
 PRODUCTION="events/randommissionevents.xml"
-SPECIES={"watcherold","charybdisdol","watcher","charybdis"}
+SPECIES={"watcherold","charybdisdol","watcher","charybdis","watcherwanderer","yellowboy_hatchling"}
+CONTROL_SPECIES={"crawler","mudraptor","hammerhead"}
 
 def sha(path):
     with Path(path).open("rb") as f: return hashlib.file_digest(f,"sha256").hexdigest()
@@ -38,7 +39,7 @@ def scan(server, manifest, owner):
     if owner=="Vanilla": moddir=server
     receipt={"identity":owner,"name":attrs(root).get("name"),"manifest_sha256":sha(manifest),
              "declared_character_files":0,"registered_target_files":[],"unresolved_character_paths":[],
-             "production_events":[]}
+             "production_events":[],"other_canonical_event_references":[],"vanilla_control_candidates":[]}
     def visit(n, conditional=False):
         for e in n:
             t=tag(e)
@@ -49,20 +50,31 @@ def scan(server, manifest, owner):
             raw=attrs(e).get("file","").replace("\\","/")
             rel=raw.replace("%ModDir%/","",1) if raw.startswith("%ModDir%/") else raw
             special=owner==BT and rel.casefold()==PRODUCTION and t!="character"
-            if t!="character" and not special: continue
+            other_sources=owner==BT and rel.casefold()=="events/randomcampaignevents.xml" and t!="character"
+            control_source=owner=="Vanilla" and t in {"randomevents","eventsets"}
+            if t!="character" and not special and not other_sources and not control_source: continue
             if t=="character": receipt["declared_character_files"]+=1
             try: f=actual(moddir,rel); doc=ET.parse(f).getroot()
             except (ValueError,OSError,ET.ParseError) as exc:
-                if special: raise
+                if special or other_sources: raise
                 receipt["unresolved_character_paths"].append({"file":rel,"conditional":rule,"reason":type(exc).__name__})
                 continue
             if special:
                 ph=sha(f)
                 receipt["production_event_file_sha256"]=ph
                 receipt["production_events"]=events(doc,attrs(root).get("name",""),"LocalMods/"+BT+"/"+rel,ph)
+            if other_sources:
+                ph=sha(f)
+                receipt["other_canonical_event_references"]=events(doc,attrs(root).get("name",""),"LocalMods/"+BT+"/"+rel,ph)
+                receipt["canonical_campaign_event_sha256"]=ph
+            if control_source:
+                for row in events(doc,attrs(root).get("name",""),rel,sha(f),CONTROL_SPECIES):
+                    if row["native_identifier"] and "/" not in row["native_identifier"] and "abyss" not in str(row["spec"]).casefold():
+                        row["source_file"]=rel
+                        receipt["vanilla_control_candidates"].append(row)
             if t=="character":
-                declar=attrs(doc)
-                ids={declar.get(k,"").casefold() for k in ("speciesname","name","identifier")}
+                declarations=[doc] if tag(doc)!="override" else list(doc)
+                ids={attrs(x).get(k,"").casefold() for x in declarations for k in ("speciesname","name","identifier")}
                 hits=sorted((ids|{f.stem.casefold()})&SPECIES)
                 if hits:
                     receipt["registered_target_files"].append({"xml_path":rel,"sha256":sha(f),"root_declared_names":sorted(ids&SPECIES),
@@ -71,7 +83,7 @@ def scan(server, manifest, owner):
     visit(root)
     return receipt
 
-def events(doc,package,rawpath,ph):
+def events(doc,package,rawpath,ph,wanted=SPECIES):
     result=[]
     def visit(n, digits=(), parent=None):
         key=attrs(n).get("identifier")
@@ -81,11 +93,11 @@ def events(doc,package,rawpath,ph):
             parent=key
         if tag(n)=="monsterevent":
             a=attrs(n); species=a.get("characterfile","").casefold()
-            if species in SPECIES:
+            if species in wanted:
                 native=key or (parent+f"-{digits[-1]}" if parent and digits else None)
                 result.append({"source_file_sha256":ph,"xml_index":list(digits),"parent_event_set_identifier":parent,
                                "native_identifier":native,"source_species":species, "spec":{k:v for k,v in a.items() if k in {
-                                   "amount","minamount","maxamount","spawnpositiontype","spawnposition","spawnprobability",
+                                   "amount","minamount","maxamount","maxamountperlevel","spawntype","spawndeep","spawnpositiontype","spawnposition","spawnprobability",
                                    "probability","spawnpointtag","spawndistance","delay","resettime"}}})
         for i,e in enumerate(n): visit(e,(*digits,i),parent)
     visit(doc)
@@ -94,5 +106,5 @@ def events(doc,package,rawpath,ph):
 def wire_target(rows,species):
     hits=[e for e in rows if e["source_species"]==species and e["native_identifier"]]
     # Prefer shallow path-independent IDs ordered by known native placement.
-    hits.sort(key=lambda e:("/" in e["native_identifier"],"abyss" not in str(e["spec"]).casefold(),e["xml_index"]))
+    hits.sort(key=lambda e:("/" in e["native_identifier"],"abyss" in str(e["spec"]).casefold(),e["xml_index"]))
     return hits[0] if hits else None

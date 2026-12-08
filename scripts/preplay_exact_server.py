@@ -155,7 +155,7 @@ def materialize(server, library, steamcmd, entries, rec):
     rec["host_settings_sha256"] = digest(settings_path.read_bytes())
     rec["normalized_load_order"] = receipts
     rec["materialized_config_sha256"] = digest(config.read_bytes())
-    rec["server_exe_sha256"] = digest((server / "DedicatedServer.exe").read_bytes())
+    rec["server_exe_sha256"] = digest((server / ("DedicatedServer.exe" if os.name == "nt" else "DedicatedServer")).read_bytes())
 
 
 def filelist_dependencies(receipts, specs):

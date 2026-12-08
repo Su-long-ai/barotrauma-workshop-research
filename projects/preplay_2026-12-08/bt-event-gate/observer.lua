@@ -19,18 +19,7 @@ end
 
 for _,name in ipairs({"Event","EventSet","EventPrefab","ContentFile","ContentPath",
                         "CharacterPrefab","ContentPackage","MonsterEvent"}) do addkind(name) end
-local desc=addkind("MonsterEvent") or (Descriptors and Descriptors["Barotrauma.MonsterEvent"])
-local made,problem=pcall(LuaUserData.MakeFieldAccessible,desc,"monsters")
-if not made then say("ERROR","monsters_access",problem) end
-
-local function source(p)
-    local ok,file=pcall(function() return tostring(p.ContentFile.Path) end)
-    if not ok then return "-" end
-    local n = file:gsub("\\", "/")
-    return n:match("[Ll]ocal[Mm]ods/(.*)$") or n:match("([Cc]ontent/.*)$") or n:match("([^/]+)$") or "-"
-end
-
-local relevant={watcherold=true,charybdisdol=true,watcher=true,charybdis=true}
+local relevant={watcherold=true,charybdisdol=true,watcher=true,charybdis=true,crawler=true,mudraptor=true,hammerhead=true,watcherwanderer=true,yellowboy_hatchling=true}
 local function guarded(kind, fn)
     return function(instance,pt)
         local ok,err=pcall(fn,instance,pt)
@@ -39,14 +28,19 @@ local function guarded(kind, fn)
 end
 local function emitmonsters(instance,row,where)
     local total=0
-    for c in instance.monsters do
+    for c in instance.Monsters do
         local id=clean(c.ID)
         local species=clean(c.SpeciesName):lower()
-        local enabled=c.Enabled and not c.DisabledByEvent
+        local released=not c.DisabledByEvent
+        local enabled=c.Enabled and released
         total=total+1
         if not row["i"..id] then
             row["i"..id]=true
             say("CREATED",row.serial,row.mode,row.ident,id,species,enabled and "1" or "0")
+        end
+        if released and not row["r"..id] then
+            row["r"..id]=true
+            say("RELEASED",row.serial,row.mode,row.ident,id,species,where)
         end
         if enabled and not row["a"..id] then
             row["a"..id]=true
@@ -85,10 +79,23 @@ local setup,err=pcall(function()
     end)
     Hook.Add("roundEnd","qyzbt.observe.end",function() Q.rows={}; Q.armed=nil; Q.phase="natural" end)
 end)
-if not setup or not made then say("ERROR","observer",err) else say("READY","natural") end
+if not setup then say("ERROR","observer",err) else say("READY","natural") end
 function Q.arm(id)
     Q.phase="forced_window"
     Q.armed=id
     say("ARMED",id)
 end
 function Q.done() Q.armed=nil; Q.phase="background"; say("DONE","force") end
+
+function Q.registry()
+    local good,err=pcall(function()
+        local P=LuaUserData.CreateStatic("Barotrauma.CharacterPrefab")
+        for _,id in ipairs({"watcherold","charybdisdol","watcherwanderer","yellowboy_hatchling","watcher","charybdis","crawler"}) do
+            local cp=P.FindBySpeciesName(Identifier(id))
+            if cp then say("REGISTRY",id,"present",tostring(cp.Identifier),source(cp))
+            else say("REGISTRY",id,"missing","-","-") end
+        end
+    end)
+    if not good then say("ERROR","registry",err) end
+    say("REGISTRY_DONE",good and "ok" or "error")
+end

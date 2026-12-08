@@ -103,3 +103,68 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
+  linux-native-events:
+    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && github.ref == 'refs/heads/audit/b0-bt-events-2026-12-08' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [baseline, stock]
+    env:
+      BT_SUITE: ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Resolve locked suite and isolated Linux SteamCMD
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -yqq lib32gcc-s1 lib32stdc++6
+          python -m pip install pexpect==4.9.0
+          export R="$RUNNER_TEMP/preplay"
+          mkdir -p "$R/sc" "$R/server" "$R/library" "$R/evidence"
+          python projects/preplay_2026-12-08/bt-event-gate/run.py plan --suite "$BT_SUITE" --out "$R/evidence"
+          curl -fsSL --retry 3 https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz | tar -xz -C "$R/sc"
+          for i in 1 2 3; do
+            "$R/sc/steamcmd.sh" +force_install_dir "$R/server" +login anonymous +app_update 1026340 validate +quit >>"$R/evidence/steamcmd.log" 2>&1 || true
+            if test -x "$R/server/DedicatedServer"; then break; fi
+            sleep 3
+          done
+          test -x "$R/server/DedicatedServer"
+          cp "$R/evidence/workshop_ids.txt" "$R/pending"
+          for i in 1 2 3; do
+            test -s "$R/pending" || break
+            {
+              printf '%s\n' '@ShutdownOnFailedCommand 0' "force_install_dir \"$R/library\"" 'login anonymous'
+              while read -r id; do printf 'workshop_download_item 602960 %s validate\n' "$id"; done < "$R/pending"
+              printf 'quit\n'
+            } > "$R/download.txt"
+            "$R/sc/steamcmd.sh" +runscript "$R/download.txt" >>"$R/evidence/steamcmd.log" 2>&1 || true
+            : > "$R/pending"
+            while read -r id; do
+              if ! test -f "$R/library/steamapps/workshop/content/602960/$id/filelist.xml" &&
+                 ! test -f "$R/sc/steamapps/workshop/content/602960/$id/filelist.xml"; then
+                printf '%s\n' "$id" >> "$R/pending"
+              fi
+            done < "$R/evidence/workshop_ids.txt"
+          done
+          test ! -s "$R/pending"
+      - name: Execute actual Linux event and native object observations
+        run: |
+          R="$RUNNER_TEMP/preplay"
+          python projects/preplay_2026-12-08/bt-event-gate/run.py run --suite "$BT_SUITE" --server "$R/server" --library "$R/library" --steamcmd "$R/sc" --out "$R/evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preplay-bt-linux-${{ matrix.suite }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/preplay/evidence/*.json
+            ${{ runner.temp }}/preplay/evidence/*.log
+            ${{ runner.temp }}/preplay/evidence/workshop_ids.txt
+          retention-days: 14

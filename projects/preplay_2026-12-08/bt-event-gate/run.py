@@ -22,6 +22,8 @@ B0_SHA="3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad"
 B0_PATH=Path("release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml")
 EXPECTED_B0="60890d66644d370dc6e7962201cbc01f460b893e"
 EXPECTED_BT_MOD="1.0.282"
+EXPECTED_BT_MANIFEST="3944394b418542b6ce805ce50d9e735cec468b5b96f79cd661792be591e5d7db"
+EXPECTED_BT_EVENTS="289ce8313d0e6f81773240f3acb15d7ea2357949a42b0089c848892b677694cf"
 HARD_BT=re.compile(r"failed to find config file for species|Error in MonsterEvent: failed to spawn",re.I)
 GAME_SEED="QYZ-FLEETPAIR-01"
 SAMPLE_SEEDS=("QYZ-BT-ABYSS1","QYZ-BT-ABYSS2")
@@ -101,27 +103,29 @@ def pt(server,home):
     return p,get,p.sendline,lambda:p.terminate(force=True)
 
 def parse_trace(text):
-    rows={}; errs=[]; arm=[]
+    rows={}; errs=[]; arm=[]; registry={}
     for orig in text.splitlines():
         if "QYZBT|" not in orig: continue
         raw=orig.split("QYZBT|",1)[1].strip().split("|")
         kind,*a=raw
         if kind=="ERROR": errs.append(a)
         if kind=="ARMED" and len(a)==1: arm.append(a[0])
+        if kind=="REGISTRY" and len(a)==4:
+            registry[a[0]]={"available":a[1]=="present","effective_species":a[2],"effective_source_path":a[3]}
         if kind=="EVENT" and len(a)==9:
             serial,phase,ident,species,package,path,parent,minn,maxx=a
             if not serial.isdigit():continue
             rows[serial]={"serial":int(serial),"phase":phase,"event_id":ident,"species_requested":species,
                           "effective_package":package,"source_path":path,"parent_event_set":parent,
-                          "native_min":minn,"native_max":maxx,"created":{},"active":{}}
+                          "native_min":minn,"native_max":maxx,"created":{},"released":{},"active":{}}
         if kind=="INITCOUNT" and len(a)==2 and a[0] in rows:
             rows[a[0]]["native_init_count"]=int(a[1]) if a[1].isdigit() else None
-        if kind in {"CREATED","ACTIVE"} and len(a)==6 and a[0] in rows:
+        if kind in {"CREATED","RELEASED","ACTIVE"} and len(a)==6 and a[0] in rows:
             serial,phase,ident,cid,species,at=a
             row=rows[serial]
             if phase==row["phase"] and ident==row["event_id"] and cid.isdigit():
                 row[kind.lower()][cid]={"species":species, "sample":at}
-    return {"event_instances":list(rows.values()),"observer_errors":errs,"force_armed":arm}
+    return {"event_instances":list(rows.values()),"observer_errors":errs,"force_armed":arm,"native_target_registry":registry}
 
 def run_events(server,out,stock,targets):
     p,read,send_native,kill=pt(server,out/"process-scratch")
@@ -157,6 +161,9 @@ def run_events(server,out,stock,targets):
         report["observer_ready"]=bool(wait(lambda t:"QYZBT|READY|natural" in t,15))
         if not report["observer_ready"]: raise ValueError("event observer did not initialize")
         push("enablecheats");time.sleep(1)
+        reg_at=len(log());push("lua QYZBT.registry()")
+        reading=wait(lambda t:"QYZBT|REGISTRY_DONE|" in t,12,reg_at)
+        report["native_target_registry"]=parse_trace(reading)["native_target_registry"]
         push("sub "+GAME_VESSEL);time.sleep(1)
         push("gamemode 1");time.sleep(1)
         for seed in SAMPLE_SEEDS:
@@ -175,6 +182,7 @@ def run_events(server,out,stock,targets):
                  "natural":parse_trace(log()[offset:cutoff]),"force_windows":[]}
             report["rounds"].append(row)
             for x in targets:
+                if x.get("purpose")=="vanilla_native_positive_control" and seed!=SAMPLE_SEEDS[0]: continue
                 id_=x["native_identifier"]
                 if not re.fullmatch(r"[A-Za-z0-9_./\\ :+\-\[\]]{1,160}",id_):
                     raise ValueError("unverified native event identifier format")
@@ -245,12 +253,23 @@ def main():
             p=args.server/e["materialized_config_entry"]
             receipts.append(scan(args.server,p,e.get("workshop_id") or e.get("profile_name","?")))
         proof["active_registered_character_scan"]=receipts
+        calibration=next(r for r in receipts if r["identity"]=="Vanilla")["vanilla_control_candidates"]
         targets=[]
+        if calibration:
+            calibrator=next((r for r in calibration if r["source_species"]=="crawler"),calibration[0])
+            targets.append({**calibrator,"purpose":"vanilla_native_positive_control"})
         if args.suite=="stock":
             exact=next(r for r in proof["normalized_load_order"] if r["workshop_id"]==BT)
             locked=next(r for r in receipts if r["identity"]==BT)
-            if exact["declared_mod_version"]!=EXPECTED_BT_MOD or exact["manifest_workshop_id"]!=BT or not locked.get("production_event_file_sha256"):
-                raise ValueError("unexpected stock source version, identity, or production event registration")
+            if (exact["declared_mod_version"]!=EXPECTED_BT_MOD or exact["manifest_workshop_id"]!=BT
+                    or exact["filelist_sha256"]!=EXPECTED_BT_MANIFEST
+                    or locked.get("production_event_file_sha256")!=EXPECTED_BT_EVENTS):
+                raise ValueError("stock source identity or production registration drift")
+            exact_counts={k:sum(1 for r in locked["production_events"] if r["source_species"]==k)
+                          for k in ("watcherold","charybdisdol")}
+            if exact_counts!={"watcherold":15,"charybdisdol":1}:
+                raise ValueError("stock production occurrence count drift")
+            proof["original_production_reference_counts"]=exact_counts
             for species in ("watcherold","charybdisdol"):
                 t=wire_target(locked["production_events"],species)
                 if not t:raise ValueError("production event source drift for "+species)
