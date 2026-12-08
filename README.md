@@ -10,7 +10,7 @@
 |---|---|
 | 怎么安装或选择舰队 | [中文安装说明](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/README_CN.md) · [下载一键 ZIP](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/QYZ_Barotrauma_OneClick_1.15.34.1.zip?raw=1) |
 | 哪些已验证、哪些还没过 | [项目状态与阻塞](STATUS.md) · [35 项主配置与 36 项八舰配置的精确审计](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/one_click_exact_audit_2026-12-08/README_CN.md) |
-| 新合集怎么筛、旧内容去哪了 | [游玩前准入与路线吸收](docs/preplay/PREPLAY_INTAKE.md)（两套待验配置，不是发布） |
+| 新合集怎么筛、旧内容去哪了 | [游玩前准入与路线吸收](docs/preplay/PREPLAY_INTAKE.md)（两套待验配置，不是发布） · [按 Mod 查历史验收](docs/preplay/HISTORICAL_ACCEPTANCE.md) |
 | 哪条路线在做什么 | [路线索引](docs/ROUTE_INDEX.md) · [机器可读状态](STATUS.json) |
 | 如何用这套仓库协作 | [事实源指南](docs/REPOSITORY_GUIDE.md) · [协作流程](docs/WORKFLOW_STANDARD.md) · [Agent 指令](AGENTS.md) · [路线状态模板](docs/templates/ROUTE_STATE_TEMPLATE.md) |
 | 要找历史分支和旧工作流 | [全仓资料、分支和旧 CI 怎么找](docs/governance/README.md) · [冻结的全分支索引](docs/governance/INDEX.md) · [工作流收敛清单](docs/BRANCH_RECONCILIATION.md) |
