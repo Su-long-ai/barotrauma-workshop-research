@@ -59,6 +59,19 @@ for p in sorted(P.glob("*.xml")):
             err("dedicated EA Chinese layer must stay above aggregate AA/EA translation pack")
         if mods.index(IDS["AA_CN"]) > mods.index(IDS["AA"]):
             err("aggregate AA Chinese support must stay above Anomalous Artefacts")
+        warn("superseded by AA Experimental V3; V2 retains M&S for provenance")
+    if p.name=="QYZ_AA_EXPERIMENTAL_V3.xml":
+        req={IDS["AA"],IDS["AA_CN"],IDS["EA"],IDS["EA_CN"],IDS["NW"],IDS["LUA"]}
+        if not req.issubset(s): err("AA V3 is missing AA/CN/EA/New-Wrecks/LuaCs closure")
+        if IDS["MSW"] in s: err("AA V3 must inherit MAIN V6 and keep M&S optional")
+        if "QYZ Anomalous Artefacts CN Delta 1.0" not in local_names:
+            err("AA V3 must include localization-owned QYZ AA CN Delta 1.0")
+        if "QYZ New Wrecks CN Runtime 1.0" not in local_names:
+            err("AA V3 must retain New Wrecks CN Runtime 1.0")
+        if mods.index(IDS["EA_CN"]) > mods.index(IDS["AA_CN"]):
+            err("dedicated EA Chinese layer must stay above aggregate AA/EA translation pack")
+        if mods.index(IDS["AA_CN"]) > mods.index(IDS["AA"]):
+            err("aggregate AA Chinese support must stay above Anomalous Artefacts")
     if p.name=="QYZ_WORLD_MAIN_TRIAL_V4.xml":
         if IDS["ARE"] in s or IDS["DE"] in s or IDS["MORE_CONTENT"] in s:
             err("MAIN_TRIAL V4 must not pull DLC-blocked world roots")
