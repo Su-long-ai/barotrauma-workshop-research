@@ -5,6 +5,11 @@ import argparse,json,pathlib,re,xml.etree.ElementTree as ET
 
 REQ_WORKSHOP={
     "2559634234":"LuaCsForBarotrauma",
+    "3848036735":"Performance & Anti-Rubberband",
+    "3621263586":"Shadow Culling",
+    "3623124595":"Enhanced Loading",
+    "2811300302":"BetterFabricatorUI",
+    "3783463427":"Item detail UI",
     "3745737955":"Astrobiology",
     "2518816103":"Barotraumatic",
     "3073925793":"Barotraumatic CN",
@@ -18,6 +23,7 @@ REQ_WORKSHOP={
     "2964069479":"AdvancedArmor",
     "2895083880":"Ssparky Gunnery",
     "3732248096":"Ammo Storage",
+    "2852411866":"T.S.M MISSIONS",
     "3822006749":"Kubek",
     "3790825866":"Enhanced Pirates source",
     "3810623890":"Adaptive Europa source",
@@ -36,6 +42,9 @@ REQ_LOCAL={
     "QYZ Tidebreaker CN Delta 1.0.59",
     "QYZ SAFS Hide Effect Fix 1.15.34.1",
     "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1",
+    "QYZ Taurus CN Local",
+    "QYZ Red Morning T CN Local",
+    "QYZ DTV-N CN Local",
     "QYZ Hostile Military Bridge V1",
 }
 # Each edge is prerequisite -> dependent/support.
