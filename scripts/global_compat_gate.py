@@ -292,6 +292,36 @@ def main():
             if root_key in order and local_key not in order:
                 allmeta[local_key]={"tag":"Local","attrs":{"name":support["name"]}}
                 order.append(local_key)
+
+        # Explicit translation_bindings are authoritative over stale support inherited
+        # from historical source profiles. Replace only local packages that declare a
+        # dependency on the same Workshop root; never remove unrelated/local gameplay mods.
+        local_repo_meta=_repo_local_package_meta()
+        for root_id,desired_name in cfg.get("translation_bindings",{}).items():
+            root_key="W:"+str(root_id)
+            if root_key not in order:
+                continue
+            desired_meta=local_repo_meta.get(str(desired_name).lower())
+            if not desired_meta:
+                continue
+            stale=[]
+            for k in list(order):
+                if not k.startswith("L:") or k=="L:"+str(desired_name):
+                    continue
+                pm=local_repo_meta.get(k[2:].lower(),{})
+                deps=pm.get("dependencies",[])
+                dep_ids=set()
+                for dep in deps:
+                    dep_ids.update(re.findall(r"(?<!\\d)\\d{9,10}(?!\\d)",dep.get("ids","") or ""))
+                if str(root_id) in dep_ids:
+                    stale.append(k)
+            for k in stale:
+                order.remove(k)
+            desired_key="L:"+str(desired_name)
+            if desired_key not in order:
+                allmeta[desired_key]={"tag":"Local","attrs":{"name":str(desired_name)}}
+                order.append(desired_key)
+
         order,dependency_order_edges,dependency_order_adjustments=stable_apply_dependency_order(order,allmeta)
         root=ET.Element("mods",{"name":"QYZ Global Compat "+name})
         for k in order:
