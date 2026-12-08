@@ -1,0 +1,131 @@
+name: QOL ConditionBars current package capture
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/qol-conditionbars-current-capture.yml'
+      - 'docs/preplay/localization/support/QYZ_ConditionBars_Fixed_CN_Delta_1.1/**'
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/qol-conditionbars-current-capture.yml'
+      - 'docs/preplay/localization/support/QYZ_ConditionBars_Fixed_CN_Delta_1.1/**'
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download current Workshop root and tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/tools /tmp/conditionbars
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+          dotnet tool install ilspycmd --tool-path /tmp/tools
+          id=3847124130
+          ok=0
+          for n in 1 2 3; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/conditionbars +login anonymous +workshop_download_item 602960 "$id" validate +quit >"/tmp/conditionbars/steam-$n.log" 2>&1 || true
+            root="/tmp/conditionbars/steamapps/workshop/content/602960/$id"
+            if test -f "$root/filelist.xml"; then ok=1; break; fi
+            sleep $((n*2))
+          done
+          test "$ok" = 1
+
+      - name: Build exact package and localization-surface report
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=/tmp/conditionbars/steamapps/workshop/content/602960/3847124130
+          mkdir -p /tmp/conditionbars/il
+          while IFS= read -r -d '' dll; do
+            rel="${dll#"$root/"}"
+            safe="$(printf '%s' "$rel" | tr '/\\ ' '___')"
+            /tmp/tools/ilspycmd -il "$dll" > "/tmp/conditionbars/il/$safe.il"
+          done < <(find "$root" -type f -iname '*.dll' -print0)
+
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, json, re, xml.etree.ElementTree as ET
+
+          root=Path("/tmp/conditionbars/steamapps/workshop/content/602960/3847124130")
+          support=Path("docs/preplay/localization/support/QYZ_ConditionBars_Fixed_CN_Delta_1.1/Texts/SimplifiedChinese.xml")
+          manifest=ET.parse(root/"filelist.xml").getroot()
+          sroot=ET.parse(support).getroot()
+          keys=[child.tag for ov in sroot.findall(".//Override") for child in list(ov)]
+
+          text_parts=[]
+          text_ext={".xml",".txt",".cs",".lua",".json",".yml",".yaml",".md"}
+          for p in root.rglob("*"):
+              if p.is_file() and p.suffix.lower() in text_ext:
+                  try: text_parts.append(p.read_text(encoding="utf-8",errors="replace"))
+                  except Exception: pass
+          for p in Path("/tmp/conditionbars/il").glob("*.il"):
+              text_parts.append(p.read_text(encoding="utf-8",errors="replace"))
+          corpus="\n".join(text_parts)
+
+          files=[]
+          for p in sorted(x for x in root.rglob("*") if x.is_file()):
+              files.append({
+                  "path":p.relative_to(root).as_posix(),
+                  "bytes":p.stat().st_size,
+                  "sha256":hashlib.sha256(p.read_bytes()).hexdigest(),
+              })
+
+          key_hits={}
+          for key in keys:
+              full=key
+              leaf=key.split(".")[-2] if "." in key else key
+              key_hits[key]={
+                  "full_literal_hits":corpus.count(full),
+                  "property_token_hits":corpus.count(leaf),
+              }
+
+          filelist_sha=hashlib.sha256((root/"filelist.xml").read_bytes()).hexdigest()
+          expected_sha="61b15a877458f9848705a68170cea7a66ba6fd5f50dc9b9f962b9250641756a6"
+          if manifest.attrib.get("modversion","") != "1.1":
+              raise SystemExit("ConditionBars modversion drift: " + manifest.attrib.get("modversion",""))
+          if filelist_sha != expected_sha:
+              raise SystemExit("ConditionBars exact filelist drift: " + filelist_sha)
+          if len(keys) != 4 or len(set(keys)) != 4:
+              raise SystemExit(f"expected four unique support keys, got {len(keys)} / {len(set(keys))}")
+          missing=[k for k,v in key_hits.items() if v["full_literal_hits"] < 1]
+          if missing:
+              raise SystemExit("support key no longer exists in current root surface: " + " | ".join(missing))
+
+          report={
+              "schema":"qyz.conditionbars-current-capture.v1",
+              "workshop_id":"3847124130",
+              "name":manifest.attrib.get("name",""),
+              "modversion":manifest.attrib.get("modversion",""),
+              "gameversion":manifest.attrib.get("gameversion",""),
+              "filelist_sha256":filelist_sha,
+              "exact_root_match":True,
+              "support_key_closure":"4/4",
+              "files":files,
+              "support_keys":keys,
+              "key_hits":key_hits,
+          }
+          out=Path("/tmp/conditionbars/CONDITIONBARS_CURRENT_CAPTURE.json")
+          out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(out.read_text(encoding="utf-8"))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: conditionbars-current-capture
+          path: |
+            /tmp/conditionbars/CONDITIONBARS_CURRENT_CAPTURE.json
+            /tmp/conditionbars/il
+          if-no-files-found: error
+          retention-days: 90
