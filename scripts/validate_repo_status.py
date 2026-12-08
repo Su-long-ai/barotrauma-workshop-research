@@ -2,7 +2,6 @@
 """Validate the lightweight, human- and machine-readable repository entrypoints."""
 
 import json
-import sys
 from datetime import date
 from pathlib import Path
 
@@ -55,7 +54,7 @@ def main() -> None:
     if authority.get("release_branch") != release.get("branch"):
         fail("authority.release_branch and release.branch disagree")
 
-    if not authority.get("branch_reconciliation", {}).get("safe_to_force_reset_main") is False:
+    if authority.get("branch_reconciliation", {}).get("safe_to_force_reset_main") is not False:
         fail("branch reconciliation must explicitly protect the diverged main branch")
 
     if steam.get("visibility") != "Private":
