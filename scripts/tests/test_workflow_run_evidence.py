@@ -141,6 +141,24 @@ class StableWindowTests(unittest.TestCase):
         self.assertEqual(result["coverage"], "PARTIAL")
         self.assertIn("do not reconcile", result["error"])
 
+    @patch.object(h, "COUNT_SATURATION", 5)
+    @patch.object(h, "SEARCH_CAP", 3)
+    def test_saturated_parent_count_accepts_complete_disjoint_children(self):
+        window, records = self.fixture()
+        records = records + [run(99, created="2026-12-08T12:00:06Z")]
+        def get(_, page, w):
+            matching = [r for r in records if w[0] <= h.utc(r["created_at"]) <= w[1]]
+            total = 5 if w == window else len(matching)
+            return {"workflow_runs": matching[:3], "total_count": total}, False
+        rows, result = h.stable_runs(get, window[1], 4, 30, oldest=window[0])
+        self.assertEqual({r["id"] for r in rows}, {r["id"] for r in records})
+        self.assertEqual(result["coverage"], "FULL_VISIBLE")
+        root = next(x for x in result["search_cap_splits"]
+                    if x["start"] == window[0].isoformat() and x["end"] == window[1].isoformat())
+        self.assertEqual(root["reported_total"], 5)
+        self.assertEqual(root["observed"], 6)
+        self.assertTrue(root["count_matches_or_is_capped"])
+
     @patch.object(h, "SEARCH_CAP", 3)
     def test_single_second_cap_and_budget_exhaustion_never_pass(self):
         window, records = self.fixture()
