@@ -141,7 +141,7 @@ def materialize(server, library, steamcmd, entries, rec):
             row["materialized_config_entry"] for row in receipts]:
         raise ValueError("materialized package order failed readback")
     settings = ET.parse(TEMPLATE / "GENERATED_SERVERSETTINGS.xml")
-    for k, v in {"IsPublic": "False", "enableupnp": "false", "SaveServerLogs": "False",
+    for k, v in {"IsPublic": "False", "enableupnp": "false", "SaveServerLogs": "True",
                  "AutoRestart": "False", "ServerName": "QYZ pre-play isolated runner"}.items():
         settings.getroot().set(k, v)
     settings.write(server / "serversettings.xml", encoding="utf-8", xml_declaration=True)
