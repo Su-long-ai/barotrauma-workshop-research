@@ -1,5 +1,6 @@
 from pathlib import Path
 import csv
+import re
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,6 +15,8 @@ LUACS = "2559634234"
 AI_GEAR = "3851478070"
 KUBEK = "3822006749"
 MISSING_NO = "3716489248"
+MISSING_NO_CN_NAME = "QYZ Missing Entity Guard CN Compat"
+MISSING_NO_CN = BASE / "local_support" / "QYZ_MissingEntityGuard_CN_Compat"
 NO_DEBUG_CONSOLE = "2807566753"
 DONT_CRASH = "3462357985"
 NETWORK_TWEAKS = "3329396988"
@@ -105,6 +108,10 @@ for path in PROFILES:
         errors.append(f"{path.name}: AI Gear Up and superseded All Crew Suit Up coexist")
     if KUBEK in ids and locals_.count(KUBEK_CN_NAME) != 1:
         errors.append(f"{path.name}: Kubek profile must carry exactly one {KUBEK_CN_NAME}")
+    if MISSING_NO in ids and locals_.count(MISSING_NO_CN_NAME) != 1:
+        errors.append(f"{path.name}: Missing No profile must carry exactly one {MISSING_NO_CN_NAME}")
+    if MISSING_NO_CN_NAME in locals_ and MISSING_NO not in ids:
+        errors.append(f"{path.name}: Missing No CN compat must not appear without Workshop root {MISSING_NO}")
     stale_kubek = sorted(OLD_KUBEK_CN_NAMES.intersection(locals_))
     if stale_kubek:
         errors.append(f"{path.name}: stale Kubek support {stale_kubek} is forbidden; use {KUBEK_CN_NAME}")
@@ -233,6 +240,41 @@ else:
     if len(kubek_keys) != 309 or len(set(kubek_keys)) != 309:
         errors.append(f"Kubek 3.5.5 CN key closure mismatch: total={len(kubek_keys)} unique={len(set(kubek_keys))}")
 
+# Validate the client-only Missing No CN warning transpiler.
+missing_no_files = [
+    MISSING_NO_CN / "filelist.xml",
+    MISSING_NO_CN / "ModConfig.xml",
+    MISSING_NO_CN / "CSharp" / "Client" / "Plugin.cs",
+]
+if not all(p.exists() for p in missing_no_files):
+    errors.append("Missing No CN compatibility source files missing")
+else:
+    missing_manifest = ET.parse(MISSING_NO_CN / "filelist.xml").getroot()
+    missing_deps = {e.attrib.get("ids") for e in missing_manifest.findall("Dependency")}
+    if MISSING_NO not in missing_deps:
+        errors.append(f"Missing No CN compatibility dependency mismatch: {sorted(missing_deps)}")
+    missing_config = ET.parse(MISSING_NO_CN / "ModConfig.xml").getroot()
+    assemblies = missing_config.findall("Assembly")
+    if len(assemblies) != 1 or assemblies[0].attrib.get("Target") != "Client" or assemblies[0].attrib.get("IsScript") != "true":
+        errors.append("Missing No CN compatibility must be one client-only IsScript assembly")
+    missing_source = (MISSING_NO_CN / "CSharp" / "Client" / "Plugin.cs").read_text(encoding="utf-8")
+    missing_keys = re.findall(r'^\\s*\\["(.*?)"\\]\\s*=', missing_source, re.M)
+    expected_missing_keys = {
+        "Missing Entity Guard",
+        "A network entity/event failed to load.\\\\n\\\\n",
+        "Error: ",
+        "\\\\nExpected id: ",
+        "\\\\nEvent id: ",
+        "\\\\nEntity id: ",
+        "\\\\n\\\\nMissing Entity Guard skipped the broken event and let the vanilla event reader continue. The affected item or character may be missing, stale, naked, or otherwise desynced.",
+        "open console",
+        "i dont fucking care",
+    }
+    if len(missing_keys) != 9 or len(set(missing_keys)) != 9 or set(missing_keys) != expected_missing_keys:
+        errors.append(f"Missing No CN warning literal map mismatch: count={len(missing_keys)} keys={missing_keys}")
+    if "matched != WarningText.Count" not in missing_source or "AccessTools.Method(targetType, \"ShowWarning\")" not in missing_source:
+        errors.append("Missing No CN transpiler lost fail-closed or exact ShowWarning target gate")
+
 # Validate the two-key Let Me Craft live-patch closure.
 lmc = BASE / "local_support" / "QYZ_Let_Me_Craft_It_CN_Delta_1.3.1"
 if not (lmc / "filelist.xml").exists() or not (lmc / "Texts" / "SimplifiedChinese.xml").exists():
@@ -311,4 +353,4 @@ if not by_id.get(DISCONNECT_GUARD, {}).get("Decision", "").startswith("OPTIONAL_
 
 if errors:
     raise SystemExit("\n".join(errors))
-print(f"QOL route static validation PASS: {len(PROFILES)} profiles, {len(decisions)} decisions; ConditionBars CN 4/4; More Orders CN 32/32; Medical Icons CN 37/37; Kubek CN 309/309; Wave8 override/profile isolation OK")
+print(f"QOL route static validation PASS: {len(PROFILES)} profiles, {len(decisions)} decisions; ConditionBars CN 4/4; More Orders CN 32/32; Medical Icons CN 37/37; Kubek CN 309/309; Missing No CN warning literals 9/9; Wave8 override/profile isolation OK")
