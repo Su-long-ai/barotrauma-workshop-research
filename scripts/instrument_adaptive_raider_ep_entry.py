@@ -22,8 +22,6 @@ def main():
     after='''    if not isEnemySub(sub) then return end'''
     if s.count(before)!=1:
         raise RuntimeError(f"expected one navBefore early-return, found {s.count(before)}")
-    if s.count(after)!=1:
-        raise RuntimeError(f"expected one navAfter early-return, found {s.count(after)}")
 
     def block(site, original):
         return f'''    do
@@ -40,7 +38,11 @@ def main():
     end
 {original}'''
 
+    # Replace the longer BEFORE pattern first. The shorter AFTER pattern is also
+    # a substring of BEFORE, so validating it before this replacement falsely counts 2.
     s=s.replace(before,block("BEFORE",before),1)
+    if s.count(after)!=1:
+        raise RuntimeError(f"expected one remaining navAfter early-return, found {s.count(after)}")
     s=s.replace(after,block("AFTER",after),1)
     p.write_text(s,encoding="utf-8")
     rp=pathlib.Path(a.report);rp.parent.mkdir(parents=True,exist_ok=True)
