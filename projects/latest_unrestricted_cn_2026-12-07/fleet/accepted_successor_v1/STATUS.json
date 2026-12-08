@@ -1,0 +1,105 @@
+{
+  "schema": "fleet-accepted-successor-v1",
+  "status": "FULL_V4_8SHIP_SUCCESSOR_ACCEPTED",
+  "deployable_ship_count": 8,
+  "role_counts": {
+    "ATTACK": 2,
+    "BATTLESHIP": 2,
+    "CARRIER": 2,
+    "SUPPORT": 2
+  },
+  "profile": "projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml",
+  "profile_sha256": "e6a118760c98550a82fa5180be49c143cf28241b0f23e15fc491c55787dc7a64",
+  "combined_runtime_result": "projects/latest_unrestricted_cn_2026-12-07/fleet/successor_combo_v1/RESULT.json",
+  "combined_tested_commit": "c3471aa4eb5796762e595a7040eec7ccbcec7611",
+  "replacements": [
+    {
+      "variant": "RED_MORNING_T",
+      "role": "BATTLESHIP",
+      "workshop_id": "3844743799",
+      "submarine": "红晨T级超重型潜艇",
+      "local_package": "QYZ Red Morning T CN Local",
+      "recipe": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/RED_MORNING_T_V1.json",
+      "replaces_workshop_id": "3851110956",
+      "replaces_submarine": "CRUX  欧若拉号  MK-X",
+      "individual_test_replaces_workshop_id": "3116931023",
+      "individual_test_replaces_submarine": "[LRSS] D-15歼星舰",
+      "main_selection_score": 5008.29
+    },
+    {
+      "variant": "TAURUS",
+      "role": "ATTACK",
+      "workshop_id": "3724580862",
+      "submarine": "金牛座~Taurus",
+      "local_package": "QYZ Taurus CN Local",
+      "recipe": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/TAURUS_CN_V1.json",
+      "replaces_workshop_id": "2801643929",
+      "replaces_submarine": "潜龙级-镇海",
+      "main_selection_score": 1679.36
+    }
+  ],
+  "removed_incumbents": [
+    {
+      "role": "BATTLESHIP",
+      "submarine": "CRUX  欧若拉号  MK-X",
+      "source_workshop_id": "3851110956"
+    },
+    {
+      "role": "ATTACK",
+      "submarine": "潜龙级-镇海",
+      "source_workshop_id": "2801643929"
+    }
+  ],
+  "roster": [
+    {
+      "role": "ATTACK",
+      "submarine": "Bastion F 1.06",
+      "package_kind": "WORKSHOP",
+      "source_workshop_id": "3850067179"
+    },
+    {
+      "role": "ATTACK",
+      "submarine": "金牛座~Taurus",
+      "package_kind": "LOCAL_GENERATED_FROM_WORKSHOP",
+      "source_workshop_id": "3724580862"
+    },
+    {
+      "role": "BATTLESHIP",
+      "submarine": "[LRSS] D-15歼星舰",
+      "package_kind": "WORKSHOP",
+      "source_workshop_id": "3116931023"
+    },
+    {
+      "role": "BATTLESHIP",
+      "submarine": "红晨T级超重型潜艇",
+      "package_kind": "LOCAL_GENERATED_FROM_WORKSHOP",
+      "source_workshop_id": "3844743799"
+    },
+    {
+      "role": "CARRIER",
+      "submarine": "DTV-N",
+      "package_kind": "LOCAL_GENERATED_FROM_WORKSHOP",
+      "source_workshop_id": "3851090051"
+    },
+    {
+      "role": "CARRIER",
+      "submarine": "海夜曲级洋誓歌号",
+      "package_kind": "WORKSHOP",
+      "source_workshop_id": "3330701878"
+    },
+    {
+      "role": "SUPPORT",
+      "submarine": "奇点级",
+      "package_kind": "WORKSHOP",
+      "source_workshop_id": "2911269447"
+    },
+    {
+      "role": "SUPPORT",
+      "submarine": "海鲨号MK1",
+      "package_kind": "WORKSHOP",
+      "source_workshop_id": "3744659028"
+    }
+  ],
+  "rollback_profile": "projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_PLUS_DTVN_V1.xml",
+  "rollback_runtime_evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_dtvn_v1/RESULT.json"
+}

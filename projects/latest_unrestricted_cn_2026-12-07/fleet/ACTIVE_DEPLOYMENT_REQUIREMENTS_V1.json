@@ -1,7 +1,7 @@
 {
   "schema": "fleet-active-deployment-requirements-v1",
-  "active_source": "EXTENDED_8SHIP_DTVN",
-  "active_profile": "projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_PLUS_DTVN_V1.xml",
+  "active_source": "SUCCESSOR_8SHIP_V1",
+  "active_profile": "projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml",
   "deployable_ship_count": 8,
   "enabled_workshops": [
     {
@@ -61,14 +61,6 @@
       "name": "Bastion F 1.06"
     },
     {
-      "id": "2801643929",
-      "name": "潜龙级-镇海"
-    },
-    {
-      "id": "3851110956",
-      "name": "CRUX  欧若拉号  MK-X"
-    },
-    {
       "id": "3116931023",
       "name": "[LRSS]潜艇"
     },
@@ -93,7 +85,7 @@
       "name": "LuaCsForBarotrauma"
     }
   ],
-  "enabled_workshop_count": 22,
+  "enabled_workshop_count": 20,
   "enabled_locals": [
     {
       "name": "QYZ Barotraumatic CN Delta 1.0.282"
@@ -102,11 +94,35 @@
       "name": "QYZ EA CN Delta 1.45"
     },
     {
+      "name": "QYZ Taurus CN Local"
+    },
+    {
+      "name": "QYZ Red Morning T CN Local"
+    },
+    {
       "name": "QYZ DTV-N CN Local"
     }
   ],
-  "enabled_local_count": 3,
+  "enabled_local_count": 5,
   "materialization_source_workshops": [
+    {
+      "id": "3724580862",
+      "for_local_package": "QYZ Taurus CN Local",
+      "must_be_downloaded": true,
+      "must_not_be_enabled_as_source_root": true,
+      "builder": "scripts/fleet_build_localized_subpackage.py",
+      "builder_config": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/TAURUS_CN_V1.json",
+      "install_folder": "QYZ-TAURUS-CN"
+    },
+    {
+      "id": "3844743799",
+      "for_local_package": "QYZ Red Morning T CN Local",
+      "must_be_downloaded": true,
+      "must_not_be_enabled_as_source_root": true,
+      "builder": "scripts/fleet_build_localized_subpackage.py",
+      "builder_config": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/RED_MORNING_T_V1.json",
+      "install_folder": "QYZ-RED-MORNING-T-CN"
+    },
     {
       "id": "3851090051",
       "for_local_package": "QYZ DTV-N CN Local",
@@ -117,7 +133,7 @@
       "install_folder": "QYZ-DTVN-CN"
     }
   ],
-  "materialization_source_count": 1,
+  "materialization_source_count": 3,
   "source_enable_overlap": [],
   "rule": "Materialization source Workshop roots must be downloaded but must not be enabled directly when the active profile uses their generated Local package.",
   "windows_apply_script": "scripts/apply_active_fleet_windows.ps1"

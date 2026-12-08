@@ -1,7 +1,7 @@
 {
   "schema": "fleet-active-index-v1",
   "status": "ACCEPTED",
-  "source": "EXTENDED_8SHIP_DTVN",
+  "source": "SUCCESSOR_8SHIP_V1",
   "deployable_ship_count": 8,
   "role_counts": {
     "ATTACK": 2,
@@ -9,13 +9,43 @@
     "CARRIER": 2,
     "SUPPORT": 2
   },
-  "profile": "projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_PLUS_DTVN_V1.xml",
-  "runtime_evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_dtvn_v1/RESULT.json",
+  "profile": "projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml",
+  "profile_sha256": "e6a118760c98550a82fa5180be49c143cf28241b0f23e15fc491c55787dc7a64",
+  "runtime_evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/successor_combo_v1/RESULT.json",
+  "previous_active_source": "EXTENDED_8SHIP_DTVN",
+  "previous_active_profile": "projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_PLUS_DTVN_V1.xml",
+  "previous_runtime_evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_dtvn_v1/RESULT.json",
   "dtvn_child_craft_runtime_evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_craft_runtime_v1/RESULT.json",
   "dtvn_source_workshop_id": "3851090051",
   "dtvn_local_package": "QYZ DTV-N CN Local",
   "dtvn_build_script": "scripts/fleet_build_dtvn_cn_package.py",
-  "extension_state": "DTVN_ACCEPTED",
+  "successor_replacements": [
+    {
+      "variant": "RED_MORNING_T",
+      "role": "BATTLESHIP",
+      "workshop_id": "3844743799",
+      "submarine": "红晨T级超重型潜艇",
+      "local_package": "QYZ Red Morning T CN Local",
+      "recipe": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/RED_MORNING_T_V1.json",
+      "replaces_workshop_id": "3851110956",
+      "replaces_submarine": "CRUX  欧若拉号  MK-X",
+      "individual_test_replaces_workshop_id": "3116931023",
+      "individual_test_replaces_submarine": "[LRSS] D-15歼星舰",
+      "main_selection_score": 5008.29
+    },
+    {
+      "variant": "TAURUS",
+      "role": "ATTACK",
+      "workshop_id": "3724580862",
+      "submarine": "金牛座~Taurus",
+      "local_package": "QYZ Taurus CN Local",
+      "recipe": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/TAURUS_CN_V1.json",
+      "replaces_workshop_id": "2801643929",
+      "replaces_submarine": "潜龙级-镇海",
+      "main_selection_score": 1679.36
+    }
+  ],
+  "extension_state": "SUCCESSOR_COMBO_ACCEPTED",
   "generated_local_registry": "projects/latest_unrestricted_cn_2026-12-07/fleet/GENERATED_LOCAL_PACKAGES_V1.json",
   "windows_apply_script": "scripts/apply_active_fleet_windows.ps1",
   "deployment_rule": "Generated fleet Local packages must be freshly reconstructed from downloaded Workshop sources and pass install-time validation; source Workshop roots are materialization inputs, not automatically active packages.",
