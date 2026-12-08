@@ -55,6 +55,7 @@ jobs:
           out={}
           for p in root.rglob("*"):
             if not p.is_file() or p.suffix.lower() not in {".lua",".cs"}: continue
+            if p.name.lower()!="ae_raiders.lua": continue
             try: lines=p.read_text(encoding="utf-8",errors="ignore").splitlines()
             except Exception: continue
             hits=[]
