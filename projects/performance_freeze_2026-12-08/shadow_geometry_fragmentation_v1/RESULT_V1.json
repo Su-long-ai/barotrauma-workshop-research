@@ -1,0 +1,129 @@
+{
+  "SchemaVersion": 1,
+  "Test": "single-farthest-shadow-fragmentation",
+  "SourceMethod": "ShadowCulling.Segment.ClipFrom (exact extracted 3.2.3 source)",
+  "Runtime": "10.0.15",
+  "RuntimeDescription": ".NET 10.0.15",
+  "ShadowCountIncludes": "near occluders only; plus one farthest occluder",
+  "Scenario": {
+    "AngularSpanDegrees": 120,
+    "NearRadius": 2608,
+    "FarRadius": 13038,
+    "NearOriginalEdgeLength": 2,
+    "EndpointExtensionPerSide": 1,
+    "NearShadowCoveragePerCellAtN1024": 0.75,
+    "NearIntervalsDisjoint": true
+  },
+  "Rows": [
+    {
+      "ShadowCount": 64,
+      "FinalFragments": 65,
+      "MaxFragments": 65,
+      "ClipCalls": 2080,
+      "ClipOutputs": 2144,
+      "ElapsedMs": 2.9777,
+      "MinOriginalEdge": 1.9999307,
+      "NearRadius": 2608,
+      "FarRadius": 13038
+    },
+    {
+      "ShadowCount": 128,
+      "FinalFragments": 129,
+      "MaxFragments": 129,
+      "ClipCalls": 8256,
+      "ClipOutputs": 8384,
+      "ElapsedMs": 0.7066,
+      "MinOriginalEdge": 1.9999001,
+      "NearRadius": 2608,
+      "FarRadius": 13038
+    },
+    {
+      "ShadowCount": 256,
+      "FinalFragments": 257,
+      "MaxFragments": 257,
+      "ClipCalls": 32896,
+      "ClipOutputs": 33152,
+      "ElapsedMs": 3.8195,
+      "MinOriginalEdge": 1.9998847,
+      "NearRadius": 2608,
+      "FarRadius": 13038
+    },
+    {
+      "ShadowCount": 512,
+      "FinalFragments": 513,
+      "MaxFragments": 513,
+      "ClipCalls": 131328,
+      "ClipOutputs": 131840,
+      "ElapsedMs": 11.9895,
+      "MinOriginalEdge": 1.9998773,
+      "NearRadius": 2608,
+      "FarRadius": 13038
+    },
+    {
+      "ShadowCount": 768,
+      "FinalFragments": 769,
+      "MaxFragments": 769,
+      "ClipCalls": 295296,
+      "ClipOutputs": 296064,
+      "ElapsedMs": 27.6348,
+      "MinOriginalEdge": 1.9998341,
+      "NearRadius": 2608,
+      "FarRadius": 13038
+    },
+    {
+      "ShadowCount": 1024,
+      "FinalFragments": 1025,
+      "MaxFragments": 1025,
+      "ClipCalls": 524800,
+      "ClipOutputs": 525824,
+      "ElapsedMs": 43.6826,
+      "MinOriginalEdge": 1.999836,
+      "NearRadius": 2608,
+      "FarRadius": 13038
+    }
+  ],
+  "SourceProvenance": {
+    "workshopId": "3621263586",
+    "package": "Shadow Culling",
+    "modVersion": "3.2.3",
+    "gameVersion": "1.15.34.1",
+    "archiveSha256": "8790AE492A57DFBA03C9CA69FA31765F9FDB16409C566D69379D7226BC8021DE",
+    "files": [
+      {
+        "path": "SharedProject/SharedSource/Geometry/Segment.cs",
+        "sha256": "83F8106C4F51CE9B0A57D8113FF5CA0A41412A43CC06EDCB3D847E907F609683"
+      },
+      {
+        "path": "SharedProject/SharedSource/Geometry/Shadow.cs",
+        "sha256": "8DB2CE5F3FA8FF0C9FB22EDD385F6B5CE23D1EA5F5ADC35B87B5F6E4C033F342"
+      },
+      {
+        "path": "SharedProject/SharedSource/Geometry/Ray2D.cs",
+        "sha256": "5453B92000B0EF118EE24A1EC3D198EEB9FA254C29C469E2BB24B50BEE5472F4"
+      },
+      {
+        "path": "SharedProject/SharedSource/Geometry/Quadrant.cs",
+        "sha256": "4EE74ABD86DE00FCEDEF43353214731A5499E886B8DE309FE4BB2B22831F0132"
+      }
+    ]
+  },
+  "ExecutionModel": {
+    "modeled": "The first FilterOutOccludedShadows iteration for the farthest shadow: one initial occluder segment clipped sequentially by N nearer shadows while all N are still in the shadow list.",
+    "exactGeometry": "Segment.ClipFrom and Shadow geometry are extracted unchanged from the verified 3.2.3 archive; CollectVisibleShadows endpoint extension of one world unit per side is modeled.",
+    "notModeled": [
+      "camera WorldView/AABB admission",
+      "construction of complete convex hulls with at least six shadow vertices",
+      "full quadrant-mask calculation",
+      "PooledLinkedList node overhead",
+      "later outer-shadow iterations",
+      "Barotrauma render/GPU cost"
+    ],
+    "timingCaveat": "ElapsedMs is a local .NET 10.0.15 geometry microbenchmark, not a Barotrauma frame measurement. Operation counts and fragment counts are the primary result."
+  },
+  "Conclusion": {
+    "fragmentGrowth": "linear: N near shadows leave N+1 fragments on the far edge",
+    "clipCalls": "quadratic: N(N+1)/2 for this first farthest-shadow pass",
+    "superquadraticClaim": "not established by this experiment",
+    "freezeAttribution": "none; this is a plausible performance stress mechanism, not evidence of the user's previous complete freeze"
+  }
+}
