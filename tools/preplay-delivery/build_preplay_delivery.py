@@ -257,10 +257,12 @@ def build(rep,profile,candidate_path,receipt_path,out,version="1.15.34.1",approv
         f"- 唯一私人 Steam 合集：{COLLECTION}。此包不创建、发布或修改 Steam 合集。\n"
         "- WORKSHOP_SUBSCRIPTIONS.csv 给出逐项链接，LOAD_ORDER.csv 给出精确启用次序。"
         "不要以合集顺序替代 XML；SUBSCRIBE_ONLY 不启用。\n"
-        "- 正式通过时先完成 Steam 下载并退出游戏，解压后运行 Install-QYZ.cmd（Windows、Python 3.12+）。"
+        "- 正式通过时先完成 Steam 下载并退出游戏，解压后运行 Install-QYZ.cmd（Windows、Python 3.11+）。"
         f"安装后在游戏 Mod 菜单选 {name}。该工具不改当前 config_player.xml、存档或订阅。\n"
         "- 找不到 Steam 或数据目录时：py -3 install_preplay.py install --data-dir \"游戏数据目录\" "
         "--workshop-dir \"库\\steamapps\\workshop\\content\\602960\"。\n"
+        "- 有历史项目链接时，先用 --check，只可通过 --readonly-project-root 指定经核实的 baro_mod_sources 根。 "
+        "不允许借链接写入或打开其他个人目录。\n"
         "- 发现同名冲突、缓存版本不符、游戏运行会拒绝。已安装完全相同内容则不改。"
         "仅回退本次新建、未改动的文件：py -3 install_preplay.py rollback --receipt \"安装输出的 rollback.json 路径\"。\n")
     payload["README_CN.md"]=readme.encode()

@@ -3,6 +3,8 @@ import io
 import json
 import os
 import subprocess
+import stat
+from types import SimpleNamespace
 from pathlib import Path
 import sys
 import tempfile
@@ -124,6 +126,11 @@ class BundleTests(unittest.TestCase):
         self.assertTrue(existing_local.is_dir())
         self.assertEqual(self.profile_settings.read_bytes(),b"<config>preserve</config>")
 
+    def test_reparse_metadata_on_pre312_pathlib(self):
+        self.assertTrue(play.is_reparse_stat(SimpleNamespace(st_mode=stat.S_IFDIR,st_file_attributes=0x400)))
+        self.assertFalse(play.is_reparse_stat(SimpleNamespace(st_mode=stat.S_IFDIR,st_file_attributes=0)))
+        self.assertTrue(play.is_reparse_stat(SimpleNamespace(st_mode=stat.S_IFLNK)))
+
     def test_default_discovery_uses_steam_game_install_directory(self):
         lib=self.root/"Library"/"steamapps"
         game=lib/"common"/"Barotrauma"
@@ -236,6 +243,47 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(p["status"],"BLOCKED")
         self.assertIn("selected target is an existing reparse point",p["blockers"][0])
         self.assertEqual((self.active/"content.xml").read_bytes(),b"<item/>\n")
+
+    def test_verified_project_root_skips_only_confirmed_absent_package_and_matches_dlc_alias(self):
+        root,_=self.extract()
+        local=self.data/"LocalMods";local.mkdir()
+        project=self.root/"baro_mod_sources";project.mkdir()
+        plain=project/"known-folder";plain.mkdir()
+        (plain/"filelist.xml").write_bytes(b'<contentpackage name="Unrelated"/>')
+        missing=project/"target-gone";missing.mkdir()
+        nofile=project/"no-filelist";nofile.mkdir()
+        self.make_link(local/"Known",plain)
+        self.make_link(local/"Dead",missing)
+        self.make_link(local/"Empty",nofile)
+        missing.rmdir()
+        before=play.preflight(root,self.data,[self.root/"Workshop"],[self.manifest],check=lambda:False)
+        self.assertEqual(before["status"],"BLOCKED")
+        after=play.preflight(root,self.data,[self.root/"Workshop"],[self.manifest],check=lambda:False,project_roots=[project])
+        self.assertEqual(after["status"],"PRECHECK_PASS")
+        self.assertEqual(after["local_reparse"]["inactive_verified"],{"CONFIRMED_MISSING_TARGET":1,"CONFIRMED_NO_FILELIST":1})
+        self.assertEqual(after["local_reparse"]["in_scope_readonly"],1)
+        dlc=self.data/"DLC"/"QYZ_CN";dlc.mkdir(parents=True)
+        (dlc/"filelist.xml").write_text('<contentpackage name="DLC Proper" altnames="Other， QYZ CN "/>',encoding="utf-8")
+        p=play.preflight(root,self.data,[self.root/"Workshop"],[self.manifest],check=lambda:False,project_roots=[project])
+        self.assertEqual(p["status"],"BLOCKED")
+        self.assertIn("declares same name or alias",p["blockers"][0])
+        with self.assertRaisesRegex(ValueError,"verified game-specific"):
+            play.authorized_project_roots([self.root])
+
+    def test_known_source_reparse_chains_oversized_metadata_never_clear(self):
+        root,_=self.extract()
+        local=self.data/"LocalMods";local.mkdir()
+        project=self.root/"baro_mod_sources";project.mkdir()
+        elsewhere=self.root/"OutOfScope";elsewhere.mkdir()
+        (elsewhere/"filelist.xml").write_bytes(b'<contentpackage name="Unrelated"/>')
+        self.make_link(project/"SecondHop",elsewhere)
+        self.make_link(local/"FirstHop",project/"SecondHop")
+        oversized=project/"Large";oversized.mkdir()
+        (oversized/"filelist.xml").write_bytes(b"X"*(play.MAX_DISCOVERY_FILELIST+1))
+        self.make_link(local/"Large",oversized)
+        p=play.preflight(root,self.data,[self.root/"Workshop"],[self.manifest],check=lambda:False,project_roots=[project])
+        self.assertEqual(p["status"],"BLOCKED")
+        self.assertEqual(p["local_reparse"]["unresolved"],{"CHAINED_OR_UNSAFE_REPARSE":1,"FILELIST_UNPARSEABLE":1})
 
     def test_reject_wrong_steam_version_active_tree_and_tamper(self):
         folder,i=self.extract()

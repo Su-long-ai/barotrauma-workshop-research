@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -17,6 +18,7 @@ WINDOWS = os.name == "nt"
 GAME_PROCS = {"barotrauma.exe", "barotrauma", "dedicatedserver.exe", "dedicatedserver"}
 SHA = re.compile(r"[0-9a-f]{64}")
 APP_FOLDER = Path("Daedalic Entertainment GmbH") / "Barotrauma"
+MAX_DISCOVERY_FILELIST = 1024 * 1024
 UNSAFE = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 RESERVED = re.compile(r"(?i)(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?")
 
@@ -34,8 +36,18 @@ def safe_name(name):
     return name
 
 
+def is_reparse_stat(info):
+    # Junctions are not symlinks on Windows, and pathlib.is_junction arrived in 3.12.
+    # lstat avoids following the target and returns the Win32 attributes on 3.11 too.
+    return stat.S_ISLNK(info.st_mode) or bool(getattr(info, "st_file_attributes", 0)
+                     & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400))
+
+
 def is_reparse(path):
-    return path.is_symlink() or (hasattr(path, "is_junction") and path.is_junction())
+    try:
+        return is_reparse_stat(os.lstat(path))
+    except FileNotFoundError:
+        return False
 
 
 def deny_link(path):
@@ -270,20 +282,69 @@ def scoped_link_target(link, scanned_roots):
     if scope is None:
         return None,"OUTSIDE_KNOWN_GAME_ROLES"
     try:
-        for node in (target,*target.parents):
-            deny_link(node)
-        if not target.is_dir():
-            return None,"IN_SCOPE_TARGET_UNAVAILABLE"
+        for node in reversed((target,*target.parents)):
+            meta=node.lstat()
+            if is_reparse_stat(meta):
+                return None,"CHAINED_OR_UNSAFE_REPARSE"
+            if not stat.S_ISDIR(meta.st_mode):
+                return None,"CONFIRMED_NOT_PACKAGE_DIRECTORY"
+    except FileNotFoundError:
+        return None,"CONFIRMED_MISSING_TARGET"
+    except OSError:
+        return None,"IN_SCOPE_TARGET_UNREADABLE"
+    try:
         m=target/"filelist.xml"
-        safe_descendant(m,scope)
-        if not m.is_file():
-            return None,"IN_SCOPE_FILELIST_UNAVAILABLE"
+        info=m.lstat()
+        if is_reparse_stat(info):
+            return None,"CHAINED_OR_UNSAFE_REPARSE"
+        if not stat.S_ISREG(info.st_mode):
+            return None,"IN_SCOPE_FILELIST_NOT_REGULAR"
         return m,None
-    except (ValueError,OSError):
-        return None,"CHAINED_OR_UNSAFE_REPARSE"
+    except FileNotFoundError:
+        return None,"CONFIRMED_NO_FILELIST"
+    except OSError:
+        return None,"IN_SCOPE_FILELIST_UNREADABLE"
 
 
-def destination_plan(root, data, index, roots=()):
+def authorized_project_roots(paths):
+    """Explicit opt-in; no inferred sibling/user-directory privileges."""
+    result=[]
+    for p in paths:
+        if not p.is_absolute() or p.name.casefold()!="baro_mod_sources":
+            raise ValueError("only the verified game-specific baro_mod_sources root is accepted")
+        if not p.is_dir():
+            raise ValueError("explicit game-specific readonly project root does not exist")
+        for node in (p,*p.parents):
+            deny_link(node)
+        result.append(p)
+    return tuple(dict.fromkeys(result))
+
+
+def read_discovery_names(path):
+    """Read the supported identity fields only, capped and without XML declarations with entities."""
+    deny_link(path)
+    with path.open("rb") as handle:
+        raw=handle.read(MAX_DISCOVERY_FILELIST+1)
+    if len(raw)>MAX_DISCOVERY_FILELIST:
+        raise ValueError("filelist size exceeds identity-only scan limit")
+    text=raw.decode("utf-8-sig")
+    if chr(0) in text or "<!DOCTYPE" in text.upper() or "<!ENTITY" in text.upper():
+        raise ValueError("unsafe XML identity declaration")
+    p=ET.fromstring(text)
+    if p.tag.rsplit("}",1)[-1].casefold()!="contentpackage":
+        raise ValueError("unknown package identity")
+    name=(p.get("name") or "").strip().casefold()
+    identities={name} if name else set()
+    identities.update(a.strip().casefold() for a in re.split(r"[,，]",p.get("altnames") or "") if a.strip())
+    for e in p.iter():
+        if e.tag.rsplit("}",1)[-1].lower() in {"packagealias","modalias"}:
+            value=(e.get("name") or (e.text or "")).strip().casefold()
+            if value:
+                identities.add(value)
+    return identities
+
+
+def destination_plan(root, data, index, roots=(), project_roots=()):
     deny_link(data)
     if not data.is_dir() or not (data/"config_player.xml").is_file():
         raise ValueError("not an initialized Barotrauma config directory")
@@ -292,21 +353,27 @@ def destination_plan(root, data, index, roots=()):
     reused=[]
     local=data/"LocalMods"
     safe_descendant(local,data)
-    scopes=list(dict.fromkeys([local,data/"WorkshopMods"/"Installed",*roots]))
+    dlc=data/"DLC"
+    safe_descendant(dlc,data)
+    explicit=authorized_project_roots(project_roots)
+    scopes=list(dict.fromkeys([local,dlc,data/"WorkshopMods"/"Installed",*roots,*explicit]))
     index_names={p["name"].casefold():p for p in index["local_packages"]}
     names={}
-    reparse={"scanned":0,"in_scope_readonly":0,"unresolved":{}}
-    if local.exists():
-        for item in sorted(local.iterdir()):
+    reparse={"scanned":0,"in_scope_readonly":0,"inactive_verified":{},"explicit_project_root_count":len(explicit),"unresolved":{}}
+    for package_source in (local,dlc):
+        if not package_source.exists():
+            continue
+        for item in sorted(package_source.iterdir()):
             meta=item/"filelist.xml"
-            if is_reparse(item):
+            linked=is_reparse(item)
+            if linked:
                 reparse["scanned"]+=1
                 meta,reason=scoped_link_target(item,scopes)
                 if reason:
-                    unresolved=reparse["unresolved"]
-                    unresolved[reason]=unresolved.get(reason,0)+1
+                    state=("inactive_verified" if reason in {"CONFIRMED_NOT_PACKAGE_DIRECTORY","CONFIRMED_MISSING_TARGET","CONFIRMED_NO_FILELIST"} else "unresolved")
+                    counts=reparse[state]
+                    counts[reason]=counts.get(reason,0)+1
                     continue
-                reparse["in_scope_readonly"]+=1
             else:
                 safe_descendant(item,data)
                 if not item.is_dir():
@@ -315,19 +382,23 @@ def destination_plan(root, data, index, roots=()):
                     unresolved=reparse["unresolved"]
                     unresolved["FILELIST_REPARSE"]=unresolved.get("FILELIST_REPARSE",0)+1
                     continue
-                if not meta.is_file():
+                try:
+                    meta_info=meta.lstat()
+                    if not stat.S_ISREG(meta_info.st_mode):
+                        continue
+                except FileNotFoundError:
+                    continue
+                except OSError:
+                    unresolved=reparse["unresolved"]
+                    unresolved["FILELIST_UNREADABLE"]=unresolved.get("FILELIST_UNREADABLE",0)+1
                     continue
             try:
-                pack=ET.parse(meta).getroot()
-                name=(pack.get("name") or "").casefold()
-                for element in pack.iter():
-                    if element.tag.rsplit("}",1)[-1].lower() in {"packagealias","modalias"}:
-                        value=(element.get("name") or (element.text or "")).strip().casefold()
-                        if value in index_names and value!=name:
-                            names.setdefault(value,[]).append(item)
-                if name in index_names:
-                    names.setdefault(name,[]).append(item)
-            except (ET.ParseError,OSError):
+                for identity in read_discovery_names(meta):
+                    if identity in index_names:
+                        names.setdefault(identity,[]).append(item)
+                if linked:
+                    reparse["in_scope_readonly"]+=1
+            except (ET.ParseError,OSError,ValueError,UnicodeError):
                 unresolved=reparse["unresolved"]
                 unresolved["FILELIST_UNPARSEABLE"]=unresolved.get("FILELIST_UNPARSEABLE",0)+1
     if reparse["unresolved"] and index_names:
@@ -342,7 +413,7 @@ def destination_plan(root, data, index, roots=()):
             continue
         safe_descendant(dst,data)
         matching=names.get(package["name"].casefold(),[])
-        if any(p.name!=dst.name for p in matching):
+        if any(p!=dst for p in matching):
             blockers.append(f"existing local package declares same name or alias: {directory}")
             continue
         if dst.exists():
@@ -388,14 +459,14 @@ def write_receipt(path, before):
     os.replace(tmp,path)
 
 
-def preflight(root, data, roots, appmanifests, *, check=game_running):
+def preflight(root, data, roots, appmanifests, *, check=game_running, project_roots=()):
     """Read-only preview. DIAGNOSTIC_OK never means installer/write readiness."""
     index = read_bundle(root)
     if index["classification"] == "PREPLAY_CHECKED":
         demand_closed(check)
         game_build_id(appmanifests, index["steam_client_build_id"])
         read_workshop(index, roots)
-    plan,blockers,reused,reparse = destination_plan(root,data,index,roots)
+    plan,blockers,reused,reparse = destination_plan(root,data,index,roots,project_roots)
     return {"status": ("BLOCKED" if blockers else "PRECHECK_PASS" if index["classification"] == "PREPLAY_CHECKED"
                        else "DIAGNOSTIC_OK_NOT_INSTALLABLE"),
             "profile_sha256": index["profile_sha256"],
@@ -405,21 +476,21 @@ def preflight(root, data, roots, appmanifests, *, check=game_running):
             "game_settings_written": False}
 
 
-def apply(root, data, roots, appmanifests, *, check=game_running):
+def apply(root, data, roots, appmanifests, *, check=game_running, project_roots=()):
     index = read_bundle(root)
     if index["classification"] != "PREPLAY_CHECKED":
         raise ValueError("diagnostic bundle: installation refused; use the plan/subscription list")
     demand_closed(check)
     game_build_id(appmanifests, index["steam_client_build_id"])
     read_workshop(index, roots)
-    plan,blockers,_,_ = destination_plan(root,data,index,roots)
+    plan,blockers,_,_ = destination_plan(root,data,index,roots,project_roots)
     if blockers:
         raise ValueError("; ".join(blockers))
     if not plan:
         return "NO_CHANGE", None
     with lock(data):
         demand_closed(check)
-        plan,blockers,_,_ = destination_plan(root,data,index,roots)
+        plan,blockers,_,_ = destination_plan(root,data,index,roots,project_roots)
         if blockers:
             raise ValueError("; ".join(blockers))
         if not plan:
@@ -502,6 +573,8 @@ def main():
     parser.add_argument("--check", action="store_true", help="read-only installer preflight; never copies or applies")
     parser.add_argument("--workshop-dir", action="append", type=Path, default=[],
                         help="Steam library steamapps/workshop/content/602960 (repeat per library)")
+    parser.add_argument("--readonly-project-root", action="append", type=Path, default=[],
+                        help="explicit game-specific baro_mod_sources root for size-bounded link/identity inspection only")
     parser.add_argument("--steam-appmanifest", action="append", type=Path, default=[])
     parser.add_argument("--receipt", type=Path)
     args = parser.parse_args()
@@ -536,10 +609,10 @@ def main():
                             roots.append(cache)
             roots = list(dict.fromkeys(roots))
             if args.check:
-                report=preflight(root,data,roots,manifests)
+                report=preflight(root,data,roots,manifests,project_roots=args.readonly_project_root)
                 print(json.dumps(report,ensure_ascii=True,sort_keys=True))
                 return 2 if report["status"]=="BLOCKED" else 0
-            status, receipt = apply(root,data,roots,manifests)
+            status, receipt = apply(root,data,roots,manifests,project_roots=args.readonly_project_root)
             print(status, str(receipt) if receipt else "")
         else:
             if not args.receipt:
