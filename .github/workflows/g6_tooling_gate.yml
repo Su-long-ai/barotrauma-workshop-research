@@ -45,6 +45,12 @@ jobs:
           ref: 60890d66644d370dc6e7962201cbc01f460b893e
           path: b0-source
 
+      - uses: actions/checkout@v4
+        with:
+          ref: 9289b5f847ffbcb2d2adeee53109aed1beed3371
+          path: b0-metadata
+          persist-credentials: false
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -73,7 +79,7 @@ jobs:
 
       - name: Validate authoritative B0 public plan is 15 active plus 2 subscribe-only
         run: |
-          python scripts/verify_b0_public_payload.py plan --metadata-root b0-source --out "$RUNNER_TEMP/b0-public.ids"
+          python scripts/verify_b0_public_payload.py plan --metadata-root b0-metadata --out "$RUNNER_TEMP/b0-public.ids"
           test "$(wc -l < "$RUNNER_TEMP/b0-public.ids")" -eq 17
           test "$(sort -u "$RUNNER_TEMP/b0-public.ids" | wc -l)" -eq 17
 
