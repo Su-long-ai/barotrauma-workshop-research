@@ -267,10 +267,11 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         sv.send("y", 1)
         if not sv.wait_for(r"Enter a save name", 15):
             raise RuntimeError("campaign save-name prompt missing")
+        initial_mark = sv.mark()
         sv.send(save_name, 1)
-        if not sv.wait_for(r"Campaign started!", 90):
+        if not sv.wait_for_new(r"Campaign started!", 90, initial_mark):
             raise RuntimeError("campaign did not start")
-        if not sv.wait_for(r"Round started\.", 180):
+        if not sv.wait_for_new(r"Round started\.", 180, initial_mark):
             raise RuntimeError("initial outpost round did not start")
         in_game = wait_fake(flog, lambda s: s.get("ingame") == 1, 90)
         if in_game.get("ingame") != 1:
@@ -285,19 +286,24 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         if not select_ab["ok"] or re.search(r"Index out of bounds|No campaign active", select_ab["output"], re.I):
             raise RuntimeError(f"A->B destination selection failed: {select_ab['output'][-3000:]}")
 
-        sv.send("end", 8)
-        sv.wait_for(r"Round ended\.", 30)
+        outpost_end_mark = sv.mark()
+        sv.send("end", 2)
+        if not sv.wait_for_new(r"Round ended\.", 30, outpost_end_mark):
+            raise RuntimeError("initial outpost round did not end")
         wait_fake(flog, lambda s: s.get("lobby") == 1, 45)
 
+        ab_mark = sv.mark()
         sv.send("start", 2)
-        if not sv.wait_for(r"Round started\.", 180):
+        if not sv.wait_for_new(r"Round started\.", 180, ab_mark):
             raise RuntimeError("A->B travel round did not start")
         travel_client = wait_fake(flog, lambda s: s.get("ingame") == 1, 90)
         if travel_client.get("ingame") != 1:
             raise RuntimeError(f"fake client not in A->B travel: {travel_client}")
 
         sv.send("enablecheats", 1)
-        dock_receipt = sv.command_receipt("teleportsub endoutpost", r"^", 3, 2)
+        dock_receipt = sv.command_receipt("teleportsub endoutpost", r".*", 3, 2)
+        if re.search(r"Can't teleport|no outpost at the end|no level loaded", dock_receipt["output"], re.I):
+            raise RuntimeError(f"A->B controlled docking failed: {dock_receipt['output'][-3000:]}")
         client_receipt = sv.command_receipt("clientlist", r"playing", 10, 2)
         client_has_character = bool(
             re.search(r"-\s*\d+:\s*G6Bot\d+\s+playing\s+", client_receipt["output"], re.I)
@@ -375,10 +381,11 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
         sv.send("n", 1)
         if not sv.wait_for(r"Saved campaigns:", 15):
             raise RuntimeError("saved campaign list missing")
+        reload_mark = sv.mark()
         sv.send("0", 1)
-        if not sv.wait_for(r"Campaign loaded!", 90):
+        if not sv.wait_for_new(r"Campaign loaded!", 90, reload_mark):
             raise RuntimeError("campaign reload failed")
-        if not sv.wait_for(r"Round started\.", 180):
+        if not sv.wait_for_new(r"Round started\.", 180, reload_mark):
             raise RuntimeError("reloaded B outpost round did not start")
         reload_client = wait_fake(flog, lambda st: st.get("ingame") == 1, 90)
         if reload_client.get("ingame") != 1:
@@ -391,18 +398,23 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
         select_bc = sv.command_receipt(f"campaigndestination {dest_bc}", r"selected\.", 10, 2)
         if not select_bc["ok"] or re.search(r"Index out of bounds|No campaign active", select_bc["output"], re.I):
             raise RuntimeError(f"B->C destination selection failed: {select_bc['output'][-3000:]}")
-        sv.send("end", 8)
-        sv.wait_for(r"Round ended\.", 30)
+        b_outpost_end_mark = sv.mark()
+        sv.send("end", 2)
+        if not sv.wait_for_new(r"Round ended\.", 30, b_outpost_end_mark):
+            raise RuntimeError("reloaded B outpost round did not end")
         wait_fake(flog, lambda st: st.get("lobby") == 1, 45)
+        bc_mark = sv.mark()
         sv.send("start", 2)
-        if not sv.wait_for(r"Round started\.", 180):
+        if not sv.wait_for_new(r"Round started\.", 180, bc_mark):
             raise RuntimeError("B->C departure round did not start")
         travel_client = wait_fake(flog, lambda s: s.get("ingame") == 1, 90)
         if travel_client.get("ingame") != 1:
             raise RuntimeError(f"fake client not in B->C travel: {travel_client}")
 
         sv.send("enablecheats", 1)
-        dock_receipt = sv.command_receipt("teleportsub endoutpost", r"^", 3, 2)
+        dock_receipt = sv.command_receipt("teleportsub endoutpost", r".*", 3, 2)
+        if re.search(r"Can't teleport|no outpost at the end|no level loaded", dock_receipt["output"], re.I):
+            raise RuntimeError(f"B->C controlled docking failed: {dock_receipt['output'][-3000:]}")
         client_receipt = sv.command_receipt("clientlist", r"playing", 10, 2)
         client_has_character = bool(
             re.search(r"-\s*\d+:\s*G6ReloadBot\d+\s+playing\s+", client_receipt["output"], re.I)
