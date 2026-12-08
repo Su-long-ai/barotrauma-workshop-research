@@ -1,0 +1,150 @@
+# B0 G3 trigger-chain static audit
+
+## Astrobiology
+- species: 7
+- Pelagica: definition Characters/Pelagica/Pelagica.xml; external refs 9; root attrs {"SpeciesName": "Pelagica", "Tags": "small_prey", "SpeciesTranslationOverride": "", "DisplayName": "Pelagica amica", "Group": "human", "Humanoid": "False", "HasInfo": "False", "CanInteract": "False", "CanClimb": "False", "ForceSlowClimbing": "False", "Husk": "False", "HuskedSpecies": "", "NonHuskedSpecies": "", "UseHuskAppendage": "False", "NeedsAir": "False", "NeedsWater": "False", "UseHumanAI": "False", "IsMachine": "False", "CanSpeak": "False", "ShowHealthBar": "True", "UseBossHealthBar": "False", "Noise": "30", "Visibility": "30", "BloodDecal": "blood", "BleedParticleAir": "blooddrop", "BleedParticleWater": "waterblood", "BleedParticleMultiplier": "1", "CanEat": "True", "EatingSpeed": "10", "UsePathFinding": "True", "PathFinderPriority": "1", "HideInSonar": "False", "HideInThermalGoggles": "False", "SonarDisruption": "0", "DistantSonarRange": "0", "DisableDistance": "25000", "SoundInterval": "10", "DrawLast": "False", "AITurretPriority": "-1", "AISlowTurretPriority": "-1", "DespawnContainer": "", "MusicType": "monster", "MusicCommonness": "1", "MusicRangeMultiplier": "1", "UnlockKillAchievementForWholeCrew": "False"}
+  - AstrobiologyEvents.xml:24 <EventSet identifier="pelagicaswarm" chooserandom="false" commonness="30">
+  - AstrobiologyEvents.xml:25 <MonsterEvent characterfile="Pelagica" minamount="2" maxamount="4" MaxAmountPerLevel="40" spawntype="mainpath,sidepath" delaybetweenspawns="0" scatter="1600" IgnoreIntensity="true" />
+  - AstrobiologyEvents.xml:44 <EventSet identifier="pelagicaswarm_alpha" chooserandom="false" commonness="30">
+  - AstrobiologyEvents.xml:45 <MonsterEvent characterfile="pelagica" minamount="3" maxamount="8" MaxAmountPerLevel="40" spawntype="mainpath,sidepath" delaybetweenspawns="0" scatter="1800" IgnoreIntensity="true" />
+  - AstrobiologyEvents.xml:64 <EventSet identifier="pelagicaswarm_beta" chooserandom="false" commonness="30">
+  - AstrobiologyEvents.xml:65 <MonsterEvent characterfile="pelagica" minamount="8" maxamount="16" MaxAmountPerLevel="40" spawntype="mainpath,sidepath" delaybetweenspawns="0" scatter="1800" IgnoreIntensity="true" />
+  - AstrobiologyEvents.xml:84 <EventSet identifier="pelagicaswarm_gamma" chooserandom="false" commonness="30">
+  - AstrobiologyEvents.xml:85 <MonsterEvent characterfile="pelagica" minamount="3" maxamount="8" MaxAmountPerLevel="40" spawntype="mainpath,sidepath" delaybetweenspawns="0" scatter="1800" IgnoreIntensity="true" />
+- Radula: definition Characters/Radula/Radula.xml; external refs 12; root attrs {"SpeciesTranslationOverride": "", "Humanoid": "False", "HasInfo": "False", "CanInteract": "False", "ForceSlowClimbing": "False", "Husk": "False", "HuskedSpecies": "", "NonHuskedSpecies": "", "UseHuskAppendage": "False", "NeedsAir": "False", "UseHumanAI": "False", "IsMachine": "False", "CanSpeak": "False", "UseBossHealthBar": "False", "Noise": "100", "Visibility": "100", "BloodDecal": "blood", "BleedParticleAir": "blooddrop", "BleedParticleWater": "waterblood", "BleedParticleMultiplier": "1", "CanEat": "True", "EatingSpeed": "10", "UsePathFinding": "True", "PathFinderPriority": "1", "HideInThermalGoggles": "False", "SonarDisruption": "0", "DistantSonarRange": "0", "DisableDistance": "25000", "SoundInterval": "10", "DrawLast": "False", "DespawnContainer": "", "MusicType": "monster", "MusicCommonness": "1", "MusicRangeMultiplier": "1", "UnlockKillAchievementForWholeCrew": "False", "SpeciesName": "Radula", "Tags": "small_prey", "DisplayName": "Radula caeca", "Group": "human", "CanClimb": "False", "NeedsWater": "True", "ShowHealthBar": "False", "HideInSonar": "True", "AITurretPriority": "0", "AISlowTurretPriority": "0"}
+  - AstrobiologyEvents.xml:27 <EventSet identifier="radulaswarm" chooserandom="false" commonness="30">
+  - AstrobiologyEvents.xml:28 <MonsterEvent characterfile="Radula" minamount="2" maxamount="10" MaxAmountPerLevel="80" spawntype="mainpath,sidepath" delaybetweenspawns="0" scatter="2200" />
+  - AstrobiologyEvents.xml:47 <EventSet identifier="radulaswarm_alpha" chooserandom="false" commonness="30">
+  - AstrobiologyEvents.xml:48 <MonsterEvent characterfile="Radula" minamount="4" maxamount="20" MaxAmountPerLevel="50" spawntype="mainpath,sidepath" delaybetweenspawns="0" scatter="2500" />
+  - AstrobiologyEvents.xml:67 <EventSet identifier="radulaswarm_beta" chooserandom="false" commonness="30">
+  - AstrobiologyEvents.xml:68 <MonsterEvent characterfile="Radula" minamount="18" maxamount="35" MaxAmountPerLevel="70" spawntype="mainpath,sidepath" delaybetweenspawns="0" scatter="2700" />
+  - AstrobiologyEvents.xml:87 <EventSet identifier="radulaswarm_gamma" chooserandom="false" commonness="30">
+  - AstrobiologyEvents.xml:88 <MonsterEvent characterfile="Radula" minamount="5" maxamount="25" MaxAmountPerLevel="70" spawntype="mainpath,sidepath" delaybetweenspawns="0" scatter="3000" />
+- Carybdea: definition Characters/Carybdea/Carybdea.xml; external refs 34; root attrs {"SpeciesName": "Carybdea", "Tags": "", "SpeciesTranslationOverride": "", "DisplayName": "Carybdea cetus", "Group": "human", "Humanoid": "False", "HasInfo": "False", "CanInteract": "False", "CanClimb": "False", "ForceSlowClimbing": "False", "Husk": "False", "HuskedSpecies": "", "NonHuskedSpecies": "", "UseHuskAppendage": "False", "NeedsAir": "False", "NeedsWater": "False", "UseHumanAI": "False", "IsMachine": "False", "CanSpeak": "False", "ShowHealthBar": "False", "UseBossHealthBar": "False", "Noise": "100", "Visibility": "100", "BloodDecal": "blood", "BleedParticleAir": "blooddrop", "BleedParticleWater": "waterblood", "BleedParticleMultiplier": "1", "CanEat": "False", "EatingSpeed": "10", "UsePathFinding": "False", "PathFinderPriority": "1", "HideInSonar": "False", "HideInThermalGoggles": "False", "SonarDisruption": "0", "DistantSonarRange": "0", "DisableDistance": "25000", "SoundInterval": "10", "DrawLast": "False", "AITurretPriority": "-1", "AISlowTurretPriority": "-1", "DespawnContainer": "", "MusicType": "monster", "MusicCommonness": "1", "MusicRangeMultiplier": "1", "UnlockKillAchievementForWholeCrew": "False"}
+  - AstrobiologyEvents.xml:16 <EventSet identifier="carybdeaswarm" chooserandom="false" commonness="30">
+  - AstrobiologyEvents.xml:17 <MonsterEvent characterfile="Carybdea" minamount="1" maxamount="3" MaxAmountPerLevel="40" spawntype="mainpath,sidepath" delaybetweenspawns="0" scatter="1600" IgnoreIntensity="true" />
+  - AstrobiologyEvents.xml:18 <MonsterEvent characterfile="Carybdea_medium" amount="3" spawntype="mainpath,sidepath" spawnprobability="0.7" />
+  - AstrobiologyEvents.xml:19 <MonsterEvent characterfile="Carybdea_small" amount="2" spawntype="mainpath,sidepath" spawnprobability="0.6" />
+  - AstrobiologyEvents.xml:36 <EventSet identifier="carybdeaswarm_alpha" chooserandom="false" commonness="30">
+  - AstrobiologyEvents.xml:37 <MonsterEvent characterfile="carybdea" minamount="1" maxamount="4" MaxAmountPerLevel="40" spawntype="mainpath,sidepath" delaybetweenspawns="0" scatter="1600" IgnoreIntensity="true" />
+  - AstrobiologyEvents.xml:38 <MonsterEvent characterfile="Carybdea_medium" amount="4" spawntype="mainpath,sidepath" spawnprobability="0.7" />
+  - AstrobiologyEvents.xml:39 <MonsterEvent characterfile="Carybdea_small" amount="2" spawntype="mainpath,sidepath" spawnprobability="0.6" />
+- Cyprinus: definition Characters/Cyprinus/Cyprinus.xml; external refs 12; root attrs {"SpeciesName": "Cyprinus", "Tags": "small_prey", "SpeciesTranslationOverride": "", "DisplayName": "Cyprinus jovianus", "Group": "human", "Humanoid": "False", "HasInfo": "False", "CanInteract": "False", "CanClimb": "False", "ForceSlowClimbing": "False", "Husk": "False", "HuskedSpecies": "", "NonHuskedSpecies": "", "UseHuskAppendage": "False", "NeedsAir": "False", "NeedsWater": "False", "UseHumanAI": "False", "IsMachine": "False", "CanSpeak": "False", "ShowHealthBar": "False", "UseBossHealthBar": "False", "Noise": "100", "Visibility": "100", "BloodDecal": "blood", "BleedParticleAir": "blooddrop", "BleedParticleWater": "waterblood", "BleedParticleMultiplier": "1", "CanEat": "False", "EatingSpeed": "10", "UsePathFinding": "True", "PathFinderPriority": "1", "HideInSonar": "False", "HideInThermalGoggles": "False", "SonarDisruption": "0", "DistantSonarRange": "0", "DisableDistance": "25000", "SoundInterval": "10", "DrawLast": "False", "AITurretPriority": "1", "AISlowTurretPriority": "1", "DespawnContainer": "", "MusicType": "monster", "MusicCommonness": "1", "MusicRangeMultiplier": "1", "UnlockKillAchievementForWholeCrew": "False"}
+  - AstrobiologyEvents.xml:30 <EventSet identifier="cyprinusswarm" chooserandom="false" commonness="30">
+  - AstrobiologyEvents.xml:31 <MonsterEvent characterfile="Cyprinus" minamount="2" maxamount="10" MaxAmountPerLevel="80" spawntype="mainpath,sidepath" delaybetweenspawns="0" scatter="2200" IgnoreIntensity="true" />
+  - AstrobiologyEvents.xml:50 <EventSet identifier="cyprinusswarm_alpha" chooserandom="false" commonness="30">
+  - AstrobiologyEvents.xml:51 <MonsterEvent characterfile="Cyprinus" minamount="4" maxamount="20" MaxAmountPerLevel="70" spawntype="mainpath,sidepath" delaybetweenspawns="0" scatter="2500" IgnoreIntensity="true" />
+  - AstrobiologyEvents.xml:70 <EventSet identifier="cyprinusswarm_beta" chooserandom="false" commonness="30">
+  - AstrobiologyEvents.xml:71 <MonsterEvent characterfile="Cyprinus" minamount="20" maxamount="40" MaxAmountPerLevel="50" spawntype="mainpath,sidepath" delaybetweenspawns="0" scatter="2700" IgnoreIntensity="true" />
+  - AstrobiologyEvents.xml:90 <EventSet identifier="cyprinusswarm_gamma" chooserandom="false" commonness="30">
+  - AstrobiologyEvents.xml:91 <MonsterEvent characterfile="Cyprinus" minamount="5" maxamount="25" MaxAmountPerLevel="50" spawntype="mainpath,sidepath" delaybetweenspawns="0" scatter="3000" IgnoreIntensity="true" />
+- Carybdea_small: definition Characters/Carybdea_small/Carybdea_small.xml; external refs 7; root attrs {"SpeciesName": "Carybdea_small", "Tags": "", "SpeciesTranslationOverride": "", "DisplayName": "Carybdea cetus", "Group": "human", "Humanoid": "False", "HasInfo": "False", "CanInteract": "False", "CanClimb": "False", "ForceSlowClimbing": "False", "Husk": "False", "HuskedSpecies": "", "NonHuskedSpecies": "", "UseHuskAppendage": "False", "NeedsAir": "False", "NeedsWater": "False", "UseHumanAI": "False", "IsMachine": "False", "CanSpeak": "False", "ShowHealthBar": "False", "UseBossHealthBar": "False", "Noise": "100", "Visibility": "100", "BloodDecal": "blood", "BleedParticleAir": "blooddrop", "BleedParticleWater": "waterblood", "BleedParticleMultiplier": "1", "CanEat": "False", "EatingSpeed": "10", "UsePathFinding": "False", "PathFinderPriority": "1", "HideInSonar": "False", "HideInThermalGoggles": "False", "SonarDisruption": "0", "DistantSonarRange": "0", "DisableDistance": "25000", "SoundInterval": "10", "DrawLast": "False", "AITurretPriority": "-1", "AISlowTurretPriority": "-1", "DespawnContainer": "", "MusicType": "monster", "MusicCommonness": "1", "MusicRangeMultiplier": "1", "UnlockKillAchievementForWholeCrew": "False"}
+  - AstrobiologyEvents.xml:19 <MonsterEvent characterfile="Carybdea_small" amount="2" spawntype="mainpath,sidepath" spawnprobability="0.6" />
+  - AstrobiologyEvents.xml:39 <MonsterEvent characterfile="Carybdea_small" amount="2" spawntype="mainpath,sidepath" spawnprobability="0.6" />
+  - AstrobiologyEvents.xml:59 <MonsterEvent characterfile="Carybdea_small" amount="4" spawntype="mainpath,sidepath" spawnprobability="0.6" />
+  - AstrobiologyEvents.xml:79 <MonsterEvent characterfile="Carybdea_small" amount="2" spawntype="mainpath,sidepath" spawnprobability="0.6" />
+  - filelist.xml:8 <Character file="%ModDir%/Characters/Carybdea_small/Carybdea_small.xml" />
+  - Characters/Carybdea_small/Animations/Carybdea_smallSwimFast.xml:2 <Carybdea_smallSwimFast type="Carybdea_small" UseSineMovement="False" Flip="False" FlipCooldown="1" FlipDelay="0.5" Mirror="False" MirrorLerp="False" WaveAmplitude="23.86864" WaveLength="167.98866" RotateTowardsMovement="True" TailTorque="50" TailTorqueMultiplier="1" FootAngles="" UpdateAnimationWhenNotMoving="False" TailAngle="90" SteerTorque="25" LegTorque="75" AnimationType="SwimFast" MovementSpeed="4.270387" CycleSpeed="1" HeadAngle="90" TorsoAngle="NaN" HeadTorque="50" TorsoTorque="50" Foot
+  - Characters/Carybdea_small/Animations/Carybdea_smallSwimSlow.xml:2 <Carybdea_smallSwimSlow type="Carybdea_small" UseSineMovement="False" Flip="False" FlipCooldown="1" FlipDelay="0.5" Mirror="False" MirrorLerp="False" WaveAmplitude="12.867974" WaveLength="176.30286" RotateTowardsMovement="True" TailTorque="50" TailTorqueMultiplier="1" FootAngles="" UpdateAnimationWhenNotMoving="False" TailAngle="94" SteerTorque="15" LegTorque="50" AnimationType="SwimSlow" MovementSpeed="1.7452134" CycleSpeed="1" HeadAngle="92" TorsoAngle="NaN" HeadTorque="0" TorsoTorque="50" Foo
+- Carybdea_medium: definition Characters/Carybdea_medium/Carybdea_medium.xml; external refs 7; root attrs {"SpeciesName": "Carybdea_medium", "Tags": "", "SpeciesTranslationOverride": "", "DisplayName": "Carybdea cetus", "Group": "human", "Humanoid": "False", "HasInfo": "False", "CanInteract": "False", "CanClimb": "False", "ForceSlowClimbing": "False", "Husk": "False", "HuskedSpecies": "", "NonHuskedSpecies": "", "UseHuskAppendage": "False", "NeedsAir": "False", "NeedsWater": "False", "UseHumanAI": "False", "IsMachine": "False", "CanSpeak": "False", "ShowHealthBar": "False", "UseBossHealthBar": "False", "Noise": "100", "Visibility": "100", "BloodDecal": "blood", "BleedParticleAir": "blooddrop", "BleedParticleWater": "waterblood", "BleedParticleMultiplier": "1", "CanEat": "False", "EatingSpeed": "10", "UsePathFinding": "False", "PathFinderPriority": "1", "HideInSonar": "False", "HideInThermalGoggles": "False", "SonarDisruption": "0", "DistantSonarRange": "0", "DisableDistance": "25000", "SoundInterval": "10", "DrawLast": "False", "AITurretPriority": "-1", "AISlowTurretPriority": "-1", "DespawnContainer": "", "MusicType": "monster", "MusicCommonness": "1", "MusicRangeMultiplier": "1", "UnlockKillAchievementForWholeCrew": "False"}
+  - AstrobiologyEvents.xml:18 <MonsterEvent characterfile="Carybdea_medium" amount="3" spawntype="mainpath,sidepath" spawnprobability="0.7" />
+  - AstrobiologyEvents.xml:38 <MonsterEvent characterfile="Carybdea_medium" amount="4" spawntype="mainpath,sidepath" spawnprobability="0.7" />
+  - AstrobiologyEvents.xml:58 <MonsterEvent characterfile="Carybdea_medium" amount="7" spawntype="mainpath,sidepath" spawnprobability="0.7" />
+  - AstrobiologyEvents.xml:78 <MonsterEvent characterfile="Carybdea_medium" amount="4" spawntype="mainpath,sidepath" spawnprobability="0.7" />
+  - filelist.xml:9 <Character file="%ModDir%/Characters/Carybdea_medium/Carybdea_medium.xml" />
+  - Characters/Carybdea_medium/Animations/Carybdea_mediumSwimFast.xml:2 <Carybdea_mediumSwimFast type="Carybdea_medium" UseSineMovement="False" Flip="False" FlipCooldown="1" FlipDelay="0.5" Mirror="False" MirrorLerp="False" WaveAmplitude="23.86864" WaveLength="167.98866" RotateTowardsMovement="True" TailTorque="50" TailTorqueMultiplier="1" FootAngles="" UpdateAnimationWhenNotMoving="False" TailAngle="90" SteerTorque="25" LegTorque="75" AnimationType="SwimFast" MovementSpeed="4.270387" CycleSpeed="1" HeadAngle="90" TorsoAngle="NaN" HeadTorque="50" TorsoTorque="50" Fo
+  - Characters/Carybdea_medium/Animations/Carybdea_mediumSwimSlow.xml:2 <Carybdea_mediumSwimSlow type="Carybdea_medium" UseSineMovement="False" Flip="False" FlipCooldown="1" FlipDelay="0.5" Mirror="False" MirrorLerp="False" WaveAmplitude="12.867974" WaveLength="176.30286" RotateTowardsMovement="True" TailTorque="50" TailTorqueMultiplier="1" FootAngles="" UpdateAnimationWhenNotMoving="False" TailAngle="94" SteerTorque="15" LegTorque="50" AnimationType="SwimSlow" MovementSpeed="1.7452134" CycleSpeed="1" HeadAngle="92" TorsoAngle="NaN" HeadTorque="0" TorsoTorque="50" F
+- Sphyrna: definition Characters/Sphyrna/Sphyrna.xml; external refs 12; root attrs {"SpeciesName": "Sphyrna", "Tags": "", "SpeciesTranslationOverride": "", "DisplayName": "Sphyrna lepidus", "Group": "human", "Humanoid": "False", "HasInfo": "False", "CanInteract": "False", "CanClimb": "False", "ForceSlowClimbing": "False", "Husk": "False", "HuskedSpecies": "", "NonHuskedSpecies": "", "UseHuskAppendage": "False", "NeedsAir": "False", "NeedsWater": "True", "UseHumanAI": "False", "IsMachine": "False", "CanSpeak": "False", "ShowHealthBar": "True", "UseBossHealthBar": "False", "Noise": "100", "Visibility": "100", "BloodDecal": "blood", "BleedParticleAir": "blooddrop", "BleedParticleWater": "waterblood", "BleedParticleMultiplier": "1", "CanEat": "False", "EatingSpeed": "10", "UsePathFinding": "True", "PathFinderPriority": "1", "HideInSonar": "False", "HideInThermalGoggles": "False", "SonarDisruption": "0", "DistantSonarRange": "0", "DisableDistance": "25000", "SoundInterval": "10", "DrawLast": "False", "AITurretPriority": "1", "AISlowTurretPriority": "1", "DespawnContainer": "", "MusicType": "monster", "MusicCommonness": "1", "MusicRangeMultiplier": "1", "UnlockKillAchievementForWholeCrew": "False"}
+  - AstrobiologyEvents.xml:21 <EventSet identifier="sphyrnaswarm" chooserandom="false" commonness="30">
+  - AstrobiologyEvents.xml:22 <MonsterEvent characterfile="Sphyrna" minamount="1" maxamount="3" MaxAmountPerLevel="40" spawntype="mainpath,sidepath" delaybetweenspawns="0" scatter="1600" IgnoreIntensity="true" />
+  - AstrobiologyEvents.xml:41 <EventSet identifier="sphyrnaswarm_alpha" chooserandom="false" commonness="30">
+  - AstrobiologyEvents.xml:42 <MonsterEvent characterfile="Sphyrna" minamount="1" maxamount="8" MaxAmountPerLevel="40" spawntype="mainpath,sidepath" delaybetweenspawns="0" scatter="1600" IgnoreIntensity="true" />
+  - AstrobiologyEvents.xml:61 <EventSet identifier="sphyrnaswarm_beta" chooserandom="false" commonness="30">
+  - AstrobiologyEvents.xml:62 <MonsterEvent characterfile="Sphyrna" minamount="3" maxamount="7" MaxAmountPerLevel="40" spawntype="mainpath,sidepath" delaybetweenspawns="0" scatter="1600" IgnoreIntensity="true" />
+  - AstrobiologyEvents.xml:81 <EventSet identifier="sphyrnaswarm_gamma" chooserandom="false" commonness="30">
+  - AstrobiologyEvents.xml:82 <MonsterEvent characterfile="Sphyrna" minamount="2" maxamount="4" MaxAmountPerLevel="40" spawntype="mainpath,sidepath" delaybetweenspawns="0" scatter="1600" IgnoreIntensity="true" />
+
+## Beacons Extended
+- filelist entries: 80
+- beacon/location/sub related entries: 80
+- submarine entries: 66
+- Submarine -> %ModDir%/BeaconStations/Modules/Beacon_PowerPod.sub attrs={"file": "%ModDir%/BeaconStations/Modules/Beacon_PowerPod.sub"}
+- Submarine -> %ModDir%/BeaconStations/Modules/Beacon_Deco_Cargo18E.sub attrs={"file": "%ModDir%/BeaconStations/Modules/Beacon_Deco_Cargo18E.sub"}
+- Submarine -> %ModDir%/BeaconStations/Modules/Beacon_BoardingShuttle.sub attrs={"file": "%ModDir%/BeaconStations/Modules/Beacon_BoardingShuttle.sub"}
+- Submarine -> %ModDir%/BeaconStations/Modules/Beacon_SupplyShuttle.sub attrs={"file": "%ModDir%/BeaconStations/Modules/Beacon_SupplyShuttle.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconCRO01.sub attrs={"file": "%ModDir%/BeaconStations/BeaconCRO01.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconCRO02.sub attrs={"file": "%ModDir%/BeaconStations/BeaconCRO02.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconDUC01.sub attrs={"file": "%ModDir%/BeaconStations/BeaconDUC01.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconEK01.sub attrs={"file": "%ModDir%/BeaconStations/BeaconEK01.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconEK02.sub attrs={"file": "%ModDir%/BeaconStations/BeaconEK02.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconEK03.sub attrs={"file": "%ModDir%/BeaconStations/BeaconEK03.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconEK04.sub attrs={"file": "%ModDir%/BeaconStations/BeaconEK04.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconFRG01.sub attrs={"file": "%ModDir%/BeaconStations/BeaconFRG01.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconGM01.sub attrs={"file": "%ModDir%/BeaconStations/BeaconGM01.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconGM03.sub attrs={"file": "%ModDir%/BeaconStations/BeaconGM03.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconMOR01.sub attrs={"file": "%ModDir%/BeaconStations/BeaconMOR01.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconMS01.sub attrs={"file": "%ModDir%/BeaconStations/BeaconMS01.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconRAV01.sub attrs={"file": "%ModDir%/BeaconStations/BeaconRAV01.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconRAV02.sub attrs={"file": "%ModDir%/BeaconStations/BeaconRAV02.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconRD01.sub attrs={"file": "%ModDir%/BeaconStations/BeaconRD01.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconRD02.sub attrs={"file": "%ModDir%/BeaconStations/BeaconRD02.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconRD03.sub attrs={"file": "%ModDir%/BeaconStations/BeaconRD03.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconRYR01.sub attrs={"file": "%ModDir%/BeaconStations/BeaconRYR01.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconRYR02.sub attrs={"file": "%ModDir%/BeaconStations/BeaconRYR02.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconRYR03.sub attrs={"file": "%ModDir%/BeaconStations/BeaconRYR03.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconRYR04.sub attrs={"file": "%ModDir%/BeaconStations/BeaconRYR04.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconRYR05.sub attrs={"file": "%ModDir%/BeaconStations/BeaconRYR05.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconRYR06A.sub attrs={"file": "%ModDir%/BeaconStations/BeaconRYR06A.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconRYR07.sub attrs={"file": "%ModDir%/BeaconStations/BeaconRYR07.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconRYR08.sub attrs={"file": "%ModDir%/BeaconStations/BeaconRYR08.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSB01.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSB01.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSB02.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSB02.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSB03.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSB03.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSB04.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSB04.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSB05.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSB05.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconUBER01.sub attrs={"file": "%ModDir%/BeaconStations/BeaconUBER01.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconUBER02.sub attrs={"file": "%ModDir%/BeaconStations/BeaconUBER02.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconUBER03.sub attrs={"file": "%ModDir%/BeaconStations/BeaconUBER03.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconUBER04.sub attrs={"file": "%ModDir%/BeaconStations/BeaconUBER04.sub"}
+- Text -> %ModDir%/Localisation/Beacons_Russian.xml attrs={"file": "%ModDir%/Localisation/Beacons_Russian.xml"}
+- Text -> %ModDir%/Localisation/Beacons_English.xml attrs={"file": "%ModDir%/Localisation/Beacons_English.xml"}
+- Text -> %ModDir%/Localisation/Beacons_Chinese_Simplified.xml attrs={"file": "%ModDir%/Localisation/Beacons_Chinese_Simplified.xml"}
+- Text -> %ModDir%/Localisation/Beacons_Chinese_Traditional.xml attrs={"file": "%ModDir%/Localisation/Beacons_Chinese_Traditional.xml"}
+- Text -> %ModDir%/Localisation/Beacons_Korean.xml attrs={"file": "%ModDir%/Localisation/Beacons_Korean.xml"}
+- Text -> %ModDir%/Localisation/Beacons_Japanese.xml attrs={"file": "%ModDir%/Localisation/Beacons_Japanese.xml"}
+- Text -> %ModDir%/Localisation/Beacons_Spanish_Castilian.xml attrs={"file": "%ModDir%/Localisation/Beacons_Spanish_Castilian.xml"}
+- Text -> %ModDir%/Localisation/Beacons_Spanish_LatinAmerican.xml attrs={"file": "%ModDir%/Localisation/Beacons_Spanish_LatinAmerican.xml"}
+- Text -> %ModDir%/Localisation/Beacons_Brazilian_Portuguese.xml attrs={"file": "%ModDir%/Localisation/Beacons_Brazilian_Portuguese.xml"}
+- Text -> %ModDir%/Localisation/Beacons_Turkish.xml attrs={"file": "%ModDir%/Localisation/Beacons_Turkish.xml"}
+- Text -> %ModDir%/Localisation/Beacons_German.xml attrs={"file": "%ModDir%/Localisation/Beacons_German.xml"}
+- Text -> %ModDir%/Localisation/Beacons_French.xml attrs={"file": "%ModDir%/Localisation/Beacons_French.xml"}
+- Text -> %ModDir%/Localisation/Beacons_Finnish.xml attrs={"file": "%ModDir%/Localisation/Beacons_Finnish.xml"}
+- Text -> %ModDir%/Localisation/Beacons_Polish.xml attrs={"file": "%ModDir%/Localisation/Beacons_Polish.xml"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconT01.sub attrs={"file": "%ModDir%/BeaconStations/BeaconT01.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING01B.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING01B.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING02.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING02.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING05.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING05.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING09A.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING09A.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING09B.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING09B.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING11B.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING11B.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING10B.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING10B.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING10A.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING10A.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING08B.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING08B.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING07.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING07.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING06.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING06.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING03.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING03.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING01A.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING01A.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING11A.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING11A.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING08A.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING08A.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconCRO02_Bandit.sub attrs={"file": "%ModDir%/BeaconStations/BeaconCRO02_Bandit.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconFRG01_Bandit.sub attrs={"file": "%ModDir%/BeaconStations/BeaconFRG01_Bandit.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconMOR01_Bandit.sub attrs={"file": "%ModDir%/BeaconStations/BeaconMOR01_Bandit.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconEK03_Bandit.sub attrs={"file": "%ModDir%/BeaconStations/BeaconEK03_Bandit.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconRYR01_Bandit.sub attrs={"file": "%ModDir%/BeaconStations/BeaconRYR01_Bandit.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING01B_Bandit.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING01B_Bandit.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING04_Bandit.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING04_Bandit.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING04.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING04.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING10A_Bandit.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING10A_Bandit.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING10B_Bandit.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING10B_Bandit.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconSING11B_Bandit.sub attrs={"file": "%ModDir%/BeaconStations/BeaconSING11B_Bandit.sub"}
+- BeaconStation -> %ModDir%/BeaconStations/BeaconUBER03_bandit.sub attrs={"file": "%ModDir%/BeaconStations/BeaconUBER03_bandit.sub"}
