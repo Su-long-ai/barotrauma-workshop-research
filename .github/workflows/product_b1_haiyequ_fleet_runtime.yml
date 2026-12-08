@@ -1,4 +1,4 @@
-name: Product B1 Haiyequ fleet exact runtime V1
+name: Product revision 5 Haiyequ fleet exact runtime V2
 
 on:
   workflow_dispatch:
@@ -7,13 +7,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: product-b1-haiyequ-fleet-runtime-v1
+  group: product-r5-haiyequ-fleet-runtime-v2
   cancel-in-progress: false
 
 jobs:
   runtime:
     runs-on: windows-2025
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,7 +21,7 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
-          ref: 6065dd6b1d6c2ed3dbc22cdbbcc4d2a003943c45
+          ref: 3ac69c6767a9f6223d3021771dc6d97b7e2419a2
           path: product-source
           persist-credentials: false
 
@@ -31,22 +31,51 @@ jobs:
           path: preplay-source
           persist-credentials: false
 
+      - uses: actions/checkout@v4
+        with:
+          ref: a1b974ce0fbe3ea3a61f3127d1cfd3e1511cc084
+          path: world-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: 44168d85fa4854c6a8b5ef24b476bc81a0cbf924
+          path: military-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: compat/global-adversarial-2026-12-08
+          path: compat-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: hostile-ecology-2026-12-08
+          path: hostile-source
+          persist-credentials: false
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Validate reused fleet-military drivers
+      - name: Validate exact revision-5 drivers and pinned patch scripts
         shell: pwsh
         run: |
-          python -m py_compile scripts/materialize_fleet_military_profile.py scripts/select_military_runtime_samples.py scripts/probe_military_g3_runtime.py scripts/probe_fleet_military_g7_lifecycle.py
+          python -m py_compile product-source/scripts/materialize_fleet_military_profile.py product-source/scripts/select_military_runtime_samples.py product-source/scripts/probe_military_g3_runtime.py product-source/scripts/probe_fleet_military_g7_lifecycle.py
+          python -m py_compile compat-source/scripts/patch_enhanced_pirates_11534.py hostile-source/scripts/patch_hostile_ai_stack_11534.py
+          $ep=(git -C compat-source hash-object scripts/patch_enhanced_pirates_11534.py).Trim()
+          $hostile=(git -C hostile-source hash-object scripts/patch_hostile_ai_stack_11534.py).Trim()
+          if($ep -ne "fb468f1a79b4deda37145c44c19422d5455f823c"){throw "Enhanced Pirates patch script drift: $ep"}
+          if($hostile -ne "287446559a3cb3040c73646f47ee651ca6ecd490"){throw "hostile stack patch script drift: $hostile"}
           python -m pip install --disable-pip-version-check pywinpty psutil
 
       - name: Install current server and close exact B1 Workshop payload
         shell: pwsh
         run: |
           $ErrorActionPreference="Stop"
-          $ev="projects\product_candidate_runtime\b1_haiyequ_fleet_v1"
-          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop,C:\historical,$ev | Out-Null
+          $ev="projects\product_candidate_runtime\b1_fleet_haiyequ_r5_v1"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop,C:\ep-patched,$ev | Out-Null
           Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
           Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
           foreach($attempt in 1..4){
@@ -134,28 +163,45 @@ jobs:
 
           python product-source/scripts/verify_b0_public_payload.py check --content "C:\workshoplib\steamapps\workshop\content\602960" --out "$ev\B0_PUBLIC_PAYLOAD.json"
 
-          git fetch origin agent/military-industrial-2026-12-08
-          git rev-parse origin/agent/military-industrial-2026-12-08 | Set-Content "$ev\MILITARY_SUPPORT_COMMIT.txt"
-          git archive --format=zip --output=C:\historical.zip origin/agent/military-industrial-2026-12-08 projects/latest_unrestricted_cn_2026-12-07/local_support
-          Expand-Archive C:\historical.zip C:\historical -Force
+          python compat-source/scripts/patch_enhanced_pirates_11534.py C:\workshop\3790825866 C:\ep-patched --report "$ev\EP_PATCH.json"
+          python hostile-source/scripts/patch_hostile_ai_stack_11534.py C:\ep-patched --report "$ev\HOSTILE_PATCH.json"
+          Remove-Item -Recurse -Force C:\workshop\3790825866
+          Move-Item C:\ep-patched C:\workshop\3790825866
+
+          @'
+          import json,pathlib,subprocess
+          def head(path):
+              return subprocess.check_output(["git","-C",path,"rev-parse","HEAD"],text=True).strip()
+          r={
+            "product_source":"3ac69c6767a9f6223d3021771dc6d97b7e2419a2",
+            "preplay_source":"60890d66644d370dc6e7962201cbc01f460b893e",
+            "world_source":"a1b974ce0fbe3ea3a61f3127d1cfd3e1511cc084",
+            "military_support_source":"44168d85fa4854c6a8b5ef24b476bc81a0cbf924",
+            "compat_source":head("compat-source"),
+            "hostile_source":head("hostile-source"),
+            "ep_patch_blob":"fb468f1a79b4deda37145c44c19422d5455f823c",
+            "hostile_patch_blob":"287446559a3cb3040c73646f47ee651ca6ecd490"
+          }
+          pathlib.Path("projects/product_candidate_runtime/b1_fleet_haiyequ_r5_v1/SOURCES.json").write_text(json.dumps(r,indent=2)+"\n",encoding="utf-8")
+          '@ | python -
 
       - name: Materialize exact B1 candidate and hash every enabled package
         shell: pwsh
         run: |
-          $ev="projects\product_candidate_runtime\b1_haiyequ_fleet_v1"
-          python scripts/materialize_fleet_military_profile.py --profile product-source/projects/product_candidate/B1_FLEET_EXPANSION_HAIYEQU_V1.xml --server-source C:\baroserver --workshop-root C:\workshop --local-root preplay-source/release/steam-ready-v1/workshop_packages --local-root C:\historical\projects\latest_unrestricted_cn_2026-12-07\local_support --out-root C:\b1-military-core --identity-out "$ev\IDENTITY.json" --server-name "QYZ B1 Haiyequ Fleet Runtime V1"
+          $ev="projects\product_candidate_runtime\b1_fleet_haiyequ_r5_v1"
+          python product-source/scripts/materialize_fleet_military_profile.py --profile product-source/projects/product_candidate/B1_FLEET_EXPANSION_HAIYEQU_V1.xml --server-source C:\baroserver --workshop-root C:\workshop --local-root preplay-source/release/steam-ready-v1/workshop_packages --local-root world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging --local-root military-source/projects/latest_unrestricted_cn_2026-12-07/local_support --out-root C:\b1-fleet-haiyequ-r5 --identity-out "$ev\IDENTITY.json" --server-name "QYZ Product R5 Haiyequ Runtime V2"
 
           @'
           import json,pathlib,xml.etree.ElementTree as ET
           profile=pathlib.Path("product-source/projects/product_candidate/B1_FLEET_EXPANSION_HAIYEQU_V1.xml")
-          ident=json.loads(pathlib.Path("projects/product_candidate_runtime/b1_haiyequ_fleet_v1/IDENTITY.json").read_text(encoding="utf-8"))
+          ident=json.loads(pathlib.Path("projects/product_candidate_runtime/b1_fleet_haiyequ_r5_v1/IDENTITY.json").read_text(encoding="utf-8"))
           expected=sum(1 for e in ET.parse(profile).getroot() if e.tag.split("}")[-1]!="Vanilla")
-          required={"2764968387","3341377109","2964069479","3732248096","3516482057","3330701878"}
+          required={"2764968387","3341377109","2964069479","3732248096","3516482057","3330701878","2518816103","2510534927","3790825866"}
           got={str(x.get("id")) for x in ident["packages"] if x.get("type")=="Workshop"}
           if len(ident["packages"])!=expected: raise SystemExit(f"package count drift {len(ident['packages'])}!={expected}")
           if not required.issubset(got): raise SystemExit(f"military core missing {sorted(required-got)}")
           if not all(x.get("tree_sha256") for x in ident["packages"]): raise SystemExit("package tree hash missing")
-          print("exact package count",expected,"military roots present",sorted(required))
+          print("exact package count",expected,"product roots present",sorted(required))
           '@ | python -
 
       - name: Select representative samples from only the five B1 military-core packages plus Haiyequ fleet candidate
@@ -167,50 +213,55 @@ jobs:
           roots={wid:str(pathlib.Path("C:/workshop")/wid) for wid in ids}
           pathlib.Path("b1_military_roots.json").write_text(json.dumps(roots),encoding="utf-8")
           '@ | python -
-          python scripts/select_military_runtime_samples.py b1_military_roots.json projects\product_candidate_runtime\b1_haiyequ_fleet_v1\SAMPLES.json
+          python product-source/scripts/select_military_runtime_samples.py b1_military_roots.json projects\product_candidate_runtime\b1_fleet_haiyequ_r5_v1\SAMPLES.json
 
-      - name: Exact B1 D-15 content exercise
+      - name: Exact revision-5 military content exercise
         id: content
         continue-on-error: true
         shell: pwsh
         run: |
-          python scripts/probe_military_g3_runtime.py C:\b1-military-core projects\product_candidate_runtime\b1_haiyequ_fleet_v1\SAMPLES.json projects\product_candidate_runtime\b1_haiyequ_fleet_v1\CONTENT_RESULT.json
+          python product-source/scripts/probe_military_g3_runtime.py C:\b1-fleet-haiyequ-r5 projects\product_candidate_runtime\b1_fleet_haiyequ_r5_v1\SAMPLES.json projects\product_candidate_runtime\b1_fleet_haiyequ_r5_v1\CONTENT_RESULT.json
 
-      - name: Exact B1 two-cycle lifecycle
+      - name: Exact revision-5 Haiyequ two-cycle lifecycle
         id: lifecycle
         continue-on-error: true
         shell: pwsh
         run: |
-          python scripts/probe_fleet_military_g7_lifecycle.py C:\b1-military-core projects\product_candidate_runtime\b1_haiyequ_fleet_v1\LIFECYCLE_RESULT.json 2 "海夜曲护航型无人机母舰" "" qyz-b1-haiyequ-g7
+          python product-source/scripts/probe_fleet_military_g7_lifecycle.py C:\b1-fleet-haiyequ-r5 projects\product_candidate_runtime\b1_fleet_haiyequ_r5_v1\LIFECYCLE_RESULT.json 2 "海夜曲护航型无人机母舰" "" qyz-b1-haiyequ-g7
 
-      - name: Aggregate exact B1 runtime receipt
+      - name: Aggregate exact revision-5 runtime receipt
         if: always()
         shell: pwsh
         run: |
           @'
           import json,pathlib,sys
-          d=pathlib.Path("projects/product_candidate_runtime/b1_haiyequ_fleet_v1")
+          d=pathlib.Path("projects/product_candidate_runtime/b1_fleet_haiyequ_r5_v1")
           def read(n):
               p=d/n
               return json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else None
-          ident=read("IDENTITY.json");public=read("B0_PUBLIC_PAYLOAD.json");content=read("CONTENT_RESULT.json");life=read("LIFECYCLE_RESULT.json");samples=read("SAMPLES.json")
-          required={"2764968387","3341377109","2964069479","3732248096","3516482057"}
+          ident=read("IDENTITY.json");public=read("B0_PUBLIC_PAYLOAD.json");content=read("CONTENT_RESULT.json");life=read("LIFECYCLE_RESULT.json");samples=read("SAMPLES.json");ep=read("EP_PATCH.json");hp=read("HOSTILE_PATCH.json");sources=read("SOURCES.json")
+          required={"2764968387","3341377109","2964069479","3732248096","3516482057","3330701878","2518816103","2510534927","3790825866"}
           ids={str(x.get("id")) for x in (ident or {}).get("packages",[]) if x.get("type")=="Workshop"}
           r={
-            "schema":"qyz.product-b1-haiyequ-fleet-runtime.v1",
-            "product_source_commit":"6065dd6b1d6c2ed3dbc22cdbbcc4d2a003943c45",
+            "schema":"qyz.product-r5-haiyequ-fleet-runtime.v2",
+            "product_source_commit":"3ac69c6767a9f6223d3021771dc6d97b7e2419a2",
             "profile":"projects/product_candidate/B1_FLEET_EXPANSION_HAIYEQU_V1.xml",
             "identity":ident,
             "b0_public_payload":public,
             "content":content,
             "lifecycle":life,
             "samples":samples,
+            "enhanced_pirates_patch":ep,
+            "hostile_stack_patch":hp,
+            "sources":sources,
             "required_product_ids":sorted(required)
           }
           r["pass"]=bool(
             ident and public and public.get("outcome")=="MATCH"
             and required.issubset(ids)
             and all(x.get("tree_sha256") for x in ident.get("packages",[]))
+            and ep and ep.get("pass") and hp and hp.get("changes")
+            and sources and sources.get("product_source")=="3ac69c6767a9f6223d3021771dc6d97b7e2419a2"
             and content and content.get("pass")
             and life and life.get("pass")
           )
@@ -222,21 +273,23 @@ jobs:
             "b0_public_payload":(public or {}).get("outcome"),
             "content_pass":bool(content and content.get("pass")),
             "lifecycle_pass":bool(life and life.get("pass")),
+            "ep_patch_pass":bool(ep and ep.get("pass")),
+            "hostile_patch_changes":len((hp or {}).get("changes",[])),
             "per_package":(content or {}).get("per_package",{})
           },ensure_ascii=True,indent=2))
           if not r["pass"]:sys.exit(2)
           '@ | python -
 
-      - name: Persist exact B1 runtime evidence
+      - name: Persist exact revision-5 runtime evidence
         if: always()
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/product_candidate_runtime/b1_haiyequ_fleet_v1
+          git add projects/product_candidate_runtime/b1_fleet_haiyequ_r5_v1
           git diff --cached --quiet
           if($LASTEXITCODE -ne 0){
-            git commit -m "[fleet-military] record exact B1 military-core runtime"
+            git commit -m "[fleet-military] record exact revision-5 Haiyequ fleet runtime"
             for($i=1;$i -le 5;$i++){
               git pull --rebase origin integration/fleet-military-continuation-2026-12-08
               git push origin HEAD:integration/fleet-military-continuation-2026-12-08
@@ -249,14 +302,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: product-b1-haiyequ-fleet-runtime-v1
-          path: projects/product_candidate_runtime/b1_haiyequ_fleet_v1
+          name: product-r5-haiyequ-fleet-runtime-v2
+          path: projects/product_candidate_runtime/b1_fleet_haiyequ_r5_v1
           if-no-files-found: warn
 
-      - name: Enforce exact B1 runtime
+      - name: Enforce exact revision-5 runtime
         if: always()
         shell: pwsh
         run: |
-          if ("${{ steps.content.outcome }}" -ne "success") { throw "B1 Haiyequ content exercise failed" }
-          if ("${{ steps.lifecycle.outcome }}" -ne "success") { throw "B1 Haiyequ lifecycle failed" }
-          python -c "import json,sys,pathlib; p=pathlib.Path('projects/product_candidate_runtime/b1_haiyequ_fleet_v1/RESULT.json'); r=json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}; sys.exit(0 if r.get('pass') else 2)"
+          if ("${{ steps.content.outcome }}" -ne "success") { throw "revision-5 Haiyequ content exercise failed" }
+          if ("${{ steps.lifecycle.outcome }}" -ne "success") { throw "revision-5 Haiyequ lifecycle failed" }
+          python -c "import json,sys,pathlib; p=pathlib.Path('projects/product_candidate_runtime/b1_fleet_haiyequ_r5_v1/RESULT.json'); r=json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}; sys.exit(0 if r.get('pass') else 2)"
