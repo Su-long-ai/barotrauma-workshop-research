@@ -47,3 +47,15 @@ jobs:
           if (-not (Test-Path "scripts/preplay_exact_server.py")) { throw "preplay runner missing" }
           if (-not (Test-Path "performance-lane/scripts/probe_windows_lifecycle_resources.py")) { throw "lifecycle probe missing" }
           Write-Host "Pinned B0 source/profile and performance probe are available."
+
+      - name: Plan exact pinned B0 with accepted preplay runner
+        shell: pwsh
+        env:
+          PREPLAY_PROFILE: QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml
+          PREPLAY_PROFILE_SHA256: 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
+        run: |
+          $out=Join-Path $env:RUNNER_TEMP "preplay-evidence"
+          $env:GITHUB_SHA="60890d66644d370dc6e7962201cbc01f460b893e"
+          python scripts/preplay_exact_server.py plan --artifacts $out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-Content (Join-Path $out "plan.json")
