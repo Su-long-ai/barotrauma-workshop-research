@@ -30,3 +30,27 @@ Promotion rule:
 
 The fleet line is now in successor/hardening mode, not discovery mode. Do not restart the 2601-vessel sweep unless a new evidence defect invalidates the current ranking facts.
 
+## 2026-12-08 12:05 +08:00 — successor matrix running; Windows fleet materialization gap fixed in code
+
+New hardening work:
+- Added `.github/workflows/fleet_successor_full_v4_substitution.yml`.
+- Three equal-size full-V4 + DTV-N substitution jobs are running in parallel:
+  - RED_MORNING_T: generated `QYZ Red Morning T CN Local`, compatibility-coexistence test currently replaces D-15.
+  - LEO: generated `QYZ Leo Isolated Local`, replaces 潜龙.
+  - TAURUS: generated `QYZ Taurus CN Local`, replaces 潜龙.
+- All three jobs passed roster construction, Workshop dependency closure, generated-local build/text gates, and full-profile materialization; they are currently in the eight-vessel exact-selected round-start stage.
+- Added `scripts/fleet_choose_successor_combo.py` and gated combined-runtime workflow. Individual PASS cannot promote.
+- Final battleship combo target deliberately preserves D-15 and replaces CRUX with Red Morning T, because D-15 has unique mobility/logistics (MobilityIndex 1774.664; support/storage materially higher), while Red Morning T provides the heavy-gun / lower-load extreme.
+- If both attack successors pass, Taurus is preferred over Leo on current quantitative evidence; Leo remains no-translation fallback.
+- Added `successor_combo_v1/GAIN_ANALYSIS_V1.md` with explicit deltas and promotion discipline.
+- Added strict promotion script/workflow; active index is modified only after combined exact 8/8 full-V4 runtime PASS.
+
+Windows deployment gap found:
+- The existing generic V4 Windows install/activate scripts do not consume `fleet/ACTIVE_FLEET_INDEX_V1.json` and do not reconstruct generated fleet Local packages.
+- Added `scripts/apply_active_fleet_windows.ps1` to read the canonical fleet active index, materialize generated Local packages from the user's subscribed/current Workshop source, preserve profile order, back up config/local packages, and refuse to write while Barotrauma is running.
+- Generalized `scripts/fleet_materialize_local_package.py` from DTV-N-only to DTV-N + Red Morning T + Leo + Taurus.
+- Expanded `fleet/GENERATED_LOCAL_PACKAGES_V1.json` with source IDs, builders, recipes and deterministic install folders.
+- Added cloud static gate `.github/workflows/fleet_windows_apply_static.yml` for PowerShell parsing and registry/builder/recipe consistency; run is queued behind the three active substitution jobs.
+
+Do not call the fleet deployment complete solely because the server-side active index is ACCEPTED. The Windows application path must also pass its static gate and later a dry-run/real local application smoke when the client is safely closed.
+
