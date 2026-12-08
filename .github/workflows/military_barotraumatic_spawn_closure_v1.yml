@@ -116,6 +116,40 @@ jobs:
           print(json.dumps(result,ensure_ascii=False,indent=2))
           PY
 
+      - name: Classify registered Character path drift
+        run: |
+          python - <<'PY'
+          import json,pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960/2518816103")
+          fl=ET.parse(root/"filelist.xml").getroot()
+          files={}
+          for p in root.rglob("*"):
+              if p.is_file():
+                  rel=p.relative_to(root).as_posix()
+                  files.setdefault(rel.lower(),[]).append(rel)
+          rows=[]
+          for e in fl:
+              if e.tag.split("}")[-1].lower()!="character":continue
+              raw=e.attrib.get("file","")
+              rel=re.sub(r"^%ModDir(?::[^%]+)?%[/\\]?","",raw.replace("\\","/"))
+              p=root/pathlib.PurePosixPath(rel)
+              if p.exists():
+                  status="EXACT";matches=[rel]
+              else:
+                  matches=files.get(rel.lower(),[])
+                  status="CASE_ONLY" if matches else "MISSING"
+              rows.append({"registered":raw,"relative":rel,"status":status,"actual_matches":matches})
+          result={
+            "counts":{k:sum(1 for x in rows if x["status"]==k) for k in ("EXACT","CASE_ONLY","MISSING")},
+            "case_only":[x for x in rows if x["status"]=="CASE_ONLY"],
+            "missing":[x for x in rows if x["status"]=="MISSING"],
+            "pass_no_true_missing":not any(x["status"]=="MISSING" for x in rows)
+          }
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/barotraumatic_spawn_closure_v1/CHARACTER_PATHS.json")
+          out.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(result,ensure_ascii=False,indent=2))
+          PY
+
       - name: Apply stale-test-event recipe and require patched spawn closure
         run: |
           set -euo pipefail
