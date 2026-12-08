@@ -170,3 +170,17 @@ Official Barotrauma source commit `d0f6921309e3e172ca9e6113bea8335d5bd35324` was
 - Commits `c95c38d56fa22ee3b8a260fe434cfb5a56fcbc71` and `77911370bab1249dc39e164ecd4a8bbebb666bf3` make persisted arrival at the selected destination and actual B/C outpost round starts mandatory, preventing random-route or partial-transition false positives.
 
 These are harness/control fixes only. They do not promote any registry row until a complete receipt passes.
+
+
+## 2026-12-08 run 55: production control succeeded through B reload; route selector chose a non-station C
+
+Run `48132920986` is the first failure in this series that moved the blocker beyond PTY/control plumbing:
+
+- A->B production `ManageCampaign` selection and `ManageRound` departure were consumed by the protocol client.
+- The campaign persisted B and the second process reloaded the same B location successfully.
+- At reloaded B, the client was naturally attached to a live character and had visible `ManageRound` + `ManageMap` permissions.
+- B was `Bramerton Outpost` (index 3), with adjacent indices `[4, 31]`.
+- The old selector chose index 4 merely because it was first. Save metadata proves index 4 is `Asmundur`, type `None`; index 31 is `Phoenix Linea Outpost`, type `Outpost`.
+- The production B->C departure request was sent, but controlled travel acceleration correctly failed with `no outpost at the end of the level` because C was not a station.
+
+This is a path-selection harness defect, not a PTY defect and not a mod failure. Commit `647d34b37bffa84166ae7cebfebae11b903638eb` changes the canonical proof to choose only station destinations and requires A's B candidate to have a distinct onward station C. Non-station endpoint fallback is intentionally not accepted as canonical G6 because G6 is a station-arrival/docking gate.
