@@ -1,6 +1,6 @@
 # Final MAIN / OPTIONAL / EXPERIMENTAL closure
 
-Generated: 2026-12-08T02:54:45.698688+00:00
+Generated: 2026-12-08T02:58:56.057344+00:00
 Finalized roots in this audit: **91**
 
 ## Tier counts
@@ -23,9 +23,8 @@ Finalized roots in this audit: **91**
 - **STARTUP_PROVEN_FUNCTIONAL_GATE**: 3
 - **STATIC_CLOSED**: 33
 - **SUB_TEXT_REVIEW**: 13
-- **TEXT_GAP**: 1
 - **TRANSITION_RUNTIME_GATE**: 1
-- **VERSION_RUNTIME_GATE**: 16
+- **VERSION_RUNTIME_GATE**: 17
 
 ## Unresolved final roots
 
@@ -68,7 +67,7 @@ Finalized roots in this audit: **91**
 - 增强海盗、敌对派系清剿任务 (3006663408, OPTIONAL): STARTUP_PROVEN_FUNCTIONAL_GATE
 - 遗物袋信号 (3476781710, OPTIONAL): VERSION_RUNTIME_GATE
 - 高难狩猎 (2750789266, OPTIONAL): SUB_TEXT_REVIEW
-- Anomalous Artefacts (3169653196, EXPERIMENTAL): TEXT_GAP
+- Anomalous Artefacts (3169653196, EXPERIMENTAL): VERSION_RUNTIME_GATE
 - Artifacts and Ruins Enhanced (3218219821, EXPERIMENTAL): SUB_TEXT_REVIEW
 - Barotrauma Performance Enhanced(ProjectEP) (3629459376, EXPERIMENTAL): ALTERNATIVE_ROUTE_GATE
 - Baroverhaul - Dynamic Europa SFB Patch (3449453992, EXPERIMENTAL): VERSION_RUNTIME_GATE
