@@ -1,4 +1,4 @@
-name: B0 G3 Beacons scoped runtime r4
+name: B0 G3 Beacons scoped runtime r5
 
 on:
   workflow_dispatch:
@@ -117,7 +117,12 @@ jobs:
               print('[QYZ Scoped G3] forcebeacon_not_found wanted='..wanted)
               return
             end
-            LevelData.ConsoleForceBeaconStation=found
+            local levelDataStatic=LuaUserData.CreateStatic('Barotrauma.LevelData')
+            if levelDataStatic==nil then
+              print('[QYZ Scoped G3] forcebeacon_leveldata_static_nil')
+              return
+            end
+            levelDataStatic.ConsoleForceBeaconStation=found
             print('[QYZ Scoped G3] forcebeacon_set name='..tostring(found.Name or '')..' path='..tostring(found.FilePath or ''))
           end,nil,false)
           Game.AddCommand('qyz_g3_scan','QYZ scoped G3 observer',function(args)
