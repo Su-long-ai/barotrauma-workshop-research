@@ -1,0 +1,40 @@
+name: Repository Governance
+
+on:
+  push:
+    branches:
+      - main
+      - governance/**
+    paths:
+      - "README.md"
+      - "STATUS.md"
+      - "STATUS.json"
+      - "AGENTS.md"
+      - "docs/**"
+      - ".github/PULL_REQUEST_TEMPLATE.md"
+      - ".github/workflows/repo-governance.yml"
+      - "scripts/validate_repo_status.py"
+  pull_request:
+    paths:
+      - "README.md"
+      - "STATUS.md"
+      - "STATUS.json"
+      - "AGENTS.md"
+      - "docs/**"
+      - ".github/PULL_REQUEST_TEMPLATE.md"
+      - ".github/workflows/repo-governance.yml"
+      - "scripts/validate_repo_status.py"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-status-and-navigation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate repository status and navigation
+        run: python scripts/validate_repo_status.py
