@@ -118,12 +118,58 @@ jobs:
           field_anchor="    ushort lobbyId, chatId, clientListId, eventId, inputId;"
           if s.count(field_anchor) != 1:
               raise SystemExit(f"fakeclient field anchor count={s.count(field_anchor)}")
-          s=s.replace(field_anchor,field_anchor+"\n    ushort campaignSaveId; byte campaignId; readonly List<ushort> campaignUpdateIds = new List<ushort>();")
+          s=s.replace(field_anchor,field_anchor+"\n    ushort campaignSaveId; byte campaignId; readonly List<ushort> campaignUpdateIds = new List<ushort>();\n    readonly Dictionary<byte, int> fileSizes = new Dictionary<byte, int>();\n    readonly Dictionary<byte, int> fileExpected = new Dictionary<byte, int>();")
 
           send_anchor="    void SendLobby()"
           if s.count(send_anchor) != 1:
               raise SystemExit(f"fakeclient SendLobby anchor count={s.count(send_anchor)}")
           helper=[
+              "    void SendFileAck(byte id, int expecting, int lastSeen, bool reliable)",
+              "    {",
+              "        IWriteMessage ack = new WriteOnlyMessage();",
+              "        ack.WriteByte((byte)ClientPacketHeader.FILE_REQUEST);",
+              "        ack.WriteByte((byte)FileTransferMessageType.Data);",
+              "        ack.WriteByte(id);",
+              "        ack.WriteInt32(expecting);",
+              "        ack.WriteInt32(lastSeen);",
+              "        Send(ack, reliable ? DeliveryMethod.Reliable : DeliveryMethod.Unreliable);",
+              "    }",
+              "",
+              "    void ReadFileTransfer(IReadMessage msg)",
+              "    {",
+              "        FileTransferMessageType type = (FileTransferMessageType)msg.ReadByte();",
+              "        if (type == FileTransferMessageType.Initiate)",
+              "        {",
+              "            byte id = msg.ReadByte();",
+              "            msg.ReadByte(); // FileTransferType",
+              "            int size = msg.ReadInt32();",
+              "            msg.ReadString(); // file name",
+              "            if (!fileSizes.ContainsKey(id)) fileSizes[id] = size;",
+              "            if (!fileExpected.ContainsKey(id)) fileExpected[id] = 0;",
+              "            SendFileAck(id, fileExpected[id], fileExpected[id], true);",
+              "            return;",
+              "        }",
+              "        if (type == FileTransferMessageType.Data)",
+              "        {",
+              "            byte id = msg.ReadByte();",
+              "            int offset = msg.ReadInt32();",
+              "            int len = msg.ReadUInt16();",
+              "            msg.ReadBytes(len);",
+              "            int expecting = fileExpected.TryGetValue(id, out int cur) ? cur : 0;",
+              "            if (offset == expecting) expecting += len;",
+              "            fileExpected[id] = expecting;",
+              "            int size = fileSizes.TryGetValue(id, out int knownSize) ? knownSize : expecting;",
+              "            SendFileAck(id, expecting, offset, expecting >= size);",
+              "            return;",
+              "        }",
+              "        if (type == FileTransferMessageType.Cancel)",
+              "        {",
+              "            byte id = msg.ReadByte();",
+              "            fileSizes.Remove(id);",
+              "            fileExpected.Remove(id);",
+              "        }",
+              "    }",
+              "",
               "    void WriteCampaignAck(IWriteMessage outmsg)",
               "    {",
               "        if (campaignSaveId == 0) { outmsg.WriteUInt16(0); return; }",
@@ -144,6 +190,9 @@ jobs:
           if s.count(anchor) != 1:
               raise SystemExit(f"fakeclient STARTGAME anchor count={s.count(anchor)}")
           block=[
+              "            case ServerPacketHeader.FILE_TRANSFER:",
+              "                ReadFileTransfer(msg);",
+              "                break;",
               "            case ServerPacketHeader.QUERY_STARTGAME:",
               "                // Consume the same campaign identity fields as the real client.",
               "                msg.ReadString(); // sub name",
