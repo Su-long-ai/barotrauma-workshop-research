@@ -1,0 +1,42 @@
+{
+  "schema": "qyz.performance.current-b0-g8-final.v1",
+  "game_version": "1.15.34.1",
+  "release": "B0",
+  "profile": "QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml",
+  "profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "performance_public_active": [
+    "3623124595"
+  ],
+  "performance_researched_not_in_release": [
+    "3621263586",
+    "3818688419",
+    "3848036735",
+    "3706355579"
+  ],
+  "gate_state": {
+    "G1_Load": "PASS_EXACT",
+    "G2_Round": "PASS_EXACT",
+    "G5_Campaign": "PASS_PROFILE",
+    "G6_StationTransition": "PASS_PROFILE",
+    "G7_Lifecycle": "PASS_EXACT"
+  },
+  "evidence_sha256": {
+    "profile_identity": "88b65175e8953bdc2d43d35a24ce04bacce93a73d55c74df46229385c589b99a",
+    "semantics": "cf481cc8e2690082f2ce556e50326388448fe2a04198f1f1deb7add32f15ccd4",
+    "lifecycle": "e1daf8f2f143fd401aeb0f867e8e6d3945873912a71e68f63de19201aa084bdc",
+    "residency": "24d207f4c8372ad5db21a0a1d1ae1e6b04b758d21613f59d037d537c0f5f7337",
+    "worker_audit": "6fc0ecae3851e01bd05200eab54aa86d72d03287bd1c403fe5a8f6ea3fa3806c",
+    "protocol_stress": "9b2ad6df1ef76ec8292d03e610472ffeeb05e9179a598d60fb5fa36951a30a88",
+    "g6": "0c9d7fa646aed52429d0a03f559a115af18485d229a5fdd43fb60f70ef77f0f4"
+  },
+  "historical_freeze_attribution": "UNATTRIBUTED",
+  "errors": [],
+  "pass": true,
+  "recommended_registry_status": "PASS_PROFILE",
+  "interpretation": [
+    "G8 closure is for the exact released B0 composition; research overlays are explicitly excluded.",
+    "This receipt aggregates already-pinned exact-profile runtime evidence and does not transfer optional-mod evidence into B0.",
+    "G6 must be candidate/profile-specific and backed by the exact-B0 imported Bastion+D15 receipt; the successful vanilla control alone cannot satisfy this receipt.",
+    "Exact-B0 8/32 protocol load and D-15+30-crawler+32-client stress are mandatory corroborating stability evidence for this final composition."
+  ]
+}
