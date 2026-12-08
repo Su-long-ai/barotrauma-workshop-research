@@ -269,9 +269,35 @@ jobs:
           for wid in ids:shutil.copytree(lib/wid,lm/wid,dirs_exist_ok=True)
           built=pathlib.Path(os.environ["RUNNER_TEMP"])/"vce"/"bin"/"Windows"/"Server"/"VanillaComponentsExpandedServer.dll"
           target=lm/"3606054332"/"bin"/"Windows"/"Server"/"VanillaComponentsExpandedServer.dll"
+          target.parent.mkdir(parents=True,exist_ok=True)
           shutil.copy2(built,target)
           deps=built.with_suffix(".deps.json")
           if deps.exists():shutil.copy2(deps,target.with_suffix(".deps.json"))
+
+          # DDA's native PluginInfo assembly directly references VCE. The base-game
+          # PluginLoader probes the server/plugin assembly context, not arbitrary sibling
+          # Workshop package bin folders. Mirror the rebuilt dependency into the exact
+          # native loader probe locations for this transient diagnostic.
+          shutil.copy2(built,sv/"VanillaComponentsExpandedServer.dll")
+          if deps.exists():shutil.copy2(deps,sv/"VanillaComponentsExpandedServer.deps.json")
+          dda=lm/"3159849099"
+          plugin_infos=list(dda.rglob("PluginInfo.xml"))
+          if not plugin_infos: raise SystemExit("DDA PluginInfo.xml missing")
+          for pi in plugin_infos:
+              shutil.copy2(built,pi.parent/"VanillaComponentsExpandedServer.dll")
+              if deps.exists():shutil.copy2(deps,pi.parent/"VanillaComponentsExpandedServer.deps.json")
+          loader_surface={
+              "plugin_infos":[{"path":str(pi.relative_to(dda)).replace("\\","/"),
+                               "text":pi.read_text(encoding="utf-8-sig",errors="ignore")} for pi in plugin_infos],
+              "dda_dlls":[str(x.relative_to(dda)).replace("\\","/") for x in dda.rglob("*.dll")],
+              "vce_dlls":[str(x.relative_to(lm/"3606054332")).replace("\\","/") for x in (lm/"3606054332").rglob("*.dll")],
+              "mirrors":[str(sv/"VanillaComponentsExpandedServer.dll")]+
+                        [str(pi.parent/"VanillaComponentsExpandedServer.dll") for pi in plugin_infos]
+          }
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_real11534_source_rebuild_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          import json
+          (out/"LOADER_SURFACE.json").write_text(json.dumps(loader_surface,ensure_ascii=False,indent=2),encoding="utf-8")
           t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot()
           r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
           regs=r.find("contentpackages").find("regularpackages");regs.clear()
@@ -296,7 +322,7 @@ jobs:
               p=tmp/n
               if p.exists():txt+=p.read_text(errors="ignore")+"\n"
           lines=txt.splitlines()
-          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|Plugin .* threw an unhandled exception|failed to load content|could not load content|duplicate identifier|duplicate prefab|MissingFieldException|MissingMethodException|TypeLoadException",x,re.I)]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|Plugin .* threw an unhandled exception|failed to load content|could not load content|Failed to load .*PluginInfo|Could not load file or assembly|Unable to load one or more of the requested types|duplicate identifier|duplicate prefab|MissingFieldException|MissingMethodException|TypeLoadException",x,re.I)]
           vce=[x for x in lines if re.search(r"VanillaComponentsExpanded|Vanilla_Components_Expanded|Virtualized",x,re.I)]
           dda=[x for x in lines if re.search(r"Deep-Diving|Deep Diving|DeepSlotExpanded|GunsmithFramework",x,re.I)]
           rec={
