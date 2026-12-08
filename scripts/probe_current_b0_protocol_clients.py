@@ -51,28 +51,74 @@ def metrics():
         return {"t":time.time(),"rss":m.rss,"vms":m.vms,"threads":proc.num_threads(),"cpu_time":ct.user+ct.system}
     except Exception as e:return {"error":repr(e)}
 
-state={"server_started":False,"round_started":False,"client_count":args.clients,"submarine":args.sub,"spawn_crawlers":args.spawn_crawlers}
+state={"server_started":False,"lobby_ready":False,"round_started":False,"ingame_ready":False,"client_count":args.clients,"submarine":args.sub,"spawn_crawlers":args.spawn_crawlers}
 fp=None; ff=None; samples=[]; err=None
 try:
     state["server_started"]=wait(r"Server started",90)
     if not state["server_started"]: raise RuntimeError("server did not start")
     for cmd,settle in [("enablecheats",.5),("gamemode sandbox",.5),(f'sub "{args.sub}"',.5),(f"seed {args.seed}-{args.clients}",.5)]:
         send(cmd,settle)
+
+    # The pinned fake client is a lobby/start-game protocol harness, not a
+    # mid-round join harness.  The older known-good 32-client proof connected
+    # clients first and only then started the round.  Preserve that ordering.
+    ff=flog.open("w",encoding="utf-8",errors="replace")
+    fp=subprocess.Popen(["dotnet",str(fake),"127.0.0.1","27015",str(args.clients),str(args.seconds+240),"QYZP","1"],
+                        cwd=str(fake.parent),env={**os.environ,"BARO_DIR":str(sv)},stdout=ff,stderr=subprocess.STDOUT,text=True)
+
+    live_rx=re.compile(r"\[fake\] t=(\d+)s connected=(\d+) lobby=(\d+) ingame=(\d+) recv_kb=(\d+) sent_kb=(\d+) msgs_in=(\d+) events=(\d+) disconnects=(\d+) last_error=(.*)")
+    def latest_fake():
+        try:
+            body=flog.read_text(encoding="utf-8",errors="replace")
+        except OSError:
+            return None
+        found=None
+        for line in body.splitlines():
+            m=live_rx.search(line)
+            if m:
+                found={"connected":int(m[2]),"lobby":int(m[3]),"ingame":int(m[4]),"disconnects":int(m[9]),"last_error":m[10].strip()}
+        return found
+
+    lobby_deadline=time.monotonic()+120
+    lobby_state=None
+    while time.monotonic()<lobby_deadline:
+        lobby_state=latest_fake()
+        if lobby_state and lobby_state["connected"]>=args.clients and lobby_state["lobby"]>=args.clients:
+            break
+        if fp.poll() is not None:
+            raise RuntimeError(f"fake client exited before lobby readiness: {lobby_state}")
+        pump(.25)
+    else:
+        raise RuntimeError(f"fake clients did not reach lobby readiness: {lobby_state}")
+    state["lobby_ready"]=True
+
     mark=len(text()); send("start",1)
     state["round_started"]=wait(r"Round started\.",180,mark)
     if not state["round_started"]: raise RuntimeError("round did not start")
+    ingame_deadline=time.monotonic()+120
+    ingame_state=None
+    while time.monotonic()<ingame_deadline:
+        ingame_state=latest_fake()
+        if ingame_state and ingame_state["ingame"]>=args.clients:
+            break
+        if fp.poll() is not None:
+            raise RuntimeError(f"fake client exited before ingame readiness: {ingame_state}")
+        pump(.25)
+    else:
+        raise RuntimeError(f"fake clients did not reach ingame readiness: {ingame_state}")
+    state["ingame_ready"]=True
+
     if args.spawn_crawlers > 0:
         for _ in range(args.spawn_crawlers):
             send("spawncharacter crawler near",0.03)
         pump(2)
-    ff=flog.open("w",encoding="utf-8",errors="replace")
-    fp=subprocess.Popen(["dotnet",str(fake),"127.0.0.1","27015",str(args.clients),str(args.seconds),"QYZP","1"],
-                        cwd=str(fake.parent),env={**os.environ,"BARO_DIR":str(sv)},stdout=ff,stderr=subprocess.STDOUT,text=True)
+
     t0=time.monotonic()
-    while time.monotonic()-t0<args.seconds+10:
+    while time.monotonic()-t0<args.seconds:
         samples.append(metrics())
         if fp.poll() is not None: break
-        time.sleep(1)
+        pump(.1)
+        time.sleep(.9)
     if fp.poll() is None:
         fp.terminate()
         try:fp.wait(8)
