@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-08",
+  "project": {
+    "name": "QYZ Barotrauma Chinese-first Collection",
+    "game_version": "1.15.34.1",
+    "language_priority": "Simplified Chinese"
+  },
+  "authority": {
+    "default_branch": "main",
+    "default_branch_role": "historical-research-baseline-and-governance-entrypoint",
+    "integration_branch": "integration/cloud-continuation-2026-12-08",
+    "integration_commit": "0f6a045d6045c2358b62f56dd3f1273a78eaafaa",
+    "release_branch": "release/one-click-2026-12-08",
+    "release_commit": "e773d2cb7b6fb7276a4aa1727baae877c7665552",
+    "main_commit": "79febfbe6aeda13eb5deaba0b3252948e6d51ea7",
+    "branch_reconciliation": {
+      "main_files": 155,
+      "release_files": 887,
+      "main_only_files": 77,
+      "release_only_files": 809,
+      "shared_paths": 78,
+      "main_vs_integration_ahead": 106,
+      "integration_vs_main_ahead": 535,
+      "release_vs_integration_ahead": 2,
+      "release_vs_integration_behind": 0,
+      "safe_to_force_reset_main": false
+    }
+  },
+  "release": {
+    "branch": "release/one-click-2026-12-08",
+    "zip_path": "release/QYZ_Barotrauma_OneClick_1.15.34.1.zip",
+    "readme_path": "release/steam-ready-v1/README_CN.md",
+    "summary_path": "release/steam-ready-v1/RELEASE_SUMMARY_V1.json",
+    "main_entries": 35,
+    "main_workshop_count": 26,
+    "main_local_support_count": 8,
+    "fleet_ships_in_main": 7,
+    "eighth_ship": "DTV-N is generated as a local Chinese package after Workshop download",
+    "exact_zip_client_acceptance": "NOT_CONFIRMED_IN_CURRENT_RELEASE_STATUS"
+  },
+  "steam_collection": {
+    "id": "3852311895",
+    "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895",
+    "visibility": "Private",
+    "owner_verified": true,
+    "verification_source": "Facepunch.Steamworks ISteamUGC collection query in the logged-in owner session",
+    "actual_member_count": 166,
+    "public_manifest_count": 154,
+    "public_manifest_present": 154,
+    "private_owner_support_count": 12,
+    "missing_count": 0,
+    "duplicate_count": 0,
+    "mutations_performed": 0,
+    "privacy_changed": false
+  },
+  "gates": {
+    "global_static_audit": "PASS",
+    "promotion": {
+      "CORE": "READY",
+      "FULL": "BLOCKED",
+      "COMBAT": "BLOCKED",
+      "FLEET": "BLOCKED",
+      "EXPERIMENTAL": "ISOLATED_EXPERIMENTAL"
+    },
+    "blockers": [
+      "FULL Windows runtime and round-start evidence is stale for the current exact profile hash.",
+      "COMBAT Windows runtime and round-start evidence is stale for the current exact profile hash.",
+      "FLEET Windows runtime and round-start evidence is stale for the current exact profile hash; vessel round probes are missing or stale.",
+      "The exact current one-click ZIP configuration still needs an explicitly recorded client smoke.",
+      "Home & Harbor owned/enabled client-campaign validation remains a separate gate where required."
+    ]
+  },
+  "route_summary": {
+    "fleet": "7 player ships in the default package; DTV-N is generated after Workshop download; broader static fleet research remains separate from default activation.",
+    "military": "Enhanced Armaments is the release baseline; DDA/VCE and expanded arsenal combinations remain gated or isolated.",
+    "hostile_ecology": "Expanded hostile combinations remain experimental until exact Windows/composed runtime evidence passes.",
+    "world_exploration": "Default package includes Barotraumatic, Artifacts and Ruins Enhanced, Astrobiology, New Wrecks, Beacons Extended, ADV Beacon Stations and T.S.M.",
+    "qol": "BetterHealthUI, QuickInventoryKeys, BetterFabricatorUI and item-property display are documented in the release package; other QOL candidates remain optional or gated.",
+    "localization": "QYZ local support packages are included; do not claim zero runtime English without a current visible-text/client audit.",
+    "performance": "Performance & Anti-Rubberband and Enhanced Loading are in the documented default; Shadow Culling remains optional A/B."
+  },
+  "navigation": {
+    "human_status": "STATUS.md",
+    "repository_guide": "docs/REPOSITORY_GUIDE.md",
+    "workflow_standard": "docs/WORKFLOW_STANDARD.md",
+    "route_index": "docs/ROUTE_INDEX.md",
+    "agent_instructions": "AGENTS.md",
+    "release_readme": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/README_CN.md",
+    "integration_status": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/integration/cloud-continuation-2026-12-08/projects/cloud_integration_2026-12-08/STATUS.md",
+    "global_audit": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/global_compat/results/GLOBAL_STATIC_AUDIT_V1.md"
+  }
+}
