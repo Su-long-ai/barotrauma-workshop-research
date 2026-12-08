@@ -358,13 +358,14 @@
           ],
           "known_blockers": [
             {
-              "kind": "RUNTIME_WRECK_LABEL_ACCEPTANCE",
-              "detail": "Route-generated support now statically closes 10/10 descriptions and 26/26 exact ItemLabel mappings with submarine-name scoping. Global stack must still verify Lua support loads without errors and a real spawned New Wreck exposes the intended replacements before promotion."
+              "kind": "OBJECT_LEVEL_CN_RUNTIME_ACCEPTANCE_REQUIRED",
+              "detail": "Server compile/load/true round-start is evaluated independently. The previous object-CN probe attempted to select 50L1-TUD3_Wrecked as a player submarine while campaign setup was waiting for Y/N, so it never instantiated the target wreck. Static runtime-support closure remains valid, but exact spawned-wreck ItemLabel replacement still needs a wreck encounter/object-level probe."
             }
           ],
           "localization_adversarial_evidence": "global_compat/sub_text/SUB_VISIBLE_TEXT_V1.json",
           "localization_state": "STATIC_CLOSED_RUNTIME_SUPPORT",
-          "localization_evidence": "global_compat/generated_support/QYZ_New_Wrecks_CN_Runtime_1.0/VALIDATION.json"
+          "localization_evidence": "global_compat/generated_support/QYZ_New_Wrecks_CN_Runtime_1.0/VALIDATION.json",
+          "runtime_evidence_note": "2026-12-08 candidate run reached a true round with zero compile/package/start errors; failed object-CN assertion was a probe-design failure (Azimuth remained selected), not a New Wrecks runtime failure."
         },
         "MODSETTINGS_CN": {
           "sources": [
