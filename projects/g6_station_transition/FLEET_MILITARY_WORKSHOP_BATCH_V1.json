@@ -1,0 +1,62 @@
+{
+  "schema": "qyz.g6.vessel-batch.v1",
+  "batch_key": "fleet-military-workshop-v1",
+  "profile": "projects/g6_station_transition/profiles/QYZ_FLEET_MILITARY_CANONICAL_G6_WORKSHOP_V1.xml",
+  "profile_derivation": {
+    "source": "projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_G6_WORKSHOP_BATCH_V1.xml",
+    "source_branch": "integration/fleet-military-continuation-2026-12-08",
+    "source_git_blob_sha1": "1d1cf906839f1233372c5b9834cfff2d229d376a",
+    "change": "removed only QYZ Fleet Military G6 Test Harness 1.15.34.1; canonical external G6 harness now supplies control/witness"
+  },
+  "historical_local_support": {
+    "branch": "agent/military-industrial-2026-12-08",
+    "tree_path": "projects/latest_unrestricted_cn_2026-12-07/local_support",
+    "git_tree_sha1": "e685e016c14a2d05c17297e3ff48d294f443c855"
+  },
+  "military_registry_ids": [
+    "workshop:2764968387",
+    "workshop:2895083880",
+    "workshop:2964069479",
+    "workshop:2976013863",
+    "workshop:3341377109",
+    "workshop:3516482057",
+    "workshop:3732248096"
+  ],
+  "vessels": [
+    {
+      "key": "D15",
+      "submarine": "[LRSS] D-15歼星舰",
+      "vessel_workshop_id": "3116931023",
+      "registry_id": "workshop:3116931023"
+    },
+    {
+      "key": "BASTION",
+      "submarine": "Bastion F 1.06",
+      "vessel_workshop_id": "3850067179",
+      "registry_id": "workshop:3850067179"
+    },
+    {
+      "key": "HAIYEQU_8DRONE",
+      "submarine": "海夜曲护航型无人机母舰",
+      "vessel_workshop_id": "3330701878",
+      "registry_id": "workshop:3330701878"
+    },
+    {
+      "key": "SINGULARITY",
+      "submarine": "奇点级",
+      "vessel_workshop_id": "2911269447",
+      "registry_id": "workshop:2911269447"
+    },
+    {
+      "key": "SEA_SHARK",
+      "submarine": "海鲨号MK1",
+      "vessel_workshop_id": "3744659028",
+      "registry_id": "workshop:3744659028"
+    }
+  ],
+  "import_policy": {
+    "military": "one successful receipt from this exact profile may support PASS_PROFILE for explicitly listed military_registry_ids because all are enabled and identity-hashed in the same exact profile",
+    "fleet": "each fleet row requires its own matching live vessel_workshop_id receipt",
+    "automatic_write": false
+  }
+}
