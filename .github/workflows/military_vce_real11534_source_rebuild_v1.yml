@@ -1,0 +1,342 @@
+name: Military VCE Real 1.15.34.1 Source Rebuild V1
+concurrency:
+  group: military-vce-real11534-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - .github/workflows/military_vce_real11534_source_rebuild_v1.yml
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install exact current 1.15.34.1 Windows server
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sc=Join-Path $env:RUNNER_TEMP "sc";$sv=Join-Path $env:RUNNER_TEMP "sv";$lib=Join-Path $env:RUNNER_TEMP "lib"
+          New-Item -ItemType Directory -Force -Path $sc,$sv,$lib|Out-Null
+          Invoke-WebRequest "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\sc.zip"
+          Expand-Archive "$sc\sc.zip" $sc -Force
+          foreach($i in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path "$sv\DedicatedServer.exe"){break}
+            Start-Sleep -Seconds ($i*4)
+          }
+          if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "server install failed"}
+          $version=(& "$sv\DedicatedServer.exe" -version 2>&1 | Out-String)
+          "SERVER=$sv"|Out-File $env:GITHUB_ENV -Append
+          "LIB=$lib"|Out-File $env:GITHUB_ENV -Append
+          "STEAMCMD=$sc\steamcmd.exe"|Out-File $env:GITHUB_ENV -Append
+          Write-Host $version
+
+      - name: Fetch pinned VCE source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone https://github.com/NotAlwaysTrue/Vanilla-Components-Expanded.git "${RUNNER_TEMP}/vce"
+          cd "${RUNNER_TEMP}/vce"
+          git checkout cb4a0fa1fbbb2f5f05ca02627489ca11bd3b030a
+          git rev-parse HEAD
+
+      - name: Publicize the actual 1.15.34.1 game assemblies for compile-time only
+        shell: pwsh
+        run: |
+          $proj=Join-Path $env:RUNNER_TEMP "publicizer"
+          New-Item -ItemType Directory -Force -Path $proj|Out-Null
+          Push-Location $proj
+          dotnet new console --framework net8.0 --force | Out-Null
+          dotnet add package Mono.Cecil --version 0.11.6 | Out-Null
+          @'
+          using System.Text.Json;
+          using Mono.Cecil;
+
+          static IEnumerable<TypeDefinition> Types(TypeDefinition t)
+          {
+              yield return t;
+              foreach (var n in t.NestedTypes)
+                  foreach (var x in Types(n)) yield return x;
+          }
+
+          static void Publicize(string source, string dest)
+          {
+              var asm=AssemblyDefinition.ReadAssembly(source,new ReaderParameters{ReadWrite=false,ReadSymbols=false});
+              foreach(var type in asm.MainModule.Types.SelectMany(Types))
+              {
+                  if(type.IsNested)
+                  {
+                      type.Attributes=(type.Attributes & ~TypeAttributes.VisibilityMask)|TypeAttributes.NestedPublic;
+                  }
+                  else
+                  {
+                      type.Attributes=(type.Attributes & ~TypeAttributes.VisibilityMask)|TypeAttributes.Public;
+                  }
+                  foreach(var field in type.Fields)
+                      field.Attributes=(field.Attributes & ~FieldAttributes.FieldAccessMask)|FieldAttributes.Public;
+                  foreach(var method in type.Methods)
+                      method.Attributes=(method.Attributes & ~MethodAttributes.MemberAccessMask)|MethodAttributes.Public;
+              }
+              asm.Write(dest);
+          }
+
+          var server=Environment.GetEnvironmentVariable("SERVER")!;
+          var outDir=Path.Combine(Environment.GetEnvironmentVariable("RUNNER_TEMP")!,"real11534refs");
+          Directory.CreateDirectory(outDir);
+          var game=new[]{"DedicatedServer.dll","BarotraumaCore.dll"};
+          var identities=new Dictionary<string,string>();
+          foreach(var n in game)
+          {
+              var src=Path.Combine(server,n);
+              if(!File.Exists(src)) throw new Exception("missing "+src);
+              var dst=Path.Combine(outDir,n);
+              Publicize(src,dst);
+              identities[n]=AssemblyDefinition.ReadAssembly(src).Name.FullName;
+          }
+
+          var deps=new List<object>();
+          foreach(var p in Directory.EnumerateFiles(server,"*.dll",SearchOption.TopDirectoryOnly))
+          {
+              var n=Path.GetFileName(p);
+              if(game.Contains(n,StringComparer.OrdinalIgnoreCase)) continue;
+              try
+              {
+                  using var a=AssemblyDefinition.ReadAssembly(p);
+                  var an=a.Name.Name;
+                  if(an.StartsWith("System.",StringComparison.Ordinal) ||
+                     an=="System" || an=="netstandard" || an=="mscorlib" ||
+                     an=="Microsoft.CSharp") continue;
+                  deps.Add(new{path=p,name=an,identity=a.Name.FullName});
+              }
+              catch {}
+          }
+          var evidence=new{server,gameIdentities=identities,managedDependencyRefs=deps};
+          File.WriteAllText(Path.Combine(outDir,"REFERENCE_IDENTITY.json"),JsonSerializer.Serialize(evidence,new JsonSerializerOptions{WriteIndented=true}));
+          Console.WriteLine(JsonSerializer.Serialize(evidence,new JsonSerializerOptions{WriteIndented=true}));
+          '@ | Set-Content -Encoding UTF8 Program.cs
+          dotnet run -c Release
+          Pop-Location
+          "REALREFS=$env:RUNNER_TEMP\real11534refs"|Out-File $env:GITHUB_ENV -Append
+
+      - name: Rewire VCE build to actual current server references
+        shell: pwsh
+        run: |
+          @'
+          import json,os,pathlib
+          vce=pathlib.Path(os.environ["RUNNER_TEMP"])/"vce"/"CsProjectSource"
+          refs=pathlib.Path(os.environ["REALREFS"])
+          evidence=json.loads((refs/"REFERENCE_IDENTITY.json").read_text())
+          items=[
+              ('BarotraumaCore',refs/'BarotraumaCore.dll'),
+              ('DedicatedServer',refs/'DedicatedServer.dll')
+          ]
+          for d in evidence["managedDependencyRefs"]:
+              p=pathlib.Path(d["path"])
+              items.append((d["name"],p))
+          seen=set();xml=[]
+          for name,p in items:
+              key=name.lower()
+              if key in seen:continue
+              seen.add(key)
+              xml.append(f'''    <Reference Include="{name}">
+              <HintPath>{p.as_posix()}</HintPath>
+              <Private>false</Private>
+            </Reference>''')
+          shared=vce/"SharedProject"/"SharedItems.props"
+          shared.write_text('''<Project>
+            <ItemGroup>
+          '''+"\n".join(xml)+'''
+              <PackageReference Include="HarmonyX" Version="2.16.0" />
+            </ItemGroup>
+            <Import Project="..\\References.props" />
+            <PropertyGroup>
+              <GameVersion>1.15.34.1</GameVersion>
+            </PropertyGroup>
+            <ItemGroup Label="BarotraumaMetadata">
+              <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+                <_Parameter1>RepositoryUrl</_Parameter1>
+                <_Parameter2>https://github.com/NotAlwaysTrue/Vanilla-Components-Expanded</_Parameter2>
+              </AssemblyAttribute>
+              <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+                <_Parameter1>GameVersion</_Parameter1>
+                <_Parameter2>1.15.34.1</_Parameter2>
+              </AssemblyAttribute>
+            </ItemGroup>
+          </Project>
+          ''',encoding="utf-8")
+          rp=vce/"References.props"
+          s=rp.read_text()
+          s=s.replace('System.Collections.Immutable" Version="9.0.0"',
+                      'System.Collections.Immutable" Version="8.0.0"')
+          rp.write_text(s)
+          print(shared.read_text())
+          print(rp.read_text())
+          '@ | Set-Content -Encoding UTF8 rewire.py
+          python rewire.py
+
+      - name: Build VCE Windows server against actual 1.15.34.1 references
+        shell: pwsh
+        run: |
+          Push-Location "$env:RUNNER_TEMP\vce"
+          dotnet restore CsProjectSource/ServerProject/WindowsServer.csproj --force --no-cache
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+          dotnet build CsProjectSource/ServerProject/WindowsServer.csproj -c Release --no-restore
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+          if(-not(Test-Path "bin\Windows\Server\VanillaComponentsExpandedServer.dll")){throw "rebuilt DLL missing"}
+          Pop-Location
+
+      - name: Inspect rebuilt VCE assembly references
+        shell: pwsh
+        run: |
+          $proj=Join-Path $env:RUNNER_TEMP "inspect"
+          New-Item -ItemType Directory -Force -Path $proj|Out-Null
+          Push-Location $proj
+          dotnet new console --framework net8.0 --force | Out-Null
+          dotnet add package Mono.Cecil --version 0.11.6 | Out-Null
+          @'
+          using System.Text.Json;
+          using Mono.Cecil;
+          var dll=Path.Combine(Environment.GetEnvironmentVariable("RUNNER_TEMP")!,"vce","bin","Windows","Server","VanillaComponentsExpandedServer.dll");
+          using var a=AssemblyDefinition.ReadAssembly(dll);
+          var refs=a.MainModule.AssemblyReferences.ToDictionary(x=>x.Name,x=>x.FullName);
+          var result=new{
+              sourceCommit="cb4a0fa1fbbb2f5f05ca02627489ca11bd3b030a",
+              targetGame="1.15.34.1",
+              assembly=a.Name.FullName,
+              immutable=refs.TryGetValue("System.Collections.Immutable",out var im)?im:null,
+              dedicated=refs.TryGetValue("DedicatedServer",out var ds)?ds:null,
+              core=refs.TryGetValue("BarotraumaCore",out var bc)?bc:null
+          };
+          var outDir=Path.Combine(Environment.CurrentDirectory,"out");Directory.CreateDirectory(outDir);
+          File.WriteAllText(Path.Combine(outDir,"BUILD_IDENTITY.json"),JsonSerializer.Serialize(result,new JsonSerializerOptions{WriteIndented=true}));
+          Console.WriteLine(JsonSerializer.Serialize(result,new JsonSerializerOptions{WriteIndented=true}));
+          '@ | Set-Content -Encoding UTF8 Program.cs
+          dotnet run -c Release
+          Pop-Location
+          $dst="projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_real11534_source_rebuild_v1"
+          New-Item -ItemType Directory -Force -Path $dst|Out-Null
+          Copy-Item "$proj\out\BUILD_IDENTITY.json" "$dst\BUILD_IDENTITY.json" -Force
+          Copy-Item "$env:REALREFS\REFERENCE_IDENTITY.json" "$dst\REFERENCE_IDENTITY.json" -Force
+
+      - name: Download DDA isolated dependency set
+        shell: pwsh
+        run: |
+          $ids=@("2559634234","3606054332","3827696145","3159849099","3847821021")
+          foreach($id in $ids){
+            $ok=$false
+            foreach($n in 1..4){
+              $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+              & $env:STEAMCMD +force_install_dir $env:LIB +login anonymous +workshop_download_item 602960 $id validate +quit
+              $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+              if(Test-Path "$env:LIB\steamapps\workshop\content\602960\$id\filelist.xml"){$ok=$true;break}
+              Start-Sleep -Seconds ($n*2)
+            }
+            if(-not $ok){throw "workshop download failed $id"}
+          }
+
+      - name: Materialize DDA isolated profile with rebuilt server binary
+        shell: pwsh
+        run: |
+          @'
+          import os,pathlib,shutil,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          sv=pathlib.Path(os.environ["SERVER"]);lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          ids=["2559634234","3606054332","3827696145","3159849099","3847821021"]
+          for wid in ids:shutil.copytree(lib/wid,lm/wid,dirs_exist_ok=True)
+          built=pathlib.Path(os.environ["RUNNER_TEMP"])/"vce"/"bin"/"Windows"/"Server"/"VanillaComponentsExpandedServer.dll"
+          target=lm/"3606054332"/"bin"/"Windows"/"Server"/"VanillaComponentsExpandedServer.dll"
+          shutil.copy2(built,target)
+          deps=built.with_suffix(".deps.json")
+          if deps.exists():shutil.copy2(deps,target.with_suffix(".deps.json"))
+          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot()
+          r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for wid in ids:ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          '@ | Set-Content -Encoding UTF8 prepare.py
+          python prepare.py
+
+      - name: Strict DDA runtime test
+        shell: pwsh
+        run: |
+          $out=Join-Path $env:RUNNER_TEMP "dda.out.txt";$err=Join-Path $env:RUNNER_TEMP "dda.err.txt"
+          $p=Start-Process -FilePath "$env:SERVER\DedicatedServer.exe" -WorkingDirectory $env:SERVER -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
+          Start-Sleep -Seconds 115
+          if(-not $p.HasExited){Stop-Process -Id $p.Id -Force}
+          Start-Sleep -Seconds 3
+          @'
+          import datetime,json,os,pathlib,re
+          tmp=pathlib.Path(os.environ["RUNNER_TEMP"]);txt=""
+          for n in ("dda.out.txt","dda.err.txt"):
+              p=tmp/n
+              if p.exists():txt+=p.read_text(errors="ignore")+"\n"
+          lines=txt.splitlines()
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|Plugin .* threw an unhandled exception|failed to load content|could not load content|duplicate identifier|duplicate prefab|MissingFieldException|MissingMethodException|TypeLoadException",x,re.I)]
+          vce=[x for x in lines if re.search(r"VanillaComponentsExpanded|Vanilla_Components_Expanded|Virtualized",x,re.I)]
+          dda=[x for x in lines if re.search(r"Deep-Diving|Deep Diving|DeepSlotExpanded|GunsmithFramework",x,re.I)]
+          rec={
+              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "server_started":any("Server started" in x for x in lines),
+              "material_error_count":len(hard),"material_errors":hard,
+              "vce_lines":vce[-250:],"dda_lines":dda[-300:],"tail":lines[-900:]
+          }
+          rec["pass"]=rec["server_started"] and not hard
+          d=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_real11534_source_rebuild_v1")
+          d.mkdir(parents=True,exist_ok=True)
+          (d/"DDA_RUNTIME.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]:raise SystemExit(2)
+          '@ | Set-Content -Encoding UTF8 analyze.py
+          python analyze.py
+
+      - name: Persist source rebuild evidence
+        if: always()
+        shell: bash
+        run: |
+          test -d projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_real11534_source_rebuild_v1 || exit 0
+          cp -a projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_real11534_source_rebuild_v1 /tmp/vce-real-result
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin agent/military-industrial-2026-12-08
+            git reset --hard origin/agent/military-industrial-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_real11534_source_rebuild_v1
+            cp -a /tmp/vce-real-result projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_real11534_source_rebuild_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_real11534_source_rebuild_v1
+            git commit -m "Build VCE against real 1.15.34.1 server and test DDA" || exit 0
+            if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: military-vce-real11534-source-rebuild
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_real11534_source_rebuild_v1
+            ${{ runner.temp }}\dda.out.txt
+            ${{ runner.temp }}\dda.err.txt
+          if-no-files-found: warn
