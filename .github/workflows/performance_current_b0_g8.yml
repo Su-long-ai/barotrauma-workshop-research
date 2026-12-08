@@ -16,7 +16,7 @@ on:
       - "projects/performance_stability_current_2026-12-09/current_b0_protocol/AGGREGATE_RECEIPT.json"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   g8:
@@ -34,6 +34,52 @@ jobs:
           code=$?
           echo "$code" > projects/performance_stability_current_2026-12-09/current_b0_g8/EXIT_CODE.txt
           exit "$code"
+      - name: Persist successful fresh G8 receipt and registry citation
+        if: success()
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import csv,json,pathlib
+          receipt=pathlib.Path("projects/performance_stability_current_2026-12-09/current_b0_g8/RECEIPT.json")
+          d=json.loads(receipt.read_text(encoding="utf-8"))
+          if not (d.get("pass") is True and d.get("recommended_registry_status")=="PASS_PROFILE"
+                  and d.get("profile_sha256")=="3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad"
+                  and d.get("historical_freeze_attribution")=="UNATTRIBUTED"):
+              raise SystemExit("fresh G8 receipt contract failed")
+          reg=pathlib.Path("docs/governance/GLOBAL_MOD_REGISTRY.csv")
+          with reg.open(encoding="utf-8",newline="") as f:
+              rows=list(csv.DictReader(f)); fields=list(rows[0].keys())
+          hits=[r for r in rows if r.get("RegistryId")=="workshop:3623124595"]
+          if len(hits)!=1: raise SystemExit("Enhanced Loading registry row missing/duplicate")
+          row=hits[0]
+          if row.get("ReleaseRole")!="B0_ACTIVE": raise SystemExit("Enhanced Loading not B0_ACTIVE")
+          row["G8_FinalComposition"]="PASS_PROFILE"
+          p=str(receipt)
+          ev=[x for x in (row.get("Evidence") or "").split(";") if x]
+          if p not in ev: ev.append(p)
+          row["Evidence"]=";".join(ev)
+          token="FRESH_EXACT_B0_G8_PASS_PROFILE"
+          blocker=row.get("Blocker") or ""
+          if token not in blocker: blocker=(blocker+";"+token).strip(";")
+          row["Blocker"]=blocker
+          with reg.open("w",encoding="utf-8",newline="") as f:
+              w=csv.DictWriter(f,fieldnames=fields,lineterminator="\n");w.writeheader();w.writerows(rows)
+          PY
+          python scripts/validate_global_mod_registry.py
+          git config user.name "qyz-performance-evidence"
+          git config user.email "qyz-performance-evidence@invalid.local"
+          git add projects/performance_stability_current_2026-12-09/current_b0_g8/RECEIPT.json docs/governance/GLOBAL_MOD_REGISTRY.csv
+          git diff --cached --quiet && exit 0
+          git commit -m "Persist fresh exact-B0 G8 performance receipt"
+          for attempt in 1 2 3 4; do
+            git fetch origin performance/stability-current-main-2026-12-09
+            if git rebase origin/performance/stability-current-main-2026-12-09 && git push origin HEAD:performance/stability-current-main-2026-12-09; then exit 0; fi
+            git rebase --abort || true
+            sleep $((attempt*3))
+          done
+          exit 2
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
