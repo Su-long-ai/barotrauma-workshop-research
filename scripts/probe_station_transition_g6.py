@@ -311,7 +311,6 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         if not client_has_character:
             raise RuntimeError(f"G6 client has no server-side playing character before A->B transition: {client_receipt['output'][-4000:]}")
         transition_mark = sv.mark()
-        sv.send("end", 2)
         transition_seen = sv.wait_for_new(r"Round ended\.|Campaign saved|Saving the game to", 120, transition_mark)
         sv.pump(10)
         b_save = wait_save(
@@ -422,7 +421,6 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
         if not client_has_character:
             raise RuntimeError(f"G6 reload client has no server-side playing character before B->C transition: {client_receipt['output'][-4000:]}")
         transition_mark = sv.mark()
-        sv.send("end", 2)
         transition_seen = sv.wait_for_new(r"Round ended\.|Campaign saved|Saving the game to", 120, transition_mark)
         sv.pump(10)
         c_save = wait_save(
