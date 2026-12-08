@@ -12,6 +12,16 @@ IDS={
  "AA":"3169653196","AA_CN":"2861028841","EA":"2764968387","EA_CN":"3736991687","BOS":"2776997644","SOFA":"2497415213"
 }
 
+LEGACY_NW_CN_OPTIONAL={
+    "QYZ_AA_EXPERIMENTAL_V2.xml",
+    "QYZ_WORLD_ADDITIVE_VARIETY_LAB_V1.xml",
+    "QYZ_WORLD_ADDITIVE_VARIETY_LAB_V2.xml",
+    "QYZ_WORLD_MAIN_PLUS_NEW_WRECKS_CANDIDATE_V2.xml",
+    "QYZ_WORLD_MAIN_PLUS_NEW_WRECKS_CANDIDATE_V3.xml",
+    "QYZ_WORLD_MAIN_TRIAL_V4.xml",
+    "QYZ_WORLD_NEW_WRECKS_CANDIDATE_V1.xml",
+}
+
 errors=[];warnings=[];rows=[]
 for p in sorted(P.glob("*.xml")):
     try: root=ET.parse(p).getroot()
@@ -30,7 +40,10 @@ for p in sorted(P.glob("*.xml")):
     has_adv_cn_v14 = "QYZ ADV Beacon CN Runtime 1.4" in local_names
     has_adv_cn = has_adv_cn_v10 or has_adv_cn_v14
     if IDS["NW"] in s and not has_nw_cn:
-        err("profile contains New Wrecks but is missing QYZ New Wrecks CN Runtime 1.0")
+        if p.name in LEGACY_NW_CN_OPTIONAL:
+            warn("historical profile predates QYZ New Wrecks CN Runtime 1.0; retained for provenance")
+        else:
+            err("profile contains New Wrecks but is missing QYZ New Wrecks CN Runtime 1.0")
     if has_nw_cn and not {IDS["NW"],IDS["LUA"]}.issubset(s):
         err("QYZ New Wrecks CN Runtime requires New Wrecks + LuaCs")
     if IDS["ADV"] in s and not has_adv_cn:
