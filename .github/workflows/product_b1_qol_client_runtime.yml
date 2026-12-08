@@ -144,8 +144,9 @@ jobs:
           active_ok=all(x["result"]=="MATCH" for x in result["active"])
           result["active_outcome"]="MATCH" if active_ok else "NOT_MATCHED"
           result["runtime_candidate_policy"]="Only 15 enabled B0 public roots are mandatory for the 26-package candidate; two subscribe-only IDs are recorded but cannot fail this candidate runtime."
-          pathlib.Path(r"$ev\B0_PUBLIC_PAYLOAD.json").write_text(
-              json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          out=pathlib.Path("runtime_evidence/b1_qol_client_v1/B0_PUBLIC_PAYLOAD.json")
+          out.parent.mkdir(parents=True,exist_ok=True)
+          out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           for x in result["active"]+result["subscribe_only"]:
               print(x["id"],x["result"])
           if not active_ok:
