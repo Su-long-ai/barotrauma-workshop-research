@@ -48,19 +48,19 @@ SteamInternal_SetMinidumpSteamID:  Caching Steam ID:  76561197960265728 [API loa
 [39;49m[37mAccessed texts in an unloaded text package (English). Loading the text pack... 
 [39;49m[37mSelected sub: Azimuth                                                          
 [39;49m[37mSelected shuttle: Hemulen                                                      
-[39;49m[32m[12/08/2026 03:14:34]
+[39;49m[32m[12/08/2026 15:45:04]
   Starting the server...                                 
-[39;49m[32m[12/08/2026 03:14:34]
+[39;49m[32m[12/08/2026 15:45:04]
   Using Lidgren networking. Manual port forwarding may be required. If players cannot connect to the server, you may want to use the in-game hosting menu (which uses Steamworks networking and does not require port forwarding).                                                                       
-[39;49m[32m[12/08/2026 03:14:35]
+[39;49m[32m[12/08/2026 15:45:04]
   Server started                                         
 [39;49m[37m[ReboundGuard] Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8                                                                  
 [39;49m[37m[ReboundGuard] reference enumeration lifetime fix not installed: unknown code or competing patch                                                               
 [39;49m[37m[ReboundGuard] Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805                                                 
-[39;49m[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/home/runner/work/_temp/sv/ReboundGuardReports/20261208_031444_577_server_3231_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/home/runner/work/_temp/sv/ReboundGuardReports/20261208_031444_577_server_3231.log; diagnostic_error=                                                                
+[39;49m[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/home/runner/work/_temp/sv/ReboundGuardReports/20261208_154514_834_server_3198_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/home/runner/work/_temp/sv/ReboundGuardReports/20261208_154514_834_server_3198.log; diagnostic_error=                                                                
 [39;49m[37m[ReboundGuard] 控制台输入 rg 查看中文运行状态 (status report)                               
 [39;49m[34m[SV] LuaCs running state entered. Running under commit 1db88e75e2, CSharp is enabled, Lua sandbox is enabled                                                   
-[39;49m[34m[SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage Advanced AI - Smarter Bots (AI Mining Order)                                             
+[39;49m[34m[SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage Advanced AI - Smarter Bots (Medic AI Rework)                                             
 [39;49m[34m[SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage 显示物品属性-可显示详细信息                                                                           
 [39;49m[34m[SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage Movable and Sellable Wrecks                                                              
 [39;49m[34m[SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage Barotrauma Performance & Anti-Rubberband                                                 
@@ -182,92 +182,84 @@ SteamInternal_SetMinidumpSteamID:  Caching Steam ID:  76561197960265728 [API loa
 [39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37mgamemode sandbox                                                               
 [39;49m[31mGame mode "sandbox" not found!                                                 
 [39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37msub Dugong                                                                     
-[39;49m[36mSelected sub: Dugong                                                           
+[39;49m[30m[6n                                                                                 [6n[39;49m[36mSelected sub: Dugong                                                           
 [39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37mseed qyz-enhanced-semantic-v1                                                  
 [39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37mstart                                                                          
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 03:14:50]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 15:45:20]
   Starting a new round...                                
 [39;49m[30m[6n                                                                                 [6n[39;49m[33m[S.A.F.S] WARNING: Affliction "hide" contains effects with overlapping strength ranges. Only one effect can be active at a time, meaning one of the effects won't work.                                                                        
 [39;49m[30m[6n                                                                                 [6n[39;49m[37mLevel identifier: plateaugarden                                                
-[39;49m[30m[6n                                                                                 [6n[GenerationFingerprint] wrote /home/runner/work/_temp/sv/GenerationFingerprint.txt overall=DA7699AB2C9B9477F0814AA0014C8D14F73860609AAAE26C24251CF8793F0EAC
+[39;49m[30m[6n                                                                                 [6n[GenerationFingerprint] wrote /home/runner/work/_temp/sv/GenerationFingerprint.txt overall=6FD7B751AAF96E392A25F84F5FB9954C6C1CDF3D191EB92E6DD7C93A24D63E71
 [6n[39;49m[33mWARNING: Failed to connect an entrance of 'Ruin (qyz-enhanced-semantic-v1)' at {X:109467.5 Y:52908} to any waypoint outside. Bots won't be able to path through it from outside. Level seed: qyz-enhanced-semantic-v1                          
 [39;49m[30m[6n                                                                                 [6n[39;49m[33mWARNING: Failed to connect an entrance of 'Ruin (qyz-enhanced-semantic-v1)' at {X:108966 Y:52996.5} to any waypoint outside. Bots won't be able to path through it from outside. Level seed: qyz-enhanced-semantic-v1                          
 [39;49m[30m[6n                                                                                 [6n[39;49m[37mWARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.                           
-[39;49m[32m[12/08/2026 03:14:58]
+[39;49m[32m[12/08/2026 15:45:28]
   Game mode: 沙盒模式                                        
-[39;49m[32m[12/08/2026 03:14:58]
+[39;49m[32m[12/08/2026 15:45:28]
   Submarine: Dugong                                      
-[39;49m[32m[12/08/2026 03:14:58]
+[39;49m[32m[12/08/2026 15:45:28]
   Level seed: qyz-enhanced-semantic-v1                   
-[39;49m[37m[12/08/2026 03:14:58]
-  Lionel Mendel equipped 撬棍                              
-[39;49m[37m[12/08/2026 03:14:58]
-  Ivan Thompkins equipped 焊接工具                           
-[39;49m[33m[Artifacts and Ruins Enhanced] WARNING: Item sacrificialartifactunidentified has multiple Holdable components (Holdable, Throwable).                           
-[39;49m[33m[Artifacts and Ruins Enhanced] WARNING: Item sacrificialartifactunidentified has multiple Holdable components (Holdable, Throwable).                           
-[39;49m[32m[12/08/2026 03:14:59]
+[39;49m[37m[12/08/2026 15:45:29]
+  Ina Deras equipped 撬棍                                  
+[39;49m[32m[12/08/2026 15:45:30]
   Round started.                                         
-[39;49m[37m[12/08/2026 03:15:00]
-  Monte McNeal equipped 神射手卡宾枪                           
-[39;49m[37m[12/08/2026 03:15:00]
-  Mathew Berner equipped 人类左轮手枪                          
-[39;49m[37m[12/08/2026 03:15:00]
-  Mathew Berner equipped 人类左轮手枪                          
-[39;49m[37m[12/08/2026 03:15:00]
-  Alita Duplantier equipped 神射手卡宾枪                       
-[39;49m[37m[12/08/2026 03:15:00]
-  Alita Duplantier equipped 潜水刀                          
-[39;49m[37m[12/08/2026 03:15:00]
+[39;49m[37m[12/08/2026 15:45:31]
+  Roderick Rangel equipped 神射手卡宾枪                        
+[39;49m[37m[12/08/2026 15:45:31]
+  Lynwood Summitt equipped 人类左轮手枪                        
+[39;49m[37m[12/08/2026 15:45:31]
+  Lynwood Summitt equipped 人类左轮手枪                        
+[39;49m[37m[12/08/2026 15:45:31]
+  Sara Berlin equipped 神射手卡宾枪                            
+[39;49m[37m[12/08/2026 15:45:31]
+  Sara Berlin equipped 潜水刀                               
+[39;49m[37m[12/08/2026 15:45:31]
+  Jackie Callahan equipped 人类突击步枪                        
+[39;49m[37m[12/08/2026 15:45:31]
   Fractalguardian equipped 守卫者钩炮                         
-[39;49m[37m[12/08/2026 03:15:00]
-  Fractalguardian equipped 守卫者钩炮                         
-[39;49m[37m[12/08/2026 03:15:00]
+[39;49m[37m[12/08/2026 15:45:31]
   Fractalguardian2 equipped 守卫者蒸汽炮                       
-[39;49m[37m[12/08/2026 03:15:00]
-  Erline Ramos equipped 神射手卡宾枪                           
-[39;49m[37m[12/08/2026 03:15:01]
-  Noriko Leonard equipped 人类左轮手枪                         
-[39;49m[37m[12/08/2026 03:15:01]
-  Noriko Leonard equipped 人类左轮手枪                         
-[39;49m[37m[12/08/2026 03:15:01]
-  Kizzie Geist equipped 神射手卡宾枪                           
-[39;49m[37m[12/08/2026 03:15:01]
-  Kizzie Geist equipped 潜水刀                              
-[39;49m[37m[12/08/2026 03:15:01]
+[39;49m[37m[12/08/2026 15:45:31]
+  Melba Navarro equipped 神射手卡宾枪                          
+[39;49m[37m[12/08/2026 15:45:31]
+  Mckinley Reeves equipped 人类左轮手枪                        
+[39;49m[37m[12/08/2026 15:45:31]
+  Mckinley Reeves equipped 人类左轮手枪                        
+[39;49m[37m[12/08/2026 15:45:31]
+  Emilee Reeves equipped 神射手卡宾枪                          
+[39;49m[37m[12/08/2026 15:45:31]
+  Emilee Reeves equipped 潜水刀                             
+[39;49m[37m[12/08/2026 15:45:31]
   Fractalguardian equipped 守卫者钩炮                         
-[39;49m[37m[12/08/2026 03:15:01]
+[39;49m[37m[12/08/2026 15:45:31]
   Fractalguardian2 equipped 守卫者蒸汽炮                       
-[39;49m[37m[12/08/2026 03:15:01]
-  Fractalguardian equipped 守卫者钩炮                         
-[39;49m[37m[12/08/2026 03:15:01]
-  FractalBreacher equipped 手持钩炮                          
-[39;49m[37m[12/08/2026 03:15:01]
-  FractalBreacher equipped 分形激光枪                         
-[39;49m[37m[12/08/2026 03:15:01]
-  FractalBreacher equipped 手持钩炮                          
-[39;49m[37m[12/08/2026 03:15:01]
-  FractalBreacher equipped 分形激光枪                         
-[39;49m[37m[12/08/2026 03:15:01]
-  Fractalguardian equipped 守卫者钩炮                         
-[39;49m[37m[12/08/2026 03:15:01]
-  Fractalguardian2 equipped 守卫者蒸汽炮                       
-[39;49m[37m[12/08/2026 03:15:01]
+[39;49m[37m[12/08/2026 15:45:31]
   FractalEnforcer equipped 异星手枪                          
-[39;49m[37m[12/08/2026 03:15:01]
+[39;49m[37m[12/08/2026 15:45:31]
   FractalEnforcer equipped 异星手枪                          
-[39;49m[37m[12/08/2026 03:15:01]
-  Erline Chandler equipped 人类左轮手枪                        
-[39;49m[37m[12/08/2026 03:15:01]
-  Erline Chandler equipped 小丑喇叭                          
-[39;49m[37m[12/08/2026 03:15:01]
-  Ruthie Callahan equipped 玩具锤子                          
-[39;49m[37m[12/08/2026 03:15:01]
-  Bruno Parchman equipped 打捞水下推进器                        
-[39;49m[37m[12/08/2026 03:15:01]
-  Jean Suarez equipped 打捞水下推进器                           
-[39;49m[37m[12/08/2026 03:15:01]
-  Katerina Geist equipped 破坏者等离子切割器                      
-[39;49m[36m[12/08/2026 03:15:01]
+[39;49m[37m[12/08/2026 15:45:31]
+  Fractalguardian equipped 守卫者钩炮                         
+[39;49m[37m[12/08/2026 15:45:31]
+  FractalBreacher equipped 手持钩炮                          
+[39;49m[37m[12/08/2026 15:45:31]
+  FractalBreacher equipped 分形激光枪                         
+[39;49m[37m[12/08/2026 15:45:31]
+  FractalBreacher equipped 手持钩炮                          
+[39;49m[37m[12/08/2026 15:45:31]
+  FractalBreacher equipped 分形激光枪                         
+[39;49m[37m[12/08/2026 15:45:31]
+  Fractalguardian equipped 守卫者钩炮                         
+[39;49m[37m[12/08/2026 15:45:31]
+  Fractalguardian equipped 守卫者钩炮                         
+[39;49m[37m[12/08/2026 15:45:31]
+  Reginald Mulford equipped 人类左轮手枪                       
+[39;49m[37m[12/08/2026 15:45:31]
+  Reginald Mulford equipped 小丑喇叭                         
+[39;49m[37m[12/08/2026 15:45:31]
+  Darwin Deloney equipped 玩具锤子                           
+[39;49m[37m[12/08/2026 15:45:31]
+  Willy Harp equipped 打捞水下推进器                            
+[39;49m[36m[12/08/2026 15:45:31]
   服务器内已无存活玩家，且本轮次未启用重生。若无人物复活或重新加入，服务器将在120秒后结束本轮次。      
 [39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37mquit                                                                           
 [39;49m[30m[6n                                                                                 [6n
