@@ -1,0 +1,198 @@
+name: Performance current-B0 ItemOptimizer compat paired pressure ABBA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - ".github/workflows/performance_current_b0_itemoptimizer_compat_abba.yml"
+      - "scripts/patch_itemoptimizer_compat.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-current-b0-itemoptimizer-compat-abba
+  cancel-in-progress: true
+
+jobs:
+  linux-paired-abba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      B0_SOURCE_SHA: 60890d66644d370dc6e7962201cbc01f460b893e
+      B0_PROFILE: QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml
+      B0_PROFILE_SHA256: 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
+      ITEM_ID: 3706355579
+      SEED: qyz-current-b0-itemoptimizer-compat-abba-v1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/stability-current-main-2026-12-09
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.B0_SOURCE_SHA }}
+          path: preplay-source
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install probe dependencies
+        run: pip install --disable-pip-version-check pexpect psutil
+
+      - name: Resolve exact B0 and install server/packages
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import hashlib,json,os,pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("preplay-source/release/steam-ready-v1/profiles")/os.environ["B0_PROFILE"]
+          raw=p.read_bytes(); sha=hashlib.sha256(raw).hexdigest()
+          if sha!=os.environ["B0_PROFILE_SHA256"]: raise SystemExit("profile drift "+sha)
+          rows=[]
+          for e in ET.fromstring(raw):
+              t=e.tag.split("}")[-1]
+              if t=="Vanilla": rows.append({"type":"Vanilla"})
+              elif t=="Workshop": rows.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif t=="Local": rows.append({"type":"Local","name":e.attrib["name"]})
+          if any(r.get("id")==os.environ["ITEM_ID"] for r in rows): raise SystemExit("ItemOptimizer already in B0")
+          pathlib.Path("/tmp/b0.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          ids=list(dict.fromkeys([r["id"] for r in rows if r["type"]=="Workshop"]+[os.environ["ITEM_ID"]]))
+          pathlib.Path("/tmp/ids").write_text("\n".join(ids)+"\n",encoding="ascii")
+          PY
+
+          SC="$RUNNER_TEMP/sc"; BASE="$RUNNER_TEMP/base-server"; LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$BASE" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$BASE" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          {
+            echo '@ShutdownOnFailedCommand 0'
+            echo "force_install_dir $LIB"
+            echo 'login anonymous'
+            while read -r id; do echo "workshop_download_item 602960 $id validate"; done </tmp/ids
+            echo quit
+          } >"$RUNNER_TEMP/dl.txt"
+          for attempt in 1 2 3 4; do
+            "$SC/steamcmd.sh" +runscript "$RUNNER_TEMP/dl.txt" || true
+            missing=0
+            while read -r id; do test -f "$LIB/steamapps/workshop/content/602960/$id/filelist.xml" || missing=1; done </tmp/ids
+            test "$missing" = 0 && break
+            sleep $((attempt*5))
+          done
+          while read -r id; do test -f "$LIB/steamapps/workshop/content/602960/$id/filelist.xml"; done </tmp/ids
+          cp "$BASE/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$BASE/DedicatedServer"
+          cp -a "$BASE" "$RUNNER_TEMP/control"
+          cp -a "$BASE" "$RUNNER_TEMP/item"
+          echo "CONTROL=$RUNNER_TEMP/control" >> "$GITHUB_ENV"
+          echo "ITEM=$RUNNER_TEMP/item" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+
+      - name: Materialize CONTROL and safe-degraded ItemOptimizer servers
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import json,os,pathlib,shutil,xml.etree.ElementTree as ET
+          root=pathlib.Path.cwd(); lib=pathlib.Path(os.environ["LIB"])
+          rows=json.loads(pathlib.Path("/tmp/b0.json").read_text(encoding="utf-8"))
+          localroot=root/"preplay-source/release/steam-ready-v1/workshop_packages"
+          localmap={}
+          for fl in localroot.glob("*/filelist.xml"):
+              try:name=ET.parse(fl).getroot().attrib.get("name","")
+              except ET.ParseError:continue
+              if name:localmap[name]=fl.parent
+          def materialize(dst, add_item):
+              dst=pathlib.Path(dst); lm=dst/"LocalMods"; shutil.rmtree(lm,ignore_errors=True); lm.mkdir()
+              tree=ET.parse(root/"preplay-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml")
+              cfg=tree.getroot(); cfg.set("language","English"); cfg.set("verboselogging","true"); cfg.set("savedebugconsolelogs","true"); cfg.set("autoordermodlist","false")
+              regs=cfg.find("contentpackages").find("regularpackages"); regs.clear()
+              for row in rows:
+                  if row["type"]=="Vanilla": continue
+                  if row["type"]=="Workshop":
+                      src=lib/"steamapps/workshop/content/602960"/row["id"]; folder=row["id"]
+                  else:
+                      src=localmap.get(row["name"])
+                      if src is None: raise SystemExit("missing local "+row["name"])
+                      folder=src.name
+                  shutil.copytree(src,lm/folder,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{folder}/filelist.xml","enabled":"true"})
+              if add_item:
+                  iid=os.environ["ITEM_ID"]; src=lib/"steamapps/workshop/content/602960"/iid
+                  shutil.copytree(src,lm/iid,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{iid}/filelist.xml","enabled":"true"})
+              ET.indent(tree,space="  "); tree.write(dst/"config_player.xml",encoding="utf-8",xml_declaration=True)
+              shutil.copy(root/"preplay-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_SERVERSETTINGS.xml",dst/"serversettings.xml")
+          materialize(os.environ["CONTROL"],False)
+          materialize(os.environ["ITEM"],True)
+          PY
+          OUT=projects/performance_stability_current_2026-12-09/itemoptimizer_compat_abba
+          mkdir -p "$OUT"
+          python scripts/patch_itemoptimizer_compat.py "$ITEM/LocalMods/$ITEM_ID" --receipt "$OUT/PATCH_IDENTITY.json"
+
+      - name: Run CONTROL-ITEM-ITEM-CONTROL paired pressure
+        shell: bash
+        run: |
+          set -euxo pipefail
+          OUT=projects/performance_stability_current_2026-12-09/itemoptimizer_compat_abba
+          python scripts/probe_server_resource_soak.py --server "$CONTROL" --out "$OUT/control_1" --seconds 60 --interval 1 --spawn-crawlers 30 --seed "$SEED"
+          python scripts/probe_server_resource_soak.py --server "$ITEM" --out "$OUT/item_1" --seconds 60 --interval 1 --spawn-crawlers 30 --seed "$SEED"
+          python scripts/probe_server_resource_soak.py --server "$ITEM" --out "$OUT/item_2" --seconds 60 --interval 1 --spawn-crawlers 30 --seed "$SEED"
+          python scripts/probe_server_resource_soak.py --server "$CONTROL" --out "$OUT/control_2" --seconds 60 --interval 1 --spawn-crawlers 30 --seed "$SEED"
+
+      - name: Verify safe fallback and compare paired arms
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json,pathlib,statistics
+          d=pathlib.Path("projects/performance_stability_current_2026-12-09/itemoptimizer_compat_abba")
+          names=["control_1","item_1","item_2","control_2"]
+          docs={n:json.loads((d/n/"RESULT.json").read_text(encoding="utf-8")) for n in names}
+          if not all(x.get("valid") for x in docs.values()): raise SystemExit("one or more pressure arms invalid")
+          item_text="\n".join((d/n/"SERVER.txt").read_text(encoding="utf-8",errors="replace") for n in ["item_1","item_2"] if (d/n/"SERVER.txt").exists())
+          if "UpdateAllTakeover disabled (reflection fallback) (OnLoadCompleted)" not in item_text:
+              raise SystemExit("safe takeover fallback witness missing")
+          if "Round lifecycle: GameSession.StartRound not found!" in item_text:
+              raise SystemExit("stale StartRound lifecycle hook returned")
+          def val(n,k): return docs[n]["summary"][k]
+          def arm(ns,k): return statistics.mean(val(n,k) for n in ns)
+          ctrl=["control_1","control_2"]; item=["item_1","item_2"]
+          keys=["rss_mb_mean","rss_mb_peak","cpu_pct_mean","cpu_pct_p95","threads_peak"]
+          cmp={}
+          for k in keys:
+              a=arm(ctrl,k); b=arm(item,k)
+              cmp[k]={"control_mean":a,"item_mean":b,"delta":b-a,"delta_pct":((b/a)-1)*100 if a else None}
+          out={
+            "schema":"qyz.performance.current-b0-itemoptimizer-compat-pressure-abba.v1",
+            "seed":"qyz-current-b0-itemoptimizer-compat-abba-v1",
+            "order":["CONTROL#1","ITEM_COMPAT#1","ITEM_COMPAT#2","CONTROL#2"],
+            "base_profile_sha256":"3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+            "single_research_difference":"Workshop 3706355579 with ephemeral safe-degraded compatibility patch",
+            "all_runs_valid":True,
+            "safe_takeover_fallback_witness":True,
+            "comparison":cmp,
+            "arm_results":{n:docs[n]["summary"] for n in names},
+            "interpretation":"Same-runner A-B-B-A research comparison. Original Workshop remains HOLD. A compatible build is worth further work only if remaining optimizations show material benefit without semantic/resource regression.",
+            "historical_freeze_attribution":"UNATTRIBUTED"
+          }
+          (d/"RESULT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=False,indent=2))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-current-b0-itemoptimizer-compat-abba
+          path: projects/performance_stability_current_2026-12-09/itemoptimizer_compat_abba/
+          if-no-files-found: warn
