@@ -1,7 +1,8 @@
 import pathlib,time,json,re,sys,threading
 from winpty import PtyProcess
+
 root=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2])
-seeds=[f"QYZ-MC{i}" for i in range(1,9)]
+seeds=[f"QYZ-MC{i}" for i in range(1,13)]
 p=PtyProcess.spawn(str(root/"DedicatedServer.exe"),cwd=str(root),dimensions=(180,60))
 buf=[];lock=threading.Lock();stop=False
 def reader():
@@ -14,13 +15,23 @@ def reader():
 t=threading.Thread(target=reader,daemon=True);t.start()
 def send(s,d):
     with lock:buf.append("\n>>> "+s+"\n")
-    p.write(s+"\r\n");time.sleep(d)
-time.sleep(12);send("sub Azimuth",2)
-for seed in seeds:
+    try:p.write(s+"\r\n")
+    except Exception as e:
+        with lock:buf.append("\n[PTY write failed: "+repr(e)+"]\n")
+        return False
+    time.sleep(d)
+    return p.isalive()
+
+time.sleep(10)
+send("sub Azimuth",1)
+for i,seed in enumerate(seeds):
     if not p.isalive():break
-    send("seed "+seed,1);send("startgame",27);send("endgame",7)
-if p.isalive():send("exit",3)
-time.sleep(2);stop=True
+    send("seed "+seed,0.5)
+    # Give the cold first generation a little longer; subsequent seeds are already warmed.
+    send("startgame",24 if i==0 else 14)
+    send("endgame",3)
+if p.isalive():send("exit",2)
+time.sleep(1);stop=True
 try:
     if p.isalive():p.terminate(force=True)
 except Exception:pass
@@ -48,6 +59,7 @@ report={
  "summary_lines":summaries,
  "category_hit_counts":cats,
  "severe":severe[-240:],
+ "tail":lines[-120:]
 }
 report["natural_more_content_seen"]=len(hits)>0
 report["pass"]=all([
