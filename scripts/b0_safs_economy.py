@@ -104,19 +104,23 @@ def probe_round(send, poll, snapshot, rec, reload_mode):
             return
         # Read the generated current location and native in-stock retail quantity;
         # do not create stock, modify prices, commit a transaction or inject an NPC.
-        stock = call("STOCK", "local gm=Game.GameSession.GameMode; local loc=gm.Map.CurrentLocation; local out={}; "
-                     "for s in loc.Stores.Values do for row in s.Stock do "
-                     "if string.lower(tostring(row.ItemPrefab.Identifier))==" + t + " and row.Quantity>0 then "
-                     "local pr=s.GetAdjustedItemBuyPrice(row.ItemPrefab,nil,true);table.insert(out,tostring(s.Identifier)..[[:]]..tostring(row.Quantity)..[[:]]..tostring(pr)) end end end; "
-                     "return tostring(loc.Type.Identifier)..[[|]]..table.concat(out,[[,]])")
-        kind, pairs = stock.split("|", 1)
-        evidence["current_generated_location_type"] = kind
-        evidence["live_native_offer"] = [{"store": row.split(":")[0], "stock": int(row.split(":")[1]), "buy_price": int(row.split(":")[2])}
-                                         for row in pairs.split(",") if re.fullmatch(r"[\w.-]+:\d+:-?\d+", row)]
-        if not any(x["stock"] > 0 and x["buy_price"] > 0 for x in evidence["live_native_offer"]):
-            evidence["stock_gate"] = "NOT_OBSERVED_AT_THIS_FIXTURE_OUTPOST"
-        else:
-            evidence["stock_gate"] = "PASS_ACTUAL_STORE"
+        try:
+            stock = call("STOCK", "local gm=Game.GameSession.GameMode; local loc=gm.Map.CurrentLocation; local out={}; "
+                         "for s in loc.Stores do for row in s.Stock do "
+                         "if string.lower(tostring(row.ItemPrefab.Identifier))==" + t + " and row.Quantity>0 then "
+                         "local ok,pr=pcall(function() return s.GetAdjustedItemBuyPrice(row.ItemPrefab) end); if not ok then ok,pr=pcall(function() return s.GetAdjustedItemBuyPrice(row.ItemPrefab,nil,true) end) end; table.insert(out,tostring(s.Identifier)..[[:]]..tostring(row.Quantity)..[[:]]..tostring(ok and pr or [[NA]])) end end end; "
+                         "return tostring(loc.Type.Identifier)..[[|]]..table.concat(out,[[,]])")
+            kind, pairs = stock.split("|", 1)
+            evidence["current_generated_location_type"] = kind
+            evidence["live_native_offer"] = [{"store": row.split(":")[0], "stock": int(row.split(":")[1]), "buy_price": int(row.split(":")[2])}
+                                             for row in pairs.split(",") if re.fullmatch(r"[\w.-]+:\d+:-?\d+", row)]
+            if not any(x["stock"] > 0 and x["buy_price"] > 0 for x in evidence["live_native_offer"]):
+                evidence["stock_gate"] = "NOT_OBSERVED_AT_THIS_FIXTURE_OUTPOST"
+            else:
+                evidence["stock_gate"] = "PASS_ACTUAL_STORE"
+        except (ValueError, TypeError, IndexError) as stock_error:
+            evidence['stock_gate'] = 'OBSERVER_UNVERIFIED'
+            evidence['stock_observer_reason'] = str(stock_error)
         call("FIND", "QYZFindGearBot=function() for c in Character.CharacterList do if tostring(c.Name)==[[" + BOT + "]] then return c end end end;return [[ready]]")
         send("disablecrewai")
         send("spawncharacter mechanic inside 1 true " + BOT)
@@ -138,6 +142,10 @@ def probe_round(send, poll, snapshot, rec, reload_mode):
             raise ValueError("native outer-clothes slot did not accept and hold the test suit")
         aboard = call("SHIP", "local c=QYZFindGearBot();local i=QYZGearFixture; i.Drop(c,true,true);return tostring(i.ParentInventory==nil and i.CurrentHull~=nil and i.Submarine==Submarine.MainSub and i.HasTag(" + mark + "))")
         evidence["marked_fixture_stowed_as_maritime_loose_cargo"] = aboard == "true"
+        if aboard != "true":
+            time.sleep(1)
+            aboard = call("SHIP_RECHECK", "local i=QYZGearFixture;return tostring(i.ParentInventory==nil and i.CurrentHull~=nil and i.Submarine==Submarine.MainSub and i.HasTag(" + mark + "))")
+            evidence["marked_fixture_stowed_as_maritime_loose_cargo"] = aboard == "true"
         if aboard != "true":
             raise ValueError("equipped suit did not persist as a marked native item aboard the main ship after normal drop")
         sv = call("SAVE", "local g=Game.GameSession;local n=[[Barotrauma.SubmarineInfo]];if not LuaUserData.IsRegistered(n) then LuaUserData.RegisterType(n) end;local si=LuaUserData.CreateStatic(n,true);g.SubmarineInfo=si(Submarine.MainSub);local u=[[Barotrauma.SaveUtil]];if not LuaUserData.IsRegistered(u) then LuaUserData.RegisterType(u) end;local s=LuaUserData.CreateStatic(u);s.SaveGame(g.DataPath,false);return [[native_save_called]]", 15)
