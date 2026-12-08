@@ -1,0 +1,29 @@
+name: Canonical localization support gate
+on:
+  push:
+    branches:
+      - '**'
+    paths:
+      - 'docs/preplay/localization/support/**'
+      - 'docs/governance/GLOBAL_MOD_REGISTRY.csv'
+      - 'scripts/validate_canonical_support_packages.py'
+      - '.github/workflows/canonical-localization-support-gate.yml'
+  pull_request:
+    paths:
+      - 'docs/preplay/localization/support/**'
+      - 'docs/governance/GLOBAL_MOD_REGISTRY.csv'
+      - 'scripts/validate_canonical_support_packages.py'
+      - '.github/workflows/canonical-localization-support-gate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate canonical support packages
+        run: python scripts/validate_canonical_support_packages.py
