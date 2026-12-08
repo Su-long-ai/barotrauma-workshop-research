@@ -1,0 +1,26 @@
+{
+  "schema": "qyz.performance.actions-receipt.v1",
+  "subject": "NoMoreRubberbanding",
+  "registry_id": "workshop:3818688419",
+  "gate": "G5_Persistence",
+  "verdict": "PASS_PROFILE",
+  "workflow": "Performance current-B0 overlay G5 persistence matrix",
+  "run_id": 48133483343,
+  "job_id": 147715636222,
+  "head_sha": "e223098849c82fc98c336d59830a35d9c1bb8cad",
+  "game_version": "1.15.34.1",
+  "base_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "test_checkout_sha": "2e5fffa58c3e394b9dfb689f1b87a3c53ec8c7f5",
+  "test_profile_sha256": "c4bb52a636549f5c56539e51ea031c0e48bbcb270cc7f132d75e140bf996bf9e",
+  "vessel": "[LRSS] D-15歼星舰",
+  "fresh_campaign_pass": true,
+  "reload_second_process_pass": true,
+  "material_errors": [],
+  "save": {
+    "name": "qyz-preplay-ci.save",
+    "size": 289912,
+    "sha256": "6cc95d01319e6087839388214b9ae20b4620dcde13ff7a71bdc9f0fe228752d6"
+  },
+  "evidence_boundary": "Exact B0 plus one NoMoreRubberbanding overlay; proves save -> second-process reload. Does not prove G6, client behavior, or final G8 composition.",
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
