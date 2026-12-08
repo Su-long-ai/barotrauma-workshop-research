@@ -60,6 +60,10 @@ jobs:
               "3603749650", # QuickInventoryKeys
               "3447054878", # toomanybaro
               "2767049553", # Wreck Locator
+              "3342076717", # All Jobs See Reports (Lua)
+              "3748775860", # QoL - Medical icons
+              "3755568522", # Extra Info Repair Markers
+              "3725585101", # Level Catchup Crew
           ]
           ids=list(dict.fromkeys(ids))
           if "3852323337" in ids:
@@ -133,6 +137,10 @@ jobs:
           global_compat/generated/EXPERIMENTAL__QOL_QUICK_INVENTORY.xml
           global_compat/generated/EXPERIMENTAL__QOL_TOOMANYBARO.xml
           global_compat/generated/EXPERIMENTAL__QOL_WRECK_LOCATOR.xml
+          global_compat/generated/EXPERIMENTAL__QOL_ALL_JOBS_LUA.xml
+          global_compat/generated/EXPERIMENTAL__QOL_MEDICAL_ICONS.xml
+          global_compat/generated/EXPERIMENTAL__QOL_REPAIR_MARKERS.xml
+          global_compat/generated/EXPERIMENTAL__QOL_LEVEL_CATCHUP.xml
           --out global_compat/content_results
       - name: Upload evidence
         if: always()
