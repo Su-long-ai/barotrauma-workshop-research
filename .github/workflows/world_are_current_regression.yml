@@ -1,0 +1,124 @@
+name: Artifacts Ruins Enhanced current DLC regression
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_are_current_regression.yml'
+      - 'scripts/probe_interactive_campaign.py'
+permissions:
+  contents: write
+concurrency:
+  group: world-are-current-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare current server and MAIN V6 plus ARE
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install pywinpty
+          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop,projects\world_exploration_2026-12-08\cloud_are_current | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate 2>&1 | Tee-Object projects\world_exploration_2026-12-08\cloud_are_current\SERVER_DEPOT.log
+          $ids=@("2559634234","2852411866","3745737955","2518816103","2544952900","2184257427","3218219821")
+          foreach($id in $ids) {
+            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
+            & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate 2>&1 | Tee-Object "projects\world_exploration_2026-12-08\cloud_are_current\WORKSHOP_$id.log"
+            if (-not (Test-Path "C:\workshop\$id\filelist.xml")) { throw "Missing Workshop $id" }
+          }
+          Copy-Item C:\workshop\3218219821\filelist.xml projects\world_exploration_2026-12-08\cloud_are_current\ARE_FILELIST_CURRENT.xml
+
+      - name: Build isolated ARE regression tree
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,shutil
+          server=pathlib.Path("C:/baroserver");ws=pathlib.Path("C:/workshop");root=pathlib.Path("C:/world-are-current")
+          if root.exists():shutil.rmtree(root)
+          shutil.copytree(server,root)
+          lm=root/"LocalMods";lm.mkdir(exist_ok=True)
+          ids=["2559634234","2852411866","3745737955","2518816103","2184257427","2544952900","3218219821"]
+          for wid in ids:shutil.copytree(ws/wid,lm/wid,dirs_exist_ok=True)
+          shutil.copytree(pathlib.Path("projects/world_exploration_2026-12-08/generated_support/QYZ_New_Wrecks_CN_Runtime_1.0"),lm/"QYZ_New_Wrecks_CN_Runtime_1.0")
+          packages=[
+            '      <package path="LocalMods/QYZ_New_Wrecks_CN_Runtime_1.0/filelist.xml" enabled="true" />',
+          ]+[f'      <package path="LocalMods/{wid}/filelist.xml" enabled="true" />' for wid in ids]
+          (root/"config_player.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n<config language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true">\n'
+            '  <contentpackages>\n    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n    <regularpackages>\n'
+            +"\n".join(packages)+'\n    </regularpackages>\n  </contentpackages>\n</config>\n',encoding="utf-8")
+          (root/"serversettings.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n<serversettings name="QYZ ARE Current Regression" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="10" autorestart="false" />\n',
+            encoding="utf-8")
+          '@ | python -
+
+      - name: Run fresh campaign and capture ARE current behavior
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          python scripts/probe_interactive_campaign.py C:\world-are-current projects\world_exploration_2026-12-08\cloud_are_current\PTY_ARE.txt
+
+      - name: Classify current ARE regression without forcing expected outcome
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,json,re
+          d=pathlib.Path("projects/world_exploration_2026-12-08/cloud_are_current")
+          p=d/"PTY_ARE.txt"
+          text=p.read_text(encoding="utf-8",errors="replace") if p.exists() else ""
+          lines=text.splitlines()
+          severe=[x for x in lines if re.search(r"unhandled exception|fatal|error in content package|failed to load|duplicate identifier|failed to add the prefab|could not find|not found",x,re.I)]
+          report={
+            "server_version":[x for x in lines if "Barotrauma Dedicated Server" in x][:10],
+            "server_started":any("server started" in x.lower() for x in lines),
+            "are_loaded":any("Loading content package Artifacts and Ruins Enhanced" in x for x in lines),
+            "campaign_started":any("Campaign started!" in x for x in lines),
+            "round_started":any("Round started." in x for x in lines),
+            "severe_count":len(severe),
+            "severe":severe[:300],
+            "ruin_artifact_lines":[x for x in lines if re.search(r"ruin|artifact|artefact|alien",x,re.I)][-300:],
+            "tail":lines[-300:]
+          }
+          if report["server_started"] and report["are_loaded"] and report["campaign_started"] and report["round_started"] and not severe:
+              report["classification"]="CURRENT_STARTUP_CAMPAIGN_PASS_PUBLIC_DLC_WARNING_REMAINS"
+          elif report["server_started"] and report["are_loaded"]:
+              report["classification"]="CURRENT_RUNTIME_FAILURE_CONFIRMED"
+          else:
+              report["classification"]="INFRASTRUCTURE_OR_EARLY_LOAD_BLOCK"
+          (d/"ARE_CURRENT_REGRESSION.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=True,indent=2))
+          '@ | python -
+
+      - name: Commit ARE regression evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_are_current
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "Probe current ARE behavior on MAIN V6"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
