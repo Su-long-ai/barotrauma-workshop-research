@@ -1,10 +1,16 @@
 import importlib.util
 import pathlib
 import tempfile
+import types
 import unittest
 import xml.etree.ElementTree as ET
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+# Tooling unit tests only exercise pure configuration helpers; avoid adding the
+# runtime PTY dependency to the fast gate.
+sys.modules.setdefault("pexpect", types.SimpleNamespace())
+
 SPEC = importlib.util.spec_from_file_location(
     "probe_station_transition_g6",
     ROOT / "scripts" / "probe_station_transition_g6.py",
