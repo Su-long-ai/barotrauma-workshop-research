@@ -154,7 +154,7 @@ def main():
     manifest["pass"]=not missing and len(replacements)>=expected_min and text_change_ok and len(targets)==len(wanted) and len(applied_link_rewrites)>=expected_links
     Path(a.manifest).parent.mkdir(parents=True,exist_ok=True)
     Path(a.manifest).write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(json.dumps({k:v for k,v in manifest.items() if k!="replacements"},ensure_ascii=False,indent=2))
+    print(json.dumps({k:v for k,v in manifest.items() if k!="replacements"},ensure_ascii=True,indent=2))
     if not manifest["pass"]:raise SystemExit(2)
 
 if __name__=="__main__":
