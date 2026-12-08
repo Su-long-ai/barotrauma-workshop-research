@@ -14,33 +14,49 @@ permissions:
 jobs:
   windows-probe:
     runs-on: windows-2025
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Probe anonymous Barotrauma client depot
+      - name: Probe exact public Windows client depot manifest anonymously
         shell: pwsh
         run: |
           $ErrorActionPreference="Stop"
-          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroclient,projects\performance_stability_current_2026-12-09\client_depot_probe | Out-Null
+          New-Item -ItemType Directory -Force C:\steamcmd,projects\performance_stability_current_2026-12-09\client_depot_probe | Out-Null
           Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
           Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+
+          $depot="602961"
+          $manifest="1646995716997024636"
           $PSNativeCommandUseErrorActionPreference=$false
           $ErrorActionPreference="Continue"
-          & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroclient +login anonymous +app_info_update 1 +app_info_print 602960 +app_update 602960 validate +quit 2>&1 |
-            Tee-Object projects\performance_stability_current_2026-12-09\client_depot_probe\STEAMCMD.log
+          & C:\steamcmd\steamcmd.exe +login anonymous +download_depot 602960 $depot $manifest +quit 2>&1 |
+            Tee-Object projects\performance_stability_current_2026-12-09\client_depot_probe\DEPOT_DOWNLOAD.log
           $code=$LASTEXITCODE
           $ErrorActionPreference="Stop"
           $PSNativeCommandUseErrorActionPreference=$true
+
+          $root="C:\steamcmd\steamapps\content\app_602960\depot_602961"
           $files=@(
-            "C:\baroclient\Barotrauma.exe",
-            "C:\baroclient\Content\UI\MainIconsAtlas.png",
-            "C:\baroclient\Content\Map\MapHUD.png",
-            "C:\baroclient\Content\Effects\waterbump.png"
+            "$root\Barotrauma.exe",
+            "$root\Content\UI\MainIconsAtlas.png",
+            "$root\Content\Map\MapHUD.png",
+            "$root\Content\Effects\waterbump.png"
           )
-          $state=[ordered]@{exit_code=$code;files=@{}}
+          $state=[ordered]@{
+            app_id="602960"
+            depot_id=$depot
+            manifest_id=$manifest
+            anonymous=$true
+            exit_code=$code
+            root=$root
+            files=@{}
+          }
           foreach($p in $files){$state.files[$p]=Test-Path $p}
-          $state | ConvertTo-Json -Depth 4 | Set-Content projects\performance_stability_current_2026-12-09\client_depot_probe\RESULT.json -Encoding UTF8
+          $state.pass=($state.files.Values -notcontains $false)
+          $state | ConvertTo-Json -Depth 5 | Set-Content projects\performance_stability_current_2026-12-09\client_depot_probe\RESULT.json -Encoding UTF8
           Get-Content projects\performance_stability_current_2026-12-09\client_depot_probe\RESULT.json
+          if(-not $state.pass){exit 2}
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
