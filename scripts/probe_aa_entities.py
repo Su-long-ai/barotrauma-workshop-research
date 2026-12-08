@@ -37,6 +37,8 @@ send("sub Azimuth",1)
 send("seed QYZ-AA-ENTITY",1)
 send("startgame",1)
 round_started=wait_for(r"Round started\.",60)
+send("enablecheats",2)
+cheats_enabled=wait_for(r"cheats.*enabled|enabled.*cheats",10)
 for species in targets:
     if p.isalive():
         send("spawn "+species,3)
@@ -57,6 +59,7 @@ errors=[x for x in lines if re.search(r"unhandled exception|fatal|error in conte
 report={
  "server_started":any("server started" in x.lower() for x in lines),
  "round_started":round_started,
+ "cheats_enabled":cheats_enabled,
  "aa_loaded":any("Loading content package Anomalous Artefacts" in x for x in lines),
  "probe_loaded":any("[QYZ AA Probe] loaded" in x for x in lines),
  "prefab_targets":targets,
@@ -66,7 +69,7 @@ report={
  "errors":errors
 }
 report["spawned_count"]=sum(hits.values())
-report["pass"]=all([report["server_started"],report["round_started"],report["aa_loaded"],report["probe_loaded"],report["spawned_count"]>=4,not errors])
+report["pass"]=all([report["server_started"],report["round_started"],report["cheats_enabled"],report["aa_loaded"],report["probe_loaded"],report["spawned_count"]>=4,not errors])
 (out.with_suffix(".json")).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=True,indent=2))
 if not report["pass"]:sys.exit(1)
