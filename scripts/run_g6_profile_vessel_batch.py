@@ -140,7 +140,7 @@ def main() -> int:
             continue
 
         acceptance = out / "ACCEPTANCE_RECEIPT.json"
-        pack = run([
+        pack_cmd = [
             sys.executable, str(ROOT / "scripts/pack_g6_receipt.py"),
             "--result", str(result),
             "--identity", str(args.identity),
@@ -152,7 +152,15 @@ def main() -> int:
             "--vessel-workshop-id", wid,
             "--source-commit", args.source_commit,
             "--evidence-status", "PASS_PROFILE",
-        ], timeout=60)
+        ]
+        source_proof = str(vessel.get("vessel_source_proof") or "").strip()
+        if source_proof:
+            source_proof_path = pathlib.Path(source_proof)
+            if not source_proof_path.is_absolute():
+                source_proof_path = ROOT / source_proof_path
+            pack_cmd += ["--vessel-source-proof", str(source_proof_path)]
+            rec["vessel_source_proof"] = str(source_proof_path)
+        pack = run(pack_cmd, timeout=60)
         rec["steps"]["pack_receipt"] = pack
         if pack["returncode"] != 0 or not acceptance.exists():
             rec.update({"pass": False, "error": "acceptance receipt packing failed"})
