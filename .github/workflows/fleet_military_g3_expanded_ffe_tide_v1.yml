@@ -1,17 +1,7 @@
-name: Fleet Military G3 FFE Tidebreaker expanded V1
+name: Fleet Military G3 FFE Tidebreaker expanded replay V1
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - integration/fleet-military-continuation-2026-12-08
-    paths:
-      - '.github/workflows/fleet_military_g3_expanded_ffe_tide_v1.yml'
-      - 'scripts/select_military_runtime_samples.py'
-      - 'scripts/probe_military_g3_runtime.py'
-      - 'scripts/probe_military_g3_economy_fit.py'
-      - 'projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_EXPANDED_G3_AUDIT_V1.xml'
-      - 'projects/fleet_military_2026-12-08/local_support/QYZ_Military_G3_Runtime_Audit_1.15.34.1/**'
 
 permissions:
   contents: write
