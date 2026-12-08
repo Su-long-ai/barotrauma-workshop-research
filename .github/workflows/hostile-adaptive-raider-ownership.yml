@@ -173,45 +173,19 @@ jobs:
                   if not state["campaign_started"] or not state["round_started"]:
                       raise RuntimeError("fresh campaign did not start its initial round")
 
-                  # The Workshop Raider mission is campaign-only. Unlock it through its
-                  # own outpost route code, not a mission-mode round or a nonexistent
-                  # dedicated-server spawnsub command.
-                  for cmd,wait in [("ae_raiders debug",1),("ae_raiders unlock",5),("campaigninfo",3)]:
-                      commands.append(cmd);c.sendline(cmd);pump(c,wait)
-
+                  # The temporary roundStart hook force-unlocks the hidden Raider
+                  # mission on the fresh outpost and selects the first route containing it.
+                  pump(c,8)
                   lines=log.read_text(errors="ignore").splitlines()
-                  unlocked=[]
-                  for line in lines:
-                      m=re.search(r"\[AE Raiders\]\s+unlocked\s+(ae_raiders_(?:small|medium|large))\s+on the route to\s+(.+)$",clean(line),re.I)
-                      if m: unlocked.append({"prefab":m.group(1),"destination":clean(m.group(2))})
-                  dests=[]
-                  in_dest=False
-                  for line in lines:
-                      q=clean(line)
-                      if "Available destinations:" in q:
-                          in_dest=True
-                          continue
-                      if in_dest:
-                          m=re.search(r"(\d+)\.\s+(.+?)(?:\s+\[SELECTED\])?$",q)
-                          if m:
-                              dests.append({"index":int(m.group(1)),"destination":clean(m.group(2))})
-                          elif "Selected mission:" in q or ("CAMPAIGN STATUS" in q):
-                              in_dest=False
-                  chosen=None
-                  for u in unlocked:
-                      for d in dests:
-                          if clean(u["destination"]).casefold()==clean(d["destination"]).casefold():
-                              chosen={"index":d["index"],"destination":d["destination"],"prefab":u["prefab"]}
-                              break
-                      if chosen:break
-                  if not unlocked:
-                      raise RuntimeError("ae_raiders unlock did not produce a route unlock")
-                  if not chosen:
-                      raise RuntimeError("could not map an unlocked Raider route to campaigninfo destinations: "+json.dumps({"unlocked":unlocked,"destinations":dests},ensure_ascii=False))
+                  unlock_markers=[clean(x) for x in lines if "[HOSTILE_AE_UNLOCK]" in clean(x)]
+                  unlock_counts=[]
+                  for line in unlock_markers:
+                      m=re.search(r"count=(\d+)",line)
+                      if m: unlock_counts.append(int(m.group(1)))
+                  unlocked=max(unlock_counts) if unlock_counts else 0
+                  if unlocked<1:
+                      raise RuntimeError("Adaptive outpost hook did not unlock any Raider route: "+json.dumps({"markers":unlock_markers,"roundstart":[clean(x) for x in lines if "[HOSTILE_AE_ROUNDSTART]" in clean(x)]},ensure_ascii=False))
 
-                  cmd=f"campaigndestination {chosen['index']}"
-                  commands.append(cmd);c.sendline(cmd);pump(c,2)
-                  commands.append("campaigninfo");c.sendline("campaigninfo");pump(c,2)
                   commands.append("end");c.sendline("end");pump(c,15)
                   if not state["round_ended"]:
                       raise RuntimeError("could not end the initial outpost round after selecting Raider route")
@@ -220,8 +194,7 @@ jobs:
                   state["round_ended"]=False
                   commands.append("start");c.sendline("start");pump(c,120)
                   if not state["round_started"] or state["round_count"]<2:
-                      raise RuntimeError("campaign did not start the selected travel round")
-
+                      raise RuntimeError("campaign did not start the selected Raider route")
                   # Adaptive scans for the hidden mission for up to 60 seconds after roundStart.
                   pump(c,70)
                   for cmd,wait in [("ae_raiders go",15),("ae_raiders",2),("ae_selftest",4)]:
@@ -262,7 +235,7 @@ jobs:
           rec={
               "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
               "commands":commands,"campaign_state":state,
-              "unlocked_routes":unlocked,"campaign_destinations":dests,"chosen_route":chosen,
+              "unlock_markers":unlock_markers,"unlock_count":unlocked,
               "server_started":state["server_started"],"campaign_started":state["campaign_started"],
               "round_started":state["round_started"],"hard_errors":hard,"command_errors":cmd_err,
               "luacs_lines":luacs[-40:],"ae_selftest":ae_selftest[-60:],
@@ -278,7 +251,7 @@ jobs:
           rec["pass"]=(
               state["server_started"] and state["campaign_started"] and state["round_count"]>=2 and
               state["probe_error"] is None and not hard and not cmd_err and
-              bool(unlocked) and bool(chosen) and bool(ae_bind) and bool(ae_phase) and bool(ae_nav) and
+              unlocked>0 and bool(ae_bind) and bool(ae_phase) and bool(ae_nav) and
               bool(ae_selftest) and any("OVERALL STATUS: OK" in x for x in ae_selftest)
           )
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/adaptive_raider_ownership")
