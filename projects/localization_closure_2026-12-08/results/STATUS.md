@@ -1,6 +1,7 @@
 # Localization / version / dependency closure
 
-Generated: 2026-12-08T04:18:41.036252+00:00
+Generated: 2026-12-08T04:31:29.789288+00:00
+Audit scope: **priority**
 Audited targets: **166**
 
 ## Chinese closure states
@@ -23,7 +24,7 @@ Audited targets: **166**
 
 - **CODE_UI_BLOCKER**: 4
 - **CODE_UI_REVIEW**: 10
-- **HARD_DEPENDENCY_GAP**: 1
+- **DEPENDENCY_SCOPE_INCOMPLETE**: 1
 - **STATIC_CLOSED**: 76
 - **SUB_TEXT_REVIEW**: 18
 - **TEXT_GAP**: 12
@@ -37,8 +38,8 @@ Audited targets: **166**
 - **CLOSED_RUNTIME_PROVEN**: 11
 - **CODE_UI_BLOCKER**: 4
 - **CODE_UI_REVIEW**: 9
+- **DEPENDENCY_SCOPE_INCOMPLETE**: 1
 - **FEATURE_NETWORK_TRANSITION_GATE**: 1
-- **HARD_DEPENDENCY_GAP**: 1
 - **ISOLATED_RUNTIME_GATE**: 1
 - **PATCH_REQUIRED_RUNTIME_GATE**: 1
 - **PERFORMANCE_GATE**: 1
@@ -51,8 +52,10 @@ Audited targets: **166**
 - **TRANSITION_RUNTIME_GATE**: 1
 - **VERSION_RUNTIME_GATE**: 21
 
+- Translation/support bindings with root mod-version drift: **0**
 - Legacy-version headers requiring runtime gate: **54**
-- Mandatory filelist dependency roots with unavailable dependencies: **1**
+- Mandatory filelist dependency roots with unavailable dependencies: **0**
+- Roots with known dependencies outside this partial audit scope: **1**
 - Mandatory filelist dependency cycles: **0**
 - External Steam required-item IDs not present/available in this audit set: **16**
 - Pure-text patch candidates: **12**
