@@ -281,3 +281,27 @@ Shared Lua events:
 No exact parsed method collision was found between More Orders and Kubek; their remaining gate is semantic order/AI behavior rather than exact target ownership.
 
 The `GameSession::EndRound` overlap means Remove GUI stays client-gated despite clean static/server evidence and must be included in end-round/load/restart stress. See `evidence/QOL_STAGING_KUBEK_RUNTIME_V2.md`.
+
+## Missing No CN companion — source ready, client gate pending
+
+The Missing No root remains an isolated high-value stability candidate, but its original warning modal was hard-coded English and included a profane dismiss label. A pure XML delta cannot affect those literals.
+
+Added local support package `QYZ Missing Entity Guard CN Compat`:
+- client-only `IsScript=true` C# assembly;
+- depends on Workshop 3716489248 and loads after it;
+- Harmony transpiler targets only `MissingEntityGuard.Client.Plugin.ShowWarning`;
+- exact IL scan found **9/9** expected string literals in Missing No 1.0.3;
+- maps all nine to Simplified Chinese;
+- fail-closed: any upstream string drift means no partial replacement;
+- original error handling, diagnostic IDs, buttons, throttling and server code remain unchanged.
+
+Local .NET 8 Release compile against current Barotrauma 1.15.34.1 client + LuaCs client API: **0 errors** (two transitive-reference warnings). The isolated profile now includes this support package after Missing No.
+
+Current root/runtime evidence remains valid:
+- GitHub Actions **47986240136 PASS** revalidated the Missing No isolated server profile on 1.15.34.1, alongside Neutral staging and staging + Kubek **3.5.5**;
+- all three reached true `Round started`, with 0 compile/package errors and 0 start rejections;
+- artifact `qol-staging-runtime` ID **16134812298**, SHA-256 `94dca7881525f573d6858cc1c9fd931d6dc88cf16235cb9a62c2f7002bd18d62`.
+
+The 47986240136 run predates the new CN companion; the next dedicated runtime pass validates package materialization/dependency closure with it included. The remaining real blocker is Windows client LuaCs/Harmony runtime verification and controlled missing-entity reproduction. Do not promote Missing No to MAIN until that passes.
+
+See `evidence/MISSING_NO_DEEP_AUDIT_V1.md` and `local_support/QYZ_MissingEntityGuard_CN_Compat/README.md`.
