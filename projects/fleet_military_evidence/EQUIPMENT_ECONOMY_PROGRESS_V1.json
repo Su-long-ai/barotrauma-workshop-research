@@ -1,0 +1,100 @@
+{
+  "schema": "qyz.fleet-military.equipment-economy-progress.v1",
+  "target_game": "1.15.34.1",
+  "source_branch": "integration/fleet-military-continuation-2026-12-08",
+  "source_artifacts": {
+    "equipment_progression": {
+      "path": "projects/fleet_military_2026-12-08/equipment_progression_v1/RESULT.json",
+      "blob_sha1": "443fa0590f3b45809497071a78d45ed0b431fcd0"
+    },
+    "current_economy_fit": {
+      "path": "projects/fleet_military_2026-12-08/g3_economy_fit_v2/RESULT.json",
+      "blob_sha1": "4832e033553a640bb83cdfb522c70632d70e8b70"
+    }
+  },
+  "default_roles": {
+    "EA": {
+      "band": "BASELINE",
+      "scope": "handheld arsenal + ammunition + baseline economy"
+    },
+    "SAFS": {
+      "band": "SPECIALIST",
+      "scope": "powered armor/exosuit protection"
+    },
+    "AdvancedArmor": {
+      "band": "SPECIALIST",
+      "scope": "replaceable/destructible armor durability"
+    },
+    "AmmoStorage": {
+      "band": "LOGISTICS",
+      "scope": "ammo racks; no forced separate vendor economy"
+    },
+    "Tidebreaker": {
+      "band": "HIGH_END",
+      "scope": "high-end arsenal progression"
+    }
+  },
+  "alternative_roles": {
+    "DDA": {
+      "band": "ALTERNATIVE_SYSTEM",
+      "policy": "retain behind pinned rebuilt VCE until G4/G6/ClientGate close"
+    },
+    "EK_REMASTERED": {
+      "band": "ALTERNATIVE_SYSTEM",
+      "policy": "retain as alternate military ecosystem; do not silently merge into default B1"
+    }
+  },
+  "current_runtime_density": {
+    "recipe_total": 507,
+    "recipe_missing": 0,
+    "compatible_ship_ammo": 43,
+    "D15": {
+      "fabricators": 6,
+      "containers": 711,
+      "weapon_containers": 134,
+      "stores": 6,
+      "ship_ammo": 85,
+      "compatible_ship_ammo": 43
+    }
+  },
+  "package_density": {
+    "EA": {
+      "prefabs": 519,
+      "recipes": 361,
+      "missing_ingredients": 0,
+      "buyable_here": 40
+    },
+    "SAFS": {
+      "prefabs": 51,
+      "recipes": 32,
+      "missing_ingredients": 0,
+      "buyable_here": 0
+    },
+    "AdvancedArmor": {
+      "prefabs": 38,
+      "recipes": 24,
+      "missing_ingredients": 0,
+      "buyable_here": 3
+    },
+    "AmmoStorage": {
+      "prefabs": 10,
+      "recipes": 0,
+      "missing_ingredients": 0,
+      "buyable_here": 0
+    },
+    "Tidebreaker": {
+      "prefabs": 120,
+      "recipes": 119,
+      "missing_ingredients": 0,
+      "buyable_here": 6
+    }
+  },
+  "checks": {
+    "current_runtime_receipt_pass": true,
+    "recipe_chain_closed": true,
+    "D15_weapon_fit": true,
+    "equipment_progression_policy_pass": true
+  },
+  "pass": true,
+  "note": "This receipt preserves manufacturing/ammo/shop/equipment-gradient evidence. It is not a substitute for graphical ClientGate, G6, or exact product runtime."
+}
