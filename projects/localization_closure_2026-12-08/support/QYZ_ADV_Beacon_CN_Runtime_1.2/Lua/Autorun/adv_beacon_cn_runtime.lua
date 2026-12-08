@@ -454,7 +454,7 @@ local function patchAll(audit)
     if audit then countUnresolved() end
 end
 
-print("[QYZ ADV CN] runtime support v1.2 loaded")
+print("[QYZ ADV CN] runtime support loaded v1.2")
 Hook.Add("roundStart", "qyz.adv.cn.roundstart", function()
     -- Beacon labels can be created and then rewritten by signal components during round startup.
     -- Use bounded startup sweeps instead of a permanent polling loop.
