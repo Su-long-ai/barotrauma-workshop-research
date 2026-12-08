@@ -1,0 +1,747 @@
+{
+  "generated_utc": "2026-12-08T04:10:19.154763+00:00",
+  "target_game_version": "1.15.34.1-current-linux-dedicated-server",
+  "profile_base": "current FULL",
+  "clients": 32,
+  "seed": "qyz-rebound-protocol-ab-v1",
+  "order": [
+    "baseline#1",
+    "optimized#1",
+    "parallel_off#1",
+    "parallel_off#2",
+    "optimized#2",
+    "baseline#2"
+  ],
+  "valid": false,
+  "runs": [
+    {
+      "profile": "baseline",
+      "settings_profile": "baseline",
+      "parallel_off": false,
+      "rep": 1,
+      "probe_error": null,
+      "hard_errors": [],
+      "max_connected": 32,
+      "max_ingame": 32,
+      "disconnects": 0,
+      "metric_windows": 4,
+      "metrics": {
+        "sim_per_wall": 1.000025,
+        "updates_per_s": 60.0004,
+        "avg_update_ms": 2.302175,
+        "p99_update_ms": 3.2834,
+        "max_update_ms": 14.636325,
+        "alloc_mb_per_s": 118.278425,
+        "gc_pause_ms": 118.165,
+        "working_set_mb": 1550.614275,
+        "avg_net_ms": 1.2789000000000001,
+        "p99_net_ms": 4.8396,
+        "max_net_ms": 27.18935,
+        "net_ms_per_s": 76.733375
+      },
+      "fake_reports": [
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=10s connected=32 lobby=32 ingame=0 recv_kb=417 sent_kb=184 msgs_in=4314 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=20s connected=32 lobby=32 ingame=0 recv_kb=578 sent_kb=488 msgs_in=9711 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=30s connected=32 lobby=0 ingame=0 recv_kb=715 sent_kb=786 msgs_in=13530 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=40s connected=32 lobby=0 ingame=32 recv_kb=3461 sent_kb=1073 msgs_in=19879 events=101376 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=50s connected=32 lobby=0 ingame=32 recv_kb=6768 sent_kb=1369 msgs_in=27559 events=105920 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=60s connected=32 lobby=0 ingame=32 recv_kb=10057 sent_kb=1665 msgs_in=34959 events=110496 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=70s connected=32 lobby=0 ingame=32 recv_kb=13422 sent_kb=1961 msgs_in=42343 events=114944 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=80s connected=32 lobby=0 ingame=32 recv_kb=16737 sent_kb=2258 msgs_in=49543 events=119264 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=90s connected=32 lobby=0 ingame=32 recv_kb=20330 sent_kb=2552 msgs_in=56839 events=123488 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=100s connected=32 lobby=32 ingame=0 recv_kb=22956 sent_kb=2849 msgs_in=63079 events=127264 disconnects=0 last_error=none"
+        }
+      ],
+      "parallel_feature_lines": [
+        "\u001b[39;49m\u001b[33m[已关闭] 接触约束并行准备 — 设置中已关闭（profile=baseline：重启后才能打开）                              ",
+        "\u001b[39;49m\u001b[33m[已关闭] 速度约束有序并行求解 — 设置中已关闭（profile=baseline：重启后才能打开）                            "
+      ],
+      "parallel_preparation_installed": false,
+      "parallel_solver_installed": false,
+      "feature_state_ok": true,
+      "valid": true
+    },
+    {
+      "profile": "optimized",
+      "settings_profile": "optimized",
+      "parallel_off": false,
+      "rep": 1,
+      "probe_error": null,
+      "hard_errors": [],
+      "max_connected": 32,
+      "max_ingame": 32,
+      "disconnects": 0,
+      "metric_windows": 4,
+      "metrics": {
+        "sim_per_wall": 1.00015,
+        "updates_per_s": 60.009225,
+        "avg_update_ms": 2.4011750000000003,
+        "p99_update_ms": 3.3789,
+        "max_update_ms": 10.677525000000001,
+        "alloc_mb_per_s": 113.45955000000001,
+        "gc_pause_ms": 113.96549999999999,
+        "working_set_mb": 1536.6914,
+        "avg_net_ms": 1.136425,
+        "p99_net_ms": 4.409325,
+        "max_net_ms": 16.097875000000002,
+        "net_ms_per_s": 68.19605
+      },
+      "fake_reports": [
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=10s connected=32 lobby=32 ingame=0 recv_kb=496 sent_kb=188 msgs_in=4517 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=20s connected=32 lobby=32 ingame=0 recv_kb=662 sent_kb=497 msgs_in=10629 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=30s connected=32 lobby=0 ingame=0 recv_kb=835 sent_kb=802 msgs_in=15493 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=40s connected=32 lobby=0 ingame=32 recv_kb=3865 sent_kb=1092 msgs_in=22511 events=100928 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=50s connected=32 lobby=0 ingame=32 recv_kb=7261 sent_kb=1389 msgs_in=29807 events=105600 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=60s connected=32 lobby=0 ingame=32 recv_kb=10664 sent_kb=1685 msgs_in=37423 events=110400 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=70s connected=32 lobby=0 ingame=32 recv_kb=14269 sent_kb=1980 msgs_in=45231 events=115232 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=80s connected=32 lobby=0 ingame=32 recv_kb=17826 sent_kb=2276 msgs_in=52823 events=120032 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=90s connected=32 lobby=0 ingame=32 recv_kb=21394 sent_kb=2571 msgs_in=60303 events=124256 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=100s connected=32 lobby=32 ingame=0 recv_kb=24023 sent_kb=2871 msgs_in=66767 events=127520 disconnects=0 last_error=none"
+        }
+      ],
+      "parallel_feature_lines": [
+        "\u001b[39;49m\u001b[32m[已启用] 接触约束并行准备 — 大规模碰撞时把约束初始化分给多核                                              ",
+        "\u001b[39;49m\u001b[32m[已启用] 速度约束有序并行求解 — 大物理岛按依赖分批并行，顺序与原版一致                                         "
+      ],
+      "parallel_preparation_installed": false,
+      "parallel_solver_installed": false,
+      "feature_state_ok": false,
+      "valid": false
+    },
+    {
+      "profile": "parallel_off",
+      "settings_profile": "optimized",
+      "parallel_off": true,
+      "rep": 1,
+      "probe_error": null,
+      "hard_errors": [],
+      "max_connected": 32,
+      "max_ingame": 32,
+      "disconnects": 0,
+      "metric_windows": 4,
+      "metrics": {
+        "sim_per_wall": 1.0000499999999999,
+        "updates_per_s": 60.0034,
+        "avg_update_ms": 2.35005,
+        "p99_update_ms": 3.16405,
+        "max_update_ms": 20.126425,
+        "alloc_mb_per_s": 111.559975,
+        "gc_pause_ms": 115.32725,
+        "working_set_mb": 1596.6367,
+        "avg_net_ms": 1.138075,
+        "p99_net_ms": 4.422275,
+        "max_net_ms": 11.792775,
+        "net_ms_per_s": 68.28995
+      },
+      "fake_reports": [
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=10s connected=32 lobby=32 ingame=0 recv_kb=406 sent_kb=199 msgs_in=4235 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=20s connected=32 lobby=32 ingame=0 recv_kb=560 sent_kb=527 msgs_in=9739 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=30s connected=32 lobby=0 ingame=0 recv_kb=722 sent_kb=851 msgs_in=14091 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=40s connected=32 lobby=0 ingame=32 recv_kb=3883 sent_kb=1151 msgs_in=21333 events=104064 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=50s connected=32 lobby=0 ingame=32 recv_kb=7634 sent_kb=1447 msgs_in=29237 events=108832 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=60s connected=32 lobby=0 ingame=32 recv_kb=11296 sent_kb=1744 msgs_in=37013 events=113632 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=70s connected=32 lobby=0 ingame=32 recv_kb=14995 sent_kb=2041 msgs_in=44469 events=118016 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=80s connected=32 lobby=0 ingame=32 recv_kb=18746 sent_kb=2336 msgs_in=51861 events=122368 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=90s connected=32 lobby=0 ingame=32 recv_kb=22505 sent_kb=2632 msgs_in=59349 events=126624 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=100s connected=32 lobby=32 ingame=0 recv_kb=25439 sent_kb=2933 msgs_in=65909 events=130208 disconnects=0 last_error=none"
+        }
+      ],
+      "parallel_feature_lines": [
+        "\u001b[39;49m\u001b[33m[已关闭] 接触约束并行准备 — 已在开关里关闭，随时可以再打开（立即生效）                                         ",
+        "\u001b[39;49m\u001b[33m[已关闭] 速度约束有序并行求解 — 已在开关里关闭，随时可以再打开（立即生效）                                       "
+      ],
+      "parallel_preparation_installed": false,
+      "parallel_solver_installed": false,
+      "feature_state_ok": true,
+      "valid": true
+    },
+    {
+      "profile": "parallel_off",
+      "settings_profile": "optimized",
+      "parallel_off": true,
+      "rep": 2,
+      "probe_error": null,
+      "hard_errors": [],
+      "max_connected": 32,
+      "max_ingame": 32,
+      "disconnects": 0,
+      "metric_windows": 4,
+      "metrics": {
+        "sim_per_wall": 1.000075,
+        "updates_per_s": 60.0045,
+        "avg_update_ms": 2.3261499999999997,
+        "p99_update_ms": 3.1579249999999996,
+        "max_update_ms": 13.9544,
+        "alloc_mb_per_s": 113.318525,
+        "gc_pause_ms": 112.8105,
+        "working_set_mb": 1494.7539000000002,
+        "avg_net_ms": 1.15205,
+        "p99_net_ms": 4.39225,
+        "max_net_ms": 15.877275,
+        "net_ms_per_s": 69.12665
+      },
+      "fake_reports": [
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=10s connected=32 lobby=32 ingame=0 recv_kb=446 sent_kb=198 msgs_in=4417 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=20s connected=32 lobby=32 ingame=0 recv_kb=600 sent_kb=527 msgs_in=9921 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=30s connected=32 lobby=0 ingame=0 recv_kb=761 sent_kb=851 msgs_in=14273 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=40s connected=32 lobby=0 ingame=32 recv_kb=3835 sent_kb=1151 msgs_in=21564 events=104096 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=50s connected=32 lobby=0 ingame=32 recv_kb=7507 sent_kb=1447 msgs_in=29244 events=108672 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=60s connected=32 lobby=0 ingame=32 recv_kb=11112 sent_kb=1743 msgs_in=37052 events=113440 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=70s connected=32 lobby=0 ingame=32 recv_kb=14776 sent_kb=2039 msgs_in=44924 events=118176 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=80s connected=32 lobby=0 ingame=32 recv_kb=18396 sent_kb=2333 msgs_in=52412 events=122656 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=90s connected=32 lobby=0 ingame=32 recv_kb=22065 sent_kb=2629 msgs_in=59964 events=126848 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=100s connected=32 lobby=32 ingame=0 recv_kb=24717 sent_kb=2933 msgs_in=66428 events=130080 disconnects=0 last_error=none"
+        }
+      ],
+      "parallel_feature_lines": [
+        "\u001b[39;49m\u001b[33m[已关闭] 接触约束并行准备 — 已在开关里关闭，随时可以再打开（立即生效）                                         ",
+        "\u001b[39;49m\u001b[33m[已关闭] 速度约束有序并行求解 — 已在开关里关闭，随时可以再打开（立即生效）                                       "
+      ],
+      "parallel_preparation_installed": false,
+      "parallel_solver_installed": false,
+      "feature_state_ok": true,
+      "valid": true
+    },
+    {
+      "profile": "optimized",
+      "settings_profile": "optimized",
+      "parallel_off": false,
+      "rep": 2,
+      "probe_error": null,
+      "hard_errors": [],
+      "max_connected": 32,
+      "max_ingame": 32,
+      "disconnects": 0,
+      "metric_windows": 4,
+      "metrics": {
+        "sim_per_wall": 1.0,
+        "updates_per_s": 60.00045,
+        "avg_update_ms": 2.317325,
+        "p99_update_ms": 3.1690750000000003,
+        "max_update_ms": 24.192149999999998,
+        "alloc_mb_per_s": 112.21357499999999,
+        "gc_pause_ms": 119.2865,
+        "working_set_mb": 1432.8164,
+        "avg_net_ms": 1.148475,
+        "p99_net_ms": 4.2813,
+        "max_net_ms": 21.272325,
+        "net_ms_per_s": 68.90939999999999
+      },
+      "fake_reports": [
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=10s connected=32 lobby=32 ingame=0 recv_kb=410 sent_kb=187 msgs_in=4414 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=20s connected=32 lobby=32 ingame=0 recv_kb=564 sent_kb=497 msgs_in=9918 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=30s connected=32 lobby=0 ingame=0 recv_kb=726 sent_kb=803 msgs_in=14270 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=40s connected=32 lobby=0 ingame=32 recv_kb=4013 sent_kb=1096 msgs_in=21635 events=102528 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=50s connected=32 lobby=0 ingame=32 recv_kb=7847 sent_kb=1393 msgs_in=29667 events=107392 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=60s connected=32 lobby=0 ingame=32 recv_kb=11612 sent_kb=1688 msgs_in=37603 events=112256 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=70s connected=32 lobby=0 ingame=32 recv_kb=15416 sent_kb=1984 msgs_in=45347 events=117216 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=80s connected=32 lobby=0 ingame=32 recv_kb=19117 sent_kb=2281 msgs_in=52643 events=121536 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=90s connected=32 lobby=0 ingame=32 recv_kb=22866 sent_kb=2578 msgs_in=60003 events=125856 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=100s connected=32 lobby=32 ingame=0 recv_kb=25551 sent_kb=2876 msgs_in=66275 events=128416 disconnects=0 last_error=none"
+        }
+      ],
+      "parallel_feature_lines": [
+        "\u001b[39;49m\u001b[32m[已启用] 接触约束并行准备 — 大规模碰撞时把约束初始化分给多核                                              ",
+        "\u001b[39;49m\u001b[32m[已启用] 速度约束有序并行求解 — 大物理岛按依赖分批并行，顺序与原版一致                                         "
+      ],
+      "parallel_preparation_installed": false,
+      "parallel_solver_installed": false,
+      "feature_state_ok": false,
+      "valid": false
+    },
+    {
+      "profile": "baseline",
+      "settings_profile": "baseline",
+      "parallel_off": false,
+      "rep": 2,
+      "probe_error": null,
+      "hard_errors": [],
+      "max_connected": 32,
+      "max_ingame": 32,
+      "disconnects": 0,
+      "metric_windows": 4,
+      "metrics": {
+        "sim_per_wall": 0.999925,
+        "updates_per_s": 59.9964,
+        "avg_update_ms": 2.358925,
+        "p99_update_ms": 3.354975,
+        "max_update_ms": 20.5772,
+        "alloc_mb_per_s": 114.6958,
+        "gc_pause_ms": 111.75800000000001,
+        "working_set_mb": 1597.443375,
+        "avg_net_ms": 1.163225,
+        "p99_net_ms": 4.651575,
+        "max_net_ms": 16.003225,
+        "net_ms_per_s": 69.788625
+      },
+      "fake_reports": [
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=10s connected=32 lobby=32 ingame=0 recv_kb=454 sent_kb=183 msgs_in=4398 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=20s connected=32 lobby=32 ingame=0 recv_kb=609 sent_kb=487 msgs_in=9902 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=30s connected=32 lobby=0 ingame=0 recv_kb=770 sent_kb=787 msgs_in=14254 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=40s connected=32 lobby=0 ingame=32 recv_kb=3338 sent_kb=1075 msgs_in=20154 events=101184 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=50s connected=32 lobby=0 ingame=32 recv_kb=7247 sent_kb=1372 msgs_in=28040 events=106240 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=60s connected=32 lobby=0 ingame=32 recv_kb=11155 sent_kb=1670 msgs_in=35866 events=111392 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=70s connected=32 lobby=0 ingame=32 recv_kb=15064 sent_kb=1965 msgs_in=43258 events=115712 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=80s connected=32 lobby=0 ingame=32 recv_kb=18952 sent_kb=2261 msgs_in=50650 events=119968 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=90s connected=32 lobby=0 ingame=32 recv_kb=22745 sent_kb=2558 msgs_in=58106 events=124096 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=100s connected=32 lobby=32 ingame=0 recv_kb=25675 sent_kb=2856 msgs_in=64666 events=128032 disconnects=0 last_error=none"
+        }
+      ],
+      "parallel_feature_lines": [
+        "\u001b[39;49m\u001b[33m[已关闭] 接触约束并行准备 — 设置中已关闭（profile=baseline：重启后才能打开）                              ",
+        "\u001b[39;49m\u001b[33m[已关闭] 速度约束有序并行求解 — 设置中已关闭（profile=baseline：重启后才能打开）                            "
+      ],
+      "parallel_preparation_installed": false,
+      "parallel_solver_installed": false,
+      "feature_state_ok": true,
+      "valid": true
+    }
+  ],
+  "aggregates": {
+    "baseline": {
+      "sim_per_wall": 0.999975,
+      "updates_per_s": 59.998400000000004,
+      "avg_update_ms": 2.33055,
+      "p99_update_ms": 3.3191875,
+      "max_update_ms": 17.606762500000002,
+      "alloc_mb_per_s": 116.4871125,
+      "gc_pause_ms": 114.9615,
+      "working_set_mb": 1574.0288249999999,
+      "avg_net_ms": 1.2210625,
+      "p99_net_ms": 4.7455875,
+      "max_net_ms": 21.596287500000003,
+      "net_ms_per_s": 73.261
+    },
+    "optimized": {},
+    "parallel_off": {
+      "sim_per_wall": 1.0000624999999999,
+      "updates_per_s": 60.00395,
+      "avg_update_ms": 2.3381,
+      "p99_update_ms": 3.1609875,
+      "max_update_ms": 17.040412500000002,
+      "alloc_mb_per_s": 112.43924999999999,
+      "gc_pause_ms": 114.068875,
+      "working_set_mb": 1545.6953,
+      "avg_net_ms": 1.1450624999999999,
+      "p99_net_ms": 4.4072625,
+      "max_net_ms": 13.835025,
+      "net_ms_per_s": 68.70830000000001
+    }
+  },
+  "ratios": {},
+  "interpretation": "Isolation test for the two default parallel physics paths. Ratios <1 favor the numerator profile for latency/cost fields. The key question is whether parallel_off removes max-update spikes while preserving most network/allocation gains."
+}
