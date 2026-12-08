@@ -1,0 +1,59 @@
+{
+  "server_started": true,
+  "requested_cycles": 2,
+  "records": [
+    {
+      "cycle": 1,
+      "round_started": true,
+      "metrics_after_start": {
+        "rss": 1522253824,
+        "vms": 1385553920,
+        "cpu_time": 55.671875,
+        "threads": 33,
+        "handles": 796
+      },
+      "end_command_seen": true,
+      "metrics_after_end": {
+        "rss": 1533374464,
+        "vms": 1396670464,
+        "cpu_time": 56.71875,
+        "threads": 33,
+        "handles": 800
+      }
+    },
+    {
+      "cycle": 2,
+      "round_started": true,
+      "metrics_after_start": {
+        "rss": 1626587136,
+        "vms": 1479716864,
+        "cpu_time": 74.8125,
+        "threads": 29,
+        "handles": 800
+      },
+      "end_command_seen": true,
+      "metrics_after_end": {
+        "rss": 1622151168,
+        "vms": 1475231744,
+        "cpu_time": 75.875,
+        "threads": 29,
+        "handles": 800
+      }
+    }
+  ],
+  "observed_round_started_lines": 2,
+  "hard_errors": [
+    "[SV] FluentResults::IError: Package Error: QYZ Fleet Matrix Assert 1.15.34.1: Compilation failed for assembly InternalsAwareAssembly!",
+    "(7,12): error CS0433: The type 'IgnoresAccessChecksToAttribute' exists in both 'HongChenMod, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null' and 'MonoMod.Utils, Version=25.0.11.0, Culture=neutral, PublicKeyToken=null'",
+    "(8,12): error CS0433: The type 'IgnoresAccessChecksToAttribute' exists in both 'HongChenMod, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null' and 'MonoMod.Utils, Version=25.0.11.0, Culture=neutral, PublicKeyToken=null'"
+  ],
+  "submarine": "红晨T级超重型潜艇",
+  "path_assert_token": "QYZ-RED-MORNING-T-CN",
+  "save_name": "qyz-fm-g7-red_morning_t",
+  "path_assert_count": 0,
+  "path_assert_lines": [],
+  "rss_start_bytes": 1522253824,
+  "rss_end_bytes": 1626587136,
+  "rss_growth_bytes": 104333312,
+  "pass": false
+}
