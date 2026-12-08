@@ -1,0 +1,178 @@
+name: Military EA Recipe Warning A-B V1
+concurrency:
+  group: military-ea-recipe-ab-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - .github/workflows/military_ea_recipe_ab_v1.yml
+      - projects/latest_unrestricted_cn_2026-12-07/military_industrial/EA_RECIPE_WARNING_PATCH_PROPOSAL.diff
+
+permissions: {contents: write}
+
+jobs:
+  ab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [BASELINE, PATCHED]
+    env:
+      MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install pexpect
+
+      - name: Install current server and EA
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/sv /tmp/lib "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && test -x /tmp/sv/DedicatedServer && break
+            sleep $((i*4))
+          done
+          test -x /tmp/sv/DedicatedServer
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 2764968387 validate +quit || true
+            test -f /tmp/lib/steamapps/workshop/content/602960/2764968387/filelist.xml && break
+            sleep $((i*2))
+          done
+          test -f /tmp/lib/steamapps/workshop/content/602960/2764968387/filelist.xml
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+
+      - name: Materialize and apply exact six-line patch only in PATCHED mode
+        run: |
+          python - <<'PY'
+          import json,os,pathlib,shutil,xml.etree.ElementTree as ET
+          mode=os.environ["MODE"];src=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960/2764968387")
+          dst=pathlib.Path("/tmp/sv/LocalMods/2764968387");dst.parent.mkdir(exist_ok=True);shutil.copytree(src,dst)
+          changed=[]
+          if mode=="PATCHED":
+              allowed={"munition_propulsion","depletedfuel","munition_jacket"}
+              for xp in dst.rglob("*.xml"):
+                  try:t=ET.parse(xp)
+                  except Exception:continue
+                  dirty=False
+                  for item in t.getroot().iter():
+                      if item.attrib.get("identifier")!="smgmagazinedepletedfuel":continue
+                      for fab in item:
+                          if fab.tag.split("}")[-1].lower()!="fabricate":continue
+                          for req in fab.iter():
+                              if req.tag.split("}")[-1].lower()!="requireditem":continue
+                              ident=req.attrib.get("identifier") or req.attrib.get("identifiers") or req.attrib.get("tag") or ""
+                              if ident.lower() in allowed and "amount" not in req.attrib:
+                                  req.set("amount","1");dirty=True
+                                  changed.append({"path":str(xp.relative_to(dst)).replace("\\","/"),"ingredient":ident})
+                  if dirty:
+                      ET.indent(t,space="  ");t.write(xp,encoding="utf-8",xml_declaration=True)
+              if len(changed)!=6:raise SystemExit(f"expected exactly 6 changes, got {len(changed)}: {changed}")
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          t=ET.parse(base/"server_probe_v1/GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear();ET.SubElement(regs,"package",{"path":"LocalMods/2764968387/filelist.xml"})
+          ET.indent(t,space="  ");t.write("/tmp/sv/config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1/GENERATED_SERVERSETTINGS.xml","/tmp/sv/serversettings.xml")
+          pathlib.Path("/tmp/patch.json").write_text(json.dumps(changed,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(mode,changed)
+          PY
+
+      - name: Startup A-B
+        run: |
+          python - <<'PY'
+          import datetime,json,os,pathlib,pexpect,re,signal,time
+          mode=os.environ["MODE"];log=pathlib.Path(f"/tmp/ea-{mode}.log");started=False;cursor=0;probe_error=None
+          with log.open("w",encoding="utf-8") as lf:
+              c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+              def pump(seconds,wait=False):
+                  global started,cursor
+                  deadline=time.monotonic()+seconds
+                  while time.monotonic()<deadline:
+                      try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,deadline-time.monotonic())))
+                      except Exception:continue
+                      if i==0:cursor+=1;c.send("\x1b[1;1R")
+                      elif i==1:
+                          started=True
+                          if wait:return True
+                      elif i==2:return False
+                  return started if wait else True
+              try:pump(100,True)
+              except Exception as e:probe_error=repr(e)
+              finally:
+                  try:c.sendcontrol("c");pump(2);c.close(force=True)
+                  except Exception:
+                      try:c.kill(signal.SIGKILL)
+                      except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          warn=[x for x in lines if "Enhanced Armaments" in x and "smgmagazinedepletedfuel" in x and "Potential error in item variant" in x]
+          hard=[x for x in lines if re.search(r"Package Error:|Unhandled Exception|Fatal Error|failed to load content|duplicate identifier",x,re.I)]
+          changed=json.loads(pathlib.Path("/tmp/patch.json").read_text())
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"mode":mode,"server_started":started,
+               "probe_error":probe_error,"warning_count":len(warn),"warnings":warn,"hard_errors":hard,"changed":changed,"tail":lines[-350:]}
+          rec["technical_pass"]=bool(started and not probe_error and not hard)
+          rec["ab_pass"]=rec["technical_pass"] and ((mode=="BASELINE" and len(warn)>0 and len(changed)==0) or (mode=="PATCHED" and len(warn)==0 and len(changed)==6))
+          d=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ea_recipe_ab_v1")/mode;d.mkdir(parents=True,exist_ok=True)
+          (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["ab_pass"]:raise SystemExit(2)
+          PY
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: military-ea-recipe-ab-${{ matrix.mode }}
+          path: projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ea_recipe_ab_v1
+          if-no-files-found: warn
+
+  aggregate:
+    if: always()
+    needs: ab
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: military-ea-recipe-ab-*
+          merge-multiple: true
+          path: /tmp/ea
+      - name: Aggregate and persist
+        run: |
+          python - <<'PY'
+          import json,pathlib,datetime,shutil
+          src=pathlib.Path("/tmp/ea");dst=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ea_recipe_ab_v1")
+          modes={}
+          for p in src.rglob("RESULT.json"):
+              j=json.loads(p.read_text(encoding="utf-8-sig"));modes[j["mode"]]=j
+              pd=dst/j["mode"];pd.mkdir(parents=True,exist_ok=True);shutil.copy2(p,pd/"RESULT.json")
+          expected={"BASELINE","PATCHED"}
+          result={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                  "modes":{k:{"ab_pass":v["ab_pass"],"warning_count":v["warning_count"],"changed_count":len(v["changed"])} for k,v in sorted(modes.items())},
+                  "missing":sorted(expected-set(modes))}
+          result["pass"]=not result["missing"] and all(v["ab_pass"] for v in modes.values())
+          dst.mkdir(parents=True,exist_ok=True);(dst/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(result,ensure_ascii=False,indent=2))
+          PY
+          cp -a projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ea_recipe_ab_v1 /tmp/ea-final
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin agent/military-industrial-2026-12-08
+            git reset --hard origin/agent/military-industrial-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ea_recipe_ab_v1
+            cp -a /tmp/ea-final projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ea_recipe_ab_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ea_recipe_ab_v1
+            git commit -m "Validate EA depleted-fuel magazine recipe warning patch V1" || exit 0
+            if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
