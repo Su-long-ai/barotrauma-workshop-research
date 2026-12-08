@@ -116,28 +116,16 @@ pcall(function()
         " mission="..tostring(idOf(chosen))..
         " destination="..tostring(other.DisplayName)..
         " forced="..tostring(forced))
-  -- Barotrauma exposes a public SelectLocation(Location) overload. Keep the
-  -- direct selection only as a diagnostic mirror; the production G4 workflow
-  -- commits this route through the real ManageCampaign packet path.
-  -- exact destination object returned by the native unlock instead of depending
-  -- on LuaCs exposing List<Location>.IndexOf.
-  local ok1,e1=pcall(function() camp.Map.SelectLocation(other) end)
-  local selected_ok=false
-  pcall(function() selected_ok=(camp.Map.SelectedLocation==other) end)
-  local ok2,e2=pcall(function() loc.SelectMission(chosen) end)
-  local mission_ok=false
-  pcall(function()
-   for m in loc.SelectedMissions do if m==chosen then mission_ok=true; break end end
-  end)
-  if not ok1 or not selected_ok or not ok2 or not mission_ok then
-   print("[HOSTILE_AE_CAMPAIGN_SELECT] failed=select location="..tostring(e1)..
-         " selected_ok="..tostring(selected_ok).." mission="..tostring(e2)..
-         " mission_ok="..tostring(mission_ok)); return
+  if current_index<0 or destination_index<0 or mission_index<0 or mission_index>254 then
+   print("[HOSTILE_AE_CAMPAIGN_SELECT] failed=invalid production indices current="..tostring(current_index)..
+         " destination="..tostring(destination_index).." mission_index="..tostring(mission_index)); return
   end
-  syncMap(camp)
-  print("[HOSTILE_AE_CAMPAIGN_SELECT] ok mission="..tostring(idOf(chosen))..
-        " destination="..tostring(other.DisplayName).." selected_ok="..tostring(selected_ok)..
-        " mission_ok="..tostring(mission_ok).." native_added="..tostring(n).." forced="..tostring(forced))
+  -- Acceptance must commit this exact route through MultiPlayerCampaign.ServerRead
+  -- from a connected ManageMap client. No direct Map.SelectLocation/SelectMission
+  -- mutation is allowed in this preparation command.
+  print("[HOSTILE_AE_CAMPAIGN_SELECT] prepared mission="..tostring(idOf(chosen))..
+        " destination="..tostring(other.DisplayName).." native_added="..tostring(n)..
+        " forced="..tostring(forced).." production_packet_required=true")
  end,nil,false)
  Game.RemoveCommand("ae_raiders_teststate")
  Game.AddCommand("ae_raiders_teststate","test-only: dump campaign Raider production state",function(args)
@@ -169,7 +157,7 @@ end)
 '''
     p.write_text(s+"\n"+addon+"\n",encoding="utf-8")
     rp=pathlib.Path(a.report);rp.parent.mkdir(parents=True,exist_ok=True)
-    rp.write_text(json.dumps({"file":str(p),"command":"ae_raiders_testprepare","uses_real_unlock":True,"uses_public_map_select":True},indent=2),encoding="utf-8")
+    rp.write_text(json.dumps({"file":str(p),"command":"ae_raiders_testprepare","uses_real_unlock":True,"uses_public_map_select":False,"production_manage_campaign_required":True},indent=2),encoding="utf-8")
     print(rp.read_text())
 
 if __name__=="__main__":
