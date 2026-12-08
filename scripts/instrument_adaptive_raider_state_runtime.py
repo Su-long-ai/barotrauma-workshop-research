@@ -57,9 +57,29 @@ def main() -> None:
     added_new=' local added=0\n local __testDestination=nil\n local conns={}'
     s=replace_once(s,added,added_new,"capture unlocked destination")
 
-    unlocked='if ok then added=added+1; log("unlocked "..id.." on the route to "..tostring(other.DisplayName)) else log("unlock failed: "..tostring(err)) end'
-    unlocked_new='if ok then added=added+1; if __testDestination==nil then __testDestination=other end; log("unlocked "..id.." on the route to "..tostring(other.DisplayName)) else log("unlock failed: "..tostring(err)) end'
-    s=replace_once(s,unlocked,unlocked_new,"capture first Raider destination")
+    unlocked_legacy='if ok then added=added+1; log("unlocked "..id.." on the route to "..tostring(other.DisplayName)) else log("unlock failed: "..tostring(err)) end'
+    unlocked_patched='''if ok and unlocked~=nil then
+       added=added+1
+       log("unlocked "..id.." on the route to "..tostring(other.DisplayName))
+      elseif not ok then
+       log("unlock failed: "..tostring(err))
+      else
+       log("unlock rejected by engine: "..id.." on the route to "..tostring(other.DisplayName))
+      end'''
+    if unlocked_patched in s:
+        unlocked_new='''if ok and unlocked~=nil then
+       added=added+1
+       if __testDestination==nil then __testDestination=other end
+       log("unlocked "..id.." on the route to "..tostring(other.DisplayName))
+      elseif not ok then
+       log("unlock failed: "..tostring(err))
+      else
+       log("unlock rejected by engine: "..id.." on the route to "..tostring(other.DisplayName))
+      end'''
+        s=replace_once(s,unlocked_patched,unlocked_new,"capture first Raider destination (production-patched)")
+    else:
+        unlocked_new='if ok then added=added+1; if __testDestination==nil then __testDestination=other end; log("unlocked "..id.." on the route to "..tostring(other.DisplayName)) else log("unlock failed: "..tostring(err)) end'
+        s=replace_once(s,unlocked_legacy,unlocked_new,"capture first Raider destination (legacy)")
 
     sync=' if added>0 then syncMap(camp) end'
     sync_new=' if added>0 then syncMap(camp) end\n print("[HOSTILE_AE_UNLOCK] count="..tostring(added).." destination="..tostring(__testDestination and __testDestination.DisplayName or "-"))'
