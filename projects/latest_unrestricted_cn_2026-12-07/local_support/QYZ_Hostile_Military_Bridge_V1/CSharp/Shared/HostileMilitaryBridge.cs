@@ -1,8 +1,22 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Barotrauma;
 using Barotrauma.Extensions;
+
+
+namespace System.Runtime.CompilerServices
+{
+    // LuaCs' source compiler does not inject this helper attribute. Defining the
+    // well-known runtime attribute locally keeps the bridge self-contained.
+    [AttributeUsage(AttributeTargets.Assembly, AllowMultiple = true)]
+    internal sealed class IgnoreAccessChecksToAttribute : Attribute
+    {
+        public IgnoreAccessChecksToAttribute(string assemblyName) => AssemblyName = assemblyName;
+        public string AssemblyName { get; }
+    }
+}
 
 [assembly: IgnoreAccessChecksTo("Barotrauma")]
 [assembly: IgnoreAccessChecksTo("BarotraumaCore")]
