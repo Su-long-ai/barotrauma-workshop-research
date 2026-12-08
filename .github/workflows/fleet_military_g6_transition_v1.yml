@@ -1,0 +1,320 @@
+name: Fleet Military G6 A-B-C transition V1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fleet-military-g6-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  transition:
+    runs-on: windows-2025
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Prepare current server, exact Workshop roots and support layers
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install pywinpty
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop,C:\historical,projects\fleet_military_2026-12-08\g6_transition_v1 | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+
+          foreach($attempt in 1..4) {
+            $oldNative=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false
+            $ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 |
+              Tee-Object -Append projects\fleet_military_2026-12-08\g6_transition_v1\SERVER_STEAMCMD.log
+            $ErrorActionPreference="Stop"
+            $PSNativeCommandUseErrorActionPreference=$oldNative
+            $global:LASTEXITCODE=0
+            if (Test-Path C:\baroserver\DedicatedServer.exe) { break }
+            Start-Sleep -Seconds (4*$attempt)
+          }
+          if (-not (Test-Path C:\baroserver\DedicatedServer.exe)) { throw "DedicatedServer missing" }
+
+          @'
+          import json,pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_G6_V1.xml")
+          root=ET.parse(p).getroot()
+          ws=[{"id":e.attrib["id"],"name":e.attrib.get("name","")} for e in root if e.tag.split("}")[-1]=="Workshop"]
+          loc=[e.attrib["name"] for e in root if e.tag.split("}")[-1]=="Local"]
+          pathlib.Path("g6_roots.json").write_text(json.dumps({"workshop":ws,"local":loc},ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"workshop":ws,"local":loc},ensure_ascii=True,indent=2))
+          '@ | python -
+
+          $roots=(Get-Content g6_roots.json -Raw | ConvertFrom-Json).workshop
+          $dl="C:\workshop-download.txt"
+          "@ShutdownOnFailedCommand 0" | Set-Content $dl
+          "force_install_dir C:\workshoplib" | Add-Content $dl
+          "login anonymous" | Add-Content $dl
+          foreach($r in $roots) { "workshop_download_item 602960 $([string]$r.id) validate" | Add-Content $dl }
+          "quit" | Add-Content $dl
+          $oldNative=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false
+          $ErrorActionPreference="Continue"
+          & C:\steamcmd\steamcmd.exe +runscript $dl 2>&1 |
+            Tee-Object projects\fleet_military_2026-12-08\g6_transition_v1\WORKSHOP_STEAMCMD.log
+          $ErrorActionPreference="Stop"
+          $PSNativeCommandUseErrorActionPreference=$oldNative
+          $global:LASTEXITCODE=0
+          foreach($r in $roots) {
+            $id=[string]$r.id
+            $src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            if (-not (Test-Path "$src\filelist.xml")) { throw "Workshop $id missing filelist.xml" }
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+
+          git fetch origin agent/military-industrial-2026-12-08
+          git rev-parse origin/agent/military-industrial-2026-12-08 | Set-Content projects\fleet_military_2026-12-08\g6_transition_v1\HISTORICAL_SUPPORT_COMMIT.txt
+          git archive --format=zip --output=C:\historical.zip origin/agent/military-industrial-2026-12-08 projects/latest_unrestricted_cn_2026-12-07/local_support
+          Expand-Archive C:\historical.zip C:\historical -Force
+
+      - name: Build exact upstream Windows client source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sha="d0f6921309e3e172ca9e6113bea8335d5bd35324"
+          git clone --filter=blob:none --no-checkout https://github.com/FakeFishGames/Barotrauma.git C:\upstream
+          git -C C:\upstream fetch --depth=1 origin $sha
+          git -C C:\upstream checkout --detach FETCH_HEAD
+          git -C C:\upstream rev-parse HEAD | Set-Content projects\fleet_military_2026-12-08\g6_transition_v1\UPSTREAM_SHA.txt
+          dotnet build C:\upstream\Barotrauma\BarotraumaClient\WindowsClient.csproj -c Release -p:Platform=x64 -p:BuildHash=$sha -p:BuildBranch=master 2>&1 |
+            Tee-Object projects\fleet_military_2026-12-08\g6_transition_v1\CLIENT_BUILD.log
+          if ($LASTEXITCODE -ne 0) { throw "client build failed" }
+          $exe=Get-ChildItem C:\upstream\Barotrauma\bin -Filter Barotrauma.exe -Recurse | Select-Object -First 1
+          if (-not $exe) { throw "Barotrauma.exe missing" }
+          $exe.DirectoryName | Set-Content projects\fleet_military_2026-12-08\g6_transition_v1\CLIENT_ROOT.txt
+
+      - name: Materialize exact G6 profile to server and client
+        shell: pwsh
+        run: |
+          @'
+          import hashlib,json,pathlib,shutil,xml.etree.ElementTree as ET
+          profile=pathlib.Path("projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_G6_V1.xml")
+          server=pathlib.Path("C:/g6server")
+          if server.exists():shutil.rmtree(server)
+          shutil.copytree("C:/baroserver",server)
+          client=pathlib.Path(pathlib.Path("projects/fleet_military_2026-12-08/g6_transition_v1/CLIENT_ROOT.txt").read_text().strip())
+          for root in [server,client]:
+              lm=root/"LocalMods"
+              if lm.exists():shutil.rmtree(lm)
+              lm.mkdir(parents=True,exist_ok=True)
+
+          hist=pathlib.Path("C:/historical/projects/latest_unrestricted_cn_2026-12-07/local_support")
+          current=pathlib.Path("projects/fleet_military_2026-12-08/local_support")
+          localmap={}
+          for base in [hist,current]:
+              if not base.exists():continue
+              for fl in base.rglob("filelist.xml"):
+                  try:
+                      name=ET.parse(fl).getroot().attrib.get("name","")
+                      if name:localmap[name]=fl.parent
+                  except Exception:pass
+
+          def treehash(p):
+              h=hashlib.sha256()
+              for f in sorted(x for x in p.rglob("*") if x.is_file()):
+                  h.update(f.relative_to(p).as_posix().encode());h.update(b"\0")
+                  with f.open("rb") as fh:
+                      for b in iter(lambda:fh.read(1024*1024),b""):h.update(b)
+              return h.hexdigest()
+
+          packages=[];regular=[]
+          for e in ET.parse(profile).getroot():
+              tag=e.tag.split("}")[-1]
+              if tag=="Vanilla":continue
+              if tag=="Workshop":
+                  src=pathlib.Path("C:/workshop")/e.attrib["id"]
+                  dirname=e.attrib["id"]
+              elif tag=="Local":
+                  name=e.attrib["name"]
+                  if name not in localmap:raise SystemExit("missing local support "+name)
+                  src=localmap[name];dirname=src.name
+              else:continue
+              rel=f"LocalMods/{dirname}/filelist.xml"
+              regular.append(rel)
+              for root in [server,client]:
+                  dst=root/"LocalMods"/dirname
+                  shutil.copytree(src,dst,dirs_exist_ok=True)
+                  if not (dst/"filelist.xml").exists():
+                      fs=list(dst.rglob("filelist.xml"))
+                      if len(fs)!=1:raise SystemExit(f"filelist count {len(fs)} for {src}")
+                      target=root/rel
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      shutil.copy2(fs[0],target)
+              packages.append({"type":tag,"id":e.attrib.get("id"),"name":e.attrib.get("name",""),"tree_sha256":treehash(src),"filelist":rel})
+
+          server_cfg=['<?xml version="1.0" encoding="utf-8"?>','<config version="1.15.34.1" language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true" autoordermodlist="false">','  <contentpackages>','    <corepackage path="Content/ContentPackages/Vanilla.xml" />','    <regularpackages>']
+          server_cfg += [f'      <package path="{x}" enabled="true" />' for x in regular]
+          server_cfg += ['    </regularpackages>','  </contentpackages>','</config>']
+          (server/"config_player.xml").write_text("\n".join(server_cfg)+"\n",encoding="utf-8")
+          (server/"serversettings.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<serversettings name="QYZ G6 Probe" ServerName="QYZ G6 Probe" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" RequireAuthentication="False" StartWhenClientsReady="False" AllowSpectating="True" MaxPlayers="4" AutoRestart="False" />\n',
+              encoding="utf-8")
+
+          client_cfg=['<?xml version="1.0" encoding="utf-8"?>','<config version="1.15.34.1" language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true" pauseonfocuslost="false" autoordermodlist="false">','  <graphicssettings display="0" width="800" height="600" vsync="false" framelimit="30" displaymode="Windowed" particlelimit="100" specularity="false" chromaticaberration="false" losmode="Transparent" hudscale="1" inventoryscale="1" lightmapscale="0.25" visiblelightlimit="10" textscale="1" radialdistortion="false" />','  <audio musicvolume="0" soundvolume="0" uivolume="0" voicechatvolume="0" microphonevolume="0" muteonfocuslost="false" dynamicrangecompressionenabled="false" usedirectionalvoicechat="false" voipattenuationenabled="false" voicesetting="Disabled" audiooutputdevice="" voicecapturedevice="" noisegatethreshold="0" disablevoicechatfilters="true" />','  <contentpackages>','    <corepackage path="Content/ContentPackages/Vanilla.xml" />','    <regularpackages>']
+          client_cfg += [f'      <package path="{x}" enabled="true" />' for x in regular]
+          client_cfg += ['    </regularpackages>','  </contentpackages>','</config>']
+          (client/"config_player.xml").write_text("\n".join(client_cfg)+"\n",encoding="utf-8")
+          steam=client/"steam_api64.dll"
+          if steam.exists():steam.rename(client/"steam_api64.dll.disabled")
+
+          ident={
+            "profile":"projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_G6_V1.xml",
+            "profile_sha256":hashlib.sha256(profile.read_bytes()).hexdigest(),
+            "server_exe_sha256":hashlib.sha256((server/"DedicatedServer.exe").read_bytes()).hexdigest(),
+            "client_exe_sha256":hashlib.sha256((client/"Barotrauma.exe").read_bytes()).hexdigest(),
+            "upstream_sha":"d0f6921309e3e172ca9e6113bea8335d5bd35324",
+            "packages":packages
+          }
+          pathlib.Path("projects/fleet_military_2026-12-08/g6_transition_v1/IDENTITY.json").write_text(json.dumps(ident,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(ident,ensure_ascii=True,indent=2))
+          '@ | python -
+
+      - name: Process 1 - create campaign and transition A to B
+        id: ab
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $clientRoot=(Get-Content projects\fleet_military_2026-12-08\g6_transition_v1\CLIENT_ROOT.txt -Raw).Trim()
+          python scripts/probe_fleet_military_g6_transition.py C:\g6server $clientRoot projects\fleet_military_2026-12-08\g6_transition_v1\AB.json create_ab qyz-fm-g6
+
+      - name: Inspect save at B
+        if: steps.ab.outcome == 'success'
+        shell: pwsh
+        run: |
+          $saveDir=Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
+          $save=Get-ChildItem $saveDir -Filter "qyz-fm-g6*.save" | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+          if (-not $save) { throw "G6 save after A->B missing" }
+          python scripts/inspect_barotrauma_save.py $save.FullName --needle scp_smg9mp --needle scp_556mag --out projects\fleet_military_2026-12-08\g6_transition_v1\SAVE_B.json
+
+      - name: Process 2 - reload B and transition B to C
+        id: bc
+        if: steps.ab.outcome == 'success'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $clientRoot=(Get-Content projects\fleet_military_2026-12-08\g6_transition_v1\CLIENT_ROOT.txt -Raw).Trim()
+          python scripts/probe_fleet_military_g6_transition.py C:\g6server $clientRoot projects\fleet_military_2026-12-08\g6_transition_v1\BC.json reload_bc qyz-fm-g6
+
+      - name: Inspect save at C
+        if: steps.bc.outcome == 'success'
+        shell: pwsh
+        run: |
+          $saveDir=Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
+          $save=Get-ChildItem $saveDir -Filter "qyz-fm-g6*.save" | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+          if (-not $save) { throw "G6 save after B->C missing" }
+          python scripts/inspect_barotrauma_save.py $save.FullName --needle scp_smg9mp --needle scp_556mag --out projects\fleet_military_2026-12-08\g6_transition_v1\SAVE_C.json
+
+      - name: Process 3 - reload C
+        id: c
+        if: steps.bc.outcome == 'success'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $clientRoot=(Get-Content projects\fleet_military_2026-12-08\g6_transition_v1\CLIENT_ROOT.txt -Raw).Trim()
+          python scripts/probe_fleet_military_g6_transition.py C:\g6server $clientRoot projects\fleet_military_2026-12-08\g6_transition_v1\C_RELOAD.json reload_c qyz-fm-g6
+
+      - name: Aggregate strict G6 receipt
+        if: always()
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,re,sys
+          d=pathlib.Path("projects/fleet_military_2026-12-08/g6_transition_v1")
+          def load(n):
+              p=d/n
+              return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+          ident=load("IDENTITY.json");ab=load("AB.json");bc=load("BC.json");cr=load("C_RELOAD.json")
+          sb=load("SAVE_B.json");sc=load("SAVE_C.json")
+          def first_current(r):
+              xs=(r or {}).get("statuses",[])
+              return xs[0].get("current") if xs else None
+          def last_current(r):
+              xs=(r or {}).get("statuses",[])
+              return xs[-1].get("current") if xs else None
+          A=first_current(ab);B=last_current(ab);B2=first_current(bc);C=last_current(bc);C2=last_current(cr)
+          def bank(s):
+              b=(s or {}).get("bank")
+              if not b:return None
+              for k in ("balance","Balance"):
+                  if k in b:
+                      try:return int(b[k])
+                      except:pass
+              return b
+          def needle(s,n):
+              return ((s or {}).get("needle_counts",{}).get(n,{}) or {}).get("all_files",0)
+          receipt={
+            "identity":ident,
+            "phases":{"A_to_B":ab,"B_to_C":bc,"reload_C":cr},
+            "locations":{"A":A,"B":B,"reload_B":B2,"C":C,"reload_C":C2},
+            "save_B":sb,"save_C":sc,
+            "bank_B":bank(sb),"bank_C":bank(sc),
+            "sentinels":{
+              "scp_smg9mp_B":needle(sb,"scp_smg9mp"),"scp_smg9mp_C":needle(sc,"scp_smg9mp"),
+              "scp_556mag_B":needle(sb,"scp_556mag"),"scp_556mag_C":needle(sc,"scp_556mag")
+            },
+            "physical_travel_acceleration":"stock debug command teleportsub endoutpost; official CampaignMode.LoadNewLevel performs both campaign transitions",
+            "client_scope":"cloud-built official 1.15.34.1 client proves network/in-game transition path only; driving feel, GUI, weapon ergonomics and FPS remain LOCAL_GATE"
+          }
+          loc_ok=all([A,B,B2,C,C2]) and A!=B and B==B2 and B!=C and C==C2
+          sent=receipt["sentinels"]
+          sentinel_ok=all(isinstance(v,int) and v>0 for v in sent.values())
+          bank_ok=receipt["bank_B"] is not None and receipt["bank_C"]==receipt["bank_B"]
+          phase_ok=all((x or {}).get("pass",False) for x in (ab,bc,cr))
+          receipt["pass"]=bool(ident and phase_ok and loc_ok and sentinel_ok and bank_ok)
+          (d/"RESULT.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"pass":receipt["pass"],"locations":receipt["locations"],"bank_B":receipt["bank_B"],"bank_C":receipt["bank_C"],"sentinels":receipt["sentinels"]},ensure_ascii=True,indent=2))
+          if not receipt["pass"]:sys.exit(2)
+          '@ | python -
+
+      - name: Persist G6 evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/fleet_military_2026-12-08/g6_transition_v1
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "[fleet-military] record A-B-C G6 transition V1"
+            for($i=1;$i -le 5;$i++) {
+              git pull --rebase origin integration/fleet-military-continuation-2026-12-08
+              git push origin HEAD:integration/fleet-military-continuation-2026-12-08
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-military-g6-transition-v1
+          path: projects/fleet_military_2026-12-08/g6_transition_v1
+          if-no-files-found: error
+
+      - name: Enforce G6 outcome
+        if: always()
+        shell: pwsh
+        run: |
+          python -c "import json,sys; r=json.load(open('projects/fleet_military_2026-12-08/g6_transition_v1/RESULT.json',encoding='utf-8')); sys.exit(0 if r.get('pass') else 2)"
