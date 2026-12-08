@@ -49,6 +49,30 @@ jobs:
           print(p.read_text())
           PY
 
+      - name: Pin exact Barotrauma 1.15.34.1 reference assemblies
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("/tmp/vce/CsProjectSource/SharedProject/SharedItems.props")
+          s=p.read_text()
+          for pkg in (
+              "Barotrauma.ReferenceAssemblies.Vanilla",
+              "Barotrauma.ReferenceAssemblies.Vanilla.Publicized",
+              "Barotrauma.ReferenceAssemblies.Libraries"):
+              old=f'Include="{pkg}"'
+              if old not in s:
+                  raise SystemExit(f"missing package reference {pkg}")
+          s=s.replace('Include="Barotrauma.ReferenceAssemblies.Vanilla" GeneratePathProperty="true" Version="*"',
+                      'Include="Barotrauma.ReferenceAssemblies.Vanilla" GeneratePathProperty="true" Version="1.15.34.1"')
+          s=s.replace('Include="Barotrauma.ReferenceAssemblies.Vanilla.Publicized" GeneratePathProperty="true" Version="*"',
+                      'Include="Barotrauma.ReferenceAssemblies.Vanilla.Publicized" GeneratePathProperty="true" Version="1.15.34.1"')
+          s=s.replace('Include="Barotrauma.ReferenceAssemblies.Libraries" Version="*"',
+                      'Include="Barotrauma.ReferenceAssemblies.Libraries" Version="1.15.34.1"')
+          p.write_text(s)
+          print(p.read_text())
+          PY
+
       - name: Restore and build Windows server target
         run: |
           set -euo pipefail
@@ -95,6 +119,7 @@ jobs:
           cp /tmp/vce/bin/Windows/Server/VanillaComponentsExpandedServer.dll /tmp/vce-out/
           cp /tmp/vce/bin/Windows/Server/VanillaComponentsExpandedServer.deps.json /tmp/vce-out/
           cp /tmp/vce/bin/Windows/Server/VanillaComponentsExpandedServer.pdb /tmp/vce-out/ 2>/dev/null || true
+          cp projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1/RESOLVED.json /tmp/vce-out/
 
       - uses: actions/upload-artifact@v4
         with:
@@ -102,13 +127,124 @@ jobs:
           path: /tmp/vce-out
           if-no-files-found: error
 
-      - name: Commit build identity
+
+  dda-runtime:
+    needs: rebuild
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: vce-source-rebuild-windows-server
+          path: rebuilt-vce
+
+      - name: Install exact current server and DDA dependency set
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sc=Join-Path $env:RUNNER_TEMP "sc"; $sv=Join-Path $env:RUNNER_TEMP "sv"; $lib=Join-Path $env:RUNNER_TEMP "lib"
+          New-Item -ItemType Directory -Force -Path $sc,$sv,$lib|Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\sc.zip"
+          Expand-Archive "$sc\sc.zip" $sc -Force
+          foreach($i in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path "$sv\DedicatedServer.exe"){break}
+            Start-Sleep -Seconds ($i*4)
+          }
+          if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "server install failed"}
+          $ids=@("2559634234","3606054332","3827696145","3159849099","3847821021")
+          foreach($id in $ids){
+            $ok=$false
+            foreach($n in 1..4){
+              $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+              & "$sc\steamcmd.exe" +force_install_dir $lib +login anonymous +workshop_download_item 602960 $id validate +quit
+              $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+              if(Test-Path "$lib\steamapps\workshop\content\602960\$id\filelist.xml"){$ok=$true;break}
+              Start-Sleep -Seconds ($n*2)
+            }
+            if(-not $ok){throw "workshop download failed $id"}
+          }
+          "SERVER=$sv"|Out-File $env:GITHUB_ENV -Append
+          "LIB=$lib"|Out-File $env:GITHUB_ENV -Append
+
+      - name: Materialize DDA isolated profile with rebuilt VCE server binary
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,shutil,xml.etree.ElementTree as ET,os,json
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          sv=pathlib.Path(os.environ["SERVER"]);lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          ids=["2559634234","3606054332","3827696145","3159849099","3847821021"]
+          for wid in ids:shutil.copytree(lib/wid,lm/wid,dirs_exist_ok=True)
+          target=lm/"3606054332"/"bin"/"Windows"/"Server"
+          target.mkdir(parents=True,exist_ok=True)
+          shutil.copy2("rebuilt-vce/VanillaComponentsExpandedServer.dll",target/"VanillaComponentsExpandedServer.dll")
+          shutil.copy2("rebuilt-vce/VanillaComponentsExpandedServer.deps.json",target/"VanillaComponentsExpandedServer.deps.json")
+          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for wid in ids:ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          resolved=json.loads(pathlib.Path("rebuilt-vce/RESOLVED.json").read_text())
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"RESOLVED.json").write_text(json.dumps(resolved,indent=2),encoding="utf-8")
+          '@ | Set-Content -Encoding UTF8 prepare.py
+          python prepare.py
+
+      - name: Run rebuilt VCE + DDA strict server diagnostic
+        shell: pwsh
+        run: |
+          $out=Join-Path $env:RUNNER_TEMP "out.txt";$err=Join-Path $env:RUNNER_TEMP "err.txt"
+          $p=Start-Process -FilePath "$env:SERVER\DedicatedServer.exe" -WorkingDirectory $env:SERVER -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
+          Start-Sleep -Seconds 110
+          if(-not $p.HasExited){Stop-Process -Id $p.Id -Force}
+          Start-Sleep -Seconds 2
+          @'
+          import pathlib,re,json,datetime,os
+          tmp=pathlib.Path(os.environ["RUNNER_TEMP"]);txt=""
+          for n in ("out.txt","err.txt"):
+              p=tmp/n
+              if p.exists():txt+=p.read_text(errors="ignore")+"\n"
+          lines=txt.splitlines()
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|Plugin .* threw an unhandled exception|failed to load content|could not load content|duplicate identifier|duplicate prefab",x,re.I)]
+          vce=[x for x in lines if re.search(r"VanillaComponentsExpanded|Vanilla_Components_Expanded|VirtualizedTags",x,re.I)]
+          dda=[x for x in lines if re.search(r"Deep-Diving|DeepSlotExpanded|GunsmithFramework",x,re.I)]
+          rec={
+            "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "server_started":any("Server started" in x for x in lines),
+            "material_errors":hard,
+            "material_error_count":len(hard),
+            "vce_lines":vce[-200:],
+            "dda_lines":dda[-250:],
+            "tail":lines[-700:]
+          }
+          rec["pass"]=rec["server_started"] and not hard
+          d=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1")
+          (d/"DDA_RUNTIME.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          '@ | Set-Content -Encoding UTF8 analyze.py
+          python analyze.py
+
+      - name: Commit exact rebuild + DDA runtime evidence
+        if: always()
+        shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1
           if ! git diff --cached --quiet; then
-            git commit -m "Build VCE source against Immutable8 for current runtime"
+            git commit -m "Test exact 1.15.34.1 VCE source rebuild with DDA"
             for i in 1 2 3 4; do
               git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
               if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
@@ -116,3 +252,13 @@ jobs:
             done
             exit 1
           fi
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vce-exact-rebuild-dda-runtime
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1
+            ${{ runner.temp }}\out.txt
+            ${{ runner.temp }}\err.txt
+          if-no-files-found: warn
