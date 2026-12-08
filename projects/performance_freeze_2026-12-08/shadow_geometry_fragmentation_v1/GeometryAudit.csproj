@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GameRoot Condition="'$(GameRoot)' == ''">D:\steam\steamapps\common\Barotrauma</GameRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="MonoGame.Framework.Windows.NetStandard">
+      <HintPath>$(GameRoot)\MonoGame.Framework.Windows.NetStandard.dll</HintPath>
+    </Reference>
+    <Reference Include="XNATypes">
+      <HintPath>$(GameRoot)\XNATypes.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>
