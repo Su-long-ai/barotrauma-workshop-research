@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Build a current-B0 G8 closure receipt from exact-profile evidence.
+
+This does not invent runtime evidence. It only closes G8 when the registry and
+the pinned exact-B0 receipts already prove the required current composition.
+"""
+from __future__ import annotations
+import csv, hashlib, json, sys
+from pathlib import Path
+
+PROFILE=Path("release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml")
+REG=Path("docs/governance/GLOBAL_MOD_REGISTRY.csv")
+TARGET="workshop:3623124595"
+PROFILE_SHA="3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad"
+PASS={"PASS_EXACT","PASS_PROFILE"}
+
+EVIDENCE={
+    "semantics": Path("projects/performance_stability_current_2026-12-09/enhanced_semantics_current_b0/RESULT.json"),
+    "lifecycle": Path("projects/performance_stability_current_2026-12-09/windows_b0_lifecycle/RESULT.json"),
+    "residency": Path("projects/performance_stability_current_2026-12-09/resource_soak/ACTIONS_RECEIPT.json"),
+    "worker_audit": Path("projects/performance_stability_current_2026-12-09/enhanced_loading_worker_audit/ACTIONS_RECEIPT.json"),
+}
+
+def sha256(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+def load(p: Path):
+    return json.loads(p.read_text(encoding="utf-8"))
+
+def main() -> int:
+    out_path=Path(sys.argv[1]) if len(sys.argv)>1 else Path("projects/performance_stability_current_2026-12-09/current_b0_g8/RECEIPT.json")
+    errors=[]
+    if not PROFILE.exists() or sha256(PROFILE)!=PROFILE_SHA:
+        errors.append("locked B0 profile hash mismatch")
+
+    with REG.open(encoding="utf-8",newline="") as f:
+        rows=list(csv.DictReader(f))
+    rows=[r for r in rows if r.get("RegistryId")==TARGET]
+    if len(rows)!=1:
+        errors.append(f"expected one {TARGET} row, found {len(rows)}")
+        row={}
+    else:
+        row=rows[0]
+
+    required=["G1_Load","G2_Round","G5_Campaign","G6_StationTransition","G7_Lifecycle"]
+    gate_state={g:row.get(g,"") for g in required}
+    for g,v in gate_state.items():
+        if v not in PASS:
+            errors.append(f"{g}={v}")
+    if row.get("ReleaseRole")!="B0_ACTIVE":
+        errors.append(f"ReleaseRole={row.get('ReleaseRole')}")
+
+    docs={}
+    for key,p in EVIDENCE.items():
+        if not p.exists():
+            errors.append(f"missing evidence {p}")
+            continue
+        docs[key]=load(p)
+
+    sem=docs.get("semantics",{})
+    if not (sem.get("baseline_profile_sha256")==PROFILE_SHA and sem.get("all_runs_valid") is True and sem.get("semantic_equal") is True):
+        errors.append("fixed-seed semantic receipt invalid")
+
+    life=docs.get("lifecycle",{})
+    if not (life.get("profile_sha256")==PROFILE_SHA and (life.get("lifecycle") or {}).get("pass") is True
+            and (life.get("resource_trend") or {}).get("signal")=="NO_MONOTONIC_RESIDUE_SIGNAL"):
+        errors.append("Windows lifecycle receipt invalid")
+
+    soak=docs.get("residency",{})
+    long=[x for x in soak.get("cases",[]) if x.get("name")=="300s-long-residency-one-client-keepalive"]
+    if not (soak.get("profile_sha256")==PROFILE_SHA and soak.get("verdict")=="PASS_EXACT_LONG_RESIDENCY"
+            and len(long)==1 and long[0].get("valid") is True and int(long[0].get("sample_count",0))>=300):
+        errors.append("300s residency receipt invalid")
+
+    worker=docs.get("worker_audit",{})
+    if not ((worker.get("payload") or {}).get("source_visible") is True and (worker.get("payload") or {}).get("binary_payloads")==[]):
+        errors.append("Enhanced Loading source/worker audit invalid")
+
+    evidence_hashes={key:sha256(path) for key,path in EVIDENCE.items() if path.exists()}
+    receipt={
+        "schema":"qyz.performance.current-b0-g8-final.v1",
+        "game_version":"1.15.34.1",
+        "release":"B0",
+        "profile":"QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml",
+        "profile_sha256":PROFILE_SHA,
+        "performance_public_active":["3623124595"],
+        "performance_researched_not_in_release":["3621263586","3818688419","3848036735","3706355579"],
+        "gate_state":gate_state,
+        "evidence_sha256":evidence_hashes,
+        "historical_freeze_attribution":"UNATTRIBUTED",
+        "errors":errors,
+        "pass":not errors,
+        "recommended_registry_status":"PASS_PROFILE" if not errors else "PENDING",
+        "interpretation":[
+            "G8 closure is for the exact released B0 composition; research overlays are explicitly excluded.",
+            "This receipt aggregates already-pinned exact-profile runtime evidence and does not transfer optional-mod evidence into B0.",
+            "G6 must be candidate/profile-specific; the successful vanilla control alone cannot satisfy this receipt."
+        ]
+    }
+    out_path.parent.mkdir(parents=True,exist_ok=True)
+    out_path.write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps(receipt,ensure_ascii=False,indent=2))
+    return 0 if receipt["pass"] else 2
+
+if __name__=="__main__":
+    raise SystemExit(main())
