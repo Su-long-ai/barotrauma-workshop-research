@@ -171,6 +171,18 @@ jobs:
           Console.WriteLine(Plugin.LastInitStatus);
           if (!Plugin.LastInitStatus.StartsWith("installed; literals=38;", StringComparison.Ordinal))
               return 2;
+          int firstPatched = Plugin.LastPatchedMethodCount;
+          plugin.Initialize();
+          Console.WriteLine(Plugin.LastInitStatus);
+          if (!Plugin.LastInitStatus.Contains("already=true", StringComparison.Ordinal) ||
+              Plugin.LastPatchedMethodCount != firstPatched)
+              return 4;
+          plugin.OnLoadCompleted();
+          Console.WriteLine(Plugin.LastInitStatus);
+          if (!Plugin.LastInitStatus.Contains("phase=OnLoadCompleted", StringComparison.Ordinal) ||
+              !Plugin.LastInitStatus.Contains("already=true", StringComparison.Ordinal) ||
+              Plugin.LastPatchedMethodCount != firstPatched)
+              return 5;
           string rendered=CrewHealthDisplayMod.Fixture.Render();
           if (rendered.Contains("Crew Health Display", StringComparison.Ordinal) ||
               rendered.Contains("Press Alt+U", StringComparison.Ordinal) ||

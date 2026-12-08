@@ -66,8 +66,20 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
         ["Crew Health Display Settings"] = "船员血量显示设置"
     };
 
-    public void PreInitPatching()
+    public void PreInitPatching() => TryInstall("PreInitPatching");
+
+    public void Initialize() => TryInstall("Initialize");
+
+    public void OnLoadCompleted() => TryInstall("OnLoadCompleted");
+
+    private void TryInstall(string phase)
     {
+        if (harmony != null)
+        {
+            LastInitStatus = $"installed; literals={LastMatchedLiteralCount}; methods={LastPatchedMethodCount}; phase={phase}; already=true";
+            return;
+        }
+
         LastMatchedLiteralCount = 0;
         LastPatchedMethodCount = 0;
 
@@ -76,7 +88,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
 
         if (root == null)
         {
-            LastInitStatus = "root assembly missing";
+            LastInitStatus = $"root assembly missing; phase={phase}; retry=true";
             return;
         }
 
@@ -132,7 +144,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
                 harmony.Patch(method, transpiler: transpiler);
                 LastPatchedMethodCount++;
             }
-            LastInitStatus = $"installed; literals={LastMatchedLiteralCount}; methods={LastPatchedMethodCount}";
+            LastInitStatus = $"installed; literals={LastMatchedLiteralCount}; methods={LastPatchedMethodCount}; phase={phase}; already=false";
         }
         catch (Exception ex)
         {
@@ -170,9 +182,6 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
             yield return instruction;
         }
     }
-
-    public void Initialize() { }
-    public void OnLoadCompleted() { }
 
     public void Dispose()
     {

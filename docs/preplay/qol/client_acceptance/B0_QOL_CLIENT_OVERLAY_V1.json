@@ -1,0 +1,75 @@
+{
+  "schema": "qyz.qol-b0-client-overlay.v1",
+  "game_version": "1.15.34.1",
+  "base_release": "B0",
+  "base_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "base_regular_package_count": 21,
+  "expected_public_active_ids": [
+    "3745737955",
+    "2184257427",
+    "2544952900",
+    "3623124595",
+    "2559634234",
+    "2852411866",
+    "2811300302",
+    "3783463427",
+    "3638836658",
+    "3231293294",
+    "3822006749",
+    "3603749650",
+    "2389600483",
+    "3850067179",
+    "3116931023"
+  ],
+  "forbidden_active_ids": [
+    "3848036735",
+    "3621263586",
+    "3471496395"
+  ],
+  "additions": [
+    {
+      "kind": "local_support",
+      "package_name": "QYZ LuaCs Policy Options CN 1.0.122",
+      "source": "docs/preplay/localization/support/QYZ_LuaCs_Policy_Options_CN_1.0.122",
+      "insert_before_workshop_id": "2559634234",
+      "purpose": "LuaCs three policy option display names"
+    },
+    {
+      "kind": "local_support",
+      "package_name": "QYZ ConditionBars Fixed CN Delta 1.1",
+      "source": "docs/preplay/localization/support/QYZ_ConditionBars_Fixed_CN_Delta_1.1",
+      "insert_before_workshop_id": "2811300302",
+      "purpose": "ConditionBars four exact Simplified-Chinese settings keys"
+    },
+    {
+      "kind": "workshop",
+      "workshop_id": "3847124130",
+      "package_name": "ConditionBarsForInteractionLabels (Fixed)",
+      "insert_before_workshop_id": "2811300302",
+      "purpose": "interaction-label and planter/fabricator client acceptance"
+    },
+    {
+      "kind": "local_support",
+      "package_name": "QYZ Crew Health Display CN Compat 3.1.0",
+      "source": "docs/preplay/localization/support/QYZ_Crew_Health_Display_CN_Compat_3.1.0",
+      "insert_before_workshop_id": "3638836658",
+      "purpose": "38/38 fail-closed Crew Health client UI translation"
+    },
+    {
+      "kind": "workshop",
+      "workshop_id": "3715230190",
+      "package_name": "Crew Health Display  船员血量显示",
+      "insert_before_workshop_id": "3638836658",
+      "purpose": "Crew Health HUD/settings/Alt+U client acceptance"
+    }
+  ],
+  "expected_overlay_regular_package_count": 26,
+  "mutation_policy": {
+    "live_game_or_server_running": "BLOCK",
+    "preserve_existing_base_order": true,
+    "mutate_subscriptions": false,
+    "mutate_collection": false,
+    "launch_game": false,
+    "rollback_required": true
+  }
+}
