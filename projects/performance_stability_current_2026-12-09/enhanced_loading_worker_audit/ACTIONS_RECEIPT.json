@@ -1,0 +1,35 @@
+{
+  "schema": "qyz.performance.enhanced-loading-worker-source-audit.v1",
+  "subject": "Enhanced Loading 2.2 worker/task lifecycle",
+  "registry_id": "workshop:3623124595",
+  "workflow": "Performance Enhanced Loading worker source audit",
+  "run_id": 48138096423,
+  "job_id": 147731946486,
+  "head_sha": "9ea1a8ae38928242926a2ffb8f1ab2742ca42819",
+  "workshop_identity": {
+    "id": "3623124595",
+    "modversion": "2.2",
+    "declared_gameversion": "1.15.34.1",
+    "expectedhash": "104D1F2E3D426E3EB0DE29AF555088A7",
+    "filelist_sha256": "583eb7410ca7637f5cd353dc4f9c0d48238fcab10053690f7b4ab755bc9424fa"
+  },
+  "payload": {
+    "file_count": 7,
+    "source_visible": true,
+    "binary_payloads": []
+  },
+  "task_thread_findings": {
+    "explicit_thread_creation_hits": 0,
+    "explicit_task_hits": [
+      "ParallelLoader holds a FieldRef to SubmarineInfo.hashTask.",
+      "ParallelLoader writes Task.CompletedTask to the vanilla hashTask field in its patched paths."
+    ],
+    "explicit_task_run_or_async_worker_hits": 0,
+    "lifecycle_dispose_methods_detected": 5,
+    "campaign_cancellation_witness": "ParallelLoader calls GameMain.GameSession?.Campaign?.ThrowIfStartRoundCancellationRequested() during patched MapEntity.LoadAll.",
+    "stale_load_depth_guard": "LoadOptimizer resets activeLoadDepth after 60 seconds if a load-depth increment is left stale."
+  },
+  "interpretation": "The current Workshop payload is fully source-visible and the static scan found no self-created Thread, Task.Run, async worker, or binary worker implementation. Its explicit Task manipulation is limited to the vanilla SubmarineInfo hash task, which it replaces with Task.CompletedTask, and its map-entity load path checks the campaign StartRound cancellation token. This materially narrows the client-freeze hypothesis but does not prove client transition cleanup.",
+  "evidence_boundary": "Static source audit only. ClientGate remains pending until a real client loading/transition witness proves the loading state and any vanilla worker state cleanly terminate across G6.",
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
