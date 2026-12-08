@@ -1,0 +1,49 @@
+name: Performance Steam client depot availability probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - ".github/workflows/performance_client_depot_probe.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  windows-probe:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe anonymous Barotrauma client depot
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroclient,projects\performance_stability_current_2026-12-09\client_depot_probe | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          $PSNativeCommandUseErrorActionPreference=$false
+          $ErrorActionPreference="Continue"
+          & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroclient +login anonymous +app_info_update 1 +app_info_print 602960 +app_update 602960 validate +quit 2>&1 |
+            Tee-Object projects\performance_stability_current_2026-12-09\client_depot_probe\STEAMCMD.log
+          $code=$LASTEXITCODE
+          $ErrorActionPreference="Stop"
+          $PSNativeCommandUseErrorActionPreference=$true
+          $files=@(
+            "C:\baroclient\Barotrauma.exe",
+            "C:\baroclient\Content\UI\MainIconsAtlas.png",
+            "C:\baroclient\Content\Map\MapHUD.png",
+            "C:\baroclient\Content\Effects\waterbump.png"
+          )
+          $state=[ordered]@{exit_code=$code;files=@{}}
+          foreach($p in $files){$state.files[$p]=Test-Path $p}
+          $state | ConvertTo-Json -Depth 4 | Set-Content projects\performance_stability_current_2026-12-09\client_depot_probe\RESULT.json -Encoding UTF8
+          Get-Content projects\performance_stability_current_2026-12-09\client_depot_probe\RESULT.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-client-depot-probe
+          path: projects/performance_stability_current_2026-12-09/client_depot_probe/
+          if-no-files-found: error
