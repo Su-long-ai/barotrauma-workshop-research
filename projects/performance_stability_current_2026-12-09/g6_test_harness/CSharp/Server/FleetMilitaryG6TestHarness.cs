@@ -95,7 +95,18 @@ namespace QYZ.FleetMilitaryG6TestHarness
                 return;
             }
 
-            var selected = candidates.FirstOrDefault(l => !l.Visited) ?? candidates[0];
+            // G6 requires A->B and then, after reload, B->C.  Do not pick a
+            // dead-end B merely because it is the first unvisited neighbor.
+            var viable = candidates
+                .Where(l => l.Connections.Any(c => c.OtherLocation(l) != current))
+                .ToList();
+            if (viable.Count == 0)
+            {
+                LuaCsLogger.Log($"{Prefix} SELECT_FAIL no_onward_connection");
+                return;
+            }
+
+            var selected = viable.FirstOrDefault(l => !l.Visited) ?? viable[0];
             campaign.Map.SelectLocation(selected);
             SaveUtil.SaveGame(GameMain.GameSession.DataPath);
             LuaCsLogger.Log(
