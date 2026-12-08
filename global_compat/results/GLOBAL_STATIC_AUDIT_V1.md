@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-08T03:08:38.117349+00:00
+Generated: 2026-12-08T03:09:05.042517+00:00
 
 Overall static gate: **FAIL**
 
@@ -23,10 +23,10 @@ Overall static gate: **FAIL**
 ## Route branch intake
 
 - agent/military-industrial-2026-12-08: ahead=281, changed_files=664, candidate_ids=24, statuses={"OPTIONAL": 30, "MAIN": 43, "HOLD": 23}
-- agent/qol-ui-campaign-2026-12-08: ahead=46, changed_files=64, candidate_ids=58, statuses={"MAIN": 11, "OPTIONAL": 39, "HOLD": 49}
+- agent/qol-ui-campaign-2026-12-08: ahead=48, changed_files=65, candidate_ids=58, statuses={"MAIN": 11, "OPTIONAL": 39, "HOLD": 49}
 - agent/world-exploration-ecosystem-20261208: ahead=275, changed_files=282, candidate_ids=77, statuses={"EXPERIMENTAL": 83, "MAIN": 84, "OPTIONAL": 54, "HOLD": 56}
 - fleet/super-submarines-2026-12-08: ahead=171, changed_files=217, candidate_ids=374, statuses={"HOLD": 1910, "OPTIONAL": 405, "MAIN": 236}
-- hostile-ecology-2026-12-08: ahead=168, changed_files=88, candidate_ids=27, statuses={"HOLD": 9, "OPTIONAL": 18, "MAIN": 7}
+- hostile-ecology-2026-12-08: ahead=170, changed_files=89, candidate_ids=27, statuses={"HOLD": 9, "OPTIONAL": 18, "MAIN": 7}
 - integration/cloud-continuation-2026-12-08: ahead=112, changed_files=266, candidate_ids=0, statuses={}
 - integration/fleet-cn-runtime-2026-12-08: ahead=87, changed_files=219, candidate_ids=0, statuses={}
 - integration/fleet-final-complete-2026-12-08: ahead=72, changed_files=191, candidate_ids=0, statuses={}
