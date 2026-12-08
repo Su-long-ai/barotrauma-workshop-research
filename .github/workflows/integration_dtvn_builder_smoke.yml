@@ -1,0 +1,69 @@
+name: Integration DTV-N generated-local smoke
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/cloud-continuation-2026-12-08
+    paths:
+      - scripts/fleet_build_dtvn_cn_package.py
+      - scripts/fleet_scan_subs.py
+      - .github/workflows/integration_dtvn_builder_smoke.yml
+permissions:
+  contents: read
+jobs:
+  dtvn-builder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/cloud-continuation-2026-12-08
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile generator helpers
+        run: python -m py_compile scripts/fleet_build_dtvn_cn_package.py scripts/fleet_scan_subs.py
+      - name: Download DTV-N source
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          got=0
+          for i in 1 2 3; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 3851090051 validate +quit || true
+            if test -f /tmp/lib/steamapps/workshop/content/602960/3851090051/filelist.xml; then got=1; break; fi
+            sleep $((i*2))
+          done
+          test "$got" = 1
+      - name: Build and validate generated local package
+        run: |
+          python scripts/fleet_build_dtvn_cn_package.py \
+            --source /tmp/lib/steamapps/workshop/content/602960/3851090051 \
+            --out /tmp/dtvn-cn \
+            --manifest /tmp/dtvn-build.json
+          python - <<'PY'
+          import json,pathlib,sys
+          sys.path.insert(0,"scripts")
+          from fleet_scan_subs import decode_sub_bytes,attrs_ci
+          out=pathlib.Path("/tmp/dtvn-cn")
+          m=json.loads(pathlib.Path("/tmp/dtvn-build.json").read_text(encoding="utf-8"))
+          subs=[]
+          for p in out.rglob("*.sub"):
+              try:
+                  root,_,_=decode_sub_bytes(p.read_bytes())
+              except Exception:
+                  continue
+              subs.append(attrs_ci(root).get("name",p.stem))
+          required={"DTV-N","Bomber Drone","N-01 Shuttle","Recon Drone","DPV - 1"}
+          missing=sorted(required-set(subs))
+          print(json.dumps({"manifest":m,"parsed_submarines":sorted(subs),"missing_required":missing},ensure_ascii=False,indent=2))
+          if not m.get("pass") or missing:
+              raise SystemExit(2)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-dtvn-builder-smoke
+          path: /tmp/dtvn-build.json
+          if-no-files-found: warn
