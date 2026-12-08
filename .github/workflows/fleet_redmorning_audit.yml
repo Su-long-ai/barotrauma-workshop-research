@@ -1,0 +1,96 @@
+name: Fleet Red Morning battleship audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_redmorning_audit.yml
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download current Red Morning root
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for i in 1 2 3; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 3844743799 validate +quit || true
+            if test -f /tmp/lib/steamapps/workshop/content/602960/3844743799/filelist.xml; then ok=1; break; fi
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+
+      - name: Fresh entity and all-visible-literal audit
+        run: |
+          set -euxo pipefail
+          out=projects/latest_unrestricted_cn_2026-12-07/fleet/redmorning_audit_v1
+          rm -rf "$out";mkdir -p "$out"
+          printf '3844743799\n' >/tmp/redmorning.txt
+          python -m py_compile scripts/fleet_scan_subs.py scripts/fleet_extract_visible_literals.py
+          python scripts/fleet_scan_subs.py --steamlib /tmp/lib --targets /tmp/redmorning.txt --output-dir "$out/scan"
+          python scripts/fleet_extract_visible_literals.py             --source /tmp/lib/steamapps/workshop/content/602960/3844743799             --sub-name "红晨T级超重型潜艇"             --out "$out/VISIBLE_ENGLISH_ALL.json"
+          python - <<'PY'
+          import csv,json,pathlib
+          root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/redmorning_audit_v1")
+          with (root/"scan/FLEET_PLAYER_SUBS_V1.csv").open(encoding="utf-8-sig",newline="") as f:
+              rows=[r for r in csv.DictReader(f) if r["SubName"]=="红晨T级超重型潜艇"]
+          assert len(rows)==1,[(r["SubName"],r["SubFile"]) for r in rows]
+          r=rows[0]
+          lit=json.loads((root/"VISIBLE_ENGLISH_ALL.json").read_text())
+          summary={
+              "workshop_id":"3844743799","submarine":r["SubName"],"game_version":r["GameVersion"],
+              "version_compat":r["VersionCompat"],"localization_status":r["LocalizationStatus"],
+              "all_visible_english_literal_count":lit["literal_count"],
+              "all_visible_english_by_submarine":lit["by_submarine"],
+              "item_count":int(float(r["ItemCount"] or 0)),"structure_count":int(float(r["StructureCount"] or 0)),
+              "logic_count":int(float(r["LogicItemCount"] or 0)),"turret_count":int(float(r["TurretCount"] or 0)),
+              "large_turret_count":int(float(r["LargeTurretCount"] or 0)),"performance_load_proxy_hint":"MODERATE",
+              "dependency_environment":"GENERIC","steam_required_item_count":0,
+          }
+          (root/"SUMMARY.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(summary,ensure_ascii=False,indent=2))
+          print(json.dumps(lit,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Persist Red Morning audit
+        run: |
+          set -euxo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -a projects/latest_unrestricted_cn_2026-12-07/fleet/redmorning_audit_v1 /tmp/redmorning_audit_v1
+          for i in 1 2 3 4; do
+            git fetch origin fleet/super-submarines-2026-12-08
+            git reset --hard origin/fleet/super-submarines-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/fleet/redmorning_audit_v1
+            cp -a /tmp/redmorning_audit_v1 projects/latest_unrestricted_cn_2026-12-07/fleet/redmorning_audit_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/fleet/redmorning_audit_v1
+            git commit -m "Audit current Red Morning battleship" || exit 0
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-redmorning-audit
+          path: projects/latest_unrestricted_cn_2026-12-07/fleet/redmorning_audit_v1
+          if-no-files-found: warn
