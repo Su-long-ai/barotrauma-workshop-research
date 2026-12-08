@@ -229,8 +229,11 @@ jobs:
                       child.sendline("start")
                       deadline=time.monotonic()+180
                       while time.monotonic()<deadline and not fingerprint_signal:pump(.5)
-                      if not round_started:raise RuntimeError("round start signal not observed")
+                      # The probe can only emit from its RoundStarted subscription after
+                      # generation completes. Prefer that event over the console text marker,
+                      # which can be hidden by ANSI redraws in the dedicated-server PTY.
                       if not fingerprint_signal or not fp_path.exists():raise RuntimeError("generation fingerprint not produced")
+                      if fingerprint_signal: round_started=True
                   except Exception as e:
                       error=repr(e)
                   finally:
