@@ -8,7 +8,9 @@ on:
     paths:
       - .github/workflows/hostile-adaptive-raider-campaign.yml
       - scripts/instrument_adaptive_raider_campaign_test.py
+      - scripts/instrument_adaptive_raider_state_runtime.py
       - scripts/patch_adaptive_raider_11534.py
+      - scripts/patch_adaptive_g4_fakeclient.py
 
 permissions:
   contents: read
@@ -20,6 +22,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
+      - uses: actions/checkout@v4
+        with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: pip install pexpect
@@ -111,74 +122,256 @@ jobs:
           pathlib.Path("/tmp/order.txt").write_text("\n".join(order)+"\n")
           PY
 
-      - name: Create campaign select unlocked Raider and enter route
+      - name: Build production-protocol Adaptive control client
+        run: |
+          set -euo pipefail
+          PUB="/tmp/lib/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux"
+          test -f "$PUB/DedicatedServer.dll"
+          python scripts/patch_adaptive_g4_fakeclient.py rebound-upstream/tools/fakeclients/Program.cs
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj             -c Release -o /tmp/adaptive-fake             -p:GameDir=/tmp/sv -p:PubDir="$PUB"
+          test -f /tmp/adaptive-fake/fakeclients.dll
+
+      - name: Commit real Raider route through ManageCampaign and observe production G4
         run: |
           python - <<'PY'
-          import datetime,json,pathlib,pexpect,re,signal,time
-          sv=pathlib.Path("/tmp/sv");log=pathlib.Path("/tmp/adaptive-raider-campaign.log")
-          started=False;round_count=0;campaign_started=False;err=None;commands=[]
+          import datetime,json,os,pathlib,pexpect,re,signal,subprocess,time
+          sv=pathlib.Path("/tmp/sv")
+          log=pathlib.Path("/tmp/adaptive-raider-campaign.log")
+          fake_log=pathlib.Path("/tmp/adaptive-raider-fake.log")
+          control=sv/"qyz_g6_manage_round.flag"
+          started=False
+          round_count=0
+          campaign_started=False
+          err=None
+          commands=[]
+          fake_proc=None
+          ff=None
+
           with log.open("w",encoding="utf-8") as lf:
-              c=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+              c=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),encoding="utf-8",codec_errors="replace",timeout=5)
+              c.logfile=lf
+
               def pump(sec):
                   global started,round_count,campaign_started
                   end=time.monotonic()+sec
                   while time.monotonic()<end:
-                      try:i=c.expect([r"\x1b\[6n",r"Server started",r"Campaign started!",r"Round started",r"Starting (?:a )?round",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,end-time.monotonic())))
-                      except Exception:continue
-                      if i==0:c.send("\x1b[1;1R")
-                      elif i==1:started=True
-                      elif i==2:campaign_started=True
-                      elif i==3:round_count+=1
-                      elif i==5:return False
+                      try:
+                          i=c.expect([r"\x1b\[6n",r"Server started",r"Campaign started!",r"Round started",pexpect.EOF,pexpect.TIMEOUT],
+                                     timeout=min(1,max(.05,end-time.monotonic())))
+                      except Exception:
+                          continue
+                      if i==0:
+                          c.send("\x1b[1;1R")
+                      elif i==1:
+                          started=True
+                      elif i==2:
+                          campaign_started=True
+                      elif i==3:
+                          round_count+=1
+                      elif i==4:
+                          return False
                   return True
+
+              def server_text():
+                  try: lf.flush()
+                  except Exception: pass
+                  return log.read_text(encoding="utf-8",errors="ignore") if log.exists() else ""
+
+              def fake_text():
+                  try:
+                      if ff: ff.flush()
+                  except Exception:
+                      pass
+                  return fake_log.read_text(encoding="utf-8",errors="ignore") if fake_log.exists() else ""
+
+              def wait_fake(pattern,seconds):
+                  rx=re.compile(pattern,re.I)
+                  end=time.monotonic()+seconds
+                  while time.monotonic()<end:
+                      text=fake_text()
+                      if rx.search(text):
+                          return True,text
+                      pump(.25)
+                  return False,fake_text()
+
+              def send(cmd,wait=1):
+                  commands.append(cmd)
+                  c.sendline(cmd)
+                  pump(wait)
+
               try:
                   pump(120)
-                  if not started:raise RuntimeError("server did not start")
+                  if not started:
+                      raise RuntimeError("server did not start")
+
+                  ff=fake_log.open("w",encoding="utf-8",errors="replace")
+                  fake_proc=subprocess.Popen(
+                      ["dotnet","/tmp/adaptive-fake/fakeclients.dll","127.0.0.1","27015","1","480","AdaptiveG4Bot","1"],
+                      cwd=str(sv),
+                      env={**os.environ,"BARO_DIR":str(sv)},
+                      stdout=ff,stderr=subprocess.STDOUT,text=True,
+                  )
+                  connected=False
+                  for _ in range(20):
+                      send("clientlist",1)
+                      if "AdaptiveG4Bot01" in server_text():
+                          connected=True
+                          break
+                  if not connected:
+                      raise RuntimeError("production protocol client did not connect")
+
                   for cmd,wait in [("enablecheats",1),("ae_selftest",4),("sub Dugong",2),("gamemode 3",2)]:
-                      commands.append(cmd);c.sendline(cmd);pump(wait)
-                  commands.append("<campaign setup y>");c.sendline("y");pump(1)
-                  commands.append("<campaign name hostile_ae_raider>");c.sendline("hostile_ae_raider");pump(80)
-                  if not campaign_started or round_count<1:raise RuntimeError("campaign initial round did not start")
-                  for cmd,wait in [("ae_selftest",4),("ae_raiders_testprepare",5),("ae_raiders debug",3)]:
-                      commands.append(cmd);c.sendline(cmd);pump(wait)
-                  commands.append("end");c.sendline("end");pump(30)
+                      send(cmd,wait)
+                  commands.append("<campaign setup y>")
+                  c.sendline("y")
+                  pump(1)
+                  commands.append("<campaign name hostile_ae_raider>")
+                  c.sendline("hostile_ae_raider")
+                  pump(80)
+                  if not campaign_started or round_count<1:
+                      raise RuntimeError("campaign initial round did not start")
+
+                  # Keep one normal connected player witness, matching the proven G6
+                  # production-control boundary. This does not alter the Raider mission.
+                  send('spawn mechanic inside Team1 true "AdaptiveG4Witness"',2)
+                  send('setclientcharacter "AdaptiveG4Bot01" "AdaptiveG4Witness"',2)
+                  send("ae_selftest",4)
+                  send("ae_raiders_testprepare",5)
+                  send("ae_raiders debug",3)
+
+                  route_matches=list(re.finditer(
+                      r"\[HOSTILE_AE_ROUTE\]\s+current_index=(\d+)\s+destination_index=(\d+)\s+mission_index=(\d+)\s+mission=([^\s]+)\s+destination=(.*?)\s+forced=(true|false)",
+                      server_text(),re.I))
+                  if not route_matches:
+                      raise RuntimeError("Adaptive did not expose a production Raider route")
+                  rm=route_matches[-1]
+                  current_idx=int(rm.group(1))
+                  destination_idx=int(rm.group(2))
+                  mission_idx=int(rm.group(3))
+                  mission_id=rm.group(4)
+                  destination_name=rm.group(5).strip()
+                  forced=rm.group(6).lower()=="true"
+                  if mission_idx<0 or mission_idx>254:
+                      raise RuntimeError(f"invalid Raider mission byte index {mission_idx}")
+
+                  # End the source-outpost round. Do not use console 'start': from here
+                  # selection and round start are committed by the connected client.
+                  send("end",30)
+                  send('giveperm "AdaptiveG4Bot01" ManageMap',1)
+                  send('giveperm "AdaptiveG4Bot01" ManageRound',1)
+
+                  try: control.unlink()
+                  except FileNotFoundError: pass
+                  before_fake=len(fake_text())
+                  control.write_text(f"select:{current_idx}:{destination_idx}:{mission_idx}\n",encoding="utf-8")
+                  sel_pattern=rf"\[fake-g6\]\s+select_map\s+current={current_idx}\s+selected={destination_idx}\s+mission={mission_idx}\s+name=AdaptiveG4Bot01"
+                  select_sent,select_window=wait_fake(sel_pattern,10)
+                  if not select_sent or control.exists():
+                      raise RuntimeError("ManageCampaign Raider selection packet was not proven")
+
+                  # Server-side mirror: the packet must have changed campaign selected
+                  # location and CurrentLocation.SelectedMissions before round start.
+                  send("ae_raiders_teststate",4)
+                  pre_start=server_text()
+
+                  control.write_text("transition:adaptive-raider\n",encoding="utf-8")
+                  round_sent,round_window=wait_fake(
+                      r"\[fake-g6\]\s+manage_round_start\s+name=AdaptiveG4Bot01",10)
+                  if not round_sent or control.exists():
+                      raise RuntimeError("ManageRound start packet was not proven")
+
                   before_second=round_count
-                  commands.append("start");c.sendline("start");pump(90)
-                  commands.append("ae_raiders_teststate");c.sendline("ae_raiders_teststate");pump(4)
+                  pump(100)
+                  if round_count<=before_second:
+                      raise RuntimeError("production ManageRound did not start Raider route")
+                  send("ae_raiders_teststate",4)
                   for cmd,wait in [("ae_raiders debug",3),("ae_selftest",4),("eventmanager",2)]:
-                      commands.append(cmd);c.sendline(cmd);pump(wait)
-                  pump(45)
-              except Exception as e:err=repr(e)
+                      send(cmd,wait)
+                  pump(50)
+
+              except Exception as e:
+                  err=repr(e)
               finally:
-                  try:c.sendcontrol("c");pump(2);c.close(force=True)
+                  try:
+                      if fake_proc is not None:
+                          fake_proc.terminate()
+                          fake_proc.wait(timeout=8)
                   except Exception:
-                      try:c.kill(signal.SIGKILL)
-                      except Exception:pass
+                      try: fake_proc.kill()
+                      except Exception: pass
+                  try:
+                      if ff: ff.close()
+                  except Exception: pass
+                  try:
+                      c.sendcontrol("c")
+                      pump(2)
+                      c.close(force=True)
+                  except Exception:
+                      try: c.kill(signal.SIGKILL)
+                      except Exception: pass
 
           lines=log.read_text(errors="ignore").splitlines()
-          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier",x,re.I)]
-          cmd_err=[x for x in lines if re.search(r"(unknown command|no command found|command .*not found|not found matching|invalid mission|mission .*not found)",x,re.I)]
+          fake_lines=fake_log.read_text(errors="ignore").splitlines() if fake_log.exists() else []
+          hard=[x for x in lines if re.search(
+              r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|"
+              r"MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier",x,re.I)]
+          cmd_err=[x for x in lines if re.search(
+              r"(unknown command|no command found|command .*not found|not found matching|invalid mission|mission .*not found)",x,re.I)]
           selected=[x for x in lines if "[HOSTILE_AE_CAMPAIGN_SELECT]" in x]
+          routes=[x for x in lines if "[HOSTILE_AE_ROUTE]" in x]
           unlocked=[x for x in lines if "[HOSTILE_AE_UNLOCKED]" in x or "[HOSTILE_AE_DIRECT]" in x]
           selftest=[x for x in lines if "OVERALL STATUS:" in x]
           state=[x for x in lines if "[HOSTILE_AE_STATE" in x]
+          selected_state=[x for x in lines if "[HOSTILE_AE_STATE_SELECTED]" in x]
+          active_state=[x for x in lines if "[HOSTILE_AE_STATE_MISSION]" in x]
           ae_activate=[x for x in lines if "[HOSTILE_AE_ACTIVATE]" in x]
           ae_roundstart=[x for x in lines if "[HOSTILE_AE_ROUNDSTART]" in x]
           ae_bind=[x for x in lines if "[HOSTILE_AE_BIND]" in x]
           ae_nav=[x for x in lines if "[HOSTILE_AE_NAV]" in x]
-          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"server_started":started,
-               "campaign_started":campaign_started,"round_count":round_count,"probe_error":err,"commands":commands,
-               "hard_errors":hard,"command_errors":cmd_err,"campaign_selection":selected[-40:],
-               "unlock_receipts":unlocked[-80:],"selftest":selftest[-40:],
-               "production_state":state[-160:],"adaptive_activate":ae_activate[-80:],
-               "adaptive_roundstart":ae_roundstart[-80:],
-               "adaptive_bind":ae_bind[-80:],"adaptive_nav":ae_nav[-80:],
-               "relationship":"CANDIDATE_G4_ISOLATED","load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),"tail":lines[-1400:]}
-          rec["pass"]=started and campaign_started and round_count>=2 and not err and not hard and not cmd_err and any(" ok " in (" "+x+" ") or "] ok " in x for x in selected) and bool(ae_bind) and bool(ae_nav)
-          d=pathlib.Path("projects/hostile_ecology_2026-12-08/adaptive_raider_campaign");d.mkdir(parents=True,exist_ok=True)
+          fake_select=[x for x in fake_lines if "[fake-g6] select_map" in x]
+          fake_round=[x for x in fake_lines if "[fake-g6] manage_round_start" in x]
+          production_selected=any("ours=true" in x.lower() for x in selected_state)
+          production_active=any("ours=true" in x.lower() for x in active_state)
+          rec={
+              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "server_started":started,
+              "campaign_started":campaign_started,
+              "round_count":round_count,
+              "probe_error":err,
+              "commands":commands,
+              "hard_errors":hard,
+              "command_errors":cmd_err,
+              "campaign_selection":selected[-40:],
+              "route_receipts":routes[-40:],
+              "unlock_receipts":unlocked[-80:],
+              "selftest":selftest[-40:],
+              "production_state":state[-200:],
+              "production_selected_raider":production_selected,
+              "production_active_raider":production_active,
+              "adaptive_activate":ae_activate[-80:],
+              "adaptive_roundstart":ae_roundstart[-80:],
+              "adaptive_bind":ae_bind[-80:],
+              "adaptive_nav":ae_nav[-80:],
+              "fake_manage_map":fake_select[-40:],
+              "fake_manage_round":fake_round[-40:],
+              "relationship":"CANDIDATE_G4_PRODUCTION_PROTOCOL",
+              "load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),
+              "server_tail":lines[-1600:],
+              "fake_tail":fake_lines[-600:],
+          }
+          rec["pass"]=all([
+              started,campaign_started,round_count>=2,
+              err is None,not hard,not cmd_err,
+              bool(routes),bool(fake_select),bool(fake_round),
+              production_selected,production_active,
+              bool(ae_bind),bool(ae_nav),
+          ])
+          d=pathlib.Path("projects/hostile_ecology_2026-12-08/adaptive_raider_campaign")
+          d.mkdir(parents=True,exist_ok=True)
           (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
-          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
-          if not rec["pass"]:raise SystemExit(2)
+          print(json.dumps({k:v for k,v in rec.items() if k not in {"server_tail","fake_tail"}},ensure_ascii=False,indent=2))
+          if not rec["pass"]:
+              raise SystemExit(2)
           PY
 
       - if: always()
@@ -188,5 +381,6 @@ jobs:
           path: |
             projects/hostile_ecology_2026-12-08/adaptive_raider_campaign/RESULT.json
             /tmp/adaptive-raider-campaign.log
+            /tmp/adaptive-raider-fake.log
             /tmp/adaptive_probe.json
             /tmp/campaign_probe.json
