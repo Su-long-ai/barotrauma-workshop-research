@@ -1,0 +1,41 @@
+name: Trace two Barotraumatic creature references (one package, no game)
+on:
+  push:
+    branches: ['audit/world-rare-species-2026-12-08']
+    paths: ['scripts/trace_creature_prefabs.py', '.github/workflows/world-rare-species-trace.yml']
+permissions: { contents: read }
+jobs:
+  single-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Read current public Workshop package without starting a game
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -yqq lib32gcc-s1 lib32stdc++6
+          mkdir -p /tmp/sc /tmp/baro-lib "$RUNNER_TEMP/receipt"
+          curl -fsSL --retry 3 https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz | tar -xz -C /tmp/sc
+          for n in 1 2 3; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/baro-lib +login anonymous +workshop_download_item 602960 2518816103 validate +quit > /tmp/sc-dl.log 2>&1 || true
+            file=$(find /tmp/baro-lib /tmp/sc -type f -path '*/workshop/content/602960/2518816103/filelist.xml' -print -quit)
+            if [ -n "$file" ]; then break; fi
+            sleep 2
+          done
+          test -n "$file"
+          python scripts/trace_creature_prefabs.py --package "$(dirname "$file")" --out "$RUNNER_TEMP/receipt/CREATURE_PREFAB_TRACE.json"
+          python - "$RUNNER_TEMP/receipt/CREATURE_PREFAB_TRACE.json" <<'PY'
+          import json,sys
+          x=json.load(open(sys.argv[1]))
+          for ident,rows in x['references'].items():
+              print(ident,[(r['scope'],r['xml_path']) for r in rows][:30])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-rare-species-${{ github.sha }}
+          path: ${{ runner.temp }}/receipt/
+          if-no-files-found: warn
