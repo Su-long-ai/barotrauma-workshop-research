@@ -66,6 +66,8 @@ def main():
             errors.append(f"MAIN military route conflict/non-default: {wid} {r.get('FleetEnvironment')}")
         if r.get("LocalizationGate") not in PASS_LANG:
             errors.append(f"MAIN language gate not passed: {wid} {r.get('LocalizationGate')}")
+        if r.get("FleetRoleV2")=="CARRIER" and r.get("CarrierIntegrityGate")!="PASS":
+            errors.append(f"MAIN carrier linked-craft integrity not passed: {wid} {r.get('SubName','')} {r.get('CarrierIntegrityGate')}")
         if bucket!="MAIN_BASELINE" and r.get("MainEligibilityGate")!="PASS":
             errors.append(f"MAIN eligibility gate not passed: {wid} {r.get('MainEligibilityGate')}")
         if r.get("VisibleEnglishUIGate")=="HOLD":
