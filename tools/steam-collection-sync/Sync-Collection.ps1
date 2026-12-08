@@ -36,10 +36,20 @@ if ($LASTEXITCODE -ne 0) { throw "Local report validation failed." }
 if ($PushReport) {
     $branch = (git -C $repo branch --show-current).Trim()
     git -C $repo add -- $report
-    git -C $repo commit -m "Record private Steam collection sync verification"
-    if ($LASTEXITCODE -ne 0) { throw "Git commit failed." }
-    git -C $repo push origin $branch
-    if ($LASTEXITCODE -ne 0) { throw "Git push failed." }
+    git -C $repo diff --cached --quiet -- $report
+    $diffExit = $LASTEXITCODE
+    if ($diffExit -eq 1) {
+        git -C $repo commit -m "Record private Steam collection sync verification"
+        if ($LASTEXITCODE -ne 0) { throw "Git commit failed." }
+        git -C $repo push origin $branch
+        if ($LASTEXITCODE -ne 0) { throw "Git push failed." }
+    }
+    elseif ($diffExit -eq 0) {
+        Write-Host "Cloud report is already current; no commit needed."
+    }
+    else {
+        throw "Unable to inspect staged report changes."
+    }
 }
 
 Write-Host "Done. Report: $report"
