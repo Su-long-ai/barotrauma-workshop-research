@@ -1,0 +1,181 @@
+name: Performance current-B0 Rebound D15 32-client hostile composite stress
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - ".github/workflows/performance_current_b0_rebound_composite_stress.yml"
+      - "scripts/probe_current_b0_protocol_clients.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-current-b0-rebound-composite-stress
+  cancel-in-progress: true
+
+jobs:
+  protocol:
+    strategy:
+      fail-fast: false
+      matrix:
+        clients: [32]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      B0_SOURCE_SHA: 60890d66644d370dc6e7962201cbc01f460b893e
+      B0_PROFILE: QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml
+      B0_PROFILE_SHA256: 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
+      REBOUND_ID: 3848036735
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.B0_SOURCE_SHA }}
+          path: preplay-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install probe dependencies
+        run: pip install --disable-pip-version-check pexpect psutil
+
+      - name: Resolve exact B0
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("preplay-source/release/steam-ready-v1/profiles")/os.environ["B0_PROFILE"]
+          raw=p.read_bytes(); sha=hashlib.sha256(raw).hexdigest()
+          if sha!=os.environ["B0_PROFILE_SHA256"]: raise SystemExit("profile drift "+sha)
+          rows=[]
+          for e in ET.fromstring(raw):
+              t=e.tag.split("}")[-1]
+              if t=="Vanilla": rows.append({"type":"Vanilla"})
+              elif t=="Workshop": rows.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif t=="Local": rows.append({"type":"Local","name":e.attrib["name"]})
+          if any(r.get("id")==os.environ["REBOUND_ID"] for r in rows): raise SystemExit("Rebound already in B0")
+          pathlib.Path("/tmp/b0.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          ids=[r["id"] for r in rows if r["type"]=="Workshop"]+[os.environ["REBOUND_ID"],"2559634234"]
+          # dedupe while preserving order
+          ids=list(dict.fromkeys(ids))
+          pathlib.Path("/tmp/ids").write_text("\n".join(ids)+"\n",encoding="ascii")
+          PY
+
+      - name: Install server and exact B0 roots plus Rebound/LuaCs publicized
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"; SV="$RUNNER_TEMP/sv"; LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          {
+            echo '@ShutdownOnFailedCommand 0'
+            echo "force_install_dir $LIB"
+            echo 'login anonymous'
+            while read -r id; do echo "workshop_download_item 602960 $id validate"; done </tmp/ids
+            echo quit
+          } >"$RUNNER_TEMP/dl.txt"
+          "$SC/steamcmd.sh" +runscript "$RUNNER_TEMP/dl.txt"
+          while read -r id; do test -f "$LIB/steamapps/workshop/content/602960/$id/filelist.xml"; done </tmp/ids
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+
+      - name: Materialize exact B0 plus Rebound
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,pathlib,shutil,xml.etree.ElementTree as ET
+          root=pathlib.Path.cwd();sv=pathlib.Path(os.environ["SERVER"]);lib=pathlib.Path(os.environ["LIB"])
+          rows=json.loads(pathlib.Path("/tmp/b0.json").read_text(encoding="utf-8"))
+          localroot=root/"preplay-source/release/steam-ready-v1/workshop_packages"
+          localmap={}
+          for fl in localroot.glob("*/filelist.xml"):
+              try:name=ET.parse(fl).getroot().attrib.get("name","")
+              except ET.ParseError:continue
+              if name:localmap[name]=fl.parent
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          tree=ET.parse(root/"preplay-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml")
+          cfg=tree.getroot();cfg.set("language","English");cfg.set("verboselogging","true");cfg.set("savedebugconsolelogs","true");cfg.set("autoordermodlist","false")
+          regs=cfg.find("contentpackages").find("regularpackages");regs.clear()
+          materialized=[]
+          for i,row in enumerate(rows):
+              if row["type"]=="Vanilla":continue
+              if row["type"]=="Workshop":
+                  src=lib/"steamapps/workshop/content/602960"/row["id"];folder=row["id"]
+              else:
+                  src=localmap.get(row["name"])
+                  if src is None:raise SystemExit("missing local "+row["name"])
+                  folder=src.name
+              shutil.copytree(src,lm/folder,dirs_exist_ok=True)
+              ET.SubElement(regs,"package",{"path":f"LocalMods/{folder}/filelist.xml","enabled":"true"})
+              materialized.append({"index":i,**row,"folder":folder})
+          rid=os.environ["REBOUND_ID"];rsrc=lib/"steamapps/workshop/content/602960"/rid
+          shutil.copytree(rsrc,lm/rid,dirs_exist_ok=True)
+          ET.SubElement(regs,"package",{"path":f"LocalMods/{rid}/filelist.xml","enabled":"true"})
+          ET.indent(tree,space="  ");tree.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(root/"preplay-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          out=root/"projects/performance_stability_current_2026-12-09/rebound_composite_stress"
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"IDENTITY.json").write_text(json.dumps({
+            "schema":"qyz.performance.current-b0-rebound-protocol-identity.v1",
+            "base_source_sha":os.environ["B0_SOURCE_SHA"],
+            "base_profile_sha256":os.environ["B0_PROFILE_SHA256"],
+            "overlay_workshop_id":rid,
+            "scope":"EXACT_B0_PLUS_REBOUND_PROTOCOL_RESEARCH_NOT_G8"
+          },ensure_ascii=False,indent=2),encoding="utf-8")
+          PY
+
+      - name: Build exact-version upstream fake clients
+        shell: bash
+        run: |
+          set -euxo pipefail
+          PUB="$LIB/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux"
+          test -f "$PUB/DedicatedServer.dll"
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj -c Release -o "$RUNNER_TEMP/fakeclients" -p:GameDir="$SERVER" -p:PubDir="$PUB"
+          test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
+          echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
+
+      - name: Run protocol load
+        shell: bash
+        run: |
+          python scripts/probe_current_b0_protocol_clients.py \
+            --server "$SERVER" \
+            --fake-client "$FAKE" \
+            --out "projects/performance_stability_current_2026-12-09/rebound_composite_stress" \
+            --clients ${{ matrix.clients }} \
+            --seconds 120 \
+            --sub "[LRSS] D-15歼星舰" \
+            --spawn-crawlers 30 \
+            --seed qyz-current-b0-rebound-d15-hostile
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-current-b0-rebound-composite-stress-${{ matrix.clients }}
+          path: projects/performance_stability_current_2026-12-09/rebound_composite_stress/
+          if-no-files-found: warn
