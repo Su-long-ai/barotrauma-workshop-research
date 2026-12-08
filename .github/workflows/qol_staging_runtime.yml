@@ -12,10 +12,12 @@ on:
     paths:
       - '.github/workflows/qol_staging_runtime.yml'
       - 'projects/latest_unrestricted_cn_2026-12-07/qol/profiles/QYZ_TEST_QOL_STAGING_RECOMMENDED_V1.xml'
+      - 'projects/latest_unrestricted_cn_2026-12-07/qol/profiles/QYZ_TEST_QOL_STAGING_KUBEK_V1.xml'
       - 'projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_ConditionBars_Fixed_CN_Delta_1.1/**'
       - 'projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_More_Orders_CN_Delta_1.2.2/**'
       - 'projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Medical_Icons_CN_Delta_2.1.1/**'
       - 'projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_BetterHealthUI_CN_Delta_2.3.0.2/**'
+      - 'projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Kubek_CN_Full_3.5.4/**'
 permissions:
   contents: read
 
@@ -39,6 +41,7 @@ jobs:
           base=Path("projects/latest_unrestricted_cn_2026-12-07/qol/profiles")
           profiles=[
             "QYZ_TEST_QOL_STAGING_RECOMMENDED_V1.xml",
+            "QYZ_TEST_QOL_STAGING_KUBEK_V1.xml",
           ]
           ids=[]
           for name in profiles:
