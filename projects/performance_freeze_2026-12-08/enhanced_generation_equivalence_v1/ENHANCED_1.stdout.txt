@@ -49,11 +49,11 @@ SteamInternal_SetMinidumpSteamID:  Caching Steam ID:  76561197960265728 [API loa
 [39;49m[37mAccessed texts in an unloaded text package (English). Loading the text pack... 
 [39;49m[37mSelected sub: Azimuth                                                          
 [39;49m[37mSelected shuttle: Hemulen                                                      
-[39;49m[32m[12/08/2026 02:35:57]
+[39;49m[32m[12/08/2026 02:41:33]
   Starting the server...                                 
-[39;49m[32m[12/08/2026 02:35:57]
+[39;49m[32m[12/08/2026 02:41:33]
   Using Lidgren networking. Manual port forwarding may be required. If players cannot connect to the server, you may want to use the in-game hosting menu (which uses Steamworks networking and does not require port forwarding).                                                                       
-[39;49m[32m[12/08/2026 02:35:58]
+[39;49m[32m[12/08/2026 02:41:35]
   Server started                                         
 [39;49m[32m[EnLo] ParallelLoader hooked.                                                  
 [39;49m[32m[EnLo] Dynamic MemoryManager working.                                          
@@ -61,7 +61,7 @@ SteamInternal_SetMinidumpSteamID:  Caching Steam ID:  76561197960265728 [API loa
 [39;49m[37m[ReboundGuard] Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8                                                                  
 [39;49m[37m[ReboundGuard] reference enumeration lifetime fix not installed: unknown code or competing patch                                                               
 [39;49m[37m[ReboundGuard] Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805                                                 
-[39;49m[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/home/runner/work/_temp/sv/ReboundGuardReports/20261208_023606_564_server_3069_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/home/runner/work/_temp/sv/ReboundGuardReports/20261208_023606_564_server_3069.log; diagnostic_error=                                                                
+[39;49m[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/home/runner/work/_temp/sv/ReboundGuardReports/20261208_024144_151_server_3083_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/home/runner/work/_temp/sv/ReboundGuardReports/20261208_024144_151_server_3083.log; diagnostic_error=                                                                
 [39;49m[37m[ReboundGuard] 控制台输入 rg 查看中文运行状态 (status report)                               
 [39;49m[34m[SV] LuaCs running state entered. Running under commit 1db88e75e2, CSharp is enabled, Lua sandbox is enabled                                                   
 [39;49m[34m[SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage Advanced AI - Smarter Bots (AI Mining Order)                                             
@@ -134,10 +134,7 @@ SteamInternal_SetMinidumpSteamID:  Caching Steam ID:  76561197960265728 [API loa
 [39;49m[34m[SV] [Lua] - Run LocalMods/2852411866/Lua/Autorun/accessoriesbuff.lua          
 [39;49m[31m[SV] USERNAME LocalMods/3822006749/Lua/SBAI/Shared/constants.lua:(6,0-73): Could not find a part of the path '/home/USERNAME/work/_temp/sv/Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma'.: MoonSharp.Interpreter.NetRuntimeException: Could not find a part of the path '/home/USERNAME/work/_temp/sv/Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma'.
  ---> System.IO.DirectoryNotFoundException: Could not find a part of the path '/home/USERNAME/work/_temp/sv/Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma'.
-   at System.IO.Enumeration.FileSystemEnumerator`1.CreateDirectoryHandle(String path, Boolean ignoreNotFound)
    at System.IO.Enumeration.FileSystemEnumerator`1.Init()
-   at System.IO.Enumeration.FileSystemEnumerable`1..ctor(String directory, FindTransform transform, EnumerationOptions options, Boolean isNormalized)
-   at System.IO.Enumeration.FileSystemEnumerableFactory.UserEntries(String directory, String expression, EnumerationOptions options)
    at System.IO.Directory.InternalEnumeratePaths(String path, String searchPattern, SearchTarget searchTarget, EnumerationOptions options)
    at System.IO.Directory.GetFileSystemEntries(String path, String searchPattern, EnumerationOptions enumerationOptions)
    at Barotrauma.IO.Directory.GetFileSystemEntries(String path) in E:\Barotrauma-development\Barotrauma\BarotraumaShared\SharedSource\Utils\SafeIO.cs:line 324
@@ -188,96 +185,88 @@ SteamInternal_SetMinidumpSteamID:  Caching Steam ID:  76561197960265728 [API loa
    at MoonSharp.Interpreter.Execution.VM.Processor.Call(DynValue function, DynValue[] args) in C:\dev\FakeFish\LuaCsForBarotraumaPlugin\Libraries\moonsharp\MoonSharp.Interpreter\Execution\VM\Processor\Processor.cs:line 85
    at MoonSharp.Interpreter.Script.Call(DynValue function, DynValue[] args) in C:\dev\FakeFish\LuaCsForBarotraumaPlugin\Libraries\moonsharp\MoonSharp.Interpreter\Script.cs:line 474
    at MoonSharp.Interpreter.Script.Call(DynValue function, Object[] args) in C:\dev\FakeFish\LuaCsForBarotraumaPlugin\Libraries\moonsharp\MoonSharp.Interpreter\Script.cs:line 493
-   at Barotrauma.LuaCs.LuaScriptManagementService.ExecuteLoadedScripts(ImmutableArray`1 executionOrder, Boolean enableSandbox) in C:\dev\FakeFish\LuaCsForBarotraumaPlugin\SharedProject\SharedSource\LuaCs\_Services\LuaScriptManagementService.cs:line 581                                                                   
+   at Barotrauma.LuaCs.LuaScriptManagementService.ExecuteLoadedScripts(ImmutableArray`1 executionOrder, Boolean enableSandbox) in C:\dev\FakeFish\LuaCsForBarotraumaPlugin\SharedProject\SharedSource\LuaCs\_Services\LuaScriptManagementService.cs:line 581                                                            
 [39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[33mWARNING: [RapSuit] 调试命令 rapsuit 已注册                                            
 [39;49m[37menablecheats                                                                   
 [39;49m[31mEnabled cheat commands.                                                        
 [39;49m[31mSteam achievements have been disabled during this play session.                
 [39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37mgamemode sandbox                                                               
-[39;49m[30m[6n                                                                                 [6n[39;49m[31mGame mode "sandbox" not found!                                                 
+[39;49m[31mGame mode "sandbox" not found!                                                 
 [39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37msub Dugong                                                                     
-[39;49m[36mSelected sub: Dugong                                                           
+[39;49m[30m[6n                                                                                 [6n[39;49m[36mSelected sub: Dugong                                                           
 [39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37mseed qyz-enhanced-semantic-v1                                                  
 [39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37mstart                                                                          
-[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 02:36:10]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 02:41:48]
   Starting a new round...                                
 [39;49m[30m[6n                                                                                 [6n[39;49m[33m[S.A.F.S] WARNING: Affliction "hide" contains effects with overlapping strength ranges. Only one effect can be active at a time, meaning one of the effects won't work.                                                                        
 [39;49m[30m[6n                                                                                 [6n[39;49m[37mLevel identifier: plateaugarden                                                
-[39;49m[30m[6n                                                                                 [6n[GenerationFingerprint] wrote /home/runner/work/_temp/sv/GenerationFingerprint.txt overall=FC97D97F61814A8534E1ABA922F8781580F6CFFAE67FDCC655CFECD3BF5405DE
+[39;49m[30m[6n                                                                                 [6n[GenerationFingerprint] wrote /home/runner/work/_temp/sv/GenerationFingerprint.txt overall=BAD2386813A62F96C0F21288F2BEAA5F6BDCC58B3C3F65A36CFE6EBC3340E1D1
 [6n[39;49m[33mWARNING: Failed to connect an entrance of 'Ruin (qyz-enhanced-semantic-v1)' at {X:109467.5 Y:52908} to any waypoint outside. Bots won't be able to path through it from outside. Level seed: qyz-enhanced-semantic-v1                          
 [39;49m[30m[6n                                                                                 [6n[39;49m[33mWARNING: Failed to connect an entrance of 'Ruin (qyz-enhanced-semantic-v1)' at {X:108966 Y:52996.5} to any waypoint outside. Bots won't be able to path through it from outside. Level seed: qyz-enhanced-semantic-v1                          
 [39;49m[30m[6n                                                                                 [6n[39;49m[37mWARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.                           
-[39;49m[32m[12/08/2026 02:36:16]
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 02:41:56]
   Game mode: 沙盒模式                                        
-[39;49m[32m[12/08/2026 02:36:16]
+[39;49m[32m[12/08/2026 02:41:56]
   Submarine: Dugong                                      
-[39;49m[32m[12/08/2026 02:36:16]
+[39;49m[32m[12/08/2026 02:41:56]
   Level seed: qyz-enhanced-semantic-v1                   
-[39;49m[37m[12/08/2026 02:36:16]
-  Joe Lucas equipped 焊接工具                                
-[39;49m[32m[12/08/2026 02:36:17]
+[39;49m[37m[12/08/2026 02:41:56]
+  Reginald Pollard equipped 螺丝刀                          
+[39;49m[32m[12/08/2026 02:41:57]
   Round started.                                         
-[39;49m[37m[12/08/2026 02:36:18]
-  Keri Chiu equipped 神射手卡宾枪                              
-[39;49m[37m[12/08/2026 02:36:18]
-  Armanda Craig equipped 人类左轮手枪                          
-[39;49m[37m[12/08/2026 02:36:18]
-  Armanda Craig equipped 人类左轮手枪                          
-[39;49m[37m[12/08/2026 02:36:18]
-  Emerald Burke equipped 神射手卡宾枪                          
-[39;49m[37m[12/08/2026 02:36:18]
-  Emerald Burke equipped 潜水刀                             
-[39;49m[37m[12/08/2026 02:36:18]
+[39;49m[37m[12/08/2026 02:41:58]
+  Dona Bonham equipped 神射手卡宾枪                            
+[39;49m[37m[12/08/2026 02:41:58]
+  Bruno Chaney equipped 人类左轮手枪                           
+[39;49m[37m[12/08/2026 02:41:58]
+  Bruno Chaney equipped 人类左轮手枪                           
+[39;49m[37m[12/08/2026 02:41:58]
+  Leanne Bradley equipped 神射手卡宾枪                         
+[39;49m[37m[12/08/2026 02:41:58]
+  Leanne Bradley equipped 潜水刀                            
+[39;49m[37m[12/08/2026 02:41:58]
   Fractalguardian equipped 守卫者钩炮                         
-[39;49m[37m[12/08/2026 02:36:18]
-  Fractalguardian equipped 守卫者钩炮                         
-[39;49m[37m[12/08/2026 02:36:18]
+[39;49m[37m[12/08/2026 02:41:58]
   Fractalguardian2 equipped 守卫者蒸汽炮                       
-[39;49m[37m[12/08/2026 02:36:18]
-  Ulof Fonte equipped 神射手卡宾枪                             
-[39;49m[37m[12/08/2026 02:36:18]
-  Larita Banks equipped 人类左轮手枪                           
-[39;49m[37m[12/08/2026 02:36:18]
-  Larita Banks equipped 人类左轮手枪                           
-[39;49m[37m[12/08/2026 02:36:18]
-  Danielle Radice equipped 神射手卡宾枪                        
-[39;49m[37m[12/08/2026 02:36:18]
-  Danielle Radice equipped 潜水刀                           
-[39;49m[37m[12/08/2026 02:36:18]
+[39;49m[37m[12/08/2026 02:41:58]
+  Bennie Petersen equipped 神射手卡宾枪                        
+[39;49m[37m[12/08/2026 02:41:58]
+  Alvaro Phoenix equipped 人类左轮手枪                         
+[39;49m[37m[12/08/2026 02:41:58]
+  Alvaro Phoenix equipped 人类左轮手枪                         
+[39;49m[37m[12/08/2026 02:41:58]
+  Lola Linares equipped 神射手卡宾枪                           
+[39;49m[37m[12/08/2026 02:41:58]
+  Lola Linares equipped 潜水刀                              
+[39;49m[37m[12/08/2026 02:41:58]
   Fractalguardian equipped 守卫者钩炮                         
-[39;49m[37m[12/08/2026 02:36:18]
+[39;49m[37m[12/08/2026 02:41:58]
   Fractalguardian2 equipped 守卫者蒸汽炮                       
-[39;49m[37m[12/08/2026 02:36:18]
-  FractalEnforcer equipped 异星手枪                          
-[39;49m[37m[12/08/2026 02:36:18]
-  FractalEnforcer equipped 异星手枪                          
-[39;49m[37m[12/08/2026 02:36:18]
+[39;49m[37m[12/08/2026 02:41:58]
   Fractalguardian equipped 守卫者钩炮                         
-[39;49m[37m[12/08/2026 02:36:18]
+[39;49m[37m[12/08/2026 02:41:58]
   FractalBreacher equipped 手持钩炮                          
-[39;49m[37m[12/08/2026 02:36:18]
+[39;49m[37m[12/08/2026 02:41:58]
   FractalBreacher equipped 分形激光枪                         
-[39;49m[37m[12/08/2026 02:36:18]
+[39;49m[37m[12/08/2026 02:41:58]
   FractalBreacher equipped 手持钩炮                          
-[39;49m[37m[12/08/2026 02:36:18]
+[39;49m[37m[12/08/2026 02:41:58]
   FractalBreacher equipped 分形激光枪                         
-[39;49m[37m[12/08/2026 02:36:18]
-  Fractalguardian equipped 守卫者钩炮                         
-[39;49m[37m[12/08/2026 02:36:18]
-  Fractalguardian equipped 守卫者钩炮                         
-[39;49m[37m[12/08/2026 02:36:18]
-  Marcellus Frye equipped 人类左轮手枪                         
-[39;49m[37m[12/08/2026 02:36:18]
-  Marcellus Frye equipped 小丑喇叭                           
-[39;49m[37m[12/08/2026 02:36:18]
-  Michele Poole equipped 玩具锤子                            
-[39;49m[37m[12/08/2026 02:36:18]
-  Boyce Stogner equipped 打捞水下推进器                         
-[39;49m[37m[12/08/2026 02:36:18]
-  Kerry Heuer equipped 打捞水下推进器                           
-[39;49m[37m[12/08/2026 02:36:18]
-  Inga Planck equipped 破坏者等离子切割器                         
-[39;49m[36m[12/08/2026 02:36:18]
+[39;49m[37m[12/08/2026 02:41:58]
+  Fractalguardian2 equipped 守卫者蒸汽炮                       
+[39;49m[37m[12/08/2026 02:41:58]
+  FractalEnforcer equipped 异星手枪                          
+[39;49m[37m[12/08/2026 02:41:58]
+  FractalEnforcer equipped 异星手枪                          
+[39;49m[37m[12/08/2026 02:41:58]
+  Rosina Wiley equipped 人类左轮手枪                           
+[39;49m[37m[12/08/2026 02:41:58]
+  Rosina Wiley equipped 小丑喇叭                             
+[39;49m[37m[12/08/2026 02:41:58]
+  Barbra Combs equipped 玩具锤子                             
+[39;49m[37m[12/08/2026 02:41:58]
+  Margaret Hedrick equipped 打捞水下推进器                      
+[39;49m[36m[12/08/2026 02:41:58]
   服务器内已无存活玩家，且本轮次未启用重生。若无人物复活或重新加入，服务器将在120秒后结束本轮次。      
 [39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37mquit                                                                           
 [39;49m[30m[6n                                                                                 [6n
