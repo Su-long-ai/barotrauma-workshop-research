@@ -61,3 +61,9 @@ A/B 是内部比较，不是两份 Steam 合集。两者的工坊来源都已在
 以后发布时保留这次原始账本，另在 STATUS.json 的 whole_collection.current_release 登记完整成员和顺序的目标/回读指纹、包数、专服重载、原生预设及未测边界。缺证或指纹不同，CI 拒绝把整套声明成已交付。
 
 **不要用旧清单回灌。** 历史 release 分支的 [Steam 同步 CI](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/c4b08e83422e6d0909d504ec28d2aa7cde013e66/.github/workflows/steam-private-collection-sync.yml)只验证存档，不写 Steam；旧版所有者工具配旧 `WORKSHOP_IDS_V2.txt` 且手动加 `--apply` 会把已移出研究目录的条目加回来。以后新增先从本页冻结版本和最新 owner 快照起步，取得差集、精确组合及回退证据后再维护原合集。
+
+### 工坊原件更新：同版本号也可能不同
+
+用[当前公共包内容锁](B0-public-payload-lock.json)和[匿名只读检查](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/workflows/b0-public-payload-drift.yml)核对是否仍是验收时的实物。12 月 8 日同为 Kubek 3.5.6、同一 filelist，首发时是 191 个文件，随后是 193 个，整树哈希改变。后者在同期 [Windows Bastion 再开新档并重载](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48079847787/job/147524604158)；保留两次证据，不把新版冒充首发旧树。这个 Windows 样本与同期 Linux 的全部 21 个来源包精确相同，不证明 GUI。
+
+仓库原来的每周巡检复用一次触发，或到上述 Actions 手动运行。匿名 SteamCMD 仅下载 15 个公开启用项和 2 个只订依赖；逐路径/逐内容比较 15 份冻结树，两项只订只验可下载，六份私包及合集的成员/可见性另按所有者回读取证。只归档输出 JSON，不执行模组、不用个人账号、不动 Steam、不改锁，也不加 Dot 定时/订阅。**DRIFT** → 看是哪一项、文件数及 manifest 是否变化，在精确 B0 上重跑受影响能力后经审查更新固定证据；**UNAVAILABLE** → 下载或读取失败，不能算更新或通过。旧版本分支的手工写回 snapshot 仍保留，不可代用。

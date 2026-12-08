@@ -1,0 +1,60 @@
+name: B0 published Workshop bytes (no game or Steam writes)
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: ['governance/b0-public-drift-gate']
+    paths: ['.github/workflows/b0-public-payload-drift.yml', 'scripts/verify_b0_public_payload.py', 'scripts/tests/test_public_payload_drift.py','docs/preplay/collection/B0-public-payload-lock.json']
+permissions:
+  contents: read
+jobs:
+  public-byte-proof:
+    if: github.repository == 'Su-long-ai/barotrauma-workshop-research'
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate locked release and negative drift tests
+        run: |
+          python -m unittest discover -s scripts/tests -p 'test_public_payload_drift.py'
+          python scripts/verify_b0_public_payload.py plan --out "$RUNNER_TEMP/b0-drift/ids.txt"
+      - name: Download public items anonymously into a fresh temporary library (never start game, mods, or installer)
+        id: download
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lib32gcc-s1 lib32stdc++6
+          root="$RUNNER_TEMP/b0-drift";mkdir -p "$root/sc" "$root/library"
+          curl -fsSL --retry 3 --connect-timeout 12 --max-time 75 'https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz' -o "$root/steamcmd.tgz"
+          tar -xzf "$root/steamcmd.tgz" -C "$root/sc"
+          cp "$root/ids.txt" "$root/missing"
+          for turn in 1 2; do
+            {
+              printf '%s\n' '@ShutdownOnFailedCommand 0' "force_install_dir \"$root/library\"" 'login anonymous'
+              while read -r id; do printf 'workshop_download_item 602960 %s validate\n' "$id"; done < "$root/missing"
+              printf 'quit\n'
+            } > "$root/commands"
+            timeout 300 "$root/sc/steamcmd.sh" +runscript "$root/commands" > "$root/downloader.log" 2>&1 || true
+            : > "$root/missing"
+            while read -r id; do
+              if ! test -f "$root/library/steamapps/workshop/content/602960/$id/filelist.xml" && ! test -f "$root/sc/steamapps/workshop/content/602960/$id/filelist.xml"; then printf '%s\n' "$id" >> "$root/missing"; fi
+            done < "$root/ids.txt"
+            if ! test -s "$root/missing"; then break; fi
+          done
+      - name: Refuse material drift or unavailable content; do not rewrite the lock
+        if: "${{ !cancelled() }}"
+        run: |
+          root="$RUNNER_TEMP/b0-drift"
+          python scripts/verify_b0_public_payload.py check --content "$root/library/steamapps/workshop/content/602960" --content "$root/sc/steamapps/workshop/content/602960" --out "$root/RESULT.json"
+      - uses: actions/upload-artifact@v4
+        if: "${{ !cancelled() }}"
+        with:
+          name: b0-public-drift-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/b0-drift/RESULT.json
+          retention-days: 30
+          if-no-files-found: error
