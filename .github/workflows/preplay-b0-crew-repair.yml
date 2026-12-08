@@ -1,5 +1,6 @@
 name: B0 exact two-vessel crew device repair (isolated)
 on:
+  workflow_dispatch:
   push:
     branches: ['audit/b0-crew-repair']
     paths: ['scripts/b0_crew_repair.py', '.github/workflows/preplay-b0-crew-repair.yml', 'docs/preplay/b0-crew-repair/WINDOWS_B0_INPUT_LOCK.json']
