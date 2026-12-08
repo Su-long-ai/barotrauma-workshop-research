@@ -49,6 +49,12 @@ jobs:
           ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
           path: rebound-upstream
 
+      - uses: actions/checkout@v4
+        with:
+          ref: 9289b5f847ffbcb2d2adeee53109aed1beed3371
+          path: b0-metadata
+          persist-credentials: false
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -127,7 +133,7 @@ jobs:
           done
           test "$ok" = 1
 
-          python scripts/verify_b0_public_payload.py plan --metadata-root b0-source --out b0-workshop-ids.txt
+          python scripts/verify_b0_public_payload.py plan --metadata-root b0-metadata --out b0-workshop-ids.txt
           echo "authoritative public roots: $(wc -l < b0-workshop-ids.txt)"
 
           DL="$RUNNER_TEMP/b0-workshop.txt"
@@ -170,7 +176,7 @@ jobs:
           python scripts/materialize_g6_profile.py             --profile b0-source/release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml             --server-source "$SERVER_SOURCE"             --workshop-root "$WORKSHOP_ROOT"             --local-root b0-source/release/steam-ready-v1/workshop_packages             --out-root "$OUT"             --identity-out projects/g6_station_transition/b0_exact/IDENTITY.json             --server-name "QYZ G6 B0 Exact"             --expected-profile-sha256 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
 
           python scripts/verify_b0_public_payload.py check \
-            --metadata-root b0-source \
+            --metadata-root b0-metadata \
             --content "$WORKSHOP_ROOT" \
             --out projects/g6_station_transition/b0_exact/PAYLOAD_LOCK_CHECK.json
 
