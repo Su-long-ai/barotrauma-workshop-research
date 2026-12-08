@@ -1,0 +1,327 @@
+name: Fleet successor combined full V4 runtime
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_successor_combined_runtime.yml
+
+permissions:
+  contents: write
+
+jobs:
+  combined:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - run: pip install pexpect
+
+      - name: Select individually proven successor combination
+        run: |
+          set -euxo pipefail
+          out=projects/latest_unrestricted_cn_2026-12-07/fleet/successor_combo_v1/PLAN.json
+          python scripts/fleet_choose_successor_combo.py --out "$out"
+          python - <<'PY'
+          import json,pathlib,os
+          p=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/successor_combo_v1/PLAN.json")
+          plan=json.loads(p.read_text())
+          has=bool(plan.get("requires_combined_full_v4_runtime"))
+          with open(os.environ["GITHUB_ENV"],"a",encoding="utf-8") as f:
+              f.write("HAS_PLAN="+("true" if has else "false")+"\n")
+          pathlib.Path("/tmp/plan.json").write_text(json.dumps(plan,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(plan,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Build combined roster and download plan
+        if: env.HAS_PLAN == 'true'
+        run: |
+          python - <<'PY'
+          import csv,json,pathlib,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          plan=json.loads(pathlib.Path("/tmp/plan.json").read_text())
+          profile=base/"fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_PLUS_DTVN_V1.xml"
+          with (base/"fleet/accepted_extended_v1/FLEET_ACCEPTED_EXTENDED_V1.csv").open(encoding="utf-8-sig",newline="") as f:
+              rows=list(csv.DictReader(f))
+          for rep in plan["replacements"]:
+              found=[r for r in rows if r["SourceWorkshopId"]==rep["replaces_workshop_id"] and r["Submarine"]==rep["replaces_submarine"]]
+              assert len(found)==1,(rep,found)
+              rows.remove(found[0])
+              rows.append({
+                  "FleetRole":rep["role"],"Submarine":rep["submarine"],
+                  "SourceWorkshopId":rep["workshop_id"],
+                  "DeploymentPackageKind":"LOCAL_GENERATED_FROM_WORKSHOP",
+                  "DeploymentPackageName":rep["local_package"],
+              })
+          from collections import Counter
+          counts=Counter(r["FleetRole"] for r in rows)
+          assert len(rows)==8 and counts==Counter({"ATTACK":2,"BATTLESHIP":2,"CARRIER":2,"SUPPORT":2}),counts
+
+          root=ET.parse(profile).getroot()
+          replaced={x["replaces_workshop_id"] for x in plan["replacements"]}
+          ids=[e.attrib["id"] for e in root if e.tag=="Workshop" and e.attrib.get("id") not in replaced]
+          sources=[x["workshop_id"] for x in plan["replacements"]]
+          roots=list(dict.fromkeys(ids+sources+["3851090051"]))
+          pathlib.Path("/tmp/profile_path.txt").write_text(str(profile))
+          pathlib.Path("/tmp/root_ids.txt").write_text("\n".join(roots)+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(roots)+"\n")
+          pathlib.Path("/tmp/rows.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"counts":dict(counts),"replacements":plan["replacements"],"roots":len(roots)},ensure_ascii=False,indent=2))
+          PY
+
+      - name: Install server and close Workshop dependency graph
+        if: env.HAS_PLAN == 'true'
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*4))
+          done
+          test "$ok" = 1
+          : >/tmp/successor-combined-steamcmd.log
+          for round in 1 2 3 4; do
+            test -s /tmp/pending.txt || break
+            cp /tmp/pending.txt /tmp/this_round.txt
+            : >/tmp/pending.txt
+            while read -r id; do
+              test -n "$id" || continue
+              got=0
+              for try in 1 2 3; do
+                /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit 2>&1 | tee -a /tmp/successor-combined-steamcmd.log || true
+                if test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml"; then got=1; break; fi
+                sleep $((try*3))
+              done
+              if test "$got" = 0; then echo "$id" >>/tmp/pending.txt; fi
+            done </tmp/this_round.txt
+            python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET
+          wr=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          roots=[x.strip() for x in pathlib.Path("/tmp/root_ids.txt").read_text().splitlines() if x.strip()]
+          pending=[x.strip() for x in pathlib.Path("/tmp/pending.txt").read_text().splitlines() if x.strip()]
+          known=set(roots);discovered=[]
+          for wid in list(known):
+              fl=wr/wid/"filelist.xml"
+              if not fl.exists():continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency":continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in known:
+                          known.add(dep);discovered.append(dep)
+          missing=[x for x in discovered if not (wr/x/"filelist.xml").exists()]
+          merged=list(dict.fromkeys(pending+missing))
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(merged)+("\n" if merged else ""))
+          pathlib.Path("/tmp/root_ids.txt").write_text("\n".join(sorted(known))+"\n")
+          PY
+          done
+          if test -s /tmp/pending.txt; then cat /tmp/pending.txt >&2; exit 2; fi
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+
+      - name: Generate DTV-N and all selected successor packages
+        if: env.HAS_PLAN == 'true'
+        run: |
+          set -euxo pipefail
+          python -m py_compile scripts/fleet_build_dtvn_cn_package.py scripts/fleet_build_localized_subpackage.py scripts/fleet_extract_visible_literals.py scripts/fleet_audit_linked_sub_resolution.py
+          python scripts/fleet_build_dtvn_cn_package.py             --source /tmp/lib/steamapps/workshop/content/602960/3851090051             --out /tmp/dtvn-cn --manifest /tmp/dtvn-build.json
+          python scripts/fleet_extract_visible_literals.py             --source /tmp/dtvn-cn --sub-name "DTV-N" --sub-name "Bomber Drone" --sub-name "N-01 Shuttle"             --sub-name "Recon Drone" --sub-name "DPV - 1" --out /tmp/dtvn-visible.json
+          python scripts/fleet_audit_linked_sub_resolution.py             --source /tmp/dtvn-cn --workshop-id 3851090051 --sub-name "DTV-N" --out /tmp/dtvn-links.json
+
+          python - <<'PY'
+          import json,pathlib,subprocess
+          plan=json.loads(pathlib.Path("/tmp/plan.json").read_text())
+          generated={}
+          for rep in plan["replacements"]:
+              variant=rep["variant"];out=pathlib.Path("/tmp")/("successor-"+variant.lower())
+              manifest=pathlib.Path("/tmp")/(variant.lower()+"-build.json")
+              visible=pathlib.Path("/tmp")/(variant.lower()+"-visible.json")
+              subprocess.run(["python","scripts/fleet_build_localized_subpackage.py",
+                              "--source",f"/tmp/lib/steamapps/workshop/content/602960/{rep['workshop_id']}",
+                              "--out",str(out),"--config",rep["recipe"],"--manifest",str(manifest)],check=True)
+              subprocess.run(["python","scripts/fleet_extract_visible_literals.py",
+                              "--source",str(out),"--sub-name",rep["submarine"],"--out",str(visible)],check=True)
+              b=json.loads(manifest.read_text());t=json.loads(visible.read_text())
+              assert b["pass"] and t["literal_count"]==0,(variant,b,t)
+              generated[variant]={"folder":str(out),"build":b,"text_after":t}
+          pathlib.Path("/tmp/generated.json").write_text(json.dumps(generated,ensure_ascii=False,indent=2),encoding="utf-8")
+
+          db=json.load(open("/tmp/dtvn-build.json"));dt=json.load(open("/tmp/dtvn-visible.json"));dl=json.load(open("/tmp/dtvn-links.json"))
+          assert db["pass"] and dt["literal_count"]==0 and dl["carrier_link_integrity_pass"],(db,dt,dl)
+          assert dl["resolved_craft_count"]==4 and dl["unresolved_craft_count"]==0,dl
+          PY
+
+      - name: Materialize combined full V4 profile
+        if: env.HAS_PLAN == 'true'
+        run: |
+          python - <<'PY'
+          import json,pathlib,shutil,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          plan=json.loads(pathlib.Path("/tmp/plan.json").read_text())
+          gen=json.loads(pathlib.Path("/tmp/generated.json").read_text())
+          by_replaced={x["replaces_workshop_id"]:x for x in plan["replacements"]}
+          sv=pathlib.Path("/tmp/sv");lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          wr=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          for wid in [x.strip() for x in pathlib.Path("/tmp/root_ids.txt").read_text().splitlines() if x.strip()]:
+              src=wr/wid
+              if src.exists():shutil.copytree(src,lm/wid,dirs_exist_ok=True)
+
+          localmap={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+              try:localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+              except Exception:pass
+          profile=pathlib.Path("/tmp/profile_path.txt").read_text().strip()
+          pr=ET.parse(profile).getroot()
+          tree=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");cfg=tree.getroot()
+          cfg.set("language","Simplified Chinese");cfg.set("autoordermodlist","false")
+          regs=cfg.find("contentpackages").find("regularpackages");regs.clear()
+          materialized=[]
+          inserted=set()
+          for e in pr:
+              if e.tag=="Vanilla":continue
+              if e.tag=="Workshop":
+                  wid=e.attrib["id"]
+                  if wid in by_replaced:
+                      rep=by_replaced[wid];variant=rep["variant"];folder="QYZ-Successor-"+variant
+                      src=pathlib.Path(gen[variant]["folder"])
+                      shutil.copytree(src,lm/folder,dirs_exist_ok=True)
+                      ET.SubElement(regs,"package",{"path":f"LocalMods/{folder}/filelist.xml"})
+                      materialized.append({"kind":"Local","name":rep["local_package"],"variant":variant,"folder":folder,"replaces_workshop":wid})
+                      inserted.add(variant);continue
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
+                  materialized.append({"kind":"Workshop","id":wid,"name":e.attrib.get("name","")})
+              elif e.tag=="Local":
+                  name=e.attrib["name"]
+                  if name=="QYZ DTV-N CN Local":
+                      src=pathlib.Path("/tmp/dtvn-cn");folder="QYZ-DTVN-CN"
+                  else:
+                      src=localmap.get(name);folder=src.name if src else ""
+                  if not src or not pathlib.Path(src).exists():raise SystemExit("missing local package "+name)
+                  dst=lm/folder;shutil.copytree(src,dst,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{folder}/filelist.xml"})
+                  materialized.append({"kind":"Local","name":name,"folder":folder})
+          assert inserted=={x["variant"] for x in plan["replacements"]},(inserted,plan["replacements"])
+          ET.indent(tree,space="  ");tree.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          pathlib.Path("/tmp/materialized.json").write_text(json.dumps(materialized,ensure_ascii=False,indent=2),encoding="utf-8")
+          PY
+
+      - name: Start all eight vessels in combined successor profile
+        if: env.HAS_PLAN == 'true'
+        run: |
+          python - <<'PY'
+          import datetime,json,os,pathlib,pexpect,re,signal,time
+          rows=json.loads(pathlib.Path("/tmp/rows.json").read_text())
+          results=[]
+          hard_re=re.compile(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",re.I)
+          reject_re=re.compile(r"Failed to start a new round|Could not find submarine|submarine .* not found",re.I)
+          for idx,row in enumerate(rows,1):
+              name=row["Submarine"];log=pathlib.Path("/tmp")/f"combined_{idx:02d}.log"
+              started=False;cursor=0;probe_error=None
+              with log.open("w",encoding="utf-8") as lf:
+                  c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+                  def pump(seconds,until_started=False):
+                      global started,cursor
+                      deadline=time.monotonic()+seconds
+                      while time.monotonic()<deadline:
+                          try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1.0,max(.05,deadline-time.monotonic())))
+                          except Exception:continue
+                          if i==0:cursor+=1;c.send("\x1b[1;1R")
+                          elif i==1:
+                              started=True
+                              if until_started:return True
+                          elif i==2:return False
+                      return started if until_started else True
+                  try:
+                      if not pump(150,True):probe_error="server did not reach started state"
+                      else:
+                          c.sendline("sub "+name);pump(3)
+                          c.sendline('sub "'+name.replace('"','\\\"')+'"');pump(3)
+                          c.sendline("start");pump(60)
+                  except Exception as e:probe_error=repr(e)
+                  finally:
+                      try:c.sendcontrol("c");pump(2);c.close(force=True)
+                      except Exception:
+                          try:c.kill(signal.SIGKILL)
+                          except Exception:pass
+              lines=log.read_text(errors="ignore").splitlines()
+              selected=[x for x in lines if "Selected sub:" in x]
+              exact=any(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I) for x in selected)
+              rounds=[x for x in lines if re.search(r"Round started|Starting (?:a )?(?:new )?round|loading.*level",x,re.I)]
+              hard=[x for x in lines if hard_re.search(x)]
+              if exact:
+                  exact_i=max(i for i,x in enumerate(lines) if re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I))
+                  rejected=[x for x in lines[exact_i+1:] if reject_re.search(x)]
+              else:rejected=[x for x in lines if reject_re.search(x)]
+              rec={"workshop_id":row["SourceWorkshopId"],"role":row["FleetRole"],"submarine":name,
+                   "server_started":started,"selected_exact":exact,"round_started":bool(rounds),
+                   "hard_errors":hard[-40:],"start_rejections":rejected[-20:],"probe_error":probe_error,
+                   "selected_lines":selected[-8:],"round_signals":rounds[-20:],"cursor_queries_answered":cursor}
+              rec["pass"]=bool(started and exact and rounds and not hard and not rejected and not probe_error)
+              results.append(rec);print(json.dumps(rec,ensure_ascii=False,indent=2));time.sleep(1)
+
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/successor_combo_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          plan=json.loads(pathlib.Path("/tmp/plan.json").read_text())
+          result={
+              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "tested_commit":os.environ.get("GITHUB_SHA",""),
+              "plan":plan,
+              "materialized_profile":json.loads(pathlib.Path("/tmp/materialized.json").read_text()),
+              "generated_candidates":json.loads(pathlib.Path("/tmp/generated.json").read_text()),
+              "results":results,
+          }
+          result["pass"]=len(results)==8 and all(x["pass"] for x in results)
+          result["promotion_allowed"]=bool(result["pass"])
+          (out/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          plan["promotion_allowed"]=bool(result["pass"])
+          (out/"PLAN.json").write_text(json.dumps(plan,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          if not result["pass"]:raise SystemExit(2)
+          PY
+
+      - name: Persist combined successor evidence
+        if: always() && env.HAS_PLAN == 'true'
+        run: |
+          set -euxo pipefail
+          src=projects/latest_unrestricted_cn_2026-12-07/fleet/successor_combo_v1
+          test -f "$src/RESULT.json" || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/successor_combo_v1;cp -a "$src" /tmp/successor_combo_v1
+          for i in 1 2 3 4 5 6; do
+            git fetch origin fleet/super-submarines-2026-12-08
+            git reset --hard origin/fleet/super-submarines-2026-12-08
+            rm -rf "$src";cp -a /tmp/successor_combo_v1 "$src"
+            git add "$src"
+            git commit -m "Probe combined successor full V4 fleet" || exit 0
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always() && env.HAS_PLAN == 'true'
+        with:
+          name: fleet-successor-combined-runtime
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/fleet/successor_combo_v1
+            /tmp/combined_*.log
+            /tmp/generated.json
+            /tmp/materialized.json
+            /tmp/successor-combined-steamcmd.log
+          if-no-files-found: warn
