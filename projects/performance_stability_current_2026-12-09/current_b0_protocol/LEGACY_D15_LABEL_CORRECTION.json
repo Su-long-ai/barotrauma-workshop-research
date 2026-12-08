@@ -1,0 +1,31 @@
+{
+  "schema": "qyz.performance.legacy-composite-provenance-correction.v1",
+  "subject": "historical exact-B0 d15-hostile32 labeled composite",
+  "source_run_id": 48143198519,
+  "source_workflow_head_sha": "2f8cfb71c59d207bac75c860452b3fe63e334f1f",
+  "original_scenario_key": "d15-hostile32",
+  "original_requested_submarine": "[LRSS] D-15歼星舰",
+  "pressure_facts_preserved": {
+    "clients": 32,
+    "spawn_crawlers": 30,
+    "requested_seconds": 120,
+    "probe_pass": true,
+    "disconnects": 0,
+    "hard_errors": []
+  },
+  "provenance_correction": {
+    "submarine_identity_unproven": true,
+    "reason": "The historical probe did not verify either the lobby Selected sub witness or the active round Submarine witness. Later Linux G6 diagnostics showed that requesting D-15 can silently retain the default Azimuth when D-15 is absent from NetLobbyScreen.GetSubList().",
+    "allowed_claim": "32-client + 30-crawler + 120-second exact-B0 composite pressure passed.",
+    "disallowed_claim": "This historical run proves that the active submarine was D-15."
+  },
+  "superseding_requirement": {
+    "scenario": "bastion-hostile32",
+    "probe": "scripts/probe_protocol_strict_sub.py",
+    "required_witnesses": [
+      "Selected sub: Bastion F 1.06",
+      "Submarine: Bastion F 1.06"
+    ]
+  },
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
