@@ -37,7 +37,23 @@ def main():
 
     before_attrs={str(k).lower():str(v) for k,v in target.attrib.items()}
     if before_attrs.get("campaign","").lower()=="true":
-        raise SystemExit("source already campaign=true; support package is obsolete")
+        rec={
+            "schema":"qyz.world.astrobiology.campaign-support-build.v1",
+            "package_name":PKG_NAME,
+            "target_game":"1.15.34.1",
+            "source_workshop_id":"3745737955",
+            "source_file":source_file.relative_to(a.source).as_posix(),
+            "target_identifier":TARGET,
+            "source_attrs":before_attrs,
+            "support_required":False,
+            "upstream_fixed":True,
+            "reason":"Current Workshop master EventSet already declares campaign=true.",
+            "pass":True,
+        }
+        a.report.parent.mkdir(parents=True,exist_ok=True)
+        a.report.write_text(json.dumps(rec,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+        print(json.dumps(rec,ensure_ascii=False,indent=2))
+        return
     if before_attrs.get("additive","").lower()!="true" or before_attrs.get("selectalways","").lower()!="true":
         raise SystemExit(f"target semantic drift: {before_attrs}")
 
