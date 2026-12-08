@@ -101,7 +101,7 @@ def main() -> None:
 
     p.write_text(s,encoding="utf-8")
     rp=pathlib.Path(a.report);rp.parent.mkdir(parents=True,exist_ok=True)
-    rec={"file":str(p),"markers":["HOSTILE_AE_BIND","HOSTILE_AE_PHASE","HOSTILE_AE_NAV","HOSTILE_AE_FORCEBIND","HOSTILE_AE_ACTIVATE","HOSTILE_AE_ROUNDSTART","HOSTILE_AE_UNLOCK","HOSTILE_AE_TRANSITION"],"test_only_forcebind":True}
+    rec={"file":str(p),"markers":["HOSTILE_AE_BIND","HOSTILE_AE_PHASE","HOSTILE_AE_NAV","HOSTILE_AE_FORCEBIND","HOSTILE_AE_ACTIVATE","HOSTILE_AE_ROUNDSTART","HOSTILE_AE_UNLOCK"],"test_only_forcebind":True}
     rp.write_text(json.dumps(rec,indent=2),encoding="utf-8")
     print(rp.read_text())
 
