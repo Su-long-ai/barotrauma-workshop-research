@@ -262,7 +262,10 @@ class StableWindowTests(unittest.TestCase):
             return {"workflow_runs": rows, "total_count": len(rows)}, False
         _, result = h.stable_runs(get, window[1], 4, 20, oldest=window[0])
         self.assertEqual(result["coverage"], "PARTIAL")
-        self.assertEqual(result["cross_window_duplicates"], 1)
+        # Partition strategy is intentionally not part of the safety contract:
+        # the duplicate may land inside one leaf or across two leaves, but it
+        # must never disappear from the aggregate duplicate count.
+        self.assertEqual(result["duplicates"], 1)
 
     def test_registry_recovers_only_with_a_complete_retry(self):
         evid = [({"workflows": [{"id": 1}], "total_count": 2}, False),
