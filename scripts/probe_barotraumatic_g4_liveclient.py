@@ -104,7 +104,7 @@ def main():
         # Test-only travel acceleration. Never calls event/spawn/monster.
         progress_receipts=[]
         for pct in (20,30,40,50,60,70,80):
-            sv.send(f"qyz_bt_progress {pct}",2)
+            sv.send(f"qyz_bt_progress {pct}",6)
             sv.send(f"qyz_bt_state p{pct}",1)
             dist=last_distance(g6.clean(sv.text()))
             progress_receipts.append({"requested_percent":pct,"engine_distance":dist})
