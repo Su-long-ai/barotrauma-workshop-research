@@ -11,7 +11,7 @@ namespace QYZ.MilitaryG3RuntimeAudit
         private const string Prefix = "[QYZ MIL G3]";
         private const string CommandName = "qyzmilg3audit";
 
-        private static readonly string[] Keys = { "EA", "SAFS", "AA", "GUNNERY", "AMMOSTORAGE" };
+        private static readonly string[] Keys = { "EA", "FFE", "TIDE", "SAFS", "AA", "GUNNERY", "AMMOSTORAGE" };
 
         public void Initialize()
         {
@@ -28,6 +28,8 @@ namespace QYZ.MilitaryG3RuntimeAudit
         private static string PackageKey(ItemPrefab p)
         {
             string n = p.ContentPackage?.Name ?? string.Empty;
+            if (n.Contains("Fuel for the Fire", StringComparison.OrdinalIgnoreCase)) { return "FFE"; }
+            if (n.Contains("Tidebreaker", StringComparison.OrdinalIgnoreCase)) { return "TIDE"; }
             if (n.Contains("Enhanced Armaments", StringComparison.OrdinalIgnoreCase)) { return "EA"; }
             if (n.Contains("S.A.F.S", StringComparison.OrdinalIgnoreCase)) { return "SAFS"; }
             if (n.Contains("AdvancedArmor", StringComparison.OrdinalIgnoreCase)) { return "AA"; }
