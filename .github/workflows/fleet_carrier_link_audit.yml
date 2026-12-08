@@ -1,0 +1,96 @@
+name: Fleet carrier linked-craft integrity audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_carrier_link_audit.yml
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download current carrier roots
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          printf '%s\n' 3330701878 3506299288 2888671244 >/tmp/carriers.txt
+          while read -r id; do
+            ok=0
+            for i in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit || true
+              if test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml"; then ok=1; break; fi
+              sleep $((i*3))
+            done
+            test "$ok" = 1
+          done </tmp/carriers.txt
+
+      - name: Resolve actual linked craft files
+        run: |
+          set -euxo pipefail
+          out=projects/latest_unrestricted_cn_2026-12-07/fleet/carrier_link_audit_v1
+          rm -rf "$out"; mkdir -p "$out"
+          python -m py_compile scripts/fleet_audit_linked_sub_resolution.py
+          python scripts/fleet_audit_linked_sub_resolution.py             --source /tmp/lib/steamapps/workshop/content/602960/3330701878             --workshop-id 3330701878             --sub-name "海夜曲级洋誓歌号"             --out "$out/3330701878.json"
+          python scripts/fleet_audit_linked_sub_resolution.py             --source /tmp/lib/steamapps/workshop/content/602960/3506299288             --workshop-id 3506299288             --sub-name "RCP - S-7 SWARMER"             --out "$out/3506299288.json"
+          python scripts/fleet_audit_linked_sub_resolution.py             --source /tmp/lib/steamapps/workshop/content/602960/2888671244             --workshop-id 2888671244             --sub-name "Humpback Großreinigung"             --out "$out/2888671244.json"
+          python - <<'PY'
+          import json,pathlib
+          root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/carrier_link_audit_v1")
+          ids=["3330701878","3506299288","2888671244"]
+          rows=[json.loads((root/f"{x}.json").read_text()) for x in ids]
+          summary={
+            "carriers":{r["workshop_id"]:{
+              "submarine":r["submarine"],
+              "declared_craft_count":r["declared_craft_count"],
+              "resolved_craft_count":r["resolved_craft_count"],
+              "unresolved_craft_count":r["unresolved_craft_count"],
+              "carrier_link_integrity_pass":r["carrier_link_integrity_pass"],
+            } for r in rows},
+            "current_main_carrier_integrity_pass":next(r["carrier_link_integrity_pass"] for r in rows if r["workshop_id"]=="3330701878"),
+          }
+          (root/"SUMMARY.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(summary,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Persist carrier integrity evidence
+        run: |
+          set -euxo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -a projects/latest_unrestricted_cn_2026-12-07/fleet/carrier_link_audit_v1 /tmp/carrier_link_audit_v1
+          for i in 1 2 3 4; do
+            git fetch origin fleet/super-submarines-2026-12-08
+            git reset --hard origin/fleet/super-submarines-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/fleet/carrier_link_audit_v1
+            cp -a /tmp/carrier_link_audit_v1 projects/latest_unrestricted_cn_2026-12-07/fleet/carrier_link_audit_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/fleet/carrier_link_audit_v1
+            git commit -m "Audit carrier linked-craft file closure" || exit 0
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-carrier-link-audit
+          path: projects/latest_unrestricted_cn_2026-12-07/fleet/carrier_link_audit_v1
+          if-no-files-found: warn
