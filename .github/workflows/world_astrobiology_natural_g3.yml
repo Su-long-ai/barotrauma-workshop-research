@@ -1,0 +1,206 @@
+name: Astrobiology natural G3 instance matrix
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_astrobiology_natural_g3.yml'
+      - 'scripts/probe_astrobiology_generation.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: world-astrobiology-natural-g3-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  natural-g3:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare current server and exact hostile-world baseline
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install pywinpty
+          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop,projects\world_exploration_2026-12-08\cloud_astrobiology_natural_g3 | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate 2>&1 |
+            Tee-Object projects\world_exploration_2026-12-08\cloud_astrobiology_natural_g3\SERVER_DEPOT.log
+          if (-not (Test-Path C:\baroserver\DedicatedServer.exe)) { throw "DedicatedServer missing" }
+          $ids=@("2559634234","2518816103","3745737955")
+          foreach($id in $ids) {
+            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
+            & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate 2>&1 |
+              Tee-Object "projects\world_exploration_2026-12-08\cloud_astrobiology_natural_g3\WORKSHOP_$id.log"
+            if (-not (Test-Path "C:\workshop\$id\filelist.xml")) { throw "Missing Workshop $id" }
+          }
+
+      - name: Extract current Astrobiology species and authored event references
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,re,xml.etree.ElementTree as ET
+          md=pathlib.Path("C:/workshop/3745737955")
+          fl=ET.parse(md/"filelist.xml").getroot()
+          def lname(tag): return str(tag).split("}")[-1]
+          def relpath(v):
+              v=re.sub(r"^%ModDir%[\\/]?","",v,flags=re.I).replace("\\","/")
+              return md/pathlib.PurePosixPath(v)
+          species={}
+          xml_files=[]
+          for e in fl.iter():
+              fp=e.attrib.get("file")
+              if not fp or not fp.lower().endswith(".xml"): continue
+              p=relpath(fp)
+              if p.exists(): xml_files.append((lname(e.tag),p))
+              if lname(e.tag).lower()!="character" or not p.exists(): continue
+              try: root=ET.parse(p).getroot()
+              except Exception: continue
+              attrs={str(k).lower():v for k,v in root.attrib.items()}
+              sp=attrs.get("speciesname","").strip()
+              if sp:
+                  species[sp]={"file":p.relative_to(md).as_posix(),"filelist_tag":lname(e.tag)}
+          refs={sp:[] for sp in species}
+          for tag,p in xml_files:
+              if tag.lower()=="character": continue
+              try: tree=ET.parse(p)
+              except Exception: continue
+              for node in tree.iter():
+                  attrs={str(k).lower():v for k,v in node.attrib.items()}
+                  val=attrs.get("speciesname","").strip()
+                  if val in refs:
+                      refs[val].append({"file":p.relative_to(md).as_posix(),"tag":lname(node.tag)})
+          report={
+              "workshop_id":"3745737955",
+              "species_count":len(species),
+              "species":species,
+              "authored_event_references":refs,
+              "referenced_species":sorted(k for k,v in refs.items() if v),
+          }
+          out=pathlib.Path("projects/world_exploration_2026-12-08/cloud_astrobiology_natural_g3")
+          (out/"ASTROBIOLOGY_TARGETS.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=True,indent=2))
+          if not species: raise SystemExit("No Astrobiology Character species extracted")
+          '@ | python -
+
+      - name: Build BT plus Astrobiology real-round fixture with observation-only Lua probe
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,shutil
+          server=pathlib.Path("C:/baroserver")
+          ws=pathlib.Path("C:/workshop")
+          root=pathlib.Path("C:/world-astrobiology-g3")
+          if root.exists(): shutil.rmtree(root)
+          shutil.copytree(server,root)
+          lm=root/"LocalMods"; lm.mkdir(exist_ok=True)
+          for wid in ["2559634234","2518816103","3745737955"]:
+              shutil.copytree(ws/wid,lm/wid,dirs_exist_ok=True)
+          inv=json.loads(pathlib.Path("projects/world_exploration_2026-12-08/cloud_astrobiology_natural_g3/ASTROBIOLOGY_TARGETS.json").read_text(encoding="utf-8"))
+          targets=sorted(inv["species"])
+          probe=lm/"QYZ_Astrobiology_Natural_Probe_1.0"
+          (probe/"Lua/Autorun").mkdir(parents=True)
+          entries=",\n".join('  ["'+s.lower().replace("\\","\\\\").replace('"','\\"')+'"]=true' for s in targets)
+          lua=[
+              "local TARGETS={",
+              entries,
+              "}",
+              "local seen={}",
+              "local function inspect(label)",
+              "  local count=0; local names={}",
+              "  for c in Character.CharacterList do",
+              "    if c~=nil then",
+              "      local sp=string.lower(tostring(c.SpeciesName or \"\"))",
+              "      if TARGETS[sp] then",
+              "        count=count+1; table.insert(names,sp)",
+              "        local key=sp..\":\"..tostring(c.ID or c)",
+              "        if not seen[key] then",
+              "          seen[key]=true",
+              "          print(\"[QYZ Astro Probe] target=\"..key..\" species=\"..sp..\" dead=\"..tostring(c.IsDead)..\" label=\"..label)",
+              "        end",
+              "      end",
+              "    end",
+              "  end",
+              "  print(\"[QYZ Astro Probe] summary label=\"..label..\" count=\"..tostring(count)..\" names=\"..table.concat(names,\",\"))",
+              "end",
+              "print(\"[QYZ Astro Probe] loaded targets=\"..tostring("+str(len(targets))+"))",
+              "Hook.Add(\"roundStart\",\"qyz.astrobiology.natural\",function()",
+              "  seen={}",
+              "  Timer.Wait(function() inspect(\"t2\") end,2000)",
+              "  Timer.Wait(function() inspect(\"t8\") end,8000)",
+              "  Timer.Wait(function() inspect(\"t16\") end,16000)",
+              "  Timer.Wait(function() inspect(\"t26\") end,26000)",
+              "end)",
+          ]
+          (probe/"Lua/Autorun/probe.lua").write_text("\n".join(lua)+"\n",encoding="utf-8")
+          (probe/"filelist.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<contentpackage name="QYZ Astrobiology Natural Probe 1.0" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">\n'
+              '  <Other file="%ModDir%/Lua/Autorun/probe.lua" />\n'
+              '</contentpackage>\n',encoding="utf-8")
+          packages=[
+              '      <package path="LocalMods/2559634234/filelist.xml" enabled="true" />',
+              '      <package path="LocalMods/2518816103/filelist.xml" enabled="true" />',
+              '      <package path="LocalMods/3745737955/filelist.xml" enabled="true" />',
+              '      <package path="LocalMods/QYZ_Astrobiology_Natural_Probe_1.0/filelist.xml" enabled="true" />',
+          ]
+          (root/"config_player.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<config language="English" verboselogging="true" savedebugconsolelogs="true" autoordermodlist="false">\n'
+              '  <contentpackages>\n'
+              '    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n'
+              '    <regularpackages>\n'+"\n".join(packages)+'\n    </regularpackages>\n'
+              '  </contentpackages>\n'
+              '</config>\n',encoding="utf-8")
+          (root/"serversettings.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<serversettings name="QYZ Astrobiology Natural G3" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="10" autorestart="false" />\n',
+              encoding="utf-8")
+          '@ | python -
+
+      - name: Run 12 deterministic real rounds without forcing Astrobiology events or spawns
+        shell: pwsh
+        run: |
+          python scripts/probe_astrobiology_generation.py C:\world-astrobiology-g3 projects\world_exploration_2026-12-08\cloud_astrobiology_natural_g3\ASTRO_NATURAL_G3.txt
+
+      - name: Commit natural-generation evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_astrobiology_natural_g3
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "world: persist Astrobiology natural G3 evidence"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
+
+      - name: Upload Astrobiology G3 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astrobiology-natural-g3-${{ github.sha }}-${{ github.run_attempt }}
+          path: projects/world_exploration_2026-12-08/cloud_astrobiology_natural_g3
+          if-no-files-found: warn
+          retention-days: 30
