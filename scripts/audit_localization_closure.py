@@ -43,6 +43,9 @@ WORKSHOP_SUPPORT_LINKS = {
 }
 
 LOCAL_SUPPORT_LINKS = {
+    "3428506670": [
+        ("local:QYZ_XCOM_CN_Delta_1.0", "projects/localization_closure_2026-12-08/support/QYZ_XCOM_CN_Delta_1.0"),
+    ],
     "2499918466": [
         ("local:QYZ_BaroCraftables_CN_Delta_1.0", "projects/localization_closure_2026-12-08/support/QYZ_BaroCraftables_CN_Delta_1.0"),
     ],
