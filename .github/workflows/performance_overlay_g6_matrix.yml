@@ -1,0 +1,288 @@
+name: Performance current-B0 single-overlay D15 G6 matrix
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - ".github/workflows/performance_overlay_g6_matrix.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-overlay-g6-matrix
+  cancel-in-progress: true
+
+jobs:
+  d15-g6:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: rebound
+            id: "3848036735"
+            title: "Rebound Guard"
+          - key: nomore
+            id: "3818688419"
+            title: "NoMoreRubberbanding"
+          - key: shadow
+            id: "3621263586"
+            title: "Shadow Culling"
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      B0_SOURCE_SHA: 60890d66644d370dc6e7962201cbc01f460b893e
+      B0_METADATA_SHA: 9289b5f847ffbcb2d2adeee53109aed1beed3371
+      CANONICAL_G6_SHA: ef484d0181f70f3fc0a271f6df1cab34e425ead0
+      BASE_PROFILE_SHA: 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
+      OVERLAY_KEY: ${{ matrix.key }}
+      OVERLAY_ID: ${{ matrix.id }}
+      OVERLAY_TITLE: ${{ matrix.title }}
+      CAMPAIGN_SEED: QYZG6PERF-01
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/stability-current-main-2026-12-09
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.B0_SOURCE_SHA }}
+          path: b0-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.B0_METADATA_SHA }}
+          path: b0-metadata
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANONICAL_G6_SHA }}
+          path: g6-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install harness dependencies
+        run: pip install --disable-pip-version-check pexpect
+
+      - name: Build exact B0 plus one performance overlay profile
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p "projects/performance_stability_current_2026-12-09/overlay_g6/$OVERLAY_KEY"
+          python - <<'PY'
+          import hashlib,json,os,pathlib,xml.etree.ElementTree as ET
+          src=pathlib.Path("b0-source/release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml")
+          raw=src.read_bytes()
+          if hashlib.sha256(raw).hexdigest()!=os.environ["BASE_PROFILE_SHA"]:
+              raise SystemExit("frozen B0 profile drift")
+          tree=ET.parse(src); root=tree.getroot()
+          wid=os.environ["OVERLAY_ID"]; title=os.environ["OVERLAY_TITLE"]
+          if any(e.tag.split("}")[-1]=="Workshop" and e.attrib.get("id")==wid for e in root):
+              raise SystemExit("overlay already present in B0")
+          ET.SubElement(root,"Workshop",{"name":title,"id":wid})
+          out=pathlib.Path("projects/performance_stability_current_2026-12-09/overlay_g6")/os.environ["OVERLAY_KEY"]
+          profile=out/"PROFILE.xml"
+          ET.indent(tree,space="  ");tree.write(profile,encoding="utf-8",xml_declaration=True)
+          sha=hashlib.sha256(profile.read_bytes()).hexdigest()
+          (out/"PROFILE_IDENTITY.json").write_text(json.dumps({
+            "schema":"qyz.performance.overlay-g6-profile.v1",
+            "base_source_sha":os.environ["B0_SOURCE_SHA"],
+            "base_profile_sha256":os.environ["BASE_PROFILE_SHA"],
+            "overlay_key":os.environ["OVERLAY_KEY"],
+            "overlay_workshop_id":wid,
+            "overlay_title":title,
+            "profile_sha256":sha,
+            "scope":"EXACT_FROZEN_B0_PLUS_ONE_WORKSHOP_OVERLAY",
+            "historical_freeze_attribution":"UNATTRIBUTED"
+          },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          with open(os.environ["GITHUB_ENV"],"a",encoding="utf-8") as f:
+              f.write("TEST_PROFILE="+str(profile)+"\n")
+              f.write("TEST_PROFILE_SHA="+sha+"\n")
+          print(sha)
+          PY
+
+      - name: Install server and exact B0 roots plus overlay
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"; SV="$RUNNER_TEMP/server-source"; LIB="$RUNNER_TEMP/workshoplib"
+          WS="$LIB/steamapps/workshop/content/602960"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 4 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*4))
+          done
+          test "$ok" = 1
+          python g6-source/scripts/verify_b0_public_payload.py plan --metadata-root b0-metadata --out "$RUNNER_TEMP/base-ids.txt"
+          cp "$RUNNER_TEMP/base-ids.txt" "$RUNNER_TEMP/all-ids.txt"
+          grep -qx "$OVERLAY_ID" "$RUNNER_TEMP/all-ids.txt" || echo "$OVERLAY_ID" >> "$RUNNER_TEMP/all-ids.txt"
+          {
+            echo '@ShutdownOnFailedCommand 0'
+            echo "force_install_dir $LIB"
+            echo 'login anonymous'
+            while read -r id; do test -n "$id" && echo "workshop_download_item 602960 $id validate"; done < "$RUNNER_TEMP/all-ids.txt"
+            echo quit
+          } > "$RUNNER_TEMP/dl.txt"
+          for attempt in 1 2 3 4; do
+            "$SC/steamcmd.sh" +runscript "$RUNNER_TEMP/dl.txt" || true
+            missing=0
+            while read -r id; do test -f "$WS/$id/filelist.xml" || missing=1; done < "$RUNNER_TEMP/all-ids.txt"
+            test "$missing" = 0 && break
+            sleep $((attempt*5))
+          done
+          while read -r id; do test -f "$WS/$id/filelist.xml"; done < "$RUNNER_TEMP/all-ids.txt"
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          test -f "$WS/2559634234/Content/Publicized/Linux/DedicatedServer.dll"
+          echo "SERVER_SOURCE=$SV" >> "$GITHUB_ENV"
+          echo "WORKSHOP_ROOT=$WS" >> "$GITHUB_ENV"
+          echo "PUB=$WS/2559634234/Content/Publicized/Linux" >> "$GITHUB_ENV"
+
+      - name: Verify frozen B0 payload and exact overlay identity
+        shell: bash
+        run: |
+          set -euxo pipefail
+          OUT="projects/performance_stability_current_2026-12-09/overlay_g6/$OVERLAY_KEY"
+          python g6-source/scripts/verify_b0_public_payload.py check --metadata-root b0-metadata --content "$WORKSHOP_ROOT" --out "$OUT/B0_PAYLOAD_LOCK_CHECK.json"
+          python - <<'PY'
+          import hashlib,json,os,pathlib,xml.etree.ElementTree as ET
+          root=pathlib.Path(os.environ["WORKSHOP_ROOT"])/os.environ["OVERLAY_ID"]
+          fl=root/"filelist.xml"
+          r=ET.parse(fl).getroot()
+          rec={
+            "schema":"qyz.performance.overlay-workshop-identity.v1",
+            "workshop_id":os.environ["OVERLAY_ID"],
+            "requested_title":os.environ["OVERLAY_TITLE"],
+            "contentpackage_name":r.attrib.get("name",""),
+            "modversion":r.attrib.get("modversion",""),
+            "gameversion":r.attrib.get("gameversion",""),
+            "filelist_sha256":hashlib.sha256(fl.read_bytes()).hexdigest(),
+            "file_count":sum(1 for p in root.rglob("*") if p.is_file()),
+            "historical_freeze_attribution":"UNATTRIBUTED"
+          }
+          out=pathlib.Path("projects/performance_stability_current_2026-12-09/overlay_g6")/os.environ["OVERLAY_KEY"]/"OVERLAY_IDENTITY.json"
+          out.write_text(json.dumps(rec,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(rec,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Materialize exact candidate composition
+        shell: bash
+        run: |
+          set -euxo pipefail
+          OUTROOT="$RUNNER_TEMP/candidate-server"
+          python g6-source/scripts/materialize_g6_profile.py \
+            --profile "$TEST_PROFILE" \
+            --server-source "$SERVER_SOURCE" \
+            --workshop-root "$WORKSHOP_ROOT" \
+            --local-root b0-source/release/steam-ready-v1/workshop_packages \
+            --out-root "$OUTROOT" \
+            --identity-out "projects/performance_stability_current_2026-12-09/overlay_g6/$OVERLAY_KEY/MATERIALIZED_IDENTITY.json" \
+            --server-name "QYZ perf overlay G6 $OVERLAY_KEY" \
+            --expected-profile-sha256 "$TEST_PROFILE_SHA"
+          echo "CANDIDATE_SERVER=$OUTROOT" >> "$GITHUB_ENV"
+
+      - name: Build canonical production-protocol witness
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python g6-source/scripts/patch_g6_fakeclient.py rebound-upstream/tools/fakeclients/Program.cs
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj \
+            -c Release -o "$RUNNER_TEMP/fakeclients" \
+            -p:GameDir="$CANDIDATE_SERVER" -p:PubDir="$PUB"
+          test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
+          echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
+
+      - name: Run exact candidate D15 G6
+        shell: bash
+        run: |
+          set -euxo pipefail
+          OUT="projects/performance_stability_current_2026-12-09/overlay_g6/$OVERLAY_KEY/runtime"
+          python g6-source/scripts/probe_station_transition_g6.py \
+            --server "$CANDIDATE_SERVER" \
+            --fake-client "$FAKE" \
+            --out "$OUT" \
+            --save-name "qyz-perf-g6-$OVERLAY_KEY" \
+            --sub "[LRSS] D-15歼星舰" \
+            --campaign-seed "$CAMPAIGN_SEED"
+          python g6-source/scripts/validate_g6_result.py "$OUT/RESULT.json"
+          python g6-source/scripts/validate_g6_runtime_logs.py \
+            --phase1-log "$OUT/phase1.server.txt" \
+            --phase2-log "$OUT/phase2.server.txt" \
+            --expected-version "1.15.34.1" \
+            --expected-submarine "[LRSS] D-15歼星舰" \
+            --result "$OUT/RESULT.json" \
+            --out "$OUT/RUNTIME_IDENTITY.json"
+          python g6-source/scripts/pack_g6_receipt.py \
+            --result "$OUT/RESULT.json" \
+            --identity "projects/performance_stability_current_2026-12-09/overlay_g6/$OVERLAY_KEY/MATERIALIZED_IDENTITY.json" \
+            --runtime-log-identity "$OUT/RUNTIME_IDENTITY.json" \
+            --game-version "1.15.34.1" \
+            --out "$OUT/ACCEPTANCE_RECEIPT.json" \
+            --variant "PERF_OVERLAY_$OVERLAY_KEY" \
+            --submarine "[LRSS] D-15歼星舰" \
+            --vessel-workshop-id "3116931023" \
+            --source-commit "$GITHUB_SHA" \
+            --evidence-status PASS_PROFILE
+
+      - name: Build candidate G6 wrapper receipt
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,pathlib
+          root=pathlib.Path("projects/performance_stability_current_2026-12-09/overlay_g6")/os.environ["OVERLAY_KEY"]
+          profile=json.loads((root/"PROFILE_IDENTITY.json").read_text(encoding="utf-8"))
+          overlay=json.loads((root/"OVERLAY_IDENTITY.json").read_text(encoding="utf-8"))
+          lock=json.loads((root/"B0_PAYLOAD_LOCK_CHECK.json").read_text(encoding="utf-8"))
+          material=json.loads((root/"MATERIALIZED_IDENTITY.json").read_text(encoding="utf-8"))
+          acc=json.loads((root/"runtime/ACCEPTANCE_RECEIPT.json").read_text(encoding="utf-8"))
+          rec={
+            "schema":"qyz.performance.overlay-g6-final.v1",
+            "overlay_key":os.environ["OVERLAY_KEY"],
+            "overlay_workshop_id":os.environ["OVERLAY_ID"],
+            "overlay_title":os.environ["OVERLAY_TITLE"],
+            "game_version":"1.15.34.1",
+            "base_profile_sha256":os.environ["BASE_PROFILE_SHA"],
+            "candidate_profile_sha256":profile["profile_sha256"],
+            "base_payload_lock_match":lock.get("outcome")=="MATCH",
+            "overlay_identity":overlay,
+            "materialized_profile_sha256":material.get("profile_sha256"),
+            "d15_acceptance_sha256":hashlib.sha256((root/"runtime/ACCEPTANCE_RECEIPT.json").read_bytes()).hexdigest(),
+            "d15_g6_pass":acc.get("pass") is True,
+            "g6_verdict":"PASS_PROFILE" if acc.get("pass") is True and lock.get("outcome")=="MATCH" else "BLOCKED",
+            "scope":"FROZEN_EXACT_B0_PLUS_ONE_PERFORMANCE_OVERLAY_D15_A_B_RELOAD_B_C",
+            "historical_freeze_attribution":"UNATTRIBUTED"
+          }
+          rec["pass"]=bool(rec["base_payload_lock_match"] and rec["d15_g6_pass"] and rec["materialized_profile_sha256"]==rec["candidate_profile_sha256"])
+          (root/"ACTIONS_RECEIPT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(rec,ensure_ascii=False,indent=2))
+          if not rec["pass"]: raise SystemExit(2)
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-overlay-g6-${{ matrix.key }}
+          path: projects/performance_stability_current_2026-12-09/overlay_g6/${{ matrix.key }}/
+          if-no-files-found: warn
