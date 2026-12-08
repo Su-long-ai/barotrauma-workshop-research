@@ -258,15 +258,15 @@ else:
     if len(assemblies) != 1 or assemblies[0].attrib.get("Target") != "Client" or assemblies[0].attrib.get("IsScript") != "true":
         errors.append("Missing No CN compatibility must be one client-only IsScript assembly")
     missing_source = (MISSING_NO_CN / "CSharp" / "Client" / "Plugin.cs").read_text(encoding="utf-8")
-    missing_keys = re.findall(r'^\\s*\\["(.*?)"\\]\\s*=', missing_source, re.M)
+    missing_keys = re.findall(r'^\s*\["(.*?)"\]\s*=', missing_source, re.M)
     expected_missing_keys = {
         "Missing Entity Guard",
-        "A network entity/event failed to load.\\\\n\\\\n",
+        "A network entity/event failed to load.\\n\\n",
         "Error: ",
-        "\\\\nExpected id: ",
-        "\\\\nEvent id: ",
-        "\\\\nEntity id: ",
-        "\\\\n\\\\nMissing Entity Guard skipped the broken event and let the vanilla event reader continue. The affected item or character may be missing, stale, naked, or otherwise desynced.",
+        "\\nExpected id: ",
+        "\\nEvent id: ",
+        "\\nEntity id: ",
+        "\\n\\nMissing Entity Guard skipped the broken event and let the vanilla event reader continue. The affected item or character may be missing, stale, naked, or otherwise desynced.",
         "open console",
         "i dont fucking care",
     }
