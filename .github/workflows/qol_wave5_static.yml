@@ -11,6 +11,7 @@ on:
         options:
           - wave5
           - wave6
+          - wave9
   push:
     branches: ['agent/qol-*']
     paths: ['.github/workflows/qol_wave5_static.yml']
@@ -34,6 +35,7 @@ jobs:
           case "$batch" in
             wave5) echo "3651612324 3574385658 2778526865 2962582697 3725585101 3786457288 3788673654 3406279065 3755568522 3476781710 3189828754" > /tmp/qol-rolling/ids.txt ;;
             wave6) echo "3356750073 2887170458 2916504564 3775764508 3522626080 3586526700 2499918466 3741216694 2968120662 3539579595 3768475510 3708348126" > /tmp/qol-rolling/ids.txt ;;
+            wave9) echo "3153737715 3123289876 3349452723 3716489248 3393519245 3127723131 3726361404 3573721556" > /tmp/qol-rolling/ids.txt ;;
             *) echo "unsupported batch: $batch" >&2; exit 2 ;;
           esac
 
@@ -101,6 +103,16 @@ jobs:
               "3539579595":"QoL - More Distinguishable Textures",
               "3768475510":"All Crew Suit Up",
               "3708348126":"More hat and helmet slots",
+            },
+            "wave9":{
+              "3153737715":"Soundproof Walls 2.0",
+              "3123289876":"Enhanced Immersion (Zoom only)",
+              "3349452723":"Better Charging (WITHOUT DETERIORATION CHANGES)",
+              "3716489248":"Missing No i dont think so!",
+              "3393519245":"Traumatic Presence",
+              "3127723131":"Sandbox Menu",
+              "3726361404":"In Game Character Customizer",
+              "3573721556":"Hide Your Items / Cloaker",
             },
           }
           work=Path("/tmp/qol-rolling")
