@@ -9,7 +9,8 @@ on:
       - ".github/workflows/performance_overlay_g6_matrix.yml"
 
 permissions:
-  contents: read
+  contents: write
+  actions: read
 
 concurrency:
   group: performance-overlay-g6-matrix
@@ -286,3 +287,106 @@ jobs:
           name: performance-overlay-g6-${{ matrix.key }}
           path: projects/performance_stability_current_2026-12-09/overlay_g6/${{ matrix.key }}/
           if-no-files-found: warn
+
+
+  aggregate:
+    needs: d15-g6
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/stability-current-main-2026-12-09
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: performance-overlay-g6-*
+          path: imported
+          merge-multiple: false
+
+      - name: Persist successful candidate G6 receipts and promote only proven rows
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import csv,json,pathlib,shutil
+          mapping={
+            "rebound":"workshop:3848036735",
+            "nomore":"workshop:3818688419",
+            "shadow":"workshop:3621263586",
+          }
+          reg=pathlib.Path("docs/governance/GLOBAL_MOD_REGISTRY.csv")
+          with reg.open(encoding="utf-8",newline="") as f:
+              rows=list(csv.DictReader(f)); fields=list(rows[0].keys())
+          promoted=[]
+          for key,rid in mapping.items():
+              roots=list(pathlib.Path("imported").glob(f"performance-overlay-g6-{key}/**/ACTIONS_RECEIPT.json"))
+              if not roots:
+                  print(f"{key}: no final receipt artifact; no promotion")
+                  continue
+              src=roots[0]
+              rec=json.loads(src.read_text(encoding="utf-8"))
+              if not (rec.get("schema")=="qyz.performance.overlay-g6-final.v1"
+                      and rec.get("overlay_key")==key
+                      and rec.get("pass") is True
+                      and rec.get("g6_verdict")=="PASS_PROFILE"
+                      and rec.get("base_profile_sha256")=="3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad"
+                      and rec.get("historical_freeze_attribution")=="UNATTRIBUTED"):
+                  print(f"{key}: artifact present but final contract did not pass; no promotion")
+                  continue
+              source_root=src.parent
+              dst=pathlib.Path("projects/performance_stability_current_2026-12-09/overlay_g6")/key
+              dst.mkdir(parents=True,exist_ok=True)
+              for name in ("ACTIONS_RECEIPT.json","PROFILE_IDENTITY.json","OVERLAY_IDENTITY.json","B0_PAYLOAD_LOCK_CHECK.json","MATERIALIZED_IDENTITY.json"):
+                  p=source_root/name
+                  if p.exists(): shutil.copy2(p,dst/name)
+              acc=source_root/"runtime"/"ACCEPTANCE_RECEIPT.json"
+              if acc.exists():
+                  (dst/"runtime").mkdir(exist_ok=True)
+                  shutil.copy2(acc,dst/"runtime"/"ACCEPTANCE_RECEIPT.json")
+              hits=[r for r in rows if r.get("RegistryId")==rid]
+              if len(hits)!=1: raise SystemExit(f"{rid}: registry row missing/duplicate")
+              row=hits[0]
+              if row.get("G6_StationTransition") not in ("PENDING","PASS_PROFILE"):
+                  raise SystemExit(f"{rid}: unexpected G6 state {row.get('G6_StationTransition')}")
+              row["G6_StationTransition"]="PASS_PROFILE"
+              ep=str(dst/"ACTIONS_RECEIPT.json")
+              ev=[x for x in (row.get("Evidence") or "").split(";") if x]
+              if ep not in ev: ev.append(ep)
+              row["Evidence"]=";".join(ev)
+              token=f"CURRENT_B0_PLUS_{key.upper()}_D15_G6_PASS_PROFILE"
+              b=row.get("Blocker") or ""
+              if token not in b: b=(b+";"+token).strip(";")
+              row["Blocker"]=b
+              promoted.append({"key":key,"registry_id":rid,"profile_sha256":rec.get("candidate_profile_sha256")})
+          with reg.open("w",encoding="utf-8",newline="") as f:
+              w=csv.DictWriter(f,fieldnames=fields,lineterminator="\n");w.writeheader();w.writerows(rows)
+          out=pathlib.Path("projects/performance_stability_current_2026-12-09/overlay_g6/AGGREGATE_IMPORT.json")
+          out.parent.mkdir(parents=True,exist_ok=True)
+          out.write_text(json.dumps({
+              "schema":"qyz.performance.overlay-g6-import.v1",
+              "promoted":promoted,
+              "historical_freeze_attribution":"UNATTRIBUTED"
+          },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(promoted,ensure_ascii=False,indent=2))
+          PY
+          python scripts/validate_global_mod_registry.py
+
+      - name: Commit successful overlay G6 evidence
+        shell: bash
+        run: |
+          set -euxo pipefail
+          git config user.name "qyz-performance-evidence"
+          git config user.email "qyz-performance-evidence@invalid.local"
+          git add projects/performance_stability_current_2026-12-09/overlay_g6 docs/governance/GLOBAL_MOD_REGISTRY.csv
+          git diff --cached --quiet && exit 0
+          git commit -m "Import successful current-B0 performance overlay G6 receipts"
+          for attempt in 1 2 3 4; do
+            git fetch origin performance/stability-current-main-2026-12-09
+            if git rebase origin/performance/stability-current-main-2026-12-09 && git push origin HEAD:performance/stability-current-main-2026-12-09; then exit 0; fi
+            git rebase --abort || true
+            sleep $((attempt*3))
+          done
+          exit 2
