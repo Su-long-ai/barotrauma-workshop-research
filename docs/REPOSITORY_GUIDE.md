@@ -67,6 +67,16 @@ main 与 integration 分叉：main 相对 integration 有 106 个独有提交，
 
 每条 PASS 必须关联当前精确 profile hash。profile 变化后，旧运行时证据自动变为 STALE，不能继续用于晋级。
 
+## 激活层级与状态词
+
+除 PASS / BLOCKED 等验证状态外，所有路线必须区分三种激活层级：
+
+- ROUTE_MAIN：本路线优先组合，不代表进入发布默认配置。
+- RELEASE_DEFAULT：实际存在于当前发布 profile XML。
+- GLOBAL_READY：指定全局组合的全部必需门禁均通过，且证据 hash 匹配当前 profile。
+
+不得把路线 MAIN 自动复制成 RELEASE_DEFAULT，也不得把发布包中出现自动解释为 GLOBAL_READY。
+
 ## 状态词
 
 - READY：当前层级可用。
