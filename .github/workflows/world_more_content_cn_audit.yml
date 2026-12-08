@@ -1,0 +1,138 @@
+name: More Content Chinese closure audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_more_content_cn_audit.yml'
+permissions:
+  contents: write
+concurrency:
+  group: world-more-content-cn-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download current More Content package
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/steamlib projects/world_exploration_2026-12-08/cloud_more_content_cn
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          timeout 240s /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous +workshop_download_item 602960 3696204435 validate +quit             | tee projects/world_exploration_2026-12-08/cloud_more_content_cn/STEAMCMD.log
+          test -f /tmp/steamlib/steamapps/workshop/content/602960/3696204435/filelist.xml
+      - name: Audit text keys and raw submarine visible strings
+        shell: bash
+        run: |
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET,re,json,gzip,collections
+          md=pathlib.Path("/tmp/steamlib/steamapps/workshop/content/602960/3696204435")
+          fl=ET.parse(md/"filelist.xml").getroot()
+          def tn(t):return str(t).split("}")[-1]
+          def resolve(s):
+              s=re.sub(r"^%ModDir%[\\/]?","",s,flags=re.I).replace("\\","/")
+              return md/pathlib.PurePosixPath(s)
+          def lang_of(root,p):
+              blob=(" ".join(str(v) for v in root.attrib.values())+" "+str(p)).lower()
+              if any(x in blob for x in ["simplified chinese","simplifiedchinese","schinese","简体"]):return "zh"
+              if "english" in blob:return "en"
+              return "other"
+          def leaves(root):
+              d={}
+              for e in root.iter():
+                  if e is root or len(list(e))>0:continue
+                  key=e.attrib.get("identifier") or tn(e.tag)
+                  val="".join(e.itertext()).strip()
+                  if key:d[key]=val
+              return d
+          texts=collections.defaultdict(dict)
+          text_files=[]
+          for e in fl.iter():
+              if tn(e.tag).lower()!="text" or not e.attrib.get("file"):continue
+              p=resolve(e.attrib["file"])
+              if not p.exists():continue
+              try:rr=ET.parse(p).getroot()
+              except Exception:continue
+              lang=lang_of(rr,p)
+              vals=leaves(rr)
+              texts[lang].update(vals)
+              text_files.append({"path":str(p.relative_to(md)).replace("\\","/"),"lang":lang,"keys":len(vals)})
+          en=texts["en"];zh=texts["zh"]
+          ek=set(en);zk=set(zh)
+          missing=sorted(ek-zk)
+          extra=sorted(zk-ek)
+          han_re=re.compile(r"[\u4e00-\u9fff]")
+          ascii_re=re.compile(r"[A-Za-z]{3,}")
+          nonhan=[]
+          for k in sorted(ek&zk):
+              v=zh[k]
+              if ascii_re.search(v) and not han_re.search(v):
+                  nonhan.append({"key":k,"en":en[k][:260],"zh":v[:260]})
+          ph_re=re.compile(r"(?:\[[^\]]+\]|\{\d+\}|%\w+%|\\n)")
+          ph_mismatch=[]
+          for k in sorted(ek&zk):
+              a=sorted(ph_re.findall(en[k]));b=sorted(ph_re.findall(zh[k]))
+              if a!=b:ph_mismatch.append({"key":k,"en_placeholders":a,"zh_placeholders":b,"en":en[k][:220],"zh":zh[k][:220]})
+
+          # Raw .sub visible-like strings: descriptions + ItemLabel text only.
+          raw_hits=[]
+          sub_count=0
+          for p in md.rglob("*.sub"):
+              b=p.read_bytes()
+              if b[:2]==b"\x1f\x8b":
+                  try:b=gzip.decompress(b)
+                  except Exception:pass
+              try:r=ET.fromstring(b)
+              except Exception:continue
+              sub_count+=1
+              name=r.attrib.get("name","")
+              desc=(r.attrib.get("description") or "").strip()
+              if ascii_re.search(desc):
+                  raw_hits.append({"file":str(p.relative_to(md)).replace("\\","/"),"sub":name,"field":"description","value":desc[:700]})
+              for e in r.iter():
+                  if tn(e.tag)=="ItemLabel":
+                      v=(e.attrib.get("text") or "").strip()
+                      if ascii_re.search(v):
+                          raw_hits.append({"file":str(p.relative_to(md)).replace("\\","/"),"sub":name,"field":"ItemLabel","value":v[:700]})
+          report={
+            "title":fl.attrib.get("name",""),"modversion":fl.attrib.get("modversion",""),"gameversion":fl.attrib.get("gameversion",""),
+            "text_files":text_files,
+            "english_keys":len(ek),"zh_keys":len(zk),"key_overlap":len(ek&zk),
+            "missing_in_zh_count":len(missing),"missing_in_zh":[{"key":k,"en":en[k][:500]} for k in missing],
+            "extra_in_zh_count":len(extra),"extra_in_zh":extra[:200],
+            "overlap_nonhan_ascii_count":len(nonhan),"overlap_nonhan_ascii":nonhan[:300],
+            "placeholder_mismatch_count":len(ph_mismatch),"placeholder_mismatches":ph_mismatch[:300],
+            "sub_count":sub_count,"raw_sub_visible_english_count":len(raw_hits),"raw_sub_visible_english":raw_hits[:500]
+          }
+          out=pathlib.Path("projects/world_exploration_2026-12-08/cloud_more_content_cn")
+          (out/"MORE_CONTENT_CN_CLOSURE_V1.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=True,indent=2))
+          PY
+      - name: Commit language evidence
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_more_content_cn
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit More Content Chinese text and raw submarine visibility"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208 || exit 1
+              if git push origin HEAD:agent/world-exploration-ecosystem-20261208; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
