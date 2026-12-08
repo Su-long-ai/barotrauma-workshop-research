@@ -18,6 +18,7 @@ RESULT=ROOT/"successor_combo_v1/RESULT.json"
 RANKING=ROOT/"final_complete/FLEET_STATIC_RANKING_V3.csv"
 OUT=ROOT/"accepted_successor_v1"
 PROFILE_OUT=ROOT/"profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml"
+GENERATED_REGISTRY=ROOT/"GENERATED_LOCAL_PACKAGES_V1.json"
 ROLES=("ATTACK","BATTLESHIP","CARRIER","SUPPORT")
 
 def read_csv(path):
@@ -165,7 +166,24 @@ def main():
         "extension_state":"SUCCESSOR_COMBO_ACCEPTED",
     }
     ACTIVE.write_text(json.dumps(new_active,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(json.dumps({"status":status,"active":new_active},ensure_ascii=False,indent=2))
+
+    # Keep generated-local registry state consistent with the active index in the same promotion transaction.
+    registry=json.loads(GENERATED_REGISTRY.read_text(encoding="utf-8"))
+    promoted_names={r["local_package"] for r in replacements}
+    active_local_names={e.attrib.get("name","") for e in rr if e.tag=="Local"}
+    for name,rec in registry.get("packages",{}).items():
+        if name in promoted_names:
+            rec["state"]="ACTIVE_SUCCESSOR"
+            rec.setdefault("validation",{})["combined_full_v4_runtime"]=str(Path(a.result))
+        elif name=="QYZ DTV-N CN Local" and name in active_local_names:
+            rec["state"]="ACTIVE"
+        elif name in {"QYZ Red Morning T CN Local","QYZ Leo Isolated Local","QYZ Taurus CN Local"}:
+            rec["state"]="SUCCESSOR_FALLBACK_NOT_ACTIVE"
+    GENERATED_REGISTRY.write_text(json.dumps(registry,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+
+    print(json.dumps({"status":status,"active":new_active,"generated_registry_states":{
+        k:v.get("state","") for k,v in registry.get("packages",{}).items()
+    }},ensure_ascii=False,indent=2))
 
 if __name__=="__main__":
     main()
