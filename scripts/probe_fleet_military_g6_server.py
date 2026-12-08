@@ -6,6 +6,8 @@ server_root=pathlib.Path(sys.argv[1])
 out=pathlib.Path(sys.argv[2])
 phase=sys.argv[3]
 save_name=sys.argv[4] if len(sys.argv)>4 else "qyz-fm-g6h"
+sub_name=sys.argv[5] if len(sys.argv)>5 else "[LRSS] D-15歼星舰"
+path_token=sys.argv[6] if len(sys.argv)>6 else ""
 out.parent.mkdir(parents=True,exist_ok=True)
 
 server=PtyProcess.spawn(str(server_root/"DedicatedServer.exe"),cwd=str(server_root),dimensions=(240,100))
@@ -68,7 +70,7 @@ def get_status(timeout=15):
     return (seen[-1] if seen else None),seen
 
 def start_new_campaign():
-    send('sub "[LRSS] D-15歼星舰"',1.5)
+    send('sub "'+sub_name.replace('"','\\\"')+'"',1.5)
     send("gamemode campaign",1.0)
     if not wait_for(r"Do you want to start a new campaign",12):return False
     send("y",.6)
@@ -218,6 +220,7 @@ hard=[x for x in lines if re.search(
 harness=[x for x in lines if "[QYZ G6 Harness]" in x]
 report={
  "phase":phase,"server_started":server_started,"campaign_ok":campaign_ok,"phase_ok":phase_ok,
+ "expected_submarine":sub_name,"expected_path_token":path_token,
  "origin":origin,"selected":destination,"final":final,"save_ok":save_ok,
  "statuses":statuses[-140:],"harness_lines":harness[-180:],
  "events":[x[-5000:] for x in events],"hard_errors":hard[-300:],
@@ -225,7 +228,10 @@ report={
  "network_witness_required":True,
  "network_witness_bound":any("WITNESS_BOUND" in x for x in events)
 }
-report["pass"]=bool(server_started and campaign_ok and phase_ok and report["network_witness_bound"] and not hard)
+matching_statuses=[s for s in statuses if isinstance(s,dict) and (not path_token or path_token.lower() in str(s.get("sub_path","")).lower())]
+report["submarine_identity_matched"]=bool(matching_statuses) if path_token else True
+report["submarine_identity_lines"]=[s.get("line","") for s in matching_statuses[-20:]]
+report["pass"]=bool(server_started and campaign_ok and phase_ok and report["network_witness_bound"] and report["submarine_identity_matched"] and not hard)
 out.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps({k:v for k,v in report.items() if k not in {"events","statuses","harness_lines"}},ensure_ascii=True,indent=2))
 if not report["pass"]:sys.exit(2)
