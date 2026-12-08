@@ -78,7 +78,7 @@ def main() -> None:
     required_files = [
         "README.md", "STATUS.md", "AGENTS.md",
         "docs/REPOSITORY_GUIDE.md", "docs/WORKFLOW_STANDARD.md",
-        "docs/ROUTE_INDEX.md", "docs/BRANCH_RECONCILIATION.md",
+        "docs/ROUTE_INDEX.md", "docs/BRANCH_RECONCILIATION.md", "docs/templates/ROUTE_STATE_TEMPLATE.md",
         ".github/PULL_REQUEST_TEMPLATE.md",
     ]
     missing_files = [path for path in required_files if not (ROOT / path).is_file()]

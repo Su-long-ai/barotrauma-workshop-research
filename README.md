@@ -12,7 +12,7 @@
 - [仓库结构与事实源规则](docs/REPOSITORY_GUIDE.md) — 哪个分支/文件才是当前事实。
 - [协作与留痕规范](docs/WORKFLOW_STANDARD.md) — 新 agent 的统一工作方式。
 - [分支与工作流收敛清单](docs/BRANCH_RECONCILIATION.md) — main 与 release 的差异、77 个旧工作流的逐项处置规则。
-- [Agent 指令](AGENTS.md) — 所有 agent 开始工作前必须遵循。
+- [Agent 指令](AGENTS.md) — 所有 agent 开始工作前必须遵循。\n- [路线状态模板](docs/templates/ROUTE_STATE_TEMPLATE.md) — 新路线或接手路线的统一状态格式。
 
 ## 当前交付物
 
