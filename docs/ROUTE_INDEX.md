@@ -4,7 +4,7 @@
 
 | 路线 | 当前默认/基线 | 当前状态 | 主要入口 |
 |---|---|---|---|
-| 发布与一键安装 | 35 条目发布配置；26 Workshop + 8 本地支持包 | 已构建；精确 ZIP 客户端验收需单独确认 | release/steam-ready-v1/README_CN.md |
+| 发布与一键安装 | 35 条目发布配置；Vanilla 1 + 26 Workshop + 8 本地支持包 | 已构建；精确 ZIP 客户端验收需单独确认 | release/steam-ready-v1/README_CN.md |
 | 全局兼容 | CORE / FULL / COMBAT / FLEET / EXPERIMENTAL | 静态 PASS；CORE READY；FULL、COMBAT、FLEET BLOCKED | global_compat/results/GLOBAL_STATIC_AUDIT_V1.md |
 | 超级潜艇与舰队 | 默认 7 艘；DTV-N 下载后生成第 8 艘 | 默认集成与大规模候选排名分开管理；静态排名不等于驾驶验收 | projects/latest_unrestricted_cn_2026-12-07/fleet/ |
 | 军工 | Enhanced Armaments 当前基线 | DDA/VCE 与扩展军工组合继续受兼容/客户端门禁约束 | projects/latest_unrestricted_cn_2026-12-07/ |
