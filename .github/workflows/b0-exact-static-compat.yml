@@ -1,0 +1,78 @@
+name: B0 exact static compatibility audit
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'docs/preplay/collection/B0-exact-profile.xml'
+      - 'scripts/audit_b0_static_compat.py'
+      - 'scripts/tests/test_b0_static_compat.py'
+      - '.github/workflows/b0-exact-static-compat.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate exact profile bridge and scanner semantics
+        run: python -m unittest scripts/tests/test_b0_static_compat.py -v
+      - name: Plan exact active public payloads
+        shell: python
+        run: |
+          import json, os
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])/"b0-static"
+          root.mkdir(parents=True,exist_ok=True)
+          e=json.loads(Path("docs/preplay/collection/B0-server-evidence.json").read_text(encoding="utf-8"))
+          (root/"active-ids.txt").write_text("\n".join(e["public_workshop_active"])+"\n",encoding="utf-8")
+      - name: Download exact active public packages into a fresh anonymous library
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/b0-static"; mkdir -p "$root/sc" "$root/library"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lib32gcc-s1 lib32stdc++6
+          curl -fsSL --retry 3 --connect-timeout 12 --max-time 75             'https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz' -o "$root/steamcmd.tgz"
+          tar -xzf "$root/steamcmd.tgz" -C "$root/sc"
+          cp "$root/active-ids.txt" "$root/missing"
+          for turn in 1 2; do
+            {
+              printf '%s\n' '@ShutdownOnFailedCommand 0' "force_install_dir \"$root/library\"" 'login anonymous'
+              while read -r id; do printf 'workshop_download_item 602960 %s validate\n' "$id"; done < "$root/missing"
+              printf 'quit\n'
+            } > "$root/commands"
+            timeout 300 "$root/sc/steamcmd.sh" +runscript "$root/commands" > "$root/downloader.log" 2>&1 || true
+            : > "$root/missing"
+            while read -r id; do
+              if ! test -f "$root/library/steamapps/workshop/content/602960/$id/filelist.xml" &&                  ! test -f "$root/sc/steamapps/workshop/content/602960/$id/filelist.xml"; then
+                printf '%s\n' "$id" >> "$root/missing"
+              fi
+            done < "$root/active-ids.txt"
+            if ! test -s "$root/missing"; then break; fi
+          done
+          if test -s "$root/missing"; then
+            echo "Missing active B0 payloads:" >&2
+            cat "$root/missing" >&2
+            exit 2
+          fi
+      - name: Audit exact B0 active XML definitions and override surface
+        shell: bash
+        run: |
+          root="$RUNNER_TEMP/b0-static"
+          python scripts/audit_b0_static_compat.py             --content "$root/library/steamapps/workshop/content/602960"             --content "$root/sc/steamapps/workshop/content/602960"             --out "$root/RESULT.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b0-exact-static-compat-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/b0-static/RESULT.json
+          retention-days: 30
+          if-no-files-found: warn
