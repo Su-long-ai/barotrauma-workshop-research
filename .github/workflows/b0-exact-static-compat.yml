@@ -19,6 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -65,6 +66,21 @@ jobs:
         run: |
           root="$RUNNER_TEMP/b0-static"
           python scripts/verify_b0_public_payload.py check             --content "$root/library/steamapps/workshop/content/602960"             --content "$root/sc/steamapps/workshop/content/602960"             --out "$root/PAYLOAD_RESULT.json"
+      - name: Materialize the six exact private supports from the qualifying B0 commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/b0-static"
+          source_sha="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          print(json.loads(Path("docs/preplay/collection/B0-server-evidence.json").read_text(encoding="utf-8"))["runtime_source_git_sha"])
+          PY
+          )"
+          mkdir -p "$root/private"
+          git cat-file -e "$source_sha^{commit}"
+          git archive "$source_sha"             release/steam-ready-v1/workshop_packages/QYZ_ADV_Beacon_CN_Runtime_1.0             release/steam-ready-v1/workshop_packages/QYZ_BetterHealthUI_CN_Delta_2.3.0.2             release/steam-ready-v1/workshop_packages/QYZ_Kubek_CN_Full_3.5.6             release/steam-ready-v1/workshop_packages/QYZ_LuaCs_Settings_CN_1.0             release/steam-ready-v1/workshop_packages/QYZ_New_Wrecks_CN_Runtime_1.0             release/steam-ready-v1/workshop_packages/QYZ_TSM_CN_Delta_1.0             | tar -x -C "$root/private"
+          test "$(find "$root/private/release/steam-ready-v1/workshop_packages" -name filelist.xml -type f | wc -l)" -eq 6
       - name: Audit exact B0 active XML definitions and override surface
         shell: bash
         run: |
