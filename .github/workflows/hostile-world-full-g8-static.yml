@@ -1,0 +1,38 @@
+name: Hostile World FULL G8 static order gate
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - 'projects/hostile_ecology_2026-12-08/profiles/QYZ_HOSTILE_WORLD_FULL_G8_CANDIDATE_V1.xml'
+      - 'projects/hostile_ecology_2026-12-08/CROSS_ROUTE_G8_ORDER_CONTRACT_V1.json'
+      - 'scripts/validate_hostile_world_full_g8_order.py'
+      - '.github/workflows/hostile-world-full-g8-static.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: hostile-ecology-2026-12-08
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate exact combined candidate order
+        run: |
+          python scripts/validate_hostile_world_full_g8_order.py \
+            projects/hostile_ecology_2026-12-08/profiles/QYZ_HOSTILE_WORLD_FULL_G8_CANDIDATE_V1.xml \
+            --report projects/hostile_ecology_2026-12-08/g8_static_order/RESULT.json
+      - name: Upload static gate receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostile-world-full-g8-static-${{ github.sha }}-${{ github.run_attempt }}
+          path: projects/hostile_ecology_2026-12-08/g8_static_order/RESULT.json
+          if-no-files-found: warn
