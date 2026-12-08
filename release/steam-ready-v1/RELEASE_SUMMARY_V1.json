@@ -35,5 +35,28 @@
     "Shadow Culling remains optional A-B only.",
     "DTV-N local package is generated after Workshop download; source assets are not committed.",
     "Kubek 3.5.6 keyed text validates; hard-coded runtime English may remain."
+  ],
+  "compatibility_status": "STATIC_PASS_WITH_WARNINGS_BUT_NOT_READY_FOR_UNCONDITIONAL_RELEASE",
+  "compatibility_report_path": "projects/one_click_exact_audit_2026-12-08/ONE_CLICK_EXACT_GATE_V1.json",
+  "compatibility_summary": {
+    "profile_entries": 35,
+    "workshop_items": 26,
+    "local_support_packages": 8,
+    "workshop_cache": "26/26 present",
+    "required_workshop_filelist_dependencies": "2/2 satisfied",
+    "required_local_support_dependencies": "13/13 satisfied",
+    "static_errors": 0,
+    "static_warnings": 18,
+    "exact_profile_windows_server_round_start": "pending",
+    "fleet_prefab_blockers": [
+      "CRUX Aurora MK-X",
+      "Singularity"
+    ],
+    "steam_required_items_metadata": "HTTP 429; not verified"
+  },
+  "compatibility_blockers": [
+    "No Windows Dedicated Server and true Round Started evidence yet exists for the exact One-Click profile fingerprint.",
+    "CRUX Aurora MK-X and Singularity have missing item prefabs in the latest vessel integrity probe; keep DLC optional and replace or isolate these vessels before unconditional release.",
+    "Steam Community Required Items metadata could not be verified because the page returned HTTP 429."
   ]
 }

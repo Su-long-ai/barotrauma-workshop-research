@@ -164,7 +164,7 @@ def main():
         for d in m["meta"].get("dependencies",[]):
             if str(d.get("isoptional","False")).lower()=="true": continue
             raw=(d.get("ids") or "").strip()
-            deps=re.findall(r"(?<!\\d)\\d{9,10}(?!\\d)",raw)
+            deps=re.findall(r"(?<!\d)\d{9,10}(?!\d)",raw)
             for dep in deps:
                 dep_edges.append({"owner":wid,"dependency":dep,"order":d.get("order","None")})
                 if dep not in targetset:
