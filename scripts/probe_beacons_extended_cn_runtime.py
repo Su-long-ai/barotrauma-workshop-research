@@ -41,12 +41,14 @@ for x in lines:
         audit.append({"observed":int(m.group(1)),"residual":int(m.group(2)),"cumulative":int(m.group(3))})
 severe=[x for x in lines if re.search(r"unhandled exception|fatal|error in content package|failed to load|duplicate identifier|failed to add the prefab|\\[Lua.*ERROR",x,re.I)]
 report={
+ "schema":"qyz.beacons-extended-cn-runtime.v2",
  "seeds":seeds,
  "rounds_started":sum("Round started." in x for x in lines),
  "beacons_loaded":any("Loading content package Beacons Extended" in x for x in lines),
  "luacs_loaded":any("Loading content package LuaCsForBarotrauma" in x for x in lines),
  "support_loaded":any(re.search(r"\\[QYZ BEACONS CN\\] runtime support loaded v\\d+(?:\\.\\d+)*",x) for x in lines),
  "patch_sweeps":len(patch_counts),
+ "patch_counts":patch_counts,
  "max_cumulative":max(cumulative or [0]),
  "audit_samples":len(audit),
  "max_observed":max([a["observed"] for a in audit] or [0]),
@@ -54,7 +56,7 @@ report={
  "audit":audit,
  "severe":severe
 }
-report["pass"]=all([
+report["runtime_stability_pass"]=all([
  report["rounds_started"]==len(seeds),
  report["beacons_loaded"],
  report["luacs_loaded"],
@@ -64,6 +66,12 @@ report["pass"]=all([
  report["max_residual"]==0,
  not severe
 ])
+# A stable run with zero naturally spawned target labels proves lifecycle safety only.
+# It does NOT prove that any of the eight exact target instances was translated.
+report["semantic_target_hit"]=report["max_cumulative"]>0
+report["semantic_target_hit_count"]=report["max_cumulative"]
+report["translation_semantics_proven"]=bool(report["runtime_stability_pass"] and report["semantic_target_hit"])
+report["pass"]=report["runtime_stability_pass"]
 out.with_suffix(".json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=True,indent=2))
 if not report["pass"]:sys.exit(1)
