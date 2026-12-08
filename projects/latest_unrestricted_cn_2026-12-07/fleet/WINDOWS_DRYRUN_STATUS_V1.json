@@ -1,0 +1,26 @@
+{
+  "schema": "fleet-windows-dryrun-status-v1",
+  "observed_local_time": "+08:00 2026-12-08 12:17",
+  "machine_action": "scripts/apply_active_fleet_windows.ps1 -DryRun",
+  "active_source": "EXTENDED_8SHIP_DTVN",
+  "profile": "projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_PLUS_DTVN_V1.xml",
+  "status": "BLOCKED_MISSING_FLEET_WORKSHOP_SOURCES",
+  "config_written": false,
+  "local_packages_written": false,
+  "game_process_modified": false,
+  "base_v4_source_resolution": "PASS_FOR_ALL_NON_FLEET_PROFILE_PACKAGES",
+  "missing_active_workshop_ids": [
+    "3850067179",
+    "2801643929",
+    "3851110956",
+    "3116931023",
+    "3330701878",
+    "2911269447",
+    "3744659028"
+  ],
+  "missing_generated_source_workshop_ids": [
+    "3851090051"
+  ],
+  "interpretation": "Windows apply code reached source-resolution successfully. The installed client has the base V4 package surface but not the fleet-specific ship roots or the DTV-N materialization source. Do not modify config until these resources are downloaded/subscribed and DryRun returns PASS.",
+  "local_operator_task_id": "20261208-121704-c73f75e7"
+}
