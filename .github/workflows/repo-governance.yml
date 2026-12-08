@@ -23,6 +23,8 @@ on:
       - "scripts/tests/test_stage_b0_bhu_announcement_language.py"
       - "scripts/check_b0_luacs_policy_labels.py"
       - "scripts/tests/test_b0_luacs_policy_labels.py"
+      - "scripts/verify_b0_same_support_locale_upgrade.py"
+      - "scripts/tests/test_b0_same_support_locale_upgrade.py"
       - "docs/preplay/localization/support/**"
       - "scripts/tests/test_collection_declaration.py"
   pull_request:
@@ -42,6 +44,8 @@ on:
       - "scripts/tests/test_stage_b0_bhu_announcement_language.py"
       - "scripts/check_b0_luacs_policy_labels.py"
       - "scripts/tests/test_b0_luacs_policy_labels.py"
+      - "scripts/verify_b0_same_support_locale_upgrade.py"
+      - "scripts/tests/test_b0_same_support_locale_upgrade.py"
       - "docs/preplay/localization/support/**"
       - "scripts/tests/test_collection_declaration.py"
 
@@ -67,6 +71,8 @@ jobs:
         run: python -m unittest discover -s scripts/tests -p test_stage_b0_bhu_announcement_language.py
       - name: Test B0 LuaCs policy label candidate (synthetic only)
         run: python -m unittest discover -s scripts/tests -p test_b0_luacs_policy_labels.py
+      - name: Verify two same-item B0 localization candidates (static only)
+        run: python -m unittest discover -s scripts/tests -p test_b0_same_support_locale_upgrade.py
       - name: Validate navigation and current release ZIP evidence
         run: python scripts/validate_repo_status.py
       - name: Verify public pre-play receipts (private archive is checked separately)

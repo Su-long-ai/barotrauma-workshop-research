@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../QYZ_BetterHealthUI_CN_Delta_2.3.0.2/CSharp/Client/AnnouncementLocaleShim.cs" Link="AnnouncementLocaleShim.cs" />
+    <Reference Include="0Harmony"><HintPath>$(B0GameRoot)/0Harmony.dll</HintPath></Reference>
+    <Reference Include="Barotrauma"><HintPath>$(B0GameRoot)/Barotrauma.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="LuaCsForBarotraumaPluginClient"><HintPath>$(B0LuaCsRoot)/Windows/Client/LuaCsForBarotraumaPluginClient.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

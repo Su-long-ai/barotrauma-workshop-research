@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "status": "INDEPENDENT_SAME_SUPPORT_CANDIDATE_NOT_RELEASED",
+  "baseline_game": "1.15.34.1",
+  "baseline_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "upgrade_scope": {
+    "owner_package_names_unchanged": true,
+    "existing_luacs_display_labels": 22,
+    "new_luacs_display_labels": 3,
+    "original_bhu_text_sha256": "375ea14fd3fc9a4790f0b8745841bf9ff13619bfe635db23fa5e2d83226f722f",
+    "new_workshop_members_required": 0,
+    "stage_only": true
+  },
+  "real_package_binary_metadata": [
+    {
+      "platform": "Windows",
+      "assembly": "BetterHealthUI",
+      "module": "905bd1e0-adb5-42f2-9fa3-e8065051b38d",
+      "sha256": "f134dffb37257c172c6753c443480959fda4b5ea9658b39c6d08c4f540ae889c",
+      "resolver": {
+        "attributes": "Private, Static, HideBySig",
+        "parameters": [
+          "map",
+          "language",
+          "fallbackLanguage",
+          "defaultText",
+          "idFallback"
+        ],
+        "il": "efe1706e82467a40796dbcb0a05f8467a4acba48e7400aaa34985293cdcae1ac"
+      }
+    },
+    {
+      "platform": "Linux",
+      "assembly": "BetterHealthUI",
+      "module": "d447b0a5-f3bb-4937-a0a8-e5e4e7675011",
+      "sha256": "5c2c635dce8186af4ba5c4e51922f6d5ec1834f0225071c4f08e40ac866506b1",
+      "resolver": {
+        "attributes": "Private, Static, HideBySig",
+        "parameters": [
+          "map",
+          "language",
+          "fallbackLanguage",
+          "defaultText",
+          "idFallback"
+        ],
+        "il": "efe1706e82467a40796dbcb0a05f8467a4acba48e7400aaa34985293cdcae1ac"
+      }
+    },
+    {
+      "platform": "Mac",
+      "assembly": "BetterHealthUI",
+      "module": "c4769f9e-ebf7-41f4-a164-d2b82bd6f380",
+      "sha256": "4027ba73cdde9d7a897075b6562212841ef7ac98f356ffb12d4708ed9fc2d7b2",
+      "resolver": {
+        "attributes": "Private, Static, HideBySig",
+        "parameters": [
+          "map",
+          "language",
+          "fallbackLanguage",
+          "defaultText",
+          "idFallback"
+        ],
+        "il": "efe1706e82467a40796dbcb0a05f8467a4acba48e7400aaa34985293cdcae1ac"
+      }
+    }
+  ],
+  "shim_platform_lock": "Exact Windows MVID and exact target IL; Linux and Mac metadata read only, excluded by the candidate.",
+  "windows_dotnet_sdk_used": "10.0.404",
+  "real_foreground_or_main_game_entrypoint_started": false,
+  "aliases_only": {
+    "community_announcement_original_sha256": "cedc70b96b56d0ea8c65ca926ebacd54b65ac291cc9bdb1a7e40df9f43e5743a",
+    "probe_results": [
+      {
+        "mode": "present",
+        "status": "EXACT_COMPILED_PLUGIN_RESOLVER_PASS",
+        "opened_real_compiled_client_dll": true,
+        "game_entrypoint_invoked": false,
+        "game_menu_called": false,
+        "player_preferences_or_saves_read": false,
+        "original_announcement_fields": 14,
+        "simplified_chinese_fixed": 14,
+        "other_languages_unchanged": true,
+        "dispose_restored_original_english": true,
+        "graphical_client": "NOT_RUN"
+      },
+      {
+        "mode": "late",
+        "status": "EXACT_COMPILED_PLUGIN_RESOLVER_PASS",
+        "opened_real_compiled_client_dll": true,
+        "game_entrypoint_invoked": false,
+        "game_menu_called": false,
+        "player_preferences_or_saves_read": false,
+        "original_announcement_fields": 14,
+        "simplified_chinese_fixed": 14,
+        "other_languages_unchanged": true,
+        "dispose_restored_original_english": true,
+        "graphical_client": "NOT_RUN"
+      }
+    ],
+    "raw_original_or_user_data_archived": false,
+    "preserve_proper_locales": true
+  },
+  "tested_windows_source_sha256": [
+    {
+      "sha256": "8951c062ac39e78d957aaf04f04aa17ce5e5fc010878e8c300f6716b2602aae6",
+      "bytes": 5358
+    },
+    {
+      "sha256": "d4e06b274668c00edb961bf481e4c47db4ca2d39b3adce6015ebcee317b028a5",
+      "bytes": 775
+    },
+    {
+      "sha256": "986364f34d341711fd59d325d11049e8b328783bea9aae57e208b03b923dd2e5",
+      "bytes": 4480
+    }
+  ],
+  "upgrade_files_sha256": {
+    "README.md": "6f3ab62cb2e16bffab57b7680b34fe4adf9f1d48a2e70fc93aa7eea0c0da117a",
+    "STATE.md": "46bd32a147eefc2486955437278fc65f2824ef39336b429e3eba91e8b9aa36f1",
+    "probe/Program.cs": "986364f34d341711fd59d325d11049e8b328783bea9aae57e208b03b923dd2e5",
+    "probe/Probe.csproj": "d4e06b274668c00edb961bf481e4c47db4ca2d39b3adce6015ebcee317b028a5",
+    "QYZ_LuaCs_Settings_CN_1.0/filelist.xml": "33de0e961540b538120a649da87dd0366c35ea2ed6fcbe6b7d05360a416915b9",
+    "QYZ_BetterHealthUI_CN_Delta_2.3.0.2/ModConfig.xml": "2c915e85e9ee971e8e881d03336e8a50c4635feea2e4c3bc24bf8e60de0bc92c",
+    "QYZ_BetterHealthUI_CN_Delta_2.3.0.2/filelist.xml": "bf61733a13154e1b199a88c835cd7b4f06b7661bdc4b02c3bffc27b7042a8c0c",
+    "QYZ_LuaCs_Settings_CN_1.0/Texts/SimplifiedChinese.xml": "a6bf36f61b64b0d574d3196ad497f257a4920a08503246055bb14a50cd71232d",
+    "QYZ_BetterHealthUI_CN_Delta_2.3.0.2/Texts/SimplifiedChinese.xml": "375ea14fd3fc9a4790f0b8745841bf9ff13619bfe635db23fa5e2d83226f722f",
+    "QYZ_BetterHealthUI_CN_Delta_2.3.0.2/CSharp/Client/AnnouncementLocaleShim.cs": "8951c062ac39e78d957aaf04f04aa17ce5e5fc010878e8c300f6716b2602aae6"
+  },
+  "local_static_tests_passed": 5,
+  "launch_in_actual_graphical_client": "NOT_RUN",
+  "actual_steam_write": "NOT_RUN"
+}
