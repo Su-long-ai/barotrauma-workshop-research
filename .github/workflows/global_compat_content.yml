@@ -10,7 +10,9 @@ on:
       - compat/global-adversarial-2026-12-08
     paths:
       - scripts/workshop_crossroute_audit.py
+      - scripts/build_fleet_next_profile.py
       - global_compat/generated/*.xml
+      - global_compat/fleet_next/FLEET_NEXT_SPEC_V1.json
       - .github/workflows/global_compat_content.yml
 permissions:
   contents: write
