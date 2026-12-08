@@ -6,14 +6,14 @@ Scope: actual .sub entity evidence for Barotrauma 1.15.34.1. This is a static/cl
 
 | Bucket | Role | Workshop | Submarine | Raw role | MAIN | Perf | Crew | Armor | Mobility | Logic | Guns | Large | Craft | Fab/Decon/Med | Game | Chinese gate |
 |---|---|---:|---|---:|---:|---|---|---:|---:|---:|---:|---:|---:|---|---|---|
-| MAIN | ATTACK | 3850067179 | Bastion F 1.06 | 2072.74 | 1940.33 | HIGH | 2.0-12.0 | 60 | 123.756 | 30 | 18 | 12 | 0 | 31/21/2 | 1.15.34.1 | PASS_CN_EVIDENCE |
-| MAIN | ATTACK | 2801643929 | 潜龙级-镇海 | 1350.98 | 1237.69 | MODERATE | 6.0-15.0 | 60 | 136.325 | 394 | 17 | 10 | 2 | 2/3/1 | 1.15.33.2 | PASS_CN_EVIDENCE |
-| MAIN | BATTLESHIP | 3851110956 | CRUX  欧若拉号  MK-X | 3151.41 | 2908.02 | HIGH | 5.0-10.0 | 60 | 140.197 | 534 | 48 | 29 | 0 | 2/10/1 | 1.15.34.1 | PASS_CN_EVIDENCE |
-| MAIN | BATTLESHIP | 3116931023 | [LRSS] D-15歼星舰 | 3041.41 | 2880.82 | HIGH | 5.0-12.0 | 60 | 1774.664 | 384 | 42 | 32 | 1 | 3/4/1 | 1.15.34.1 | PASS_CN_EVIDENCE |
+| MAIN | ATTACK | 3850067179 | Bastion F 1.06 | 2072.74 | 2020.33 | HIGH | 2.0-12.0 | 60 | 123.756 | 30 | 18 | 12 | 0 | 31/21/2 | 1.15.34.1 | PASS_CN_EVIDENCE |
+| MAIN | ATTACK | 2801643929 | 潜龙级-镇海 | 1350.98 | 1317.69 | MODERATE | 6.0-15.0 | 60 | 136.325 | 394 | 17 | 10 | 2 | 2/3/1 | 1.15.33.2 | PASS_CN_EVIDENCE |
+| MAIN | BATTLESHIP | 3851110956 | CRUX  欧若拉号  MK-X | 3151.41 | 2988.02 | HIGH | 5.0-10.0 | 60 | 140.197 | 534 | 48 | 29 | 0 | 2/10/1 | 1.15.34.1 | PASS_CN_EVIDENCE |
+| MAIN | BATTLESHIP | 3116931023 | [LRSS] D-15歼星舰 | 3041.41 | 2960.82 | HIGH | 5.0-12.0 | 60 | 1774.664 | 384 | 42 | 32 | 1 | 3/4/1 | 1.15.34.1 | PASS_CN_EVIDENCE |
 | MAIN_BASELINE | BATTLESHIP | 2852411866 | 【TSM】重型火力支援舰 '关外' | 1310.3 | 1353.1 | MODERATE | 4.0-10.0 | 60 | 157.059 | 139 | 22 | 4 | 0 | 2/2/1 | 1.15.34.1 | PASS_CN_EVIDENCE |
-| MAIN | CARRIER | 3330701878 | 海夜曲级洋誓歌号 | 2258.89 | 1825.71 | EXTREME | 3.0-6.0 | 60 | 254.664 | 881 | 21 | 4 | 6 | 1/1/1 | 1.15.34.1 | PASS_CN_EVIDENCE |
-| MAIN | SUPPORT | 2911269447 | 奇点级 | 1535.57 | 1494.95 | MODERATE | 6.0-8.0 | 60 | 225.89 | 259 | 17 | 9 | 1 | 1/1/1 | 1.15.34.1 | PASS_CN_EVIDENCE |
-| MAIN | SUPPORT | 3744659028 | 海鲨号MK1 | 1468.98 | 1468.98 | LOW | 4.0-7.0 | 60 | 36.661 | 112 | 19 | 5 | 1 | 1/1/1 | 1.15.34.1 | PASS_CN_EVIDENCE |
+| MAIN | CARRIER | 3330701878 | 海夜曲级洋誓歌号 | 2258.89 | 1905.71 | EXTREME | 3.0-6.0 | 60 | 254.664 | 881 | 21 | 4 | 6 | 1/1/1 | 1.15.34.1 | PASS_CN_EVIDENCE |
+| MAIN | SUPPORT | 2911269447 | 奇点级 | 1535.57 | 1574.95 | MODERATE | 6.0-8.0 | 60 | 225.89 | 259 | 17 | 9 | 1 | 1/1/1 | 1.15.34.1 | PASS_CN_EVIDENCE |
+| MAIN | SUPPORT | 3744659028 | 海鲨号MK1 | 1468.98 | 1548.98 | LOW | 4.0-7.0 | 60 | 36.661 | 112 | 19 | 5 | 1 | 1/1/1 | 1.15.34.1 | PASS_CN_EVIDENCE |
 
 ## Role shortlists (default route MAIN + OPTIONAL)
 
@@ -23,11 +23,11 @@ These are static candidates ranked by performance-adjusted MAIN selection score;
 
 | Bucket | Workshop | Submarine | MAIN score | vs 关外 | Perf | Version | Language | Why role |
 |---|---:|---|---:|---:|---|---|---|---|
-| MAIN | 3851110956 | CRUX  欧若拉号  MK-X | 2908.02 |  | HIGH | EXACT | PASS_CN_EVIDENCE | heavy_turret_count=48 |
+| MAIN | 3851110956 | CRUX  欧若拉号  MK-X | 2988.02 |  | HIGH | EXACT | PASS_CN_EVIDENCE | heavy_turret_count=48 |
+| MAIN | 3116931023 | [LRSS] D-15歼星舰 | 2960.82 |  | HIGH | EXACT | PASS_CN_EVIDENCE | heavy_turret_count=42 |
 | OPTIONAL | 3851156918 | CRUX  欧若拉号  MK-EX PRO | 2907.06 |  | HIGH | EXACT | PASS_CN_EVIDENCE | heavy_turret_count=48 |
 | OPTIONAL | 3851657160 | CRUX  欧若拉号 MK-8 | 2887.83 |  | HIGH | EXACT | PASS_CN_EVIDENCE | heavy_turret_count=48 |
 | OPTIONAL | 3851849835 | CRUX  欧若拉号 MK-18 | 2887.83 |  | HIGH | EXACT | PASS_CN_EVIDENCE | heavy_turret_count=48 |
-| MAIN | 3116931023 | [LRSS] D-15歼星舰 | 2880.82 |  | HIGH | EXACT | PASS_CN_EVIDENCE | heavy_turret_count=42 |
 | OPTIONAL | 3595564764 | Primas | 2606.8 |  | MODERATE | EXACT | PASS_LOW_VISIBLE_TEXT | heavy_turret_count=61 |
 | OPTIONAL | 3595564764 | Primas | 2606.8 |  | MODERATE | EXACT | PASS_LOW_VISIBLE_TEXT | heavy_turret_count=61 |
 | OPTIONAL | 3447009588 | -精卫-JINGWEI-Цзинвэй- | 2590.37 |  | HIGH | EXACT | PASS_CN_EVIDENCE | heavy_turret_count=36 |
@@ -38,17 +38,17 @@ These are static candidates ranked by performance-adjusted MAIN selection score;
 
 | Bucket | Workshop | Submarine | MAIN score | vs 关外 | Perf | Version | Language | Why role |
 |---|---:|---|---:|---:|---|---|---|---|
-| MAIN | 3330701878 | 海夜曲级洋誓歌号 | 1825.71 | 116.59 | EXTREME | EXACT | PASS_CN_EVIDENCE | external_role_override |
+| MAIN | 3330701878 | 海夜曲级洋誓歌号 | 1905.71 | 116.59 | EXTREME | EXACT | PASS_CN_EVIDENCE | external_role_override |
 
 ### ATTACK
 
 | Bucket | Workshop | Submarine | MAIN score | vs 关外 | Perf | Version | Language | Why role |
 |---|---:|---|---:|---:|---|---|---|---|
-| MAIN | 3850067179 | Bastion F 1.06 | 1940.33 |  | HIGH | EXACT | PASS_CN_EVIDENCE | explicit_attack_cruiser_destroyer_name |
+| MAIN | 3850067179 | Bastion F 1.06 | 2020.33 |  | HIGH | EXACT | PASS_CN_EVIDENCE | explicit_attack_cruiser_destroyer_name |
 | OPTIONAL | 3428506670 | NewRadiantVoyager-FIX | 1580.49 |  | MODERATE | EXACT | PASS_CN_EVIDENCE | explicit_attack_cruiser_destroyer_name |
 | OPTIONAL | 3596686509 | NewRadiantVoyager-FIX | 1580.49 |  | MODERATE | EXACT | PASS_CN_EVIDENCE | explicit_attack_cruiser_destroyer_name |
+| MAIN | 2801643929 | 潜龙级-镇海 | 1317.69 |  | MODERATE | CURRENT_LINE | PASS_CN_EVIDENCE | explicit_attack_cruiser_destroyer_name |
 | OPTIONAL | 2959089810 | G.E.C Capital Ship | 1289.5 |  | MODERATE | EXACT | PASS_LOW_VISIBLE_TEXT | explicit_attack_cruiser_destroyer_name |
-| MAIN | 2801643929 | 潜龙级-镇海 | 1237.69 |  | MODERATE | CURRENT_LINE | PASS_CN_EVIDENCE | explicit_attack_cruiser_destroyer_name |
 | OPTIONAL | 3280940832 | 红色革命 | 1221.32 |  | MODERATE | EXACT | PASS_CN_EVIDENCE | attack_turret_count=17 |
 | OPTIONAL | 3428506670 | NewRadiantVoyager-T3 | 1208.09 |  | MODERATE | EXACT | PASS_CN_EVIDENCE | explicit_attack_cruiser_destroyer_name |
 | OPTIONAL | 3596686509 | NewRadiantVoyager-T3 | 1208.09 |  | MODERATE | EXACT | PASS_CN_EVIDENCE | explicit_attack_cruiser_destroyer_name |
@@ -59,9 +59,9 @@ These are static candidates ranked by performance-adjusted MAIN selection score;
 
 | Bucket | Workshop | Submarine | MAIN score | vs 关外 | Perf | Version | Language | Why role |
 |---|---:|---|---:|---:|---|---|---|---|
-| MAIN | 2911269447 | 奇点级 | 1494.95 |  | MODERATE | EXACT | PASS_CN_EVIDENCE | explicit_support_research_logistics_name |
+| MAIN | 2911269447 | 奇点级 | 1574.95 |  | MODERATE | EXACT | PASS_CN_EVIDENCE | explicit_support_research_logistics_name |
+| MAIN | 3744659028 | 海鲨号MK1 | 1548.98 |  | LOW | EXACT | PASS_CN_EVIDENCE | explicit_support_research_logistics_name |
 | OPTIONAL | 2959089810 | G.E.C Mother Bird | 1476.47 |  | LOW | EXACT | PASS_LOW_VISIBLE_TEXT | explicit_support_research_logistics_name |
-| MAIN | 3744659028 | 海鲨号MK1 | 1468.98 |  | LOW | EXACT | PASS_CN_EVIDENCE | explicit_support_research_logistics_name |
 | OPTIONAL | 3802690487 | -O·M·A DIJIANG帝江号 | 1392.17 |  | MODERATE | CURRENT_LINE | PASS_CN_EVIDENCE | explicit_support_research_logistics_name |
 | OPTIONAL | 3032900225 | 夸克级 | 1290.15 |  | LOW | EXACT | PASS_CN_EVIDENCE | explicit_support_research_logistics_name |
 | OPTIONAL | 3026448628 | Hermes | 1271.57 |  | MODERATE | CURRENT_LINE | REVIEW_VISIBLE_TEXT | explicit_support_research_logistics_name |
