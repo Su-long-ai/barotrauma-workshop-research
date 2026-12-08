@@ -2,7 +2,7 @@ name: B0 plus source-locked single Watcherold restoration — native evidence on
 on:
   push:
     branches: ['audit/b0-bt-events-2026-12-08']
-    paths: ['projects/preplay_2026-12-08/bt-watcher-restore/**', '.github/workflows/preplay-b0-bt-restore.yml']
+    paths: ['projects/preplay_2026-12-08/bt-watcher-restore/**', 'projects/preplay_2026-12-08/bt-event-gate/**', '.github/workflows/preplay-b0-bt-restore.yml']
 permissions:
   contents: read
 concurrency:

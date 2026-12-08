@@ -1,4 +1,4 @@
--- First-party, runner-only event observer. No fauna spawning, timers, edits, or clients.
+-- Runner-only observer and selector for registered native events. Never directly spawn fauna.
 local Q = { phase = "natural", armed = nil, rows = {}, serial = 0 }
 QYZBT = Q
 
@@ -18,7 +18,25 @@ local function say(kind,...)
 end
 
 for _,name in ipairs({"Event","EventSet","EventPrefab","ContentFile","ContentPath",
-                        "CharacterPrefab","ContentPackage","MonsterEvent"}) do addkind(name) end
+                        "CharacterPrefab","ContentPackage","MonsterEvent","ContentXElement",
+                        "EventSet+SubEventPrefab","EventManager","GameSession"}) do addkind(name) end
+
+local function source(p)
+    local ok,file=pcall(function() return tostring(p.ContentFile.Path) end)
+    if not ok then return "-" end
+    local n = file:gsub("\\", "/")
+    return n:match("[Ll]ocal[Mm]ods/(.*)$") or n:match("([Cc]ontent/.*)$") or n:match("([^/]+)$") or "-"
+end
+local function xmlIndex(element)
+    local a={}
+    while element and element.Parent do
+        local i=0
+        for _ in element.ElementsBeforeSelf() do i=i+1 end
+        table.insert(a,1,tostring(i))
+        element=element.Parent
+    end
+    return table.concat(a,",")
+end
 local relevant={watcherold=true,charybdisdol=true,watcher=true,charybdis=true,crawler=true,mudraptor=true,hammerhead=true,watcherwanderer=true,yellowboy_hatchling=true}
 local function guarded(kind, fn)
     return function(instance,pt)
@@ -57,14 +75,15 @@ local function oninit(x,pt)
     if not relevant[species] and not location:lower():find("randommissionevents.xml",1,true) then return end
     local phase=Q.phase
     local mode=phase=="natural" and "natural" or "background"
-    if Q.armed and Q.armed:lower()==id:lower() then mode="forced"; Q.armed=nil end
+    if Q.armed and x.Equals(Q.armed) then mode="forced"; Q.armed=nil end
     Q.serial=Q.serial+1
     -- Stringify the managed identity supplied by the event; .NET table keys use Lua userdata identity.
     local row={mode=mode,serial=Q.serial,ident=id,ref=x}
     Q.rows[#Q.rows+1]=row
     local owner=x.Prefab.ContentPackage and x.Prefab.ContentPackage.Name or "-"
     local parent=x.ParentSet and tostring(x.ParentSet.Identifier) or "-"
-    say("EVENT",row.serial,mode,id,species,owner,location,parent,x.MinAmount,x.MaxAmount)
+    local index=(mode=="forced" or relevant[species]) and xmlIndex(x.Prefab.ConfigElement) or "-"
+    say("EVENT",row.serial,mode,id,species,owner,location,parent,x.MinAmount,x.MaxAmount,index)
     say("INITCOUNT",row.serial,emitmonsters(x,row,"init"))
 end
 local setup,err=pcall(function()
@@ -80,10 +99,43 @@ local setup,err=pcall(function()
     Hook.Add("roundEnd","qyzbt.observe.end",function() Q.rows={}; Q.armed=nil; Q.phase="natural" end)
 end)
 if not setup then say("ERROR","observer",err) else say("READY","natural") end
-function Q.arm(id)
+-- The stock console dictionary deduplicates identifiers. Select the exact registered
+-- prefab by package path + all-child XML index; then use the stock console's two native calls.
+function Q.force(id, expectedPath, index, species)
     Q.phase="forced_window"
-    Q.armed=id
-    say("ARMED",id)
+    local ok,err=pcall(function()
+        local E=LuaUserData.CreateStatic("Barotrauma.EventSet")
+        local hits={}
+        local function maybe(prefab)
+            if tostring(prefab.Identifier):lower()==id:lower()
+                and source(prefab):lower()==expectedPath
+                and xmlIndex(prefab.ConfigElement)==index
+                and tostring(prefab.ConfigElement.GetAttributeString("characterfile","")):lower()==species then
+                hits[#hits+1]=prefab
+            end
+        end
+        local function scanSet(set)
+            for entry in set.EventPrefabs do
+                for prefab in entry.EventPrefabs do maybe(prefab) end
+            end
+            for child in set.ChildSets do scanSet(child) end
+        end
+        for set in E.Prefabs do
+            if source(set):lower()==expectedPath then scanSet(set) end
+        end
+        -- Standalone registered source may not itself be nested in any active set.
+        if #hits==0 then
+            for prefab in E.GetAllEventPrefabs() do maybe(prefab) end
+        end
+        if #hits~=1 then say("FORCE_RESULT",id,"SOURCE_MATCH_COUNT",#hits); return end
+        local manager=Game.GameSession.EventManager
+        local native=hits[1].CreateInstance(manager.RandomSeed)
+        if not native then say("FORCE_RESULT",id,"LEVEL_REQUIREMENTS_DENIED",1); return end
+        Q.armed=native
+        manager.ActivateEvent(native)
+        say("FORCE_RESULT",id,"ACTIVATED",1)
+    end)
+    if not ok then say("ERROR","force",err); say("FORCE_RESULT",id,"ERROR",0) end
 end
 function Q.done() Q.armed=nil; Q.phase="background"; say("DONE","force") end
 

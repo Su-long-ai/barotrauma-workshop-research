@@ -95,7 +95,7 @@ def events(doc,package,rawpath,ph,wanted=SPECIES):
             a=attrs(n); species=a.get("characterfile","").casefold()
             if species in wanted:
                 native=key or (parent+f"-{digits[-1]}" if parent and digits else None)
-                result.append({"source_file_sha256":ph,"xml_index":list(digits),"parent_event_set_identifier":parent,
+                result.append({"source_file_sha256":ph,"xml_index":list(digits),"source_file":rawpath,"parent_event_set_identifier":parent,
                                "native_identifier":native,"source_species":species, "spec":{k:v for k,v in a.items() if k in {
                                    "amount","minamount","maxamount","maxamountperlevel","spawntype","spawndeep","spawnpositiontype","spawnposition","spawnprobability",
                                    "probability","spawnpointtag","spawndistance","delay","resettime"}}})

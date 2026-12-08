@@ -24,7 +24,7 @@ EXPECTED_B0="60890d66644d370dc6e7962201cbc01f460b893e"
 EXPECTED_BT_MOD="1.0.282"
 EXPECTED_BT_MANIFEST="3944394b418542b6ce805ce50d9e735cec468b5b96f79cd661792be591e5d7db"
 EXPECTED_BT_EVENTS="289ce8313d0e6f81773240f3acb15d7ea2357949a42b0089c848892b677694cf"
-HARD_BT=re.compile(r"failed to find config file for species|Error in MonsterEvent: failed to spawn",re.I)
+HARD_BT=re.compile(r"failed to find config file for species|failed to create character.*matching prefab not found|Error in MonsterEvent: failed to spawn",re.I)
 GAME_SEED="QYZ-FLEETPAIR-01"
 SAMPLE_SEEDS=("QYZ-BT-ABYSS1","QYZ-BT-ABYSS2")
 GAME_VESSEL="Bastion F 1.06"
@@ -103,21 +103,23 @@ def pt(server,home):
     return p,get,p.sendline,lambda:p.terminate(force=True)
 
 def parse_trace(text):
-    rows={}; errs=[]; arm=[]; registry={}
+    rows={}; errs=[]; arm=[]; registry={}; force=[]
     for orig in text.splitlines():
         if "QYZBT|" not in orig: continue
         raw=orig.split("QYZBT|",1)[1].strip().split("|")
         kind,*a=raw
         if kind=="ERROR": errs.append(a)
         if kind=="ARMED" and len(a)==1: arm.append(a[0])
+        if kind=="FORCE_RESULT" and len(a)==3: force.append({"event_id":a[0],"status":a[1],"count":int(a[2]) if a[2].isdigit() else None})
         if kind=="REGISTRY" and len(a)==4:
             registry[a[0]]={"available":a[1]=="present","effective_species":a[2],"effective_source_path":a[3]}
-        if kind=="EVENT" and len(a)==9:
-            serial,phase,ident,species,package,path,parent,minn,maxx=a
+        if kind=="EVENT" and len(a) in (9,10):
+            serial,phase,ident,species,package,path,parent,minn,maxx=a[:9]
+            index=a[9] if len(a)==10 else "-"
             if not serial.isdigit():continue
             rows[serial]={"serial":int(serial),"phase":phase,"event_id":ident,"species_requested":species,
                           "effective_package":package,"source_path":path,"parent_event_set":parent,
-                          "native_min":minn,"native_max":maxx,"created":{},"released":{},"active":{}}
+                          "native_min":minn,"native_max":maxx,"xml_index":index,"created":{},"released":{},"active":{}}
         if kind=="INITCOUNT" and len(a)==2 and a[0] in rows:
             rows[a[0]]["native_init_count"]=int(a[1]) if a[1].isdigit() else None
         if kind in {"CREATED","RELEASED","ACTIVE"} and len(a)==6 and a[0] in rows:
@@ -125,7 +127,7 @@ def parse_trace(text):
             row=rows[serial]
             if phase==row["phase"] and ident==row["event_id"] and cid.isdigit():
                 row[kind.lower()][cid]={"species":species, "sample":at}
-    return {"event_instances":list(rows.values()),"observer_errors":errs,"force_armed":arm,"native_target_registry":registry}
+    return {"event_instances":list(rows.values()),"observer_errors":errs,"force_armed":arm,"native_target_registry":registry,"force_results":force}
 
 def run_events(server,out,stock,targets):
     p,read,send_native,kill=pt(server,out/"process-scratch")
@@ -192,24 +194,24 @@ def run_events(server,out,stock,targets):
                 id_=x["native_identifier"]
                 if not re.fullmatch(r"[A-Za-z0-9_./\\ :+\-\[\]]{1,160}",id_):
                     raise ValueError("unverified native event identifier format")
+                raw_path=x["source_file"].replace("\\","/").casefold().removeprefix("localmods/")
+                if not re.fullmatch(r"[a-z0-9_./ -]{1,200}",raw_path): raise ValueError("event source path not safe")
+                digits=",".join(map(str,x["xml_index"]))
+                species=x["source_species"]
+                if not re.fullmatch(r"[a-z0-9_]+",species): raise ValueError("event species not safe")
                 start=len(log())
-                # Split string for log-echo safety; native command handles existing event prefab.
-                push(f'lua QYZBT.arm([[{id_}]])')
-                if not wait(lambda t:"QYZBT|ARMED|" in t,10,start):
-                    raise ValueError("forced observer did not arm")
-                push('triggerevent "'+id_+'"')
-                time.sleep(TIME_FORCE)
+                push(f'lua QYZBT.force([[{id_}]],[[{raw_path}]],[[{digits}]],[[{species}]])')
+                native=wait(lambda t:"QYZBT|FORCE_RESULT|" in t,20,start)
+                if native and "|ACTIVATED|1" in native: time.sleep(TIME_FORCE)
                 push("lua QYZBT.done()")
                 part=wait(lambda t:"QYZBT|DONE|force" in t,8,start)
                 plus=parse_trace(part)
-                matches=[e for e in plus["event_instances"] if e["phase"]=="forced" and e["event_id"].casefold()==id_.casefold()]
-                row["force_windows"].append({"exact_source":x,"native_console_initialized":bool(re.search(r"Initialized event\s+"+re.escape(id_),part,re.I)),
-                    "native_lookup_missing":("not a valid event identifier" in part.lower() or "Failed to trigger event" in part),
-                    "native_requirements_denied":"level did not meet requirements" in part.lower(),
-                    "source_instances":matches,
+                matches=[e for e in plus["event_instances"] if e["phase"]=="forced" and e["event_id"].casefold()==id_.casefold()
+                         and e["species_requested"]==species and e["xml_index"]==digits and e["source_path"].casefold()==raw_path]
+                row["force_windows"].append({"exact_source":x,"force_results":plus["force_results"],"source_instances":matches,
                     "other_events":[e for e in plus["event_instances"] if e not in matches],
                     "bad_target_messages":[l.strip() for l in part.splitlines() if HARD_BT.search(l)],
-                    "observer_errors":plus["observer_errors"], "force_window_seconds":TIME_FORCE})
+                    "observer_errors":plus["observer_errors"],"force_window_seconds":TIME_FORCE})
             close_at=len(log());push("endgame")
             if not wait(lambda t:"Ending the round" in t,40,close_at):raise ValueError("mission did not confirm ending")
             time.sleep(10)
