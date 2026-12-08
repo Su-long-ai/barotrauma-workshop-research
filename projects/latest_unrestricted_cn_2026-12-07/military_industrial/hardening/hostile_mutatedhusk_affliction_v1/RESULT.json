@@ -1,0 +1,195 @@
+{
+  "workshop_id": "3790825866",
+  "definitions": [
+    {
+      "path": "Afflictions.xml",
+      "attrib": {
+        "name": "Mutated husk mobility",
+        "identifier": "mutatedhuskability",
+        "description": "",
+        "type": "strengthbuff",
+        "isbuff": "true",
+        "limbspecific": "false",
+        "maxstrength": "600",
+        "MedicalSkillGain": "0.01"
+      },
+      "effects": [
+        {
+          "attrib": {
+            "minstrength": "0",
+            "maxstrength": "1000",
+            "strengthchange": "0",
+            "minspeedmultiplier": "2",
+            "maxspeedmultiplier": "2.5"
+          },
+          "children": [],
+          "xml": "<Effect minstrength=\"0\" maxstrength=\"1000\" strengthchange=\"0\" minspeedmultiplier=\"2\" maxspeedmultiplier=\"2.5\" />\n    "
+        },
+        {
+          "attrib": {
+            "minstrength": "0",
+            "maxstrength": "1000",
+            "strengthchange": "0",
+            "minfacetint": "255,0,0,0",
+            "maxfacetint": "255,0,0,150"
+          },
+          "children": [],
+          "xml": "<Effect minstrength=\"0\" maxstrength=\"1000\" strengthchange=\"0\" minfacetint=\"255,0,0,0\" maxfacetint=\"255,0,0,150\" />\n    "
+        },
+        {
+          "attrib": {
+            "minstrength": "0",
+            "maxstrength": "1000",
+            "strengthchange": "0"
+          },
+          "children": [
+            {
+              "tag": "StatValue",
+              "attrib": {
+                "stattype": "SwimmingSpeed",
+                "minvalue": "2",
+                "maxvalue": "2"
+              }
+            }
+          ],
+          "xml": "<Effect minstrength=\"0\" maxstrength=\"1000\" strengthchange=\"0\">\n      <StatValue stattype=\"SwimmingSpeed\" minvalue=\"2\" maxvalue=\"2\" />\n    </Effect>\n    "
+        }
+      ],
+      "xml": "<Affliction name=\"Mutated husk mobility\" identifier=\"mutatedhuskability\" description=\"\" type=\"strengthbuff\" isbuff=\"true\" limbspecific=\"false\" maxstrength=\"600\" MedicalSkillGain=\"0.01\">\n    <Effect minstrength=\"0\" maxstrength=\"1000\" strengthchange=\"0\" minspeedmultiplier=\"2\" maxspeedmultiplier=\"2.5\" />\n    <Effect minstrength=\"0\" maxstrength=\"1000\" strengthchange=\"0\" minfacetint=\"255,0,0,0\" maxfacetint=\"255,0,0,150\" />\n    <Effect minstrength=\"0\" maxstrength=\"1000\" strengthchange=\"0\">\n      <StatValue stattype=\"SwimmingSpeed\" minvalue=\"2\" maxvalue=\"2\" />\n    </Effect>\n    <icon texture=\"Content/UI/MainIconsAtlas.png\" sourcerect=\"256,896,128,128\" color=\"10,193,114,255\" origin=\"0,0\" />\n  </Affliction>\n  \n  "
+    },
+    {
+      "path": "Characters/Humanmutatedhusk/Humanmutatedhusk.xml",
+      "attrib": {
+        "identifier": "mutatedhuskability",
+        "strength": "600"
+      },
+      "effects": [],
+      "xml": "<Affliction identifier=\"mutatedhuskability\" strength=\"600\" />\n    "
+    },
+    {
+      "path": "Characters/Humanmutatedhuskpilferer/Humanmutatedhuskpilferer.xml",
+      "attrib": {
+        "identifier": "mutatedhuskability",
+        "strength": "600"
+      },
+      "effects": [],
+      "xml": "<Affliction identifier=\"mutatedhuskability\" strength=\"600\" />\n    "
+    }
+  ],
+  "overlaps": [
+    {
+      "path": "Afflictions.xml",
+      "a": 0,
+      "b": 1,
+      "a_range": [
+        0.0,
+        1000.0
+      ],
+      "b_range": [
+        0.0,
+        1000.0
+      ],
+      "overlap": [
+        0.0,
+        1000.0
+      ],
+      "a_attrib": {
+        "minstrength": "0",
+        "maxstrength": "1000",
+        "strengthchange": "0",
+        "minspeedmultiplier": "2",
+        "maxspeedmultiplier": "2.5"
+      },
+      "b_attrib": {
+        "minstrength": "0",
+        "maxstrength": "1000",
+        "strengthchange": "0",
+        "minfacetint": "255,0,0,0",
+        "maxfacetint": "255,0,0,150"
+      },
+      "a_children": [],
+      "b_children": []
+    },
+    {
+      "path": "Afflictions.xml",
+      "a": 0,
+      "b": 2,
+      "a_range": [
+        0.0,
+        1000.0
+      ],
+      "b_range": [
+        0.0,
+        1000.0
+      ],
+      "overlap": [
+        0.0,
+        1000.0
+      ],
+      "a_attrib": {
+        "minstrength": "0",
+        "maxstrength": "1000",
+        "strengthchange": "0",
+        "minspeedmultiplier": "2",
+        "maxspeedmultiplier": "2.5"
+      },
+      "b_attrib": {
+        "minstrength": "0",
+        "maxstrength": "1000",
+        "strengthchange": "0"
+      },
+      "a_children": [],
+      "b_children": [
+        {
+          "tag": "StatValue",
+          "attrib": {
+            "stattype": "SwimmingSpeed",
+            "minvalue": "2",
+            "maxvalue": "2"
+          }
+        }
+      ]
+    },
+    {
+      "path": "Afflictions.xml",
+      "a": 1,
+      "b": 2,
+      "a_range": [
+        0.0,
+        1000.0
+      ],
+      "b_range": [
+        0.0,
+        1000.0
+      ],
+      "overlap": [
+        0.0,
+        1000.0
+      ],
+      "a_attrib": {
+        "minstrength": "0",
+        "maxstrength": "1000",
+        "strengthchange": "0",
+        "minfacetint": "255,0,0,0",
+        "maxfacetint": "255,0,0,150"
+      },
+      "b_attrib": {
+        "minstrength": "0",
+        "maxstrength": "1000",
+        "strengthchange": "0"
+      },
+      "a_children": [],
+      "b_children": [
+        {
+          "tag": "StatValue",
+          "attrib": {
+            "stattype": "SwimmingSpeed",
+            "minvalue": "2",
+            "maxvalue": "2"
+          }
+        }
+      ]
+    }
+  ],
+  "xml_parse_errors": []
+}
