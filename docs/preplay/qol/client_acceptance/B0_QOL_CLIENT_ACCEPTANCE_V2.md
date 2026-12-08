@@ -37,6 +37,16 @@ V2 继承 V1 的两个客户端 QOL 根包和三个新增本地支持，同时�
 8. 保存战役 → 回主菜单 → 重载同档 → 完整退出客户端 → 再启动 → 重载；上述设置页/HUD/ConditionBars 仍可工作，日志无新增材料级错误。
 9. 完成后执行 Rollback：恢复原 `config_player.xml`、原 BetterHealthUI owner support 和其余被覆盖 LocalMods；不改变 Steam 合集成员或订阅。
 
+## 产品组合绑定
+
+Activate 成功必须同时满足：
+
+- 实际 `config_player.xml` 的 26 个启用包转换为 `W:<WorkshopId>` / `L:<package name>` 后，与 `projects/product_candidate/B1_QOL_CLIENT_V1.xml` **逐项同序一致**；
+- 状态文件记录 `ProductCompositionSha256`、token count 和激活后 config SHA-256；
+- 若 token 数量、名字或顺序任一不一致，Activate fail-closed 并恢复原 B0 配置和 BetterHealthUI owner support。
+
+后续 CLIENT_PASS 证据必须携带该 `ProductCompositionSha256`，从而直接绑定到 B1 `qol-client-cn` composition，而不是只证明“某个相似的 26 包 profile”。
+
 ## Gate interpretation
 
 只有真实 Windows 图形客户端走完对应路径，才允许：
