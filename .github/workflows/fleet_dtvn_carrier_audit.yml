@@ -43,7 +43,7 @@ jobs:
           set -euxo pipefail
           out=projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_carrier_audit_v1
           rm -rf "$out";mkdir -p "$out"
-          python -m py_compile scripts/fleet_audit_linked_sub_resolution.py scripts/fleet_scan_subs.py
+          python -m py_compile scripts/fleet_audit_linked_sub_resolution.py scripts/fleet_scan_subs.py scripts/fleet_extract_visible_literals.py
           python scripts/fleet_audit_linked_sub_resolution.py \
             --source /tmp/lib/steamapps/workshop/content/602960/3851090051 \
             --workshop-id 3851090051 --sub-name "DTV-N" \
@@ -51,6 +51,11 @@ jobs:
           printf '3851090051\n' >/tmp/dtvn.txt
           python scripts/fleet_scan_subs.py \
             --steamlib /tmp/lib --targets /tmp/dtvn.txt --output-dir "$out/scan"
+          python scripts/fleet_extract_visible_literals.py \
+            --source /tmp/lib/steamapps/workshop/content/602960/3851090051 \
+            --sub-name "DTV-N" --sub-name "Bomber Drone" --sub-name "N-01 Shuttle" \
+            --sub-name "Recon Drone" --sub-name "DPV - 1" \
+            --out "$out/VISIBLE_ENGLISH_ALL.json"
           python - <<'PY'
           import csv,json,pathlib
           root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_carrier_audit_v1")
