@@ -23,7 +23,7 @@ if ([string]$Active.status -ne "ACCEPTED") { throw "Active fleet index is not AC
 if ([int]$Active.deployable_ship_count -ne 8) { throw "Active fleet is not the expected eight-vessel accepted roster." }
 
 $ProfileRel = [string]$Active.profile
-$ProfilePath = Join-Path $RepoRoot ($ProfileRel -replace '/', '\')
+$ProfilePath = Join-Path $RepoRoot ($ProfileRel.Replace('/','\'))
 if (-not (Test-Path $ProfilePath)) { throw "Active fleet profile missing: $ProfilePath" }
 [xml]$ProfileXml = Get-Content -Raw -Encoding UTF8 $ProfilePath
 
@@ -96,7 +96,7 @@ foreach ($Node in $ProfileXml.mods.ChildNodes) {
             Name = $Name
             Id = $Id
             FileList = $fl
-            RelativePath = ($fl -replace '\','/')
+            RelativePath = ([string]$fl).Replace('\','/')
             Action = "UseInstalled"
         }
         continue
@@ -222,7 +222,7 @@ foreach ($e in $Plan) {
     $comment = if ($e.Kind -eq "Workshop") { "$($e.Name) [$($e.Id)]" } else { [string]$e.Name }
     $null = $Regular.AppendChild($Config.CreateComment($comment))
     $pkg = $Config.CreateElement("package")
-    $pathValue = if ($e.Kind -eq "Workshop") { ([string]$e.FileList -replace '\','/') } else { [string]$e.RelativePath }
+    $pathValue = if ($e.Kind -eq "Workshop") { ([string]$e.FileList).Replace('\','/') } else { [string]$e.RelativePath }
     $pkg.SetAttribute("path",$pathValue)
     $null = $Regular.AppendChild($pkg)
 }
