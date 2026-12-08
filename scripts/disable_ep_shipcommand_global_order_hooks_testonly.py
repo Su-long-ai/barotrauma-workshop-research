@@ -1,30 +1,38 @@
 #!/usr/bin/env python3
-"""Test-only bisection: neutralize EP ShipCommandTweaks global Character order hooks 5/6.
+"""Test-only bisection: remove EP ShipCommandTweaks global Character order hooks 5/6.
 
-These two hooks intercept Character.AddCurrentOrder / Character.SetOrder for every
-enemy order and rewrite ManualPriority. They are much broader than turret-local
-logic, so isolate them before changing production behavior.
+The matched campaign test must distinguish "the callbacks do nothing" from
+"registering these global Character hooks is itself unsafe on Barotrauma
+1.15.34.1". Therefore this variant removes only the two Hook.Patch
+registrations while retaining every other ShipCommandTweaks hook.
 """
-import argparse, hashlib, json, pathlib
+import argparse, hashlib, json, pathlib, re
 
-PATCHES = [
-    (
-        'Hook.Patch("PirateAI.ShipCommandTweaks.5", "Barotrauma.Character", "AddCurrentOrder", nil,\n'
-        '        function(instance, ptable)\n',
-        'Hook.Patch("PirateAI.ShipCommandTweaks.5", "Barotrauma.Character", "AddCurrentOrder", nil,\n'
-        '        function(instance, ptable)\n'
-        '            if true then return end -- HOSTILE_TEST: neutralize global AddCurrentOrder rewrite\n',
-        "ShipCommandTweaks.5/AddCurrentOrder",
-    ),
-    (
-        'Hook.Patch("PirateAI.ShipCommandTweaks.6", "Barotrauma.Character", "SetOrder", nil,\n'
-        '        function(instance, ptable)\n',
-        'Hook.Patch("PirateAI.ShipCommandTweaks.6", "Barotrauma.Character", "SetOrder", nil,\n'
-        '        function(instance, ptable)\n'
-        '            if true then return end -- HOSTILE_TEST: neutralize global SetOrder rewrite\n',
-        "ShipCommandTweaks.6/SetOrder",
-    ),
+HOOKS = [
+    ("PirateAI.ShipCommandTweaks.5", "AddCurrentOrder"),
+    ("PirateAI.ShipCommandTweaks.6", "SetOrder"),
 ]
+
+def remove_hook(source: str, hook_id: str, method: str):
+    pattern = re.compile(
+        r'\n    pcall\(function\(\)\n'
+        r'        Hook\.Patch\("' + re.escape(hook_id) +
+        r'", "Barotrauma\.Character", "' + re.escape(method) +
+        r'", nil,\n'
+        r'.*?'
+        r'        end, Hook\.HookMethodType\.Before\)\n'
+        r'    end\)\n',
+        re.S,
+    )
+    out, n = pattern.subn(
+        '\n    -- HOSTILE_TEST: removed ' + hook_id + '/' + method +
+        ' registration for matched campaign bisection\n',
+        source,
+        count=1,
+    )
+    if n != 1:
+        raise SystemExit(f"{hook_id}/{method}: expected exact one Hook.Patch block, removed {n}")
+    return out
 
 def main():
     ap=argparse.ArgumentParser()
@@ -34,17 +42,22 @@ def main():
     p=a.root/"Lua/PirateAI/ShipCommandTweaks.lua"
     before=hashlib.sha256(p.read_bytes()).hexdigest()
     s=p.read_text(encoding="utf-8")
-    changed=[]
-    for old,new,label in PATCHES:
-        n=s.count(old)
-        if n!=1:
-            raise SystemExit(f"{label}: expected exact one callback, found {n}")
-        s=s.replace(old,new,1)
-        changed.append(label)
+    removed=[]
+    for hook_id,method in HOOKS:
+        s=remove_hook(s,hook_id,method)
+        removed.append(f"{hook_id}/{method}")
+    if "PirateAI.ShipCommandTweaks.5" in s or "PirateAI.ShipCommandTweaks.6" in s:
+        raise SystemExit("global Character order Hook.Patch id survived removal")
     p.write_text(s,encoding="utf-8")
     after=hashlib.sha256(p.read_bytes()).hexdigest()
-    rec={"file":"Lua/PirateAI/ShipCommandTweaks.lua","neutralized":changed,
-         "before":before,"after":after,"test_only":True,"pass":before!=after}
+    rec={
+        "file":"Lua/PirateAI/ShipCommandTweaks.lua",
+        "removed_registrations":removed,
+        "before":before,
+        "after":after,
+        "test_only":True,
+        "pass":before!=after,
+    }
     a.report.parent.mkdir(parents=True,exist_ok=True)
     a.report.write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(rec,ensure_ascii=False,indent=2))
