@@ -1,0 +1,160 @@
+{
+  "schema": "fleet-military-release-combination-v1",
+  "target_game": "1.15.34.1",
+  "status": "G6_AND_CLIENT_PENDING",
+  "principles": [
+    "Do not re-rank the 2601-vessel audit from scratch; preserve accepted successors unless a gate produces contrary evidence.",
+    "Generated-local vessels are rebuilt from source Workshop bytes and the source Workshop package is disabled in the release profile.",
+    "Prefer compatibility fixes and profile isolation over dropping high-value candidates."
+  ],
+  "military": {
+    "main": [
+      {
+        "id": "2764968387",
+        "name": "Enhanced Armaments"
+      },
+      {
+        "id": "3341377109",
+        "name": "S.A.F.S"
+      },
+      {
+        "id": "2964069479",
+        "name": "先进装甲 AdvancedArmor"
+      },
+      {
+        "id": "2895083880",
+        "name": "Ssparky's Gunnery"
+      },
+      {
+        "id": "3732248096",
+        "name": "Ammo Storage"
+      }
+    ],
+    "high_value_extensions": [
+      {
+        "id": "2976013863",
+        "name": "Enhanced Armaments Fuel for the Fire Expansion",
+        "status": "G3_G5_G7_G8_PASS_G6_CLIENT_PENDING"
+      },
+      {
+        "id": "3516482057",
+        "name": "Tidebreaker Arsenals",
+        "status": "G3_G5_G7_G8_PASS_G6_CLIENT_PENDING"
+      }
+    ],
+    "optional_profiles": [
+      {
+        "ids": [
+          "2995424153",
+          "3000949045",
+          "3008781099",
+          "3012187347"
+        ],
+        "name": "EK Remastered quartet",
+        "status": "G3_G5_G7_PASS_G6_G8_CLIENT_PENDING"
+      },
+      {
+        "ids": [
+          "3159849099",
+          "3847821021",
+          "3606054332",
+          "3827696145"
+        ],
+        "name": "DDA + Supporter + rebuilt VCE + Gunsmith",
+        "status": "HARDENING_RETEST_IN_PROGRESS"
+      }
+    ]
+  },
+  "fleet": [
+    {
+      "role": "ATTACK",
+      "primary": {
+        "id": "3850067179",
+        "name": "Bastion F 1.06",
+        "mode": "WORKSHOP"
+      },
+      "alternate": {
+        "id": "3724580862",
+        "name": "Taurus generated CN local",
+        "mode": "GENERATED_LOCAL"
+      },
+      "g5": "PASS",
+      "g7": "PASS",
+      "g8": "PASS",
+      "fit": "PASS",
+      "g6": "PENDING"
+    },
+    {
+      "role": "BATTLESHIP",
+      "primary": {
+        "id": "3116931023",
+        "name": "[LRSS] D-15歼星舰",
+        "mode": "WORKSHOP"
+      },
+      "alternate": {
+        "id": "3844743799",
+        "name": "红晨T级 generated CN local",
+        "mode": "GENERATED_LOCAL"
+      },
+      "g5": "PASS",
+      "g7": "PASS",
+      "g8": "PASS",
+      "fit": "PASS",
+      "g6": "PENDING"
+    },
+    {
+      "role": "CARRIER",
+      "primary": {
+        "id": "3851090051",
+        "name": "DTV-N generated CN local",
+        "mode": "GENERATED_LOCAL"
+      },
+      "alternate": {
+        "id": "3330701878",
+        "name": "海夜曲护航型无人机母舰 (8-drone sibling)",
+        "mode": "WORKSHOP"
+      },
+      "g5": "PASS",
+      "g7": "PASS",
+      "g8": "PASS",
+      "fit": "PASS",
+      "g4_drone": "8/8_LINKED_LOADED_CONNECTED",
+      "g6": "PENDING"
+    },
+    {
+      "role": "SUPPORT",
+      "primary": {
+        "id": "2911269447",
+        "name": "奇点级 Singularity",
+        "mode": "WORKSHOP"
+      },
+      "alternate": {
+        "id": "3744659028",
+        "name": "海鲨号 MK1",
+        "mode": "WORKSHOP"
+      },
+      "g5": "PASS",
+      "g7": "PASS",
+      "g8": "PASS",
+      "fit": "PASS",
+      "g6": "PENDING"
+    }
+  ],
+  "evidence": [
+    "projects/fleet_military_2026-12-08/full_final_g8_v1/RESULT.json",
+    "projects/fleet_military_2026-12-08/fleet_workshop_g5_g7_v1/RESULT.json",
+    "projects/fleet_military_2026-12-08/fleet_generated_g5_g7_v1/FINAL_RESULT.json",
+    "projects/fleet_military_2026-12-08/fleet_workshop_fit_v1/RESULT.json",
+    "projects/fleet_military_2026-12-08/fleet_generated_fit_v1/RESULT.json",
+    "projects/fleet_military_2026-12-08/haiyequ_8drone_g4_v2/RESULT.json",
+    "projects/fleet_military_2026-12-08/haiyequ_8drone_g5_g7_v1/RESULT.json",
+    "projects/fleet_military_2026-12-08/g3_expanded_ffe_tide_v1/RESULT.json",
+    "projects/fleet_military_2026-12-08/ek_optional_d15_v1/RESULT.json"
+  ],
+  "next_promotion_gates": [
+    "Base D15 official-network G6 must PASS before the staged five-vessel G6 batch is allowed to run.",
+    "Run G6 batch for D15, Bastion, Haiyequ 8-drone, Singularity and Sea Shark, then extend the same witness to generated-local Taurus, Red Morning T and DTV-N.",
+    "Client-scoped physical/visual/command-GUI acceptance remains required where GLOBAL_MOD_REGISTRY marks ClientRequired.",
+    "Behavioral crew AI repair evidence must be attached per retained vessel class before claiming autonomous repair capability."
+  ]
+}
