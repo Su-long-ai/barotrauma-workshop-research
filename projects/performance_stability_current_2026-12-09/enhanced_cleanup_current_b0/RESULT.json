@@ -1,0 +1,40 @@
+{
+  "schema": "qyz.performance.enhanced-cleanup-current-b0-fault.v1",
+  "generated_utc": "2026-12-08T17:20:10.962438+00:00",
+  "source_run_id": 48116459134,
+  "source_run_url": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48116459134",
+  "artifact_id": 16193421516,
+  "artifact_zip_sha256": "3149b095cc5a5a50649d8a8a3455764e769da3eb7b04ae686edd1910f507d2ef",
+  "target_game_version": "1.15.34.1-current-dedicated-server",
+  "baseline_source_sha": "60890d66644d370dc6e7962201cbc01f460b893e",
+  "baseline_profile": "QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml",
+  "baseline_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "scope": "CURRENT_B0_PLUS_CLEANUP_PLUS_FAULT_PROBE_NOT_G8",
+  "enhanced_loading_workshop_id": "3623124595",
+  "historical_freeze_attribution": "UNATTRIBUTED",
+  "server_started": true,
+  "hardening_initialized": true,
+  "probe_initialized": true,
+  "before": "Interactive",
+  "before_throw": "SustainedLowLatency",
+  "observer_finalizer": "Interactive",
+  "hardening_before": "SustainedLowLatency",
+  "hardening_after": "Interactive",
+  "hardening_exception_type": "System.InvalidOperationException",
+  "gameversion_responsive_after_fault": true,
+  "probe_error": null,
+  "hard_errors": [],
+  "valid": true,
+  "exception_cleanup_hardening_confirmed": true,
+  "gate_interpretation": {
+    "proves": "narrow exception cleanup works when overlaid on the exact pinned current-B0 package set",
+    "does_not_prove": [
+      "normal-round G2",
+      "campaign G5",
+      "station-transition G6",
+      "long-run G7",
+      "final-composition G8",
+      "historic freeze causality"
+    ]
+  }
+}
