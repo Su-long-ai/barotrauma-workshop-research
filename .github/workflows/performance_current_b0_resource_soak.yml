@@ -29,6 +29,17 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - uses: actions/checkout@v4
+        with:
           ref: ${{ env.B0_SOURCE_SHA }}
           path: preplay-source
 
@@ -177,6 +188,20 @@ jobs:
           out.write_text(json.dumps(materialized,ensure_ascii=False,indent=2),encoding="utf-8")
           PY
 
+      - name: Build pinned one-client keepalive harness
+        shell: bash
+        run: |
+          set -euxo pipefail
+          PUB="$LIB/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux"
+          test -f "$PUB/DedicatedServer.dll"
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj \
+            -c Release \
+            -o "$RUNNER_TEMP/fakeclients" \
+            -p:GameDir="$SERVER" \
+            -p:PubDir="$PUB"
+          test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
+          echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
+
       - name: Run current-B0 90s high-load pressure soak
         shell: bash
         run: |
@@ -198,7 +223,8 @@ jobs:
             --seconds 300 \
             --interval 1 \
             --spawn-crawlers 0 \
-            --seed qyz-current-b0-g7-long
+            --seed qyz-current-b0-g7-long \
+            --fake-client "$FAKE"
 
       - if: always()
         uses: actions/upload-artifact@v4
