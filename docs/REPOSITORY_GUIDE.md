@@ -24,6 +24,10 @@ main 与 integration 分叉：main 相对 integration 有 106 个独有提交，
 
 因此当前采取“先立入口、后做历史映射”的策略。禁止直接重置 main、强制合并整条 release 或批量删除工作流。旧分支的独有工作流必须逐项判定：仍使用、已被替代、仅历史留痕、待迁移。
 
+## 分支与工作流收敛
+
+main 独有 77 个工作流，release 独有 35 个工作流，两边只有 2 个同名工作流。逐项清单和 KEEP / MERGE / REPLACE / ARCHIVE / UNKNOWN 判定规则见 docs/BRANCH_RECONCILIATION.md。未完成映射前禁止批量删除、重命名或停用旧工作流。
+
 ## 目录职责
 
 | 目录 | 唯一职责 |
