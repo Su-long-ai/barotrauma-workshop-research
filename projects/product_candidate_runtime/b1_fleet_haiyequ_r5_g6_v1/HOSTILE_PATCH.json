@@ -28,6 +28,15 @@
     },
     {
       "file": "Lua/PirateAI/ShipCommandTweaks.lua",
+      "owner": "EnhancedPirates ShipCommandManager API compatibility",
+      "source_sha256": "e6c311a5733da28918701085ce8da3e6c179c68f2eb89dd67f103703e0b16111",
+      "old_member": "character",
+      "current_member": "Commander",
+      "rebound_accesses": 5,
+      "evidence": "Barotrauma 1.15.34.1 ShipCommandManager public AICharacter Commander { get; private set; }"
+    },
+    {
+      "file": "Lua/PirateAI/ShipCommandTweaks.lua",
       "owner": "QYZ combined-campaign compatibility",
       "neutralized_global_order_hooks": [
         "ShipCommandTweaks.5/AddCurrentOrder",

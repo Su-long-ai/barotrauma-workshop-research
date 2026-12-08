@@ -1,0 +1,83 @@
+{
+  "schema": "qyz.g6.runtime-log-identity.v2",
+  "expected_version": "1.15.34.1",
+  "expected_submarine": "海夜曲护航型无人机母舰",
+  "identity_authority": "campaign-save-root",
+  "result_path": "projects/product_candidate_runtime/b1_fleet_haiyequ_r5_g6_v1/haiyequ/RESULT.json",
+  "save_identity": [
+    {
+      "label": "phase1.a_save",
+      "save_version": "1.15.34.1",
+      "submarine_name": "Azimuth",
+      "sha256": "ea183a23dac905a204a90f35291788a8856d0e743c8891aafb57e8bd8a6634ce"
+    },
+    {
+      "label": "phase1.b_save",
+      "save_version": "1.15.34.1",
+      "submarine_name": "Azimuth",
+      "sha256": "9696ad6f96b85a512d422307de41e5c31209a634941b9126d97f43e137d3de43"
+    },
+    {
+      "label": "phase2.b_save",
+      "save_version": "1.15.34.1",
+      "submarine_name": "Azimuth",
+      "sha256": "a6747011a49079ec84419a7f62e579a4249370676e1fc61b880addfde0e16e45"
+    }
+  ],
+  "phase1": {
+    "path": "projects/product_candidate_runtime/b1_fleet_haiyequ_r5_g6_v1/haiyequ/phase1.server.txt",
+    "versions": [
+      "1.15.34.1"
+    ],
+    "selected_submarines_raw": [
+      "Azimuth",
+      "Azimuth"
+    ],
+    "selected_submarines": [
+      "Azimuth",
+      "Azimuth"
+    ],
+    "transition_leaving_submarines_raw": [
+      "Azimuth",
+      "Azimuth"
+    ],
+    "transition_leaving_submarines": [
+      "Azimuth",
+      "Azimuth"
+    ]
+  },
+  "phase2": {
+    "path": "projects/product_candidate_runtime/b1_fleet_haiyequ_r5_g6_v1/haiyequ/phase2.server.txt",
+    "versions": [
+      "1.15.34.1"
+    ],
+    "selected_submarines_raw": [
+      "Azimuth"
+    ],
+    "selected_submarines": [
+      "Azimuth"
+    ],
+    "transition_leaving_submarines_raw": [
+      "Azimuth"
+    ],
+    "transition_leaving_submarines": [
+      "Azimuth"
+    ]
+  },
+  "console_submarine_diagnostic": {
+    "selected": [
+      "Azimuth",
+      "Azimuth"
+    ],
+    "transition_leaving": [
+      "Azimuth",
+      "Azimuth"
+    ]
+  },
+  "pass": false,
+  "errors": [
+    "phase1.a_save: exact saved submarine 'Azimuth' != '海夜曲护航型无人机母舰'",
+    "phase1.b_save: exact saved submarine 'Azimuth' != '海夜曲护航型无人机母舰'",
+    "phase2.b_save: exact saved submarine 'Azimuth' != '海夜曲护航型无人机母舰'"
+  ]
+}
