@@ -15,6 +15,9 @@ REGISTRY={
         "builder":"scripts/fleet_build_dtvn_cn_package.py",
         "source_subdir":"",
         "install_folder":"QYZ-DTVN-CN",
+        "validate_subs":["DTV-N","Bomber Drone","N-01 Shuttle","Recon Drone","DPV - 1"],
+        "carrier_sub":"DTV-N",
+        "expected_resolved_craft_count":4,
     },
     "QYZ Red Morning T CN Local":{
         "source_workshop_id":"3844743799",
@@ -22,6 +25,7 @@ REGISTRY={
         "config":"projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/RED_MORNING_T_V1.json",
         "source_subdir":"",
         "install_folder":"QYZ-RED-MORNING-T-CN",
+        "validate_subs":["红晨T级超重型潜艇"],
     },
     "QYZ Leo Isolated Local":{
         "source_workshop_id":"3724580862",
@@ -29,6 +33,7 @@ REGISTRY={
         "config":"projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/LEO_ISOLATED_V1.json",
         "source_subdir":"",
         "install_folder":"QYZ-LEO-ISOLATED",
+        "validate_subs":["狮子座~Leo"],
     },
     "QYZ Taurus CN Local":{
         "source_workshop_id":"3724580862",
@@ -36,6 +41,7 @@ REGISTRY={
         "config":"projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/TAURUS_CN_V1.json",
         "source_subdir":"",
         "install_folder":"QYZ-TAURUS-CN",
+        "validate_subs":["金牛座~Taurus"],
     },
 }
 
@@ -70,6 +76,42 @@ def main():
         raise SystemExit("builder did not pass its own integrity gate")
     if built.get("generated_package_name") and built.get("generated_package_name") != a.name:
         raise SystemExit(f"generated package name mismatch: expected {a.name!r}, got {built.get('generated_package_name')!r}")
+
+    # Fresh install-time validation: source Workshop updates must not silently bypass the
+    # Chinese-first gate or carrier linked-craft closure proven by earlier CI evidence.
+    validation_dir=manifest.parent/(manifest.stem+"_VALIDATION")
+    validation_dir.mkdir(parents=True,exist_ok=True)
+    visible_path=validation_dir/"VISIBLE_ENGLISH.json"
+    visible_cmd=[sys.executable,"scripts/fleet_extract_visible_literals.py","--source",str(out)]
+    for sub in rec.get("validate_subs",[]):
+        visible_cmd += ["--sub-name",sub]
+    visible_cmd += ["--out",str(visible_path)]
+    subprocess.run(visible_cmd,check=True)
+    visible=json.loads(visible_path.read_text(encoding="utf-8"))
+    if int(visible.get("literal_count",0)) != 0:
+        raise SystemExit(f"fresh generated package visible-English gate failed: {visible}")
+
+    carrier=None
+    if rec.get("carrier_sub"):
+        carrier_path=validation_dir/"CARRIER_LINKS.json"
+        carrier_cmd=[
+            sys.executable,"scripts/fleet_audit_linked_sub_resolution.py",
+            "--source",str(out),
+            "--workshop-id",rec["source_workshop_id"],
+            "--sub-name",rec["carrier_sub"],
+            "--out",str(carrier_path),
+        ]
+        subprocess.run(carrier_cmd,check=True)
+        carrier=json.loads(carrier_path.read_text(encoding="utf-8"))
+        expected=int(rec.get("expected_resolved_craft_count",0))
+        if not carrier.get("carrier_link_integrity_pass"):
+            raise SystemExit(f"fresh generated carrier linked-craft gate failed: {carrier}")
+        if expected and (
+            int(carrier.get("resolved_craft_count",0)) != expected
+            or int(carrier.get("unresolved_craft_count",0)) != 0
+        ):
+            raise SystemExit(f"fresh generated carrier craft count drifted: expected {expected}, got {carrier}")
+
     result={
         "requested_local_package":a.name,
         "source_workshop_id":rec["source_workshop_id"],
@@ -79,6 +121,9 @@ def main():
         "builder":rec["builder"],
         "config":rec.get("config",""),
         "builder_manifest":str(manifest),
+        "fresh_visible_text_validation":str(visible_path),
+        "fresh_visible_english_literal_count":int(visible.get("literal_count",0)),
+        "fresh_carrier_validation":str(validation_dir/"CARRIER_LINKS.json") if carrier is not None else "",
         "pass":True,
     }
     print(json.dumps(result,ensure_ascii=False,indent=2))
