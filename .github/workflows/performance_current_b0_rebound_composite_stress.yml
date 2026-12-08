@@ -138,7 +138,13 @@ jobs:
           shutil.copytree(rsrc,lm/rid,dirs_exist_ok=True)
           ET.SubElement(regs,"package",{"path":f"LocalMods/{rid}/filelist.xml","enabled":"true"})
           ET.indent(tree,space="  ");tree.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
-          shutil.copy(root/"preplay-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          settings=ET.parse(root/"preplay-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_SERVERSETTINGS.xml")
+          sr=settings.getroot()
+          sr.set("RequireAuthentication","False")
+          sr.set("MaxPlayers","40")
+          sr.set("IsPublic","False")
+          sr.set("ServerName","QYZ Rebound D15 Composite")
+          ET.indent(settings,space="  ");settings.write(sv/"serversettings.xml",encoding="utf-8",xml_declaration=True)
           out=root/"projects/performance_stability_current_2026-12-09/rebound_composite_stress"
           out.mkdir(parents=True,exist_ok=True)
           (out/"IDENTITY.json").write_text(json.dumps({
