@@ -1,16 +1,19 @@
 {
   "schema": "fleet-active-index-v1",
   "status": "ACCEPTED",
-  "source": "BASELINE_7SHIP",
-  "deployable_ship_count": 7,
+  "source": "EXTENDED_8SHIP_DTVN",
+  "deployable_ship_count": 8,
   "role_counts": {
     "ATTACK": 2,
     "BATTLESHIP": 2,
-    "CARRIER": 1,
+    "CARRIER": 2,
     "SUPPORT": 2
   },
-  "profile": "projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_V1.xml",
-  "runtime_evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_v1/RESULT.json",
-  "profile_sha256": "7f32ec548d1c0937fbfd23af30503a8efc9bf7f7726729975fc6491c28e7d8ed",
-  "extension_state": "DTVN_PENDING_OR_NOT_ACCEPTED"
+  "profile": "projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_PLUS_DTVN_V1.xml",
+  "runtime_evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_dtvn_v1/RESULT.json",
+  "dtvn_child_craft_runtime_evidence": "projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_craft_runtime_v1/RESULT.json",
+  "dtvn_source_workshop_id": "3851090051",
+  "dtvn_local_package": "QYZ DTV-N CN Local",
+  "dtvn_build_script": "scripts/fleet_build_dtvn_cn_package.py",
+  "extension_state": "DTVN_ACCEPTED"
 }
