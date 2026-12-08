@@ -132,10 +132,13 @@ jobs:
                   dst=lm/src.name;shutil.copytree(src,dst,dirs_exist_ok=True)
                   ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
           bridge_name="QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1"
-          bridge=localmap.get(bridge_name)
-          if not bridge:raise SystemExit("missing local support: "+bridge_name)
-          bridge_dst=lm/bridge.name;shutil.copytree(bridge,bridge_dst,dirs_exist_ok=True)
-          ET.SubElement(regs,"package",{"path":f"LocalMods/{bridge.name}/filelist.xml"})
+          existing_local={e["name"] for e in entries if e["type"]=="Local"}
+          if bridge_name not in existing_local:
+              bridge=localmap.get(bridge_name)
+              if not bridge: raise SystemExit("missing local repair bridge")
+              bridge_dst=lm/bridge.name
+              shutil.copytree(bridge,bridge_dst,dirs_exist_ok=True)
+              ET.SubElement(regs,"package",{"path":f"LocalMods/{bridge.name}/filelist.xml"})
           ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
           shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
           PY
