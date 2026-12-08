@@ -22,7 +22,7 @@ def digest(raw):
 def shape(xml, *, use_new_values):
     root = ET.fromstring(xml)
     for key, values in REPLACEMENTS.items():
-        found = list(root.iter(key))
+        found = [node for node in root.iter('Setting') if node.get('Name') == key]
         if len(found) != 1 or found[0].get("Value") != values[use_new_values]:
             raise ValueError("expected unique supported exact LuaCs setting: " + key)
         found[0].set("Value", values[0])
@@ -35,10 +35,16 @@ def replacement_variant(raw, expected_before, expected_after):
     baseline = shape(raw, use_new_values=False)
     text = raw.decode("utf-8-sig")
     for key, (old, new) in REPLACEMENTS.items():
-        rx = r'(<'+key+r'\b[^>]*\bValue\s*=\s*["\x27])'+re.escape(old)+r'(?=["\x27])'
-        text, count = re.subn(rx, lambda m: m[1]+new, text)
+        node_rx = r'(<Setting\b(?=[^<>]*\bName=["\x27]'+re.escape(key)+r'["\x27])[^<>]*>)'
+        def replace_value(m):
+            node, count = re.subn(r'(\bValue\s*=\s*["\x27])'+re.escape(old)+r'(?=["\x27])',
+                                  lambda v: v[1]+new, m[1])
+            if count != 1:
+                raise ValueError("ambiguous setting Value: " + key)
+            return node
+        text, count = re.subn(node_rx, replace_value, text)
         if count != 1:
-            raise ValueError("ambiguous setting text: " + key)
+            raise ValueError("ambiguous setting node: " + key)
     lc = text.replace("\r\n","\n")
     # Some Windows XML serializers choose CRLF/BOM. Compare actual measured
     # output digest, never silently accept any alternate transformation.
