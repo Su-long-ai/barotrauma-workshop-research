@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-08T03:13:39.571107+00:00",
-  "source_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+  "generated_utc": "2026-12-08T04:08:04.181865+00:00",
+  "source_commit": "831dc6a1f63109bf0058b4173eb6b370cde35c45",
   "targets": [
     "3073925793",
     "3736991687",
@@ -38,7 +38,8 @@
     "3116931023",
     "3774257277",
     "3330701878",
-    "2947218169",
+    "2911269447",
+    "3744659028",
     "3159849099",
     "2184257427",
     "3516482057",
@@ -63,6 +64,12 @@
     "3748775860",
     "3755568522",
     "3725585101",
+    "3851478070",
+    "3413495302",
+    "3819670743",
+    "3701257910",
+    "2902324647",
+    "2750789266",
     "3606054332",
     "3827696145"
   ],
@@ -73,6 +80,7 @@
     "2518816103",
     "2544952900",
     "2559634234",
+    "2750789266",
     "2764968387",
     "2767049553",
     "2772926011",
@@ -80,7 +88,8 @@
     "2852411866",
     "2888671244",
     "2895083880",
-    "2947218169",
+    "2902324647",
+    "2911269447",
     "2964069479",
     "2975238970",
     "2976013863",
@@ -96,6 +105,7 @@
     "3330701878",
     "3341377109",
     "3342076717",
+    "3413495302",
     "3447054878",
     "3516482057",
     "3546732070",
@@ -107,11 +117,13 @@
     "3638836658",
     "3659141035",
     "3678905054",
+    "3701257910",
     "3715230190",
     "3724580862",
     "3725585101",
     "3732248096",
     "3736991687",
+    "3744659028",
     "3745737955",
     "3748775860",
     "3755568522",
@@ -120,6 +132,7 @@
     "3786423733",
     "3790825866",
     "3810623890",
+    "3819670743",
     "3822006749",
     "3827696145",
     "3847124130",
@@ -128,7 +141,8 @@
     "3849616650",
     "3850064789",
     "3850067179",
-    "3851110956"
+    "3851110956",
+    "3851478070"
   ],
   "missing_downloads": [],
   "mods": {
@@ -25621,12 +25635,32 @@
       "code_files": {},
       "text_languages": []
     },
-    "2947218169": {
-      "id": "2947218169",
+    "2911269447": {
+      "id": "2911269447",
       "meta": {
-        "name": "The Patchwork Minelayer",
-        "gameversion": "1.15.33.2",
-        "modversion": "1.106",
+        "name": "奇点级Singularity",
+        "gameversion": "1.15.34.1",
+        "modversion": "1.0.160",
+        "dependencies": [],
+        "requiresfreshsave": false,
+        "filelist_exists": true
+      },
+      "definitions": [],
+      "lua_hooks": [],
+      "lua_patches": [],
+      "harmony_targets": [],
+      "hotkey_tokens": [],
+      "suspicious_shims": [],
+      "parse_errors": [],
+      "code_files": {},
+      "text_languages": []
+    },
+    "3744659028": {
+      "id": "3744659028",
+      "meta": {
+        "name": "海鲨号MK1",
+        "gameversion": "1.15.34.1",
+        "modversion": "1.0.9",
         "dependencies": [],
         "requiresfreshsave": false,
         "filelist_exists": true
@@ -50568,6 +50602,2043 @@
         "Ukrainian"
       ]
     },
+    "3851478070": {
+      "id": "3851478070",
+      "meta": {
+        "name": "AI Gear Up",
+        "gameversion": "1.15.34.1",
+        "modversion": "1.2.1",
+        "dependencies": [],
+        "requiresfreshsave": false,
+        "filelist_exists": true
+      },
+      "definitions": [],
+      "lua_hooks": [],
+      "lua_patches": [],
+      "harmony_targets": [
+        {
+          "target": "CharacterInfo.Save",
+          "file": "Source/SuitOrders.cs",
+          "patch_types": [
+            "Postfix"
+          ],
+          "prefix_can_skip_original": false,
+          "priority": [],
+          "snippet": "HarmonyPatch(typeof(CharacterInfo), nameof(CharacterInfo.Save))]\n    private static class SaveProfile\n    {\n        private static void Postfix(CharacterInfo __instance, XElement __result)\n        {\n            SuitProfile profile = Get(__instance);\n            if (profile != SuitProfile.Automatic) __result.SetAttributeValue(AttributeName, profile);\n        }\n    }\n\n    "
+        },
+        {
+          "target": "HumanAIController.UnequipUnnecessaryItems",
+          "file": "Source/Plugin.cs",
+          "patch_types": [
+            "Transpiler"
+          ],
+          "prefix_can_skip_original": false,
+          "priority": [],
+          "snippet": "HarmonyPatch(typeof(HumanAIController), \"UnequipUnnecessaryItems\")]\ninternal static class SuitRetention\n{\n    private static bool KeepIndoors(Item suit, Identifier tag) =>\n        suit.HasTag(tag) || (suit.ParentInventory?.Owner is Character bot && Plugin.Current?.ShouldRetain(bot, suit) == true);\n\n    internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)\n    {\n        var code = instructions.ToList();\n        var flag = typeof(Tags).GetField(nameof(Tags.DivingGearWearableIndoors))!;\n        var hasTag = typeof(Item).GetMethod(nameof(Item.HasTag), new[] { typeof(Identifier) })!;\n        var replacement = typeof(SuitRetention).GetMethod(nameof(KeepIndoors), BindingFlags.NonPublic | BindingFlags.Static);\n        int matches = 0;\n        for (int i = 1; i < code.Count; i++)\n        {\n            if (!code[i - 1].LoadsField(flag) || !code[i].Calls(hasTag)) continue;\n            code[i].opcode = OpCodes.Call;\n            code[i].operand = replacement;\n            matches++;\n        }\n        if (matches != 1)\n            throw new InvalidOperationException($\"Expected one vanilla indoor-suit check, found {matches}.\");\n        return code;\n    }\n}\n"
+        }
+      ],
+      "hotkey_tokens": [],
+      "suspicious_shims": [],
+      "parse_errors": [],
+      "code_files": {
+        ".cs": 6
+      },
+      "text_languages": [
+        "English",
+        "Simplified Chinese",
+        "Traditional Chinese"
+      ]
+    },
+    "3413495302": {
+      "id": "3413495302",
+      "meta": {
+        "name": "Press-R-to-Reload",
+        "gameversion": "1.15.33.2",
+        "modversion": "1.0.26",
+        "dependencies": [],
+        "requiresfreshsave": false,
+        "filelist_exists": true
+      },
+      "definitions": [],
+      "lua_hooks": [
+        {
+          "event": "think",
+          "id": "magazineRetrySystem",
+          "file": "Lua/Autorun/ReloadLua.lua"
+        }
+      ],
+      "lua_patches": [],
+      "harmony_targets": [],
+      "hotkey_tokens": [],
+      "suspicious_shims": [],
+      "parse_errors": [],
+      "code_files": {
+        ".lua": 1
+      },
+      "text_languages": [
+        "English",
+        "Simplified Chinese"
+      ]
+    },
+    "3819670743": {
+      "id": "3819670743",
+      "meta": {
+        "name": "AutoRecycleLoot(自动回收战利品)",
+        "gameversion": "1.15.34.1",
+        "modversion": "1.0.6",
+        "dependencies": [],
+        "requiresfreshsave": false,
+        "filelist_exists": true
+      },
+      "definitions": [
+        {
+          "identifier": "autorecyclelootcontainer",
+          "raw_identifier": "AutoRecycleLootContainer",
+          "tag": "item",
+          "override": false,
+          "file": "Item/Item.xml"
+        }
+      ],
+      "lua_hooks": [],
+      "lua_patches": [],
+      "harmony_targets": [],
+      "hotkey_tokens": [],
+      "suspicious_shims": [],
+      "parse_errors": [],
+      "code_files": {
+        ".lua": 1
+      },
+      "text_languages": [
+        "English",
+        "Simplified Chinese"
+      ]
+    },
+    "3701257910": {
+      "id": "3701257910",
+      "meta": {
+        "name": "Simple Scannable Plants",
+        "gameversion": "1.12.7.0",
+        "modversion": "1.1",
+        "dependencies": [],
+        "requiresfreshsave": false,
+        "filelist_exists": true
+      },
+      "definitions": [
+        {
+          "identifier": "lc_scannableplant_campaign",
+          "raw_identifier": "lc_scannableplant_campaign",
+          "tag": "eventset",
+          "override": false,
+          "file": "MakeScannableEvent.xml"
+        },
+        {
+          "identifier": "lc_scannableplant_missionmode",
+          "raw_identifier": "lc_scannableplant_missionmode",
+          "tag": "eventset",
+          "override": false,
+          "file": "MakeScannableEvent.xml"
+        }
+      ],
+      "lua_hooks": [],
+      "lua_patches": [],
+      "harmony_targets": [],
+      "hotkey_tokens": [],
+      "suspicious_shims": [],
+      "parse_errors": [],
+      "code_files": {},
+      "text_languages": []
+    },
+    "2902324647": {
+      "id": "2902324647",
+      "meta": {
+        "name": "EuropaWar",
+        "gameversion": "1.8.8.1",
+        "modversion": "1.0.53",
+        "dependencies": [],
+        "requiresfreshsave": false,
+        "filelist_exists": true
+      },
+      "definitions": [
+        {
+          "identifier": "ew difficulty level 1+2",
+          "raw_identifier": "EW Difficulty level 1+2",
+          "tag": "eventset",
+          "override": false,
+          "file": "EW_randomevents.xml"
+        },
+        {
+          "identifier": "difficulty level 3+4",
+          "raw_identifier": "Difficulty level 3+4",
+          "tag": "eventset",
+          "override": false,
+          "file": "EW_randomevents.xml"
+        },
+        {
+          "identifier": "difficulty level 5+6",
+          "raw_identifier": "Difficulty level 5+6",
+          "tag": "eventset",
+          "override": false,
+          "file": "EW_randomevents.xml"
+        },
+        {
+          "identifier": "difficulty level 7+8",
+          "raw_identifier": "Difficulty level 7+8",
+          "tag": "eventset",
+          "override": false,
+          "file": "EW_randomevents.xml"
+        },
+        {
+          "identifier": "difficulty level 9+10",
+          "raw_identifier": "Difficulty level 9+10",
+          "tag": "eventset",
+          "override": false,
+          "file": "EW_randomevents.xml"
+        },
+        {
+          "identifier": "cargomeditemsew01",
+          "raw_identifier": "cargomeditemsEW01",
+          "tag": "cargomission",
+          "override": false,
+          "file": "EWMissions.xml"
+        },
+        {
+          "identifier": "ewbeaconnoreward1",
+          "raw_identifier": "EWbeaconnoreward1",
+          "tag": "beaconmission",
+          "override": false,
+          "file": "EWMissions.xml"
+        },
+        {
+          "identifier": "killpiratehuman4",
+          "raw_identifier": "killpiratehuman4",
+          "tag": "monstermission",
+          "override": false,
+          "file": "EWMissions.xml"
+        },
+        {
+          "identifier": "killeshuman2",
+          "raw_identifier": "killEShuman2",
+          "tag": "monstermission",
+          "override": false,
+          "file": "EWMissions.xml"
+        },
+        {
+          "identifier": "killpiratehuman3",
+          "raw_identifier": "killpiratehuman3",
+          "tag": "monstermission",
+          "override": false,
+          "file": "EWMissions.xml"
+        },
+        {
+          "identifier": "killpiratehuman2",
+          "raw_identifier": "killpiratehuman2",
+          "tag": "monstermission",
+          "override": false,
+          "file": "EWMissions.xml"
+        },
+        {
+          "identifier": "killpiratehuman1",
+          "raw_identifier": "killpiratehuman1",
+          "tag": "monstermission",
+          "override": false,
+          "file": "EWMissions.xml"
+        },
+        {
+          "identifier": "killeshuman1",
+          "raw_identifier": "killEShuman1",
+          "tag": "monstermission",
+          "override": false,
+          "file": "EWMissions.xml"
+        },
+        {
+          "identifier": "killhuskhuman1",
+          "raw_identifier": "killHuskhuman1",
+          "tag": "monstermission",
+          "override": false,
+          "file": "EWMissions.xml"
+        },
+        {
+          "identifier": "killewmonster1",
+          "raw_identifier": "killEWmonster1",
+          "tag": "monstermission",
+          "override": false,
+          "file": "EWMissions.xml"
+        },
+        {
+          "identifier": "killclownhuman1",
+          "raw_identifier": "killClownhuman1",
+          "tag": "monstermission",
+          "override": false,
+          "file": "EWMissions.xml"
+        },
+        {
+          "identifier": "ew_morbusine",
+          "raw_identifier": "EW_morbusine",
+          "tag": "morbusine",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWpoisons.xml"
+        },
+        {
+          "identifier": "ew_chloralhydrate",
+          "raw_identifier": "EW_chloralhydrate",
+          "tag": "chloralhydrate",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWpoisons.xml"
+        },
+        {
+          "identifier": "ew_cyanide",
+          "raw_identifier": "EW_cyanide",
+          "tag": "cyanide",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWpoisons.xml"
+        },
+        {
+          "identifier": "ew_radiotoxin",
+          "raw_identifier": "EW_radiotoxin",
+          "tag": "radiotoxin",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWpoisons.xml"
+        },
+        {
+          "identifier": "ew_sufforin",
+          "raw_identifier": "EW_sufforin",
+          "tag": "sufforin",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWpoisons.xml"
+        },
+        {
+          "identifier": "ew_deliriumine",
+          "raw_identifier": "EW_deliriumine",
+          "tag": "deliriumine",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWpoisons.xml"
+        },
+        {
+          "identifier": "ew_paralyzant",
+          "raw_identifier": "EW_paralyzant",
+          "tag": "paralyzant",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWpoisons.xml"
+        },
+        {
+          "identifier": "ew_raptorbaneextract",
+          "raw_identifier": "EW_raptorbaneextract",
+          "tag": "raptorbaneextract",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWpoisons.xml"
+        },
+        {
+          "identifier": "ew_hallucinogenicbufotoxin",
+          "raw_identifier": "EW_hallucinogenicbufotoxin",
+          "tag": "bufotoxin",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWpoisons.xml"
+        },
+        {
+          "identifier": "ew_sulphuricacid",
+          "raw_identifier": "EW_sulphuricacid",
+          "tag": "sulphuricacid",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWpoisons.xml"
+        },
+        {
+          "identifier": "ew_exparround",
+          "raw_identifier": "EW_exparround",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Round.xml"
+        },
+        {
+          "identifier": "ew_expsmground",
+          "raw_identifier": "EW_expsmground",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Round.xml"
+        },
+        {
+          "identifier": "ew_spear",
+          "raw_identifier": "EW_spear",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Round.xml"
+        },
+        {
+          "identifier": "ew_alienspear",
+          "raw_identifier": "EW_alienspear",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Round.xml"
+        },
+        {
+          "identifier": "ew_spearunique",
+          "raw_identifier": "EW_spearunique",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Round.xml"
+        },
+        {
+          "identifier": "ew_huskstinger",
+          "raw_identifier": "EW_huskstinger",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_cymbals",
+          "raw_identifier": "EW_cymbals",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_sonarbeacon",
+          "raw_identifier": "EW_sonarbeacon",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_rushmag",
+          "raw_identifier": "EW_RUSHmag",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_rushshell",
+          "raw_identifier": "EW_RUSHshell",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_rushshell2",
+          "raw_identifier": "EW_RUSHshell2",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_rushshell3",
+          "raw_identifier": "EW_RUSHshell3",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_rushshell4",
+          "raw_identifier": "EW_RUSHshell4",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_rushshell5",
+          "raw_identifier": "EW_RUSHshell5",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_rushshell6",
+          "raw_identifier": "EW_RUSHshell6",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_rushshell8",
+          "raw_identifier": "EW_RUSHshell8",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_rushshell9",
+          "raw_identifier": "EW_RUSHshell9",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_rushshell7",
+          "raw_identifier": "EW_RUSHshell7",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_arcemitter",
+          "raw_identifier": "EW_arcemitter",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_rifle",
+          "raw_identifier": "EW_rifle",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_riflebulletmag",
+          "raw_identifier": "EW_riflebulletmag",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_riflebullet",
+          "raw_identifier": "EW_riflebullet",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_machinepistol",
+          "raw_identifier": "EW_machinepistol",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_plasmacutter",
+          "raw_identifier": "Ew_plasmacutter",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_hmg3",
+          "raw_identifier": "EW_hmg3",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_hmg2",
+          "raw_identifier": "EW_hmg2",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_hmg",
+          "raw_identifier": "EW_hmg",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_hmgmagazine",
+          "raw_identifier": "EW_hmgmagazine",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_hmground",
+          "raw_identifier": "EW_hmground",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "nucleargunew2",
+          "raw_identifier": "nucleargunEW2",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_pulselaserammoboxtrilaser",
+          "raw_identifier": "EW_pulselaserammoboxtrilaser",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_railgun",
+          "raw_identifier": "EW_railgun",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_railgunmag",
+          "raw_identifier": "EW_railgunmag",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_railgunshell",
+          "raw_identifier": "EW_railgunshell",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "syringegun1",
+          "raw_identifier": "syringegun1",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "syringegun2",
+          "raw_identifier": "syringegun2",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "syringegun3",
+          "raw_identifier": "syringegun3",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "syringegun4",
+          "raw_identifier": "syringegun4",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "syringegun5",
+          "raw_identifier": "syringegun5",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "syringegun6",
+          "raw_identifier": "syringegun6",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "syringegun7",
+          "raw_identifier": "syringegun7",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_smg1",
+          "raw_identifier": "EW_smg1",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_smg2",
+          "raw_identifier": "EW_smg2",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_smg3",
+          "raw_identifier": "EW_smg3",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "nucleargunew",
+          "raw_identifier": "nucleargunEW",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "fulguriumfuelrodew",
+          "raw_identifier": "fulguriumfuelrodEW",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_alienpistolp",
+          "raw_identifier": "EW_alienpistolp",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_alienpistolp2",
+          "raw_identifier": "EW_alienpistolp2",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_ancientweaponp",
+          "raw_identifier": "EW_ancientweaponp",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_ular",
+          "raw_identifier": "EW_ular",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_shotgun",
+          "raw_identifier": "EW_shotgun",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_autoshotgun",
+          "raw_identifier": "EW_autoshotgun",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_shotgununique",
+          "raw_identifier": "EW_shotgununique",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_revolver",
+          "raw_identifier": "EW_revolver",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_handcannon",
+          "raw_identifier": "EW_handcannon",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_harpoongun",
+          "raw_identifier": "EW_harpoongun",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_grenadelauncher1",
+          "raw_identifier": "EW_grenadelauncher1",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_grenadelauncher2",
+          "raw_identifier": "EW_grenadelauncher2",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_grenadelauncher3",
+          "raw_identifier": "EW_grenadelauncher3",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_stungun1",
+          "raw_identifier": "EW_stungun1",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_stungun2",
+          "raw_identifier": "EW_stungun2",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_flamer",
+          "raw_identifier": "EW_flamer",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_flamerunique",
+          "raw_identifier": "EW_flamerunique",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Weapons.xml"
+        },
+        {
+          "identifier": "ew_syringemag01",
+          "raw_identifier": "EW_syringemag01",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_syringemag02",
+          "raw_identifier": "EW_syringemag02",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_syringemag03",
+          "raw_identifier": "EW_syringemag03",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_syringemag04",
+          "raw_identifier": "EW_syringemag04",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_syringemag05",
+          "raw_identifier": "EW_syringemag05",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_syringemag06",
+          "raw_identifier": "EW_syringemag06",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_syringemag07",
+          "raw_identifier": "EW_syringemag07",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_smgmagazine",
+          "raw_identifier": "EW_smgmagazine",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_unlimitedexplodingsmgmagazine",
+          "raw_identifier": "EW_unlimitedexplodingsmgmagazine",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_unlimitedsmgmagazine",
+          "raw_identifier": "EW_unlimitedsmgmagazine",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_unlimitedsmgmagazinedepletedfuel",
+          "raw_identifier": "EW_unlimitedsmgmagazinedepletedfuel",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_assaultriflemagazine",
+          "raw_identifier": "EW_assaultriflemagazine",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_unlimitedassaultriflemagazine",
+          "raw_identifier": "EW_unlimitedassaultriflemagazine",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_unlimitedexparmag",
+          "raw_identifier": "EW_unlimitedexparmag",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_ulalienpowercell",
+          "raw_identifier": "EW_ulalienpowercell",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_ulshotgunmag",
+          "raw_identifier": "EW_ulshotgunmag",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_ulshotgunmagexp",
+          "raw_identifier": "EW_ulshotgunmagexp",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_ulrevomag",
+          "raw_identifier": "EW_ulrevomag",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_ulrevodpmag",
+          "raw_identifier": "EW_ulrevodpmag",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_ulhandmag",
+          "raw_identifier": "EW_ulhandmag",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_40mmgrenade_ulmag",
+          "raw_identifier": "EW_40mmgrenade_ulmag",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_40mmchemgrenade_ulmag",
+          "raw_identifier": "EW_40mmchemgrenade_ulmag",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_40mmstungrenade_ulmag",
+          "raw_identifier": "EW_40mmstungrenade_ulmag",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_stungundart_ulmag",
+          "raw_identifier": "EW_stungundart_ulmag",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_stungundartfulgurium_ulmag",
+          "raw_identifier": "EW_stungundartfulgurium_ulmag",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Magazine.xml"
+        },
+        {
+          "identifier": "ew_ulspearmag",
+          "raw_identifier": "EW_ulspearmag",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Harpoon.xml"
+        },
+        {
+          "identifier": "ew_ulalienspearmag",
+          "raw_identifier": "EW_ulalienspearmag",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Harpoon.xml"
+        },
+        {
+          "identifier": "ew_ulexpspearmag",
+          "raw_identifier": "EW_ulexpspearmag",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Harpoon.xml"
+        },
+        {
+          "identifier": "ew_ulspearuniquemag",
+          "raw_identifier": "EW_ulspearuniquemag",
+          "tag": "item",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/Harpoon.xml"
+        },
+        {
+          "identifier": "ew_antibleeding1",
+          "raw_identifier": "EW_antibleeding1",
+          "tag": "bandage",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_antibleeding2",
+          "raw_identifier": "EW_antibleeding2",
+          "tag": "plastiseal",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_antibleeding3",
+          "raw_identifier": "EW_antibleeding3",
+          "tag": "antibioticglue",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_antidama1",
+          "raw_identifier": "EW_antidama1",
+          "tag": "morphine",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_antidama2",
+          "raw_identifier": "EW_antidama2",
+          "tag": "fentanyl",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_pomegrenadeextract",
+          "raw_identifier": "EW_pomegrenadeextract",
+          "tag": "pomegrenadeextract",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_antibloodloss1",
+          "raw_identifier": "EW_antibloodloss1",
+          "tag": "saline",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_antibloodloss2",
+          "raw_identifier": "EW_antibloodloss2",
+          "tag": "bloodpack",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_deusizine",
+          "raw_identifier": "EW_deusizine",
+          "tag": "deusizine",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_liquidoxygenite",
+          "raw_identifier": "EW_liquidoxygenite",
+          "tag": "liquidoxygenite",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_calyxanide",
+          "raw_identifier": "EW_calyxanide",
+          "tag": "calyxanide",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_antipsychosis",
+          "raw_identifier": "EW_antipsychosis",
+          "tag": "haloperidol",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_antinarc",
+          "raw_identifier": "EW_antinarc",
+          "tag": "naloxone",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_morbusineantidote",
+          "raw_identifier": "EW_morbusineantidote",
+          "tag": "morbusineantidote",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_cyanideantidote",
+          "raw_identifier": "EW_cyanideantidote",
+          "tag": "cyanideantidote",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_sufforinantidote",
+          "raw_identifier": "EW_sufforinantidote",
+          "tag": "sufforinantidote",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_deliriumineantidote",
+          "raw_identifier": "EW_deliriumineantidote",
+          "tag": "deliriumineantidote",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_antirad",
+          "raw_identifier": "EW_antirad",
+          "tag": "antirad",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_antiparalysis",
+          "raw_identifier": "EW_antiparalysis",
+          "tag": "paralysisantidote",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_elastin",
+          "raw_identifier": "EW_elastin",
+          "tag": "elastin",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_opium",
+          "raw_identifier": "EW_opium",
+          "tag": "opium",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_antibiotics",
+          "raw_identifier": "EW_antibiotics",
+          "tag": "antibiotics",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_stabilozine",
+          "raw_identifier": "EW_stabilozine",
+          "tag": "stabilozine",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_adrenaline",
+          "raw_identifier": "EW_adrenaline",
+          "tag": "adrenaline",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "ew_tonicliquid",
+          "raw_identifier": "EW_tonicliquid",
+          "tag": "tonicliquid",
+          "override": false,
+          "file": "Monster/MonsterWeaspon/EWmedical.xml"
+        },
+        {
+          "identifier": "pirateclothes",
+          "raw_identifier": "pirateclothes",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "ewballistichelmet1",
+          "raw_identifier": "EWballistichelmet1",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "ewballistichelmet2",
+          "raw_identifier": "EWballistichelmet2",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "ewballistichelmet3",
+          "raw_identifier": "EWballistichelmet3",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "ewballistichelmet4",
+          "raw_identifier": "EWballistichelmet4",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "ewballistichelmet5",
+          "raw_identifier": "EWballistichelmet5",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "ewballistichelmet6",
+          "raw_identifier": "EWballistichelmet6",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "ewballistichelmet7",
+          "raw_identifier": "EWballistichelmet7",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "ewballistichelmet8",
+          "raw_identifier": "EWballistichelmet8",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "ewballistichelmet9",
+          "raw_identifier": "EWballistichelmet9",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "ew_clownexosuit",
+          "raw_identifier": "EW_clownexosuit",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "ew_riotshield",
+          "raw_identifier": "EW_riotshield",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "ew_exosuitclown",
+          "raw_identifier": "EW_ExosuitClown",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "ew_exosuitpirate",
+          "raw_identifier": "EW_ExosuitPirate",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "ew_exosuit",
+          "raw_identifier": "EW_Exosuit",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "ew_abyssdivingsuit",
+          "raw_identifier": "EW_abyssdivingsuit",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "ew_divingsuit",
+          "raw_identifier": "EW_divingsuit",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "jinsedv",
+          "raw_identifier": "JinseDV",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "yinsedv",
+          "raw_identifier": "YinseDV",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "ew_combatdivingsuit",
+          "raw_identifier": "EW_combatdivingsuit",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "ew_combatdivingsuit_dog",
+          "raw_identifier": "EW_combatdivingsuit_dog",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "ew_slipsuit",
+          "raw_identifier": "EW_slipsuit",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "blackdv",
+          "raw_identifier": "blackDV",
+          "tag": "item",
+          "override": false,
+          "file": "item/itemXX.xml"
+        },
+        {
+          "identifier": "guards1",
+          "raw_identifier": "guards1",
+          "tag": "item",
+          "override": false,
+          "file": "item/guards.xml"
+        },
+        {
+          "identifier": "guards2",
+          "raw_identifier": "guards2",
+          "tag": "item",
+          "override": false,
+          "file": "item/guards.xml"
+        },
+        {
+          "identifier": "esdestroyerboomerpetbox",
+          "raw_identifier": "EsdestroyerboomerpetBOX",
+          "tag": "item",
+          "override": false,
+          "file": "item/guards.xml"
+        }
+      ],
+      "lua_hooks": [],
+      "lua_patches": [],
+      "harmony_targets": [],
+      "hotkey_tokens": [],
+      "suspicious_shims": [],
+      "parse_errors": [],
+      "code_files": {},
+      "text_languages": [
+        "English",
+        "Polish",
+        "Russian",
+        "Simplified Chinese",
+        "Traditional Chinese"
+      ]
+    },
+    "2750789266": {
+      "id": "2750789266",
+      "meta": {
+        "name": "高难狩猎",
+        "gameversion": "1.15.34.1",
+        "modversion": "1.0.148",
+        "dependencies": [],
+        "requiresfreshsave": false,
+        "filelist_exists": true
+      },
+      "definitions": [
+        {
+          "identifier": "toothspikeex",
+          "raw_identifier": "toothspikeEX",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "chaingunboltdh",
+          "raw_identifier": "chaingunboltDH",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "acidemitterdh",
+          "raw_identifier": "acidemitterDH",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "morbusinespinelingspikedh",
+          "raw_identifier": "morbusinespinelingspikeDH",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "guardianrepairprojectileaa",
+          "raw_identifier": "guardianrepairprojectileaa",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "landingsilo666",
+          "raw_identifier": "Landingsilo666",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "landingsilo667",
+          "raw_identifier": "Landingsilo667",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "landingsilo668",
+          "raw_identifier": "Landingsilo668",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "landingsilo669",
+          "raw_identifier": "Landingsilo669",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "railgun666",
+          "raw_identifier": "railgun666",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "assaulteagleassaultriflesdh",
+          "raw_identifier": "AssaultEagleAssaultriflesDH",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "matadorassaultrifledh",
+          "raw_identifier": "MatadorAssaultrifleDH",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "bigdeepdiverduck",
+          "raw_identifier": "bigdeepdiverduck",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "divingknifeuniquedh",
+          "raw_identifier": "divingknifeuniqueDH",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "smalllaserds2",
+          "raw_identifier": "SmalllaserDS2",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "largelaserds2",
+          "raw_identifier": "LargelaserDS2",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "flakalaserds2",
+          "raw_identifier": "flakalaserDS2",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "goldenrevolver",
+          "raw_identifier": "Goldenrevolver",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "goldenrevolverround",
+          "raw_identifier": "Goldenrevolverround",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "goldensuppress",
+          "raw_identifier": "Goldensuppress",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "goldeninfinite",
+          "raw_identifier": "Goldeninfinite",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "goldenluck",
+          "raw_identifier": "Goldenluck",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "goldenergy",
+          "raw_identifier": "Goldenergy",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "ragegatling",
+          "raw_identifier": "rageGatling",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "guardshieldedpistol",
+          "raw_identifier": "GuardShieldedpistol",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "guardshieldedpistol22",
+          "raw_identifier": "GuardShieldedpistol22",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "metalammunitionds",
+          "raw_identifier": "MetalammunitionDS",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "liveammunitionds",
+          "raw_identifier": "liveammunitionDS",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "liveammunitionds_npc",
+          "raw_identifier": "liveammunitionDS_NPC",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "smallliveammunitionds",
+          "raw_identifier": "SmallliveammunitionDS",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "smallliveammunitionds_npc",
+          "raw_identifier": "SmallliveammunitionDS_NPC",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "smallliveammunitionds1",
+          "raw_identifier": "SmallliveammunitionDS1",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "stilllaserrifle",
+          "raw_identifier": "stillLaserRifle",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "destructionindividuallasercannon",
+          "raw_identifier": "destructionIndividualLaserCannon",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "energyammunitionds",
+          "raw_identifier": "EnergyammunitionDS",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "smalllaserds",
+          "raw_identifier": "SmalllaserDS",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "smalllaserds_npc",
+          "raw_identifier": "SmalllaserDS_NPC",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "largelaserds",
+          "raw_identifier": "LargelaserDS",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "largelaserds_npc",
+          "raw_identifier": "LargelaserDS_NPC",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "largelaserdsex",
+          "raw_identifier": "LargelaserDSEX",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "spacepowerarmourex",
+          "raw_identifier": "spacepowerarmourEX",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "spacepowerarmourex2",
+          "raw_identifier": "spacepowerarmourEX2",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "ragegatling2",
+          "raw_identifier": "rageGatling2",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "guardshieldedpistol2",
+          "raw_identifier": "GuardShieldedpistol2",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "stilllaserrifle2",
+          "raw_identifier": "stillLaserRifle2",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "destructionindividuallasercannon2",
+          "raw_identifier": "destructionIndividualLaserCannon2",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "shotgundh",
+          "raw_identifier": "shotgunDH",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "revolverleft",
+          "raw_identifier": "revolverleft",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "revolverright",
+          "raw_identifier": "revolverright",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "guardshieldedpistol3a",
+          "raw_identifier": "GuardShieldedpistol3a",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "guardshieldedpistol3b",
+          "raw_identifier": "GuardShieldedpistol3b",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "guardshieldedpistol3c",
+          "raw_identifier": "GuardShieldedpistol3c",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "robocopold",
+          "raw_identifier": "RoboCopold",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "robocopnew",
+          "raw_identifier": "RoboCopnew",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "ed209remotecontrol",
+          "raw_identifier": "ED209remotecontrol",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "anomalydh",
+          "raw_identifier": "anomalyDH",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "shouren2",
+          "raw_identifier": "shouren2",
+          "tag": "item",
+          "override": false,
+          "file": "alienitems.xml"
+        },
+        {
+          "identifier": "outposteventsdhh",
+          "raw_identifier": "outposteventsDHH",
+          "tag": "eventset",
+          "override": false,
+          "file": "OutpostEvents.xml"
+        },
+        {
+          "identifier": "crawlernest10dh",
+          "raw_identifier": "crawlernest10DH",
+          "tag": "nestmission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "crawlernest11dh",
+          "raw_identifier": "crawlernest11DH",
+          "tag": "nestmission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "mudraptornest10dh",
+          "raw_identifier": "mudraptornest10DH",
+          "tag": "nestmission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "tigerthreshernest10dh",
+          "raw_identifier": "tigerthreshernest10DH",
+          "tag": "nestmission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "husk_prowler10dh",
+          "raw_identifier": "Husk_prowler10DH",
+          "tag": "nestmission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "husk_chimera10dh",
+          "raw_identifier": "Husk_chimera10DH",
+          "tag": "nestmission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "huntinggroundsnoreward10dh",
+          "raw_identifier": "huntinggroundsnoreward10DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "huntinggroundsnoreward11dh",
+          "raw_identifier": "huntinggroundsnoreward11DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "huntinggroundsnoreward12ddh",
+          "raw_identifier": "huntinggroundsnoreward12DDH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "huntinggroundsnoreward13ddh",
+          "raw_identifier": "huntinggroundsnoreward13DDH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "huntinggroundsnoreward14ddh",
+          "raw_identifier": "huntinggroundsnoreward14DDH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "huntinggroundsnoreward13dh",
+          "raw_identifier": "huntinggroundsnoreward13DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "huntinggroundsnoreward14dh",
+          "raw_identifier": "huntinggroundsnoreward14DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "huntinggroundsnoreward15dh",
+          "raw_identifier": "huntinggroundsnoreward15DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "huntinggroundsnoreward16dh",
+          "raw_identifier": "huntinggroundsnoreward16DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "huntinggroundsnoreward17dh",
+          "raw_identifier": "huntinggroundsnoreward17DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "huntinggroundsnoreward18dh",
+          "raw_identifier": "huntinggroundsnoreward18DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "huntinggroundsnoreward19dh",
+          "raw_identifier": "huntinggroundsnoreward19DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "huntinggroundsnorewardend1dh",
+          "raw_identifier": "huntinggroundsnorewardEND1DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "huntinggroundsnorewardend2dh",
+          "raw_identifier": "huntinggroundsnorewardEND2DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "huntinggroundsnorewardend3dh",
+          "raw_identifier": "huntinggroundsnorewardEND3DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "huntinggroundsnorewardend4dh",
+          "raw_identifier": "huntinggroundsnorewardEND4DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "huntingcarriere10dh",
+          "raw_identifier": "huntingCarriere10DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "huntingcarriere11dh",
+          "raw_identifier": "huntingCarriere11DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "killmolochblack10",
+          "raw_identifier": "killmolochblack10",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "killmolochblack11dh",
+          "raw_identifier": "killmolochblack11DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "killhammerheadgold10dh",
+          "raw_identifier": "killhammerheadgold10DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "killgiantspineling10dh",
+          "raw_identifier": "killgiantspineling10DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "killmudraptors10dh",
+          "raw_identifier": "killmudraptors10DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "killcrawlerswarm10dh",
+          "raw_identifier": "killcrawlerswarm10DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "killtigerthresher10dh",
+          "raw_identifier": "killTigerthresher10DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "killcrawlerswarm11dh",
+          "raw_identifier": "killcrawlerswarm11DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "killcrawlerhusk12dh",
+          "raw_identifier": "killcrawlerhusk12DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "killgiantspineling11dh",
+          "raw_identifier": "killgiantspineling11DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "killgiantspineling12dh",
+          "raw_identifier": "killgiantspineling12DH",
+          "tag": "monstermission",
+          "override": false,
+          "file": "Missions.xml"
+        },
+        {
+          "identifier": "maiddress",
+          "raw_identifier": "maiddress",
+          "tag": "item",
+          "override": false,
+          "file": "Items/maid_clothes.xml"
+        }
+      ],
+      "lua_hooks": [],
+      "lua_patches": [],
+      "harmony_targets": [],
+      "hotkey_tokens": [],
+      "suspicious_shims": [],
+      "parse_errors": [],
+      "code_files": {},
+      "text_languages": [
+        "Simplified Chinese"
+      ]
+    },
     "3606054332": {
       "id": "3606054332",
       "meta": {
@@ -54659,9 +56730,1599 @@
       "findings": [],
       "pass": true
     },
+    "global_compat/generated/EXPERIMENTAL__WORLD_MAIN_V6.xml": {
+      "profile": "global_compat/generated/EXPERIMENTAL__WORLD_MAIN_V6.xml",
+      "profile_sha256": "f7e9a5a387a4a804e55990c35fabfd76d527990a3bae9a573f15fb281b5729fd",
+      "entries": [
+        {
+          "index": 0,
+          "kind": "Workshop",
+          "id": "3073925793",
+          "name": "Barotraumatic汉化"
+        },
+        {
+          "index": 1,
+          "kind": "Workshop",
+          "id": "3736991687",
+          "name": "Enhanced Armaments个人完全汉化"
+        },
+        {
+          "index": 2,
+          "kind": "Workshop",
+          "id": "3621263586",
+          "name": "Shadow Culling"
+        },
+        {
+          "index": 3,
+          "kind": "Workshop",
+          "id": "3623124595",
+          "name": "Enhanced Loading"
+        },
+        {
+          "index": 4,
+          "kind": "Workshop",
+          "id": "2811300302",
+          "name": "BetterFabricatorUI"
+        },
+        {
+          "index": 5,
+          "kind": "Workshop",
+          "id": "3783463427",
+          "name": "显示物品属性-可显示详细信息"
+        },
+        {
+          "index": 6,
+          "kind": "Workshop",
+          "id": "2518816103",
+          "name": "Barotraumatic"
+        },
+        {
+          "index": 7,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Barotraumatic CN Delta 1.0.282"
+        },
+        {
+          "index": 8,
+          "kind": "Workshop",
+          "id": "2389600483",
+          "name": "Beacons Extended"
+        },
+        {
+          "index": 9,
+          "kind": "Workshop",
+          "id": "2544952900",
+          "name": "ADV Beacon Stations"
+        },
+        {
+          "index": 10,
+          "kind": "Workshop",
+          "id": "2764968387",
+          "name": "Enhanced Armaments"
+        },
+        {
+          "index": 11,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ EA CN Delta 1.46"
+        },
+        {
+          "index": 12,
+          "kind": "Workshop",
+          "id": "2559634234",
+          "name": "LuaCsForBarotrauma"
+        },
+        {
+          "index": 13,
+          "kind": "Workshop",
+          "id": "3848036735",
+          "name": "Barotrauma Performance & Anti-Rubberband"
+        },
+        {
+          "index": 14,
+          "kind": "Workshop",
+          "id": "2852411866",
+          "name": "T.S.M MISSIONS-问君此去几时还"
+        },
+        {
+          "index": 15,
+          "kind": "Workshop",
+          "id": "2184257427",
+          "name": "New Wrecks For Barotrauma (With sellable wrecks)"
+        },
+        {
+          "index": 16,
+          "kind": "Workshop",
+          "id": "3745737955",
+          "name": "Astrobiology"
+        },
+        {
+          "index": 17,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ T.S.M CN Delta 1.0"
+        },
+        {
+          "index": 18,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ New Wrecks CN Runtime 1.0"
+        }
+      ],
+      "order_edges": [
+        {
+          "before_index": 6,
+          "after_index": 7,
+          "owner": "QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "2518816103",
+          "order": "Below"
+        },
+        {
+          "before_index": 0,
+          "after_index": 7,
+          "owner": "QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "3073925793",
+          "order": "Below"
+        },
+        {
+          "before_index": 10,
+          "after_index": 11,
+          "owner": "QYZ EA CN Delta 1.46",
+          "dependency": "2764968387",
+          "order": "Below"
+        },
+        {
+          "before_index": 1,
+          "after_index": 11,
+          "owner": "QYZ EA CN Delta 1.46",
+          "dependency": "3736991687",
+          "order": "Below"
+        },
+        {
+          "before_index": 12,
+          "after_index": 13,
+          "owner": "3848036735",
+          "dependency": "2559634234",
+          "order": "Below"
+        },
+        {
+          "before_index": 12,
+          "after_index": 14,
+          "owner": "2852411866",
+          "dependency": "2559634234",
+          "order": "Below"
+        },
+        {
+          "before_index": 14,
+          "after_index": 17,
+          "owner": "QYZ T.S.M CN Delta 1.0",
+          "dependency": "2852411866",
+          "order": "Below"
+        },
+        {
+          "before_index": 15,
+          "after_index": 18,
+          "owner": "QYZ New Wrecks CN Runtime 1.0",
+          "dependency": "2184257427",
+          "order": "Below"
+        },
+        {
+          "before_index": 12,
+          "after_index": 18,
+          "owner": "QYZ New Wrecks CN Runtime 1.0",
+          "dependency": "2559634234",
+          "order": "Below"
+        }
+      ],
+      "findings": [],
+      "pass": true
+    },
+    "global_compat/generated/EXPERIMENTAL__QOL_AI_GEAR_UP.xml": {
+      "profile": "global_compat/generated/EXPERIMENTAL__QOL_AI_GEAR_UP.xml",
+      "profile_sha256": "597542dadc5f2fc6a9c69697f7760a5ae25118df65fa4d4f2e55b3e16938dd0d",
+      "entries": [
+        {
+          "index": 0,
+          "kind": "Workshop",
+          "id": "3073925793",
+          "name": "Barotraumatic汉化"
+        },
+        {
+          "index": 1,
+          "kind": "Workshop",
+          "id": "3736991687",
+          "name": "Enhanced Armaments个人完全汉化"
+        },
+        {
+          "index": 2,
+          "kind": "Workshop",
+          "id": "3822006749",
+          "name": "Advanced AI - Smarter Bots (AI Mining Order)"
+        },
+        {
+          "index": 3,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Kubek CN Full 3.5.5"
+        },
+        {
+          "index": 4,
+          "kind": "Workshop",
+          "id": "3621263586",
+          "name": "Shadow Culling"
+        },
+        {
+          "index": 5,
+          "kind": "Workshop",
+          "id": "3623124595",
+          "name": "Enhanced Loading"
+        },
+        {
+          "index": 6,
+          "kind": "Workshop",
+          "id": "2811300302",
+          "name": "BetterFabricatorUI"
+        },
+        {
+          "index": 7,
+          "kind": "Workshop",
+          "id": "3783463427",
+          "name": "显示物品属性-可显示详细信息"
+        },
+        {
+          "index": 8,
+          "kind": "Workshop",
+          "id": "2518816103",
+          "name": "Barotraumatic"
+        },
+        {
+          "index": 9,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Barotraumatic CN Delta 1.0.282"
+        },
+        {
+          "index": 10,
+          "kind": "Workshop",
+          "id": "3218219821",
+          "name": "Artifacts and Ruins Enhanced"
+        },
+        {
+          "index": 11,
+          "kind": "Workshop",
+          "id": "2772926011",
+          "name": "Movable and Sellable Wrecks"
+        },
+        {
+          "index": 12,
+          "kind": "Workshop",
+          "id": "2389600483",
+          "name": "Beacons Extended"
+        },
+        {
+          "index": 13,
+          "kind": "Workshop",
+          "id": "2544952900",
+          "name": "ADV Beacon Stations"
+        },
+        {
+          "index": 14,
+          "kind": "Workshop",
+          "id": "2764968387",
+          "name": "Enhanced Armaments"
+        },
+        {
+          "index": 15,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ EA CN Delta 1.46"
+        },
+        {
+          "index": 16,
+          "kind": "Workshop",
+          "id": "2559634234",
+          "name": "LuaCsForBarotrauma"
+        },
+        {
+          "index": 17,
+          "kind": "Workshop",
+          "id": "3848036735",
+          "name": "Barotrauma Performance & Anti-Rubberband"
+        },
+        {
+          "index": 18,
+          "kind": "Workshop",
+          "id": "2852411866",
+          "name": "T.S.M MISSIONS-问君此去几时还"
+        },
+        {
+          "index": 19,
+          "kind": "Workshop",
+          "id": "3851478070",
+          "name": "AI Gear Up"
+        },
+        {
+          "index": 20,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0"
+        },
+        {
+          "index": 21,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ T.S.M CN Delta 1.0"
+        }
+      ],
+      "order_edges": [
+        {
+          "before_index": 2,
+          "after_index": 3,
+          "owner": "QYZ Kubek CN Full 3.5.5",
+          "dependency": "3822006749",
+          "order": "Below"
+        },
+        {
+          "before_index": 8,
+          "after_index": 9,
+          "owner": "QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "2518816103",
+          "order": "Below"
+        },
+        {
+          "before_index": 0,
+          "after_index": 9,
+          "owner": "QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "3073925793",
+          "order": "Below"
+        },
+        {
+          "before_index": 14,
+          "after_index": 15,
+          "owner": "QYZ EA CN Delta 1.46",
+          "dependency": "2764968387",
+          "order": "Below"
+        },
+        {
+          "before_index": 1,
+          "after_index": 15,
+          "owner": "QYZ EA CN Delta 1.46",
+          "dependency": "3736991687",
+          "order": "Below"
+        },
+        {
+          "before_index": 16,
+          "after_index": 17,
+          "owner": "3848036735",
+          "dependency": "2559634234",
+          "order": "Below"
+        },
+        {
+          "before_index": 16,
+          "after_index": 18,
+          "owner": "2852411866",
+          "dependency": "2559634234",
+          "order": "Below"
+        },
+        {
+          "before_index": 10,
+          "after_index": 20,
+          "owner": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+          "dependency": "3218219821",
+          "order": "Below"
+        },
+        {
+          "before_index": 18,
+          "after_index": 21,
+          "owner": "QYZ T.S.M CN Delta 1.0",
+          "dependency": "2852411866",
+          "order": "Below"
+        }
+      ],
+      "findings": [],
+      "pass": true
+    },
+    "global_compat/generated/EXPERIMENTAL__QOL_PRESS_R_RELOAD.xml": {
+      "profile": "global_compat/generated/EXPERIMENTAL__QOL_PRESS_R_RELOAD.xml",
+      "profile_sha256": "e19f08316e98202b508ba71708c41ed0b0ccfcbb655a08f1b6725804ae1f50a7",
+      "entries": [
+        {
+          "index": 0,
+          "kind": "Workshop",
+          "id": "3073925793",
+          "name": "Barotraumatic汉化"
+        },
+        {
+          "index": 1,
+          "kind": "Workshop",
+          "id": "3736991687",
+          "name": "Enhanced Armaments个人完全汉化"
+        },
+        {
+          "index": 2,
+          "kind": "Workshop",
+          "id": "3621263586",
+          "name": "Shadow Culling"
+        },
+        {
+          "index": 3,
+          "kind": "Workshop",
+          "id": "3623124595",
+          "name": "Enhanced Loading"
+        },
+        {
+          "index": 4,
+          "kind": "Workshop",
+          "id": "2811300302",
+          "name": "BetterFabricatorUI"
+        },
+        {
+          "index": 5,
+          "kind": "Workshop",
+          "id": "3783463427",
+          "name": "显示物品属性-可显示详细信息"
+        },
+        {
+          "index": 6,
+          "kind": "Workshop",
+          "id": "2518816103",
+          "name": "Barotraumatic"
+        },
+        {
+          "index": 7,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Barotraumatic CN Delta 1.0.282"
+        },
+        {
+          "index": 8,
+          "kind": "Workshop",
+          "id": "3218219821",
+          "name": "Artifacts and Ruins Enhanced"
+        },
+        {
+          "index": 9,
+          "kind": "Workshop",
+          "id": "2772926011",
+          "name": "Movable and Sellable Wrecks"
+        },
+        {
+          "index": 10,
+          "kind": "Workshop",
+          "id": "2389600483",
+          "name": "Beacons Extended"
+        },
+        {
+          "index": 11,
+          "kind": "Workshop",
+          "id": "2544952900",
+          "name": "ADV Beacon Stations"
+        },
+        {
+          "index": 12,
+          "kind": "Workshop",
+          "id": "2764968387",
+          "name": "Enhanced Armaments"
+        },
+        {
+          "index": 13,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ EA CN Delta 1.46"
+        },
+        {
+          "index": 14,
+          "kind": "Workshop",
+          "id": "2559634234",
+          "name": "LuaCsForBarotrauma"
+        },
+        {
+          "index": 15,
+          "kind": "Workshop",
+          "id": "3848036735",
+          "name": "Barotrauma Performance & Anti-Rubberband"
+        },
+        {
+          "index": 16,
+          "kind": "Workshop",
+          "id": "2852411866",
+          "name": "T.S.M MISSIONS-问君此去几时还"
+        },
+        {
+          "index": 17,
+          "kind": "Workshop",
+          "id": "3413495302",
+          "name": "Press-R-to-Reload"
+        },
+        {
+          "index": 18,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0"
+        },
+        {
+          "index": 19,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ T.S.M CN Delta 1.0"
+        }
+      ],
+      "order_edges": [
+        {
+          "before_index": 6,
+          "after_index": 7,
+          "owner": "QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "2518816103",
+          "order": "Below"
+        },
+        {
+          "before_index": 0,
+          "after_index": 7,
+          "owner": "QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "3073925793",
+          "order": "Below"
+        },
+        {
+          "before_index": 12,
+          "after_index": 13,
+          "owner": "QYZ EA CN Delta 1.46",
+          "dependency": "2764968387",
+          "order": "Below"
+        },
+        {
+          "before_index": 1,
+          "after_index": 13,
+          "owner": "QYZ EA CN Delta 1.46",
+          "dependency": "3736991687",
+          "order": "Below"
+        },
+        {
+          "before_index": 14,
+          "after_index": 15,
+          "owner": "3848036735",
+          "dependency": "2559634234",
+          "order": "Below"
+        },
+        {
+          "before_index": 14,
+          "after_index": 16,
+          "owner": "2852411866",
+          "dependency": "2559634234",
+          "order": "Below"
+        },
+        {
+          "before_index": 8,
+          "after_index": 18,
+          "owner": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+          "dependency": "3218219821",
+          "order": "Below"
+        },
+        {
+          "before_index": 16,
+          "after_index": 19,
+          "owner": "QYZ T.S.M CN Delta 1.0",
+          "dependency": "2852411866",
+          "order": "Below"
+        }
+      ],
+      "findings": [],
+      "pass": true
+    },
+    "global_compat/generated/EXPERIMENTAL__QOL_AUTO_RECYCLE_LOOT.xml": {
+      "profile": "global_compat/generated/EXPERIMENTAL__QOL_AUTO_RECYCLE_LOOT.xml",
+      "profile_sha256": "42758515fd62f299518847b98097b6587b3b2286f773d14d6762fd9c0fce4a43",
+      "entries": [
+        {
+          "index": 0,
+          "kind": "Workshop",
+          "id": "3073925793",
+          "name": "Barotraumatic汉化"
+        },
+        {
+          "index": 1,
+          "kind": "Workshop",
+          "id": "3736991687",
+          "name": "Enhanced Armaments个人完全汉化"
+        },
+        {
+          "index": 2,
+          "kind": "Workshop",
+          "id": "3822006749",
+          "name": "Advanced AI - Smarter Bots (AI Mining Order)"
+        },
+        {
+          "index": 3,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Kubek CN Full 3.5.5"
+        },
+        {
+          "index": 4,
+          "kind": "Workshop",
+          "id": "3621263586",
+          "name": "Shadow Culling"
+        },
+        {
+          "index": 5,
+          "kind": "Workshop",
+          "id": "3623124595",
+          "name": "Enhanced Loading"
+        },
+        {
+          "index": 6,
+          "kind": "Workshop",
+          "id": "2811300302",
+          "name": "BetterFabricatorUI"
+        },
+        {
+          "index": 7,
+          "kind": "Workshop",
+          "id": "3783463427",
+          "name": "显示物品属性-可显示详细信息"
+        },
+        {
+          "index": 8,
+          "kind": "Workshop",
+          "id": "2518816103",
+          "name": "Barotraumatic"
+        },
+        {
+          "index": 9,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Barotraumatic CN Delta 1.0.282"
+        },
+        {
+          "index": 10,
+          "kind": "Workshop",
+          "id": "3218219821",
+          "name": "Artifacts and Ruins Enhanced"
+        },
+        {
+          "index": 11,
+          "kind": "Workshop",
+          "id": "2772926011",
+          "name": "Movable and Sellable Wrecks"
+        },
+        {
+          "index": 12,
+          "kind": "Workshop",
+          "id": "2389600483",
+          "name": "Beacons Extended"
+        },
+        {
+          "index": 13,
+          "kind": "Workshop",
+          "id": "2544952900",
+          "name": "ADV Beacon Stations"
+        },
+        {
+          "index": 14,
+          "kind": "Workshop",
+          "id": "2764968387",
+          "name": "Enhanced Armaments"
+        },
+        {
+          "index": 15,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ EA CN Delta 1.46"
+        },
+        {
+          "index": 16,
+          "kind": "Workshop",
+          "id": "2559634234",
+          "name": "LuaCsForBarotrauma"
+        },
+        {
+          "index": 17,
+          "kind": "Workshop",
+          "id": "3848036735",
+          "name": "Barotrauma Performance & Anti-Rubberband"
+        },
+        {
+          "index": 18,
+          "kind": "Workshop",
+          "id": "2852411866",
+          "name": "T.S.M MISSIONS-问君此去几时还"
+        },
+        {
+          "index": 19,
+          "kind": "Workshop",
+          "id": "3819670743",
+          "name": "AutoRecycleLoot(自动回收战利品)"
+        },
+        {
+          "index": 20,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0"
+        },
+        {
+          "index": 21,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ T.S.M CN Delta 1.0"
+        }
+      ],
+      "order_edges": [
+        {
+          "before_index": 2,
+          "after_index": 3,
+          "owner": "QYZ Kubek CN Full 3.5.5",
+          "dependency": "3822006749",
+          "order": "Below"
+        },
+        {
+          "before_index": 8,
+          "after_index": 9,
+          "owner": "QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "2518816103",
+          "order": "Below"
+        },
+        {
+          "before_index": 0,
+          "after_index": 9,
+          "owner": "QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "3073925793",
+          "order": "Below"
+        },
+        {
+          "before_index": 14,
+          "after_index": 15,
+          "owner": "QYZ EA CN Delta 1.46",
+          "dependency": "2764968387",
+          "order": "Below"
+        },
+        {
+          "before_index": 1,
+          "after_index": 15,
+          "owner": "QYZ EA CN Delta 1.46",
+          "dependency": "3736991687",
+          "order": "Below"
+        },
+        {
+          "before_index": 16,
+          "after_index": 17,
+          "owner": "3848036735",
+          "dependency": "2559634234",
+          "order": "Below"
+        },
+        {
+          "before_index": 16,
+          "after_index": 18,
+          "owner": "2852411866",
+          "dependency": "2559634234",
+          "order": "Below"
+        },
+        {
+          "before_index": 10,
+          "after_index": 20,
+          "owner": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+          "dependency": "3218219821",
+          "order": "Below"
+        },
+        {
+          "before_index": 18,
+          "after_index": 21,
+          "owner": "QYZ T.S.M CN Delta 1.0",
+          "dependency": "2852411866",
+          "order": "Below"
+        }
+      ],
+      "findings": [],
+      "pass": true
+    },
+    "global_compat/generated/EXPERIMENTAL__QOL_SCANNABLE_PLANTS.xml": {
+      "profile": "global_compat/generated/EXPERIMENTAL__QOL_SCANNABLE_PLANTS.xml",
+      "profile_sha256": "0167d0e2c5989028df89628f4fc693455ceb87a299a2551dc25b9ef4370bce0b",
+      "entries": [
+        {
+          "index": 0,
+          "kind": "Workshop",
+          "id": "3073925793",
+          "name": "Barotraumatic汉化"
+        },
+        {
+          "index": 1,
+          "kind": "Workshop",
+          "id": "3736991687",
+          "name": "Enhanced Armaments个人完全汉化"
+        },
+        {
+          "index": 2,
+          "kind": "Workshop",
+          "id": "3621263586",
+          "name": "Shadow Culling"
+        },
+        {
+          "index": 3,
+          "kind": "Workshop",
+          "id": "3623124595",
+          "name": "Enhanced Loading"
+        },
+        {
+          "index": 4,
+          "kind": "Workshop",
+          "id": "2811300302",
+          "name": "BetterFabricatorUI"
+        },
+        {
+          "index": 5,
+          "kind": "Workshop",
+          "id": "3783463427",
+          "name": "显示物品属性-可显示详细信息"
+        },
+        {
+          "index": 6,
+          "kind": "Workshop",
+          "id": "2518816103",
+          "name": "Barotraumatic"
+        },
+        {
+          "index": 7,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Barotraumatic CN Delta 1.0.282"
+        },
+        {
+          "index": 8,
+          "kind": "Workshop",
+          "id": "3218219821",
+          "name": "Artifacts and Ruins Enhanced"
+        },
+        {
+          "index": 9,
+          "kind": "Workshop",
+          "id": "2772926011",
+          "name": "Movable and Sellable Wrecks"
+        },
+        {
+          "index": 10,
+          "kind": "Workshop",
+          "id": "2389600483",
+          "name": "Beacons Extended"
+        },
+        {
+          "index": 11,
+          "kind": "Workshop",
+          "id": "2544952900",
+          "name": "ADV Beacon Stations"
+        },
+        {
+          "index": 12,
+          "kind": "Workshop",
+          "id": "2764968387",
+          "name": "Enhanced Armaments"
+        },
+        {
+          "index": 13,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ EA CN Delta 1.46"
+        },
+        {
+          "index": 14,
+          "kind": "Workshop",
+          "id": "2559634234",
+          "name": "LuaCsForBarotrauma"
+        },
+        {
+          "index": 15,
+          "kind": "Workshop",
+          "id": "3848036735",
+          "name": "Barotrauma Performance & Anti-Rubberband"
+        },
+        {
+          "index": 16,
+          "kind": "Workshop",
+          "id": "2852411866",
+          "name": "T.S.M MISSIONS-问君此去几时还"
+        },
+        {
+          "index": 17,
+          "kind": "Workshop",
+          "id": "3701257910",
+          "name": "Simple Scannable Plants"
+        },
+        {
+          "index": 18,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0"
+        },
+        {
+          "index": 19,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ T.S.M CN Delta 1.0"
+        }
+      ],
+      "order_edges": [
+        {
+          "before_index": 6,
+          "after_index": 7,
+          "owner": "QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "2518816103",
+          "order": "Below"
+        },
+        {
+          "before_index": 0,
+          "after_index": 7,
+          "owner": "QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "3073925793",
+          "order": "Below"
+        },
+        {
+          "before_index": 12,
+          "after_index": 13,
+          "owner": "QYZ EA CN Delta 1.46",
+          "dependency": "2764968387",
+          "order": "Below"
+        },
+        {
+          "before_index": 1,
+          "after_index": 13,
+          "owner": "QYZ EA CN Delta 1.46",
+          "dependency": "3736991687",
+          "order": "Below"
+        },
+        {
+          "before_index": 14,
+          "after_index": 15,
+          "owner": "3848036735",
+          "dependency": "2559634234",
+          "order": "Below"
+        },
+        {
+          "before_index": 14,
+          "after_index": 16,
+          "owner": "2852411866",
+          "dependency": "2559634234",
+          "order": "Below"
+        },
+        {
+          "before_index": 8,
+          "after_index": 18,
+          "owner": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+          "dependency": "3218219821",
+          "order": "Below"
+        },
+        {
+          "before_index": 16,
+          "after_index": 19,
+          "owner": "QYZ T.S.M CN Delta 1.0",
+          "dependency": "2852411866",
+          "order": "Below"
+        }
+      ],
+      "findings": [],
+      "pass": true
+    },
+    "global_compat/generated/EXPERIMENTAL__HOSTILE_AVP_ALIENS.xml": {
+      "profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_AVP_ALIENS.xml",
+      "profile_sha256": "07a8b0f2e12cdfe856d83153f7abc726f520b24483447b01481bcb54b4f331a5",
+      "entries": [
+        {
+          "index": 0,
+          "kind": "Workshop",
+          "id": "3073925793",
+          "name": "Barotraumatic汉化"
+        },
+        {
+          "index": 1,
+          "kind": "Workshop",
+          "id": "3736991687",
+          "name": "Enhanced Armaments个人完全汉化"
+        },
+        {
+          "index": 2,
+          "kind": "Workshop",
+          "id": "3822006749",
+          "name": "Advanced AI - Smarter Bots (AI Mining Order)"
+        },
+        {
+          "index": 3,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Kubek CN Full 3.5.5"
+        },
+        {
+          "index": 4,
+          "kind": "Workshop",
+          "id": "3621263586",
+          "name": "Shadow Culling"
+        },
+        {
+          "index": 5,
+          "kind": "Workshop",
+          "id": "3623124595",
+          "name": "Enhanced Loading"
+        },
+        {
+          "index": 6,
+          "kind": "Workshop",
+          "id": "2811300302",
+          "name": "BetterFabricatorUI"
+        },
+        {
+          "index": 7,
+          "kind": "Workshop",
+          "id": "3783463427",
+          "name": "显示物品属性-可显示详细信息"
+        },
+        {
+          "index": 8,
+          "kind": "Workshop",
+          "id": "2518816103",
+          "name": "Barotraumatic"
+        },
+        {
+          "index": 9,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Barotraumatic CN Delta 1.0.282"
+        },
+        {
+          "index": 10,
+          "kind": "Workshop",
+          "id": "3218219821",
+          "name": "Artifacts and Ruins Enhanced"
+        },
+        {
+          "index": 11,
+          "kind": "Workshop",
+          "id": "2772926011",
+          "name": "Movable and Sellable Wrecks"
+        },
+        {
+          "index": 12,
+          "kind": "Workshop",
+          "id": "2389600483",
+          "name": "Beacons Extended"
+        },
+        {
+          "index": 13,
+          "kind": "Workshop",
+          "id": "2544952900",
+          "name": "ADV Beacon Stations"
+        },
+        {
+          "index": 14,
+          "kind": "Workshop",
+          "id": "2764968387",
+          "name": "Enhanced Armaments"
+        },
+        {
+          "index": 15,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ EA CN Delta 1.46"
+        },
+        {
+          "index": 16,
+          "kind": "Workshop",
+          "id": "2559634234",
+          "name": "LuaCsForBarotrauma"
+        },
+        {
+          "index": 17,
+          "kind": "Workshop",
+          "id": "3848036735",
+          "name": "Barotrauma Performance & Anti-Rubberband"
+        },
+        {
+          "index": 18,
+          "kind": "Workshop",
+          "id": "2852411866",
+          "name": "T.S.M MISSIONS-问君此去几时还"
+        },
+        {
+          "index": 19,
+          "kind": "Workshop",
+          "id": "2510534927",
+          "name": "AVP-Aliens"
+        },
+        {
+          "index": 20,
+          "kind": "Workshop",
+          "id": "3659141035",
+          "name": "AVP-Aliens中文补丁"
+        },
+        {
+          "index": 21,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0"
+        },
+        {
+          "index": 22,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ T.S.M CN Delta 1.0"
+        }
+      ],
+      "order_edges": [
+        {
+          "before_index": 2,
+          "after_index": 3,
+          "owner": "QYZ Kubek CN Full 3.5.5",
+          "dependency": "3822006749",
+          "order": "Below"
+        },
+        {
+          "before_index": 8,
+          "after_index": 9,
+          "owner": "QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "2518816103",
+          "order": "Below"
+        },
+        {
+          "before_index": 0,
+          "after_index": 9,
+          "owner": "QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "3073925793",
+          "order": "Below"
+        },
+        {
+          "before_index": 14,
+          "after_index": 15,
+          "owner": "QYZ EA CN Delta 1.46",
+          "dependency": "2764968387",
+          "order": "Below"
+        },
+        {
+          "before_index": 1,
+          "after_index": 15,
+          "owner": "QYZ EA CN Delta 1.46",
+          "dependency": "3736991687",
+          "order": "Below"
+        },
+        {
+          "before_index": 16,
+          "after_index": 17,
+          "owner": "3848036735",
+          "dependency": "2559634234",
+          "order": "Below"
+        },
+        {
+          "before_index": 16,
+          "after_index": 18,
+          "owner": "2852411866",
+          "dependency": "2559634234",
+          "order": "Below"
+        },
+        {
+          "before_index": 10,
+          "after_index": 21,
+          "owner": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+          "dependency": "3218219821",
+          "order": "Below"
+        },
+        {
+          "before_index": 18,
+          "after_index": 22,
+          "owner": "QYZ T.S.M CN Delta 1.0",
+          "dependency": "2852411866",
+          "order": "Below"
+        }
+      ],
+      "findings": [],
+      "pass": true
+    },
+    "global_compat/generated/EXPERIMENTAL__HOSTILE_EUROPAWAR.xml": {
+      "profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_EUROPAWAR.xml",
+      "profile_sha256": "530251714e47f16dfb899c25e3dd22793dd1431816be661ea094d273790b8390",
+      "entries": [
+        {
+          "index": 0,
+          "kind": "Workshop",
+          "id": "3073925793",
+          "name": "Barotraumatic汉化"
+        },
+        {
+          "index": 1,
+          "kind": "Workshop",
+          "id": "3736991687",
+          "name": "Enhanced Armaments个人完全汉化"
+        },
+        {
+          "index": 2,
+          "kind": "Workshop",
+          "id": "3822006749",
+          "name": "Advanced AI - Smarter Bots (AI Mining Order)"
+        },
+        {
+          "index": 3,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Kubek CN Full 3.5.5"
+        },
+        {
+          "index": 4,
+          "kind": "Workshop",
+          "id": "3621263586",
+          "name": "Shadow Culling"
+        },
+        {
+          "index": 5,
+          "kind": "Workshop",
+          "id": "3623124595",
+          "name": "Enhanced Loading"
+        },
+        {
+          "index": 6,
+          "kind": "Workshop",
+          "id": "2811300302",
+          "name": "BetterFabricatorUI"
+        },
+        {
+          "index": 7,
+          "kind": "Workshop",
+          "id": "3783463427",
+          "name": "显示物品属性-可显示详细信息"
+        },
+        {
+          "index": 8,
+          "kind": "Workshop",
+          "id": "2518816103",
+          "name": "Barotraumatic"
+        },
+        {
+          "index": 9,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Barotraumatic CN Delta 1.0.282"
+        },
+        {
+          "index": 10,
+          "kind": "Workshop",
+          "id": "3218219821",
+          "name": "Artifacts and Ruins Enhanced"
+        },
+        {
+          "index": 11,
+          "kind": "Workshop",
+          "id": "2772926011",
+          "name": "Movable and Sellable Wrecks"
+        },
+        {
+          "index": 12,
+          "kind": "Workshop",
+          "id": "2389600483",
+          "name": "Beacons Extended"
+        },
+        {
+          "index": 13,
+          "kind": "Workshop",
+          "id": "2544952900",
+          "name": "ADV Beacon Stations"
+        },
+        {
+          "index": 14,
+          "kind": "Workshop",
+          "id": "2764968387",
+          "name": "Enhanced Armaments"
+        },
+        {
+          "index": 15,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ EA CN Delta 1.46"
+        },
+        {
+          "index": 16,
+          "kind": "Workshop",
+          "id": "2559634234",
+          "name": "LuaCsForBarotrauma"
+        },
+        {
+          "index": 17,
+          "kind": "Workshop",
+          "id": "3848036735",
+          "name": "Barotrauma Performance & Anti-Rubberband"
+        },
+        {
+          "index": 18,
+          "kind": "Workshop",
+          "id": "2852411866",
+          "name": "T.S.M MISSIONS-问君此去几时还"
+        },
+        {
+          "index": 19,
+          "kind": "Workshop",
+          "id": "2902324647",
+          "name": "EuropaWar"
+        },
+        {
+          "index": 20,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0"
+        },
+        {
+          "index": 21,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ T.S.M CN Delta 1.0"
+        }
+      ],
+      "order_edges": [
+        {
+          "before_index": 2,
+          "after_index": 3,
+          "owner": "QYZ Kubek CN Full 3.5.5",
+          "dependency": "3822006749",
+          "order": "Below"
+        },
+        {
+          "before_index": 8,
+          "after_index": 9,
+          "owner": "QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "2518816103",
+          "order": "Below"
+        },
+        {
+          "before_index": 0,
+          "after_index": 9,
+          "owner": "QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "3073925793",
+          "order": "Below"
+        },
+        {
+          "before_index": 14,
+          "after_index": 15,
+          "owner": "QYZ EA CN Delta 1.46",
+          "dependency": "2764968387",
+          "order": "Below"
+        },
+        {
+          "before_index": 1,
+          "after_index": 15,
+          "owner": "QYZ EA CN Delta 1.46",
+          "dependency": "3736991687",
+          "order": "Below"
+        },
+        {
+          "before_index": 16,
+          "after_index": 17,
+          "owner": "3848036735",
+          "dependency": "2559634234",
+          "order": "Below"
+        },
+        {
+          "before_index": 16,
+          "after_index": 18,
+          "owner": "2852411866",
+          "dependency": "2559634234",
+          "order": "Below"
+        },
+        {
+          "before_index": 10,
+          "after_index": 20,
+          "owner": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+          "dependency": "3218219821",
+          "order": "Below"
+        },
+        {
+          "before_index": 18,
+          "after_index": 21,
+          "owner": "QYZ T.S.M CN Delta 1.0",
+          "dependency": "2852411866",
+          "order": "Below"
+        }
+      ],
+      "findings": [],
+      "pass": true
+    },
+    "global_compat/generated/EXPERIMENTAL__HOSTILE_HIGH_DIFFICULTY_HUNTING.xml": {
+      "profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_HIGH_DIFFICULTY_HUNTING.xml",
+      "profile_sha256": "8d8858f9baba31f39dadb5d04e0c9f2c591de61978006555d98ecda3660478e0",
+      "entries": [
+        {
+          "index": 0,
+          "kind": "Workshop",
+          "id": "3073925793",
+          "name": "Barotraumatic汉化"
+        },
+        {
+          "index": 1,
+          "kind": "Workshop",
+          "id": "3736991687",
+          "name": "Enhanced Armaments个人完全汉化"
+        },
+        {
+          "index": 2,
+          "kind": "Workshop",
+          "id": "3822006749",
+          "name": "Advanced AI - Smarter Bots (AI Mining Order)"
+        },
+        {
+          "index": 3,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Kubek CN Full 3.5.5"
+        },
+        {
+          "index": 4,
+          "kind": "Workshop",
+          "id": "3621263586",
+          "name": "Shadow Culling"
+        },
+        {
+          "index": 5,
+          "kind": "Workshop",
+          "id": "3623124595",
+          "name": "Enhanced Loading"
+        },
+        {
+          "index": 6,
+          "kind": "Workshop",
+          "id": "2811300302",
+          "name": "BetterFabricatorUI"
+        },
+        {
+          "index": 7,
+          "kind": "Workshop",
+          "id": "3783463427",
+          "name": "显示物品属性-可显示详细信息"
+        },
+        {
+          "index": 8,
+          "kind": "Workshop",
+          "id": "2518816103",
+          "name": "Barotraumatic"
+        },
+        {
+          "index": 9,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Barotraumatic CN Delta 1.0.282"
+        },
+        {
+          "index": 10,
+          "kind": "Workshop",
+          "id": "3218219821",
+          "name": "Artifacts and Ruins Enhanced"
+        },
+        {
+          "index": 11,
+          "kind": "Workshop",
+          "id": "2772926011",
+          "name": "Movable and Sellable Wrecks"
+        },
+        {
+          "index": 12,
+          "kind": "Workshop",
+          "id": "2389600483",
+          "name": "Beacons Extended"
+        },
+        {
+          "index": 13,
+          "kind": "Workshop",
+          "id": "2544952900",
+          "name": "ADV Beacon Stations"
+        },
+        {
+          "index": 14,
+          "kind": "Workshop",
+          "id": "2764968387",
+          "name": "Enhanced Armaments"
+        },
+        {
+          "index": 15,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ EA CN Delta 1.46"
+        },
+        {
+          "index": 16,
+          "kind": "Workshop",
+          "id": "2559634234",
+          "name": "LuaCsForBarotrauma"
+        },
+        {
+          "index": 17,
+          "kind": "Workshop",
+          "id": "3848036735",
+          "name": "Barotrauma Performance & Anti-Rubberband"
+        },
+        {
+          "index": 18,
+          "kind": "Workshop",
+          "id": "2852411866",
+          "name": "T.S.M MISSIONS-问君此去几时还"
+        },
+        {
+          "index": 19,
+          "kind": "Workshop",
+          "id": "2750789266",
+          "name": "高难狩猎"
+        },
+        {
+          "index": 20,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0"
+        },
+        {
+          "index": 21,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ T.S.M CN Delta 1.0"
+        }
+      ],
+      "order_edges": [
+        {
+          "before_index": 2,
+          "after_index": 3,
+          "owner": "QYZ Kubek CN Full 3.5.5",
+          "dependency": "3822006749",
+          "order": "Below"
+        },
+        {
+          "before_index": 8,
+          "after_index": 9,
+          "owner": "QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "2518816103",
+          "order": "Below"
+        },
+        {
+          "before_index": 0,
+          "after_index": 9,
+          "owner": "QYZ Barotraumatic CN Delta 1.0.282",
+          "dependency": "3073925793",
+          "order": "Below"
+        },
+        {
+          "before_index": 14,
+          "after_index": 15,
+          "owner": "QYZ EA CN Delta 1.46",
+          "dependency": "2764968387",
+          "order": "Below"
+        },
+        {
+          "before_index": 1,
+          "after_index": 15,
+          "owner": "QYZ EA CN Delta 1.46",
+          "dependency": "3736991687",
+          "order": "Below"
+        },
+        {
+          "before_index": 16,
+          "after_index": 17,
+          "owner": "3848036735",
+          "dependency": "2559634234",
+          "order": "Below"
+        },
+        {
+          "before_index": 16,
+          "after_index": 18,
+          "owner": "2852411866",
+          "dependency": "2559634234",
+          "order": "Below"
+        },
+        {
+          "before_index": 10,
+          "after_index": 20,
+          "owner": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+          "dependency": "3218219821",
+          "order": "Below"
+        },
+        {
+          "before_index": 18,
+          "after_index": 21,
+          "owner": "QYZ T.S.M CN Delta 1.0",
+          "dependency": "2852411866",
+          "order": "Below"
+        }
+      ],
+      "findings": [],
+      "pass": true
+    },
     "global_compat/fleet_next/FLEET_NEXT.xml": {
       "profile": "global_compat/fleet_next/FLEET_NEXT.xml",
-      "profile_sha256": "2e49e527ca59eb6d5a50a595d4dd940fda8a9201b13c44a4b47bd62f56e3aedc",
+      "profile_sha256": "fa9ee3d1be2dde7d7fbcfbe042d39ae22a16308439d77136cc1986bba47ece85",
       "entries": [
         {
           "index": 0,
@@ -54744,14 +58405,14 @@
         {
           "index": 13,
           "kind": "Workshop",
-          "id": "2947218169",
-          "name": "The Patchwork Minelayer"
+          "id": "2911269447",
+          "name": "奇点级Singularity"
         },
         {
           "index": 14,
           "kind": "Workshop",
-          "id": "3113876886",
-          "name": "Typhoon class 台风级战略核潜艇"
+          "id": "3744659028",
+          "name": "海鲨号MK1"
         },
         {
           "index": 15,
@@ -54829,7 +58490,13 @@
           "index": 27,
           "kind": "Local",
           "id": "",
-          "name": "QYZ Fleet MAIN CN Runtime 1.0"
+          "name": "QYZ Fleet NEXT CN Runtime 1.1"
+        },
+        {
+          "index": 28,
+          "kind": "Local",
+          "id": "",
+          "name": "QYZ Constellation Pisces CN Runtime 1.0"
         }
       ],
       "order_edges": [
@@ -54890,30 +58557,51 @@
           "order": "Below"
         },
         {
-          "before_index": 14,
+          "before_index": 22,
           "after_index": 27,
-          "owner": "QYZ Fleet MAIN CN Runtime 1.0",
-          "dependency": "3113876886",
+          "owner": "QYZ Fleet NEXT CN Runtime 1.1",
+          "dependency": "2559634234",
           "order": "Below"
         },
         {
-          "before_index": 8,
+          "before_index": 9,
           "after_index": 27,
-          "owner": "QYZ Fleet MAIN CN Runtime 1.0",
-          "dependency": "3724580862",
+          "owner": "QYZ Fleet NEXT CN Runtime 1.1",
+          "dependency": "3851110956",
+          "order": "Below"
+        },
+        {
+          "before_index": 10,
+          "after_index": 27,
+          "owner": "QYZ Fleet NEXT CN Runtime 1.1",
+          "dependency": "3116931023",
           "order": "Below"
         },
         {
           "before_index": 24,
           "after_index": 27,
-          "owner": "QYZ Fleet MAIN CN Runtime 1.0",
+          "owner": "QYZ Fleet NEXT CN Runtime 1.1",
           "dependency": "2852411866",
           "order": "Below"
         },
         {
-          "before_index": 22,
+          "before_index": 11,
           "after_index": 27,
-          "owner": "QYZ Fleet MAIN CN Runtime 1.0",
+          "owner": "QYZ Fleet NEXT CN Runtime 1.1",
+          "dependency": "3774257277",
+          "order": "Below"
+        },
+        {
+          "before_index": 8,
+          "after_index": 28,
+          "owner": "QYZ Constellation Pisces CN Runtime 1.0",
+          "dependency": "3724580862",
+          "order": "Below"
+        },
+        {
+          "before_index": 22,
+          "after_index": 28,
+          "owner": "QYZ Constellation Pisces CN Runtime 1.0",
           "dependency": "2559634234",
           "order": "Below"
         }
@@ -56674,8 +60362,11 @@
       "mods": [
         "2510534927",
         "2518816103",
+        "2750789266",
         "2852411866",
+        "2902324647",
         "3159849099",
+        "3701257910",
         "3745737955",
         "3790825866"
       ],
@@ -56711,6 +60402,14 @@
           ]
         },
         {
+          "mod": "2750789266",
+          "definition_count": 1,
+          "override_count": 0,
+          "sample": [
+            "outposteventsDHH"
+          ]
+        },
+        {
           "mod": "2852411866",
           "definition_count": 15,
           "override_count": 0,
@@ -56726,6 +60425,18 @@
           ]
         },
         {
+          "mod": "2902324647",
+          "definition_count": 5,
+          "override_count": 0,
+          "sample": [
+            "EW Difficulty level 1+2",
+            "Difficulty level 3+4",
+            "Difficulty level 5+6",
+            "Difficulty level 7+8",
+            "Difficulty level 9+10"
+          ]
+        },
+        {
           "mod": "3159849099",
           "definition_count": 4,
           "override_count": 0,
@@ -56734,6 +60445,15 @@
             "deep_outpost_mission_medium",
             "deep_outpost_indestructible",
             "deep_outpost_event"
+          ]
+        },
+        {
+          "mod": "3701257910",
+          "definition_count": 2,
+          "override_count": 0,
+          "sample": [
+            "lc_scannableplant_campaign",
+            "lc_scannableplant_missionmode"
           ]
         },
         {
@@ -56762,9 +60482,11 @@
       "mods": [
         "2510534927",
         "2518816103",
+        "2750789266",
         "2764968387",
         "2772926011",
         "2852411866",
+        "2902324647",
         "2976013863",
         "3159849099",
         "3169653196"
@@ -56798,6 +60520,21 @@
             "Gnasher1",
             "Barracuda1",
             "killthalamuscarrier"
+          ]
+        },
+        {
+          "mod": "2750789266",
+          "definition_count": 29,
+          "override_count": 0,
+          "sample": [
+            "huntinggroundsnoreward10DH",
+            "huntinggroundsnoreward11DH",
+            "huntinggroundsnoreward12DDH",
+            "huntinggroundsnoreward13DDH",
+            "huntinggroundsnoreward14DDH",
+            "huntinggroundsnoreward13DH",
+            "huntinggroundsnoreward14DH",
+            "huntinggroundsnoreward15DH"
           ]
         },
         {
@@ -56836,6 +60573,21 @@
             "tsmmission_origin6",
             "tsmmission_origin7",
             "tsmmission_origin8"
+          ]
+        },
+        {
+          "mod": "2902324647",
+          "definition_count": 9,
+          "override_count": 0,
+          "sample": [
+            "killpiratehuman4",
+            "killEShuman2",
+            "killpiratehuman3",
+            "killpiratehuman2",
+            "killpiratehuman1",
+            "killEShuman1",
+            "killHuskhuman1",
+            "killEWmonster1"
           ]
         },
         {
