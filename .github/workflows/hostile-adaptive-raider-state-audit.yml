@@ -89,6 +89,12 @@ jobs:
             ls=ae.read_text(encoding="utf-8",errors="ignore").splitlines()
             for j in range(449,min(len(ls),525)):
               print(f"{j+1}: {ls[j]}")
+            print("=== OURMISSION_CONTEXT ===")
+            for i,line in enumerate(ls):
+              if "ourMission" in line:
+                for j in range(max(0,i-18),min(len(ls),i+45)):
+                  print(f"{j+1}: {ls[j]}")
+                break
           PY
 
       - uses: actions/upload-artifact@v4
