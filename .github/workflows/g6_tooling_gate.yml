@@ -1,0 +1,55 @@
+name: G6 tooling and registry gate
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - governance/g6-station-transition-harness-2026-12-08
+    paths:
+      - ".github/workflows/g6_tooling_gate.yml"
+      - "scripts/validate_g6_result.py"
+      - "scripts/pack_g6_receipt.py"
+      - "scripts/apply_g6_receipt_to_registry.py"
+      - "scripts/plan_g6_pending.py"
+      - "scripts/materialize_g6_profile.py"
+      - "scripts/find_g6_campaign_seed.py"
+      - "scripts/tests/test_g6_result_validator.py"
+      - "docs/governance/GLOBAL_MOD_REGISTRY.csv"
+
+permissions:
+  contents: read
+
+jobs:
+  tooling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile G6 tooling
+        run: |
+          python -m py_compile             scripts/validate_g6_result.py             scripts/pack_g6_receipt.py             scripts/apply_g6_receipt_to_registry.py             scripts/plan_g6_pending.py             scripts/materialize_g6_profile.py             scripts/find_g6_campaign_seed.py
+
+      - name: Run fail-closed G6 receipt tests
+        run: python -m unittest discover -s scripts/tests -p 'test_g6_result_validator.py' -v
+
+      - name: Validate global registry invariants
+        run: python scripts/validate_global_mod_registry.py
+
+      - name: Build deterministic pending queue
+        run: |
+          python scripts/plan_g6_pending.py --out "$RUNNER_TEMP/g6-pending.json" >/dev/null
+          python - "$RUNNER_TEMP/g6-pending.json" <<'PY'
+          import json,sys
+          p=json.load(open(sys.argv[1],encoding="utf-8"))
+          assert p["schema"]=="qyz.g6.registry-queue.v1",p
+          assert isinstance(p["queue"],list)
+          print(json.dumps({
+            "g6_pending_required":p["g6_pending_required"],
+            "counts_by_route":p["counts_by_route"],
+          },ensure_ascii=False,indent=2))
+          PY
