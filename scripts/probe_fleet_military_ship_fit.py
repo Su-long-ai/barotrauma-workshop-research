@@ -74,19 +74,19 @@ local function shipammo(p)
   return a and s
 end
 local s=Submarine.MainSub
-local items=0;local containers=0;local wc={}
+local items=0;local containers=0;local wc={};local wcitems={}
 for i in Item.ItemList do
   if i.Submarine==s then
     items=items+1
     local c=i.GetComponentString('ItemContainer')
     if c~=nil then
       containers=containers+1
-      if weaponcontainer(i) then table.insert(wc,c) end
+      if weaponcontainer(i) then table.insert(wc,c);table.insert(wcitems,i) end
     end
   end
 end
 local ammo=0;local compatible=0
-local pk={EA={0,0},SAFS={0,0},AA={0,0},GUNNERY={0,0},AMMOSTORAGE={0,0}}
+local pk={EA={0,0},SAFS={0,0},AA={0,0},GUNNERY={0,0},AMMOSTORAGE={0,0}};local gunammo={}
 for q in ItemPrefab.Prefabs do
   if shipammo(q) then
     ammo=ammo+1
@@ -100,6 +100,7 @@ for q in ItemPrefab.Prefabs do
     if k~='' then
       pk[k][1]=pk[k][1]+1
       if ok then pk[k][2]=pk[k][2]+1 end
+      if k=='GUNNERY' then table.insert(gunammo,{q,ok}) end
     end
   end
 end
@@ -108,6 +109,21 @@ print('QYZ_SHIPFIT|'..tostring(s.Info.Name)..'|'..tostring(s.Info.FilePath)..'|'
       tostring(ammo)..'|'..tostring(compatible)..'|END')
 for k,v in pairs(pk) do
   if v[1]>0 then print('QYZ_FITPKG|'..k..'|'..tostring(v[1])..'|'..tostring(v[2])..'|END') end
+end
+if pk.GUNNERY[1]>0 and pk.GUNNERY[2]==0 then
+  local n=0
+  for _,i in ipairs(wcitems) do
+    n=n+1;if n>64 then break end
+    print('QYZ_WC|'..tostring(i.Prefab.Identifier)..'|'..tags(i.Prefab)..'|'..
+          tostring(i.Prefab.ContentPackage and i.Prefab.ContentPackage.Name or '')..'|END')
+  end
+  n=0
+  for _,v in ipairs(gunammo) do
+    n=n+1;if n>64 then break end
+    local q=v[1]
+    print('QYZ_GUNAMMO|'..tostring(q.Identifier)..'|'..tags(q)..'|'..
+          tostring(q.ContentPackage and q.ContentPackage.Name or '')..'|'..tostring(v[2])..'|END')
+  end
 end
 '''
 
@@ -139,10 +155,14 @@ text=snap();out.with_suffix(".txt").write_text(text,encoding="utf-8",errors="rep
 lines=clean(text).splitlines()
 hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|duplicate identifier|Duplicate affliction|Compilation failed|error CS\d{4}|MoonSharp.*Exception",x,re.I)]
 ship=[x for x in lines if "QYZ_SHIPFIT|" in x and "|END" in x]
-packages={}
+packages={};weapon_container_samples=[];gunnery_ammo_samples=[]
 for line in lines:
     m=re.search(r"QYZ_FITPKG\|(\S+)\|(\d+)\|(\d+)\|END",line)
     if m:packages[m.group(1)]={"ship_ammo":int(m.group(2)),"compatible":int(m.group(3))}
+    m=re.search(r"QYZ_WC\|([^|]*)\|([^|]*)\|([^|]*)\|END",line)
+    if m:weapon_container_samples.append({"identifier":m.group(1),"tags":m.group(2),"package":m.group(3)})
+    m=re.search(r"QYZ_GUNAMMO\|([^|]*)\|([^|]*)\|([^|]*)\|(true|false)\|END",line,re.I)
+    if m:gunnery_ammo_samples.append({"identifier":m.group(1),"tags":m.group(2),"package":m.group(3),"compatible":m.group(4).lower()=="true"})
 sm=None
 if ship:
     sm=re.search(r"QYZ_SHIPFIT\|(.*?)\|(.*?)\|(\d+)\|(\d+)\|(\d+)\|(\d+)\|(\d+)\|END",ship[-1])
@@ -154,7 +174,8 @@ report={
  "items":int(sm.group(3)) if sm else None,"containers":int(sm.group(4)) if sm else None,
  "weapon_containers":int(sm.group(5)) if sm else None,"ship_ammo":int(sm.group(6)) if sm else None,
  "compatible_ship_ammo":int(sm.group(7)) if sm else None,
- "package_fit":packages,"hard_errors":hard[-200:]
+ "package_fit":packages,"weapon_container_samples":weapon_container_samples,
+ "gunnery_ammo_samples":gunnery_ammo_samples,"hard_errors":hard[-200:]
 }
 path_norm=(report["path"] or "").replace("\\","/").lower()
 report["path_assert_matched"]=assert_token.lower() in path_norm
