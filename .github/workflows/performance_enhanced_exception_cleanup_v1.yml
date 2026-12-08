@@ -26,6 +26,11 @@ jobs:
           ref: performance/freeze-diagnostics-2026-12-08
           fetch-depth: 0
 
+      - uses: actions/checkout@v4
+        with:
+          ref: compat/global-adversarial-2026-12-08
+          path: compat-source
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -93,7 +98,7 @@ jobs:
           probe=root/"projects/performance_freeze_2026-12-08/enhanced_exception_probe"
           shutil.copytree(probe,lm/"QYZ_ENLO_EXCEPTION_PROBE",dirs_exist_ok=True)
 
-          base=root/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1"
+          base=root/"compat-source/projects/latest_unrestricted_cn_2026-12-07/server_probe_v1"
           tree=ET.parse(base/"GENERATED_CONFIG_PLAYER.xml")
           cfg=tree.getroot()
           cfg.set("language","English")
