@@ -1,0 +1,48 @@
+name: TEMP B0 final8 PowerShell syntax check
+
+on:
+  push:
+    branches:
+      - integration/beacons-g3-pass-final8-client-kit-2026-12-09
+    paths:
+      - '.github/workflows/_tmp_b0_final8_ps_syntax.yml'
+      - 'scripts/b0_final8_client_acceptance.ps1'
+      - 'docs/preplay/client_acceptance/B0_FINAL8_CLIENT_ACCEPTANCE_V1.json'
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/beacons-g3-pass-final8-client-kit-2026-12-09
+
+      - name: Parse PowerShell AST and validate plan shape
+        shell: pwsh
+        run: |
+          $tokens=$null; $errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path 'scripts/b0_final8_client_acceptance.ps1'),
+            [ref]$tokens,[ref]$errors) | Out-Null
+          if($errors.Count -ne 0){
+            $errors | Format-List *
+            throw "PowerShell parser found $($errors.Count) error(s)"
+          }
+          $plan=Get-Content -Raw -Encoding UTF8 'docs/preplay/client_acceptance/B0_FINAL8_CLIENT_ACCEPTANCE_V1.json' | ConvertFrom-Json
+          if($plan.gates.Count -ne 8){throw "expected 8 gates"}
+          if([int]$plan.regular_package_count -ne 21){throw "expected 21 regular packages"}
+          if($plan.expected_private_support_names.Count -ne 6){throw "expected 6 private support packages"}
+          if($plan.private_support_exact_files.PSObject.Properties.Count -ne 6){throw "expected 6 private hash manifests"}
+          $hashCount=0
+          foreach($pkg in $plan.private_support_exact_files.PSObject.Properties){
+            foreach($f in $pkg.Value.files.PSObject.Properties){
+              $hashCount++
+              if(([string]$f.Value) -notmatch '^[0-9a-f]{64}$'){throw "invalid SHA256 for $($pkg.Name)/$($f.Name)"}
+            }
+          }
+          if($hashCount -lt 10){throw "unexpectedly small private support hash set"}
+          Write-Host "PASS: syntax + plan + $hashCount private file hashes"
