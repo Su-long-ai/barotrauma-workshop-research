@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "purpose": "Replace FLEET_NEXT vessels with implicit paid-DLC or broad external-content dependencies",
+  "baseline": "global_compat/generated/CORE.xml",
+  "candidates": [
+    {
+      "workshop_id": "3447009588",
+      "package": "-精卫-JINGWEI-Цзинвэй-",
+      "submarine": "-精卫-JINGWEI-Цзинвэй-",
+      "replace": "CRUX  欧若拉号  MK-X",
+      "role": "BATTLESHIP",
+      "route_score": 2590.37,
+      "route_gate": "1.15.34.1; PASS_CN_EVIDENCE; VisibleEnglishUIGate PASS; no declared external dependencies"
+    },
+    {
+      "workshop_id": "3032900225",
+      "package": "夸克级Quark",
+      "submarine": "夸克级",
+      "replace": "奇点级",
+      "role": "SUPPORT",
+      "route_score": 1290.15,
+      "route_gate": "1.15.34.1; PASS_CN_EVIDENCE; VisibleEnglishUIGate PASS; LOW static performance risk; no declared external dependencies"
+    }
+  ],
+  "excluded_default": [
+    {
+      "workshop_id": "3851110956",
+      "submarine": "CRUX  欧若拉号  MK-X",
+      "reason": "selected real-round evidence has missing Home & Harbor item prefabs; DLC-dependent OPTIONAL"
+    },
+    {
+      "workshop_id": "3774257277",
+      "submarine": "Remora Plus",
+      "reason": "selected real-round evidence has 246 missing prefab lines across broad he-* / VGM content; dependency-heavy OPTIONAL"
+    },
+    {
+      "workshop_id": "2911269447",
+      "submarine": "奇点级",
+      "reason": "selected real-round evidence has missing Home & Harbor item prefabs; DLC-dependent OPTIONAL"
+    }
+  ],
+  "acceptance": [
+    "exact selected submarine",
+    "real Round started",
+    "zero hard errors/start rejection",
+    "zero Error loading item - item prefab ... not found",
+    "selected-vessel Chinese audit pass"
+  ]
+}
