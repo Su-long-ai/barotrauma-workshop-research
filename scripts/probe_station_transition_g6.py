@@ -627,7 +627,11 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         sv.stop()
     a_idx = (result.get("a_save") or {}).get("current_index")
     b_idx = (result.get("b_save") or {}).get("current_index")
+    dest_ab_idx = result.get("destination_ab_index")
     result["location_progressed"] = bool(a_idx is not None and b_idx is not None and a_idx >= 0 and b_idx >= 0 and a_idx != b_idx)
+    result["selected_destination_reached"] = bool(
+        dest_ab_idx is not None and b_idx is not None and b_idx == dest_ab_idx
+    )
     result["phase_pass"] = (
         result.get("server_started") is True
         and result.get("client_initial_has_character") is True
@@ -636,6 +640,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         and result.get("client_has_character") is True
         and result.get("transition_signal_seen") is True
         and result.get("location_progressed") is True
+        and result.get("selected_destination_reached") is True
         and not result.get("hard_errors")
         and "probe_error" not in result
     )
@@ -763,8 +768,12 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         sv.stop()
     loaded_b = (result.get("b_save") or {}).get("current_index")
     c_idx = (result.get("c_save") or {}).get("current_index")
+    dest_bc_idx = result.get("destination_bc_index")
     result["reload_location_matches"] = bool(expected_b_index is not None and loaded_b == expected_b_index)
     result["location_progressed"] = bool(loaded_b is not None and c_idx is not None and loaded_b >= 0 and c_idx >= 0 and loaded_b != c_idx)
+    result["selected_destination_reached"] = bool(
+        dest_bc_idx is not None and c_idx is not None and c_idx == dest_bc_idx
+    )
     result["phase_pass"] = (
         result.get("server_started") is True
         and result.get("client_reload_has_character") is True
@@ -774,6 +783,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         and result.get("transition_signal_seen") is True
         and result.get("reload_location_matches") is True
         and result.get("location_progressed") is True
+        and result.get("selected_destination_reached") is True
         and not result.get("hard_errors")
         and "probe_error" not in result
     )
