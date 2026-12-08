@@ -162,6 +162,16 @@ if ($Action -eq "Install") {
     Assert-Stopped
     if ($MissingLocal.Count -gt 0) { throw "Repository local support missing: $($MissingLocal -join ', ')" }
     if ($MissingSteam.Count -gt 0) { throw "Workshop items missing from Steam root: $($MissingSteam -join ', '). Run -Action Sync first." }
+    if (Test-Path $StatePath) {
+        $existingState = Get-Content -Raw -Encoding UTF8 $StatePath | ConvertFrom-Json
+        Write-Result @{
+            ExistingState = $StatePath
+            ExistingBackupRoot = [string]$existingState.BackupRoot
+            AlreadyInstalled = $true
+            Mutated = $false
+        }
+        exit 0
+    }
     if ($DryRun) {
         Write-Result @{ WouldInstallLocal = $LocalNames; WouldInstallModList = (Split-Path $ProfilePath -Leaf); Mutated = $false }
         exit 0
@@ -267,9 +277,9 @@ if ($Action -eq "Activate") {
         if ($actual[$i] -ne [string]$desired[$i].Path) { throw "Activation order mismatch at index $i." }
     }
 
-    $state.Activated = $true
-    $state.ActivatedUtc = [DateTime]::UtcNow.ToString("o")
-    $state.PackageCount = $desired.Count
+    $state | Add-Member -NotePropertyName Activated -NotePropertyValue $true -Force
+    $state | Add-Member -NotePropertyName ActivatedUtc -NotePropertyValue ([DateTime]::UtcNow.ToString("o")) -Force
+    $state | Add-Member -NotePropertyName PackageCount -NotePropertyValue $desired.Count -Force
     $state | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 $StatePath
     Write-Result @{ Activated=$true; PackageCount=$desired.Count; Packages=$desired; Mutated=$true }
     exit 0
