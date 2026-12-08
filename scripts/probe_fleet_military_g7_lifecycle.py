@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+import json,pathlib,re,sys,threading,time
+import psutil
+from winpty import PtyProcess
+
+root=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2])
+cycles=int(sys.argv[3]) if len(sys.argv)>3 else 4
+p=PtyProcess.spawn(str(root/"DedicatedServer.exe"),cwd=str(root),dimensions=(220,90))
+proc=psutil.Process(p.pid)
+buf=[];lock=threading.Lock();stop=False
+def reader():
+    while not stop and p.isalive():
+        try:
+            s=p.read(8192)
+            if s:
+                with lock:buf.append(s)
+        except Exception:break
+threading.Thread(target=reader,daemon=True).start()
+def snap():
+    with lock:return "".join(buf)
+def wait_for(rx,timeout=60,start=0):
+    end=time.time()+timeout;r=re.compile(rx,re.I)
+    while time.time()<end and p.isalive():
+        if r.search(snap()[start:]):return True
+        time.sleep(.2)
+    return bool(r.search(snap()[start:]))
+def send(cmd,delay=.8):
+    with lock:buf.append("\n>>> "+cmd+"\n")
+    p.write(cmd+"\r\n");time.sleep(delay)
+def metrics():
+    try:
+        m=proc.memory_info()
+        return {"rss":m.rss,"vms":m.vms,"cpu_time":sum(proc.cpu_times()[:2]),"threads":proc.num_threads(),"handles":proc.num_handles()}
+    except Exception as e:return {"error":repr(e)}
+
+server_started=wait_for(r"Server started",50)
+records=[]
+if server_started:
+    send('sub "[LRSS] D-15歼星舰"',1.2)
+    send("gamemode campaign",.8)
+    wait_for(r"Do you want to start a new campaign",10);send("y",.5)
+    wait_for(r"Enter a save name",10);send("qyz-fm-g7",1.0)
+    start0=len(snap())
+    ok=wait_for(r"Round started\.",100,start0)
+    records.append({"cycle":1,"round_started":ok,"metrics_after_start":metrics()})
+    for c in range(2,cycles+1):
+        before_end=len(snap());send("endgame",4.0)
+        end_slice=snap()[before_end:]
+        rec={"cycle":c-1,"end_command_seen":">>> endgame" in end_slice,"metrics_after_end":metrics()}
+        records[-1].update(rec)
+        before_start=len(snap());send("start",1.0)
+        ok=wait_for(r"Round started\.",100,before_start)
+        records.append({"cycle":c,"round_started":ok,"metrics_after_start":metrics()})
+    before_end=len(snap());send("endgame",4.0)
+    records[-1]["end_command_seen"]=">>> endgame" in snap()[before_end:]
+    records[-1]["metrics_after_end"]=metrics()
+    send("exit",1.0)
+time.sleep(1);stop=True
+try:
+    if p.isalive():p.terminate(force=True)
+except Exception:pass
+text=snap();out.with_suffix(".txt").write_text(text,encoding="utf-8",errors="replace")
+clean=re.sub(r"\x1b\[[0-9;?]*[A-Za-z]","",text);lines=clean.splitlines()
+hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|duplicate identifier|Duplicate affliction|Compilation failed|error CS\d{4}|MoonSharp.*Exception",x,re.I)]
+round_count=sum(1 for x in lines if re.search(r"Round started\.",x,re.I))
+rss=[r.get("metrics_after_start",{}).get("rss") for r in records if isinstance(r.get("metrics_after_start",{}).get("rss"),int)]
+report={
+ "server_started":server_started,"requested_cycles":cycles,"records":records,
+ "observed_round_started_lines":round_count,"hard_errors":hard[-300:],
+ "rss_start_bytes":rss[0] if rss else None,"rss_end_bytes":rss[-1] if rss else None,
+ "rss_growth_bytes":(rss[-1]-rss[0]) if len(rss)>=2 else None
+}
+report["pass"]=bool(server_started and len(records)==cycles and all(r.get("round_started") and r.get("end_command_seen") for r in records) and round_count>=cycles and not hard)
+out.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+print(json.dumps(report,ensure_ascii=True,indent=2))
+if not report["pass"]:sys.exit(2)
