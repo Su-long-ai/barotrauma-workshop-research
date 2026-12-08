@@ -1,0 +1,126 @@
+name: Fleet Workshop MAIN G5 G7 matrix V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/fleet-military-continuation-2026-12-08
+    paths:
+      - '.github/workflows/fleet_workshop_main_g5_g7_matrix_v1.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fleet-workshop-main-g5-g7-v1-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  matrix:
+    runs-on: windows-2025
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validate matrix scripts
+        shell: pwsh
+        run: |
+          python -m py_compile scripts/materialize_fleet_military_profile.py scripts/run_fleet_g5_g7_matrix.py scripts/probe_fleet_military_campaign_create.py scripts/probe_fleet_military_campaign_reload.py scripts/probe_fleet_military_g7_lifecycle.py
+          python -m pip install pywinpty psutil
+
+      - name: Install current server and Workshop roots once
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop,C:\historical,projects\fleet_military_2026-12-08\fleet_workshop_g5_g7_v1 | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4) {
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 |
+              Tee-Object -Append projects\fleet_military_2026-12-08\fleet_workshop_g5_g7_v1\SERVER_STEAMCMD.log
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if (Test-Path C:\baroserver\DedicatedServer.exe) { break }
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if (-not (Test-Path C:\baroserver\DedicatedServer.exe)) { throw "server install failed" }
+
+          @'
+          import pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_WORKSHOP_MAIN_GATE_MATRIX_V1.xml")
+          ids=[]
+          for e in ET.parse(p).getroot():
+              if e.tag.split("}")[-1]=="Workshop" and e.attrib["id"] not in ids:ids.append(e.attrib["id"])
+          pathlib.Path("matrix_ids.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          print(ids)
+          '@ | python -
+          $dl="C:\workshop-download.txt"
+          "@ShutdownOnFailedCommand 0"|Set-Content $dl
+          "force_install_dir C:\workshoplib"|Add-Content $dl
+          "login anonymous"|Add-Content $dl
+          Get-Content matrix_ids.txt|Where-Object{$_.Trim()}|ForEach-Object{"workshop_download_item 602960 $($_.Trim()) validate"|Add-Content $dl}
+          "quit"|Add-Content $dl
+          $old=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+          & C:\steamcmd\steamcmd.exe +runscript $dl 2>&1 | Tee-Object projects\fleet_military_2026-12-08\fleet_workshop_g5_g7_v1\WORKSHOP_STEAMCMD.log
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+          Get-Content matrix_ids.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();$src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            if(-not(Test-Path "$src\filelist.xml")){throw "Workshop $id missing"}
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+
+          git fetch origin agent/military-industrial-2026-12-08
+          git rev-parse origin/agent/military-industrial-2026-12-08 | Set-Content projects\fleet_military_2026-12-08\fleet_workshop_g5_g7_v1\HISTORICAL_SUPPORT_COMMIT.txt
+          git archive --format=zip --output=C:\historical.zip origin/agent/military-industrial-2026-12-08 projects/latest_unrestricted_cn_2026-12-07/local_support
+          Expand-Archive C:\historical.zip C:\historical -Force
+
+      - name: Materialize five-Workshop gate profile once
+        shell: pwsh
+        run: |
+          python scripts/materialize_fleet_military_profile.py --profile projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_WORKSHOP_MAIN_GATE_MATRIX_V1.xml --server-source C:\baroserver --workshop-root C:\workshop --local-root "C:\historical\projects\latest_unrestricted_cn_2026-12-07\local_support" --local-root "projects\fleet_military_2026-12-08\local_support" --out-root C:\fm-fleet-matrix --identity-out projects\fleet_military_2026-12-08\fleet_workshop_g5_g7_v1\IDENTITY.json --server-name "QYZ Fleet Workshop G5 G7"
+
+      - name: Run four active Workshop vessels without retesting D15
+        id: gates
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python scripts/run_fleet_g5_g7_matrix.py --root C:\fm-fleet-matrix --config projects/fleet_military_2026-12-08/FLEET_WORKSHOP_MAIN_G5_G7_MATRIX_V1.json --out projects/fleet_military_2026-12-08/fleet_workshop_g5_g7_v1 --cycles 2
+
+      - name: Persist fleet G5 G7 evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/fleet_military_2026-12-08/fleet_workshop_g5_g7_v1
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "[fleet-military] record four-vessel Workshop G5 G7 matrix"
+            for($i=1;$i -le 5;$i++) {
+              git pull --rebase origin integration/fleet-military-continuation-2026-12-08
+              git push origin HEAD:integration/fleet-military-continuation-2026-12-08
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-workshop-main-g5-g7-v1
+          path: projects/fleet_military_2026-12-08/fleet_workshop_g5_g7_v1
+
+      - name: Enforce fleet matrix
+        if: always()
+        shell: pwsh
+        run: |
+          if ("${{ steps.gates.outcome }}" -ne "success") { throw "One or more fleet G5/G7 gates failed" }
+          python -c "import json,sys,pathlib; p=pathlib.Path('projects/fleet_military_2026-12-08/fleet_workshop_g5_g7_v1/RESULT.json'); r=json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}; sys.exit(0 if r.get('pass') else 2)"
