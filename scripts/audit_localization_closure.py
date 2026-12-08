@@ -375,19 +375,39 @@ def scan_sub_literals(moddir: pathlib.Path):
         values = []
         root_name = (root.attrib.get("name") or "").strip()
         if root_name:
-            values.append(("submarine_name", root_name))
+            values.append({
+                "kind": "submarine_name", "value": root_name, "tag": tagname(root.tag),
+                "identifier": root.attrib.get("identifier", ""),
+                "ignore_localization": root.attrib.get("ignorelocalization", ""),
+            })
         for el in root.iter():
+            attrs_lower = {str(k).lower(): v for k, v in el.attrib.items()}
             for key, value in el.attrib.items():
                 if key.lower() in SUB_VISIBLE_ATTRS:
-                    values.append(("sub_attr:" + key, value))
+                    values.append({
+                        "kind": "sub_attr:" + key,
+                        "value": value,
+                        "tag": tagname(el.tag),
+                        "identifier": attrs_lower.get("identifier", ""),
+                        "ignore_localization": attrs_lower.get("ignorelocalization", ""),
+                    })
         seen = set()
-        for kind, value in values:
-            value = html.unescape((value or "").strip())
-            token = (kind, value)
+        for entry in values:
+            kind = entry["kind"]
+            value = html.unescape((entry["value"] or "").strip())
+            token = (kind, value, entry.get("tag", ""), entry.get("identifier", ""))
             if token in seen or not likely_visible_any_language(value):
                 continue
             seen.add(token)
-            hit = {"file": rel, "kind": kind, "text": value[:500]}
+            hit = {
+                "file": rel,
+                "submarine": root_name,
+                "kind": kind,
+                "tag": entry.get("tag", ""),
+                "identifier": entry.get("identifier", ""),
+                "ignore_localization": entry.get("ignore_localization", ""),
+                "text": value[:500],
+            }
             if HAN.search(value):
                 chinese.append(hit)
             elif ASCII_WORDS.search(value):
