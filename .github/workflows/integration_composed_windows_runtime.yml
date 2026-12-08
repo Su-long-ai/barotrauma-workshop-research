@@ -19,6 +19,8 @@ on:
       - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_BetterHealthUI_CN_Delta_2.3.0.2/**
       - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Kubek_CN_Full_3.5.4/**
       - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Fleet_MAIN_CN_Runtime_1.0/**
+      - global_compat/generated_support/QYZ_EA_CN_Delta_1.46/**
+      - scripts/fleet_build_dtvn_cn_package.py
       - .github/workflows/integration_composed_windows_runtime.yml
 permissions:
   contents: write
@@ -51,7 +53,10 @@ jobs:
               if t=="Workshop": entries.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
               elif t=="Local": entries.append({"type":"Local","name":e.attrib["name"]})
           pathlib.Path("profile.json").write_text(json.dumps(entries,ensure_ascii=False),encoding="utf-8")
-          pathlib.Path("ids.txt").write_text("\n".join(x["id"] for x in entries if x["type"]=="Workshop")+"\n",encoding="utf-8")
+          ids=[x["id"] for x in entries if x["type"]=="Workshop"]
+          if any(x["type"]=="Local" and x["name"]=="QYZ DTV-N CN Local" for x in entries) and "3851090051" not in ids:
+              ids.append("3851090051")
+          pathlib.Path("ids.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
           print(os.environ["PROFILE"],len(entries))
           '@ | Set-Content -Encoding UTF8 resolve.py
           python resolve.py
@@ -83,10 +88,15 @@ jobs:
         shell: pwsh
         run: |
           @'
-          import pathlib,json,xml.etree.ElementTree as ET,shutil,os
+          import pathlib,json,xml.etree.ElementTree as ET,shutil,os,subprocess,sys
           base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
           sv=pathlib.Path(os.environ["SERVER"]);lib=pathlib.Path(os.environ["LIB"]);lm=sv/"LocalMods";lm.mkdir(exist_ok=True)
           entries=json.loads(pathlib.Path("profile.json").read_text(encoding="utf-8"))
+          dtvn_out=pathlib.Path(os.environ["RUNNER_TEMP"])/"dtvn-cn"
+          if any(x["type"]=="Local" and x["name"]=="QYZ DTV-N CN Local" for x in entries):
+              subprocess.run([sys.executable,"scripts/fleet_build_dtvn_cn_package.py",
+                              "--source",str(lib/"steamapps"/"workshop"/"content"/"602960"/"3851090051"),
+                              "--out",str(dtvn_out),"--manifest",str(pathlib.Path(os.environ["RUNNER_TEMP"])/"dtvn-build.json")],check=True)
           localmap={}
           for support_root in (base/"local_support",pathlib.Path("global_compat/generated_support")):
               if not support_root.exists(): continue
@@ -100,10 +110,13 @@ jobs:
                   src=lib/"steamapps"/"workshop"/"content"/"602960"/e["id"];dst=lm/e["id"];shutil.copytree(src,dst,dirs_exist_ok=True)
                   ET.SubElement(regs,"package",{"path":f"LocalMods/{e['id']}/filelist.xml"})
               else:
-                  src=localmap.get(e["name"])
-                  if not src: raise SystemExit("missing local package: "+e["name"])
-                  dst=lm/src.name;shutil.copytree(src,dst,dirs_exist_ok=True)
-                  ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
+                  if e["name"]=="QYZ DTV-N CN Local":
+                      src=dtvn_out; folder="QYZ-DTVN-CN"
+                  else:
+                      src=localmap.get(e["name"]); folder=src.name if src else ""
+                  if not src or not pathlib.Path(src).exists(): raise SystemExit("missing local package: "+e["name"])
+                  dst=lm/folder;shutil.copytree(src,dst,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{folder}/filelist.xml"})
           ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
           '@ | Set-Content -Encoding UTF8 prepare.py
           python prepare.py
@@ -173,6 +186,9 @@ jobs:
           p=pathlib.Path("global_compat/generated")/(os.environ["PROFILE"]+".xml")
           r=ET.parse(p).getroot()
           ids=[e.attrib["id"] for e in r if e.tag.split("}")[-1]=="Workshop"]
+          locals_=[e.attrib["name"] for e in r if e.tag.split("}")[-1]=="Local"]
+          if "QYZ DTV-N CN Local" in locals_ and "3851090051" not in ids:
+              ids.append("3851090051")
           pathlib.Path("/tmp/ids.txt").write_text("\n".join(ids)+"\n")
           PY
           mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
@@ -188,9 +204,14 @@ jobs:
           PROFILE: ${{ matrix.profile }}
         run: |
           python - <<'PY'
-          import os,pathlib,xml.etree.ElementTree as ET,shutil
+          import os,pathlib,xml.etree.ElementTree as ET,shutil,subprocess,sys
           root=pathlib.Path(".");base=root/"projects/latest_unrestricted_cn_2026-12-07";sv=pathlib.Path("/tmp/sv");lm=sv/"LocalMods";lm.mkdir(exist_ok=True)
           profile=ET.parse(root/"global_compat/generated"/(os.environ["PROFILE"]+".xml")).getroot()
+          dtvn_out=pathlib.Path("/tmp/dtvn-cn")
+          if any(e.tag.split("}")[-1]=="Local" and e.attrib.get("name")=="QYZ DTV-N CN Local" for e in profile):
+              subprocess.run([sys.executable,"scripts/fleet_build_dtvn_cn_package.py",
+                              "--source","/tmp/lib/steamapps/workshop/content/602960/3851090051",
+                              "--out",str(dtvn_out),"--manifest","/tmp/dtvn-build.json"],check=True)
           localmap={}
           for support_root in (base/"local_support",root/"global_compat/generated_support"):
               if not support_root.exists(): continue
@@ -205,9 +226,13 @@ jobs:
                   wid=e.attrib["id"];src=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")/wid;dst=lm/wid;shutil.copytree(src,dst,dirs_exist_ok=True)
                   ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
               elif typ=="Local":
-                  src=localmap.get(e.attrib["name"])
-                  if not src: raise SystemExit("missing local "+e.attrib["name"])
-                  dst=lm/src.name;shutil.copytree(src,dst,dirs_exist_ok=True);ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
+                  name=e.attrib["name"]
+                  if name=="QYZ DTV-N CN Local":
+                      src=dtvn_out; folder="QYZ-DTVN-CN"
+                  else:
+                      src=localmap.get(name); folder=src.name if src else ""
+                  if not src or not pathlib.Path(src).exists(): raise SystemExit("missing local "+name)
+                  dst=lm/folder;shutil.copytree(src,dst,dirs_exist_ok=True);ET.SubElement(regs,"package",{"path":f"LocalMods/{folder}/filelist.xml"})
           ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
           shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
           PY
