@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-08T04:17:39.154726+00:00
+Generated: 2026-12-08T04:18:23.573076+00:00
 
 Overall static gate: **PASS**
 
@@ -22,12 +22,12 @@ Overall static gate: **PASS**
 
 ## Route branch intake
 
-- agent/military-industrial-2026-12-08: ahead=357, changed_files=698, candidate_ids=24, statuses={"OPTIONAL": 30, "MAIN": 42, "HOLD": 23}
-- agent/qol-ui-campaign-2026-12-08: ahead=100, changed_files=87, candidate_ids=78, statuses={"MAIN": 13, "OPTIONAL": 51, "HOLD": 66, "EXPERIMENTAL": 1}
-- agent/world-exploration-ecosystem-20261208: ahead=323, changed_files=317, candidate_ids=77, statuses={"EXPERIMENTAL": 84, "MAIN": 88, "OPTIONAL": 63, "HOLD": 56}
-- fleet/super-submarines-2026-12-08: ahead=234, changed_files=272, candidate_ids=374, statuses={"HOLD": 1910, "OPTIONAL": 411, "MAIN": 246}
-- hostile-ecology-2026-12-08: ahead=221, changed_files=103, candidate_ids=27, statuses={"HOLD": 10, "OPTIONAL": 25, "MAIN": 10}
-- integration/cloud-continuation-2026-12-08: ahead=128, changed_files=273, candidate_ids=0, statuses={}
+- agent/military-industrial-2026-12-08: ahead=358, changed_files=698, candidate_ids=24, statuses={"OPTIONAL": 30, "MAIN": 42, "HOLD": 23}
+- agent/qol-ui-campaign-2026-12-08: ahead=102, changed_files=87, candidate_ids=82, statuses={"MAIN": 13, "OPTIONAL": 53, "HOLD": 68, "EXPERIMENTAL": 1}
+- agent/world-exploration-ecosystem-20261208: ahead=326, changed_files=319, candidate_ids=77, statuses={"EXPERIMENTAL": 85, "MAIN": 90, "OPTIONAL": 65, "HOLD": 56}
+- fleet/super-submarines-2026-12-08: ahead=235, changed_files=273, candidate_ids=374, statuses={"HOLD": 1910, "OPTIONAL": 411, "MAIN": 246}
+- hostile-ecology-2026-12-08: ahead=226, changed_files=104, candidate_ids=27, statuses={"HOLD": 10, "OPTIONAL": 25, "MAIN": 10}
+- integration/cloud-continuation-2026-12-08: ahead=131, changed_files=273, candidate_ids=0, statuses={}
 - integration/fleet-cn-runtime-2026-12-08: ahead=87, changed_files=219, candidate_ids=0, statuses={}
 - integration/fleet-final-complete-2026-12-08: ahead=72, changed_files=191, candidate_ids=0, statuses={}
 - integration/hostile-runtime-rounds-2026-12-08: ahead=69, changed_files=200, candidate_ids=0, statuses={}
