@@ -67,7 +67,9 @@ def inline_cn(root):
 
 def baseline_ids(path):
     if not path:return set()
-    with pathlib.Path(path).open(encoding="utf-8-sig",newline="") as f:
+    p=pathlib.Path(path)
+    if not p.exists():return set()
+    with p.open(encoding="utf-8-sig",newline="") as f:
         return {str(r.get("identifier","")).lower() for r in csv.DictReader(f) if r.get("identifier")}
 
 def kubek_report(root,support):
