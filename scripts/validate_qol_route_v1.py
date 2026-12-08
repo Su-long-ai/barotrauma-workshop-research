@@ -11,6 +11,13 @@ FIXED = "3847124130"
 ORIGINAL = "3471496395"
 IQI = "3702794488"
 LUACS = "2559634234"
+AI_GEAR = "3851478070"
+OLD_SUIT_UP = "3768475510"
+LET_ME_CRAFT = "3586526700"
+LET_ME_CRAFT_CN = "3620327957"
+STACK63 = "3775764508"
+LMC_CN_NAME = "QYZ Let Me Craft It CN Delta 1.3.1"
+FORBIDDEN_WAVE6_DEFAULT = {"2916504564", "3708348126", "3539579595", "2887170458", "2968120662"}
 QUICKINV = "3603749650"
 TMB = "3447054878"
 SORT_CONTAINER = "2891181800"
@@ -73,6 +80,16 @@ for path in PROFILES:
         errors.append(f"{path.name}: Medical Icons must carry exactly one {MI_CN_NAME}")
     if IQI in ids:
         errors.append(f"{path.name}: IQI {IQI} is forbidden by V4 C# isolation")
+    if AI_GEAR in ids and OLD_SUIT_UP in ids:
+        errors.append(f"{path.name}: AI Gear Up and superseded All Crew Suit Up coexist")
+    bad_wave6 = sorted(FORBIDDEN_WAVE6_DEFAULT.intersection(ids))
+    if bad_wave6:
+        errors.append(f"{path.name}: forbidden Wave6 default candidates present {bad_wave6}")
+    if LET_ME_CRAFT in ids:
+        if LET_ME_CRAFT_CN not in ids:
+            errors.append(f"{path.name}: Let Me Craft root requires current CN patch {LET_ME_CRAFT_CN}")
+        if locals_.count(LMC_CN_NAME) != 1:
+            errors.append(f"{path.name}: Let Me Craft root requires exactly one {LMC_CN_NAME}")
     if SORT_CONTAINER in ids:
         errors.append(f"{path.name}: held Sort Container UI must not enter active profiles")
     if ALL_JOBS_OLD in ids:
@@ -160,6 +177,29 @@ mi_text = (MI_CN / "Texts" / "SimplifiedChinese.xml").read_text(encoding="utf-8"
 for token in ("[count]", "[value]", "[error]"):
     if token not in mi_text:
         errors.append(f"Medical Icons CN delta lost placeholder {token}")
+
+# Validate the two-key Let Me Craft live-patch closure.
+lmc = BASE / "local_support" / "QYZ_Let_Me_Craft_It_CN_Delta_1.3.1"
+if not (lmc / "filelist.xml").exists() or not (lmc / "Texts" / "SimplifiedChinese.xml").exists():
+    errors.append("Let Me Craft QYZ CN delta files missing")
+else:
+    lmc_manifest = ET.parse(lmc / "filelist.xml").getroot()
+    lmc_deps = {e.attrib.get("ids") for e in lmc_manifest.findall("Dependency")}
+    if {LET_ME_CRAFT, LET_ME_CRAFT_CN} - lmc_deps:
+        errors.append(f"Let Me Craft QYZ CN delta dependency mismatch: {sorted(lmc_deps)}")
+    lmc_text = ET.parse(lmc / "Texts" / "SimplifiedChinese.xml").getroot()
+    lmc_override = lmc_text.find("Override")
+    lmc_expected = {
+        "entityname.blueprint.safetyharness",
+        "entitydescription.blueprint.safetyharness",
+    }
+    lmc_present = {e.tag for e in list(lmc_override or [])}
+    if lmc_present != lmc_expected:
+        errors.append(f"Let Me Craft QYZ CN keys mismatch: {sorted(lmc_present)}")
+
+gate = QOL / "evidence" / "AI_GEAR_UP_KUBEK_COMPAT_GATE_V1.md"
+if not gate.exists():
+    errors.append("AI Gear Up Kubek compatibility gate evidence missing")
 
 decisions = list(csv.DictReader((QOL / "QOL_DECISIONS_V1.csv").open(encoding="utf-8")))
 by_id = {r["WorkshopId"]: r for r in decisions}

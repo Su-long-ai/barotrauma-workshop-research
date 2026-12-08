@@ -80,3 +80,17 @@ See `evidence/QOL_WAVE2_DEEP_AUDIT_V1.md`, `QOL_CONFLICT_MATRIX_V1.md`, and `QOL
 - active isolated profiles now also include Extra Info Repair Markers and Level Catchup Crew;
 - Windows client acceptance remains required before promoting newly-added client plugins to MAIN.
 - Wave6 low-interference successor audit is continuing on the live Windows machine with the existing local SteamCMD path rather than waiting on zero-job Actions startup failures.
+
+## Wave6 local successor closure
+
+The zero-job Actions startup incident no longer blocks QOL discovery. A separate Windows SteamCMD worktree was used read-only while the user's Barotrauma process remained running; no live game configuration or foreground state was changed.
+
+Current high-value outcomes:
+- **AI Gear Up 3851478070**: live payload 1.2.1 / game 1.15.34.1, native client+server C# assemblies, 22/22/22 EN/ZH-CN/ZH-TW keys, zero content Overrides. Preferred successor to old All Crew Suit Up; OPTIONAL pending isolated runtime and Kubek config gate.
+- **Let Me Craft It 3586526700**: live root 1.3.1 plus Workshop CN patch. Patch covers 44/46 current English keys; local QYZ 2-key Safety Harness delta closes exact 46/46. OPTIONAL campaign-crafting profile, not default UI.
+- **63 Stack 3775764508**: current 1.1 / 1.15.34.1 with native Simplified Chinese; retained as isolated balance-convenience profile rather than default.
+- Broad/global mutations (62x Lua, 24-wearable slot override, broad texture vanilla overrides) are HOLD for the current EA/EK-rich ecosystem.
+- Hotkey Reload-Swap is HOLD pending its current source config-key bug; no default fork is justified while overlapping inventory alternatives exist.
+
+See `evidence/QOL_WAVE6_LOCAL_DEEP_AUDIT_V1.md` and `evidence/AI_GEAR_UP_KUBEK_COMPAT_GATE_V1.md`.
+

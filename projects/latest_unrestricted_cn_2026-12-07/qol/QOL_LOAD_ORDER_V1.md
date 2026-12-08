@@ -48,3 +48,20 @@ Local CN support layers
 → More Orders CN delta + More Orders if selected
 → existing V4 performance/QOL/content roots
 → LuaCs exactly once at the existing V4 tail.
+
+## Wave6 successor rules
+
+- Old All Crew Suit Up 3768475510 is superseded and must never coexist with AI Gear Up 3851478070.
+- AI Gear Up is a native client/server plugin. Test it first on the NEUTRAL-derived isolated profile.
+- Kubek + AI Gear Up is stress-only. Before that test, disable Kubek `SmarterLoadItems` in an isolated/copied configuration; do not mutate the live user's current config while Barotrauma is running.
+- Pair Let Me Craft It root 3586526700 with Workshop CN patch 3620327957 and local `QYZ Let Me Craft It CN Delta 1.3.1`. The local delta closes the two Safety Harness keys missing from the current patch, producing exact 46/46 Simplified-Chinese root-key coverage.
+- 63 Stack 3775764508 is an isolated balance-convenience profile; do not combine it with 62x Lua in first-pass testing.
+- Keep 62x Lua 2916504564, More hat/helmet slots 3708348126, More Distinguishable Textures 3539579595, old All Crew Suit Up 3768475510 and current-buggy Hotkey Reload-Swap 2887170458 out of active QOL profiles.
+
+## Wave6 isolated progression
+
+14. NEUTRAL V4 + AI Gear Up.
+15. KUBEK V4 + AI Gear Up with Kubek `SmarterLoadItems` disabled in the isolated test config.
+16. NEUTRAL V4 + QYZ Let Me Craft It CN Delta + Workshop CN patch + Let Me Craft It root.
+17. NEUTRAL V4 + 63 Stack / Jenga Champion as an optional balance-convenience profile.
+

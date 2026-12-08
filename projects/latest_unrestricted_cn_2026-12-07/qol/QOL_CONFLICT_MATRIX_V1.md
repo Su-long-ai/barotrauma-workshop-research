@@ -70,3 +70,25 @@ The strongest semantic-key collisions are:
 10. Fabricator Stock Display must first replace BetterFabricatorUI; only then run the explicit shared-target stress profile.
 11. Extra Info Repair Markers alone; if it passes, rebind away from LeftAlt before any More Orders combined test.
 12. Level Catchup Crew alone across save/reload/late-join/bot/mission progression; do not stack other XP mods initially.
+
+## Wave6 / successor conflict closure
+
+| Candidate | Input | Main runtime/content target | Cross-QOL disposition |
+|---|---|---|---|
+| Lootbag 3356750073 | none | 100-slot additive bag | optional content only; large filled inventories carry performance/load risk |
+| Hotkey Reload-Swap 2887170458 | R/J/K/L defaults | native client quick reload/loot/stack actions | HOLD until current QuickStackToStorage config-key bug is fixed; overlaps inventory convenience lane |
+| Stack Size 62x Lua 2916504564 | none | every loaded `smallitem` ItemPrefab stack limit | HOLD global semantic mutation; never first-pass with 63 Stack |
+| 63 Stack / Jenga Champion 3775764508 | item/talent interaction | persistent ExtraStackSize on selected containers | optional balance profile; current/native-CN, isolate from other stack mods |
+| ItemIO BetterDeconstructorPush 3522626080 | none | Deconstructor Harmony/reflection | HOLD old ItemIO-family surface |
+| Let Me Craft It 3586526700 | read blueprint/datapad | 23 additive content items + five vanilla blueprint Overrides | optional campaign-crafting profile; use CN patch + QYZ 2-key delta |
+| More Distinguishable Textures 3539579595 | none | broad copied vanilla item Overrides | HOLD; EA/other item-definition ownership conflict |
+| All Crew Suit Up 3768475510 | F6 | Lua crew-suit automation | HOLD superseded; never co-enable with AI Gear Up |
+| More hat/helmet slots 3708348126 | none | 24 vanilla wearable Item Overrides | HOLD Enhanced Armaments / EK ownership conflict |
+| AI Gear Up 3851478070 | F6; Shift+configured key | native client/server suit/oxygen/fuel orchestration + CharacterInfo save | high-value OPTIONAL; with Kubek, disable `SmarterLoadItems` before runtime |
+
+### AI Gear Up × Kubek gate
+
+Current installed Kubek exposes `SmarterLoadItems` enabled by default with oxygen-tank loading, while AI Gear Up manages oxygen/fuel for assigned suits. The known conflict is configuration/behavior ownership. A current local Kubek source search found no direct `HumanAIController.UnequipUnnecessaryItems` hit, so this is not currently an exact shared-Harmony-target collision.
+
+Do not alter the user's live Kubek configuration while a Barotrauma process is active. Use the dedicated combined test profile and an isolated copied configuration with `SmarterLoadItems` disabled.
+
