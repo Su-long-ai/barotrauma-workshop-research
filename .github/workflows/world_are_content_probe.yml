@@ -1,0 +1,187 @@
+name: Artifacts Ruins Enhanced content-path probe
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_are_content_probe.yml'
+      - 'scripts/probe_are_content.py'
+permissions:
+  contents: write
+concurrency:
+  group: world-are-content-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare current server and MAIN V6 plus ARE
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install pywinpty
+          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop,projects\world_exploration_2026-12-08\cloud_are_content | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate 2>&1 | Tee-Object projects\world_exploration_2026-12-08\cloud_are_content\SERVER_DEPOT.log
+          $ids=@("2559634234","2852411866","3745737955","2518816103","2544952900","2184257427","3218219821")
+          foreach($id in $ids) {
+            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
+            & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate 2>&1 | Tee-Object "projects\world_exploration_2026-12-08\cloud_are_content\WORKSHOP_$id.log"
+            if (-not (Test-Path "C:\workshop\$id\filelist.xml")) { throw "Missing Workshop $id" }
+          }
+
+      - name: Parse current ARE item character mission event and ruin targets
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,xml.etree.ElementTree as ET,json,re,gzip
+          md=pathlib.Path("C:/workshop/3218219821")
+          fl=ET.parse(md/"filelist.xml").getroot()
+          def tn(t):return str(t).split("}")[-1]
+          def resolve(fp):
+              fp=re.sub(r"^%ModDir%[\\/]?","",fp,flags=re.I).replace("\\","/")
+              return md/pathlib.PurePosixPath(fp)
+          def defs(path, tags):
+              out=[]
+              try:r=ET.parse(path).getroot()
+              except Exception:return out
+              for e in r.iter():
+                  if tn(e.tag).lower() in tags:
+                      ident=e.attrib.get("identifier") or e.attrib.get("Identifier")
+                      if ident:out.append({"tag":tn(e.tag),"identifier":ident,"attrs":dict(e.attrib),"file":str(path.relative_to(md)).replace("\\","/")})
+              return out
+
+          items=[];chars=[];missions=[];events=[];ruins=[]
+          for e in fl:
+              fp=e.attrib.get("file")
+              if not fp:continue
+              p=resolve(fp);typ=tn(e.tag).lower()
+              if typ=="item" and p.exists():
+                  items.extend(defs(p,{"item"}))
+              elif typ=="character" and p.exists():
+                  try:r=ET.parse(p).getroot()
+                  except Exception:continue
+                  species=r.attrib.get("speciesname") or r.attrib.get("SpeciesName")
+                  if species:chars.append({"speciesname":species,"file":str(p.relative_to(md)).replace("\\","/")})
+              elif typ=="missions" and p.exists():
+                  missions.extend(defs(p,{"mission","salvagemission","monstermission","escortmission","cargomission","miningmission","scanruinsmission","piratemission","abandonedoutpostmission","outpostdestroyingmission"}))
+              elif typ=="randomevents" and p.exists():
+                  events.extend(defs(p,{"event","scriptedevent"}))
+              elif typ=="outpostmodule" and p.exists():
+                  b=p.read_bytes()
+                  if b[:2]==b"\x1f\x8b":
+                      try:b=gzip.decompress(b)
+                      except Exception:pass
+                  try:r=ET.fromstring(b)
+                  except Exception:continue
+                  n=r.attrib.get("name")
+                  if n:ruins.append({"name":n,"file":str(p.relative_to(md)).replace("\\","/")})
+
+          # Prefer diverse item source files; at most 2 from each file.
+          chosen=[];counts={}
+          for row in items:
+              key=row["identifier"].lower()
+              if any(x["identifier"].lower()==key for x in chosen):continue
+              f=row["file"];counts.setdefault(f,0)
+              if counts[f]>=2:continue
+              chosen.append(row);counts[f]+=1
+              if len(chosen)>=12:break
+          # Mission schemas may use tags other than *Mission; fall back to any identifier-bearing direct-ish rows.
+          if not missions:
+              mp=resolve("%ModDir%/Content/Missions.xml")
+              try:r=ET.parse(mp).getroot()
+              except Exception:r=None
+              if r is not None:
+                  for e in list(r):
+                      ident=e.attrib.get("identifier")
+                      if ident:missions.append({"tag":tn(e.tag),"identifier":ident,"attrs":dict(e.attrib),"file":"Content/Missions.xml"})
+          report={
+            "item_targets":chosen,
+            "character_targets":chars,
+            "mission_prefabs":missions,
+            "event_prefabs":events,
+            "ruin_modules":ruins,
+            "counts":{"all_items":len(items),"chosen_items":len(chosen),"characters":len(chars),"missions":len(missions),"events":len(events),"ruin_modules":len(ruins)}
+          }
+          out=pathlib.Path("projects/world_exploration_2026-12-08/cloud_are_content")
+          (out/"ARE_CONTENT_TARGETS.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=True,indent=2))
+          if len(chosen)<6:raise SystemExit("Too few ARE item targets")
+          if len(chars)<1:raise SystemExit("No ARE character targets")
+          if len(missions)<1:raise SystemExit("No ARE mission targets")
+          if len(ruins)<10:raise SystemExit("Unexpectedly few ARE ruin modules")
+          '@ | python -
+
+      - name: Build current ARE tree plus CI-only content probe
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,shutil,json
+          server=pathlib.Path("C:/baroserver");ws=pathlib.Path("C:/workshop");root=pathlib.Path("C:/world-are-content")
+          if root.exists():shutil.rmtree(root)
+          shutil.copytree(server,root)
+          lm=root/"LocalMods";lm.mkdir(exist_ok=True)
+          ids=["2559634234","2852411866","3745737955","2518816103","2184257427","2544952900","3218219821"]
+          for wid in ids:shutil.copytree(ws/wid,lm/wid,dirs_exist_ok=True)
+          shutil.copytree(pathlib.Path("projects/world_exploration_2026-12-08/generated_support/QYZ_New_Wrecks_CN_Runtime_1.0"),lm/"QYZ_New_Wrecks_CN_Runtime_1.0")
+          meta=json.loads(pathlib.Path("projects/world_exploration_2026-12-08/cloud_are_content/ARE_CONTENT_TARGETS.json").read_text(encoding="utf-8"))
+          probe=lm/"QYZ_ARE_Content_Probe_1.0";(probe/"Lua/Autorun").mkdir(parents=True)
+          item_table=",\n".join('    ["'+x["identifier"].replace('\\','\\\\').replace('"','\\"')+'"] = true' for x in meta["item_targets"])
+          char_table=",\n".join('    ["'+x["speciesname"].lower().replace('\\','\\\\').replace('"','\\"')+'"] = true' for x in meta["character_targets"])
+          mission_table=",\n".join('    ["'+x["identifier"].replace('\\','\\\\').replace('"','\\"')+'"] = true' for x in meta["mission_prefabs"])
+          ruin_table=",\n".join('    ["'+x["name"].replace('\\','\\\\').replace('"','\\"')+'"] = true' for x in meta["ruin_modules"])
+          lua=(
+            'local ITEMS={\n'+item_table+'\n}\nlocal CHARS={\n'+char_table+'\n}\nlocal MISSIONS={\n'+mission_table+'\n}\nlocal RUINS={\n'+ruin_table+'\n}\n'
+            'print("[QYZ ARE Probe] loaded")\n'
+            'Hook.Add("item.created","qyz.are.item",function(item) if item~=nil and item.Prefab~=nil then local id=tostring(item.Prefab.Identifier) if ITEMS[id] then print("[QYZ ARE Probe] item="..id) end end end)\n'
+            'Hook.Add("character.created","qyz.are.char",function(c) if c~=nil then local s=string.lower(tostring(c.SpeciesName)) if CHARS[s] then print("[QYZ ARE Probe] character="..s) end end end)\n'
+            'Hook.Add("roundStart","qyz.are.round",function() Timer.Wait(function()\n'
+            ' local rc=0 for _,sub in pairs(Submarine.Loaded) do if sub~=nil and sub.Info~=nil then local n=tostring(sub.Info.Name) if RUINS[n] then rc=rc+1 print("[QYZ ARE Probe] ruin_module="..n) end end end print("[QYZ ARE Probe] ruin_summary count="..tostring(rc))\n'
+            ' local ok,err=pcall(function() local M=LuaUserData.CreateStatic("Barotrauma.MissionPrefab") local found=0 for prefab in M.Prefabs do local id=tostring(prefab.Identifier) if MISSIONS[id] then found=found+1 print("[QYZ ARE Probe] mission="..id.." type="..tostring(prefab.Type)) end end print("[QYZ ARE Probe] mission_count="..tostring(found)) end) if not ok then print("[QYZ ARE Probe] MISSION_API_ERROR="..tostring(err)) end\n'
+            ' end,1600) end)\n'
+          )
+          (probe/"filelist.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<contentpackage name="QYZ ARE Content Probe 1.0" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">\n  <Other file="%ModDir%/Lua/Autorun/probe.lua" />\n</contentpackage>\n',encoding="utf-8")
+          (probe/"Lua/Autorun/probe.lua").write_text(lua,encoding="utf-8")
+          packages=[
+            '      <package path="LocalMods/QYZ_ARE_Content_Probe_1.0/filelist.xml" enabled="true" />',
+            '      <package path="LocalMods/QYZ_New_Wrecks_CN_Runtime_1.0/filelist.xml" enabled="true" />',
+          ]+[f'      <package path="LocalMods/{wid}/filelist.xml" enabled="true" />' for wid in ids]
+          (root/"config_player.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<config language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true">\n  <contentpackages>\n    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n    <regularpackages>\n'+"\n".join(packages)+'\n    </regularpackages>\n  </contentpackages>\n</config>\n',encoding="utf-8")
+          (root/"serversettings.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<serversettings name="QYZ ARE Content Probe" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="10" autorestart="false" />\n',encoding="utf-8")
+          '@ | python -
+
+      - name: Exercise ARE content and sample real ruin generation
+        shell: pwsh
+        run: |
+          python scripts/probe_are_content.py C:\world-are-content projects\world_exploration_2026-12-08\cloud_are_content\ARE_CONTENT.txt projects\world_exploration_2026-12-08\cloud_are_content\ARE_CONTENT_TARGETS.json
+
+      - name: Commit ARE content evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_are_content
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "Probe ARE artifact character mission and ruin paths on current server"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
