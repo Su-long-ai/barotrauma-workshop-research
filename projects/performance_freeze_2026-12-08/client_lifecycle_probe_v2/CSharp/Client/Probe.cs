@@ -191,6 +191,7 @@ namespace QyzClientLifecycleProbeV2
 
         public static void BeforeGenerate(MethodBase __originalMethod, out GenerationState __state)
         {
+            ResolveEnhanced();
             __state = new GenerationState
             {
                 StartTicks = Stopwatch.GetTimestamp(),
@@ -252,6 +253,7 @@ namespace QyzClientLifecycleProbeV2
 
         private static void FlushWindow(string reason)
         {
+            ResolveEnhanced();
             DateTime now = DateTime.UtcNow;
             double seconds = Math.Max(0.001, (now - windowStartUtc).TotalSeconds);
             if (drawSamples.Count == 0 && updateSamples.Count == 0 && events.Count == 0)
@@ -427,6 +429,7 @@ namespace QyzClientLifecycleProbeV2
 
         private static void WriteStatus(string reason)
         {
+            ResolveEnhanced();
             try
             {
                 using (Process p = Process.GetCurrentProcess())
