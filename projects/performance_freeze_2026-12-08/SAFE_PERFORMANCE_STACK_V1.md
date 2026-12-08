@@ -11,10 +11,12 @@ Performance-only subset in the current official generated order:
 1. LuaCsForBarotrauma / required C# framework
 2. Shadow Culling 3.2.3 (3621263586)
 3. Enhanced Loading 2.2 (3623124595)
-4. Rebound Guard / Barotrauma Performance & Anti-Rubberband 0.4.17 (3848036735)
+4. **QYZ Enhanced Loading Exception Cleanup Hardening 1.0.0** (local support; verified exception-only finalizer)
+5. Rebound Guard / Barotrauma Performance & Anti-Rubberband 0.4.17 (3848036735)
 
 Why this is the current best default hypothesis:
 - Enhanced Loading owns load/generation/memory transitions, not MapEntity.UpdateAll or Item.Update.
+- Enhanced 2.2 has a reproduced exception-path GC cleanup gap; the verified local finalizer hardening restores the original GC latency mode only when generation throws and leaves the success path untouched.
 - Rebound Guard owns targeted network/entity-event/physics/loader hotpaths, not MapEntity.UpdateAll or Item.Update.
 - Shadow Culling owns client draw/render paths and has no network/MapEntity/Item ownership.
 - all three exact current packages declare 1.15.34.1.
@@ -45,7 +47,10 @@ P03 Enhanced Loading:
 - server compile/load: CLEAR;
 - repeated StartRound -> EndRound -> second StartRound: CLEAR;
 - fixed-seed current-FULL generation semantics: CLEAR (A-B-B-A, 4/4 valid, stable invariants identical);
-- still open: real Windows client load-time efficacy and repeated client transition/task cleanup.
+- exception-path cleanup defect: REPRODUCED on unmodified 2.2;
+- narrow exception-only cleanup hardening: VERIFIED by independent fault injection;
+- safe composition therefore includes the local hardening until the same guarantee is fixed upstream;
+- still open: real Windows client load-time efficacy and repeated client transition/task cleanup with the hardening present.
 
 P04 Rebound Guard:
 - exact patch/fingerprint state: CLEAR on server; strong real-Windows client installation evidence;
