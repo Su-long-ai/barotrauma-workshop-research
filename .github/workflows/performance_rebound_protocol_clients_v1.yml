@@ -1,0 +1,304 @@
+name: Performance Rebound protocol clients smoke V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/freeze-diagnostics-2026-12-08
+    paths:
+      - ".github/workflows/performance_rebound_protocol_clients_v1.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: performance-rebound-protocol-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  protocol-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/freeze-diagnostics-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          ref: compat/global-adversarial-2026-12-08
+          path: compat-source
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - run: pip install --disable-pip-version-check pexpect
+
+      - name: Resolve exact current FULL profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd compat-source
+          python scripts/global_compat_gate.py --generate-only --out /tmp/global-static-ignore
+          cd ..
+          python scripts/check_performance_profile_composition.py \
+            --profile compat-source/global_compat/generated/FULL.xml \
+            --out /tmp/full-composition.json
+          python - <<'PY'
+          import json,pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("compat-source/global_compat/generated/FULL.xml")
+          rows=[]
+          for e in ET.parse(p).getroot():
+              typ=e.tag.split("}")[-1]
+              if typ=="Workshop":
+                  rows.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif typ=="Local":
+                  rows.append({"type":"Local","name":e.attrib["name"]})
+          assert any(x.get("id")=="3848036735" for x in rows)
+          assert any(x.get("id")=="2559634234" for x in rows)
+          pathlib.Path("/tmp/full_profile.json").write_text(json.dumps(rows,ensure_ascii=False))
+          pathlib.Path("/tmp/full_ids.txt").write_text("\n".join(x["id"] for x in rows if x["type"]=="Workshop")+"\n")
+          PY
+
+      - name: Install current server and FULL Workshop packages
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"; SV="$RUNNER_TEMP/sv"; LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          {
+            echo '@ShutdownOnFailedCommand 0'
+            echo "force_install_dir $LIB"
+            echo 'login anonymous'
+            while read -r id; do echo "workshop_download_item 602960 $id validate"; done < /tmp/full_ids.txt
+            echo quit
+          } >/tmp/full-dl.txt
+          "$SC/steamcmd.sh" +runscript /tmp/full-dl.txt
+          while read -r id; do test -f "$LIB/steamapps/workshop/content/602960/$id/filelist.xml"; done < /tmp/full_ids.txt
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+
+      - name: Materialize FULL and multiplayer test settings
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json,os,pathlib,shutil,xml.etree.ElementTree as ET
+          compat=pathlib.Path("compat-source")
+          base=compat/"projects/latest_unrestricted_cn_2026-12-07"
+          sv=pathlib.Path(os.environ["SERVER"]); lib=pathlib.Path(os.environ["LIB"])
+          lm=sv/"LocalMods"; shutil.rmtree(lm,ignore_errors=True); lm.mkdir()
+          rows=json.loads(pathlib.Path("/tmp/full_profile.json").read_text())
+          localmap={}
+          for root in (base/"local_support",compat/"global_compat/generated_support"):
+              if not root.exists(): continue
+              for fl in root.glob("*/filelist.xml"):
+                  try:
+                      name=ET.parse(fl).getroot().attrib.get("name","")
+                      if name: localmap[name]=fl.parent
+                  except Exception: pass
+          cfg=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml")
+          cr=cfg.getroot(); cr.set("language","Simplified Chinese"); cr.set("autoordermodlist","false")
+          regs=cr.find("contentpackages").find("regularpackages"); regs.clear()
+          for e in rows:
+              if e["type"]=="Workshop":
+                  src=lib/"steamapps"/"workshop"/"content"/"602960"/e["id"]; dst=lm/e["id"]
+              else:
+                  src=localmap.get(e["name"])
+                  if src is None: raise SystemExit("missing local package "+e["name"])
+                  dst=lm/src.name
+              shutil.copytree(src,dst,dirs_exist_ok=True)
+              ET.SubElement(regs,"package",{"path":f"LocalMods/{dst.name}/filelist.xml"})
+          ET.indent(cfg,space="  "); cfg.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+
+          settings=ET.parse(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml")
+          sr=settings.getroot()
+          sr.set("RequireAuthentication","False")
+          sr.set("MaxPlayers","40")
+          sr.set("IsPublic","False")
+          sr.set("ServerName","QYZ Rebound Protocol Smoke")
+          ET.indent(settings,space="  "); settings.write(sv/"serversettings.xml",encoding="utf-8",xml_declaration=True)
+          PY
+
+      - name: Build upstream protocol-level fake clients against current 1.15.34.1
+        shell: bash
+        run: |
+          set -euxo pipefail
+          PUB="$LIB/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux"
+          test -f "$PUB/DedicatedServer.dll"
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj -c Release -o "$RUNNER_TEMP/fakeclients" \
+            -p:GameDir="$SERVER" -p:PubDir="$PUB"
+          test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
+          echo "FAKE=$RUNNER_TEMP/fakeclients" >> "$GITHUB_ENV"
+
+      - name: Run FULL 8 and 32 client protocol smoke
+        shell: bash
+        run: |
+          cat > /tmp/protocol_smoke.py <<'PY'
+          import datetime,json,os,pathlib,pexpect,re,signal,subprocess,time,shutil
+
+          sv=pathlib.Path(os.environ["SERVER"])
+          fake=pathlib.Path(os.environ["FAKE"])/"fakeclients.dll"
+          out=pathlib.Path("projects/performance_freeze_2026-12-08/rebound_protocol_clients_v1")
+          out.mkdir(parents=True,exist_ok=True)
+
+          hard_rx=re.compile(r"error CS\d{4}|Compilation failed|Package Error:|Unhandled Exception|Fatal Error|plugin failed|failed to load content",re.I)
+
+          def run_case(players):
+              tag=f"P{players:02d}"
+              slog=out/f"{tag}.server.txt"; flog=out/f"{tag}.fake.txt"
+              reportdir=sv/"ReboundGuardReports"
+              if reportdir.exists(): shutil.rmtree(reportdir,ignore_errors=True)
+              server_started=False; round_started=False; round_ended=False
+              server_lines=[]; probe_error=None
+              fakeproc=None
+              with slog.open("w",encoding="utf-8",errors="replace") as sf:
+                  c=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),env={**os.environ,"TERM":"xterm"},encoding="utf-8",codec_errors="replace",timeout=5)
+                  c.logfile_read=sf
+
+                  def pump(sec,need=None):
+                      nonlocal server_started,round_started,round_ended
+                      end=time.monotonic()+sec
+                      while time.monotonic()<end:
+                          try:
+                              i=c.expect([r"\x1b\[6n",r"Server started",r"Round started\.",r"Round ended\.",pexpect.EOF,pexpect.TIMEOUT],
+                                         timeout=min(1,max(.05,end-time.monotonic())))
+                          except Exception: continue
+                          if i==0: c.send("\x1b[1;1R")
+                          elif i==1: server_started=True
+                          elif i==2: round_started=True
+                          elif i==3: round_ended=True
+                          elif i==4: return False
+                          if need=="server" and server_started: return True
+                          if need=="round" and round_started: return True
+                      return True
+
+                  try:
+                      deadline=time.monotonic()+100
+                      while time.monotonic()<deadline and not server_started: pump(.5)
+                      if not server_started: raise RuntimeError("server did not start")
+
+                      ff=flog.open("w",encoding="utf-8",errors="replace")
+                      fakeproc=subprocess.Popen(
+                          ["dotnet",str(fake),"127.0.0.1","27015",str(players),"150",tag+"Bot","1"],
+                          cwd=sv,env={**os.environ,"BARO_DIR":str(sv)},stdout=ff,stderr=subprocess.STDOUT,text=True)
+                      pump(max(18,players*.25+12))
+
+                      c.sendline("gamemode sandbox"); pump(1)
+                      c.sendline("sub Dugong"); pump(1)
+                      c.sendline("seed qyz-rebound-protocol-v1"); pump(1)
+                      c.sendline("start")
+                      deadline=time.monotonic()+180
+                      while time.monotonic()<deadline and not round_started: pump(.5)
+                      if not round_started: raise RuntimeError("round did not start")
+
+                      pump(45)
+                      c.sendline("rg"); pump(3)
+                      c.sendline("clientlist"); pump(2)
+                      c.sendline("showseed"); pump(2)
+                      c.sendline("end"); pump(8)
+                  except Exception as e:
+                      probe_error=repr(e)
+                  finally:
+                      if fakeproc is not None:
+                          try: fakeproc.terminate(); fakeproc.wait(timeout=8)
+                          except Exception:
+                              try: fakeproc.kill()
+                              except Exception: pass
+                      try: ff.close()
+                      except Exception: pass
+                      if c.isalive():
+                          try: c.sendline("quit"); pump(2); c.close(force=True)
+                          except Exception:
+                              try: c.kill(signal.SIGKILL)
+                              except Exception: pass
+
+              server_lines=slog.read_text(errors="ignore").splitlines()
+              fake_lines=flog.read_text(errors="ignore").splitlines() if flog.exists() else []
+              reports=[x for x in fake_lines if x.startswith("[fake] t=")]
+              parsed=[]
+              for line in reports:
+                  m=re.search(r"connected=(\d+) lobby=(\d+) ingame=(\d+).*disconnects=(\d+) last_error=(.*)$",line)
+                  if m:
+                      parsed.append({"connected":int(m.group(1)),"lobby":int(m.group(2)),"ingame":int(m.group(3)),
+                                     "disconnects":int(m.group(4)),"last_error":m.group(5).strip(),"line":line})
+              max_ingame=max((x["ingame"] for x in parsed),default=0)
+              max_connected=max((x["connected"] for x in parsed),default=0)
+              disconnects=max((x["disconnects"] for x in parsed),default=0)
+              errors=[x for x in server_lines if hard_rx.search(x)]
+              rg=[x for x in server_lines if re.search(r"ReboundGuard|installed|fallback|not installed|网络|queue|event|index",x,re.I)]
+              result={
+                  "players":players,"server_started":server_started,"round_started":round_started,
+                  "round_ended":round_ended,"probe_error":probe_error,"hard_errors":errors[-100:],
+                  "max_connected":max_connected,"max_ingame":max_ingame,"disconnects":disconnects,
+                  "fake_reports":parsed[-20:],"rebound_lines":rg[-300:],
+              }
+              result["pass"]=(server_started and round_started and probe_error is None and not errors
+                              and max_connected==players and max_ingame==players and disconnects==0)
+              return result
+
+          cases=[run_case(8),run_case(32)]
+          result={
+              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "target_game_version":"1.15.34.1-current-linux-dedicated-server",
+              "profile":"current FULL + Rebound Guard",
+              "fake_client_source":"NewBlackovo/mod-optimization@8bd21ea459c9e0bdba90fa4b636006acf42901e5 tools/fakeclients",
+              "cases":cases,
+              "pass":all(x["pass"] for x in cases),
+              "scope":"protocol multiplayer correctness smoke; not an efficacy A/B benchmark",
+          }
+          (out/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(result,ensure_ascii=False,indent=2))
+          if not result["pass"]: raise SystemExit(2)
+          PY
+          python /tmp/protocol_smoke.py
+
+      - name: Persist protocol smoke evidence
+        if: always()
+        shell: bash
+        run: |
+          src=projects/performance_freeze_2026-12-08/rebound_protocol_clients_v1
+          test -f "$src/RESULT.json" || exit 0
+          cp -a "$src" /tmp/rebound_protocol_clients_v1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin performance/freeze-diagnostics-2026-12-08
+            git reset --hard origin/performance/freeze-diagnostics-2026-12-08
+            rm -rf "$src"
+            cp -a /tmp/rebound_protocol_clients_v1 "$src"
+            git add "$src"
+            git commit -m "Record Rebound FULL protocol-client smoke" || exit 0
+            if git push origin HEAD:performance/freeze-diagnostics-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-rebound-protocol-clients-v1
+          path: projects/performance_freeze_2026-12-08/rebound_protocol_clients_v1
+          if-no-files-found: warn
