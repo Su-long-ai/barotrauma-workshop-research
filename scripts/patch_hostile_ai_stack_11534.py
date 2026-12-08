@@ -61,6 +61,25 @@ def main():
                     "domain":"special Raider submarine navigation","guard_count":2,
                     "retained_ep":"normal hostile-sub pursuit/retreat/ram"})
 
+    # Current Barotrauma 1.15.34.1 renamed CalculateImportance(bool isEmergency)
+    # to CalculateImportance(bool hostilesOnBoard). The stale Workshop key throws on
+    # every invocation in LuaCs; rebind only those two parameter-dictionary accesses.
+    p=root/"Lua/PirateAI/ShipCommandTweaks.lua"
+    s=p.read_text(encoding="utf-8")
+    old='ptable["isEmergency"]'
+    new='ptable["hostilesOnBoard"]'
+    n=s.count(old)
+    if n!=2:
+        raise RuntimeError(f"ShipCommandTweaks CalculateImportance API key: expected 2 stale accesses, found {n}")
+    s=s.replace(old,new)
+    s=s.replace("bool isEmergency","bool hostilesOnBoard")
+    s=s.replace("isEmergency && StopDuringEmergency","hostilesOnBoard && StopIfHostilesOnBoard")
+    s=s.replace("参数名已反射确认 = isEmergency","参数名已反射确认 = hostilesOnBoard")
+    p.write_text(s,encoding="utf-8")
+    changes.append({"file":"Lua/PirateAI/ShipCommandTweaks.lua","owner":"EnhancedPirates current API compatibility",
+                    "old_argument":"isEmergency","current_argument":"hostilesOnBoard",
+                    "rebound_accesses":n,"evidence":"Barotrauma 1.15.34.1 ShipIssueWorker.CalculateImportance(bool hostilesOnBoard)"})
+
     report={"target":"Barotrauma 1.15.34.1","root":str(root),"changes":changes}
     rp=pathlib.Path(a.report);rp.parent.mkdir(parents=True,exist_ok=True)
     rp.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
