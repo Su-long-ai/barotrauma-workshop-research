@@ -7,8 +7,10 @@ from pathlib import Path
 REGISTRY = Path("docs/governance/GLOBAL_MOD_REGISTRY.csv")
 PASS = {"PASS_PROFILE", "PASS_EXACT"}
 STALE_G6 = re.compile(
-    r"(?:\bG6\b.{0,60}\b(?:PENDING|remain(?:s)?\s+open|not\s+established)\b"
-    r"|station\s+transition.{0,60}\b(?:PENDING|remain(?:s)?\s+open|not\s+established)\b)",
+    # Stay inside one prose clause. A later "ClientGate remains PENDING"
+    # must not be attributed back to an earlier passing G6 statement.
+    r"(?:\bG6\b[^;.\n]{0,60}\b(?:PENDING|remain(?:s)?\s+open|not\s+established)\b"
+    r"|station\s+transition[^;.\n]{0,60}\b(?:PENDING|remain(?:s)?\s+open|not\s+established)\b)",
     re.IGNORECASE,
 )
 
