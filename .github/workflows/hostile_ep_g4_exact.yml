@@ -121,12 +121,14 @@ jobs:
             for m in Game.GameSession.Missions do carrier=m;break end
             if target==nil then print("[EP_G4_EXACT] failed=no_target_prefab");return end
             if carrier==nil then print("[EP_G4_EXACT] failed=no_carrier_mission");return end
+            local loaded=false
             local ok,err=pcall(function()
               exact=target.Instantiate(carrier.Locations,Submarine.MainSub)
+              loaded=exact.TryLoadSubmarine(Game.GameSession.LevelData)
               exact.Start(Level.Loaded)
             end)
-            print("[EP_G4_EXACT] start_ok="..tostring(ok).." err="..tostring(err)..
-                  " state="..tostring(exact and exact.State or "-"))
+            print("[EP_G4_EXACT] start_ok="..tostring(ok).." sub_loaded="..tostring(loaded)..
+                  " err="..tostring(err).." state="..tostring(exact and exact.State or "-"))
           end,nil,false)
           Game.AddCommand("ep_exact_state","receipt exact pirate mission and loaded subs",function(args)
             if exact~=nil then
