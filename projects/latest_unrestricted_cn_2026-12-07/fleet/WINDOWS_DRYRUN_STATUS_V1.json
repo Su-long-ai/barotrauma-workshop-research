@@ -1,37 +1,62 @@
 {
   "schema": "fleet-windows-dryrun-status-v1",
-  "observed_local_time": "+08:00 2026-12-08 12:23",
-  "machine_action": "scripts/apply_active_fleet_windows.ps1 -DryRun",
-  "active_source": "EXTENDED_8SHIP_DTVN",
-  "profile": "projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_PLUS_DTVN_V1.xml",
-  "status": "BLOCKED_MISSING_FLEET_WORKSHOP_SOURCES",
-  "config_written": false,
-  "local_packages_written": false,
-  "game_process_modified": false,
-  "base_v4_source_resolution": "PASS_FOR_ALL_NON_FLEET_PROFILE_PACKAGES",
-  "missing_active_workshop_ids": [
+  "observed_local_time": "+08:00 2026-12-08 14:10",
+  "active_source": "SUCCESSOR_8SHIP_V1",
+  "profile": "projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml",
+  "profile_sha256": "e6a118760c98550a82fa5180be49c143cf28241b0f23e15fc491c55787dc7a64",
+  "status": "PASS_ACTIVE_SUCCESSOR_SOURCES_AND_GENERATED_LOCAL_DRYRUN",
+  "direct_required_count": 23,
+  "dependency_closure_count": 23,
+  "dependency_edge_count": 2,
+  "missing_source_count": 0,
+  "downloaded_to_isolated_cache_ids": [
     "3850067179",
-    "2801643929",
-    "3851110956",
     "3116931023",
     "3330701878",
     "2911269447",
-    "3744659028"
-  ],
-  "missing_generated_source_workshop_ids": [
+    "3744659028",
+    "3724580862",
+    "3844743799",
     "3851090051"
   ],
-  "interpretation": "Clean rewritten Windows apply script executes under local PowerShell 5.1 and reaches source-resolution. Existing AppData/Steam/SteamCMD roots resolve the full base V4 surface. The source-fetch dry run independently reports 15 required Workshop IDs already available and exactly 8 fleet-specific IDs missing. No download or game-file write has occurred. Re-evaluate after successor promotion because the final eight missing IDs will change.",
-  "apply_dryrun_task_id": "20261208-122139-0797fb41",
-  "source_fetch_dryrun_task_id": "20261208-122305-89a7e190",
-  "apply_script_commit": "2412d4f0864d611e686ea5033ed95ef0d6f3dcff",
-  "apply_script_runtime_parse": "PASS_ON_WINDOWS_POWERSHELL_5_1",
-  "workshop_search_roots": [
-    "C:\\Users\\33086\\AppData\\Local\\Daedalic Entertainment GmbH\\Barotrauma\\WorkshopMods\\Installed",
+  "search_roots": [
+    "%LOCALAPPDATA%\\Daedalic Entertainment GmbH\\Barotrauma\\WorkshopMods\\Installed",
     "D:\\steam\\steamapps\\workshop\\content\\602960",
-    "D:\\baro_mod_sources\\steamcmd\\steamapps\\workshop\\content\\602960"
+    "D:\\baro_mod_sources\\steamcmd_fleet\\steamapps\\workshop\\content\\602960"
   ],
-  "resolved_profile_packages": 17,
-  "source_requirements_resolved_ids": 15,
-  "source_requirements_missing_ids": 8
+  "steamcmd_cache": "D:\\baro_mod_sources\\steamcmd_fleet\\steamapps\\workshop\\content\\602960",
+  "original_steamcmd_cache": "D:\\baro_mod_sources\\steamcmd",
+  "original_cache_issue": "A legacy Workshop entry 2750789266 had a missing game file and caused SteamCMD validation failure while fetching Bastion F. The old cache was not cleared; a clean isolated SteamCMD root was created and all required direct sources were fetched there.",
+  "resolved_regular_packages": 25,
+  "generated_local_packages": [
+    {
+      "name": "QYZ Taurus CN Local",
+      "source_workshop_id": "3724580862",
+      "fresh_build": "PASS",
+      "fresh_visible_english_literals": 0
+    },
+    {
+      "name": "QYZ Red Morning T CN Local",
+      "source_workshop_id": "3844743799",
+      "fresh_build": "PASS",
+      "fresh_visible_english_literals": 0
+    },
+    {
+      "name": "QYZ DTV-N CN Local",
+      "source_workshop_id": "3851090051",
+      "fresh_build": "PASS",
+      "fresh_visible_english_literals": 0,
+      "resolved_player_craft": 4,
+      "unresolved_player_craft": 0
+    }
+  ],
+  "profile_hash_check": "PASS_AFTER_CANONICAL_LF_NORMALIZATION",
+  "source_fetch_task_id": "20261208-140310-62b121c8",
+  "source_fetch_dryrun_task_id": "20261208-141032-ec03444e",
+  "apply_dryrun_validate_generated_task_id": "20261208-140625-6212bb4e",
+  "apply_dryrun_result": "PASS",
+  "config_written": false,
+  "local_packages_written": false,
+  "game_process_modified": false,
+  "next_gate": "Do not change live config or LocalMods without an explicit apply request. Continue successor research and retain this active profile as the accepted deployment target."
 }
