@@ -1,0 +1,26 @@
+name: Performance current-B0 acceptance gate
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - "docs/governance/GLOBAL_MOD_REGISTRY.csv"
+      - "docs/governance/freeze_witness/**"
+      - "scripts/validate_current_b0_performance_acceptance.py"
+      - ".github/workflows/performance_current_b0_acceptance_gate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  current-b0-performance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate current B0 performance acceptance
+        run: python scripts/validate_current_b0_performance_acceptance.py
