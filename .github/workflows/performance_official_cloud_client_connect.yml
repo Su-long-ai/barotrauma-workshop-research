@@ -106,15 +106,25 @@ jobs:
           (Get-FileHash $exe.FullName -Algorithm SHA256).Hash |
             Set-Content projects\performance_stability_current_2026-12-09\cloud_client_connect\CLIENT_EXE_SHA256.txt
 
-          # Source builds do not copy the proprietary runtime Content tree. Reuse the
-          # exact 1.15.34.1 dedicated-server install as the legal runtime content source.
-          if (Test-Path (Join-Path $clientRoot "Content")) {
-            Remove-Item -Recurse -Force (Join-Path $clientRoot "Content")
+          # Keep client-only build assets (notably compiled shaders) and merge the
+          # exact 1.15.34.1 dedicated-server shared Content tree on top.
+          $contentRoot=Join-Path $clientRoot "Content"
+          New-Item -ItemType Directory -Force $contentRoot | Out-Null
+          Copy-Item -Recurse -Force C:\baroserver\Content\* $contentRoot
+
+          # waterbump.png is a client-only runtime asset absent from both the public
+          # source tree and DedicatedServer depot. For this *network-only* cloud
+          # harness, provide a deterministic 1x1 PNG so GameMain can pass renderer
+          # initialization. This run is never valid for graphics/FPS/visual claims.
+          $water=Join-Path $contentRoot "Effects\waterbump.png"
+          if (-not (Test-Path $water)) {
+            New-Item -ItemType Directory -Force (Split-Path $water) | Out-Null
+            [IO.File]::WriteAllBytes(
+              $water,
+              [Convert]::FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/lm1Z9QAAAABJRU5ErkJggg==")
+            )
           }
-          Copy-Item -Recurse -Force C:\baroserver\Content (Join-Path $clientRoot "Content")
-          if (-not (Test-Path (Join-Path $clientRoot "Content\Effects\waterbump.png"))) {
-            throw "runtime Content copy missing waterbump.png"
-          }
+          if (-not (Test-Path $water)) { throw "test-only water bump placeholder missing" }
 
           @'
           <?xml version="1.0" encoding="utf-8"?>
