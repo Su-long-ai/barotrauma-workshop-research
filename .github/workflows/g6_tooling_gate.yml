@@ -91,15 +91,26 @@ jobs:
           python scripts/plan_g6_pending.py \
             --registry "$RUNNER_TEMP/main-registry.csv" \
             --out "$RUNNER_TEMP/g6-pending.json" >/dev/null
-          python - "$RUNNER_TEMP/g6-pending.json" "$MAIN_SHA" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          python - "$RUNNER_TEMP/g6-pending.json" "$MAIN_SHA" <<'PY'
           import json,sys
           p=json.load(open(sys.argv[1],encoding="utf-8"))
-          print("## Current-main G6 queue")
-          print(f"- main: `{sys.argv[2]}`")
-          print(f"- required + PENDING: **{p['g6_pending_required']}**")
-          print(f"- G6-only required gap: **{p['g6_only_required_gap']}**")
-          print(f"- routes: `{json.dumps(p['counts_by_route'],ensure_ascii=False,sort_keys=True)}`")
-          print(f"- other-gap counts: `{json.dumps(p['counts_by_other_required_gap_count'],sort_keys=True)}`")
+          assert p["schema"]=="qyz.g6.registry-queue.v1",p
+          assert isinstance(p["queue"],list)
+          assert p["g6_pending_required"]==len(p["queue"])
+          summary={
+              "main":sys.argv[2],
+              "g6_pending_required":p["g6_pending_required"],
+              "g6_only_required_gap":p["g6_only_required_gap"],
+              "counts_by_route":p["counts_by_route"],
+              "counts_by_other_required_gap_count":p["counts_by_other_required_gap_count"],
+          }
+          print(json.dumps(summary,ensure_ascii=False,indent=2))
+          with open(__import__("os").environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as out:
+              out.write("## Current-main G6 queue\n")
+              out.write(f"- main: `{sys.argv[2]}`\n")
+              out.write(f"- required + PENDING: **{p['g6_pending_required']}**\n")
+              out.write(f"- G6-only required gap: **{p['g6_only_required_gap']}**\n")
+              out.write(f"- routes: `{json.dumps(p['counts_by_route'],ensure_ascii=False,sort_keys=True)}`\n")
           PY
 
       - name: Upload deterministic current-main G6 queue
@@ -108,14 +119,3 @@ jobs:
           name: g6-current-main-pending-${{ github.run_id }}
           path: ${{ runner.temp }}/g6-pending.json
           if-no-files-found: error
-          python - "$RUNNER_TEMP/g6-pending.json" <<'PY'
-          import json,sys
-          p=json.load(open(sys.argv[1],encoding="utf-8"))
-          assert p["schema"]=="qyz.g6.registry-queue.v1",p
-          assert isinstance(p["queue"],list)
-          assert p["g6_pending_required"]==len(p["queue"])
-          print(json.dumps({
-            "g6_pending_required":p["g6_pending_required"],
-            "counts_by_route":p["counts_by_route"],
-          },ensure_ascii=False,indent=2))
-          PY
