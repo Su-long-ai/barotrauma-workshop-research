@@ -1,14 +1,43 @@
-﻿# QYZ Barotrauma 1.15.34.1 涓€閿紑绠辩増
+# QYZ Barotrauma 1.15.34.1 一键开箱版
 
-鐩爣鐗堟湰锛欱arotrauma 1.15.34.1锛岀畝浣撲腑鏂囩帺瀹躲€?
-## 瀹夎
-1. 鍦?Steam 璁㈤槄鍚堥泦涓殑 Workshop 鏉＄洰骞剁瓑寰呬笅杞藉畬鎴愩€?2. 瑙ｅ帇鏈寘锛岃繍琛?Install-QYZ-OneClick.ps1銆?3. 鍦ㄦ父鎴?Mod 鑿滃崟閫夋嫨 QYZ_ONE_CLICK_MAIN_V1.xml锛屽簲鐢ㄥ苟閲嶅惎銆?
-## 榛樿鍐呭
-- 涓栫晫锛欱arotraumatic銆丄rtifacts and Ruins Enhanced銆丄strobiology銆丯ew Wrecks銆丅eacons Extended銆丄DV Beacon Stations銆乀.S.M銆?- 鍐涘伐锛欵nhanced Armaments 1.15.34.1 鍩虹嚎銆?- AI锛欿ubek 3.5.6 涓枃鏂囨湰鍖呫€?- QOL锛欱etterHealthUI銆丵uickInventoryKeys銆?- 鎬ц兘锛歅erformance & Anti-Rubberband銆丒nhanced Loading锛汼hadow Culling 涓嶉粯璁ゅ惎鐢ㄣ€?- 鑸伴槦锛? 鑹樼洿鎺ョ撼鍏ラ粯璁ら厤缃殑鐜╁鑸拌墖锛涚 8 鑹?DTV-N 浣跨敤涓嬭浇鍚庣敓鎴愮殑涓枃鏈湴鍖呫€?
-## 鏈夋剰涓嶉粯璁ゅ惎鐢?- Movable and Sellable Wrecks锛氫繚鐣?OPTIONAL锛岄伩鍏嶄笌 New Wrecks 鍐呭閲嶅彔銆?- Shadow Culling锛氬崟鐙?A/B 閰嶇疆锛涙浘鍑虹幇瀹㈡埛绔覆鏌撳紓甯搞€?- Press R to Reload锛氫笌褰撳墠 Attack=R 绛夋寜閿粦瀹氬啿绐併€?- QoL Medical Icons锛氬瓨鍦ㄧ‖缂栫爜鑻辨枃鏍囩銆?- DDA/VCE銆乀idebreaker銆丼AFS銆乆COM/Enhanced Pirates锛氫繚鐣欏彲閫夎矾绾匡紝寰呭畬鏁村鎴风/缁勫悎楠屾敹銆?
-## 涓枃杈圭晫
-宸叉墦鍖?Barotraumatic銆丒A銆丄RE銆乀SM銆丯ew Wrecks銆丄DV Beacon銆丅etterHealthUI銆並ubek 鐨勫綋鍓嶆湰鍦版敮鎸併€侹ubek 3.5.6 閿€兼枃鏈棴鍖呴€氳繃锛屼絾灏戦噺纭紪鐮佽繍琛屾椂鑻辨枃浠嶅彲鑳藉嚭鐜帮紱涓嶅绉板叏娓告垙 100% 鏃犺嫳鏂囥€?
-鐩綍锛歱rofiles 涓洪厤缃紱workshop_packages 涓烘湰鍦版敮鎸佸寘锛泃ools 涓轰笅杞藉悗鐢熸垚鍣紱collection 涓?Workshop ID 娓呭崟銆?
+面向简体中文玩家的 Barotrauma 1.15.34.1 配置与本地中文支持包。
 
-合集清单现有 154 个 Workshop ID，Steam API 校验 154/154 有效、无重复；实际 Steam 合集仍需完成发布后再写入成员。
+## 安装
 
+1. 在 Steam 中订阅私人合集 QYZ Barotrauma 中文战役合集 V1.1。
+2. 等待 Workshop 项目下载完成。
+3. 解压本包，运行 Install-QYZ-OneClick.ps1。
+4. 在游戏 Mod 菜单选择 QYZ_ONE_CLICK_MAIN_V1，应用并重启游戏。
+
+## 默认内容
+
+- 世界：Barotraumatic、Artifacts and Ruins Enhanced、Astrobiology、New Wrecks、Beacons Extended、ADV Beacon Stations、T.S.M。
+- 军工：Enhanced Armaments 1.15.34.1 基线。
+- AI：Kubek 3.5.6 中文文本包。
+- QOL：BetterHealthUI、QuickInventoryKeys、BetterFabricatorUI、显示物品属性。
+- 性能：Performance & Anti-Rubberband、Enhanced Loading；Shadow Culling 不默认启用。
+- 舰队：7 艘直接纳入默认配置的玩家船；第 8 艘 DTV-N 使用订阅下载后生成的中文本地包。
+
+## 私人合集现状
+
+Steam 私人合集 ID：3852311895。
+已通过合集所有者登录态实际核验：166 个成员，其中 154 个公开 Workshop 清单项目全部存在，另有 12 个账号所有者自制私人支持包。合集保持 Private，不需要公开发布。
+
+## 可选而非默认启用
+
+- Movable and Sellable Wrecks：保留 OPTIONAL，避免与 New Wrecks 内容重叠。
+- Shadow Culling：单独 A/B 配置；曾出现客户端渲染异常。
+- Press R to Reload：与当前 Attack=R 等按键绑定冲突。
+- QoL Medical Icons：存在硬编码英文标签。
+- DDA/VCE、Tidebreaker、SAFS、XCOM/Enhanced Pirates：保留可选路线，待完整客户端/组合验收。
+
+## 中文边界
+
+已打包 Barotraumatic、EA、ARE、T.S.M、New Wrecks、ADV Beacon、BetterHealthUI、Kubek 的当前本地支持。Kubek 3.5.6 的键值文本闭包已通过校验，但少量硬编码运行时英文仍可能出现；不宣称整个游戏 100% 无英文。
+
+## 目录
+
+- profiles：游戏 Mod 配置
+- workshop_packages：本地中文/兼容支持包
+- tools：订阅下载后生成本地支持包的工具
+- collection：Workshop ID 清单与私人合集同步状态
