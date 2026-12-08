@@ -3,6 +3,7 @@ on:
   push:
     branches: ['audit/preplay-world-first-2026-12-08']
     paths:
+      - '.gitattributes'
       - 'release/steam-ready-v1/profiles/**'
       - 'release/steam-ready-v1/workshop_packages/**'
       - 'projects/preplay_2026-12-08/STEAM_REQUIRED_ITEMS_LIVE_2026-12-08.json'
@@ -103,6 +104,11 @@ jobs:
           python scripts/preplay_exact_server.py server --server "$env:PREPLAY_SERVER" --library "$env:PREPLAY_LIBRARY" --steamcmd "$env:PREPLAY_STEAMCMD" --artifacts (Join-Path $env:RUNNER_TEMP "preplay-evidence")
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python projects/preplay_2026-12-08/check_world_first_runtime.py (Join-Path $env:RUNNER_TEMP 'preplay-evidence')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Instantiate a medical merchant, then observe real T.S.M missions, wrecks, and beacons
+        shell: pwsh
+        run: |
+          python projects/preplay_2026-12-08/probe_world_first_scenarios.py --reuse-materialized --server "$env:PREPLAY_SERVER" --library "$env:PREPLAY_LIBRARY" --steamcmd "$env:PREPLAY_STEAMCMD" --artifacts (Join-Path $env:RUNNER_TEMP "preplay-evidence")
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Keep evidence even on timeout or failure
         if: ${{ always() }}
