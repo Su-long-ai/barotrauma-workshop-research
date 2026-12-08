@@ -36,6 +36,10 @@ def linked_entity_breakdown(r):
         return max(0,len(refs)-payload),payload
     total=int(n(r,"LinkedSubmarineCount"))
     return total,0
+def semantic_craft_count(r):
+    refs=[x.strip() for x in str(r.get("LinkedSubmarineRefs","") or "").split(";") if x.strip()]
+    return sum(1 for x in refs if CRAFT_REF.search(x))
+
 
 def visible_english_ui(r):
     samples=str(r.get("VisibleTextSamples","") or "")
@@ -72,8 +76,8 @@ def role(r, override=None):
     if override and override.get("ForceRole"):
         return override["ForceRole"]
     name=" ".join((r.get("PackageName",""),r.get("SubName",""),r.get("SubClass","")))
-    sh=int(n(r,"PackageShuttleCount")); linked,_=linked_entity_breakdown(r); docks=int(n(r,"DockingPortCount")); tur=int(n(r,"TurretCount"))
-    if CARRIER.search(name) or linked>=3:return "CARRIER"
+    sh=int(n(r,"PackageShuttleCount")); linked,_=linked_entity_breakdown(r); semantic_craft=semantic_craft_count(r); docks=int(n(r,"DockingPortCount")); tur=int(n(r,"TurretCount"))
+    if CARRIER.search(name) or semantic_craft>=3:return "CARRIER"
     if BATTLE.search(name) or tur>=20:return "BATTLESHIP"
     if SUPPORT.search(name):return "SUPPORT"
     if ATTACK.search(name) or tur>=8:return "ATTACK"
@@ -84,9 +88,10 @@ def role_reason(r, override=None):
         return "external_role_override"
     name=" ".join((r.get("PackageName",""),r.get("SubName",""),r.get("SubClass","")))
     linked,_=linked_entity_breakdown(r)
+    semantic_craft=semantic_craft_count(r)
     tur=int(n(r,"TurretCount"))
     if CARRIER.search(name): return "explicit_carrier_or_mothership_name"
-    if linked>=3: return f"linked_craft_count={linked}"
+    if semantic_craft>=3: return f"semantic_linked_craft_count={semantic_craft}"
     if BATTLE.search(name): return "explicit_battleship_or_dreadnought_name"
     if tur>=20: return f"heavy_turret_count={tur}"
     if SUPPORT.search(name): return "explicit_support_research_logistics_name"
@@ -379,6 +384,7 @@ def main():
          "- External Workshop dependency and recent runtime-bug evidence can force a stricter HOLD than the embedded filelist alone. Steam PublishedFileDetails required-item evidence is merged when available; detected EK vs Enhanced Armaments disagreement becomes MILITARY_CONFLICT.",
          "- LinkedSubmarine is split into craft vs payload/structural child. Declared craft references are only capability claims until their files/dependencies resolve; a per-sub override can HOLD dangling carrier links without suppressing the rest of the Workshop root.",
          "- A deployable CARRIER MAIN slot additionally requires CarrierIntegrityGate=PASS from a current-root linked-craft resolution audit; unaudited or dangling craft claims cannot take a default carrier slot.",
+         "- Automatic carrier role from linked children now requires at least three semantically craft-like references (shuttle/drone/fighter/bomber/艇/无人机 etc.); generic modular .sub children do not establish carrier identity.",
          "- Mega content roots that also inject missions/factions/characters/world systems remain OPTIONAL for fleet purposes instead of taking default MAIN slots; the fleet route should not drag in an unrelated overhaul just to obtain one embedded ship.",
          "- PerformanceLoadProxy is a static complexity proxy, not measured FPS. It only applies a moderate MAIN-selection penalty; strong ships are retained as OPTIONAL/HOLD rather than discarded.",
          "- PASS_GLOBAL_FLEET_SELECTED_ROUND means a separate global FLEET profile proved exact selection plus real Round started with no hard server error. It is reusable evidence, but it does not replace the final default-fleet dedicated/client gate.",
