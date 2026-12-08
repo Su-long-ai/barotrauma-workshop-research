@@ -14,11 +14,10 @@
     "FULL": {
       "sources": [
         "BETTER_HEALTH_UI",
-        "KUBEK",
-        "TACTICAL_SONAR"
+        "KUBEK"
       ],
       "runtime": true,
-      "purpose": "maximal currently composable non-overhaul stack",
+      "purpose": "maximal currently composable non-overhaul stack; public default excludes removed sonar overhauls",
       "workshop_additions": [
         {
           "id": "3341377109",
@@ -45,16 +44,19 @@
           "kind": "AGGREGATE_EVENT_PRESSURE",
           "workshop_id": "3745737955",
           "detail": "additive ecology is structurally clean but actor-count/CPU under Barotraumatic+TSM remains a runtime/performance observation"
+        },
+        {
+          "kind": "SONAR_OVERHAUL_DISABLED_DEFAULT",
+          "detail": "Tactical Sonar 3755729681 and Real Sonar Community 3846673823 are currently removed/incompatible on Steam; default profile keeps vanilla/base sonar until a publicly available current replacement is cleared."
         }
       ]
     },
     "COMBAT": {
       "sources": [
-        "KUBEK",
-        "TACTICAL_SONAR"
+        "KUBEK"
       ],
       "runtime": true,
-      "purpose": "combat/AI baseline until route branches publish overlays",
+      "purpose": "combat/AI baseline; public default excludes removed sonar overhauls",
       "workshop_additions": [
         {
           "id": "3341377109",
@@ -69,6 +71,10 @@
           "kind": "CLIENT_ACCEPTANCE_PENDING",
           "workshop_id": "3341377109",
           "detail": "headless/runtime structural gates pass; final exosuit economy/visual/physical-fit remains client-only acceptance"
+        },
+        {
+          "kind": "SONAR_OVERHAUL_DISABLED_DEFAULT",
+          "detail": "Tactical Sonar 3755729681 and Real Sonar Community 3846673823 are currently removed/incompatible on Steam; default profile keeps vanilla/base sonar until a publicly available current replacement is cleared."
         }
       ]
     },
@@ -794,6 +800,14 @@
     [
       "3702794488",
       "Improved Quick Interactions currently pollutes later LuaCs C# compilation"
+    ],
+    [
+      "3755729681",
+      "Tactical Sonar is currently removed/incompatible on Steam and its exact current package showed intermittent missing-symbol C# compilation in current FULL on 2026-12-08; history/HOLD only, not public default."
+    ],
+    [
+      "3846673823",
+      "Real Sonar (Community Update) is currently removed/incompatible on Steam; do not use as a public-default replacement while unavailable."
     ]
   ],
   "warning_pairs": [
