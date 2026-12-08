@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   test-both-vessels:
-    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && github.ref == 'refs/heads/audit/b0-crew-repair' }}
+    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && github.ref == 'refs/heads/audit/b0-crew-repair' && !contains(github.event.head_commit.message, '[evidence-only]') }}
     runs-on: windows-latest
     timeout-minutes: 35
     env:

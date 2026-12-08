@@ -52,6 +52,11 @@ class TestRepairEvidence(unittest.TestCase):
         self.assertEqual(self.state(ordered), "INCONCLUSIVE_NO_ATTRIBUTED_RECOVERY")
         self.assertEqual(self.state(ordered,mode="ordered"), "PASS_SERVER_ORDERED_REPAIR")
 
+    def test_only_consecutive_verified_samples_count(self):
+        rows = [self.active[0], {**self.active[1], "fixer_id": 555}, self.active[2],
+                {**self.active[3], "fixer_id": 0}]
+        self.assertEqual(self.state(rows), "INCONCLUSIVE_NO_ATTRIBUTED_RECOVERY")
+
     def test_parse_only_complete_finite_values(self):
         raw="114|junctionbox|true|10|75|nan|80|554|true|Team1|10|true|0|None|0|idle|true|false|false|none"
         self.assertIsNone(parse_row(raw)["condition_pct"])

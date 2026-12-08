@@ -74,10 +74,13 @@ def evaluate(pristine, damaged, control, active, mode):
             or control["condition_pct"] >= damaged["threshold"]):
         return {"status": "INCONCLUSIVE_CONTROL", "reason": "injected decline and quiet below-threshold AI-off negative control not both established"}
     expected_order = "none" if mode == "autonomous" else "repairsystems"
-    attributed = [r for r in active if (r["is_off"] is False and r["order"] == expected_order
-                  and r["fixer_id"] == bot and r["selected_id"] == entity and r["fixer_action"] == "Repair")]
-    pairs = [(p, q) for p, q in zip(attributed, attributed[1:])
-             if q["condition_pct"] > p["condition_pct"] + 1 and q["condition_raw"] > p["condition_raw"] + .1]
+    def attributed(row):
+        return (row["is_off"] is False and row["order"] == expected_order and row["fixer_id"] == bot
+                and row["selected_id"] == entity and row["fixer_action"] in {"Repair", "1", "FixActions.Repair"})
+
+    hits = sum(attributed(row) for row in active)
+    pairs = [(p, q) for p, q in zip(active, active[1:]) if attributed(p) and attributed(q)
+             and q["condition_pct"] > p["condition_pct"] + 1 and q["condition_raw"] > p["condition_raw"] + .1]
     # Require both live attribution during a climb and recovery to a useful
     # threshold, not merely a selected item, tool use, or a log statement.
     if pairs and active and active[-1]["order"] == expected_order and (
@@ -86,10 +89,10 @@ def evaluate(pristine, damaged, control, active, mode):
         final = active[-1]
         first, second = pairs[0]
         return {"status": "PASS_SERVER_AUTONOMOUS_REPAIR" if mode == "autonomous" else "PASS_SERVER_ORDERED_REPAIR",
-                "attributed_samples": len(attributed), "during_repair_pct": [first["condition_pct"], second["condition_pct"]],
+                "attributed_samples": hits, "during_repair_pct": [first["condition_pct"], second["condition_pct"]],
                 "before_damage_pct": pristine["condition_pct"], "damage_control_pct": control["condition_pct"],
                 "recovered_pct": final["condition_pct"]}
-    return {"status": "INCONCLUSIVE_NO_ATTRIBUTED_RECOVERY", "attributed_samples": len(attributed),
+    return {"status": "INCONCLUSIVE_NO_ATTRIBUTED_RECOVERY", "attributed_samples": hits,
             "reason": "no paired same-bot Repair and equipment condition recovery through threshold"}
 
 
@@ -129,7 +132,8 @@ def probe(send, poll, snapshot, rec):
     audit = {"status": "INCONCLUSIVE", "negative_control_s": 4,
              "damage_action": "single scripted downward Condition assignment to 24% once",
              "script_writes_no_health_recovery": True, "script_calls_no_repair_method": True,
-             "stock_job_loadout_only": True, "created_items": 0, "created_actors": 1,
+             "stock_job_loadout_only": True, "created_items": 0, "diagnostic_actor_verified": False,
+             "diagnostic_damage_injected": False,
              "scope": "single named allied diagnostic NPC, short-distance native AI, Windows dedicated B0; not player single-player GUI",
              "vessel_samples": {}, "active_samples": []}
     rec["crew_device_repair"] = audit
@@ -154,7 +158,7 @@ def probe(send, poll, snapshot, rec):
                   "if QYZR.items[id]==nil then QYZR.items[id]={} end; "
                   "table.insert(QYZR.items[id],i) end end")
         for idx, prefab in enumerate(sorted(KNOWN_DEVICE)):
-            counts = w.lua(f"N{idx}", "local t=QYZR.items[[" + prefab + "]]; local n=t and #t or 0",
+            counts = w.lua(f"N{idx}", "local t=QYZR.items[ [[" + prefab + "]] ]; local n=t and #t or 0",
                            "tostring(n)")
             audit["vessel_samples"][prefab] = int(counts)
         w.install("CHOOSE", "QYZR.pick=function(id,skill) local all=QYZR.items[id] or {}; "
@@ -179,6 +183,7 @@ def probe(send, poll, snapshot, rec):
         w.install("BOT", "for c in Character.CharacterList do if tostring(c.Name)==[[QYZCrewRepairBot]] then "
                   "if QYZR.bot~=nil then error([[duplicate diagnostic name]]) end; QYZR.bot=c end end; "
                   "assert(QYZR.bot~=nil and QYZR.bot.IsBot and not QYZR.bot.IsDead)")
+        audit["diagnostic_actor_verified"] = True
         audit["actor_spawn_equipment"] = w.lua("GEAR", "local g={}; for i in QYZR.bot.Inventory.AllItems do "
                                                "table.insert(g,tostring(i.Prefab.Identifier)) end; table.sort(g)", "table.concat(g,[[,]])").split(",")
         # Diagnostic placement near the true item; AI itself must acquire/use
@@ -216,6 +221,7 @@ def probe(send, poll, snapshot, rec):
         if w.lua("INJECT", "local b=QYZR.item.Condition; QYZR.item.Condition=QYZR.item.MaxCondition*0.24; "
                  "local ok=QYZR.item.Condition<b", "tostring(ok)") != "true":
             raise ValueError("single downward diagnostic condition injection did not change device")
+        audit["diagnostic_damage_injected"] = True
         damaged = sample("DAMAGED")
         time.sleep(4)
         control = sample("CONTROL")
@@ -360,8 +366,10 @@ def main():
         receipt["reason"] = str(exc)
     engine.save(store, "B0_CREW_DEVICE_REPAIR.json", receipt)
     for r in receipt["cases"]:
-        print(r.get("ship"), r.get("round_status"), r.get("crew_device_repair",{}).get("status"),
-              r.get("reason") or r.get("crew_device_repair",{}).get("reason"))
+        print(json.dumps({"ship": r.get("ship"), "round": r.get("round_status"), "reload": r.get("reload_status"),
+                          "repair": r.get("crew_device_repair", {}).get("status"),
+                          "reason": r.get("reason") or r.get("crew_device_repair", {}).get("reason")},
+                         ensure_ascii=True), flush=True)
     print(receipt["status"], receipt.get("reason", ""), flush=True)
     return int(not receipt["status"].startswith("PASS_"))
 
