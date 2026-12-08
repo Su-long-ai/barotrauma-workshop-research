@@ -4,7 +4,7 @@ This is a diagnostic-only local package. It is not part of MAIN/FULL and must no
 
 ## What it records
 
-- actual per-frame Draw GameTime samples, summarized every five seconds as p50/p95/p99/max;
+- actual per-frame Draw GameTime samples over each arm, summarized at phase boundaries/snapshots as p50/p95/p99/max;
 - direct elapsed time around Shadow Culling's public static `PerformEntityCulling`;
 - per-window culling call count and culling p50/p95/p99/max;
 - game's Draw and Draw:ShadowCulling average counters;
@@ -26,7 +26,7 @@ Write one or more lines to `shadowprobe_commands.txt` in the game working direct
 - wait at least 60 seconds for the re-enabled arm
 - `snapshot` or `status`
 
-The probe flushes statistics only at phase changes/snapshots, not on a timer. This avoids periodic sort/file-write work inside the measured render loop. The `disable` command invokes Shadow Culling's own `TryClearAll` cleanup; `enable` only restores the boolean.
+The probe flushes statistics only at phase changes/snapshots, not on a timer. This avoids periodic sort/file-write work inside the measured render loop. The first frame delta after each flush is discarded so the boundary file-write/toggle cannot contaminate the next arm. The `disable` command invokes Shadow Culling's own `TryClearAll` cleanup; `enable` only restores the boolean.
 
 The package stays loaded for all arms. Do not remove/re-add the Workshop package between A/B arms.
 
