@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "source": "projects/hostile_ecology_2026-12-08/enhanced_pirates_sub_inventory/RESULT.json",
+  "workshop_id": "3790825866",
+  "observed_sub_files": 17,
+  "observed_root_types": [
+    "EnemySubmarine"
+  ],
+  "selected": {
+    "name": "P-Camel6677",
+    "path": "Map/EnemySubmarines/Pirate/P-Camel6677.sub",
+    "type": "EnemySubmarine",
+    "tags": "0",
+    "requiredcontentpackages": "Vanilla",
+    "rationale": "visible/non-HideInMenus pirate-class enemy submarine with only Vanilla declared required content; minimizes unrelated dependencies for same-object Adaptive/EP navigation ownership proof"
+  },
+  "alternatives": [
+    {
+      "name": "SP-A-Humpback3600-T2",
+      "type": "EnemySubmarine",
+      "tags": "HideInMenus"
+    },
+    {
+      "name": "C_S_Dugong900_T1",
+      "type": "EnemySubmarine",
+      "tags": "0",
+      "requiredcontentpackages": "Vanilla"
+    }
+  ],
+  "correction": "Prior forcebind searched only AIControlled, but current EP .sub roots are EnemySubmarine. The focused probe now accepts both EnemySubmarine and AIControlled."
+}
