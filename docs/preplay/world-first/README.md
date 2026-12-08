@@ -4,11 +4,11 @@
 
 ## 当前判定
 
-**同一游戏配方的双平台专服、当地缓存变体回归及用户电脑正式包 V2 的只读预检都已通过。全工坊订阅版本仍是另一项验收。** 私发 V2（112,407 字节，SHA256 `8000616c66e90be1e01d023b653c26741b29546aa0f1bbaf066bf069722990e6`）是当前已验证的过渡安装方式，不把 ZIP 当 Steam 合集，不把 166 个订阅项等同于启用清单。
+**世界基线配方的双平台专服、当地缓存变体回归及用户电脑正式包 V2 的只读预检都已通过。全工坊订阅版本仍是另一项验收。** 私发 V2（112,407 字节，SHA256 `8000616c66e90be1e01d023b653c26741b29546aa0f1bbaf066bf069722990e6`）是当前已验证的过渡安装方式，不把 ZIP 当 Steam 合集，不把整个订阅目录等同于启用清单。
 
 [新版安装器](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48063824665) 在 Windows/Linux Python 3.11 各 19/19。Windows 本机正式包于 12:54:09 UTC **只读检查 `PRECHECK_PASS`，退出0，已有七个所需下载均核实，未安装或改游戏**。其中 ADV、T.S.M 的提取清单仅发生可复核的官方改写；LuaCs 另有两个本地设置值和对应备份。[严格复现该变体的 Windows 专服](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48063374959) 对同一配方、新战役、重复读入与实际 T.S.M C# 编译和 Lua 运行均验明；批准仅针对确定文件 SHA，不宽免其他差异。[第一版拒绝且无改动的回执](evidence/windows/host-check-v1-summary.json)保留作为反例。原始下载、游戏提取缓存、临时专服与用户实玩仍分开记。
 
-**Steam 原生交付：** 继续使用同一私人合集。五个工坊本体和两项仅订阅依赖都在内，四份中文支持要逐份匹配已有工坊实物或按许可上架，再按九项启用内容的实际 ID/顺序验收；不需要再创建合集。Steam“订阅全部”是下载，不冒充游戏已正确启用。游戏的[原生预设实现](https://github.com/FakeFishGames/Barotrauma/blob/d0f6921309e3e172ca9e6113bea8335d5bd35324/Barotrauma/BarotraumaClient/ClientSource/Steam/WorkshopMenu/Mutable/ModListPreset.cs#L148-L219)按本地 ModLists 清单读取精确顺序。公开仓库不复制私有成员标识或玩家私域文件。
+**Steam 原生交付：** [原有唯一私人合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895)由166项增到168项，原166项一项未删。新上架 LuaCs-only、ADV 两个自有私人汉化，重下后5/5有效文件与冻结包原字节相同；复用 New Wrecks 和 T.S.M，两项的5个有效文本/Lua/清单文件仅换行不同。已核两次，所有者、可见性、依赖及精准本版 11/11 均通过。[实物与独立回执（私有ID已移除）](evidence/steam/owner-readback.json)。**此世界基线在游戏仅开启9项（5个本体、4份自有支持）；另外2个是只订阅依赖。** **一键订阅当前会下载168，而不是仅下载11。这个11只是精确世界基线的依赖闭包，不能宣布整体合集已定。** 全量候选留研究数据库；在核对所有历史实物、冷扩展整组及成员差集前，不批量改订阅目录。Steam 单按钮是下载，不自动启用或排序。官方[原生预设实现](https://github.com/FakeFishGames/Barotrauma/blob/d0f6921309e3e172ca9e6113bea8335d5bd35324/Barotrauma/BarotraumaClient/ClientSource/Steam/WorkshopMenu/Mutable/ModListPreset.cs#L29-L71)用真实 Workshop ID 在已安装集合中查，缺项会漏掉。进入游戏「创意工坊→已安装→加载模组列表」，核九项齐全、关闭自动排序后应用。私用预设及实际原生配方的精确验收另行记录，不把本地包/专服证据硬迁给新的工坊 ID。
 
 ## 冻结内容
 
