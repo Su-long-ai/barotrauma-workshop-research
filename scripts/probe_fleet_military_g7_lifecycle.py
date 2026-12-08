@@ -70,15 +70,23 @@ hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in c
 round_count=sum(1 for x in lines if re.search(r"Round started\.",x,re.I))
 path_assert=[x for x in lines if "[QYZ FLEET ASSERT]" in x]
 path_assert_count=sum(1 for x in path_assert if "matched=True" in x or "matched=true" in x)
+selected=[x for x in lines if "Selected sub:" in x]
+selected_exact=any(re.search(r"Selected sub:\\s*"+re.escape(sub_name)+r"\\s*$",x,re.I) for x in selected)
+m=re.match(r"^[\\x00-\\x7f]+",sub_name)
+prefix=(m.group(0).rstrip() if m else "")
+selected_console_prefix_match=bool(prefix and any(("Selected sub: "+prefix).lower() in x.lower() for x in selected))
+identity_confirmed=(path_assert_count>=cycles if assert_token else (selected_exact or selected_console_prefix_match))
 rss=[r.get("metrics_after_start",{}).get("rss") for r in records if isinstance(r.get("metrics_after_start",{}).get("rss"),int)]
 report={
  "server_started":server_started,"requested_cycles":cycles,"records":records,
  "observed_round_started_lines":round_count,"hard_errors":hard[-300:],
  "submarine":sub_name,"path_assert_token":assert_token,"save_name":save_name,"path_assert_count":path_assert_count,"path_assert_lines":path_assert[-50:],
+ "selected_lines":selected[-30:],"selected_exact":selected_exact,
+ "selected_console_prefix_match":selected_console_prefix_match,"identity_confirmed":identity_confirmed,
  "rss_start_bytes":rss[0] if rss else None,"rss_end_bytes":rss[-1] if rss else None,
  "rss_growth_bytes":(rss[-1]-rss[0]) if len(rss)>=2 else None
 }
-report["pass"]=bool(server_started and len(records)==cycles and all(r.get("round_started") and r.get("end_command_seen") for r in records) and round_count>=cycles and (path_assert_count>=cycles if assert_token else True) and not hard)
+report["pass"]=bool(server_started and len(records)==cycles and all(r.get("round_started") and r.get("end_command_seen") for r in records) and round_count>=cycles and identity_confirmed and not hard)
 out.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=True,indent=2))
 if not report["pass"]:sys.exit(2)
