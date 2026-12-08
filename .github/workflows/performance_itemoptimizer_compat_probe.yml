@@ -153,18 +153,12 @@ jobs:
           import json,os,pathlib,re,subprocess,time
           sv=pathlib.Path(os.environ["SERVER"])
           p=subprocess.Popen([str(sv/"DedicatedServer.exe")],cwd=sv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding="utf-8",errors="replace")
-          lines=[]; deadline=time.time()+75
-          while time.time()<deadline and p.poll() is None:
-              line=p.stdout.readline()
-              if line:
-                  lines.append(line.rstrip())
-                  if "Server started" in line and time.time()+20<deadline:
-                      deadline=min(deadline,time.time()+25)
-              else:
-                  time.sleep(.1)
-          if p.poll() is None: p.kill()
-          try:p.wait(timeout=10)
-          except:pass
+          try:
+              stdout,_=p.communicate(timeout=75)
+          except subprocess.TimeoutExpired:
+              p.kill()
+              stdout,_=p.communicate(timeout=15)
+          lines=stdout.splitlines()
           material=[x for x in lines if re.search(r"error CS\d{4}|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error",x,re.I)]
           io=[x for x in lines if re.search(r"ItemOptimizer|UpdateAllTakeover|mapEntityUpdateTick|Activating IAssemblyPlugin|Compiling assembly",x,re.I)]
           rec={
