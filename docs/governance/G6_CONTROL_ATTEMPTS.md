@@ -267,3 +267,17 @@ The G6 infrastructure now deliberately separates three claims:
 3. **Registry import** — `apply_g6_receipt_to_registry.py` targets explicit RegistryIds only. The global registry validator now rejects G6 `PASS_PROFILE/PASS_EXACT` rows without a hashed receipt token whose status matches the CSV state.
 
 A successful profile run therefore cannot silently become a broad per-mod exact claim, and a CSV edit cannot manufacture G6 PASS without a machine-addressable receipt.
+
+
+## 2026-12-08 non-ASCII vessel selection: behavior PASS with wrong vessel identity
+
+B0 regression run `48156416071` isolated Bastion and D-15 into separate freshly materialized server roots. That removed the earlier cross-vessel Bastion carry-over, but exposed a second control-channel defect:
+
+- Bastion completed exact-profile G6 normally.
+- The D-15 probe completed the station-transition behavior and the strict transition validator passed.
+- Save-root identity then correctly rejected the run because the authoritative campaign save recorded `submarine="Azimuth"`, not `[LRSS] D-15歼星舰`.
+- Therefore the failure was not G6 transition behavior and not residual cross-vessel state. The Linux PTY `sub "[LRSS] D-15歼星舰"` command had not reliably selected the non-ASCII target and the server continued with its default vessel.
+
+Official Barotrauma source at `d0f6921309e3e172ca9e6113bea8335d5bd35324` defines `ServerSettings.SelectedSubmarine` as a saveable property. Canonical commit `73e3ff1b52b0e49c3e0fa0e295f0baeebf134007` now writes the exact target vessel into `serversettings.xml` as UTF-8 **before** server startup. The console `sub` command remains diagnostic only; the campaign save-root `submarine` field remains the acceptance authority.
+
+The combined canonical fast gate, including a non-ASCII `[LRSS] D-15歼星舰` persistence unit test, passed in run `48159945448`.
