@@ -54,7 +54,9 @@ jobs:
               try:r=ET.parse(xp).getroot()
               except Exception:continue
               for n in r.iter():
-                  if n.attrib.get("identifier")=="smgmagazinedepletedfuel":
+                  if n.attrib.get("identifier")=="smgmagazinedepletedfuel" and any(
+                      ch.tag.split("}")[-1].lower()=="fabricate" for ch in n
+                  ):
                       matches.append((xp,n))
           if len(matches)!=1:
               raise SystemExit(f"expected one smgmagazinedepletedfuel definition, got {[(str(p),n.tag) for p,n in matches]}")
