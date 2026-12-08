@@ -1,0 +1,169 @@
+name: BOS wrecks optional current-runtime probe
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_bos_optional_runtime.yml'
+      - 'scripts/probe_bos_optional.py'
+permissions:
+  contents: write
+concurrency:
+  group: world-bos-optional-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare current server, MAIN V6 roots and BOS
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install pywinpty
+          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop,projects\world_exploration_2026-12-08\cloud_bos_optional | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate 2>&1 | Tee-Object projects\world_exploration_2026-12-08\cloud_bos_optional\SERVER_DEPOT.log
+          $ids=@("2559634234","2852411866","3745737955","2518816103","2544952900","2184257427","2776997644")
+          foreach($id in $ids) {
+            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
+            & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate 2>&1 | Tee-Object "projects\world_exploration_2026-12-08\cloud_bos_optional\WORKSHOP_$id.log"
+            if (-not (Test-Path "C:\workshop\$id\filelist.xml")) { throw "Missing Workshop $id" }
+          }
+
+      - name: Compare BOS/New Wrecks submarine identities and overlapping structures
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,gzip,xml.etree.ElementTree as ET,json,hashlib,re
+          roots={"nw":pathlib.Path("C:/workshop/2184257427"),"bos":pathlib.Path("C:/workshop/2776997644")}
+          def unpack(p):
+              b=p.read_bytes()
+              if b[:2]==b"\x1f\x8b":
+                  try:b=gzip.decompress(b)
+                  except Exception:pass
+              return b
+          def parse_subs(root):
+              out={}
+              for p in root.rglob("*.sub"):
+                  raw=unpack(p)
+                  try:r=ET.fromstring(raw)
+                  except Exception:continue
+                  name=r.attrib.get("name")
+                  if not name:continue
+                  # semantic-ish normalized XML: sort attribute keys recursively and strip whitespace-only text/tails.
+                  def norm(e):
+                      attrs=" ".join(f'{k}={e.attrib[k]!r}' for k in sorted(e.attrib))
+                      text=(e.text or "").strip()
+                      children="".join(norm(c) for c in list(e))
+                      return f"<{e.tag} {attrs}>{text}{children}</{e.tag}>"
+                  semantic=norm(r).encode("utf-8")
+                  out[name]={
+                    "file":str(p.relative_to(root)).replace("\\","/"),
+                    "bytes":len(raw),
+                    "raw_sha256":hashlib.sha256(raw).hexdigest(),
+                    "semantic_sha256":hashlib.sha256(semantic).hexdigest()
+                  }
+              return out
+          nw=parse_subs(roots["nw"]);bos=parse_subs(roots["bos"])
+          overlap=sorted(set(nw)&set(bos))
+          cmp={}
+          for name in overlap:
+              cmp[name]={
+                "new_wrecks":nw[name],"bos":bos[name],
+                "raw_identical":nw[name]["raw_sha256"]==bos[name]["raw_sha256"],
+                "semantic_identical":nw[name]["semantic_sha256"]==bos[name]["semantic_sha256"]
+              }
+          report={
+            "new_wrecks_names":sorted(nw),
+            "bos_names":sorted(bos),
+            "overlap_names":overlap,
+            "unique_bos_names":sorted(set(bos)-set(nw)),
+            "overlap_compare":cmp
+          }
+          out=pathlib.Path("projects/world_exploration_2026-12-08/cloud_bos_optional")
+          (out/"BOS_NW_IDENTITY_V1.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=True,indent=2))
+          if not report["unique_bos_names"]:raise SystemExit("BOS has no unique wreck identities")
+          '@ | python -
+
+      - name: Build MAIN V6 plus BOS and CI-only identity probe
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,shutil,json
+          server=pathlib.Path("C:/baroserver");ws=pathlib.Path("C:/workshop");root=pathlib.Path("C:/world-bos")
+          if root.exists():shutil.rmtree(root)
+          shutil.copytree(server,root)
+          lm=root/"LocalMods";lm.mkdir(exist_ok=True)
+          ids=["2559634234","2852411866","3745737955","2518816103","2184257427","2776997644","2544952900"]
+          for wid in ids:shutil.copytree(ws/wid,lm/wid,dirs_exist_ok=True)
+          shutil.copytree(pathlib.Path("projects/world_exploration_2026-12-08/generated_support/QYZ_New_Wrecks_CN_Runtime_1.0"),lm/"QYZ_New_Wrecks_CN_Runtime_1.0")
+          meta=json.loads(pathlib.Path("projects/world_exploration_2026-12-08/cloud_bos_optional/BOS_NW_IDENTITY_V1.json").read_text(encoding="utf-8"))
+          probe=lm/"QYZ_BOS_Wreck_Probe_1.0";(probe/"Lua/Autorun").mkdir(parents=True)
+          unique=",\n".join('    ["'+x.replace("\\","\\\\").replace('"','\\"')+'"] = true' for x in meta["unique_bos_names"])
+          overlap=",\n".join('    ["'+x.replace("\\","\\\\").replace('"','\\"')+'"] = true' for x in meta["overlap_names"])
+          (probe/"filelist.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n<contentpackage name="QYZ BOS Wreck Probe 1.0" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">\n'
+            '  <Other file="%ModDir%/Lua/Autorun/probe.lua" />\n</contentpackage>\n',encoding="utf-8")
+          (probe/"Lua/Autorun/probe.lua").write_text(
+            'local UNIQUE={\n'+unique+'\n}\nlocal OVERLAP={\n'+overlap+'\n}\n'
+            'local function inspect()\n'
+            ' local u=0 local o=0 local names={}\n'
+            ' for _,sub in pairs(Submarine.Loaded) do\n'
+            '  if sub~=nil and sub.Info~=nil then local n=tostring(sub.Info.Name)\n'
+            '   if UNIQUE[n] then u=u+1 table.insert(names,n) print("[QYZ BOS Probe] unique="..n) end\n'
+            '   if OVERLAP[n] then o=o+1 print("[QYZ BOS Probe] overlap="..n) end\n'
+            '  end\n'
+            ' end\n'
+            ' print("[QYZ BOS Probe] summary unique="..tostring(u).." overlap="..tostring(o).." names="..table.concat(names,","))\n'
+            'end\n'
+            'print("[QYZ BOS Probe] loaded")\n'
+            'Hook.Add("roundStart","qyz.bos.roundstart",function() Timer.Wait(inspect,1500) end)\n',encoding="utf-8")
+          packages=[
+            '      <package path="LocalMods/QYZ_BOS_Wreck_Probe_1.0/filelist.xml" enabled="true" />',
+            '      <package path="LocalMods/QYZ_New_Wrecks_CN_Runtime_1.0/filelist.xml" enabled="true" />',
+          ]+[f'      <package path="LocalMods/{wid}/filelist.xml" enabled="true" />' for wid in ids]
+          (root/"config_player.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n<config language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true">\n'
+            '  <contentpackages>\n    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n    <regularpackages>\n'
+            +"\n".join(packages)+'\n    </regularpackages>\n  </contentpackages>\n</config>\n',encoding="utf-8")
+          (root/"serversettings.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n<serversettings name="QYZ BOS Optional" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="10" autorestart="false" />\n',
+            encoding="utf-8")
+          '@ | python -
+
+      - name: Run eight real rounds and require a BOS-unique wreck
+        shell: pwsh
+        run: |
+          python scripts/probe_bos_optional.py C:\world-bos projects\world_exploration_2026-12-08\cloud_bos_optional\BOS_RUNTIME.txt projects\world_exploration_2026-12-08\cloud_bos_optional\BOS_NW_IDENTITY_V1.json
+
+      - name: Commit BOS evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_bos_optional
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "Probe BOS wrecks and New Wrecks identity overlap on MAIN V6"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
