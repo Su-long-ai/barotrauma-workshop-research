@@ -55,6 +55,30 @@ jobs:
             /tmp/tools/ilspycmd -p -o "/tmp/crew-health/decompiled/$safe" "$dll"
           done < <(find "$root" -type f -iname '*.dll' -print0)
 
+      - name: Dump exact Windows IL strings
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=/tmp/crew-health/steamapps/workshop/content/602960/3715230190
+          dll="$(find "$root/Windows" -type f -iname '*.dll' | head -n 1)"
+          test -n "$dll"
+          /tmp/tools/ilspycmd -il "$dll" > /tmp/crew-health/windows.il
+          python - <<'PY'
+          from pathlib import Path
+          import json, re
+          text=Path("/tmp/crew-health/windows.il").read_text(encoding="utf-8",errors="replace")
+          vals=[]
+          for m in re.finditer(r'ldstr\s+"((?:\\.|[^"\\])*)"', text):
+              raw=m.group(1)
+              try:
+                  value=bytes(raw,"utf-8").decode("unicode_escape")
+              except Exception:
+                  value=raw
+              if re.search(r"[A-Za-z]{2}",value) and value not in vals:
+                  vals.append(value)
+          print(json.dumps({"windows_ldstr":vals},ensure_ascii=False,indent=2))
+          PY
+
       - name: Build exact visible-string/method inventory
         shell: bash
         run: |
@@ -134,6 +158,7 @@ jobs:
           name: crew-health-cn-surface
           path: |
             /tmp/crew-health/CREW_HEALTH_CN_SURFACE.json
+            /tmp/crew-health/windows.il
             /tmp/crew-health/decompiled
           if-no-files-found: error
           retention-days: 90
