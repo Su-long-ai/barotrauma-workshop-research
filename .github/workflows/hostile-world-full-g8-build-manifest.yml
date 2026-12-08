@@ -1,0 +1,35 @@
+name: Hostile World FULL G8 build manifest gate
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - 'projects/hostile_ecology_2026-12-08/HOSTILE_WORLD_FULL_G8_BUILD_MANIFEST_V1.json'
+      - 'scripts/validate_hostile_world_full_g8_build_manifest.py'
+      - '.github/workflows/hostile-world-full-g8-build-manifest.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  structural:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: hostile-ecology-2026-12-08
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate build manifest structure while EP pin is intentionally pending
+        run: |
+          python scripts/validate_hostile_world_full_g8_build_manifest.py             projects/hostile_ecology_2026-12-08/HOSTILE_WORLD_FULL_G8_BUILD_MANIFEST_V1.json             --allow-pending-hostile             --report /tmp/g8-build-manifest.json
+      - name: Upload manifest gate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostile-world-full-g8-build-manifest-${{ github.sha }}-${{ github.run_attempt }}
+          path: /tmp/g8-build-manifest.json
+          if-no-files-found: warn
