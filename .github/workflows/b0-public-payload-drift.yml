@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['governance/b0-public-drift-current-main-2026-12-09']
-    paths: ['.github/workflows/b0-public-payload-drift.yml', 'scripts/verify_b0_public_payload.py', 'scripts/tests/test_public_payload_drift.py','docs/preplay/collection/B0-public-payload-lock.json']
+    paths: ['.github/workflows/b0-public-payload-drift.yml', 'scripts/verify_b0_public_payload.py', 'scripts/tests/test_public_payload_drift.py', 'scripts/audit_b0_static_compat.py', 'scripts/tests/test_b0_static_compat.py', 'projects/product_candidate/B0_BASELINE_V1.xml', 'docs/preplay/collection/B0-public-payload-lock.json']
 permissions:
   contents: read
 jobs:
@@ -15,6 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -22,6 +23,7 @@ jobs:
       - name: Validate locked release and negative drift tests
         run: |
           python -m unittest discover -s scripts/tests -p 'test_public_payload_drift.py'
+          python -m unittest scripts/tests/test_b0_static_compat.py -v
           python scripts/verify_b0_public_payload.py plan --out "$RUNNER_TEMP/b0-drift/ids.txt"
       - name: Download public items anonymously into a fresh temporary library (never start game, mods, or installer)
         id: download
@@ -51,10 +53,56 @@ jobs:
         run: |
           root="$RUNNER_TEMP/b0-drift"
           python scripts/verify_b0_public_payload.py check --content "$root/library/steamapps/workshop/content/602960" --content "$root/sc/steamapps/workshop/content/602960" --out "$root/RESULT.json"
+      - name: Materialize exact B0 private supports from the qualifying release commit
+        if: "${{ !cancelled() }}"
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/b0-drift"
+          source_sha="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          print(json.loads(Path("docs/preplay/collection/B0-server-evidence.json").read_text(encoding="utf-8"))["runtime_source_git_sha"])
+          PY
+          )"
+          mkdir -p "$root/private"
+          git cat-file -e "$source_sha^{commit}"
+          git archive "$source_sha" \
+            release/steam-ready-v1/workshop_packages/QYZ_ADV_Beacon_CN_Runtime_1.0 \
+            release/steam-ready-v1/workshop_packages/QYZ_BetterHealthUI_CN_Delta_2.3.0.2 \
+            release/steam-ready-v1/workshop_packages/QYZ_Kubek_CN_Full_3.5.6 \
+            release/steam-ready-v1/workshop_packages/QYZ_LuaCs_Settings_CN_1.0 \
+            release/steam-ready-v1/workshop_packages/QYZ_New_Wrecks_CN_Runtime_1.0 \
+            release/steam-ready-v1/workshop_packages/QYZ_TSM_CN_Delta_1.0 \
+            | tar -x -C "$root/private"
+          test "$(find "$root/private/release/steam-ready-v1/workshop_packages" -name filelist.xml -type f | wc -l)" -eq 6
+
+      - name: Audit exact B0 static identifier and Override surface on the same locked payloads
+        if: "${{ !cancelled() }}"
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/b0-drift"
+          python scripts/audit_b0_static_compat.py \
+            --content "$root/library/steamapps/workshop/content/602960" \
+            --content "$root/sc/steamapps/workshop/content/602960" \
+            --support-root "$root/private/release/steam-ready-v1/workshop_packages" \
+            --out "$root/STATIC_COMPAT_RESULT.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"b0-drift/STATIC_COMPAT_RESULT.json"
+          r=json.loads(p.read_text(encoding="utf-8"))
+          keep=["outcome","package_count","definition_count","collision_group_count","duplicate_without_explicit_override_count","parse_error_count"]
+          print("B0 static compat:", {k:r.get(k) for k in keep})
+          PY
+
       - uses: actions/upload-artifact@v4
         if: "${{ !cancelled() }}"
         with:
           name: b0-public-drift-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/b0-drift/RESULT.json
+          path: |
+            ${{ runner.temp }}/b0-drift/RESULT.json
+            ${{ runner.temp }}/b0-drift/STATIC_COMPAT_RESULT.json
           retention-days: 30
           if-no-files-found: error
