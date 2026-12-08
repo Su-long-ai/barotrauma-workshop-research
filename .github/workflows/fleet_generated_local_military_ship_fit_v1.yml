@@ -2,6 +2,11 @@ name: Fleet Generated Local military ship-fit matrix V1
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - integration/fleet-military-continuation-2026-12-08
+    paths:
+      - '.github/workflows/fleet_generated_local_military_ship_fit_v1.yml'
 
 permissions:
   contents: write
