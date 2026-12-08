@@ -43,6 +43,12 @@ WORKSHOP_SUPPORT_LINKS = {
 }
 
 LOCAL_SUPPORT_LINKS = {
+    "3574799606": [
+        ("local:QYZ_More_Orders_CN_Delta_1.2.2", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_More_Orders_CN_Delta_1.2.2"),
+    ],
+    "3748775860": [
+        ("local:QYZ_Medical_Icons_CN_Delta_2.1.1", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Medical_Icons_CN_Delta_2.1.1"),
+    ],
     "2184257427": [
         ("local:QYZ_New_Wrecks_CN_Runtime_1.0", "projects/localization_closure_2026-12-08/support/QYZ_New_Wrecks_CN_Runtime_1.0"),
     ],
