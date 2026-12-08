@@ -11,7 +11,7 @@ namespace QYZ.MilitaryG3RuntimeAudit
         private const string Prefix = "[QYZ MIL G3]";
         private const string CommandName = "qyzmilg3audit";
 
-        private static readonly string[] Keys = { "EA", "FFE", "TIDE", "SAFS", "AA", "GUNNERY", "AMMOSTORAGE" };
+        private static readonly string[] Keys = { "EA", "FFE", "TIDE", "SAFS", "AA", "GUNNERY", "AMMOSTORAGE", "DDA", "DDASUPPORT", "EKARMORY", "EKGUNNERY", "EKUTILITIES", "EKDOCKYARD" };
 
         public void Initialize()
         {
@@ -36,6 +36,12 @@ namespace QYZ.MilitaryG3RuntimeAudit
             if (n.Contains("Ssparky", StringComparison.OrdinalIgnoreCase)) { return "GUNNERY"; }
             if (n.Contains("Ammo Storage", StringComparison.OrdinalIgnoreCase) ||
                 n.Contains("Switchable Ammo Storage", StringComparison.OrdinalIgnoreCase)) { return "AMMOSTORAGE"; }
+            if (n.Contains("Supporter", StringComparison.OrdinalIgnoreCase) && n.Contains("Deep", StringComparison.OrdinalIgnoreCase)) { return "DDASUPPORT"; }
+            if (n.Contains("Deep-Diving-Armory", StringComparison.OrdinalIgnoreCase) || n.Contains("Deep Diving Armory", StringComparison.OrdinalIgnoreCase)) { return "DDA"; }
+            if (n.Contains("EK Armory", StringComparison.OrdinalIgnoreCase)) { return "EKARMORY"; }
+            if (n.Contains("EK Gunnery", StringComparison.OrdinalIgnoreCase)) { return "EKGUNNERY"; }
+            if (n.Contains("EK Utilities", StringComparison.OrdinalIgnoreCase)) { return "EKUTILITIES"; }
+            if (n.Contains("EK Dockyard", StringComparison.OrdinalIgnoreCase)) { return "EKDOCKYARD"; }
             return string.Empty;
         }
 
