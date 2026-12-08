@@ -43,6 +43,9 @@ WORKSHOP_SUPPORT_LINKS = {
 }
 
 LOCAL_SUPPORT_LINKS = {
+    "2895083880": [
+        ("local:QYZ_Ssparky_Gunnery_CN_Delta_1.0", "projects/localization_closure_2026-12-08/support/QYZ_Ssparky_Gunnery_CN_Delta_1.0"),
+    ],
     "3574799606": [
         ("local:QYZ_More_Orders_CN_Delta_1.2.2", "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_More_Orders_CN_Delta_1.2.2"),
     ],
