@@ -298,15 +298,27 @@ def choose_destination(info, prefer_nonzero=False):
                 return d["index"]
     return dests[0]["index"]
 
+STATION_LOCATION_TYPES = {"Outpost", "City", "Research", "Military", "Mine"}
+
 def choose_save_adjacent(save_info, avoid_index=None):
     adjacent = list(save_info.get("adjacent_indices") or [])
-    if not adjacent:
-        raise RuntimeError(f"campaign save has no adjacent destination: {save_info}")
+    locations = save_info.get("locations") or {}
     if avoid_index is not None:
-        for idx in adjacent:
-            if idx != avoid_index:
-                return idx
-    return adjacent[0]
+        adjacent = [idx for idx in adjacent if idx != avoid_index]
+    if not adjacent:
+        raise RuntimeError(f"campaign save has no eligible adjacent destination: {save_info}")
+
+    # G6 is explicitly a station-transition gate. Do not accept a route whose
+    # destination is a natural/None node just because it is adjacent: such a
+    # level has no end outpost and cannot prove arrival/docking at the next station.
+    stations = [
+        idx for idx in adjacent
+        if (locations.get(idx) or {}).get("type") in STATION_LOCATION_TYPES
+    ]
+    if not stations:
+        details = {idx: locations.get(idx) for idx in adjacent}
+        raise RuntimeError(f"campaign save has no adjacent station destination: {details}")
+    return stations[0]
 
 def request_campaign_selection(server_root, fake_log, current_index, selected_index, label):
     """Select the next campaign location through the real ManageCampaign packet path."""
