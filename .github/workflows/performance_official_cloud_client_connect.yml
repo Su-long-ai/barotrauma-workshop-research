@@ -106,6 +106,16 @@ jobs:
           (Get-FileHash $exe.FullName -Algorithm SHA256).Hash |
             Set-Content projects\performance_stability_current_2026-12-09\cloud_client_connect\CLIENT_EXE_SHA256.txt
 
+          # Source builds do not copy the proprietary runtime Content tree. Reuse the
+          # exact 1.15.34.1 dedicated-server install as the legal runtime content source.
+          if (Test-Path (Join-Path $clientRoot "Content")) {
+            Remove-Item -Recurse -Force (Join-Path $clientRoot "Content")
+          }
+          Copy-Item -Recurse -Force C:\baroserver\Content (Join-Path $clientRoot "Content")
+          if (-not (Test-Path (Join-Path $clientRoot "Content\Effects\waterbump.png"))) {
+            throw "runtime Content copy missing waterbump.png"
+          }
+
           @'
           <?xml version="1.0" encoding="utf-8"?>
           <config version="1.15.34.1" language="English" verboselogging="true" savedebugconsolelogs="true"
