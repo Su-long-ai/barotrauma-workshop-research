@@ -1,0 +1,68 @@
+name: World NO_BT single hostile increment — High Difficulty Hunting
+on:
+  push:
+    branches: ['audit/preplay-high-difficulty-2026-12-08']
+    paths: ['scripts/world_hdh_single_delta.py', 'scripts/world_linux_seeds.py', '.github/workflows/repo-world-hdh.yml']
+permissions:
+  contents: read
+jobs:
+  safe-scoped-server:
+    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Resolve official dedicated server and six public Workshop packages
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lib32gcc-s1 lib32stdc++6
+          python -m pip install --disable-pip-version-check pexpect==4.9.0
+          w="$RUNNER_TEMP/world-hdh"
+          a="$RUNNER_TEMP/world-hdh-proof"
+          mkdir -p "$w/steamcmd" "$w/library" "$w/server" "$a"
+          curl -fL --retry 3 --connect-timeout 14 --max-time 90             -o "$w/steamcmd.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar xf "$w/steamcmd.tgz" -C "$w/steamcmd"
+          sc="$w/steamcmd/steamcmd.sh"
+          ok=0
+          for n in 1 2 3; do
+            if "$sc" +force_install_dir "$w/server" +login anonymous +app_update 1026340 validate +quit >>"$a/source.log" 2>&1 && test -x "$w/server/DedicatedServer"; then ok=1; break; fi
+            sleep "$((3*n))"
+          done
+          test "$ok" = 1
+          printf '%s\n' 3745737955 2184257427 2544952900 2559634234 2852411866 2750789266 > "$w/pending"
+          for n in 1 2 3; do
+            test -s "$w/pending" || break
+            {
+              printf '%s\n' '@ShutdownOnFailedCommand 0' "force_install_dir \"$w/library\"" 'login anonymous'
+              while read -r id; do printf 'workshop_download_item 602960 %s validate\n' "$id"; done < "$w/pending"
+              printf '%s\n' quit
+            } > "$w/download.txt"
+            "$sc" +runscript "$w/download.txt" >>"$a/source.log" 2>&1 || true
+            : > "$w/next"
+            while read -r id; do
+              if ! grep -q "Success. Downloaded item $id " "$a/source.log" || { ! test -f "$w/library/steamapps/workshop/content/602960/$id/filelist.xml" && ! test -f "$w/steamcmd/steamapps/workshop/content/602960/$id/filelist.xml"; }; then
+                printf '%s\n' "$id" >>"$w/next"
+              fi
+            done < "$w/pending"
+            mv "$w/next" "$w/pending"
+          done
+          test ! -s "$w/pending"
+      - name: Identical base and delta rounds plus exact actually loaded mission
+        run: python scripts/world_hdh_single_delta.py
+      - name: Retain public-scope evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-hdh-proof-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/world-hdh-proof/*.json
+            ${{ runner.temp }}/world-hdh-proof/*.log
+            ${{ runner.temp }}/world-hdh-proof/*/*.log
+          retention-days: 14

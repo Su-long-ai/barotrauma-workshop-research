@@ -110,7 +110,7 @@ def evidence(startup, selection, in_round, expected, sustained, shared, dock_pol
                 docking_hull_warnings=dock, loader=marks)
 
 
-def run_vessel(server, art, name, config, settings, shared, seed, require_compiled, *, soak_seconds=30):
+def run_vessel(server, art, name, config, settings, shared, seed, require_compiled, *, soak_seconds=30, mission_identifier=None):
     # The previous process never supplies state for the next vessel.
     (server / "config_player.xml").write_bytes(config)
     (server / "serversettings.xml").write_bytes(settings)
@@ -182,6 +182,15 @@ def run_vessel(server, art, name, config, settings, shared, seed, require_compil
 
             if not pump(target_selected, 35):
                 raise RuntimeError("no exact target submarine selection received after command")
+            if mission_identifier:
+                pump(None, 1)
+                child.sendline("gamemode 1")
+                if not pump(re.compile(r"(?im)^\s*Set gamemode to Mission\b"), 25):
+                    raise RuntimeError("could not confirm mission mode")
+                child.sendline("mission " + mission_identifier)
+                expected_cmd = re.compile(r"(?im)^\s*Set mission to\s+" + re.escape(mission_identifier) + r"\s*$")
+                if not pump(expected_cmd, 30):
+                    raise RuntimeError("could not confirm command-selected mission")
             phase = 2
             child.sendline("start")
             if not pump(ROUND, 130):
@@ -267,3 +276,4 @@ def main():
     return int(receipt["status"]!="PASS")
 if __name__=="__main__":
     raise SystemExit(main())
+
