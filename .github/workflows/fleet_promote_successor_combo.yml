@@ -1,0 +1,105 @@
+name: Fleet promote successor combo
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_promote_successor_combo.yml
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check combined-runtime promotion gate
+        run: |
+          python - <<'PY'
+          import json,os,pathlib
+          root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/successor_combo_v1")
+          p=root/"PLAN.json";r=root/"RESULT.json"
+          ok=False
+          if p.exists() and r.exists():
+              plan=json.loads(p.read_text());res=json.loads(r.read_text())
+              ok=bool(plan.get("promotion_allowed") is True and res.get("promotion_allowed") is True and res.get("pass") is True)
+          with open(os.environ["GITHUB_ENV"],"a",encoding="utf-8") as f:
+              f.write("CAN_PROMOTE="+("true" if ok else "false")+"\n")
+          print(json.dumps({"plan_exists":p.exists(),"result_exists":r.exists(),"can_promote":ok},indent=2))
+          PY
+
+      - name: Build accepted successor roster and active index
+        if: env.CAN_PROMOTE == 'true'
+        run: |
+          set -euxo pipefail
+          python -m py_compile scripts/fleet_promote_successor_combo.py
+          python scripts/fleet_promote_successor_combo.py
+          python - <<'PY'
+          import csv,json,pathlib,xml.etree.ElementTree as ET
+          root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet")
+          active=json.loads((root/"ACTIVE_FLEET_INDEX_V1.json").read_text())
+          status=json.loads((root/"accepted_successor_v1/STATUS.json").read_text())
+          assert active["status"]=="ACCEPTED" and active["source"]=="SUCCESSOR_8SHIP_V1",active
+          assert active["deployable_ship_count"]==8,active
+          assert status["status"]=="FULL_V4_8SHIP_SUCCESSOR_ACCEPTED",status
+          assert status["deployable_ship_count"]==8,status
+          profile=pathlib.Path(active["profile"])
+          assert profile.exists(),profile
+          rr=ET.parse(profile).getroot()
+          ids={e.attrib.get("id") for e in rr if e.tag=="Workshop"}
+          locals_={e.attrib.get("name") for e in rr if e.tag=="Local"}
+          for rep in status["replacements"]:
+              assert rep["workshop_id"] not in ids,(rep,ids)
+              assert rep["local_package"] in locals_,(rep,locals_)
+          with (root/"accepted_successor_v1/FLEET_ACCEPTED_SUCCESSOR_V1.csv").open(encoding="utf-8-sig",newline="") as f:
+              rows=list(csv.DictReader(f))
+          assert len(rows)==8,rows
+          print(json.dumps({"active":active,"status":status},ensure_ascii=False,indent=2))
+          PY
+
+      - name: Persist successor promotion atomically
+        if: env.CAN_PROMOTE == 'true'
+        run: |
+          set -euxo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          root=projects/latest_unrestricted_cn_2026-12-07/fleet
+          rm -rf /tmp/accepted_successor_v1
+          cp -a "$root/accepted_successor_v1" /tmp/accepted_successor_v1
+          cp "$root/ACTIVE_FLEET_INDEX_V1.json" /tmp/ACTIVE_FLEET_INDEX_V1.json
+          cp "$root/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml" /tmp/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml
+          for i in 1 2 3 4 5 6; do
+            git fetch origin fleet/super-submarines-2026-12-08
+            git reset --hard origin/fleet/super-submarines-2026-12-08
+            rm -rf "$root/accepted_successor_v1"
+            cp -a /tmp/accepted_successor_v1 "$root/accepted_successor_v1"
+            cp /tmp/ACTIVE_FLEET_INDEX_V1.json "$root/ACTIVE_FLEET_INDEX_V1.json"
+            cp /tmp/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml "$root/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml"
+            git add "$root/accepted_successor_v1" "$root/ACTIVE_FLEET_INDEX_V1.json" "$root/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml"
+            git commit -m "Promote combined successor fleet to active index" || exit 0
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: env.CAN_PROMOTE == 'true'
+        with:
+          name: fleet-successor-promotion
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/fleet/accepted_successor_v1
+            projects/latest_unrestricted_cn_2026-12-07/fleet/ACTIVE_FLEET_INDEX_V1.json
+            projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml
+          if-no-files-found: error
