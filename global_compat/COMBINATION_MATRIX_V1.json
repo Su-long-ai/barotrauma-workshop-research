@@ -259,15 +259,15 @@
           "known_blockers": [
             {
               "kind": "UNPATCHED_ROOT_INCOMPATIBLE",
-              "detail": "The original Workshop payload still fails current C#/Lua APIs. A fail-closed local-copy patch now migrates SubmarineInfo.IsEnemySubmarine, Turret.ActiveUser, PirateMission/InitPirates and client-only GUIStyle usage and passes strict Dedicated Server + real round-start."
+              "detail": "The original Workshop payload still fails current 1.15.34.1 C#/Lua APIs. Only the fail-closed local-copy compatibility recipe is eligible for testing."
             },
             {
               "kind": "PATCHED_LOCAL_DEPLOYMENT_REQUIRED",
-              "detail": "Do not redistribute the full Workshop package. Promotion needs a reproducible local install/patch step that copies the subscribed payload and applies scripts/patch_enhanced_pirates_11534.py, plus exact source-version drift refusal."
+              "detail": "Do not redistribute the full Workshop package. Promotion requires a reproducible local copy + scripts/patch_enhanced_pirates_11534.py and exact source-fingerprint drift refusal."
             },
             {
-              "kind": "CLIENT_AND_MISSION_BEHAVIOR_GATE",
-              "detail": "Server runtime is clean, but the CLIENT-only BlockadeMap GUIStyle swap and actual pirate/crew-injection/blockade mission behavior still require client/campaign acceptance."
+              "kind": "LIVE_AI_BEHAVIOR_AND_CLIENT_GATE",
+              "detail": "Patched Enhanced Pirates + Kubek + Adaptive now compiles, starts and enters a real pirate1 mission round with ownership partitioning. Remaining gate is directed Adaptive-Raider yield instrumentation plus live reload/turret/navigation behavior quality and client/campaign acceptance."
             },
             {
               "kind": "WORKSHOP_REQUIREMENT_CYCLE",
@@ -278,9 +278,17 @@
             "script": "scripts/patch_enhanced_pirates_11534.py",
             "runtime_evidence": "global_compat/enhanced_pirates_compat/RUNTIME_RESULT.json",
             "patch_evidence": "global_compat/enhanced_pirates_compat/PATCH_AUDIT.json",
-            "status": "SERVER_RUNTIME_PASS",
+            "status": "PATCHED_RUNTIME_PIRATE_MISSION_PASS_BEHAVIOR_GATED",
             "target_gameversion": "1.15.34.1",
-            "note": "Patch is fail-closed and modifies a local copy of the current Workshop payload; the original Workshop root remains incompatible."
+            "note": "Patch is fail-closed and modifies a local copy of the current Workshop payload; the original Workshop root remains incompatible.",
+            "ownership_script": "scripts/patch_hostile_ai_stack_11534.py",
+            "ownership_route_evidence": "hostile-ecology-2026-12-08/ROUND_08_AI_OWNERSHIP.md",
+            "mission_route_evidence": "hostile-ecology-2026-12-08/ROUND_10_REAL_MISSION_PROOFS.md",
+            "ownership": {
+              "kubek": "batterycellrecharger + oxygentankrefiller AIObjectiveLoadItem selection",
+              "adaptive": "special Raider ShipCommandManager navigation only while AdaptiveEuropaRaiders.Owns(sub)",
+              "enhanced_pirates_retained": "weapon-ammo restock, turret observation/state, crew logic, scaling, normal hostile-sub pursuit/retreat/ram"
+            }
           }
         },
         "ADAPTIVE_EUROPA": {
@@ -858,8 +866,8 @@
     {
       "id": "3790825866",
       "name": "Enhanced Pirates and Faction Bounty - Reconstructed",
-      "state": "HOLD_RUNTIME_BLOCKED",
-      "reason": "candidate PTY/server probe reaches server but Enhanced Pirates C# compilation fails on removed 1.15.34.1 APIs (SubmarineInfo.IsEnemySubmarine, Turret.ActiveUser) and Lua references invalid Barotrauma.PirateMission; do not promote until compatibility patch/upstream update."
+      "state": "GATED_PATCHED_MAIN_CANDIDATE",
+      "reason": "Raw Workshop root remains API-incompatible, but fail-closed current-API patch plus narrow Kubek/Adaptive ownership patch has compile/load/startup and real pirate1 mission-round evidence. Remaining directed Raider/live-AI/client behavior gates prevent default promotion."
     }
   ],
   "expected_route_branches": {
