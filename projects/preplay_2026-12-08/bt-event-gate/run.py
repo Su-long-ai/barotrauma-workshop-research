@@ -157,6 +157,12 @@ def run_events(server,out,stock,targets):
             time.sleep(.25)
         return ""
     try:
+        # The pinned Windows harness needed a benign early console wake under ConPTY.
+        if os.environ["RUNNER_OS"]=="Windows":
+            for _ in range(2):
+                time.sleep(8)
+                if p.isalive() and "Server started" not in log():
+                    push("gameversion")
         if not wait(lambda t:base.report_signals(t)["server_started"],165): raise ValueError("event runner startup not observed")
         report["observer_ready"]=bool(wait(lambda t:"QYZBT|READY|natural" in t,15))
         if not report["observer_ready"]: raise ValueError("event observer did not initialize")
@@ -279,7 +285,9 @@ def main():
         proof["fixture"]=install_probe(args.server)
         proof["instrumented_mission"]=run_events(args.server,args.out,args.suite,targets)
         proof["package_source_drift_after_experiment"]=[str(p.relative_to(args.server)) for p,h in inventory if not p.is_file() or sha(p)!=h]
-        proof["status"]="EVIDENCE_ONLY" if proof["instrumented_mission"]["status"]=="OBSERVATIONS_RECORDED" and not proof["package_source_drift_after_experiment"] else "INCOMPLETE"
+        proof["status"]="EVIDENCE_ONLY" if (proof["instrumented_mission"]["status"]=="OBSERVATIONS_RECORDED"
+                                              and not proof["package_source_drift_after_experiment"]
+                                              and not proof["instrumented_mission"]["observer_errors_all"]) else "INCOMPLETE"
     except (OSError,ValueError,KeyError,StopIteration,ET.ParseError,TypeError) as exc:
         proof["status"]="INCOMPLETE"
         proof["failure"]=str(exc)
