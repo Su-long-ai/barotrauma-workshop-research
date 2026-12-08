@@ -250,5 +250,36 @@ Run `48119251824` is a PASS for the exact pinned B0 + cleanup campaign persisten
 - reloaded round: PASS
 - fresh/reload material errors: none
 
-Cleanup support G5 is therefore `PASS_PROFILE`. G7 and G8 remain independent pending gates.
+Cleanup support G5 is therefore `PASS_PROFILE`. A later eight-cycle lifecycle run promoted G7 to `PASS_PROFILE`; G8 and client acceptance remain independent pending gates.
 
+
+
+## Continuation: gate repair, G7 evidence import, protocol/G5 expansion
+
+This continuation keeps the historical complete-freeze incident **UNATTRIBUTED** and separates test-infrastructure failures from mod/runtime failures.
+
+### Gate/harness false failures repaired
+
+1. **Protocol round-start witness** — `scripts/probe_current_b0_protocol_clients.py` used a double-escaped round-start regex, so a real `Round started.` could never satisfy the witness. Fixed in commit `defac3352002092ac368ad9048d9f08fb3ffb827`.
+2. **Cleanup G7 dependency** — the lifecycle semantics had already passed, but one rerun failed because the Windows runner lacked `psutil`. The workflow now installs it explicitly; commit `c228728d8f1c5d7d15f574c5041a04cd004e5789`.
+3. **Current-B0 acceptance membership** — the validator incorrectly used `DriftState` as B0 membership. It now checks `ReleaseRole == B0_ACTIVE`; commit `44b46efb5352770819f44477abea1cb3309672df`. After this repair the acceptance gate reduces correctly to **Enhanced Loading G6=PENDING** rather than a false drift failure.
+4. **Rebound pressure ABBA summary schema** — the comparator read `resource_summary`, while the soak probe emits `summary`. Fixed in commit `0128ee147305156a21ba62202c5141b85910b2c6`.
+5. **Protocol fake-client server settings** — the current protocol workflows had regressed from the older successful 32-client harness by copying production settings with `RequireAuthentication=True` and `MaxPlayers=10`. The test clients intentionally have no Steam ticket. Protocol/composite harnesses now use `RequireAuthentication=False`, `MaxPlayers=40`, private server scope only; commits `340221d2a841f9d5a67efe7df721988ac222134a` and `c01b5512d08bd703bfa7ef60860188e59f1c4704`. This is test-only server configuration, not a release-setting change.
+6. **Workshop transport noise** — a protocol rerun then failed before runtime because SteamCMD returned repeated `No Connection` while downloading Workshop roots. Protocol download now retries and verifies missing roots before runtime; commit `d25e51ed725b19cc160dab95d2f758261e7e2620`.
+
+### Existing G7 evidence promoted instead of rerun
+
+Two successful eight-cycle Windows lifecycle runs were converted into durable receipts and imported into the registry:
+
+- QYZ Enhanced Loading Exception Cleanup: run `48121108514`, job `147671724401`, eight rounds, no hard errors, resource signal `NO_MONOTONIC_RESIDUE_SIGNAL`; receipt `cleanup_g7/ACTIONS_RECEIPT.json`; registry G7 -> `PASS_PROFILE`.
+- NoMoreRubberbanding: run `48122466684`, job `147676474124`, eight rounds, no hard errors, resource signal `NO_MONOTONIC_RESIDUE_SIGNAL`; receipt `nomore_g7/ACTIONS_RECEIPT.json`; registry G7 -> `PASS_PROFILE`.
+
+NoMore's positive RSS slope is preserved as an observation, not promoted to a leak claim because RSS and thread starts are not monotonic. Registry/freeze/localization gates all passed after the import. Commits: `2fe498c234f3ba52193d08bc46d1d2c73fe0adff`, `2f4c8fb0c847c139f2465de3dfa75be5954a509c`, `bd42591d8fd612b985574d2611fafcf3cc1220e1`.
+
+### Long-residency boundary
+
+The 300-second no-client soak ends at about 120 seconds because upstream server logic treats an empty connected-client set as crew-down and advances the release-server no-player end-round timer to 120 seconds. This explains the prior `No level loaded` barrier without requiring a mod or leak hypothesis. The next >120 s long-residency proof must keep a protocol/real client present; do not weaken the barrier or patch production semantics.
+
+### New G5 matrix
+
+`.github/workflows/performance_current_b0_overlay_g5.yml` (commit `e223098849c82fc98c336d59830a35d9c1bb8cad`) reuses the accepted Windows `preplay_exact_server.py` pipeline to test Rebound Guard, NoMoreRubberbanding and Shadow Culling as separate exact-B0 ephemeral Workshop overlays against the same D-15 campaign save -> second-process reload path. This closes three G5 gaps without duplicating harnesses.
