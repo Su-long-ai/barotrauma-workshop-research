@@ -2,7 +2,8 @@
 import argparse,json,pathlib,subprocess,sys
 
 def run(cmd):
-    print("+", " ".join(map(str,cmd)), flush=True)
+    rendered=" ".join(map(str,cmd))
+    print("+", rendered.encode("ascii","backslashreplace").decode("ascii"), flush=True)
     cp=subprocess.run(list(map(str,cmd)))
     if cp.returncode!=0:
         raise SystemExit(cp.returncode)
