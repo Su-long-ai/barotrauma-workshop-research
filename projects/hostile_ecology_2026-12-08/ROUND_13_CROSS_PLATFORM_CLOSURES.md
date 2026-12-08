@@ -1,0 +1,84 @@
+# Hostile Ecology Round 13 — Cross-Platform Closures and Residual Ownership
+
+Date: 2026-12-08
+Target: Barotrauma 1.15.34.1
+
+## Closed evidence carried forward
+
+### XCOM:TFTA isolated route
+
+The isolated XCOM route has now crossed the compatibility boundary on both server platforms used by the route:
+
+- Windows current dedicated server: full workflow PASS after the XCOM source compatibility patch and VCE binary bridge.
+- Linux current dedicated server: real `XCOM_ocean_floater` mission command accepted, server started, round started, zero hard errors and zero command errors.
+- Linux proof load order: `2559634234 -> 3428506670 -> 3797834409 -> 3561979908 -> 3606054332`.
+- VCE bridge remains fail-closed at exactly 6 `ItemPrefab.tags` reads + 1 write on the active server binary.
+
+Disposition stays **OPTIONAL isolated high-intensity route**, not MAIN, because the route is a broad campaign/AI conversion and its Alien Intelligence patch overlaps the same controller domains used elsewhere.
+
+### EuropaWar
+
+The corrected real-mission gate passes `killEWmonster1` beside Barotraumatic + Kubek with startup, round start, zero hard errors and zero command errors.
+
+Disposition advances to **OPTIONAL isolated broad enemy route / real mission proven**. It remains outside MAIN because its broad enemy/event surface duplicates the default ecology role.
+
+### Military x hostile-human bridge
+
+The military route's Windows bridge is green for both:
+- `EXPANDED_EP_BRIDGE`
+- `EXPANDED_EP_ADAPTIVE_BRIDGE`
+
+Both show:
+- server start PASS;
+- zero hard errors;
+- 18 bridge applications;
+- `targets=7/7`;
+- `weapons=18`;
+- `ammo=36`;
+- `blockerSkips=0`;
+- `missingPrefabs=none`.
+
+This is retained as a cross-route regression gate rather than duplicated on the hostile branch.
+
+### Evil Fish
+
+The exact `Item::fishscale` collision with Barotraumatic is material. A temporary fail-closed namespace patch rewrites Evil Fish's 15 exact tokens to `evilfish_fishscale`, after which a real `killfish` mission round passes.
+
+Disposition: **OPTIONAL boss module, namespace patch required**. Final remaining gate is actual loot/drop semantics for the renamed scale.
+
+### Fake Mission
+
+Campaign lifecycle remains green through:
+create -> initial round -> end -> server restart -> save rediscovery -> reload.
+
+Reward analysis is now stronger:
+- `CanGrant` is confirmed to be resource availability, not the exactly-once lock.
+- Most `Grant` callers are guarded by durable state such as `RewardClaimed` or prior reward-source records.
+- Haven reward flow has explicit outcast consumption/removal state.
+- Beacon claim flow persists ownership before reward grant, gates the choice through `pendingState/choiceOffered`, and `ReadChoice` consumes the campaign metadata choice value by resetting it to 0.
+- receipt synchronization deduplicates by Sequence, but this is treated only as network/UI protection, not server-side settlement proof.
+
+Disposition advances only to **campaign lifecycle + static reward-guard pass**. A repeated settlement behavior A/B is still preferred before calling the reward path fully exactly-once proven.
+
+## Adaptive Raider ownership residual
+
+The real `ae_raiders_small` round is healthy:
+- server started;
+- round started;
+- no hard errors;
+- no command errors;
+- 120-second sample completed.
+
+However the Enhanced Pirates test-only navigation instrumentation still does not emit `EP_NAV_BEFORE_YIELD_ADAPTIVE_RAIDER`.
+
+This is not a compatibility failure. The unresolved question is narrower: whether the exact EP `ShipCommandManager.UpdateNavigation` invocation observed during the test is operating on the same submarine object that Adaptive binds into `st.sub` while `st.phase != "none"`.
+
+A dedicated source/state audit now owns this question. Do not rerun the full Fake Mission A/B matrix merely to debug this ownership marker.
+
+## Current frontier
+
+1. Adaptive Raider: bind `st.sub/st.phase` transition timing to the EP navigation callback and prove or revise the ownership shim.
+2. Fake Mission: repeated-settlement A/B for one representative reward path, unless durable call-site state makes a runtime duplicate impossible by construction.
+3. Evil Fish: namespaced loot/drop semantic proof.
+4. XCOM: broader isolated campaign/outpost/multiplayer soak, no longer API compatibility recovery.
+5. Military bridge: consume as regression evidence; do not duplicate the military branch's work.
