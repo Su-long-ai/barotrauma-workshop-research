@@ -69,7 +69,10 @@ report={
  "errors":errors
 }
 report["spawned_count"]=sum(hits.values())
-report["pass"]=all([report["server_started"],report["round_started"],report["cheats_enabled"],report["aa_loaded"],report["probe_loaded"],report["spawned_count"]>=4,not errors])
+report["pass"]=all([
+    report["server_started"],report["round_started"],report["aa_loaded"],report["probe_loaded"],
+    report["spawned_count"]>=4,all(hits.values()),not errors
+])
 (out.with_suffix(".json")).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=True,indent=2))
 if not report["pass"]:sys.exit(1)
