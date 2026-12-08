@@ -1,0 +1,123 @@
+name: B0 exact static compatibility audit
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'docs/preplay/collection/B0-exact-profile.xml'
+      - 'scripts/audit_b0_static_compat.py'
+      - 'scripts/tests/test_b0_static_compat.py'
+      - '.github/workflows/b0-exact-static-compat.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate exact profile bridge and scanner semantics
+        run: python -m unittest scripts/tests/test_b0_static_compat.py -v
+      - name: Plan exact locked public payloads
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/b0-static"
+          python scripts/verify_b0_public_payload.py plan --out "$RUNNER_TEMP/b0-static/all-ids.txt"
+      - name: Download exact active public packages into a fresh anonymous library
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/b0-static"; mkdir -p "$root/sc" "$root/library"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lib32gcc-s1 lib32stdc++6
+          curl -fsSL --retry 3 --connect-timeout 12 --max-time 75             'https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz' -o "$root/steamcmd.tgz"
+          tar -xzf "$root/steamcmd.tgz" -C "$root/sc"
+          cp "$root/all-ids.txt" "$root/missing"
+          for turn in 1 2; do
+            {
+              printf '%s\n' '@ShutdownOnFailedCommand 0' "force_install_dir \"$root/library\"" 'login anonymous'
+              while read -r id; do printf 'workshop_download_item 602960 %s validate\n' "$id"; done < "$root/missing"
+              printf 'quit\n'
+            } > "$root/commands"
+            timeout 300 "$root/sc/steamcmd.sh" +runscript "$root/commands" > "$root/downloader.log" 2>&1 || true
+            : > "$root/missing"
+            while read -r id; do
+              if ! test -f "$root/library/steamapps/workshop/content/602960/$id/filelist.xml" &&                  ! test -f "$root/sc/steamapps/workshop/content/602960/$id/filelist.xml"; then
+                printf '%s\n' "$id" >> "$root/missing"
+              fi
+            done < "$root/all-ids.txt"
+            if ! test -s "$root/missing"; then break; fi
+          done
+          if test -s "$root/missing"; then
+            echo "Missing active B0 payloads:" >&2
+            cat "$root/missing" >&2
+            exit 2
+          fi
+      - name: Bind fresh public bytes to the canonical B0 payload lock
+        shell: bash
+        run: |
+          root="$RUNNER_TEMP/b0-static"
+          python scripts/verify_b0_public_payload.py check             --content "$root/library/steamapps/workshop/content/602960"             --content "$root/sc/steamapps/workshop/content/602960"             --out "$root/PAYLOAD_RESULT.json"
+      - name: Materialize the six exact private supports from the qualifying B0 commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/b0-static"
+          source_sha="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          print(json.loads(Path("docs/preplay/collection/B0-server-evidence.json").read_text(encoding="utf-8"))["runtime_source_git_sha"])
+          PY
+          )"
+          mkdir -p "$root/private"
+          git cat-file -e "$source_sha^{commit}"
+          git archive "$source_sha"             release/steam-ready-v1/workshop_packages/QYZ_ADV_Beacon_CN_Runtime_1.0             release/steam-ready-v1/workshop_packages/QYZ_BetterHealthUI_CN_Delta_2.3.0.2             release/steam-ready-v1/workshop_packages/QYZ_Kubek_CN_Full_3.5.6             release/steam-ready-v1/workshop_packages/QYZ_LuaCs_Settings_CN_1.0             release/steam-ready-v1/workshop_packages/QYZ_New_Wrecks_CN_Runtime_1.0             release/steam-ready-v1/workshop_packages/QYZ_TSM_CN_Delta_1.0             | tar -x -C "$root/private"
+          test "$(find "$root/private/release/steam-ready-v1/workshop_packages" -name filelist.xml -type f | wc -l)" -eq 6
+      - name: Audit exact B0 active XML definitions and override surface
+        shell: bash
+        run: |
+          root="$RUNNER_TEMP/b0-static"
+          python scripts/audit_b0_static_compat.py             --content "$root/library/steamapps/workshop/content/602960"             --content "$root/sc/steamapps/workshop/content/602960"             --support-root "$root/private/release/steam-ready-v1/workshop_packages"             --out "$root/RESULT.json"
+      - name: Publish compact static-audit diagnostic summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo '## B0 exact static compatibility'
+            echo
+            if test -f "$RUNNER_TEMP/b0-static/RESULT.json"; then
+              python - <<'PY'
+          import json
+          from pathlib import Path
+          import os
+          r=json.loads((Path(os.environ["RUNNER_TEMP"])/"b0-static/RESULT.json").read_text(encoding="utf-8"))
+          keys=[
+              "outcome","profile_sha256","package_count","definition_count",
+              "collision_group_count","explicit_override_group_count",
+              "duplicate_without_explicit_override_count","parse_error_count",
+          ]
+          print('~~~json')
+          print(json.dumps({k:r.get(k) for k in keys},ensure_ascii=False,indent=2))
+          print('~~~')
+          PY
+            else
+              echo 'RESULT.json was not produced; failure occurred before the auditor started.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b0-exact-static-compat-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/b0-static/PAYLOAD_RESULT.json
+            ${{ runner.temp }}/b0-static/RESULT.json
+          retention-days: 30
+          if-no-files-found: warn
