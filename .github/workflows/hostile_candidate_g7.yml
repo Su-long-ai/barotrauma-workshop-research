@@ -1,0 +1,165 @@
+name: Hostile candidate G7 lifecycle stability
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - '.github/workflows/hostile_candidate_g7.yml'
+      - 'scripts/probe_hostile_candidate_g7.py'
+      - 'scripts/patch_hostile_ai_stack_11534.py'
+      - 'scripts/patch_adaptive_raider_11534.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hostile-candidate-g7-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  g7:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - candidate: hdh
+            roots: '2750789266'
+            save: 'qyz_hdh_g7'
+          - candidate: avp
+            roots: '2510534927,3659141035,2542258497'
+            save: 'qyz_avp_g7'
+          - candidate: ep-core
+            roots: '2559634234,2518816103,3822006749,3790825866'
+            save: 'qyz_ep_core_g7'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CANDIDATE: ${{ matrix.candidate }}
+      ROOTS: ${{ matrix.roots }}
+      SAVE_NAME: ${{ matrix.save }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pexpect psutil
+
+      - name: Install current server and exact required closure
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for n in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((n*3))
+          done
+          test "$ok" = 1
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+          mkdir -p "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma/ModConfigs"
+
+          python - <<'PY'
+          import os,pathlib,re,subprocess,time,xml.etree.ElementTree as ET
+          roots=[x for x in os.environ["ROOTS"].split(",") if x]
+          lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          q=list(roots);seen=[];deps={}
+          def dl(w):
+              fl=lib/w/"filelist.xml"
+              if fl.exists(): return True
+              for n in range(1,5):
+                  subprocess.run(["/tmp/sc/steamcmd.sh","+force_install_dir","/tmp/lib","+login","anonymous",
+                                  "+workshop_download_item","602960",w,"validate","+quit"],check=False)
+                  if fl.exists(): return True
+                  time.sleep(n*2)
+              return False
+          while q:
+              w=q.pop(0)
+              if w in seen: continue
+              if not dl(w): raise SystemExit("download failed "+w)
+              seen.append(w); ds=[]
+              try: root=ET.parse(lib/w/"filelist.xml").getroot()
+              except Exception: root=None
+              if root is not None:
+                  for e in root.iter():
+                      if e.tag.split("}")[-1].lower()!="dependency" or str(e.attrib.get("isoptional","False")).lower()=="true": continue
+                      cand=re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""))
+                      if not cand: continue
+                      d=next((x for x in cand if x in seen or x in q or (lib/x/"filelist.xml").exists()),cand[0])
+                      ds.append(d)
+                      if d not in seen and d not in q: q.append(d)
+              deps[w]=ds
+          order=[];done=set();vis=set()
+          def go(w):
+              if w in done:return
+              if w in vis:raise SystemExit("dependency cycle at "+w)
+              vis.add(w)
+              for d in deps.get(w,[]):go(d)
+              vis.remove(w);done.add(w);order.append(w)
+          for w in roots:go(w)
+          for w in seen:go(w)
+          pathlib.Path("/tmp/ids.txt").write_text("\n".join(seen)+"\n")
+          pathlib.Path("/tmp/order.txt").write_text("\n".join(order)+"\n")
+          print("roots",roots);print("closure",seen);print("order",order)
+          PY
+
+      - name: Apply current EP production compatibility only when needed
+        if: ${{ matrix.candidate == 'ep-core' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin compat/global-adversarial-2026-12-08:refs/remotes/origin/compat/global-adversarial-2026-12-08
+          git show origin/compat/global-adversarial-2026-12-08:scripts/patch_enhanced_pirates_11534.py > /tmp/patch_ep.py
+          python /tmp/patch_ep.py /tmp/lib/steamapps/workshop/content/602960/3790825866 /tmp/ep-patched --report /tmp/ep_api_patch.json
+          python scripts/patch_hostile_ai_stack_11534.py /tmp/ep-patched --report /tmp/ep_stack_patch.json
+
+      - name: Materialize exact candidate profile
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os,pathlib,shutil,xml.etree.ElementTree as ET
+          repo=pathlib.Path(".");sv=pathlib.Path("/tmp/sv");lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          order=pathlib.Path("/tmp/order.txt").read_text().split()
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          for w in order:
+              src=pathlib.Path("/tmp/ep-patched") if os.environ["CANDIDATE"]=="ep-core" and w=="3790825866" else lib/w
+              shutil.copytree(src,lm/w,dirs_exist_ok=True)
+          base=repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1"
+          t=ET.parse(base/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot()
+          r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for w in order:ET.SubElement(regs,"package",{"path":f"LocalMods/{w}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          PY
+
+      - name: Prove three-cycle lifecycle and resource stability
+        shell: bash
+        run: |
+          python scripts/probe_hostile_candidate_g7.py \
+            --server /tmp/sv \
+            --candidate "$CANDIDATE" \
+            --save-name "$SAVE_NAME" \
+            --order-file /tmp/order.txt \
+            --out "projects/hostile_ecology_2026-12-08/g7/$CANDIDATE" \
+            --round-seconds 70
+
+      - name: Upload exact G7 evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostile-g7-${{ matrix.candidate }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            projects/hostile_ecology_2026-12-08/g7/${{ matrix.candidate }}/
+            /tmp/order.txt
+            /tmp/ep_api_patch.json
+            /tmp/ep_stack_patch.json
+          retention-days: 30
+          if-no-files-found: warn
