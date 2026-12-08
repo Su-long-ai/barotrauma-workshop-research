@@ -1,0 +1,155 @@
+{
+  "generated_utc": "2026-12-08T20:46:07.009408+00:00",
+  "source_workshop_id": "3790825866",
+  "target_gameversion": "1.15.34.1",
+  "source_package": {
+    "name": "Enhanced Pirates and Faction Bounty - Reconstructed 增强海盗与派系清剿_重构版",
+    "modversion": "1.0.1.38",
+    "gameversion": "1.13.4.0"
+  },
+  "source_fingerprints": {
+    "Lua/PirateAI/BlockadeMap.lua": {
+      "expected": "528c95094ba40877896351b0812fc456094a2ce3b68c6c9f9f7b01a6d24d1774",
+      "observed": "528c95094ba40877896351b0812fc456094a2ce3b68c6c9f9f7b01a6d24d1774",
+      "pass": true
+    },
+    "Lua/PirateAI/CrewInject.lua": {
+      "expected": "065639a36880016da7868a7735eb80423b50a8f3bd11c21c1997c4678b7695fc",
+      "observed": "065639a36880016da7868a7735eb80423b50a8f3bd11c21c1997c4678b7695fc",
+      "pass": true
+    },
+    "Lua/PirateAI/SaveRyan.lua": {
+      "expected": "1a6f6a6073c69a60a3bd5b482ca745f7d7b4bd33b130e8449149a5fe746cdc4a",
+      "observed": "1a6f6a6073c69a60a3bd5b482ca745f7d7b4bd33b130e8449149a5fe746cdc4a",
+      "pass": true
+    },
+    "CSharp/Server/PirateAiCore.cs": {
+      "expected": "8c12f4dcb7fe0849d8e5fdbd6a3eecab331fb44334c8f67dde5d90d9d301b5bb",
+      "observed": "8c12f4dcb7fe0849d8e5fdbd6a3eecab331fb44334c8f67dde5d90d9d301b5bb",
+      "pass": true
+    },
+    "CSharp/Server/TurretPatches.cs": {
+      "expected": "75a0122a2a3a1fa2fbb5206b3a8ca4398631f6cc7daad60fa715b9ed082a176c",
+      "observed": "75a0122a2a3a1fa2fbb5206b3a8ca4398631f6cc7daad60fa715b9ed082a176c",
+      "pass": true
+    },
+    "Lua/PirateAI/RandomAppearance.lua": {
+      "expected": "552f527f2e1383053b086aad42f779873bdb6691a180574cdcfb171bb8cae71e",
+      "observed": "552f527f2e1383053b086aad42f779873bdb6691a180574cdcfb171bb8cae71e",
+      "pass": true
+    }
+  },
+  "patches": [
+    {
+      "file": "Lua/PirateAI/BlockadeMap.lua",
+      "old": "    Util.EnsureRegistered(\"Barotrauma.GUIStyle\")\n",
+      "new": "    if CLIENT then Util.EnsureRegistered(\"Barotrauma.GUIStyle\") end\n",
+      "count": 1,
+      "reason": "GUIStyle is compiled only into the client target; do not register the client static class on Dedicated Server.",
+      "observed_count": 1,
+      "sha256_before": "528c95094ba40877896351b0812fc456094a2ce3b68c6c9f9f7b01a6d24d1774",
+      "sha256_after": "283297b45dbf28b1d05e208787bf943fcf01408c339add85cf4e64a9d2a7f335"
+    },
+    {
+      "file": "Lua/PirateAI/BlockadeMap.lua",
+      "old": "    local guiStyleDesc = Util.EnsureRegistered(\"Barotrauma.GUIStyle\")\n",
+      "new": "    local guiStyleDesc = CLIENT and Util.EnsureRegistered(\"Barotrauma.GUIStyle\") or nil\n",
+      "count": 1,
+      "reason": "Expose GUIStyle.GetComponentStyle only when the Lua script is running in a client target.",
+      "observed_count": 1,
+      "sha256_before": "283297b45dbf28b1d05e208787bf943fcf01408c339add85cf4e64a9d2a7f335",
+      "sha256_after": "85ed0640920cfb70aa591a25e194ede0f6b07c1df16e946dc93393c838f54629"
+    },
+    {
+      "file": "Lua/PirateAI/BlockadeMap.lua",
+      "old": "    local styleOk, styleErr = pcall(function()\n        Hook.Patch(\"PirateAI.BlockadeMap.StyleSwap\", \"Barotrauma.GUIStyle\", \"GetComponentStyle\",\n            { \"System.String\" },\n            function(instance, ptable)\n                local name = ptable ~= nil and ptable[\"styleName\"] or nil\n                -- 2026-10-18：UI 每帧查询，先做零分配的字符串比较（原实现每次都 tostring）\n                if name == \"HuntingGrounds\" then\n                    -- 注意：GUIStyle 全局在 LuaCs 中为 nil，改用 GUI.GUIStyle（已验证可用的静态引用）\n                    local lockStyle = GUI.GUIStyle.GetComponentStyle(\"LockedLocationConnection\")\n                    if lockStyle ~= nil then\n                        ptable.PreventExecution = true\n                        return lockStyle\n                    end\n                end\n            end,\n            Hook.HookMethodType.Before)\n    end)\n    if styleOk then\n        Diagnostics.Info(\"[PirateAI][BlockadeMap] GetComponentStyle hook 注册成功（猎场图标→锁图标）\")\n    else\n        print(\"[PirateAI][BlockadeMap] GetComponentStyle hook 注册失败: \" .. tostring(styleErr))\n    end\n",
+      "new": "    if CLIENT then\n        local styleOk, styleErr = pcall(function()\n            Hook.Patch(\"PirateAI.BlockadeMap.StyleSwap\", \"Barotrauma.GUIStyle\", \"GetComponentStyle\",\n                { \"System.String\" },\n                function(instance, ptable)\n                    local name = ptable ~= nil and ptable[\"styleName\"] or nil\n                    -- 2026-10-18：UI 每帧查询，先做零分配的字符串比较（原实现每次都 tostring）\n                    if name == \"HuntingGrounds\" then\n                        local lockStyle = GUI.GUIStyle.GetComponentStyle(\"LockedLocationConnection\")\n                        if lockStyle ~= nil then\n                            ptable.PreventExecution = true\n                            return lockStyle\n                        end\n                    end\n                end,\n                Hook.HookMethodType.Before)\n        end)\n        if styleOk then\n            Diagnostics.Info(\"[PirateAI][BlockadeMap] GetComponentStyle hook 注册成功（猎场图标→锁图标）\")\n        else\n            print(\"[PirateAI][BlockadeMap] GetComponentStyle hook 注册失败: \" .. tostring(styleErr))\n        end\n    end\n",
+      "count": 1,
+      "reason": "The map icon style swap is a client-only UI hook; preserve it on clients and skip it on Dedicated Server.",
+      "observed_count": 1,
+      "sha256_before": "85ed0640920cfb70aa591a25e194ede0f6b07c1df16e946dc93393c838f54629",
+      "sha256_after": "19bd9cd5be11f910d9b9571bdca85fad480b6416eeff7fe2db5a8a36e36e36e3"
+    },
+    {
+      "file": "Lua/PirateAI/CrewInject.lua",
+      "old": "\"Barotrauma.PirateMission\"",
+      "new": "\"Barotrauma.SubmarineEncounterMission\"",
+      "count": 2,
+      "reason": "Current CLR mission type is SubmarineEncounterMission; both the userdata registration and active hook target must use the current class.",
+      "observed_count": 2,
+      "sha256_before": "065639a36880016da7868a7735eb80423b50a8f3bd11c21c1997c4678b7695fc",
+      "sha256_after": "126fad0e1d9d559e015dfed5b7910a7e6532989c667ead4ca1915446d610d61e"
+    },
+    {
+      "file": "Lua/PirateAI/CrewInject.lua",
+      "old": "\"InitPirates\"",
+      "new": "\"StartMissionSpecific\"",
+      "count": 1,
+      "reason": "Current SubmarineEncounterMission performs InitSubmarine then InitCrew inside StartMissionSpecific; a Before hook preserves the old pre-crew characterConfig mutation point.",
+      "observed_count": 1,
+      "sha256_before": "126fad0e1d9d559e015dfed5b7910a7e6532989c667ead4ca1915446d610d61e",
+      "sha256_after": "ca08c4526b69d358e8dd75db4ee02788b097433eb15f109a2092785a93b15af1"
+    },
+    {
+      "file": "Lua/PirateAI/SaveRyan.lua",
+      "old": "\"Barotrauma.PirateMission\"",
+      "new": "\"Barotrauma.SubmarineEncounterMission\"",
+      "count": 1,
+      "reason": "Make protected mission state accessible on the current submarine encounter mission CLR type.",
+      "observed_count": 1,
+      "sha256_before": "1a6f6a6073c69a60a3bd5b482ca745f7d7b4bd33b130e8449149a5fe746cdc4a",
+      "sha256_after": "fb5f7a0698ec899ff2b0af939cd109a2cf9d9ccc06efad49edfbe27efd0eeedc"
+    },
+    {
+      "file": "Lua/PirateAI/BlockadeMap.lua",
+      "old": "\"Barotrauma.PirateMission\"",
+      "new": "\"Barotrauma.SubmarineEncounterMission\"",
+      "count": 1,
+      "reason": "Blockade mission injection must register the current submarine encounter mission CLR type.",
+      "observed_count": 1,
+      "sha256_before": "19bd9cd5be11f910d9b9571bdca85fad480b6416eeff7fe2db5a8a36e36e36e3",
+      "sha256_after": "8e3f0952dd9c6d85b34c88d849c8b2de24909d24947ff718cef8c0c2fa3ceaf2"
+    },
+    {
+      "file": "CSharp/Server/PirateAiCore.cs",
+      "old": "if (info == null || !info.IsEnemySubmarine) { return false; }",
+      "new": "if (info == null || info.Type != SubmarineType.AIControlled) { return false; }",
+      "count": 1,
+      "reason": "1.15.34.1 removed SubmarineInfo.IsEnemySubmarine; old EnemySubmarine XML is migrated to SubmarineType.AIControlled by current game code.",
+      "observed_count": 1,
+      "sha256_before": "8c12f4dcb7fe0849d8e5fdbd6a3eecab331fb44334c8f67dde5d90d9d301b5bb",
+      "sha256_after": "f1d592bc35f006a6221076786c88ef3f93f4a971fb5abf09cfd51e9908aedd7d"
+    },
+    {
+      "file": "CSharp/Server/TurretPatches.cs",
+      "old": "Character user = __instance.ActiveUser;",
+      "new": "Character user = __instance.User;",
+      "count": 1,
+      "reason": "1.15.34.1 Turret exposes User; ActiveUser no longer exists.",
+      "observed_count": 1,
+      "sha256_before": "75a0122a2a3a1fa2fbb5206b3a8ca4398631f6cc7daad60fa715b9ed082a176c",
+      "sha256_after": "04eebc01cfbdf4a806c625594fae57b000f138e8b24e4446b1dcef11a41edaab"
+    },
+    {
+      "file": "Lua/PirateAI/RandomAppearance.lua",
+      "old": "    tryHook(\"PirateAI.RandomAppearance.InitPirates\",\n        \"Barotrauma.PirateMission\", \"InitPirates\", \"InitPirates\")\n",
+      "new": "    -- 1.15.34.1: PirateMission became SubmarineEncounterMission and no longer exposes InitPirates.\n    -- StartMissionSpecific below is the mission-specific hook; Mission.Start remains the generic fallback.\n",
+      "count": 1,
+      "reason": "Do not retarget removed InitPirates to an invented API; the current mission-specific StartMissionSpecific hook and generic Mission.Start fallback remain.",
+      "observed_count": 1,
+      "sha256_before": "552f527f2e1383053b086aad42f779873bdb6691a180574cdcfb171bb8cae71e",
+      "sha256_after": "bbb17e25bd6f13c7d269830f765c74a21ca34e7e1a43c0ae6fd5440cb2d5894f"
+    },
+    {
+      "file": "Lua/PirateAI/RandomAppearance.lua",
+      "old": "Barotrauma.PirateMission",
+      "new": "Barotrauma.SubmarineEncounterMission",
+      "count": 2,
+      "reason": "1.15.34.1 CLR class is SubmarineEncounterMission; TypePreviouslyKnownAs(PirateMission) is serialization compatibility, not a LuaCs CLR alias.",
+      "observed_count": 2,
+      "sha256_before": "bbb17e25bd6f13c7d269830f765c74a21ca34e7e1a43c0ae6fd5440cb2d5894f",
+      "sha256_after": "3741df65f913e25ced00c664b038dd25ac5a1f58e475297362925579c2b596e1"
+    }
+  ],
+  "pass": true
+}
