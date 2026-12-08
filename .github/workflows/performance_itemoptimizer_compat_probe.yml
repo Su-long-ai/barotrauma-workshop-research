@@ -139,54 +139,48 @@ jobs:
           plugin=root/"CSharp"/"Shared"/"Core"/"ItemOptimizerPlugin.cs"
           ps=plugin.read_text(encoding="utf-8-sig")
           original_plugin=ps
-          old_load='''            // Safe to enable takeover now — all systems are initialized
-            UpdateAllTakeover.Enabled = true;
-            RegisterProxyHandlers();'''
-          new_load='''            // 1.15.34.1 removed mapEntityUpdateTick.  Never advertise takeover as
-            // active unless Register() actually attached the prefix after all reflection checks.
-            UpdateAllTakeover.Enabled = UpdateAllTakeover.IsRegistered;
-            RegisterProxyHandlers();'''
-          if ps.count(old_load)!=1: raise SystemExit("OnLoadCompleted enable block drift")
-          ps=ps.replace(old_load,new_load)
-          old_log='''            LuaCsLogger.Log("[ItemOptimizer] UpdateAllTakeover enabled (OnLoadCompleted)");'''
-          new_log='''            LuaCsLogger.Log($"[ItemOptimizer] UpdateAllTakeover {(UpdateAllTakeover.Enabled ? "enabled" : "disabled (reflection fallback)")} (OnLoadCompleted)");'''
-          if ps.count(old_log)!=1: raise SystemExit("OnLoadCompleted log block drift")
+          old_enable="UpdateAllTakeover.Enabled = true;"
+          new_enable="UpdateAllTakeover.Enabled = UpdateAllTakeover.IsRegistered;"
+          if ps.count(old_enable)!=1: raise SystemExit(f"OnLoadCompleted enable semantic drift: {ps.count(old_enable)}")
+          ps=ps.replace(old_enable,new_enable)
+          old_comment="// Safe to enable takeover now — all systems are initialized"
+          if old_comment in ps:
+              ps=ps.replace(old_comment,"// Enable only when Register() actually attached a reflection-safe takeover prefix.",1)
+          old_log='LuaCsLogger.Log("[ItemOptimizer] UpdateAllTakeover enabled (OnLoadCompleted)");'
+          new_log='LuaCsLogger.Log($"[ItemOptimizer] UpdateAllTakeover {(UpdateAllTakeover.Enabled ? "enabled" : "disabled (reflection fallback)")} (OnLoadCompleted)");'
+          if ps.count(old_log)!=1: raise SystemExit(f"OnLoadCompleted log semantic drift: {ps.count(old_log)}")
           ps=ps.replace(old_log,new_log)
 
-          old_lifecycle='''            // PostFix on GameSession.StartRound(LevelData, bool, SubmarineInfo, SubmarineInfo)
-            var startRound = AccessTools.Method(typeof(GameSession), nameof(GameSession.StartRound),
-                new[] { typeof(LevelData), typeof(bool), typeof(SubmarineInfo), typeof(SubmarineInfo) });
-            if (startRound != null)
-            {
-                harmony.Patch(startRound,
-                    postfix: new HarmonyMethod(AccessTools.Method(typeof(ItemOptimizerPlugin), nameof(OnRoundStartPostfix))));
-                LuaCsLogger.Log("[ItemOptimizer] Round lifecycle: StartRound postfix registered");
-            }
-            else
-            {
-                LuaCsLogger.LogError("[ItemOptimizer] Round lifecycle: GameSession.StartRound not found!");
-            }'''
-          new_lifecycle='''            // 1.15.34.1 changed GameSession.StartRound overloads. Patch every current
-            // instance overload with the same argument-free postfix so both campaign and sandbox
-            // starts execute the lifecycle callback without binding to a stale signature.
-            int startRoundPatches = 0;
-            var startPostfix = new HarmonyMethod(AccessTools.Method(typeof(ItemOptimizerPlugin), nameof(OnRoundStartPostfix)));
-            foreach (var method in typeof(GameSession).GetMethods(BindingFlags.Public | BindingFlags.Instance))
-            {
-                if (method.Name != nameof(GameSession.StartRound)) continue;
-                harmony.Patch(method, postfix: startPostfix);
-                startRoundPatches++;
-            }
-            if (startRoundPatches > 0)
-            {
-                LuaCsLogger.Log($"[ItemOptimizer] Round lifecycle: StartRound postfix registered on {startRoundPatches} overload(s)");
-            }
-            else
-            {
-                LuaCsLogger.LogError("[ItemOptimizer] Round lifecycle: GameSession.StartRound not found!");
-            }'''
-          if ps.count(old_lifecycle)!=1: raise SystemExit("StartRound lifecycle block drift")
-          ps=ps.replace(old_lifecycle,new_lifecycle)
+          start_marker="// PostFix on GameSession.StartRound(LevelData, bool, SubmarineInfo, SubmarineInfo)"
+          end_marker="// Prefix on GameSession.EndRound (entities still alive)"
+          if start_marker not in ps or end_marker not in ps: raise SystemExit("StartRound lifecycle marker drift")
+          start_pos=ps.index(start_marker)
+          block_start=ps.rfind("\n",0,start_pos)+1
+          end_pos=ps.index(end_marker,start_pos)
+          block_end=ps.rfind("\n",0,end_pos)+1
+          indent="            "
+          new_lifecycle="\n".join([
+              indent+"// 1.15.34.1 changed GameSession.StartRound overloads. Patch every current",
+              indent+"// instance overload with the same argument-free postfix.",
+              indent+"int startRoundPatches = 0;",
+              indent+"var startPostfix = new HarmonyMethod(AccessTools.Method(typeof(ItemOptimizerPlugin), nameof(OnRoundStartPostfix)));",
+              indent+"foreach (var method in typeof(GameSession).GetMethods(BindingFlags.Public | BindingFlags.Instance))",
+              indent+"{",
+              indent+"    if (method.Name != nameof(GameSession.StartRound)) continue;",
+              indent+"    harmony.Patch(method, postfix: startPostfix);",
+              indent+"    startRoundPatches++;",
+              indent+"}",
+              indent+"if (startRoundPatches > 0)",
+              indent+"{",
+              indent+'    LuaCsLogger.Log($"[ItemOptimizer] Round lifecycle: StartRound postfix registered on {startRoundPatches} overload(s)");',
+              indent+"}",
+              indent+"else",
+              indent+"{",
+              indent+'    LuaCsLogger.LogError("[ItemOptimizer] Round lifecycle: GameSession.StartRound not found!");',
+              indent+"}",
+              ""
+          ])
+          ps=ps[:block_start]+new_lifecycle+ps[block_end:]
           plugin.write_text(ps,encoding="utf-8")
 
           out=pathlib.Path("projects/performance_stability_current_2026-12-09/itemoptimizer_compat")
