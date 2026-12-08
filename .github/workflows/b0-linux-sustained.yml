@@ -1,0 +1,80 @@
+name: Released B0 — exact Linux two-vessel sustained-round verification
+on:
+  push:
+    branches: ['audit/b0-linux-frozen-stability']
+    paths: ['scripts/b0_linux_sustained_round.py', 'scripts/preplay_exact_server.py', 'scripts/b0_windows_tree_lock.json', '.github/workflows/b0-linux-sustained.yml']
+permissions: {contents: read}
+jobs:
+  isolated-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PREPLAY_PROFILE: QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml
+      PREPLAY_PROFILE_SHA256: 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Resolve immutable candidate and Linux toolchain
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lib32gcc-s1 lib32stdc++6
+          python -m pip install pexpect==4.9.0
+          python scripts/preplay_exact_server.py plan --artifacts "$RUNNER_TEMP/vessel-artifacts"
+      - name: Install dedicated server and profile packages in scratch only
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/vessels"
+          out="$RUNNER_TEMP/vessel-artifacts"
+          mkdir -p "$work/steamcmd" "$work/server" "$work/library"
+          curl --fail --location --retry 3 --connect-timeout 15 --max-time 90 \
+            -o "$work/steamcmd.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$work/steamcmd.tgz" -C "$work/steamcmd"
+          sc="$work/steamcmd/steamcmd.sh"
+          success=0
+          for i in 1 2 3; do
+            if "$sc" +force_install_dir "$work/server" +login anonymous +app_update 1026340 validate +quit \
+              >>"$out/steamcmd.log" 2>&1 && test -x "$work/server/DedicatedServer"; then
+              success=1; break
+            fi
+            sleep "$((3*i))"
+          done
+          test "$success" = 1
+          cp "$out/workshop_ids.txt" "$work/pending.txt"
+          for i in 1 2 3; do
+            test -s "$work/pending.txt" || break
+            {
+              printf '%s\n' '@ShutdownOnFailedCommand 0' "force_install_dir \"$work/library\"" 'login anonymous'
+              while read -r id; do printf 'workshop_download_item 602960 %s validate\n' "$id"; done < "$work/pending.txt"
+              printf 'quit\n'
+            } > "$work/download.txt"
+            "$sc" +runscript "$work/download.txt" >>"$out/steamcmd.log" 2>&1 || true
+            : > "$work/pending.txt"
+            while read -r id; do
+              if ! test -f "$work/library/steamapps/workshop/content/602960/$id/filelist.xml" &&
+                 ! test -f "$work/steamcmd/steamapps/workshop/content/602960/$id/filelist.xml"; then
+                printf '%s\n' "$id" >>"$work/pending.txt"
+              fi
+            done < "$out/workshop_ids.txt"
+            if test -s "$work/pending.txt"; then sleep "$((3*i))"; fi
+          done
+          if test -s "$work/pending.txt"; then
+            cp "$work/pending.txt" "$out/missing-workshop.txt"
+            exit 2
+          fi
+      - name: Validate actual source payload, two actual vessels, live heartbeats and exact B0 trees
+        run: python scripts/b0_linux_sustained_round.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b0-linux-sustained-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/vessel-artifacts/*.json
+            ${{ runner.temp }}/vessel-artifacts/*/*.log
+          retention-days: 14
+          if-no-files-found: warn
