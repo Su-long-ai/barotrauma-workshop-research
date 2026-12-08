@@ -1,6 +1,6 @@
 # Final MAIN / OPTIONAL / EXPERIMENTAL closure
 
-Generated: 2026-12-08T04:31:29.456317+00:00
+Generated: 2026-12-08T06:02:55.285761+00:00
 Finalized roots in this audit: **105**
 
 ## Tier counts
@@ -23,18 +23,18 @@ Finalized roots in this audit: **105**
 - **PERFORMANCE_GATE**: 1
 - **ROUTE_REEVALUATION_GATE**: 1
 - **STARTUP_PROVEN_FUNCTIONAL_GATE**: 2
-- **STATIC_CLOSED**: 29
-- **SUB_TEXT_REVIEW**: 12
+- **STATIC_CLOSED**: 30
+- **SUB_TEXT_REVIEW**: 11
 - **SUB_TEXT_RUNTIME_GATE**: 1
-- **TEXT_GAP**: 2
+- **TEXT_GAP**: 1
 - **TRANSITION_RUNTIME_GATE**: 1
-- **VERSION_RUNTIME_GATE**: 17
+- **VERSION_RUNTIME_GATE**: 18
 
 ## Unresolved final roots
 
 - ADV Beacon Stations (2544952900, MAIN): SUB_TEXT_RUNTIME_GATE
 - Adaptive Europa (3810623890, MAIN): PERFORMANCE_GATE
-- Advanced AI - Smarter Bots (AI Mining Order) (3822006749, MAIN): CODE_UI_BLOCKER
+- Advanced AI - Smarter Bots (Medic Rework) (3822006749, MAIN): CODE_UI_BLOCKER
 - Barotrauma Performance & Anti-Rubberband (3848036735, MAIN): FEATURE_NETWORK_TRANSITION_GATE
 - Enhanced Loading (3623124595, MAIN): TRANSITION_RUNTIME_GATE
 - Enhanced Pirates and Faction Bounty - Reconstructed 增强海盗与派系清剿_重构版 (3790825866, MAIN): PATCH_REQUIRED_RUNTIME_GATE
@@ -83,8 +83,7 @@ Finalized roots in this audit: **105**
 - toomanybaro (3447054878, OPTIONAL): CLIENT_ACCEPTANCE_GATE
 - 增强海盗、敌对派系清剿任务 (3006663408, OPTIONAL): STARTUP_PROVEN_FUNCTIONAL_GATE
 - 遗物袋信号 (3476781710, OPTIONAL): VERSION_RUNTIME_GATE
-- 高难狩猎 (2750789266, OPTIONAL): SUB_TEXT_REVIEW
-- Anomalous Artefacts (3169653196, EXPERIMENTAL): TEXT_GAP
+- Anomalous Artefacts (3169653196, EXPERIMENTAL): VERSION_RUNTIME_GATE
 - Artifacts and Ruins Enhanced (3218219821, EXPERIMENTAL): SUB_TEXT_REVIEW
 - Barotrauma Performance Enhanced(ProjectEP) (3629459376, EXPERIMENTAL): ALTERNATIVE_ROUTE_GATE
 - Baroverhaul - Dynamic Europa SFB Patch (3449453992, EXPERIMENTAL): VERSION_RUNTIME_GATE

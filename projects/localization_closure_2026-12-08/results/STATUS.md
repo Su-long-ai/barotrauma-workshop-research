@@ -1,34 +1,35 @@
 # Localization / version / dependency closure
 
-Generated: 2026-12-08T04:31:29.789288+00:00
-Audit scope: **priority**
-Audited targets: **166**
+Generated: 2026-12-08T06:02:55.853509+00:00
+Audit scope: **all**
+Audited targets: **275**
 
 ## Chinese closure states
 
-- **CLOSED**: 48
-- **CODE_UI_BLOCKER**: 25
-- **DOWNLOAD_FAILED**: 1
-- **LOW_TEXT_OK**: 39
-- **PATCHABLE_TEXT**: 37
-- **REVIEW**: 16
+- **CLOSED**: 73
+- **CODE_UI_BLOCKER**: 40
+- **DOWNLOAD_FAILED**: 6
+- **LOW_TEXT_OK**: 67
+- **PATCHABLE_TEXT**: 55
+- **REVIEW**: 34
 
 ## Composed root + explicit support states
 
-- **COMPOSED_CLOSED**: 71
-- **COMPOSED_CODE_UI_REVIEW**: 12
-- **COMPOSED_PATCHABLE_TEXT**: 12
-- **COMPOSED_TEXT_CLOSED_XML_REVIEW**: 56
+- **COMPOSED_CLOSED**: 108
+- **COMPOSED_CODE_UI_REVIEW**: 26
+- **COMPOSED_PATCHABLE_TEXT**: 29
+- **COMPOSED_TEXT_CLOSED_XML_REVIEW**: 92
+- **DOWNLOAD_FAILED**: 5
 
 ## Final static gates
 
-- **CODE_UI_BLOCKER**: 4
-- **CODE_UI_REVIEW**: 10
-- **DEPENDENCY_SCOPE_INCOMPLETE**: 1
-- **STATIC_CLOSED**: 76
-- **SUB_TEXT_REVIEW**: 18
-- **TEXT_GAP**: 12
-- **VERSION_RUNTIME_GATE**: 30
+- **CODE_UI_BLOCKER**: 5
+- **CODE_UI_REVIEW**: 23
+- **DOWNLOAD_RETRY_REQUIRED**: 5
+- **STATIC_CLOSED**: 111
+- **SUB_TEXT_REVIEW**: 27
+- **TEXT_GAP**: 29
+- **VERSION_RUNTIME_GATE**: 60
 
 ## Effective compatibility gates
 
@@ -36,31 +37,32 @@ Audited targets: **166**
 - **BEHAVIOR_RUNTIME_GATE**: 3
 - **CLIENT_ACCEPTANCE_GATE**: 10
 - **CLOSED_RUNTIME_PROVEN**: 11
-- **CODE_UI_BLOCKER**: 4
-- **CODE_UI_REVIEW**: 9
-- **DEPENDENCY_SCOPE_INCOMPLETE**: 1
+- **CODE_UI_BLOCKER**: 5
+- **CODE_UI_REVIEW**: 21
+- **DOWNLOAD_RETRY_REQUIRED**: 5
 - **FEATURE_NETWORK_TRANSITION_GATE**: 1
+- **HOLD_RUNTIME_BLOCKED**: 1
 - **ISOLATED_RUNTIME_GATE**: 1
 - **PATCH_REQUIRED_RUNTIME_GATE**: 1
 - **PERFORMANCE_GATE**: 1
-- **ROUTE_REEVALUATION_GATE**: 2
+- **ROUTE_REEVALUATION_GATE**: 3
 - **STARTUP_PROVEN_FUNCTIONAL_GATE**: 2
-- **STATIC_CLOSED**: 50
-- **SUB_TEXT_REVIEW**: 16
+- **STATIC_CLOSED**: 85
+- **SUB_TEXT_REVIEW**: 25
 - **SUB_TEXT_RUNTIME_GATE**: 1
-- **TEXT_GAP**: 12
+- **TEXT_GAP**: 28
 - **TRANSITION_RUNTIME_GATE**: 1
-- **VERSION_RUNTIME_GATE**: 21
+- **VERSION_RUNTIME_GATE**: 51
 
-- Translation/support bindings with root mod-version drift: **0**
-- Legacy-version headers requiring runtime gate: **54**
+- Translation/support bindings with root mod-version drift: **1**
+- Legacy-version headers requiring runtime gate: **99**
 - Mandatory filelist dependency roots with unavailable dependencies: **0**
-- Roots with known dependencies outside this partial audit scope: **1**
+- Roots with known dependencies outside this partial audit scope: **0**
 - Mandatory filelist dependency cycles: **0**
-- External Steam required-item IDs not present/available in this audit set: **16**
-- Pure-text patch candidates: **12**
-- Potential hard-coded Lua/C# UI literals: **244**
+- External Steam required-item IDs not present/available in this audit set: **18**
+- Pure-text patch candidates: **29**
+- Potential hard-coded Lua/C# UI literals: **518**
 - Finalized MAIN/OPTIONAL/EXPERIMENTAL roots in this audit: **105**
-- Unresolved finalized roots: **65**
+- Unresolved finalized roots: **64**
 
 The static scanner is deliberately conservative: CODE_UI_BLOCKER means a potential player-visible literal needs source review; it is not proof that every hit is visible at runtime.
