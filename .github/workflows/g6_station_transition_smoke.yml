@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: g6-station-transition-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   vanilla-g6:
