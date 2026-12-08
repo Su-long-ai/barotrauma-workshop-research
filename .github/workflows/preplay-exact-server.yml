@@ -1,7 +1,7 @@
 name: Pre-play exact profile (artifact only)
 on:
   push:
-    branches: ['audit/preplay-*']
+    branches: ['audit/preplay-2026-12-08']
     paths:
       - 'release/steam-ready-v1/profiles/**'
       - 'release/steam-ready-v1/workshop_packages/**'
@@ -29,7 +29,7 @@ env:
   PREPLAY_PROFILE_SHA256: ${{ inputs.profile_sha256 || '' }}
 jobs:
   windows-exact-round:
-    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && startsWith(github.ref, 'refs/heads/audit/preplay-') }}
+    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && github.ref == 'refs/heads/audit/preplay-2026-12-08' }}
     strategy:
       fail-fast: false
       matrix:
@@ -119,7 +119,7 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
   public-required-items:
-    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && startsWith(github.ref, 'refs/heads/audit/preplay-') }}
+    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && github.ref == 'refs/heads/audit/preplay-2026-12-08' }}
     strategy:
       fail-fast: false
       matrix:
