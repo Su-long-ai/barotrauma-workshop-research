@@ -209,6 +209,11 @@ jobs:
                           cmd="mission "+mission["id"];commands.append(cmd);c.sendline(cmd);pump(2)
                       commands.append("sub Dugong");c.sendline("sub Dugong");pump(2)
                       commands.append("start");c.sendline("start");pump(55,wait_round=True)
+                      if round_started and name=="ADAPTIVE_RAIDER_OWNERSHIP_BEHAVIOR":
+                          # Directed diagnostic: print Adaptive's own state, then force its already-bound Raider
+                          # from lurk into approach so EP's shared navigation hook must observe an active owner.
+                          for cmd,wait in [("ae_raiders",2),("ae_raiders go",4),("ae_raiders",2)]:
+                              commands.append(cmd);c.sendline(cmd);pump(wait)
                       if round_started and spawn and spawn.get("species"):
                           cmd="spawn "+spawn["species"]+" near";commands.append(cmd);c.sendline(cmd);pump(12)
                       if round_started:
