@@ -85,7 +85,7 @@ jobs:
         shell: bash
         run: |
           root="$RUNNER_TEMP/b0-static"
-          python scripts/audit_b0_static_compat.py             --content "$root/library/steamapps/workshop/content/602960"             --content "$root/sc/steamapps/workshop/content/602960"             --out "$root/RESULT.json"
+          python scripts/audit_b0_static_compat.py             --content "$root/library/steamapps/workshop/content/602960"             --content "$root/sc/steamapps/workshop/content/602960"             --support-root "$root/private/release/steam-ready-v1/workshop_packages"             --out "$root/RESULT.json"
       - name: Publish static-audit diagnostic summary
         if: always()
         shell: bash
