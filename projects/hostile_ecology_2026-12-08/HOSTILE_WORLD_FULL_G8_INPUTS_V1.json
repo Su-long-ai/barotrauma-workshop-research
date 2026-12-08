@@ -111,7 +111,6 @@
   },
   "current_blockers": [
     "EP ShipCommandTweaks current matched-campaign recursion: hooks 5/6 alone do not clear it; remaining 1-4 vs 7-9 group bisection running",
-    "Adaptive production-selected real Raider route -> active travel mission/sub bind/nav G4",
     "Astrobiology natural authored creature G3 multi-seed milestone receipt",
     "exact hostile-world combined G5/G6/G7/G8 after G4/G3 blocker closure"
   ],
@@ -121,5 +120,21 @@
     "g6": "PASS_PROFILE",
     "g7": "PASS_PROFILE",
     "evidence": "agent/world-exploration-ecosystem-20261208:projects/world_exploration_2026-12-08/WORLD_MAIN_V8_G6_G7_ACCEPTANCE_2026-12-09.md"
+  },
+  "closed_candidate_gates": {
+    "adaptive_raider_g4": {
+      "status": "PASS_PROFILE",
+      "run": 48150438548,
+      "job": 147775802271,
+      "mission": "ae_raiders_small",
+      "real_submarine": "DugongPirate",
+      "production_selected": true,
+      "production_active": true,
+      "bind": true,
+      "nav": true,
+      "hard_errors": 0,
+      "command_errors": 0,
+      "evidence": "projects/hostile_ecology_2026-12-08/ADAPTIVE_G4_PRODUCTION_2026-12-09.md"
+    }
   }
 }
