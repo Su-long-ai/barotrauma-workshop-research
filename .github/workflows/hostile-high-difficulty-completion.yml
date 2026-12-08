@@ -102,6 +102,48 @@ jobs:
           print("instrumented",p)
           PY
 
+      - name: Give the exact HDH prefab a unique test-only mission type
+        run: |
+          cp -a /tmp/lib/steamapps/workshop/content/602960/2750789266 /tmp/hdh-g4-exact
+          python - <<'PY'
+          import json,pathlib,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/hdh-g4-exact")
+          target="killcrawlerswarm10DH"
+          hits=[]
+          for p in root.rglob("*.xml"):
+              try: tree=ET.parse(p)
+              except Exception: continue
+              changed=False
+              for e in tree.getroot().iter():
+                  ident=next((v for k,v in e.attrib.items() if k.lower()=="identifier"),None)
+                  if ident!=target: continue
+                  raw_tag=e.tag
+                  local=raw_tag.split("}")[-1]
+                  ns=raw_tag[:-len(local)] if raw_tag.endswith(local) else ""
+                  old_type=next((v for k,v in e.attrib.items() if k.lower()=="type"),"")
+                  # Old packages may use <Mission type="Monster">. Current Barotrauma
+                  # supports the equivalent class-explicit <MonsterMission> form, after
+                  # which Type is an arbitrary selector string.
+                  if local.lower()=="mission":
+                      if old_type.lower()!="monster":
+                          raise SystemExit(f"unexpected legacy class type {old_type!r} in {p}")
+                      e.tag=ns+"MonsterMission"
+                  type_key=next((k for k in e.attrib if k.lower()=="type"),"type")
+                  e.attrib[type_key]="qyz_hdh_g4"
+                  hits.append({"file":str(p.relative_to(root)),"tag_before":local,
+                               "tag_after":e.tag.split("}")[-1],"type_before":old_type,
+                               "type_after":"qyz_hdh_g4","identifier":ident})
+                  changed=True
+              if changed:
+                  tree.write(p,encoding="utf-8",xml_declaration=True)
+          if len(hits)!=1:
+              raise SystemExit(f"expected exactly one HDH mission prefab, found {len(hits)}: {hits}")
+          pathlib.Path("/tmp/hdh_exact_mission_patch.json").write_text(
+              json.dumps({"test_only":True,"target":target,"hits":hits},ensure_ascii=False,indent=2),
+              encoding="utf-8")
+          print(json.dumps(hits,ensure_ascii=False,indent=2))
+          PY
+
       - name: Materialize profile
         run: |
           python - <<'PY'
@@ -111,7 +153,12 @@ jobs:
           order=[x for x in roots if x in ids]+[x for x in ids if x not in roots]
           lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
           for w in order:
-              src=pathlib.Path("/tmp/kubek-hdh-probe") if w=="3822006749" else lib/w
+              if w=="3822006749":
+                  src=pathlib.Path("/tmp/kubek-hdh-probe")
+              elif w=="2750789266":
+                  src=pathlib.Path("/tmp/hdh-g4-exact")
+              else:
+                  src=lib/w
               shutil.copytree(src,lm/w,dirs_exist_ok=True)
           base=repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1"
           t=ET.parse(base/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
@@ -146,7 +193,7 @@ jobs:
               try:
                   pump(120,wait_server=True)
                   if not started:raise RuntimeError("server did not start")
-                  for cmd,wait in [("enablecheats",1),("gamemode 1",1),("mission killcrawlerswarm10DH",2),("sub Dugong",2),("start",55)]:
+                  for cmd,wait in [("enablecheats",1),("gamemode 1",1),("mission qyz_hdh_g4",2),("sub Dugong",2),("start",55)]:
                       commands.append(cmd);c.sendline(cmd);pump(wait,wait_round=(cmd=="start"))
                   if not round_started:raise RuntimeError("round did not start")
                   pump(12)
@@ -189,3 +236,4 @@ jobs:
           path: |
             projects/hostile_ecology_2026-12-08/high_difficulty_reward/COMPLETION_RUNTIME.json
             /tmp/hdh-completion.log
+            /tmp/hdh_exact_mission_patch.json
