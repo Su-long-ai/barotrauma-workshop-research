@@ -158,10 +158,10 @@ if($Action -eq "Finalize"){
     $obs=Get-Content -Raw -Encoding UTF8 $ObservationPath | ConvertFrom-Json
     $after=Get-Logs
     $beforeByPath=@{}
-    foreach($x in @($state.logs_before)){ $beforeByPath[[string]$x.path]=[string]$x.sha256 }
+    foreach($x in @($state.logs_before)){ $beforeByPath[[string]$x.path]=$x }
     $newOrChanged=@($after | Where-Object {
         (-not $beforeByPath.ContainsKey([string]$_.path)) -or
-        ($beforeByPath[[string]$_.path] -ne [string]$_.sha256)
+        ([string]$beforeByPath[[string]$_.path].sha256 -ne [string]$_.sha256)
     })
     $logDir=Join-Path $EvidenceDir "logs"
     New-Item -ItemType Directory -Force $logDir | Out-Null
@@ -174,8 +174,31 @@ if($Action -eq "Finalize"){
         $leaf=[IO.Path]::GetFileName($src)
         $dst=Join-Path $logDir $leaf
         Copy-Item -Force $src $dst
-        $copied += [ordered]@{source=$src;evidence=$dst;sha256=(Get-FileHash -Algorithm SHA256 $dst).Hash}
-        foreach($line in (Get-Content -Encoding UTF8 -ErrorAction SilentlyContinue $dst)){
+
+        $beforeLength=0L
+        if($beforeByPath.ContainsKey($src)){
+            $beforeLength=[int64]$beforeByPath[$src].length
+        }
+        $bytes=[IO.File]::ReadAllBytes($src)
+        if($beforeLength -gt 0 -and $bytes.LongLength -ge $beforeLength){
+            $count=[int]($bytes.LongLength-$beforeLength)
+            $delta=New-Object byte[] $count
+            if($count -gt 0){ [Array]::Copy($bytes,$beforeLength,$delta,0,$count) }
+        } else {
+            $delta=$bytes
+        }
+        $deltaText=[Text.Encoding]::UTF8.GetString($delta)
+        $deltaPath=Join-Path $logDir ($leaf + ".delta.txt")
+        [IO.File]::WriteAllText($deltaPath,$deltaText,[Text.Encoding]::UTF8)
+        $copied += [ordered]@{
+            source=$src
+            evidence=$dst
+            delta_evidence=$deltaPath
+            sha256=(Get-FileHash -Algorithm SHA256 $dst).Hash
+            before_length=$beforeLength
+            after_length=$bytes.LongLength
+        }
+        foreach($line in ($deltaText -split "\r?\n")){
             if($line -match $rx){ $material += ($leaf + ": " + $line) }
         }
     }
@@ -206,6 +229,8 @@ if($Action -eq "Finalize"){
         material_errors=$material
         gates=$gateResults
         pass=([bool]$state.exact_b0.exact -and [bool]$finalStatus.exact -and
+              ([string]$state.exact_b0.config_sha256 -eq [string]$finalStatus.config_sha256) -and
+              $copied.Count -gt 0 -and
               $material.Count -eq 0 -and @($gateResults | Where-Object {-not $_.pass}).Count -eq 0)
     }
     Write-Json $result $ResultPath
