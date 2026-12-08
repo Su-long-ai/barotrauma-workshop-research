@@ -203,8 +203,12 @@ def stable_runs(fetch, newest, max_pages, max_requests, oldest=HISTORY_START):
                                      "outside_window": 0, "malformed": 0}))
                 continue
             timestamp_fields = {"start": lo.isoformat(), "end": hi.isoformat()}
-            if total >= SEARCH_CAP and lo < hi:
-                # Closed datetime ranges: all seconds covered exactly once.
+            if (total > PER_PAGE or total >= SEARCH_CAP) and lo < hi:
+                # Keep normal leaves to one API page. Even below GitHub's search
+                # cap, multi-page history can move while active workflows finish,
+                # producing duplicate/gap false negatives across pages. Closed
+                # datetime partitions stay disjoint and are reconciled against
+                # each parent's exact (or saturated lower-bound) count.
                 mid = lo + second * (int((hi - lo).total_seconds()) // 2)
                 left = collect((lo, mid))
                 right = collect((mid + second, hi))
