@@ -1,0 +1,135 @@
+name: Fleet Workshop military ship-fit matrix V1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fleet-workshop-military-fit-v1-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fit:
+    runs-on: windows-2025
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validate ship-fit probe
+        shell: pwsh
+        run: |
+          python -m py_compile scripts/materialize_fleet_military_profile.py scripts/probe_fleet_military_ship_fit.py
+          python -m pip install pywinpty
+
+      - name: Install current server and exact Workshop roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop,C:\historical,projects\fleet_military_2026-12-08\fleet_workshop_fit_v1 | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 |
+              Tee-Object -Append projects\fleet_military_2026-12-08\fleet_workshop_fit_v1\SERVER_STEAMCMD.log
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+
+          @'
+          import pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_WORKSHOP_MILITARY_FIT_V1.xml")
+          ids=[]
+          for e in ET.parse(p).getroot():
+              if e.tag.split("}")[-1]=="Workshop" and e.attrib["id"] not in ids:ids.append(e.attrib["id"])
+          pathlib.Path("fit_ids.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          '@ | python -
+          "@ShutdownOnFailedCommand 0"|Set-Content C:\dl.txt
+          "force_install_dir C:\workshoplib"|Add-Content C:\dl.txt
+          "login anonymous"|Add-Content C:\dl.txt
+          Get-Content fit_ids.txt|Where-Object{$_.Trim()}|ForEach-Object{"workshop_download_item 602960 $($_.Trim()) validate"|Add-Content C:\dl.txt}
+          "quit"|Add-Content C:\dl.txt
+          $old=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+          & C:\steamcmd\steamcmd.exe +runscript C:\dl.txt 2>&1 | Tee-Object projects\fleet_military_2026-12-08\fleet_workshop_fit_v1\WORKSHOP_STEAMCMD.log
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+          Get-Content fit_ids.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();$src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            if(-not(Test-Path "$src\filelist.xml")){throw "Workshop $id missing"}
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+          git fetch origin agent/military-industrial-2026-12-08
+          git archive --format=zip --output=C:\historical.zip origin/agent/military-industrial-2026-12-08 projects/latest_unrestricted_cn_2026-12-07/local_support
+          Expand-Archive C:\historical.zip C:\historical -Force
+
+      - name: Materialize fleet ship-fit profile
+        shell: pwsh
+        run: |
+          python scripts/materialize_fleet_military_profile.py --profile projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_WORKSHOP_MILITARY_FIT_V1.xml --server-source C:\baroserver --workshop-root C:\workshop --local-root "C:\historical\projects\latest_unrestricted_cn_2026-12-07\local_support" --local-root "projects\fleet_military_2026-12-08\local_support" --out-root C:\fm-fit --identity-out projects\fleet_military_2026-12-08\fleet_workshop_fit_v1\IDENTITY.json --server-name "QYZ Fleet Military Fit"
+
+      - name: Run four not-yet-fit-audited active Workshop vessels
+        id: audit
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,subprocess,sys
+          root="C:/fm-fit";out=pathlib.Path("projects/fleet_military_2026-12-08/fleet_workshop_fit_v1")
+          ships=[
+            ("BASTION","Bastion F 1.06","3850067179"),
+            ("HAIYEQU","海夜曲级洋誓歌号","3330701878"),
+            ("SINGULARITY","奇点级","2911269447"),
+            ("SEA_SHARK","海鲨号MK1","3744659028"),
+          ]
+          rows=[]
+          for key,name,token in ships:
+              p=out/f"{key}.json"
+              rc=subprocess.run([sys.executable,"scripts/probe_fleet_military_ship_fit.py",root,str(p),name,token]).returncode
+              j=json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+              rows.append({"key":key,"name":name,"token":token,"rc":rc,"result":j,"pass":rc==0 and bool(j.get("pass"))})
+          result={"ships":rows,"pass":all(x["pass"] for x in rows)}
+          (out/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"pass":result["pass"],"ships":[{"key":x["key"],"pass":x["pass"],"weaponContainers":x["result"].get("weapon_containers"),"compatible":x["result"].get("compatible_ship_ammo"),"package_fit":x["result"].get("package_fit")} for x in rows]},ensure_ascii=True,indent=2))
+          if not result["pass"]:sys.exit(2)
+          '@ | python -
+
+      - name: Persist ship-fit evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/fleet_military_2026-12-08/fleet_workshop_fit_v1
+          git diff --cached --quiet
+          if($LASTEXITCODE -ne 0){
+            git commit -m "[fleet-military] record Workshop fleet military ship-fit matrix"
+            for($i=1;$i -le 5;$i++){
+              git pull --rebase origin integration/fleet-military-continuation-2026-12-08
+              git push origin HEAD:integration/fleet-military-continuation-2026-12-08
+              if($LASTEXITCODE -eq 0){exit 0}
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-workshop-military-fit-v1
+          path: projects/fleet_military_2026-12-08/fleet_workshop_fit_v1
+
+      - name: Enforce ship-fit matrix
+        if: always()
+        shell: pwsh
+        run: |
+          if ("${{ steps.audit.outcome }}" -ne "success") { throw "Workshop fleet military ship-fit matrix failed" }
