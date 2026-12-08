@@ -986,6 +986,12 @@ def cmd_merge(args):
         fleet_subtext_state = fleet_subtext.get("EffectiveState", "")
         runtime = runtime_evidence.get(r["workshop_id"], {})
         runtime_state = runtime.get("RuntimeState", "")
+        semantic = semantic_subtext.get(r["workshop_id"], {})
+        semantic_state = semantic.get("State", "")
+        try:
+            semantic_visible_count = int(semantic.get("PlayerVisibleCandidates") or 0)
+        except (TypeError, ValueError):
+            semantic_visible_count = 0
         binding = support_bindings.get(r["workshop_id"], {})
         validated_root_version = (binding.get("ValidatedRootModVersion") or "").strip()
         actual_root_version = (r.get("modversion") or "").strip()
