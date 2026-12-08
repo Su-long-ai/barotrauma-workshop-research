@@ -187,7 +187,8 @@ def main():
         r["StaticRuntimeGate"]=ev.get("RuntimeGate","NOT_RUNTIME_VALIDATED") if ev else "NOT_RUNTIME_VALIDATED"
         r["RuntimeEvidenceCommit"]=ev.get("EvidenceCommit","") if ev else ""
         r["RuntimeEvidenceFile"]=ev.get("EvidenceFile","") if ev else ""
-        runtime_bonus=80.0 if r["StaticRuntimeGate"]=="PASS_GLOBAL_FLEET_SELECTED_ROUND" else 0.0
+        runtime_pass=str(r["StaticRuntimeGate"]).startswith("PASS_") and "SELECTED_ROUND" in str(r["StaticRuntimeGate"])
+        runtime_bonus=80.0 if runtime_pass else 0.0
         r["RuntimeConfidenceBonus"]=runtime_bonus
         r["MainSelectionScore"]=round(r["RoleScoreV2"]-selection_penalty(load)+runtime_bonus,2)
         loc=r.get("LocalizationStatus","")
