@@ -1,0 +1,97 @@
+name: Performance upstream headless client smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - ".github/workflows/performance_upstream_headless_client.yml"
+      - "projects/performance_stability_current_2026-12-09/official_headless_client/**"
+      - "scripts/probe_upstream_headless_connect.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-upstream-headless-client
+  cancel-in-progress: true
+
+jobs:
+  windows-connect:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    env:
+      UPSTREAM_SHA: d0f6921309e3e172ca9e6113bea8335d5bd35324
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install vanilla Windows dedicated server
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install --only-binary=:all: pywinpty==3.1.2
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,projects\performance_stability_current_2026-12-09\headless_connect | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          $oldNative=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false
+          $ErrorActionPreference="Continue"
+          foreach($i in 1..4){
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 | Tee-Object -Append projects\performance_stability_current_2026-12-09\headless_connect\SERVER_INSTALL.log
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$i)
+          }
+          $ErrorActionPreference="Stop"
+          $PSNativeCommandUseErrorActionPreference=$oldNative
+          $global:LASTEXITCODE=0
+          if(-not (Test-Path C:\baroserver\DedicatedServer.exe)){throw "DedicatedServer missing"}
+          @'
+          <?xml version="1.0" encoding="utf-8"?>
+          <config version="1.15.34.1" language="English" verboselogging="true" savedebugconsolelogs="true" autoordermodlist="false">
+            <contentpackages>
+              <corepackage path="Content/ContentPackages/Vanilla.xml" />
+              <regularpackages />
+            </contentpackages>
+          </config>
+          '@ | Set-Content C:\baroserver\config_player.xml -Encoding UTF8
+          @'
+          <?xml version="1.0" encoding="utf-8"?>
+          <serversettings name="QYZ Upstream Headless Smoke" ServerName="QYZ Upstream Headless Smoke" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" RequireAuthentication="False" StartWhenClientsReady="False" MaxPlayers="4" AutoRestart="False" />
+          '@ | Set-Content C:\baroserver\serversettings.xml -Encoding UTF8
+
+      - name: Clone exact upstream and build friend-assembly headless client
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          git clone --filter=blob:none --no-checkout https://github.com/FakeFishGames/Barotrauma.git C:\upstream
+          git -C C:\upstream fetch --depth=1 origin $env:UPSTREAM_SHA
+          git -C C:\upstream checkout --detach FETCH_HEAD
+          $probe="projects\performance_stability_current_2026-12-09\official_headless_client"
+          New-Item -ItemType Directory -Force C:\qyzheadless | Out-Null
+          Copy-Item -Force "$probe\Program.cs" C:\qyzheadless\Program.cs
+          $proj=(Get-Content "$probe\qyz-headless.csproj" -Raw).Replace("__UPSTREAM__","C:\upstream")
+          Set-Content C:\qyzheadless\qyz-headless.csproj $proj -Encoding UTF8
+          dotnet build C:\qyzheadless\qyz-headless.csproj -c Release -o C:\qyzheadless\out -p:BuildHash=$env:UPSTREAM_SHA -p:BuildBranch=master 2>&1 | Tee-Object projects\performance_stability_current_2026-12-09\headless_connect\BUILD.log
+          if($LASTEXITCODE -ne 0){throw "headless build failed"}
+          if(-not (Test-Path C:\qyzheadless\out\WindowsTest.dll)){throw "WindowsTest.dll missing"}
+
+      - name: Connect official upstream headless network client
+        shell: pwsh
+        run: |
+          python scripts/probe_upstream_headless_connect.py C:\baroserver C:\qyzheadless\out\WindowsTest.dll projects\performance_stability_current_2026-12-09\headless_connect\RESULT.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-upstream-headless-client-smoke
+          path: projects/performance_stability_current_2026-12-09/headless_connect/
+          if-no-files-found: warn
