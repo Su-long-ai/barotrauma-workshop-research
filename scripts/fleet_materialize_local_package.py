@@ -14,6 +14,28 @@ REGISTRY={
         "source_workshop_id":"3851090051",
         "builder":"scripts/fleet_build_dtvn_cn_package.py",
         "source_subdir":"",
+        "install_folder":"QYZ-DTVN-CN",
+    },
+    "QYZ Red Morning T CN Local":{
+        "source_workshop_id":"3844743799",
+        "builder":"scripts/fleet_build_localized_subpackage.py",
+        "config":"projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/RED_MORNING_T_V1.json",
+        "source_subdir":"",
+        "install_folder":"QYZ-RED-MORNING-T-CN",
+    },
+    "QYZ Leo Isolated Local":{
+        "source_workshop_id":"3724580862",
+        "builder":"scripts/fleet_build_localized_subpackage.py",
+        "config":"projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/LEO_ISOLATED_V1.json",
+        "source_subdir":"",
+        "install_folder":"QYZ-LEO-ISOLATED",
+    },
+    "QYZ Taurus CN Local":{
+        "source_workshop_id":"3724580862",
+        "builder":"scripts/fleet_build_localized_subpackage.py",
+        "config":"projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/TAURUS_CN_V1.json",
+        "source_subdir":"",
+        "install_folder":"QYZ-TAURUS-CN",
     },
 }
 
@@ -35,17 +57,27 @@ def main():
         raise SystemExit(f"source Workshop {rec['source_workshop_id']} is not downloaded at {source}")
     out=Path(a.out)
     manifest=Path(a.manifest) if a.manifest else out.parent/(out.name+"_BUILD_MANIFEST.json")
-    cmd=[sys.executable,rec["builder"],"--source",str(source),"--out",str(out),"--manifest",str(manifest)]
+    cmd=[sys.executable,rec["builder"],"--source",str(source),"--out",str(out)]
+    if rec.get("config"):
+        config=Path(rec["config"])
+        if not config.exists():
+            raise SystemExit(f"builder config missing: {config}")
+        cmd += ["--config",str(config)]
+    cmd += ["--manifest",str(manifest)]
     subprocess.run(cmd,check=True)
     built=json.loads(manifest.read_text(encoding="utf-8"))
     if not built.get("pass"):
         raise SystemExit("builder did not pass its own integrity gate")
+    if built.get("generated_package_name") and built.get("generated_package_name") != a.name:
+        raise SystemExit(f"generated package name mismatch: expected {a.name!r}, got {built.get('generated_package_name')!r}")
     result={
         "requested_local_package":a.name,
         "source_workshop_id":rec["source_workshop_id"],
         "source":str(source),
         "output":str(out),
+        "install_folder":rec.get("install_folder",out.name),
         "builder":rec["builder"],
+        "config":rec.get("config",""),
         "builder_manifest":str(manifest),
         "pass":True,
     }
