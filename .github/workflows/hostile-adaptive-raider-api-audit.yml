@@ -42,7 +42,14 @@ jobs:
             r"UpdateNavigation",
             r"ae_raiders_small",
             r"Raider",
-            r"raider"
+            r"raider",
+            r"st\.sub",
+            r"st\.phase",
+            r"StartMissionSpecific",
+            r"Hook\.Add",
+            r"Mission\.Start",
+            r"Game\.GameSession",
+            r"isOurs\("
           ]
           rx=re.compile("|".join(patterns))
           out={}
