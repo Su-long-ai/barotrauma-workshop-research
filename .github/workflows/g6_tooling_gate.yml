@@ -16,6 +16,7 @@ on:
       - "scripts/find_g6_campaign_seed.py"
       - "scripts/patch_g6_fakeclient.py"
       - "scripts/verify_b0_public_payload.py"
+      - "scripts/run_g6_profile_vessel_batch.py"
       - "scripts/validate_global_mod_registry.py"
       - "scripts/tests/test_g6_result_validator.py"
       - "scripts/tests/test_g6_registry_importer.py"
@@ -54,6 +55,7 @@ jobs:
             scripts/find_g6_campaign_seed.py \
             scripts/patch_g6_fakeclient.py \
             scripts/verify_b0_public_payload.py \
+            scripts/run_g6_profile_vessel_batch.py \
             scripts/validate_global_mod_registry.py
 
       - name: Run fail-closed G6 unit tests
