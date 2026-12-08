@@ -46,12 +46,17 @@ for cmd,delay in [
 ]:
     if p.isalive(): send(cmd,delay)
 
-# Do not trigger an event or spawn a creature. Only accelerate physical travel
-# to satisfy the authored mindistancetraveled condition; then let the campaign
-# EventManager run for >120 real seconds, the earliest authored milestone.
+# Do not trigger an event or spawn a creature. Move only to 20% of the real
+# route so the authored mindistancetraveled=0.15 condition can become true
+# without reaching the end exit and auto-ending the round. Keep the travel
+# round alive for >120 real seconds, then inspect EventManager read-only.
 if p.isalive():
-    send("teleportsub end",1)
-    time.sleep(135)
+    send("qyz_astro_progress20",2)
+    send("eventmanager",3)
+    time.sleep(65)
+    send("eventmanager",3)
+    time.sleep(65)
+    send("eventmanager",3)
     send("campaigninfo",3)
     send("endgame",6)
     send("exit",2)
@@ -84,8 +89,10 @@ report={
     "campaign_started":any("Campaign started!" in x for x in lines),
     "rounds_started":sum(bool(re.search(r"\bRound started\.?\s*$",x,re.I)) for x in lines),
     "route_selected":any(" selected." in x for x in lines),
-    "travel_acceleration_only":any(x.strip()==">>> teleportsub end" for x in lines),
-    "event_or_spawn_command_used":any(re.search(r"^>>>\s+(event|spawn|spawncharacter|monster)",x,re.I) for x in lines),
+    "travel_acceleration_only":any(x.strip()==">>> qyz_astro_progress20" for x in lines)
+        and any("[QYZ Astro Probe] progress20 ok" in x for x in lines),
+    "event_or_spawn_command_used":any(re.search(r"^>>>\s+(event|spawn|spawncharacter|monster)\b",x,re.I) for x in lines),
+    "eventmanager_receipts":[x for x in lines if "eventmanager" in x.lower() or "EventManager" in x],
     "server_version":[x for x in lines if "Barotrauma Dedicated Server" in x][:10],
     "astrobiology_loaded":any("Loading content package Astrobiology" in x for x in lines),
     "barotraumatic_loaded":any("Loading content package Barotraumatic" in x and "汉化" not in x for x in lines),
