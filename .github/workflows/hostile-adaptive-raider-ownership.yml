@@ -42,7 +42,7 @@ jobs:
           chmod +x /tmp/sv/DedicatedServer
           python - <<'PY'
           import pathlib,re,subprocess,time,xml.etree.ElementTree as ET
-          roots=["2518816103","3822006749","3790825866","3810623890"]
+          roots=["2559634234","2518816103","3822006749","3790825866","3810623890"]
           lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
           q=list(roots);seen=[]
           while q:
@@ -80,7 +80,7 @@ jobs:
           python - <<'PY'
           import pathlib,re,shutil,xml.etree.ElementTree as ET
           repo=pathlib.Path(".");sv=pathlib.Path("/tmp/sv");lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
-          ids=pathlib.Path("/tmp/ids.txt").read_text().split();roots=["2518816103","3822006749","3790825866","3810623890"];deps={}
+          ids=pathlib.Path("/tmp/ids.txt").read_text().split();roots=["2559634234","2518816103","3822006749","3790825866","3810623890"];deps={}
           for w in ids:
               r=ET.parse(lib/w/"filelist.xml").getroot();ds=[]
               for e in r.iter():
@@ -136,8 +136,10 @@ jobs:
                   pump(100,server=True)
                   if not started:raise RuntimeError("server did not start")
                   for cmd,wait in [
-                      ("enablecheats",1),("gamemode 1",1),("mission ae_raiders_small",2),("sub Dugong",2),("start",55),
-                      ("ae_raiders debug",3),("ae_raiders go",5),("ae_raiders debug",3),("eventmanager",2)
+                      ("enablecheats",1),
+                      ("ae_selftest",4),
+                      ("gamemode 1",1),("mission ae_raiders_small",2),("sub Dugong",2),("start",55),
+                      ("ae_raiders debug",3),("ae_raiders go",5),("ae_raiders debug",3),("ae_selftest",4),("eventmanager",2)
                   ]:
                       commands.append(cmd);c.sendline(cmd);pump(wait,round=(cmd=="start"))
                   pump(45)
@@ -149,7 +151,9 @@ jobs:
                       except Exception:pass
           lines=log.read_text(errors="ignore").splitlines()
           hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier",x,re.I)]
-          cmd_err=[x for x in lines if re.search(r"(unknown command|invalid mission|mission .*not found|could not find[^\n]*mission)",x,re.I)]
+          cmd_err=[x for x in lines if re.search(r"(unknown command|no command found|command .*not found|not found matching|invalid mission|mission .*not found|could not find[^\n]*mission)",x,re.I)]
+          luacs=[x for x in lines if re.search(r"(LuaCs|LuaForBarotrauma|Lua runtime|reloadluacs)",x,re.I)]
+          ae_selftest=[x for x in lines if "OVERALL STATUS:" in x or "Adaptive Europa] v" in x and "ae_selftest" in x]
           ae=[x for x in lines if "[AE Raiders]" in x or "[HOSTILE_AE_" in x or ("phase " in x and "[Adaptive Europa]" in x)]
           ae_bind=[x for x in lines if "[HOSTILE_AE_BIND]" in x]
           ae_phase=[x for x in lines if "[HOSTILE_AE_PHASE]" in x]
@@ -160,8 +164,8 @@ jobs:
           owned_enemy_true=[x for x in owned if "enemy=true" in x]
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"commands":commands,
                "server_started":started,"round_started":round_started,"probe_error":err,
-               "hard_errors":hard,"command_errors":cmd_err,"adaptive_lines":ae[-120:],
-               "adaptive_bind":ae_bind[-40:],"adaptive_phase":ae_phase[-40:],"adaptive_nav":ae_nav[-40:],
+               "hard_errors":hard,"command_errors":cmd_err,"luacs_lines":luacs[-80:],"ae_selftest":ae_selftest[-80:],
+               "adaptive_lines":ae[-120:],"adaptive_bind":ae_bind[-40:],"adaptive_phase":ae_phase[-40:],"adaptive_nav":ae_nav[-40:],
                "entry_lines":entry[-200:],"owned_entries":owned[-100:],
                "owned_enemy_false":owned_enemy_false[-100:],"owned_enemy_true":owned_enemy_true[-100:],
                "load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),"tail":lines[-900:]}
@@ -172,7 +176,7 @@ jobs:
           elif ae_nav and not entry: rec["relationship"]="ADAPTIVE_ACTIVE_EP_NAV_HOOK_NOT_INVOKED"
           elif ae_bind and not entry: rec["relationship"]="ADAPTIVE_BOUND_EP_NAV_HOOK_NOT_INVOKED"
           elif ae: rec["relationship"]="ADAPTIVE_STATE_VISIBLE_BUT_EP_ENTRY_NOT_OWNED"
-          rec["pass"]=started and round_started and not err and not hard and not cmd_err and rec["relationship"]!="UNKNOWN"
+          rec["pass"]=started and round_started and not err and not hard and not cmd_err and bool(ae_selftest) and bool(ae_bind) and bool(ae_nav) and rec["relationship"]!="UNKNOWN"
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/adaptive_raider_ownership");d.mkdir(parents=True,exist_ok=True)
           (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
