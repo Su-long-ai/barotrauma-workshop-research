@@ -14,8 +14,8 @@ Cross-route evidence is read from current integration/compat branches only when 
 
 ## Primary lane
 
-- ConditionBars fixed 3847124130: actual current source audited; local 4-key Simplified-Chinese delta built and static-gated; **client/fabricator regression gate remains**.
-- Crew Health Display 3715230190: actual DLLs decompiled; HUD/update hooks are bounded but visible UI/status strings are hard-coded English; **CN-blocked + client performance/overlap gate**.
+- ConditionBars fixed 3847124130: actual current source audited; local 4-key Simplified-Chinese delta built and static-gated; integration Dedicated Server + true round-start PASS with 0 compile/package errors; **client interaction-label/fabricator regression gate remains**.
+- Crew Health Display 3715230190: actual DLLs decompiled; integration Dedicated Server + true round-start PASS with 0 compile/package errors; HUD/update hooks are bounded but visible UI/status strings are hard-coded English; **CN-blocked + client performance/overlap gate**.
 - BetterFabricatorUI: current 1.4.6 source/current payload audited; **MAIN**.
 
 ## Wave 2 completed cloud evidence
@@ -50,6 +50,13 @@ See `evidence/QOL_WAVE2_DEEP_AUDIT_V1.md`, `QOL_CONFLICT_MATRIX_V1.md`, and `QOL
 - QuickInventoryKeys isolated
 - Medical Icons 2.1.1 + QYZ 37-key CN delta isolated
 
+## Integration runtime sync
+
+- current integration/compat evidence independently passes QOL_CONDITIONBARS, QOL_CREW_HEALTH and QOL_COMBINED at server startup + true round-start with zero compile/package errors or start rejections;
+- this closes server/package startup risk only, not client rendering/hotkey/performance/localization acceptance;
+- later Actions startup failures produced zero jobs and are treated as CI-platform startup incidents; route validation through the GitHub connector remained 0-error;
+- see `evidence/QOL_INTEGRATION_RUNTIME_SYNC_V1.md`.
+
 ## Work in flight
 
 - exact current source capture **47894403828 PASS** completed for More Informative Descriptions / More Orders / QuickInventoryKeys;
@@ -72,3 +79,4 @@ See `evidence/QOL_WAVE2_DEEP_AUDIT_V1.md`, `QOL_CONFLICT_MATRIX_V1.md`, and `QOL
 - Duffelbag Locator remains optional but behind additive Wreck Locator because it owns the vanilla duffelbag definition;
 - active isolated profiles now also include Extra Info Repair Markers and Level Catchup Crew;
 - Windows client acceptance remains required before promoting newly-added client plugins to MAIN.
+- Wave6 low-interference successor audit is continuing on the live Windows machine with the existing local SteamCMD path rather than waiting on zero-job Actions startup failures.
