@@ -79,9 +79,9 @@ jobs:
                   foreach (var x in Types(n)) yield return x;
           }
 
-          static void Publicize(string source, string dest)
+          static void Publicize(string source, string dest, IAssemblyResolver resolver)
           {
-              var asm=AssemblyDefinition.ReadAssembly(source,new ReaderParameters{ReadWrite=false,ReadSymbols=false});
+              var asm=AssemblyDefinition.ReadAssembly(source,new ReaderParameters{ReadWrite=false,ReadSymbols=false,AssemblyResolver=resolver});
               foreach(var type in asm.MainModule.Types.SelectMany(Types))
               {
                   if(type.IsNested)
@@ -103,6 +103,9 @@ jobs:
           var server=Environment.GetEnvironmentVariable("SERVER")!;
           var outDir=Path.Combine(Environment.GetEnvironmentVariable("RUNNER_TEMP")!,"real11534refs");
           Directory.CreateDirectory(outDir);
+          var resolver=new DefaultAssemblyResolver();
+          resolver.AddSearchDirectory(server);
+          resolver.AddSearchDirectory(Path.Combine(server,"Content"));
           var game=new[]{"DedicatedServer.dll","BarotraumaCore.dll"};
           var identities=new Dictionary<string,string>();
           foreach(var n in game)
@@ -110,7 +113,7 @@ jobs:
               var src=Path.Combine(server,n);
               if(!File.Exists(src)) throw new Exception("missing "+src);
               var dst=Path.Combine(outDir,n);
-              Publicize(src,dst);
+              Publicize(src,dst,resolver);
               identities[n]=AssemblyDefinition.ReadAssembly(src).Name.FullName;
           }
 
