@@ -39,7 +39,6 @@ These are static candidates ranked by performance-adjusted MAIN selection score;
 | Bucket | Workshop | Submarine | MAIN score | vs 关外 | Perf | Version | Language | Why role |
 |---|---:|---|---:|---:|---|---|---|---|
 | MAIN | 3330701878 | 海夜曲级洋誓歌号 | 1825.71 | 116.59 | EXTREME | EXACT | PASS_CN_EVIDENCE | external_role_override |
-| OPTIONAL | 3506299288 | RCP - S-7 SWARMER | 1785.29 |  | MODERATE | CURRENT_LINE | PASS_LOW_VISIBLE_TEXT | linked_craft_count=4 |
 
 ### ATTACK
 
@@ -81,6 +80,7 @@ These are static candidates ranked by performance-adjusted MAIN selection score;
 | HOLD_EK_RUNTIME | 66 |
 | HOLD_NON_FLEET_SEMANTIC | 19 |
 | HOLD_RUNTIME_KNOWN_BUG | 9 |
+| HOLD_DANGLING_LINKED_CRAFT | 1 |
 
 ## EK isolated route
 
@@ -111,7 +111,7 @@ EK candidates are separate from the default Enhanced Armaments fleet. Old saved 
 - Explicit high-confidence English UI literals (for example Docking/Undocking, hatch controls, ammunition/fabricator labels) force HOLD_LOCALIZATION_REVIEW even when the same .sub also contains Chinese. Branding/internal identifiers alone do not trigger this gate.
 - HOLD_VERSION is a compatibility hold, not proof that a ship fails on 1.15.34.1.
 - External Workshop dependency and recent runtime-bug evidence can force a stricter HOLD than the embedded filelist alone. Steam PublishedFileDetails required-item evidence is merged when available; detected EK vs Enhanced Armaments disagreement becomes MILITARY_CONFLICT.
-- LinkedSubmarine is split into craft vs payload/structural child (missiles, mines, armor plates, bay doors, elevators/colliders, etc.). Automatic CARRIER classification requires an explicit carrier/mothership name or at least 3 actual linked craft.
+- LinkedSubmarine is split into craft vs payload/structural child. Declared craft references are only capability claims until their files/dependencies resolve; a per-sub override can HOLD dangling carrier links without suppressing the rest of the Workshop root.
 - Mega content roots that also inject missions/factions/characters/world systems remain OPTIONAL for fleet purposes instead of taking default MAIN slots; the fleet route should not drag in an unrelated overhaul just to obtain one embedded ship.
 - PerformanceLoadProxy is a static complexity proxy, not measured FPS. It only applies a moderate MAIN-selection penalty; strong ships are retained as OPTIONAL/HOLD rather than discarded.
 - PASS_GLOBAL_FLEET_SELECTED_ROUND means a separate global FLEET profile proved exact selection plus real Round started with no hard server error. It is reusable evidence, but it does not replace the final default-fleet dedicated/client gate.
@@ -122,8 +122,8 @@ EK candidates are separate from the default Enhanced Armaments fleet. Old saved 
 
 - parsed player candidates: **2601**
 - default MAIN (including baseline): **8**
-- OPTIONAL: **235**
-- HOLD: **2358**
+- OPTIONAL: **234**
+- HOLD: **2359**
 - EK-route candidates: **209**
 
 Files emitted: full ranking, default MAIN, per-role MAIN, OPTIONAL, HOLD, and isolated EK-route CSVs.
