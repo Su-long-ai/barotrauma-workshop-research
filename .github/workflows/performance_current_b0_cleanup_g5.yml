@@ -72,6 +72,8 @@ jobs:
           $profileSha=(Get-FileHash "release/steam-ready-v1/profiles/$env:TEST_PROFILE" -Algorithm SHA256).Hash.ToLower()
           "TEST_CHECKOUT_SHA=$testSha" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
           "TEST_PROFILE_SHA256=$profileSha" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          $env:TEST_CHECKOUT_SHA=$testSha
+          $env:TEST_PROFILE_SHA256=$profileSha
 
           New-Item -ItemType Directory -Force performance-lane\projects\performance_stability_current_2026-12-09\cleanup_g5 | Out-Null
           @'
