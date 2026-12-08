@@ -143,3 +143,17 @@ Current unique leaf-key parity from the live package:
 
 The base NTCS route remains separately closed at 819/819 by its existing QYZ support. The Guide's partial translation is an add-on limitation and must not downgrade the accepted NTCS root evidence.
 
+## Wave9 targeted successor closure
+
+| Candidate | Surface | Current collection implication | Disposition |
+|---|---|---|---|
+| Missing No 3716489248 | server fail-soft/error handling | potentially collection-wide stability value; actual package still missing | priority recapture/review |
+| Hide Your Items / Cloaker 3573721556 | one XML Cloaker item + transparency UI | current installed Workshop XML scan found 0 Cloaker occurrences | low-priority cosmetic OPTIONAL, native CN |
+| Soundproof Walls 3153737715 | broad audio engine/effects/settings | subsystem-scale, not low-interference QOL | separate audio-major profile |
+| Enhanced Immersion Zoom 3123289876 | camera/zoom | subjective camera state/resolution risk | default HOLD |
+| Better Charging 3349452723 | battery/oxygen charging semantics | gameplay/balance ownership | route out of default QOL |
+| Traumatic Presence 3393519245 | external presence | no core campaign/QOL value | default HOLD |
+| Sandbox Menu 3127723131 | client/server admin/sandbox actions | privileged debug/GM surface | default HOLD |
+| In Game Character Customizer 3726361404 | client/server character customization | cosmetic/admin workflow, current package not captured | major cosmetic OPTIONAL |
+
+The seven local SteamCMD failures in this wave are not conflict evidence. Only Cloaker had a complete payload capture locally; other exact runtime/content claims remain gated on current package/source recovery.
