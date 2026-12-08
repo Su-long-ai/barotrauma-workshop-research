@@ -7,8 +7,10 @@ Authoritative branch: `performance/freeze-diagnostics-2026-12-08`
 
 ### MAIN server-side performance candidates
 
-- **Rebound Guard 0.4.17 — SERVER CLEAR / CLIENT+MULTIPLAYER OPEN**
+- **Rebound Guard 0.4.17 — SERVER CLEAR / CLIENT INSTALLATION EVIDENCE STRONG / MULTIPLAYER BEHAVIOR OPEN**
   - exact package compiles/loads;
+  - real Windows 1.15.34.1 client report confirms the client correction patch and broad protected client fast-path installation;
+  - client report also records the same three Lua/LuaCs-sensitive fail-closed paths plus one line-of-sight render-allocation subpath skipped because another patch owns that surface;
   - 18 fast paths installed;
   - exactly 3 Lua/LuaCs-sensitive paths fail closed;
   - isolated and MAIN-trio feature state match;
@@ -187,6 +189,13 @@ Causal promotion still requires:
 - captured main/worker stacks / last-progress marker tied to a code path.
 
 Risk overlap, Workshop comments, a compile failure, or a slow benchmark are not freeze causality.
+
+## Windows client Rebound evidence
+
+Sanitized real-client feature-state evidence is recorded in:
+`REBOUND_WINDOWS_CLIENT_EVIDENCE_V1.md`.
+
+This closes the question of whether the current 0.4.17 client can install its protected paths against the real Windows 1.15.34.1 binary. Multiplayer correction/network behavior, frame-time benefit and final-profile client unload behavior remain open.
 
 ## Remaining highest-value work
 
