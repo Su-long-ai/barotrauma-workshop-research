@@ -72,6 +72,12 @@ jobs:
           test -f "$RUNNER_TEMP/vanilla-baseline/RESULT.json"
           test -f "$RUNNER_TEMP/vanilla-baseline/ACCEPTANCE_RECEIPT.json"
           python scripts/validate_g6_result.py "$RUNNER_TEMP/vanilla-baseline/RESULT.json"
+          python scripts/validate_g6_runtime_logs.py \
+            --phase1-log "$RUNNER_TEMP/vanilla-baseline/phase1.server.txt" \
+            --phase2-log "$RUNNER_TEMP/vanilla-baseline/phase2.server.txt" \
+            --expected-version "1.15.34.1" \
+            --expected-submarine "Dugong" \
+            --out "$RUNNER_TEMP/vanilla-baseline/RUNTIME_IDENTITY_RECHECK.json"
           python - <<'PY'
           import json,os,pathlib,sys
           p=pathlib.Path(os.environ["RUNNER_TEMP"])/"vanilla-baseline/ACCEPTANCE_RECEIPT.json"
@@ -175,7 +181,13 @@ jobs:
           OUT="projects/g6_station_transition/b0_exact/bastion"
           python scripts/probe_station_transition_g6.py             --server "$B0SERVER"             --fake-client "$FAKE"             --out "$OUT"             --save-name "qyz-g6-b0-bastion"             --sub "Bastion F 1.06"             --campaign-seed "QYZG6V1-01"
           python scripts/validate_g6_result.py "$OUT/RESULT.json"
-          python scripts/pack_g6_receipt.py             --result "$OUT/RESULT.json"             --identity projects/g6_station_transition/b0_exact/IDENTITY.json             --game-version "1.15.34.1"             --out "$OUT/ACCEPTANCE_RECEIPT.json"             --variant "B0_BASTION"             --submarine "Bastion F 1.06"             --vessel-workshop-id "3850067179"             --source-commit "$GITHUB_SHA"             --evidence-status PASS_PROFILE
+          python scripts/validate_g6_runtime_logs.py \
+            --phase1-log "$OUT/phase1.server.txt" \
+            --phase2-log "$OUT/phase2.server.txt" \
+            --expected-version "1.15.34.1" \
+            --expected-submarine "Bastion F 1.06" \
+            --out "$OUT/RUNTIME_IDENTITY.json"
+          python scripts/pack_g6_receipt.py             --result "$OUT/RESULT.json"             --identity projects/g6_station_transition/b0_exact/IDENTITY.json             --runtime-log-identity "$OUT/RUNTIME_IDENTITY.json"             --game-version "1.15.34.1"             --out "$OUT/ACCEPTANCE_RECEIPT.json"             --variant "B0_BASTION"             --submarine "Bastion F 1.06"             --vessel-workshop-id "3850067179"             --source-commit "$GITHUB_SHA"             --evidence-status PASS_PROFILE
 
       - name: Run D-15 exact-profile G6
         shell: bash
@@ -184,7 +196,13 @@ jobs:
           OUT="projects/g6_station_transition/b0_exact/d15"
           python scripts/probe_station_transition_g6.py             --server "$B0SERVER"             --fake-client "$FAKE"             --out "$OUT"             --save-name "qyz-g6-b0-d15"             --sub "[LRSS] D-15歼星舰"             --campaign-seed "QYZG6V1-01"
           python scripts/validate_g6_result.py "$OUT/RESULT.json"
-          python scripts/pack_g6_receipt.py             --result "$OUT/RESULT.json"             --identity projects/g6_station_transition/b0_exact/IDENTITY.json             --game-version "1.15.34.1"             --out "$OUT/ACCEPTANCE_RECEIPT.json"             --variant "B0_D15"             --submarine "[LRSS] D-15歼星舰"             --vessel-workshop-id "3116931023"             --source-commit "$GITHUB_SHA"             --evidence-status PASS_PROFILE
+          python scripts/validate_g6_runtime_logs.py \
+            --phase1-log "$OUT/phase1.server.txt" \
+            --phase2-log "$OUT/phase2.server.txt" \
+            --expected-version "1.15.34.1" \
+            --expected-submarine "[LRSS] D-15歼星舰" \
+            --out "$OUT/RUNTIME_IDENTITY.json"
+          python scripts/pack_g6_receipt.py             --result "$OUT/RESULT.json"             --identity projects/g6_station_transition/b0_exact/IDENTITY.json             --runtime-log-identity "$OUT/RUNTIME_IDENTITY.json"             --game-version "1.15.34.1"             --out "$OUT/ACCEPTANCE_RECEIPT.json"             --variant "B0_D15"             --submarine "[LRSS] D-15歼星舰"             --vessel-workshop-id "3116931023"             --source-commit "$GITHUB_SHA"             --evidence-status PASS_PROFILE
 
       - name: Dry-run explicit B0 registry imports
         shell: bash
