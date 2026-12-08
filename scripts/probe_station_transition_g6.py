@@ -329,6 +329,14 @@ def request_manage_round_transition(sv, server_root, client_name, label):
         grants.append({"permission": perm, "output": output[-4000:]})
         if re.search(r"not found|not a valid permission|invalid", output, re.I):
             raise RuntimeError(f"{label} permission grant failed for {perm}: {output[-4000:]}")
+        if not re.search(
+            rf"Granted\s+{re.escape(perm)}\s+permissions\s+to\s+{re.escape(client_name)}",
+            output,
+            re.I,
+        ):
+            raise RuntimeError(
+                f"{label} permission grant lacked positive {perm} receipt: {output[-4000:]}"
+            )
 
     flag = pathlib.Path(server_root) / "qyz_g6_manage_round.flag"
     try:
@@ -392,6 +400,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         leave_a = request_manage_round_transition(
             sv, server_root, initial_character["client_name"], "leave-A"
         )
+        result["leave_a_production_request"] = leave_a
         if not sv.wait_for_new(r"Transitioning to ", 45, leave_a["mark"]):
             raise RuntimeError("A outpost did not enter production LeaveLocation transition")
         if not sv.wait_for_new(r"Round started\.", 180, leave_a["mark"]):
