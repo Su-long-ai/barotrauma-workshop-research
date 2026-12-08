@@ -191,12 +191,22 @@ jobs:
           target.mkdir(parents=True,exist_ok=True)
           shutil.copy2("rebuilt-vce/VanillaComponentsExpandedServer.dll",target/"VanillaComponentsExpandedServer.dll")
           shutil.copy2("rebuilt-vce/VanillaComponentsExpandedServer.deps.json",target/"VanillaComponentsExpandedServer.deps.json")
+          # CI-only dependency-resolution bridge: DDA's PluginInfo assembly references VCE
+          # while Barotrauma loads plugin assemblies from separate package directories.
+          # Stage the rebuilt dependency at app base to distinguish resolver failure from ABI failure.
+          shutil.copy2("rebuilt-vce/VanillaComponentsExpandedServer.dll",sv/"VanillaComponentsExpandedServer.dll")
           t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
           regs=r.find("contentpackages").find("regularpackages");regs.clear()
           for wid in ids:ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
           ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
           shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
           resolved=json.loads(pathlib.Path("rebuilt-vce/RESOLVED.json").read_text())
+          resolved["ci_dependency_resolution_bridge"]="rebuilt VCE DLL additionally staged at server app base; diagnostic only, not shipping payload"
+          plugin_info={}
+          for wid in ("3606054332","3159849099","3847821021"):
+              p=lm/wid/"PluginInfo.xml"
+              if p.exists():plugin_info[wid]=p.read_text(encoding="utf-8-sig",errors="replace")
+          resolved["plugin_info_xml"]=plugin_info
           out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1")
           out.mkdir(parents=True,exist_ok=True)
           (out/"RESOLVED.json").write_text(json.dumps(resolved,indent=2),encoding="utf-8")
@@ -218,7 +228,7 @@ jobs:
               p=tmp/n
               if p.exists():txt+=p.read_text(errors="ignore")+"\n"
           lines=txt.splitlines()
-          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|Plugin .* threw an unhandled exception|failed to load content|could not load content|duplicate identifier|duplicate prefab",x,re.I)]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|Plugin .* threw an unhandled exception|Failed to load .*PluginInfo\.xml|Could not load file or assembly|failed to load content|could not load content|duplicate identifier|duplicate prefab",x,re.I)]
           vce=[x for x in lines if re.search(r"VanillaComponentsExpanded|Vanilla_Components_Expanded|VirtualizedTags",x,re.I)]
           dda=[x for x in lines if re.search(r"Deep-Diving|DeepSlotExpanded|GunsmithFramework",x,re.I)]
           rec={
