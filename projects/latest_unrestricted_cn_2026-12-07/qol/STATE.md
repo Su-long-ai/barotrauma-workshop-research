@@ -322,3 +322,17 @@ Current-client Harmony harness: **PASS** — Read IL sequence matched; 1 ReportE
 The 1.15.34.1 Dedicated Server root profile had already passed true round-start in Actions **47986240136** alongside Neutral and Kubek **3.5.5**. The upgraded source now needs one more package-materialization/server regression run, followed by an actual in-game Windows LuaCs load and controlled warning reproduction. Keep Missing No at OPTIONAL_TEST until that final client gate passes.
 
 See `evidence/MISSING_NO_DEEP_AUDIT_V1.md` and `local_support/QYZ_MissingEntityGuard_CN_Compat/README.md`.
+
+## Character Customizer CN successor profile
+
+Wave9 candidate **3726361404 — In Game Character Customizer 1.4.1** is now source-audited and has a client-only CN companion.
+
+- Current package targets Barotrauma **1.15.34.1**, ships client/server C# source, and has no content definitions/Overrides.
+- Server default permission is **CurrentCrew**; AnyCrew must be granted by the server owner or ManagePermissions admin. Names, head presets/tags, traits and attachment indices are validated before campaign persistence.
+- CN companion maps **17 hard-coded UI literals across four methods** using per-method fail-closed transpilers.
+- Local .NET 8 Release build: **0 errors**.
+- Harmony fixture harness: **4/4 literal maps matched; 4 transpilers registered; Dispose returned 0/0/0/0**.
+
+Added `QYZ_TEST_QOL_STAGING_CHARACTER_CUSTOMIZER_V1.xml` and `QYZ_InGameCharacterCustomizer_CN_Compat`. It is an isolated optional major cosmetic profile, not recommended MAIN. The next Actions runtime run checks the server plugin and package closure; actual client UI acceptance remains pending.
+
+See `evidence/QOL_CHARACTER_CUSTOMIZER_CN_AUDIT_V1.md`.
