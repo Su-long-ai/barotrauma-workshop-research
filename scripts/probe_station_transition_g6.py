@@ -407,6 +407,33 @@ def ensure_live_client_character(sv, fake_log, client_prefix, witness_name):
     }
 
 
+
+def grant_control_permission(sv, client_name, permission, label):
+    """Grant one campaign-control permission before the protocol action that needs it."""
+    mark = sv.mark()
+    sv.send(f'giveperm "{client_name}" {permission}', 1)
+    output = clean(sv.since(mark))
+    rejected = bool(re.search(
+        r"client .* not found|not a valid permission|invalid parameters|unknown command",
+        output,
+        re.I,
+    ))
+    receipt_visible = bool(re.search(
+        rf"Granted\s+{re.escape(permission)}\s+permissions\s+to\s+{re.escape(client_name)}",
+        output,
+        re.I,
+    ))
+    receipt = {
+        "permission": permission,
+        "label": label,
+        "output": output[-4000:],
+        "receipt_visible": receipt_visible,
+        "explicit_rejection": rejected,
+    }
+    if rejected:
+        raise RuntimeError(f"{label} permission grant failed for {permission}: {output[-4000:]}")
+    return receipt
+
 def request_manage_round_transition(sv, server_root, client_name, label, fake_log):
     """Trigger the same ManageRound(false,false) request used by a real privileged client.
 
@@ -416,29 +443,10 @@ def request_manage_round_transition(sv, server_root, client_name, label, fake_lo
     authoritative permission/transition proof is the subsequent production
     ManageRound request causing a real campaign transition and save-location advance.
     """
-    grants = []
-    for perm in ("ManageRound", "ManageMap"):
-        mark = sv.mark()
-        sv.send(f'giveperm "{client_name}" {perm}', 1)
-        output = clean(sv.since(mark))
-        rejected = bool(re.search(
-            r"client .* not found|not a valid permission|invalid parameters|unknown command",
-            output,
-            re.I,
-        ))
-        receipt_visible = bool(re.search(
-            rf"Granted\s+{re.escape(perm)}\s+permissions\s+to\s+{re.escape(client_name)}",
-            output,
-            re.I,
-        ))
-        grants.append({
-            "permission": perm,
-            "output": output[-4000:],
-            "receipt_visible": receipt_visible,
-            "explicit_rejection": rejected,
-        })
-        if rejected:
-            raise RuntimeError(f"{label} permission grant failed for {perm}: {output[-4000:]}")
+    grants = [
+        grant_control_permission(sv, client_name, perm, label)
+        for perm in ("ManageRound", "ManageMap")
+    ]
 
     # Best-effort diagnostic only: localized/noisy console text is not acceptance proof.
     # If ManageMap was not actually applied, the production transition remains fail-closed.
@@ -534,6 +542,11 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         initial_job_receipt = sv.command_receipt("debugjobassignment", r"G6Bot|assign|job", 10, 2)
 
         dest_ab = choose_save_adjacent(a_save)
+        # MultiPlayerCampaign.ServerRead only applies map selection when the
+        # sender already has ManageMap. Grant it before sending ManageCampaign.
+        selection_ab_permission = grant_control_permission(
+            sv, initial_character["client_name"], "ManageMap", "A->B selection"
+        )
         selection_ab = request_campaign_selection(
             server_root, flog, a_save["current_index"], dest_ab, "A->B"
         )
@@ -541,6 +554,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
             "a": info_a,
             "a_save": a_save,
             "destination_ab_index": dest_ab,
+            "selection_ab_permission": selection_ab_permission,
             "selection_ab_production_request": selection_ab,
             "client_initial_character_witness": initial_character,
         })
@@ -667,6 +681,9 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         reload_job_receipt = sv.command_receipt("debugjobassignment", r"G6ReloadBot|assign|job", 10, 2)
 
         dest_bc = choose_save_adjacent(b_save, avoid_index=previous_a_index)
+        selection_bc_permission = grant_control_permission(
+            sv, reload_character["client_name"], "ManageMap", "B->C selection"
+        )
         selection_bc = request_campaign_selection(
             server_root, flog, b_save["current_index"], dest_bc, "B->C"
         )
@@ -674,6 +691,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
             "b_after_reload": info_b,
             "b_save": b_save,
             "destination_bc_index": dest_bc,
+            "selection_bc_permission": selection_bc_permission,
             "selection_bc_production_request": selection_bc,
             "client_reload_character_witness": reload_character,
         })
