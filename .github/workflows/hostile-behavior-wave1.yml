@@ -144,7 +144,7 @@ jobs:
             ("AVP_ALIENS_BEHAVIOR",["2559634234","2518816103","3822006749","2510534927","3659141035"],targets.get("avp_mission"),targets.get("avp_spawn")),
             ("HIGH_DIFFICULTY_BEHAVIOR",["2559634234","2518816103","3822006749","2750789266"],targets.get("hdh_mission"),None),
             ("AI_STACK_OWNERSHIP_BEHAVIOR",["2559634234","2518816103","3822006749","3790825866","3810623890"],targets.get("ep_mission"),None),
-            ("ADAPTIVE_RAIDER_OWNERSHIP_BEHAVIOR",["2559634234","2518816103","3822006749","3790825866","3810623890"],{"id":"ae_raiders_small","tag":"SubmarineEncounterMission","path":"Content/Missions/AE_Raiders.xml"},None),
+            ("ADAPTIVE_RAIDER_MISSIONMODE_LOAD_HEALTH",["2559634234","2518816103","3822006749","3790825866","3810623890"],{"id":"ae_raiders_small","tag":"SubmarineEncounterMission","path":"Content/Missions/AE_Raiders.xml"},None),
           ]
           allids=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
           deps={}
@@ -213,7 +213,7 @@ jobs:
                           cmd="mission "+mission["id"];commands.append(cmd);c.sendline(cmd);pump(2)
                       commands.append("sub Dugong");c.sendline("sub Dugong");pump(2)
                       commands.append("start");c.sendline("start");pump(55,wait_round=True)
-                      if round_started and name=="ADAPTIVE_RAIDER_OWNERSHIP_BEHAVIOR":
+                      if round_started and name=="ADAPTIVE_RAIDER_MISSIONMODE_LOAD_HEALTH":
                           # Directed diagnostic: print Adaptive's own state, then force its already-bound Raider
                           # from lurk into approach so EP's shared navigation hook must observe an active owner.
                           for cmd,wait in [("ae_raiders",2),("ae_raiders go",4),("ae_raiders",2)]:
@@ -234,14 +234,15 @@ jobs:
               hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier|invalid class name|hook 注册失败",x,re.I) and x not in known]
               command_errors=[x for x in lines if re.search(r"(unknown command|game mode .*not found|invalid mission|invalid character|mission .*not found|character .*not found|submarine .*not found|could not find[^\\n]*(?:mission|character|species|submarine))",x,re.I)]
               ownership_markers=[x for x in lines if "[HOSTILE_TEST]" in x]
-              ownership_marker_ok=(name!="ADAPTIVE_RAIDER_OWNERSHIP_BEHAVIOR" or any("EP_NAV_BEFORE_YIELD_ADAPTIVE_RAIDER" in x for x in ownership_markers))
+              ownership_probe_applicable=(name!="ADAPTIVE_RAIDER_MISSIONMODE_LOAD_HEALTH")
+    ownership_marker_ok=(not ownership_probe_applicable or any("EP_NAV_BEFORE_YIELD_ADAPTIVE_RAIDER" in x for x in ownership_markers))
               cpus=[s["cpu"] for s in samples];rss=[s["rss"] for s in samples]
               rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profile":name,"roots":roots,"load_order":order,
                    "mission":mission,"spawn":spawn,"commands":commands,"server_started":started,"round_started":round_started,
                    "probe_error":probe_error,"known_environment_errors":known,"hard_errors":hard,"command_errors":command_errors[-60:],
                    "sample_count":len(samples),"cpu_mean":statistics.mean(cpus) if cpus else None,"cpu_max":max(cpus) if cpus else None,
                    "rss_mean_mb":statistics.mean(rss)/1048576 if rss else None,"rss_max_mb":max(rss)/1048576 if rss else None,
-                   "ownership_markers":ownership_markers,"ownership_marker_ok":ownership_marker_ok,
+                   "ownership_markers":ownership_markers,"ownership_marker_ok":ownership_marker_ok,"ownership_probe_applicable":ownership_probe_applicable,"ownership_note":("campaignonly=true; mission-mode round measures load/pressure only, real ownership is tested by the campaign route gate" if not ownership_probe_applicable else "ownership markers required"),
                    "samples":samples,"tail":lines[-800:]}
               rec["pass"]=started and round_started and probe_error is None and not hard and not command_errors and len(samples)>=15 and ownership_marker_ok
               d=outroot/name;d.mkdir(parents=True,exist_ok=True)
