@@ -591,6 +591,8 @@ def main():
             if not (server / "DedicatedServer.exe").is_file():
                 raise ValueError("SteamCMD did not install Windows Dedicated Server")
             materialize(server, args.library.resolve(), args.steamcmd.resolve(), entries, rec)
+            from world_first_luacs_cache_variant import emulate
+            rec["official_installed_luacs_variant"] = emulate(server, rec)
             rec["medical_merchant_extra_gate"] = medical_merchant_source_check(server, rec)
             rec["package_payload_fingerprints"], bound_files = package_payloads(server, rec)
             fresh = {}
