@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, governance/repo-inventory-failure-diagnostics-2026-12-09]
   create:
   delete:
   schedule:
@@ -50,6 +50,21 @@ jobs:
             echo "===== end drift.json ====="
           fi
           exit "$rc"
+      - name: Publish inventory drift diagnostic
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo '## Repository inventory drift'
+            echo
+            if test -f "$RUNNER_TEMP/repo-inventory/drift.json"; then
+              echo '~~~json'
+              cat "$RUNNER_TEMP/repo-inventory/drift.json"
+              echo '~~~'
+            else
+              echo 'drift.json was not produced.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Collect run receipts (missing history is not a pass)
         if: ${{ !cancelled() }}
         env:
