@@ -137,6 +137,7 @@ def main():
     ap.add_argument("--runtime-evidence",default="projects/latest_unrestricted_cn_2026-12-07/fleet/EXTERNAL_RUNTIME_EVIDENCE_V1.csv")
     ap.add_argument("--sub-overrides",default="projects/latest_unrestricted_cn_2026-12-07/fleet/EXTERNAL_SUB_OVERRIDES_V1.csv")
     ap.add_argument("--carrier-integrity",default="projects/latest_unrestricted_cn_2026-12-07/fleet/EXTERNAL_CARRIER_INTEGRITY_V1.csv")
+    ap.add_argument("--accepted-runtime",default="projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_v1/RESULT.json")
     a=ap.parse_args()
     scan=Path(a.scan_dir);out=Path(a.out_dir);out.mkdir(parents=True,exist_ok=True)
     runtime_rows=read(a.runtime_evidence) if a.runtime_evidence and Path(a.runtime_evidence).exists() else []
@@ -145,6 +146,17 @@ def main():
     sub_overrides=read_sub_overrides(a.sub_overrides)
     carrier_integrity=read_sub_overrides(a.carrier_integrity)
     steam_flags=read_overrides(a.steam_dependency_flags) if a.steam_dependency_flags else {}
+    accepted_pairs=set()
+    accepted_runtime_present=False
+    arp=Path(a.accepted_runtime) if a.accepted_runtime else None
+    if arp and arp.exists():
+        try:
+            ar=json.loads(arp.read_text(encoding="utf-8"))
+            if ar.get("pass"):
+                accepted_pairs={(str(x.get("workshop_id","")),str(x.get("submarine",""))) for x in ar.get("results",[]) if x.get("pass")}
+                accepted_runtime_present=bool(accepted_pairs)
+        except Exception:
+            accepted_pairs=set();accepted_runtime_present=False
     rs=read(scan/"FLEET_PLAYER_SUBS_V1.csv")
     for r in rs:
         wid=r.get("WorkshopId","")
@@ -292,30 +304,59 @@ def main():
             and (r.get("FleetRoleV2")!="CARRIER" or r.get("CarrierIntegrityGate")=="PASS")
         ):
             groups[r["FleetRoleV2"]].append(r)
+
     main=[]
     chosen_global=set()
     chosen_fingerprints=set()
     chosen_families=set()
-    for rr in ("BATTLESHIP","CARRIER","ATTACK","SUPPORT"):
-        arr=groups.get(rr,[])
-        arr.sort(key=lambda x:n(x,"MainSelectionScore"),reverse=True)
-        take=2
-        chosen_workshops=set()
-        for r in arr:
-            wid=r.get("WorkshopId","")
-            fp=r.get("VesselFingerprint","")
-            family=r.get("VesselFamilyKey","")
-            if wid in chosen_workshops or wid in chosen_global or (fp and fp in chosen_fingerprints) or (family and family in chosen_families):
+
+    # Once a full-V4 exact-roster accepted baseline exists, static rescoring must not
+    # silently replace it. Preserve accepted incumbents and route all new challengers
+    # through successor/replacement runtime validation first.
+    if accepted_runtime_present:
+        for r in rs:
+            pair=(str(r.get("WorkshopId","")),str(r.get("SubName","")))
+            if pair not in accepted_pairs:
+                continue
+            if r["FinalBucket"]!="OPTIONAL":
+                # Do not override a new static HOLD. The validator/status should expose
+                # an incumbent that became ineligible rather than hiding the regression.
+                continue
+            if r.get("FleetRoleV2") not in {"BATTLESHIP","CARRIER","ATTACK","SUPPORT"}:
+                continue
+            if r.get("LocalizationGate") not in {"PASS_CN_EVIDENCE","PASS_LOW_VISIBLE_TEXT"}:
+                continue
+            if r.get("MainEligibilityGate")!="PASS":
+                continue
+            if r.get("FleetRoleV2")=="CARRIER" and r.get("CarrierIntegrityGate")!="PASS":
                 continue
             r["FinalBucket"]="MAIN"
-            r["FinalBucketReason"]="top_globally_distinct_workshop_for_role_by_performance_adjusted_selection_score"
+            r["FinalBucketReason"]="accepted_full_v4_incumbent_pinned_against_static_rescore"
             main.append(r)
-            chosen_workshops.add(wid)
-            chosen_global.add(wid)
-            if fp: chosen_fingerprints.add(fp)
-            if family: chosen_families.add(family)
-            if len(chosen_workshops)>=take:
-                break
+            chosen_global.add(r.get("WorkshopId",""))
+            if r.get("VesselFingerprint"):chosen_fingerprints.add(r["VesselFingerprint"])
+            if r.get("VesselFamilyKey"):chosen_families.add(r["VesselFamilyKey"])
+    else:
+        for rr in ("BATTLESHIP","CARRIER","ATTACK","SUPPORT"):
+            arr=groups.get(rr,[])
+            arr.sort(key=lambda x:n(x,"MainSelectionScore"),reverse=True)
+            take=2
+            chosen_workshops=set()
+            for r in arr:
+                wid=r.get("WorkshopId","")
+                fp=r.get("VesselFingerprint","")
+                family=r.get("VesselFamilyKey","")
+                if wid in chosen_workshops or wid in chosen_global or (fp and fp in chosen_fingerprints) or (family and family in chosen_families):
+                    continue
+                r["FinalBucket"]="MAIN"
+                r["FinalBucketReason"]="bootstrap_top_globally_distinct_workshop_for_role_by_performance_adjusted_selection_score"
+                main.append(r)
+                chosen_workshops.add(wid)
+                chosen_global.add(wid)
+                if fp: chosen_fingerprints.add(fp)
+                if family: chosen_families.add(family)
+                if len(chosen_workshops)>=take:
+                    break
     for r in rs:
         if r.get("WorkshopId")=="2852411866" and "关外" in r.get("SubName",""):
             r["FinalBucket"]="MAIN_BASELINE"
@@ -385,6 +426,7 @@ def main():
          "- LinkedSubmarine is split into craft vs payload/structural child. Declared craft references are only capability claims until their files/dependencies resolve; a per-sub override can HOLD dangling carrier links without suppressing the rest of the Workshop root.",
          "- A deployable CARRIER MAIN slot additionally requires CarrierIntegrityGate=PASS from a current-root linked-craft resolution audit; unaudited or dangling craft claims cannot take a default carrier slot.",
          "- Automatic carrier role from linked children now requires at least three semantically craft-like references (shuttle/drone/fighter/bomber/艇/无人机 etc.); generic modular .sub children do not establish carrier identity.",
+         "- When a full-V4 exact-roster accepted runtime exists, its eligible incumbents are pinned as MAIN; static rescoring alone cannot replace them. Challengers remain successors until an explicit replacement/full-profile runtime promotion.",
          "- Mega content roots that also inject missions/factions/characters/world systems remain OPTIONAL for fleet purposes instead of taking default MAIN slots; the fleet route should not drag in an unrelated overhaul just to obtain one embedded ship.",
          "- PerformanceLoadProxy is a static complexity proxy, not measured FPS. It only applies a moderate MAIN-selection penalty; strong ships are retained as OPTIONAL/HOLD rather than discarded.",
          "- PASS_GLOBAL_FLEET_SELECTED_ROUND means a separate global FLEET profile proved exact selection plus real Round started with no hard server error. It is reusable evidence, but it does not replace the final default-fleet dedicated/client gate.",
