@@ -298,6 +298,8 @@ local EXACT = {
     ["OPEN"] = "开启",
 }
 
+local TOTAL_PATCHED = 0
+
 local function isScoped(item)
     if item == nil or item.Submarine == nil or item.Submarine.Info == nil then return false end
     local name = tostring(item.Submarine.Info.Name)
@@ -350,6 +352,14 @@ local function dynamic(text)
     if x then return "氧气水平：" .. x end
     x = string.match(v, "^PRESSURE:%s*(.+)$")
     if x then return "压力：" .. x end
+    x = string.match(v, "^Outside temp%.:%s*(.+)$")
+    if x then return "外部温度：" .. x end
+    if string.match(v, "^<<<%-%-%- Pump off%.") then
+        return "<<<--- 水泵关闭。"
+    end
+    if string.match(v, "^C%-14 dating in progress") then
+        return "C-14年代测定进行中……"
+    end
     x = string.match(v, "^NEXT SHUTTLE IN%s+(.+)%s+MIN$")
     if x then return "下一班穿梭艇" .. x .. "分钟后到达" end
     return nil
@@ -369,6 +379,7 @@ local function patchItem(item)
     local replacement = translate(label.Text)
     if replacement == nil or replacement == tostring(label.Text) then return false end
     label.Text = replacement
+    TOTAL_PATCHED = TOTAL_PATCHED + 1
     return true
 end
 
@@ -380,7 +391,7 @@ local function countUnresolved()
             local label = item:GetComponentString("ItemLabel")
             if label ~= nil then
                 local raw = tostring(label.Text)
-                if raw ~= "[CurrentBiomeName]" and string.find(raw, "%a%a%a%a") ~= nil then
+                if raw ~= "[CurrentBiomeName]" and string.find(raw, "[A-Za-z][A-Za-z][A-Za-z][A-Za-z]") ~= nil then
                     unresolved = unresolved + 1
                     if #samples < 12 then table.insert(samples, raw) end
                 end
@@ -394,18 +405,23 @@ local function countUnresolved()
     return unresolved
 end
 
-local function patchAll()
+local function patchAll(audit)
     local changed = 0
     for _, item in pairs(Item.ItemList) do
         if patchItem(item) then changed = changed + 1 end
     end
-    print("[QYZ ADV CN] patched ItemLabel count=" .. tostring(changed))
-    countUnresolved()
+    print("[QYZ ADV CN] patched ItemLabel count=" .. tostring(changed) .. " cumulative=" .. tostring(TOTAL_PATCHED))
+    if audit then countUnresolved() end
 end
 
 print("[QYZ ADV CN] runtime support loaded")
 Hook.Add("roundStart", "qyz.adv.cn.roundstart", function()
-    Timer.Wait(patchAll, 750)
+    -- Beacon labels can be created and then rewritten by signal components during round startup.
+    -- Use bounded startup sweeps instead of a permanent polling loop.
+    Timer.Wait(function() patchAll(false) end, 250)
+    Timer.Wait(function() patchAll(false) end, 1500)
+    Timer.Wait(function() patchAll(false) end, 4000)
+    Timer.Wait(function() patchAll(true) end, 10000)
 end)
 Hook.Add("item.created", "qyz.adv.cn.itemcreated", function(item)
     Timer.Wait(function() patchItem(item) end, 1)
