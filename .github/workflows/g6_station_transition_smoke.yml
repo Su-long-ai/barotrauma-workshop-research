@@ -122,7 +122,7 @@ jobs:
           field_anchor="    ushort lobbyId, chatId, clientListId, eventId, inputId;"
           if s.count(field_anchor) != 1:
               raise SystemExit(f"fakeclient field anchor count={s.count(field_anchor)}")
-          s=s.replace(field_anchor,field_anchor+"\n    ushort campaignSaveId; byte campaignId; readonly List<ushort> campaignUpdateIds = new List<ushort>();\n    readonly Dictionary<byte, int> fileSizes = new Dictionary<byte, int>();\n    readonly Dictionary<byte, int> fileExpected = new Dictionary<byte, int>();")
+          s=s.replace(field_anchor,field_anchor+"\n    ushort campaignSaveId; byte campaignId; readonly List<ushort> campaignUpdateIds = new List<ushort>();\n    readonly Dictionary<byte, int> fileSizes = new Dictionary<byte, int>();\n    readonly Dictionary<byte, int> fileExpected = new Dictionary<byte, int>();\n    bool characterInfoSent;")
 
           send_anchor="    void SendLobby()"
           if s.count(send_anchor) != 1:
@@ -183,8 +183,31 @@ jobs:
               "        outmsg.WriteBoolean(false); // CampaignCharacterDiscarded",
               "    }",
               "",
+              "    void SendCharacterInfoOnce()",
+              "    {",
+              "        if (characterInfoSent) return;",
+              "        IWriteMessage info = new WriteOnlyMessage();",
+              "        info.WriteByte((byte)ClientPacketHeader.UPDATE_CHARACTERINFO);",
+              "        info.WriteBoolean(false); // Spectating",
+              "        info.WriteBoolean(false); // CampaignCharacterDiscarded",
+              "        info.WriteBoolean(true);  // full CharacterInfo follows",
+              "        info.WritePadBits();",
+              "        info.WriteNetSerializableStruct(new NetCharacterInfo(",
+              "            NewName: name,",
+              "            Tags: ImmutableArray<Identifier>.Empty,",
+              "            HairIndex: 0, BeardIndex: 0, MoustacheIndex: 0, FaceAttachmentIndex: 0,",
+              "            SkinColor: Color.White, HairColor: Color.White, FacialHairColor: Color.White,",
+              "            JobVariants: ImmutableArray<NetJobVariant>.Empty));",
+              "        Send(info, DeliveryMethod.Reliable);",
+              "        characterInfoSent = true;",
+              "    }",
+              "",
           ]
           s=s.replace(send_anchor,"\n".join(helper)+send_anchor)
+          send_body_anchor="    {\n        IWriteMessage outmsg = new WriteOnlyMessage();\n        outmsg.WriteByte((byte)ClientPacketHeader.UPDATE_LOBBY);"
+          if s.count(send_body_anchor) != 1:
+              raise SystemExit(f"fakeclient SendLobby body anchor count={s.count(send_body_anchor)}")
+          s=s.replace(send_body_anchor,"    {\n        SendCharacterInfoOnce();\n        IWriteMessage outmsg = new WriteOnlyMessage();\n        outmsg.WriteByte((byte)ClientPacketHeader.UPDATE_LOBBY);")
           campaign_ack_pattern=r"(?m)^(?P<indent>\s*)outmsg\.WriteUInt16\(0\);\s*// no campaign save\s*$"
           s,n=re.subn(campaign_ack_pattern,r"\g<indent>WriteCampaignAck(outmsg);",s)
           if n != 2:
