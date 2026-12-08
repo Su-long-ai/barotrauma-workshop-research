@@ -356,16 +356,23 @@
               "name": "New Wrecks For Barotrauma (With sellable wrecks)"
             }
           ],
-          "known_blockers": [
-            {
-              "kind": "OBJECT_LEVEL_CN_RUNTIME_ACCEPTANCE_REQUIRED",
-              "detail": "Server compile/load/true round-start is evaluated independently. The previous object-CN probe attempted to select 50L1-TUD3_Wrecked as a player submarine while campaign setup was waiting for Y/N, so it never instantiated the target wreck. Static runtime-support closure remains valid, but exact spawned-wreck ItemLabel replacement still needs a wreck encounter/object-level probe."
-            }
-          ],
+          "known_blockers": [],
           "localization_adversarial_evidence": "global_compat/sub_text/SUB_VISIBLE_TEXT_V1.json",
           "localization_state": "STATIC_CLOSED_RUNTIME_SUPPORT",
           "localization_evidence": "global_compat/generated_support/QYZ_New_Wrecks_CN_Runtime_1.0/VALIDATION.json",
-          "runtime_evidence_note": "2026-12-08 candidate run reached a true round with zero compile/package/start errors; failed object-CN assertion was a probe-design failure (Azimuth remained selected), not a New Wrecks runtime failure."
+          "runtime_evidence_note": "Object-level CN acceptance is closed by natural-spawn route evidence; global candidate workflow only needs regression compile/load/round-start and must not simulate a wreck as a player submarine.",
+          "route_evidence": {
+            "state": "MAIN_READY_WORLD_ROUTE",
+            "content_only": "agent/world-exploration-ecosystem-20261208/projects/world_exploration_2026-12-08/cloud_new_wrecks_content_only/CONTENT_ONLY.json",
+            "generation_matrix": "agent/world-exploration-ecosystem-20261208/projects/world_exploration_2026-12-08/cloud_wreck_generation_matrix/WRECK_MATRIX.json",
+            "campaign_gate": "agent/world-exploration-ecosystem-20261208/projects/world_exploration_2026-12-08/cloud_new_wrecks_main_campaign/MAIN_V6_CAMPAIGN_GATE.json",
+            "handoff": "agent/world-exploration-ecosystem-20261208/projects/world_exploration_2026-12-08/GLOBAL_COMPAT_HANDOFF_NEW_WRECKS_V3.md",
+            "facts": [
+              "4/4 real rounds without Movable and Sellable Wrecks; natural New Wrecks target and mapped ItemLabel observed; production CN runtime patch hit; zero dependency/severe errors",
+              "8/8 deterministic real rounds; natural Structure_Wrecked target observed; production CN runtime patch count=1 on actual spawned label",
+              "fresh campaign + real round + save + second-process reload PASS with M&S absent"
+            ]
+          }
         },
         "MODSETTINGS_CN": {
           "sources": [
@@ -731,6 +738,40 @@
             "ffe_cn": "global_compat/generated_support/QYZ_FFE_CN_Delta_1.6.12/VALIDATION.json",
             "tide_cn": "global_compat/generated_support/QYZ_Tidebreaker_CN_Delta_1.0.59/VALIDATION.json",
             "static_summary": "868 unique Item IDs; 0 duplicate Item IDs; three intentional EA↔FFE Job Override targets"
+          }
+        },
+        "WORLD_MAIN_V6": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "2184257427",
+              "name": "New Wrecks For Barotrauma (With sellable wrecks)"
+            },
+            {
+              "id": "3745737955",
+              "name": "Astrobiology"
+            }
+          ],
+          "workshop_removals": [
+            {
+              "id": "2772926011",
+              "name": "Movable and Sellable Wrecks",
+              "reason": "world V6 demotes to OPTIONAL_SALVAGE; not a New Wrecks dependency and has broader multiplayer/state mutation surface"
+            },
+            {
+              "id": "3218219821",
+              "name": "Artifacts and Ruins Enhanced",
+              "reason": "world V6 isolates it pending current Home & Harbor DLC compatibility fix"
+            }
+          ],
+          "known_blockers": [],
+          "route_evidence": {
+            "authority": "agent/world-exploration-ecosystem-20261208 FINAL_WORLD_TIERS_V6",
+            "new_wrecks": "MAIN with natural-spawn CN + campaign reload evidence",
+            "movable_sellable_wrecks": "OPTIONAL_SALVAGE",
+            "artifacts_ruins_enhanced": "EXPERIMENTAL / DLC fix pending"
           }
         }
       },
