@@ -1,0 +1,153 @@
+name: Fleet DTV-N four-craft runtime gate
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_dtvn_craft_runtime.yml
+
+permissions:
+  contents: write
+
+jobs:
+  craft-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pexpect
+
+      - name: Download server and source packages
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          for id in 2559634234 2764968387 2852411866 3851090051; do
+            ok=0
+            for i in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit || true
+              if test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml"; then ok=1; break; fi
+              sleep $((i*3))
+            done
+            test "$ok" = 1
+          done
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+
+      - name: Generate local CN package and server profile
+        run: |
+          set -euxo pipefail
+          python scripts/fleet_build_dtvn_cn_package.py \
+            --source /tmp/lib/steamapps/workshop/content/602960/3851090051 \
+            --out /tmp/dtvn-cn --manifest /tmp/dtvn-craft-build.json
+          python - <<'PY'
+          import pathlib,shutil,xml.etree.ElementTree as ET
+          project=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          sv=pathlib.Path("/tmp/sv");lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          wr=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          for wid in ("2559634234","2764968387","2852411866"):
+              shutil.copytree(wr/wid,lm/wid,dirs_exist_ok=True)
+          shutil.copytree("/tmp/dtvn-cn",lm/"QYZ-DTVN-CN",dirs_exist_ok=True)
+          tree=ET.parse(project/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");rr=tree.getroot()
+          rr.set("language","Simplified Chinese");rr.set("autoordermodlist","false")
+          regs=rr.find("contentpackages").find("regularpackages");regs.clear()
+          for p in ("LocalMods/2559634234/filelist.xml","LocalMods/2764968387/filelist.xml",
+                    "LocalMods/2852411866/filelist.xml","LocalMods/QYZ-DTVN-CN/filelist.xml"):
+              ET.SubElement(regs,"package",{"path":p})
+          ET.indent(tree,space="  ");tree.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(project/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          PY
+
+      - name: Start every DTV-N child craft
+        run: |
+          python - <<'PY'
+          import json,pathlib,pexpect,re,signal,time
+          names=["Bomber Drone","N-01 Shuttle","Recon Drone","DPV - 1"]
+          results=[]
+          hard_re=re.compile(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",re.I)
+          for idx,name in enumerate(names,1):
+              log=pathlib.Path("/tmp")/f"dtvn_craft_{idx:02d}.log";started=False;cursor=0;probe_error=None
+              with log.open("w",encoding="utf-8") as lf:
+                  c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+                  def pump(seconds,until_started=False):
+                      global started,cursor
+                      deadline=time.monotonic()+seconds
+                      while time.monotonic()<deadline:
+                          try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1.0,max(.05,deadline-time.monotonic())))
+                          except Exception:continue
+                          if i==0:cursor+=1;c.send("\x1b[1;1R")
+                          elif i==1:
+                              started=True
+                              if until_started:return True
+                          elif i==2:return False
+                      return started if until_started else True
+                  try:
+                      if not pump(120,True):probe_error="server did not reach started state"
+                      else:
+                          c.sendline("sub "+name);pump(3)
+                          c.sendline('sub "'+name.replace('"','\\\"')+'"');pump(3)
+                          c.sendline("start");pump(45)
+                  except Exception as e:probe_error=repr(e)
+                  finally:
+                      try:c.sendcontrol("c");pump(2);c.close(force=True)
+                      except Exception:
+                          try:c.kill(signal.SIGKILL)
+                          except Exception:pass
+              lines=log.read_text(errors="ignore").splitlines()
+              selected=[x for x in lines if "Selected sub:" in x]
+              exact=any(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I) for x in selected)
+              rounds=[x for x in lines if re.search(r"Round started|Starting (?:a )?(?:new )?round|loading.*level",x,re.I)]
+              hard=[x for x in lines if hard_re.search(x)]
+              rec={"submarine":name,"server_started":started,"selected_exact":exact,"round_started":bool(rounds),
+                   "hard_errors":hard[-30:],"probe_error":probe_error,"selected_lines":selected[-8:],"round_signals":rounds[-20:]}
+              rec["pass"]=bool(started and exact and rounds and not hard and not probe_error)
+              results.append(rec);print(json.dumps(rec,ensure_ascii=False,indent=2));time.sleep(1)
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_craft_runtime_v1");out.mkdir(parents=True,exist_ok=True)
+          summary={"source_workshop_id":"3851090051","generated_package":"QYZ DTV-N CN Local","results":results,
+                   "pass":len(results)==4 and all(x["pass"] for x in results)}
+          (out/"RESULT.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          if not summary["pass"]:raise SystemExit(2)
+          PY
+
+      - name: Persist child-craft runtime evidence
+        if: always()
+        run: |
+          test -f projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_craft_runtime_v1/RESULT.json || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -a projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_craft_runtime_v1 /tmp/dtvn_craft_runtime_v1
+          for i in 1 2 3 4; do
+            git fetch origin fleet/super-submarines-2026-12-08
+            git reset --hard origin/fleet/super-submarines-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_craft_runtime_v1
+            cp -a /tmp/dtvn_craft_runtime_v1 projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_craft_runtime_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_craft_runtime_v1
+            git commit -m "Probe all DTV-N child craft round starts" || exit 0
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-dtvn-four-craft-runtime
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_craft_runtime_v1
+            /tmp/dtvn_craft_*.log
+          if-no-files-found: warn
