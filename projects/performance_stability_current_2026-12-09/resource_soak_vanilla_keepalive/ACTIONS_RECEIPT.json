@@ -1,0 +1,32 @@
+{
+  "schema": "qyz.performance.actions-receipt.v1",
+  "subject": "Vanilla one-client keepalive resource-soak control",
+  "workflow": "Performance resource-soak infrastructure smoke",
+  "run_id": 48136426373,
+  "job_id": 147726053415,
+  "head_sha": "36440f5f317531a05a183ea954755f80859677ce",
+  "scope": "INFRA_SMOKE_NOT_G7_PROMOTION",
+  "requested_seconds": 150,
+  "fake_keepalive": {
+    "clients": 1,
+    "lobby_ready": true,
+    "ingame_ready": true
+  },
+  "server_result": {
+    "valid": true,
+    "hard_errors": [],
+    "probe_error": null,
+    "sample_count": 150
+  },
+  "resource_summary": {
+    "rss_mb_mean": 489.226640625,
+    "rss_mb_peak": 491.4140625,
+    "rss_mb_quartile_delta": -6.387246621621671,
+    "threads_quartile_delta": -0.054054054054052614,
+    "threads_peak": 26,
+    "cpu_pct_mean": 12.827333333333334,
+    "cpu_pct_p95": 14.9
+  },
+  "interpretation": "The one-client lobby-first keepalive safely carries a vanilla dedicated round beyond the 120 s no-player auto-end boundary while resource sampling remains valid. This validates the long-soak harness mechanism; it is not mod promotion evidence.",
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
