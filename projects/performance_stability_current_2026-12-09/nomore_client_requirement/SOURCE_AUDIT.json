@@ -1,0 +1,23 @@
+{
+  "schema": "qyz.performance.nomore-client-requirement-source-audit.v1",
+  "registry_id": "workshop:3818688419",
+  "subject": "NoMoreRubberbanding",
+  "workshop_version": "0.3.2",
+  "source_evidence": {
+    "branch": "performance/freeze-diagnostics-2026-12-08",
+    "path": "projects/performance_freeze_2026-12-08/cloud_source_audit_v1/no_more_rubberbanding.json",
+    "blob_sha": "953f40bbe29e950519f03582f49b47d81ea7f45c"
+  },
+  "findings": [
+    "The package ships separate Client and Server assemblies on Windows, Linux and macOS; it is not a server-only performance mod.",
+    "Decompiled client code contains custom network-serialized movement/control/action/interaction/limb-pose message types.",
+    "Client-side plugin code uses Harmony and movement/observer/control logic, so correct behavior depends on actual client runtime rather than dedicated-server safety alone.",
+    "Server G1/G2/G5/G6/G7/G8 evidence cannot substitute for graphical/input/network client acceptance."
+  ],
+  "decision": {
+    "client_required": "YES",
+    "client_gate": "PENDING",
+    "promotion_boundary": "No default/optional promotion to a client-facing release profile until a real client acceptance receipt exists."
+  },
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
