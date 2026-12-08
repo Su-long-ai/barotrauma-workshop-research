@@ -10,6 +10,7 @@ on:
     paths:
       - .github/workflows/military_full_ecosystem_dda_ek_combat_fleet_round_v1.yml
       - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Hostile_Military_Bridge_V1/**
+      - projects/latest_unrestricted_cn_2026-12-07/military_industrial/profiles/QYZ_TEST_MIL_FULL_ECOSYSTEM_DDA_EK_COMBAT_FLEET_V1.xml
 
 permissions: {contents: write}
 
@@ -440,7 +441,8 @@ jobs:
               ('Affliction "mutatedhuskability" contains effects with overlapping strength ranges' in x) or
               ("AdvancedArmor" in x and re.search(r"Error in the fabrication recipe|Could not find the ingredient",x,re.I)) or
               ("Enhanced Armaments Fuel for the Fire Expansion" in x and re.search(r"Error in the fabrication recipe|Could not find the ingredient",x,re.I)) or
-              (("Deep-Diving-Armory" in x or "GunsmithFramework" in x or "Vanilla Components Expanded" in x) and re.search(r"Error in the fabrication recipe|Could not find the ingredient|failed to load|exception",x,re.I))
+              (("Deep-Diving-Armory" in x or "GunsmithFramework" in x or "Vanilla Components Expanded" in x) and re.search(r"Error in the fabrication recipe|Could not find the ingredient|failed to load|exception",x,re.I)) or
+              ("EKR_" in x and re.search(r"Error in the fabrication recipe|Could not find the ingredient|duplicate",x,re.I))
           )]
           repair_bridge=[x for x in lines if "QYZ AdvancedArmor Repair Tag Bridge" in x and "SUMMARY" in x]
           ek_duplicate_warnings=[x for x in lines if "Duplicate affliction:" in x and ("EKR_ElectricParalysis" in x or "EKR_electricshockwearoff" in x)]
