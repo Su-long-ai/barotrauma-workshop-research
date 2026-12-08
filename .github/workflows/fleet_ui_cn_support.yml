@@ -98,7 +98,7 @@ jobs:
           cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
           chmod +x /tmp/sv/DedicatedServer
 
-      - name: Prove exact literals exist in selected submarine
+      - name: Prove exact literals and extract visible-field contexts
         env:
           ROOT_ID: ${{ matrix.root_id }}
           SUB_NAME: ${{ matrix.sub_name }}
@@ -108,7 +108,8 @@ jobs:
           import gzip,json,os,pathlib,xml.etree.ElementTree as ET
           root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")/os.environ["ROOT_ID"]
           wanted=set(json.loads(os.environ["LITERALS_JSON"]))
-          found=set();files=[]
+          visible={"text","displayname","description","custominteracttext","tooltip","header","title","label","message","prompt","statustext"}
+          found=set();files=[];contexts=[]
           for p in root.rglob("*.sub"):
               raw=p.read_bytes()
               try:
@@ -117,13 +118,28 @@ jobs:
               except Exception: continue
               if (x.attrib.get("name") or "")!=os.environ["SUB_NAME"]: continue
               files.append(str(p.relative_to(root)))
+              parent={c:p for p in x.iter() for c in p}
               for e in x.iter():
-                  if e.tag.split("}")[-1]=="ItemLabel":
-                      v=e.attrib.get("Text","")
-                      if v in wanted: found.add(v)
-          print("selected files",files,"found",sorted(found))
+                  for k,v in e.attrib.items():
+                      if k.lower() not in visible or v not in wanted: continue
+                      found.add(v)
+                      cur=e; owner=None
+                      while cur is not None:
+                          if cur.tag.split("}")[-1].lower()=="item":
+                              owner=cur;break
+                          cur=parent.get(cur)
+                      contexts.append({
+                          "literal":v,
+                          "tag":e.tag.split("}")[-1],
+                          "attribute":k,
+                          "element_attrs":dict(e.attrib),
+                          "owner_item_attrs":dict(owner.attrib) if owner is not None else None,
+                          "file":str(p.relative_to(root)),
+                      })
+          print("selected files",files)
+          print("contexts="+json.dumps(contexts,ensure_ascii=False,indent=2))
           missing=sorted(wanted-found)
-          if missing: raise SystemExit("missing expected ItemLabel literals: "+repr(missing))
+          if missing: raise SystemExit("missing expected visible literals: "+repr(missing))
           PY
 
       - name: Materialize isolated runtime profile with support
