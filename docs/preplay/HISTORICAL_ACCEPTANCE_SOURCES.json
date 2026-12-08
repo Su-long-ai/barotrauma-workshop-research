@@ -1,0 +1,606 @@
+{
+  "schema": 1,
+  "snapshot": "2026-12-08",
+  "release": "c4b08e83422e6d0909d504ec28d2aa7cde013e66",
+  "audit": "75fc2e024a1b7c316908010e1559b664bb1ce21b",
+  "sources": [
+    {
+      "name": "BAROTRAUMA_3D_015_PATCHED",
+      "ids": [
+        "3847199015",
+        "3850639038"
+      ],
+      "profile": {
+        "sha": "c4b08e83422e6d0909d504ec28d2aa7cde013e66",
+        "path": "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_BAROTRAUMA_3D_V4.xml",
+        "eq": {}
+      },
+      "scope": "WINDOWS_CLIENT_FUNCTIONAL_PASS",
+      "verified": "Barotrauma 1.15.34.1 Windows；3D 0.1.5 精确 DLL 修复 + 独立汉化（本体在先）；原存档进可玩区、F8第一人称、F7第三人称、移动、中文设置，重大错误0。",
+      "limits": "补丁只适用原始/补后两个固定 SHA256；未修原包有 CS0433。新底座/包更新/源 DLL 与中文顺序变化要重验；不承诺帧率或无卡死。",
+      "sources": [
+        {
+          "sha": "c4b08e83422e6d0909d504ec28d2aa7cde013e66",
+          "path": "projects/latest_unrestricted_cn_2026-12-07/client_acceptance/BAROTRAUMA_3D_V4_CLIENT_ACCEPTANCE_V1.json",
+          "eq": {
+            "status": "PASS",
+            "required_patch.modversion": "0.1.5",
+            "checks.first_person_3d": true,
+            "checks.third_person_3d": true,
+            "checks.chinese_settings_order_verified": true,
+            "checks.material_runtime_errors": 0
+          }
+        },
+        {
+          "sha": "c4b08e83422e6d0909d504ec28d2aa7cde013e66",
+          "path": "projects/latest_unrestricted_cn_2026-12-07/client_acceptance/BAROTRAUMA_3D_V4_CLIENT_ACCEPTANCE_V1.md",
+          "eq": {}
+        },
+        {
+          "sha": "c4b08e83422e6d0909d504ec28d2aa7cde013e66",
+          "path": "scripts/patch_barotrauma3d_ignores_access_checks_windows.ps1",
+          "eq": {}
+        }
+      ]
+    },
+    {
+      "name": "BETTERHEALTH_V4",
+      "ids": [
+        "3231293294",
+        "3638836658"
+      ],
+      "profile": {
+        "sha": "c4b08e83422e6d0909d504ec28d2aa7cde013e66",
+        "path": "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_BETTERHEALTHUI_V4.xml",
+        "eq": {}
+      },
+      "scope": "WINDOWS_CLIENT_FUNCTIONAL_PASS",
+      "verified": "1.15.34.1 Windows；17/17 Workshop 和3本地层的 V4 通过原存档载入、移动、医疗/设置中文、完全重启和再次载入，材料错误0。",
+      "limits": "当前 rich/safe 即使含同 ID，也不是该配置。已验的是独立历史组合，不证明与新增舰队/QOL一同启用。",
+      "sources": [
+        {
+          "sha": "c4b08e83422e6d0909d504ec28d2aa7cde013e66",
+          "path": "projects/latest_unrestricted_cn_2026-12-07/client_acceptance/BETTER_HEALTH_UI_V4_CLIENT_ACCEPTANCE_V1.json",
+          "eq": {
+            "status": "PASS",
+            "checks.health_ui_after_restart": true,
+            "checks.save_loaded_after_restart": true,
+            "checks.material_runtime_errors": 0
+          }
+        },
+        {
+          "sha": "c4b08e83422e6d0909d504ec28d2aa7cde013e66",
+          "path": "projects/latest_unrestricted_cn_2026-12-07/client_acceptance/BETTER_HEALTH_UI_V4_CLIENT_ACCEPTANCE_V1.md",
+          "eq": {}
+        }
+      ]
+    },
+    {
+      "name": "NEUTRAL_V4_CLIENT_CONTEXT",
+      "ids": [],
+      "profile": {
+        "sha": "c4b08e83422e6d0909d504ec28d2aa7cde013e66",
+        "path": "projects/latest_unrestricted_cn_2026-12-07/decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V4.xml",
+        "eq": {}
+      },
+      "scope": "WINDOWS_CLIENT_PROFILE_CONTEXT_PASS",
+      "verified": "1.15.34.1 历史 NEUTRAL V4：15 Workshop/2 本地增量组合，新战役、移动、保存、重启读回、中文视觉与0材料错误。",
+      "limits": "仅证明这些包在同套已测试配置内加载；并非对每个模组功能或后续组合的认证。非同 profile/顺序/dep/version 不可继承。",
+      "sources": [
+        {
+          "sha": "c4b08e83422e6d0909d504ec28d2aa7cde013e66",
+          "path": "projects/latest_unrestricted_cn_2026-12-07/client_acceptance/NEUTRAL_V4_CLIENT_ACCEPTANCE_V1.json",
+          "eq": {
+            "status": "PASS",
+            "workshop_items.present": 15,
+            "checks.new_campaign_created": true,
+            "checks.playable_after_reload": true,
+            "checks.material_runtime_errors": 0
+          }
+        }
+      ],
+      "all_tested": true
+    },
+    {
+      "name": "CONDITIONBARS_FIXED",
+      "ids": [
+        "3847124130"
+      ],
+      "profile": {
+        "sha": "1f8ba3074ee6872dce37eb1f9634bf2a433fdf60",
+        "path": "global_compat/generated/EXPERIMENTAL__QOL_CONDITIONBARS.xml",
+        "eq": {}
+      },
+      "scope": "LINUX_REAL_ROUND_PASS_CLIENT_PENDING",
+      "verified": "QOL 线实际读取当前包/源码与4键中文本地补丁；旧快照在 1.15.34.1 Linux Dedicated Server 启动、真实 round、0编译/包错误。",
+      "limits": "HUD/交互标签/制造 UI 的客户端、性能与新组合仍未验；补丁和 ID 需一并复核。",
+      "sources": [
+        {
+          "sha": "c4b08e83422e6d0909d504ec28d2aa7cde013e66",
+          "path": "global_compat/candidate_runtime/QOL_CONDITIONBARS.json",
+          "eq": {
+            "pass": true,
+            "server_started": true,
+            "round_started": true,
+            "compile_or_package_errors": [],
+            "start_rejections": []
+          }
+        },
+        {
+          "sha": "18241a61e915f0419a67a037fede86472af28029",
+          "path": "projects/latest_unrestricted_cn_2026-12-07/qol/STATE.md",
+          "eq": {}
+        }
+      ],
+      "semantic_result": true
+    },
+    {
+      "name": "CREW_HEALTH_DISPLAY",
+      "ids": [
+        "3715230190"
+      ],
+      "profile": {
+        "sha": "1f8ba3074ee6872dce37eb1f9634bf2a433fdf60",
+        "path": "global_compat/generated/EXPERIMENTAL__QOL_CREW_HEALTH.xml",
+        "eq": {}
+      },
+      "scope": "LINUX_REAL_ROUND_PASS_CLIENT_PENDING_CN_BLOCKED",
+      "verified": "源码/DLL 读取及服务端加入组合通过；1.15.34.1 Linux Dedicated Server 真开局，0编译/包错误。",
+      "limits": "客户端血条、HUD交互和性能未验；DLL 有玩家可见硬编码英文，不能当成中文闭合。",
+      "sources": [
+        {
+          "sha": "c4b08e83422e6d0909d504ec28d2aa7cde013e66",
+          "path": "global_compat/candidate_runtime/QOL_CREW_HEALTH.json",
+          "eq": {
+            "pass": true,
+            "server_started": true,
+            "round_started": true,
+            "compile_or_package_errors": [],
+            "start_rejections": []
+          }
+        },
+        {
+          "sha": "18241a61e915f0419a67a037fede86472af28029",
+          "path": "projects/latest_unrestricted_cn_2026-12-07/qol/STATE.md",
+          "eq": {}
+        }
+      ],
+      "semantic_result": true
+    },
+    {
+      "name": "DDA_PLUS_FOUR_EK_LINUX_GUANWAI",
+      "ids": [
+        "3159849099",
+        "2995424153",
+        "3000949045",
+        "3008781099",
+        "3012187347",
+        "3606054332",
+        "3827696145",
+        "3847821021"
+      ],
+      "profile": {
+        "sha": "addbb71a3c82150b2f48f403e19969eadfbe1fe2",
+        "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/profiles/QYZ_TEST_MIL_FULL_ECOSYSTEM_DDA_EK_COMBAT_FLEET_V1.xml",
+        "eq": {}
+      },
+      "scope": "LINUX_REAL_ROUND_PATCHED_COMPOSITION_PASS",
+      "verified": "1.15.34.1 Linux，专用重建 VCE、DDA＋EK Armory/Gunnery/Utilities/Dockyard、支持与军工整套选关外真开局；DDA/Gunsmith ready、EK 重复警告0、重大错误0。",
+      "limits": "非原盘 stock VCE；这份 exact full 不是别的 EK-alternate 结果，后者仍有材料错误。组合跑通不证明独立每个武器/舰炮操作或 Windows/应用当前配置；中文增量限配置内确切支持版本。",
+      "sources": [
+        {
+          "sha": "addbb71a3c82150b2f48f403e19969eadfbe1fe2",
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_ek_combat_fleet_round_v1/RESULT.json",
+          "eq": {
+            "pass": true,
+            "selected_exact": true,
+            "round_started": true,
+            "hard_errors": [],
+            "dda_ready": true,
+            "gunsmith_ready": true,
+            "ek_duplicate_warnings": [],
+            "ek_profile_ids": [
+              "2995424153",
+              "3000949045",
+              "3008781099",
+              "3012187347"
+            ]
+          }
+        },
+        {
+          "sha": "addbb71a3c82150b2f48f403e19969eadfbe1fe2",
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_ek_combat_fleet_round_v1/VCE_LINUX_BUILD_IDENTITY.json",
+          "eq": {}
+        },
+        {
+          "sha": "addbb71a3c82150b2f48f403e19969eadfbe1fe2",
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/ek_alternate_dda_combat_fleet_round_v1/RESULT.json",
+          "eq": {
+            "pass": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "DDA_WINDOWS_REBUILT_VCE",
+      "ids": [
+        "3159849099",
+        "3606054332"
+      ],
+      "profile": null,
+      "scope": "WINDOWS_DEDICATED_STARTUP_PASS_NOT_ROUND",
+      "verified": "选定源代码重建 VCE + DDA 的 Windows Dedicated Server 启动通过，材料错误0。",
+      "limits": "只证明该重建构件的启动。原版 VCE ABI 旧报错仍是不同构件，不能挪用；没有四 EK Windows 真开局、客户端或新版整套证据。",
+      "sources": [
+        {
+          "sha": "addbb71a3c82150b2f48f403e19969eadfbe1fe2",
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_real11534_source_rebuild_v1/DDA_RUNTIME.json",
+          "eq": {
+            "pass": true,
+            "server_started": true,
+            "material_error_count": 0
+          }
+        },
+        {
+          "sha": "addbb71a3c82150b2f48f403e19969eadfbe1fe2",
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_real11534_source_rebuild_v1/BUILD_IDENTITY.json",
+          "eq": {}
+        },
+        {
+          "sha": "addbb71a3c82150b2f48f403e19969eadfbe1fe2",
+          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/dda_vce_rebind_runtime/RESULT.json",
+          "eq": {
+            "pass": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "ANOMALOUS_ARTEFACTS_WORLD_V5",
+      "ids": [
+        "3169653196",
+        "2861028841"
+      ],
+      "profile": {
+        "sha": "7136a0208dc21d4159eb3459a45bc21aa849b1a2",
+        "path": "projects/world_exploration_2026-12-08/profiles/QYZ_WORLD_AA_OPTIONAL_V1.xml",
+        "eq": {}
+      },
+      "scope": "OPTIONAL_CAMPAIGN_AND_SCOPED_BEHAVIOR_PASS",
+      "verified": "世界路线 V5 OPTIONAL：AA 1.0.53＋聚合汉化＋本地中文增量，当前 1.15.34.1 战役新建、真实开局、保存重载、6/6 生物与12/12 物品实际生成，7/7 任务注册、4/4 脚本事件初始化，组合中文缺键/占位符/冲突0。另有敌对线命令选遗迹、洞穴、灵能苔三条后真开局。",
+      "limits": "世界 V5 并非现有默认组合；独立三条任务受回退类型提示限制，不证明实际完成、奖励或完整客户端；部分时刻需检验肖像/Prefab 使用，内容风格改变保持 OPTIONAL。",
+      "sources": [
+        {
+          "sha": "7136a0208dc21d4159eb3459a45bc21aa849b1a2",
+          "path": "projects/world_exploration_2026-12-08/ANOMALOUS_ARTEFACTS_DECISIONS_V5.md",
+          "eq": {}
+        },
+        {
+          "sha": "7136a0208dc21d4159eb3459a45bc21aa849b1a2",
+          "path": "projects/world_exploration_2026-12-08/cloud_aa_campaign_v3/AA_V3_CAMPAIGN_GATE.json",
+          "eq": {
+            "pass": true,
+            "campaign_started": true,
+            "round_started": true,
+            "reload_pass": true,
+            "severe": [],
+            "aggregate_cn_loaded": true,
+            "aa_delta_loaded": true
+          }
+        },
+        {
+          "sha": "7136a0208dc21d4159eb3459a45bc21aa849b1a2",
+          "path": "projects/world_exploration_2026-12-08/cloud_aa_entity_probe/AA_ENTITY.json",
+          "eq": {
+            "pass": true
+          }
+        },
+        {
+          "sha": "7136a0208dc21d4159eb3459a45bc21aa849b1a2",
+          "path": "projects/world_exploration_2026-12-08/cloud_aa_item_probe/AA_ITEMS.json",
+          "eq": {
+            "pass": true
+          }
+        },
+        {
+          "sha": "7136a0208dc21d4159eb3459a45bc21aa849b1a2",
+          "path": "projects/world_exploration_2026-12-08/cloud_aa_mission_event/AA_MISSION_EVENT.json",
+          "eq": {
+            "pass": true,
+            "mission_registry_ok": true
+          }
+        },
+        {
+          "sha": "7136a0208dc21d4159eb3459a45bc21aa849b1a2",
+          "path": "projects/world_exploration_2026-12-08/cloud_anomalous_current/ANOMALOUS_CN_COVERAGE_V1.json",
+          "eq": {}
+        },
+        {
+          "sha": "b5ad2093aa423dd22354b460a4831af920916c54",
+          "path": "projects/hostile_ecology_2026-12-08/ROUND_13_CROSS_PLATFORM_CLOSURES.md",
+          "eq": {}
+        }
+      ],
+      "extra_urls": [
+        "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/47983934442"
+      ]
+    },
+    {
+      "name": "NEW_WRECKS_WORLD_V6",
+      "ids": [
+        "2184257427"
+      ],
+      "profile": {
+        "sha": "7136a0208dc21d4159eb3459a45bc21aa849b1a2",
+        "path": "projects/world_exploration_2026-12-08/profiles/QYZ_WORLD_MAIN_V6.xml",
+        "eq": {}
+      },
+      "scope": "LINUX_CAMPAIGN_AND_SAVE_RELOAD_PASS",
+      "verified": "1.15.34.1，世界 V6 不启用 M&S，也通过启动、真实开局与战役重载；QYZ New Wrecks 中文支持加载。",
+      "limits": "rich 启用 New Wrecks、safe 不启用；与当前舰队/其他栈不同，未验证 M&S 的客户端拖动、同步或出售。",
+      "sources": [
+        {
+          "sha": "7136a0208dc21d4159eb3459a45bc21aa849b1a2",
+          "path": "projects/world_exploration_2026-12-08/cloud_new_wrecks_main_campaign/MAIN_V6_CAMPAIGN_GATE.json",
+          "eq": {
+            "pass": true,
+            "campaign_started": true,
+            "round_started": true,
+            "reload_pass": true,
+            "msw_absent": true,
+            "severe": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "SHADOW_GUANWAI_CLIENT_AB",
+      "ids": [
+        "3621263586",
+        "2852411866"
+      ],
+      "profile": null,
+      "scope": "WINDOWS_CLIENT_AB_SCOPE_ONLY",
+      "verified": "1.15.34.1，Orca II/关外 A/B 有多项客户端起局通过；Shadow 开时关外有一次持续黑屏，严格复试未复现。",
+      "limits": "单次现象不能确认为 Shadow 或关外导致旧卡死；无通用性能增益结论，Shadow 不晋级默认。",
+      "sources": [
+        {
+          "sha": "c4b08e83422e6d0909d504ec28d2aa7cde013e66",
+          "path": "projects/local_client_evidence_2026-12-08/SHADOW_GUANWAI_AB_RESULT_V1.json",
+          "eq": {
+            "conclusion.historical_freeze_attribution": "UNATTRIBUTED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "FLEET_V4_SEVEN_VESSEL_ROUND",
+      "ids": [
+        "3850067179",
+        "2801643929",
+        "3851110956",
+        "3116931023",
+        "3330701878",
+        "2911269447",
+        "3744659028"
+      ],
+      "profile": {
+        "sha": "82cf57e5548dfd8feaff30fc933ee4eda6a07373",
+        "path": "projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_V1.xml",
+        "eq": {}
+      },
+      "scope": "HISTORICAL_VESSEL_SELECTED_ROUND_PASS",
+      "verified": "固定 FLEET V4 的7艘均被实际精确选中、真开局，原报告7/7 PASS。",
+      "limits": "旧轮 round PASS 不是无缺件证明；后一次无 DLC 探针确认欧若拉 MK-X、奇点级缺件，仍排除。其他船也没有这份证据覆盖当前 hash 或 Windows 驾驶/客户端性能。",
+      "sources": [
+        {
+          "sha": "88f6c34c3bf7cfc4195dff2a88a731faf7d78487",
+          "path": "projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_v1/RESULT.json",
+          "eq": {
+            "pass": true,
+            "results.0.workshop_id": "3850067179",
+            "results.0.round_started": true,
+            "results.0.selected_exact": true,
+            "results.0.pass": true,
+            "results.1.workshop_id": "2801643929",
+            "results.1.round_started": true,
+            "results.1.selected_exact": true,
+            "results.1.pass": true,
+            "results.2.workshop_id": "3851110956",
+            "results.2.round_started": true,
+            "results.2.selected_exact": true,
+            "results.2.pass": true,
+            "results.3.workshop_id": "3116931023",
+            "results.3.round_started": true,
+            "results.3.selected_exact": true,
+            "results.3.pass": true,
+            "results.4.workshop_id": "3330701878",
+            "results.4.round_started": true,
+            "results.4.selected_exact": true,
+            "results.4.pass": true,
+            "results.5.workshop_id": "2911269447",
+            "results.5.round_started": true,
+            "results.5.selected_exact": true,
+            "results.5.pass": true,
+            "results.6.workshop_id": "3744659028",
+            "results.6.round_started": true,
+            "results.6.selected_exact": true,
+            "results.6.pass": true
+          }
+        },
+        {
+          "sha": "cc35fc0db9988c75bdc33393d0d618082121a26d",
+          "path": "global_compat/fleet_next/runtime/RESULT.json",
+          "eq": {}
+        }
+      ],
+      "raw_result": true
+    },
+    {
+      "name": "DTVN_GENERATED_CN_HISTORICAL_VESSEL_ROUND",
+      "ids": [
+        "3851090051"
+      ],
+      "profile": {
+        "sha": "2833f0559bb9268512351f4467b21822a11da645",
+        "path": "projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_PLUS_DTVN_CN_CANDIDATE_V1.xml",
+        "eq": {}
+      },
+      "scope": "HISTORICAL_LOCAL_GENERATED_VESSEL_SELECTED_ROUND_PASS",
+      "verified": "DTV-N 的 Workshop 是生成源；精确旧舰队里本地中文生成包实际被选中并真开局。",
+      "limits": "证明生成本地包，不表示直接启用 Workshop 原包；当前 safe/rich 未引用该生成包，当前新版运行及实机驾驶不能继承。",
+      "sources": [
+        {
+          "sha": "88f6c34c3bf7cfc4195dff2a88a731faf7d78487",
+          "path": "projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_dtvn_v1/RESULT.json",
+          "eq": {
+            "pass": true,
+            "results.7.workshop_id": "3851090051",
+            "results.7.selected_exact": true,
+            "results.7.round_started": true,
+            "results.7.pass": true
+          }
+        }
+      ],
+      "raw_result": true,
+      "source_asset_transform": true
+    },
+    {
+      "name": "MORE_CONTENT_FOR_EUROPA_OPTIONAL_TRIAL",
+      "ids": [
+        "3696204435"
+      ],
+      "profile": {
+        "sha": "7136a0208dc21d4159eb3459a45bc21aa849b1a2",
+        "path": "projects/world_exploration_2026-12-08/profiles/QYZ_WORLD_MORE_CONTENT_TRIAL_V3.xml",
+        "eq": {}
+      },
+      "scope": "WINDOWS_DEDICATED_CAMPAIGN_ROUND_SAVE_RELOAD_PASS",
+      "verified": "Windows Dedicated 1.15.34.1 的独立世界实验实际加载此模组；新战役、真开局及重载通过，严重错误0，M&S未加载。",
+      "limits": "这是 Windows 服务端，并非客户端；未作为当前默认，中文与 DLC/叠加条件需继续核验。",
+      "sources": [
+        {
+          "sha": "7136a0208dc21d4159eb3459a45bc21aa849b1a2",
+          "path": "projects/world_exploration_2026-12-08/cloud_more_content_campaign/MORE_CONTENT_CAMPAIGN_GATE.json",
+          "eq": {
+            "pass": true,
+            "campaign_started": true,
+            "round_started": true,
+            "reload_pass": true,
+            "more_content_loaded": true,
+            "msw_loaded": false,
+            "severe": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "REBOUND_GUARD_FULL_LIFECYCLE",
+      "ids": [
+        "3848036735"
+      ],
+      "profile": null,
+      "scope": "LINUX_TWO_START_END_TRANSITIONS_PASS",
+      "verified": "1.15.34.1 Linux FULL 历史配置下真实开始/结束各2次，2次结束后无残留关卡，Rebound 机制日志具备，材料错误0。",
+      "limits": "这是历史 FULL 与其专服参数；不是当前 rich/safe，也不证明客户端帧率、多人体验或历史卡死根因。保留原报告的可比 profile SHA。",
+      "sources": [
+        {
+          "sha": "953119f6f6b1564c1c8550c2dc9a798cdac4247a",
+          "path": "projects/performance_freeze_2026-12-08/full_rebound_lifecycle_v1/RESULT.json",
+          "eq": {
+            "pass": true,
+            "round_started_count": 2,
+            "round_ended_count": 2,
+            "no_level_after_end_count": 2,
+            "material_errors": [],
+            "rebound_report_present": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "QOL_STAGING_RECOMMENDED_LINUX",
+      "ids": [],
+      "all_tested": true,
+      "profile": {
+        "sha": "90f7b4c943ce60faff06700ef439580e416d8f71",
+        "path": "projects/latest_unrestricted_cn_2026-12-07/qol/profiles/QYZ_TEST_QOL_STAGING_RECOMMENDED_V1.xml",
+        "eq": {}
+      },
+      "scope": "LINUX_TRUE_ROUND_PROFILE_CONTEXT_PASS",
+      "verified": "Linux Dedicated Server 1.15.34.1，含 QuickInventoryKeys 的 QOL recommended，实际获取依赖与安装本地包，在 Dugong 开战役并确有 Round started，0 编译/包错误和启动拒绝。",
+      "limits": "只证明在这套服务端组合中的参与，QuickInventoryKeys 客户端按键/热键、HUD和长期表现都未验；与本次 rich/safe 不同。",
+      "sources": [
+        {
+          "sha": "18241a61e915f0419a67a037fede86472af28029",
+          "path": "projects/latest_unrestricted_cn_2026-12-07/qol/evidence/QOL_STAGING_DEDICATED_RUNTIME_V1.md",
+          "eq": {}
+        },
+        {
+          "sha": "90f7b4c943ce60faff06700ef439580e416d8f71",
+          "path": ".github/workflows/qol_staging_runtime.yml",
+          "eq": {}
+        }
+      ],
+      "extra_urls": [
+        "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/47978560576"
+      ]
+    },
+    {
+      "name": "QOL_STAGING_WITH_KUBEK_355_LINUX",
+      "ids": [],
+      "all_tested": true,
+      "profile": {
+        "sha": "f68d6583065d2e2d664ce668e0a2bfc25217ab3c",
+        "path": "projects/latest_unrestricted_cn_2026-12-07/qol/profiles/QYZ_TEST_QOL_STAGING_KUBEK_V1.xml",
+        "eq": {}
+      },
+      "scope": "LINUX_TRUE_ROUND_PROFILE_CONTEXT_PASS",
+      "verified": "Linux 1.15.34.1。加入 Kubek 3.5.5 和 309/309 中文支持的 QOL staging（含 QuickInventoryKeys）也真开局，0 编译/包错误、0 启动拒绝。",
+      "limits": "这是 Kubek 3.5.5、不是现有 3.5.6；客户端按键、More Orders 与 Kubek 行为等不能从此推定。",
+      "sources": [
+        {
+          "sha": "18241a61e915f0419a67a037fede86472af28029",
+          "path": "projects/latest_unrestricted_cn_2026-12-07/qol/evidence/QOL_STAGING_KUBEK_RUNTIME_V2.md",
+          "eq": {}
+        },
+        {
+          "sha": "f68d6583065d2e2d664ce668e0a2bfc25217ab3c",
+          "path": ".github/workflows/qol_staging_runtime.yml",
+          "eq": {}
+        }
+      ],
+      "extra_urls": [
+        "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/47986240136"
+      ]
+    },
+    {
+      "name": "WORLD_V6_CAMPAIGN_CONTEXT",
+      "ids": [],
+      "all_tested": true,
+      "profile": {
+        "sha": "7136a0208dc21d4159eb3459a45bc21aa849b1a2",
+        "path": "projects/world_exploration_2026-12-08/profiles/QYZ_WORLD_MAIN_V6.xml",
+        "eq": {}
+      },
+      "scope": "LINUX_TRUE_ROUND_PROFILE_CONTEXT_PASS",
+      "verified": "世界 V6，包括 Astrobiology 等，New Wrecks 的专服新战役、真实开局、重载通过，无严重错误，未启用 M&S。",
+      "limits": "对组合内每个项目仅证明同组可加载并开局/存读，不验证每项功能和当前 rich/safe。",
+      "sources": [
+        {
+          "sha": "7136a0208dc21d4159eb3459a45bc21aa849b1a2",
+          "path": "projects/world_exploration_2026-12-08/cloud_new_wrecks_main_campaign/MAIN_V6_CAMPAIGN_GATE.json",
+          "eq": {
+            "pass": true,
+            "campaign_started": true,
+            "round_started": true,
+            "reload_pass": true,
+            "msw_absent": true,
+            "severe": []
+          }
+        }
+      ],
+      "extra_urls": []
+    }
+  ]
+}
