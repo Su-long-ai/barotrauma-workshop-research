@@ -86,7 +86,7 @@ jobs:
         run: |
           root="$RUNNER_TEMP/b0-static"
           python scripts/audit_b0_static_compat.py             --content "$root/library/steamapps/workshop/content/602960"             --content "$root/sc/steamapps/workshop/content/602960"             --support-root "$root/private/release/steam-ready-v1/workshop_packages"             --out "$root/RESULT.json"
-      - name: Publish static-audit diagnostic summary
+      - name: Publish compact static-audit diagnostic summary
         if: always()
         shell: bash
         run: |
@@ -94,9 +94,19 @@ jobs:
             echo '## B0 exact static compatibility'
             echo
             if test -f "$RUNNER_TEMP/b0-static/RESULT.json"; then
-              echo '~~~json'
-              cat "$RUNNER_TEMP/b0-static/RESULT.json"
-              echo '~~~'
+              python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path("$RUNNER_TEMP/b0-static/RESULT.json").read_text(encoding="utf-8"))
+          keys=[
+              "outcome","profile_sha256","package_count","definition_count",
+              "collision_group_count","explicit_override_group_count",
+              "duplicate_without_explicit_override_count","parse_error_count",
+          ]
+          print('~~~json')
+          print(json.dumps({k:r.get(k) for k in keys},ensure_ascii=False,indent=2))
+          print('~~~')
+          PY
             else
               echo 'RESULT.json was not produced; failure occurred before the auditor started.'
             fi
