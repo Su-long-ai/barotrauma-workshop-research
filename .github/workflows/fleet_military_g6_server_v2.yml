@@ -1,16 +1,7 @@
-name: Fleet Military G6 server A-B-C transition V2
+name: Fleet Military G6 zero-client diagnostic V2
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - integration/fleet-military-continuation-2026-12-08
-    paths:
-      - '.github/workflows/fleet_military_g6_server_v2.yml'
-      - 'scripts/probe_fleet_military_g6_server.py'
-      - 'scripts/inspect_barotrauma_save.py'
-      - 'projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_G6_V1.xml'
-      - 'projects/fleet_military_2026-12-08/local_support/QYZ_Fleet_Military_G6_Test_Harness_1.15.34.1/**'
 
 permissions:
   contents: write
