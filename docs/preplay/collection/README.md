@@ -67,3 +67,13 @@ A/B 是内部比较，不是两份 Steam 合集。两者的工坊来源都已在
 用[当前公共包内容锁](B0-public-payload-lock.json)和[匿名只读检查](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/workflows/b0-public-payload-drift.yml)核对是否仍是验收时的实物。12 月 8 日同为 Kubek 3.5.6、同一 filelist，首发时是 191 个文件，随后是 193 个，整树哈希改变。后者在同期 [Windows Bastion 再开新档并重载](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48079847787/job/147524604158)；保留两次证据，不把新版冒充首发旧树。这个 Windows 样本与同期 Linux 的全部 21 个来源包精确相同，不证明 GUI。
 
 仓库原来的每周巡检复用一次触发，或到上述 Actions 手动运行。匿名 SteamCMD 仅下载 15 个公开启用项和 2 个只订依赖；逐路径/逐内容比较 15 份冻结树，两项只订只验可下载，六份私包及合集的成员/可见性另按所有者回读取证。只归档输出 JSON，不执行模组、不用个人账号、不动 Steam、不改锁，也不加 Dot 定时/订阅。**DRIFT** → 看是哪一项、文件数及 manifest 是否变化，在精确 B0 上重跑受影响能力后经审查更新固定证据；**UNAVAILABLE** → 下载或读取失败，不能算更新或通过。旧版本分支的手工写回 snapshot 仍保留，不可代用。
+
+### 现在进游戏，这 21 个包究竟提供什么？
+
+[逐包实际声明](B0-content-footprint.json)来自已订阅的 21 个原始包。**不含原版：89 个任务 ID、96 个角色/生物 SpeciesName、1,450 个物品 ID；116 条信标站文件、31 条沉船文件声明。** 按同类标识去重；包含变体、功能零件、剧情资源和 Override，不是“1,450 件全新可购买装备”或“96 种都为强敌”。数字不是把每个场景实玩一遍。
+
+- 过滤隐藏模块、NPC 船及穿梭艇后，`type=Player` 的可见船体定义有 **7**：关外、Bastion F、D-15、守夜人/打捞型以及渡鸦/打捞型。打捞变体分别计，不能据此说所有都能在每座前哨购买。三包自己的船装和设备亦贡献物品数。
+- T.S.M 已自带 89 个任务与 89 个角色定义；Astrobiology 另有 7 个。现行版不以修复 Barotraumatic 才算有强敌。[整组受控真实航段](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48081996639/job/147532279928)由 T.S.M origin4 自己创建存活机械蠕虫，清除该目标后状态 0→1；不是纯资料注册，也不声称真人航行、奖励结算已测。
+- [当前两舰 Linux 实况](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48082654964)：Azimuth、Bastion 各自真实按指定关卡启动，100 秒内每艘 9 次主动读取同一主艇对象，无所查硬错、缺件、脚本或对接警告；21/21 份完整原件与同期 Windows 一致（20/21 与更早首发 Windows 一致）。不是承诺无限长战役稳定或玩家端帧率。
+
+有已下载实物可运行 `python scripts/summarize_b0_play_content.py <Steam公开602960内容目录>`；从已验 15 项公开启用清单读取，六份自有汉化不添加上述类型的定义，排除两个只订依赖。脚本只读清单中声明的本包资源，未解析的报告为缺口，不把缩略图或未启用的文件算内容。
