@@ -1,0 +1,53 @@
+name: Fleet Military gate receipt ingest
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/fleet-military-continuation-2026-12-08
+    paths:
+      - 'projects/fleet_military_2026-12-08/fleet_workshop_g5_g7_v1/**'
+      - 'projects/fleet_military_2026-12-08/fleet_generated_g5_g7_v1/**'
+      - 'projects/fleet_military_2026-12-08/haiyequ_8drone_g5_g7_v1/**'
+      - 'projects/fleet_military_2026-12-08/expanded_g8_v1/**'
+      - 'projects/fleet_military_2026-12-08/g6_network_v4/**'
+      - 'scripts/ingest_fleet_military_gate_receipts.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fleet-military-receipt-ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate registry before ingest
+        run: python scripts/validate_global_mod_registry.py
+      - name: Dry-run strict receipt ingest
+        run: python scripts/ingest_fleet_military_gate_receipts.py --dry-run
+      - name: Apply strict receipt ingest
+        run: python scripts/ingest_fleet_military_gate_receipts.py
+      - name: Validate registry after ingest
+        run: python scripts/validate_global_mod_registry.py
+      - name: Commit only if registry changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/governance/GLOBAL_MOD_REGISTRY.csv
+          git diff --cached --quiet && exit 0
+          git commit -m "[fleet-military] ingest completed G0-G8 receipts"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin integration/fleet-military-continuation-2026-12-08
+            if git push origin HEAD:integration/fleet-military-continuation-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
