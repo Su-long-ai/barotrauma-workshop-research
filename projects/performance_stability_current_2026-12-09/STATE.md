@@ -332,3 +332,42 @@ Pinned upstream source `NewBlackovo/mod-optimization@8bd21ea459c9e0bdba90fa4b636
 Receipt: `rebound_task_lifecycle/SOURCE_AUDIT.json`.
 
 Runtime G7 remains authoritative: source-level lifecycle design is corroboration, not a substitute for process/thread residue measurement.
+
+
+## Continuation: exact-B0 multiplayer gate and G8 closure
+
+### Enhanced Loading current-B0 evidence is now machine-pinned
+
+`scripts/validate_current_b0_performance_acceptance.py` now refuses release acceptance if any of these exact/current B0 receipts disappear or drift:
+
+- fixed-seed semantic equality: `enhanced_semantics_current_b0/RESULT.json`;
+- Windows eight-cycle lifecycle/resource residue: `windows_b0_lifecycle/RESULT.json`;
+- exact B0 300-second one-client-keepalive residency: `resource_soak/ACTIONS_RECEIPT.json`;
+- Enhanced Loading 2.2 source-visible worker audit: `enhanced_loading_worker_audit/ACTIONS_RECEIPT.json`.
+
+G1/G2/G5/G6/G7/G8 registry gates and the historical-freeze `UNATTRIBUTED` witness remain independent mandatory checks. At this continuation point the acceptance gate is still expected to be blocked by **G6=PENDING**, not by a stability regression.
+
+### Final B0 multiplayer stress is now separate from Rebound research
+
+Earlier 8/32 and D15+hostile+32 positive runs were exact B0 **plus Rebound**, therefore they are research-overlay evidence and must not substitute for final-composition load proof.
+
+`.github/workflows/performance_current_b0_protocol.yml` now runs the exact released B0, with no performance research overlay, in three same-harness scenarios:
+
+1. 8 protocol clients / Dugong / 75 s;
+2. 32 protocol clients / Dugong / 75 s;
+3. 32 protocol clients / `[LRSS] D-15歼星舰` / 30 crawlers / 120 s.
+
+The workflow uses the corrected lobby-first client ordering, `RequireAuthentication=False`, `MaxPlayers=40`, pinned fake-client source, exact B0 profile hash, and Workshop download retries. These are final-B0 protocol/stress gates, not G8 by themselves.
+
+### G8 closure boundary is now explicit
+
+The historical `CURRENT_MAIN_COMPOSITION_RECEIPT.json` correctly identifies the exact B0 composition but explicitly records **G6=PENDING**, so it remains a historical `PASS_PROFILE` composition receipt rather than a final closure receipt.
+
+`scripts/build_current_b0_g8_receipt.py` and `.github/workflows/performance_current_b0_g8.yml` now build a fresh final receipt only when the current registry has G1/G2/G5/G6/G7 accepted for Enhanced Loading and all exact-B0 semantic/lifecycle/300 s/worker evidence remains valid. The first run is intentionally red while G6 is pending; this is a gate working as designed, not a runtime failure.
+
+### G6 lanes
+
+The canonical vanilla G6 control remains PASS_PROFILE and cannot be inherited by Enhanced Loading.
+
+- The dedicated exact-B0 server batch was manually retriggered after the run-70 lock, authoritative B0 payload verifier and reusable fake-client fixes. Its latest fast failure occurred before the game transition state machine; the baseline lock was revalidated locally, so no mod/freeze claim is made from that failure.
+- The performance Windows official-client exact-B0 G6 lane now uses fixed campaign seed `QYZG6V1-01`, avoids dead-end B destinations by requiring an onward C connection, and retries Workshop downloads. Its latest run reached a long runtime window before failing. The workflow already persists per-phase `AB.json`, `BC.json`, `C_RELOAD.json`, save inspections and aggregate `RESULT.json`; diagnosis is waiting only on temporary GitHub Actions log/artifact API rate limiting.
