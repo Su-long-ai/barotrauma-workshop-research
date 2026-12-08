@@ -184,20 +184,20 @@ Live-machine guard validation passed while Barotrauma was running:
 
 See `evidence/QOL_STAGING_WINDOWS_GUARD_V1.md`. Actual sync/install/activation remains blocked until the game exits.
 
-## Recommended staging + Kubek 3.5.4 runtime closure
+## Historical staging + Kubek 3.5.4 runtime closure — superseded
 
-GitHub Actions **47983029005 PASS** tested both the recommended Neutral-derived QOL staging profile and the same staging stack plus current Kubek 3.5.4:
+GitHub Actions **47983029005 PASS** tested both the recommended Neutral-derived QOL staging profile and the same staging stack plus Kubek 3.5.4 as it existed at that run:
 - both servers started;
 - both reached true `Round started`;
 - compile/package errors: 0;
 - start rejections: 0;
-- Kubek local support is current **3.5.4**, validated **309/309** Simplified-Chinese keys.
+- Kubek local support at that run was **3.5.4**, validated **309/309** Simplified-Chinese keys.
 
 Artifact `qol-staging-runtime` ID **16133139919**, SHA-256 `0c0acde72638a522c2ec7472d72d7e3661ed7e7bfedf6029e80f6d715fe791d9`.
 
-The old QOL stress-profile reference to Kubek CN 3.5.2 has been removed. The route validator now rejects stale Kubek support and requires current 3.5.4 support whenever Kubek is in a QOL profile. Static gate **47983060806 PASS**.
+The old QOL stress-profile reference to Kubek CN 3.5.2 was removed and 3.5.4 passed the then-current route gate **47983060806**. This evidence is retained only as history after the Workshop root advanced to 3.5.5.
 
-This closes server/package/round-start composition with Kubek, not client bot/order semantics. More Orders × Kubek, HUD/UI behavior and client performance remain Windows acceptance items. See `evidence/QOL_STAGING_KUBEK_RUNTIME_V1.md`.
+This historical run closed server/package/round-start composition for Kubek 3.5.4, not the later 3.5.5 root and not client bot/order semantics. See `evidence/QOL_STAGING_KUBEK_RUNTIME_V1.md`.
 
 ## Wave9 targeted successor pass
 
@@ -234,3 +234,27 @@ The stability-risk ordering is now evidence-based: presentation-only No-Debug-Co
 
 See `evidence/QOL_WAVE10_STABILITY_AUDIT_V1.md`.
 
+
+
+## Kubek 3.5.5 live-root migration
+
+A fresh read of the user's installed Workshop root `3822006749/filelist.xml` confirms the live package is now **Kubek 3.5.5 / game 1.15.34.1**, expectedhash `2EDFB575D921952972638210923B8DAB`.
+
+Current global-compat translation-drift validation independently produced `QYZ Kubek CN Full 3.5.5`:
+- root keys: **309**
+- previous 3.5.4 support keys: **309**
+- carried keys: **309**
+- missing keys: **0**
+- retired keys: **0**
+- placeholder errors: **0**
+- contains code: **false**
+- translation text reused unchanged: **true**
+
+The QOL branch now:
+- carries local support `QYZ_Kubek_CN_Full_3.5.5` plus its validation record;
+- binds both the Kubek+AI Gear Up stress profile and recommended staging+Kubek profile to 3.5.5;
+- treats both 3.5.2 and 3.5.4 support names as stale in active profiles;
+- requires the 3.5.5 309/309 support closure in `validate_qol_route_v1.py`;
+- reruns the registered staging runtime and patch-target graph against 3.5.5.
+
+Until that rerun completes, the prior 3.5.4 server/round result is historical evidence only. Windows client More Orders × Kubek behavior remains a separate acceptance gate regardless of server success.
