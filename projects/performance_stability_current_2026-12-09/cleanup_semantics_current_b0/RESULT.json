@@ -1,0 +1,35 @@
+{
+  "schema": "qyz.performance.current-b0-cleanup-success-semantics.v1",
+  "source_run_id": 48120953613,
+  "source_run_url": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48120953613",
+  "source_head_sha": "c5f160fee2f58fe1d8880f29c8af44c8f48590b3",
+  "artifact_id": 16194772782,
+  "artifact_zip_sha256": "e8528889635a0baddafc6c4ce3c3ef2d5700c85d49087f42a3e71108ef99319a",
+  "game_target": "1.15.34.1-current-linux-dedicated-server",
+  "baseline_source_sha": "60890d66644d370dc6e7962201cbc01f460b893e",
+  "baseline_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "scope": "PINNED_B0_PLUS_CLEANUP_SUCCESS_PATH_ABBA_NOT_G8",
+  "run_order": [
+    "CONTROL#1",
+    "CLEANUP#1",
+    "CLEANUP#2",
+    "CONTROL#2"
+  ],
+  "all_runs_valid": true,
+  "control_repeat_equal": true,
+  "cleanup_repeat_equal": true,
+  "semantic_equal": true,
+  "semantic_differences": {},
+  "stable_fingerprints": {
+    "level_cells_sha256": "2B52DE67D7D22821F95143BD298F68FF1645C9ECBC184539B38041A1AB76B8B5",
+    "submarines_sha256": "6249819F6F4E0F900B44DB8AF0FF68C2DEF5A6E32ED638099D52ADBF4F649853"
+  },
+  "hard_errors_by_run": [
+    [],
+    [],
+    [],
+    []
+  ],
+  "gate_interpretation": "The narrow cleanup support is a semantic no-op on the successful Level.Generate path under an exact current-B0 CONTROL-CLEANUP-CLEANUP-CONTROL fixed-seed run. Dynamic post-RoundStarted Item/MapEntity fields are observations only.",
+  "historic_freeze_attribution": "UNATTRIBUTED"
+}
