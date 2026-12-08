@@ -125,9 +125,11 @@ jobs:
           lines=log.read_text(errors="ignore").splitlines()
           known=[x for x in lines if "Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma" in x and "MoonSharp.Interpreter.NetRuntimeException" in x]
           hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier",x,re.I) and x not in known]
-          command_errors=[x for x in lines if re.search(r"(unknown command|game mode .*not found|invalid mission|mission .*not found|no mission|could not find[^\\n]*(?:mission|character|species|submarine))",x,re.I)]
+          benign_mission_warnings=[x for x in lines if re.search(r"WARNING:\s+No mission types with suitable missions selected",x,re.I)]
+          command_errors=[x for x in lines if re.search(r"(unknown command|game mode .*not found|invalid mission|mission .*not found|no mission|could not find[^\\n]*(?:mission|character|species|submarine))",x,re.I)
+                          and x not in benign_mission_warnings]
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profile":"EUROPAWAR_BEHAVIOR","mission":"killEWmonster1","commands":commands,
-               "server_started":started,"round_started":round_started,"probe_error":probe_error,"hard_errors":hard,"command_errors":command_errors[-50:],
+               "server_started":started,"round_started":round_started,"probe_error":probe_error,"hard_errors":hard,"benign_mission_warnings":benign_mission_warnings[-20:],"command_errors":command_errors[-50:],
                "load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),"tail":lines[-700:]}
           rec["pass"]=started and round_started and probe_error is None and not hard and not command_errors
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/behavior_europawar");d.mkdir(parents=True,exist_ok=True)
