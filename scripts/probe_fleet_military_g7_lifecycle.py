@@ -7,6 +7,7 @@ root=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2])
 cycles=int(sys.argv[3]) if len(sys.argv)>3 else 4
 sub_name=sys.argv[4] if len(sys.argv)>4 else "[LRSS] D-15歼星舰"
 assert_token=sys.argv[5] if len(sys.argv)>5 else ""
+save_name=sys.argv[6] if len(sys.argv)>6 else "qyz-fm-g7"
 p=PtyProcess.spawn(str(root/"DedicatedServer.exe"),cwd=str(root),dimensions=(220,90))
 proc=psutil.Process(p.pid)
 buf=[];lock=threading.Lock();stop=False
@@ -41,7 +42,7 @@ if server_started:
     send('sub "'+sub_name.replace('"','\\\"')+'"',1.2)
     send("gamemode campaign",.8)
     wait_for(r"Do you want to start a new campaign",10);send("y",.5)
-    wait_for(r"Enter a save name",10);send("qyz-fm-g7",1.0)
+    wait_for(r"Enter a save name",10);send(save_name,1.0)
     start0=len(snap())
     ok=wait_for(r"Round started\.",100,start0)
     if ok and assert_token: send("qyzfleetassert "+assert_token,.7)
@@ -73,7 +74,7 @@ rss=[r.get("metrics_after_start",{}).get("rss") for r in records if isinstance(r
 report={
  "server_started":server_started,"requested_cycles":cycles,"records":records,
  "observed_round_started_lines":round_count,"hard_errors":hard[-300:],
- "submarine":sub_name,"path_assert_token":assert_token,"path_assert_count":path_assert_count,"path_assert_lines":path_assert[-50:],
+ "submarine":sub_name,"path_assert_token":assert_token,"save_name":save_name,"path_assert_count":path_assert_count,"path_assert_lines":path_assert[-50:],
  "rss_start_bytes":rss[0] if rss else None,"rss_end_bytes":rss[-1] if rss else None,
  "rss_growth_bytes":(rss[-1]-rss[0]) if len(rss)>=2 else None
 }
