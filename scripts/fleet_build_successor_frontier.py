@@ -79,7 +79,7 @@ def main():
         bucket=r.get("FinalBucket","")
         # Preserve only plausible successors: strong enough to challenge MAIN or a specifically actionable hold.
         actionable=bucket in {
-            "HOLD_LOCALIZATION_REVIEW","HOLD_RUNTIME_KNOWN_BUG","HOLD_EK_RUNTIME",
+            "HOLD_DANGLING_LINKED_CRAFT","HOLD_LOCALIZATION_REVIEW","HOLD_RUNTIME_KNOWN_BUG","HOLD_EK_RUNTIME",
             "HOLD_EK_VERSION","HOLD_MILITARY_CONFLICT"
         } or r.get("MainEligibilityGate")=="OPTIONAL_CROSS_ROUTE_MEGA_ROOT"
         if ratio < 0.72 and not actionable:
