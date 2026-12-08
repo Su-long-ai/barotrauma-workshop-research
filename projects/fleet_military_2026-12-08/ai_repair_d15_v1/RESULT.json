@@ -5,17 +5,42 @@
   "submarine": "[LRSS] D-15歼星舰",
   "path_token": "3116931023",
   "transport": "external LuaCs console; no injected C# diagnostic package",
-  "diag_line": "[SV] [Lua] QYZ_REPAIR_DIAG|chars=15|mechbot=false|engbot=false|repairables=183|mechitems=137|elecitems=46|valid=0|END                                                                                  ",
-  "setup_line": "[SV] [Lua] QYZ_REPAIR_SETUP|NO_TARGET|END                                                          ",
-  "bot": null,
-  "target_id": null,
-  "target_prefab": null,
-  "original_condition": null,
-  "damaged_condition": null,
-  "order_ok": false,
-  "samples": [],
-  "final_condition": null,
-  "condition_growth": null,
+  "diag_line": "[SV] [Lua] QYZ_REPAIR_DIAG|chars=18|mechbot=true|engbot=true|repairables=183|mechitems=137|elecitems=46|valid=123|END                                                                                  ",
+  "setup_line": "[SV] [Lua] QYZ_REPAIR_SETUP|QYZRepairMech|312|doorwbuttons|100|35|true||END                        ",
+  "bot": "QYZRepairMech",
+  "target_id": 312,
+  "target_prefab": "doorwbuttons",
+  "original_condition": 100.0,
+  "damaged_condition": 35.0,
+  "order_ok": true,
+  "samples": [
+    {
+      "id": 312,
+      "condition": 57.629940032958984,
+      "max": 100.0,
+      "bot": "QYZRepairMech"
+    },
+    {
+      "id": 312,
+      "condition": 100.0,
+      "max": 100.0,
+      "bot": "QYZRepairMech"
+    },
+    {
+      "id": 312,
+      "condition": 100.0,
+      "max": 100.0,
+      "bot": "QYZRepairMech"
+    },
+    {
+      "id": 312,
+      "condition": 100.0,
+      "max": 100.0,
+      "bot": "QYZRepairMech"
+    }
+  ],
+  "final_condition": 100.0,
+  "condition_growth": 65.0,
   "hard_errors": [],
-  "pass": false
+  "pass": true
 }
