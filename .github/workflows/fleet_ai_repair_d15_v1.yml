@@ -1,0 +1,122 @@
+name: Fleet AI Repair D15 Behavioral Gate V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/fleet-military-continuation-2026-12-08
+    paths:
+      - '.github/workflows/fleet_ai_repair_d15_v1.yml'
+      - 'scripts/probe_fleet_ai_repair.py'
+      - 'projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_AI_REPAIR_D15_BASELINE_V1.xml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fleet-ai-repair-d15-v1
+  cancel-in-progress: true
+
+jobs:
+  repair:
+    runs-on: windows-2025
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validate AI repair driver
+        shell: pwsh
+        run: |
+          python -m py_compile scripts/materialize_fleet_military_profile.py scripts/probe_fleet_ai_repair.py
+          python -m pip install pywinpty
+
+      - name: Install current server and exact repair profile roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop,C:\historical,projects\fleet_military_2026-12-08\ai_repair_d15_v1 | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 |
+              Tee-Object -Append projects\fleet_military_2026-12-08\ai_repair_d15_v1\SERVER_STEAMCMD.log
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+
+          @'
+          import pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_AI_REPAIR_D15_BASELINE_V1.xml")
+          ids=[]
+          for e in ET.parse(p).getroot():
+              if e.tag.split("}")[-1]=="Workshop" and e.attrib["id"] not in ids:ids.append(e.attrib["id"])
+          pathlib.Path("ai_repair_ids.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          '@ | python -
+          "@ShutdownOnFailedCommand 0"|Set-Content C:\dl.txt
+          "force_install_dir C:\workshoplib"|Add-Content C:\dl.txt
+          "login anonymous"|Add-Content C:\dl.txt
+          Get-Content ai_repair_ids.txt|Where-Object{$_.Trim()}|ForEach-Object{"workshop_download_item 602960 $($_.Trim()) validate"|Add-Content C:\dl.txt}
+          "quit"|Add-Content C:\dl.txt
+          $old=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+          & C:\steamcmd\steamcmd.exe +runscript C:\dl.txt 2>&1 | Tee-Object projects\fleet_military_2026-12-08\ai_repair_d15_v1\WORKSHOP_STEAMCMD.log
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+          Get-Content ai_repair_ids.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();$src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            if(-not(Test-Path "$src\filelist.xml")){throw "Workshop $id missing"}
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+          git fetch origin agent/military-industrial-2026-12-08
+          git rev-parse origin/agent/military-industrial-2026-12-08 | Set-Content projects\fleet_military_2026-12-08\ai_repair_d15_v1\HISTORICAL_SUPPORT_COMMIT.txt
+          git archive --format=zip --output=C:\historical.zip origin/agent/military-industrial-2026-12-08 projects/latest_unrestricted_cn_2026-12-07/local_support
+          Expand-Archive C:\historical.zip C:\historical -Force
+
+      - name: Materialize test-free expanded military D15
+        shell: pwsh
+        run: |
+          python scripts/materialize_fleet_military_profile.py --profile projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_AI_REPAIR_D15_BASELINE_V1.xml --server-source C:\baroserver --workshop-root C:\workshop --local-root "C:\historical\projects\latest_unrestricted_cn_2026-12-07\local_support" --out-root C:\fm-ai-repair --identity-out projects\fleet_military_2026-12-08\ai_repair_d15_v1\IDENTITY.json --server-name "QYZ AI Repair D15"
+
+      - name: Damage repairable equipment and prove crew AI repairs it
+        shell: pwsh
+        run: |
+          python scripts/probe_fleet_ai_repair.py C:\fm-ai-repair projects\fleet_military_2026-12-08\ai_repair_d15_v1\RESULT.json "[LRSS] D-15歼星舰" 3116931023 75
+
+      - name: Persist AI repair evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/fleet_military_2026-12-08/ai_repair_d15_v1
+          git diff --cached --quiet
+          if($LASTEXITCODE -ne 0){
+            git commit -m "[fleet-military] record D15 crew AI repair behavior evidence"
+            for($i=1;$i -le 5;$i++){
+              git pull --rebase origin integration/fleet-military-continuation-2026-12-08
+              git push origin HEAD:integration/fleet-military-continuation-2026-12-08
+              if($LASTEXITCODE -eq 0){exit 0}
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-ai-repair-d15-v1
+          path: projects/fleet_military_2026-12-08/ai_repair_d15_v1
+
+      - name: Enforce AI repair behavior
+        if: always()
+        shell: pwsh
+        run: |
+          python -c "import json,pathlib,sys; p=pathlib.Path('projects/fleet_military_2026-12-08/ai_repair_d15_v1/RESULT.json'); r=json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}; sys.exit(0 if r.get('pass') else 2)"
