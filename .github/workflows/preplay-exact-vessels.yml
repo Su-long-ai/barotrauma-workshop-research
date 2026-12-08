@@ -4,6 +4,8 @@ on:
     branches: ['audit/vessels-*']
     paths:
       - 'release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY*.xml'
+      - 'release/steam-ready-v1/workshop_packages/**'
+      - 'scripts/preplay_exact_server.py'
       - 'scripts/preplay_exact_vessels.py'
       - '.github/workflows/preplay-exact-vessels.yml'
   workflow_dispatch:

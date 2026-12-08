@@ -374,12 +374,6 @@ local function dynamic(text)
     x = string.match(v, "^Outside temp%.:%s*(.+)$")
     if x then return "外部温度：" .. x end
 
-    x = string.match(v, "^PUMP%s+(%d+)%s+OFF$")
-    if x then return "水泵 " .. x .. "：关闭" end
-    x = string.match(v, "^PUMP%s+(%d+)%s+ON$")
-    if x then return "水泵 " .. x .. "：开启" end
-    if v == "STORAGE LOCKED" then return "储物舱已锁定" end
-
     if string.match(v, "^<<<%-%-%- Pump off%.") then
         return "<<<--- 水泵关闭。"
     end
@@ -396,97 +390,6 @@ local function dynamic(text)
     )
     if destination ~= nil then
         return "橙线：下一班开往“" .. destination .. "”的穿梭艇将在" .. minutes .. "分钟后到达……"
-    end
-
-    destination, minutes = string.match(
-        v,
-        '^NEXT SHUTTLE TO%s+"(.-)"%s+IN%s+(%d+)%s+MIN%.%.%.
-    return nil
-end
-
-local function translate(text)
-    if text == nil then return nil end
-    local raw = tostring(text)
-    local normalized = normalizeSource(raw)
-    if normalized == "[CurrentBiomeName]" then return nil end
-    return EXACT[raw] or EXACT[normalized] or NORMALIZED_EXACT[normalized] or dynamic(normalized)
-end
-
-local function patchItem(item)
-    if not isScoped(item) then return false end
-    local label = item:GetComponentString("ItemLabel")
-    if label == nil then return false end
-
-    local before = tostring(label.Text)
-    local replacement = translate(before)
-    if replacement == nil or replacement == before then return false end
-
-    label.Text = replacement
-    TOTAL_PATCHED = TOTAL_PATCHED + 1
-    return true
-end
-
-local function countUnresolved()
-    local unresolved = 0
-    local samples = {}
-    for _, item in pairs(Item.ItemList) do
-        if isScoped(item) then
-            local label = item:GetComponentString("ItemLabel")
-            if label ~= nil then
-                local value = normalizeSource(label.Text)
-                if value ~= "[CurrentBiomeName]" and string.find(value, "[A-Za-z][A-Za-z][A-Za-z][A-Za-z]") ~= nil then
-                    unresolved = unresolved + 1
-                    if #samples < 12 then table.insert(samples, value) end
-                end
-            end
-        end
-    end
-    print("[QYZ ADV CN] unresolved ItemLabel count=" .. tostring(unresolved))
-    if #samples > 0 then
-        print("[QYZ ADV CN] unresolved samples=" .. table.concat(samples, " || "))
-    end
-    return unresolved
-end
-
-local function patchAll(audit)
-    local changed = 0
-    for _, item in pairs(Item.ItemList) do
-        if patchItem(item) then changed = changed + 1 end
-    end
-    print("[QYZ ADV CN] patched ItemLabel count=" .. tostring(changed) .. " cumulative=" .. tostring(TOTAL_PATCHED))
-    if audit then countUnresolved() end
-end
-
-print("[QYZ ADV CN] runtime support loaded")
-Hook.Add("roundStart", "qyz.adv.cn.roundstart", function()
-    -- Beacon labels can be created and rewritten by signal components during startup.
-    -- Bounded sweeps avoid permanent polling.
-    Timer.Wait(function() patchAll(false) end, 250)
-    Timer.Wait(function() patchAll(false) end, 1500)
-    Timer.Wait(function() patchAll(false) end, 4000)
-    Timer.Wait(function() patchAll(false) end, 7000)
-    Timer.Wait(function() patchAll(true) end, 10000)
-end)
-
-Hook.Add("item.created", "qyz.adv.cn.itemcreated", function(item)
-    Timer.Wait(function() patchItem(item) end, 1)
-end)
-
-Hook.Add("signalReceived", "qyz.adv.cn.signal", function(signal, connection)
-    if connection == nil or connection.Item == nil then return end
-    if tostring(connection.Name) ~= "set_text" then return end
-    local item = connection.Item
-    if not isScoped(item) or PENDING_SIGNAL_PATCH[item] then return end
-    PENDING_SIGNAL_PATCH[item] = true
-    Timer.Wait(function()
-        PENDING_SIGNAL_PATCH[item] = nil
-        patchItem(item)
-    end, 1)
-end)
-
-    )
-    if destination ~= nil then
-        return "下一班开往“" .. destination .. "”的穿梭艇将在" .. minutes .. "分钟后到达……"
     end
 
     return nil

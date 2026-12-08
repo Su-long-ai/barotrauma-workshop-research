@@ -50,6 +50,13 @@ ASSET_HARD = re.compile(
     r"Circuit box error:\s*failed to find an item|"
     r"Failed to find item with ID [^\r\n]* for CircuitBox(?:Node|Wire)|"
     r"(?:Could not (?:find|load)|Failed to load) (?:sprite|texture|sound|animation|content file)\b", re.I)
+LUA_SCRIPT_HARD = re.compile(
+    r"\bScriptLoader (?:Exception|Error)|\bLua (?:syntax|runtime) error\b|"
+    r"\b(?:Error|Failed) (?:loading|executing|to load|to run) (?:the )?Lua (?:script|file)\b|"
+    r"unexpected symbol near|unfinished string near|unclosed string near|"
+    r"attempt to (?:index|call|perform arithmetic on)[^\r\n]*a nil value",
+    re.I,
+)
 DOCK_REVIEW = re.compile(r"Creating hulls between docking ports failed", re.I)
 EARLY_END = re.compile(r"^\s*Round (?:ended|ending)[.!]?\s*$", re.M | re.I)
 
@@ -77,6 +84,7 @@ def evidence(startup, selection, in_round, expected, sustained, shared, dock_pol
     round_targets = ROUND_SUB.findall(before_started)
     assets = brief(whole.splitlines(), ASSET_HARD)
     hard = brief(whole.splitlines(), shared.HARD)
+    lua_errors = brief(whole.splitlines(), LUA_SCRIPT_HARD)
     rejected = brief((selection + "\n" + in_round).splitlines(), START_REJECTED)
     dock = brief(in_round.splitlines(), DOCK_REVIEW)
     marks = dict(
@@ -92,7 +100,7 @@ def evidence(startup, selection, in_round, expected, sustained, shared, dock_pol
     actual_ok = bool(round_targets) and bool(round_subs) and all(key(x) == key(expected) for x in round_subs)
     logic = bool(versions == [shared.EXPECTED] and STARTUP.search(startup) and selection_ok and actual_ok and start
                  and sustained and not EARLY_END.search(in_round) and not
-                 (assets["count"] or hard["count"] or rejected["count"]) and
+                 (assets["count"] or hard["count"] or lua_errors["count"] or rejected["count"]) and
                  marks["lua_cs_package_loaded"] and marks["csharp_enabled_and_running"] and
                  marks["mod_csharp_compile_attempt"] and marks["mod_csharp_instance_created"] and marks["mod_lua_executed"])
     # Dock generation warnings are not automatically ship failures, nor silently promoted.
@@ -101,7 +109,8 @@ def evidence(startup, selection, in_round, expected, sustained, shared, dock_pol
                 selection_lines=selection_matches, in_round_vessel_lines=round_subs, real_round_started=bool(start),
                 sustained_round=sustained, observed_game_versions=versions,
                 observed_round_seeds=SEEDS.findall(in_round),
-                missing_asset_errors=assets, hard_content_errors=hard, start_or_selection_errors=rejected,
+                missing_asset_errors=assets, hard_content_errors=hard, lua_script_errors=lua_errors,
+                start_or_selection_errors=rejected,
                 docking_hull_warnings=dock, loader=marks)
 
 
@@ -233,6 +242,29 @@ def ship_inventory(server, receipts, repo):
     return seen
 
 
+def payload_fingerprints(server, receipts):
+    """Exact package byte identity rather than comparing mutable Workshop names."""
+    def file_hash(path):
+        with path.open("rb") as stream:
+            h = hashlib.sha256()
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                h.update(block)
+            return h.hexdigest()
+
+    for row in receipts:
+        base = (server / row["materialized_config_entry"]).parent.resolve()
+        inventory = []
+        for path in sorted(base.rglob("*")):
+            if path.is_symlink():
+                raise ValueError("unexpected symlink in materialized package")
+            if path.is_file():
+                inventory.append((path.relative_to(base).as_posix(), file_hash(path)))
+        serialized = json.dumps(inventory, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        row["payload_file_count"] = len(inventory)
+        row["materialized_payload_sha256"] = hashlib.sha256(serialized).hexdigest()
+        row["lua_file_sha256"] = dict((name, h) for name, h in inventory if name.lower().endswith(".lua"))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     for var in ("server", "library", "steamcmd", "artifacts"):
@@ -267,6 +299,7 @@ def main():
         if not set(ROSTER) <= set(ids) or not (server / "DedicatedServer").is_file():
             raise ValueError("exact profile does not contain selected fleet, or Linux server missing")
         shared.materialize(server, library, steamcmd, entries, rec, server_executable="DedicatedServer")
+        payload_fingerprints(server, rec["normalized_load_order"])
         rec["ship_payloads"] = ship_inventory(server, rec["normalized_load_order"], repo)
         config = (server / "config_player.xml").read_bytes()
         settings_path = server / "serversettings.xml"
@@ -285,6 +318,10 @@ def main():
             except (ValueError, OSError, RuntimeError, pexpect.ExceptionPexpect) as exc:
                 result = {"status": "FAIL", "probe_error": str(exc)}
             rec["results"].append({"workshop_id": wid, "requested_vessel": name, **result})
+            print(json.dumps({"vessel": wid, "status": result["status"], "probe_error": result.get("probe_error"),
+                              "errors": {k: result.get(k) for k in ("missing_asset_errors", "lua_script_errors",
+                                                                  "hard_content_errors", "docking_hull_warnings") if result.get(k, {}).get("count")}},
+                             ensure_ascii=True), flush=True)
             if result["status"] != "PASS":
                 failures.append(wid)
         rec["failed_or_review_vessels"] = failures
