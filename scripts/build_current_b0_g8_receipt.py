@@ -19,6 +19,7 @@ EVIDENCE={
     "lifecycle": Path("projects/performance_stability_current_2026-12-09/windows_b0_lifecycle/RESULT.json"),
     "residency": Path("projects/performance_stability_current_2026-12-09/resource_soak/ACTIONS_RECEIPT.json"),
     "worker_audit": Path("projects/performance_stability_current_2026-12-09/enhanced_loading_worker_audit/ACTIONS_RECEIPT.json"),
+    "protocol_stress": Path("projects/performance_stability_current_2026-12-09/current_b0_protocol/AGGREGATE_RECEIPT.json"),
 }
 
 def sha256(p: Path) -> str:
@@ -76,6 +77,13 @@ def main() -> int:
     if not ((worker.get("payload") or {}).get("source_visible") is True and (worker.get("payload") or {}).get("binary_payloads")==[]):
         errors.append("Enhanced Loading source/worker audit invalid")
 
+    protocol=docs.get("protocol_stress",{})
+    required_scenarios={"clients8","clients32","d15-hostile32"}
+    if not (protocol.get("profile_sha256")==PROFILE_SHA and protocol.get("all_pass") is True
+            and set(protocol.get("required_scenarios",[]))==required_scenarios
+            and protocol.get("historical_freeze_attribution")=="UNATTRIBUTED"):
+        errors.append("exact-B0 protocol/composite stress receipt invalid")
+
     evidence_hashes={key:sha256(path) for key,path in EVIDENCE.items() if path.exists()}
     receipt={
         "schema":"qyz.performance.current-b0-g8-final.v1",
@@ -94,7 +102,8 @@ def main() -> int:
         "interpretation":[
             "G8 closure is for the exact released B0 composition; research overlays are explicitly excluded.",
             "This receipt aggregates already-pinned exact-profile runtime evidence and does not transfer optional-mod evidence into B0.",
-            "G6 must be candidate/profile-specific; the successful vanilla control alone cannot satisfy this receipt."
+            "G6 must be candidate/profile-specific; the successful vanilla control alone cannot satisfy this receipt.",
+            "Exact-B0 8/32 protocol load and D-15+30-crawler+32-client stress are mandatory corroborating stability evidence for this final composition."
         ]
     }
     out_path.parent.mkdir(parents=True,exist_ok=True)
