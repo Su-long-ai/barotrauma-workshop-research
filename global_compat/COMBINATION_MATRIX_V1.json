@@ -245,8 +245,7 @@
         ],
         "HOSTILE_PIRATES": {
           "sources": [
-            "KUBEK",
-            "TACTICAL_SONAR"
+            "KUBEK"
           ],
           "workshop_additions": [
             {
@@ -299,8 +298,7 @@
         },
         "ADAPTIVE_EUROPA": {
           "sources": [
-            "KUBEK",
-            "TACTICAL_SONAR"
+            "KUBEK"
           ],
           "workshop_additions": [
             {
@@ -314,12 +312,12 @@
           ],
           "known_blockers": [
             {
-              "kind": "PERSISTENCE_AND_PERFORMANCE_SOAK_GATE",
-              "detail": "30-Crawler A-B is inconclusive/moderate (cpu_mean x1.349, cpu_p95 x1.400, rss_peak x0.872); one longer repeated-run soak is still required alongside campaign persistence/AI behavior."
+              "kind": "MATERIAL_CPU_COST_ACCEPTANCE",
+              "detail": "Accepted fixed-seed 6-run 60-Crawler active-round A/B is no longer inconclusive: Adaptive is ~1.597x COMBAT mean CPU and ~1.553x p95 CPU, with ~1.022x RSS. Rebound recovers roughly 4.5% mean CPU / 8.5% p95 / 1.9% RSS versus Adaptive but does not erase the tax. Treat this as an explicit performance tradeoff, not a missing benchmark."
             },
             {
-              "kind": "PERFORMANCE_SPIKE_GATE",
-              "detail": "Repeated 60-Crawler runs all start and stay crash-free, but the active first-50s window shows ~1.13x mean CPU, ~1.74x p95 CPU and ~1.13x RSS vs COMBAT. Full 120s means are invalid for promotion because the zero-client round-end idle tail dominates. Require an active/kept-alive stress or real campaign session before promotion."
+              "kind": "CAMPAIGN_ADAPTATION_BEHAVIOR_GATE",
+              "detail": "Startup/round stability and the performance cost are established. Promotion still requires campaign-persistent adaptation behavior/AI-quality acceptance, including the directed Adaptive Raider ownership/yield proof in the Enhanced Pirates integration."
             }
           ],
           "performance_ab_evidence": "global_compat/adaptive_perf/RESULT.json",
@@ -330,23 +328,21 @@
             }
           ],
           "performance_evidence": {
-            "file": "global_compat/adaptive_perf/RESULT.json",
-            "protocol": "4 independent processes; COMBAT#1 -> ADAPTIVE#1 -> ADAPTIVE#2 -> COMBAT#2; 60 Crawlers; 120 samples/run",
-            "caveat": "Zero-client server transitions toward round end during the latter half, making full-window means idle-contaminated.",
-            "active_window_50s": {
-              "combat_cpu_mean_pct": 11.036,
-              "adaptive_cpu_mean_pct": 12.4256,
-              "cpu_mean_ratio": 1.1259,
-              "combat_cpu_p95_pct": 13.4949,
-              "adaptive_cpu_p95_pct": 23.4927,
-              "cpu_p95_ratio": 1.7409,
-              "rss_mean_ratio": 1.1255
+            "branch": "performance/freeze-diagnostics-2026-12-08",
+            "path": "projects/performance_freeze_2026-12-08/adaptive_rebound_perf_v1/RESULT.json",
+            "protocol": {
+              "fixed_seed": "qyz-adaptive-rebound-v2",
+              "crawlers": 60,
+              "sample_seconds_per_run": 45,
+              "runs": 6
             },
-            "full_window": {
-              "cpu_mean_ratio": 1.072,
-              "cpu_p95_ratio": 1.8,
-              "rss_mean_ratio": 1.133,
-              "rss_peak_ratio": 1.1375
+            "ratios": {
+              "adaptive_vs_combat_cpu_mean": 1.597,
+              "adaptive_vs_combat_cpu_p95": 1.553,
+              "adaptive_vs_combat_rss": 1.022,
+              "rebound_vs_adaptive_cpu_mean": 0.955,
+              "rebound_vs_adaptive_cpu_p95": 0.915,
+              "rebound_vs_adaptive_rss": 0.981
             }
           }
         },
@@ -474,8 +470,7 @@
         "MIL_MAIN_GLOBAL": {
           "sources": [
             "BETTER_HEALTH_UI",
-            "KUBEK",
-            "TACTICAL_SONAR"
+            "KUBEK"
           ],
           "workshop_additions": [
             {
@@ -509,8 +504,7 @@
         "TIDEBREAKER_GLOBAL": {
           "sources": [
             "BETTER_HEALTH_UI",
-            "KUBEK",
-            "TACTICAL_SONAR"
+            "KUBEK"
           ],
           "workshop_additions": [
             {
@@ -693,8 +687,7 @@
         "MIL_EXPANDED_GLOBAL": {
           "sources": [
             "BETTER_HEALTH_UI",
-            "KUBEK",
-            "TACTICAL_SONAR"
+            "KUBEK"
           ],
           "workshop_additions": [
             {
