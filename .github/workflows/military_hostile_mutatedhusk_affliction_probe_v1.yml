@@ -1,0 +1,94 @@
+name: Military Hostile Mutated Husk Affliction Probe V1
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - .github/workflows/military_hostile_mutatedhusk_affliction_probe_v1.yml
+permissions: {contents: write}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - name: Download current Enhanced Pirates
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz -o /tmp/sc/sc.tgz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          cat >/tmp/dl.txt <<EOF
+          @ShutdownOnFailedCommand 0
+          force_install_dir /tmp/lib
+          login anonymous
+          workshop_download_item 602960 3790825866 validate
+          quit
+          EOF
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt || true
+            test -f /tmp/lib/steamapps/workshop/content/602960/3790825866/filelist.xml && break
+            sleep $((i*3))
+          done
+          test -f /tmp/lib/steamapps/workshop/content/602960/3790825866/filelist.xml
+      - name: Extract mutatedhuskability effect intervals
+        run: |
+          python - <<'PY'
+          import json,pathlib,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960/3790825866")
+          defs=[];parse_errors=[]
+          for p in root.rglob("*.xml"):
+              try:xr=ET.parse(p).getroot()
+              except Exception as e:
+                  parse_errors.append({"path":str(p.relative_to(root)),"error":str(e)});continue
+              for n in xr.iter():
+                  if n.tag.split("}")[-1].lower()!="affliction":continue
+                  if n.attrib.get("identifier","").lower()!="mutatedhuskability":continue
+                  effects=[]
+                  for e in n:
+                      if e.tag.split("}")[-1].lower()!="effect":continue
+                      effects.append({
+                          "attrib":dict(e.attrib),
+                          "children":[{"tag":ch.tag.split("}")[-1],"attrib":dict(ch.attrib)} for ch in e],
+                          "xml":ET.tostring(e,encoding="unicode")
+                      })
+                  defs.append({"path":str(p.relative_to(root)),"attrib":dict(n.attrib),"effects":effects,"xml":ET.tostring(n,encoding="unicode")})
+          overlaps=[]
+          for d in defs:
+              vals=[]
+              for i,e in enumerate(d["effects"]):
+                  try:
+                      lo=float(e["attrib"].get("minstrength","0"))
+                      hi=float(e["attrib"].get("maxstrength",d["attrib"].get("maxstrength","100")))
+                      vals.append((i,lo,hi,e))
+                  except Exception:pass
+              for a in range(len(vals)):
+                  for b in range(a+1,len(vals)):
+                      ia,la,ha,ea=vals[a];ib,lb,hb,eb=vals[b]
+                      lo=max(la,lb);hi=min(ha,hb)
+                      if lo<=hi:
+                          overlaps.append({"path":d["path"],"a":ia,"b":ib,"a_range":[la,ha],"b_range":[lb,hb],"overlap":[lo,hi],
+                                           "a_attrib":ea["attrib"],"b_attrib":eb["attrib"],
+                                           "a_children":ea["children"],"b_children":eb["children"]})
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/hostile_mutatedhusk_affliction_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          result={"workshop_id":"3790825866","definitions":defs,"overlaps":overlaps,"xml_parse_errors":parse_errors}
+          (out/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"definition_count":len(defs),"overlap_count":len(overlaps),"overlaps":overlaps},ensure_ascii=False,indent=2))
+          if not defs:raise SystemExit("mutatedhuskability definition not found")
+          PY
+      - name: Persist evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/hostile_mutatedhusk_affliction_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit hostile mutatedhuskability overlap V1"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/military-industrial-2026-12-08 || exit 1
+              if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
