@@ -121,3 +121,15 @@ The gate proves:
 - no hard errors are emitted.
 
 This moves XCOM beyond startup and one-off mission compatibility. Remaining XCOM work is now long campaign evolution, outpost-heavy content, and multiplayer—not API recovery.
+
+
+## Anomalous Artefacts three-path runtime proof
+
+Workflow run `47983934442` is green beside Barotraumatic + Kubek.
+
+The current server accepts all three selected identifiers and enters a real round without hard or command errors:
+- `scp_anomalousartifactruin`;
+- `scp_anomalousartifactcave`;
+- `scp_killpsimosses`.
+
+The server emits fallback mission-type warnings and adds compatible mission types during these mission-mode probes. Therefore this is recorded as **command-selected real-round compatibility**, not as proof that the exact ruin/cave salvage objective was completed or rewarded. The next gate is objective-level salvage completion plus the previously reported portrait/prefab regression.
