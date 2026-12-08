@@ -130,3 +130,22 @@ The old `isEmergency` missing-key error is absent after the two-reference `hosti
 A matched campaign-outpost A/B now compares the full EP+Kubek+Adaptive+LuaCs stack against the same temporary stack with only `ShipCommandTweaks.Enable()` disabled. It preserves the current `hostilesOnBoard` API patch and all other EP/Adaptive instrumentation. The diagnostic records ScriptStackOverflowException and index-range counts, plus CPU/RSS, to determine whether ShipCommandTweaks is causal or merely correlated.
 
 Workflow: `hostile-ep-shipcommand-isolation.yml`, run 48005201946 (in progress); a duplicate latest push run 48005274673 is pending.
+
+
+## 8. Cross-route hostile + military + fleet evidence consumed
+
+Military branch run 47976747989 (commit 8627f46) passed a real Linux round with the exact T.S.M heavy fire-support submarine **「关外」** selected and this combined stack:
+- Barotraumatic + Kubek + Enhanced Pirates;
+- expanded military packages and the QYZ Hostile Military Bridge V1;
+- Enhanced Armaments / FFE / Tidebreaker and AdvancedArmor repair bridge.
+
+Recorded proof:
+- server started, exact submarine selected, round started;
+- zero hard errors;
+- hostile bridge: `targets=7/7 itemsets=18 weapons=18 ammo=36 blockerSkips=0 missingPrefabs=none`;
+- 18 bridge applications;
+- AdvancedArmor repair bridge: `standardAdded=1 divingAdded=27 exosuitAdded=14 ready=True/True/True failed=0`.
+
+This is a strong cross-route result: the hostile NPC ecosystem and military gear bridge work together on the accepted Guanwai fleet baseline. It does **not** include Adaptive Europa, so it does not close the current campaign Raider gate.
+
+The military branch's later run 47977466040 fails on a separate SAFS `hide` duplicate-affliction/load-order issue. Keep the earlier run2 as a valid baseline proof, but do not treat the later full military profile as finally promoted until the military route resolves that duplicate. The hostile route should consume the repaired military profile rather than independently rewriting SAFS order.
