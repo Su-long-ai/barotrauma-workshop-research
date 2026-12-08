@@ -16,7 +16,6 @@ if (-not (Test-Path $ProfilePath)) { throw "Staging profile missing: $ProfilePat
 $Game = (Resolve-Path $BarotraumaDir).Path
 $ConfigPath = Join-Path $Game "config_player.xml"
 $StatePath = Join-Path $Game "QYZ_QOL_STAGING_STATE.json"
-$LastActionPath = Join-Path $Game "QYZ_QOL_STAGING_LAST_ACTION.json"
 $LocalModsRoot = Join-Path $Game "LocalMods"
 $ModListsRoot = Join-Path $Game "ModLists"
 $SteamApps = Split-Path (Split-Path $Game -Parent) -Parent
@@ -77,7 +76,6 @@ function Write-Result([hashtable]$Extra = @{}) {
         SafeToMutate = ($Processes.Count -eq 0)
     }
     foreach ($k in $Extra.Keys) { $result[$k] = $Extra[$k] }
-    $result | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 $LastActionPath
     $result | ConvertTo-Json -Depth 8
 }
 
