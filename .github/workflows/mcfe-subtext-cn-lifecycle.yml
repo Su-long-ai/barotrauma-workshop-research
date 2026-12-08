@@ -1,0 +1,135 @@
+name: MCFE subtext CN lifecycle gate
+on:
+  push:
+    branches:
+      - agent/qol-localization-closure-2026-12-08
+    paths:
+      - '.github/workflows/mcfe-subtext-cn-lifecycle.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: loc-mcfe-subtext-lifecycle-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  gate:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare current server and roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install pywinpty
+          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop\3696204435,C:\workshop\2559634234,projects\localization_runtime_evidence\mcfe_subtext_lifecycle | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate
+          & C:\depot\DepotDownloader.exe -app 602960 -pubfile 3696204435 -dir C:\workshop\3696204435 -validate
+          & C:\depot\DepotDownloader.exe -app 602960 -pubfile 2559634234 -dir C:\workshop\2559634234 -validate
+          if (-not (Test-Path C:\workshop\3696204435\filelist.xml)) { throw "Missing MCFE root" }
+          if (-not (Test-Path C:\workshop\2559634234\filelist.xml)) { throw "Missing LuaCs root" }
+      - name: Build final-order profile
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,shutil
+          root=pathlib.Path("C:/mcfe-subtext-lifecycle")
+          if root.exists():shutil.rmtree(root)
+          shutil.copytree(pathlib.Path("C:/baroserver"),root)
+          lm=root/"LocalMods";lm.mkdir(exist_ok=True)
+          shutil.copytree(pathlib.Path("C:/workshop/3696204435"),lm/"3696204435",dirs_exist_ok=True)
+          shutil.copytree(pathlib.Path("C:/workshop/2559634234"),lm/"2559634234",dirs_exist_ok=True)
+          shutil.copytree(pathlib.Path("docs/preplay/localization/support/QYZ_MCFE_Subtext_CN_Runtime_1.0"),lm/"QYZ_MCFE_Subtext_CN_Runtime_1.0")
+          packages=[
+            '      <package path="LocalMods/QYZ_MCFE_Subtext_CN_Runtime_1.0/filelist.xml" enabled="true" />',
+            '      <package path="LocalMods/3696204435/filelist.xml" enabled="true" />',
+            '      <package path="LocalMods/2559634234/filelist.xml" enabled="true" />',
+          ]
+          (root/"config_player.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<config language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true">\n  <contentpackages>\n    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n    <regularpackages>\n'+"\n".join(packages)+'\n    </regularpackages>\n  </contentpackages>\n</config>\n',encoding="utf-8")
+          (root/"serversettings.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<serversettings name="QYZ MCFE Subtext Lifecycle" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="10" autorestart="false" />\n',encoding="utf-8")
+          '@ | python -
+      - name: Probe three sequential rounds in one process
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,time,json,re,threading
+          from winpty import PtyProcess
+          requested=["R-30_Mongolian","Black_Jackson_Revenge","Large_Mongolian"]
+          root=pathlib.Path("C:/mcfe-subtext-lifecycle")
+          out=pathlib.Path("projects/localization_runtime_evidence/mcfe_subtext_lifecycle/MCFE_SUBTEXT_LIFECYCLE_V1.txt")
+          p=PtyProcess.spawn(str(root/"DedicatedServer.exe"),cwd=str(root),dimensions=(220,80))
+          buf=[];lock=threading.Lock();stop=False
+          def reader():
+              while not stop and p.isalive():
+                  try:
+                      s=p.read(4096)
+                      if s:
+                          with lock:buf.append(s)
+                  except Exception:break
+          t=threading.Thread(target=reader,daemon=True);t.start()
+          def send(s,d):
+              with lock:buf.append("\n>>> "+s+"\n")
+              p.write(s+"\r\n");time.sleep(d)
+          time.sleep(15)
+          for i,sub in enumerate(requested,1):
+              if not p.isalive():break
+              send("sub "+sub,3)
+              send("seed QYZ-MCFE-LIFECYCLE-"+str(i),1)
+              send("startgame",42)
+              send("endgame",6)
+          if p.isalive():send("exit",2)
+          stop=True
+          try:
+              if p.isalive():p.terminate(force=True)
+          except Exception:pass
+          t.join(timeout=3)
+          with lock:text="".join(buf)
+          out.write_text(text,encoding="utf-8",errors="replace")
+          lines=text.splitlines()
+          selected=[x.split("Selected sub:",1)[1].strip() for x in lines if "Selected sub:" in x]
+          cumulative=[];residual=[]
+          for x in lines:
+              m=re.search(r"\[QYZ MCFE CN\] patched ItemLabel count=(\d+) cumulative=(\d+)",x)
+              if m:cumulative.append(int(m.group(2)))
+              m=re.search(r"\[QYZ MCFE CN\] target labels observed=(\d+) residual=(\d+) cumulative=(\d+)",x)
+              if m:residual.append(int(m.group(2)));cumulative.append(int(m.group(3)))
+          severe=[x for x in lines if re.search(r"unhandled exception|fatal|error in content package|failed to load|duplicate identifier|failed to add the prefab|\[Lua.*ERROR",x,re.I)]
+          ordered_ok=True;pos=-1
+          for sub in requested:
+              try:pos=selected.index(sub,pos+1)
+              except ValueError:ordered_ok=False;break
+          report={
+            "requested_subs":requested,
+            "selected_sub_lines":selected,
+            "ordered_selection_ok":ordered_ok,
+            "rounds_started":sum("Round started." in x for x in lines),
+            "mcfe_loaded":any("Loading content package More Content for Europa" in x for x in lines),
+            "luacs_loaded":any("Loading content package LuaCsForBarotrauma" in x for x in lines),
+            "support_loaded":any(re.search(r"\[QYZ MCFE CN\] runtime support loaded v\d+(?:\.\d+)*",x) for x in lines),
+            "max_cumulative":max(cumulative) if cumulative else 0,
+            "audit_sweeps":len(residual),
+            "residual_counts":residual,
+            "max_residual":max(residual) if residual else None,
+            "severe":severe
+          }
+          report["pass"]=all([
+            report["rounds_started"]==3,report["mcfe_loaded"],report["luacs_loaded"],report["support_loaded"],
+            report["ordered_selection_ok"],report["max_cumulative"]>0,report["audit_sweeps"]>=3,
+            all(n==0 for n in residual),not severe
+          ])
+          out.with_suffix(".json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=True,indent=2))
+          if not report["pass"]:raise SystemExit(1)
+          '@ | python -
+      - name: Upload lifecycle evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcfe-subtext-lifecycle-v1
+          path: projects/localization_runtime_evidence/mcfe_subtext_lifecycle/
+          if-no-files-found: error
