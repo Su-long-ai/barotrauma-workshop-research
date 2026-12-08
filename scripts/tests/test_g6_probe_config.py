@@ -7,6 +7,10 @@ import xml.etree.ElementTree as ET
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+SCRIPTS = str(ROOT / "scripts")
+if SCRIPTS not in sys.path:
+    sys.path.insert(0, SCRIPTS)
+
 # Tooling unit tests only exercise pure configuration helpers; avoid adding the
 # runtime PTY dependency to the fast gate.
 sys.modules.setdefault("pexpect", types.SimpleNamespace())
