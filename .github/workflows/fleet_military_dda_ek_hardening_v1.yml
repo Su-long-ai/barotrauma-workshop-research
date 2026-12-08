@@ -102,7 +102,7 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: |
-          python scripts/probe_fleet_military_campaign_create.py C:\fm-dda-ek projects\fleet_military_2026-12-08\dda_ek_hardening_v1\G5_CREATE.txt "[LRSS] D-15歼星舰" qyz-dda-ek-g5 3116931023
+          python scripts/probe_fleet_military_campaign_create.py C:\fm-dda-ek projects\fleet_military_2026-12-08\dda_ek_hardening_v1\G5_CREATE.txt "[LRSS] D-15歼星舰" qyz-dda-ek-g5
 
       - name: Capture G5 save
         id: save
@@ -114,7 +114,8 @@ jobs:
           $save=Get-ChildItem $saveDir -Filter "qyz-dda-ek-g5*.save" | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
           if(-not $save){throw "DDA EK G5 save missing"}
           [pscustomobject]@{Name=$save.Name;Length=$save.Length;SHA256=(Get-FileHash $save.FullName -Algorithm SHA256).Hash} |
-            ConvertTo-Json | Set-Content projects\fleet_military_2026-12-08\dda_ek_hardening_v1\G5_SAVE.json
+            ConvertTo-Json | Set-Content projects\fleet_military_2026-12-08\dda_ek_hardening_v1\G5_SAVE_FILE.json
+          python scripts/inspect_barotrauma_save.py $save.FullName --out projects\fleet_military_2026-12-08\dda_ek_hardening_v1\G5_SAVE.json
 
       - name: G5 second-process reload
         id: reload
@@ -122,7 +123,7 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: |
-          python scripts/probe_fleet_military_campaign_reload.py C:\fm-dda-ek projects\fleet_military_2026-12-08\dda_ek_hardening_v1\G5_RELOAD.txt 3116931023
+          python scripts/probe_fleet_military_campaign_reload.py C:\fm-dda-ek projects\fleet_military_2026-12-08\dda_ek_hardening_v1\G5_RELOAD.txt
 
       - name: Select DDA and EK representative content
         id: samples
@@ -156,7 +157,7 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: |
-          python scripts/probe_fleet_military_g7_lifecycle.py C:\fm-dda-ek projects\fleet_military_2026-12-08\dda_ek_hardening_v1\G7_RESULT.json 2 "[LRSS] D-15歼星舰" 3116931023 qyz-dda-ek-g7
+          python scripts/probe_fleet_military_g7_lifecycle.py C:\fm-dda-ek projects\fleet_military_2026-12-08\dda_ek_hardening_v1\G7_RESULT.json 2 "[LRSS] D-15歼星舰" "" qyz-dda-ek-g7
 
       - name: Aggregate DDA EK hardening receipt
         if: always()
@@ -181,7 +182,8 @@ jobs:
             "test_harness_packages_present":False,
             "scope":"D15 + expanded military + DDA/VCE/Gunsmith + EK Remastered quartet"
           }
-          r["g5_pass"]=bool(create and create.get("pass") and save and reload and reload.get("pass"))
+          r["g5_save_identity_pass"]=bool(save and save.get("submarine")=="[LRSS] D-15歼星舰")
+          r["g5_pass"]=bool(create and create.get("pass") and r["g5_save_identity_pass"] and reload and reload.get("pass"))
           r["g3_spawn_pass"]=bool(content and content.get("pass") and targets.issubset(observed))
           r["g3_economy_fit_pass"]=bool(economy and economy.get("pass"))
           r["g3_pass"]=bool(r["g3_spawn_pass"] and r["g3_economy_fit_pass"])
