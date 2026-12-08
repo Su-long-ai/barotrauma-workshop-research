@@ -1,0 +1,104 @@
+name: QOL B0 client overlay gate
+
+on:
+  pull_request:
+    paths:
+      - 'docs/preplay/qol/client_acceptance/**'
+      - 'scripts/qol_b0_client_overlay_windows.ps1'
+      - 'docs/preplay/localization/support/QYZ_Crew_Health_Display_CN_Compat_3.1.0/**'
+      - '.github/workflows/qol-b0-client-overlay-gate.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'docs/preplay/qol/client_acceptance/**'
+      - 'scripts/qol_b0_client_overlay_windows.ps1'
+      - 'docs/preplay/localization/support/QYZ_Crew_Health_Display_CN_Compat_3.1.0/**'
+      - '.github/workflows/qol-b0-client-overlay-gate.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Parse PowerShell controller
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path "scripts/qol_b0_client_overlay_windows.ps1"),
+            [ref]$tokens,
+            [ref]$errors
+          )
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          Write-Host "PASS: PowerShell parser"
+
+      - name: Validate B0 overlay against canonical evidence and supports
+        shell: python
+        run: |
+          import csv
+          import json
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          plan_path=Path("docs/preplay/qol/client_acceptance/B0_QOL_CLIENT_OVERLAY_V1.json")
+          plan=json.loads(plan_path.read_text(encoding="utf-8"))
+          b0=json.loads(Path("docs/preplay/collection/B0-server-evidence.json").read_text(encoding="utf-8"))
+          registry=list(csv.DictReader(Path("docs/governance/GLOBAL_MOD_REGISTRY.csv").open(encoding="utf-8-sig",newline="")))
+
+          assert plan["game_version"] == b0["game_version"] == "1.15.34.1"
+          assert plan["base_profile_sha256"] == b0["profile_sha256"]
+          assert plan["base_regular_package_count"] == b0["gameplay_mod_packages"] == 21
+          assert plan["expected_public_active_ids"] == b0["public_workshop_active"]
+          assert plan["expected_overlay_regular_package_count"] == 26
+
+          forbidden=set(plan["forbidden_active_ids"])
+          assert {"3848036735","3621263586","3471496395"} <= forbidden
+
+          by_id={r["WorkshopId"]:r for r in registry if r.get("WorkshopId")}
+          additions=plan["additions"]
+          workshop_ids=[a["workshop_id"] for a in additions if a["kind"]=="workshop"]
+          assert workshop_ids == ["3847124130","3715230190"]
+          for wid in workshop_ids:
+              assert wid in by_id, f"overlay workshop absent from registry: {wid}"
+
+          local=[a for a in additions if a["kind"]=="local_support"]
+          assert len(local) == 3
+          for a in local:
+              root=Path(a["source"])
+              fl=root/"filelist.xml"
+              assert fl.exists(), f"missing support filelist: {fl}"
+              xml=ET.parse(fl).getroot()
+              assert xml.attrib["name"] == a["package_name"]
+              dep=xml.find("Dependency")
+              assert dep is not None
+              assert dep.attrib.get("order") == "Below"
+              if a["package_name"].startswith("QYZ ConditionBars"):
+                  assert dep.attrib.get("ids") == "3847124130"
+              elif a["package_name"].startswith("QYZ Crew Health"):
+                  assert dep.attrib.get("ids") == "3715230190"
+              elif a["package_name"].startswith("QYZ LuaCs Policy"):
+                  assert dep.attrib.get("ids") == "2559634234"
+
+          # In plan order, support must be inserted before the root whenever both share an anchor.
+          for support_name,root_id in [
+              ("QYZ ConditionBars Fixed CN Delta 1.1","3847124130"),
+              ("QYZ Crew Health Display CN Compat 3.1.0","3715230190"),
+          ]:
+              si=next(i for i,a in enumerate(additions) if a.get("package_name")==support_name)
+              ri=next(i for i,a in enumerate(additions) if a.get("workshop_id")==root_id)
+              assert additions[si]["insert_before_workshop_id"] == additions[ri]["insert_before_workshop_id"]
+              assert si < ri
+
+          assert not (set(workshop_ids) & forbidden)
+          print("PASS: current B0 exact overlay, canonical support dependencies and load-order plan are consistent")
