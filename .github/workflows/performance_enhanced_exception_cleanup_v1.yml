@@ -1,0 +1,310 @@
+name: Performance Enhanced Loading exception cleanup V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/freeze-diagnostics-2026-12-08
+    paths:
+      - ".github/workflows/performance_enhanced_exception_cleanup_v1.yml"
+      - "projects/performance_freeze_2026-12-08/enhanced_exception_probe/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: performance-enhanced-exception-cleanup-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  exception-cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/freeze-diagnostics-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install --disable-pip-version-check pexpect
+
+      - name: Install 1.15.34.1 server and exact packages
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"
+          SV="$RUNNER_TEMP/sv"
+          LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+
+          {
+            echo '@ShutdownOnFailedCommand 0'
+            echo "force_install_dir $LIB"
+            echo 'login anonymous'
+            echo 'workshop_download_item 602960 2559634234 validate'
+            echo 'workshop_download_item 602960 3623124595 validate'
+            echo quit
+          } > /tmp/dl.txt
+          "$SC/steamcmd.sh" +runscript /tmp/dl.txt
+
+          test -f "$LIB/steamapps/workshop/content/602960/2559634234/filelist.xml"
+          test -f "$LIB/steamapps/workshop/content/602960/3623124595/filelist.xml"
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+
+      - name: Materialize isolated Enhanced fault profile
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          import pathlib
+          import shutil
+          import xml.etree.ElementTree as ET
+
+          root=pathlib.Path.cwd()
+          sv=pathlib.Path(os.environ["SERVER"])
+          lib=pathlib.Path(os.environ["LIB"])
+          lm=sv/"LocalMods"
+          shutil.rmtree(lm,ignore_errors=True)
+          lm.mkdir()
+
+          for wid in ("2559634234","3623124595"):
+              shutil.copytree(
+                  lib/"steamapps"/"workshop"/"content"/"602960"/wid,
+                  lm/wid,
+                  dirs_exist_ok=True,
+              )
+
+          probe=root/"projects/performance_freeze_2026-12-08/enhanced_exception_probe"
+          shutil.copytree(probe,lm/"QYZ_ENLO_EXCEPTION_PROBE",dirs_exist_ok=True)
+
+          base=root/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1"
+          tree=ET.parse(base/"GENERATED_CONFIG_PLAYER.xml")
+          cfg=tree.getroot()
+          cfg.set("language","English")
+          cfg.set("autoordermodlist","false")
+          regular=cfg.find("contentpackages").find("regularpackages")
+          regular.clear()
+          for rel in (
+              "LocalMods/2559634234/filelist.xml",
+              "LocalMods/3623124595/filelist.xml",
+              "LocalMods/QYZ_ENLO_EXCEPTION_PROBE/filelist.xml",
+          ):
+              ET.SubElement(regular,"package",{"path":rel})
+          ET.indent(tree,space="  ")
+          tree.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          PY
+
+      - name: Inject Level.Generate exception and observe cleanup state
+        shell: bash
+        run: |
+          cat > /tmp/enlo_exception_probe.py <<'PY'
+          import datetime
+          import json
+          import os
+          import pathlib
+          import pexpect
+          import re
+          import signal
+          import time
+
+          sv=pathlib.Path(os.environ["SERVER"])
+          outdir=pathlib.Path("projects/performance_freeze_2026-12-08/enhanced_exception_cleanup_v1")
+          outdir.mkdir(parents=True,exist_ok=True)
+          log=outdir/"stdout.txt"
+
+          state={
+              "server_started":False,
+              "probe_initialized":False,
+              "before":None,
+              "before_throw":None,
+              "finalizer":None,
+              "finalizer_before":None,
+              "exception_type":None,
+              "cleanup_mode":None,
+              "gameversion_responsive_after_fault":False,
+              "probe_error":None,
+          }
+
+          patterns=[
+              re.compile(r"\[EnLoExceptionProbe\] initialized"),
+              re.compile(r"\[EnLoExceptionProbe\] BEFORE=(\w+)"),
+              re.compile(r"\[EnLoExceptionProbe\] BEFORE_THROW=(\w+)"),
+              re.compile(r"\[EnLoExceptionProbe\] FINALIZER=(\w+) BEFORE=(\w+) EX=([^\s]+)"),
+              re.compile(r"\[EnLoExceptionProbe\] CLEANUP_INVOKED mode=(\w+)"),
+          ]
+
+          with log.open("w",encoding="utf-8",errors="replace") as lf:
+              c=pexpect.spawn(
+                  str(sv/"DedicatedServer"),
+                  cwd=str(sv),
+                  env={**os.environ,"TERM":"xterm"},
+                  encoding="utf-8",
+                  codec_errors="replace",
+                  timeout=5,
+              )
+              c.logfile_read=lf
+
+              def pump(seconds):
+                  deadline=time.monotonic()+seconds
+                  while time.monotonic()<deadline:
+                      try:
+                          i=c.expect(
+                              [r"\x1b\[6n",r"Server started",r"1\.15\.34\.1",r"\[EnLoExceptionProbe\].*",pexpect.EOF,pexpect.TIMEOUT],
+                              timeout=min(1,max(.05,deadline-time.monotonic())),
+                          )
+                      except Exception:
+                          continue
+                      if i==0:
+                          c.send("\x1b[1;1R")
+                      elif i==1:
+                          state["server_started"]=True
+                      elif i==2:
+                          state["gameversion_responsive_after_fault"]=True
+                      elif i==3:
+                          line=c.after
+                          if patterns[0].search(line):
+                              state["probe_initialized"]=True
+                          m=patterns[1].search(line)
+                          if m: state["before"]=m.group(1)
+                          m=patterns[2].search(line)
+                          if m: state["before_throw"]=m.group(1)
+                          m=patterns[3].search(line)
+                          if m:
+                              state["finalizer"]=m.group(1)
+                              state["finalizer_before"]=m.group(2)
+                              state["exception_type"]=m.group(3)
+                          m=patterns[4].search(line)
+                          if m: state["cleanup_mode"]=m.group(1)
+                      elif i==4:
+                          return False
+                  return True
+
+              try:
+                  deadline=time.monotonic()+100
+                  while time.monotonic()<deadline and not state["server_started"]:
+                      if not pump(.5): break
+                  if not state["server_started"]:
+                      raise RuntimeError("server did not start")
+
+                  for cmd,sec in (
+                      ("enablecheats",1),
+                      ("gamemode sandbox",1),
+                      ("sub Dugong",1),
+                      ("seed qyz-enlo-exception-v1",1),
+                      ("start",35),
+                  ):
+                      c.sendline(cmd)
+                      pump(sec)
+                      if state["finalizer"] is not None:
+                          break
+
+                  if state["finalizer"] is None:
+                      pump(45)
+
+                  c.sendline("gameversion")
+                  pump(5)
+              except Exception as exc:
+                  state["probe_error"]=repr(exc)
+              finally:
+                  try:
+                      c.sendline("quit")
+                      c.expect(pexpect.EOF,timeout=5)
+                  except Exception:
+                      if c.isalive():
+                          try:c.sendcontrol("c");pump(1);c.close(force=True)
+                          except Exception:
+                              try:c.kill(signal.SIGKILL)
+                              except Exception:pass
+
+          body=log.read_text(encoding="utf-8",errors="ignore")
+          hard=[
+              x for x in body.splitlines()
+              if re.search(r"error CS\d{4}|Compilation failed|Package Error:|Fatal Error",x,re.I)
+          ]
+
+          valid=(
+              state["server_started"]
+              and state["probe_initialized"]
+              and state["before"] is not None
+              and state["before_throw"] is not None
+              and state["finalizer"] is not None
+              and state["cleanup_mode"] is not None
+              and state["probe_error"] is None
+              and not hard
+          )
+          sustained="SustainedLowLatency"
+          hypothesis_confirmed=(
+              valid
+              and state["before"] != sustained
+              and state["before_throw"] == sustained
+              and state["finalizer"] == sustained
+          )
+          cleanup_restored=valid and state["cleanup_mode"] == state["before"]
+
+          result={
+              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "target_game_version":"1.15.34.1-current-linux-dedicated-server",
+              "enhanced_loading_workshop_id":"3623124595",
+              "fault":"Priority.Last prefix throws QYZ_ENLO_FAULT_INJECTION in public static Level.Generate",
+              **state,
+              "hard_errors":hard[-100:],
+              "valid":valid,
+              "postfix_exception_cleanup_gap_confirmed":hypothesis_confirmed,
+              "probe_cleanup_restored_original_mode":cleanup_restored,
+              "interpretation":(
+                  "If valid and postfix_exception_cleanup_gap_confirmed=true, Enhanced Loading StartCleanup ran before the injected exception and the ordinary postfix did not restore GC latency mode before the probe finalizer. "
+                  "The probe then calls MemoryManager.EndCleanup only to clean the isolated test process."
+              ),
+          }
+          (outdir/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(result,ensure_ascii=False,indent=2))
+          if not valid:
+              raise SystemExit(2)
+          PY
+          python /tmp/enlo_exception_probe.py
+
+      - name: Persist exception cleanup evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="projects/performance_freeze_2026-12-08/enhanced_exception_cleanup_v1"
+          test -f "$src/RESULT.json" || exit 0
+          cp -a "$src" /tmp/enhanced_exception_cleanup_v1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin performance/freeze-diagnostics-2026-12-08
+            git reset --hard origin/performance/freeze-diagnostics-2026-12-08
+            rm -rf "$src"
+            cp -a /tmp/enhanced_exception_cleanup_v1 "$src"
+            git add "$src"
+            git commit -m "Record Enhanced Loading exception cleanup probe" || exit 0
+            if git push origin HEAD:performance/freeze-diagnostics-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-enhanced-exception-cleanup-v1
+          path: projects/performance_freeze_2026-12-08/enhanced_exception_cleanup_v1
+          if-no-files-found: warn
