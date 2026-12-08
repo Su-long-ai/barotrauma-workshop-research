@@ -1,0 +1,308 @@
+name: Performance exact-B0 official-client G6
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - ".github/workflows/performance_current_b0_g6.yml"
+      - "scripts/probe_performance_g6_transition.py"
+      - "projects/performance_stability_current_2026-12-09/g6_test_harness/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-current-b0-g6
+  cancel-in-progress: true
+
+jobs:
+  windows-current-b0-g6:
+    runs-on: windows-2025
+    timeout-minutes: 85
+    env:
+      B0_SOURCE_SHA: 60890d66644d370dc6e7962201cbc01f460b893e
+      B0_PROFILE: QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml
+      B0_PROFILE_SHA256: 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
+      UPSTREAM_SHA: d0f6921309e3e172ca9e6113bea8335d5bd35324
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.B0_SOURCE_SHA }}
+          path: preplay-source
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Prepare exact Windows server and Workshop roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install --only-binary=:all: pywinpty==3.1.2
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,projects\performance_stability_current_2026-12-09\g6_current_b0 | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+
+          foreach($attempt in 1..4) {
+            $oldNative=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false
+            $ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 |
+              Tee-Object -Append projects\performance_stability_current_2026-12-09\g6_current_b0\SERVER_STEAMCMD.log
+            $ErrorActionPreference="Stop"
+            $PSNativeCommandUseErrorActionPreference=$oldNative
+            $global:LASTEXITCODE=0
+            if (Test-Path C:\baroserver\DedicatedServer.exe) { break }
+            Start-Sleep -Seconds (4*$attempt)
+          }
+          if (-not (Test-Path C:\baroserver\DedicatedServer.exe)) { throw "DedicatedServer missing" }
+
+          @'
+          import hashlib,json,os,pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("preplay-source/release/steam-ready-v1/profiles")/os.environ["B0_PROFILE"]
+          raw=p.read_bytes(); sha=hashlib.sha256(raw).hexdigest()
+          if sha!=os.environ["B0_PROFILE_SHA256"]: raise SystemExit("B0 profile SHA drift: "+sha)
+          rows=[]
+          for e in ET.fromstring(raw):
+              tag=e.tag.split("}")[-1]
+              if tag=="Vanilla": rows.append({"type":"Vanilla"})
+              elif tag=="Workshop": rows.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif tag=="Local": rows.append({"type":"Local","name":e.attrib["name"]})
+          pathlib.Path("b0-g6-profile.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          pathlib.Path("b0-g6-ids.txt").write_text("\n".join(r["id"] for r in rows if r["type"]=="Workshop")+"\n",encoding="ascii")
+          '@ | python -
+
+          $dl="C:\g6-b0-download.txt"
+          "@ShutdownOnFailedCommand 0" | Set-Content $dl
+          "force_install_dir C:\workshoplib" | Add-Content $dl
+          "login anonymous" | Add-Content $dl
+          Get-Content b0-g6-ids.txt | ForEach-Object { "workshop_download_item 602960 $_ validate" | Add-Content $dl }
+          "quit" | Add-Content $dl
+          $oldNative=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false
+          $ErrorActionPreference="Continue"
+          & C:\steamcmd\steamcmd.exe +runscript $dl 2>&1 |
+            Tee-Object projects\performance_stability_current_2026-12-09\g6_current_b0\WORKSHOP_STEAMCMD.log
+          $ErrorActionPreference="Stop"
+          $PSNativeCommandUseErrorActionPreference=$oldNative
+          $global:LASTEXITCODE=0
+          Get-Content b0-g6-ids.txt | ForEach-Object {
+            if (-not (Test-Path "C:\workshoplib\steamapps\workshop\content\602960\$_\filelist.xml")) {
+              throw "Workshop $_ missing filelist.xml"
+            }
+          }
+
+      - name: Build official upstream Windows client with network-only startup gate bypass
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          git clone --filter=blob:none --no-checkout https://github.com/FakeFishGames/Barotrauma.git C:\upstream
+          git -C C:\upstream fetch --depth=1 origin $env:UPSTREAM_SHA
+          git -C C:\upstream checkout --detach FETCH_HEAD
+          $gm="C:\upstream\Barotrauma\BarotraumaClient\ClientSource\GameMain.cs"
+          $raw=Get-Content $gm -Raw
+          $needle="static bool waitForKeyHit = true;"
+          if (($raw.Split($needle).Count - 1) -ne 1) { throw "waitForKeyHit anchor drift" }
+          $raw=$raw.Replace($needle,"static bool waitForKeyHit = false; // QYZ network-only cloud harness")
+          Set-Content $gm $raw -Encoding UTF8
+          dotnet build C:\upstream\Barotrauma\BarotraumaClient\WindowsClient.csproj -c Release -p:Platform=x64 -p:BuildHash=$env:UPSTREAM_SHA -p:BuildBranch=master 2>&1 |
+            Tee-Object projects\performance_stability_current_2026-12-09\g6_current_b0\CLIENT_BUILD.log
+          if ($LASTEXITCODE -ne 0) { throw "client build failed" }
+          $exe=Get-ChildItem C:\upstream\Barotrauma\bin -Filter Barotrauma.exe -Recurse | Select-Object -First 1
+          if (-not $exe) { throw "Barotrauma.exe missing" }
+          $clientRoot=$exe.DirectoryName
+          $clientRoot | Set-Content projects\performance_stability_current_2026-12-09\g6_current_b0\CLIENT_ROOT.txt
+
+          $content=Join-Path $clientRoot "Content"
+          New-Item -ItemType Directory -Force $content | Out-Null
+          Copy-Item -Recurse -Force C:\baroserver\Content\* $content
+          $water=Join-Path $content "Effects\waterbump.png"
+          if (-not (Test-Path $water)) {
+            New-Item -ItemType Directory -Force (Split-Path $water) | Out-Null
+            [IO.File]::WriteAllBytes($water,[Convert]::FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/lm1Z9QAAAABJRU5ErkJggg=="))
+          }
+
+      - name: Materialize exact B0 plus isolated G6 test harness to server and client
+        shell: pwsh
+        run: |
+          @'
+          import hashlib,json,pathlib,shutil,xml.etree.ElementTree as ET
+          rows=json.loads(pathlib.Path("b0-g6-profile.json").read_text(encoding="utf-8"))
+          server=pathlib.Path("C:/g6server")
+          if server.exists(): shutil.rmtree(server)
+          shutil.copytree("C:/baroserver",server)
+          client=pathlib.Path(pathlib.Path("projects/performance_stability_current_2026-12-09/g6_current_b0/CLIENT_ROOT.txt").read_text().strip())
+          localroot=pathlib.Path("preplay-source/release/steam-ready-v1/workshop_packages")
+          localmap={}
+          for fl in localroot.glob("*/filelist.xml"):
+              try:
+                  name=ET.parse(fl).getroot().attrib.get("name","")
+              except ET.ParseError:
+                  continue
+              if name: localmap[name]=fl.parent
+          for root in (server,client):
+              lm=root/"LocalMods"
+              if lm.exists(): shutil.rmtree(lm)
+              lm.mkdir(parents=True,exist_ok=True)
+
+          regs=[]; materialized=[]
+          for i,row in enumerate(rows):
+              if row["type"]=="Vanilla": continue
+              if row["type"]=="Workshop":
+                  src=pathlib.Path("C:/workshoplib/steamapps/workshop/content/602960")/row["id"]
+                  folder=row["id"]
+              else:
+                  src=localmap.get(row["name"])
+                  if src is None: raise SystemExit("missing local B0 support "+row["name"])
+                  folder=src.name
+              rel=f"LocalMods/{folder}/filelist.xml"
+              for root in (server,client): shutil.copytree(src,root/"LocalMods"/folder,dirs_exist_ok=True)
+              regs.append(rel); materialized.append({"index":i,**row,"folder":folder})
+
+          harness=pathlib.Path("projects/performance_stability_current_2026-12-09/g6_test_harness")
+          for root in (server,client):
+              shutil.copytree(harness,root/"LocalMods"/"QYZ_PERF_G6_HARNESS",dirs_exist_ok=True)
+          regs.append("LocalMods/QYZ_PERF_G6_HARNESS/filelist.xml")
+
+          def write_cfg(root,is_client):
+              lines=['<?xml version="1.0" encoding="utf-8"?>',
+                     '<config version="1.15.34.1" language="English" verboselogging="true" savedebugconsolelogs="true" pauseonfocuslost="false" autoordermodlist="false">']
+              if is_client:
+                  lines += ['  <graphicssettings display="0" width="800" height="600" vsync="false" framelimit="30" displaymode="Windowed" particlelimit="100" specularity="false" chromaticaberration="false" losmode="Transparent" hudscale="1" inventoryscale="1" lightmapscale="0.25" visiblelightlimit="10" textscale="1" radialdistortion="false" />',
+                            '  <audio musicvolume="0" soundvolume="0" uivolume="0" voicechatvolume="0" microphonevolume="0" muteonfocuslost="false" dynamicrangecompressionenabled="false" usedirectionalvoicechat="false" voipattenuationenabled="false" voicesetting="Disabled" audiooutputdevice="" voicecapturedevice="" noisegatethreshold="0" disablevoicechatfilters="true" />']
+              lines += ['  <contentpackages>','    <corepackage path="Content/ContentPackages/Vanilla.xml" />','    <regularpackages>']
+              lines += [f'      <package path="{x}" enabled="true" />' for x in regs]
+              lines += ['    </regularpackages>','  </contentpackages>','</config>']
+              (root/"config_player.xml").write_text("\n".join(lines)+"\n",encoding="utf-8")
+          write_cfg(server,False); write_cfg(client,True)
+          (server/"serversettings.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<serversettings name="QYZ Performance G6" ServerName="QYZ Performance G6" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" RequireAuthentication="False" StartWhenClientsReady="False" AllowSpectating="True" MaxPlayers="4" AutoRestart="False" />\n',
+              encoding="utf-8")
+
+          ident={
+            "schema":"qyz.performance.current-b0-g6-identity.v1",
+            "baseline_source_sha":"60890d66644d370dc6e7962201cbc01f460b893e",
+            "baseline_profile_sha256":"3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+            "upstream_client_sha":"d0f6921309e3e172ca9e6113bea8335d5bd35324",
+            "scope":"EXACT_B0_PLUS_TEST_ONLY_G6_HARNESS_NOT_G8",
+            "production_packages":materialized,
+            "test_overlay":"QYZ_PERF_G6_HARNESS",
+            "network_client_rendering_scope":"network/transition only; graphics/FPS invalid due test-only client startup/texture harness"
+          }
+          pathlib.Path("projects/performance_stability_current_2026-12-09/g6_current_b0/IDENTITY.json").write_text(json.dumps(ident,ensure_ascii=False,indent=2),encoding="utf-8")
+          '@ | python -
+
+      - name: Process 1 - create campaign and transition A to B
+        id: ab
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $clientRoot=(Get-Content projects\performance_stability_current_2026-12-09\g6_current_b0\CLIENT_ROOT.txt -Raw).Trim()
+          python scripts/probe_performance_g6_transition.py C:\g6server $clientRoot projects\performance_stability_current_2026-12-09\g6_current_b0\AB.json create_ab qyz-perf-g6
+
+      - name: Inspect save at B
+        if: steps.ab.outcome == 'success'
+        shell: pwsh
+        run: |
+          $saveDir=Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
+          $save=Get-ChildItem $saveDir -Filter "qyz-perf-g6*.save" | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+          if (-not $save) { throw "G6 save after A->B missing" }
+          python scripts/inspect_barotrauma_save.py $save.FullName --needle wrench --needle fuelrod --out projects\performance_stability_current_2026-12-09\g6_current_b0\SAVE_B.json
+
+      - name: Process 2 - reload B and transition B to C
+        id: bc
+        if: steps.ab.outcome == 'success'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $clientRoot=(Get-Content projects\performance_stability_current_2026-12-09\g6_current_b0\CLIENT_ROOT.txt -Raw).Trim()
+          python scripts/probe_performance_g6_transition.py C:\g6server $clientRoot projects\performance_stability_current_2026-12-09\g6_current_b0\BC.json reload_bc qyz-perf-g6
+
+      - name: Inspect save at C
+        if: steps.bc.outcome == 'success'
+        shell: pwsh
+        run: |
+          $saveDir=Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
+          $save=Get-ChildItem $saveDir -Filter "qyz-perf-g6*.save" | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+          if (-not $save) { throw "G6 save after B->C missing" }
+          python scripts/inspect_barotrauma_save.py $save.FullName --needle wrench --needle fuelrod --out projects\performance_stability_current_2026-12-09\g6_current_b0\SAVE_C.json
+
+      - name: Process 3 - reload C
+        id: c
+        if: steps.bc.outcome == 'success'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $clientRoot=(Get-Content projects\performance_stability_current_2026-12-09\g6_current_b0\CLIENT_ROOT.txt -Raw).Trim()
+          python scripts/probe_performance_g6_transition.py C:\g6server $clientRoot projects\performance_stability_current_2026-12-09\g6_current_b0\C_RELOAD.json reload_c qyz-perf-g6
+
+      - name: Aggregate strict G6 receipt
+        if: always()
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,sys
+          d=pathlib.Path("projects/performance_stability_current_2026-12-09/g6_current_b0")
+          def load(n):
+              p=d/n
+              return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+          ident=load("IDENTITY.json");ab=load("AB.json");bc=load("BC.json");cr=load("C_RELOAD.json")
+          sb=load("SAVE_B.json");sc=load("SAVE_C.json")
+          def first_current(r):
+              xs=(r or {}).get("statuses",[])
+              return xs[0].get("current") if xs else None
+          def last_current(r):
+              xs=(r or {}).get("statuses",[])
+              return xs[-1].get("current") if xs else None
+          A=first_current(ab);B=last_current(ab);B2=first_current(bc);C=last_current(bc);C2=last_current(cr)
+          def bank(s):
+              b=(s or {}).get("bank")
+              if not b:return None
+              for k in ("balance","Balance"):
+                  if k in b:
+                      try:return int(b[k])
+                      except:pass
+              return b
+          def needle(s,n):
+              return ((s or {}).get("needle_counts",{}).get(n,{}) or {}).get("all_files",0)
+          receipt={
+            "schema":"qyz.performance.current-b0-g6.v1",
+            "identity":ident,
+            "phases":{"A_to_B":ab,"B_to_C":bc,"reload_C":cr},
+            "locations":{"A":A,"B":B,"reload_B":B2,"C":C,"reload_C":C2},
+            "save_B":sb,"save_C":sc,
+            "bank_B":bank(sb),"bank_C":bank(sc),
+            "sentinels":{
+              "wrench_B":needle(sb,"wrench"),"wrench_C":needle(sc,"wrench"),
+              "fuelrod_B":needle(sb,"fuelrod"),"fuelrod_C":needle(sc,"fuelrod")
+            },
+            "physical_travel_acceleration":"stock debug teleportsub endoutpost; CampaignMode.LoadNewLevel performs campaign transitions",
+            "client_scope":"official upstream network stack with test-only startup/renderer bootstrap; graphical/FPS remains LOCAL_GATE",
+            "historic_freeze_attribution":"UNATTRIBUTED"
+          }
+          loc_ok=all([A,B,B2,C,C2]) and A!=B and B==B2 and B!=C and C==C2
+          sentinel_ok=all(isinstance(v,int) and v>0 for v in receipt["sentinels"].values())
+          bank_ok=receipt["bank_B"] is not None and receipt["bank_C"]==receipt["bank_B"]
+          phase_ok=all((x or {}).get("pass",False) for x in (ab,bc,cr))
+          receipt["pass"]=bool(ident and phase_ok and loc_ok and sentinel_ok and bank_ok)
+          (d/"RESULT.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"pass":receipt["pass"],"locations":receipt["locations"],"bank_B":receipt["bank_B"],"bank_C":receipt["bank_C"],"sentinels":receipt["sentinels"]},ensure_ascii=True,indent=2))
+          if not receipt["pass"]:sys.exit(2)
+          '@ | python -
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-current-b0-g6
+          path: projects/performance_stability_current_2026-12-09/g6_current_b0/
+          if-no-files-found: warn
