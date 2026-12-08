@@ -190,9 +190,11 @@ The graph found **209 unique parsed method targets** across 16 roots but only **
 | Missing No 3716489248 | `GameClient.ReportError`, `ClientEntityEventManager.Read`, `GameServer.HandleClientError` | client + server | narrow ClientNetError 0/1 fail-soft | isolated stability candidate; server round-start PASS |
 | QYZ Missing Entity Guard CN Compat | legacy path: `MissingEntityGuard.Client.Plugin.ShowWarning`; current path: `Barotrauma.Networking.GameClient.ReportError` + `ClientEntityEventManager.Read` | client only | mutually exclusive legacy-localization or current-client fail-soft replacement | current-client compile + Harmony harness PASS; in-game LuaCs runtime pending |
 
-The companion is ordered below the Workshop root and only patches the warning-rendering method. It does not replace or modify the original error-handling prefixes/transpiler, does not touch server methods, does not add content definitions/Overrides, and does not write save data.
+The companion is ordered below the Workshop root and has two mutually exclusive paths:
+- legacy DLL loadable: patch only `ShowWarning` literals, leaving the original network fail-soft patches in charge;
+- current 1.15.34.1 client: reimplement the original client fail-soft prefix/transpiler on `GameClient.ReportError` and `ClientEntityEventManager.Read`, because the old client DLL has a stale `IAssemblyPlugin` assembly identity.
 
-The transpiler verifies all nine expected literals before replacing any of them. If the upstream DLL changes, it leaves the method unchanged rather than applying a partial translation. The target is not one of the shared exact method targets found in the current 16-root/209-method patch graph; nevertheless, this companion is tracked separately from the Workshop-root graph until Windows runtime acceptance is complete.
+The current-client fallback does not touch the original server method, add content definitions/Overrides, or write save data. The legacy warning transpiler verifies all nine expected literals before replacing any of them; if the upstream DLL changes, it leaves the method unchanged rather than applying a partial translation. The local companion is tracked separately from the 16-root/209-method Workshop patch graph until in-game Windows acceptance is complete.
 
 Do not add this package to Neutral recommended staging. It belongs only to `QYZ_TEST_MISSING_NO_QOL_V1.xml`.
 
