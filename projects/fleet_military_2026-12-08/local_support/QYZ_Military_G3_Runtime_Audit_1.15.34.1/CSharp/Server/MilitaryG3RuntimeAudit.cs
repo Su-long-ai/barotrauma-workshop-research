@@ -119,6 +119,19 @@ namespace QYZ.MilitaryG3RuntimeAudit
                     $"containers={containers.Count} weaponContainers={weaponContainers.Count} stores={location.Stores?.Count ?? 0} " +
                     $"shipAmmo={shipAmmo.Count} compatibleShipAmmo={compatibleAmmo.Count} incompatibleShipAmmo={incompatibleAmmo.Count}");
 
+                LuaCsLogger.Log(
+                    $"{Prefix} SHIPFIT sub={mainSub.Info.Name} path={mainSub.Info.FilePath} items={subItems.Count} " +
+                    $"fabricators={fabricatorItems.Count} containers={containers.Count} weaponContainers={weaponContainers.Count} " +
+                    $"stores={location.Stores?.Count ?? 0} shipAmmo={shipAmmo.Count} compatibleShipAmmo={compatibleAmmo.Count} " +
+                    $"incompatibleShipAmmo={incompatibleAmmo.Count}");
+                foreach (string key in Keys)
+                {
+                    var pkgAmmo = shipAmmo.Where(p => PackageKey(p) == key).ToList();
+                    if (pkgAmmo.Count == 0) { continue; }
+                    int pkgCompatible = pkgAmmo.Count(p => weaponContainers.Any(x => x.Container.CanBeContained(p)));
+                    LuaCsLogger.Log($"{Prefix} FITPKG key={key} shipAmmo={pkgAmmo.Count} compatible={pkgCompatible}");
+                }
+
                 foreach (var p in compatibleAmmo.Take(30))
                 {
                     var matches = weaponContainers.Where(x => x.Container.CanBeContained(p))
