@@ -1,0 +1,175 @@
+name: Fleet Constellation attack successor runtime
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_constellation_attack_runtime.yml
+
+permissions:
+  contents: write
+
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pexpect
+
+      - name: Download server and current source roots
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          for id in 2559634234 2764968387 2852411866 3724580862; do
+            ok=0
+            for i in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit || true
+              if test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml"; then ok=1; break; fi
+              sleep $((i*3))
+            done
+            test "$ok" = 1
+          done
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+
+      - name: Build isolated Leo and translated Taurus packages
+        run: |
+          set -euxo pipefail
+          out=projects/latest_unrestricted_cn_2026-12-07/fleet/constellation_attack_runtime_v1
+          rm -rf "$out";mkdir -p "$out"
+          python -m py_compile scripts/fleet_build_localized_subpackage.py scripts/fleet_extract_visible_literals.py
+          python scripts/fleet_build_localized_subpackage.py \
+            --source /tmp/lib/steamapps/workshop/content/602960/3724580862 \
+            --out /tmp/leo-local \
+            --config projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/LEO_ISOLATED_V1.json \
+            --manifest "$out/LEO_BUILD.json"
+          python scripts/fleet_build_localized_subpackage.py \
+            --source /tmp/lib/steamapps/workshop/content/602960/3724580862 \
+            --out /tmp/taurus-local \
+            --config projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/TAURUS_CN_V1.json \
+            --manifest "$out/TAURUS_BUILD.json"
+          python scripts/fleet_extract_visible_literals.py --source /tmp/leo-local --sub-name "狮子座~Leo" --out "$out/LEO_TEXT_AFTER.json"
+          python scripts/fleet_extract_visible_literals.py --source /tmp/taurus-local --sub-name "金牛座~Taurus" --out "$out/TAURUS_TEXT_AFTER.json"
+          python - <<'PY'
+          import json,pathlib,xml.etree.ElementTree as ET
+          root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/constellation_attack_runtime_v1")
+          for key,path in (("LEO","/tmp/leo-local/filelist.xml"),("TAURUS","/tmp/taurus-local/filelist.xml")):
+              b=json.loads((root/f"{key}_BUILD.json").read_text())
+              t=json.loads((root/f"{key}_TEXT_AFTER.json").read_text())
+              assert b["pass"],b
+              assert t["literal_count"]==0,t
+              rr=ET.parse(path).getroot()
+              subs=[e for e in rr if e.tag.split("}")[-1].lower() in {"submarine","submarinefile"}]
+              assert len(subs)==1,[e.attrib for e in subs]
+          PY
+
+      - name: Probe Leo and Taurus exact rounds
+        run: |
+          python - <<'PY'
+          import json,pathlib,pexpect,re,shutil,signal,time,xml.etree.ElementTree as ET
+          project=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          wr=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          specs=[
+              ("狮子座~Leo","/tmp/leo-local","QYZ-Leo-Local"),
+              ("金牛座~Taurus","/tmp/taurus-local","QYZ-Taurus-CN"),
+          ]
+          results=[]
+          hard_re=re.compile(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",re.I)
+          for idx,(name,local_src,folder) in enumerate(specs,1):
+              sv=pathlib.Path("/tmp/sv");lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+              for wid in ("2559634234","2764968387","2852411866"):
+                  shutil.copytree(wr/wid,lm/wid,dirs_exist_ok=True)
+              shutil.copytree(local_src,lm/folder,dirs_exist_ok=True)
+              tree=ET.parse(project/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");rr=tree.getroot()
+              rr.set("language","Simplified Chinese");rr.set("autoordermodlist","false")
+              regs=rr.find("contentpackages").find("regularpackages");regs.clear()
+              for p in ("LocalMods/2559634234/filelist.xml","LocalMods/2764968387/filelist.xml",
+                        "LocalMods/2852411866/filelist.xml",f"LocalMods/{folder}/filelist.xml"):
+                  ET.SubElement(regs,"package",{"path":p})
+              ET.indent(tree,space="  ");tree.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+              shutil.copy(project/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+              log=pathlib.Path("/tmp")/f"constellation_{idx:02d}.log";started=False;cursor=0;probe_error=None
+              with log.open("w",encoding="utf-8") as lf:
+                  c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+                  def pump(seconds,until_started=False):
+                      global started,cursor
+                      deadline=time.monotonic()+seconds
+                      while time.monotonic()<deadline:
+                          try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1.0,max(.05,deadline-time.monotonic())))
+                          except Exception:continue
+                          if i==0:cursor+=1;c.send("\x1b[1;1R")
+                          elif i==1:
+                              started=True
+                              if until_started:return True
+                          elif i==2:return False
+                      return started if until_started else True
+                  try:
+                      if not pump(120,True):probe_error="server did not reach started state"
+                      else:
+                          c.sendline("sub "+name);pump(3)
+                          c.sendline('sub "'+name.replace('"','\\\"')+'"');pump(3)
+                          c.sendline("start");pump(55)
+                  except Exception as e:probe_error=repr(e)
+                  finally:
+                      try:c.sendcontrol("c");pump(2);c.close(force=True)
+                      except Exception:
+                          try:c.kill(signal.SIGKILL)
+                          except Exception:pass
+              lines=log.read_text(errors="ignore").splitlines()
+              selected=[x for x in lines if "Selected sub:" in x]
+              exact=any(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I) for x in selected)
+              rounds=[x for x in lines if re.search(r"Round started|Starting (?:a )?(?:new )?round|loading.*level",x,re.I)]
+              hard=[x for x in lines if hard_re.search(x)]
+              rec={"submarine":name,"server_started":started,"selected_exact":exact,"round_started":bool(rounds),
+                   "hard_errors":hard[-30:],"probe_error":probe_error,"selected_lines":selected[-8:],"round_signals":rounds[-20:]}
+              rec["pass"]=bool(started and exact and rounds and not hard and not probe_error)
+              results.append(rec);print(json.dumps(rec,ensure_ascii=False,indent=2));time.sleep(1)
+          root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/constellation_attack_runtime_v1")
+          result={"source_workshop_id":"3724580862","results":results,"pass":len(results)==2 and all(x["pass"] for x in results)}
+          (root/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          if not result["pass"]:raise SystemExit(2)
+          PY
+
+      - name: Persist successor runtime evidence
+        if: always()
+        run: |
+          test -f projects/latest_unrestricted_cn_2026-12-07/fleet/constellation_attack_runtime_v1/RESULT.json || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -a projects/latest_unrestricted_cn_2026-12-07/fleet/constellation_attack_runtime_v1 /tmp/constellation_attack_runtime_v1
+          for i in 1 2 3 4; do
+            git fetch origin fleet/super-submarines-2026-12-08
+            git reset --hard origin/fleet/super-submarines-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/fleet/constellation_attack_runtime_v1
+            cp -a /tmp/constellation_attack_runtime_v1 projects/latest_unrestricted_cn_2026-12-07/fleet/constellation_attack_runtime_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/fleet/constellation_attack_runtime_v1
+            git commit -m "Probe isolated Leo and Taurus successor rounds" || exit 0
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-constellation-attack-runtime
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/fleet/constellation_attack_runtime_v1
+            /tmp/constellation_*.log
+          if-no-files-found: warn
