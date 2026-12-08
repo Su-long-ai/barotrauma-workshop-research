@@ -5,7 +5,7 @@ on:
     paths:
       - 'scripts/b0_safs_economy.py'
       - 'scripts/preplay_exact_server.py'
-      - 'release/steam-ready-v1/profiles/QYZ_TEST_B0_SAFS_PROTECTION_V1.xml'
+      - 'release/steam-ready-v1/profiles/QYZ_TEST_B0_SAFS_PROTECTION_V2.xml'
       - '.github/workflows/preplay-b0-safs-economy.yml'
 permissions:
   contents: read
@@ -23,8 +23,8 @@ jobs:
             profile: QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml
             sha: 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
           - variant: safs
-            profile: QYZ_TEST_B0_SAFS_PROTECTION_V1.xml
-            sha: 871a6358fba6dd21c4a017afdf2379b959928c959a1673ba1aa439442e433118
+            profile: QYZ_TEST_B0_SAFS_PROTECTION_V2.xml
+            sha: b62958a61a920be9b37aa950daafd2b2cbfd73ed1574194a1318da35d6d038d9
     env:
       PREPLAY_PROFILE: ${{ matrix.profile }}
       PREPLAY_PROFILE_SHA256: ${{ matrix.sha }}
@@ -112,6 +112,10 @@ jobs:
           if ($serverReceipt.gear_static_receipt.variant -eq 'B0_SAFS') {
             $lang = $serverReceipt.gear_static_receipt.zh_xml_keys
             if (!$lang.name -or !$lang.description) { throw 'Current SAFS Chinese visible-name/description gate did not pass; behavior artifacts retained.' }
+          }
+          if (@($serverReceipt.fresh_windows_lifecycle.obsolete_hide_overlap_log_lines).Count -gt 0 -or
+              @($serverReceipt.reload_windows_lifecycle.obsolete_hide_overlap_log_lines).Count -gt 0) {
+            throw 'SAFS concealment overlap/duplicate was observed; review original scoped warning.'
           }
           $fresh | ConvertTo-Json -Depth 10
           $reload | ConvertTo-Json -Depth 10

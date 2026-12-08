@@ -21,11 +21,11 @@ class ProbeTests(unittest.TestCase):
             probe.ask(*self.simulate("false|type mismatch"), "PHASE", "return [[value]]")
     def test_b0_candidate_only_two_additions(self):
         base, ids, meta=probe.engine.profile(probe.REFERENCE)
-        xml=probe.REFERENCE.with_name("QYZ_TEST_B0_SAFS_PROTECTION_V1.xml")
+        xml=probe.REFERENCE.with_name("QYZ_TEST_B0_SAFS_PROTECTION_V2.xml")
         can, more, _=probe.engine.profile(xml)
         self.assertEqual(meta["profile_file_sha256"],probe.B0)
-        self.assertEqual(can[:-2],base)
+        self.assertEqual(can[:-1],base)
         self.assertEqual(more,ids+[probe.NEW])
-        self.assertEqual(can[-1],("Local",{"name":probe.FIX}))
+        self.assertEqual(can[-1],("Workshop",{"name":"S.A.F.S","id":probe.NEW}))
 if __name__=="__main__":
     unittest.main()

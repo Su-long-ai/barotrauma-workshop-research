@@ -22,12 +22,12 @@ MARK = "qyzgearverificationsuit20261208"
 original_run = engine.run_server
 original_materialize = engine.materialize
 settings = {}
-HIDE_UNREACHABLE = re.compile(r"\bhide\b.{0,100}\b(?:overlap|unreachable)\b|\b(?:overlap|unreachable)\b.{0,100}\bhide\b", re.I)
+HIDE_UNREACHABLE = re.compile(r"\bhide\b.{0,100}\b(?:overlap|unreachable)\b|\b(?:overlap|unreachable|duplicate affliction)\b.{0,100}\bhide\b", re.I)
 
 def materialize(server, library, steamcmd, entries, rec):
     base, _, _ = engine.profile(REFERENCE)
     addon = [("Workshop", {"name": "S.A.F.S", "id": NEW}), ("Local", {"name": FIX})]
-    if engine.digest(REFERENCE.read_bytes()) != B0 or entries not in (base, base + addon):
+    if engine.digest(REFERENCE.read_bytes()) != B0 or entries not in (base, base + addon, base + addon[:1]):
         raise ValueError("fixture changed outside bounded B0 add-on")
     kind = "toolbox" if entries == base else "safs"
     # Both cases actually equip a pressure suit, not a handheld tool.
@@ -87,8 +87,8 @@ def probe_round(send, poll, snapshot, rec, reload_mode):
                 "actual_purchase": "NOT_RUN", "actual_fabrication": "NOT_RUN", "autonomous_AI_equipping": "NOT_RUN",
                 "graphical_client": "NOT_RUN", "player_or_live_steam_changed": False}
     rec["gear_economy_observation"] = evidence
-    def call(label, body):
-        return ask(send, poll, snapshot, label, body)
+    def call(label, body, seconds=9):
+        return ask(send, poll, snapshot, label, body, seconds=seconds)
     try:
         send("enablecheats")
         mode = call("ROLE", "return tostring(SERVER)..[[|]]..tostring(Game.IsSingleplayer)..[[|]]..tostring(Submarine.MainSub~=nil)")
@@ -129,8 +129,20 @@ def probe_round(send, poll, snapshot, rec, reload_mode):
         evidence["actual_test_bot"] = bot
         if bot not in {"true|Team1", "true|1", "true|CharacterTeamType.Team1"}:
             raise ValueError("no named, living allied bot inside the actual main vessel")
-        send("spawnitem " + settings["expected_target"] + " " + BOT + " 1")
-        time.sleep(2)
+        stage = call("ISSUE", "local c=QYZFindGearBot(); local p=nil; local wanted=" + t + "; "
+                     "for a in ItemPrefab.Prefabs do if string.lower(tostring(a.Identifier))==wanted then p=a;break end end; "
+                     "if p==nil then return [[registry_absent]] end; "
+                     "Entity.Spawner.AddItemToSpawnQueue(p,c.Inventory,nil,nil,function(e) QYZIssuedSuit=e end); "
+                     "return [[queued_real_prefab]]")
+        evidence["runtime_registered_exact_prefab_and_issue"] = stage
+        if stage != "queued_real_prefab":
+            raise ValueError("target item absent from live engine prefab registry; no interchangeable substitute")
+        time.sleep(3)
+        delivered = call("ISSUED", "local i=QYZIssuedSuit;local c=QYZFindGearBot();"
+                         "return tostring(i~=nil and i.ParentInventory==c.Inventory and string.lower(tostring(i.Prefab.Identifier))==" + t + ")")
+        evidence["engine_issue_callback_with_exact_bot_inventory"] = delivered == "true"
+        if delivered != "true":
+            raise ValueError("native fixture delivery did not reach the selected allied bot")
         equip = call("EQUIP", "local c=QYZFindGearBot(); local inv=c.Inventory;local slot=inv.FindLimbSlot(InvSlotType.OuterClothes); local i=nil; "
                      "for v in inv.AllItems do if string.lower(tostring(v.Prefab.Identifier))==" + t + " then i=v;break end end; "
                      "if not i then return [[no_fixture_suit]] end; if inv.GetItemInLimbSlot(InvSlotType.OuterClothes)~=i then "
@@ -170,7 +182,7 @@ def run_server(server, artifacts, sub, rec, reload_save=None, campaign_seed=None
         if "gear_economy_observation" in rec:
             engine.save(artifacts, "gear-reload.json" if mode else "gear-fresh.json",
                         {"reference_b0_sha256": B0, "target_game": engine.EXPECTED, **rec["gear_economy_observation"]})
-        rec["obsolete_hide_overlap_log_lines"] = [line for line in (artifacts / ("server-reload-conpty.log" if mode else "server-fresh-conpty.log")).read_text(errors="replace").splitlines() if HIDE_UNREACHABLE.search(line)] if (artifacts / ("server-reload-conpty.log" if mode else "server-fresh-conpty.log")).exists() else []
+        rec["obsolete_hide_overlap_log_lines"] = [line for line in (artifacts / ("server-reload-conpty.log" if mode else "server-conpty.log")).read_text(errors="replace").splitlines() if HIDE_UNREACHABLE.search(line)] if (artifacts / ("server-reload-conpty.log" if mode else "server-conpty.log")).exists() else []
 
 if __name__ == "__main__":
     engine.materialize = materialize
