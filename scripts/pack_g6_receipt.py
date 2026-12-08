@@ -30,6 +30,7 @@ def main() -> int:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--variant", default="")
     ap.add_argument("--submarine", default="")
+    ap.add_argument("--vessel-workshop-id", default="")
     ap.add_argument("--source-commit", default="")
     ap.add_argument("--state-proof", type=Path)
     ap.add_argument(
@@ -76,6 +77,7 @@ def main() -> int:
         "game_version": args.game_version,
         "variant": args.variant,
         "submarine": args.submarine,
+        "vessel_workshop_id": args.vessel_workshop_id,
         "source_commit": args.source_commit,
         "result_path": str(args.result),
         "result_sha256": sha256_file(args.result),
