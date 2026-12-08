@@ -2,6 +2,12 @@ name: Performance current-B0 resource soak
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - ".github/workflows/performance_current_b0_resource_soak.yml"
+      - "scripts/probe_server_resource_soak.py"
 
 permissions:
   contents: read
