@@ -131,7 +131,8 @@ jobs:
               }
 
               bool changed=localRefs>0;
-              if(Path.GetFileName(dll).Equals("VanillaComponentsExpandedServer.dll",StringComparison.OrdinalIgnoreCase))
+              if(Path.GetFileName(dll).Equals("VanillaComponentsExpandedServer.dll",StringComparison.OrdinalIgnoreCase)
+                 && dll.Contains(Path.Combine("bin","Windows","Server"),StringComparison.OrdinalIgnoreCase))
               {
                   var mod=asm.MainModule;
                   var getter=mod.ImportReference(currentGetter);
