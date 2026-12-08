@@ -1,0 +1,43 @@
+{
+  "schema": "qyz.one-click-installer-smoke.v1",
+  "generated_utc": "2026-12-08T10:49:01Z",
+  "environment": "isolated temporary LOCALAPPDATA; no live Barotrauma user data touched",
+  "main_profile_install": {
+    "status": "PASS",
+    "script": "release/steam-ready-v1/Install-QYZ-OneClick.ps1",
+    "profile": "QYZ_ONE_CLICK_MAIN_V1.xml",
+    "profile_entries": 35,
+    "local_packages_expected": 8,
+    "local_packages_resolved": 8,
+    "missing_local_packages": []
+  },
+  "fleet8_profile_prepare": {
+    "status": "PASS",
+    "script": "release/steam-ready-v1/Prepare-DTVN.ps1 after Install-QYZ-OneClick.ps1",
+    "profile": "QYZ_ONE_CLICK_FLEET_8_V1.xml",
+    "profile_entries": 36,
+    "local_packages_expected": 9,
+    "local_packages_resolved": 9,
+    "missing_local_packages": []
+  },
+  "dtvn_generation": {
+    "status": "PASS",
+    "source_workshop_id": "3851090051",
+    "source_in_collection_manifest": true,
+    "generated_package_name": "QYZ DTV-N CN Local",
+    "gameversion": "1.15.34.1",
+    "translation_keys": 12,
+    "replacement_occurrences": 20,
+    "linked_path_rewrites": 4,
+    "missing_translation_source_values": [],
+    "touched_sub_files": [
+      "DPV - 1.sub",
+      "DTV-N.sub",
+      "N-01 Shuttle.sub",
+      "Recon Drone.sub"
+    ],
+    "generated_assets_committed": false
+  },
+  "live_game_userdata_modified": false,
+  "status": "PASS"
+}

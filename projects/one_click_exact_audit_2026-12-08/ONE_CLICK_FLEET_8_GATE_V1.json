@@ -1,0 +1,1078 @@
+{
+  "schema": "qyz.one-click-fleet8-exact-compat-audit.v1",
+  "generated_utc": "2026-12-08T10:55:46.838832+00:00",
+  "game_version": "1.15.34.1",
+  "source_profile": "release/steam-ready-v1/profiles/QYZ_ONE_CLICK_FLEET_8_V1.xml",
+  "profile_file_sha256": "9e525f9487203a0a77da019d899ab2ad4d172d69b5661f81304ed3aa2f541c61",
+  "profile_semantic_sha256": "d885d3eb841b4b9f23db8d67b264422324a3d5f2f0c75970cad8937b93493633",
+  "profile_entry_count": 36,
+  "vanilla_entry_count": 1,
+  "workshop_count": 26,
+  "local_support_count": 9,
+  "fleet_roster": [
+    {
+      "workshop_id": "3850067179",
+      "name": "Bastion F 1.06",
+      "role": "ATTACK"
+    },
+    {
+      "workshop_id": "2801643929",
+      "name": "Qianlong Zhenhai",
+      "role": "ATTACK"
+    },
+    {
+      "workshop_id": "3851110956",
+      "name": "CRUX Aurora MK-X",
+      "role": "BATTLESHIP"
+    },
+    {
+      "workshop_id": "3116931023",
+      "name": "LRSS D-15",
+      "role": "BATTLESHIP"
+    },
+    {
+      "workshop_id": "3330701878",
+      "name": "Haiyequ carrier",
+      "role": "CARRIER"
+    },
+    {
+      "workshop_id": "2911269447",
+      "name": "Singularity",
+      "role": "SUPPORT"
+    },
+    {
+      "workshop_id": "3744659028",
+      "name": "Haisha MK1",
+      "role": "SUPPORT"
+    },
+    {
+      "workshop_id": "3851090051",
+      "name": "DTV-N generated local package",
+      "role": "CARRIER"
+    }
+  ],
+  "installer_smoke": {
+    "schema": "qyz.one-click-installer-smoke.v1",
+    "generated_utc": "2026-12-08T10:49:01Z",
+    "environment": "isolated temporary LOCALAPPDATA; no live Barotrauma user data touched",
+    "main_profile_install": {
+      "status": "PASS",
+      "script": "release/steam-ready-v1/Install-QYZ-OneClick.ps1",
+      "profile": "QYZ_ONE_CLICK_MAIN_V1.xml",
+      "profile_entries": 35,
+      "local_packages_expected": 8,
+      "local_packages_resolved": 8,
+      "missing_local_packages": []
+    },
+    "fleet8_profile_prepare": {
+      "status": "PASS",
+      "script": "release/steam-ready-v1/Prepare-DTVN.ps1 after Install-QYZ-OneClick.ps1",
+      "profile": "QYZ_ONE_CLICK_FLEET_8_V1.xml",
+      "profile_entries": 36,
+      "local_packages_expected": 9,
+      "local_packages_resolved": 9,
+      "missing_local_packages": []
+    },
+    "dtvn_generation": {
+      "status": "PASS",
+      "source_workshop_id": "3851090051",
+      "source_in_collection_manifest": true,
+      "generated_package_name": "QYZ DTV-N CN Local",
+      "gameversion": "1.15.34.1",
+      "translation_keys": 12,
+      "replacement_occurrences": 20,
+      "linked_path_rewrites": 4,
+      "missing_translation_source_values": [],
+      "touched_sub_files": [
+        "DPV - 1.sub",
+        "DTV-N.sub",
+        "N-01 Shuttle.sub",
+        "Recon Drone.sub"
+      ],
+      "generated_assets_committed": false
+    },
+    "live_game_userdata_modified": false,
+    "status": "PASS"
+  },
+  "workshop_cache": {
+    "downloaded": 26,
+    "expected": 26,
+    "missing": []
+  },
+  "workshop_filelist_dependency_closure": {
+    "required_edges": [
+      {
+        "owner": "3848036735",
+        "dependency": "2559634234",
+        "optional": false,
+        "order": "Below",
+        "in_profile": true
+      },
+      {
+        "owner": "2852411866",
+        "dependency": "2559634234",
+        "optional": false,
+        "order": "Below",
+        "in_profile": true
+      }
+    ],
+    "optional_edges": [],
+    "missing_required": [],
+    "steam_app_dependencies": [
+      {
+        "owner": "2764968387",
+        "steam_app_id": "3714450",
+        "optional": true,
+        "order": "Above",
+        "selected_in_profile": false
+      }
+    ],
+    "dependency_cycles": []
+  },
+  "local_support_dependency_closure": {
+    "expected_packages": 9,
+    "resolved_packages": 9,
+    "missing_packages": [],
+    "required_edges": [
+      {
+        "owner": "QYZ New Wrecks CN Runtime 1.0",
+        "dependency": "2184257427",
+        "optional": false,
+        "order": "Below",
+        "in_profile": true
+      },
+      {
+        "owner": "QYZ New Wrecks CN Runtime 1.0",
+        "dependency": "2559634234",
+        "optional": false,
+        "order": "Below",
+        "in_profile": true
+      },
+      {
+        "owner": "QYZ ADV Beacon CN Runtime 1.0",
+        "dependency": "2544952900",
+        "optional": false,
+        "order": "Below",
+        "in_profile": true
+      },
+      {
+        "owner": "QYZ ADV Beacon CN Runtime 1.0",
+        "dependency": "2559634234",
+        "optional": false,
+        "order": "Below",
+        "in_profile": true
+      },
+      {
+        "owner": "QYZ Barotraumatic CN Delta 1.0.282",
+        "dependency": "2518816103",
+        "optional": false,
+        "order": "Below",
+        "in_profile": true
+      },
+      {
+        "owner": "QYZ Barotraumatic CN Delta 1.0.282",
+        "dependency": "3073925793",
+        "optional": false,
+        "order": "Below",
+        "in_profile": true
+      },
+      {
+        "owner": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
+        "dependency": "3218219821",
+        "optional": false,
+        "order": "Below",
+        "in_profile": true
+      },
+      {
+        "owner": "QYZ T.S.M CN Delta 1.0",
+        "dependency": "2852411866",
+        "optional": false,
+        "order": "Below",
+        "in_profile": true
+      },
+      {
+        "owner": "QYZ EA CN Delta 1.46",
+        "dependency": "2764968387",
+        "optional": false,
+        "order": "Below",
+        "in_profile": true
+      },
+      {
+        "owner": "QYZ EA CN Delta 1.46",
+        "dependency": "3736991687",
+        "optional": false,
+        "order": "Below",
+        "in_profile": true
+      },
+      {
+        "owner": "QYZ BetterHealthUI CN Delta 2.3.0.2",
+        "dependency": "3231293294",
+        "optional": false,
+        "order": "Below",
+        "in_profile": true
+      },
+      {
+        "owner": "QYZ BetterHealthUI CN Delta 2.3.0.2",
+        "dependency": "3638836658",
+        "optional": false,
+        "order": "Below",
+        "in_profile": true
+      },
+      {
+        "owner": "QYZ Kubek CN Full 3.5.6",
+        "dependency": "3822006749",
+        "optional": false,
+        "order": "Below",
+        "in_profile": true
+      }
+    ],
+    "optional_edges": [],
+    "missing_required": []
+  },
+  "generated_dtvn": {
+    "source_workshop_id": "3851090051",
+    "source_in_collection_manifest": true,
+    "package_name": "QYZ DTV-N CN Local",
+    "gameversion": "1.15.34.1",
+    "translation_keys": 12,
+    "replacement_occurrences": 20,
+    "missing_translation_source_values": [],
+    "touched_sub_files": [
+      "DPV - 1.sub",
+      "DTV-N.sub",
+      "N-01 Shuttle.sub",
+      "Recon Drone.sub"
+    ],
+    "linked_path_rewrites": 4,
+    "generation_pass": true,
+    "generated_assets_committed": false,
+    "isolated_prepare_script_smoke": "PASS"
+  },
+  "workshop_package_metadata": {
+    "packages": [
+      {
+        "id": "3073925793",
+        "name": "Barotraumatic汉化",
+        "gameversion": "1.13.5.0",
+        "modversion": "1.0.36"
+      },
+      {
+        "id": "3736991687",
+        "name": "Enhanced Armaments个人完全汉化",
+        "gameversion": "1.13.4.0",
+        "modversion": "1.44"
+      },
+      {
+        "id": "3848036735",
+        "name": "Barotrauma Performance & Anti-Rubberband",
+        "gameversion": "1.15.34.1",
+        "modversion": "0.4.17"
+      },
+      {
+        "id": "3623124595",
+        "name": "Enhanced Loading",
+        "gameversion": "1.15.34.1",
+        "modversion": "2.2"
+      },
+      {
+        "id": "2811300302",
+        "name": "BetterFabricatorUI",
+        "gameversion": "1.15.33.2",
+        "modversion": "1.4.6"
+      },
+      {
+        "id": "3783463427",
+        "name": "显示物品属性-可显示详细信息",
+        "gameversion": "1.13.4.0",
+        "modversion": "1.2"
+      },
+      {
+        "id": "3745737955",
+        "name": "Astrobiology",
+        "gameversion": "1.15.34.1",
+        "modversion": "1.0.30"
+      },
+      {
+        "id": "2518816103",
+        "name": "Barotraumatic",
+        "gameversion": "1.15.34.1",
+        "modversion": "1.0.282"
+      },
+      {
+        "id": "2184257427",
+        "name": "New Wrecks For Barotrauma (With sellable wrecks)",
+        "gameversion": "1.13.4.0",
+        "modversion": "3.15"
+      },
+      {
+        "id": "2544952900",
+        "name": "ADV Beacon Stations",
+        "gameversion": "1.15.33.2",
+        "modversion": "1.0.116"
+      },
+      {
+        "id": "2764968387",
+        "name": "Enhanced Armaments",
+        "gameversion": "1.15.34.1",
+        "modversion": "1.46"
+      },
+      {
+        "id": "2852411866",
+        "name": "T.S.M MISSIONS-问君此去几时还",
+        "gameversion": "1.15.34.1",
+        "modversion": "1.1.333"
+      },
+      {
+        "id": "2559634234",
+        "name": "LuaCsForBarotrauma",
+        "gameversion": "1.15.34.1",
+        "modversion": "1.0.122"
+      },
+      {
+        "id": "3218219821",
+        "name": "Artifacts and Ruins Enhanced",
+        "gameversion": "1.12.7.0",
+        "modversion": "1.0.19"
+      },
+      {
+        "id": "2389600483",
+        "name": "Beacons Extended",
+        "gameversion": "1.6.4.0",
+        "modversion": "1.0.66"
+      },
+      {
+        "id": "3850067179",
+        "name": "Bastion F 1.06",
+        "gameversion": "1.15.34.1",
+        "modversion": "1.06"
+      },
+      {
+        "id": "2801643929",
+        "name": "潜龙级-镇海",
+        "gameversion": "1.15.33.2",
+        "modversion": "3.3.4 "
+      },
+      {
+        "id": "3851110956",
+        "name": "CRUX  欧若拉号  MK-X",
+        "gameversion": "1.15.34.1",
+        "modversion": "1.0.0"
+      },
+      {
+        "id": "3116931023",
+        "name": "[LRSS]潜艇",
+        "gameversion": "1.15.34.1",
+        "modversion": "1.0.253"
+      },
+      {
+        "id": "3330701878",
+        "name": "海夜曲护航型无人机母舰",
+        "gameversion": "1.15.34.1",
+        "modversion": "1.0.79"
+      },
+      {
+        "id": "2911269447",
+        "name": "奇点级Singularity",
+        "gameversion": "1.15.34.1",
+        "modversion": "1.0.160"
+      },
+      {
+        "id": "3744659028",
+        "name": "海鲨号MK1",
+        "gameversion": "1.15.34.1",
+        "modversion": "1.0.9"
+      },
+      {
+        "id": "3638836658",
+        "name": "BetterHealthUI (Rework)  CN Patch",
+        "gameversion": "1.11.5.0",
+        "modversion": "1.0.3"
+      },
+      {
+        "id": "3231293294",
+        "name": "BetterHealthUI (Rework)",
+        "gameversion": "1.15.34.1",
+        "modversion": "2.3.0.2"
+      },
+      {
+        "id": "3822006749",
+        "name": "Advanced AI - Smarter Bots (Medic AI Rework)",
+        "gameversion": "1.15.34.1",
+        "modversion": "3.5.6"
+      },
+      {
+        "id": "3603749650",
+        "name": "QuickInventoryKeys",
+        "gameversion": "1.13.4.0",
+        "modversion": "1.69"
+      }
+    ],
+    "legacy_gameversion_declarations": [
+      {
+        "id": "3073925793",
+        "name": "Barotraumatic汉化",
+        "gameversion": "1.13.5.0",
+        "modversion": "1.0.36"
+      },
+      {
+        "id": "3736991687",
+        "name": "Enhanced Armaments个人完全汉化",
+        "gameversion": "1.13.4.0",
+        "modversion": "1.44"
+      },
+      {
+        "id": "2811300302",
+        "name": "BetterFabricatorUI",
+        "gameversion": "1.15.33.2",
+        "modversion": "1.4.6"
+      },
+      {
+        "id": "3783463427",
+        "name": "显示物品属性-可显示详细信息",
+        "gameversion": "1.13.4.0",
+        "modversion": "1.2"
+      },
+      {
+        "id": "2184257427",
+        "name": "New Wrecks For Barotrauma (With sellable wrecks)",
+        "gameversion": "1.13.4.0",
+        "modversion": "3.15"
+      },
+      {
+        "id": "2544952900",
+        "name": "ADV Beacon Stations",
+        "gameversion": "1.15.33.2",
+        "modversion": "1.0.116"
+      },
+      {
+        "id": "3218219821",
+        "name": "Artifacts and Ruins Enhanced",
+        "gameversion": "1.12.7.0",
+        "modversion": "1.0.19"
+      },
+      {
+        "id": "2389600483",
+        "name": "Beacons Extended",
+        "gameversion": "1.6.4.0",
+        "modversion": "1.0.66"
+      },
+      {
+        "id": "2801643929",
+        "name": "潜龙级-镇海",
+        "gameversion": "1.15.33.2",
+        "modversion": "3.3.4 "
+      },
+      {
+        "id": "3638836658",
+        "name": "BetterHealthUI (Rework)  CN Patch",
+        "gameversion": "1.11.5.0",
+        "modversion": "1.0.3"
+      },
+      {
+        "id": "3603749650",
+        "name": "QuickInventoryKeys",
+        "gameversion": "1.13.4.0",
+        "modversion": "1.69"
+      }
+    ],
+    "note": "Older gameversion attributes are compatibility metadata, not by themselves proof of incompatibility; exact-profile runtime evidence remains required."
+  },
+  "crossroute_static_audit": {
+    "pass": true,
+    "errors": 0,
+    "warnings": 18,
+    "infos": 0,
+    "warning_kinds": {
+      "MULTI_OVERRIDE_CHAIN": 2,
+      "HARMONY_SHARED_TARGET": 9,
+      "EXPLICIT_HOTKEY_COLLISION": 1,
+      "SYSTEM_STACK_OVERLAP": 3,
+      "SNAPSHOT_MODVERSION_DRIFT": 3
+    }
+  },
+  "warnings": [
+    {
+      "severity": "WARN",
+      "kind": "MULTI_OVERRIDE_CHAIN",
+      "key": "btdistressbeacon",
+      "tag": "item",
+      "mods": [
+        "2518816103",
+        "3073925793"
+      ],
+      "evidence": [
+        {
+          "mod": "3073925793",
+          "identifier": "btdistressbeacon",
+          "raw_identifier": "BTdistressbeacon",
+          "tag": "item",
+          "override": true,
+          "file": "beaconfix.xml"
+        },
+        {
+          "mod": "2518816103",
+          "identifier": "btdistressbeacon",
+          "raw_identifier": "BTdistressbeacon",
+          "tag": "item",
+          "override": true,
+          "file": "Items/Tools/tools.xml"
+        }
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "MULTI_OVERRIDE_CHAIN",
+      "key": "outpostnpcs1",
+      "tag": "npcset",
+      "mods": [
+        "2764968387",
+        "2852411866"
+      ],
+      "evidence": [
+        {
+          "mod": "2764968387",
+          "identifier": "outpostnpcs1",
+          "raw_identifier": "outpostnpcs1",
+          "tag": "npcset",
+          "override": true,
+          "file": "NPCs/OutpostNpcs.xml"
+        },
+        {
+          "mod": "2852411866",
+          "identifier": "outpostnpcs1",
+          "raw_identifier": "outpostnpcs1",
+          "tag": "npcset",
+          "override": true,
+          "file": "npc/OutpostNpcsOver.xml"
+        }
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "HARMONY_SHARED_TARGET",
+      "key": "lightcomponent.update",
+      "mods": [
+        "3848036735",
+        "3850067179"
+      ],
+      "evidence": [
+        {
+          "mod": "3848036735",
+          "target": "LightComponent.Update",
+          "file": "CSharp/Client/FpsTradeoffs.cs"
+        },
+        {
+          "mod": "3850067179",
+          "target": "LightComponent.Update",
+          "file": "CSharp/Client/ObservationLight.cs"
+        }
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "HARMONY_SHARED_TARGET",
+      "key": "serverentityeventmanager.createevent",
+      "mods": [
+        "3848036735",
+        "3850067179"
+      ],
+      "evidence": [
+        {
+          "mod": "3848036735",
+          "target": "ServerEntityEventManager.CreateEvent",
+          "file": "CSharp/Server/EntityEventIndex.cs"
+        },
+        {
+          "mod": "3848036735",
+          "target": "ServerEntityEventManager.CreateEvent",
+          "file": "CSharp/Server/PendingEventIndex.cs"
+        },
+        {
+          "mod": "3850067179",
+          "target": "ServerEntityEventManager.CreateEvent",
+          "file": "CSharp/Server/RoundStartSync.cs"
+        }
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "HARMONY_SHARED_TARGET",
+      "key": "gamesession.endround",
+      "mods": [
+        "2852411866",
+        "3848036735"
+      ],
+      "evidence": [
+        {
+          "mod": "3848036735",
+          "target": "GameSession.EndRound",
+          "file": "CSharp/Server/NetworkQueuePatch.cs"
+        },
+        {
+          "mod": "3848036735",
+          "target": "GameSession.EndRound",
+          "file": "CSharp/Shared/NearbyItemIndex.cs"
+        },
+        {
+          "mod": "2852411866",
+          "target": "GameSession.EndRound",
+          "file": "CSharp/Shared/Buttstroke.cs"
+        }
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "HARMONY_SHARED_TARGET",
+      "key": "gamescreen.update",
+      "mods": [
+        "2852411866",
+        "3848036735",
+        "3850067179"
+      ],
+      "evidence": [
+        {
+          "mod": "3848036735",
+          "target": "GameScreen.Update",
+          "file": "CSharp/Shared/BinaryEvidence.cs"
+        },
+        {
+          "mod": "3848036735",
+          "target": "GameScreen.Update",
+          "file": "CSharp/Shared/BodyMaintenance.cs"
+        },
+        {
+          "mod": "3848036735",
+          "target": "GameScreen.Update",
+          "file": "CSharp/Shared/BodyMaintenance.cs"
+        },
+        {
+          "mod": "3848036735",
+          "target": "GameScreen.Update",
+          "file": "CSharp/Shared/ColliderUpdateFix.cs"
+        },
+        {
+          "mod": "3848036735",
+          "target": "GameScreen.Update",
+          "file": "CSharp/Shared/ContainerEffectFastPath.cs"
+        },
+        {
+          "mod": "3848036735",
+          "target": "GameScreen.Update",
+          "file": "CSharp/Shared/NearbyItemIndex.cs"
+        },
+        {
+          "mod": "3848036735",
+          "target": "GameScreen.Update",
+          "file": "CSharp/Shared/Plugin.cs"
+        },
+        {
+          "mod": "2852411866",
+          "target": "GameScreen.Update",
+          "file": "CSharp/Shared/Buttstroke.cs"
+        },
+        {
+          "mod": "2852411866",
+          "target": "GameScreen.Update",
+          "file": "CSharp/Shared/FogZoneComponent.cs"
+        },
+        {
+          "mod": "3850067179",
+          "target": "GameScreen.Update",
+          "file": "CSharp/Client/OrbitDial.cs"
+        }
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "HARMONY_SHARED_TARGET",
+      "key": "character.calculatemovementpenalty",
+      "mods": [
+        "2852411866",
+        "3848036735"
+      ],
+      "evidence": [
+        {
+          "mod": "3848036735",
+          "target": "Character.CalculateMovementPenalty",
+          "file": "CSharp/Shared/NativeModHotPaths.cs"
+        },
+        {
+          "mod": "2852411866",
+          "target": "Character.CalculateMovementPenalty",
+          "file": "CSharp/Shared/WeaponAttachments.cs"
+        }
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "HARMONY_SHARED_TARGET",
+      "key": "animcontroller.getaimwobble",
+      "mods": [
+        "2852411866",
+        "3848036735"
+      ],
+      "evidence": [
+        {
+          "mod": "3848036735",
+          "target": "AnimController.GetAimWobble",
+          "file": "CSharp/Shared/NativeModHotPaths.cs"
+        },
+        {
+          "mod": "2852411866",
+          "target": "AnimController.GetAimWobble",
+          "file": "CSharp/Shared/WeaponAttachments.cs"
+        }
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "HARMONY_SHARED_TARGET",
+      "key": "character.controllocalplayer",
+      "mods": [
+        "2852411866",
+        "3850067179"
+      ],
+      "evidence": [
+        {
+          "mod": "2852411866",
+          "target": "Character.ControlLocalPlayer",
+          "file": "CSharp/Client/AttachmentVisuals.cs"
+        },
+        {
+          "mod": "2852411866",
+          "target": "Character.ControlLocalPlayer",
+          "file": "CSharp/Shared/Buttstroke.cs"
+        },
+        {
+          "mod": "3850067179",
+          "target": "Character.ControlLocalPlayer",
+          "file": "CSharp/Client/OrbitDial.cs"
+        }
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "HARMONY_SHARED_TARGET",
+      "key": "gamescreen.addtoguiupdatelist",
+      "mods": [
+        "2852411866",
+        "3850067179"
+      ],
+      "evidence": [
+        {
+          "mod": "2852411866",
+          "target": "GameScreen.AddToGUIUpdateList",
+          "file": "CSharp/Client/StoreScreen.cs"
+        },
+        {
+          "mod": "3850067179",
+          "target": "GameScreen.AddToGUIUpdateList",
+          "file": "CSharp/Client/OrbitDial.cs"
+        }
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "HARMONY_SHARED_TARGET",
+      "key": "rangedweapon.use",
+      "mods": [
+        "2852411866",
+        "3822006749"
+      ],
+      "evidence": [
+        {
+          "mod": "2852411866",
+          "target": "RangedWeapon.Use",
+          "file": "CSharp/Shared/WeaponAttachments.cs"
+        },
+        {
+          "mod": "2852411866",
+          "target": "RangedWeapon.Use",
+          "file": "CSharp/Shared/WeaponMaster.cs"
+        },
+        {
+          "mod": "3822006749",
+          "target": "RangedWeapon.Use",
+          "file": "CSharp/Shared/KAIOAim.cs"
+        }
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "EXPLICIT_HOTKEY_COLLISION",
+      "key": "ESCAPE",
+      "mods": [
+        "2852411866",
+        "3850067179"
+      ],
+      "evidence": [
+        {
+          "mod": "2852411866",
+          "key": "ESCAPE",
+          "context": "if keyHit or PlayerInput.KeyHit(Keys.Escape) or Character.Controlled.IsDead then",
+          "file": "Lua/Cards/ui.lua",
+          "line": 521
+        },
+        {
+          "mod": "3850067179",
+          "key": "ESCAPE",
+          "context": "if PlayerInput.KeyHit(Keys.Escape) then down=nil;exitMonitor();return end",
+          "file": "Lua/Autorun/bastion.lua",
+          "line": 2925
+        }
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "SYSTEM_STACK_OVERLAP",
+      "key": "events",
+      "mods": [
+        "2518816103",
+        "2852411866",
+        "3745737955"
+      ],
+      "evidence": [
+        {
+          "mod": "2518816103",
+          "definition_count": 15,
+          "override_count": 0,
+          "sample": [
+            "BTCColdCaverns1",
+            "BTCColdCaverns2",
+            "BTCRidge1",
+            "BTCRidge2",
+            "BTCPlateau1",
+            "BTCPlateau2",
+            "BTCSea1",
+            "BTCSea2"
+          ]
+        },
+        {
+          "mod": "2852411866",
+          "definition_count": 15,
+          "override_count": 0,
+          "sample": [
+            "tsm_npc_join_chris",
+            "tsm_chris_dead",
+            "tsm_npc_join_yan",
+            "tsm_npc_join_lin",
+            "tsm_npc_lin_help",
+            "tsm_mission_bounty_easy",
+            "tsm_mission_bounty_mid",
+            "tsm_mission_bounty_hard"
+          ]
+        },
+        {
+          "mod": "3745737955",
+          "definition_count": 1,
+          "override_count": 0,
+          "sample": [
+            "astrobiology_fauna_additive_master"
+          ]
+        }
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "SYSTEM_STACK_OVERLAP",
+      "key": "missions",
+      "mods": [
+        "2518816103",
+        "2764968387",
+        "2852411866"
+      ],
+      "evidence": [
+        {
+          "mod": "2518816103",
+          "definition_count": 125,
+          "override_count": 3,
+          "sample": [
+            "abandonedoutposthumans",
+            "abandonedoutpostrescue",
+            "abandonedoutpostassassinate",
+            "outpostdefensecustom1",
+            "killScavenger",
+            "Gnasher1",
+            "Barracuda1",
+            "killthalamuscarrier"
+          ]
+        },
+        {
+          "mod": "2764968387",
+          "definition_count": 14,
+          "override_count": 0,
+          "sample": [
+            "abandonedoutpostassassinateliv",
+            "abandonedoutpostassassinatelivmult",
+            "abandonedoutpostassassinateyui",
+            "abandonedoutpostassassinateyuimult",
+            "abandonedoutpostassassinaterogues",
+            "abandonedoutpostassassinatescavs",
+            "abandonedoutpostassassinatetemppirates",
+            "abandonedoutpostassassinateseparatists"
+          ]
+        },
+        {
+          "mod": "2852411866",
+          "definition_count": 61,
+          "override_count": 0,
+          "sample": [
+            "tsmmission11",
+            "tsmmission12",
+            "tsmmission14",
+            "tsmmission16",
+            "tsmmission21",
+            "tsmmission23",
+            "tsmmission24",
+            "tsmmission25"
+          ]
+        }
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "SYSTEM_STACK_OVERLAP",
+      "key": "jobs",
+      "mods": [
+        "2764968387",
+        "2852411866"
+      ],
+      "evidence": [
+        {
+          "mod": "2764968387",
+          "definition_count": 7,
+          "override_count": 7,
+          "sample": [
+            "captain",
+            "securityofficer",
+            "medicaldoctor",
+            "mechanic",
+            "engineer",
+            "assistant",
+            "watchman"
+          ]
+        },
+        {
+          "mod": "2852411866",
+          "definition_count": 4,
+          "override_count": 0,
+          "sample": [
+            "tsm_outpostsecurityofficer",
+            "tsm_structuredefender",
+            "tsm_event_fzr",
+            "tsm_soldier"
+          ]
+        }
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "SNAPSHOT_MODVERSION_DRIFT",
+      "key": "3848036735",
+      "mods": [
+        "3848036735"
+      ],
+      "old": "0.4.16",
+      "new": "0.4.17"
+    },
+    {
+      "severity": "WARN",
+      "kind": "SNAPSHOT_MODVERSION_DRIFT",
+      "key": "2764968387",
+      "mods": [
+        "2764968387"
+      ],
+      "old": "1.45",
+      "new": "1.46"
+    },
+    {
+      "severity": "WARN",
+      "kind": "SNAPSHOT_MODVERSION_DRIFT",
+      "key": "3822006749",
+      "mods": [
+        "3822006749"
+      ],
+      "old": "3.5.0",
+      "new": "3.5.6"
+    }
+  ],
+  "warning_triage": {
+    "BTdistressbeacon": "Likely intentional Barotraumatic Chinese support override; retain as an explicit override-chain warning until XML attribute diff is archived.",
+    "outpostnpcs1": {
+      "identifier": "outpostnpcs1",
+      "ea_count": 62,
+      "tsm_count": 61,
+      "shared_count": 61,
+      "ea_only": [
+        "securitynpc"
+      ],
+      "tsm_only": [],
+      "load_order": "Enhanced Armaments precedes T.S.M; T.S.M is later in the active profile",
+      "interpretation": "TSM's later override replaces EA's generic securitynpc entry with faction-specific securitynpccoalition/securitynpcseparatists variants; verify campaign outpost spawn behavior before clearing this warning."
+    },
+    "HARMONY_SHARED_TARGET": "Nine shared Harmony targets across Performance & Anti-Rubberband, T.S.M and Bastion; name-level overlap is not proof of incompatible patch order. Exact-profile runtime and behavior probes remain required.",
+    "EXPLICIT_HOTKEY_COLLISION": "Escape is checked by T.S.M card UI and Bastion monitor UI in contextual handlers; test simultaneous UI state before treating as a blocking global binding collision.",
+    "SYSTEM_STACK_OVERLAP": "Event, mission and job categories overlap additively across Barotraumatic, T.S.M, Astrobiology and EA; inspect spawn density and campaign behavior, not an automatic rejection.",
+    "SNAPSHOT_MODVERSION_DRIFT": "Observed versions are newer than the prior snapshot (Performance 0.4.17, EA 1.46, Kubek 3.5.6); active local support packages are version-matched to EA 1.46 and Kubek 3.5.6."
+  },
+  "fleet_integrity_external_evidence": {
+    "source_branch": "compat/global-adversarial-2026-12-08",
+    "source_file": "global_compat/fleet_next/runtime/RESULT.json",
+    "status": "BLOCKED_FOR_TWO_SHIPS",
+    "findings": [
+      {
+        "submarine": "CRUX 娆ц嫢鎷夊彿 MK-X",
+        "workshop_id": "3851110956",
+        "status": "DLC_OPTIONAL_PENDING_REPLACEMENT",
+        "missing_item_prefab_lines": 9,
+        "missing_unique_ids": [
+          "largetorpedoloader",
+          "swarmlauncher",
+          "swarmlauncherloader",
+          "swarmtorpedoammobox_advanced",
+          "torpedotube",
+          "torpedo_supernuke"
+        ]
+      },
+      {
+        "submarine": "Singularity",
+        "workshop_id": "2911269447",
+        "status": "DLC_OPTIONAL_PENDING_REPLACEMENT",
+        "missing_item_prefab_lines": 19,
+        "missing_unique_ids": [
+          "utilityarmprosthetic",
+          "gloopshotgun",
+          "chaosbazooka",
+          "glooplobber",
+          "kineticcarbine",
+          "gloopcontainer",
+          "snakeplantseed",
+          "molochbolete",
+          "bladderkelp",
+          "greengraspseed"
+        ]
+      }
+    ],
+    "note": "Same Workshop ships, but not a round-start run of this exact 36-entry Fleet 8 profile. Route evidence attributes missing prefabs to Home & Harbor DLC content; do not silently require DLC."
+  },
+  "exact_profile_runtime": {
+    "windows_dedicated_server": "NOT_RUN_FOR_THIS_EXACT_PROFILE",
+    "true_round_start": "NOT_RUN_FOR_THIS_EXACT_PROFILE",
+    "windows_client_visual_and_campaign": "PENDING_LOCAL"
+  },
+  "steam_workshop_required_items_metadata": "BLOCKED_HTTP_429_RATE_LIMIT",
+  "steam_workshop_required_items_probe": {
+    "status": "BLOCKED",
+    "tested_workshop_id": "3848036735",
+    "http_status": 429,
+    "source": "Steam Community Workshop item page HTML",
+    "scope_note": "Only one page was probed; no conclusion is drawn for the other 25 items."
+  },
+  "release_gate": "STATIC_PASS_WITH_WARNINGS_BUT_NOT_READY_FOR_UNCONDITIONAL_RELEASE",
+  "release_blockers": [
+    "Exact-profile Windows Dedicated Server and true Round Started evidence are not recorded against this profile semantic hash.",
+    "CRUX and Singularity have missing item prefabs in the latest vessel integrity probe; current Fleet 8 profile still includes both.",
+    "Steam Community Required Items HTML probe returned HTTP 429; Steam page metadata closure remains unverified."
+  ],
+  "scope_note": "This is the separate 8-ship One-Click profile: 26 Workshop + 9 local support + Vanilla. DTV-N is generated from source Workshop ID 3851090051 at preparation time; source assets are not committed."
+}

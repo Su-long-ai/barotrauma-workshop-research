@@ -6,11 +6,19 @@ subscribed source package. It patches player-visible literal text and rewrites L
 linked-craft references to %ModDir% so the local package is self-contained.
 """
 from __future__ import annotations
-import argparse,copy,json,re,shutil,xml.etree.ElementTree as ET
+import argparse,copy,gzip,json,re,shutil,xml.etree.ElementTree as ET,zlib
 from pathlib import Path
 
 from fleet_scan_subs import decode_sub_bytes,local,attrs_ci,VISIBLE_TEXT_ATTRS,CJK_RE
-from fleet_build_s7_isolated_package import encode_sub
+def encode_sub(root: ET.Element, label: str) -> bytes:
+    data = ET.tostring(root, encoding="utf-8", xml_declaration=False)
+    if label == "gzip":
+        return gzip.compress(data)
+    if label == "zlib":
+        return zlib.compress(data)
+    if label in {"raw", "raw-deflate"}:
+        return data if label == "raw" else zlib.compress(data, wbits=-zlib.MAX_WBITS)
+    raise ValueError(f"unsupported .sub encoding for deterministic rewrite: {label}")
 
 TRANSLATIONS={
     "Diver Propulsion Vehicle":"潜水推进载具",
