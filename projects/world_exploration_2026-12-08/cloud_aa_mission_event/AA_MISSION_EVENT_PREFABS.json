@@ -1,0 +1,773 @@
+{
+  "mission_rows": [
+    {
+      "tag": "SalvageMission",
+      "identifier": "scp_anomalousartifactruin",
+      "attrs": {
+        "identifier": "scp_anomalousartifactruin",
+        "textidentifier": "scp_anomalousartifactruin",
+        "tags": "salvage,salvageartifact,aaruin",
+        "type": "Salvage",
+        "difficulty": "3",
+        "commonness": "35",
+        "reward": "6000",
+        "achievementidentifier": "artifactmission",
+        "sonaricon": "artifact",
+        "spawntype": "ruin",
+        "itemtag": "psiartifact",
+        "existingitemtag": "alienartifact",
+        "containertag": "artifactholder",
+        "requireruin": "true"
+      }
+    },
+    {
+      "tag": "Reputation",
+      "identifier": "location",
+      "attrs": {
+        "identifier": "location",
+        "amount": "6"
+      }
+    },
+    {
+      "tag": "SalvageMission",
+      "identifier": "scp_anomalousartifactcave",
+      "attrs": {
+        "identifier": "scp_anomalousartifactcave",
+        "textidentifier": "scp_anomalousartifactruin",
+        "tags": "salvage,salvageartifact,aacave",
+        "type": "Salvage",
+        "difficulty": "3",
+        "commonness": "35",
+        "reward": "6000",
+        "achievementidentifier": "artifactmission",
+        "sonaricon": "artifact",
+        "spawntype": "cave",
+        "itemtag": "psiartifact",
+        "existingitemtag": "alienartifact",
+        "containertag": "artifactholder",
+        "requireruin": "true"
+      }
+    },
+    {
+      "tag": "Reputation",
+      "identifier": "location",
+      "attrs": {
+        "identifier": "location",
+        "amount": "2"
+      }
+    },
+    {
+      "tag": "MonsterMission",
+      "identifier": "scp_killpsimosses",
+      "attrs": {
+        "identifier": "scp_killpsimosses",
+        "tags": "psimosskill,killmonster,killmonster_set2",
+        "type": "Monster",
+        "difficulty": "3",
+        "commonness": "25",
+        "reward": "3500",
+        "maxsonarmarkerdistance": "6000"
+      }
+    },
+    {
+      "tag": "Reputation",
+      "identifier": "location",
+      "attrs": {
+        "identifier": "location",
+        "amount": "6"
+      }
+    },
+    {
+      "tag": "AbandonedOutpostMission",
+      "identifier": "scp_rescuescavsfreeman",
+      "attrs": {
+        "identifier": "scp_rescuescavsfreeman",
+        "tags": "abandonedoutpost",
+        "type": "OutpostRescue",
+        "achievementidentifier": "abandonedoutpostrescue",
+        "reward": "8000",
+        "difficulty": "4",
+        "commonness": "19",
+        "allowretry": "true",
+        "hostageskilledmessage": "scp_scavskilled",
+        "unhideentitysubcategories": "abandonedhuman",
+        "maxleveldifficulty": "100"
+      }
+    },
+    {
+      "tag": "LocationType",
+      "identifier": "Abandoned",
+      "attrs": {
+        "identifier": "Abandoned"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "bandit",
+      "attrs": {
+        "identifier": "bandit",
+        "from": "abandonedoutpostnpcs",
+        "moduleflags": "researchmodule"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "bandit_elite",
+      "attrs": {
+        "identifier": "bandit_elite",
+        "from": "abandonedoutpostnpcs",
+        "moduleflags": "researchmodule"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "scavcaptor",
+      "attrs": {
+        "identifier": "scavcaptor",
+        "from": "aascavnpcs",
+        "moduleflags": "researchmodule"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "scavcaptor",
+      "attrs": {
+        "identifier": "scavcaptor",
+        "from": "aascavnpcs",
+        "moduleflags": "researchmodule",
+        "multiplayeronly": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "bandit_elite",
+      "attrs": {
+        "identifier": "bandit_elite",
+        "from": "abandonedoutpostnpcs",
+        "moduleflags": "engineeringmodule"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "bandit",
+      "attrs": {
+        "identifier": "bandit",
+        "from": "abandonedoutpostnpcs",
+        "moduleflags": "engineeringmodule"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "bandit",
+      "attrs": {
+        "identifier": "bandit",
+        "from": "abandonedoutpostnpcs",
+        "moduleflags": "engineeringmodule"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "scavcaptor",
+      "attrs": {
+        "identifier": "scavcaptor",
+        "from": "aascavnpcs",
+        "moduleflags": "securitymodule"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "scavcaptor",
+      "attrs": {
+        "identifier": "scavcaptor",
+        "from": "aascavnpcs",
+        "moduleflags": "securitymodule"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "scavcaptor",
+      "attrs": {
+        "identifier": "scavcaptor",
+        "from": "aascavnpcs",
+        "moduleflags": "securitymodule",
+        "multiplayeronly": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "bandit_elite",
+      "attrs": {
+        "identifier": "bandit_elite",
+        "from": "abandonedoutpostnpcs",
+        "moduleflags": "securitymodule",
+        "multiplayeronly": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "aafreeman",
+      "attrs": {
+        "identifier": "aafreeman",
+        "from": "aascavnpcs",
+        "asfaraspossible": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "bandit",
+      "attrs": {
+        "identifier": "bandit",
+        "from": "abandonedoutpostnpcs",
+        "moduleflags": "securitymodule"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "bandit",
+      "attrs": {
+        "identifier": "bandit",
+        "from": "abandonedoutpostnpcs",
+        "moduleflags": "securitymodule",
+        "multiplayeronly": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "scavcaptor",
+      "attrs": {
+        "identifier": "scavcaptor",
+        "from": "aascavnpcs",
+        "moduleflags": "seccrewmodule"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "banditleader",
+      "attrs": {
+        "identifier": "banditleader",
+        "from": "abandonedoutpostnpcs",
+        "moduleflags": "seccrewmodule"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "bandit",
+      "attrs": {
+        "identifier": "bandit",
+        "from": "abandonedoutpostnpcs",
+        "moduleflags": "seccrewmodule",
+        "multiplayeronly": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "banditleader",
+      "attrs": {
+        "identifier": "banditleader",
+        "from": "abandonedoutpostnpcs",
+        "spawnpointtags": "banditleader"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "hostagescav",
+      "attrs": {
+        "identifier": "hostagescav",
+        "from": "aascavnpcs",
+        "asfaraspossible": "true",
+        "requirerescue": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "hostagescav",
+      "attrs": {
+        "identifier": "hostagescav",
+        "from": "aascavnpcs",
+        "asfaraspossible": "true",
+        "requirerescue": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "hostagescav",
+      "attrs": {
+        "identifier": "hostagescav",
+        "from": "aascavnpcs",
+        "asfaraspossible": "true",
+        "requirerescue": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "hostagescav",
+      "attrs": {
+        "identifier": "hostagescav",
+        "from": "aascavnpcs",
+        "asfaraspossible": "true",
+        "requirerescue": "true",
+        "multiplayeronly": "true"
+      }
+    },
+    {
+      "tag": "AbandonedOutpostMission",
+      "identifier": "scp_killscavs035",
+      "attrs": {
+        "identifier": "scp_killscavs035",
+        "tags": "abandonedoutpost",
+        "achievementidentifier": "abandonedoutpostassassinate",
+        "type": "AbandonedOutpostAssassinate",
+        "reward": "5000",
+        "difficulty": "4",
+        "commonness": "11",
+        "allowretry": "true",
+        "sonarlabel": "target",
+        "unhideentitysubcategories": "abandonedhuman",
+        "maxleveldifficulty": "100"
+      }
+    },
+    {
+      "tag": "LocationType",
+      "identifier": "Abandoned",
+      "attrs": {
+        "identifier": "Abandoned"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "aa035scav",
+      "attrs": {
+        "identifier": "aa035scav",
+        "from": "aascavnpcs",
+        "moduleflags": "crewmodule"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "aa035scav",
+      "attrs": {
+        "identifier": "aa035scav",
+        "from": "aascavnpcs",
+        "moduleflags": "researchmodule"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "aa035scav",
+      "attrs": {
+        "identifier": "aa035scav",
+        "from": "aascavnpcs",
+        "moduleflags": "securitymodule"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "aa035scav",
+      "attrs": {
+        "identifier": "aa035scav",
+        "from": "aascavnpcs",
+        "moduleflags": "securitymodule",
+        "multiplayeronly": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "aa035scav",
+      "attrs": {
+        "identifier": "aa035scav",
+        "from": "aascavnpcs",
+        "moduleflags": "seccrewmodule"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "aa035scav",
+      "attrs": {
+        "identifier": "aa035scav",
+        "from": "aascavnpcs",
+        "moduleflags": "seccrewmodule",
+        "multiplayeronly": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "035scavtrag",
+      "attrs": {
+        "identifier": "035scavtrag",
+        "from": "aascavnpcs",
+        "asfaraspossible": "true",
+        "requirekill": "true"
+      }
+    },
+    {
+      "tag": "AbandonedOutpostMission",
+      "identifier": "scp_killscavs",
+      "attrs": {
+        "identifier": "scp_killscavs",
+        "tags": "abandonedoutpost",
+        "achievementidentifier": "abandonedoutpostassassinate",
+        "type": "AbandonedOutpostAssassinate",
+        "reward": "1000",
+        "difficulty": "3",
+        "commonness": "16",
+        "allowretry": "true",
+        "sonarlabel": "target",
+        "unhideentitysubcategories": "abandonedhuman"
+      }
+    },
+    {
+      "tag": "LocationType",
+      "identifier": "Abandoned",
+      "attrs": {
+        "identifier": "Abandoned"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "aascavhostile",
+      "attrs": {
+        "identifier": "aascavhostile",
+        "from": "aascavnpcs",
+        "moduleflags": "crewmodule",
+        "requirekill": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "aascavhostile",
+      "attrs": {
+        "identifier": "aascavhostile",
+        "from": "aascavnpcs",
+        "moduleflags": "researchmodule",
+        "requirekill": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "aascavhostile",
+      "attrs": {
+        "identifier": "aascavhostile",
+        "from": "aascavnpcs",
+        "moduleflags": "researchmodule",
+        "requirekill": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "aascavhostile",
+      "attrs": {
+        "identifier": "aascavhostile",
+        "from": "aascavnpcs",
+        "moduleflags": "researchmodule",
+        "requirekill": "true",
+        "multiplayeronly": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "aascavhostile",
+      "attrs": {
+        "identifier": "aascavhostile",
+        "from": "aascavnpcs",
+        "moduleflags": "engineeringmodule",
+        "requirekill": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "aascavhostile",
+      "attrs": {
+        "identifier": "aascavhostile",
+        "from": "aascavnpcs",
+        "moduleflags": "securitymodule",
+        "requirekill": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "aascavhostile",
+      "attrs": {
+        "identifier": "aascavhostile",
+        "from": "aascavnpcs",
+        "moduleflags": "securitymodule",
+        "requirekill": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "aascavhostile",
+      "attrs": {
+        "identifier": "aascavhostile",
+        "from": "aascavnpcs",
+        "moduleflags": "securitymodule",
+        "multiplayeronly": "true",
+        "requirekill": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "aascavhostile",
+      "attrs": {
+        "identifier": "aascavhostile",
+        "from": "aascavnpcs",
+        "moduleflags": "securitymodule",
+        "requirekill": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "scavcaptor",
+      "attrs": {
+        "identifier": "scavcaptor",
+        "from": "aascavnpcs",
+        "moduleflags": "securitymodule",
+        "requirekill": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "scavcaptor",
+      "attrs": {
+        "identifier": "scavcaptor",
+        "from": "aascavnpcs",
+        "moduleflags": "securitymodule",
+        "requirekill": "true"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "aascavhostile",
+      "attrs": {
+        "identifier": "aascavhostile",
+        "from": "aascavnpcs",
+        "asfaraspossible": "true",
+        "requirekill": "true"
+      }
+    },
+    {
+      "tag": "EscortMission",
+      "identifier": "scp_escortscav",
+      "attrs": {
+        "identifier": "scp_escortscav",
+        "tags": "escortscav,escort,escortcommonerscoalition,escortVIPcoalition",
+        "successmessage": "missionsuccess.escortscav",
+        "failuremessage": "missionfailure.escortscav",
+        "type": "Escort",
+        "difficulty": "3",
+        "commonness": "20",
+        "reward": "3500",
+        "achievementidentifier": "escortmission",
+        "baseescortedcharacters": "1",
+        "scalingescortedcharacters": "0.3"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "escortscav",
+      "attrs": {
+        "from": "aascavnpcs",
+        "identifier": "escortscav"
+      }
+    },
+    {
+      "tag": "Character",
+      "identifier": "scavguard",
+      "attrs": {
+        "from": "aascavnpcs",
+        "identifier": "scavguard"
+      }
+    }
+  ],
+  "event_rows": [
+    {
+      "tag": "ScriptedEvent",
+      "identifier": "missionevent_aaescortscav",
+      "attrs": {
+        "identifier": "missionevent_aaescortscav",
+        "commonness": "15",
+        "requiredDestinationTypes": "anyoutpost"
+      }
+    },
+    {
+      "tag": "ScriptedEvent",
+      "identifier": "missionevent_aapsimosses",
+      "attrs": {
+        "identifier": "missionevent_aapsimosses",
+        "commonness": "35"
+      }
+    },
+    {
+      "tag": "ScriptedEvent",
+      "identifier": "missionevent_aasalvageartifact",
+      "attrs": {
+        "identifier": "missionevent_aasalvageartifact",
+        "commonness": "45"
+      }
+    },
+    {
+      "tag": "ScriptedEvent",
+      "identifier": "missionevent_aasalvageartifactcave",
+      "attrs": {
+        "identifier": "missionevent_aasalvageartifactcave",
+        "commonness": "45"
+      }
+    }
+  ],
+  "mission_prefabs": [
+    {
+      "tag": "SalvageMission",
+      "identifier": "scp_anomalousartifactruin",
+      "attrs": {
+        "identifier": "scp_anomalousartifactruin",
+        "textidentifier": "scp_anomalousartifactruin",
+        "tags": "salvage,salvageartifact,aaruin",
+        "type": "Salvage",
+        "difficulty": "3",
+        "commonness": "35",
+        "reward": "6000",
+        "achievementidentifier": "artifactmission",
+        "sonaricon": "artifact",
+        "spawntype": "ruin",
+        "itemtag": "psiartifact",
+        "existingitemtag": "alienartifact",
+        "containertag": "artifactholder",
+        "requireruin": "true"
+      }
+    },
+    {
+      "tag": "SalvageMission",
+      "identifier": "scp_anomalousartifactcave",
+      "attrs": {
+        "identifier": "scp_anomalousartifactcave",
+        "textidentifier": "scp_anomalousartifactruin",
+        "tags": "salvage,salvageartifact,aacave",
+        "type": "Salvage",
+        "difficulty": "3",
+        "commonness": "35",
+        "reward": "6000",
+        "achievementidentifier": "artifactmission",
+        "sonaricon": "artifact",
+        "spawntype": "cave",
+        "itemtag": "psiartifact",
+        "existingitemtag": "alienartifact",
+        "containertag": "artifactholder",
+        "requireruin": "true"
+      }
+    },
+    {
+      "tag": "MonsterMission",
+      "identifier": "scp_killpsimosses",
+      "attrs": {
+        "identifier": "scp_killpsimosses",
+        "tags": "psimosskill,killmonster,killmonster_set2",
+        "type": "Monster",
+        "difficulty": "3",
+        "commonness": "25",
+        "reward": "3500",
+        "maxsonarmarkerdistance": "6000"
+      }
+    },
+    {
+      "tag": "AbandonedOutpostMission",
+      "identifier": "scp_rescuescavsfreeman",
+      "attrs": {
+        "identifier": "scp_rescuescavsfreeman",
+        "tags": "abandonedoutpost",
+        "type": "OutpostRescue",
+        "achievementidentifier": "abandonedoutpostrescue",
+        "reward": "8000",
+        "difficulty": "4",
+        "commonness": "19",
+        "allowretry": "true",
+        "hostageskilledmessage": "scp_scavskilled",
+        "unhideentitysubcategories": "abandonedhuman",
+        "maxleveldifficulty": "100"
+      }
+    },
+    {
+      "tag": "AbandonedOutpostMission",
+      "identifier": "scp_killscavs035",
+      "attrs": {
+        "identifier": "scp_killscavs035",
+        "tags": "abandonedoutpost",
+        "achievementidentifier": "abandonedoutpostassassinate",
+        "type": "AbandonedOutpostAssassinate",
+        "reward": "5000",
+        "difficulty": "4",
+        "commonness": "11",
+        "allowretry": "true",
+        "sonarlabel": "target",
+        "unhideentitysubcategories": "abandonedhuman",
+        "maxleveldifficulty": "100"
+      }
+    },
+    {
+      "tag": "AbandonedOutpostMission",
+      "identifier": "scp_killscavs",
+      "attrs": {
+        "identifier": "scp_killscavs",
+        "tags": "abandonedoutpost",
+        "achievementidentifier": "abandonedoutpostassassinate",
+        "type": "AbandonedOutpostAssassinate",
+        "reward": "1000",
+        "difficulty": "3",
+        "commonness": "16",
+        "allowretry": "true",
+        "sonarlabel": "target",
+        "unhideentitysubcategories": "abandonedhuman"
+      }
+    },
+    {
+      "tag": "EscortMission",
+      "identifier": "scp_escortscav",
+      "attrs": {
+        "identifier": "scp_escortscav",
+        "tags": "escortscav,escort,escortcommonerscoalition,escortVIPcoalition",
+        "successmessage": "missionsuccess.escortscav",
+        "failuremessage": "missionfailure.escortscav",
+        "type": "Escort",
+        "difficulty": "3",
+        "commonness": "20",
+        "reward": "3500",
+        "achievementidentifier": "escortmission",
+        "baseescortedcharacters": "1",
+        "scalingescortedcharacters": "0.3"
+      }
+    }
+  ],
+  "event_prefabs": [
+    {
+      "tag": "ScriptedEvent",
+      "identifier": "missionevent_aaescortscav",
+      "attrs": {
+        "identifier": "missionevent_aaescortscav",
+        "commonness": "15",
+        "requiredDestinationTypes": "anyoutpost"
+      }
+    },
+    {
+      "tag": "ScriptedEvent",
+      "identifier": "missionevent_aapsimosses",
+      "attrs": {
+        "identifier": "missionevent_aapsimosses",
+        "commonness": "35"
+      }
+    },
+    {
+      "tag": "ScriptedEvent",
+      "identifier": "missionevent_aasalvageartifact",
+      "attrs": {
+        "identifier": "missionevent_aasalvageartifact",
+        "commonness": "45"
+      }
+    },
+    {
+      "tag": "ScriptedEvent",
+      "identifier": "missionevent_aasalvageartifactcave",
+      "attrs": {
+        "identifier": "missionevent_aasalvageartifactcave",
+        "commonness": "45"
+      }
+    }
+  ]
+}
