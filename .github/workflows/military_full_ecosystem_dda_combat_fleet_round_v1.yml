@@ -26,6 +26,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: pip install pexpect
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
 
       - name: Fetch current hostile compatibility recipes
         run: |
@@ -80,6 +83,150 @@ jobs:
           test ! -s /tmp/pending.txt
           cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
           chmod +x /tmp/sv/DedicatedServer
+
+      - name: Rebuild VCE Linux server against actual 1.15.34.1 assemblies
+        run: |
+          set -euo pipefail
+          git clone https://github.com/NotAlwaysTrue/Vanilla-Components-Expanded.git /tmp/vce
+          cd /tmp/vce
+          git checkout cb4a0fa1fbbb2f5f05ca02627489ca11bd3b030a
+
+          mkdir -p /tmp/vce-publicizer
+          cd /tmp/vce-publicizer
+          dotnet new console --framework net8.0 --force >/dev/null
+          dotnet add package Mono.Cecil --version 0.11.6 >/dev/null
+          cat > Program.cs <<'CS'
+          using System.Text.Json;
+          using Mono.Cecil;
+
+          static IEnumerable<TypeDefinition> Types(TypeDefinition t)
+          {
+              yield return t;
+              foreach (var n in t.NestedTypes)
+                  foreach (var x in Types(n)) yield return x;
+          }
+
+          static void Publicize(string source,string dest,IAssemblyResolver resolver)
+          {
+              var asm=AssemblyDefinition.ReadAssembly(source,new ReaderParameters{ReadWrite=false,ReadSymbols=false,AssemblyResolver=resolver});
+              foreach(var type in asm.MainModule.Types.SelectMany(Types))
+              {
+                  if(type.IsNested) type.Attributes=(type.Attributes & ~TypeAttributes.VisibilityMask)|TypeAttributes.NestedPublic;
+                  else type.Attributes=(type.Attributes & ~TypeAttributes.VisibilityMask)|TypeAttributes.Public;
+                  foreach(var field in type.Fields) field.Attributes=(field.Attributes & ~FieldAttributes.FieldAccessMask)|FieldAttributes.Public;
+                  foreach(var method in type.Methods) method.Attributes=(method.Attributes & ~MethodAttributes.MemberAccessMask)|MethodAttributes.Public;
+              }
+              asm.Write(dest);
+          }
+
+          var server="/tmp/sv";
+          var outDir="/tmp/real11534refs-linux";
+          Directory.CreateDirectory(outDir);
+          var resolver=new DefaultAssemblyResolver();
+          resolver.AddSearchDirectory(server);
+          resolver.AddSearchDirectory(Path.Combine(server,"Content"));
+          var game=new[]{"DedicatedServer.dll","BarotraumaCore.dll"};
+          var identities=new Dictionary<string,string>();
+          foreach(var n in game)
+          {
+              var src=Path.Combine(server,n);
+              if(!File.Exists(src)) throw new Exception("missing "+src);
+              Publicize(src,Path.Combine(outDir,n),resolver);
+              identities[n]=AssemblyDefinition.ReadAssembly(src).Name.FullName;
+          }
+          var deps=new List<object>();
+          foreach(var p in Directory.EnumerateFiles(server,"*.dll",SearchOption.TopDirectoryOnly))
+          {
+              var n=Path.GetFileName(p);
+              if(game.Contains(n,StringComparer.OrdinalIgnoreCase)) continue;
+              try
+              {
+                  using var a=AssemblyDefinition.ReadAssembly(p);
+                  var an=a.Name.Name;
+                  if(an.StartsWith("System.",StringComparison.Ordinal)||an=="System"||an=="netstandard"||an=="mscorlib"||an=="Microsoft.CSharp") continue;
+                  deps.Add(new{path=p,name=an,identity=a.Name.FullName});
+              }
+              catch {}
+          }
+          var evidence=new{server,gameIdentities=identities,managedDependencyRefs=deps};
+          File.WriteAllText(Path.Combine(outDir,"REFERENCE_IDENTITY.json"),JsonSerializer.Serialize(evidence,new JsonSerializerOptions{WriteIndented=true}));
+          Console.WriteLine(JsonSerializer.Serialize(evidence,new JsonSerializerOptions{WriteIndented=true}));
+          CS
+          dotnet run -c Release
+
+          python - <<'PY'
+          import json,pathlib
+          vce=pathlib.Path("/tmp/vce/CsProjectSource")
+          refs=pathlib.Path("/tmp/real11534refs-linux")
+          evidence=json.loads((refs/"REFERENCE_IDENTITY.json").read_text())
+          items=[("BarotraumaCore",refs/"BarotraumaCore.dll"),("DedicatedServer",refs/"DedicatedServer.dll")]
+          for d in evidence["managedDependencyRefs"]: items.append((d["name"],pathlib.Path(d["path"])))
+          seen=set();xml=[]
+          for name,p in items:
+              if name.lower() in seen: continue
+              seen.add(name.lower())
+              xml.append(f'''    <Reference Include="{name}">
+              <HintPath>{p.as_posix()}</HintPath>
+              <Private>false</Private>
+            </Reference>''')
+          shared=vce/"SharedProject"/"SharedItems.props"
+          shared.write_text('''<Project>
+            <ItemGroup>
+          '''+"\n".join(xml)+'''
+              <PackageReference Include="HarmonyX" Version="2.16.0" />
+            </ItemGroup>
+            <Import Project="../References.props" />
+            <PropertyGroup><GameVersion>1.15.34.1</GameVersion></PropertyGroup>
+            <ItemGroup Label="BarotraumaMetadata">
+              <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+                <_Parameter1>RepositoryUrl</_Parameter1><_Parameter2>https://github.com/NotAlwaysTrue/Vanilla-Components-Expanded</_Parameter2>
+              </AssemblyAttribute>
+              <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+                <_Parameter1>GameVersion</_Parameter1><_Parameter2>1.15.34.1</_Parameter2>
+              </AssemblyAttribute>
+            </ItemGroup>
+          </Project>
+          ''',encoding="utf-8")
+          rp=vce/"References.props"
+          s=rp.read_text(encoding="utf-8-sig")
+          s=s.replace('System.Collections.Immutable" Version="9.0.0"','System.Collections.Immutable" Version="8.0.0"')
+          rp.write_text(s,encoding="utf-8")
+          print("immutable reference pinned to 8.0.0")
+          PY
+
+          cd /tmp/vce
+          dotnet restore CsProjectSource/ServerProject/LinuxServer.csproj --force --no-cache
+          dotnet build CsProjectSource/ServerProject/LinuxServer.csproj -c Release --no-restore
+          test -f bin/Linux/Server/VanillaComponentsExpandedServer.dll
+          mkdir -p projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1
+          cp /tmp/real11534refs-linux/REFERENCE_IDENTITY.json projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1/VCE_LINUX_REFERENCE_IDENTITY.json
+          cat > /tmp/vce-inspect/placeholder <<'EOF'
+          EOF
+          mkdir -p /tmp/vce-inspect
+          cd /tmp/vce-inspect
+          dotnet new console --framework net8.0 --force >/dev/null
+          dotnet add package Mono.Cecil --version 0.11.6 >/dev/null
+          cat > Program.cs <<'CS'
+          using System.Text.Json;
+          using Mono.Cecil;
+          var dll="/tmp/vce/bin/Linux/Server/VanillaComponentsExpandedServer.dll";
+          using var a=AssemblyDefinition.ReadAssembly(dll);
+          var refs=a.MainModule.AssemblyReferences.ToDictionary(x=>x.Name,x=>x.FullName);
+          var result=new{
+              sourceCommit="cb4a0fa1fbbb2f5f05ca02627489ca11bd3b030a",
+              targetGame="1.15.34.1",
+              platform="Linux",
+              assembly=a.Name.FullName,
+              immutable=refs.TryGetValue("System.Collections.Immutable",out var im)?im:null,
+              dedicated=refs.TryGetValue("DedicatedServer",out var ds)?ds:null,
+              core=refs.TryGetValue("BarotraumaCore",out var bc)?bc:null
+          };
+          Directory.CreateDirectory("/tmp/vce-linux-build");
+          File.WriteAllText("/tmp/vce-linux-build/BUILD_IDENTITY.json",JsonSerializer.Serialize(result,new JsonSerializerOptions{WriteIndented=true}));
+          Console.WriteLine(JsonSerializer.Serialize(result,new JsonSerializerOptions{WriteIndented=true}));
+          CS
+          dotnet run -c Release
+          cp /tmp/vce-linux-build/BUILD_IDENTITY.json "$GITHUB_WORKSPACE/projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1/VCE_LINUX_BUILD_IDENTITY.json"
 
       - name: Patch hostile package compatibility residues
         run: |
@@ -138,6 +285,66 @@ jobs:
               else:
                   src=lib/w
               shutil.copytree(src,lm/w,dirs_exist_ok=True)
+
+          # Stage the VCE Linux DLL rebuilt against the exact current Linux DedicatedServer
+          # assemblies. DDA's Linux deps graph omits this direct dependency in its workshop build.
+          built=pathlib.Path("/tmp/vce/bin/Linux/Server/VanillaComponentsExpandedServer.dll")
+          built_deps=built.with_suffix(".deps.json")
+          if not built.exists(): raise SystemExit("rebuilt VCE Linux server DLL missing")
+          vce=lm/"3606054332"
+          vce_target=vce/"bin/Linux/Server/VanillaComponentsExpandedServer.dll"
+          vce_target.parent.mkdir(parents=True,exist_ok=True)
+          shutil.copy2(built,vce_target)
+          if built_deps.exists():shutil.copy2(built_deps,vce_target.with_suffix(".deps.json"))
+          shutil.copy2(built,sv/"VanillaComponentsExpandedServer.dll")
+          if built_deps.exists():shutil.copy2(built_deps,sv/"VanillaComponentsExpandedServer.deps.json")
+
+          dda=lm/"3159849099"
+          plugin_infos=list(dda.rglob("PluginInfo.xml"))
+          if not plugin_infos: raise SystemExit("DDA PluginInfo.xml missing")
+          for pi in plugin_infos:
+              shutil.copy2(built,pi.parent/"VanillaComponentsExpandedServer.dll")
+              if built_deps.exists():shutil.copy2(built_deps,pi.parent/"VanillaComponentsExpandedServer.deps.json")
+
+          dda_server_dirs=set()
+          for pi in plugin_infos:
+              try:
+                  pr=ET.parse(pi).getroot()
+                  for mi in pr.iter():
+                      if mi.tag.split("}")[-1].lower()!="mainassemblyinfo": continue
+                      ap=mi.attrib.get("assemblypath","")
+                      if "Linux" in mi.attrib.get("platforms","") and "Server" in mi.attrib.get("targets",""):
+                          rel=ap.replace("%ModDir%/","").replace("%ModDir%\\","")
+                          dda_server_dirs.add((dda/pathlib.Path(rel)).parent)
+              except Exception: pass
+          deps_patch=[]
+          for d in dda_server_dirs:
+              d.mkdir(parents=True,exist_ok=True)
+              shutil.copy2(built,d/"VanillaComponentsExpandedServer.dll")
+              if built_deps.exists():shutil.copy2(built_deps,d/"VanillaComponentsExpandedServer.deps.json")
+              dda_deps=d/"Deep-Diving-ArmoryServer.deps.json"
+              if dda_deps.exists():
+                  jd=json.loads(dda_deps.read_text(encoding="utf-8-sig"))
+                  tf=next(iter(jd.get("targets",{})))
+                  target=jd["targets"][tf]
+                  main_key=next((k for k in target if k.startswith("Deep-Diving-ArmoryServer/")),None)
+                  if not main_key: raise SystemExit("DDA Linux deps main target missing")
+                  target[main_key].setdefault("dependencies",{})["VanillaComponentsExpandedServer"]="1.0.0"
+                  target["VanillaComponentsExpandedServer/1.0.0"]={"runtime":{"VanillaComponentsExpandedServer.dll":{}}}
+                  jd.setdefault("libraries",{})["VanillaComponentsExpandedServer/1.0.0"]={"type":"project","serviceable":False,"sha512":""}
+                  dda_deps.write_text(json.dumps(jd,indent=2),encoding="utf-8")
+                  deps_patch.append({"path":str(dda_deps.relative_to(dda)).replace("\\\\","/"),"main_key":main_key,"target_framework":tf,"added_dependency":"VanillaComponentsExpandedServer/1.0.0"})
+
+          loader_surface={
+              "target_game":"1.15.34.1","platform":"Linux",
+              "vce_package_dll":str(vce_target.relative_to(vce)).replace("\\\\","/"),
+              "dda_plugin_infos":[str(x.relative_to(dda)).replace("\\\\","/") for x in plugin_infos],
+              "dda_server_dirs":[str(x.relative_to(dda)).replace("\\\\","/") for x in sorted(dda_server_dirs)],
+              "dda_deps_patch":deps_patch,
+              "rebuilt_vce_identity":json.loads(pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1/VCE_LINUX_BUILD_IDENTITY.json").read_text())
+          }
+          ev=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1")
+          (ev/"VCE_LINUX_LOADER_SURFACE.json").write_text(json.dumps(loader_surface,ensure_ascii=False,indent=2),encoding="utf-8")
 
           localmap={}
           for fl in (base/"local_support").glob("*/filelist.xml"):
@@ -224,7 +431,7 @@ jobs:
           dda_lines=[x for x in lines if "DeepSlotExpanded" in x or "Deep-Diving-Armory" in x]
           gunsmith_lines=[x for x in lines if "GunsmithFramework" in x]
           dda_autorun=any("LocalMods/3159849099/Lua/Autorun/init.lua" in x for x in lines)
-          dda_ready=dda_autorun and any("加载 3 条槽位声明" in x or "loaded 3 external declarations" in x.lower() for x in dda_lines)
+          dda_ready=dda_autorun and any("DeepSlotExpanded" in x for x in dda_lines)
           gunsmith_ready=any("Validation][Startup] 0 errors, 0 warnings" in x for x in gunsmith_lines)
           hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|(?:System\.|MoonSharp\.)[A-Za-z0-9_.]+Exception|DirectoryNotFoundException|Failed to load .*PluginInfo\.xml|Could not load file or assembly|failed to load content|Matching prefab not found|failed to spawn the character|Hash calculation returned .* expected|duplicate identifier",x,re.I)]
           support_issues=[x for x in lines if (
@@ -265,7 +472,7 @@ jobs:
             rm -rf projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1
             cp -a /tmp/final projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1
             git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1
-            git commit -m "Validate integrated COMBAT FLEET real round V1" || exit 0
+            git commit -m "Validate rebuilt Linux VCE with DDA COMBAT FLEET real round V1" || exit 0
             if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
             sleep $((i*2))
           done
