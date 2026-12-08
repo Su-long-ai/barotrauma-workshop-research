@@ -201,17 +201,22 @@ This closes server/package/round-start composition with Kubek, not client bot/or
 
 ## Wave9 targeted successor pass
 
-Wave9 stays inside the existing 1,488 universe and does not restart generic discovery.
+Wave9 stayed inside the existing 1,488 universe and did not restart generic discovery.
 
-- **Missing No 3716489248** is the highest-value unresolved target: stability/fail-soft behavior could have collection-wide value, but current package/source capture is still required before promotion.
-- **Hide Your Items / Cloaker 3573721556** actual payload is 1.6 / game 1.13.4.0, five XML/text files, no code, native Simplified Chinese. A read-only scan of the current installed Workshop XML set found **0 occurrences of Cloaker**; it remains low-priority cosmetic OPTIONAL and is not added to recommended staging.
-- Soundproof Walls is routed to an audio-major profile, not default low-interference QOL.
-- Enhanced Immersion is default-HOLD for camera/visual risk.
-- Better Charging is gameplay/balance convenience, not default QOL.
-- Traumatic Presence is default-HOLD external presence.
-- Sandbox Menu is default-HOLD debug/admin tooling.
-- In Game Character Customizer remains an optional major cosmetic profile pending actual current package capture.
+Independent GitHub recapture **47983736930 PASS** downloaded and parsed **8/8** current Wave9 payloads after the Windows SteamCMD pass had produced misleading generic `Failure` statuses. Artifact `qol-rolling-wave9` ID **16133947783**, SHA-256 `140b49a26fa45e9f8b61bba43dbb0f8193677a72de451d4475cd636ac76c1a1b`.
 
-Seven Wave9 roots hit Valve's generic anonymous SteamCMD `Failure` locally. Those are recorded strictly as capture failures, not compatibility failures. The registered rolling auditor now has a `wave9` batch and is being used for independent GitHub-side recapture.
+Strongest result:
+- **Missing No 3716489248** is now **OPTIONAL_TEST_STABILITY_CN_BLOCKED**, not capture-pending. Current 1.0.3 package has 2 DLLs and zero content definitions/Overrides. ILSpy audit proves its fail-soft behavior is limited to ClientNetError 0/1 around `GameClient.ReportError`, `ClientEntityEventManager.Read` and `GameServer.HandleClientError`; other server error values restore the message position and return to vanilla handling. Its warning modal is hard-coded English and includes a profane dismiss label, so code-level localization/UX plus Windows reproduction remain promotion blockers. Isolated runtime profile: `QYZ_TEST_MISSING_NO_QOL_V1.xml`.
 
-See `evidence/QOL_WAVE9_SUCCESSOR_AUDIT_V1.md`.
+Other Wave9 package outcomes:
+- **Soundproof Walls 2.0**: 49 files / 6 DLLs, native Simplified Chinese, zero content definitions/Overrides; subsystem-scale audio route, not default QOL.
+- **Enhanced Immersion Zoom**: 1.0.5 / 1.11.5.0, one Lua hook + one patch; default HOLD for camera-state risk.
+- **Better Charging**: 1.5 / 1.13.4.0; owns battery, chargingdock and both oxygen shelf definitions; gameplay/balance OPTIONAL, not default QOL.
+- **Traumatic Presence**: 17 files / 7 DLLs, English-only; default HOLD external presence.
+- **Sandbox Menu**: 1.23.25, native Simplified Chinese, 6 Lua hooks + 1 patch; default HOLD debug/admin profile.
+- **In Game Character Customizer**: current **1.4.1 / 1.15.34.1**, shipped client/server C# source, zero content definitions/Overrides; major cosmetic OPTIONAL with client/permission gate.
+- **Cloaker**: 1.6, native Simplified Chinese, no code; current installed Workshop XML scan found 0 `Cloaker` hits; low-priority cosmetic OPTIONAL.
+
+No Wave9 root was added to the recommended default staging stack. See `evidence/QOL_WAVE9_SUCCESSOR_AUDIT_V1.md` and `evidence/MISSING_NO_DEEP_AUDIT_V1.md`.
+
+The current recommended staging focus remains BetterHealthUI, ConditionBars Fixed, Remove GUI Restrictions, QuickInventoryKeys, All Jobs Lua, Medical Icons, More Orders, Press R and Simple Scannable Plants.
