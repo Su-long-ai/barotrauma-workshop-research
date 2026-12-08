@@ -42,7 +42,7 @@ jobs:
           import json,pathlib,re,xml.etree.ElementTree as ET
           root=pathlib.Path("/tmp/evilfish-patched")
           new="evilfish_fishscale"; old="fishscale"
-          defs=[];refs=[];text_hits=[]
+          defs=[];refs=[];localization=[]
           for p in root.rglob("*.xml"):
               raw=p.read_text(encoding="utf-8",errors="ignore")
               if re.search(r'(?i)(?<![A-Za-z0-9_])'+re.escape(old)+r'(?![A-Za-z0-9_])',raw):
@@ -52,23 +52,31 @@ jobs:
               for e in r.iter():
                   attrs={k:v for k,v in e.attrib.items()}
                   ident=(attrs.get("identifier") or attrs.get("Identifier") or "")
+                  rel=str(p.relative_to(root))
                   if ident.lower()==new:
-                      defs.append({"path":str(p.relative_to(root)),"tag":e.tag,"attrs":attrs})
+                      rec={"path":rel,"tag":e.tag,"attrs":attrs}
+                      # The single actual prefab definition lives in Items.xml.
+                      # Character XML <item Identifier="..."> nodes are loot/drop references.
+                      if rel.lower()=="items.xml" and e.tag.split("}")[-1].lower()=="item":
+                          defs.append(rec)
+                      else:
+                          refs.append({"path":rel,"tag":e.tag,"attribute":"Identifier","value":ident,"element_identifier":ident,"role":"drop_or_spawn_reference"})
+                  if e.tag.split("}")[-1].lower()==new:
+                      localization.append({"path":rel,"tag":e.tag,"text":(e.text or "").strip()[:300]})
                   for k,v in attrs.items():
                       toks=re.split(r"[,;\s]+",v)
                       if any(t.lower()==new for t in toks):
                           rec={"path":str(p.relative_to(root)),"tag":e.tag,"attribute":k,"value":v,"element_identifier":ident}
                           if not (k.lower()=="identifier" and ident.lower()==new):refs.append(rec)
-                  if e.text and new.lower() in e.text.lower():
-                      text_hits.append({"path":str(p.relative_to(root)),"tag":e.tag,"text":e.text.strip()[:300]})
-          # One logical item definition is required. Other identifier-bearing nodes would indicate accidental over-rewrite.
           item_defs=[x for x in defs if x["tag"].split("}")[-1].lower()=="item"]
+          drop_refs=[x for x in refs if x.get("role")=="drop_or_spawn_reference"]
           report={"definition_count":len(defs),"item_definition_count":len(item_defs),"definitions":defs,
                   "structural_reference_count":len(refs),"structural_references":refs,
-                  "text_hits":text_hits}
+                  "drop_reference_count":len(drop_refs),"drop_references":drop_refs,
+                  "localization_count":len(localization),"localization":localization}
           report["reference_paths"]=sorted(set(x["path"] for x in refs))
           report["reference_roles"]=sorted(set(x["tag"].split("}")[-1]+":"+x["attribute"] for x in refs))
-          report["pass"]=len(item_defs)==1 and len(defs)==1 and len(refs)>=1
+          report["pass"]=len(item_defs)==1 and len(defs)==1 and len(drop_refs)==12 and len(localization)>=1
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/evilfish_collision");d.mkdir(parents=True,exist_ok=True)
           (d/"NAMESPACE_SEMANTIC_AUDIT.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps(report,ensure_ascii=False,indent=2))
