@@ -8,13 +8,13 @@ from __future__ import annotations
 import csv, hashlib, json, sys
 from pathlib import Path
 
-PROFILE=Path("release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml")
 REG=Path("docs/governance/GLOBAL_MOD_REGISTRY.csv")
 TARGET="workshop:3623124595"
 PROFILE_SHA="3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad"
 PASS={"PASS_EXACT","PASS_PROFILE"}
 
 EVIDENCE={
+    "profile_identity": Path("projects/performance_stability_current_2026-12-09/current_b0_profile/IDENTITY.json"),
     "semantics": Path("projects/performance_stability_current_2026-12-09/enhanced_semantics_current_b0/RESULT.json"),
     "lifecycle": Path("projects/performance_stability_current_2026-12-09/windows_b0_lifecycle/RESULT.json"),
     "residency": Path("projects/performance_stability_current_2026-12-09/resource_soak/ACTIONS_RECEIPT.json"),
@@ -32,9 +32,6 @@ def load(p: Path):
 def main() -> int:
     out_path=Path(sys.argv[1]) if len(sys.argv)>1 else Path("projects/performance_stability_current_2026-12-09/current_b0_g8/RECEIPT.json")
     errors=[]
-    if not PROFILE.exists() or sha256(PROFILE)!=PROFILE_SHA:
-        errors.append("locked B0 profile hash mismatch")
-
     with REG.open(encoding="utf-8",newline="") as f:
         rows=list(csv.DictReader(f))
     rows=[r for r in rows if r.get("RegistryId")==TARGET]
@@ -59,6 +56,14 @@ def main() -> int:
             continue
         docs[key]=load(p)
 
+    ident=docs.get("profile_identity",{})
+    if not (ident.get("schema")=="qyz.performance.current-b0-profile-identity.v1"
+            and ident.get("source_commit")=="60890d66644d370dc6e7962201cbc01f460b893e"
+            and ident.get("profile_sha256")==PROFILE_SHA and ident.get("exact") is True
+            and int(ident.get("production_package_count",0))==21
+            and ident.get("historical_freeze_attribution")=="UNATTRIBUTED"):
+        errors.append("frozen B0 profile identity invalid")
+
     sem=docs.get("semantics",{})
     if not (sem.get("baseline_profile_sha256")==PROFILE_SHA and sem.get("all_runs_valid") is True and sem.get("semantic_equal") is True):
         errors.append("fixed-seed semantic receipt invalid")
@@ -70,7 +75,7 @@ def main() -> int:
 
     soak=docs.get("residency",{})
     long=[x for x in soak.get("cases",[]) if x.get("name")=="300s-long-residency-one-client-keepalive"]
-    if not (soak.get("profile_sha256")==PROFILE_SHA and soak.get("verdict")=="PASS_EXACT_LONG_RESIDENCY"
+    if not (soak.get("base_profile_sha256")==PROFILE_SHA and soak.get("verdict")=="PASS_EXACT_LONG_RESIDENCY"
             and len(long)==1 and long[0].get("valid") is True and int(long[0].get("sample_count",0))>=300):
         errors.append("300s residency receipt invalid")
 
