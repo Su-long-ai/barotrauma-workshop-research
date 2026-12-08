@@ -266,7 +266,8 @@ Current facts:
 - Current Enhanced Pirates source has two stale `ptable["isEmergency"]` accesses. Barotrauma 1.15.34.1 exposes `CalculateImportance(bool hostilesOnBoard)`; the fail-closed patch now rebinds exactly two references to `hostilesOnBoard`.
 - Campaign run 47999290349 exposed that key mismatch plus separate stack-overflow/index exceptions. The new patch is being runtime-revalidated; do not assume the other exceptions share the same root.
 - Explicit-LuaCs behavior run 47999644895: baseline and Fake Mission campaign A/B pass; AVP/HDH pressure evidence remains usable; the Adaptive mission-mode subprofile is invalid for ownership because it has no spawned Raider submarine.
-- Current focused campaign runtime: run 48001839021, in progress.
-- Current explicit-LuaCs behavior wave: run 48001764784, in progress.
+- Explicit-LuaCs behavior wave 14: run 48001764784 completed. AVP Aliens, High Difficulty Hunting, and EP+Kubek+Adaptive normal pirate1 all PASS 24-sample pressure with zero hard/command errors; Adaptive mission-mode ae_raiders_small remains an invalid ownership harness because it spawns no Raider.
+- Campaign outpost unlock run 48001839021 confirms two Raider routes unlock and first route selection works; its `end` command did not trigger campaign transition. New test-only path now calls public `CampaignMode.LoadNewLevel()` directly.
+- Current focused campaign runtime: run 48002986093, in progress. The `isEmergency` key error is gone after exact two-key `hostilesOnBoard` rebind; separate MoonSharp stack-overflow/index errors still need isolation.
 
 Next: close the campaign Raider bind/nav gate, isolate any residual EP Lua exceptions, then consume current World MAIN V6, accepted fleet and military COMBAT/FLEET results for combined hostile validation.
