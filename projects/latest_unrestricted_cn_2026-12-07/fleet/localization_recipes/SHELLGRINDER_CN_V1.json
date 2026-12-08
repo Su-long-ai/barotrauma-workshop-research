@@ -1,0 +1,50 @@
+{
+  "schema": "fleet-localized-subpackage-recipe-v1",
+  "source_workshop_id": "3839366454",
+  "source_package_name": "Shellgrinder",
+  "generated_package_name": "QYZ Shellgrinder CN Local",
+  "target_game_version": "1.15.34.1",
+  "target_submarines": [
+    "셸그라인더",
+    "EHOV-1 Interrupter"
+  ],
+  "expected_min_replacements": 25,
+  "expected_linked_reference_rewrites": 1,
+  "remove_unselected_sub_files": true,
+  "linked_submarine_path_rewrites": {
+    "LocalMods/Shellgrinder/./": "%ModDir%/"
+  },
+  "allow_no_translation": false,
+  "translations": {
+    "ED-1의 모든 무인, 무선 장비들을 전부 떼어내자 선체엔 더 많은 무장과 더 두꺼운 장갑을 위한 공간이 생겨났습니다. 정비공들은 그 공간을 정말 알차게 활용했고, 극도로 비좁은 EHOV-1(Expendable Human-Occupied Vehicle-1)이 탄생했습니다.": "拆除 ED-1 上所有无人化与无线设备后，艇体腾出了更多空间，可以安装更强的武器和更厚的装甲。维修人员充分利用了这些空间，最终打造出空间极其狭窄的 EHOV-1（载人消耗型潜航器）。",
+    "Undocking": "解除对接",
+    "Docking": "对接",
+    "Close Hatch": "关闭舱门",
+    "Open Hatch": "打开舱门",
+    "SUPPLY": "补给",
+    "CAB": "驾驶舱",
+    "WP": "武器平台",
+    "[Ship]": "[母舰]",
+    "X/Y 좌표:": "X/Y 坐标:",
+    "V/H 속도:": "垂直/水平速度:",
+    "rough flood estimation": "粗略进水估算",
+    "Fire detection": "火灾探测",
+    "Auto reactor circuit": "反应堆自动控制回路",
+    "OUTPUT RELAY": "输出继电器",
+    "Number of buzzin' talented crew circuit": "蜂鸣式船员计数回路",
+    "Reactor Upgrade Level Select Circuit": "反应堆升级档位选择回路",
+    "maxpower value": "最大功率值",
+    "Correction value converter": "修正值转换器",
+    "This circuit limits the maximum engine output to a preset value.": "此电路将引擎最大输出限制为预设值。",
+    "This indicates an engine power-limited state.": "此指示器表示引擎输出已受到功率限制。",
+    "[Drone]": "[无人机]",
+    "40x53mm": "40×53毫米",
+    "762x51mm": "7.62×51毫米",
+    "STAY BACK!": "请保持距离！"
+  },
+  "notes": [
+    "Use the Korean-localized Shellgrinder variant plus its real EHOV-1 Interrupter shuttle; exclude the English and DSV alternatives from the generated package.",
+    "Rewrite the source-local LocalMods/Shellgrinder link to %ModDir% so it remains valid under the generated local package folder.",
+    "All source visible literals in the selected main vessel and linked shuttle are translated, including Korean description and labels."
+  ]
+}
