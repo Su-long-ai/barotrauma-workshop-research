@@ -57,7 +57,7 @@ def verify(archive=None, root=ROOT):
     status=json.loads((root/'STATUS.json').read_bytes()); steam=status['steam_collection']; native=idx['steam_native_delivery']
     r=json.loads((root/native['owner_receipt']).read_bytes());w=r['result'];again=r['independent']
     check(r['no_private_item_ids'] and r['collection_id']==steam['id'] and r['source_game_xml_sha256']==ph and again['checkedByIndependentDryRun'] and w['ownerVerified'] and again['ownerVerified'] and w['visibility']==again['visibility']==steam['visibility']=='Private','one private collection')
-    check(w['unchangedOld']==w['before']==166 and w['after']==w['before']+w['added']==again['actualMembers']==steam['actual_member_count'] and w['duplicate']==again['duplicates']==again['missing']==0 and len(w['packages'])==4 and all(row['ownerPrivate'] and row['verifiedOnCollection'] for row in w['packages']),'actual owner membership')
+    check(w['unchangedOld']==w['before']==166 and w['after']==w['before']+w['added']==again['actualMembers']==status['whole_collection']['census_snapshot_members'] and w['duplicate']==again['duplicates']==again['missing']==0 and len(w['packages'])==4 and all(row['ownerPrivate'] and row['verifiedOnCollection'] for row in w['packages']),'actual owner membership')
     check(sum(bool(row['reused']) for row in w['packages'])==2 and native['game_enabled_workshop']==len(active)+4==9 and native['needed_collection_members']==again['verifiedFirstRunMembers']==11 and not any(r['boundaries'].values()),'scope or private asset mutation')
     # Existing raw published support files may use CRLF; this only transfers when
     # every effective relative path, raw download hash and LF canonical hash agree.

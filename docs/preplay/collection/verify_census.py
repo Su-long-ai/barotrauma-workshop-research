@@ -1,5 +1,8 @@
 """Verify the public aggregate, optionally against local owner-only originals. Prints no member data."""
 import argparse
+import base64
+import io
+import zipfile
 from collections import Counter
 from hashlib import sha256
 import json
@@ -89,9 +92,37 @@ def verify_selection(root, state):
     control=ev['why_rebound_is_optional']
     need(all(v['same_observed_level_seed'] and v['other_package_payloads_identical'] and v['payloads_removed']==['3848036735'] and not v['shared_payloads_changed'] and not v['performance_comparison_claimed'] for v in control.values()),'single-change comparison scope')
 
+def verify_native_bridge(root, state):
+    directory=root/'docs/preplay/collection'
+    before=read(directory/'B0-before-steam-write.json')
+    sel=state['selected_first_release']; counts=before['counts']
+    need(before['authorizesApply'] is False and before['steamWrites']==0 and before['ownerVerified'] is True and before['visibility']=='Private','immutable previous preflight')
+    need(before['publishedSourceProfileSHA256']==sel['source_profile_sha256'] and before['privateNativePresetSHA256']==sel['owner_native_preset_sha256'] and before['sourceEvidenceSHA256']==sel['server_evidence_sha256'],'three-way role bridge')
+    need((counts['live'],counts['target'],counts['active'],counts['add'],counts['wouldRemove'],counts['externalRequired'])==(state['census_snapshot_members'],sel['intended_subscriptions'],sel['intended_active'],0,145,0),'frozen prewrite delta')
+    shape=read(directory/'B0-Azimuth-public-shape.json'); v=shape['verified']; z=base64.b64decode(shape['original_public_zip_base64'],validate=True)
+    need(sha256(z).hexdigest()==v['artifact_sha256'] and len(z)==v['artifact_bytes'], 'original fixture artifact')
+    with zipfile.ZipFile(io.BytesIO(z)) as archive:
+        need(sha256(archive.read('server.json')).hexdigest()==v['server_json_sha256'], 'actual engine receipt')
+    need(shape['source_qualified_b0_git']==sel['ref'] and shape['job_id']==147487708795 and v['save_size']==83309,'Azimuth equivalent-format run')
+    need(set(v['actual'])=={'fresh_windows_lifecycle','reload_windows_lifecycle'} and all(r['actual'] and r['selected'] and r['exit']==0 and r['round_s']>=20 and len(set(r['markers']))==7 for r in v['actual'].values()),'actual lifecycle and loaded markers')
+
+def verify_steam_release(root, whole):
+    if not whole['whole_collection_released']:
+        return
+    r=whole['current_release']; next_release=read(root/r['evidence']['final_membership'])
+    need(next_release['ownerVerified'] and next_release['visibility']==r['visibility']=='Private' and next_release['independentlyVerifiedAgain'],'independent owner/visibility')
+    need(next_release['after']==next_release['actual']==next_release['wanted']==r['members']==whole['observed_members'] and next_release['active']==r['active'] and next_release['active']+next_release['subscriptionOnly']==next_release['after'],'Steam final member counts')
+    need(next_release['fullTargetSHA']==r['owner_readback_member_set_sha256'] and next_release['finalSteamOrderSHA']==r['owner_collection_order_sha256'], 'final membership/order fingerprints')
+    need(next_release['relativeRetainedOrderPreserved'] and next_release['before']-next_release['removed']+next_release['added']==next_release['after'], 'applied exact member delta')
+    need(all(next_release[k]==0 for k in ('missing','extra','duplicate','requiredExternal','explicitReorderActions','personalSubscriptionActions','itemContentEditorActions','publicVisibilityActions')), 'extra or unsafe Steam operations')
+    for path in r['evidence'].values():
+        need((root/path).is_file(), 'declared evidence missing')
+
 if __name__ == '__main__':
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('--owner-snapshot',type=Path); p.add_argument('--private-ledger',type=Path); a=p.parse_args()
     root = HERE.parents[2]
     verify(read(HERE/'census.json'), read(root/'STATUS.json')['whole_collection'], a.owner_snapshot, a.private_ledger)
     verify_selection(root,read(root/'STATUS.json')['whole_collection'])
-    print('Collection census: PASS (scope only; not game or Steam release).')
+    verify_native_bridge(root,read(root/'STATUS.json')['whole_collection'])
+    verify_steam_release(root,read(root/'STATUS.json')['whole_collection'])
+    print('PASS: census, scoped game evidence and (if published) independent owner readback. No live client or Steam query by this tool.')

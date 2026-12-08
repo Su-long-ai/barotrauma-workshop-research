@@ -1,5 +1,7 @@
 # 首发世界配置：精确交付与验收
 
+> 本页为探索底座的历史验收及当时的成员快照，不是当前玩家交付。今天的同一私人合集、要激活的唯一整套和成员数，见[整套首发](../collection/README.md)。
+
 目标是先让一个可复现组合可玩；不等所有研究分支结束。只维护既有私人 Steam 合集，工坊订阅与启用列表分离。本页只承认已经实际核实的验收，不把历史单项、同名字包或另一个种子的结果算作本版本承诺。
 
 ## 当前判定
@@ -8,7 +10,7 @@
 
 [新版安装器](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48063824665) 在 Windows/Linux Python 3.11 各 19/19。Windows 本机正式包于 12:54:09 UTC **只读检查 `PRECHECK_PASS`，退出0，已有七个所需下载均核实，未安装或改游戏**。其中 ADV、T.S.M 的提取清单仅发生可复核的官方改写；LuaCs 另有两个本地设置值和对应备份。[严格复现该变体的 Windows 专服](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48063374959) 对同一配方、新战役、重复读入与实际 T.S.M C# 编译和 Lua 运行均验明；批准仅针对确定文件 SHA，不宽免其他差异。[第一版拒绝且无改动的回执](evidence/windows/host-check-v1-summary.json)保留作为反例。原始下载、游戏提取缓存、临时专服与用户实玩仍分开记。
 
-**Steam 原生交付：** [原有唯一私人合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895)由166项增到168项，原166项一项未删。新上架 LuaCs-only、ADV 两个自有私人汉化，重下后5/5有效文件与冻结包原字节相同；复用 New Wrecks 和 T.S.M，两项的5个有效文本/Lua/清单文件仅换行不同。已核两次，所有者、可见性、依赖及精准本版 11/11 均通过。[实物与独立回执（私有ID已移除）](evidence/steam/owner-readback.json)。**此世界基线在游戏仅开启9项（5个本体、4份自有支持）；另外2个是只订阅依赖。** **一键订阅当前会下载168，而不是仅下载11。这个11只是精确世界基线的依赖闭包，不能宣布整体合集已定。** 全量候选留研究数据库；在核对所有历史实物、冷扩展整组及成员差集前，不批量改订阅目录。Steam 单按钮是下载，不自动启用或排序。官方[原生预设实现](https://github.com/FakeFishGames/Barotrauma/blob/d0f6921309e3e172ca9e6113bea8335d5bd35324/Barotrauma/BarotraumaClient/ClientSource/Steam/WorkshopMenu/Mutable/ModListPreset.cs#L29-L71)用真实 Workshop ID 在已安装集合中查，缺项会漏掉。进入游戏「创意工坊→已安装→加载模组列表」，核九项齐全、关闭自动排序后应用。私用预设及实际原生配方的精确验收另行记录，不把本地包/专服证据硬迁给新的工坊 ID。
+**Steam 原生交付：** [原有唯一私人合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895)由166项增到168项，原166项一项未删。新上架 LuaCs-only、ADV 两个自有私人汉化，重下后5/5有效文件与冻结包原字节相同；复用 New Wrecks 和 T.S.M，两项的5个有效文本/Lua/清单文件仅换行不同。已核两次，所有者、可见性、依赖及精准本版 11/11 均通过。[实物与独立回执（私有ID已移除）](evidence/steam/owner-readback.json)。**此世界基线在游戏仅开启9项（5个本体、4份自有支持）；另外2个是只订阅依赖。** **在该历史快照一键订阅会下载168，而不是仅下载11。这个11只是精确世界基线的依赖闭包，不能宣布整体合集已定。** 全量候选留研究数据库；随后的整组与成员收敛单列于首发入口。Steam 单按钮是下载，不自动启用或排序。官方[原生预设实现](https://github.com/FakeFishGames/Barotrauma/blob/d0f6921309e3e172ca9e6113bea8335d5bd35324/Barotrauma/BarotraumaClient/ClientSource/Steam/WorkshopMenu/Mutable/ModListPreset.cs#L29-L71)用真实 Workshop ID 在已安装集合中查，缺项会漏掉。进入游戏「创意工坊→已安装→加载模组列表」，核九项齐全、关闭自动排序后应用。私用预设及实际原生配方的精确验收另行记录，不把本地包/专服证据硬迁给新的工坊 ID。
 
 ## 冻结内容
 

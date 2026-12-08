@@ -6,7 +6,8 @@
 
 | 路线 | 当前默认/基线 | 当前状态 | 当前证据入口 |
 |---|---|---|---|
-| 发布与一键安装 | MAIN 35 项；FLEET_8 36 项（准备 DTV-N 后） | 静态与安装器烟测通过；两套精确运行门禁未完成 | [安装说明](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/README_CN.md) · [两套发布审计](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/one_click_exact_audit_2026-12-08/README_CN.md) |
+| 单一私人合集 | B0：21 个实际启用、2 个只订依赖 | 目标与实际 Steam 成员是否已一致，核对[首发页](preplay/collection/README.md)；两艘强舰已在精确同组真实开局及同档重入 | [证据](preplay/collection/B0-server-evidence.json) |
+| 历史大型安装包 | MAIN 35 项；FLEET_8 36 项（准备 DTV-N 后） | 静态与安装器烟测通过；两套精确运行门禁未完成 | [安装说明](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/README_CN.md) · [两套发布审计](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/one_click_exact_audit_2026-12-08/README_CN.md) |
 | 全局兼容 | CORE / FULL / COMBAT / FLEET / EXPERIMENTAL | 静态 PASS；CORE READY；FULL、COMBAT、FLEET BLOCKED | [集成状态](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/integration/cloud-continuation-2026-12-08/projects/cloud_integration_2026-12-08/STATUS.md) · [全局静态审计](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/integration/cloud-continuation-2026-12-08/global_compat/results/GLOBAL_STATIC_AUDIT_V1.md) |
 | 超级潜艇与舰队 | 发布默认 7 艘；DTV-N 下载后生成第 8 艘 | 静态研究 MAIN 9 艘；不是 9 艘都已进入发布配置或完成驾驶验收 | [舰队当前状态](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/latest_unrestricted_cn_2026-12-07/fleet/STATE.md) · [静态总览](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_STATIC_MANIFEST_V3.md) |
 | 军工 | 发布默认以 Enhanced Armaments 为基线 | 军工路线 MAIN V1 是更大的独立组合；DDA/VCE 仍有明确 API 阻塞 | [军工当前状态](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/latest_unrestricted_cn_2026-12-07/military_industrial/STATE.md) · [V1 详细证据](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/latest_unrestricted_cn_2026-12-07/military_industrial/STATE_V1.md) |
@@ -47,7 +48,7 @@
 - [Steam 合集 3852311895](https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895)
 - [Steam 所有者登录态同步报告](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/collection/STEAM_COLLECTION_SYNC_STATUS_V1.json)
 
-当前为 Private，166 个实际成员；154 个公开清单 ID 全部存在，另有 12 个私人支持包。不得擅自更改隐私或成员。
+这份早期同步报告对应 Private 目录历史的 166 项（154 公开、12 自有），不代表此刻成员。以[唯一首发与 Steam 真实回读](preplay/collection/README.md)及根 STATUS 为准。不得擅自更改隐私或成员。
 
 ## 路线接手规则
 

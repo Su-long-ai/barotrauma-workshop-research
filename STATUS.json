@@ -100,28 +100,37 @@
     "visibility": "Private",
     "owner_verified": true,
     "verification_source": "Facepunch.Steamworks ISteamUGC collection query in the logged-in owner session",
-    "actual_member_count": 168,
-    "public_manifest_count": 154,
-    "public_manifest_present": 154,
-    "private_owner_support_count": 14,
+    "actual_member_count": 23,
+    "public_manifest_count": 17,
+    "public_manifest_present": 17,
+    "private_owner_support_count": 6,
     "missing_count": 0,
     "duplicate_count": 0,
-    "mutations_performed": 2,
+    "mutations_performed": 145,
     "privacy_changed": false,
     "policy": {
       "maintained_collections": 1,
-      "collection_role": "single_subscription_catalog_for_default_and_optional_content",
+      "collection_role": "one curated playable subscription set: 21 active and two subscription-only dependencies; research candidates remain in repository",
       "separate_optional_collection": false,
       "visibility": "Private",
       "default_activation_rule": "Only exact-profile runtime-verified stable content is enabled by the default profile; collection membership does not imply activation.",
       "membership_quality_rule": "Every retained or added member must have an explicit category, Chinese-language status, dependency status, and compatibility evidence."
     },
-    "owner_verified_at": "2026-12-08T13:00:09Z",
+    "owner_verified_at": "2026-12-08T13:34:11Z",
     "prior_owner_snapshot": {
       "actual_members": 166,
       "public": 154,
       "private": 12,
       "prior_members_retained": 166
+    },
+    "final_change": {
+      "from": 168,
+      "removed_collection_relationships": 145,
+      "added_relationships": 0,
+      "subscriptions_changed": false,
+      "game_or_foreground_changed": false,
+      "kept_relative_order_preserved": true,
+      "source": "docs/preplay/collection/B0-final-owner.json"
     }
   },
   "gates": {
@@ -227,8 +236,8 @@
   },
   "whole_collection": {
     "entry": "docs/preplay/collection/README.md",
-    "observed_members": 168,
-    "whole_collection_released": false,
+    "observed_members": 23,
+    "whole_collection_released": true,
     "private_visibility_required": true,
     "world_subscription_closure": 11,
     "private_snapshot_sha256": "b133763ec38dee45ac591d3a5c810602fe54c212c890a214648fe7ba99bb9ea9",
@@ -247,7 +256,7 @@
     },
     "selected_first_release": {
       "internal_profile": "B0",
-      "stage": "SELECTED_NOT_YET_RELEASED",
+      "stage": "SUBSCRIPTION_COLLECTION_DELIVERED_SCOPED_PREPLAY",
       "ref": "60890d66644d370dc6e7962201cbc01f460b893e",
       "source_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
       "source_regular_public": 15,
@@ -271,6 +280,28 @@
       "server_evidence_sha256": "fc988f303432ff17990e447f25d044be1eaa26f233e6f9e48e2ee636269a75a7",
       "source_attestation_git_blob": "05f77e40705a6a011baddc2e0b10f53c6e796419"
     },
-    "census_snapshot_members": 168
+    "census_snapshot_members": 168,
+    "current_release": {
+      "version": "B0",
+      "meaning": "Subscription curation and scoped preplay checks. Actual owner-ID game session, client interface and extended single-player play remain untested.",
+      "members": 23,
+      "active": 21,
+      "subscription_only": 2,
+      "visibility": "Private",
+      "desired_member_set_sha256": "0c16f9e37264bfa714b3d18cbfe44203c7f578c49f9ae4e6aba8a71bd327541f",
+      "owner_readback_member_set_sha256": "0c16f9e37264bfa714b3d18cbfe44203c7f578c49f9ae4e6aba8a71bd327541f",
+      "active_order_sha256": "37dbadcccb9d31b048122a28c9c5eae4fe0ddcf11ea9fe79f045de932455dc30",
+      "validated_active_order_sha256": "37dbadcccb9d31b048122a28c9c5eae4fe0ddcf11ea9fe79f045de932455dc30",
+      "order_validation_scope": "actual owner-native static preset and owner item equality/relative order; public structural runtime IDs are synthetic for the six owner supports",
+      "owner_collection_order_sha256": "ff850581099c9f6575004e00549664febb7de34c8719b657a8e7144f5f8e564c",
+      "evidence": {
+        "final_membership": "docs/preplay/collection/B0-final-owner.json",
+        "dependency_closure": "docs/preplay/collection/B0-final-owner.json",
+        "package_fingerprints": "docs/preplay/collection/B0-before-steam-write.json",
+        "save_and_reopen": "docs/preplay/collection/B0-server-evidence.json",
+        "native_preset": "docs/preplay/collection/B0-host-preflight.json",
+        "remaining_limits": "docs/preplay/collection/README.md"
+      }
+    }
   }
 }

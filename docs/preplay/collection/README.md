@@ -1,22 +1,30 @@
-# 整套私人合集：现在该订阅了吗？
+# 唯一私人合集 B0：现在可以订阅全部
 
-**首版选定 B0；Steam 仍是待收敛的旧目录，目前不要点全订。** 项目只维护[这一份私人 Steam 合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895)。最终目标是：点“订阅全部”即可取得本版所需的一切，在游戏中加载配套的原生预设即可按验证顺序启用。所有候选都可以继续研究，但不应该为了留存研究成果把尚未验过的条目留给玩家下载。旧 ZIP 和探索测试组不是最终合集。
+**已完成。同一份私人合集于北京时间 21:34:11 被独立回读为 23/23，可以点「订阅全部」。** 项目只维护[这一份私人 Steam 合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3852311895)。最终目标是：点“订阅全部”即可取得本版所需的一切，在游戏中加载配套的原生预设即可按验证顺序启用。所有候选都可以继续研究，但不应该为了留存研究成果把尚未验过的条目留给玩家下载。旧 ZIP 和探索测试组不是最终合集。
+
+### 玩家怎么用
+
+1. 登录合集所有者账号，在上方原私人合集点「订阅全部」。此操作不会退订你以前的其他模组。
+2. 将同版原生 XML 放在游戏安装目录的 `ModLists` 文件夹。它不需要安装器；游戏正常导入后再打开「创意工坊 → 已安装 → 加载模组列表」。若不足 21 项，先等安装，**不要提前应用**。
+3. 选 B0 原生预设，确认 21 项、关闭自动排序后应用。2 个工坊依赖只订不启，不要点“启用全部”。[最终所有者回读](B0-final-owner.json)及下方专服实证可复查。
 
 ## 唯一首发选型：21 个启用项，23 个订阅成员
 
-保留探索、任务和信标、Kubek 单人船员 AI、医疗/制造与库存界面、Bastion F 和 D-15 两艘强舰，以及相应中文；六份自制支持均有本合集内的私人工坊镜像。**B0 只比 B 少一个 Anti-Rubberband 运行补丁**；该补丁虽成功加载，但两条优化路径实际回退，没有证据证明对这套玩家环境有额外性能收益。去掉它不是说更快，而是在两艘船都能玩时少挂一层。高难狩猎、主敌对生态、较大型军工内容仍独立验，未算作首版的已玩内容。
+保留探索、任务和信标、Kubek 单人船员 AI、医疗/制造与库存界面、Bastion F 和 D-15 两艘强舰，以及相应中文；六份自制支持均有本合集内的私人工坊镜像。**B0 只比 B 少一个 Anti-Rubberband 运行补丁**；该补丁虽成功加载，但两条优化路径实际回退，没有证据证明对这套玩家环境有额外性能收益。去掉它不是说更快，而是在两艘船都能玩时少挂一层。高难狩猎、主敌对生态、较大型军工内容仍独立验，未算作首版的已玩内容。[高难狩猎独立双种子对照](https://github.com/Su-long-ai/barotrauma-workshop-research/tree/cb9d5ffe2d5e30d7577b5af390c1122a05e7b43e/projects/preplay_2026-12-08/evidence/hostile-hdh-2026-12-08)复现了一个对接舱警告，目标高难任务未真实载入；暂不混入已证组合。
 
 | 已核实 | 范围 |
 |---|---|
 | 源清单 | [冻结 XML](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/60890d66644d370dc6e7962201cbc01f460b893e/release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml) SHA-256 `3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad`。原版 Vanilla 不计作模组；15 公开 + 6 自制 = 21 启用，另 2 仅订阅。此公开文件的六个支持使用 Local，不是给玩家交付的私有原生 XML。 |
 | Windows 专服 | [已归档的两舰证据、存档及源文件身份](B0-server-evidence.json)；[整批 8/8（5 个双进程场景 + 3 个依赖门）](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48068325889)。B0 的 [Bastion F](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48068325889/job/147484141417) 和 [D-15](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48068325889/job/147484141308) 分别从新档运行，然后在另一进程读原存档，船名两次真实匹配、两次正常退出、零硬错。D-15 从运行中船只对象按 Unicode 确认，不依赖乱码控制台。B/B0 记录到相同目的地 `LocationName.generic.1468`，公共内容及自制支持的共同下载树一致；B0 两艘船复载原保存 SHA-256 分别为 `c966fe759e3f…` 和 `e8a157f2e959…`。 |
-| Steam 只读拟收敛 | 同一私人目录内 23/23 都在，新增 0；重新校验 19 条真实依赖，无外部缺项。旧目录 168 项，拟移出 145；逐项回补清单与原序私域快照已保存。此处是**已测差集，不是执行回执**；不操作玩家订阅。 |
+| [操作前核对](B0-before-steam-write.json) / [实际写后独立回读](B0-final-owner.json) | 原目录 168 个，实际只移出了 145 项的合集成员关系，新增 0；现在是 23/23，0 多、0 少、0 重复；19 条依赖闭合。145 次操作均获确认，保留项相对顺序相同。有原目录备份；没有取消个人订阅、删除工坊项目或改变隐私。 |
 | [玩家机只读回执](B0-host-preflight.json) | 已生成只含 21 个真实 Workshop ID 的原生 XML（与公开的 Local 测试源不同），Steam 下载树 21/21 齐、2 个仅订依赖也齐；本次只读观察时游戏缓存只识别 8/21，另 13 项需自然导入后再加载，不能提前点应用。没有启动游戏或改玩家配置。 |
+| [全工坊结构补验及永久记录](B0-Azimuth-public-shape.json) | [B0 的原版 Azimuth 专服](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48069344604/job/147487708795)真实新局、另一进程重载相同 83,309 B 存档，两次正常退出；游戏按 21 个 Workshop 槽加载（15 个公开 ID，6 个私包用合成 ID 和相同有效文件代替），10 项依赖，全部 7 个适用插件的双进程运行标记均满足。此为结构等价运行，不是用玩家真实私人 ID 启动过。 |
+| [同队医护行为探针](B0-medic-inconclusive.json) | 冻结 B0 服务端已加载 Kubek，测试伤员恢复，但未捕获指定医护的施药事件，不能证明是它主动救治，更不是已验单人 GUI。 |
 | 未宣称 | 公开专服没有获得真实私人 ID；结果不代表客户端 HUD/键位或渲染、长期卡死、自然任务全流程、每艘船与所有候选都通过。 |
 
 ## 168 项逐项对账（原始盘点快照）
 
-已在私人环境按原顺序冻结完整成员、元数据和依赖；可回读快照，未删成员或取消个人订阅。公开的[脱敏账本摘要](census.json)汇总每一项的**唯一处置**：
+收敛前已按原顺序冻结完整成员、元数据和依赖；这份 168 项对账是操作前的快照，不是现在的目录。公开的[脱敏账本摘要](census.json)汇总每一项的**唯一处置**：
 
 | 目前能说到哪 | 数量 |
 |---|---:|
@@ -51,3 +59,5 @@ A/B 是内部比较，不是两份 Steam 合集。两者的工坊来源都已在
 运行 `python docs/preplay/collection/verify_census.py` 检查公开合计与配置边界。持有私域原件时额外传 `--owner-snapshot SNAPSHOT --private-ledger LEDGER`；脚本核对逐项处置和依赖边、只输出结论。勿把私域文件上传公共 CI。
 
 以后发布时保留这次原始账本，另在 STATUS.json 的 whole_collection.current_release 登记完整成员和顺序的目标/回读指纹、包数、专服重载、原生预设及未测边界。缺证或指纹不同，CI 拒绝把整套声明成已交付。
+
+**不要用旧清单回灌。** 历史 release 分支的 [Steam 同步 CI](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/c4b08e83422e6d0909d504ec28d2aa7cde013e66/.github/workflows/steam-private-collection-sync.yml)只验证存档，不写 Steam；旧版所有者工具配旧 `WORKSHOP_IDS_V2.txt` 且手动加 `--apply` 会把已移出研究目录的条目加回来。以后新增先从本页冻结版本和最新 owner 快照起步，取得差集、精确组合及回退证据后再维护原合集。
