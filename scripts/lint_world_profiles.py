@@ -9,7 +9,7 @@ IDS={
  "MORE_CONTENT":"3696204435","MORE_OUTPOSTS":"2948537269","MORE_WRECKS":"2936642208","MORE_BEACONS":"2936649429",
  "DERELICTS":"3022590499","ADV":"2544952900","BEACONS_EXT":"2389600483",
  "TSM":"2852411866","ARE":"3218219821","ASTRO":"3745737955","BT":"2518816103",
- "AA":"3169653196","AA_CN":"2861028841","EA":"2764968387","EA_CN":"3736991687"
+ "AA":"3169653196","AA_CN":"2861028841","EA":"2764968387","EA_CN":"3736991687","SOFA":"2497415213"
 }
 
 errors=[];warnings=[];rows=[]
@@ -91,6 +91,14 @@ for p in sorted(P.glob("*.xml")):
             err("MAIN V6 contains experimental/DLC-blocked world roots")
         if "QYZ New Wrecks CN Runtime 1.0" not in local_names:
             err("MAIN V6 must include QYZ New Wrecks CN Runtime 1.0")
+    if p.name=="QYZ_WORLD_SOFA_OPTIONAL_V1.xml":
+        req={IDS["TSM"],IDS["ASTRO"],IDS["BT"],IDS["ADV"],IDS["NW"],IDS["LUA"],IDS["SOFA"]}
+        if not req.issubset(s): err("SOFA optional V1 is missing MAIN V6 or SOFA closure")
+        if IDS["MSW"] in s: err("SOFA optional V1 must not silently pull M&S back in")
+        if IDS["ARE"] in s or IDS["DE"] in s or IDS["MORE_CONTENT"] in s or IDS["AA"] in s:
+            err("SOFA optional V1 contains unrelated experimental/DLC-blocked world roots")
+        if "QYZ New Wrecks CN Runtime 1.0" not in local_names:
+            err("SOFA optional V1 must retain New Wrecks CN Runtime 1.0")
     if p.name=="QYZ_WORLD_OPTIONAL_SALVAGE_V1.xml":
         req={IDS["TSM"],IDS["ASTRO"],IDS["BT"],IDS["ADV"],IDS["NW"],IDS["MSW"],IDS["LUA"]}
         if not req.issubset(s): err("OPTIONAL_SALVAGE V1 is missing New Wrecks/M&S/LuaCs closure")
