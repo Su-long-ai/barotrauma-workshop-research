@@ -7,6 +7,14 @@ on:
       - governance/g6-station-transition-harness-2026-12-08
     paths:
       - ".github/workflows/g6_fleet_military_workshop_batch.yml"
+      - "scripts/probe_station_transition_g6.py"
+      - "scripts/validate_g6_result.py"
+      - "scripts/validate_g6_runtime_logs.py"
+      - "scripts/pack_g6_receipt.py"
+      - "scripts/apply_g6_receipt_to_registry.py"
+      - "scripts/materialize_g6_profile.py"
+      - "scripts/patch_g6_fakeclient.py"
+      - "scripts/run_g6_profile_vessel_batch.py"
 
 permissions:
   contents: read
