@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import json,pathlib,re,sys,threading,time
+import json,os,pathlib,re,sys,threading,time
 import psutil
 from winpty import PtyProcess
 
@@ -36,7 +36,8 @@ def metrics():
         return {"rss":m.rss,"vms":m.vms,"cpu_time":sum(proc.cpu_times()[:2]),"threads":proc.num_threads(),"handles":proc.num_handles()}
     except Exception as e:return {"error":repr(e)}
 
-server_started=wait_for(r"Server started",50)
+startup_timeout=float(os.environ.get("QYZ_SERVER_START_TIMEOUT","50"))
+server_started=wait_for(r"Server started",startup_timeout)
 records=[]
 if server_started:
     send('sub "'+sub_name.replace('"','\\\"')+'"',1.2)
