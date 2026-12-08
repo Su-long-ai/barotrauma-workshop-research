@@ -30,7 +30,7 @@ def main():
     save_dir.mkdir(parents=True,exist_ok=True)
     records=[]
     for ship in cfg["ships"]:
-        key=ship["key"];name=ship["submarine"];wid=ship["workshop_id"]
+        key=ship["key"];name=ship["submarine"];wid=ship["workshop_id"];assert_token=ship.get("assert_token",wid)
         d=out/key;d.mkdir(parents=True,exist_ok=True)
         for old in save_dir.glob("qyz-fleet-matrix-*.save"):
             old.unlink(missing_ok=True)
@@ -39,7 +39,7 @@ def main():
         create_txt=d/"G5_CREATE.txt"
         rc_create=run([
             sys.executable,"scripts/probe_fleet_military_campaign_create.py",
-            str(root),str(create_txt),name,save_name,wid
+            str(root),str(create_txt),name,save_name,assert_token
         ],d/"G5_CREATE_RUN.log")
         create=load_json(create_txt.with_suffix(".json"))
 
@@ -55,7 +55,7 @@ def main():
         if rc_create==0 and saves:
             rc_reload=run([
                 sys.executable,"scripts/probe_fleet_military_campaign_reload.py",
-                str(root),str(reload_txt),wid
+                str(root),str(reload_txt),assert_token
             ],d/"G5_RELOAD_RUN.log")
             reload=load_json(reload_txt.with_suffix(".json"))
 
@@ -64,12 +64,12 @@ def main():
         g7_out=d/"G7_RESULT.json"
         rc_g7=run([
             sys.executable,"scripts/probe_fleet_military_g7_lifecycle.py",
-            str(root),str(g7_out),str(a.cycles),name,wid,f"qyz-fm-g7-{key.lower()}"
+            str(root),str(g7_out),str(a.cycles),name,assert_token,f"qyz-fm-g7-{key.lower()}"
         ],d/"G7_RUN.log")
         g7=load_json(g7_out)
 
         rec={
-            "key":key,"submarine":name,"workshop_id":wid,
+            "key":key,"submarine":name,"workshop_id":wid,"assert_token":assert_token,
             "g5_create_rc":rc_create,"g5_create":create,"save":save_rec,
             "g5_reload_rc":rc_reload,"g5_reload":reload,
             "g7_rc":rc_g7,"g7":g7
