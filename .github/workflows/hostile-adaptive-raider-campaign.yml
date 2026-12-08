@@ -1,4 +1,4 @@
-name: Hostile Adaptive Raider Real Campaign
+name: Hostile Adaptive Raider Candidate G4 Campaign
 
 on:
   workflow_dispatch:
@@ -8,7 +8,6 @@ on:
     paths:
       - .github/workflows/hostile-adaptive-raider-campaign.yml
       - scripts/instrument_adaptive_raider_campaign_test.py
-      - scripts/patch_hostile_ai_stack_11534.py
 
 permissions:
   contents: read
@@ -41,7 +40,7 @@ jobs:
           mkdir -p "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma/ModConfigs"
           python - <<'PY'
           import pathlib,re,subprocess,time,xml.etree.ElementTree as ET
-          roots=["2559634234","2518816103","3822006749","3790825866","3810623890"]
+          roots=["2559634234","3810623890"]
           lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
           q=list(roots);seen=[]
           while q:
@@ -65,13 +64,8 @@ jobs:
           pathlib.Path("/tmp/ids.txt").write_text("\n".join(seen)+"\n")
           PY
 
-      - name: Patch and instrument temporary EP and Adaptive copies
+      - name: Instrument isolated Adaptive candidate
         run: |
-          git fetch origin compat/global-adversarial-2026-12-08:refs/remotes/origin/compat/global-adversarial-2026-12-08
-          git show origin/compat/global-adversarial-2026-12-08:scripts/patch_enhanced_pirates_11534.py > /tmp/patch_ep.py
-          python /tmp/patch_ep.py /tmp/lib/steamapps/workshop/content/602960/3790825866 /tmp/ep-patched --report /tmp/ep_patch.json
-          python scripts/patch_hostile_ai_stack_11534.py /tmp/ep-patched --report /tmp/ownership_patch.json
-          python scripts/instrument_adaptive_raider_ep_entry.py /tmp/ep-patched --report /tmp/entry_probe.json
           cp -a /tmp/lib/steamapps/workshop/content/602960/3810623890 /tmp/adaptive-patched
           python scripts/instrument_adaptive_raider_state_runtime.py /tmp/adaptive-patched --report /tmp/adaptive_probe.json
           python scripts/instrument_adaptive_raider_campaign_test.py /tmp/adaptive-patched --report /tmp/campaign_probe.json
@@ -82,7 +76,7 @@ jobs:
           import pathlib,re,shutil,xml.etree.ElementTree as ET
           repo=pathlib.Path(".");sv=pathlib.Path("/tmp/sv");lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
           ids=pathlib.Path("/tmp/ids.txt").read_text().split()
-          roots=["2559634234","2518816103","3822006749","3790825866","3810623890"];deps={}
+          roots=["2559634234","3810623890"];deps={}
           for w in ids:
               try:r=ET.parse(lib/w/"filelist.xml").getroot()
               except Exception:deps[w]=[];continue
@@ -104,9 +98,7 @@ jobs:
           order=[x for x in order if x!="2559634234"];order.insert(0,"2559634234")
           lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
           for w in order:
-              if w=="3790825866":src=pathlib.Path("/tmp/ep-patched")
-              elif w=="3810623890":src=pathlib.Path("/tmp/adaptive-patched")
-              else:src=lib/w
+              src=pathlib.Path("/tmp/adaptive-patched") if w=="3810623890" else lib/w
               shutil.copytree(src,lm/w,dirs_exist_ok=True)
           base=repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1"
           t=ET.parse(base/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
@@ -166,19 +158,12 @@ jobs:
           selftest=[x for x in lines if "OVERALL STATUS:" in x]
           ae_bind=[x for x in lines if "[HOSTILE_AE_BIND]" in x]
           ae_nav=[x for x in lines if "[HOSTILE_AE_NAV]" in x]
-          entry=[x for x in lines if "[HOSTILE_ENTRY]" in x]
-          owned=[x for x in entry if "owns=true" in x]
-          relationship="UNKNOWN"
-          if any("enemy=false" in x for x in owned): relationship="ADAPTIVE_OWNS_BUT_EP_ALREADY_EXCLUDES"
-          elif any("enemy=true" in x for x in owned): relationship="ADAPTIVE_OWNS_AND_EP_CONSIDERS_ENEMY"
-          elif ae_nav and not entry: relationship="ADAPTIVE_ACTIVE_EP_NAV_HOOK_NOT_INVOKED"
-          elif ae_bind and not entry: relationship="ADAPTIVE_BOUND_EP_NAV_HOOK_NOT_INVOKED"
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"server_started":started,
                "campaign_started":campaign_started,"round_count":round_count,"probe_error":err,"commands":commands,
                "hard_errors":hard,"command_errors":cmd_err,"campaign_selection":selected[-40:],"selftest":selftest[-40:],
-               "adaptive_bind":ae_bind[-80:],"adaptive_nav":ae_nav[-80:],"ep_entry":entry[-160:],"owned_entries":owned[-100:],
-               "relationship":relationship,"load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),"tail":lines[-1400:]}
-          rec["pass"]=started and campaign_started and round_count>=2 and not err and not hard and not cmd_err and any(" ok " in (" "+x+" ") or "] ok " in x for x in selected) and bool(ae_bind) and bool(ae_nav) and relationship!="UNKNOWN"
+               "adaptive_bind":ae_bind[-80:],"adaptive_nav":ae_nav[-80:],
+               "relationship":"CANDIDATE_G4_ISOLATED","load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),"tail":lines[-1400:]}
+          rec["pass"]=started and campaign_started and round_count>=2 and not err and not hard and not cmd_err and any(" ok " in (" "+x+" ") or "] ok " in x for x in selected) and bool(ae_bind) and bool(ae_nav)
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/adaptive_raider_campaign");d.mkdir(parents=True,exist_ok=True)
           (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
@@ -192,8 +177,5 @@ jobs:
           path: |
             projects/hostile_ecology_2026-12-08/adaptive_raider_campaign/RESULT.json
             /tmp/adaptive-raider-campaign.log
-            /tmp/ep_patch.json
-            /tmp/ownership_patch.json
-            /tmp/entry_probe.json
             /tmp/adaptive_probe.json
             /tmp/campaign_probe.json
