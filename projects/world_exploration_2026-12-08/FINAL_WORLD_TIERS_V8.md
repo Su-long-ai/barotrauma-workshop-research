@@ -63,16 +63,13 @@ Graphical/client-visible acceptance remains a LOCAL_GATE where required; it is n
 
 The package remains valuable as the non-hostile ecosystem layer and coexists with the current exact V8 profile.
 
-Known authored structure now includes seven species and campaign event sets at distance milestones **0.15 / 0.40 / 0.60 / 0.80**. The earlier single-round 20%-distance witness produced zero target creatures and is retained as a valid negative sample, not treated as a mod failure.
+Current authored structure includes seven species. The master additive EventSet is already `campaign=true` upstream. Its child milestones are distance/time alternatives: **0.15 / 120 s**, **0.40 / 300 s**, **0.60 / 480 s**, **0.80 / 720 s**.
 
-Current natural G3 gate is a six-independent-seed matrix across all four authored distance bands with:
-- no `event` command;
-- no spawn/monster command;
-- observation-only CharacterList receipts;
-- at least five infrastructure-clean trials;
-- at least one naturally generated authored species required for G3 content existence.
+The six-seed matrix run 48151231475 is a clean negative sample (6/6 clean, 0/6 target hits), but it did not observe the engine's pathfinder-derived `distanceTraveled`; straight-line submarine interpolation cannot be assumed to equal route progress. It therefore does not prove an Astrobiology defect.
 
-Until that matrix closes, do not fabricate a G3 PASS from profile G6/G7.
+Current decisive gate is the observation-only EventManager runtime probe documented in `ASTROBIOLOGY_NATURAL_G3_DIAGNOSIS_2026-12-09.md`. It observes real pending/active EventSets, internal distance, round time, cooldown and intensity without issuing event/spawn commands.
+
+Until a naturally authored species is observed, do not fabricate a G3 PASS from profile G6/G7.
 
 ### Barotraumatic
 
