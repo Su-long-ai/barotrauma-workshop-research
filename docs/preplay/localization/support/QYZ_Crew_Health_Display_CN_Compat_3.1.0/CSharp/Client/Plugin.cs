@@ -137,7 +137,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
         catch (Exception ex)
         {
             LastInitStatus = "patch error: " + ex.Message;
-            harmony.UnpatchSelf();
+            harmony.UnpatchAll(harmony.Id);
             harmony = null;
             LastPatchedMethodCount = 0;
         }
@@ -176,7 +176,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
 
     public void Dispose()
     {
-        harmony?.UnpatchSelf();
+        if (harmony != null) harmony.UnpatchAll(harmony.Id);
         harmony = null;
         LastPatchedMethodCount = 0;
     }
