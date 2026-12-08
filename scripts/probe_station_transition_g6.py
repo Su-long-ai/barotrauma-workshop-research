@@ -25,15 +25,37 @@ def parse_info(text):
     lines = clean(text).splitlines()
     current = None
     destinations = []
+    selected_index = None
+    selected_name = None
+    # campaigninfo can appear many times in one PTY log. Only the latest status
+    # block is authoritative for destination selection.
     for line in lines:
-        s = line.strip()
-        if "Current location:" in s:
-            current = s.split("Current location:", 1)[1].strip()
+        st = line.strip()
+        if "CAMPAIGN STATUS" in st:
+            current = None
+            destinations = []
+            selected_index = None
+            selected_name = None
+            continue
+        if "Current location:" in st:
+            current = st.split("Current location:", 1)[1].strip()
         else:
-            m = re.match(r"^(\d+)\.\s+(.*)$", s)
+            m = re.match(r"^(\d+)\.\s+(.*)$", st)
             if m:
-                destinations.append({"index": int(m.group(1)), "name": m.group(2).strip()})
-    return {"current_location": current, "destinations": destinations[-20:]}
+                idx = int(m.group(1))
+                name = m.group(2).strip()
+                selected = name.endswith("[SELECTED]")
+                if selected:
+                    name = name[:-len("[SELECTED]")].rstrip()
+                    selected_index = idx
+                    selected_name = name
+                destinations.append({"index": idx, "name": name, "selected": selected})
+    return {
+        "current_location": current,
+        "destinations": destinations[-20:],
+        "selected_destination_index": selected_index,
+        "selected_destination_name": selected_name,
+    }
 
 def save_path_for(save_name):
     roots = [
@@ -445,12 +467,19 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         initial_client_has_character = bool(initial_character.get("pass"))
         initial_job_receipt = sv.command_receipt("debugjobassignment", r"G6Bot|assign|job", 10, 2)
 
-        dest_ab = 0
+        dest_ab = choose_destination(info_a)
         destination_mark = sv.mark()
         sv.send(f"campaigndestination {dest_ab}", 2)
         destination_output = clean(sv.since(destination_mark))
         if re.search(r"Index out of bounds|No campaign active", destination_output, re.I):
             raise RuntimeError(f"A->B destination selection rejected: {destination_output[-3000:]}")
+        info_a_selected = sv.info(3)
+        if info_a_selected.get("selected_destination_index") != dest_ab:
+            raise RuntimeError(
+                f"A->B destination did not enter campaign state: requested={dest_ab} "
+                f"observed={info_a_selected.get('selected_destination_index')} "
+                f"status={info_a_selected}"
+            )
 
         # Leave A using the exact production client request path:
         # ClientPacketHeader.SERVER_COMMAND + ManageRound + end=false + continueCampaign=false.
@@ -459,6 +488,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
             "a_save": a_save,
             "destination_ab_index": dest_ab,
             "destination_ab_console_output": destination_output,
+            "a_after_destination": info_a_selected,
             "client_initial_character_witness": initial_character,
         })
         leave_a = request_manage_round_transition(
@@ -583,18 +613,26 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
         reload_client_has_character = bool(reload_character.get("pass"))
         reload_job_receipt = sv.command_receipt("debugjobassignment", r"G6ReloadBot|assign|job", 10, 2)
 
-        dest_bc = 0
+        dest_bc = choose_destination(info_b)
         destination_mark = sv.mark()
         sv.send(f"campaigndestination {dest_bc}", 2)
         destination_output = clean(sv.since(destination_mark))
         if re.search(r"Index out of bounds|No campaign active", destination_output, re.I):
             raise RuntimeError(f"B->C destination selection rejected: {destination_output[-3000:]}")
+        info_b_selected = sv.info(3)
+        if info_b_selected.get("selected_destination_index") != dest_bc:
+            raise RuntimeError(
+                f"B->C destination did not enter campaign state: requested={dest_bc} "
+                f"observed={info_b_selected.get('selected_destination_index')} "
+                f"status={info_b_selected}"
+            )
 
         result.update({
             "b_after_reload": info_b,
             "b_save": b_save,
             "destination_bc_index": dest_bc,
             "destination_bc_console_output": destination_output,
+            "b_after_destination": info_b_selected,
             "client_reload_character_witness": reload_character,
         })
         leave_b = request_manage_round_transition(
