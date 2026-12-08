@@ -98,9 +98,12 @@ def main() -> int:
                 if r.get("G0_Package") not in {"PASS_EXACT", "PASS_PROFILE"}:
                     fail(f"{rel_dir}: registry {r.get('RegistryId')} has G0_Package={r.get('G0_Package')}")
 
+        depends_on_luacs = False
         for dep in root.findall(".//Dependency"):
             dep_ids = split_ids(dep.attrib.get("ids", ""))
             dep_names = (dep.attrib.get("names") or "").strip()
+            if "2559634234" in dep_ids or "luacs" in dep_names.lower():
+                depends_on_luacs = True
             if not dep_ids and not dep_names:
                 fail(f"{rel_dir}: Dependency has neither ids nor names")
             for wid in dep_ids:
@@ -108,6 +111,18 @@ def main() -> int:
                     fail(f"{rel_dir}: nonnumeric dependency id: {wid}")
                 elif wid not in workshop_ids:
                     warn(f"{rel_dir}: dependency Workshop {wid} has no global registry root row")
+
+        # Canonical local support is parsed before dependency plugins are guaranteed
+        # to have registered custom content types. The Beacons CN runtime probe
+        # reproduced this exact failure with <Lua>; <Other> is the proven
+        # behavior-neutral carrier that LuaCs discovers during script startup.
+        if depends_on_luacs:
+            lua_entries = [elem for elem in root.iter() if elem.tag.lower() == "lua"]
+            if lua_entries:
+                fail(
+                    f"{rel_dir}: LuaCs-dependent canonical support must not use <Lua>; "
+                    "use <Other file=...> for Lua/Autorun scripts to avoid content-type registration-order failure"
+                )
 
         text_keys: set[str] = set()
         for elem in root.iter():
