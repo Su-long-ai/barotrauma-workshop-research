@@ -200,7 +200,7 @@ def stable_runs(fetch, newest, max_pages, max_requests, oldest=HISTORY_START):
                                      "outside_window": 0, "malformed": 0}))
                 continue
             timestamp_fields = {"start": lo.isoformat(), "end": hi.isoformat()}
-            if total > PER_PAGE and lo < hi:
+            if (total > PER_PAGE or total >= SEARCH_CAP) and lo < hi:
                 # Keep every normal leaf to one API page. Even below GitHub's
                 # 1,000-result search cap, multi-page run history can move while
                 # workflows finish and cause duplicate/gap false negatives. Closed
