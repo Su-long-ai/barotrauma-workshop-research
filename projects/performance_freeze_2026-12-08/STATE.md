@@ -383,3 +383,17 @@ Exact 1.15.34.1 Release compile passed:
 - compile/unload-rooting gate: `client_lifecycle_probe_v2/COMPILE_GATE_V2.json`.
 
 The probe is still isolated research code: **not installed, not loaded, and no client A/B was run**. The next gate is a clean client profile with the V10 auto-campaign contaminator absent, followed by controlled CONTROL/ENHANCED A-B-B-A sessions. No live config or campaign save was changed.
+
+
+## Shadow Culling exact-source fragmentation result
+
+A reproducible geometry microbenchmark was added under `shadow_geometry_fragmentation_v1/`. It extracts the exact Shadow Culling 3.2.3 geometry source from the verified Workshop archive and calls the real `Segment.ClipFrom`.
+
+For one farthest shadow clipped against N nearer shadows:
+- N=1,024 leaves 1,025 fragments;
+- the first farthest-shadow iteration performs 524,800 `ClipFrom` calls;
+- the observed pattern is linear fragment growth and quadratic calls, `N(N+1)/2`.
+
+The test reproduces the one-unit endpoint extension and uses original near edges of length 2 units (above the source's 1-unit filter). It does not model camera WorldView/AABB admission, complete hull construction, or the remaining outer iterations. Elapsed timings ran on .NET 10.0.15 and are not in-game timings.
+
+The prior speculative wording suggesting superquadratic/exponential fragmentation has been corrected: **no superquadratic growth is established**. The exact operation count is now a concrete stress input for the V2 client probe.
