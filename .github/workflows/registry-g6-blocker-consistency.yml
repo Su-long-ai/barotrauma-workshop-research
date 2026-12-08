@@ -1,0 +1,34 @@
+name: Registry G6 blocker consistency
+
+on:
+  pull_request:
+    paths:
+      - 'docs/governance/GLOBAL_MOD_REGISTRY.csv'
+      - 'scripts/validate_registry_g6_blockers.py'
+      - 'scripts/tests/test_validate_registry_g6_blockers.py'
+      - '.github/workflows/registry-g6-blocker-consistency.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/governance/GLOBAL_MOD_REGISTRY.csv'
+      - 'scripts/validate_registry_g6_blockers.py'
+      - 'scripts/tests/test_validate_registry_g6_blockers.py'
+      - '.github/workflows/registry-g6-blocker-consistency.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test G6 blocker validator
+        run: python -m unittest scripts.tests.test_validate_registry_g6_blockers -v
+      - name: Validate G6 blocker consistency
+        run: python scripts/validate_registry_g6_blockers.py
