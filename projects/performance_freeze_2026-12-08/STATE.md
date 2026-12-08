@@ -281,11 +281,25 @@ Evidence and interpretation:
 - `rebound_protocol_ab_v1/RESULT.json`;
 - `REBOUND_PROTOCOL_EFFICACY_V1.md`.
 
-A dedicated successor is running to isolate only:
-- `ParallelConstraintPreparation`;
-- `ParallelConstraintSolver`.
+The dedicated 32-client parallel-path isolation is now complete and valid (run 47985126793; `rebound_parallel_isolation_v1/RESULT.json`).
 
-The goal is to preserve network/allocation benefits if those two paths explain the update maximum.
+Symmetric order: baseline#1 -> optimized#1 -> parallel_off#1 -> parallel_off#2 -> optimized#2 -> baseline#2.
+
+Aggregates / ratios:
+- optimized vs baseline network ms/s: 0.9573x;
+- optimized vs baseline allocation MiB/s: 0.9521x;
+- optimized vs baseline max update: 0.9794x;
+- parallel-off vs optimized avg update: 1.0967x;
+- parallel-off vs optimized p99 update: 1.1305x;
+- parallel-off vs baseline network ms/s: 0.9993x;
+- parallel-off vs optimized max update: 1.0190x.
+
+Interpretation:
+- disabling the two parallel physics paths does **not** remove the max-update tail behavior;
+- it loses essentially all of Rebound's measured network-time benefit and worsens avg/p99 update versus optimized;
+- the earlier accepted A/B's +62.8% max-update observation does not reproduce here and remains a high-variance tail signal, not stable causality;
+- keep `ParallelConstraintPreparation` and `ParallelConstraintSolver` enabled by default;
+- do not attribute the prior complete freeze to these paths.
 
 ## Passive current Windows client snapshot
 
@@ -301,9 +315,8 @@ Relevant live-config facts:
 
 ## Remaining highest-value work
 
-1. Finish the 32-client Rebound parallel-path isolation and decide whether the two parallel physics paths should remain default-on.
-2. Client Shadow Culling frame/render/unload A/B.
-3. Client Enhanced Loading timing and repeated transition test.
-4. Human-client Rebound correction/input behavior under latency/jitter.
-5. Re-run current FULL/composition gates whenever another route changes final profile membership.
-6. Keep the previous complete freeze F0 / UNATTRIBUTED unless A/B/A reproduction or captured stack/progress evidence appears.
+1. Client Shadow Culling frame/render/unload A/B.
+2. Client Enhanced Loading timing and repeated transition test.
+3. Human-client Rebound correction/input behavior under latency/jitter.
+4. Re-run current FULL/composition gates whenever another route changes final profile membership.
+5. Keep the previous complete freeze F0 / UNATTRIBUTED unless A/B/A reproduction or captured stack/progress evidence appears.
