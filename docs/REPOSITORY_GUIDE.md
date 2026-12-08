@@ -24,6 +24,10 @@ main 与 integration 分叉：main 相对 integration 有 106 个独有提交，
 
 因此当前采取“先立入口、后做历史映射”的策略。禁止直接重置 main、强制合并整条 release 或批量删除工作流。旧分支的独有工作流必须逐项判定：仍使用、已被替代、仅历史留痕、待迁移。
 
+## 分支与工作流收敛
+
+main 独有 77 个工作流，release 独有 35 个工作流，两边只有 2 个同名工作流。逐项清单和 KEEP / MERGE / REPLACE / ARCHIVE / UNKNOWN 判定规则见 docs/BRANCH_RECONCILIATION.md。未完成映射前禁止批量删除、重命名或停用旧工作流。
+
 ## 目录职责
 
 | 目录 | 唯一职责 |
@@ -66,16 +70,6 @@ main 与 integration 分叉：main 相对 integration 有 106 个独有提交，
 9. PERFORMANCE：明确机器、场景、时长和对照组的测量。
 
 每条 PASS 必须关联当前精确 profile hash。profile 变化后，旧运行时证据自动变为 STALE，不能继续用于晋级。
-
-## 激活层级与状态词
-
-除 PASS / BLOCKED 等验证状态外，所有路线必须区分三种激活层级：
-
-- ROUTE_MAIN：本路线优先组合，不代表进入发布默认配置。
-- RELEASE_DEFAULT：实际存在于当前发布 profile XML。
-- GLOBAL_READY：指定全局组合的全部必需门禁均通过，且证据 hash 匹配当前 profile。
-
-不得把路线 MAIN 自动复制成 RELEASE_DEFAULT，也不得把发布包中出现自动解释为 GLOBAL_READY。
 
 ## 状态词
 
