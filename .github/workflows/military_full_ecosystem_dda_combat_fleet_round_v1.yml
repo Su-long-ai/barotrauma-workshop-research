@@ -198,10 +198,8 @@ jobs:
           dotnet restore CsProjectSource/ServerProject/LinuxServer.csproj --force --no-cache
           dotnet build CsProjectSource/ServerProject/LinuxServer.csproj -c Release --no-restore
           test -f bin/Linux/Server/VanillaComponentsExpandedServer.dll
-          mkdir -p projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1
-          cp /tmp/real11534refs-linux/REFERENCE_IDENTITY.json projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1/VCE_LINUX_REFERENCE_IDENTITY.json
-          cat > /tmp/vce-inspect/placeholder <<'EOF'
-          EOF
+          mkdir -p "$GITHUB_WORKSPACE/projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1"
+          cp /tmp/real11534refs-linux/REFERENCE_IDENTITY.json "$GITHUB_WORKSPACE/projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/full_ecosystem_dda_combat_fleet_round_v1/VCE_LINUX_REFERENCE_IDENTITY.json"
           mkdir -p /tmp/vce-inspect
           cd /tmp/vce-inspect
           dotnet new console --framework net8.0 --force >/dev/null
