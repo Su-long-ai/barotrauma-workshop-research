@@ -1,0 +1,225 @@
+name: Fleet Generated Local MAIN G5 G7 matrix V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/fleet-military-continuation-2026-12-08
+    paths:
+      - '.github/workflows/fleet_generated_local_g5_g7_matrix_v1.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fleet-generated-local-g5-g7-v1-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generated:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validate inherited builders and matrix drivers
+        shell: pwsh
+        run: |
+          python -m py_compile scripts/fleet_scan_subs.py scripts/fleet_build_s7_isolated_package.py scripts/fleet_build_localized_subpackage.py scripts/fleet_build_dtvn_cn_package.py scripts/fleet_extract_visible_literals.py scripts/fleet_audit_linked_sub_resolution.py scripts/materialize_fleet_military_profile.py scripts/run_fleet_g5_g7_matrix.py scripts/probe_fleet_military_campaign_create.py scripts/probe_fleet_military_campaign_reload.py scripts/probe_fleet_military_g7_lifecycle.py
+          python -m pip install pywinpty psutil
+
+      - name: Install current server and close Workshop roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop,C:\historical,C:\generated,projects\fleet_military_2026-12-08\fleet_generated_g5_g7_v1 | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4) {
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 |
+              Tee-Object -Append projects\fleet_military_2026-12-08\fleet_generated_g5_g7_v1\SERVER_STEAMCMD.log
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+
+          @'
+          import pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_GENERATED_LOCAL_MAIN_GATE_MATRIX_V1.xml")
+          ids=[]
+          for e in ET.parse(p).getroot():
+              if e.tag.split("}")[-1]=="Workshop" and e.attrib["id"] not in ids:ids.append(e.attrib["id"])
+          for wid in ["3724580862","3844743799","3851090051"]:
+              if wid not in ids:ids.append(wid)
+          pathlib.Path("generated_roots.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          pathlib.Path("generated_pending.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          '@ | python -
+
+          foreach($round in 1..5) {
+            $pending=@(Get-Content generated_pending.txt | Where-Object{$_.Trim()})
+            if($pending.Count -eq 0){break}
+            "@ShutdownOnFailedCommand 0"|Set-Content C:\dl.txt
+            "force_install_dir C:\workshoplib"|Add-Content C:\dl.txt
+            "login anonymous"|Add-Content C:\dl.txt
+            foreach($id in $pending){"workshop_download_item 602960 $($id.Trim()) validate"|Add-Content C:\dl.txt}
+            "quit"|Add-Content C:\dl.txt
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +runscript C:\dl.txt 2>&1 |
+              Tee-Object -Append projects\fleet_military_2026-12-08\fleet_generated_g5_g7_v1\WORKSHOP_STEAMCMD.log
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            @'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("C:/workshoplib/steamapps/workshop/content/602960")
+          known=[x.strip() for x in pathlib.Path("generated_roots.txt").read_text().splitlines() if x.strip()]
+          q=list(known);seen=set()
+          while q:
+              wid=q.pop(0)
+              if wid in seen:continue
+              seen.add(wid)
+              fl=root/wid/"filelist.xml"
+              if not fl.exists():continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency":continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in seen and dep not in q:q.append(dep)
+          allids=sorted(seen|set(q))
+          missing=[x for x in allids if not (root/x/"filelist.xml").exists()]
+          pathlib.Path("generated_roots.txt").write_text("\n".join(allids)+"\n",encoding="utf-8")
+          pathlib.Path("generated_pending.txt").write_text("\n".join(missing)+("\n" if missing else ""),encoding="utf-8")
+          print("closure",len(allids),"missing",missing)
+          '@ | python -
+          }
+          $left=@(Get-Content generated_pending.txt -ErrorAction SilentlyContinue | Where-Object{$_.Trim()})
+          if($left.Count -gt 0){throw "unclosed Workshop dependencies: $($left -join ',')"}
+          Get-Content generated_roots.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();$src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            if(-not(Test-Path "$src\filelist.xml")){throw "Workshop closure $id missing"}
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+
+          git fetch origin agent/military-industrial-2026-12-08
+          git rev-parse origin/agent/military-industrial-2026-12-08 | Set-Content projects\fleet_military_2026-12-08\fleet_generated_g5_g7_v1\HISTORICAL_SUPPORT_COMMIT.txt
+          git archive --format=zip --output=C:\historical.zip origin/agent/military-industrial-2026-12-08 projects/latest_unrestricted_cn_2026-12-07/local_support
+          Expand-Archive C:\historical.zip C:\historical -Force
+
+      - name: Fresh-build Taurus Red Morning and DTV-N locals
+        shell: pwsh
+        run: |
+          python scripts/fleet_build_localized_subpackage.py --source C:\workshop\3724580862 --out C:\generated\QYZ-TAURUS-CN --config projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/TAURUS_CN_V1.json --manifest projects\fleet_military_2026-12-08\fleet_generated_g5_g7_v1\TAURUS_BUILD.json
+          python scripts/fleet_extract_visible_literals.py --source C:\generated\QYZ-TAURUS-CN --sub-name "金牛座~Taurus" --out projects\fleet_military_2026-12-08\fleet_generated_g5_g7_v1\TAURUS_TEXT.json
+
+          python scripts/fleet_build_localized_subpackage.py --source C:\workshop\3844743799 --out C:\generated\QYZ-RED-MORNING-T-CN --config projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/RED_MORNING_T_V1.json --manifest projects\fleet_military_2026-12-08\fleet_generated_g5_g7_v1\RED_BUILD.json
+          python scripts/fleet_extract_visible_literals.py --source C:\generated\QYZ-RED-MORNING-T-CN --sub-name "红晨T级超重型潜艇" --out projects\fleet_military_2026-12-08\fleet_generated_g5_g7_v1\RED_TEXT.json
+
+          python scripts/fleet_build_dtvn_cn_package.py --source C:\workshop\3851090051 --out C:\generated\QYZ-DTVN-CN --manifest projects\fleet_military_2026-12-08\fleet_generated_g5_g7_v1\DTVN_BUILD.json
+          python scripts/fleet_extract_visible_literals.py --source C:\generated\QYZ-DTVN-CN --sub-name "DTV-N" --sub-name "Bomber Drone" --sub-name "N-01 Shuttle" --sub-name "Recon Drone" --sub-name "DPV - 1" --out projects\fleet_military_2026-12-08\fleet_generated_g5_g7_v1\DTVN_TEXT.json
+          python scripts/fleet_audit_linked_sub_resolution.py --source C:\generated\QYZ-DTVN-CN --workshop-id 3851090051 --sub-name "DTV-N" --out projects\fleet_military_2026-12-08\fleet_generated_g5_g7_v1\DTVN_LINKS.json
+
+          @'
+          import json,pathlib,sys
+          d=pathlib.Path("projects/fleet_military_2026-12-08/fleet_generated_g5_g7_v1")
+          t=json.loads((d/"TAURUS_BUILD.json").read_text(encoding="utf-8"))
+          tt=json.loads((d/"TAURUS_TEXT.json").read_text(encoding="utf-8"))
+          r=json.loads((d/"RED_BUILD.json").read_text(encoding="utf-8"))
+          rt=json.loads((d/"RED_TEXT.json").read_text(encoding="utf-8"))
+          v=json.loads((d/"DTVN_BUILD.json").read_text(encoding="utf-8"))
+          vt=json.loads((d/"DTVN_TEXT.json").read_text(encoding="utf-8"))
+          vl=json.loads((d/"DTVN_LINKS.json").read_text(encoding="utf-8"))
+          result={
+            "taurus":{"build":t["pass"],"visible_literals":tt["literal_count"]},
+            "red_morning":{"build":r["pass"],"visible_literals":rt["literal_count"]},
+            "dtvn":{"build":v["pass"],"visible_literals":vt["literal_count"],
+                    "resolved_craft":vl["resolved_craft_count"],"unresolved_craft":vl["unresolved_craft_count"],
+                    "carrier_link_integrity":vl["carrier_link_integrity_pass"]}
+          }
+          result["pass"]=bool(t["pass"] and tt["literal_count"]==0 and r["pass"] and rt["literal_count"]==0 and
+                              v["pass"] and vt["literal_count"]==0 and vl["carrier_link_integrity_pass"] and
+                              vl["resolved_craft_count"]==4 and vl["unresolved_craft_count"]==0)
+          (d/"GENERATED_VALIDATION.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(result,ensure_ascii=True,indent=2))
+          if not result["pass"]:sys.exit(2)
+          '@ | python -
+
+      - name: Materialize generated-local gate profile only
+        shell: pwsh
+        run: |
+          python scripts/materialize_fleet_military_profile.py --profile projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_GENERATED_LOCAL_MAIN_GATE_MATRIX_V1.xml --server-source C:\baroserver --workshop-root C:\workshop --local-root "C:\historical\projects\latest_unrestricted_cn_2026-12-07\local_support" --local-root "projects\fleet_military_2026-12-08\local_support" --local-root C:\generated --out-root C:\fm-generated --identity-out projects\fleet_military_2026-12-08\fleet_generated_g5_g7_v1\IDENTITY.json --server-name "QYZ Generated Fleet G5 G7"
+          Get-Content generated_roots.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim()
+            if(-not(Test-Path "C:\fm-generated\LocalMods\$id") -and (Test-Path "C:\workshop\$id")){
+              Copy-Item -Recurse -Force "C:\workshop\$id" "C:\fm-generated\LocalMods\$id"
+            }
+          }
+          @'
+          import pathlib,sys
+          cfg=pathlib.Path("C:/fm-generated/config_player.xml").read_text(encoding="utf-8")
+          bad=[x for x in ["3724580862","3844743799","3851090051"] if f"LocalMods/{x}/filelist.xml" in cfg]
+          print("source_enable_overlap",bad)
+          if bad:sys.exit(2)
+          '@ | python -
+
+      - name: Run three generated-local active vessels
+        id: gates
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python scripts/run_fleet_g5_g7_matrix.py --root C:\fm-generated --config projects/fleet_military_2026-12-08/FLEET_GENERATED_LOCAL_G5_G7_MATRIX_V1.json --out projects/fleet_military_2026-12-08/fleet_generated_g5_g7_v1 --cycles 2
+
+      - name: Aggregate generated-local fleet receipt
+        if: always()
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib
+          d=pathlib.Path("projects/fleet_military_2026-12-08/fleet_generated_g5_g7_v1")
+          gen=json.loads((d/"GENERATED_VALIDATION.json").read_text(encoding="utf-8")) if (d/"GENERATED_VALIDATION.json").exists() else {}
+          gates=json.loads((d/"RESULT.json").read_text(encoding="utf-8")) if (d/"RESULT.json").exists() else {}
+          out={"generated_validation":gen,"gate_matrix":gates,
+               "source_workshops_enabled":False,
+               "pass":bool(gen.get("pass") and gates.get("pass"))}
+          (d/"FINAL_RESULT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"pass":out["pass"],"generated":gen.get("pass"),"gates":gates.get("pass")},indent=2))
+          '@ | python -
+
+      - name: Persist generated-local G5 G7 evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/fleet_military_2026-12-08/fleet_generated_g5_g7_v1
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "[fleet-military] record generated-local three-vessel G5 G7 matrix"
+            for($i=1;$i -le 5;$i++) {
+              git pull --rebase origin integration/fleet-military-continuation-2026-12-08
+              git push origin HEAD:integration/fleet-military-continuation-2026-12-08
+              if($LASTEXITCODE -eq 0){exit 0}
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-generated-local-g5-g7-v1
+          path: projects/fleet_military_2026-12-08/fleet_generated_g5_g7_v1
+
+      - name: Enforce generated fleet matrix
+        if: always()
+        shell: pwsh
+        run: |
+          python -c "import json,sys,pathlib; p=pathlib.Path('projects/fleet_military_2026-12-08/fleet_generated_g5_g7_v1/FINAL_RESULT.json'); r=json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}; sys.exit(0 if r.get('pass') else 2)"
