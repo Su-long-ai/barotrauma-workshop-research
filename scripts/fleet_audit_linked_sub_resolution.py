@@ -79,6 +79,6 @@ def main():
     out["carrier_link_integrity_pass"]=len(resolved_craft)>=3 and out["unresolved_craft_count"]==0
     Path(a.out).parent.mkdir(parents=True,exist_ok=True)
     Path(a.out).write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(json.dumps(out,ensure_ascii=False,indent=2))
+    print(json.dumps(out,ensure_ascii=True,indent=2))
 
 if __name__=="__main__":main()
