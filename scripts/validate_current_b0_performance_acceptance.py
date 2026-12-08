@@ -17,8 +17,8 @@ def main():
         return 1
     r=hit[0]
     bad={g:r.get(g,"") for g in REQUIRED if r.get(g,"") not in PASS}
-    if r.get("DriftState") not in {"B0_ACTIVE","CURRENT",""}:
-        print(f"ERROR: Enhanced Loading drift state is not current-B0 active: {r.get('DriftState')}")
+    if r.get("ReleaseRole") != "B0_ACTIVE":
+        print(f"ERROR: Enhanced Loading is not a current B0 member: ReleaseRole={r.get('ReleaseRole')}")
         return 1
     if bad:
         print("PENDING: current-B0 performance acceptance not closed")
