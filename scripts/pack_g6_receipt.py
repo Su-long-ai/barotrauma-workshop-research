@@ -32,6 +32,7 @@ def main() -> int:
     ap.add_argument("--submarine", default="")
     ap.add_argument("--vessel-workshop-id", default="")
     ap.add_argument("--source-commit", default="")
+    ap.add_argument("--runtime-log-identity", type=Path)
     ap.add_argument("--state-proof", type=Path)
     ap.add_argument(
         "--evidence-status",
@@ -60,6 +61,20 @@ def main() -> int:
         if len(str(pkg.get("tree_sha256") or "")) != 64:
             identity_errors.append(f"package {i} tree_sha256 missing/invalid")
 
+    runtime_log_identity = None
+    runtime_log_identity_sha256 = ""
+    if args.runtime_log_identity:
+        runtime_log_identity = json.loads(args.runtime_log_identity.read_text(encoding="utf-8"))
+        runtime_log_identity_sha256 = sha256_file(args.runtime_log_identity)
+        if runtime_log_identity.get("schema") != "qyz.g6.runtime-log-identity.v1":
+            identity_errors.append("runtime log identity schema mismatch")
+        if runtime_log_identity.get("pass") is not True:
+            identity_errors.append("runtime log identity is not passing")
+        if runtime_log_identity.get("expected_version") != args.game_version:
+            identity_errors.append("runtime log identity game version mismatch")
+        if runtime_log_identity.get("expected_submarine") != args.submarine:
+            identity_errors.append("runtime log identity submarine mismatch")
+
     state = None
     if args.state_proof:
         state = json.loads(args.state_proof.read_text(encoding="utf-8"))
@@ -86,6 +101,9 @@ def main() -> int:
         "profile_sha256": profile_sha,
         "server_exe_sha256": server_sha,
         "packages": packages,
+        "runtime_log_identity_path": str(args.runtime_log_identity) if args.runtime_log_identity else "",
+        "runtime_log_identity_sha256": runtime_log_identity_sha256,
+        "runtime_log_identity": runtime_log_identity,
         "locations": {
             "A": (p1.get("a_save") or {}).get("current"),
             "A_index": (p1.get("a_save") or {}).get("current_index"),
