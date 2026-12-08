@@ -1,0 +1,134 @@
+name: Fleet Military VCE Linux 1.15.34.1 Rebuild V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/fleet-military-continuation-2026-12-08
+    paths:
+      - '.github/workflows/fleet_military_vce_linux_rebuild_v1.yml'
+      - 'scripts/build_vce_11534_linux.ps1'
+      - 'scripts/stage_dda_vce_linux_rebuild.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fleet-military-vce-linux-rebuild-v1
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install current 1.15.34.1 dedicated server and DDA/VCE Workshop roots
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"
+          SV="$RUNNER_TEMP/server"
+          LIB="$RUNNER_TEMP/lib"
+          EV="projects/fleet_military_2026-12-08/vce_linux_rebuild_v1"
+          mkdir -p "$SC" "$SV" "$LIB" "$EV" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && break
+            test "$i" = 4 && exit 1
+            sleep $((i*3))
+          done
+          test -f "$SV/DedicatedServer.dll"
+          test -f "$SV/BarotraumaCore.dll"
+          cat > "$RUNNER_TEMP/dl.txt" <<EOF
+          @ShutdownOnFailedCommand 1
+          force_install_dir $LIB
+          login anonymous
+          workshop_download_item 602960 3159849099 validate
+          workshop_download_item 602960 3606054332 validate
+          quit
+          EOF
+          "$SC/steamcmd.sh" +runscript "$RUNNER_TEMP/dl.txt"
+          test -f "$LIB/steamapps/workshop/content/602960/3159849099/filelist.xml"
+          test -f "$LIB/steamapps/workshop/content/602960/3606054332/filelist.xml"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+          echo "EV=$EV" >> "$GITHUB_ENV"
+
+      - name: Rebuild pinned VCE Linux server assembly against current game
+        shell: pwsh
+        run: |
+          ./scripts/build_vce_11534_linux.ps1 -ServerRoot $env:SERVER -WorkRoot "$env:RUNNER_TEMP/vce-linux-build" -EvidenceOut "$env:EV/BUILD.json"
+          $r=Get-Content "$env:EV/BUILD.json" -Raw | ConvertFrom-Json
+          if(-not $r.pass){throw "VCE Linux rebuild report not PASS"}
+          if($r.source_commit -ne "cb4a0fa1fbbb2f5f05ca02627489ca11bd3b030a"){throw "VCE source pin drift"}
+          $dll="$env:RUNNER_TEMP/vce-linux-build/vce/bin/Linux/Server/VanillaComponentsExpandedServer.dll"
+          if(-not(Test-Path $dll)){throw "rebuilt Linux server DLL missing"}
+          Copy-Item $dll "$env:EV/VanillaComponentsExpandedServer.dll"
+
+      - name: Stage rebuilt Linux VCE into DDA dependency closure
+        shell: bash
+        run: |
+          set -euxo pipefail
+          DLL="$RUNNER_TEMP/vce-linux-build/vce/bin/Linux/Server/VanillaComponentsExpandedServer.dll"
+          python scripts/stage_dda_vce_linux_rebuild.py \
+            --workshop-root "$LIB/steamapps/workshop/content/602960" \
+            --server-root "$SERVER" \
+            --rebuilt-dll "$DLL" \
+            --out "$EV/STAGE.json"
+          python - <<'PY'
+          import json,os,pathlib
+          ev=pathlib.Path(os.environ["EV"])
+          b=json.loads((ev/"BUILD.json").read_text(encoding="utf-8-sig"))
+          s=json.loads((ev/"STAGE.json").read_text(encoding="utf-8"))
+          r={
+            "schema":"qyz.vce-linux-rebuild-smoke.v1",
+            "game_version":"1.15.34.1",
+            "build":b,
+            "stage":s,
+            "pass":bool(b.get("pass") and s.get("pass") and "/Linux/Server/" in s.get("vce_target","").replace("\\","/"))
+          }
+          (ev/"RESULT.json").write_text(json.dumps(r,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"pass":r["pass"],"dll_sha256":b.get("rebuilt_dll_sha256"),"stage_copies":len(s.get("copy_destinations",[]))},indent=2))
+          raise SystemExit(0 if r["pass"] else 2)
+          PY
+
+      - name: Persist compact rebuild evidence
+        if: always()
+        shell: bash
+        run: |
+          set -e
+          rm -f "$EV/VanillaComponentsExpandedServer.dll"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$EV"
+          if ! git diff --cached --quiet; then
+            git commit -m "[fleet-military] record pinned VCE Linux rebuild smoke"
+            for i in 1 2 3 4 5; do
+              git pull --rebase origin integration/fleet-military-continuation-2026-12-08
+              if git push origin HEAD:integration/fleet-military-continuation-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-military-vce-linux-rebuild-v1
+          path: |
+            projects/fleet_military_2026-12-08/vce_linux_rebuild_v1
+            ${{ runner.temp }}/vce-linux-build/vce/bin/Linux/Server/VanillaComponentsExpandedServer.dll
+          if-no-files-found: warn
