@@ -75,12 +75,12 @@ These are static candidates ranked by performance-adjusted MAIN selection score;
 | HOLD bucket | Count |
 |---|---:|
 | HOLD_VERSION | 1472 |
-| HOLD_LOCALIZATION_REVIEW | 595 |
+| HOLD_LOCALIZATION_REVIEW | 594 |
 | HOLD_NON_FLEET_INCOMPLETE_VESSEL_EVIDENCE | 197 |
 | HOLD_EK_RUNTIME | 66 |
 | HOLD_NON_FLEET_SEMANTIC | 19 |
 | HOLD_RUNTIME_KNOWN_BUG | 9 |
-| HOLD_DANGLING_LINKED_CRAFT | 1 |
+| HOLD_DANGLING_LINKED_CRAFT | 2 |
 
 ## EK isolated route
 
@@ -112,6 +112,7 @@ EK candidates are separate from the default Enhanced Armaments fleet. Old saved 
 - HOLD_VERSION is a compatibility hold, not proof that a ship fails on 1.15.34.1.
 - External Workshop dependency and recent runtime-bug evidence can force a stricter HOLD than the embedded filelist alone. Steam PublishedFileDetails required-item evidence is merged when available; detected EK vs Enhanced Armaments disagreement becomes MILITARY_CONFLICT.
 - LinkedSubmarine is split into craft vs payload/structural child. Declared craft references are only capability claims until their files/dependencies resolve; a per-sub override can HOLD dangling carrier links without suppressing the rest of the Workshop root.
+- A deployable CARRIER MAIN slot additionally requires CarrierIntegrityGate=PASS from a current-root linked-craft resolution audit; unaudited or dangling craft claims cannot take a default carrier slot.
 - Mega content roots that also inject missions/factions/characters/world systems remain OPTIONAL for fleet purposes instead of taking default MAIN slots; the fleet route should not drag in an unrelated overhaul just to obtain one embedded ship.
 - PerformanceLoadProxy is a static complexity proxy, not measured FPS. It only applies a moderate MAIN-selection penalty; strong ships are retained as OPTIONAL/HOLD rather than discarded.
 - PASS_GLOBAL_FLEET_SELECTED_ROUND means a separate global FLEET profile proved exact selection plus real Round started with no hard server error. It is reusable evidence, but it does not replace the final default-fleet dedicated/client gate.
