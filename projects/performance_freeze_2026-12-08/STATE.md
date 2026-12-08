@@ -7,7 +7,7 @@ Authoritative branch: `performance/freeze-diagnostics-2026-12-08`
 
 ### MAIN server-side performance candidates
 
-- **Rebound Guard 0.4.17 — SERVER CLEAR / CLIENT INSTALLATION EVIDENCE STRONG / MULTIPLAYER BEHAVIOR OPEN**
+- **Rebound Guard 0.4.17 — SERVER LIFECYCLE + PROTOCOL MULTIPLAYER CLEAR / CLIENT INSTALLATION EVIDENCE STRONG / HUMAN CORRECTION EFFICACY OPEN**
   - exact package compiles/loads;
   - real Windows 1.15.34.1 client report confirms the client correction patch and broad protected client fast-path installation;
   - client report also records the same three Lua/LuaCs-sensitive fail-closed paths plus one line-of-sight render-allocation subpath skipped because another patch owns that surface;
@@ -15,13 +15,16 @@ Authoritative branch: `performance/freeze-diagnostics-2026-12-08`
   - exactly 3 Lua/LuaCs-sensitive paths fail closed;
   - isolated and MAIN-trio feature state match;
   - actual current FULL feature state also matches;
-  - isolated and FULL two-round lifecycle pass.
+  - isolated and FULL two-round lifecycle pass;
+  - current FULL passes protocol-level multiplayer smoke at both 8 and 32 clients: all clients connected and entered the round, 0 disconnects, 0 hard errors, clean EndRound.
 
-- **Enhanced Loading 2.2 — SERVER LIFECYCLE CLEAR / GENERATION SEMANTICS + CLIENT EFFICACY OPEN**
+- **Enhanced Loading 2.2 — SERVER LIFECYCLE + FIXED-SEED GENERATION SEMANTICS CLEAR / CLIENT EFFICACY OPEN**
   - exact package compiles/loads;
   - T02 and T04 repeated two-round lifecycle pass;
   - GenerationOptimizer / MemoryManager / ParallelLoader activate;
-  - broad generation/load replacement surface still requires fixed-seed semantic tests and real client timing.
+  - fixed-seed A-B-B-A against current FULL passes: 4/4 valid, CONTROL repeatable on stable generation invariants, ENHANCED repeatable, CONTROL == ENHANCED, differences={};
+  - live post-RoundStarted Item/MapEntity counts remain observational only because the CONTROL arm itself varies there;
+  - real client loading benefit and repeated client transition timing remain open.
 
 - **Shadow Culling 3.2.3 — SERVER-INCLUSION CLEAR / CLIENT RENDER OPEN**
   - current source is render/draw focused;
@@ -133,22 +136,24 @@ It disables only:
 
 while preserving other Rebound optimizations.
 
-## Enhanced Loading semantic risk
+## Enhanced Loading generation semantics
 
-Server lifecycle is clear, but semantic equivalence is not.
+Server lifecycle and the current fixed-seed generation-semantic gate are clear.
 
-Exact package replaces/short-circuits multiple paths including:
-- level generation helpers;
-- ruin/path/resource/item generation;
-- SubmarineInfo.OpenFile / hash task;
-- MapEntity.LoadAll;
-- project-specific submarine initialization.
+The accepted A-B-B-A run uses seed `qyz-enhanced-semantic-v1` against the current FULL control:
+- all 4 runs valid;
+- CONTROL stable-generation invariants repeat exactly;
+- ENHANCED stable-generation invariants repeat exactly;
+- CONTROL and ENHANCED stable-generation invariants are identical;
+- semantic differences = {};
+- native `Level.EqualityCheckValues`, generation endpoint counts, level-cell topology/hash, stable world counts and submarine hash all agree.
 
-Required:
-- cross-route generation target intersection;
-- fixed-seed generation A/B;
-- real client loading/generation timing;
-- repeated client transition/task cleanup.
+Live Item/MapEntity snapshots after `RoundStarted` are retained as observations but are not semantic gates because the current FULL CONTROL itself creates a variable number of runtime items after the generation endpoint.
+
+Remaining Enhanced work is client-side:
+- actual load-time benefit;
+- repeated client transition/task cleanup;
+- interaction with final client profile.
 
 ## Adaptive Europa performance evidence
 
@@ -190,12 +195,24 @@ Causal promotion still requires:
 
 Risk overlap, Workshop comments, a compile failure, or a slow benchmark are not freeze causality.
 
+## Rebound protocol multiplayer evidence
+
+Current FULL + Rebound Guard passes a real-protocol dedicated-server smoke using the upstream Lidgren fake-client implementation rebuilt against current 1.15.34.1:
+- 8 clients: 8 connected, 8 in-game, 0 disconnects, 0 hard errors, clean round end;
+- 32 clients: 32 connected, 32 in-game, 0 disconnects, 0 hard errors, clean round end;
+- the 32-client arm processed over 139,000 acknowledged entity events during the observed run;
+- Rebound retained the same three known Lua/LuaCs fail-closed paths and kept its server network/event optimizations enabled.
+
+Evidence: `rebound_protocol_clients_v1/RESULT.json`.
+
+This clears server-side protocol correctness for the tested FULL profile. It does not replace a real-human client test of local correction feel under latency/jitter.
+
 ## Windows client Rebound evidence
 
 Sanitized real-client feature-state evidence is recorded in:
 `REBOUND_WINDOWS_CLIENT_EVIDENCE_V1.md`.
 
-This closes the question of whether the current 0.4.17 client can install its protected paths against the real Windows 1.15.34.1 binary. Multiplayer correction/network behavior, frame-time benefit and final-profile client unload behavior remain open.
+This closes the question of whether the current 0.4.17 client can install its protected paths against the real Windows 1.15.34.1 binary. Server-side protocol multiplayer correctness is now separately clear at 8 and 32 clients. Human-client correction feel under latency/jitter, frame-time benefit and final-profile client unload behavior remain open.
 
 ## Default profile composition matrix
 
@@ -222,8 +239,8 @@ Disposition: EXPECTED FAIL-CLOSED OWNERSHIP, not a hard conflict. Reopen if load
 ## Remaining highest-value work
 
 1. Finish corrected Adaptive / Adaptive+Rebound pressure benchmark.
-2. Fixed-seed Enhanced Loading generation semantic A/B against the selected world stack.
+2. Run current-FULL 32-client Rebound baseline/optimized efficacy A/B using identical protocol load.
 3. Client Shadow Culling frame/render/unload test.
 4. Client Enhanced Loading timing and repeated transition test.
-5. Real multiplayer Rebound correction/input/entity-event test.
+5. Human-client Rebound correction/input behavior under latency/jitter.
 6. Re-run current FULL gate whenever another route changes final profile membership.
