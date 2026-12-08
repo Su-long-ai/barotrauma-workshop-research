@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-08T02:37:00.820999+00:00
+Generated: 2026-12-08T02:37:51.980603+00:00
 
 Overall static gate: **PASS**
 
@@ -22,11 +22,11 @@ Overall static gate: **PASS**
 
 ## Route branch intake
 
-- agent/military-industrial-2026-12-08: ahead=234, changed_files=626, candidate_ids=24, statuses={"OPTIONAL": 30, "MAIN": 46, "HOLD": 23}
+- agent/military-industrial-2026-12-08: ahead=235, changed_files=628, candidate_ids=24, statuses={"OPTIONAL": 30, "MAIN": 46, "HOLD": 23}
 - agent/qol-ui-campaign-2026-12-08: ahead=37, changed_files=49, candidate_ids=39, statuses={"MAIN": 7, "OPTIONAL": 22, "HOLD": 34}
-- agent/world-exploration-ecosystem-20261208: ahead=203, changed_files=218, candidate_ids=77, statuses={"EXPERIMENTAL": 70, "MAIN": 76, "OPTIONAL": 48, "HOLD": 49}
-- fleet/super-submarines-2026-12-08: ahead=107, changed_files=112, candidate_ids=368, statuses={"HOLD": 1899, "OPTIONAL": 405, "MAIN": 223}
-- hostile-ecology-2026-12-08: ahead=135, changed_files=80, candidate_ids=27, statuses={"HOLD": 9, "OPTIONAL": 18, "MAIN": 7}
+- agent/world-exploration-ecosystem-20261208: ahead=204, changed_files=220, candidate_ids=77, statuses={"EXPERIMENTAL": 70, "MAIN": 76, "OPTIONAL": 48, "HOLD": 49}
+- fleet/super-submarines-2026-12-08: ahead=109, changed_files=113, candidate_ids=368, statuses={"HOLD": 1899, "OPTIONAL": 405, "MAIN": 223}
+- hostile-ecology-2026-12-08: ahead=136, changed_files=81, candidate_ids=27, statuses={"HOLD": 9, "OPTIONAL": 18, "MAIN": 7}
 - integration/cloud-continuation-2026-12-08: ahead=112, changed_files=266, candidate_ids=0, statuses={}
 - integration/fleet-cn-runtime-2026-12-08: ahead=87, changed_files=219, candidate_ids=0, statuses={}
 - integration/fleet-final-complete-2026-12-08: ahead=72, changed_files=191, candidate_ids=0, statuses={}
@@ -35,7 +35,7 @@ Overall static gate: **PASS**
 - integration/performance-selective-2026-12-08: ahead=20, changed_files=90, candidate_ids=0, statuses={}
 - integration/tidebreaker-cn-1.0.59: ahead=57, changed_files=146, candidate_ids=0, statuses={}
 - localization/closure-2026-12-08: ahead=52, changed_files=93, candidate_ids=0, statuses={"MAIN": 1}
-- performance/freeze-diagnostics-2026-12-08: ahead=253, changed_files=169, candidate_ids=14, statuses={"MAIN": 13, "HOLD": 13, "EXPERIMENTAL": 6, "OPTIONAL": 4}
+- performance/freeze-diagnostics-2026-12-08: ahead=255, changed_files=179, candidate_ids=14, statuses={"MAIN": 13, "HOLD": 13, "EXPERIMENTAL": 6, "OPTIONAL": 4}
 
 ## Open adversarial gates
 
@@ -43,4 +43,4 @@ Overall static gate: **PASS**
 - {"kind": "FLEET_VISIBLE_ENGLISH_FALLBACK", "combination": "FLEET", "workshop_id": "2888671244", "submarine": "Humpback Großreinigung", "detail": "84 unresolved raw ItemLabel.Text fallbacks remain after current Simplified-Chinese key resolution; 17 explicitly IgnoreLocalization. Examples include Welcome, Railgun loader, Lights control, Total session and launch/detonation labels."}
 - {"kind": "FLEET_VISIBLE_ENGLISH_FALLBACK", "combination": "FLEET", "workshop_id": "3055500324", "submarine": "DA-Maelstrom (Remade)", "detail": "11 unresolved raw ItemLabel.Text fallbacks remain after current Simplified-Chinese key resolution, including Docked, ATTACK DRONE and Diable Avoincs Maelstrom."}
 - {"kind": "FLEET_VISIBLE_ENGLISH_FALLBACK", "combination": "FLEET", "workshop_id": "3850064789", "submarine": "君王不朽号", "detail": "3 unresolved raw ItemLabel.Text fallbacks remain after current Simplified-Chinese key resolution: research station / medical fabricator, AMMUNITION RACK, RAILGUN AMMO. Special [Current*] tags are excluded from this count."}
-- {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 253, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
+- {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 255, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
