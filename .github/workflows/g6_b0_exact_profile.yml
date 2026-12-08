@@ -28,7 +28,7 @@ permissions:
 
 concurrency:
   group: g6-b0-exact-profile-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   b0-g6:
