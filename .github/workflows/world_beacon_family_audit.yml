@@ -1,0 +1,126 @@
+name: Beacon family current static audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_beacon_family_audit.yml'
+permissions:
+  contents: write
+concurrency:
+  group: world-beacon-family-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download current beacon roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\depot,C:\workshop,projects\world_exploration_2026-12-08\cloud_beacon_family | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          $ids=@("2544952900","2389600483","3245057161","3138798239","2605405713","3166241648")
+          foreach($id in $ids) {
+            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
+            & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate 2>&1 | Tee-Object "projects\world_exploration_2026-12-08\cloud_beacon_family\WORKSHOP_$id.log"
+            if (-not (Test-Path "C:\workshop\$id\filelist.xml")) { throw "Missing Workshop $id" }
+          }
+
+      - name: Compare beacon package shapes and names
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,xml.etree.ElementTree as ET,json,gzip,re,collections
+          root=pathlib.Path("C:/workshop")
+          ids=["2544952900","2389600483","3245057161","3138798239","2605405713","3166241648"]
+          def local(t):return str(t).split("}")[-1]
+          def parse_sub(p):
+              data=p.read_bytes()
+              if data[:2]==b"\x1f\x8b":
+                  try:data=gzip.decompress(data)
+                  except Exception:pass
+              try:r=ET.fromstring(data)
+              except Exception:return None
+              return {"file":p.name,"name":r.attrib.get("name"),"type":r.attrib.get("type"),"description":r.attrib.get("description","")[:400]}
+          report={};name_sets={}
+          for wid in ids:
+              md=root/wid;fl=ET.parse(md/"filelist.xml").getroot()
+              files=[p for p in md.rglob("*") if p.is_file()]
+              subs=[x for x in (parse_sub(p) for p in files if p.suffix.lower()==".sub") if x]
+              names={x["name"] for x in subs if x["name"]};name_sets[wid]=names
+              entries=[]
+              deps=[]
+              override_nodes=0;langs=collections.Counter();english_visible=0
+              for e in fl.iter():
+                  if local(e.tag).lower()=="dependency":deps.append(dict(e.attrib))
+                  if e.attrib.get("file"):entries.append({"tag":local(e.tag),"file":e.attrib["file"]})
+              for p in files:
+                  if p.suffix.lower()==".xml":
+                      try:
+                          rr=ET.parse(p).getroot()
+                          override_nodes += sum(1 for e in rr.iter() if local(e.tag).lower()=="override")
+                          if local(rr.tag).lower() in ("infotexts","texts","text"):
+                              langs[rr.attrib.get("language") or rr.attrib.get("translatedname") or "unknown"]+=1
+                              for e in rr.iter():
+                                  if len(list(e))==0:
+                                      v="".join(e.itertext()).strip()
+                                      if re.search(r"[A-Za-z]{4,}",v):english_visible+=1
+                      except Exception:pass
+              report[wid]={
+                "title":fl.attrib.get("name",""),"gameversion":fl.attrib.get("gameversion",""),"modversion":fl.attrib.get("modversion",""),
+                "file_count":len(files),"bytes":sum(p.stat().st_size for p in files),
+                "beacon_entries":sum(1 for x in entries if x["tag"].lower()=="beaconstation"),
+                "sub_entries":sum(1 for x in entries if x["tag"].lower()=="submarine"),
+                "sub_files":len(subs),"names":sorted(names),"dependencies":deps,
+                "override_nodes":override_nodes,
+                "lua_files":sum(p.suffix.lower()==".lua" for p in files),
+                "cs_files":sum(p.suffix.lower()==".cs" for p in files),
+                "dll_files":sum(p.suffix.lower()==".dll" for p in files),
+                "text_languages":dict(langs),"english_text_values":english_visible,
+                "sub_descriptions":[x for x in subs if x.get("description")]
+              }
+          main=name_sets["2544952900"];ext=name_sets["2389600483"]
+          for wid in ids[2:]:
+              report[wid]["overlap_adv"]=sorted(name_sets[wid]&main)
+              report[wid]["overlap_beacons_extended"]=sorted(name_sets[wid]&ext)
+          out=pathlib.Path("projects/world_exploration_2026-12-08/cloud_beacon_family")
+          (out/"BEACON_FAMILY_STATIC_V1.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          summary={}
+          for wid,v in report.items():
+              summary[wid]={k:v[k] for k in ["title","gameversion","modversion","file_count","bytes","beacon_entries","sub_entries","sub_files","dependencies","override_nodes","lua_files","cs_files","dll_files","text_languages","english_text_values"]}
+              if wid in ids[2:]:
+                  summary[wid]["overlap_adv"]=v["overlap_adv"];summary[wid]["overlap_beacons_extended"]=v["overlap_beacons_extended"]
+          (out/"BEACON_FAMILY_SUMMARY_V1.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(summary,ensure_ascii=True,indent=2))
+          '@ | python -
+
+      - name: Commit beacon-family evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_beacon_family
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "Audit current beacon families against ADV baseline"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
