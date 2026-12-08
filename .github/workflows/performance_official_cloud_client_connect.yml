@@ -1,0 +1,138 @@
+name: Performance official cloud client connect
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - "scripts/probe_performance_cloud_client_connect.py"
+      - ".github/workflows/performance_official_cloud_client_connect.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-official-client-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-official-client:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install vanilla 1.15.34.1 dedicated server
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install pywinpty
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,projects\performance_stability_current_2026-12-09\cloud_client_connect | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4) {
+            $oldNative=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false
+            $ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 |
+              Tee-Object -Append projects\performance_stability_current_2026-12-09\cloud_client_connect\SERVER_INSTALL.log
+            $ErrorActionPreference="Stop"
+            $PSNativeCommandUseErrorActionPreference=$oldNative
+            $global:LASTEXITCODE=0
+            if (Test-Path C:\baroserver\DedicatedServer.exe) { break }
+            Start-Sleep -Seconds (4*$attempt)
+          }
+          if (-not (Test-Path C:\baroserver\DedicatedServer.exe)) { throw "DedicatedServer missing" }
+
+          @'
+          <?xml version="1.0" encoding="utf-8"?>
+          <config version="1.15.34.1" language="English" verboselogging="true" savedebugconsolelogs="true" autoordermodlist="false">
+            <contentpackages>
+              <corepackage path="Content/ContentPackages/Vanilla.xml" />
+              <regularpackages />
+            </contentpackages>
+          </config>
+          '@ | Set-Content C:\baroserver\config_player.xml -Encoding UTF8
+
+          @'
+          <?xml version="1.0" encoding="utf-8"?>
+          <serversettings name="QYZ Performance Cloud Client" ServerName="QYZ Performance Cloud Client"
+            IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false"
+            RequireAuthentication="False" StartWhenClientsReady="False" AllowSpectating="True"
+            MaxPlayers="4" AutoRestart="False" GameModeIdentifier="sandbox" />
+          '@ | Set-Content C:\baroserver\serversettings.xml -Encoding UTF8
+
+      - name: Build exact upstream Windows client with test-only loading gate bypass
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sha="d0f6921309e3e172ca9e6113bea8335d5bd35324"
+          git clone --filter=blob:none --no-checkout https://github.com/FakeFishGames/Barotrauma.git C:\upstream
+          git -C C:\upstream fetch --depth=1 origin $sha
+          git -C C:\upstream checkout --detach FETCH_HEAD
+          git -C C:\upstream rev-parse HEAD | Set-Content projects\performance_stability_current_2026-12-09\cloud_client_connect\UPSTREAM_SHA.txt
+
+          if (-not (Test-Path C:\upstream\Barotrauma\BarotraumaShared\Content\ContentPackages\Vanilla.xml)) {
+            New-Item -ItemType Directory -Force C:\upstream\Barotrauma\BarotraumaShared\Content | Out-Null
+            Copy-Item -Recurse -Force C:\baroserver\Content\* C:\upstream\Barotrauma\BarotraumaShared\Content\
+          }
+
+          $gm="C:\upstream\Barotrauma\BarotraumaClient\ClientSource\GameMain.cs"
+          $raw=Get-Content $gm -Raw
+          $needle="static bool waitForKeyHit = true;"
+          if (($raw.Split($needle).Count - 1) -ne 1) { throw "waitForKeyHit source anchor drift" }
+          $raw=$raw.Replace($needle,"static bool waitForKeyHit = false; // QYZ cloud-test startup gate only")
+          Set-Content $gm $raw -Encoding UTF8
+          git -C C:\upstream diff -- Barotrauma/BarotraumaClient/ClientSource/GameMain.cs |
+            Set-Content projects\performance_stability_current_2026-12-09\cloud_client_connect\TEST_ONLY_SOURCE_DIFF.txt
+
+          dotnet build C:\upstream\Barotrauma\BarotraumaClient\WindowsClient.csproj -c Release -p:Platform=x64 -p:BuildHash=$sha -p:BuildBranch=master 2>&1 |
+            Tee-Object projects\performance_stability_current_2026-12-09\cloud_client_connect\CLIENT_BUILD.log
+          if ($LASTEXITCODE -ne 0) { throw "client build failed" }
+
+          $exe=Get-ChildItem C:\upstream\Barotrauma\bin -Filter Barotrauma.exe -Recurse | Select-Object -First 1
+          if (-not $exe) { throw "Barotrauma.exe missing after build" }
+          $clientRoot=$exe.DirectoryName
+          $clientRoot | Set-Content projects\performance_stability_current_2026-12-09\cloud_client_connect\CLIENT_ROOT.txt
+          (Get-FileHash $exe.FullName -Algorithm SHA256).Hash |
+            Set-Content projects\performance_stability_current_2026-12-09\cloud_client_connect\CLIENT_EXE_SHA256.txt
+
+          @'
+          <?xml version="1.0" encoding="utf-8"?>
+          <config version="1.15.34.1" language="English" verboselogging="true" savedebugconsolelogs="true"
+            pauseonfocuslost="false" autoordermodlist="false">
+            <graphicssettings display="0" width="1024" height="600" vsync="false" framelimit="30" displaymode="Windowed"
+              particlelimit="100" specularity="false" chromaticaberration="false" losmode="Transparent"
+              hudscale="1" inventoryscale="1" lightmapscale="0.25" visiblelightlimit="10" textscale="1" radialdistortion="false" />
+            <audio musicvolume="0" soundvolume="0" uivolume="0" voicechatvolume="0" microphonevolume="0"
+              muteonfocuslost="false" dynamicrangecompressionenabled="false" usedirectionalvoicechat="false"
+              voipattenuationenabled="false" voicesetting="Disabled" audiooutputdevice="" voicecapturedevice=""
+              noisegatethreshold="0" disablevoicechatfilters="true" />
+            <contentpackages>
+              <corepackage path="Content/ContentPackages/Vanilla.xml" />
+              <regularpackages />
+            </contentpackages>
+          </config>
+          '@ | Set-Content (Join-Path $clientRoot "config_player.xml") -Encoding UTF8
+
+      - name: Connect official client networking stack
+        shell: pwsh
+        run: |
+          $clientRoot=(Get-Content projects\performance_stability_current_2026-12-09\cloud_client_connect\CLIENT_ROOT.txt -Raw).Trim()
+          python scripts/probe_performance_cloud_client_connect.py C:\baroserver $clientRoot projects\performance_stability_current_2026-12-09\cloud_client_connect\RESULT.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-official-cloud-client-connect
+          path: projects/performance_stability_current_2026-12-09/cloud_client_connect
+          if-no-files-found: warn
