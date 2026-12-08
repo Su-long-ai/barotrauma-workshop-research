@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-08T04:05:15.915794+00:00
+Generated: 2026-12-08T04:06:33.656449+00:00
 
 Overall static gate: **PASS**
 
@@ -22,11 +22,11 @@ Overall static gate: **PASS**
 
 ## Route branch intake
 
-- agent/military-industrial-2026-12-08: ahead=323, changed_files=681, candidate_ids=24, statuses={"OPTIONAL": 30, "MAIN": 43, "HOLD": 23}
-- agent/qol-ui-campaign-2026-12-08: ahead=82, changed_files=82, candidate_ids=77, statuses={"MAIN": 13, "OPTIONAL": 48, "HOLD": 63, "EXPERIMENTAL": 1}
-- agent/world-exploration-ecosystem-20261208: ahead=295, changed_files=294, candidate_ids=77, statuses={"EXPERIMENTAL": 85, "MAIN": 84, "OPTIONAL": 56, "HOLD": 56}
-- fleet/super-submarines-2026-12-08: ahead=216, changed_files=269, candidate_ids=374, statuses={"HOLD": 1910, "OPTIONAL": 411, "MAIN": 246}
-- hostile-ecology-2026-12-08: ahead=193, changed_files=98, candidate_ids=27, statuses={"HOLD": 10, "OPTIONAL": 24, "MAIN": 10}
+- agent/military-industrial-2026-12-08: ahead=326, changed_files=687, candidate_ids=24, statuses={"OPTIONAL": 30, "MAIN": 43, "HOLD": 23}
+- agent/qol-ui-campaign-2026-12-08: ahead=85, changed_files=83, candidate_ids=77, statuses={"MAIN": 13, "OPTIONAL": 50, "HOLD": 66, "EXPERIMENTAL": 1}
+- agent/world-exploration-ecosystem-20261208: ahead=298, changed_files=296, candidate_ids=77, statuses={"EXPERIMENTAL": 85, "MAIN": 84, "OPTIONAL": 56, "HOLD": 56}
+- fleet/super-submarines-2026-12-08: ahead=218, changed_files=269, candidate_ids=374, statuses={"HOLD": 1910, "OPTIONAL": 411, "MAIN": 246}
+- hostile-ecology-2026-12-08: ahead=195, changed_files=100, candidate_ids=27, statuses={"HOLD": 10, "OPTIONAL": 24, "MAIN": 10}
 - integration/cloud-continuation-2026-12-08: ahead=120, changed_files=268, candidate_ids=0, statuses={}
 - integration/fleet-cn-runtime-2026-12-08: ahead=87, changed_files=219, candidate_ids=0, statuses={}
 - integration/fleet-final-complete-2026-12-08: ahead=72, changed_files=191, candidate_ids=0, statuses={}
@@ -40,7 +40,7 @@ Overall static gate: **PASS**
 - localization/fleet-ui-support-2026-12-08: ahead=58, changed_files=103, candidate_ids=0, statuses={"MAIN": 1}
 - localization/reference-compose-2026-12-08: ahead=56, changed_files=96, candidate_ids=0, statuses={"MAIN": 1}
 - localization/subtext-world-2026-12-08: ahead=62, changed_files=101, candidate_ids=0, statuses={"MAIN": 1}
-- performance/freeze-diagnostics-2026-12-08: ahead=303, changed_files=225, candidate_ids=14, statuses={"MAIN": 13, "HOLD": 13, "EXPERIMENTAL": 6, "OPTIONAL": 4}
+- performance/freeze-diagnostics-2026-12-08: ahead=305, changed_files=225, candidate_ids=14, statuses={"MAIN": 13, "HOLD": 13, "EXPERIMENTAL": 6, "OPTIONAL": 4}
 
 ## Open adversarial gates
 
@@ -48,4 +48,4 @@ Overall static gate: **PASS**
 - {"kind": "FLEET_VISIBLE_ENGLISH_FALLBACK", "combination": "FLEET", "workshop_id": "2888671244", "submarine": "Humpback Großreinigung", "detail": "84 unresolved raw ItemLabel.Text fallbacks remain after current Simplified-Chinese key resolution; 17 explicitly IgnoreLocalization. Examples include Welcome, Railgun loader, Lights control, Total session and launch/detonation labels."}
 - {"kind": "FLEET_VISIBLE_ENGLISH_FALLBACK", "combination": "FLEET", "workshop_id": "3055500324", "submarine": "DA-Maelstrom (Remade)", "detail": "11 unresolved raw ItemLabel.Text fallbacks remain after current Simplified-Chinese key resolution, including Docked, ATTACK DRONE and Diable Avoincs Maelstrom."}
 - {"kind": "FLEET_VISIBLE_ENGLISH_FALLBACK", "combination": "FLEET", "workshop_id": "3850064789", "submarine": "君王不朽号", "detail": "3 unresolved raw ItemLabel.Text fallbacks remain after current Simplified-Chinese key resolution: research station / medical fabricator, AMMUNITION RACK, RAILGUN AMMO. Special [Current*] tags are excluded from this count."}
-- {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 303, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
+- {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 305, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
