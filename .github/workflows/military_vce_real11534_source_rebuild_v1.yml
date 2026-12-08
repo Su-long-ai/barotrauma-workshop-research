@@ -45,7 +45,7 @@ jobs:
             Start-Sleep -Seconds ($i*4)
           }
           if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "server install failed"}
-          $version=(& "$sv\DedicatedServer.exe" -version 2>&1 | Out-String)
+          $version=(Get-Item "$sv\DedicatedServer.exe").VersionInfo.ProductVersion
           "SERVER=$sv"|Out-File $env:GITHUB_ENV -Append
           "LIB=$lib"|Out-File $env:GITHUB_ENV -Append
           "STEAMCMD=$sc\steamcmd.exe"|Out-File $env:GITHUB_ENV -Append
