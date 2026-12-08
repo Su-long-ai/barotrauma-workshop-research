@@ -91,7 +91,34 @@ pcall(function()
   if chosen==nil or other==nil then
    print("[HOSTILE_AE_CAMPAIGN_SELECT] failed=no Raider mission native_added="..tostring(n).." why="..tostring(why)); return
   end
-  -- Barotrauma exposes a public SelectLocation(Location) overload. Use the
+  -- Resolve the exact production packet indices. MultiPlayerCampaign.ServerRead
+  -- consumes a map location index and byte indices into CurrentLocation's
+  -- availableMissions list. Enumerating avoids depending on LuaCs exposing
+  -- List<T>.IndexOf while preserving the engine's own ordering.
+  local current_index=-1; local destination_index=-1; local li=0
+  pcall(function()
+   for l in camp.Map.Locations do
+    if l==loc then current_index=li end
+    if l==other then destination_index=li end
+    li=li+1
+   end
+  end)
+  local mission_index=-1; local mi=0
+  pcall(function()
+   for m in loc.AvailableMissions do
+    if m==chosen then mission_index=mi end
+    mi=mi+1
+   end
+  end)
+  print("[HOSTILE_AE_ROUTE] current_index="..tostring(current_index)..
+        " destination_index="..tostring(destination_index)..
+        " mission_index="..tostring(mission_index)..
+        " mission="..tostring(idOf(chosen))..
+        " destination="..tostring(other.DisplayName)..
+        " forced="..tostring(forced))
+  -- Barotrauma exposes a public SelectLocation(Location) overload. Keep the
+  -- direct selection only as a diagnostic mirror; the production G4 workflow
+  -- commits this route through the real ManageCampaign packet path.
   -- exact destination object returned by the native unlock instead of depending
   -- on LuaCs exposing List<Location>.IndexOf.
   local ok1,e1=pcall(function() camp.Map.SelectLocation(other) end)
