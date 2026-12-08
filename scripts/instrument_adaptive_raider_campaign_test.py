@@ -135,6 +135,17 @@ pcall(function()
   pcall(function() sel=tostring(camp and camp.Map and camp.Map.SelectedLocation and camp.Map.SelectedLocation.DisplayName or "-") end)
   print("[HOSTILE_AE_STATE] current="..cur.." selected="..sel)
   pcall(function()
+   local loc=camp and camp.Map and camp.Map.CurrentLocation or nil
+   if loc~=nil then
+    local i=0
+    for m in loc.SelectedMissions do
+     print("[HOSTILE_AE_STATE_SELECTED] index="..tostring(i).." id="..tostring(idOf(m))..
+           " ours="..tostring(isOurs(m)))
+     i=i+1
+    end
+   end
+  end)
+  pcall(function()
    for m in Game.GameSession.Missions do
     local id="-"; local typ="-"; local enemy="-"
     pcall(function() id=tostring(m.Prefab.Identifier) end)
