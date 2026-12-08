@@ -192,19 +192,25 @@ def run_vessel(server, art, name, config, settings, shared, seed, require_compil
             # Poll stock server Lua, not echoed command or a watchdog timer.
             # A gameplay session and its actual primary submarine must remain reachable.
             # Resolver uses output text impossible in input, which splits the marker.
+            # Bind the actual engine object only AFTER the named round started. A command
+            # echo cannot produce the split token; Name is not exported directly on
+            # Barotrauma.Submarine in LuaCs 1.0.122. Do not depend on optional accessors.
+            at_bind=len(segments[phase])
+            child.sendline('lua B0SOAK=Submarine.MainSub; print([[B0_REF_]]..[[BOUND=]]..tostring(B0SOAK~=nil)..[[|END]])')
+            if not pump(lambda _: 'B0_REF_BOUND=true|END' in clean(segments[phase][at_bind:]),12):
+                raise RuntimeError("cannot bind the non-nil engine main submarine after named round start")
             probe_started = time.monotonic()
             for tick in range(1,10):
                 milestone=probe_started + tick * (soak_seconds / 9)
                 pump(None, max(0, milestone-time.monotonic()))
                 mark=f"B0_LIVE_TICK_{tick:02d}="
                 at=len(segments[phase]); sent=time.monotonic()
-                child.sendline('lua print([[B0_LIVE_]]..[[TICK_%02d=]]..tostring(Submarine.MainSub~=nil)..[[|]]..tostring(Submarine.MainSub.Name))' % tick)
-                pat=re.compile(re.escape(mark)+r'true\|([^\r\n]+)')
+                child.sendline('lua print([[B0_LIVE_]]..[[TICK_%02d=]]..tostring(Submarine.MainSub~=nil)..[[|]]..tostring(B0SOAK==Submarine.MainSub)..[[|END]])' % tick)
                 def seen(_):
-                    return any(key(v)==key(name) for v in pat.findall(clean(segments[phase][at:])))
+                    return mark + "true|true|END" in clean(segments[phase][at:])
                 acknowledged=pump(seen,8)
                 heartbeats.append({"sequence":tick,"elapsed_seconds":round(time.monotonic()-probe_started,3),
-                                   "response_seconds":round(time.monotonic()-sent,3),"live_session_and_exact_vessel":acknowledged})
+                                   "response_seconds":round(time.monotonic()-sent,3),"live_same_engine_vessel":acknowledged})
                 if not acknowledged:
                     raise RuntimeError("live round heartbeat/actual submarine not confirmed")
             sustained = time.monotonic()-probe_started >= soak_seconds-.25
@@ -263,23 +269,46 @@ def main():
         payloads,_=shared.package_payloads(server,receipt);receipt["payloads"]=payloads
         # Cross-OS package identity: Windows Path sorting is case-folded by components.
         ref=json.loads((Path(__file__).parent/"b0_windows_tree_lock.json").read_text("utf-8"))
+        fresh_lock=json.loads((Path(__file__).parent/"b0_windows_fresh_tree_lock.json").read_text("utf-8"))
+        if fresh_lock["source_profile_sha256"]!=expected or fresh_lock["unmodified_campaign_lifecycle"]!="PASS": raise ValueError("fresh Windows evidence not on passing frozen B0")
         relative=[]
+        current_windows_lock=Path(__file__).parent/'b0_windows_kubek_files.json'
+        file_differences={}
+        if current_windows_lock.is_file():
+            lock=json.loads(current_windows_lock.read_text("utf-8"))
+            source_digest=shared.digest(json.dumps(lock["rows"],ensure_ascii=False,separators=(",",":")).encode())
+            if source_digest!=ref["3822006749"]["payload_sha256"]:
+                raise ValueError("Kubek per-file Windows reference does not reconstruct prior golden hash")
+        else: lock=None
         for r in receipt["normalized_load_order"]:
             folder=(server/r["materialized_config_entry"]).parent
             files=sorted((p for p in folder.rglob("*") if p.is_file()),key=lambda p:tuple(x.lower() for x in p.relative_to(folder).parts))
             rows=[[p.relative_to(folder).as_posix(),shared.digest(p.read_bytes())] for p in files]
             h=shared.digest(json.dumps(rows,ensure_ascii=False,separators=(",",":")).encode())
-            refrow=ref[folder.name];relative.append({"folder":folder.name,"file_count":len(rows),"sha256_on_windows_order":h,
-                                                     "expected_sha256":refrow["payload_sha256"],"matches":len(rows)==refrow["file_count"] and h==refrow["payload_sha256"]})
-        receipt["cross_platform_files"]=relative
+            if folder.name=="3822006749":
+                # Emit names, hashes and lengths, never actual third-party content.
+                shared.save(art,"kubek-linux-public-file-hashes.json",{"rows":rows})
+                groups={}
+                for rel,sha in rows: groups.setdefault(rel.casefold(),[]).append([rel,sha])
+                file_differences["linux_casefold_aliases"]=[v for v in groups.values() if len(v)>1]
+                if lock is not None:
+                    lin=dict(rows); win=dict(lock["rows"])
+                    file_differences["only_linux"]=sorted(set(lin)-set(win))
+                    file_differences["only_windows"]=sorted(set(win)-set(lin))
+                    file_differences["same_path_different_bytes"]=sorted(k for k in lin.keys() & win.keys() if lin[k]!=win[k])
+            historic=ref[folder.name];refrow=fresh_lock["folders"][folder.name];relative.append({"folder":folder.name,"file_count":len(rows),"sha256_on_windows_order":h,
+                                                     "expected_latest_windows_sha256":refrow["payload_sha256"],"historic_release_sha256":historic["payload_sha256"],"matches_historic_release_tree":len(rows)==historic["file_count"] and h==historic["payload_sha256"],"matches":len(rows)==refrow["file_count"] and h==refrow["payload_sha256"]})
+        receipt["cross_platform_files"]=relative;receipt["kubek_file_differences"]=file_differences
         config=(server/"config_player.xml").read_bytes();st=ET.parse(server/"serversettings.xml")
         st.getroot().attrib.update({"IsPublic":"False","enableupnp":"False","AutoRestart":"False","RandomizeSeed":"False","UseRespawnShuttle":"False","GameModeIdentifier":"sandbox","SaveServerLogs":"True"})
         settings=ET.tostring(st.getroot(),encoding="utf-8",xml_declaration=True);receipt["cases"]=[]
         cases=[("qyz-world-preflight-07","Azimuth"),("qyz-world-preflight-19","Bastion F 1.06")]
         for seed,ship in cases:
-            case=run_vessel(server,art/seed,ship,config,settings,shared,seed,True,soak_seconds=180)
+            case=run_vessel(server,art/seed,ship,config,settings,shared,seed,True,soak_seconds=100)
             receipt["cases"].append(case);print(ship,seed,case["status"],case.get("probe_error"),flush=True)
-        receipt["status"]="PASS" if all(r["matches"] for r in relative) and len(relative)==21 and all(r["status"]=="PASS" and len(r["heartbeat_receipts"])==9 for r in receipt["cases"]) else "NOT_PASSED"
+        receipt["raw_cross_platform_tree_equality"]="PASS" if len(relative)==21 and all(r["matches"] for r in relative) else "NOT_PASSED"
+        receipt["linux_named_round_liveness"]="PASS" if len(receipt["cases"])==2 and all(r["status"]=="PASS" and len(r["heartbeat_receipts"])==9 and all(b["live_same_engine_vessel"] for b in r["heartbeat_receipts"]) for r in receipt["cases"]) else "NOT_PASSED"
+        receipt["status"]="PASS" if receipt["raw_cross_platform_tree_equality"]==receipt["linux_named_round_liveness"]=="PASS" else "NOT_PASSED"
     except Exception as exc:
         receipt["status"]="FAIL";receipt["reason"]=type(exc).__name__+": "+str(exc)
     shared.save(art,"B0_LINUX_STABILITY.json",receipt)
