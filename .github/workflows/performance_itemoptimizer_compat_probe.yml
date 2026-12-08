@@ -38,6 +38,12 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install lifecycle probe dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: pywinpty==3.1.2 psutil
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Install server and exact Workshop packages
         shell: pwsh
         run: |
@@ -114,34 +120,93 @@ jobs:
           @'
           import hashlib,json,os,pathlib
           root=pathlib.Path(os.environ["SERVER"])/"LocalMods"/"3706355579"
-          p=root/"CSharp"/"Shared"/"Patches"/"MapEntity"/"UpdateAllTakeover.cs"
-          s=p.read_text(encoding="utf-8-sig")
-          original=s
-          edits=[
+          takeover=root/"CSharp"/"Shared"/"Patches"/"MapEntity"/"UpdateAllTakeover.cs"
+          ts=takeover.read_text(encoding="utf-8-sig")
+          original_takeover=ts
+          takeover_edits=[
+            ("internal static bool Enabled;","internal static bool Enabled;\n        internal static bool IsRegistered => _patchAttached && _reflectionOk;"),
             ("int mapInterval = MapEntity.MapEntityUpdateInterval;","int mapInterval = 1;"),
             ("int powerInterval = MapEntity.PoweredUpdateInterval;","int powerInterval = 1;"),
             ("if (!item.IsActive || item.IsLayerHidden || item.IsInRemoveQueue) return;",
              "if (!item.IsActive || item.IsDisabled || item.IsInRemoveQueue) return;"),
           ]
-          counts={}
-          for old,new in edits:
-              n=s.count(old); counts[old]=n
-              if n!=1: raise SystemExit(f"expected exactly one occurrence: {old!r}, got {n}")
-              s=s.replace(old,new)
-          p.write_text(s,encoding="utf-8")
+          for old,new in takeover_edits:
+              n=ts.count(old)
+              if n!=1: raise SystemExit(f"takeover edit expected exactly one occurrence: {old!r}, got {n}")
+              ts=ts.replace(old,new)
+          takeover.write_text(ts,encoding="utf-8")
+
+          plugin=root/"CSharp"/"Shared"/"Core"/"ItemOptimizerPlugin.cs"
+          ps=plugin.read_text(encoding="utf-8-sig")
+          original_plugin=ps
+          old_load='''            // Safe to enable takeover now — all systems are initialized
+            UpdateAllTakeover.Enabled = true;
+            RegisterProxyHandlers();'''
+          new_load='''            // 1.15.34.1 removed mapEntityUpdateTick.  Never advertise takeover as
+            // active unless Register() actually attached the prefix after all reflection checks.
+            UpdateAllTakeover.Enabled = UpdateAllTakeover.IsRegistered;
+            RegisterProxyHandlers();'''
+          if ps.count(old_load)!=1: raise SystemExit("OnLoadCompleted enable block drift")
+          ps=ps.replace(old_load,new_load)
+          old_log='''            LuaCsLogger.Log("[ItemOptimizer] UpdateAllTakeover enabled (OnLoadCompleted)");'''
+          new_log='''            LuaCsLogger.Log($"[ItemOptimizer] UpdateAllTakeover {(UpdateAllTakeover.Enabled ? "enabled" : "disabled (reflection fallback)")} (OnLoadCompleted)");'''
+          if ps.count(old_log)!=1: raise SystemExit("OnLoadCompleted log block drift")
+          ps=ps.replace(old_log,new_log)
+
+          old_lifecycle='''            // PostFix on GameSession.StartRound(LevelData, bool, SubmarineInfo, SubmarineInfo)
+            var startRound = AccessTools.Method(typeof(GameSession), nameof(GameSession.StartRound),
+                new[] { typeof(LevelData), typeof(bool), typeof(SubmarineInfo), typeof(SubmarineInfo) });
+            if (startRound != null)
+            {
+                harmony.Patch(startRound,
+                    postfix: new HarmonyMethod(AccessTools.Method(typeof(ItemOptimizerPlugin), nameof(OnRoundStartPostfix))));
+                LuaCsLogger.Log("[ItemOptimizer] Round lifecycle: StartRound postfix registered");
+            }
+            else
+            {
+                LuaCsLogger.LogError("[ItemOptimizer] Round lifecycle: GameSession.StartRound not found!");
+            }'''
+          new_lifecycle='''            // 1.15.34.1 changed GameSession.StartRound overloads. Patch every current
+            // instance overload with the same argument-free postfix so both campaign and sandbox
+            // starts execute the lifecycle callback without binding to a stale signature.
+            int startRoundPatches = 0;
+            var startPostfix = new HarmonyMethod(AccessTools.Method(typeof(ItemOptimizerPlugin), nameof(OnRoundStartPostfix)));
+            foreach (var method in typeof(GameSession).GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (method.Name != nameof(GameSession.StartRound)) continue;
+                harmony.Patch(method, postfix: startPostfix);
+                startRoundPatches++;
+            }
+            if (startRoundPatches > 0)
+            {
+                LuaCsLogger.Log($"[ItemOptimizer] Round lifecycle: StartRound postfix registered on {startRoundPatches} overload(s)");
+            }
+            else
+            {
+                LuaCsLogger.LogError("[ItemOptimizer] Round lifecycle: GameSession.StartRound not found!");
+            }'''
+          if ps.count(old_lifecycle)!=1: raise SystemExit("StartRound lifecycle block drift")
+          ps=ps.replace(old_lifecycle,new_lifecycle)
+          plugin.write_text(ps,encoding="utf-8")
+
           out=pathlib.Path("projects/performance_stability_current_2026-12-09/itemoptimizer_compat")
           out.mkdir(parents=True,exist_ok=True)
           (out/"PATCH_IDENTITY.json").write_text(json.dumps({
-            "schema":"qyz.performance.itemoptimizer-compat-ephemeral.v1",
+            "schema":"qyz.performance.itemoptimizer-compat-ephemeral.v2",
             "workshop_id":"3706355579",
             "scope":"CI_ONLY_NOT_REDISTRIBUTED",
-            "source_sha256":hashlib.sha256(original.encode()).hexdigest(),
-            "patched_sha256":hashlib.sha256(s.encode()).hexdigest(),
+            "takeover_source_sha256":hashlib.sha256(original_takeover.encode()).hexdigest(),
+            "takeover_patched_sha256":hashlib.sha256(ts.encode()).hexdigest(),
+            "plugin_source_sha256":hashlib.sha256(original_plugin.encode()).hexdigest(),
+            "plugin_patched_sha256":hashlib.sha256(ps.encode()).hexdigest(),
             "edits":{
-              "MapEntity.MapEntityUpdateInterval":"constant 1 (compile-only; takeover still fail-closes if legacy tick field is absent)",
-              "MapEntity.PoweredUpdateInterval":"constant 1 (compile-only; takeover still fail-closes if legacy tick field is absent)",
-              "Item.IsLayerHidden":"Item.IsDisabled (current Item.Update runtime guard)"
+              "MapEntity.MapEntityUpdateInterval":"constant 1 only to compile dead legacy branch; takeover remains disabled because legacy tick reflection fails",
+              "MapEntity.PoweredUpdateInterval":"constant 1 only to compile dead legacy branch; takeover remains disabled because legacy tick reflection fails",
+              "Item.IsLayerHidden":"Item.IsDisabled (current Item.Update runtime guard)",
+              "UpdateAllTakeover.Enabled":"truthful gate: IsRegistered == _patchAttached && _reflectionOk",
+              "GameSession.StartRound":"patch all current public instance overloads with parameterless lifecycle postfix"
             },
+            "safety_boundary":"No ItemOptimizer source or derivative package is redistributed; this is an ephemeral CI feasibility probe. The original Workshop remains HOLD.",
             "historical_freeze_attribution":"UNATTRIBUTED"
           },indent=2),encoding="utf-8")
           '@ | python -
@@ -168,13 +233,56 @@ jobs:
             "itemoptimizer_lines":io[:300],
             "compile_clean":not any(re.search(r"error CS\d{4}|Compilation failed for assembly|Package Error:",x,re.I) for x in material),
             "takeover_fail_closed":any("FAILED to find mapEntityUpdateTick" in x and "fallback to vanilla" in x for x in lines),
+            "takeover_truthfully_disabled":any("UpdateAllTakeover disabled (reflection fallback) (OnLoadCompleted)" in x for x in lines),
+            "start_round_hook_current":any("Round lifecycle: StartRound postfix registered on " in x for x in lines),
+            "stale_start_round_hook_error":any("Round lifecycle: GameSession.StartRound not found!" in x for x in lines),
             "historical_freeze_attribution":"UNATTRIBUTED",
             "tail":lines[-160:]
           }
           out=pathlib.Path("projects/performance_stability_current_2026-12-09/itemoptimizer_compat")
           (out/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps(rec,ensure_ascii=False,indent=2))
-          if not rec["server_started"]: raise SystemExit(2)
+          if not (rec["server_started"] and rec["compile_clean"] and rec["takeover_fail_closed"] and rec["takeover_truthfully_disabled"] and rec["start_round_hook_current"] and not rec["stale_start_round_hook_error"]):
+              raise SystemExit(2)
+          '@ | python -
+
+      - name: Run real three-cycle StartRound EndRound lifecycle
+        shell: pwsh
+        run: |
+          python scripts/probe_windows_lifecycle_resources.py "$env:SERVER" "projects/performance_stability_current_2026-12-09/itemoptimizer_compat/LIFECYCLE.json" 3 "Dugong" "qyz-itemoptimizer-compat"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify ItemOptimizer lifecycle callbacks and safe takeover state
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,re
+          root=pathlib.Path("projects/performance_stability_current_2026-12-09/itemoptimizer_compat")
+          life=json.loads((root/"LIFECYCLE.json").read_text(encoding="utf-8"))
+          text=(root/"LIFECYCLE.txt").read_text(encoding="utf-8",errors="replace")
+          starts=len(re.findall(r"\[ItemOptimizer\] OnRoundStart \(initialized=False\)",text))
+          ends=len(re.findall(r"\[ItemOptimizer\] OnRoundEnd \(initialized=True\)",text))
+          disabled="UpdateAllTakeover disabled (reflection fallback) (OnLoadCompleted)" in text
+          stale="Round lifecycle: GameSession.StartRound not found!" in text
+          material=life.get("hard_errors",[])
+          rec={
+            "schema":"qyz.performance.itemoptimizer-compat-lifecycle.v1",
+            "lifecycle_pass":bool(life.get("pass")),
+            "requested_cycles":life.get("requested_cycles"),
+            "observed_round_started_lines":life.get("observed_round_started_lines"),
+            "on_round_start_callbacks":starts,
+            "on_round_end_callbacks":ends,
+            "takeover_truthfully_disabled":disabled,
+            "stale_start_round_hook_error":stale,
+            "resource_trend":life.get("resource_trend"),
+            "hard_errors":material,
+            "pass":bool(life.get("pass") and starts>=3 and ends>=3 and disabled and not stale and not material),
+            "scope":"EPHEMERAL_SAFE_DEGRADED_COMPATIBILITY_PROBE_NOT_RELEASE_ARTIFACT",
+            "historical_freeze_attribution":"UNATTRIBUTED"
+          }
+          (root/"LIFECYCLE_RECEIPT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(rec,ensure_ascii=False,indent=2))
+          if not rec["pass"]: raise SystemExit(2)
           '@ | python -
 
       - uses: actions/upload-artifact@v4
