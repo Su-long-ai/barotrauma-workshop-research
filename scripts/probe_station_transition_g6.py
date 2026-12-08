@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, json, os, pathlib, re, subprocess, time
+import argparse, hashlib, json, os, pathlib, re, subprocess, time
 import pexpect
 
 ANSI_RE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
@@ -233,18 +233,22 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
     finally:
         stop_fake(fakeproc, ff)
         sv.stop()
+    a_loc = (result.get("a") or {}).get("current_location")
+    b_loc = (result.get("b_after_arrival") or {}).get("current_location")
+    result["location_progressed"] = bool(a_loc and b_loc and a_loc != b_loc)
     result["phase_pass"] = (
         result.get("server_started") is True
         and result.get("ab_round_started") is True
         and result.get("client_ab_ingame", {}).get("ingame") == 1
         and result.get("transition_signal_seen") is True
+        and result.get("location_progressed") is True
         and not result.get("hard_errors")
         and "probe_error" not in result
     )
     (outdir / "phase1.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     return result
 
-def phase_two(server_root, fake_dll, outdir):
+def phase_two(server_root, fake_dll, outdir, expected_b):
     slog = outdir / "phase2.server.txt"
     flog = outdir / "phase2.fake.txt"
     sv = Server(server_root, slog)
@@ -287,6 +291,7 @@ def phase_two(server_root, fake_dll, outdir):
         result = {
             "server_started": True,
             "client_reload_lobby": lobby,
+            "expected_b_from_phase1": expected_b,
             "b_after_reload": info_b,
             "destination_bc_index": dest_bc,
             "bc_round_started": True,
@@ -301,11 +306,17 @@ def phase_two(server_root, fake_dll, outdir):
     finally:
         stop_fake(fakeproc, ff)
         sv.stop()
+    loaded_b = (result.get("b_after_reload") or {}).get("current_location")
+    c_loc = (result.get("c_after_arrival") or {}).get("current_location")
+    result["reload_location_matches"] = bool(expected_b and loaded_b and expected_b == loaded_b)
+    result["location_progressed"] = bool(loaded_b and c_loc and loaded_b != c_loc)
     result["phase_pass"] = (
         result.get("server_started") is True
         and result.get("bc_round_started") is True
         and result.get("client_bc_ingame", {}).get("ingame") == 1
         and result.get("transition_signal_seen") is True
+        and result.get("reload_location_matches") is True
+        and result.get("location_progressed") is True
         and not result.get("hard_errors")
         and "probe_error" not in result
     )
@@ -333,10 +344,14 @@ def main():
         if root.exists():
             save_candidates.extend(root.glob(f"{args.save_name}*.save"))
     saves = sorted(set(save_candidates))
-    save_receipt = [{"path": str(p), "size": p.stat().st_size, "mtime": p.stat().st_mtime} for p in saves]
+    save_receipt = []
+    for p in saves:
+        h = hashlib.sha256(p.read_bytes()).hexdigest()
+        save_receipt.append({"path": str(p), "size": p.stat().st_size, "mtime": p.stat().st_mtime, "sha256": h})
     (outdir / "save_receipt.json").write_text(json.dumps(save_receipt, indent=2), encoding="utf-8")
 
-    p2 = phase_two(pathlib.Path(args.server), pathlib.Path(args.fake_client), outdir) if p1.get("phase_pass") else {"phase_pass": False, "skipped": "phase1 failed"}
+    expected_b = (p1.get("b_after_arrival") or {}).get("current_location")
+    p2 = phase_two(pathlib.Path(args.server), pathlib.Path(args.fake_client), outdir, expected_b) if p1.get("phase_pass") else {"phase_pass": False, "skipped": "phase1 failed"}
     result = {
         "schema": "qyz.g6.station-transition.v1",
         "scope": "controlled campaign transition using one real protocol client; teleportsub endoutpost only accelerates traversal",
