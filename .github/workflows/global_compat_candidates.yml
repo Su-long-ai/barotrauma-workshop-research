@@ -10,6 +10,7 @@ on:
       - compat/global-adversarial-2026-12-08
     paths:
       - global_compat/COMBINATION_MATRIX_V1.json
+      - global_compat/CANDIDATE_RUNTIME_VARIANTS_V1.json
       - scripts/global_compat_gate.py
       - .github/workflows/global_compat_candidates.yml
 permissions:
@@ -30,13 +31,17 @@ jobs:
         run: |
           git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
           python scripts/global_compat_gate.py --generate-only --out /tmp/candidate-static
-          for v in HOSTILE_PIRATES ADAPTIVE_EUROPA NEW_WRECKS QOL_CONDITIONBARS QOL_CREW_HEALTH QOL_COMBINED MIL_MAIN_GLOBAL TIDEBREAKER_GLOBAL QOL_MORE_ORDERS QOL_REMOVE_GUI QOL_QUICK_INVENTORY QOL_TOOMANYBARO QOL_WRECK_LOCATOR; do
-            test -f "global_compat/generated/EXPERIMENTAL__${v}.xml"
-          done
+          python - <<'PY'
+          import json,pathlib
+          variants=json.loads(pathlib.Path("global_compat/CANDIDATE_RUNTIME_VARIANTS_V1.json").read_text(encoding="utf-8"))["variants"]
+          missing=[v for v in variants if not (pathlib.Path("global_compat/generated")/("EXPERIMENTAL__"+v+".xml")).exists()]
+          print("runtime variants",len(variants),variants)
+          if missing: raise SystemExit("missing generated candidate profiles: "+repr(missing))
+          PY
       - name: Build union and install server plus Workshop packages
         run: |
           python - <<'PY'
-          import pathlib,xml.etree.ElementTree as ET
+          import json,pathlib,xml.etree.ElementTree as ET
           variants=json.loads(pathlib.Path("global_compat/CANDIDATE_RUNTIME_VARIANTS_V1.json").read_text(encoding="utf-8"))["variants"]
           ids=[]
           for v in variants:
@@ -166,7 +171,7 @@ jobs:
           python - <<'PY'
           import datetime,hashlib,json,os,pathlib,pexpect,re,shutil,signal,time,xml.etree.ElementTree as ET
           root=pathlib.Path(".");base=root/"projects/latest_unrestricted_cn_2026-12-07";sv=pathlib.Path("/tmp/sv")
-          variants=["HOSTILE_PIRATES","ADAPTIVE_EUROPA","NEW_WRECKS","QOL_CONDITIONBARS","QOL_CREW_HEALTH","QOL_COMBINED","MIL_MAIN_GLOBAL","TIDEBREAKER_GLOBAL","QOL_MORE_ORDERS","QOL_REMOVE_GUI","QOL_QUICK_INVENTORY","QOL_TOOMANYBARO","QOL_WRECK_LOCATOR"]
+          variants=json.loads((root/"global_compat/CANDIDATE_RUNTIME_VARIANTS_V1.json").read_text(encoding="utf-8"))["variants"]
           localmap={}
           for sr in (base/"local_support",root/"global_compat/generated_support"):
               if not sr.exists():continue
