@@ -128,7 +128,7 @@ jobs:
                       if i==0:c.send("\x1b[1;1R")
                       elif i==1:started=True
                       elif i==2:campaign_started=True
-                      elif i in (3,4):round_count+=1
+                      elif i==3:round_count+=1
                       elif i==5:return False
                   return True
               try:
@@ -142,7 +142,9 @@ jobs:
                   for cmd,wait in [("ae_selftest",4),("ae_raiders_testprepare",5),("ae_raiders debug",3)]:
                       commands.append(cmd);c.sendline(cmd);pump(wait)
                   commands.append("end");c.sendline("end");pump(30)
+                  before_second=round_count
                   commands.append("start");c.sendline("start");pump(90)
+                  commands.append("ae_raiders_teststate");c.sendline("ae_raiders_teststate");pump(4)
                   for cmd,wait in [("ae_raiders debug",3),("ae_selftest",4),("eventmanager",2)]:
                       commands.append(cmd);c.sendline(cmd);pump(wait)
                   pump(45)
@@ -159,12 +161,17 @@ jobs:
           selected=[x for x in lines if "[HOSTILE_AE_CAMPAIGN_SELECT]" in x]
           unlocked=[x for x in lines if "[HOSTILE_AE_UNLOCKED]" in x or "[HOSTILE_AE_DIRECT]" in x]
           selftest=[x for x in lines if "OVERALL STATUS:" in x]
+          state=[x for x in lines if "[HOSTILE_AE_STATE" in x]
+          ae_activate=[x for x in lines if "[HOSTILE_AE_ACTIVATE]" in x]
+          ae_roundstart=[x for x in lines if "[HOSTILE_AE_ROUNDSTART]" in x]
           ae_bind=[x for x in lines if "[HOSTILE_AE_BIND]" in x]
           ae_nav=[x for x in lines if "[HOSTILE_AE_NAV]" in x]
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"server_started":started,
                "campaign_started":campaign_started,"round_count":round_count,"probe_error":err,"commands":commands,
                "hard_errors":hard,"command_errors":cmd_err,"campaign_selection":selected[-40:],
                "unlock_receipts":unlocked[-80:],"selftest":selftest[-40:],
+               "production_state":state[-160:],"adaptive_activate":ae_activate[-80:],
+               "adaptive_roundstart":ae_roundstart[-80:],
                "adaptive_bind":ae_bind[-80:],"adaptive_nav":ae_nav[-80:],
                "relationship":"CANDIDATE_G4_ISOLATED","load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),"tail":lines[-1400:]}
           rec["pass"]=started and campaign_started and round_count>=2 and not err and not hard and not cmd_err and any(" ok " in (" "+x+" ") or "] ok " in x for x in selected) and bool(ae_bind) and bool(ae_nav)
