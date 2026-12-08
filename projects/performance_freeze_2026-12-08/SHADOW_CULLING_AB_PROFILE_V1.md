@@ -53,3 +53,20 @@ For a reproducible complete client freeze:
 - if B still freezes, Shadow Culling is not isolated as the necessary trigger and the investigation continues.
 
 There is no supported “parallel only off” setting in current 3.2.3 source; do not claim such a test was performed.
+
+
+## Instrumentation update — Probe V2
+
+Use `shadow_client_probe_v2/` rather than relying only on the old one-second averages.
+
+The V2 package:
+- records the full enabled/disabled/re-enabled arm's Draw frame-time distribution (p50/p95/p99/max);
+- directly times `ShadowCulling.Plugin.PerformEntityCulling`;
+- records per-arm cull call counts and culling p50/p95/p99/max;
+- records the current Draw and Draw:ShadowCulling counters plus visible candidate counts;
+- performs no periodic sort/write in the render loop and discards the first frame after each transition.
+
+The V2 Release compile gate passes against exact Barotrauma 1.15.34.1 + current LuaCs client interface:
+`shadow_client_probe_v2/COMPILE_GATE_V2.json`.
+
+Runtime status remains NOT RUN. Do not install the probe or toggle culling while the user is using a live campaign without an explicit test window.
