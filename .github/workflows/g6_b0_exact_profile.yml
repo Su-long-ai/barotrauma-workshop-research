@@ -5,8 +5,14 @@ on:
     inputs:
       vanilla_run_id:
         description: "Successful canonical vanilla G6 run id whose strict artifact must be revalidated first"
-        required: true
+        required: false
+        default: "48137298337"
         type: string
+  push:
+    branches:
+      - governance/g6-station-transition-harness-2026-12-08
+    paths:
+      - ".github/workflows/g6_b0_exact_profile.yml"
 
 permissions:
   contents: read
@@ -48,7 +54,7 @@ jobs:
       - name: Require and revalidate successful canonical vanilla receipt
         env:
           GH_TOKEN: ${{ github.token }}
-          VANILLA_RUN_ID: ${{ inputs.vanilla_run_id }}
+          VANILLA_RUN_ID: ${{ inputs.vanilla_run_id || '48137298337' }}
         shell: bash
         run: |
           set -euxo pipefail
@@ -217,7 +223,7 @@ jobs:
       - name: Aggregate exact-profile batch receipt
         shell: bash
         env:
-          VANILLA_RUN_ID: ${{ inputs.vanilla_run_id }}
+          VANILLA_RUN_ID: ${{ inputs.vanilla_run_id || '48137298337' }}
         run: |
           python - <<'PY'
           import json,os,pathlib,hashlib
