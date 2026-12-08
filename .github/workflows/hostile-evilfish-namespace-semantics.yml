@@ -1,0 +1,83 @@
+name: Hostile Evil Fish Namespace Semantic Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-evilfish-namespace-semantics.yml
+      - scripts/patch_evilfish_fishscale_namespace.py
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+
+      - name: Download current Evil Fish
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for n in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 3637873201 validate +quit || true
+            test -f /tmp/lib/steamapps/workshop/content/602960/3637873201/filelist.xml && break
+            sleep $((n*2))
+          done
+          test -f /tmp/lib/steamapps/workshop/content/602960/3637873201/filelist.xml
+          cp -a /tmp/lib/steamapps/workshop/content/602960/3637873201 /tmp/evilfish-patched
+          python scripts/patch_evilfish_fishscale_namespace.py /tmp/evilfish-patched --report /tmp/PATCH_AUDIT.json
+
+      - name: Prove renamed definition and all structural references remain connected
+        run: |
+          python - <<'PY'
+          import json,pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/evilfish-patched")
+          new="evilfish_fishscale"; old="fishscale"
+          defs=[];refs=[];text_hits=[]
+          for p in root.rglob("*.xml"):
+              raw=p.read_text(encoding="utf-8",errors="ignore")
+              if re.search(r'(?i)(?<![A-Za-z0-9_])'+re.escape(old)+r'(?![A-Za-z0-9_])',raw):
+                  raise SystemExit("old fishscale token remains in "+str(p))
+              try:r=ET.parse(p).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  attrs={k:v for k,v in e.attrib.items()}
+                  ident=(attrs.get("identifier") or attrs.get("Identifier") or "")
+                  if ident.lower()==new:
+                      defs.append({"path":str(p.relative_to(root)),"tag":e.tag,"attrs":attrs})
+                  for k,v in attrs.items():
+                      toks=re.split(r"[,;\s]+",v)
+                      if any(t.lower()==new for t in toks):
+                          rec={"path":str(p.relative_to(root)),"tag":e.tag,"attribute":k,"value":v,"element_identifier":ident}
+                          if not (k.lower()=="identifier" and ident.lower()==new):refs.append(rec)
+                  if e.text and new.lower() in e.text.lower():
+                      text_hits.append({"path":str(p.relative_to(root)),"tag":e.tag,"text":e.text.strip()[:300]})
+          # One logical item definition is required. Other identifier-bearing nodes would indicate accidental over-rewrite.
+          item_defs=[x for x in defs if x["tag"].split("}")[-1].lower()=="item"]
+          report={"definition_count":len(defs),"item_definition_count":len(item_defs),"definitions":defs,
+                  "structural_reference_count":len(refs),"structural_references":refs,
+                  "text_hits":text_hits}
+          report["reference_paths"]=sorted(set(x["path"] for x in refs))
+          report["reference_roles"]=sorted(set(x["tag"].split("}")[-1]+":"+x["attribute"] for x in refs))
+          report["pass"]=len(item_defs)==1 and len(defs)==1 and len(refs)>=1
+          d=pathlib.Path("projects/hostile_ecology_2026-12-08/evilfish_collision");d.mkdir(parents=True,exist_ok=True)
+          (d/"NAMESPACE_SEMANTIC_AUDIT.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          if not report["pass"]:raise SystemExit(2)
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hostile-evilfish-namespace-semantics
+          path: |
+            projects/hostile_ecology_2026-12-08/evilfish_collision/NAMESPACE_SEMANTIC_AUDIT.json
+            /tmp/PATCH_AUDIT.json
