@@ -84,7 +84,7 @@ def install_probe(server):
     x.write(file,encoding="utf-8",xml_declaration=True)
     return {"observer_sha256":sha(d/lua),"observer_manifest_sha256":sha(d/"filelist.xml"),"instrumented_config_sha256":sha(file)}
 
-def pt(server,home):
+def pt(server,home,steamcmd):
     env={k:v for k,v in os.environ.items() if not k.startswith(("GITHUB_","ACTIONS_"))}
     for k in ("APPDATA","LOCALAPPDATA","HOME","XDG_DATA_HOME","XDG_CONFIG_HOME"):
         p=home/k.lower()
@@ -95,12 +95,38 @@ def pt(server,home):
         p=PtyProcess.spawn(str(server/"DedicatedServer.exe"),cwd=str(server),env=env,dimensions=(90,210))
         return p,lambda:p.read(4096),lambda line:p.write(line+"\r\n"),lambda:p.terminate(force=True)
     import pexpect
+    sdk=Path(env["HOME"])/".steam/sdk64"
+    sdk.mkdir(parents=True)
+    client=next((q for q in (server/"linux64/steamclient.so",steamcmd/"linux64/steamclient.so") if q.is_file()),None)
+    if client is not None:
+        shutil.copyfile(client,sdk/"steamclient.so")
+        env["LD_LIBRARY_PATH"]=str(sdk)+(os.pathsep+env["LD_LIBRARY_PATH"] if env.get("LD_LIBRARY_PATH") else "")
     p=pexpect.spawn(str(server/"DedicatedServer"),cwd=str(server),env=env,dimensions=(90,210),encoding="utf-8",codec_errors="replace",timeout=1.0)
+    write_lock=threading.Lock()
+    terminal_state={"tail":"","replies":0}
     def get():
-        try:return p.read_nonblocking(4096,timeout=1.0)
+        try:
+            data=p.read_nonblocking(4096,timeout=1.0)
+            count,terminal_state["tail"]=cursor_queries(terminal_state["tail"],data)
+            if count:
+                with write_lock: p.send("\x1b[1;1R"*count)
+                terminal_state["replies"]+=count
+            return data
         except pexpect.TIMEOUT:return ""
         except pexpect.EOF:raise EOFError
-    return p,get,p.sendline,lambda:p.terminate(force=True)
+    def command(line):
+        with write_lock:p.sendline(line)
+    p.qyz_terminal_state=terminal_state
+    return p,get,command,lambda:p.terminate(force=True)
+
+def cursor_queries(tail,data):
+    """Linux ConPTY equivalent: service cursor-position requests even over chunk boundaries."""
+    marker="\x1b[6n"
+    combined=tail+data
+    hits=combined.count(marker)
+    remainder=combined.rsplit(marker,1)[-1]
+    pending=next((marker[:k] for k in range(len(marker)-1,0,-1) if remainder.endswith(marker[:k])),"")
+    return hits,pending
 
 def parse_trace(text):
     rows={}; errs=[]; arm=[]; registry={}; force=[]
@@ -129,8 +155,8 @@ def parse_trace(text):
                 row[kind.lower()][cid]={"species":species, "sample":at}
     return {"event_instances":list(rows.values()),"observer_errors":errs,"force_armed":arm,"native_target_registry":registry,"force_results":force}
 
-def run_events(server,out,stock,targets):
-    p,read,send_native,kill=pt(server,out/"process-scratch")
+def run_events(server,out,stock,targets,steamcmd):
+    p,read,send_native,kill=pt(server,out/"process-scratch",steamcmd)
     stop=threading.Event(); mutex=threading.Lock(); chunks=[]
     raw=out/"event-console.log"
     def pump():
@@ -230,6 +256,8 @@ def run_events(server,out,stock,targets):
             except OSError as ex: report["disposable_cleanup_note"]=str(ex)
         th.join(timeout=5)
         terminal=log()
+        if hasattr(p,"qyz_terminal_state"):
+            report["linux_terminal_cursor_answers"]=p.qyz_terminal_state["replies"]
         report["runtime"] = base.report_signals(terminal)
         report["native_monster_errors"]=[s.strip() for s in terminal.splitlines() if HARD_BT.search(s)][:100]
         report["observer_errors_all"]=parse_trace(terminal)["observer_errors"]
@@ -285,7 +313,7 @@ def main():
         proof["selected_native_event_sources"]=targets
         proof["unmodified_campaign_lifecycle"]=record_native(args.server,args.out,proof)
         proof["fixture"]=install_probe(args.server)
-        proof["instrumented_mission"]=run_events(args.server,args.out,args.suite,targets)
+        proof["instrumented_mission"]=run_events(args.server,args.out,args.suite,targets,args.steamcmd)
         proof["package_source_drift_after_experiment"]=[str(p.relative_to(args.server)) for p,h in inventory if not p.is_file() or sha(p)!=h]
         proof["status"]="EVIDENCE_ONLY" if (proof["instrumented_mission"]["status"]=="OBSERVATIONS_RECORDED"
                                               and not proof["package_source_drift_after_experiment"]
