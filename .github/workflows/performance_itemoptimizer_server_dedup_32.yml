@@ -24,7 +24,7 @@ jobs:
       B0_PROFILE_SHA256: 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
       ITEM_ID: "3706355579"
       CLIENTS: "32"
-      SECONDS: "60"
+      PROBE_SECONDS: "60"
       SEED: qyz-itemoptimizer-server-dedup-32-v1
     steps:
       - uses: actions/checkout@v4
@@ -168,7 +168,7 @@ jobs:
           OUT=projects/performance_stability_current_2026-12-09/itemoptimizer_server_dedup_32
           run_arm() {
             key="$1"; root="$2"
-            python scripts/probe_protocol_cpu.py --server "$root" --fake-client "$FAKE" --out "$OUT/$key" --clients "$CLIENTS" --seconds "$SECONDS" --seed "$SEED-$key"
+            python scripts/probe_protocol_cpu.py --server "$root" --fake-client "$FAKE" --out "$OUT/$key" --clients "$CLIENTS" --seconds "$PROBE_SECONDS" --seed "$SEED-$key"
           }
           run_arm control_1 "$CONTROL"
           run_arm dedup_1 "$DEDUP"
