@@ -1,0 +1,91 @@
+name: Hostile Adaptive Raider State Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-adaptive-raider-state-audit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download current Adaptive Europa
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for n in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 3810623890 validate +quit || true
+            test -f /tmp/lib/steamapps/workshop/content/602960/3810623890/filelist.xml && break
+            sleep $((n*2))
+          done
+          test -f /tmp/lib/steamapps/workshop/content/602960/3810623890/filelist.xml
+
+      - name: Extract Raider state machine and command binding
+        run: |
+          python - <<'PY'
+          import json,pathlib,re
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960/3810623890")
+          out={"files":[],"contexts":[]}
+          patterns=[
+            r"AdaptiveEuropaRaiders",
+            r"\bst\.sub\b",
+            r"\bst\.phase\b",
+            r"\bphase\s*=",
+            r"\bsub\s*=",
+            r"ae_raiders",
+            r"UpdateNavigation",
+            r"Owns\s*=",
+            r"function\s+R\.Owns",
+            r"function\s+R\.Phase",
+            r"SubmarineEncounterMission",
+            r"ae_raiders_small"
+          ]
+          rx=re.compile("|".join(f"(?:{p})" for p in patterns),re.I)
+          for p in root.rglob("*"):
+            if not p.is_file() or p.suffix.lower() not in {".lua",".xml",".cs"}: continue
+            try: lines=p.read_text(encoding="utf-8",errors="ignore").splitlines()
+            except Exception: continue
+            hits=[i for i,line in enumerate(lines) if rx.search(line)]
+            if not hits: continue
+            out["files"].append(str(p.relative_to(root)))
+            merged=[]
+            for i in hits:
+              lo=max(0,i-10);hi=min(len(lines),i+14)
+              merged.append({
+                "match_line":i+1,
+                "match":lines[i].strip()[:360],
+                "context":[{"line":j+1,"text":lines[j].strip()[:360]} for j in range(lo,hi)]
+              })
+            out["contexts"].append({"file":str(p.relative_to(root)),"hits":merged[:80]})
+          dest=pathlib.Path("projects/hostile_ecology_2026-12-08/adaptive_raider_state")
+          dest.mkdir(parents=True,exist_ok=True)
+          (dest/"STATE_AUDIT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+
+          print("FILES")
+          for f in out["files"]: print(f)
+          print("=== FOCUSED ===")
+          for entry in out["contexts"]:
+            if re.search(r"raider|adaptive|mission",entry["file"],re.I):
+              print("###",entry["file"])
+              for hit in entry["hits"]:
+                print("MATCH",hit["match_line"],hit["match"])
+                for row in hit["context"]:
+                  if re.search(r"(AdaptiveEuropaRaiders|st\.sub|st\.phase|phase\s*=|sub\s*=|ae_raiders|UpdateNavigation|Owns|Phase|ae_raiders_small)",row["text"],re.I):
+                    print(f'{row["line"]}: {row["text"]}')
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hostile-adaptive-raider-state-audit
+          path: projects/hostile_ecology_2026-12-08/adaptive_raider_state/STATE_AUDIT.json
