@@ -1,0 +1,58 @@
+name: Final subtext context audit
+
+on:
+  push:
+    branches:
+      - localization/subtext-world-2026-12-08
+    paths:
+      - 'scripts/audit_final_subtext_contexts.py'
+      - '.github/workflows/final_subtext_context_audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install SteamCMD
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+      - name: Download final SUB_TEXT_REVIEW roots
+        run: |
+          set -u
+          ids="2544952900 2552778989 3166241648 2389600483 3845510546 3138798239 3114087512 2605405713 3050033928 2750789266 3218219821 3245829510 3696204435"
+          for id in $ids; do
+            ok=0
+            for try in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit && ok=1 && break
+              sleep $((try*3))
+            done
+            if [ "$ok" != 1 ]; then echo "download_failed=$id"; fi
+          done
+      - name: Extract exact visible-field contexts
+        run: |
+          rm -rf projects/localization_closure_2026-12-08/subtext_contexts_final
+          python scripts/audit_final_subtext_contexts.py \
+            --workshop-root /tmp/lib/steamapps/workshop/content/602960 \
+            --output projects/localization_closure_2026-12-08/subtext_contexts_final
+          cat projects/localization_closure_2026-12-08/subtext_contexts_final/SUMMARY.md
+      - name: Commit evidence
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin localization/subtext-world-2026-12-08
+          test "$(git rev-parse origin/localization/subtext-world-2026-12-08)" = "$GITHUB_SHA" || { echo superseded; exit 0; }
+          git add projects/localization_closure_2026-12-08/subtext_contexts_final
+          git diff --cached --quiet && exit 0
+          git commit -m "Audit exact contexts for final subtext blockers"
+          git push origin HEAD:localization/subtext-world-2026-12-08
