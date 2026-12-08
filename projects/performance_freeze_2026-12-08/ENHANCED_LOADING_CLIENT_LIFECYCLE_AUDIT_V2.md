@@ -62,25 +62,44 @@ During `Level.Generate`:
 
 Dispose also calls `EndCleanup()` if memory management is still active, then unpatches itself.
 
-### Static exception-path risk
+### Reproduced exception-path cleanup gap
 
-The current Level.Generate restoration is implemented with a Harmony postfix, not a finalizer.
+This is no longer only a source-level hypothesis.
 
-If `Level.Generate` throws/cancels in a way that prevents the postfix from running:
-- `isManagingMemory` can remain true;
-- `GCSettings.LatencyMode` can remain `SustainedLowLatency`;
-- periodic Gen0 pacemaker collections can continue until a later cleanup/Dispose path runs.
+Controlled cloud fault injection on the exact patched public static `Level.Generate` path observed:
+- pre-generation GC mode: `Interactive`;
+- after Enhanced `StartCleanup`: `SustainedLowLatency`;
+- after an injected generation exception reaches a Harmony finalizer: still `SustainedLowLatency`;
+- explicit Enhanced `MemoryManager.EndCleanup()`: restored `Interactive`;
+- server remained command-responsive and had zero hard package/compiler errors.
 
-This is a **source-level risk hypothesis**, not a reproduced hang.
+Authority: `enhanced_exception_cleanup_v1/RESULT.json`.
 
-Recommended successor test:
-1. controlled generation cancellation/exception;
-2. verify GC latency mode before generation;
-3. verify it after failure;
-4. verify pacemaker stops;
-5. repeat StartRound without process restart.
+Therefore Enhanced Loading 2.2 has a real exception-path cleanup gap: its ordinary Postfix is not a guaranteed cleanup path.
 
-If reproduced, the safer hardening is a Harmony finalizer/guaranteed cleanup path rather than removing Enhanced Loading wholesale.
+### Narrow hardening — VERIFIED
+
+Local support package:
+`enhanced_exception_hardening/`
+
+It adds only a `Level.Generate` finalizer:
+- success path: no action;
+- exception path: call Enhanced's own public `FastLoadMod.MemoryManager.EndCleanup()`;
+- return the original exception unchanged.
+
+Independent non-cleaning fault injection proves the hardening:
+- before: `Interactive`;
+- Enhanced before throw: `SustainedLowLatency`;
+- hardening finalizer before cleanup: `SustainedLowLatency`;
+- hardening finalizer after cleanup: `Interactive`;
+- observer finalizer also sees `Interactive`;
+- server remains responsive;
+- zero hard errors;
+- `exception_cleanup_hardening_confirmed=true`.
+
+Authority: `enhanced_exception_hardening_v1/RESULT.json`.
+
+This hardening is the preferred response to the defect; removing Enhanced wholesale would discard its validated normal-path loading/generation benefits.
 
 ## 3. ParallelLoader is not a free-running worker pool
 
@@ -131,7 +150,9 @@ Why:
 Still open before calling the client side fully clear:
 - actual client load-time efficacy;
 - repeated client load/end/load cleanup;
-- controlled exceptional-generation cleanup, especially GC latency mode;
+- client validation with the exception hardening present;
 - final-profile interaction with Shadow Culling and Rebound Guard.
+
+Server-side exceptional-generation cleanup is now CLEAR **with the hardening support package**.
 
 Prior complete freeze: **F0 / UNATTRIBUTED**.
