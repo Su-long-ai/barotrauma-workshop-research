@@ -42,5 +42,5 @@ PASS here means the current Windows Dedicated Server reached startup without the
 | EA/FFE A-B real round | PASS / PASS | Both clean list orders: 0 FFE recipe errors, 0 hard errors |
 | DDA stock Workshop VCE | FAIL | Immutable9 then ItemPrefab.tags ABI blocker |
 | DDA + rebuilt VCE Windows Server startup | PASS | Pinned VCE source; 1.15.33.2 server refs + Immutable8; current 1.15.34.1 runtime |
-| DDA rebuilt VCE Linux real round + client matrix | ACTIVE | Successor gate before isolated-route promotion |
+| DDA rebuilt VCE Linux real round + client matrix | PASS | Linux real round 0 material errors; Windows Client VCE build passes; route promoted to isolated compatibility candidate |
 | Final COMBAT/FLEET integrated real round | ACTIVE | Expanded + hostile bridge + hostile AI + Guanwai with strict MoonSharp/path/support gates |
