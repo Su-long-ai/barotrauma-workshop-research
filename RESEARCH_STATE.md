@@ -166,9 +166,9 @@ The older `World/content` list above is provenance, not the current 1.15.34.1 wo
 Current world authority is `projects/world_exploration_2026-12-08/FINAL_WORLD_TIERS_V5.md` + `PROFILE_INDEX_V4.md`:
 
 - **MAIN:** T.S.M MISSIONS, Astrobiology, Barotraumatic, ADV Beacon Stations; vanilla ruins/artifacts for now.
-- **MAIN_READY:** New Wrecks + Movable and Sellable Wrecks + Workshop-plugin LuaCs + QYZ New Wrecks CN Runtime. Current 1.15.34.1 startup/Lua, fresh campaign, real round, save creation, 10/10 description-key and 26/26 high-value ItemLabel support gates pass. Generated-wreck positive label hit and M&S client interaction/sync remain before unconditional MAIN.
+- **MAIN:** New Wrecks + Workshop-plugin LuaCs + QYZ New Wrecks CN Runtime, **without M&S**. Current 1.15.34.1 no-M&S A/B, 8-seed natural generation, actual CN label hit, fresh campaign, real round, save creation and second-process reload all pass. M&S is now OPTIONAL_SALVAGE.
 - **Artifacts and Ruins Enhanced:** `EXPERIMENTAL_DLC_FIX_PENDING`; current Home & Harbor break is being repaired upstream, so it is not strict MAIN.
-- **Anomalous Artefacts:** `EXPERIMENTAL_HIGH_VALUE / CURRENT_STARTUP_PASS / LOCALIZATION_GATED`; current-stack startup passes, but current aggregate Chinese support leaves 47 absent keys + 5 overlapping non-Han values and gameplay is not yet proven.
+- **Anomalous Artefacts:** `EXPERIMENTAL_HIGH_VALUE / LOCALIZATION_CLOSED / VERSION_RUNTIME_GATE`; current-stack startup passes and localization now composes 2861028841 + QYZ AA delta with 0 missing keys. The remaining gate is current-version anomaly gameplay/campaign persistence.
 - **DynamicEuropa:** `EXPERIMENTAL_DLC_BLOCKED`; fresh disposable campaigns only.
 - **More Content for Europa:** `EXPERIMENTAL_DLC_FIX_PENDING` despite clean static IDs.
 - **Europa Ember:** `EXPERIMENTAL_MAJOR_ALTERNATE`; explicit EA/T.S.M compatibility work required.
