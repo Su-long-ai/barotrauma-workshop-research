@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 import argparse
 import csv
+import hashlib
 import io
 import json
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 STATE = "docs/governance/PRODUCT_PROGRESS_STATE.json"
@@ -50,13 +52,139 @@ def batches_by_id(target):
     return out
 
 def path_exists_in_head(path):
-    return bool(path) and Path(path).exists()
+    return bool(path) and Path(path).is_file()
+
+def composition_tokens(path):
+    root = ET.parse(path).getroot()
+    tokens = []
+    for e in root:
+        tag = e.tag.rsplit("}", 1)[-1]
+        if tag == "Vanilla":
+            tokens.append("V")
+        elif tag == "Workshop":
+            wid = e.attrib.get("id", "").strip()
+            if not wid:
+                raise ValueError(f"{path}: Workshop entry missing id")
+            tokens.append("W:" + wid)
+        elif tag == "Local":
+            name = e.attrib.get("name", "").strip()
+            if not name:
+                raise ValueError(f"{path}: Local entry missing name")
+            tokens.append("L:" + name)
+        else:
+            raise ValueError(f"{path}: unsupported composition entry {tag}")
+    return tokens
+
+def registry_token(row):
+    if row.get("Kind") == "PRIVATE_SUPPORT":
+        title = (row.get("Title") or "").strip()
+        return "L:" + title if title else None
+    wid = (row.get("WorkshopId") or "").strip()
+    return "W:" + wid if wid else None
+
+def support_token(spec):
+    kind = (spec.get("kind") or "").lower()
+    if kind == "workshop":
+        wid = str(spec.get("id") or "").strip()
+        if not wid:
+            raise ValueError("support_additions Workshop entry missing id")
+        return "W:" + wid
+    if kind == "local":
+        name = str(spec.get("name") or "").strip()
+        if not name:
+            raise ValueError("support_additions Local entry missing name")
+        return "L:" + name
+    raise ValueError(f"unsupported support_additions kind: {spec.get('kind')}")
+
+def cumulative_delta_tokens(bid, batches, registry, visiting=None):
+    visiting = set() if visiting is None else visiting
+    if bid in visiting:
+        raise ValueError(f"batch inheritance cycle at {bid}")
+    visiting.add(bid)
+    b = batches[bid]
+    out = set()
+    for parent in b.get("inherits_batches") or []:
+        if parent not in batches:
+            raise ValueError(f"{bid}: unknown inherited batch {parent}")
+        if RANK[batches[parent]["stage"]] < RANK["COMPOSED"]:
+            raise ValueError(f"{bid}: inherited batch {parent} is not COMPOSED")
+        out |= cumulative_delta_tokens(parent, batches, registry, visiting)
+    for rid in b.get("registry_ids") or []:
+        row = registry.get(rid)
+        if row:
+            tok = registry_token(row)
+            if not tok:
+                raise ValueError(f"{bid}: registry candidate has no composable identity {rid}")
+            out.add(tok)
+    for spec in b.get("support_additions") or []:
+        out.add(support_token(spec))
+    visiting.remove(bid)
+    return out
+
+def validate_composition_scope(target, bid, b, batches, registry):
+    errors = []
+    baseline_path = target.get("baseline_composition", "")
+    candidate_path = (b.get("artifacts") or {}).get("composition", "")
+    if not path_exists_in_head(baseline_path):
+        return [f"{bid}: missing baseline_composition {baseline_path}"]
+    if not path_exists_in_head(candidate_path):
+        return [f"{bid}: missing composition {candidate_path}"]
+    try:
+        baseline = composition_tokens(baseline_path)
+        candidate = composition_tokens(candidate_path)
+        allowed_delta = cumulative_delta_tokens(bid, batches, registry)
+    except ValueError as e:
+        return [str(e)]
+
+    if len(candidate) != len(set(candidate)):
+        errors.append(f"{bid}: candidate composition contains duplicate package entries")
+
+    baseline_set = set(baseline)
+    candidate_set = set(candidate)
+    missing_baseline = sorted(baseline_set - candidate_set)
+    if missing_baseline:
+        errors.append(f"{bid}: candidate removed B0 baseline members: {missing_baseline}")
+
+    # New packages may be inserted, but the proven B0 relative order must stay unchanged.
+    retained = [x for x in candidate if x in baseline_set]
+    if retained != baseline:
+        errors.append(f"{bid}: candidate changed B0 relative load order")
+
+    missing_delta = sorted(allowed_delta - candidate_set)
+    if missing_delta:
+        errors.append(f"{bid}: composition missing declared batch/support additions: {missing_delta}")
+
+    unexpected = sorted(candidate_set - baseline_set - allowed_delta)
+    if unexpected:
+        errors.append(f"{bid}: composition contains undeclared product delta: {unexpected}")
+    return errors
+
+def require_bound_evidence(bid, kind, evidence_paths, composition_path):
+    errors = []
+    if not evidence_paths:
+        return [f"{bid}: {kind} stage requires evidence"]
+    if not path_exists_in_head(composition_path):
+        return [f"{bid}: cannot bind {kind} evidence without composition"]
+    profile_hash = hashlib.sha256(Path(composition_path).read_bytes()).hexdigest()
+    bound = False
+    for p in evidence_paths:
+        if not path_exists_in_head(p):
+            errors.append(f"{bid}: missing {kind} evidence path {p}")
+            continue
+        text = Path(p).read_text(encoding="utf-8", errors="replace")
+        if profile_hash in text:
+            bound = True
+    if not bound:
+        errors.append(f"{bid}: no {kind} evidence is bound to composition sha256 {profile_hash}")
+    return errors
 
 def validate_target(target, registry):
     errors = []
     batches = batches_by_id(target)
     if not batches:
         errors.append("PRODUCT_TARGET must contain at least one batch")
+    if not path_exists_in_head(target.get("baseline_composition", "")):
+        errors.append("PRODUCT_TARGET baseline_composition is missing")
     seen = set()
     for bid, b in batches.items():
         ids = b.get("registry_ids") or []
@@ -71,17 +199,24 @@ def validate_target(target, registry):
                 errors.append(f"{bid}: registry id missing from GLOBAL_MOD_REGISTRY: {rid}")
             elif row.get("ReleaseRole") != "NOT_RELEASED":
                 errors.append(f"{bid}: next-product candidate must not already be B0 release content: {rid}")
+
         stage = b["stage"]
         art = b.get("artifacts") or {}
+        composition = art.get("composition", "")
         if RANK[stage] >= RANK["COMPOSED"]:
-            p = art.get("composition", "")
-            if not path_exists_in_head(p):
-                errors.append(f"{bid}: {stage} requires an existing composition artifact")
-        if RANK[stage] >= RANK["RUNTIME_PASS"] and not (art.get("runtime_evidence") or []):
-            errors.append(f"{bid}: {stage} requires runtime_evidence")
-        if RANK[stage] >= RANK["CLIENT_PASS"] and not (art.get("client_evidence") or []):
-            errors.append(f"{bid}: {stage} requires client_evidence")
+            errors.extend(validate_composition_scope(target, bid, b, batches, registry))
+
+        if RANK[stage] >= RANK["RUNTIME_PASS"]:
+            errors.extend(require_bound_evidence(
+                bid, "runtime", art.get("runtime_evidence") or [], composition))
+        if RANK[stage] >= RANK["CLIENT_PASS"]:
+            errors.extend(require_bound_evidence(
+                bid, "client", art.get("client_evidence") or [], composition))
+
         if stage == "READY":
+            for parent in b.get("inherits_batches") or []:
+                if parent in batches and batches[parent]["stage"] != "READY":
+                    errors.append(f"{bid}: READY requires inherited batch {parent} READY")
             for rid in ids:
                 row = registry.get(rid)
                 if not row:
@@ -100,7 +235,6 @@ def classify(base_target, head_target):
     advanced = []
     for bid, nb in new.items():
         if bid not in old:
-            # Merely adding a SELECTED idea is planning, not product progress.
             if RANK[nb["stage"]] >= RANK["COMPOSED"]:
                 advanced.append((bid, None, nb["stage"]))
             continue
@@ -165,10 +299,11 @@ def main():
     base_state_text = git_show(args.base_ref, STATE)
     base_target_text = git_show(args.base_ref, TARGET)
     if base_state_text is None or base_target_text is None:
-        # Bootstrap installation of this gate.
         if head_state.get("maintenance_budget_remaining") != head_state.get("max_consecutive_maintenance_prs"):
             return fail("bootstrap must start with a full maintenance budget")
-        print("PASS: product-progress gate bootstrap")
+        if head_state.get("product_revision", 0) < 1:
+            return fail("bootstrap must include a real composed product delta")
+        print("PASS: product-progress gate bootstrap with product delta")
         return 0
 
     try:
