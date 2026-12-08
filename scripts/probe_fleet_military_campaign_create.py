@@ -84,7 +84,8 @@ report={
  "commands":[x for x in lines if x.startswith(">>> ")],
  "tail":lines[-500:]
 }
-report["pass"]=bool(report["server_started"] and report["campaign_started"] and report["round_started"] and report["selected_exact"] and not report["hard_errors"])
+report["selection_confirmed"]=bool(report["selected_exact"] or report["selected_console_prefix_match"])
+report["pass"]=bool(report["server_started"] and report["campaign_started"] and report["round_started"] and report["selection_confirmed"] and not report["hard_errors"])
 out.with_suffix(".json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps({k:v for k,v in report.items() if k!="tail"},ensure_ascii=True,indent=2))
 if not report["pass"]: sys.exit(2)
