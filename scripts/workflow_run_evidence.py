@@ -204,14 +204,36 @@ def stable_runs(fetch, newest, max_pages, max_requests, oldest=HISTORY_START):
                 continue
             timestamp_fields = {"start": lo.isoformat(), "end": hi.isoformat()}
             if (total > PER_PAGE or total >= SEARCH_CAP) and lo < hi:
-                # Keep normal leaves to one API page. Even below GitHub's search
-                # cap, multi-page history can move while active workflows finish,
-                # producing duplicate/gap false negatives across pages. Closed
-                # datetime partitions stay disjoint and are reconciled against
-                # each parent's exact (or saturated lower-bound) count.
-                mid = lo + second * (int((hi - lo).total_seconds()) // 2)
-                left = collect((lo, mid))
-                right = collect((mid + second, hi))
+                # Keep normal leaves to one API page. GitHub returns run searches
+                # newest-first, so use the oldest valid timestamp from page 1 as
+                # a density-aware split point. This peels roughly one page of the
+                # newest history at a time instead of recursively bisecting years
+                # of empty time. If the page is malformed/unhelpful, fall back to
+                # the conservative midpoint split. Both paths keep closed UTC
+                # second ranges disjoint and reconcile every parent count.
+                first_rows, _, _ = page_fields(first, "workflow_runs")
+                first_times = []
+                for row in first_rows:
+                    try:
+                        created = utc(row.get("created_at"))
+                    except (AttributeError, TypeError, ValueError):
+                        continue
+                    if lo <= created <= hi:
+                        first_times.append(created)
+                pivot = min(first_times) if first_times else None
+                if pivot is not None and lo < pivot <= hi:
+                    left_window = (lo, pivot - second)
+                    right_window = (pivot, hi)
+                    strategy = "page-density"
+                else:
+                    mid = lo + second * (int((hi - lo).total_seconds()) // 2)
+                    left_window = (lo, mid)
+                    right_window = (mid + second, hi)
+                    pivot = right_window[0]
+                    strategy = "midpoint-fallback"
+
+                left = collect(left_window)
+                right = collect(right_window)
                 found = left + right
                 # SEARCH_CAP can be a retrieval-cap floor, while GitHub's
                 # large-query total_count now saturates at COUNT_SATURATION.
@@ -220,6 +242,7 @@ def stable_runs(fetch, newest, max_pages, max_requests, oldest=HISTORY_START):
                 lower_bound = total in {SEARCH_CAP, COUNT_SATURATION}
                 agrees = found >= total if lower_bound else found == total
                 splits.append({**timestamp_fields, "reported_total": total, "observed": found,
+                               "strategy": strategy, "pivot": pivot.isoformat(),
                                "count_matches_or_is_capped": agrees})
                 return found
 
@@ -413,6 +436,21 @@ def main(argv=None):
     print(f"History: {run_report['unique_records']} run records / {reg_report['unique_records']} registrations; "
           f"{len(rows)} path/ID rows; runs={run_report['coverage']}, registry={reg_report['coverage']}")
     if ignored or any(x["coverage"] != "FULL_VISIBLE" for x in (run_report, reg_report)):
+        if run_report["coverage"] != "FULL_VISIBLE":
+            print(
+                "Run history partial diagnostics: " + json.dumps({
+                    "error": run_report.get("error"),
+                    "requests": run_report.get("requests"),
+                    "max_requests": run_report.get("max_requests"),
+                    "unique_records": run_report.get("unique_records"),
+                    "windows": len(run_report.get("windows") or []),
+                    "splits": len(run_report.get("search_cap_splits") or []),
+                    "cross_window_duplicates": run_report.get("cross_window_duplicates"),
+                    "outside_window": run_report.get("outside_window"),
+                    "malformed": run_report.get("malformed"),
+                }, sort_keys=True),
+                file=sys.stderr,
+            )
         print("History is partial; inspect workflow_history_coverage.json.", file=sys.stderr)
         return 2
     return 0
