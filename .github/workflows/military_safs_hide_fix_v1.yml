@@ -143,7 +143,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: military-safs-hide-fix-${{ matrix.mode }}
-          path: projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_hide_fix_v1/${{ matrix.mode }}
+          path: projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_hide_fix_v1
           if-no-files-found: warn
 
   aggregate:
