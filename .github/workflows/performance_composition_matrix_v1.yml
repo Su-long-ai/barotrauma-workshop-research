@@ -1,0 +1,77 @@
+name: Performance default profile composition matrix V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/freeze-diagnostics-2026-12-08
+    paths:
+      - ".github/workflows/performance_composition_matrix_v1.yml"
+      - "scripts/check_performance_profile_composition.py"
+      - "scripts/check_performance_profile_matrix.py"
+      - "projects/performance_freeze_2026-12-08/PERFORMANCE_COMPOSITION_POLICY_V1.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: performance-composition-matrix-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/freeze-diagnostics-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          ref: compat/global-adversarial-2026-12-08
+          path: compat-source
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Generate current official profile set
+        run: |
+          cd compat-source
+          python scripts/global_compat_gate.py --generate-only --out /tmp/global-static-ignore
+
+      - name: Enforce performance composition on CORE FULL COMBAT FLEET
+        run: |
+          python scripts/check_performance_profile_matrix.py \
+            --generated-dir compat-source/global_compat/generated \
+            --out projects/performance_freeze_2026-12-08/composition_matrix_v1/RESULT.json
+
+      - name: Persist composition matrix
+        if: always()
+        run: |
+          src=projects/performance_freeze_2026-12-08/composition_matrix_v1
+          test -f "$src/RESULT.json" || exit 0
+          cp -a "$src" /tmp/composition_matrix_v1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin performance/freeze-diagnostics-2026-12-08
+            git reset --hard origin/performance/freeze-diagnostics-2026-12-08
+            rm -rf "$src"
+            cp -a /tmp/composition_matrix_v1 "$src"
+            git add "$src"
+            git commit -m "Record default performance composition matrix" || exit 0
+            if git push origin HEAD:performance/freeze-diagnostics-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-composition-matrix-v1
+          path: projects/performance_freeze_2026-12-08/composition_matrix_v1
+          if-no-files-found: warn
