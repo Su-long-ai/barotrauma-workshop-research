@@ -1,0 +1,107 @@
+name: BetterHealthUI current announcement root drift gate
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/bhu-current-announcement-root-gate.yml'
+      - 'docs/preplay/localization/upgrade-current/**'
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/bhu-current-announcement-root-gate.yml'
+      - 'docs/preplay/localization/upgrade-current/**'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download current BetterHealthUI root
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/bhu
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+          id=3231293294
+          ok=0
+          for n in 1 2 3; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/bhu +login anonymous +workshop_download_item 602960 "$id" validate +quit >"/tmp/bhu/steam-$n.log" 2>&1 || true
+            root="/tmp/bhu/steamapps/workshop/content/602960/$id"
+            if test -f "$root/filelist.xml"; then ok=1; break; fi
+            sleep $((n*2))
+          done
+          test "$ok" = 1
+
+      - name: Pin exact current Windows binary
+        shell: python
+        run: |
+          from pathlib import Path
+          import hashlib, json, xml.etree.ElementTree as ET
+
+          root=Path("/tmp/bhu/steamapps/workshop/content/602960/3231293294")
+          manifest=ET.parse(root/"filelist.xml").getroot()
+          dlls=[p for p in root.rglob("*.dll") if "windows" in p.as_posix().lower()]
+          if len(dlls) != 1:
+              raise SystemExit(f"expected one Windows DLL, got {[p.as_posix() for p in dlls]}")
+          dll=dlls[0]
+          filelist_sha=hashlib.sha256((root/"filelist.xml").read_bytes()).hexdigest()
+          dll_sha=hashlib.sha256(dll.read_bytes()).hexdigest()
+
+          expected_filelist="b51b67f219b0839b858acd619d9acecbf5c4850bf72b617b1f6a10cc483e807b"
+          expected_dll="f134dffb37257c172c6753c443480959fda4b5ea9658b39c6d08c4f540ae889c"
+          if manifest.attrib.get("modversion") != "2.3.0.2":
+              raise SystemExit("BetterHealthUI version drift: "+manifest.attrib.get("modversion",""))
+          if filelist_sha != expected_filelist:
+              raise SystemExit("BetterHealthUI filelist drift: "+filelist_sha)
+          if dll_sha != expected_dll:
+              raise SystemExit("BetterHealthUI Windows DLL drift: "+dll_sha)
+
+          candidate=Path("docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2")
+          expected_candidate={
+              "CSharp/Client/AnnouncementLocaleShim.cs":"8951c245b917d67cc312c1115df820b5ea63a6e32d57943abf70b9868a4d4389",
+              "ModConfig.xml":"94ecfc3e06671b5f55e5ef39bcb2231b88010f7d4902894d9f00754c488afcae",
+              "Texts/SimplifiedChinese.xml":"375efc44d54dcfb2118fbc4e1238ae83e7fd3512a5b17b80fb4e438c625c2f52",
+              "filelist.xml":"b31e25852cb4e376b7ada32665568bf69e77ff83f862f85c8603b56ed7b5f3ee",
+          }
+          if candidate.exists():
+              for rel,expected in expected_candidate.items():
+                  actual=hashlib.sha256((candidate/rel).read_bytes()).hexdigest()
+                  if actual != expected:
+                      raise SystemExit(f"BetterHealthUI owner-upgrade source drift: {rel} {actual}")
+              cx=ET.parse(candidate/"filelist.xml").getroot()
+              if cx.attrib.get("name") != "QYZ BetterHealthUI CN Delta 2.3.0.2":
+                  raise SystemExit("owner support package identity drift")
+              if cx.attrib.get("modversion") != "1.0.1":
+                  raise SystemExit("owner support upgrade version drift")
+
+          receipt={
+              "schema":"qyz.bhu-current-announcement-root.v1",
+              "workshop_id":"3231293294",
+              "name":manifest.attrib.get("name",""),
+              "modversion":manifest.attrib.get("modversion",""),
+              "gameversion":manifest.attrib.get("gameversion",""),
+              "filelist_sha256":filelist_sha,
+              "windows_dll":dll.relative_to(root).as_posix(),
+              "windows_dll_sha256":dll_sha,
+              "matches_b0_probe_binary":True,
+              "owner_upgrade_source_exact": candidate.exists(),
+          }
+          out=Path("/tmp/bhu/current-bhu-root.json")
+          out.write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(out.read_text(encoding="utf-8"))
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: current-bhu-announcement-root
+          path: /tmp/bhu/current-bhu-root.json
+          if-no-files-found: error
+          retention-days: 90
