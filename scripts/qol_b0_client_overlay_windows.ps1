@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$PlanPath = Join-Path $RepoRoot "docs\preplay\qol\client_acceptance\B0_QOL_CLIENT_OVERLAY_V1.json"
+$PlanPath = Join-Path $RepoRoot "docs\preplay\qol\client_acceptance\B0_QOL_CLIENT_OVERLAY_V2.json"
 $Plan = Get-Content -Raw -Encoding UTF8 $PlanPath | ConvertFrom-Json
 
 $Game = (Resolve-Path $BarotraumaDir).Path
@@ -64,6 +64,21 @@ function Get-BaseStatus {
 
     $missingWorkshopPayloads = @($overlayIds | Where-Object { -not (Resolve-WorkshopFileList $_) })
 
+    $replacementPathProblems = @()
+    foreach ($replacement in @($Plan.same_owner_replacements)) {
+        $suffix = ([string]$replacement.active_path_suffix -replace "\\","/").ToLowerInvariant()
+        $matches = @($paths | Where-Object {
+            (($_ -replace "\\","/").ToLowerInvariant()).EndsWith($suffix)
+        })
+        if ($matches.Count -ne 1) {
+            $replacementPathProblems += [ordered]@{
+                Name = [string]$replacement.package_name
+                ExpectedSuffix = [string]$replacement.active_path_suffix
+                MatchCount = $matches.Count
+            }
+        }
+    }
+
     return [ordered]@{
         RegularPackageCount = $paths.Count
         ExpectedBaseCount = [int]$Plan.base_regular_package_count
@@ -71,11 +86,13 @@ function Get-BaseStatus {
         ForbiddenActiveIds = $forbidden
         OverlayWorkshopIdsAlreadyActive = $overlayAlreadyActive
         MissingOverlayWorkshopPayloads = $missingWorkshopPayloads
+        SameOwnerReplacementPathProblems = $replacementPathProblems
         BaseMatched = (
             $paths.Count -eq [int]$Plan.base_regular_package_count -and
             $missingPublic.Count -eq 0 -and
             $forbidden.Count -eq 0 -and
-            $overlayAlreadyActive.Count -eq 0
+            $overlayAlreadyActive.Count -eq 0 -and
+            $replacementPathProblems.Count -eq 0
         )
     }
 }
@@ -89,6 +106,39 @@ function Get-CanonicalLocalSource($Addition) {
         throw "Canonical support name mismatch: expected '$($Addition.package_name)', got '$actualName'"
     }
     return $source
+}
+
+function Restore-SameOwnerReplacements($State) {
+    foreach ($item in @($State.InstalledLocalSupports | Where-Object { $_.Mode -eq "same_owner_local_support" })) {
+        $dst = [string]$item.Destination
+        $prior = [string]$item.PriorBackup
+        if ($dst -and (Test-Path $dst)) { Remove-Item -Recurse -Force $dst }
+        if (-not $prior -or -not (Test-Path $prior)) {
+            throw "Cannot restore same-owner support; backup missing: $prior"
+        }
+        Copy-Item -Recurse -Force $prior $dst
+    }
+}
+
+function Apply-SameOwnerReplacements($State) {
+    foreach ($item in @($State.InstalledLocalSupports | Where-Object { $_.Mode -eq "same_owner_local_support" })) {
+        $dst = [string]$item.Destination
+        $staged = [string]$item.StagedSource
+        $expected = [string]$item.PriorFileListSha256
+        $currentFileList = Join-Path $dst "filelist.xml"
+        if (-not (Test-Path $currentFileList)) {
+            throw "Active same-owner support filelist disappeared after Prepare: $currentFileList"
+        }
+        $actual = (Get-FileHash -Algorithm SHA256 $currentFileList).Hash
+        if ($actual -ne $expected) {
+            throw "Active same-owner support changed after Prepare; refusing replacement."
+        }
+        if (-not $staged -or -not (Test-Path $staged)) {
+            throw "Staged same-owner replacement missing: $staged"
+        }
+        Remove-Item -Recurse -Force $dst
+        Copy-Item -Recurse -Force $staged $dst
+    }
 }
 
 function Write-Result([hashtable]$Extra = @{}) {
@@ -134,6 +184,9 @@ if ($Action -eq "Prepare") {
     Copy-Item -Force $ConfigPath (Join-Path $backup "config_player.xml")
 
     $installed = @()
+
+    # New support packages are safe to materialize during Prepare because the exact
+    # B0 config does not reference them until Activate inserts their package nodes.
     foreach ($addition in @($Plan.additions | Where-Object { $_.kind -eq "local_support" })) {
         $src = Get-CanonicalLocalSource $addition
         $leaf = Split-Path $src -Leaf
@@ -150,7 +203,40 @@ if ($Action -eq "Prepare") {
             Source=$src
             Destination=$dst
             PriorBackup=$prior
+            StagedSource=$null
+            PriorFileListSha256=$null
             RelativePath=("LocalMods/" + $leaf + "/filelist.xml")
+            Mode="local_support"
+        }
+    }
+
+    # Same-owner replacements are different: the B0 config already references this
+    # LocalMods path. Prepare therefore backs up + stages only; it never changes the
+    # active directory. Activate performs the replacement after re-checking drift.
+    foreach ($replacement in @($Plan.same_owner_replacements)) {
+        $src = Get-CanonicalLocalSource $replacement
+        $leaf = Split-Path $src -Leaf
+        $dst = Join-Path $LocalModsRoot $leaf
+        if (-not (Test-Path $dst)) {
+            throw "Active same-owner support directory missing during Prepare: $dst"
+        }
+        $dstFileList = Join-Path $dst "filelist.xml"
+        if (-not (Test-Path $dstFileList)) {
+            throw "Active same-owner support filelist missing during Prepare: $dstFileList"
+        }
+        $prior = Join-Path $backup ("LocalMods_" + $leaf)
+        $staged = Join-Path $backup ("Staged_" + $leaf)
+        Copy-Item -Recurse -Force $dst $prior
+        Copy-Item -Recurse -Force $src $staged
+        $installed += [ordered]@{
+            Name=[string]$replacement.package_name
+            Source=$src
+            Destination=$dst
+            PriorBackup=$prior
+            StagedSource=$staged
+            PriorFileListSha256=(Get-FileHash -Algorithm SHA256 $dstFileList).Hash
+            RelativePath=("LocalMods/" + $leaf + "/filelist.xml")
+            Mode="same_owner_local_support"
         }
     }
 
@@ -182,6 +268,11 @@ if ($Action -eq "Activate") {
         Write-Result @{ Mutated=$false; Blocker="BASE_B0_CHANGED_AFTER_PREPARE" }
         exit 2
     }
+
+    $replacementApplied = $false
+    try {
+        Apply-SameOwnerReplacements $state
+        $replacementApplied = $true
 
     $localPathByName = @{}
     foreach ($item in @($state.InstalledLocalSupports)) {
@@ -251,6 +342,15 @@ if ($Action -eq "Activate") {
     $state | ConvertTo-Json -Depth 10 | Set-Content -Encoding UTF8 $StatePath
     Write-Result @{ Mutated=$true; Activated=$true; OverlayPackageCount=$paths.Count }
     exit 0
+    } catch {
+        if ($state.ConfigBackup -and (Test-Path ([string]$state.ConfigBackup))) {
+            Copy-Item -Force ([string]$state.ConfigBackup) $ConfigPath
+        }
+        if ($replacementApplied) {
+            Restore-SameOwnerReplacements $state
+        }
+        throw
+    }
 }
 
 if ($Action -eq "Rollback") {
