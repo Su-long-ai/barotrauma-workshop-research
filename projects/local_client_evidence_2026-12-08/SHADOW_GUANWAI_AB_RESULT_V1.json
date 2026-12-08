@@ -53,14 +53,26 @@
       "process_responsive": true,
       "cpu_gpu_active": true,
       "repeat_required": true
+    },
+    {
+      "id": "AB4",
+      "vessel": "T.S.M Guanwai / 关外",
+      "shadow": true,
+      "fresh": true,
+      "result": "PASS",
+      "gamescreen": true,
+      "movement": true,
+      "save_sha256": "D6203ADDC47DCDFCA90644FD428561745376869E45B2C9DA1A7B6809EB5EC288",
+      "note": "Strict repeat of the earlier failing combination; persistent black transition did not reproduce."
     }
   ],
   "conclusion": {
     "shadow_alone_sufficient": false,
     "guanwai_alone_sufficient": false,
     "historical_freeze_attribution": "UNATTRIBUTED",
-    "current_hypothesis": "Guanwai x Shadow / high-pressure render-transition interaction OR nondeterministic transition failure",
-    "shadow_promotion": "HOLD_A_B_ONLY",
-    "next": "Repeat fresh Guanwai + Shadow ON (AB4)"
+    "current_hypothesis": "Single non-reproduced client render/loading-transition failure under high load pressure",
+    "shadow_promotion": "CLIENT_CAUTION_A_B_MONITOR",
+    "next": "Run recommended QOL combined Windows-client acceptance without Shadow; retain extra heavy-fleet Shadow repeat for later performance phase.",
+    "guanwai_shadow_deterministic_failure": false
   }
 }
