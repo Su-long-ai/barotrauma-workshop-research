@@ -185,7 +185,9 @@ jobs:
           base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
           sv=pathlib.Path(os.environ["SERVER"]);lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
           lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
-          ids=["2559634234","3606054332","3827696145","3159849099","3847821021"]
+          # Barotrauma resolves regular packages in reverse priority order.
+          # Put DDA/dependents first in config so VCE/Gunsmith dependencies are actually loaded first.
+          ids=["2559634234","3159849099","3847821021","3827696145","3606054332"]
           for wid in ids:shutil.copytree(lib/wid,lm/wid,dirs_exist_ok=True)
           target=lm/"3606054332"/"bin"/"Windows"/"Server"
           target.mkdir(parents=True,exist_ok=True)
@@ -204,7 +206,7 @@ jobs:
           ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
           shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
           resolved=json.loads(pathlib.Path("rebuilt-vce/RESOLVED.json").read_text())
-          resolved["ci_dependency_resolution_bridge"]="rebuilt VCE DLL additionally staged at server app base and beside DDA server plugin; diagnostic only, not shipping payload"
+          resolved["ci_dependency_resolution_bridge"]="rebuilt VCE DLL staged at server app base and beside DDA plugin; config order additionally reversed so VCE/Gunsmith load before DDA; diagnostic only"
           plugin_info={}
           for wid in ("3606054332","3159849099","3847821021"):
               p=lm/wid/"PluginInfo.xml"
