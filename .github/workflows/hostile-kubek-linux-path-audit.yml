@@ -58,6 +58,18 @@ jobs:
                 print("MATCH",h["line"],h["text"])
                 for row in h["context"]: print(f'{row["line"]}: {row["text"]}')
           print("AUTORUN",autorun)
+          for rel,lo,hi in [
+            ("Lua/SBAI/Shared/constants.lua",210,255),
+            ("Lua/SBAI/Server/Modules/Settings.lua",75,115),
+            ("Lua/Autorun/Init.lua",1,80)
+          ]:
+            p=root/rel
+            print(f"=== {rel} {lo}-{hi} ===")
+            if not p.exists():
+              print("<missing>"); continue
+            ls=p.read_text(encoding="utf-8",errors="ignore").splitlines()
+            for j in range(max(0,lo-1),min(len(ls),hi)):
+              print(f"{j+1}: {ls[j]}")
           PY
       - uses: actions/upload-artifact@v4
         with:
