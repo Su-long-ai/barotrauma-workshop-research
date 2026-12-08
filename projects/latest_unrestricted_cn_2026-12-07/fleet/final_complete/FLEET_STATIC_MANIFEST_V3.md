@@ -90,9 +90,9 @@ EK candidates are separate from the default Enhanced Armaments fleet. Old saved 
 |---|---|---:|---|---:|---|---|
 | HOLD_VERSION | BATTLESHIP | 3454722540 | C-X3K Dragon | 5965.77 | 1.12.7.0 |  |
 | HOLD_VERSION | BATTLESHIP | 3454722540 | C-X3K-V Dragon | 5923.25 | 1.12.7.0 |  |
-| HOLD_VERSION | CARRIER | 3582738667 | AAFS-V2 黑龙 | 4619.12 | 1.10.7.0 |  |
 | HOLD_VERSION | CARRIER | 3510099848 | AAFS-V2 Emberfall CN 烬落级 | 4559.12 | 1.9.8.0 |  |
 | HOLD_VERSION | CARRIER | 3510099848 | AAFS-V2 Emberfall CN 烬落级 价格修改 | 4559.12 | 1.9.8.0 |  |
+| HOLD_VERSION | BATTLESHIP | 3582738667 | AAFS-V2 黑龙 | 4446.12 | 1.10.7.0 |  |
 | HOLD_EK_RUNTIME | BATTLESHIP | 3821564946 | 宇宙战舰大和号BBY-01 | 4306.98 | 1.15.34.1 |  |
 | HOLD_EK_RUNTIME | BATTLESHIP | 3821564946 | 宇宙战舰大和号BBY-01（异种T1无限弹药智能版） | 4306.98 | 1.15.34.1 |  |
 | HOLD_EK_RUNTIME | BATTLESHIP | 3821564946 | 宇宙战舰大和号BBY-01（异种T1无限弹药版） | 4306.98 | 1.15.34.1 |  |
@@ -113,6 +113,7 @@ EK candidates are separate from the default Enhanced Armaments fleet. Old saved 
 - External Workshop dependency and recent runtime-bug evidence can force a stricter HOLD than the embedded filelist alone. Steam PublishedFileDetails required-item evidence is merged when available; detected EK vs Enhanced Armaments disagreement becomes MILITARY_CONFLICT.
 - LinkedSubmarine is split into craft vs payload/structural child. Declared craft references are only capability claims until their files/dependencies resolve; a per-sub override can HOLD dangling carrier links without suppressing the rest of the Workshop root.
 - A deployable CARRIER MAIN slot additionally requires CarrierIntegrityGate=PASS from a current-root linked-craft resolution audit; unaudited or dangling craft claims cannot take a default carrier slot.
+- Automatic carrier role from linked children now requires at least three semantically craft-like references (shuttle/drone/fighter/bomber/艇/无人机 etc.); generic modular .sub children do not establish carrier identity.
 - Mega content roots that also inject missions/factions/characters/world systems remain OPTIONAL for fleet purposes instead of taking default MAIN slots; the fleet route should not drag in an unrelated overhaul just to obtain one embedded ship.
 - PerformanceLoadProxy is a static complexity proxy, not measured FPS. It only applies a moderate MAIN-selection penalty; strong ships are retained as OPTIONAL/HOLD rather than discarded.
 - PASS_GLOBAL_FLEET_SELECTED_ROUND means a separate global FLEET profile proved exact selection plus real Round started with no hard server error. It is reusable evidence, but it does not replace the final default-fleet dedicated/client gate.
