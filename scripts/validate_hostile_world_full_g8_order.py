@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the frozen hostile+world+fleet/military G8 profile order contract."""
 from __future__ import annotations
-import argparse,json,pathlib,re,xml.etree.ElementTree as ET
+import argparse,hashlib,json,pathlib,re,xml.etree.ElementTree as ET
 
 REQ_WORKSHOP={
     "2559634234":"LuaCsForBarotrauma",
@@ -154,6 +154,7 @@ def main():
         "schema":"qyz.hostile-world-full-g8-order-validation.v1",
         "profile":str(a.profile),
         "profile_name":root.attrib.get("name",""),
+        "profile_sha256":hashlib.sha256(a.profile.read_bytes()).hexdigest(),
         "rows":rows,
         "required_workshop_count":len(REQ_WORKSHOP),
         "required_local_count":len(REQ_LOCAL),
