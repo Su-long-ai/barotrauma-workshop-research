@@ -1,0 +1,113 @@
+name: Fleet carrier successor integrity audit V2
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_carrier_successor_audit_v2.yml
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download four next carrier roots
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          printf '%s\n' 3397495753 3488170035 3728541391 3831061340 >/tmp/roots.txt
+          while read -r id; do
+            ok=0
+            for i in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit || true
+              if test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml"; then ok=1; break; fi
+              sleep $((i*3))
+            done
+            test "$ok" = 1
+          done </tmp/roots.txt
+
+      - name: Resolve craft closure and text gates
+        run: |
+          set -euxo pipefail
+          out=projects/latest_unrestricted_cn_2026-12-07/fleet/carrier_successor_audit_v2
+          rm -rf "$out";mkdir -p "$out"
+          python -m py_compile scripts/fleet_audit_linked_sub_resolution.py scripts/fleet_scan_subs.py
+          python scripts/fleet_audit_linked_sub_resolution.py --source /tmp/lib/steamapps/workshop/content/602960/3397495753 --workshop-id 3397495753 --sub-name "Night Mare" --out "$out/3397495753_links.json"
+          python scripts/fleet_audit_linked_sub_resolution.py --source /tmp/lib/steamapps/workshop/content/602960/3488170035 --workshop-id 3488170035 --sub-name "Kastrull级 绯色命运" --out "$out/3488170035_links.json"
+          python scripts/fleet_audit_linked_sub_resolution.py --source /tmp/lib/steamapps/workshop/content/602960/3728541391 --workshop-id 3728541391 --sub-name "Malachite孔雀石号 中文版" --out "$out/3728541391_links.json"
+          python scripts/fleet_audit_linked_sub_resolution.py --source /tmp/lib/steamapps/workshop/content/602960/3831061340 --workshop-id 3831061340 --sub-name "USSR K-131B[联盟II] 修复版" --out "$out/3831061340_links.json"
+          for id in 3397495753 3488170035 3728541391 3831061340; do
+            printf '%s\n' "$id" >"/tmp/$id.txt"
+            python scripts/fleet_scan_subs.py --steamlib /tmp/lib --targets "/tmp/$id.txt" --output-dir "$out/scan_$id"
+          done
+          python - <<'PY'
+          import csv,json,pathlib
+          root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/carrier_successor_audit_v2")
+          specs={
+            "3397495753":"Night Mare",
+            "3488170035":"Kastrull级 绯色命运",
+            "3728541391":"Malachite孔雀石号 中文版",
+            "3831061340":"USSR K-131B[联盟II] 修复版",
+          }
+          summary={}
+          for wid,name in specs.items():
+              link=json.loads((root/f"{wid}_links.json").read_text())
+              with (root/f"scan_{wid}/FLEET_PLAYER_SUBS_V1.csv").open(encoding="utf-8-sig",newline="") as f:
+                  rows=list(csv.DictReader(f))
+              rows=[r for r in rows if r["SubName"]==name]
+              assert len(rows)==1,(wid,name,[(r["SubName"],r["SubFile"]) for r in rows])
+              r=rows[0]
+              text_ok=int(float(r.get("VisibleEnglishLiteralCount") or 0))==0 and r.get("LocalizationStatus")!="VISIBLE_ENGLISH_REVIEW"
+              summary[wid]={
+                "submarine":name,"game_version":r.get("GameVersion"),"version_compat":r.get("VersionCompat"),
+                "localization_status":r.get("LocalizationStatus"),
+                "visible_english_literal_count":int(float(r.get("VisibleEnglishLiteralCount") or 0)),
+                "visible_english_literal_samples":r.get("VisibleEnglishLiteralSamples",""),
+                "declared_craft_count":link["declared_craft_count"],"resolved_craft_count":link["resolved_craft_count"],
+                "unresolved_craft_count":link["unresolved_craft_count"],
+                "carrier_link_integrity_pass":link["carrier_link_integrity_pass"],"text_gate_pass":text_ok,
+                "candidate_runtime_ready":bool(link["carrier_link_integrity_pass"] and text_ok),
+              }
+          (root/"SUMMARY.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(summary,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Persist V2 carrier evidence
+        run: |
+          set -euxo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -a projects/latest_unrestricted_cn_2026-12-07/fleet/carrier_successor_audit_v2 /tmp/carrier_successor_audit_v2
+          for i in 1 2 3 4; do
+            git fetch origin fleet/super-submarines-2026-12-08
+            git reset --hard origin/fleet/super-submarines-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/fleet/carrier_successor_audit_v2
+            cp -a /tmp/carrier_successor_audit_v2 projects/latest_unrestricted_cn_2026-12-07/fleet/carrier_successor_audit_v2
+            git add projects/latest_unrestricted_cn_2026-12-07/fleet/carrier_successor_audit_v2
+            git commit -m "Audit second-wave carrier successors" || exit 0
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-carrier-successor-audit-v2
+          path: projects/latest_unrestricted_cn_2026-12-07/fleet/carrier_successor_audit_v2
+          if-no-files-found: warn
