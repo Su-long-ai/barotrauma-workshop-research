@@ -143,6 +143,10 @@ jobs:
           shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
           PY
 
+      - name: Prepare Kubek Linux config probe path
+        run: |
+          mkdir -p "/tmp/sv/Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma"
+
       - name: Start Guanwai in a real round
         run: |
           python - <<'PY'
@@ -187,7 +191,7 @@ jobs:
           selected=[x for x in lines if "Selected sub:" in x]
           selected_exact=any(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I) for x in selected)
           round_signals=[x for x in lines if re.search(r"(round started|starting (?:a )?round|loading.*level|game started)",x,re.I)]
-          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",x,re.I)]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|MoonSharp\.Interpreter\.(?:NetRuntimeException|ScriptRuntimeException)|DirectoryNotFoundException|failed to load content|could not load content|duplicate identifier",x,re.I)]
           rejected=[x for x in lines if re.search(r"Failed to start a new round|Selected sub:\s*Dugong",x,re.I)]
           aa_errors=[x for x in lines if "AdvancedArmor" in x and re.search(r"Error in the fabrication recipe|Could not find the ingredient",x,re.I)]
           repair_bridge=[x for x in lines if "QYZ AdvancedArmor Repair Tag Bridge" in x]
