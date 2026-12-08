@@ -1,15 +1,15 @@
 {
-  "generated_utc": "2026-12-08T04:24:45.790649+00:00",
+  "generated_utc": "2026-12-08T05:29:15.284456+00:00",
   "branches": [
     {
       "branch": "agent/military-industrial-2026-12-08",
       "ref": "origin/agent/military-industrial-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 364,
+      "ahead_of_base": 403,
       "behind_base": 0,
-      "changed_files": 699,
+      "changed_files": 716,
       "status_mentions": {
-        "OPTIONAL": 30,
+        "OPTIONAL": 32,
         "MAIN": 42,
         "HOLD": 23
       },
@@ -234,7 +234,8 @@
             "MAIN",
             "OPTIONAL",
             "OPTIONAL_CN_GATE",
-            "OPTIONAL_HIGH_VALUE_CN_GATE",
+            "OPTIONAL_CROSSROUTE_READY",
+            "OPTIONAL_HIGH_VALUE_CN",
             "OPTIONAL_SCOPE_CN_GATE"
           ],
           "workshop_ids": []
@@ -266,6 +267,7 @@
           "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/PROFILE_INDEX_V1.md",
           "statuses": [
             "MAIN",
+            "MAIN_SUPPORT_FIXED",
             "OPTIONAL"
           ],
           "workshop_ids": []
@@ -416,13 +418,6 @@
             "MAIN"
           ],
           "workshop_ids": []
-        },
-        {
-          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/support_static_v1/IMMERSIVE_REPAIRS/README.md",
-          "statuses": [
-            "MAIN"
-          ],
-          "workshop_ids": []
         }
       ]
     },
@@ -430,9 +425,9 @@
       "branch": "agent/qol-ui-campaign-2026-12-08",
       "ref": "origin/agent/qol-ui-campaign-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 119,
+      "ahead_of_base": 125,
       "behind_base": 0,
-      "changed_files": 92,
+      "changed_files": 94,
       "status_mentions": {
         "MAIN": 14,
         "OPTIONAL": 56,
@@ -959,12 +954,12 @@
       "branch": "agent/world-exploration-ecosystem-20261208",
       "ref": "origin/agent/world-exploration-ecosystem-20261208",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 341,
+      "ahead_of_base": 346,
       "behind_base": 0,
-      "changed_files": 331,
+      "changed_files": 338,
       "status_mentions": {
-        "EXPERIMENTAL": 85,
-        "MAIN": 90,
+        "EXPERIMENTAL": 86,
+        "MAIN": 92,
         "OPTIONAL": 65,
         "HOLD": 56
       },
@@ -1413,6 +1408,14 @@
           "workshop_ids": []
         },
         {
+          "path": "projects/world_exploration_2026-12-08/ARE_DECISION_V3.md",
+          "statuses": [
+            "EXPERIMENTAL_CURRENT_CAMPAIGN_PASS",
+            "MAIN"
+          ],
+          "workshop_ids": []
+        },
+        {
           "path": "projects/world_exploration_2026-12-08/BEACONS_EXTENDED_DECISION_V2.md",
           "statuses": [
             "HOLD",
@@ -1639,7 +1642,7 @@
             "EXPERIMENTAL_CANDIDATE",
             "EXPERIMENTAL_CROSS_LANE",
             "EXPERIMENTAL_CURRENT_CAMPAIGN_PASS_LOCALIZATION_GATED",
-            "EXPERIMENTAL_DLC_FIX_PENDING",
+            "EXPERIMENTAL_CURRENT_CAMPAIGN_PASS_PUBLIC_FIX_WARNING",
             "EXPERIMENTAL_MAJOR_ALTERNATE",
             "EXPERIMENTAL_SUPPORT",
             "EXPERIMENTAL_SUPPORT_ALTERNATE",
@@ -1790,9 +1793,9 @@
       "branch": "fleet/super-submarines-2026-12-08",
       "ref": "origin/fleet/super-submarines-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 247,
+      "ahead_of_base": 249,
       "behind_base": 0,
-      "changed_files": 276,
+      "changed_files": 278,
       "status_mentions": {
         "HOLD": 1910,
         "OPTIONAL": 411,
@@ -6238,9 +6241,9 @@
       "branch": "hostile-ecology-2026-12-08",
       "ref": "origin/hostile-ecology-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 233,
+      "ahead_of_base": 257,
       "behind_base": 0,
-      "changed_files": 107,
+      "changed_files": 114,
       "status_mentions": {
         "HOLD": 10,
         "OPTIONAL": 25,
@@ -6279,8 +6282,18 @@
         "070723595",
         "100473371",
         "107210985",
+        "1116202608",
+        "1188888220",
+        "1199639475",
+        "1246845332",
+        "1345563069",
         "1402133097",
+        "1654772305",
+        "1829350092",
+        "1928043316",
         "198668622",
+        "2034003725",
+        "2059129156",
         "2085783214",
         "210711982",
         "2510534927",
@@ -6301,6 +6314,7 @@
         "3368559590",
         "3382275716",
         "3428506670",
+        "351131532",
         "3561979908",
         "3606054332",
         "3637873201",
@@ -6316,11 +6330,15 @@
         "3844806077",
         "399790843",
         "402361671",
+        "441857184",
+        "460651428",
         "501215603",
         "693023202",
+        "724945210",
         "736388617",
         "839161221",
-        "877298324"
+        "877298324",
+        "971076768"
       ],
       "workshop_ids": [
         "2085783214",
@@ -6428,9 +6446,9 @@
       "branch": "integration/cloud-continuation-2026-12-08",
       "ref": "origin/integration/cloud-continuation-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 136,
+      "ahead_of_base": 142,
       "behind_base": 0,
-      "changed_files": 273,
+      "changed_files": 287,
       "status_mentions": {},
       "candidate_workshop_ids": [],
       "observed_workshop_ids": [
@@ -6757,6 +6775,7 @@
         "160121000",
         "1602707561",
         "1613250762",
+        "161919316",
         "1623411789",
         "1627488635",
         "1634755842",
@@ -26067,9 +26086,9 @@
       "branch": "localization/adv-beacon-cn-runtime-2026-12-08",
       "ref": "origin/localization/adv-beacon-cn-runtime-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 62,
+      "ahead_of_base": 68,
       "behind_base": 0,
-      "changed_files": 109,
+      "changed_files": 113,
       "status_mentions": {
         "MAIN": 1
       },
@@ -26704,9 +26723,9 @@
       "branch": "localization/closure-2026-12-08",
       "ref": "origin/localization/closure-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 71,
+      "ahead_of_base": 74,
       "behind_base": 0,
-      "changed_files": 118,
+      "changed_files": 122,
       "status_mentions": {
         "MAIN": 1
       },
@@ -28413,9 +28432,9 @@
       "branch": "localization/nt-guide-cn-audit-2026-12-08",
       "ref": "origin/localization/nt-guide-cn-audit-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 67,
+      "ahead_of_base": 72,
       "behind_base": 0,
-      "changed_files": 108,
+      "changed_files": 112,
       "status_mentions": {
         "MAIN": 1
       },
@@ -30617,7 +30636,7 @@
       "branch": "performance/freeze-diagnostics-2026-12-08",
       "ref": "origin/performance/freeze-diagnostics-2026-12-08",
       "relation_to_base": "DIVERGED",
-      "ahead_of_base": 326,
+      "ahead_of_base": 328,
       "behind_base": 370,
       "changed_files": 265,
       "status_mentions": {

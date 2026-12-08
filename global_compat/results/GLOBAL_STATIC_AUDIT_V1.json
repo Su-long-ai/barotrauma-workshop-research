@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-08T04:24:45.790649+00:00",
+  "generated_utc": "2026-12-08T05:29:15.284456+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -725,9 +725,9 @@
         "projects/latest_unrestricted_cn_2026-12-07/decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V4.xml"
       ],
       "generated_profile": "global_compat/generated/FLEET.xml",
-      "entry_count": 27,
+      "entry_count": 28,
       "workshop_count": 22,
-      "local_count": 4,
+      "local_count": 5,
       "workshop_ids": [
         "3073925793",
         "3736991687",
@@ -755,6 +755,7 @@
       "local_packages": [
         "QYZ Barotraumatic CN Delta 1.0.282",
         "QYZ EA CN Delta 1.45",
+        "QYZ DTV-N CN Local",
         "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
         "QYZ T.S.M CN Delta 1.0"
       ],
@@ -5114,11 +5115,13 @@
     "FLEET": {
       "state": "BLOCKED",
       "static_pass": true,
-      "windows_runtime_pass": true,
-      "round_start_pass": true,
+      "windows_runtime_pass": false,
+      "round_start_pass": false,
       "content_blockers": [],
       "known_blockers": [],
       "reasons": [
+        "WINDOWS_RUNTIME_NOT_PASSING_OR_STALE",
+        "ROUND_START_NOT_PASSING_OR_STALE",
         "FLEET_VESSEL_ROUND_PROBES_MISSING_OR_STALE",
         "CONTENT_ORDER_AUDIT_MISSING_OR_STALE"
       ]
@@ -5213,7 +5216,7 @@
         "HOSTILE_PIRATES": {
           "state": "EXPERIMENTAL",
           "static_pass": true,
-          "runtime_status": "STALE",
+          "runtime_status": "FAIL",
           "profile_sha256": "4e98653e0adf422e0f8483e7e72c273671cc48a1b35c38c27c0e895f939834a0",
           "sources": [
             "KUBEK",
@@ -5254,9 +5257,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_PIRATES.xml"
         },
         "ADAPTIVE_EUROPA": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "STALE",
+          "runtime_status": "PASS",
           "profile_sha256": "80ac86493aeca544caefdb4f680a8f7ff60d63564032e0ab496b06f4db715f4a",
           "sources": [
             "KUBEK",
@@ -5285,9 +5288,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__ADAPTIVE_EUROPA.xml"
         },
         "NEW_WRECKS": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "STALE",
+          "runtime_status": "PASS",
           "profile_sha256": "7a59944c90e75fe7f0ba9e99711b7d1e474487943c7a4d19fc8cfe1955158480",
           "sources": [
             "NEUTRAL"
@@ -5359,9 +5362,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__DDA_BLOCKED.xml"
         },
         "QOL_CONDITIONBARS": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "STALE",
+          "runtime_status": "PASS",
           "profile_sha256": "2dd0789db845c03666374c89b82f1dabba491378f1427c2cede41eedc471bf4b",
           "sources": [
             "NEUTRAL"
@@ -5381,9 +5384,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_CONDITIONBARS.xml"
         },
         "QOL_CREW_HEALTH": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "STALE",
+          "runtime_status": "PASS",
           "profile_sha256": "d04432f49bec241ffd4490565ca308663ad00d7f6ef05b4ff2c312c440c3523b",
           "sources": [
             "NEUTRAL"
@@ -5403,9 +5406,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_CREW_HEALTH.xml"
         },
         "QOL_COMBINED": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "STALE",
+          "runtime_status": "PASS",
           "profile_sha256": "cc3d34daad9d944635cf60783ee1c81df3d2148f208e005d5a3b1e8d2460c83e",
           "sources": [
             "BETTER_HEALTH_UI"
@@ -5429,9 +5432,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_COMBINED.xml"
         },
         "MIL_MAIN_GLOBAL": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "STALE",
+          "runtime_status": "PASS",
           "profile_sha256": "d11129eadaeb968743169fcb2af9499c1c5e8ab74f83075ddbe1a2682f235b8b",
           "sources": [
             "BETTER_HEALTH_UI",
@@ -5469,9 +5472,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__MIL_MAIN_GLOBAL.xml"
         },
         "TIDEBREAKER_GLOBAL": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "STALE",
+          "runtime_status": "PASS",
           "profile_sha256": "fe0a0d7a2afe969a7f07b1393529c418d66aefc95b6ae93cac83151682aed2da",
           "sources": [
             "BETTER_HEALTH_UI",
@@ -5501,9 +5504,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__TIDEBREAKER_GLOBAL.xml"
         },
         "QOL_MORE_ORDERS": {
-          "state": "EXPERIMENTAL",
+          "state": "PROMOTABLE",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "PASS",
           "profile_sha256": "95f863bda5b37ed21601fbd076ddc14b533563e4a168737911042ee7baaad28e",
           "sources": [
             "NEUTRAL"
@@ -5518,9 +5521,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_MORE_ORDERS.xml"
         },
         "QOL_MORE_ORDERS_KUBEK": {
-          "state": "EXPERIMENTAL",
+          "state": "PROMOTABLE",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "PASS",
           "profile_sha256": "7c2a23148ad424b043983ed6c0b056430f1a6a6ee4e53c896ac80099b3bf44a4",
           "sources": [
             "KUBEK"
@@ -5535,9 +5538,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_MORE_ORDERS_KUBEK.xml"
         },
         "QOL_MEDICAL_ICONS": {
-          "state": "EXPERIMENTAL",
+          "state": "PROMOTABLE",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "PASS",
           "profile_sha256": "371d0f50b99bd7670bf427a89f99ff0654d19df17e1cdb6fcc1a1cd7aa452c1b",
           "sources": [
             "BETTER_HEALTH_UI"
@@ -5552,9 +5555,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_MEDICAL_ICONS.xml"
         },
         "HOSTILE_PIRATES_PATCHED": {
-          "state": "EXPERIMENTAL",
+          "state": "PROMOTABLE",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "PASS",
           "profile_sha256": "6128deac74a9b092ca54b8dd24c527ce4ab0bb96fecc27d3d7e4ea73fad8c0ab",
           "sources": [
             "KUBEK",
@@ -5578,9 +5581,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_PIRATES_PATCHED.xml"
         },
         "HOSTILE_PIRATES_PATCHED_ADAPTIVE": {
-          "state": "EXPERIMENTAL",
+          "state": "PROMOTABLE",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "PASS",
           "profile_sha256": "91788d7290ab91ad088319620d3381c91abeba2008d8abff373af0e154a841a9",
           "sources": [
             "KUBEK",
@@ -5615,11 +5618,11 @@
       "branch": "agent/military-industrial-2026-12-08",
       "ref": "origin/agent/military-industrial-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 364,
+      "ahead_of_base": 403,
       "behind_base": 0,
-      "changed_files": 699,
+      "changed_files": 716,
       "status_mentions": {
-        "OPTIONAL": 30,
+        "OPTIONAL": 32,
         "MAIN": 42,
         "HOLD": 23
       },
@@ -5844,7 +5847,8 @@
             "MAIN",
             "OPTIONAL",
             "OPTIONAL_CN_GATE",
-            "OPTIONAL_HIGH_VALUE_CN_GATE",
+            "OPTIONAL_CROSSROUTE_READY",
+            "OPTIONAL_HIGH_VALUE_CN",
             "OPTIONAL_SCOPE_CN_GATE"
           ],
           "workshop_ids": []
@@ -5876,6 +5880,7 @@
           "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/PROFILE_INDEX_V1.md",
           "statuses": [
             "MAIN",
+            "MAIN_SUPPORT_FIXED",
             "OPTIONAL"
           ],
           "workshop_ids": []
@@ -6026,13 +6031,6 @@
             "MAIN"
           ],
           "workshop_ids": []
-        },
-        {
-          "path": "projects/latest_unrestricted_cn_2026-12-07/military_industrial/support_static_v1/IMMERSIVE_REPAIRS/README.md",
-          "statuses": [
-            "MAIN"
-          ],
-          "workshop_ids": []
         }
       ]
     },
@@ -6040,9 +6038,9 @@
       "branch": "agent/qol-ui-campaign-2026-12-08",
       "ref": "origin/agent/qol-ui-campaign-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 119,
+      "ahead_of_base": 125,
       "behind_base": 0,
-      "changed_files": 92,
+      "changed_files": 94,
       "status_mentions": {
         "MAIN": 14,
         "OPTIONAL": 56,
@@ -6569,12 +6567,12 @@
       "branch": "agent/world-exploration-ecosystem-20261208",
       "ref": "origin/agent/world-exploration-ecosystem-20261208",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 341,
+      "ahead_of_base": 346,
       "behind_base": 0,
-      "changed_files": 331,
+      "changed_files": 338,
       "status_mentions": {
-        "EXPERIMENTAL": 85,
-        "MAIN": 90,
+        "EXPERIMENTAL": 86,
+        "MAIN": 92,
         "OPTIONAL": 65,
         "HOLD": 56
       },
@@ -7023,6 +7021,14 @@
           "workshop_ids": []
         },
         {
+          "path": "projects/world_exploration_2026-12-08/ARE_DECISION_V3.md",
+          "statuses": [
+            "EXPERIMENTAL_CURRENT_CAMPAIGN_PASS",
+            "MAIN"
+          ],
+          "workshop_ids": []
+        },
+        {
           "path": "projects/world_exploration_2026-12-08/BEACONS_EXTENDED_DECISION_V2.md",
           "statuses": [
             "HOLD",
@@ -7249,7 +7255,7 @@
             "EXPERIMENTAL_CANDIDATE",
             "EXPERIMENTAL_CROSS_LANE",
             "EXPERIMENTAL_CURRENT_CAMPAIGN_PASS_LOCALIZATION_GATED",
-            "EXPERIMENTAL_DLC_FIX_PENDING",
+            "EXPERIMENTAL_CURRENT_CAMPAIGN_PASS_PUBLIC_FIX_WARNING",
             "EXPERIMENTAL_MAJOR_ALTERNATE",
             "EXPERIMENTAL_SUPPORT",
             "EXPERIMENTAL_SUPPORT_ALTERNATE",
@@ -7400,9 +7406,9 @@
       "branch": "fleet/super-submarines-2026-12-08",
       "ref": "origin/fleet/super-submarines-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 247,
+      "ahead_of_base": 249,
       "behind_base": 0,
-      "changed_files": 276,
+      "changed_files": 278,
       "status_mentions": {
         "HOLD": 1910,
         "OPTIONAL": 411,
@@ -11848,9 +11854,9 @@
       "branch": "hostile-ecology-2026-12-08",
       "ref": "origin/hostile-ecology-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 233,
+      "ahead_of_base": 257,
       "behind_base": 0,
-      "changed_files": 107,
+      "changed_files": 114,
       "status_mentions": {
         "HOLD": 10,
         "OPTIONAL": 25,
@@ -11889,8 +11895,18 @@
         "070723595",
         "100473371",
         "107210985",
+        "1116202608",
+        "1188888220",
+        "1199639475",
+        "1246845332",
+        "1345563069",
         "1402133097",
+        "1654772305",
+        "1829350092",
+        "1928043316",
         "198668622",
+        "2034003725",
+        "2059129156",
         "2085783214",
         "210711982",
         "2510534927",
@@ -11911,6 +11927,7 @@
         "3368559590",
         "3382275716",
         "3428506670",
+        "351131532",
         "3561979908",
         "3606054332",
         "3637873201",
@@ -11926,11 +11943,15 @@
         "3844806077",
         "399790843",
         "402361671",
+        "441857184",
+        "460651428",
         "501215603",
         "693023202",
+        "724945210",
         "736388617",
         "839161221",
-        "877298324"
+        "877298324",
+        "971076768"
       ],
       "workshop_ids": [
         "2085783214",
@@ -12038,9 +12059,9 @@
       "branch": "integration/cloud-continuation-2026-12-08",
       "ref": "origin/integration/cloud-continuation-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 136,
+      "ahead_of_base": 142,
       "behind_base": 0,
-      "changed_files": 273,
+      "changed_files": 287,
       "status_mentions": {},
       "candidate_workshop_ids": [],
       "observed_workshop_ids": [
@@ -12367,6 +12388,7 @@
         "160121000",
         "1602707561",
         "1613250762",
+        "161919316",
         "1623411789",
         "1627488635",
         "1634755842",
@@ -31677,9 +31699,9 @@
       "branch": "localization/adv-beacon-cn-runtime-2026-12-08",
       "ref": "origin/localization/adv-beacon-cn-runtime-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 62,
+      "ahead_of_base": 68,
       "behind_base": 0,
-      "changed_files": 109,
+      "changed_files": 113,
       "status_mentions": {
         "MAIN": 1
       },
@@ -32314,9 +32336,9 @@
       "branch": "localization/closure-2026-12-08",
       "ref": "origin/localization/closure-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 71,
+      "ahead_of_base": 74,
       "behind_base": 0,
-      "changed_files": 118,
+      "changed_files": 122,
       "status_mentions": {
         "MAIN": 1
       },
@@ -34023,9 +34045,9 @@
       "branch": "localization/nt-guide-cn-audit-2026-12-08",
       "ref": "origin/localization/nt-guide-cn-audit-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 67,
+      "ahead_of_base": 72,
       "behind_base": 0,
-      "changed_files": 108,
+      "changed_files": 112,
       "status_mentions": {
         "MAIN": 1
       },
@@ -36227,7 +36249,7 @@
       "branch": "performance/freeze-diagnostics-2026-12-08",
       "ref": "origin/performance/freeze-diagnostics-2026-12-08",
       "relation_to_base": "DIVERGED",
-      "ahead_of_base": 326,
+      "ahead_of_base": 328,
       "behind_base": 370,
       "changed_files": 265,
       "status_mentions": {
@@ -36801,14 +36823,26 @@
     {
       "kind": "ROUTE_BRANCH_DIVERGED",
       "branch": "performance/freeze-diagnostics-2026-12-08",
-      "ahead": 326,
+      "ahead": 328,
       "behind": 370,
       "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"
     },
     {
+      "kind": "STALE_WINDOWS_RUNTIME",
+      "combination": "FLEET",
+      "expected_profile_sha256": "651d7c114a36fe598b8975833d1d2ac9e6bcac86e43964722bfce0b0606dc399",
+      "evidence_profile_sha256": "16906051cc6293fbbdea18c7961ccb05535757b4646baaad95c59fdb189e5e6c"
+    },
+    {
+      "kind": "STALE_ROUND_START_RUNTIME",
+      "combination": "FLEET",
+      "expected_profile_sha256": "651d7c114a36fe598b8975833d1d2ac9e6bcac86e43964722bfce0b0606dc399",
+      "evidence_profile_sha256": "16906051cc6293fbbdea18c7961ccb05535757b4646baaad95c59fdb189e5e6c"
+    },
+    {
       "kind": "STALE_CONTENT_PROFILE_ORDER_AUDIT",
       "combination": "FLEET",
-      "expected_profile_sha256": "16906051cc6293fbbdea18c7961ccb05535757b4646baaad95c59fdb189e5e6c",
+      "expected_profile_sha256": "651d7c114a36fe598b8975833d1d2ac9e6bcac86e43964722bfce0b0606dc399",
       "evidence_profile_sha256": "60a2e40e74fb5d0a91058ba056682118d929b749f3b6fa1ccc3b85a13df21904"
     }
   ],
@@ -36818,7 +36852,7 @@
       "CORE": "2fc78aa1ba36059ca1f10b702e6dcf1b3ffacd3ae60c41de93063389f799a91d",
       "FULL": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9",
       "COMBAT": "c6de2fdfd7c095b09e5a5b59ea070c56ce2547ec2a2bec4fac056538fc5c28dd",
-      "FLEET": "16906051cc6293fbbdea18c7961ccb05535757b4646baaad95c59fdb189e5e6c"
+      "FLEET": "651d7c114a36fe598b8975833d1d2ac9e6bcac86e43964722bfce0b0606dc399"
     },
     "configured_blockers": {},
     "route_publication": {
@@ -36964,18 +36998,19 @@
       "invalid_evidence": []
     },
     "candidate_runtime": {
-      "generated_utc": "2026-12-07T19:17:49.251867+00:00",
-      "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
+      "generated_utc": "2026-12-08T04:35:10.140816+00:00",
+      "tested_commit": "7797b1b54119acba67111298850c45125fb308a8",
       "results": [
         {
           "variant": "HOSTILE_PIRATES",
           "profile": "EXPERIMENTAL__HOSTILE_PIRATES",
-          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
-          "profile_sha256": "559ff2afc332cad1d4bb6e6858f02a2a60328888c52311a91f05356a141cd86b",
-          "generated_utc": "2026-12-07T19:09:27.072712+00:00",
+          "tested_commit": "7797b1b54119acba67111298850c45125fb308a8",
+          "patch_mode": "raw",
+          "profile_sha256": "4e98653e0adf422e0f8483e7e72c273671cc48a1b35c38c27c0e895f939834a0",
+          "generated_utc": "2026-12-08T04:20:21.445644+00:00",
           "server_started": true,
           "round_started": true,
-          "terminal_cursor_queries_answered": 25,
+          "terminal_cursor_queries_answered": 30,
           "probe_error": null,
           "compile_or_package_errors": [
             "[SV] FluentResults::IError: Package Error: Enhanced Pirates and Faction Bounty - Reconstructed 增强海盗与派系清剿_重构版: Compilation failed for assembly Enhanced_Pirates_and_Faction_Bounty_Reconstructed_!",
@@ -36991,79 +37026,12 @@
           "pass": false
         },
         {
-          "variant": "ADAPTIVE_EUROPA",
-          "profile": "EXPERIMENTAL__ADAPTIVE_EUROPA",
-          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
-          "profile_sha256": "245bca2aee2605950e43e9caf2e9bac8fc6bec059e9a831c7725373560ced2fa",
-          "generated_utc": "2026-12-07T19:10:41.073826+00:00",
-          "server_started": true,
-          "round_started": true,
-          "terminal_cursor_queries_answered": 36,
-          "probe_error": null,
-          "compile_or_package_errors": [],
-          "start_rejections": [],
-          "round_signals": [
-            "  Round started.                                         "
-          ],
-          "pass": true
-        },
-        {
-          "variant": "NEW_WRECKS",
-          "profile": "EXPERIMENTAL__NEW_WRECKS",
-          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
-          "profile_sha256": "26f9d32990ceb27451a83ee4df83e6be001c3f0341d8d0b6a418550053089739",
-          "generated_utc": "2026-12-07T19:11:51.045158+00:00",
-          "server_started": true,
-          "round_started": true,
-          "terminal_cursor_queries_answered": 24,
-          "probe_error": null,
-          "compile_or_package_errors": [],
-          "start_rejections": [],
-          "round_signals": [
-            "  Round started.                                         "
-          ],
-          "pass": true
-        },
-        {
-          "variant": "QOL_CONDITIONBARS",
-          "profile": "EXPERIMENTAL__QOL_CONDITIONBARS",
-          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
-          "profile_sha256": "ac985cb2369c88c40f2ecd983cc156284563b43006c645e0718337b5c40b498d",
-          "generated_utc": "2026-12-07T19:13:00.591761+00:00",
-          "server_started": true,
-          "round_started": true,
-          "terminal_cursor_queries_answered": 32,
-          "probe_error": null,
-          "compile_or_package_errors": [],
-          "start_rejections": [],
-          "round_signals": [
-            "  Round started.                                         "
-          ],
-          "pass": true
-        },
-        {
-          "variant": "QOL_CREW_HEALTH",
-          "profile": "EXPERIMENTAL__QOL_CREW_HEALTH",
-          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
-          "profile_sha256": "227e7d9b84a7ebefe52351a409ca0c55f007aa683d099d7d86c564728e01d8a2",
-          "generated_utc": "2026-12-07T19:14:12.023308+00:00",
-          "server_started": true,
-          "round_started": true,
-          "terminal_cursor_queries_answered": 28,
-          "probe_error": null,
-          "compile_or_package_errors": [],
-          "start_rejections": [],
-          "round_signals": [
-            "  Round started.                                         "
-          ],
-          "pass": true
-        },
-        {
-          "variant": "QOL_COMBINED",
-          "profile": "EXPERIMENTAL__QOL_COMBINED",
-          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
-          "profile_sha256": "ed2da238a800dbf565a56ebe404c0a1ee9503176d72ae32b12fefabc580fb973",
-          "generated_utc": "2026-12-07T19:15:21.349514+00:00",
+          "variant": "HOSTILE_PIRATES_PATCHED",
+          "profile": "EXPERIMENTAL__HOSTILE_PIRATES_PATCHED",
+          "tested_commit": "7797b1b54119acba67111298850c45125fb308a8",
+          "patch_mode": "current_api_fail_closed",
+          "profile_sha256": "6128deac74a9b092ca54b8dd24c527ce4ab0bb96fecc27d3d7e4ea73fad8c0ab",
+          "generated_utc": "2026-12-08T04:21:37.205225+00:00",
           "server_started": true,
           "round_started": true,
           "terminal_cursor_queries_answered": 26,
@@ -37076,14 +37044,123 @@
           "pass": true
         },
         {
-          "variant": "MIL_MAIN_GLOBAL",
-          "profile": "EXPERIMENTAL__MIL_MAIN_GLOBAL",
-          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
-          "profile_sha256": "cb515a8afa03e37fa2931273e6c905dd3fd7fbe99158f5f16772d2af3d61240b",
-          "generated_utc": "2026-12-07T19:16:34.682883+00:00",
+          "variant": "HOSTILE_PIRATES_PATCHED_ADAPTIVE",
+          "profile": "EXPERIMENTAL__HOSTILE_PIRATES_PATCHED_ADAPTIVE",
+          "tested_commit": "7797b1b54119acba67111298850c45125fb308a8",
+          "patch_mode": "current_api_plus_stack_ownership",
+          "profile_sha256": "91788d7290ab91ad088319620d3381c91abeba2008d8abff373af0e154a841a9",
+          "generated_utc": "2026-12-08T04:22:52.487410+00:00",
           "server_started": true,
           "round_started": true,
-          "terminal_cursor_queries_answered": 29,
+          "terminal_cursor_queries_answered": 37,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "ADAPTIVE_EUROPA",
+          "profile": "EXPERIMENTAL__ADAPTIVE_EUROPA",
+          "tested_commit": "7797b1b54119acba67111298850c45125fb308a8",
+          "patch_mode": "raw",
+          "profile_sha256": "80ac86493aeca544caefdb4f680a8f7ff60d63564032e0ab496b06f4db715f4a",
+          "generated_utc": "2026-12-08T04:24:07.967168+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 34,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "NEW_WRECKS",
+          "profile": "EXPERIMENTAL__NEW_WRECKS",
+          "tested_commit": "7797b1b54119acba67111298850c45125fb308a8",
+          "patch_mode": "raw",
+          "profile_sha256": "7a59944c90e75fe7f0ba9e99711b7d1e474487943c7a4d19fc8cfe1955158480",
+          "generated_utc": "2026-12-08T04:25:19.421654+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 27,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "QOL_CONDITIONBARS",
+          "profile": "EXPERIMENTAL__QOL_CONDITIONBARS",
+          "tested_commit": "7797b1b54119acba67111298850c45125fb308a8",
+          "patch_mode": "raw",
+          "profile_sha256": "2dd0789db845c03666374c89b82f1dabba491378f1427c2cede41eedc471bf4b",
+          "generated_utc": "2026-12-08T04:26:31.361713+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 26,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "QOL_CREW_HEALTH",
+          "profile": "EXPERIMENTAL__QOL_CREW_HEALTH",
+          "tested_commit": "7797b1b54119acba67111298850c45125fb308a8",
+          "patch_mode": "raw",
+          "profile_sha256": "d04432f49bec241ffd4490565ca308663ad00d7f6ef05b4ff2c312c440c3523b",
+          "generated_utc": "2026-12-08T04:27:42.826580+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 32,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "QOL_COMBINED",
+          "profile": "EXPERIMENTAL__QOL_COMBINED",
+          "tested_commit": "7797b1b54119acba67111298850c45125fb308a8",
+          "patch_mode": "raw",
+          "profile_sha256": "cc3d34daad9d944635cf60783ee1c81df3d2148f208e005d5a3b1e8d2460c83e",
+          "generated_utc": "2026-12-08T04:28:55.089242+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 24,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "MIL_MAIN_GLOBAL",
+          "profile": "EXPERIMENTAL__MIL_MAIN_GLOBAL",
+          "tested_commit": "7797b1b54119acba67111298850c45125fb308a8",
+          "patch_mode": "raw",
+          "profile_sha256": "d11129eadaeb968743169fcb2af9499c1c5e8ab74f83075ddbe1a2682f235b8b",
+          "generated_utc": "2026-12-08T04:30:14.466056+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 33,
           "probe_error": null,
           "compile_or_package_errors": [],
           "start_rejections": [],
@@ -37095,12 +37172,67 @@
         {
           "variant": "TIDEBREAKER_GLOBAL",
           "profile": "EXPERIMENTAL__TIDEBREAKER_GLOBAL",
-          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
-          "profile_sha256": "0978f3b61f8ca1a7b92be70a1096ef725c4b785ddd0a4c3a9a9b354f2dad8299",
-          "generated_utc": "2026-12-07T19:17:47.251500+00:00",
+          "tested_commit": "7797b1b54119acba67111298850c45125fb308a8",
+          "patch_mode": "raw",
+          "profile_sha256": "fe0a0d7a2afe969a7f07b1393529c418d66aefc95b6ae93cac83151682aed2da",
+          "generated_utc": "2026-12-08T04:31:29.807589+00:00",
           "server_started": true,
           "round_started": true,
-          "terminal_cursor_queries_answered": 34,
+          "terminal_cursor_queries_answered": 28,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "QOL_MORE_ORDERS",
+          "profile": "EXPERIMENTAL__QOL_MORE_ORDERS",
+          "tested_commit": "7797b1b54119acba67111298850c45125fb308a8",
+          "patch_mode": "raw",
+          "profile_sha256": "95f863bda5b37ed21601fbd076ddc14b533563e4a168737911042ee7baaad28e",
+          "generated_utc": "2026-12-08T04:32:41.776890+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 28,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "QOL_MORE_ORDERS_KUBEK",
+          "profile": "EXPERIMENTAL__QOL_MORE_ORDERS_KUBEK",
+          "tested_commit": "7797b1b54119acba67111298850c45125fb308a8",
+          "patch_mode": "raw",
+          "profile_sha256": "7c2a23148ad424b043983ed6c0b056430f1a6a6ee4e53c896ac80099b3bf44a4",
+          "generated_utc": "2026-12-08T04:33:55.649718+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 28,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "pass": true
+        },
+        {
+          "variant": "QOL_MEDICAL_ICONS",
+          "profile": "EXPERIMENTAL__QOL_MEDICAL_ICONS",
+          "tested_commit": "7797b1b54119acba67111298850c45125fb308a8",
+          "patch_mode": "raw",
+          "profile_sha256": "371d0f50b99bd7670bf427a89f99ff0654d19df17e1cdb6fcc1a1cd7aa452c1b",
+          "generated_utc": "2026-12-08T04:35:08.140507+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 24,
           "probe_error": null,
           "compile_or_package_errors": [],
           "start_rejections": [],
@@ -37112,7 +37244,190 @@
       ],
       "all_pass": false
     },
-    "fleet_runtime": {},
+    "fleet_runtime": {
+      "generated_utc": "2026-12-08T05:26:32.744285+00:00",
+      "tested_commit": "d2699f05b820e2d087f3b62b6723a1d161919316",
+      "profile_sha256": "16906051cc6293fbbdea18c7961ccb05535757b4646baaad95c59fdb189e5e6c",
+      "results": [
+        {
+          "submarine": "Bastion F 1.06",
+          "server_started": true,
+          "selected_exact": true,
+          "selected_lines": [
+            "Selected sub: Azimuth                                                          ",
+            "Selected sub: Bastion F 1.06                                                   ",
+            "Selected sub: Bastion F 1.06                                                   "
+          ],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "probe_error": null,
+          "hard_errors": [],
+          "start_rejections": [],
+          "terminal_cursor_queries_answered": 20,
+          "cn_runtime_expected_unique": 0,
+          "cn_runtime_patched_unique": 0,
+          "cn_runtime_patched_sources": [],
+          "cn_runtime_pass": true,
+          "pass": true
+        },
+        {
+          "submarine": "潜龙级-镇海",
+          "server_started": true,
+          "selected_exact": true,
+          "selected_lines": [
+            "Selected sub: Azimuth                                                          ",
+            "Selected sub: 潜龙级-镇海                                                           ",
+            "Selected sub: 潜龙级-镇海                                                           "
+          ],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "probe_error": null,
+          "hard_errors": [],
+          "start_rejections": [],
+          "terminal_cursor_queries_answered": 26,
+          "cn_runtime_expected_unique": 0,
+          "cn_runtime_patched_unique": 0,
+          "cn_runtime_patched_sources": [],
+          "cn_runtime_pass": true,
+          "pass": true
+        },
+        {
+          "submarine": "CRUX  欧若拉号  MK-X",
+          "server_started": true,
+          "selected_exact": true,
+          "selected_lines": [
+            "Selected sub: Azimuth                                                          ",
+            "\u001b[6n\u001b[1;1R                                                                                 \u001b[6n\u001b[1;1RSelected sub: Azimuth                                                          ",
+            "Selected sub: CRUX  欧若拉号  MK-X                                                 "
+          ],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "probe_error": null,
+          "hard_errors": [],
+          "start_rejections": [],
+          "terminal_cursor_queries_answered": 30,
+          "cn_runtime_expected_unique": 0,
+          "cn_runtime_patched_unique": 0,
+          "cn_runtime_patched_sources": [],
+          "cn_runtime_pass": true,
+          "pass": true
+        },
+        {
+          "submarine": "[LRSS] D-15歼星舰",
+          "server_started": true,
+          "selected_exact": true,
+          "selected_lines": [
+            "Selected sub: Azimuth                                                          ",
+            "Selected sub: [LRSS] D-15歼星舰                                                   ",
+            "Selected sub: [LRSS] D-15歼星舰                                                   "
+          ],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "probe_error": null,
+          "hard_errors": [],
+          "start_rejections": [],
+          "terminal_cursor_queries_answered": 22,
+          "cn_runtime_expected_unique": 0,
+          "cn_runtime_patched_unique": 0,
+          "cn_runtime_patched_sources": [],
+          "cn_runtime_pass": true,
+          "pass": true
+        },
+        {
+          "submarine": "DTV-N",
+          "server_started": true,
+          "selected_exact": false,
+          "selected_lines": [
+            "Selected sub: Azimuth                                                          ",
+            "Selected sub: Azimuth                                                          ",
+            "Selected sub: Azimuth                                                          "
+          ],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "probe_error": null,
+          "hard_errors": [],
+          "start_rejections": [],
+          "terminal_cursor_queries_answered": 22,
+          "cn_runtime_expected_unique": 0,
+          "cn_runtime_patched_unique": 0,
+          "cn_runtime_patched_sources": [],
+          "cn_runtime_pass": true,
+          "pass": false
+        },
+        {
+          "submarine": "海夜曲级洋誓歌号",
+          "server_started": true,
+          "selected_exact": true,
+          "selected_lines": [
+            "Selected sub: Azimuth                                                          ",
+            "Selected sub: 海夜曲级洋誓歌号                                                         ",
+            "Selected sub: 海夜曲级洋誓歌号                                                         "
+          ],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "probe_error": null,
+          "hard_errors": [],
+          "start_rejections": [],
+          "terminal_cursor_queries_answered": 27,
+          "cn_runtime_expected_unique": 0,
+          "cn_runtime_patched_unique": 0,
+          "cn_runtime_patched_sources": [],
+          "cn_runtime_pass": true,
+          "pass": true
+        },
+        {
+          "submarine": "奇点级",
+          "server_started": true,
+          "selected_exact": true,
+          "selected_lines": [
+            "Selected sub: Azimuth                                                          ",
+            "Selected sub: 奇点级                                                              ",
+            "Selected sub: 奇点级                                                              "
+          ],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "probe_error": null,
+          "hard_errors": [],
+          "start_rejections": [],
+          "terminal_cursor_queries_answered": 23,
+          "cn_runtime_expected_unique": 0,
+          "cn_runtime_patched_unique": 0,
+          "cn_runtime_patched_sources": [],
+          "cn_runtime_pass": true,
+          "pass": true
+        },
+        {
+          "submarine": "海鲨号MK1",
+          "server_started": true,
+          "selected_exact": true,
+          "selected_lines": [
+            "Selected sub: Azimuth                                                          ",
+            "Selected sub: 海鲨号MK1                                                           ",
+            "Selected sub: 海鲨号MK1                                                           "
+          ],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "probe_error": null,
+          "hard_errors": [],
+          "start_rejections": [],
+          "terminal_cursor_queries_answered": 24,
+          "cn_runtime_expected_unique": 0,
+          "cn_runtime_patched_unique": 0,
+          "cn_runtime_patched_sources": [],
+          "cn_runtime_pass": true,
+          "pass": true
+        }
+      ],
+      "pass": false
+    },
     "fleet_runtime_ready": false,
     "content_audit_generated_utc": "2026-12-07T19:35:26.419092+00:00",
     "content_blockers": []
