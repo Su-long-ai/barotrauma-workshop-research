@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "pass": true,
+  "target_game_version": "1.15.34.1",
+  "target_workshop_id": "2964069479",
+  "target_package": "先进装甲AdvancedArmor",
+  "target_modversion": "5.0.4ac",
+  "support_name": "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1",
+  "defect": {
+    "real_round_profiles": [
+      "ADVANCED_ARMOR_ONLY",
+      "ADVANCED_ARMOR_SAFS",
+      "MIL_MAIN",
+      "MIL_EXPANDED"
+    ],
+    "original_repair_recipe_errors_each": 3,
+    "missing_tags": [
+      "advancedarmorrepair_standard",
+      "advancedarmorrepair_diving",
+      "advancedarmorrepair_exosuit"
+    ]
+  },
+  "bridge_contract": {
+    "standard": "add advancedarmorrepair_standard to bodyarmor",
+    "diving": "add advancedarmorrepair_diving to deepdiving but not deepdivinglarge prefabs",
+    "exosuit": "add advancedarmorrepair_exosuit to deepdivinglarge prefabs",
+    "gameplay_changes": "none beyond restoring the three missing repair-tag recipe prerequisites"
+  },
+  "verified_result": {
+    "profiles": 4,
+    "technical_pass_all": true,
+    "repair_recipe_clean_all": true,
+    "repair_recipe_errors_all": 0,
+    "bridge_pass_all": true
+  },
+  "source_route": "agent/military-industrial-2026-12-08",
+  "evidence": [
+    "projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/advancedarmor_round_diag_v1/RESULT.json",
+    "projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/advancedarmor_repair_bridge_v1/RESULT.json"
+  ]
+}
