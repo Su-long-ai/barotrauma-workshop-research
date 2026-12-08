@@ -1,0 +1,21 @@
+{
+  "generated_utc": "2026-12-08T04:17:10.702304+00:00",
+  "target_game_version": "1.15.34.1-current-linux-dedicated-server",
+  "enhanced_loading_workshop_id": "3623124595",
+  "fault": "Priority.Last prefix throws QYZ_ENLO_FAULT_INJECTION in public static Level.Generate",
+  "server_started": true,
+  "probe_initialized": true,
+  "before": "Interactive",
+  "before_throw": "SustainedLowLatency",
+  "finalizer": "SustainedLowLatency",
+  "finalizer_before": "Interactive",
+  "exception_type": "System.InvalidOperationException",
+  "cleanup_mode": "Interactive",
+  "gameversion_responsive_after_fault": true,
+  "probe_error": null,
+  "hard_errors": [],
+  "valid": true,
+  "postfix_exception_cleanup_gap_confirmed": true,
+  "probe_cleanup_restored_original_mode": true,
+  "interpretation": "If valid and postfix_exception_cleanup_gap_confirmed=true, Enhanced Loading StartCleanup ran before the injected exception and the ordinary postfix did not restore GC latency mode before the probe finalizer. The probe then calls MemoryManager.EndCleanup only to clean the isolated test process."
+}

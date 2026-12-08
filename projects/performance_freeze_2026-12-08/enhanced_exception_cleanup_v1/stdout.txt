@@ -1,0 +1,64 @@
+[?1h=Barotrauma Dedicated Server 1.15.34.1 (ReleaseLinux, branch release/dlc, revision 1db88e75e2)
+Loading game settings
+Initializing SteamManager
+Initializing GameScreen
+dlopen failed trying to load:
+steamclient.so
+with error:
+steamclient.so: cannot open shared object file: No such file or directory
+[S_API] SteamAPI_Init(): Loaded '/home/runner/.steam/sdk64/steamclient.so' OK.  (First tried local 'steamclient.so')
+Setting breakpad minidump AppID = 602960
+SteamInternal_SetMinidumpSteamID:  Caching Steam ID:  76561197960265728 [API loaded no]
+[S_API FAIL] Tried to access Steam interface SteamNetworkingUtils004 before SteamAPI_Init succeeded.
+[EnLoExceptionProbe] initialized
+[6n[39;49m[32m[LuaCsForBarotraumaPluginServer] LuaCsForBarotrauma loaded                     
+[39;49m[30m[6n                                                                                 [6n[39;49m[37mSelected sub: Azimuth                                                          
+[39;49m[37mSelected shuttle: Hemulen                                                      
+[39;49m[32m[12/08/2026 04:16:17]
+  Starting the server...                                 
+[39;49m[32m[12/08/2026 04:16:17]
+  Using Lidgren networking. Manual port forwarding may be required. If players cannot connect to the server, you may want to use the in-game hosting menu (which uses Steamworks networking and does not require port forwarding).                                                                       
+[39;49m[32m[12/08/2026 04:16:17]
+  Server started                                         
+[39;49m[32m[EnLo] ParallelLoader hooked.                                                  
+[39;49m[32m[EnLo] Dynamic MemoryManager working.                                          
+[39;49m[32m[EnLo] GenerationOptimizer hooked.                                             
+[39;49m[34m[SV] LuaCs running state entered. Running under commit 1db88e75e2, CSharp is enabled, Lua sandbox is enabled                                                   
+[39;49m[34m[SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage Enhanced Loading                                                                         
+[39;49m[34m[SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage QYZ Enhanced Loading Exception Cleanup Probe                                             
+[39;49m[34m[SV] Activating IAssemblyPlugin instances                                      
+[39;49m[34m[SV] - Instantiating ParallelLoader                                            
+[39;49m[34m[SV] - Instantiating MemoryManager                                             
+[39;49m[34m[SV] - Instantiating GenerationOptimizer                                       
+[39;49m[34m[SV] - Instantiating Plugin                                                    
+[39;49m[34m[SV] [Lua] Executing scripts                                                   
+[39;49m[34m[SV] [Lua] - Run LocalMods/2559634234/Lua/LuaSetup.lua                         
+[39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37menablecheats                                                                   
+[39;49m[31mEnabled cheat commands.                                                        
+[39;49m[31mSteam achievements have been disabled during this play session.                
+[39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37mgamemode sandbox                                                               
+[39;49m[36mSet gamemode to Sandbox                                                        
+[39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37msub Dugong                                                                     
+[39;49m[36mSelected sub: Dugong                                                           
+[39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37mseed qyz-enlo-exception-v1                                                     
+[39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[EnLoExceptionProbe] BEFORE=Interactive
+[EnLoExceptionProbe] BEFORE_THROW=SustainedLowLatency
+[EnLoExceptionProbe] FINALIZER=SustainedLowLatency BEFORE=Interactive EX=System.InvalidOperationException
+[EnLoExceptionProbe] CLEANUP_INVOKED mode=Interactive
+[6n[39;49m[37mstart                                                                          
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 04:16:25]
+  Starting a new round...                                
+[39;49m[30m[6n                                                                                 [6n[39;49m[31mCoroutine Barotrauma.Networking.GameServer+<StartGame>d__121 threw an exception: QYZ_ENLO_FAULT_INJECTION
+   at DMD<DMD<>?27056849::Barotrauma.Level::Generate>(LevelData levelData, Boolean mirror, Location startLocation, Location endLocation)
+   at SyncProxy<Barotrauma.Level Barotrauma.Level:Generate(Barotrauma.LevelData, System.Boolean, Barotrauma.Location, Barotrauma.Location)>(LevelData , Boolean , Location , Location )
+   at Barotrauma.GameSession.StartRound(LevelData levelData, Boolean mirrorLevel) in <DEV>\Barotrauma\BarotraumaShared\SharedSource\GameSession\GameSession.cs:line 734
+   at Barotrauma.GameSession.StartRound(String levelSeed, Nullable`1 difficulty, LevelGenerationParams levelGenerationParams, Identifier forceBiome) in <DEV>\Barotrauma\BarotraumaShared\SharedSource\GameSession\GameSession.cs:line 543
+   at DMD<DMD<>?7583566::Barotrauma.Networking.GameServer+<StartGame>d__121::MoveNext>(<StartGame>d__121 this)
+   at SyncProxy<System.Boolean Barotrauma.Networking.GameServer+<StartGame>d__121:MoveNext()>(<StartGame>d__121 )
+   at Barotrauma.CoroutineManager.PerformCoroutineStep(CoroutineHandle handle) in <DEV>\Barotrauma\BarotraumaShared\SharedSource\CoroutineManager.cs:line 213
+   at Barotrauma.CoroutineManager.IsDone(CoroutineHandle handle) in <DEV>\Barotrauma\BarotraumaShared\SharedSource\CoroutineManager.cs:line 223   
+[39;49m[30m[6n                                                                                 [6n[39;49m[32m[12/08/2026 04:16:26]
+  Round ended.                                           
+[39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n                                                                                 [6n[39;49m[37mgameversion                                                                    
+[39;49m[37mBarotrauma v1.15.34.1 (ReleaseLinux, branch release/dlc, revision 1db88e75e2)  
+[39;49m[30m[6n                                                                                 [6n[39;49m[30m[6n^[[1;1R
