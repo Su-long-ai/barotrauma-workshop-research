@@ -67,6 +67,18 @@ def run(root,out):
         if not s.wait(r"Round started\.?\s*$",80,m):raise RuntimeError("initial round did not start")
         s.send("enablecheats",1)
 
+        # Select the next campaign connection while the current campaign is still
+        # live. endgame saves this SelectedLocation; selecting only after endgame would
+        # be discarded when startgame reloads the save and would reopen the current
+        # outpost instead of generating a travel level.
+        destination=s.command_wait(
+            "campaigndestination 0",
+            r"selected\.",
+            15,
+        )
+        if not destination["matched"]:
+            raise RuntimeError("campaign destination 0 was not selected before save")
+
         force=s.command_wait(
             "qyz_force_beacon BeaconCRO01",
             r"\[QYZ Scoped G3\] forcebeacon_set name=BeaconCRO01",
@@ -76,12 +88,9 @@ def run(root,out):
             raise RuntimeError("server-side force-beacon overlay did not bind BeaconCRO01")
 
         end_mark=s.mark(); s.send("endgame",2)
-        # Wait until the old round has really torn down before selecting/starting the next
-        # level. Entity-removal spam can otherwise swallow later console commands.
+        # Wait until the old round has torn down and saved the selected destination.
         s.wait(r"Round ended|Ending the round|Campaign saved",35,end_mark)
         time.sleep(3)
-        s.send("campaigndestination 0",2)
-        s.send("campaigninfo",2)
         travel_mark=s.mark(); s.send("startgame",2)
         if not s.wait(r"Round started\.?\s*$",100,travel_mark):
             raise RuntimeError("travel round did not start")
@@ -103,6 +112,7 @@ def run(root,out):
         "game_version_seen":"1.15.34.1" if "1.15.34.1" in text else None,
         "beacons_loaded":"Loading content package Beacons Extended" in text,
         "luacs_loaded":"LuaCs" in text,
+        "destination_receipt":destination if 'destination' in locals() else None,
         "force_receipt":force,
         "observer_hits":hits,
         "scan_output":scan_output[-12000:],
