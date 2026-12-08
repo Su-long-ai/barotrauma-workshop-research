@@ -24,6 +24,7 @@ MATRIX=ROOT/"global_compat/COMBINATION_MATRIX_V1.json"
 CAND=ROOT/"global_compat/candidate_runtime/RESULT.json"
 FLEET_RESULT=ROOT/"global_compat/fleet_next/runtime/RESULT.json"
 FLEET_XML=ROOT/"global_compat/fleet_next/FLEET_NEXT.xml"
+WORLD_XML=ROOT/"global_compat/generated/EXPERIMENTAL__WORLD_MAIN_V6.xml"
 FLEET_SPEC=ROOT/"global_compat/fleet_next/FLEET_NEXT_SPEC_V1.json"
 FLEET_CN=ROOT/"global_compat/fleet_next/SELECTED_VISIBLE_TEXT_V1.json"
 CONTENT=ROOT/"global_compat/content_results/CROSSROUTE_CONTENT_AUDIT_V1.json"
@@ -104,11 +105,17 @@ def main():
     cmap={x.get("variant"):x for x in cand.get("results",[])}
     world=cmap.get("WORLD_MAIN_V6")
     require(bool(world and world.get("pass")),"WORLD_MAIN_V6 candidate runtime is not PASS")
+    require(WORLD_XML.exists(),"current generated WORLD_MAIN_V6.xml missing")
+    world_hash=semantic_hash(WORLD_XML)
+    require(world.get("profile_sha256")==world_hash,
+            f"WORLD_MAIN_V6 candidate evidence/profile hash mismatch evidence={world.get('profile_sha256')} current={world_hash}")
 
     require(bool(content.get("pass")),"current cross-route content audit is not PASS")
     world_content=(content.get("profile_order",{}).get("EXPERIMENTAL__WORLD_MAIN_V6") or {})
     require(bool(world_content.get("pass")) and not world_content.get("findings"),
             "WORLD_MAIN_V6 current content/order profile is not clean")
+    require(world_content.get("profile_sha256")==world_hash,
+            f"WORLD_MAIN_V6 content evidence/profile hash mismatch evidence={world_content.get('profile_sha256')} current={world_hash}")
 
     require(bool(fleet.get("pass")),"FLEET_NEXT runtime RESULT pass != true")
     results=fleet.get("results",[])
@@ -179,6 +186,7 @@ def main():
     summary={
         "world_runtime_generated_utc":world.get("generated_utc"),
         "fleet_runtime_generated_utc":fleet.get("generated_utc"),
+        "world_profile_sha256":world_hash,
         "fleet_profile_sha256":observed,
         "fleet_count":len(results),
         "fleet_cn_runtime_all":all(bool(x.get("cn_runtime_pass")) for x in results),
