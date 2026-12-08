@@ -195,10 +195,14 @@ jobs:
               return statistics.mean(x["last_fake_state"].get(key,0) for x in xs)
           protocol={k:{"control_mean":last_mean(control,k),"dedup_mean":last_mean(dedup,k)} for k in ("recv_kb","sent_kb","msgs_in","events","disconnects")}
           text="\n".join((d/n/"server_32.txt").read_text(encoding="utf-8",errors="replace") for n in ("dedup_1","dedup_2"))
+          import re
+          transpiler=[tuple(map(int,m.groups())) for m in re.finditer(r"ServerOptimizer transpiler: replaced (\\d+) Contains \\+ (\\d+) Enqueue calls",text)]
           witnesses={
             "safe_takeover_fallback":"UpdateAllTakeover disabled (reflection fallback) (OnLoadCompleted)" in text,
             "current_start_round_hook":"Round lifecycle: StartRound postfix registered on " in text,
-            "server_dedup_enabled":"HashSetDedup=True" in text
+            "server_dedup_enabled":"HashSetDedup=True" in text,
+            "server_dedup_transpiler_hit":bool(transpiler and all(a==3 and b==3 for a,b in transpiler)),
+            "server_dedup_transpiler_counts":transpiler
           }
           errors=[k for k,v in witnesses.items() if not v]
           out={
