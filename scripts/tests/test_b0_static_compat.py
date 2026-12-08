@@ -31,6 +31,21 @@ class B0StaticCompatTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["classification"], "EXPLICIT_OVERRIDE_PRESENT")
 
+    def test_character_loader_does_not_promote_nested_item_reference(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = pathlib.Path(td)
+            (root/"char.xml").write_text(
+                '<Character speciesname="example"><Item identifier="alienblood"/></Character>',
+                encoding="utf-8",
+            )
+            (root/"filelist.xml").write_text(
+                '<contentpackage name="x"><Character file="%ModDir%/char.xml"/></contentpackage>',
+                encoding="utf-8",
+            )
+            defs, errors = m.collect_definitions(root, {"name":"x"}, 0)
+            self.assertFalse(errors)
+            self.assertEqual(defs, [])
+
     def test_nested_reference_is_not_counted_as_second_global_definition(self):
         with tempfile.TemporaryDirectory() as td:
             root = pathlib.Path(td)
