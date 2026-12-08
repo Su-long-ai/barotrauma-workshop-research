@@ -8,18 +8,27 @@ on:
     paths:
       - ".github/workflows/g6_tooling_gate.yml"
       - "scripts/validate_g6_result.py"
+      - "scripts/validate_g6_runtime_logs.py"
       - "scripts/pack_g6_receipt.py"
       - "scripts/apply_g6_receipt_to_registry.py"
       - "scripts/plan_g6_pending.py"
       - "scripts/materialize_g6_profile.py"
       - "scripts/find_g6_campaign_seed.py"
       - "scripts/patch_g6_fakeclient.py"
-      - "scripts/validate_g6_runtime_logs.py"
+      - "scripts/verify_b0_public_payload.py"
+      - "scripts/validate_global_mod_registry.py"
       - "scripts/tests/test_g6_result_validator.py"
       - "docs/governance/GLOBAL_MOD_REGISTRY.csv"
+      - "docs/preplay/collection/B0-public-payload-lock.json"
+      - "docs/preplay/collection/B0-server-evidence.json"
+      - "STATUS.json"
 
 permissions:
   contents: read
+
+concurrency:
+  group: g6-tooling-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   tooling:
@@ -32,15 +41,31 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Compile G6 tooling
+      - name: Compile complete G6 tooling closure
         run: |
-          python -m py_compile             scripts/validate_g6_result.py             scripts/pack_g6_receipt.py             scripts/apply_g6_receipt_to_registry.py             scripts/plan_g6_pending.py             scripts/materialize_g6_profile.py             scripts/find_g6_campaign_seed.py
+          python -m py_compile \
+            scripts/validate_g6_result.py \
+            scripts/validate_g6_runtime_logs.py \
+            scripts/pack_g6_receipt.py \
+            scripts/apply_g6_receipt_to_registry.py \
+            scripts/plan_g6_pending.py \
+            scripts/materialize_g6_profile.py \
+            scripts/find_g6_campaign_seed.py \
+            scripts/patch_g6_fakeclient.py \
+            scripts/verify_b0_public_payload.py \
+            scripts/validate_global_mod_registry.py
 
       - name: Run fail-closed G6 receipt tests
         run: python -m unittest discover -s scripts/tests -p 'test_g6_result_validator.py' -v
 
       - name: Validate global registry invariants
         run: python scripts/validate_global_mod_registry.py
+
+      - name: Validate authoritative B0 public plan is 15 active plus 2 subscribe-only
+        run: |
+          python scripts/verify_b0_public_payload.py plan --out "$RUNNER_TEMP/b0-public.ids"
+          test "$(wc -l < "$RUNNER_TEMP/b0-public.ids")" -eq 17
+          test "$(sort -u "$RUNNER_TEMP/b0-public.ids" | wc -l)" -eq 17
 
       - name: Build deterministic pending queue
         run: |
@@ -50,6 +75,7 @@ jobs:
           p=json.load(open(sys.argv[1],encoding="utf-8"))
           assert p["schema"]=="qyz.g6.registry-queue.v1",p
           assert isinstance(p["queue"],list)
+          assert p["g6_pending_required"]==len(p["queue"])
           print(json.dumps({
             "g6_pending_required":p["g6_pending_required"],
             "counts_by_route":p["counts_by_route"],
