@@ -35,6 +35,10 @@ jobs:
           test "$ok" = 1
           cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || true
           chmod +x /tmp/sv/DedicatedServer
+          # Kubek currently feeds Game.SaveFolder back into LuaCs File APIs on Linux.
+          # Create the exact nested directory the unmodified package requests so
+          # this CI can test AI behavior without altering Kubek source.
+          mkdir -p "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma/ModConfigs"
           python - <<'PY'
           import pathlib,re,subprocess,time,xml.etree.ElementTree as ET
           roots=["2559634234","2518816103","3822006749","2750789266"]
