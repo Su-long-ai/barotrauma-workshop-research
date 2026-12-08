@@ -31,14 +31,23 @@ class B0StaticCompatTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["classification"], "EXPLICIT_OVERRIDE_PRESENT")
 
-    def test_nested_override_is_propagated(self):
+    def test_nested_reference_is_not_counted_as_second_global_definition(self):
         with tempfile.TemporaryDirectory() as td:
             root = pathlib.Path(td)
-            (root/"defs.xml").write_text('<Override><Item identifier="same"><Item identifier="child"/></Item></Override>', encoding="utf-8")
-            (root/"filelist.xml").write_text('<contentpackage name="x"><Item file="%ModDir%/defs.xml"/></contentpackage>', encoding="utf-8")
+            (root/"defs.xml").write_text(
+                '<Override><Items>'
+                '<Item identifier="same"><Affliction identifier="bleeding"/><Item identifier="steel"/></Item>'
+                '<Item identifier="sibling"/>'
+                '</Items></Override>',
+                encoding="utf-8",
+            )
+            (root/"filelist.xml").write_text(
+                '<contentpackage name="x"><Item file="%ModDir%/defs.xml"/></contentpackage>',
+                encoding="utf-8",
+            )
             defs, errors = m.collect_definitions(root, {"name":"x"}, 0)
             self.assertFalse(errors)
-            self.assertTrue(defs)
+            self.assertEqual({x["identifier"] for x in defs}, {"same", "sibling"})
             self.assertTrue(all(x["explicit_override"] for x in defs))
 
 
