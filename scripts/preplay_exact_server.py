@@ -76,7 +76,7 @@ def metadata(kind):
             "run_id": os.environ.get("GITHUB_RUN_ID", ""), "client_and_gameplay": "NOT_RUN"}
 
 
-def materialize(server, library, steamcmd, entries, rec):
+def materialize(server, library, steamcmd, entries, rec, *, server_executable="DedicatedServer.exe"):
     local = {}
     for filelist in sorted((RELEASE / "workshop_packages").glob("*/filelist.xml")):
         name = ET.parse(filelist).getroot().get("name")
@@ -144,7 +144,8 @@ def materialize(server, library, steamcmd, entries, rec):
     settings.write(server / "serversettings.xml", encoding="utf-8", xml_declaration=True)
     rec["normalized_load_order"] = receipts
     rec["materialized_config_sha256"] = digest(config.read_bytes())
-    rec["server_exe_sha256"] = digest((server / "DedicatedServer.exe").read_bytes())
+    rec["server_executable"] = server_executable
+    rec["server_exe_sha256"] = digest((server / server_executable).read_bytes())
 
 
 def filelist_dependencies(receipts, specs):
