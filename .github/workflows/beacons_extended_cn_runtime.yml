@@ -1,0 +1,69 @@
+name: Beacons Extended CN isolated runtime gate
+on:
+  push:
+    branches:
+      - agent/qol-localization-closure-2026-12-08
+    paths:
+      - 'docs/preplay/localization/support/QYZ_Beacons_Extended_CN_Runtime_1.0/**'
+      - 'scripts/probe_beacons_extended_cn_runtime.py'
+      - '.github/workflows/beacons_extended_cn_runtime.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: loc-beacons-cn-runtime-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  gate:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare server and Workshop roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install pywinpty
+          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop,projects\localization_runtime_evidence\beacons_extended_cn_v1 | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate
+          $ids=@("2559634234","2389600483")
+          foreach($id in $ids) {
+            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
+            & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate
+            if (-not (Test-Path "C:\workshop\$id\filelist.xml")) { throw "Missing Workshop $id" }
+          }
+      - name: Build isolated Beacons Extended plus CN runtime support
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,shutil
+          server=pathlib.Path("C:/baroserver")
+          ws=pathlib.Path("C:/workshop")
+          root=pathlib.Path("C:/beacons-cn-v1")
+          if root.exists():shutil.rmtree(root)
+          shutil.copytree(server,root)
+          lm=root/"LocalMods";lm.mkdir(exist_ok=True)
+          ids=["2559634234","2389600483"]
+          for wid in ids:shutil.copytree(ws/wid,lm/wid,dirs_exist_ok=True)
+          shutil.copytree(pathlib.Path("docs/preplay/localization/support/QYZ_Beacons_Extended_CN_Runtime_1.0"),lm/"QYZ_Beacons_Extended_CN_Runtime_1.0")
+          packages=[
+            '      <package path="LocalMods/QYZ_Beacons_Extended_CN_Runtime_1.0/filelist.xml" enabled="true" />',
+          ]+[f'      <package path="LocalMods/{wid}/filelist.xml" enabled="true" />' for wid in ids]
+          (root/"config_player.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<config language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true">\n  <contentpackages>\n    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n    <regularpackages>\n'+"\n".join(packages)+'\n    </regularpackages>\n  </contentpackages>\n</config>\n',encoding="utf-8")
+          (root/"serversettings.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<serversettings name="QYZ Beacons CN V1" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="10" autorestart="false" />\n',encoding="utf-8")
+          '@ | python -
+      - name: Probe 12 real rounds
+        shell: pwsh
+        run: python scripts/probe_beacons_extended_cn_runtime.py C:\beacons-cn-v1 projects\localization_runtime_evidence\beacons_extended_cn_v1\BEACONS_EXTENDED_CN_RUNTIME_V1.txt
+      - name: Upload runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: beacons-extended-cn-runtime-v1
+          path: projects/localization_runtime_evidence/beacons_extended_cn_v1/
+          if-no-files-found: error
