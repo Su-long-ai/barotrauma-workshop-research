@@ -16,14 +16,14 @@ S.A.F.S evidence: Current Workshop payload: 51 items, 11 Repairable components, 
 - BetterFabricatorUI remains industrial support rather than armament content.
 
 **OPTIONAL promoted / technically cleared**
-- Tidebreaker Arsenals is structurally and runtime-cleared: 117 items, 75 weapon-like, 46 ammo-like, 94 fabricable, zero exact EA Item-ID/Override-target overlap; isolated, EA pair and EK-Remastered pair all pass. **Chinese is the blocker**: the current replacement package only gives direct Chinese name/description coverage to 44/117 current items (41 both) and its embedded package metadata is 1.0.45 / game 1.12.7.0, while the main package is 1.0.59 / 1.15.34.1. Treat it as OPTIONAL_ENGLISH / HOLD_CN rather than Chinese-ready.
+- Tidebreaker Arsenals is structurally, runtime and language-cleared as a high-end OPTIONAL tier: 117 items, zero exact EA Item-ID/Override overlap, isolated/EA/EK routes pass, and QYZ Tidebreaker CN Delta 1.0.59 closes current English-visible item text to 0 missing. The stale 1.0.45 replacement package is not part of the current route.
 - Ammo Storage is recommended OPTIONAL logistics: seven focused items, zero exact EA structural overlap, EA pair runtime pass. Physical rack fit and long-campaign upgrade behavior remain client/editor gates.
-- FFE is the highest-value EA-native expansion but remains `OPTIONAL_HIGH_VALUE_CN_GATE`: 112 items, 61 weapon-like, EA+FFE startup passes, and its 3 shared Job Overrides are consistent with being an EA extension. Native Simplified Chinese directly covers only 38/112 current item names+descriptions versus English 103/112; the current EA Chinese patch adds **0/112** FFE item coverage. It therefore does not meet this project's Chinese-first MAIN bar yet.
+- FFE remains the highest-value EA-native expansion and is now `OPTIONAL_HIGH_VALUE_CN`: 112 items, EA+FFE runtime passes, its 3 shared Job Overrides are intentional extension points, and QYZ FFE CN Delta 1.6.12 closes the prior visible-language deficit to 0 current missing items.
 - Deep sea Warfare is `OPTIONAL_CN_GATE`: 445 items, 277 weapon-like, 257 fabricable, zero exact EA Item-ID/Override-target collision, and EA pair startup passes. A separate Chinese patch is discoverable, but exact current parity is not yet established.
 - Anomalous Artefacts is `OPTIONAL_SCOPE_CN_GATE`: 235 items, zero exact EA Item-ID/Override collision, EA pair startup passes. Native package is English-only. Exact payload audit shows the current EA Chinese patch covers **0/235** current Anomalous item IDs despite older Workshop prose claiming Anomalous support, so the current split package is not Chinese-ready.
 
 **HOLD / isolated**
-- Deep Diving Armory stays `HOLD_RUNTIME_BLOCKED`. Current Workshop 0.5.205 is exact 1.15.34.1 and has strong native Chinese (direct names 1062/1198; descriptions 885/1198), but its required VCE 2.1.0 fails on a fresh 1.15.34.1 server. Supplying the missing official Immutable 9 assembly removes the first error and exposes a second binary API mismatch: `Field not found: Barotrauma.ItemPrefab.tags`. DDA also shares seven Job Override targets with EA and replaces broader job/location/outpost-generation roots.
+- Deep Diving Armory stock Workshop route stays `HOLD_RUNTIME_BLOCKED`, but a source-compat successor is now proven through Windows Dedicated Server startup: pinned upstream VCE source rebuilt against 1.15.33.2 publicized server refs + Immutable8, with dependency-first effective package order, loads DDA on current 1.15.34.1 with 0 material errors. Do not promote yet: Linux real-round, Windows-client compatibility confidence, and DDA's broad seven-Job/world-generation overlap policy remain.
 - Animated Arms startup with EA passes, and its Simplified-Chinese item-name coverage is close to English, but it remains `HOLD_SYSTEMIC`: 2,842 concrete Override target rows, six shared EA Job Overrides, 8 C# source files and 55 Lua files make it a whole-combat layer rather than a neutral add-on.
 - Spicetrauma Immersive Ammunition startup with EA passes but remains `HOLD_DUPLICATE`: no Simplified Chinese and it semantically competes for the same ammunition/magazine behavior.
 - EK Armory/Gunnery/Utilities/Dockyard remain a proven alternative ecosystem; Tidebreaker is validated on top. EK Definitive stays mutually exclusive with the Remastered route.
@@ -41,3 +41,12 @@ Promotion requires current Workshop payload parsing, exact identifier/Override c
 - **Ursa Industry** and **PolyCorp** are structurally additive (EA 0/0), but Chinese coverage is partial and power/balance value must beat overlap with EA/SAFS/Tide.
 - **LeCrazyy's Item Variety** is HOLD_CN/high-overlap: no Simplified Chinese and one exact shared EA Override target.
 - **Unusual Guns** is HOLD_CONFLICT despite its compatibility claim: the current payload contains 774 direct Override targets and shares **44 exact Override targets with EA**.
+
+
+### Successor support decisions
+
+- `QYZ SAFS Hide Effect Fix 1.15.34.1` and `QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1` are promoted to military MAIN/Expanded support after both profiles pass real-round regression with 0 target warnings/errors.
+- `QYZ Hostile Military Bridge V1` is `OPTIONAL_CROSSROUTE_READY`: real-round validated with and without Adaptive AI; it intentionally changes enemy equipment progression and therefore stays outside default military MAIN.
+- The EA depleted-fuel SMG six-amount fix is semantically validated but **not deployed** by mutating Workshop files because that breaks EA expected hash. Keep it as an upstream/minimal patch proposal.
+- DDA stock VCE and DDA source-compat are separate decisions: do not rewrite stock failure history into a pass. The source-compat route may advance only through its isolated profile after Linux real-round/client gates.
+- Fleet and military remain mostly parallel by default. Guanwai is technically compatible through a real round; new armaments are not claimed as automatically mounted.
