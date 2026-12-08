@@ -74,9 +74,15 @@ def main():
         f'<serversettings name="{a.server_name}" ServerName="{a.server_name}" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" RequireAuthentication="False" StartWhenClientsReady="False" AllowSpectating="True" MaxPlayers="8" AutoRestart="False" />\n',
         encoding="utf-8")
 
+    profile_bytes=profile.read_bytes()
+    # Windows checkout can materialize repository LF text as CRLF. Preserve
+    # the raw worktree hash, but expose a line-ending-stable profile identity
+    # so Windows runtime evidence binds to the same composition as Linux gates.
+    canonical_profile_bytes=profile_bytes.replace(b"\r\n",b"\n")
     identity={
         "profile":str(profile),
-        "profile_sha256":hashlib.sha256(profile.read_bytes()).hexdigest(),
+        "profile_sha256":hashlib.sha256(canonical_profile_bytes).hexdigest(),
+        "profile_worktree_sha256":hashlib.sha256(profile_bytes).hexdigest(),
         "server_exe_sha256":hashlib.sha256((root/"DedicatedServer.exe").read_bytes()).hexdigest(),
         "packages":packages
     }
