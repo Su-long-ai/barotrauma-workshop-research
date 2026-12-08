@@ -8,7 +8,13 @@ RULES={
  "3341377109":["safs","weapon","suit","armor","tool","gun","ammo"],
  "2964069479":["armor","armour","helmet","plate","vest","suit"],
  "2895083880":["gun","turret","cannon","ammo","shell","magazine","coil","rail","depth","charge"],
- "3732248096":["ammo","storage","rack","locker","container","crate","box"]
+ "3732248096":["ammo","storage","rack","locker","container","crate","box"],
+ "3159849099":["weapon","rifle","pistol","gun","ammo","shell","magazine","grenade","armor","suit","tool"],
+ "3847821021":["weapon","rifle","pistol","gun","ammo","shell","magazine","grenade","armor","suit","tool"],
+ "2995424153":["armor","weapon","rifle","pistol","gun","ammo","magazine","suit","helmet"],
+ "3000949045":["gun","turret","cannon","ammo","shell","magazine","coil","rail","laser"],
+ "3008781099":["tool","utility","container","storage","device","equipment","battery","component"],
+ "3012187347":["turret","gun","cannon","ammo","ship","submarine","engine","reactor","container"]
 }
 NAMES={
  "2764968387":"Enhanced Armaments",
@@ -17,7 +23,13 @@ NAMES={
  "3341377109":"S.A.F.S",
  "2964069479":"先进装甲AdvancedArmor",
  "2895083880":"Ssparky's Gunnery",
- "3732248096":"Ammo Storage"
+ "3732248096":"Ammo Storage",
+ "3159849099":"Deep-Diving-Armory",
+ "3847821021":"Deep-Diving-Armory Supporter Pack",
+ "2995424153":"EK Armory Remastered",
+ "3000949045":"EK Gunnery Remastered",
+ "3008781099":"EK Utilities Remastered",
+ "3012187347":"EK Dockyard Remastered"
 }
 BAD=("placeholder","dummy","test","deprecated","legacy","template","example")
 
