@@ -1,0 +1,88 @@
+{
+  "schema": "qyz.g6.batch-matrix.v1",
+  "name": "B0 exact profile station-transition gate",
+  "game_version": "1.15.34.1",
+  "source": {
+    "commit": "60890d66644d370dc6e7962201cbc01f460b893e",
+    "profile_path": "release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml",
+    "profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+    "current_lock_path": "docs/preplay/collection/B0-public-payload-lock.json",
+    "current_server_evidence_path": "docs/preplay/collection/B0-server-evidence.json"
+  },
+  "variants": [
+    {
+      "key": "B0_BASTION",
+      "submarine": "Bastion F 1.06",
+      "workshop_id": "3850067179",
+      "purpose": "exact B0 profile G6 plus Bastion vessel identity"
+    },
+    {
+      "key": "B0_D15",
+      "submarine": "[LRSS] D-15歼星舰",
+      "workshop_id": "3116931023",
+      "purpose": "exact B0 profile G6 plus D-15 vessel identity"
+    }
+  ],
+  "current_g6_pending_b0_active": [
+    {
+      "registry_id": "workshop:2184257427",
+      "workshop_id": "2184257427",
+      "route": "world_exploration",
+      "title": "New Wrecks For Barotrauma (With sellable wrecks)"
+    },
+    {
+      "registry_id": "workshop:2389600483",
+      "workshop_id": "2389600483",
+      "route": "world_exploration",
+      "title": "Beacons Extended"
+    },
+    {
+      "registry_id": "workshop:2544952900",
+      "workshop_id": "2544952900",
+      "route": "world_exploration",
+      "title": "ADV Beacon Stations"
+    },
+    {
+      "registry_id": "workshop:2559634234",
+      "workshop_id": "2559634234",
+      "route": "infrastructure",
+      "title": "LuaCsForBarotrauma"
+    },
+    {
+      "registry_id": "workshop:2852411866",
+      "workshop_id": "2852411866",
+      "route": "world_exploration",
+      "title": "T.S.M MISSIONS - 问君此去几时还"
+    },
+    {
+      "registry_id": "workshop:3116931023",
+      "workshop_id": "3116931023",
+      "route": "fleet",
+      "title": "[LRSS] D-15歼星舰"
+    },
+    {
+      "registry_id": "workshop:3623124595",
+      "workshop_id": "3623124595",
+      "route": "performance",
+      "title": "Enhanced Loading"
+    },
+    {
+      "registry_id": "workshop:3745737955",
+      "workshop_id": "3745737955",
+      "route": "world_exploration",
+      "title": "Astrobiology"
+    },
+    {
+      "registry_id": "workshop:3850067179",
+      "workshop_id": "3850067179",
+      "route": "fleet",
+      "title": "Bastion F 1.06"
+    }
+  ],
+  "promotion_policy": {
+    "automatic_registry_promotion": false,
+    "profile_run_can_support_non_vessel_rows": "only when the receipt identity proves the exact B0 profile/hash and the row is present in that profile",
+    "vessel_rows": "require the matching submarine variant to be the live selected vessel",
+    "evidence_status": "PASS_PROFILE unless a row-specific exact assertion is independently proven"
+  }
+}
