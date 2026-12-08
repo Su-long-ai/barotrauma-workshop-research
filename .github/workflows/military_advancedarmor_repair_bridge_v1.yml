@@ -1,0 +1,286 @@
+name: Military AdvancedArmor Repair Bridge V1
+concurrency:
+  group: military-advancedarmor-repair-bridge-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - .github/workflows/military_advancedarmor_repair_bridge_v1.yml
+      - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_AdvancedArmor_Repair_Tag_Bridge_1.15.34.1/**
+
+permissions: {contents: write}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: ADVANCED_ARMOR_ONLY
+            mode: manual
+            roots: "2559634234 2964069479"
+          - key: ADVANCED_ARMOR_SAFS
+            mode: manual
+            roots: "2559634234 2964069479 3341377109"
+          - key: MIL_MAIN
+            mode: profile
+            profile: QYZ_TEST_MIL_MAIN_COMPOSED_V1.xml
+          - key: MIL_EXPANDED
+            mode: profile
+            profile: QYZ_TEST_MIL_EXPANDED_OPTIONAL_V1.xml
+    env:
+      PROFILE_KEY: ${{ matrix.key }}
+      MODE: ${{ matrix.mode }}
+      ROOTS: ${{ matrix.roots }}
+      PROFILE_FILE: ${{ matrix.profile }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install pexpect
+
+      - name: Resolve profile
+        run: |
+          python - <<'PY'
+          import json,os,pathlib,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          entries=[]
+          if os.environ["MODE"]=="manual":
+              for wid in os.environ.get("ROOTS","").split():
+                  entries.append({"type":"Workshop","id":wid,"name":wid})
+          else:
+              pp=base/"military_industrial"/"profiles"/os.environ["PROFILE_FILE"]
+              root=ET.parse(pp).getroot()
+              for e in root:
+                  typ=e.tag.split("}")[-1]
+                  if typ=="Workshop":
+                      entries.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+                  elif typ=="Local":
+                      entries.append({"type":"Local","name":e.attrib["name"]})
+          pathlib.Path("/tmp/profile.json").write_text(json.dumps(entries,ensure_ascii=False,indent=2),encoding="utf-8")
+          ids=[]
+          for e in entries:
+              if e["type"]=="Workshop" and e["id"] not in ids:ids.append(e["id"])
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(ids)+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(ids)+"\n")
+          print(os.environ["PROFILE_KEY"],entries)
+          PY
+
+      - name: Install Linux server and dependency closure
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*4))
+          done
+          test "$ok" = 1
+          for round in 1 2 3 4; do
+            test -s /tmp/pending.txt || break
+            {
+              echo '@ShutdownOnFailedCommand 0'
+              echo 'force_install_dir /tmp/lib'
+              echo 'login anonymous'
+              while read id; do echo "workshop_download_item 602960 $id validate"; done </tmp/pending.txt
+              echo quit
+            } >/tmp/dl.txt
+            /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt || true
+            python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          targets=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
+          have=set(targets);new=[]
+          for wid in list(targets):
+              fl=root/wid/"filelist.xml"
+              if not fl.exists():continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency":continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in have:
+                          have.add(dep);targets.append(dep);new.append(dep)
+          missing=[x for x in targets if not (root/x/"filelist.xml").exists()]
+          pending=list(dict.fromkeys(new+missing))
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(targets)+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(pending)+("\n" if pending else ""))
+          print("new",new,"missing",missing)
+          PY
+          done
+          if test -s /tmp/pending.txt; then cat /tmp/pending.txt >&2; exit 2; fi
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+
+      - name: Materialize and inspect AdvancedArmor XML
+        run: |
+          python - <<'PY'
+          import json,os,pathlib,shutil,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07");sv=pathlib.Path("/tmp/sv");lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          entries=json.loads(pathlib.Path("/tmp/profile.json").read_text(encoding="utf-8"))
+          for wid in [x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]:
+              src=lib/wid
+              if src.exists():shutil.copytree(src,lm/wid,dirs_exist_ok=True)
+          localmap={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+              try:localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+              except Exception:pass
+          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for e in entries:
+              if e["type"]=="Workshop":
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{e['id']}/filelist.xml"})
+              else:
+                  src=localmap[e["name"]];dst=lm/src.name;shutil.copytree(src,dst,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
+          bridge_name="QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1"
+          bridge=localmap.get(bridge_name)
+          if not bridge: raise SystemExit("missing local repair bridge")
+          bridge_dst=lm/bridge.name
+          shutil.copytree(bridge,bridge_dst,dirs_exist_ok=True)
+          ET.SubElement(regs,"package",{"path":f"LocalMods/{bridge.name}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+
+          aa=lm/"2964069479"
+          rows=[]
+          for xp in aa.rglob("*.xml"):
+              try:root=ET.parse(xp).getroot()
+              except Exception:continue
+              for node in root.iter():
+                  blob=" ".join([node.tag]+list(node.attrib.keys())+list(node.attrib.values()))
+                  if "advancedarmorrepair_" in blob.lower() or "advancedarmor_repair_" in blob.lower():
+                      rows.append({"path":str(xp.relative_to(aa)),"tag":node.tag,"attrib":dict(node.attrib)})
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/advancedarmor_repair_bridge_v1")/os.environ["PROFILE_KEY"]
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"XML_REPAIR_SURFACE.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          print("repair-related XML nodes",len(rows))
+          PY
+        env:
+          PROFILE_KEY: ${{ matrix.key }}
+
+      - name: Start real round and classify repair errors
+        run: |
+          python - <<'PY'
+          import datetime,json,os,pathlib,pexpect,re,signal,time
+          key=os.environ["PROFILE_KEY"];log=pathlib.Path(f"/tmp/{key}.log");started=False;cursor=0;probe_error=None
+          with log.open("w",encoding="utf-8") as lf:
+              c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+              def pump(seconds,wait=False):
+                  global started,cursor
+                  deadline=time.monotonic()+seconds
+                  while time.monotonic()<deadline:
+                      try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,deadline-time.monotonic())))
+                      except Exception:continue
+                      if i==0:cursor+=1;c.send("\x1b[1;1R")
+                      elif i==1:
+                          started=True
+                          if wait:return True
+                      elif i==2:return False
+                  return started if wait else True
+              try:
+                  if not pump(120,True):probe_error="server did not start"
+                  else:
+                      c.sendline("start");pump(60)
+              except Exception as e:probe_error=repr(e)
+              finally:
+                  try:c.sendcontrol("c");pump(2);c.close(force=True)
+                  except Exception:
+                      try:c.kill(signal.SIGKILL)
+                      except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          round_signals=[x for x in lines if re.search(r"Round started|Starting a new round",x,re.I)]
+          aa_errors=[x for x in lines if "AdvancedArmor" in x and re.search(r"Error in the fabrication recipe|Could not find the ingredient",x,re.I)]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|failed to load content|duplicate identifier",x,re.I)]
+          bridge=[x for x in lines if "QYZ AdvancedArmor Repair Tag Bridge" in x]
+          bridge_summary=[x for x in bridge if "SUMMARY" in x]
+          bridge_ready=any("ready=True/True/True" in x and "failed=0" in x for x in bridge_summary)
+          rec={
+            "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "profile":key,"server_started":started,"round_started":bool(round_signals),
+            "probe_error":probe_error,"advancedarmor_repair_errors":aa_errors,
+            "advancedarmor_repair_error_count":len(aa_errors),"hard_errors":hard,
+            "bridge_lines":bridge,"bridge_summary":bridge_summary,"bridge_ready":bridge_ready,
+            "terminal_cursor_queries_answered":cursor,"log_tail":lines[-500:]
+          }
+          rec["technical_pass"]=bool(started and round_signals and not probe_error and not hard)
+          rec["repair_recipe_clean"]=len(aa_errors)==0
+          rec["bridge_pass"]=bool(bridge_ready)
+          d=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/advancedarmor_repair_bridge_v1")/key;d.mkdir(parents=True,exist_ok=True)
+          (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="log_tail"},ensure_ascii=False,indent=2))
+          if not (rec["technical_pass"] and rec["repair_recipe_clean"] and rec["bridge_pass"]):
+              raise SystemExit(2)
+          PY
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: military-advancedarmor-repair-bridge-${{ matrix.key }}
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/advancedarmor_repair_bridge_v1/${{ matrix.key }}
+            /tmp/${{ matrix.key }}.log
+          if-no-files-found: warn
+
+  aggregate:
+    if: always()
+    needs: probe
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: military-advancedarmor-repair-bridge-*
+          merge-multiple: true
+          path: /tmp/aa
+      - name: Aggregate and persist
+        run: |
+          python - <<'PY'
+          import json,pathlib,datetime,shutil
+          src=pathlib.Path("/tmp/aa");dst=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/advancedarmor_repair_bridge_v1")
+          profiles={}
+          for p in src.rglob("RESULT.json"):
+              j=json.loads(p.read_text(encoding="utf-8-sig"));profiles[j["profile"]]=j
+              pd=dst/j["profile"];pd.mkdir(parents=True,exist_ok=True)
+              for f in p.parent.iterdir():
+                  if f.is_file():shutil.copy2(f,pd/f.name)
+          expected={"ADVANCED_ARMOR_ONLY","ADVANCED_ARMOR_SAFS","MIL_MAIN","MIL_EXPANDED"}
+          result={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                  "profiles":{k:{"technical_pass":v["technical_pass"],"repair_recipe_clean":v["repair_recipe_clean"],
+                                 "advancedarmor_repair_error_count":v["advancedarmor_repair_error_count"],"bridge_pass":v.get("bridge_pass",False)}
+                              for k,v in sorted(profiles.items())},
+                  "missing_profiles":sorted(expected-set(profiles))}
+          result["technical_pass"]=not result["missing_profiles"] and all(v["technical_pass"] for v in profiles.values())
+          result["repair_recipe_clean"]=not result["missing_profiles"] and all(v["repair_recipe_clean"] for v in profiles.values())
+          result["bridge_pass"]=not result["missing_profiles"] and all(v.get("bridge_pass",False) for v in profiles.values())
+          dst.mkdir(parents=True,exist_ok=True);(dst/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(result,ensure_ascii=False,indent=2))
+          PY
+          cp -a projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/advancedarmor_repair_bridge_v1 /tmp/aa-final
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin agent/military-industrial-2026-12-08
+            git reset --hard origin/agent/military-industrial-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/advancedarmor_repair_bridge_v1
+            cp -a /tmp/aa-final projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/advancedarmor_repair_bridge_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/advancedarmor_repair_bridge_v1
+            git commit -m "Validate AdvancedArmor repair-tag bridge V1" || exit 0
+            if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
