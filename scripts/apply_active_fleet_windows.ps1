@@ -30,7 +30,18 @@ $ProfilePath = Join-Path $RepoRoot $ProfileNative
 if (-not (Test-Path $ProfilePath)) { throw "Active fleet profile missing: $ProfilePath" }
 [xml]$ProfileXml = Get-Content -Raw -Encoding UTF8 $ProfilePath
 if ($Active.profile_sha256) {
-    $actualProfileHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $ProfilePath).Hash.ToLowerInvariant()
+    # Git core.autocrlf converts repository LF to CRLF on Windows. Hash the
+    # canonical LF representation so the profile integrity check is portable.
+    $profileText = [System.IO.File]::ReadAllText($ProfilePath)
+    $canonicalProfileText = $profileText.Replace("`r`n","`n").Replace("`r","`n")
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $actualProfileHash = [BitConverter]::ToString(
+            $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($canonicalProfileText))
+        ).Replace("-","").ToLowerInvariant()
+    } finally {
+        $sha.Dispose()
+    }
     if ($actualProfileHash -ne ([string]$Active.profile_sha256).ToLowerInvariant()) {
         throw "Active fleet profile hash mismatch: expected $($Active.profile_sha256), got $actualProfileHash"
     }
