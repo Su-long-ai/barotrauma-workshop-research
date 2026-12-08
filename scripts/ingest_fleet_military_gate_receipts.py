@@ -112,6 +112,17 @@ def main()->int:
                 if not r:continue
                 r["G8_FinalComposition"]="PASS_PROFILE"
                 append_evidence(r,evidence)
+                if wid == "3330701878":
+                    r["Blocker"]="Same-Workshop eight-drone 海夜曲护航型无人机母舰 has exact 8/8 G4, G5/G7 and FULL G8 package-composition PASS. Current six-drone sibling remains separately accepted; mandatory G6 and Windows client command/GUI handling remain."
+                elif r.get("PrimaryRoute") == "fleet":
+                    remaining=[]
+                    if r.get("G5_Campaign") not in {"PASS_EXACT","PASS_PROFILE"}:remaining.append("G5")
+                    if r.get("G6_StationTransition") not in {"PASS_EXACT","PASS_PROFILE"}:remaining.append("G6")
+                    if r.get("G7_Lifecycle") not in {"PASS_EXACT","PASS_PROFILE"}:remaining.append("G7")
+                    if r.get("ClientGate") not in {"PASS_EXACT","PASS_PROFILE","NOT_REQUIRED"}:remaining.append("client")
+                    r["Blocker"]="FULL G8 exact composition is proven. Remaining gates: "+(", ".join(remaining) if remaining else "none in this registry scope")+"."
+                elif r.get("PrimaryRoute") == "military":
+                    r["Blocker"]="G3 content/economy evidence, G5 campaign persistence, G7 lifecycle and FULL G8 exact composition are proven for the current route. Mandatory G6 station transition and applicable client-scoped acceptance remain."
                 changed.append(f"{wid}:G8-FULL")
 
     # Network-backed D15+MAIN G6.
