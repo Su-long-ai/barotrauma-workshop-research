@@ -67,3 +67,18 @@ A row may use `PromotionState=PROMOTE` only when every gate named in `RequiredSe
 Workshop/payload drift invalidates only the evidence whose identity assumptions changed. Do not restart all research automatically: classify the drift, mark affected gates STALE, and rerun the smallest sufficient subset.
 
 Machine validation: `python scripts/validate_global_mod_registry.py`.
+
+## G6 validity constraints
+
+A G6 receipt must exercise the campaign's real progression branch, not merely stop and reload a dedicated server.
+
+- At the moment the travel-level transition is committed, at least one connected client must be in-game with a live character. A zero-client `end` / save / reload sequence is valid G5 evidence but **cannot** close G6.
+- A protocol client is acceptable when it reaches the normal server `InGame` state and the receipt proves the campaign location actually changes.
+- A headless protocol client is not required to emulate the graphical character-selection UI. If the server does not naturally assign it a character, the controlled harness may spawn a clearly named human witness inside the player submarine and bind it with the server's own `setclientcharacter` command. The authoritative proof is the resulting campaign save: the real transition must advance/save `currentlocation`, and the second process must reload that state. This controlled witness closes only the G6 server-transition precondition; it is **not** ClientGate, natural-spawn, AI-quality, input, rendering or ergonomics evidence.
+- CI may use `teleportsub endoutpost` as **controlled traversal acceleration** only after a real travel round has started. The normal campaign transition must then change the location, the resulting save must reopen in a second process, and the next departure must reach another real travel `Round started`. The receipt must record the acceleration.
+- Controlled traversal does not prove long-duration travel stability or rendering/FPS; those remain G7 / ClientGate concerns.
+- Merely seeing `Round ended`, `Campaign saved` or another `Round started` without a changed campaign location is insufficient.
+- Dedicated-server `end` / `endround` / `endgame` commands are not valid G6 transition drivers; they can contribute to G5/G7 evidence only.
+- Controlled automation may drive outpost departure with the same production `ManageRound(end=false, continueCampaign=false)` client request used by the game UI. Route selection must use normal campaign state/protocol. On travel levels, no synthetic end command may substitute for the normal campaign progression branch.
+
+Reusable harness: `scripts/probe_station_transition_g6.py`; control workflow: `.github/workflows/g6_station_transition_smoke.yml`.
