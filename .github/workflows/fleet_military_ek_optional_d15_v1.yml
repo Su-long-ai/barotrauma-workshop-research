@@ -2,6 +2,12 @@ name: Fleet Military EK optional D15 G3 G5 G7 V1
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - integration/fleet-military-continuation-2026-12-08
+    paths:
+      - '.github/workflows/fleet_military_ek_optional_d15_v1.yml'
+      - 'projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_EK_OPTIONAL_D15_V1.xml'
 
 permissions:
   contents: write
