@@ -63,6 +63,12 @@ def main():
         round_signals=[x for x in lines if re.search(r"(round started|starting (?:a )?round|loading.*level|game started)",x,re.I)]
         hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",x,re.I)]
         rejected=[x for x in lines if re.search(r"Failed to start a new round",x,re.I)]
+        missing_item_prefab_errors=[x for x in lines if re.search(r'Error loading item - item prefab .*identifier "[^"]+"\) not found\.',x,re.I)]
+        missing_item_prefab_ids=[]
+        for x in missing_item_prefab_errors:
+            m=re.search(r'identifier "([^"]+)"',x,re.I)
+            if m and m.group(1) not in missing_item_prefab_ids: missing_item_prefab_ids.append(m.group(1))
+        vessel_integrity_pass=not missing_item_prefab_errors
         fleet_cn_lines=[x for x in lines if "[QYZ Fleet NEXT CN] patched "+name+" ::" in x]
         fleet_cn_sources=set()
         for x in fleet_cn_lines:
@@ -77,8 +83,11 @@ def main():
                 if m:pisces_counts.append(int(m.group(1)))
         pisces_cn_pass=(not (name=="双鱼座~Pisces" and pisces_expected) or (pisces_counts and max(pisces_counts)>=pisces_expected))
         cn_runtime_pass=bool(fleet_cn_pass and pisces_cn_pass)
-        rec={"submarine":name,"pass":bool(started and selected_exact and round_signals and not probe_error and not hard and not rejected and cn_runtime_pass),
+        rec={"submarine":name,"pass":bool(started and selected_exact and round_signals and not probe_error and not hard and not rejected and vessel_integrity_pass and cn_runtime_pass),
              "server_started":started,"selected_exact":selected_exact,"selected_lines":selected[-8:],
+             "vessel_integrity_pass":vessel_integrity_pass,
+             "missing_item_prefab_errors":missing_item_prefab_errors[-300:],
+             "missing_item_prefab_ids":missing_item_prefab_ids,
              "round_signals":round_signals[-20:],"probe_error":probe_error,"hard_errors":hard[-30:],
              "start_rejections":rejected[-20:],"terminal_cursor_queries_answered":cursor_queries,
              "fleet_cn_expected_count":fleet_cn_expected_count,
