@@ -18,7 +18,7 @@ concurrency:
 jobs:
   exact-b1-g6:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,7 +38,7 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
-          ref: ec3112aff906a2ef94c54a4237cbf1cd9a9b72a0
+          ref: 25d864f0fd19d975e89f975904ce92e41085bc91
           path: g6-source
           persist-credentials: false
 
@@ -451,6 +451,7 @@ jobs:
           echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
 
       - name: Run canonical exact-B1 G6 with Bastion
+        continue-on-error: true
         shell: bash
         run: |
           set -euxo pipefail
@@ -461,7 +462,8 @@ jobs:
             --fake-client "$FAKE" \
             --out "$OUT" \
             --save-name "qyz-b1-military-g6-bastion" \
-            --sub "Bastion F 1.06"
+            --sub "Bastion F 1.06" \
+            --client-ingame-timeout 240
           python g6-source/scripts/validate_g6_result.py "$OUT/RESULT.json"
           python g6-source/scripts/validate_g6_runtime_logs.py \
             --phase1-log "$OUT/phase1.server.txt" \
@@ -478,11 +480,12 @@ jobs:
             --variant "B1_MILITARY_CORE_BASTION" \
             --submarine "Bastion F 1.06" \
             --vessel-workshop-id "3850067179" \
-            --source-commit "ec3112aff906a2ef94c54a4237cbf1cd9a9b72a0" \
+            --source-commit "25d864f0fd19d975e89f975904ce92e41085bc91" \
             --evidence-status PASS_PROFILE \
             --out "$OUT/ACCEPTANCE.json"
 
       - name: Run canonical exact-B1 G6 with D-15
+        continue-on-error: true
         shell: bash
         run: |
           set -euxo pipefail
@@ -493,7 +496,8 @@ jobs:
             --fake-client "$FAKE" \
             --out "$OUT" \
             --save-name "qyz-b1-military-g6-d15" \
-            --sub "[LRSS] D-15歼星舰"
+            --sub "[LRSS] D-15歼星舰" \
+            --client-ingame-timeout 240
           python g6-source/scripts/validate_g6_result.py "$OUT/RESULT.json"
           python g6-source/scripts/validate_g6_runtime_logs.py \
             --phase1-log "$OUT/phase1.server.txt" \
@@ -510,37 +514,60 @@ jobs:
             --variant "B1_MILITARY_CORE_D15" \
             --submarine "[LRSS] D-15歼星舰" \
             --vessel-workshop-id "3116931023" \
-            --source-commit "ec3112aff906a2ef94c54a4237cbf1cd9a9b72a0" \
+            --source-commit "25d864f0fd19d975e89f975904ce92e41085bc91" \
             --evidence-status PASS_PROFILE \
             --out "$OUT/ACCEPTANCE.json"
 
       - name: Aggregate exact B1 military-core G6 receipt
+        if: always()
         shell: bash
         run: |
           python - <<'PY'
           import json,pathlib
           root=pathlib.Path("projects/product_candidate_runtime/b1_military_core_g6_v1")
-          identity=json.loads((root/"IDENTITY.json").read_text(encoding="utf-8"))
-          public=json.loads((root/"B0_PUBLIC_PAYLOAD.json").read_text(encoding="utf-8"))
-          bastion=json.loads((root/"bastion/RESULT.json").read_text(encoding="utf-8"))
-          d15=json.loads((root/"d15/RESULT.json").read_text(encoding="utf-8"))
+          def load(rel):
+              p=root/rel
+              if not p.is_file():
+                  return {}
+              try:return json.loads(p.read_text(encoding="utf-8"))
+              except Exception:return {}
+          identity=load("IDENTITY.json")
+          public=load("B0_PUBLIC_PAYLOAD.json")
+          bastion=load("bastion/RESULT.json")
+          bastion_accept=load("bastion/ACCEPTANCE.json")
+          d15=load("d15/RESULT.json")
+          d15_accept=load("d15/ACCEPTANCE.json")
           result={
-              "schema":"qyz.g6.exact-b1-military.v1",
+              "schema":"qyz.g6.exact-b1-military.v2",
+              "g6_source_commit":"25d864f0fd19d975e89f975904ce92e41085bc91",
               "identity":identity,
               "b0_public_payload_outcome":public.get("outcome"),
               "vessels":{
-                  "Bastion F 1.06":{"pass":bastion.get("pass"),"result":"bastion/RESULT.json"},
-                  "[LRSS] D-15歼星舰":{"pass":d15.get("pass"),"result":"d15/RESULT.json"}
+                  "Bastion F 1.06":{
+                      "pass":bool(bastion.get("pass") and bastion_accept.get("pass")),
+                      "result":"bastion/RESULT.json",
+                      "acceptance":"bastion/ACCEPTANCE.json",
+                  },
+                  "[LRSS] D-15歼星舰":{
+                      "pass":bool(d15.get("pass") and d15_accept.get("pass")),
+                      "result":"d15/RESULT.json",
+                      "acceptance":"d15/ACCEPTANCE.json",
+                  }
               }
           }
           result["profile_g6_pass"]=bool(
               identity.get("product_source_commit")=="4e586bdebb47de8707fcd1aca7987e555323b90a"
               and identity.get("active_count")==identity.get("expected_active_count")
               and public.get("outcome")=="MATCH"
-              and bastion.get("pass") and d15.get("pass")
+              and all(v["pass"] for v in result["vessels"].values())
           )
           (root/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-          print(json.dumps({"pass":result["profile_g6_pass"],"profile_sha256":identity.get("profile_sha256"),"active_count":identity.get("active_count"),"bastion":bastion.get("pass"),"d15":d15.get("pass")},ensure_ascii=False,indent=2))
+          print(json.dumps({
+              "pass":result["profile_g6_pass"],
+              "profile_sha256":identity.get("profile_sha256"),
+              "active_count":identity.get("active_count"),
+              "vessels":{k:v["pass"] for k,v in result["vessels"].items()},
+          },ensure_ascii=False,indent=2))
           raise SystemExit(0 if result["profile_g6_pass"] else 2)
           PY
 
@@ -548,14 +575,30 @@ jobs:
         if: always()
         shell: bash
         run: |
-          set -e
+          set -euo pipefail
+          ROOT="projects/product_candidate_runtime/b1_military_core_g6_v1"
+          RUN_DIR="$ROOT/runs/$GITHUB_RUN_ID"
+          mkdir -p "$RUN_DIR"
+          for item in IDENTITY.json B0_PUBLIC_PAYLOAD.json RESULT.json bastion d15; do
+            if [ -e "$ROOT/$item" ]; then cp -a "$ROOT/$item" "$RUN_DIR/"; fi
+          done
+          printf '%s\n' "$GITHUB_SHA" > "$RUN_DIR/WORKFLOW_HEAD.txt"
+          printf '%s\n' "25d864f0fd19d975e89f975904ce92e41085bc91" > "$RUN_DIR/G6_SOURCE_COMMIT.txt"
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/product_candidate_runtime/b1_military_core_g6_v1
+          git add "$RUN_DIR"
           if ! git diff --cached --quiet; then
-            git commit -m "[fleet-military] record exact B1 military-core G6"
+            git commit -m "[fleet-military] record exact B1 military-core G6 run $GITHUB_RUN_ID"
+            # Remove unstaged scratch evidence before rebasing; the immutable
+            # run-specific directory is already inside the commit.
+            git reset --hard HEAD
             for i in 1 2 3 4 5; do
-              git pull --rebase origin integration/fleet-military-continuation-2026-12-08
+              git pull --rebase origin integration/fleet-military-continuation-2026-12-08 || {
+                git rebase --abort 2>/dev/null || true
+                sleep $((i*2))
+                continue
+              }
               if git push origin HEAD:integration/fleet-military-continuation-2026-12-08; then exit 0; fi
               sleep $((i*2))
             done
