@@ -135,6 +135,26 @@ jobs:
               callsites[str(p.relative_to(root))]=rows
           print("=== GRANT_CALLSITES ===")
           print(json.dumps(callsites,ensure_ascii=False,indent=2))
+
+          suspicious={}
+          for rel,rows in callsites.items():
+            p=root/rel
+            src=p.read_text(encoding="utf-8",errors="ignore").splitlines()
+            outrows=[]
+            for row in rows:
+              i=row["call_line"]-1
+              near="\n".join(src[max(0,i-12):min(len(src),i+13)])
+              if "RewardClaimed" in near:
+                continue
+              lo=max(0,i-28);hi=min(len(src),i+29)
+              outrows.append({
+                "call_line":i+1,
+                "context":[{"line":j+1,"text":src[j].strip()} for j in range(lo,hi)]
+              })
+            if outrows:
+              suspicious[rel]=outrows
+          print("=== SUSPICIOUS_GRANT_CALLS_WITHOUT_NEARBY_REWARDCLAIMED ===")
+          print(json.dumps(suspicious,ensure_ascii=False,indent=2))
           PY
 
       - uses: actions/upload-artifact@v4
