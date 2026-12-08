@@ -41,6 +41,36 @@ jobs:
             & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate 2>&1 | Tee-Object "projects\world_exploration_2026-12-08\cloud_aa_entity_probe\WORKSHOP_$id.log"
             if (-not (Test-Path "C:\workshop\$id\filelist.xml")) { throw "Missing Workshop $id" }
           }
+      - name: Parse current AA Character prefab SpeciesName values
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,xml.etree.ElementTree as ET,json,re
+          md=pathlib.Path("C:/workshop/3169653196")
+          fl=ET.parse(md/"filelist.xml").getroot()
+          rows=[]
+          for e in fl.iter():
+              if str(e.tag).split("}")[-1].lower()!="character" or not e.attrib.get("file"): continue
+              rel=re.sub(r"^%ModDir%[\\/]?","",e.attrib["file"],flags=re.I).replace("\\","/")
+              p=md/pathlib.PurePosixPath(rel)
+              if not p.exists(): continue
+              rr=ET.parse(p).getroot()
+              attrs={str(k).lower():str(v) for k,v in rr.attrib.items()}
+              species=attrs.get("speciesname") or attrs.get("species") or attrs.get("identifier") or attrs.get("name")
+              rows.append({
+                "file":rel,
+                "root_tag":str(rr.tag).split("}")[-1],
+                "speciesname":species,
+                "identifier":attrs.get("identifier"),
+                "name":attrs.get("name")
+              })
+          out=pathlib.Path("projects/world_exploration_2026-12-08/cloud_aa_entity_probe/AA_CHARACTER_PREFABS.json")
+          out.write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(rows,ensure_ascii=True,indent=2))
+          if len([x for x in rows if x.get("speciesname")]) < 4:
+              raise SystemExit("Expected at least four AA Character species")
+          '@ | python -
+
       - name: Build isolated AA entity-probe tree
         shell: pwsh
         run: |
@@ -65,7 +95,7 @@ jobs:
       - name: Instantiate four AA creatures in a real round
         shell: pwsh
         run: |
-          python scripts/probe_aa_entities.py C:\world-aa-entity projects\world_exploration_2026-12-08\cloud_aa_entity_probe\AA_ENTITY.txt
+          python scripts/probe_aa_entities.py C:\world-aa-entity projects\world_exploration_2026-12-08\cloud_aa_entity_probe\AA_ENTITY.txt projects\world_exploration_2026-12-08\cloud_aa_entity_probe\AA_CHARACTER_PREFABS.json
       - name: Commit entity evidence
         if: always()
         shell: pwsh
