@@ -1,0 +1,179 @@
+name: Fleet small-label CN runtime support
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - root_id: "2852411866"
+            sub_name: "【TSM】重型火力支援舰 '关外'"
+            support_dir: "QYZ_TSM_Guanwai_CN_Runtime_1.0"
+            expected_count: 3
+            literals: '["[AMMUNITION]","battery indicator","Large Turrets"]'
+          - root_id: "3724580862"
+            sub_name: "双鱼座~Pisces"
+            support_dir: "QYZ_Constellation_Pisces_CN_Runtime_1.0"
+            expected_count: 4
+            literals: '["Undocking","Docking","Close Hatch","Open Hatch"]'
+          - root_id: "3850064789"
+            sub_name: "君王不朽号"
+            support_dir: "QYZ_KingImmortal_CN_Runtime_1.0"
+            expected_count: 3
+            literals: '["research station     medical fabricator","AMMUNITION RACK","RAILGUN AMMO"]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pexpect
+      - name: Install server and Workshop root closure
+        env:
+          ROOT_ID: ${{ matrix.root_id }}
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit
+          python - <<'PY'
+          import os,pathlib
+          ids=["2559634234",os.environ["ROOT_ID"]]
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(ids)+"\n")
+          pathlib.Path("/tmp/allids.txt").write_text("\n".join(ids)+"\n")
+          PY
+          for round in 1 2 3 4; do
+            test -s /tmp/pending.txt || break
+            cp /tmp/pending.txt /tmp/this.txt
+            : >/tmp/pending.txt
+            while read -r id; do
+              test -n "$id" || continue
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit || true
+              test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml" || echo "$id" >>/tmp/pending.txt
+            done </tmp/this.txt
+            python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET
+          wr=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          allids=[x for x in pathlib.Path("/tmp/allids.txt").read_text().split() if x]
+          known=set(allids); new=[]
+          for wid in list(allids):
+              fl=wr/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try:r=ET.parse(fl).getroot()
+              except Exception: continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency": continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true": continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in known:
+                          known.add(dep);new.append(dep)
+          if new:
+              with pathlib.Path("/tmp/pending.txt").open("a") as f:
+                  for x in new:f.write(x+"\n")
+              with pathlib.Path("/tmp/allids.txt").open("a") as f:
+                  for x in new:f.write(x+"\n")
+          print("new deps",new)
+          PY
+          done
+          test ! -s /tmp/pending.txt
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+
+      - name: Prove exact literals exist in selected submarine
+        env:
+          ROOT_ID: ${{ matrix.root_id }}
+          SUB_NAME: ${{ matrix.sub_name }}
+          LITERALS_JSON: ${{ matrix.literals }}
+        run: |
+          python - <<'PY'
+          import gzip,json,os,pathlib,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")/os.environ["ROOT_ID"]
+          wanted=set(json.loads(os.environ["LITERALS_JSON"]))
+          found=set();files=[]
+          for p in root.rglob("*.sub"):
+              raw=p.read_bytes()
+              try:
+                  if raw[:2]==b"\x1f\x8b": raw=gzip.decompress(raw)
+                  x=ET.fromstring(raw.decode("utf-8","replace"))
+              except Exception: continue
+              if (x.attrib.get("name") or "")!=os.environ["SUB_NAME"]: continue
+              files.append(str(p.relative_to(root)))
+              for e in x.iter():
+                  if e.tag.split("}")[-1]=="ItemLabel":
+                      v=e.attrib.get("Text","")
+                      if v in wanted: found.add(v)
+          print("selected files",files,"found",sorted(found))
+          missing=sorted(wanted-found)
+          if missing: raise SystemExit("missing expected ItemLabel literals: "+repr(missing))
+          PY
+
+      - name: Materialize isolated runtime profile with support
+        env:
+          SUPPORT_DIR: ${{ matrix.support_dir }}
+        run: |
+          python - <<'PY'
+          import os,pathlib,shutil,xml.etree.ElementTree as ET
+          sv=pathlib.Path("/tmp/sv");lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          wr=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          ids=list(dict.fromkeys(pathlib.Path("/tmp/allids.txt").read_text().split()))
+          for wid in ids: shutil.copytree(wr/wid,lm/wid,dirs_exist_ok=True)
+          src=pathlib.Path("projects/localization_closure_2026-12-08/fleet_ui_support")/os.environ["SUPPORT_DIR"]
+          shutil.copytree(src,lm/os.environ["SUPPORT_DIR"],dirs_exist_ok=True)
+          project=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          tree=ET.parse(project/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml")
+          rr=tree.getroot();rr.set("language","Simplified Chinese");rr.set("autoordermodlist","false")
+          regs=rr.find("contentpackages").find("regularpackages");regs.clear()
+          for wid in ids: ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
+          ET.SubElement(regs,"package",{"path":f"LocalMods/{os.environ['SUPPORT_DIR']}/filelist.xml"})
+          ET.indent(tree,space="  ");tree.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(project/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          print("active",ids+[os.environ["SUPPORT_DIR"]])
+          PY
+
+      - name: Start selected submarine and prove patch executes
+        env:
+          SUB_NAME: ${{ matrix.sub_name }}
+          ROOT_ID: ${{ matrix.root_id }}
+          EXPECTED_COUNT: ${{ matrix.expected_count }}
+        run: |
+          python - <<'PY'
+          import os,pathlib,pexpect,re,time,signal
+          name=os.environ["SUB_NAME"];wid=os.environ["ROOT_ID"];expected=int(os.environ["EXPECTED_COUNT"])
+          log=pathlib.Path("/tmp/runtime.log")
+          with log.open("w",encoding="utf-8") as lf:
+              c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+              def pump(sec):
+                  deadline=time.monotonic()+sec
+                  while time.monotonic()<deadline:
+                      try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,deadline-time.monotonic())))
+                      except Exception:continue
+                      if i==0:c.send("\x1b[1;1R")
+                      elif i==2:return
+              pump(80);c.sendline('sub "'+name.replace('"','\\\"')+'"');pump(4);c.sendline("start");pump(35)
+              try:c.sendcontrol("c");pump(2);c.close(force=True)
+              except Exception:
+                  try:c.kill(signal.SIGKILL)
+                  except Exception:pass
+          s=log.read_text(errors="ignore")
+          selected=bool(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",s,re.I))
+          round_started=bool(re.search(r"Round started|Starting (?:a )?(?:new )?round|loading.*level",s,re.I))
+          m=re.search(r"\[QYZ Fleet CN\]\["+re.escape(wid)+r"\] patched ItemLabel count=(\d+)",s)
+          count=int(m.group(1)) if m else -1
+          hard=bool(re.search(r"error\s+CS\d{4}|Compilation failed|Package Error:|Unhandled Exception|Fatal Error",s,re.I))
+          print({"selected":selected,"round_started":round_started,"patch_count":count,"expected":expected,"hard":hard})
+          if not selected or not round_started or count < expected or hard: raise SystemExit(2)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-cn-${{ matrix.root_id }}
+          path: /tmp/runtime.log
+          retention-days: 14
