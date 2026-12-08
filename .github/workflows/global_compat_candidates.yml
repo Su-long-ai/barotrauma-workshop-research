@@ -128,7 +128,7 @@ jobs:
           probe_filelist = "\n".join([
               '<?xml version="1.0" encoding="utf-8"?>',
               '<contentpackage name="QYZ New Wrecks Runtime Probe" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">',
-              '  <Lua file="%ModDir%/Lua/Autorun/probe.lua" />',
+              '  <Other file="%ModDir%/Lua/Autorun/probe.lua" />',
               '</contentpackage>',
               ''
           ])
@@ -227,8 +227,15 @@ jobs:
                           if not pump(100,True):
                               probe_error="server did not reach started state"
                           else:
-                              sub_command="sub 50L1-TUD3_Wrecked" if variant=="NEW_WRECKS" else "sub Dugong"
-                              for cmd,seconds in [("gameversion",2),("gamemode campaign",2),(sub_command,2),("start",35),("campaigninfo",3),("clientlist",2)]:
+                              if variant=="NEW_WRECKS":
+                                  # Do not enter campaign setup before selecting the target: campaign setup consumes
+                                  # subsequent console input as Y/N answers. Try the wreck name directly on the default
+                                  # sandbox path; if the game refuses Wreck content as a player submarine, object-CN
+                                  # remains a separate NOT_EXERCISED gate rather than a false runtime failure.
+                                  commands=[("gameversion",2),("sub 50L1-TUD3_Wrecked",3),("start",35),("campaigninfo",3),("clientlist",2)]
+                              else:
+                                  commands=[("gameversion",2),("gamemode campaign",2),("sub Dugong",2),("start",35),("campaigninfo",3),("clientlist",2)]
+                              for cmd,seconds in commands:
                                   child.sendline(cmd);pump(seconds)
                       except Exception as e:
                           probe_error=repr(e)
