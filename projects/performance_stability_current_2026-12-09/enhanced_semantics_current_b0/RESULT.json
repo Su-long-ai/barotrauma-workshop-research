@@ -1,0 +1,100 @@
+{
+  "schema": "qyz.performance.current-b0-enhanced-semantics.v1",
+  "generated_utc": "2026-12-08T17:23:45.957493+00:00",
+  "source_run_id": 48116953346,
+  "source_run_url": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48116953346",
+  "artifact_id": 16192149331,
+  "artifact_zip_sha256": "9536cb41ac7f88a7f191abba9ab3a09bb5ccd5843a4ae37e139cca8d3ade3fd7",
+  "target_game_version": "1.15.34.1-current-linux-dedicated-server",
+  "baseline_source_sha": "60890d66644d370dc6e7962201cbc01f460b893e",
+  "baseline_profile": "QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml",
+  "baseline_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "scope": "PINNED_B0_ENHANCED_SINGLE_CHANGE_ABBA",
+  "enhanced_workshop_id": "3623124595",
+  "seed": "qyz-current-b0-enhanced-semantic-v1",
+  "run_order": [
+    "CONTROL#1",
+    "ENHANCED#1",
+    "ENHANCED#2",
+    "CONTROL#2"
+  ],
+  "all_runs_valid": true,
+  "control_repeat_equal": true,
+  "enhanced_repeat_equal": true,
+  "semantic_equal": true,
+  "semantic_differences": {},
+  "stable_fingerprints": {
+    "level_cells_sha256": "D68125CEBD3B259C11CD13FEBDAAE1B776EA0F8BE341EDBAE05ABE0F1CCF4035",
+    "submarines_sha256": "BD157323C5AEA08DCC17D20E29AF987510EBBF0398917145DD09BD5C64748DED"
+  },
+  "ignored_dynamic_runtime_keys": [
+    "item_count",
+    "mapentities_sha256",
+    "mapentity_count",
+    "overall_sha256"
+  ],
+  "dynamic_runtime_observations": {
+    "CONTROL_repeat": {
+      "item_count": [
+        "2326",
+        "2328"
+      ],
+      "mapentity_count": [
+        "6857",
+        "6859"
+      ]
+    },
+    "ENHANCED_repeat": {
+      "item_count": [
+        "2327",
+        "2332"
+      ],
+      "mapentity_count": [
+        "6858",
+        "6863"
+      ]
+    },
+    "CONTROL_vs_ENHANCED_first": {
+      "item_count": [
+        "2326",
+        "2327"
+      ],
+      "mapentity_count": [
+        "6857",
+        "6858"
+      ]
+    }
+  },
+  "runs": [
+    {
+      "arm": "CONTROL",
+      "rep": 1,
+      "enhanced_present": false,
+      "overall_sha256": "5B6E8E6E38D99AB2A78E9528E215D77014E5976C445B90A88A27C3AE35C37C83",
+      "hard_errors": []
+    },
+    {
+      "arm": "ENHANCED",
+      "rep": 1,
+      "enhanced_present": true,
+      "overall_sha256": "097D196EEC6C0C6AA72BC9DB2E81ED77D82B4C6E5CC5EE672CE2D3619265720B",
+      "hard_errors": []
+    },
+    {
+      "arm": "ENHANCED",
+      "rep": 2,
+      "enhanced_present": true,
+      "overall_sha256": "945A5607BD5096AFED8E78B78D3A86D9D3ABD235443B54DCBB544A7941210277",
+      "hard_errors": []
+    },
+    {
+      "arm": "CONTROL",
+      "rep": 2,
+      "enhanced_present": false,
+      "overall_sha256": "72B0BDDE4515F5AC279626B003DED3F6437AD5870A23092DC0D0FE437DA08022",
+      "hard_errors": []
+    }
+  ],
+  "interpretation": "The exact pinned B0 profile is semantically stable in CONTROL-ENHANCED-ENHANCED-CONTROL when the only production-package difference is Enhanced Loading. Dynamic post-RoundStarted Item/MapEntity observations are not semantic gates.",
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
