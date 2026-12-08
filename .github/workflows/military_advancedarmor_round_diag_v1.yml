@@ -126,7 +126,7 @@ jobs:
       - name: Materialize and inspect AdvancedArmor XML
         run: |
           python - <<'PY'
-          import json,pathlib,shutil,xml.etree.ElementTree as ET
+          import json,os,pathlib,shutil,xml.etree.ElementTree as ET
           base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07");sv=pathlib.Path("/tmp/sv");lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
           lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
           entries=json.loads(pathlib.Path("/tmp/profile.json").read_text(encoding="utf-8"))
