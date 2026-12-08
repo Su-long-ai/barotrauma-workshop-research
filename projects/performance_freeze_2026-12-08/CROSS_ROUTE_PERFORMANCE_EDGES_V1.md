@@ -60,6 +60,26 @@ However, Rebound's current implementation deliberately checks for foreign patche
 
 This edge therefore moves from "pending interaction proof" to **observed compatible in the current FULL server profile**. It must be reopened if FULL membership or either mod version changes.
 
+## Shadow Culling / Rebound client render ownership
+
+The exact packages share one important client render target:
+
+- Shadow Culling 3.2.3 patches `LightManager.UpdateObstructVision` with both a Finalizer and a Transpiler as part of its LOS/culling implementation.
+- Rebound Guard's `RenderAllocationFixes` also has a LOS-array transpiler for `LightManager.UpdateObstructVision`.
+- Rebound explicitly calls `PatchSafety.HasForeignPatch(target)` before installing each render-allocation transpiler and logs `other patch on it` instead of stacking onto a foreign owner.
+
+In the current generated CORE/FULL/COMBAT/FLEET order, Shadow Culling precedes Rebound Guard. Therefore the expected current composition is:
+
+1. Shadow owns the LOS/culling patch surface;
+2. Rebound detects the foreign owner and intentionally does **not** install its LOS vertex-array allocation sub-optimization;
+3. Rebound's other independent client optimizations remain eligible.
+
+A real Windows 1.15.34.1 client report matches this expected shape: the LOS-vertex render allocation part was skipped because another patch owned the method, while Rebound's ragdoll-joint and limb-tint render-allocation fixes plus the broader client fast paths installed.
+
+Disposition: **EXPECTED FAIL-CLOSED OWNERSHIP, not a hard conflict** for the current load order.
+
+This also means client A/B results must not claim the full standalone Rebound render-allocation feature set when Shadow Culling is active. Reversing load order, changing either package version, or adding another `UpdateObstructVision` owner reopens this edge.
+
 ## Hostile ecology route
 
 ### Adaptive Europa — 3810623890
