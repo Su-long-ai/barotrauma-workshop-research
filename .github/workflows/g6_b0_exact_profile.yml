@@ -160,7 +160,7 @@ jobs:
           set -euxo pipefail
           OUT="$RUNNER_TEMP/b0server"
           mkdir -p projects/g6_station_transition/b0_exact
-          python scripts/materialize_g6_profile.py             --profile b0-source/release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml             --server-source "$SERVER_SOURCE"             --workshop-root "$WORKSHOP_ROOT"             --local-root b0-source/projects/latest_unrestricted_cn_2026-12-07/local_support             --out-root "$OUT"             --identity-out projects/g6_station_transition/b0_exact/IDENTITY.json             --server-name "QYZ G6 B0 Exact"             --expected-profile-sha256 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
+          python scripts/materialize_g6_profile.py             --profile b0-source/release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml             --server-source "$SERVER_SOURCE"             --workshop-root "$WORKSHOP_ROOT"             --local-root b0-source/release/steam-ready-v1/workshop_packages             --out-root "$OUT"             --identity-out projects/g6_station_transition/b0_exact/IDENTITY.json             --server-name "QYZ G6 B0 Exact"             --expected-profile-sha256 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
 
           python - <<'PY'
           import json,pathlib,sys
