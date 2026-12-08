@@ -94,6 +94,12 @@ def main() -> int:
             identity_errors.append("vessel source proof is not passing")
         if str(vessel_source_proof.get("source_workshop_id") or "") != str(args.vessel_workshop_id or ""):
             identity_errors.append("vessel source proof Workshop ID mismatch")
+        if str(vessel_source_proof.get("profile_sha256") or "") != profile_sha:
+            identity_errors.append("vessel source proof profile SHA mismatch")
+        if str(vessel_source_proof.get("game_version") or "") != args.game_version:
+            identity_errors.append("vessel source proof game version mismatch")
+        if str(vessel_source_proof.get("submarine") or "") != args.submarine:
+            identity_errors.append("vessel source proof submarine mismatch")
         generated_name = str(vessel_source_proof.get("generated_package_name") or "")
         generated_tree = str(vessel_source_proof.get("generated_package_tree_sha256") or "")
         matched = [
