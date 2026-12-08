@@ -1,0 +1,154 @@
+{
+  "schema": "qyz.b0-final8-client-acceptance.v1",
+  "game_version": "1.15.34.1",
+  "release": "B0",
+  "collection_id": "3852311895",
+  "base_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "regular_package_count": 21,
+  "expected_public_active_ids": [
+    "3745737955",
+    "2184257427",
+    "2544952900",
+    "3623124595",
+    "2559634234",
+    "2852411866",
+    "2811300302",
+    "3783463427",
+    "3638836658",
+    "3231293294",
+    "3822006749",
+    "3603749650",
+    "2389600483",
+    "3850067179",
+    "3116931023"
+  ],
+  "expected_private_support_names": [
+    "QYZ LuaCs Settings CN 1.0",
+    "QYZ New Wrecks CN Runtime 1.0",
+    "QYZ ADV Beacon CN Runtime 1.0",
+    "QYZ T.S.M CN Delta 1.0",
+    "QYZ BetterHealthUI CN Delta 2.3.0.2",
+    "QYZ Kubek CN Full 3.5.6"
+  ],
+  "pass_policy": {
+    "exact_b0_identity_required": true,
+    "graphical_windows_client_required": true,
+    "one_session_allowed": true,
+    "all_eight_gates_must_have_explicit_observation": true,
+    "server_or_static_evidence_cannot_substitute": true,
+    "material_runtime_errors_allowed": 0,
+    "collection_or_subscription_mutation": false
+  },
+  "gates": [
+    {
+      "registry_id": "workshop:3116931023",
+      "title": "[LRSS] D-15歼星舰",
+      "gate": "ClientGate",
+      "route": "fleet",
+      "required_observations": [
+        "exact D-15 renders in a real Windows GameScreen",
+        "controlled character can move and interact normally inside the vessel",
+        "navigation/helm UI opens and a small commanded velocity/change is visibly reflected without lockup",
+        "representative vessel systems can be interacted with without missing UI/package errors",
+        "no material error, crash, freeze, or persistent input lock"
+      ]
+    },
+    {
+      "registry_id": "workshop:3850067179",
+      "title": "Bastion F 1.06",
+      "gate": "ClientGate",
+      "route": "fleet",
+      "required_observations": [
+        "exact Bastion F 1.06 renders in a real Windows GameScreen",
+        "helm/nav responds to driving input",
+        "crew AI can path and perform at least one ordinary shipboard task without getting structurally stuck",
+        "one built-in drone/shuttle interaction is exercised and remains controllable/returnable",
+        "short active-play sample has no severe graphical stall or material runtime error"
+      ]
+    },
+    {
+      "registry_id": "workshop:3822006749",
+      "title": "Advanced AI - Smarter Bots (AI Mining Order)",
+      "gate": "ClientGate",
+      "route": "qol_hostile",
+      "required_observations": [
+        "KAIO/Advanced AI settings or guide opens on the graphical client",
+        "current 3.5.6 Chinese text is visible in that UI rather than raw keys/English fallback",
+        "at least one bot visibly performs an Advanced-AI automatic behavior/order in a real round",
+        "status/radio/UI remains responsive and there is no C# compile/material error"
+      ],
+      "closes_together_with_support": "support:QYZ Kubek CN Full 3.5.6"
+    },
+    {
+      "registry_id": "support:QYZ ADV Beacon CN Runtime 1.0",
+      "title": "QYZ ADV Beacon CN Runtime 1.0",
+      "gate": "ClientGate",
+      "route": "localization_world",
+      "scoped_setup": [
+        "enablecheats",
+        "forcebeacon BeaconStation_ADVBS-001"
+      ],
+      "required_observations": [
+        "a real ADV Beacon station is rendered in a generated level",
+        "representative ItemLabel text is translated, e.g. 高级信标站 / 系统在线 rather than the original English literal",
+        "at least one dynamic status label remains correctly formatted after runtime updates",
+        "no severe layout/input/runtime error"
+      ]
+    },
+    {
+      "registry_id": "support:QYZ Kubek CN Full 3.5.6",
+      "title": "QYZ Kubek CN Full 3.5.6",
+      "gate": "ClientGate",
+      "route": "localization_qol",
+      "required_observations": [
+        "KAIO settings/guide renders Simplified Chinese from the current 3.5.6 support",
+        "no raw localization key or obvious English fallback in the representative pages checked",
+        "visible bot status/radio text for the exercised Advanced-AI behavior is localized"
+      ],
+      "paired_root": "workshop:3822006749"
+    },
+    {
+      "registry_id": "support:QYZ LuaCs Settings CN 1.0",
+      "title": "QYZ LuaCs Settings CN 1.0",
+      "gate": "ClientGate",
+      "route": "localization_infrastructure",
+      "required_observations": [
+        "Settings -> Mod Gameplay Settings / Mod Controls is opened",
+        "representative labels render in Chinese, including 模组控制设置 / 模组玩法设置 / 允许 C# 模组运行",
+        "representative tooltip is Chinese and no raw key is shown"
+      ]
+    },
+    {
+      "registry_id": "support:QYZ New Wrecks CN Runtime 1.0",
+      "title": "QYZ New Wrecks CN Runtime 1.0",
+      "gate": "ClientGate",
+      "route": "localization_world",
+      "scoped_setup": [
+        "enablecheats",
+        "forcewreck Dugong_Wrecked1.1 Forced"
+      ],
+      "required_observations": [
+        "the deliberately selected New Wrecks wreck appears in a real generated level",
+        "runtime support loads and a representative mapped ItemLabel is visibly Chinese (e.g. 小心轻放 / 爆炸物 for Dugong_Wrecked1.1)",
+        "a localized wreck description or another exact mapped visible string renders without raw key fallback",
+        "no material runtime/UI error"
+      ]
+    },
+    {
+      "registry_id": "support:QYZ T.S.M CN Delta 1.0",
+      "title": "QYZ T.S.M CN Delta 1.0",
+      "gate": "ClientGate",
+      "route": "localization_world",
+      "scoped_setup": [
+        "enablecheats",
+        "unlockmission tsmmission13"
+      ],
+      "required_observations": [
+        "the unlocked T.S.M mission is visible in campaign UI/map",
+        "representative strings render in Chinese: 虫！虫！ / 虫群终结者 / 虫群",
+        "TSM custom location-name formatting substitutes [name] at runtime rather than showing the raw token/key",
+        "no blank text/raw localization key/material UI error"
+      ]
+    }
+  ]
+}
