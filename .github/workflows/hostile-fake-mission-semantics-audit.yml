@@ -105,6 +105,19 @@ jobs:
               guards[rel]=[h for h in hits if guard_rx.search(h["text"])][:160]
           print("=== SERVER_EXACTLY_ONCE_GUARDS ===")
           print(json.dumps(guards,ensure_ascii=False,indent=2))
+          rewards=root/"CSharp/Shared/FactionIntrigueRewards.cs"
+          if rewards.exists():
+            src=rewards.read_text(encoding="utf-8",errors="ignore").splitlines()
+            def context(pattern,before=4,after=18):
+              for i,line in enumerate(src):
+                if pattern in line:
+                  lo=max(0,i-before);hi=min(len(src),i+after+1)
+                  return [{"line":j+1,"text":src[j].strip()} for j in range(lo,hi)]
+              return []
+            print("=== CANGRANT_CONTEXT ===")
+            print(json.dumps(context("public static bool CanGrant",2,24),ensure_ascii=False,indent=2))
+            print("=== GRANT_CONTEXT ===")
+            print(json.dumps(context("public static bool Grant",2,18),ensure_ascii=False,indent=2))
           PY
 
       - uses: actions/upload-artifact@v4
