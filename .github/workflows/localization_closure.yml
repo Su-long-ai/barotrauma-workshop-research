@@ -1,183 +1,52 @@
 name: Localization closure audit
-
 on:
-  push:
-    branches:
-      - localization/closure-2026-12-08
-    paths-ignore:
-      - 'projects/localization_closure_2026-12-08/results/**'
   workflow_dispatch:
-    inputs:
-      scope:
-        description: Audit scope
-        required: true
-        default: priority
-        type: choice
-        options:
-          - priority
-          - all
-
-concurrency:
-  group: localization-closure-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: write
-
+concurrency:
+  group: nt-guide-cn-pair-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  prepare:
-    runs-on: ubuntu-latest
-    outputs:
-      scope: ${{ steps.scope.outputs.value }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - id: scope
-        shell: bash
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "value=${{ inputs.scope }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "value=priority" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Build target set
-        run: |
-          mkdir -p /tmp/loc
-          python scripts/audit_localization_closure.py targets \
-            --scope "${{ steps.scope.outputs.value }}" \
-            --output /tmp/loc/targets.json
-          python - <<'PY'
-          import json
-          p=json.load(open('/tmp/loc/targets.json',encoding='utf-8'))
-          print('target_count=',p['count'])
-          for x in p['targets']:
-              print(x.get('WorkshopId'),x.get('Activation'),x.get('Group'),x.get('FinalTitle'))
-          PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: localization-targets
-          path: /tmp/loc/targets.json
-          retention-days: 7
-
   audit:
-    needs: prepare
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2, 3, 4]
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - uses: actions/download-artifact@v4
-        with:
-          name: localization-targets
-          path: /tmp/loc
-      - name: Install SteamCMD
-        run: |
-          mkdir -p /tmp/steamcmd
-          curl -L --retry 3 --retry-delay 2 \
-            -o /tmp/steamcmd/steamcmd_linux.tar.gz \
-            https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
-          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
-      - name: Build shard download script
-        run: |
-          python - <<'PY'
-          import json
-          shard=int("${{ matrix.shard }}")
-          shards=5
-          p=json.load(open('/tmp/loc/targets.json',encoding='utf-8'))
-          selected=[x for i,x in enumerate(p['targets']) if i%shards==shard]
-          with open('/tmp/download.txt','w',encoding='utf-8') as f:
-              f.write('@ShutdownOnFailedCommand 0\n@NoPromptForPassword 1\n')
-              f.write('force_install_dir /tmp/steamlib\nlogin anonymous\n')
-              for x in selected:
-                  f.write('workshop_download_item 602960 %s validate\n'%x['WorkshopId'])
-              f.write('quit\n')
-          print('shard',shard,'targets',len(selected))
-          for x in selected:
-              print(x['WorkshopId'],x.get('FinalTitle',''))
-          PY
-      - name: Download Workshop packages
-        continue-on-error: true
-        run: |
-          mkdir -p /tmp/steamlib
-          /tmp/steamcmd/steamcmd.sh +runscript /tmp/download.txt 2>&1 | tee /tmp/steamcmd.log
-      - name: Audit actual files
-        run: |
-          mkdir -p /tmp/out
-          python scripts/audit_localization_closure.py audit \
-            --targets /tmp/loc/targets.json \
-            --steamlib /tmp/steamlib \
-            --shard "${{ matrix.shard }}" \
-            --shards 5 \
-            --output "/tmp/out/shard-${{ matrix.shard }}.json"
-          cp /tmp/steamcmd.log "/tmp/out/steamcmd-${{ matrix.shard }}.log" || true
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: loc-shard-${{ matrix.shard }}
-          path: /tmp/out
-          retention-days: 7
-
-  aggregate:
-    needs: [prepare, audit]
-    if: needs.prepare.result == 'success' && needs.audit.result == 'success'
-    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: localization/nt-guide-cn-audit-2026-12-08
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: loc-shard-*
-          path: /tmp/shards
-          merge-multiple: true
-      - name: Merge closure report
+      - name: Install SteamCMD
         run: |
-          set -euo pipefail
-          test -d /tmp/shards
-          shard_count="$(find /tmp/shards -type f -name 'shard-*.json' | wc -l)"
-          test "$shard_count" -eq 5
-          rm -rf projects/localization_closure_2026-12-08/results
-          python scripts/audit_localization_closure.py merge \
-            --input /tmp/shards \
-            --output projects/localization_closure_2026-12-08/results
-          python - <<'PY'
-          import csv,json,pathlib
-          result=pathlib.Path("projects/localization_closure_2026-12-08/results/LOCALIZATION_CLOSURE.json")
-          doc=json.loads(result.read_text(encoding="utf-8"))
-          n=int(doc.get("target_count",0))
-          if n <= 0:
-              raise SystemExit("refuse to commit empty localization aggregate")
-          csvp=pathlib.Path("projects/localization_closure_2026-12-08/results/LOCALIZATION_CLOSURE.csv")
-          with csvp.open(encoding="utf-8-sig",newline="") as f:
-              rows=list(csv.DictReader(f))
-          if len(rows) != n:
-              raise SystemExit(f"aggregate count mismatch json={n} csv={len(rows)}")
-          print("validated aggregate target_count",n)
-          PY
-          find projects/localization_closure_2026-12-08/results -maxdepth 1 -type f -print
-      - name: Commit results
+          mkdir -p /tmp/steamcmd /tmp/steamlib
+          curl -L --retry 3 --retry-delay 2 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+      - name: Download root and CN patch
+        run: |
+          cat >/tmp/download.txt <<'EOF'
+          @ShutdownOnFailedCommand 1
+          @NoPromptForPassword 1
+          force_install_dir /tmp/steamlib
+          login anonymous
+          workshop_download_item 602960 3689560523 validate
+          workshop_download_item 602960 3723353679 validate
+          quit
+          EOF
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/download.txt
+          test -f /tmp/steamlib/steamapps/workshop/content/602960/3689560523/filelist.xml
+          test -f /tmp/steamlib/steamapps/workshop/content/602960/3723353679/filelist.xml
+      - name: Compare actual current packages
+        run: |
+          python scripts/audit_nt_guide_cn_pair.py --steamlib /tmp/steamlib --out projects/localization_closure_2026-12-08/nt_guide_cn_pair/RESULT.json
+      - name: Commit evidence
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin localization/closure-2026-12-08
-          REMOTE_SHA="$(git rev-parse origin/localization/closure-2026-12-08)"
-          if [ "$REMOTE_SHA" != "$GITHUB_SHA" ]; then
-            echo "Run is superseded by newer branch head $REMOTE_SHA; keeping artifacts but skipping stale results commit."
-            exit 0
-          fi
-          git add projects/localization_closure_2026-12-08/results
+          git add projects/localization_closure_2026-12-08/nt_guide_cn_pair || true
           if ! git diff --cached --quiet; then
-            git commit -m "Audit localization version and dependency closure"
-            git push origin HEAD:localization/closure-2026-12-08
+            git commit -m "Audit current Neurotrauma Guide CN patch pair"
+            git push origin HEAD:localization/nt-guide-cn-audit-2026-12-08
           fi
