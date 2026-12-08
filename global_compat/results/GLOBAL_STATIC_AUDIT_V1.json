@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-08T04:18:23.573076+00:00",
+  "generated_utc": "2026-12-08T04:24:22.913999+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -5114,13 +5114,11 @@
     "FLEET": {
       "state": "BLOCKED",
       "static_pass": true,
-      "windows_runtime_pass": false,
-      "round_start_pass": false,
+      "windows_runtime_pass": true,
+      "round_start_pass": true,
       "content_blockers": [],
       "known_blockers": [],
       "reasons": [
-        "WINDOWS_RUNTIME_NOT_PASSING_OR_STALE",
-        "ROUND_START_NOT_PASSING_OR_STALE",
         "FLEET_VESSEL_ROUND_PROBES_MISSING_OR_STALE",
         "CONTENT_ORDER_AUDIT_MISSING_OR_STALE"
       ]
@@ -5617,9 +5615,9 @@
       "branch": "agent/military-industrial-2026-12-08",
       "ref": "origin/agent/military-industrial-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 358,
+      "ahead_of_base": 364,
       "behind_base": 0,
-      "changed_files": 698,
+      "changed_files": 699,
       "status_mentions": {
         "OPTIONAL": 30,
         "MAIN": 42,
@@ -6042,13 +6040,13 @@
       "branch": "agent/qol-ui-campaign-2026-12-08",
       "ref": "origin/agent/qol-ui-campaign-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 102,
+      "ahead_of_base": 118,
       "behind_base": 0,
-      "changed_files": 87,
+      "changed_files": 92,
       "status_mentions": {
-        "MAIN": 13,
-        "OPTIONAL": 53,
-        "HOLD": 68,
+        "MAIN": 14,
+        "OPTIONAL": 56,
+        "HOLD": 70,
         "EXPERIMENTAL": 1
       },
       "candidate_workshop_ids": [
@@ -6333,13 +6331,16 @@
             "HOLD",
             "MAIN",
             "OPTIONAL",
+            "OPTIONAL_TEST_STABILITY_CN_BLOCKED",
             "OPTIONAL_VERIFIED",
             "OPTIONAL_WITH_NTCS_CN_PARTIAL"
           ],
           "workshop_ids": [
+            "2658872348",
             "2754680120",
             "2767049553",
             "2778526865",
+            "2807566753",
             "2811300302",
             "2848335074",
             "2887170458",
@@ -6357,13 +6358,16 @@
             "3189828754",
             "3231293294",
             "3297568863",
+            "3329396988",
             "3342076717",
+            "3349452723",
             "3356750073",
             "3393519245",
             "3406279065",
             "3413495302",
             "3420322034",
             "3426396486",
+            "3462357985",
             "3476781710",
             "3497161557",
             "3522626080",
@@ -6378,6 +6382,7 @@
             "3689560523",
             "3701257910",
             "3708348126",
+            "3716489248",
             "3726361404",
             "3755568522",
             "3768475510",
@@ -6564,9 +6569,9 @@
       "branch": "agent/world-exploration-ecosystem-20261208",
       "ref": "origin/agent/world-exploration-ecosystem-20261208",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 326,
+      "ahead_of_base": 338,
       "behind_base": 0,
-      "changed_files": 319,
+      "changed_files": 331,
       "status_mentions": {
         "EXPERIMENTAL": 85,
         "MAIN": 90,
@@ -7395,9 +7400,9 @@
       "branch": "fleet/super-submarines-2026-12-08",
       "ref": "origin/fleet/super-submarines-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 235,
+      "ahead_of_base": 246,
       "behind_base": 0,
-      "changed_files": 273,
+      "changed_files": 276,
       "status_mentions": {
         "HOLD": 1910,
         "OPTIONAL": 411,
@@ -11843,9 +11848,9 @@
       "branch": "hostile-ecology-2026-12-08",
       "ref": "origin/hostile-ecology-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 226,
+      "ahead_of_base": 232,
       "behind_base": 0,
-      "changed_files": 104,
+      "changed_files": 107,
       "status_mentions": {
         "HOLD": 10,
         "OPTIONAL": 25,
@@ -12033,7 +12038,7 @@
       "branch": "integration/cloud-continuation-2026-12-08",
       "ref": "origin/integration/cloud-continuation-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 131,
+      "ahead_of_base": 135,
       "behind_base": 0,
       "changed_files": 273,
       "status_mentions": {},
@@ -15507,6 +15512,7 @@
         "8003215462",
         "801447527",
         "802960529",
+        "807740191",
         "8105935810",
         "8124086948",
         "814259473",
@@ -32306,9 +32312,9 @@
       "branch": "localization/closure-2026-12-08",
       "ref": "origin/localization/closure-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 66,
+      "ahead_of_base": 71,
       "behind_base": 0,
-      "changed_files": 107,
+      "changed_files": 118,
       "status_mentions": {
         "MAIN": 1
       },
@@ -36219,9 +36225,9 @@
       "branch": "performance/freeze-diagnostics-2026-12-08",
       "ref": "origin/performance/freeze-diagnostics-2026-12-08",
       "relation_to_base": "DIVERGED",
-      "ahead_of_base": 315,
+      "ahead_of_base": 326,
       "behind_base": 370,
-      "changed_files": 256,
+      "changed_files": 265,
       "status_mentions": {
         "MAIN": 13,
         "HOLD": 13,
@@ -36335,6 +36341,7 @@
         "1646082210",
         "165842866",
         "1667420852",
+        "1672430552",
         "1685992373",
         "1697804181",
         "1736756714",
@@ -36613,6 +36620,7 @@
         "715746969",
         "717661300",
         "7178339651",
+        "725300526",
         "726331390",
         "7290435542",
         "7328304667",
@@ -36791,21 +36799,9 @@
     {
       "kind": "ROUTE_BRANCH_DIVERGED",
       "branch": "performance/freeze-diagnostics-2026-12-08",
-      "ahead": 315,
+      "ahead": 326,
       "behind": 370,
       "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"
-    },
-    {
-      "kind": "STALE_WINDOWS_RUNTIME",
-      "combination": "FLEET",
-      "expected_profile_sha256": "16906051cc6293fbbdea18c7961ccb05535757b4646baaad95c59fdb189e5e6c",
-      "evidence_profile_sha256": "f08c1c0b8a01e6fdbe6784533fcc93466b1790f7d36c2831e17dbcae2f77d3ef"
-    },
-    {
-      "kind": "STALE_ROUND_START_RUNTIME",
-      "combination": "FLEET",
-      "expected_profile_sha256": "16906051cc6293fbbdea18c7961ccb05535757b4646baaad95c59fdb189e5e6c",
-      "evidence_profile_sha256": "f08c1c0b8a01e6fdbe6784533fcc93466b1790f7d36c2831e17dbcae2f77d3ef"
     },
     {
       "kind": "STALE_CONTENT_PROFILE_ORDER_AUDIT",
@@ -36915,48 +36911,48 @@
       "pass": true
     },
     "composed_runtime": {
-      "generated_utc": "2026-12-08T04:01:56.980780+00:00",
+      "generated_utc": "2026-12-08T04:22:58.853585+00:00",
       "records": [
         {
           "profile": "COMBAT",
           "kind": "round_start",
           "pass": true,
-          "tested_commit": "a38f47a790cab85ecf16a175ba55194d9b4938f1",
+          "tested_commit": "295c0cc4185d95cbede807740191cc29356f401c",
           "profile_sha256": "c6de2fdfd7c095b09e5a5b59ea070c56ce2547ec2a2bec4fac056538fc5c28dd"
         },
         {
           "profile": "COMBAT",
           "kind": "windows",
           "pass": true,
-          "tested_commit": "a38f47a790cab85ecf16a175ba55194d9b4938f1",
+          "tested_commit": "295c0cc4185d95cbede807740191cc29356f401c",
           "profile_sha256": "c6de2fdfd7c095b09e5a5b59ea070c56ce2547ec2a2bec4fac056538fc5c28dd"
         },
         {
           "profile": "FLEET",
           "kind": "round_start",
           "pass": true,
-          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
-          "profile_sha256": "f08c1c0b8a01e6fdbe6784533fcc93466b1790f7d36c2831e17dbcae2f77d3ef"
+          "tested_commit": "295c0cc4185d95cbede807740191cc29356f401c",
+          "profile_sha256": "16906051cc6293fbbdea18c7961ccb05535757b4646baaad95c59fdb189e5e6c"
         },
         {
           "profile": "FLEET",
           "kind": "windows",
           "pass": true,
-          "tested_commit": "d059fc5549269790eb62651b7bd6408877b81283",
-          "profile_sha256": "f08c1c0b8a01e6fdbe6784533fcc93466b1790f7d36c2831e17dbcae2f77d3ef"
+          "tested_commit": "295c0cc4185d95cbede807740191cc29356f401c",
+          "profile_sha256": "16906051cc6293fbbdea18c7961ccb05535757b4646baaad95c59fdb189e5e6c"
         },
         {
           "profile": "FULL",
           "kind": "round_start",
           "pass": true,
-          "tested_commit": "a38f47a790cab85ecf16a175ba55194d9b4938f1",
+          "tested_commit": "295c0cc4185d95cbede807740191cc29356f401c",
           "profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9"
         },
         {
           "profile": "FULL",
           "kind": "windows",
           "pass": true,
-          "tested_commit": "a38f47a790cab85ecf16a175ba55194d9b4938f1",
+          "tested_commit": "295c0cc4185d95cbede807740191cc29356f401c",
           "profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9"
         }
       ],
