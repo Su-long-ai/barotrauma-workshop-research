@@ -58,7 +58,10 @@ jobs:
           assert st["status"]=="FULL_V4_8SHIP_RUNTIME_ACCEPTED",st
           assert st["deployable_ship_count"]==8 and st["role_counts"]=={"ATTACK":2,"BATTLESHIP":2,"CARRIER":2,"SUPPORT":2},st
           assert st["dtvn_child_craft_runtime_pass"] is True,st
-          print(json.dumps({"profile":rec,"status":st},ensure_ascii=False,indent=2))
+          active=json.loads((base/"ACTIVE_FLEET_INDEX_V1.json").read_text())
+          assert active["source"]=="EXTENDED_8SHIP_DTVN" and active["deployable_ship_count"]==8,active
+          assert active["profile"]==rec["profile"],(active,rec)
+          print(json.dumps({"profile":rec,"status":st,"active":active},ensure_ascii=False,indent=2))
           PY
 
       - name: Commit promoted 8-ship accepted state
@@ -69,12 +72,14 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           cp -a projects/latest_unrestricted_cn_2026-12-07/fleet/profiles /tmp/fleet_profiles
           cp -a projects/latest_unrestricted_cn_2026-12-07/fleet/accepted_extended_v1 /tmp/accepted_extended_v1
+          cp projects/latest_unrestricted_cn_2026-12-07/fleet/ACTIVE_FLEET_INDEX_V1.json /tmp/ACTIVE_FLEET_INDEX_V1.json
           for i in 1 2 3 4; do
             git fetch origin fleet/super-submarines-2026-12-08
             git reset --hard origin/fleet/super-submarines-2026-12-08
             rm -rf projects/latest_unrestricted_cn_2026-12-07/fleet/profiles projects/latest_unrestricted_cn_2026-12-07/fleet/accepted_extended_v1
             cp -a /tmp/fleet_profiles projects/latest_unrestricted_cn_2026-12-07/fleet/profiles
             cp -a /tmp/accepted_extended_v1 projects/latest_unrestricted_cn_2026-12-07/fleet/accepted_extended_v1
+            cp /tmp/ACTIVE_FLEET_INDEX_V1.json projects/latest_unrestricted_cn_2026-12-07/fleet/ACTIVE_FLEET_INDEX_V1.json
             git add projects/latest_unrestricted_cn_2026-12-07/fleet/profiles projects/latest_unrestricted_cn_2026-12-07/fleet/accepted_extended_v1 projects/latest_unrestricted_cn_2026-12-07/fleet/ACTIVE_FLEET_INDEX_V1.json
             if git diff --cached --quiet; then exit 0; fi
             git commit -m "Promote full V4 eight-ship fleet with DTV-N"
