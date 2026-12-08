@@ -5,8 +5,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-if (Get-Process -Name "Barotrauma" -ErrorAction SilentlyContinue) {
-    throw "Barotrauma is running. Close the client before applying the active fleet profile."
+if ((-not $DryRun) -and (Get-Process -Name "Barotrauma" -ErrorAction SilentlyContinue)) {
+    throw "Barotrauma is running. Close the client before applying the active fleet profile. -DryRun remains safe while the client is running."
 }
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
