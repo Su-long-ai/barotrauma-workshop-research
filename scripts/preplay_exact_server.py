@@ -320,6 +320,22 @@ def run_server(server, artifacts, sub, rec, reload_save=None):
             rec["round_after_campaign_creation"] = poll(lambda t: report_signals(t[save_offset:])["round_marker"], 160)
             if not rec["round_after_campaign_creation"]:
                 raise ValueError("no real Round started confirmation from the fresh campaign")
+        if not sub.isascii():
+            # ConPTY writes/readbacks may replace non-ASCII with '?'. An engine-side
+            # ASCII codepoint record is exact and is not satisfied by command echo.
+            send("enablecheats")
+            time.sleep(2)
+            query_at=len(snapshot())
+            send('lua local n=tostring(Submarine.MainSub.Info.Name); local c={}; for i=1,#n do c[i]=tostring(string.byte(n,i)) end; print([[QYZ_SUB_]]..[[NAME=]]..table.concat(c,[[,]]))')
+            encoded_pattern=re.compile(r"\bQYZ_SUB_NAME=([0-9]+(?:,[0-9]+)*)")
+            if not poll(lambda text: bool(encoded_pattern.search(text[query_at:])),20):
+                raise ValueError("active submarine did not provide exact ASCII engine-name readback")
+            values=encoded_pattern.findall(snapshot()[query_at:])
+            acceptable={",".join(map(str,map(ord,sub))),",".join(map(str,sub.encode("utf-8")))}
+            rec["unicode_vessel_engine_readback"]={"ascii_ordinals":values,
+                "matches_exact_expected":len(values)==1 and values[0] in acceptable}
+            if not rec["unicode_vessel_engine_readback"]["matches_exact_expected"]:
+                raise ValueError("active submarine engine name does not byte/codepoint-match")
         for _ in range(20):
             time.sleep(1)
             if not proc.isalive():
@@ -362,9 +378,14 @@ def run_server(server, artifacts, sub, rec, reload_save=None):
     if rec["observed_server_versions"] != [EXPECTED] or rec["material_errors"]:
         raise ValueError("wrong or unverified server version, or material runtime errors")
     selection = re.compile(r"Selected (?:submarine|sub):\s*" + re.escape(sub) + r"(?:\s*$|\s+\()", re.I | re.M)
-    rec["requested_submarine_confirmed"] = bool(selection.search(snapshot()))
-    rec["actual_round_submarine_confirmed"] = bool(
+    rec["console_in_lobby_name_exact"] = bool(selection.search(snapshot()))
+    rec["console_in_round_name_exact"] = bool(
         re.search(r"^\s*Submarine:\s*" + re.escape(sub) + r"\s*$", snapshot(), re.M | re.I))
+    exact_engine_name = rec.get("unicode_vessel_engine_readback",{}).get("matches_exact_expected",False)
+    # For Unicode names both fresh and reload must produce this exact in-engine record.
+    # Lossy lobby text is recorded, never a substring-based match or alternative name.
+    rec["requested_submarine_confirmed"] = rec["console_in_lobby_name_exact"] or exact_engine_name
+    rec["actual_round_submarine_confirmed"] = rec["console_in_round_name_exact"] if sub.isascii() else exact_engine_name
     if not rec["actual_round_submarine_confirmed"]:
         raise ValueError("the actual active round did not report the intended submarine")
     if not reload_save:
