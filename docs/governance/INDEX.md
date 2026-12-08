@@ -2,6 +2,15 @@
 
 由 Git 对象生成。实时结果看 [只读巡检](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/workflows/repo-inventory.yml)；这里是冻结的基线，不是在线状态。
 
+
+## 当前治理入口
+
+- [GLOBAL_MOD_REGISTRY.csv](GLOBAL_MOD_REGISTRY.csv)：跨路线唯一 Mod/支持包/依赖登记表。
+- [SERVER_ACCEPTANCE_GATES.md](SERVER_ACCEPTANCE_GATES.md)：G0-G8 专服验收标准，G6 为进站/出站战役转换 Gate。
+- `scripts/validate_global_mod_registry.py` + `.github/workflows/global-mod-registry-gate.yml`：机器阻止未满足必需 Gate 的 PROMOTE 状态。
+
+下方分支/工作流数字是历史冻结盘点，与上述当前治理入口职责不同。
+
 42 个分支；全仓各分支合并去重有 328 个工作流路径、349 种文件内容。只比文件树，不执行这些工作流。
 
 | 权威分支 | SHA | 工作流数 |
