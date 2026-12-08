@@ -5,7 +5,7 @@ import sys
 
 PATH = Path("docs/governance/GLOBAL_MOD_REGISTRY.csv")
 REQUIRED = [
-    "RegistryId","WorkshopId","Title","Kind","PrimaryRoute","ReleaseRole","ResearchState","PromotionState",
+    "RegistryId","WorkshopId","Title","Kind","PrimaryRoute","ChineseState","DependencyState","VersionState","LocalizationCompatibilityGate","LocalizationEvidence","ReleaseRole","ResearchState","PromotionState",
     "RequiredServerGates","G0_Package","G1_Load","G2_Round","G3_Content","G4_Behavior","G5_Campaign",
     "G6_StationTransition","G7_Lifecycle","G8_FinalComposition","ClientRequired","ClientGate",
     "DriftState","EvidenceImportState","Evidence","Blocker","Source",
@@ -20,6 +20,7 @@ ALLOWED_RELEASE = {"B0_ACTIVE","B0_SUB_ONLY","NOT_RELEASED"}
 ALLOWED_PROMOTION = {"BASELINE","RESEARCH","BLOCKED","HOLD","SERVER_READY","CLIENT_READY","PROMOTE"}
 ALLOWED_CLIENT_REQ = {"YES","NO","CONDITIONAL"}
 ALLOWED_CLIENT = {"PASS_EXACT","PASS_PROFILE","NOT_REQUIRED","PENDING","STALE","BLOCKED","NOT_PROVEN","UNKNOWN"}
+ALLOWED_IMPORT = {"CURRENT","IMPORT_PENDING","IMPORTED_PARTIAL","IMPORTED"}
 
 def fail(msg):
     print(f"ERROR: {msg}")
@@ -64,6 +65,11 @@ def main():
             errors.append(f"line {n}: invalid ClientRequired {r['ClientRequired']}")
         if r["ClientGate"] not in ALLOWED_CLIENT:
             errors.append(f"line {n}: invalid ClientGate {r['ClientGate']}")
+        if r["EvidenceImportState"] not in ALLOWED_IMPORT:
+            errors.append(f"line {n}: invalid EvidenceImportState {r['EvidenceImportState']}")
+        for col in ("ChineseState","DependencyState","VersionState","LocalizationCompatibilityGate"):
+            if not r[col].strip():
+                errors.append(f"line {n}: empty {col}")
 
         for g, col in GATE_COL.items():
             if r[col] not in ALLOWED_GATE:
