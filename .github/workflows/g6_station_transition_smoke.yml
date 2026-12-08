@@ -72,14 +72,16 @@ jobs:
           python - <<'PY'
           import os,pathlib,xml.etree.ElementTree as ET
           sv=pathlib.Path(os.environ["SERVER"])
-          cfg=ET.parse(sv/"config_player.xml")
-          root=cfg.getroot()
-          root.set("language","English")
-          root.set("verboselogging","true")
-          root.set("savedebugconsolelogs","true")
-          cps=root.find("contentpackages")
-          regs=cps.find("regularpackages")
-          regs.clear()
+          root=ET.Element("config",{
+              "language":"English",
+              "verboselogging":"true",
+              "savedebugconsolelogs":"true",
+              "autoordermodlist":"false",
+          })
+          cps=ET.SubElement(root,"contentpackages")
+          ET.SubElement(cps,"corepackage",{"path":"Content/ContentPackages/Vanilla.xml"})
+          ET.SubElement(cps,"regularpackages")
+          cfg=ET.ElementTree(root)
           ET.indent(cfg,space="  ")
           cfg.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
 
