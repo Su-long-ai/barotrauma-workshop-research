@@ -312,7 +312,7 @@ def main():
                 deps=pm.get("dependencies",[])
                 dep_ids=set()
                 for dep in deps:
-                    dep_ids.update(re.findall(r"(?<!\\d)\\d{9,10}(?!\\d)",dep.get("ids","") or ""))
+                    dep_ids.update(re.findall(r"(?<!\d)\d{9,10}(?!\d)",dep.get("ids","") or ""))
                 if str(root_id) in dep_ids:
                     stale.append(k)
             for k in stale:
