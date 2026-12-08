@@ -194,7 +194,60 @@ def report_signals(text):
             "round_marker": bool(ROUND.search(text))}
 
 
-def run_server(server, artifacts, sub, rec, reload_save=None):
+ROUND_ENDED_EARLY = re.compile(r"^\s*(?:Ending the round\.\.\.|Round ended[.!]?)\s*$", re.M | re.I)
+
+
+def measure_active_round(seconds, snapshot, poll, send, isalive, rec, *,
+                         monotonic=time.monotonic, sleep=time.sleep):
+    """Require fresh command responses while the current real round remains active."""
+    if seconds < 80 or seconds > 105:
+        raise ValueError("endurance is bounded to 80–105 seconds without connected players")
+    start = monotonic()
+    round_offset = len(snapshot())
+    rows = rec.setdefault("campaign_heartbeats", [])
+    targets = [*range(0, seconds, 20), seconds]
+    for target in targets:
+        while monotonic() - start < target:
+            current = snapshot()
+            if not isalive() or report_signals(current)["material_errors"]:
+                raise ValueError("server stopped or logged a material error during sustained round")
+            if ROUND_ENDED_EARLY.search(current[round_offset:]):
+                raise ValueError("round ended before the endurance observation window")
+            sleep(min(0.5, max(0.0, target - (monotonic() - start))))
+        offset = len(snapshot())
+        called = monotonic()
+        send("campaigninfo")
+        response = poll(lambda t: ("CAMPAIGN STATUS" in t[offset:] and "Current location:" in t[offset:]), 10)
+        text = snapshot()
+        ended = bool(ROUND_ENDED_EARLY.search(text[round_offset:]))
+        status_lines = [line.strip() for line in text[offset:].splitlines() if re.search(
+            r"CAMPAIGN STATUS|Current location:|Bank:|Destination:|Money:|Credits:", line, re.I)]
+        rows.append({"target_elapsed_seconds": target, "requested_at_round_second": round(called - start, 3),
+                     "response_latency_seconds": round(monotonic() - called, 3),
+                     "server_status_response": response, "round_ended_early": ended,
+                     "response_lines": status_lines[:16]})
+        if ended or not response:
+            raise ValueError("missing fresh live-round campaigninfo response, or early round end")
+    rec["observed_round_seconds"] = round(monotonic() - start, 3)
+    rec["minimum_round_seconds"] = seconds
+
+
+def verify_materialized_load_plan(server, rec):
+    root = ET.parse(server / "config_player.xml").getroot()
+    core = root.find("contentpackages/corepackage")
+    regular = root.find("contentpackages/regularpackages")
+    if core is None or regular is None:
+        raise ValueError("server did not preserve the core plus regular package configuration")
+    path = lambda e: e.get("path", "").replace("\\", "/")
+    actual = [path(e) for e in regular if str(e.get("enabled", "true")).casefold() == "true"]
+    expected = [row["materialized_config_entry"] for row in rec["normalized_load_order"]]
+    if (path(core) != "Content/ContentPackages/Vanilla.xml" or actual != expected
+            or root.get("autoordermodlist", "").casefold() != "false"):
+        raise ValueError("actual core, enabled package load order or disabled auto-order changed")
+    return digest(json.dumps([path(core), actual], separators=(",", ":")).encode())
+
+
+def run_server(server, artifacts, sub, rec, reload_save=None, *, round_seconds=20, phase=None):
     from winpty import PtyProcess
 
     env = {k: v for k, v in os.environ.items() if not k.startswith(("GITHUB_", "ACTIONS_"))}
@@ -210,7 +263,7 @@ def run_server(server, artifacts, sub, rec, reload_save=None):
     chunks = []
     lock = threading.Lock()
     stop = threading.Event()
-    out = artifacts / ("server-reload-conpty.log" if reload_save else "server-conpty.log")
+    out = artifacts / (f"server-conpty-{phase}.log" if phase else ("server-reload-conpty.log" if reload_save else "server-conpty.log"))
 
     def reader():
         with out.open("w", encoding="utf-8", errors="replace", newline="") as log:
@@ -285,6 +338,7 @@ def run_server(server, artifacts, sub, rec, reload_save=None):
                        if Path(raw.strip()).is_absolute() and Path(raw.strip()).resolve() == expected_path]
             if len(choices) != 1 or file_receipt(choices[0][1]) != {k: reload_save[k] for k in ("name","size","sha256")}:
                 raise ValueError("the authenticated on-disk save did not have one unambiguous matching console path and index")
+            save_path = choices[0][1]
             rec["listed_save_index"] = int(choices[0][0])
             rec["listed_save_path_and_sha256_match"] = True
             save_offset = len(snapshot())
@@ -320,11 +374,14 @@ def run_server(server, artifacts, sub, rec, reload_save=None):
             rec["round_after_campaign_creation"] = poll(lambda t: report_signals(t[save_offset:])["round_marker"], 160)
             if not rec["round_after_campaign_creation"]:
                 raise ValueError("no real Round started confirmation from the fresh campaign")
-        for _ in range(20):
-            time.sleep(1)
-            if not proc.isalive():
-                raise ValueError("server exited after entering round")
-        rec["round_sustained_seconds"] = 20
+        if phase:
+            measure_active_round(round_seconds, snapshot, poll, send, proc.isalive, rec)
+        else:
+            for _ in range(20):
+                time.sleep(1)
+                if not proc.isalive():
+                    raise ValueError("server exited after entering round")
+            rec["round_sustained_seconds"] = 20
         if not reload_save:
             save_locations = {Path(env["LOCALAPPDATA"]), Path(os.environ["LOCALAPPDATA"])}
             saves = [p for root in save_locations
@@ -335,21 +392,26 @@ def run_server(server, artifacts, sub, rec, reload_save=None):
             save_path = saves[0]
 
         end_offset = len(snapshot())
+        end_command_at = time.monotonic()
         send("endgame")
         rec["end_round_command_confirmed"] = poll(lambda t: "Ending the round" in t[end_offset:], 55)
         if not rec["end_round_command_confirmed"]:
             raise ValueError("active round did not confirm an orderly end")
+        rec["end_round_ack_seconds"] = round(time.monotonic() - end_command_at, 3)
         time.sleep(9)
         send("exit")
         exit_started = time.monotonic()
         while proc.isalive() and time.monotonic() - exit_started < 35:
             time.sleep(0.25)
         rec["console_exit_confirmed"] = not proc.isalive()
+        rec["console_exit_seconds"] = round(time.monotonic() - exit_started, 3)
         rec["normal_exit_code"] = proc.exitstatus if not proc.isalive() else None
         if not rec["console_exit_confirmed"] or rec["normal_exit_code"] != 0:
             raise ValueError("console did not exit normally with code 0 after orderly end")
         if not reload_save:
             rec["fresh_campaign_save_receipts"] = [file_receipt(save_path)]
+        if phase:
+            rec["save_after_normal_exit"] = file_receipt(save_path)
     finally:
         rec.update(report_signals(snapshot()))
         stop.set()
@@ -367,7 +429,7 @@ def run_server(server, artifacts, sub, rec, reload_save=None):
         re.search(r"^\s*Submarine:\s*" + re.escape(sub) + r"\s*$", snapshot(), re.M | re.I))
     if not rec["actual_round_submarine_confirmed"]:
         raise ValueError("the actual active round did not report the intended submarine")
-    if not reload_save:
+    if not reload_save or phase:
         return save_path
     return None
 
@@ -545,6 +607,8 @@ def main():
     p.add_argument("--library", type=Path)
     p.add_argument("--steamcmd", type=Path)
     p.add_argument("--submarine", default="Azimuth")
+    p.add_argument("--endurance-rounds", type=int, default=0)
+    p.add_argument("--round-seconds", type=int, default=95)
     p.add_argument("--profile", default=os.environ.get("PREPLAY_PROFILE", PROFILE.name))
     p.add_argument("--expected-profile-sha256", default=os.environ.get("PREPLAY_PROFILE_SHA256", ""))
     p.add_argument("--required-receipt", type=Path,
@@ -593,24 +657,69 @@ def main():
             materialize(server, args.library.resolve(), args.steamcmd.resolve(), entries, rec)
             rec["medical_merchant_extra_gate"] = medical_merchant_source_check(server, rec)
             rec["package_payload_fingerprints"], bound_files = package_payloads(server, rec)
-            fresh = {}
-            rec["fresh_windows_lifecycle"] = fresh
-            saved_path = run_server(server, out, args.submarine, fresh)
-            fresh["status"] = "PASS"
-            assert saved_path is not None
-            before_reload = file_receipt(saved_path)
-            if before_reload != fresh["fresh_campaign_save_receipts"][0]:
-                raise ValueError("save hash changed between initial normal exit and reload")
-            drift = [p.relative_to(server).as_posix() for p, sha in bound_files
-                     if not p.is_file() or file_receipt(p)["sha256"] != sha]
-            rec["package_payload_drift_before_reload"] = drift
-            if drift:
-                raise ValueError("initial runtime modified a bound package source file")
-            rec["reloaded_save_input"] = before_reload
-            reload = {}
-            rec["reload_windows_lifecycle"] = reload
-            run_server(server, out, args.submarine, reload, reload_save={**before_reload, "verified_path": str(saved_path.resolve())})
-            reload["status"] = "PASS"
+            if args.endurance_rounds:
+                if args.endurance_rounds != 3 or not 80 <= args.round_seconds <= 105:
+                    raise ValueError("the audited endurance configuration requires 3 rounds of 80–105 seconds")
+                rec["scope"] = {
+                    "kind": "unattended Windows Dedicated, one new campaign plus two exact save reloads",
+                    "rounds_requested": args.endurance_rounds, "minimum_seconds_per_round": args.round_seconds,
+                    "campaign_location_transition": "NOT_RUN", "merchant_trade": "NOT_RUN",
+                    "client_render_or_freeze": "NOT_RUN", "same_process_round_restarts": "NOT_RUN",
+                    "submarine_change": "NOT_RUN; Azimuth selected and verified per round",
+                }
+                rec["load_plan_sha256"] = verify_materialized_load_plan(server, rec)
+                rec["endurance_rounds"] = rounds = []
+                saved_path, prior_save = None, None
+                for i in range(1, args.endurance_rounds + 1):
+                    row = {"round": i, "status": "FAIL",
+                           "mode": "fresh_campaign" if i == 1 else "reload_same_saved_campaign"}
+                    rounds.append(row)
+                    if verify_materialized_load_plan(server, rec) != rec["load_plan_sha256"]:
+                        raise ValueError(f"round {i}: the canonical enabled package plan changed")
+                    mismatches = [p.relative_to(server).as_posix() for p, sha in bound_files
+                                  if not p.is_file() or file_receipt(p)["sha256"] != sha]
+                    row["package_drift_paths_before_launch"] = mismatches
+                    if mismatches:
+                        raise ValueError(f"round {i}: a bound package file changed; compared the original payload")
+                    if prior_save:
+                        if saved_path is None or file_receipt(saved_path) != prior_save:
+                            raise ValueError(f"round {i}: saved campaign bytes changed since prior normal exit")
+                        row["input_save"] = prior_save
+                    saved_path = run_server(
+                        server, out, args.submarine, row,
+                        None if i == 1 else {**prior_save, "verified_path": str(saved_path.resolve())},
+                        round_seconds=args.round_seconds, phase=f"round-{i}")
+                    if saved_path is None:
+                        raise ValueError(f"round {i}: loaded campaign lost the verified save path")
+                    prior_save = file_receipt(saved_path)
+                    if prior_save != row["save_after_normal_exit"]:
+                        raise ValueError(f"round {i}: campaign save changed after normal exit")
+                    row["status"] = "PASS"
+                final_drift = [p.relative_to(server).as_posix() for p, sha in bound_files
+                               if not p.is_file() or file_receipt(p)["sha256"] != sha]
+                rec["package_drift_paths_after_final_exit"] = final_drift
+                if final_drift or verify_materialized_load_plan(server, rec) != rec["load_plan_sha256"]:
+                    raise ValueError("bound package files or load order drifted after final exit")
+                rec["observed_round_seconds_total"] = round(sum(i["observed_round_seconds"] for i in rounds), 3)
+            else:
+                fresh = {}
+                rec["fresh_windows_lifecycle"] = fresh
+                saved_path = run_server(server, out, args.submarine, fresh)
+                fresh["status"] = "PASS"
+                assert saved_path is not None
+                before_reload = file_receipt(saved_path)
+                if before_reload != fresh["fresh_campaign_save_receipts"][0]:
+                    raise ValueError("save hash changed between initial normal exit and reload")
+                drift = [p.relative_to(server).as_posix() for p, sha in bound_files
+                         if not p.is_file() or file_receipt(p)["sha256"] != sha]
+                rec["package_payload_drift_before_reload"] = drift
+                if drift:
+                    raise ValueError("initial runtime modified a bound package source file")
+                rec["reloaded_save_input"] = before_reload
+                reload = {}
+                rec["reload_windows_lifecycle"] = reload
+                run_server(server, out, args.submarine, reload, reload_save={**before_reload, "verified_path": str(saved_path.resolve())})
+                reload["status"] = "PASS"
         rec["status"] = "PASS"
     except (ValueError, OSError, subprocess.SubprocessError, KeyError, ET.ParseError, TypeError) as err:
         rec["failure"] = str(err)
