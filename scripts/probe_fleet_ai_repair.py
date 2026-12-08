@@ -35,31 +35,44 @@ def lua_cmd(src,delay=.8):
 
 setup_lua=r"""
 qyzRepairTarget=nil;qyzRepairBot=nil;qyzRepairOrderOk=false;qyzRepairStart=nil;
-for c in Character.CharacterList do if tostring(c.Name)=='QYZRepairBot' then qyzRepairBot=c end end
-local best=nil;local bestscore=1e30;
-if qyzRepairBot~=nil then
-  for i in Item.RepairableItems do
-    if i.Submarine==Submarine.MainSub and i.MaxCondition>0 then
-      local mech=false;
-      for rr in i.Repairables do
-        for sk in rr.RequiredSkills do
-          if string.lower(tostring(sk.Identifier))=='mechanical' then mech=true end
-        end
+local mech=nil;local eng=nil;local charcount=0;
+for c in Character.CharacterList do
+  charcount=charcount+1;
+  if tostring(c.Name)=='QYZRepairMech' then mech=c end
+  if tostring(c.Name)=='QYZRepairEng' then eng=c end
+end
+local best=nil;local bestscore=1e30;local repairables=0;local mechitems=0;local elecitems=0;local validitems=0;
+for i in Item.RepairableItems do
+  if i.Submarine==Submarine.MainSub and i.MaxCondition>0 then
+    repairables=repairables+1;
+    local needmech=false;local needelec=false;
+    for rr in i.Repairables do
+      for sk in rr.RequiredSkills do
+        local sid=string.lower(tostring(sk.Identifier));
+        if sid=='mechanical' then needmech=true end
+        if sid=='electrical' then needelec=true end
       end
-      if mech then
-        local old=i.Condition;local damaged=math.min(old,i.MaxCondition*0.35);i.Condition=damaged;
-        local ok=false;pcall(function() ok=AIObjectiveRepairItems.IsValidTarget(i,qyzRepairBot,false,false) end);
-        if ok then
-          local dx=i.WorldPosition.X-qyzRepairBot.WorldPosition.X;local dy=i.WorldPosition.Y-qyzRepairBot.WorldPosition.Y;
-          local score=dx*dx+dy*dy;if i.CurrentHull==qyzRepairBot.CurrentHull then score=score*0.01 end;
-          if score<bestscore then if best~=nil then best.Item.Condition=best.Old end;best={Item=i,Old=old,Damaged=damaged};bestscore=score else i.Condition=old end
+    end
+    if needmech then mechitems=mechitems+1 end;if needelec then elecitems=elecitems+1 end;
+    local bot=nil;if needmech and mech~=nil then bot=mech elseif needelec and eng~=nil then bot=eng elseif mech~=nil then bot=mech elseif eng~=nil then bot=eng end
+    if bot~=nil then
+      local old=i.Condition;local damaged=math.min(old,i.MaxCondition*0.35);i.Condition=damaged;
+      local ok=false;pcall(function() ok=AIObjectiveRepairItems.IsValidTarget(i,bot,false,false) end);
+      if ok then
+        validitems=validitems+1;
+        local dx=i.WorldPosition.X-bot.WorldPosition.X;local dy=i.WorldPosition.Y-bot.WorldPosition.Y;
+        local score=dx*dx+dy*dy;if i.CurrentHull==bot.CurrentHull then score=score*0.01 end;
+        if score<bestscore then
+          if best~=nil then best.Item.Condition=best.Old end;
+          best={Item=i,Old=old,Damaged=damaged,Bot=bot};bestscore=score
         else i.Condition=old end
-      end
+      else i.Condition=old end
     end
   end
 end
+print('QYZ_REPAIR_DIAG|chars='..tostring(charcount)..'|mechbot='..tostring(mech~=nil)..'|engbot='..tostring(eng~=nil)..'|repairables='..tostring(repairables)..'|mechitems='..tostring(mechitems)..'|elecitems='..tostring(elecitems)..'|valid='..tostring(validitems)..'|END');
 if best~=nil then
-  qyzRepairTarget=best.Item;qyzRepairStart=best.Damaged;
+  qyzRepairTarget=best.Item;qyzRepairStart=best.Damaged;qyzRepairBot=best.Bot;
   local ok,err=pcall(function()
     local op=OrderPrefab.Prefabs['repairsystems'];
     local ord=op.CreateInstance(OrderPrefab.OrderTargetType.Entity);
@@ -104,6 +117,7 @@ except Exception:pass
 raw=snap();out.with_suffix(".txt").write_text(raw,encoding="utf-8",errors="replace")
 lines=clean(raw).splitlines()
 hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|duplicate identifier|Duplicate affliction|Compilation failed|error CS\d{4}|MoonSharp.*Exception",x,re.I)]
+diag=[x for x in lines if "QYZ_REPAIR_DIAG|" in x and "|END" in x]
 setup=[x for x in lines if "QYZ_REPAIR_SETUP|" in x and "|END" in x]
 samples=[]
 for line in lines:
@@ -118,7 +132,7 @@ growth=(final-start) if start is not None and final is not None else None
 report={
  "server_started":server_started,"campaign_started":campaign_started,"round_started":round_started,
  "submarine":sub_name,"path_token":path_token,"transport":"external LuaCs console; no injected C# diagnostic package",
- "setup_line":setup[-1] if setup else None,
+ "diag_line":diag[-1] if diag else None,"setup_line":setup[-1] if setup else None,
  "bot":sm.group(1).strip() if sm else None,"target_id":int(sm.group(2)) if sm else None,
  "target_prefab":sm.group(3).strip() if sm else None,"original_condition":float(sm.group(4)) if sm else None,
  "damaged_condition":start,"order_ok":(sm.group(6).lower()=="true") if sm else False,
