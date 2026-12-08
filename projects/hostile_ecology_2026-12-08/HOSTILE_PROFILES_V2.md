@@ -1,7 +1,7 @@
 # Hostile Ecology Profiles V2
 
 Target: Barotrauma 1.15.34.1  
-Authority: use together with `STATE.md`, `ROUND_13_CROSS_PLATFORM_CLOSURES.md`, and `HOSTILE_ROUTE_MATRIX_V1.csv`.
+Authority: use together with `STATE.md`, `ROUND_13_CROSS_PLATFORM_CLOSURES.md`, `ROUND_14_LUACS_HARNESS_REPAIR.md`, `ROUND_15_CAMPAIGN_AND_LUA_API_REPAIR.md`, and `HOSTILE_ROUTE_MATRIX_V1.csv`.
 
 This supersedes the runtime status sections of `HOSTILE_PROFILES_V1.md`.
 
@@ -49,7 +49,7 @@ Ownership status:
 - the normal EP + Adaptive `pirate1` path is round/pressure proven;
 - special `ae_raiders_small` itself starts and soaks cleanly;
 - those reduced Linux harnesses omitted explicit LuaCs, so their Lua-AI ownership conclusions are not authoritative;
-- the repaired focused gate now includes `2559634234` and must prove Adaptive bind/navigation markers plus EP entry behavior before ownership is closed.
+- the repaired focused gate includes `2559634234`, starts a real campaign, force-unlocks/selects a Raider route in a temporary copy, and must prove Adaptive bind/navigation markers plus EP entry behavior before ownership is closed. EP's `ShipCommandTweaks.lua` also required the current `hostilesOnBoard` argument-key bridge.
 
 Disposition: **MAIN when performance budget accepts Adaptive**.
 
@@ -225,7 +225,8 @@ Do **not** merge `WAR_ALT` or `XCOM_ISOLATED` into the default merely because th
 
 ## Active residuals
 
-1. Adaptive Raider: focused EP-entry ownership relationship.
+1. Adaptive Raider: campaign route bind/navigation and focused EP-entry ownership relationship.
+2. Enhanced Pirates: revalidate explicit-LuaCs normal pirate behavior after the 1.15.34.1 `hostilesOnBoard` argument-key repair.
 2. Evil Fish: finish namespace semantic/drop proof and then keep the patch as a required compatibility layer.
 3. XCOM: isolated campaign lifecycle, then broader outpost/multiplayer soak.
 4. AVP-Predators: dedicated two-hunt + predator-sub runtime gate.
