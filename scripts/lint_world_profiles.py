@@ -53,12 +53,19 @@ for p in sorted(P.glob("*.xml")):
     if p.name=="QYZ_WORLD_ARE_DLC_FIX_PENDING_V1.xml":
         if IDS["ARE"] not in s: err("ARE fix-pending profile must contain Artifacts and Ruins Enhanced")
     if p.name=="QYZ_AA_EXPERIMENTAL_V2.xml":
-        req={IDS["AA"],IDS["AA_CN"],IDS["EA"],IDS["EA_CN"],IDS["NW"],IDS["MSW"],IDS["LUA"]}
-        if not req.issubset(s): err("AA experiment is missing AA/CN/EA/New-Wrecks dependency closure")
+        warn("superseded by AA optional V1; retained for provenance")
+    if p.name in {"QYZ_AA_EXPERIMENTAL_V3.xml","QYZ_WORLD_AA_OPTIONAL_V1.xml"}:
+        req={IDS["AA"],IDS["AA_CN"],IDS["EA"],IDS["EA_CN"],IDS["NW"],IDS["LUA"]}
+        if not req.issubset(s): err("AA V3/optional profile is missing AA/CN/EA/MAIN V6 closure")
+        if IDS["MSW"] in s: err("AA V3/optional profile must remain on MAIN V6 without M&S")
         if mods.index(IDS["EA_CN"]) > mods.index(IDS["AA_CN"]):
             err("dedicated EA Chinese layer must stay above aggregate AA/EA translation pack")
         if mods.index(IDS["AA_CN"]) > mods.index(IDS["AA"]):
             err("aggregate AA Chinese support must stay above Anomalous Artefacts")
+        if "QYZ Anomalous Artefacts CN Delta 1.0" not in local_names:
+            err("AA V3/optional profile must retain QYZ AA CN delta")
+        if "QYZ New Wrecks CN Runtime 1.0" not in local_names:
+            err("AA V3/optional profile must retain New Wrecks CN runtime")
         warn("superseded by AA Experimental V3; V2 retains M&S for provenance")
     if p.name=="QYZ_AA_EXPERIMENTAL_V3.xml":
         req={IDS["AA"],IDS["AA_CN"],IDS["EA"],IDS["EA_CN"],IDS["NW"],IDS["LUA"]}
