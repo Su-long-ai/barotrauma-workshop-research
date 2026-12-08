@@ -68,7 +68,6 @@ namespace QyzShadowClientProbe
 
             windowStartUtc = DateTime.UtcNow;
             WriteStatus("loaded");
-            DebugConsole.NewMessage("[QYZShadowProbeV2] client probe loaded");
         }
 
         public void OnLoadCompleted() { }
