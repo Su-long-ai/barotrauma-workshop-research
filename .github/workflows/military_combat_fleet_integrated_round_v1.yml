@@ -1,0 +1,209 @@
+name: Military COMBAT FLEET Integrated Round V1
+concurrency:
+  group: military-combat-fleet-integrated-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - .github/workflows/military_combat_fleet_integrated_round_v1.yml
+      - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Hostile_Military_Bridge_V1/**
+
+permissions: {contents: write}
+
+jobs:
+  integrated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ROOTS: "2559634234 3736991687 2764968387 3341377109 2964069479 2895083880 3732248096 2976013863 3516482057 2518816103 3822006749 3790825866 3810623890 2852411866"
+
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install pexpect
+
+      - name: Fetch current hostile compatibility recipes
+        run: |
+          set -euo pipefail
+          git fetch origin compat/global-adversarial-2026-12-08:refs/remotes/origin/compat/global-adversarial-2026-12-08
+          git show origin/compat/global-adversarial-2026-12-08:scripts/patch_enhanced_pirates_11534.py > /tmp/patch_ep.py
+          git fetch origin hostile-ecology-2026-12-08:refs/remotes/origin/hostile-ecology-2026-12-08
+          git show origin/hostile-ecology-2026-12-08:scripts/patch_hostile_ai_stack_11534.py > /tmp/patch_ai.py
+
+      - name: Install server and complete Workshop dependency closure
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*4))
+          done
+          test "$ok" = 1
+          printf '%s\n' $ROOTS >/tmp/targets.txt
+          cp /tmp/targets.txt /tmp/pending.txt
+          for round in 1 2 3 4; do
+            test -s /tmp/pending.txt || break
+            {
+              echo '@ShutdownOnFailedCommand 0';echo 'force_install_dir /tmp/lib';echo 'login anonymous'
+              while read id; do echo "workshop_download_item 602960 $id validate"; done </tmp/pending.txt
+              echo quit
+            } >/tmp/dl.txt
+            /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt || true
+            python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          targets=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
+          have=set(targets);new=[]
+          for wid in list(targets):
+              fl=root/wid/"filelist.xml"
+              if not fl.exists():continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency" or str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in have:have.add(dep);targets.append(dep);new.append(dep)
+          missing=[x for x in targets if not (root/x/"filelist.xml").exists()]
+          pending=list(dict.fromkeys(new+missing))
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(targets)+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(pending)+("\n" if pending else ""))
+          PY
+          done
+          test ! -s /tmp/pending.txt
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+
+      - name: Patch Enhanced Pirates and hostile AI ownership
+        run: |
+          python -X utf8 /tmp/patch_ep.py "/tmp/lib/steamapps/workshop/content/602960/3790825866" "/tmp/enhanced-pirates-patched" --report "/tmp/ep_patch.json"
+          python -X utf8 /tmp/patch_ai.py "/tmp/enhanced-pirates-patched" --report "/tmp/ownership_patch.json"
+
+      - name: Materialize integrated COMBAT/FLEET profile
+        run: |
+          python - <<'PY'
+          import os,pathlib,re,shutil,xml.etree.ElementTree as ET,json
+          repo=pathlib.Path(".");base=repo/"projects/latest_unrestricted_cn_2026-12-07";sv=pathlib.Path("/tmp/sv")
+          lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960");ids=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
+          roots=os.environ["ROOTS"].split();deps={}
+          for w in ids:
+              r=ET.parse(lib/w/"filelist.xml").getroot();ds=[]
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()=="dependency" and str(e.attrib.get("isoptional","False")).lower()!="true":
+                      ds+=re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""))
+              deps[w]=[d for d in ds if d in ids]
+          order=[];done=set();vis=set()
+          def go(w):
+              if w in done or w in vis:return
+              vis.add(w)
+              for d in deps.get(w,[]):go(d)
+              vis.remove(w);done.add(w);order.append(w)
+          for w in roots:go(w)
+          for w in ids:go(w)
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          for w in order:
+              src=pathlib.Path("/tmp/enhanced-pirates-patched") if w=="3790825866" else lib/w
+              shutil.copytree(src,lm/w,dirs_exist_ok=True)
+          localmap={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+              try:localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+              except Exception:pass
+          military=ET.parse(base/"military_industrial/profiles/QYZ_TEST_MIL_EXPANDED_OPTIONAL_V1.xml").getroot()
+          wanted=[e.attrib["name"] for e in military if e.tag.split("}")[-1]=="Local"]+["QYZ Hostile Military Bridge V1"]
+          t=ET.parse(base/"server_probe_v1/GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for w in order:ET.SubElement(regs,"package",{"path":f"LocalMods/{w}/filelist.xml"})
+          for name in wanted:
+              src=localmap[name];dst=lm/src.name;shutil.copytree(src,dst,dirs_exist_ok=True)
+              ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1/GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          pathlib.Path("/tmp/loadorder.json").write_text(json.dumps({"workshop":order,"locals":wanted},ensure_ascii=False,indent=2),encoding="utf-8")
+          PY
+
+      - name: Select Guanwai and start integrated real round
+        run: |
+          python - <<'PY'
+          import datetime,json,pathlib,pexpect,re,signal,time
+          name="【TSM】重型火力支援舰 '关外'";log=pathlib.Path("/tmp/combat_fleet_integrated.log");started=False;cursor=0;probe_error=None
+          with log.open("w",encoding="utf-8") as lf:
+              c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+              def pump(seconds,wait=False):
+                  global started,cursor
+                  deadline=time.monotonic()+seconds
+                  while time.monotonic()<deadline:
+                      try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,deadline-time.monotonic())))
+                      except Exception:continue
+                      if i==0:cursor+=1;c.send("\x1b[1;1R")
+                      elif i==1:
+                          started=True
+                          if wait:return True
+                      elif i==2:return False
+                  return started if wait else True
+              try:
+                  if not pump(180,True):probe_error="server did not start"
+                  else:
+                      c.sendline("sub "+name);pump(4)
+                      c.sendline('sub "'+name.replace('"','\\\"')+'"');pump(4)
+                      c.sendline("start");pump(90)
+              except Exception as e:probe_error=repr(e)
+              finally:
+                  try:c.sendcontrol("c");pump(2);c.close(force=True)
+                  except Exception:
+                      try:c.kill(signal.SIGKILL)
+                      except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          selected=[x for x in lines if "Selected sub:" in x]
+          exact=any(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x) for x in selected)
+          rounds=[x for x in lines if "Round started" in x]
+          bridge=[x for x in lines if "QYZ Hostile Military Bridge" in x]
+          summary=[x for x in bridge if "SUMMARY" in x];applied=[x for x in bridge if "APPLIED" in x]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|Failed to load .*PluginInfo\.xml|Could not load file or assembly|failed to load content|duplicate identifier",x,re.I)]
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"submarine":name,
+               "server_started":started,"selected_exact":exact,"selected_lines":selected[-10:],"round_started":bool(rounds),"round_signals":rounds[-10:],
+               "bridge_summary":summary,"bridge_applied_count":len(applied),"hard_errors":hard,"probe_error":probe_error,
+               "terminal_cursor_queries_answered":cursor,"load_order":json.loads(pathlib.Path("/tmp/loadorder.json").read_text()),"tail":lines[-1000:]}
+          rec["pass"]=bool(started and exact and rounds and not probe_error and not hard and summary and applied and
+                           any("targets=7/7" in x and "missingPrefabs=none" in x for x in summary))
+          d=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/combat_fleet_integrated_round_v1")
+          d.mkdir(parents=True,exist_ok=True);(d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]:raise SystemExit(2)
+          PY
+
+      - name: Persist evidence
+        if: always()
+        run: |
+          test -d projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/combat_fleet_integrated_round_v1 || exit 0
+          cp -a projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/combat_fleet_integrated_round_v1 /tmp/final
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin agent/military-industrial-2026-12-08
+            git reset --hard origin/agent/military-industrial-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/combat_fleet_integrated_round_v1
+            cp -a /tmp/final projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/combat_fleet_integrated_round_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/combat_fleet_integrated_round_v1
+            git commit -m "Validate integrated COMBAT FLEET real round V1" || exit 0
+            if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: military-combat-fleet-integrated-round
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/combat_fleet_integrated_round_v1
+            /tmp/combat_fleet_integrated.log
+            /tmp/ep_patch.json
+            /tmp/ownership_patch.json
+          if-no-files-found: warn
