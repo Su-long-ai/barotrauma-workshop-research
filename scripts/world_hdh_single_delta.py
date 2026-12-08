@@ -103,19 +103,27 @@ def main():
         result.update(base=base_meta,treatment=delta_meta)
         wsrc=next(root/ADDED for root in (work/'library/steamapps/workshop/content/602960',work/'steamcmd/steamapps/workshop/content/602960') if (root/ADDED/'filelist.xml').is_file())
         result['mission_current_source']=read_declared_mission(wsrc)
-        for label, entries in [('control',control),('treatment',treatment)]:
-            try:
-                props=scenario(work,art,entries,label)
-            except (OSError, ValueError, RuntimeError) as exc:
-                props={'status':'FAIL','error':type(exc).__name__+': '+str(exc)}
-            result['cases'][label]=props
-            print(label,props['status'],flush=True)
-        if all(result['cases'][name]['status']=='PASS' for name in ('control','treatment')):
-            result['same_seed_a_b_compatibility']='PASS'
-            result['status']='COMPATIBILITY_PASS_TARGET_PENDING'
-            # The console parameter is the mission TYPE. The historical
-            # identifier echo was not evidence that a mission was created.
-            for seq,seed in enumerate((SEED,'qyz-world-preflight-19','qyz-hostile-hdh-01'),1):
+        # Recheck the original ridge seed and one independent paired seed.
+        # Reverse execution order so a runner warmup is not always assigned to
+        # the treatment. Do not downgrade any dock-hull warning.
+        pairs=(('original',SEED,(('control',control),('treatment',treatment))),
+               ('independent','qyz-world-preflight-19',(('treatment',treatment),('control',control))))
+        for pair,seed,variants in pairs:
+            for role,entries in variants:
+                label=f'{pair}-{role}'
+                try:
+                    props=scenario(work,art,entries,label,seed=seed)
+                except (OSError, ValueError, RuntimeError) as exc:
+                    props={'status':'FAIL','error':type(exc).__name__+': '+str(exc)}
+                result['cases'][label]=props
+                print(label,props['status'],flush=True)
+        statuses=[result['cases'][f'{p}-{s}']['status'] for p in ('original','independent') for s in ('control','treatment')]
+        if all(x in ('PASS','REVIEW_DOCKING') for x in statuses):
+            result['same_seed_a_b_compatibility']='REVIEW_DOCKING' if 'REVIEW_DOCKING' in statuses else 'PASS'
+            result['status']='REVIEW_DOCKING' if 'REVIEW_DOCKING' in statuses else 'COMPATIBILITY_PASS_TARGET_PENDING'
+            # Even if warnings interdict promotion, independently capture
+            # actual named mission selection as diagnostic evidence.
+            for seq,seed in enumerate(('qyz-world-preflight-19','qyz-hostile-hdh-01'),1):
                 label=f'directed-{seq}'
                 try:
                     props=scenario(work,art,treatment,label,MONSTER_TYPE,seed)
@@ -123,11 +131,13 @@ def main():
                     props={'status':'FAIL','error':type(exc).__name__+': '+str(exc)}
                 result['cases'][label]=props
                 print(label,props['status'],props.get('directed_status'),flush=True)
+                if props.get('exact_active_mission'):
+                    result['exact_active_mission_observed']=True
                 if props.get('directed_status')=='PASS':
-                    result['status']='PASS'
+                    if result['same_seed_a_b_compatibility']=='PASS': result['status']='PASS'
                     break
-                if props['status']!='PASS':
-                    result['status']='DIRECTED_RUNTIME_FAIL'
+                if props['status'] not in ('PASS','REVIEW_DOCKING'):
+                    result['directed_runtime_status']='FAIL'
                     break
     except Exception as exc:
         result['preflight_error']=type(exc).__name__+': '+str(exc)
