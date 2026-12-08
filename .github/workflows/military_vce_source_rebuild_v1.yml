@@ -82,6 +82,19 @@ jobs:
           test -f bin/Windows/Server/VanillaComponentsExpandedServer.dll
           test -f bin/Windows/Server/VanillaComponentsExpandedServer.deps.json
 
+      - name: Build Linux server and Windows client compatibility targets
+        run: |
+          set -euo pipefail
+          cd /tmp/vce
+          dotnet restore CsProjectSource/ServerProject/LinuxServer.csproj --force --no-cache
+          dotnet build CsProjectSource/ServerProject/LinuxServer.csproj -c Release --no-restore
+          dotnet restore CsProjectSource/ClientProject/WindowsClient.csproj --force --no-cache
+          dotnet build CsProjectSource/ClientProject/WindowsClient.csproj -c Release --no-restore
+          test -f bin/Linux/Server/VanillaComponentsExpandedServer.dll
+          test -f bin/Linux/Server/VanillaComponentsExpandedServer.deps.json
+          test -f bin/Windows/Client/VanillaComponentsExpandedClient.dll
+          test -f bin/Windows/Client/VanillaComponentsExpandedClient.deps.json
+
       - name: Inspect resolved dependency identity
         run: |
           set -euo pipefail
@@ -122,10 +135,32 @@ jobs:
           cp /tmp/vce/bin/Windows/Server/VanillaComponentsExpandedServer.pdb /tmp/vce-out/ 2>/dev/null || true
           cp projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1/RESOLVED.json /tmp/vce-out/
 
+          mkdir -p /tmp/vce-linux-server /tmp/vce-windows-client
+          cp /tmp/vce/bin/Linux/Server/VanillaComponentsExpandedServer.dll /tmp/vce-linux-server/
+          cp /tmp/vce/bin/Linux/Server/VanillaComponentsExpandedServer.deps.json /tmp/vce-linux-server/
+          cp /tmp/vce/bin/Linux/Server/VanillaComponentsExpandedServer.pdb /tmp/vce-linux-server/ 2>/dev/null || true
+          cp projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1/RESOLVED.json /tmp/vce-linux-server/
+          cp /tmp/vce/bin/Windows/Client/VanillaComponentsExpandedClient.dll /tmp/vce-windows-client/
+          cp /tmp/vce/bin/Windows/Client/VanillaComponentsExpandedClient.deps.json /tmp/vce-windows-client/
+          cp /tmp/vce/bin/Windows/Client/VanillaComponentsExpandedClient.pdb /tmp/vce-windows-client/ 2>/dev/null || true
+          cp projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1/RESOLVED.json /tmp/vce-windows-client/
+
       - uses: actions/upload-artifact@v4
         with:
           name: vce-source-rebuild-windows-server
           path: /tmp/vce-out
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vce-source-rebuild-linux-server
+          path: /tmp/vce-linux-server
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vce-source-rebuild-windows-client
+          path: /tmp/vce-windows-client
           if-no-files-found: error
 
 
@@ -278,4 +313,149 @@ jobs:
             projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1
             ${{ runner.temp }}\out.txt
             ${{ runner.temp }}\err.txt
+          if-no-files-found: warn
+
+  dda-linux-round:
+    needs: rebuild
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/military-industrial-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install pexpect
+      - uses: actions/download-artifact@v4
+        with:
+          name: vce-source-rebuild-linux-server
+          path: rebuilt-vce-linux
+
+      - name: Install current Linux server and DDA set
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*4))
+          done
+          test "$ok" = 1
+          {
+            echo '@ShutdownOnFailedCommand 0'; echo 'force_install_dir /tmp/lib'; echo 'login anonymous'
+            for id in 2559634234 3606054332 3827696145 3159849099 3847821021; do
+              echo "workshop_download_item 602960 $id validate"
+            done
+            echo quit
+          } >/tmp/dl.txt
+          for i in 1 2 3; do
+            /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt || true
+            missing=0
+            for id in 2559634234 3606054332 3827696145 3159849099 3847821021; do
+              test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml" || missing=1
+            done
+            test "$missing" = 0 && break
+            sleep $((i*3))
+          done
+          for id in 2559634234 3606054332 3827696145 3159849099 3847821021; do
+            test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml"
+          done
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+
+      - name: Materialize dependency-first effective DDA profile
+        run: |
+          python - <<'PY'
+          import pathlib,shutil,xml.etree.ElementTree as ET,json
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07");sv=pathlib.Path("/tmp/sv")
+          lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960");lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          # Config priority order; game resolves regular packages effectively bottom-up.
+          ids=["2559634234","3159849099","3847821021","3827696145","3606054332"]
+          for wid in ids:shutil.copytree(lib/wid,lm/wid,dirs_exist_ok=True)
+          target=lm/"3606054332"/"bin"/"Linux"/"Server"
+          target.mkdir(parents=True,exist_ok=True)
+          shutil.copy2("rebuilt-vce-linux/VanillaComponentsExpandedServer.dll",target/"VanillaComponentsExpandedServer.dll")
+          shutil.copy2("rebuilt-vce-linux/VanillaComponentsExpandedServer.deps.json",target/"VanillaComponentsExpandedServer.deps.json")
+          t=ET.parse(base/"server_probe_v1/GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for wid in ids:ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1/GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1")
+          meta={"config_order":ids,"external_dependency_staging":False,"runtime_target":"Linux DedicatedServer 1.15.34.1"}
+          (out/"LINUX_PROFILE.json").write_text(json.dumps(meta,indent=2),encoding="utf-8")
+          PY
+
+      - name: Start DDA real round with rebuilt Linux VCE
+        run: |
+          python - <<'PY'
+          import datetime,json,pathlib,pexpect,re,signal,time
+          log=pathlib.Path("/tmp/dda_linux_round.log");started=False;cursor=0;probe_error=None
+          with log.open("w",encoding="utf-8") as lf:
+              c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+              def pump(seconds,wait=False):
+                  global started,cursor
+                  deadline=time.monotonic()+seconds
+                  while time.monotonic()<deadline:
+                      try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,deadline-time.monotonic())))
+                      except Exception:continue
+                      if i==0:cursor+=1;c.send("\x1b[1;1R")
+                      elif i==1:
+                          started=True
+                          if wait:return True
+                      elif i==2:return False
+                  return started if wait else True
+              try:
+                  if not pump(150,True):probe_error="server did not start"
+                  else:c.sendline("start");pump(75)
+              except Exception as e:probe_error=repr(e)
+              finally:
+                  try:c.sendcontrol("c");pump(2);c.close(force=True)
+                  except Exception:
+                      try:c.kill(signal.SIGKILL)
+                      except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          rounds=[x for x in lines if "Round started" in x]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|Plugin .* threw an unhandled exception|Failed to load .*PluginInfo\.xml|Could not load file or assembly|MoonSharp\..*Exception|DirectoryNotFoundException|failed to load content|duplicate identifier",x,re.I)]
+          dda=[x for x in lines if re.search(r"Deep-Diving|DeepSlotExpanded|GunsmithFramework|Hs3000ExoskeletonLock|AIRandomWeapon",x,re.I)]
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"server_started":started,
+               "round_started":bool(rounds),"round_signals":rounds[-10:],"probe_error":probe_error,
+               "material_errors":hard,"material_error_count":len(hard),"dda_lines":dda[-250:],
+               "terminal_cursor_queries_answered":cursor,"tail":lines[-800:]}
+          rec["pass"]=bool(started and rounds and not probe_error and not hard and
+                           any("GunsmithFramework" in x for x in dda) and any("AIRandomWeapon" in x for x in dda))
+          d=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1")
+          (d/"DDA_LINUX_ROUND.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]:raise SystemExit(2)
+          PY
+
+      - name: Persist Linux round evidence
+        if: always()
+        run: |
+          cp -a projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1 /tmp/final
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin agent/military-industrial-2026-12-08
+            git reset --hard origin/agent/military-industrial-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1
+            cp -a /tmp/final projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1
+            git commit -m "Validate rebuilt VCE with DDA Linux real round" || exit 0
+            if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vce-dda-linux-real-round
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_source_rebuild_v1
+            /tmp/dda_linux_round.log
           if-no-files-found: warn
