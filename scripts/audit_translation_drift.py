@@ -87,12 +87,13 @@ def kubek_report(root,support):
       "pass":not missing and not enerr and not cnerr
     }
 
-def ea_report(root,community_cn,delta,baseline):
+def ea_report(root,community_cn,delta,baseline,game_root=None):
     items,itemerr=inline_items(root)
     en,ensrc,enerr=text_entries(root,"en")
+    c0,c0src,c0err=text_entries(game_root,"cn") if game_root else ({},[],[])
     c1,c1src,c1err=text_entries(community_cn,"cn")
     c2,c2src,c2err=text_entries(delta,"cn")
-    cn={**c1,**c2}
+    cn={**c0,**c1,**c2}
     inline_name=set();inline_desc=set()
     for rr in (community_cn,delta):
         n,d=inline_cn(rr);inline_name|=n;inline_desc|=d
@@ -121,10 +122,10 @@ def ea_report(root,community_cn,delta,baseline):
     return {
       "meta":meta(root),"current_item_count":len(current),"visible_english_item_count":len(visible),
       "baseline_item_count":len(base),"added_item_ids":sorted(current-base),"removed_item_ids":sorted(base-current),
-      "community_cn_sources":c1src,"delta_sources":c2src,"english_sources":ensrc,
+      "game_cn_sources":c0src,"community_cn_sources":c1src,"delta_sources":c2src,"english_sources":ensrc,
       "missing_visible_items":missing,"missing_visible_item_count":len(missing),
-      "parse_errors":itemerr+enerr+c1err+c2err,
-      "pass":not missing and not (itemerr+enerr+c1err+c2err)
+      "parse_errors":itemerr+enerr+c0err+c1err+c2err,
+      "pass":not missing and not (itemerr+enerr+c0err+c1err+c2err)
     }
 
 def main():
@@ -134,6 +135,7 @@ def main():
     ap.add_argument("--ea-community-id",default="3736991687")
     ap.add_argument("--ea-delta",required=True)
     ap.add_argument("--ea-baseline-catalog")
+    ap.add_argument("--game-root")
     ap.add_argument("--out",required=True)
     a=ap.parse_args()
     base=pathlib.Path(a.steam_content)
@@ -143,7 +145,7 @@ def main():
     report={
       "schema":1,"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
       "kubek":kubek_report(kr,pathlib.Path(a.kubek_support)),
-      "enhanced_armaments":ea_report(er,ecn,pathlib.Path(a.ea_delta),a.ea_baseline_catalog)
+      "enhanced_armaments":ea_report(er,ecn,pathlib.Path(a.ea_delta),a.ea_baseline_catalog,pathlib.Path(a.game_root) if a.game_root else None)
     }
     report["pass"]=report["kubek"]["pass"] and report["enhanced_armaments"]["pass"]
     out=pathlib.Path(a.out);out.parent.mkdir(parents=True,exist_ok=True)
