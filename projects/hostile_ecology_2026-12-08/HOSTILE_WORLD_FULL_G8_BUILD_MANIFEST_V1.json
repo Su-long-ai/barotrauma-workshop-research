@@ -1,0 +1,137 @@
+{
+  "schema": "qyz.hostile-world-full-g8-build-manifest.v1",
+  "candidate_profile": {
+    "path": "projects/hostile_ecology_2026-12-08/profiles/QYZ_HOSTILE_WORLD_FULL_G8_CANDIDATE_V1.xml",
+    "sha256": "b5b581ab091832002fcdf6c604985c4a6076f738ad7be797c808833bb14ffc49",
+    "static_gate_run": 48152437176
+  },
+  "pinned_sources": {
+    "world": {
+      "ref": "a1b974ce0fbe3ea3a61f3127d1cfd3e1511cc084",
+      "branch": "agent/world-exploration-ecosystem-20261208",
+      "note": "includes exact World MAIN V8 G6/G7 evidence and persisted Astrobiology six-seed matrix"
+    },
+    "fleet_military": {
+      "ref": "acc5ee324aed9a52a7874a0c2909a086465c5981",
+      "branch": "integration/fleet-military-continuation-2026-12-08",
+      "note": "builder/materializer + current accepted fleet/military evidence"
+    },
+    "military_support": {
+      "ref": "44168d85fa4854c6a8b5ef24b476bc81a0cbf924",
+      "branch": "agent/military-industrial-2026-12-08",
+      "note": "authoritative military local support packages"
+    },
+    "hostile": {
+      "ref": "PENDING_POST_EP_SHIPCOMMAND_ROOT_FIX",
+      "branch": "hostile-ecology-2026-12-08",
+      "note": "must be frozen only after exact ShipCommandTweaks causal hook repair closes"
+    }
+  },
+  "local_packages": [
+    {
+      "name": "QYZ Barotraumatic CN Delta 1.0.282",
+      "source": "world",
+      "path": "projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging/QYZ_Barotraumatic_CN_Delta_1.0.282"
+    },
+    {
+      "name": "QYZ New Wrecks CN Runtime 1.0",
+      "source": "world",
+      "path": "projects/world_exploration_2026-12-08/generated_support/QYZ_New_Wrecks_CN_Runtime_1.0"
+    },
+    {
+      "name": "QYZ ADV Beacon CN Runtime 1.4",
+      "source": "world",
+      "path": "docs/preplay/localization/support/QYZ_ADV_Beacon_CN_Runtime_1.4"
+    },
+    {
+      "name": "QYZ EA CN Delta 1.45",
+      "source": "world",
+      "path": "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_EA_CN_Delta_1.45"
+    },
+    {
+      "name": "QYZ FFE CN Delta 1.6.12",
+      "source": "military_support",
+      "path": "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_FFE_CN_Delta_1.6.12"
+    },
+    {
+      "name": "QYZ Tidebreaker CN Delta 1.0.59",
+      "source": "military_support",
+      "path": "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Tidebreaker_CN_Delta_1.0.59"
+    },
+    {
+      "name": "QYZ SAFS Hide Effect Fix 1.15.34.1",
+      "source": "military_support",
+      "path": "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_SAFS_Hide_Effect_Fix_1.15.34.1"
+    },
+    {
+      "name": "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1",
+      "source": "military_support",
+      "path": "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_AdvancedArmor_Repair_Tag_Bridge_1.15.34.1"
+    },
+    {
+      "name": "QYZ Hostile Military Bridge V1",
+      "source": "military_support",
+      "path": "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Hostile_Military_Bridge_V1"
+    },
+    {
+      "name": "QYZ Taurus CN Local",
+      "source": "generated_fleet",
+      "generator": "scripts/build_active_generated_fleet_locals.py",
+      "source_workshop_id": "3724580862",
+      "recipe": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/TAURUS_CN_V1.json"
+    },
+    {
+      "name": "QYZ Red Morning T CN Local",
+      "source": "generated_fleet",
+      "generator": "scripts/build_active_generated_fleet_locals.py",
+      "source_workshop_id": "3844743799",
+      "recipe": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/RED_MORNING_T_V1.json"
+    },
+    {
+      "name": "QYZ DTV-N CN Local",
+      "source": "generated_fleet",
+      "generator": "scripts/build_active_generated_fleet_locals.py",
+      "source_workshop_id": "3851090051",
+      "recipe": "scripts/fleet_build_dtvn_cn_package.py"
+    }
+  ],
+  "source_only_workshop_downloads": [
+    "3724580862",
+    "3844743799",
+    "3851090051"
+  ],
+  "materializer": {
+    "source": "world",
+    "path": "scripts/materialize_g6_profile.py",
+    "rationale": "cross-platform DedicatedServer(.exe) support and exact tree hashes"
+  },
+  "generated_fleet_builder": {
+    "source": "fleet_military",
+    "path": "scripts/build_active_generated_fleet_locals.py"
+  },
+  "hostile_runtime_transforms": [
+    {
+      "package": "Enhanced Pirates",
+      "workshop_id": "3790825866",
+      "steps": [
+        "compat/global-adversarial-2026-12-08:scripts/patch_enhanced_pirates_11534.py",
+        "hostile:scripts/patch_hostile_ai_stack_11534.py",
+        "PENDING exact ShipCommandTweaks causal-hook production repair"
+      ]
+    },
+    {
+      "package": "Adaptive Europa",
+      "workshop_id": "3810623890",
+      "steps": [
+        "hostile:scripts/patch_adaptive_raider_11534.py"
+      ]
+    }
+  ],
+  "fail_closed_rules": [
+    "hostile source ref must not remain PENDING",
+    "all 12 Local names must resolve to exactly one filelist.xml",
+    "source-only fleet Workshops 3724580862/3844743799/3851090051 must be downloaded but not enabled",
+    "no probe/fake-client/test-only package may be enabled",
+    "candidate profile sha256 must remain b5b581ab091832002fcdf6c604985c4a6076f738ad7be797c808833bb14ffc49 until an explicit V2 is created"
+  ]
+}
