@@ -93,7 +93,7 @@ jobs:
           p=Path("/tmp/lib/steamapps/workshop/content/602960/3822006749/Lua/SBAI/Shared/constants.lua")
           s=p.read_text(encoding="utf-8-sig",errors="strict")
           old='h0i.ModConfigsDirPath=ToolBox.CleanUpPath(Game.SaveFolder.."/ModConfigs")'
-          new='h0i.ModConfigsDirPath="ModConfigs"'
+          new='h0i.ModConfigsDirPath=h0i.Path.."/ModConfigs"'
           if old not in s:
               raise SystemExit("SBAI ModConfigs path anchor not found")
           if s.count(old)!=1:
@@ -102,7 +102,7 @@ jobs:
           out=Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/sbai_linux_path_v1")
           out.mkdir(parents=True,exist_ok=True)
           (out/"PATCH_AUDIT.json").write_text(
-              '{"workshop_id":"3822006749","path":"Lua/SBAI/Shared/constants.lua","change":"use LuaCs File API relative ModConfigs path instead of pre-prefixing Game.SaveFolder","ephemeral":true}\n',
+              '{"workshop_id":"3822006749","path":"Lua/SBAI/Shared/constants.lua","change":"use package-local h0i.Path/ModConfigs under LuaCs allowed Workshop/LocalMods root; Linux CI diagnostic only","ephemeral":true}\n',
               encoding="utf-8")
           PY
 
