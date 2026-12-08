@@ -226,8 +226,8 @@ jobs:
             --server-name "QYZ G6 Generated Fleet Canonical"
 
           python - <<'PY'
-          import pathlib,sys
-          cfg=pathlib.Path("$RUNNER_TEMP/generated-g6-server/config_player.xml").read_text(encoding="utf-8")
+          import os,pathlib,sys
+          cfg=(pathlib.Path(os.environ["RUNNER_TEMP"])/"generated-g6-server/config_player.xml").read_text(encoding="utf-8")
           bad=[wid for wid in ("3724580862","3844743799","3851090051") if f"LocalMods/{wid}/filelist.xml" in cfg]
           print("source_workshops_enabled",bad)
           if bad: sys.exit(2)
