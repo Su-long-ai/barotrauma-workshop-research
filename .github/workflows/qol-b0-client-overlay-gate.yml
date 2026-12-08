@@ -162,3 +162,143 @@ jobs:
           assert product == expected, f"V2 overlay order diverged from product composition: {product} != {expected}"
 
           print("PASS: current B0 overlay, supports, same-owner BHU replacement and exact B1 QOL product token order are consistent")
+
+
+      - name: Exercise synthetic Prepare Activate Rollback transaction
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $root = Join-Path $env:RUNNER_TEMP "qol-overlay-synthetic"
+          $game = Join-Path $root "steam\steamapps\common\Barotrauma"
+          $workshop = Join-Path $root "steam\steamapps\workshop\content\602960"
+          New-Item -ItemType Directory -Force $game,$workshop | Out-Null
+
+          # Build a minimal fake 21-package B0 config from the canonical product baseline.
+          # Workshop package files are only needed for the two overlay additions; Local
+          # package filelists are real enough for token/name resolution.
+          $env:QYZ_SYNTH_GAME = $game
+          $env:QYZ_SYNTH_WORKSHOP = $workshop
+          @'
+          from pathlib import Path
+          import os
+          import xml.etree.ElementTree as ET
+
+          game=Path(os.environ["QYZ_SYNTH_GAME"])
+          workshop=Path(os.environ["QYZ_SYNTH_WORKSHOP"])
+          baseline=ET.parse("projects/product_candidate/B0_BASELINE_V1.xml").getroot()
+
+          regular=[]
+          for e in baseline:
+              tag=e.tag.rsplit("}",1)[-1]
+              if tag=="Vanilla":
+                  continue
+              if tag=="Workshop":
+                  wid=e.attrib["id"]
+                  regular.append(f"WorkshopMods/Installed/{wid}/filelist.xml")
+              elif tag=="Local":
+                  name=e.attrib["name"]
+                  d=game/"LocalMods"/name
+                  d.mkdir(parents=True,exist_ok=True)
+                  (d/"filelist.xml").write_text(
+                      f'<?xml version="1.0" encoding="utf-8"?>\n'
+                      f'<contentpackage name="{name}" modversion="synthetic-b0" corepackage="False" gameversion="1.15.34.1"/>\n',
+                      encoding="utf-8",
+                  )
+                  regular.append(f"LocalMods/{name}/filelist.xml")
+              else:
+                  raise SystemExit(f"unexpected baseline tag {tag}")
+
+          if len(regular)!=21:
+              raise SystemExit(f"expected 21 B0 regular packages, got {len(regular)}")
+
+          # A sentinel proves Prepare does not prematurely replace the active BHU owner support.
+          bhu=game/"LocalMods"/"QYZ BetterHealthUI CN Delta 2.3.0.2"
+          (bhu/"ORIGINAL_SENTINEL.txt").write_text("original-owner-support\n",encoding="utf-8")
+
+          root=ET.Element("config")
+          cps=ET.SubElement(root,"contentpackages")
+          regs=ET.SubElement(cps,"regularpackages")
+          for p in regular:
+              ET.SubElement(regs,"package",{"path":p})
+          ET.ElementTree(root).write(game/"config_player.xml",encoding="utf-8",xml_declaration=True)
+
+          # Only the two new Workshop roots need a resolvable payload for Activate.
+          for wid,name in [
+              ("3847124130","ConditionBarsForInteractionLabels (Fixed)"),
+              ("3715230190","Crew Health Display  船员血量显示"),
+          ]:
+              d=workshop/wid
+              d.mkdir(parents=True,exist_ok=True)
+              (d/"filelist.xml").write_text(
+                  f'<?xml version="1.0" encoding="utf-8"?>\n'
+                  f'<contentpackage name="{name}" modversion="synthetic" corepackage="False" gameversion="1.15.34.1"/>\n',
+                  encoding="utf-8",
+              )
+          '@ | python -
+
+          $script = (Resolve-Path "scripts/qol_b0_client_overlay_windows.ps1").Path
+          $originalConfigHash = (Get-FileHash -Algorithm SHA256 (Join-Path $game "config_player.xml")).Hash
+          $originalBhuFileList = Join-Path $game "LocalMods\QYZ BetterHealthUI CN Delta 2.3.0.2\filelist.xml"
+          $originalBhuHash = (Get-FileHash -Algorithm SHA256 $originalBhuFileList).Hash
+
+          function Invoke-Overlay([string]$action) {
+              $raw = & pwsh -NoProfile -File $script -Action $action -BarotraumaDir $game
+              if ($LASTEXITCODE -ne 0) {
+                  throw "Overlay $action failed with exit $LASTEXITCODE: $($raw -join [Environment]::NewLine)"
+              }
+              return (($raw -join [Environment]::NewLine) | ConvertFrom-Json)
+          }
+
+          $status = Invoke-Overlay "Status"
+          if (-not $status.BaseStatus.BaseMatched) { throw "Synthetic B0 did not match before Prepare" }
+          if ($status.BaseStatus.RegularPackageCount -ne 21) { throw "Synthetic B0 package count is not 21" }
+
+          $prepare = Invoke-Overlay "Prepare"
+          if (-not $prepare.Prepared) { throw "Prepare did not report Prepared=true" }
+          if (-not (Test-Path (Join-Path $game "LocalMods\QYZ BetterHealthUI CN Delta 2.3.0.2\ORIGINAL_SENTINEL.txt"))) {
+              throw "Prepare prematurely replaced active BetterHealthUI owner support"
+          }
+          if ((Get-FileHash -Algorithm SHA256 $originalBhuFileList).Hash -ne $originalBhuHash) {
+              throw "Prepare changed active BetterHealthUI owner-support filelist"
+          }
+
+          $activate = Invoke-Overlay "Activate"
+          if (-not $activate.Activated) { throw "Activate did not report Activated=true" }
+          if ($activate.OverlayPackageCount -ne 26) { throw "Activate did not produce 26 regular packages" }
+          if ($activate.ProductCompositionTokenCount -ne 26) { throw "Product token count is not 26" }
+          $expectedProductHash = (Get-FileHash -Algorithm SHA256 "projects/product_candidate/B1_QOL_CLIENT_V1.xml").Hash.ToLowerInvariant()
+          if ($activate.ProductCompositionSha256 -ne $expectedProductHash) {
+              throw "Activate product SHA does not match B1_QOL_CLIENT_V1.xml"
+          }
+          if (Test-Path (Join-Path $game "LocalMods\QYZ BetterHealthUI CN Delta 2.3.0.2\ORIGINAL_SENTINEL.txt")) {
+              throw "Activate did not replace the BetterHealthUI owner support"
+          }
+          if (-not (Test-Path (Join-Path $game "LocalMods\QYZ BetterHealthUI CN Delta 2.3.0.2\CSharp\Client\AnnouncementLocaleShim.cs"))) {
+              throw "Activate did not stage the BetterHealthUI announcement candidate"
+          }
+
+          $rollback = Invoke-Overlay "Rollback"
+          if (-not $rollback.RolledBack) { throw "Rollback did not report RolledBack=true" }
+          if ((Get-FileHash -Algorithm SHA256 (Join-Path $game "config_player.xml")).Hash -ne $originalConfigHash) {
+              throw "Rollback did not restore config_player.xml byte-for-byte"
+          }
+          if ((Get-FileHash -Algorithm SHA256 $originalBhuFileList).Hash -ne $originalBhuHash) {
+              throw "Rollback did not restore BetterHealthUI owner-support filelist byte-for-byte"
+          }
+          if (-not (Test-Path (Join-Path $game "LocalMods\QYZ BetterHealthUI CN Delta 2.3.0.2\ORIGINAL_SENTINEL.txt"))) {
+              throw "Rollback did not restore original BetterHealthUI owner-support directory"
+          }
+          foreach($name in @(
+              "QYZ LuaCs Policy Options CN 1.0.122",
+              "QYZ ConditionBars Fixed CN Delta 1.1",
+              "QYZ Crew Health Display CN Compat 3.1.0"
+          )) {
+              if (Test-Path (Join-Path $game ("LocalMods\"+$name))) {
+                  throw "Rollback left transient overlay support behind: $name"
+              }
+          }
+          if (Test-Path (Join-Path $game "QYZ_QOL_B0_CLIENT_OVERLAY_STATE.json")) {
+              throw "Rollback left overlay state behind"
+          }
+
+          Write-Host "PASS: synthetic 21 -> 26 Prepare/Activate/Rollback transaction is exact and byte-restoring"
