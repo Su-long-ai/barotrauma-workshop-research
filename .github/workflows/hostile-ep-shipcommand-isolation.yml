@@ -81,6 +81,8 @@ jobs:
           python /tmp/patch_ep.py /tmp/ep-source /tmp/ep-full --report /tmp/ep_base_patch.json
           python scripts/patch_hostile_ai_stack_11534.py /tmp/ep-full --report /tmp/ep_stack_patch.json
           python scripts/instrument_adaptive_raider_ep_entry.py /tmp/ep-full --report /tmp/ep_entry_probe.json
+          cp -a /tmp/ep-full /tmp/ep-no-global-order
+          python scripts/disable_ep_shipcommand_global_order_hooks_testonly.py /tmp/ep-no-global-order --report /tmp/ep_no_global_order.json
           cp -a /tmp/ep-full /tmp/ep-no-sct
           python scripts/disable_ep_shipcommandtweaks_testonly.py /tmp/ep-no-sct --report /tmp/ep_no_sct.json
 
@@ -116,7 +118,12 @@ jobs:
           def materialize(variant):
               lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
               for w in order:
-                  if w=="3790825866":src=pathlib.Path("/tmp/ep-full" if variant=="FULL" else "/tmp/ep-no-sct")
+                  if w=="3790825866":
+                      src=pathlib.Path({
+                          "FULL":"/tmp/ep-full",
+                          "NO_GLOBAL_ORDER_HOOKS":"/tmp/ep-no-global-order",
+                          "NO_SCT":"/tmp/ep-no-sct",
+                      }[variant])
                   elif w=="3810623890":src=pathlib.Path("/tmp/adaptive-patched")
                   else:src=lib/w
                   shutil.copytree(src,lm/w,dirs_exist_ok=True)
@@ -182,10 +189,13 @@ jobs:
                       "log_tail":clean[-300:]}
 
           full=run_variant("FULL")
+          no_global=run_variant("NO_GLOBAL_ORDER_HOOKS")
           no=run_variant("NO_SCT")
           diagnosis="UNKNOWN"
-          if full["stack_overflow_count"]>0 and no["stack_overflow_count"]==0 and no["index_range_count"]<full["index_range_count"]:
-              diagnosis="SHIPCOMMANDTWEAKS_LIKELY_CAUSAL"
+          if full["stack_overflow_count"]>0 and no_global["stack_overflow_count"]==0 and no_global["index_range_count"]==0:
+              diagnosis="GLOBAL_CHARACTER_ORDER_HOOKS_5_6_LIKELY_CAUSAL"
+          elif full["stack_overflow_count"]>0 and no["stack_overflow_count"]==0 and no["index_range_count"]<full["index_range_count"]:
+              diagnosis="SHIPCOMMANDTWEAKS_OTHER_HOOKS_STILL_SUSPECT"
           elif full["stack_overflow_count"]>0 and no["stack_overflow_count"]>0:
               diagnosis="SHIPCOMMANDTWEAKS_NOT_SOLE_CAUSE"
           elif full["stack_overflow_count"]==0 and no["stack_overflow_count"]==0:
@@ -193,11 +203,13 @@ jobs:
           else:
               diagnosis="DISABLING_SHIPCOMMANDTWEAKS_DID_NOT_IMPROVE"
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
-               "load_order":order,"full":full,"no_shipcommandtweaks":no,"diagnosis":diagnosis}
+               "load_order":order,"full":full,"no_global_order_hooks":no_global,
+               "no_shipcommandtweaks":no,"diagnosis":diagnosis}
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/ep_lua_isolation");d.mkdir(parents=True,exist_ok=True)
           (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({k:v for k,v in rec.items() if k not in {"full","no_shipcommandtweaks"}},ensure_ascii=False,indent=2))
           print("FULL",json.dumps({k:v for k,v in full.items() if k!="log_tail"},ensure_ascii=False))
+          print("NO_GLOBAL_ORDER_HOOKS",json.dumps({k:v for k,v in no_global.items() if k!="log_tail"},ensure_ascii=False))
           print("NO_SCT",json.dumps({k:v for k,v in no.items() if k!="log_tail"},ensure_ascii=False))
           PY
 
@@ -230,4 +242,6 @@ jobs:
             /tmp/ep_base_patch.json
             /tmp/ep_stack_patch.json
             /tmp/ep_entry_probe.json
+            /tmp/ep_no_global_order.json
             /tmp/ep_no_sct.json
+            /tmp/ep-no_global_order_hooks-outpost.log
