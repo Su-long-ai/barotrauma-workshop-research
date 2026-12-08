@@ -81,9 +81,18 @@ jobs:
               except Exception: continue
               for node in tree.iter():
                   attrs={str(k).lower():v for k,v in node.attrib.items()}
-                  val=attrs.get("speciesname","").strip()
-                  if val in refs:
-                      refs[val].append({"file":p.relative_to(md).as_posix(),"tag":lname(node.tag)})
+                  vals=[
+                      attrs.get("speciesname","").strip(),
+                      attrs.get("characterfile","").strip(),
+                  ]
+                  for val in vals:
+                      match=next((sp for sp in refs if sp.lower()==val.lower()),None)
+                      if match:
+                          refs[match].append({
+                              "file":p.relative_to(md).as_posix(),
+                              "tag":lname(node.tag),
+                              "attribute":"speciesname" if attrs.get("speciesname","").strip()==val else "characterfile",
+                          })
           report={
               "workshop_id":"3745737955",
               "species_count":len(species),
@@ -138,22 +147,21 @@ jobs:
               "  print(\"[QYZ Astro Probe] summary label=\"..label..\" count=\"..tostring(count)..\" names=\"..table.concat(names,\",\"))",
               "end",
               "print(\"[QYZ Astro Probe] loaded targets=\"..tostring("+str(len(targets))+"))",
-              "Game.AddCommand(\"qyz_astro_progress20\",\"test-only travel acceleration to 20 percent\",function(args)",
-              "  if Level.Loaded==nil or Submarine.MainSub==nil then print(\"[QYZ Astro Probe] progress20 failed=no-level-or-sub\"); return end",
+              "Game.AddCommand(\"qyz_astro_progress\",\"test-only move along current real route by percentage\",function(args)",
+              "  if Level.Loaded==nil or Submarine.MainSub==nil then print(\"[QYZ Astro Probe] progress failed=no-level-or-sub\"); return end",
+              "  local pct=tonumber(args and args[1] or nil)",
+              "  if pct==nil or pct<1 or pct>90 then print(\"[QYZ Astro Probe] progress failed=bad-pct\"); return end",
               "  local a=Level.Loaded.StartPosition; local b=Level.Loaded.EndPosition",
-              "  local p=a + (b-a)*0.20",
+              "  local p=a + (b-a)*(pct/100.0)",
               "  Submarine.MainSub.SetPosition(p)",
-              "  print(\"[QYZ Astro Probe] progress20 ok x=\"..tostring(p.X)..\" y=\"..tostring(p.Y))",
+              "  print(\"[QYZ Astro Probe] progress ok pct=\"..tostring(math.floor(pct))..\" x=\"..tostring(p.X)..\" y=\"..tostring(p.Y))",
+              "end,nil,false)",
+              "Game.AddCommand(\"qyz_astro_scan\",\"observation-only Astrobiology character scan\",function(args)",
+              "  inspect(tostring(args and args[1] or \"manual\"))",
               "end,nil,false)",
               "Hook.Add(\"roundStart\",\"qyz.astrobiology.natural\",function()",
               "  seen={}",
-              "  Timer.Wait(function() inspect(\"t2\") end,2000)",
-              "  Timer.Wait(function() inspect(\"t8\") end,8000)",
-              "  Timer.Wait(function() inspect(\"t16\") end,16000)",
-              "  Timer.Wait(function() inspect(\"t26\") end,26000)",
-              "  Timer.Wait(function() inspect(\"t65\") end,65000)",
-              "  Timer.Wait(function() inspect(\"t125\") end,125000)",
-              "  Timer.Wait(function() inspect(\"t140\") end,140000)",
+              "  Timer.Wait(function() inspect(\"round_t2\") end,2000)",
               "end)",
           ]
           (probe/"Lua/Autorun/probe.lua").write_text("\n".join(lua)+"\n",encoding="utf-8")
@@ -182,7 +190,7 @@ jobs:
               encoding="utf-8")
           '@ | python -
 
-      - name: Run real campaign travel past the authored 120s milestone without forcing events or spawns
+      - name: Run six independent campaign seeds across all authored distance milestones without forcing events or spawns
         shell: pwsh
         run: |
           python scripts/probe_astrobiology_generation.py C:\world-astrobiology-g3 projects\world_exploration_2026-12-08\cloud_astrobiology_natural_g3\ASTRO_NATURAL_G3.txt
