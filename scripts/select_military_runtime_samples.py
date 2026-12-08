@@ -3,6 +3,8 @@ import argparse,json,pathlib,re,xml.etree.ElementTree as ET
 
 RULES={
  "2764968387":["weapon","rifle","pistol","gun","cannon","ammo","shell","magazine","grenade","armor","suit"],
+ "2976013863":["weapon","rifle","pistol","gun","cannon","ammo","shell","magazine","grenade","fuel","fire"],
+ "3516482057":["tide","weapon","rifle","pistol","gun","cannon","turret","ammo","shell","magazine","armor","suit"],
  "3341377109":["safs","weapon","suit","armor","tool","gun","ammo"],
  "2964069479":["armor","armour","helmet","plate","vest","suit"],
  "2895083880":["gun","turret","cannon","ammo","shell","magazine","coil","rail","depth","charge"],
@@ -10,6 +12,8 @@ RULES={
 }
 NAMES={
  "2764968387":"Enhanced Armaments",
+ "2976013863":"Enhanced Armaments Fuel for the Fire Expansion",
+ "3516482057":"Tidebreaker Arsenals",
  "3341377109":"S.A.F.S",
  "2964069479":"先进装甲AdvancedArmor",
  "2895083880":"Ssparky's Gunnery",
@@ -47,7 +51,9 @@ def main():
     args=ap.parse_args()
     roots=json.loads(pathlib.Path(args.roots_json).read_text(encoding="utf-8"))
     result={"packages":[]}
-    for wid in RULES:
+    for wid in roots:
+        if wid not in RULES:
+            raise SystemExit(f"no sampling rule for {wid}")
         root=pathlib.Path(roots[wid])
         items=scan(root)
         keys=RULES[wid]
