@@ -22,10 +22,10 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
         ["Missing Entity Guard"] = "缺失实体保护",
         ["A network entity/event failed to load.\n\n"] = "网络实体或事件加载失败。\n\n",
         ["Error: "] = "错误：",
-        ["\nExpected id: "] = "\n预期 ID：",
-        ["\nEvent id: "] = "\n事件 ID：",
-        ["\nEntity id: "] = "\n实体 ID：",
-        ["\n\nMissing Entity Guard skipped the broken event and let the vanilla event reader continue. The affected item or character may be missing, stale, naked, or otherwise desynced."] =
+        ["Expected id: "] = "预期 ID：",
+        ["Event id: "] = "事件 ID：",
+        ["Entity id: "] = "实体 ID：",
+        ["Missing Entity Guard skipped the broken event and let the vanilla event reader continue. The affected item or character may be missing, stale, naked, or otherwise desynced."] =
             "\n\n缺失实体保护已跳过损坏的网络事件并继续读取后续事件。受影响的物品或角色可能缺失、状态过期、装备异常或发生不同步。",
         ["open console"] = "打开控制台",
         ["i dont fucking care"] = "忽略"
