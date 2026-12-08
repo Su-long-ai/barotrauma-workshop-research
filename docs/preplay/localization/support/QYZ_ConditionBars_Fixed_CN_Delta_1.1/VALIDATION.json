@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "generated_utc": "2026-12-08T18:55:55Z",
+  "package": "QYZ ConditionBars Fixed CN Delta 1.1",
+  "package_version": "1.0.0",
+  "gameversion": "1.15.34.1",
+  "root": {
+    "workshop_id": "3847124130",
+    "name": "ConditionBarsForInteractionLabels (Fixed)",
+    "version": "1.1",
+    "declared_gameversion": "1.15.33.2",
+    "filelist_sha256": "61b15a877458f9848705a68170cea7a66ba6fd5f50dc9b9f962b9250641756a6",
+    "client_source": "CSharp/Client/condition_bars_for_interaction_labels.cs",
+    "client_source_sha256": "6c0126877fe0b494288be554864d47ef0a7bbd0ae39e68a662d0008aeb30c046"
+  },
+  "support": {
+    "filelist_blob": "f6a1d00cfcc323e957ff0fc0c3efc3dc5568512d",
+    "text_blob": "c8b236df1d11bd86d387033a3e2a0524f8c31157",
+    "visible_keys": 4,
+    "current_root_full_literal_hits": {
+      "ConditionBarsForInteractionLabels.ShowPlanterStats.DisplayName": 2,
+      "ConditionBarsForInteractionLabels.ShowPlanterStats.Tooltip": 2,
+      "ConditionBarsForInteractionLabels.ConditionBarOpacity.DisplayName": 2,
+      "ConditionBarsForInteractionLabels.ConditionBarOpacity.Tooltip": 2
+    }
+  },
+  "capture": {
+    "action_run": 48135686570,
+    "artifact_id": 16201432523,
+    "artifact_digest": "sha256:5d7dee887ad35b071b98bddfbffb7364c0ed1441a10c5dabb4b6c3025f2547bd",
+    "exact_root_match": true,
+    "support_key_closure": "4/4",
+    "result": "PASS"
+  },
+  "gate_interpretation": {
+    "G0_Package": "PASS_EXACT",
+    "G1_Load": "PASS_PROFILE",
+    "G2_Round": "PASS_PROFILE",
+    "ClientGate": "PENDING",
+    "G7_Lifecycle": "PENDING",
+    "G8_FinalComposition": "PENDING"
+  },
+  "limitations": [
+    "The root package still declares gameversion 1.15.33.2, while current 1.15.34.1 load/round compatibility is carried by existing route runtime evidence.",
+    "Cloud package/key closure does not prove rendered interaction labels, planter state bars or fabricator regression on the Windows graphical client.",
+    "Real client Simplified-Chinese rendering, interaction behavior, G7 lifecycle and exact G8 final composition remain separate gates."
+  ]
+}
