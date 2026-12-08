@@ -15,6 +15,8 @@ on:
       - 'projects/latest_unrestricted_cn_2026-12-07/qol/profiles/QYZ_TEST_QOL_STAGING_RECOMMENDED_V1.xml'
       - 'projects/latest_unrestricted_cn_2026-12-07/qol/profiles/QYZ_TEST_QOL_STAGING_KUBEK_V1.xml'
       - 'projects/latest_unrestricted_cn_2026-12-07/qol/profiles/QYZ_TEST_MISSING_NO_QOL_V1.xml'
+      - 'projects/latest_unrestricted_cn_2026-12-07/qol/profiles/QYZ_TEST_QOL_STAGING_CHARACTER_CUSTOMIZER_V1.xml'
+      - 'projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_InGameCharacterCustomizer_CN_Compat/**'
       - 'projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_ConditionBars_Fixed_CN_Delta_1.1/**'
       - 'projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_More_Orders_CN_Delta_1.2.2/**'
       - 'projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Medical_Icons_CN_Delta_2.1.1/**'
@@ -46,6 +48,7 @@ jobs:
             "QYZ_TEST_QOL_STAGING_RECOMMENDED_V1.xml",
             "QYZ_TEST_QOL_STAGING_KUBEK_V1.xml",
             "QYZ_TEST_MISSING_NO_QOL_V1.xml",
+            "QYZ_TEST_QOL_STAGING_CHARACTER_CUSTOMIZER_V1.xml",
           ]
           ids=[]
           for name in profiles:
