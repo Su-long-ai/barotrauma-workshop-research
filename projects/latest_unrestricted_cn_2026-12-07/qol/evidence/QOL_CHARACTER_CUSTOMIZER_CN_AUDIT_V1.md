@@ -58,6 +58,7 @@ The support package is client-only. It does not alter the server's permission mo
 
 ## Build and patch harness
 
+- Direct source scan of the shipped client C# files found the exact **17/17** expected UI literals.
 - Local .NET 8 Release build against Barotrauma 1.15.34.1, current 0Harmony and LuaCs client API: **0 errors** (2 dependency-version warnings).
 - Harmony harness using target-compatible fixture types and exact source literals: **PASS**.
   - plugin init: `installed`;
