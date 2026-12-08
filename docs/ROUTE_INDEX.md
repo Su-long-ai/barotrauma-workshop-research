@@ -2,6 +2,14 @@
 
 > [全局状态](../STATUS.md)与[机器可读入口](../STATUS.json)收录当前发布与阻塞。本页指向已纳入发布或集成的路线快照；独立研究分支可能更靠前，不能自动覆盖集成结论。
 
+
+## 全局统一登记与验收入口
+
+- [全局 Mod 登记表](governance/GLOBAL_MOD_REGISTRY.csv)：所有已跟踪 Workshop / 私有支持 / 订阅依赖的唯一跨路线登记入口；B0、研究状态、晋级状态和 Gate 状态分列记录。
+- [专服 G0-G8 验收规范](governance/SERVER_ACCEPTANCE_GATES.md)：包含新增的 **G6 进站/出站** 门禁；世界、任务、敌对、战役和玩家潜艇的新默认晋级必须通过。
+- [机器校验器](../scripts/validate_global_mod_registry.py)：禁止缺 Gate 的候选被标成 PROMOTE，并固定当前 B0 为 21 active + 2 subscribe-only。
+- 历史路线表和 PREPLAY 表继续保留作证据来源；登记表中的 IMPORT_PENDING 表示历史证据尚待映射，不表示测试被作废。
+
 ## 一眼看懂
 
 [机器可读逐项归属](preplay/collection/B0-route-membership.json)覆盖全部 15 项公开启用、6 份自制支持及 2 项只订依赖；按主用途只计一次，T.S.M 的敌对任务等跨线贡献单列，不等于实战通关。当前发布只认 B0 的[精确启用清单/实际选船](preplay/collection/B0-server-evidence.json)和[Steam 所有者最终回读](preplay/collection/B0-final-owner.json)。下表最后一列保留旧路线深入研究入口，不用于认定当前成员。「历史大型安装包」和「全局兼容」是独立对象，其状态不是 B0 的运行状态。
