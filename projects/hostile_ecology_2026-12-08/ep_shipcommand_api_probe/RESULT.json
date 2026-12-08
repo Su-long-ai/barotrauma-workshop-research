@@ -1,0 +1,216 @@
+{
+  "schema": "qyz.ep-shipcommand-api-probe.v1",
+  "workshop_id": "3790825866",
+  "source_sha256": "e6c311a5733da28918701085ce8da3e6c179c68f2eb89dd67f103703e0b16111",
+  "patched_sha256": "0d5c451460f70d69ea2b6d8bf0a030cb018525be7eb372e7eded83ef322bc470",
+  "character_member_occurrences": 5,
+  "commander_member_occurrences": 0,
+  "member_refs": [
+    {
+      "line": 51,
+      "text": "    local sm = Util.EnsureRegistered(\"Barotrauma.ShipCommandManager\")"
+    },
+    {
+      "line": 165,
+      "text": "--   ShipCommandManager.UpdateCommandDecision 的敌我分类是"
+    },
+    {
+      "line": 182,
+      "text": "        cmd = sm.character"
+    },
+    {
+      "line": 212,
+      "text": "    Hook.Patch(\"PirateAI.ShipCommandTweaks.1\", \"Barotrauma.ShipCommandManager\", \"Update\", nil,"
+    },
+    {
+      "line": 214,
+      "text": "        if not Util.FastEnemyCheck(instance.character) then return end"
+    },
+    {
+      "line": 223,
+      "text": "            local ch = instance.character"
+    },
+    {
+      "line": 449,
+      "text": "                if sm ~= nil then commander = sm.character end"
+    },
+    {
+      "line": 526,
+      "text": "        if not Util.FastEnemyCheck(sm.character) then return end"
+    },
+    {
+      "line": 636,
+      "text": "    local sm = Descriptors[\"Barotrauma.ShipCommandManager\"]"
+    },
+    {
+      "line": 644,
+      "text": "        .. \"s) ShipCommandManager=\" .. tostring(sm ~= nil)"
+    }
+  ],
+  "line_214_window": [
+    {
+      "line": 194,
+      "text": "                    local friendly, pet, escorted = false, false, false"
+    },
+    {
+      "line": 195,
+      "text": "                    pcall(function() friendly = HumanAIController.IsFriendly(cmd, c, true, false) == true end)"
+    },
+    {
+      "line": 196,
+      "text": "                    pcall(function() pet = c.IsPet == true end)"
+    },
+    {
+      "line": 197,
+      "text": "                    pcall(function() escorted = c.IsEscorted == true end)"
+    },
+    {
+      "line": 198,
+      "text": "                    if not friendly and not pet and not escorted then"
+    },
+    {
+      "line": 199,
+      "text": "                        found = true"
+    },
+    {
+      "line": 200,
+      "text": "                        break"
+    },
+    {
+      "line": 201,
+      "text": "                    end"
+    },
+    {
+      "line": 202,
+      "text": "                end"
+    },
+    {
+      "line": 203,
+      "text": "            end"
+    },
+    {
+      "line": 204,
+      "text": "        end"
+    },
+    {
+      "line": 205,
+      "text": "    end)"
+    },
+    {
+      "line": 206,
+      "text": "    return found"
+    },
+    {
+      "line": 207,
+      "text": "end"
+    },
+    {
+      "line": 208,
+      "text": ""
+    },
+    {
+      "line": 209,
+      "text": "function ShipCommandTweaks.Enable()"
+    },
+    {
+      "line": 210,
+      "text": "    -- 调度间隔 1.5 秒：每帧把 decisionTimer 上限钳制到 1.5 秒（原版重置为 6 秒左右）"
+    },
+    {
+      "line": 211,
+      "text": "    -- ⚠️ 用 Before：确保\"修复订单 mo\"发生在 UpdateCommandDecision（算优先级/派单）之前，消除时序抖动。"
+    },
+    {
+      "line": 212,
+      "text": "    Hook.Patch(\"PirateAI.ShipCommandTweaks.1\", \"Barotrauma.ShipCommandManager\", \"Update\", nil,"
+    },
+    {
+      "line": 213,
+      "text": "    function(instance, ptable)"
+    },
+    {
+      "line": 214,
+      "text": "        if not Util.FastEnemyCheck(instance.character) then return end"
+    },
+    {
+      "line": 215,
+      "text": "        if instance.decisionTimer > SCHEDULE_INTERVAL then"
+    },
+    {
+      "line": 216,
+      "text": "            instance.decisionTimer = SCHEDULE_INTERVAL"
+    },
+    {
+      "line": 217,
+      "text": "        end"
+    },
+    {
+      "line": 218,
+      "text": "        -- 【修复 2026-10-13】实测：敌舰 AI 的 operateweapons 订单 ManualPriority 恒为 0"
+    },
+    {
+      "line": 219,
+      "text": "        --   → 原版 AIObjectiveManager.GetOrderPriority(该订单)=0 → 炮位目标优先级=Clamp(devotion+0,0,0)=0"
+    },
+    {
+      "line": 220,
+      "text": "        --   → 被\"堵漏(8.78)/空闲(1)\"顶掉 → 炮手离炮（\"打几炮就下炮\"）。"
+    },
+    {
+      "line": 221,
+      "text": "        --   这里在数据层强制把炮位订单设为最高手动优先级，确保订单目标优先级 > 0（不依赖钩子返回值）。"
+    },
+    {
+      "line": 222,
+      "text": "        pcall(function()"
+    },
+    {
+      "line": 223,
+      "text": "            local ch = instance.character"
+    },
+    {
+      "line": 224,
+      "text": "            if ch == nil then return end"
+    },
+    {
+      "line": 225,
+      "text": "            local o = ch:GetCurrentOrderWithTopPriority()"
+    },
+    {
+      "line": 226,
+      "text": "            if o ~= nil and o.Prefab ~= nil"
+    },
+    {
+      "line": 227,
+      "text": "                and tostring(o.Prefab.Identifier) == \"operateweapons\""
+    },
+    {
+      "line": 228,
+      "text": "            then"
+    },
+    {
+      "line": 229,
+      "text": "                local mp = tonumber(o.ManualPriority)"
+    },
+    {
+      "line": 230,
+      "text": "                if mp == nil or mp <= 0 then"
+    },
+    {
+      "line": 231,
+      "text": "                    o.ManualPriority = 3   -- = CharacterInfo.HighestManualOrderPriority（反射实测常量 3）"
+    },
+    {
+      "line": 232,
+      "text": "                end"
+    },
+    {
+      "line": 233,
+      "text": "            end"
+    },
+    {
+      "line": 234,
+      "text": "        end)"
+    }
+  ]
+}
