@@ -1,0 +1,253 @@
+name: Hostile Adaptive Raider Natural Campaign Sampler
+
+concurrency:
+  group: hostile-adaptive-raider-natural-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-adaptive-raider-natural.yml
+      - scripts/instrument_adaptive_raider_natural_readonly.py
+
+permissions:
+  contents: write
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        trial: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pexpect
+
+      - name: Install server and Adaptive dependency closure
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for n in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((n*3))
+          done
+          test "$ok" = 1
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+          python - <<'PY'
+          import pathlib,re,subprocess,time,xml.etree.ElementTree as ET
+          roots=["2559634234","3810623890"]
+          lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          q=list(roots);seen=[]
+          while q:
+              w=q.pop(0)
+              if w in seen: continue
+              fl=lib/w/"filelist.xml"
+              for n in range(1,5):
+                  if fl.exists(): break
+                  subprocess.run(["/tmp/sc/steamcmd.sh","+force_install_dir","/tmp/lib","+login","anonymous",
+                                  "+workshop_download_item","602960",w,"validate","+quit"],check=False)
+                  time.sleep(n)
+              if not fl.exists(): raise SystemExit("download failed "+w)
+              seen.append(w)
+              r=ET.parse(fl).getroot()
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()=="dependency" and str(e.attrib.get("isoptional","False")).lower()!="true":
+                      cand=re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""))
+                      if cand:
+                          d=next((x for x in cand if (lib/x/"filelist.xml").exists()),cand[0])
+                          if d not in seen and d not in q:q.append(d)
+          pathlib.Path("/tmp/ids.txt").write_text("\n".join(seen)+"\n")
+          PY
+
+      - name: Instrument only the natural Adaptive unlock receipt
+        run: |
+          cp -a /tmp/lib/steamapps/workshop/content/602960/3810623890 /tmp/adaptive-natural
+          python scripts/instrument_adaptive_raider_natural_readonly.py /tmp/adaptive-natural --report /tmp/natural_instrument.json
+
+      - name: Materialize minimal natural profile
+        run: |
+          python - <<'PY'
+          import pathlib,re,shutil,xml.etree.ElementTree as ET
+          repo=pathlib.Path(".");sv=pathlib.Path("/tmp/sv");lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          ids=pathlib.Path("/tmp/ids.txt").read_text().split(); roots=["2559634234","3810623890"]; deps={}
+          for w in ids:
+              r=ET.parse(lib/w/"filelist.xml").getroot(); ds=[]
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()=="dependency" and str(e.attrib.get("isoptional","False")).lower()!="true":
+                      cand=re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids",""))
+                      d=next((x for x in cand if x in ids),None)
+                      if d: ds.append(d)
+              deps[w]=ds
+          order=[];done=set();vis=set()
+          def go(w):
+              if w in done or w in vis:return
+              vis.add(w)
+              for d in deps.get(w,[]):go(d)
+              vis.remove(w);done.add(w);order.append(w)
+          for w in roots:go(w)
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          for w in order:
+              src=pathlib.Path("/tmp/adaptive-natural") if w=="3810623890" else lib/w
+              shutil.copytree(src,lm/w,dirs_exist_ok=True)
+          base=repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1"
+          t=ET.parse(base/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot()
+          r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for w in order:ET.SubElement(regs,"package",{"path":f"LocalMods/{w}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          pathlib.Path("/tmp/order.txt").write_text("\n".join(order)+"\n")
+          PY
+
+      - name: Run one fresh-campaign natural sample
+        env:
+          TRIAL: ${{ matrix.trial }}
+        run: |
+          python - <<'PY'
+          import datetime,json,os,pathlib,pexpect,re,signal,time,unicodedata
+          trial=int(os.environ["TRIAL"]); sv=pathlib.Path("/tmp/sv")
+          log=pathlib.Path(f"/tmp/ae-natural-{trial}.log")
+          state={"server_started":False,"campaign_started":False,"round_started":False,"error":None}
+          commands=[]
+          def clean(v):
+              v=re.sub(r"\x1b\[[0-9;]*[A-Za-z]","",v)
+              return unicodedata.normalize("NFKC",v).strip()
+          def pump(c,seconds):
+              end=time.monotonic()+seconds
+              while time.monotonic()<end:
+                  try:
+                      i=c.expect([r"\x1b\[6n",r"Server started",r"Campaign started!",r"Round started",pexpect.EOF,pexpect.TIMEOUT],
+                                 timeout=min(1,max(.05,end-time.monotonic())))
+                  except Exception: continue
+                  if i==0:c.send("\x1b[1;1R")
+                  elif i==1:state["server_started"]=True
+                  elif i==2:state["campaign_started"]=True
+                  elif i==3:state["round_started"]=True
+                  elif i==4:return False
+              return True
+          with log.open("w",encoding="utf-8") as lf:
+              c=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),encoding="utf-8",codec_errors="replace",timeout=5)
+              c.logfile=lf
+              try:
+                  pump(c,90)
+                  if not state["server_started"]: raise RuntimeError("server did not start")
+                  seq=[("enablecheats",1),("seed qyz-ae-natural-"+str(trial),1),("sub Dugong",2),("gamemode 3",2)]
+                  for cmd,wait in seq:
+                      commands.append(cmd);c.sendline(cmd);pump(c,wait)
+                  commands.append("<campaign setup y>");c.sendline("y");pump(c,1)
+                  name=f"ae_natural_{trial}"
+                  commands.append("<campaign save "+name+">");c.sendline(name);pump(c,95)
+                  if not state["campaign_started"] or not state["round_started"]:
+                      raise RuntimeError("fresh campaign initial round did not start")
+                  pump(c,12)
+              except Exception as e:
+                  state["error"]=repr(e)
+              finally:
+                  try:c.sendcontrol("c");pump(c,2);c.close(force=True)
+                  except Exception:
+                      try:c.kill(signal.SIGKILL)
+                      except Exception:pass
+          lines=[clean(x) for x in log.read_text(errors="ignore").splitlines()]
+          markers=[x for x in lines if "[HOSTILE_AE_NATURAL]" in x]
+          raiders=[]
+          added=[]
+          for line in markers:
+              m=re.search(r"added=(\d+)",line)
+              if m: added.append(int(m.group(1)))
+              m=re.search(r"raiders=([^\s]*)",line)
+              if m and m.group(1):
+                  raiders.extend([x for x in m.group(1).split(",") if x.startswith("ae_raiders_")])
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|duplicate identifier",x,re.I)]
+          rec={
+              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "trial":trial,"state":state,"commands":commands,"natural_markers":markers,
+              "added_counts":added,"raider_ids":sorted(set(raiders)),
+              "natural_raider_seen":bool(raiders),"hard_errors":hard,
+              "load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),
+              "pass_runtime":state["server_started"] and state["campaign_started"] and state["round_started"] and state["error"] is None and not hard
+          }
+          out=pathlib.Path(f"/tmp/ae-natural-result-{trial}.json")
+          out.write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(rec,ensure_ascii=False,indent=2))
+          if not rec["pass_runtime"]: raise SystemExit(2)
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ae-natural-${{ matrix.trial }}
+          path: |
+            /tmp/ae-natural-result-${{ matrix.trial }}.json
+            /tmp/ae-natural-${{ matrix.trial }}.log
+            /tmp/natural_instrument.json
+
+  aggregate:
+    needs: sample
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ae-natural-*
+          path: /tmp/ae-natural-artifacts
+          merge-multiple: true
+      - name: Aggregate natural Raider evidence
+        run: |
+          python - <<'PY'
+          import datetime,glob,json,pathlib
+          rows=[]
+          for p in sorted(glob.glob("/tmp/ae-natural-artifacts/ae-natural-result-*.json")):
+              rows.append(json.loads(pathlib.Path(p).read_text(encoding="utf-8")))
+          natural=sorted({x for r in rows for x in r.get("raider_ids",[])})
+          rec={
+              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "trial_count":len(rows),
+              "runtime_pass_count":sum(bool(r.get("pass_runtime")) for r in rows),
+              "natural_positive_trials":[r.get("trial") for r in rows if r.get("natural_raider_seen")],
+              "natural_raider_ids":natural,
+              "trials":rows
+          }
+          rec["pass"]=len(rows)==6 and rec["runtime_pass_count"]==6 and bool(natural)
+          d=pathlib.Path("projects/hostile_ecology_2026-12-08/adaptive_raider_natural")
+          d.mkdir(parents=True,exist_ok=True)
+          (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="trials"},ensure_ascii=False,indent=2))
+          if not rec["pass"]: raise SystemExit(2)
+          PY
+
+      - name: Persist natural sampler evidence
+        if: always()
+        run: |
+          test -f projects/hostile_ecology_2026-12-08/adaptive_raider_natural/RESULT.json || exit 0
+          cp projects/hostile_ecology_2026-12-08/adaptive_raider_natural/RESULT.json /tmp/ae-natural-summary.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin hostile-ecology-2026-12-08
+            git reset --hard origin/hostile-ecology-2026-12-08
+            mkdir -p projects/hostile_ecology_2026-12-08/adaptive_raider_natural
+            cp /tmp/ae-natural-summary.json projects/hostile_ecology_2026-12-08/adaptive_raider_natural/RESULT.json
+            git add projects/hostile_ecology_2026-12-08/adaptive_raider_natural/RESULT.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Persist Adaptive natural Raider campaign evidence"
+            if git push origin HEAD:hostile-ecology-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
