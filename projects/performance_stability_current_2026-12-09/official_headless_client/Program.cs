@@ -34,10 +34,10 @@ public static class Program
             {
                 try
                 {
-                    var header = (ClientPacketHeader)msg.ReadByte();
+                    var header = (ServerPacketHeader)msg.ReadByte();
                     lastHeader = header.ToString();
                     messages++;
-                    if (header == ClientPacketHeader.PING_REQUEST)
+                    if (header == ServerPacketHeader.PING_REQUEST)
                     {
                         var response = new WriteOnlyMessage();
                         response.WriteByte((byte)ClientPacketHeader.PING_RESPONSE);
