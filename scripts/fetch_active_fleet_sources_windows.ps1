@@ -59,12 +59,17 @@ function Get-RequiredWorkshopIds {
 
 $ById = Get-RequiredWorkshopIds
 $Queue = New-Object 'System.Collections.Generic.Queue[string]'
-foreach ($id in $ById.Keys) { $Queue.Enqueue([string]$id) }
+$Seen = @{}
+foreach ($id in $ById.Keys) {
+    $id = [string]$id
+    if (-not $Seen.ContainsKey($id)) {
+        $Seen[$id] = $true
+        $Queue.Enqueue($id)
+    }
+}
 $Processed = @{}
 $Downloaded = New-Object System.Collections.Generic.List[string]
-$Missing = New-Object System.Collections.Generic.List[string]
 $DependencyEdges = New-Object System.Collections.Generic.List[object]
-$Round = 0
 
 Write-Host "Active fleet Workshop source and dependency closure"
 Write-Host "Requirements: $RequirementsPath"
@@ -75,13 +80,10 @@ Write-Host "Execute: $([bool]$Execute)"
 
 while ($Queue.Count -gt 0) {
     $id = [string]$Queue.Dequeue()
-    if ($Processed.ContainsKey($id)) { continue }
-    $Processed[$id] = $true
-
     $fileList = Find-Workshop $id
+
     if (-not $fileList) {
         if (-not $Execute) {
-            $Missing.Add($id)
             continue
         }
         if (Get-Process -Name "steamcmd" -ErrorAction SilentlyContinue) {
@@ -112,68 +114,33 @@ while ($Queue.Count -gt 0) {
         Write-Host "Downloaded and verified Workshop $id"
     }
 
+    if (-not $fileList) { continue }
+    $Processed[$id] = $true
+
     # Resolve required non-optional Workshop dependencies transitively.
     try {
         [xml]$package = Get-Content -Raw -Encoding UTF8 $fileList
         foreach ($dep in $package.SelectNodes("//*")) {
             if ($dep.LocalName -ine "dependency") { continue }
-            if ([string]$dep.GetAttribute("isoptional") -match '^(?i:true|1)
-                $depId = $match.Value
-                $DependencyEdges.Add([ordered]@{ From=$id; To=$depId })
-                if (-not $Processed.ContainsKey($depId)) { $Queue.Enqueue($depId) }
-            }
-        }
-    } catch {
-        Write-Warning ("Could not parse dependency list for {0}: {1}" -f $id,$_.Exception.Message)
-    }
-    $Round++
-}
-
-$FinalMissing = @()
-foreach ($id in $Processed.Keys) {
-    if (-not (Find-Workshop $id)) { $FinalMissing += $id }
-}
-$UniqueDownloaded = @($Downloaded | Select-Object -Unique)
-$Report = [ordered]@{
-    ObservedAtUtc = [DateTime]::UtcNow.ToString("o")
-    ActiveSource = [string]((Get-Content -Raw -Encoding UTF8 $RequirementsPath | ConvertFrom-Json).active_source)
-    DirectRequiredCount = $ById.Count
-    DependencyClosureCount = $Processed.Count
-    DownloadedCount = $UniqueDownloaded.Count
-    DownloadedIds = $UniqueDownloaded
-    MissingCount = $FinalMissing.Count
-    MissingIds = @($FinalMissing)
-    DependencyEdgeCount = $DependencyEdges.Count
-    SearchRoots = @($SearchRoots)
-    CacheRoot = $CacheRoot
-    Execute = [bool]$Execute
-    ConfigWritten = $false
-    LocalPackagesWritten = $false
-    GameProcessModified = $false
-}
-Write-Host ($Report | ConvertTo-Json -Depth 8)
-if ($Execute -and $FinalMissing.Count -gt 0) {
-    throw "Workshop source/dependency closure incomplete: $($FinalMissing -join ', ')"
-}
-if (-not $Execute) {
-    Write-Host "DryRun: no downloads performed and no game files modified."
-}
-) { continue }
+            $optional = ([string]$dep.GetAttribute("isoptional")).ToLowerInvariant()
+            if ($optional -in @("true","1")) { continue }
             $rawIds = ([string]$dep.GetAttribute("ids")) + " " + ([string]$dep.GetAttribute("id"))
-            foreach ($match in [regex]::Matches($rawIds,'(?<!\d)\d{9,10}(?!\d)')) {
+            foreach ($match in [regex]::Matches($rawIds,'[0-9]{9,10}')) {
                 $depId = $match.Value
                 $DependencyEdges.Add([ordered]@{ From=$id; To=$depId })
-                if (-not $Processed.ContainsKey($depId)) { $Queue.Enqueue($depId) }
+                if (-not $Seen.ContainsKey($depId)) {
+                    $Seen[$depId] = $true
+                    $Queue.Enqueue($depId)
+                }
             }
         }
     } catch {
         Write-Warning ("Could not parse dependency list for {0}: {1}" -f $id,$_.Exception.Message)
     }
-    $Round++
 }
 
 $FinalMissing = @()
-foreach ($id in $Processed.Keys) {
+foreach ($id in $Seen.Keys) {
     if (-not (Find-Workshop $id)) { $FinalMissing += $id }
 }
 $UniqueDownloaded = @($Downloaded | Select-Object -Unique)
@@ -181,7 +148,8 @@ $Report = [ordered]@{
     ObservedAtUtc = [DateTime]::UtcNow.ToString("o")
     ActiveSource = [string]((Get-Content -Raw -Encoding UTF8 $RequirementsPath | ConvertFrom-Json).active_source)
     DirectRequiredCount = $ById.Count
-    DependencyClosureCount = $Processed.Count
+    DependencyClosureCount = $Seen.Count
+    ProcessedCount = $Processed.Count
     DownloadedCount = $UniqueDownloaded.Count
     DownloadedIds = $UniqueDownloaded
     MissingCount = $FinalMissing.Count
