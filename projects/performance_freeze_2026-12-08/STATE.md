@@ -350,3 +350,36 @@ Exact 1.15.34.1 Release compile passed:
 Reference selection was corrected after finding that local `LocalMods/LuaCsForBarotrauma/Publicized` and the `__V10_STAGE__` / `__V11_STAGE__` copies are still Barotrauma 1.13.5.0. The compile now uses the exact game-root Barotrauma 1.15.34.1 assembly plus the current LuaCs Windows client interface. Details: `WINDOWS_CLIENT_REFERENCE_AUDIT_V1.md`.
 
 The probe is still isolated research code: **not installed, not loaded, and no Shadow A/B was run**. Next runtime gate is a clean canonical client profile and a user-approved measurement window; no live config was changed.
+
+
+## Enhanced Loading client lifecycle probe V2 prepared
+
+A higher-resolution diagnostic package is now ready:
+`client_lifecycle_probe_v2/`.
+
+Per-arm evidence includes:
+- Draw and Update frame-time p50/p95/p99/max;
+- Level.Generate duration, allocation delta, pre/post GC latency mode and exception type;
+- GC collection counts, total allocated bytes and managed heap;
+- process working set/private bytes/thread count;
+- ThreadPool thread/pending-work/available worker and I/O counts;
+- total and collectible AssemblyLoadContext counts;
+- Enhanced LoadOptimizer / MemoryManager / ParallelLoader state and cache sizes;
+- presence of the exception cleanup hardening package;
+- loading/generating/client-started/round-running transitions.
+
+Measurement overhead and unload-safety:
+- no background worker, task, lock or wait;
+- no periodic file writes or periodic sorting;
+- data flushes only at phase changes/snapshots;
+- first Draw and Update samples after each flush are discarded;
+- Mono.Cecil inspection confirms no static Type/Assembly/MethodInfo fields;
+- no static reference to the Enhanced Loading assembly is retained; optional state is resolved transiently at measurement boundaries.
+
+Exact 1.15.34.1 Release compile passed:
+- 0 errors;
+- 2 known MSB3277 dependency-reference warnings (System.Collections.Immutable and System.Reflection.Metadata 8/9);
+- output SHA-256: `593EB00209DF983967C335E8B00E53F96EF43E50109074BDF81D59CA4A7E94FC`;
+- compile/unload-rooting gate: `client_lifecycle_probe_v2/COMPILE_GATE_V2.json`.
+
+The probe is still isolated research code: **not installed, not loaded, and no client A/B was run**. The next gate is a clean client profile with the V10 auto-campaign contaminator absent, followed by controlled CONTROL/ENHANCED A-B-B-A sessions. No live config or campaign save was changed.
