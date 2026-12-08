@@ -17,6 +17,7 @@ on:
       - ".github/workflows/repo-governance.yml"
       - "scripts/validate_repo_status.py"
       - "scripts/tests/test_validate_repo_status.py"
+      - "scripts/tests/test_collection_declaration.py"
   pull_request:
     paths:
       - "README.md"
@@ -28,6 +29,7 @@ on:
       - ".github/workflows/repo-governance.yml"
       - "scripts/validate_repo_status.py"
       - "scripts/tests/test_validate_repo_status.py"
+      - "scripts/tests/test_collection_declaration.py"
 
 permissions:
   contents: read
@@ -50,4 +52,6 @@ jobs:
       - name: Verify public pre-play receipts (private archive is checked separately)
         run: python docs/preplay/world-first/verify_release.py
       - name: Verify whole collection census (not a game acceptance)
-        run: python docs/preplay/collection/verify_census.py
+        run: |
+          python -m unittest discover -s scripts/tests -p test_collection_declaration.py
+          python docs/preplay/collection/verify_census.py

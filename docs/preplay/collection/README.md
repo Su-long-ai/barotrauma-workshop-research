@@ -37,3 +37,5 @@ A/B 是内部比较，不是两份 Steam 合集。两者的工坊来源都已在
 4. 工坊“订阅全部”只下载，不会替游戏启用正确顺序。[Steam 订阅来源是无序集合](https://github.com/FakeFishGames/Barotrauma/blob/d0f6921309e3e172ca9e6113bea8335d5bd35324/Barotrauma/BarotraumaShared/SharedSource/Steam/Workshop.cs#L65-L78)；[原生预设从游戏根的 ModLists 目录读取，未安装项会跳过](https://github.com/FakeFishGames/Barotrauma/blob/d0f6921309e3e172ca9e6113bea8335d5bd35324/Barotrauma/BarotraumaClient/ClientSource/Steam/WorkshopMenu/Mutable/ModListPreset.cs#L26-L69)。提供同版原生 XML，等模组全部安装，游戏内加载预设、核对条目数、关闭自动排序再应用；不用手排。不得碰正在运行的游戏或当前配置。
 
 运行 `python docs/preplay/collection/verify_census.py` 检查公开合计与配置边界。持有私域原件时额外传 `--owner-snapshot SNAPSHOT --private-ledger LEDGER`；脚本核对逐项处置和依赖边、只输出结论。勿把私域文件上传公共 CI。
+
+以后发布时保留这次原始账本，另在 STATUS.json 的 whole_collection.current_release 登记完整成员和顺序的目标/回读指纹、包数、专服重载、原生预设及未测边界。缺证或指纹不同，CI 拒绝把整套声明成已交付。

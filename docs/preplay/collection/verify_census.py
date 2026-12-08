@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 from hashlib import sha256
 import json
+import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -14,13 +15,30 @@ def need(condition, code):
 def read(p):
     return json.loads(p.read_text(encoding='utf-8-sig'))
 
+def verify_release_declaration(state):
+    """Archival census need not change when a later release is accepted."""
+    need(type(state['whole_collection_released']) is bool, 'explicit current release decision')
+    if not state['whole_collection_released']:
+        return
+    rel = state.get('current_release') or {}
+    def h(x):
+        return isinstance(x,str) and re.fullmatch(r'[0-9a-f]{64}',x) is not None
+    need(all(h(rel.get(k)) for k in ('desired_member_set_sha256','owner_readback_member_set_sha256','active_order_sha256','validated_active_order_sha256')), 'missing release hashes')
+    need(rel['desired_member_set_sha256'] == rel['owner_readback_member_set_sha256'] and rel['active_order_sha256'] == rel['validated_active_order_sha256'], 'Steam readback or ordering differs')
+    need(type(rel.get('members')) is int and type(rel.get('active')) is int and 0 < rel['active'] <= rel['members'], 'invalid release scope')
+    required = ('final_membership','dependency_closure','package_fingerprints','save_and_reopen','native_preset','remaining_limits')
+    for k in required:
+        need(isinstance(rel.get('evidence',{}).get(k), str) and bool(rel['evidence'][k].strip()),'release evidence required: '+k)
+    need(rel.get('visibility') == 'Private','release must remain private')
+
 def verify(summary, state, owner=None, ledger=None):
     n = summary['members']
     cats = summary['categories']
     need(n == sum(cats.values()) == summary['public_baseline'] + summary['owned_private'], 'census partition')
     need(sum(summary['scoped_route_claims_joined'].values()) == 246, 'source row total')
     need(summary['collection_visibility'] == 'Private', 'visibility')
-    need(summary['confirmed_pruning_done'] is False and not state['whole_collection_released'], 'historical census is not a release')
+    need(summary['confirmed_pruning_done'] is False, 'historical observation must stay immutable')
+    verify_release_declaration(state)
     need(state['observed_members'] == n and state['private_visibility_required'], 'index identity')
     need(state['world_subscription_closure'] == cats['WORLD_ACTIVE_9'] + cats['SUBSCRIBE_ONLY_2'], 'world scope')
     for tag, entry in summary['exact_expanded_groups'].items():
