@@ -146,3 +146,14 @@ Static mission audit run `47984565173` extracts the current `killcrawlerswarm10D
 - player-facing completion message says to return to station for the reward.
 
 This complements the already-green real-round + ~120-second pressure proof. It does **not** yet prove that killing the targets on 1.15.34.1 produces exactly the declared bank/reputation settlement; that remains the next behavior gate.
+
+
+## AVP-Predators behavior closure
+
+Dedicated workflow run `47984221399` is green beside Barotraumatic + Kubek:
+
+- `killpredhuntingparty1`: real round PASS, 24 pressure samples over ~120 seconds, zero hard/command errors, mean CPU ~12.05%, max sampled CPU 112.7%, mean RSS ~598.71 MiB;
+- `killpredhuntingparty2`: real round PASS, zero hard/command errors;
+- `predpirate1`: hostile Predator-sub mission real round PASS, zero hard/command errors.
+
+Together with the already-proven AVP-Aliens queen/spawn pressure path, the AVP theme is now behavior-proven on both major halves. Remaining risk is aggregate campaign density and save evolution, not basic compatibility.
