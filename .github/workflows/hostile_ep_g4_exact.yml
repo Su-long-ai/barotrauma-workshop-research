@@ -90,6 +90,36 @@ jobs:
           python /tmp/patch_ep.py /tmp/lib/steamapps/workshop/content/602960/3790825866 /tmp/ep-patched --report /tmp/ep_api_patch.json
           python scripts/patch_hostile_ai_stack_11534.py /tmp/ep-patched --report /tmp/ep_stack_patch.json
 
+      - name: Instrument production EnemyScaling receipts without changing behavior
+        shell: bash
+        run: |
+          python - <<'PY'
+          import pathlib
+          p=pathlib.Path("/tmp/ep-patched/Lua/PirateAI/EnemyScaling.lua")
+          s=p.read_text(encoding="utf-8")
+          old='''local function applyNumbersToSub(sub)
+    if not isEnemySub(sub) then return end
+    local role, _, ti = classified(sub)
+    if role == nil then return end
+    applyNumbers(sub, role, PROFILES[role], ti)
+end'''
+          new='''local function applyNumbersToSub(sub)
+    local enemy=isEnemySub(sub)
+    local name="?"; pcall(function() name=tostring(sub.Info and sub.Info.Name or "?") end)
+    if not enemy then
+        print("[EP_G4_SCALE_ROUTE] sub="..name.." enemy=false")
+        return
+    end
+    local role, _, ti = classified(sub)
+    print("[EP_G4_SCALE_ROUTE] sub="..name.." enemy=true role="..tostring(role).." tier="..tostring(ti))
+    if role == nil then return end
+    local applied=applyNumbers(sub, role, PROFILES[role], ti)
+    print("[EP_G4_SCALE_APPLIED] sub="..name.." role="..tostring(role).." tier="..tostring(ti).." applied="..tostring(applied))
+end'''
+          if s.count(old)!=1: raise SystemExit("EnemyScaling applyNumbersToSub drifted")
+          p.write_text(s.replace(old,new,1),encoding="utf-8")
+          PY
+
       - name: Build exact pirate mission probe
         shell: bash
         run: |
@@ -102,6 +132,15 @@ jobs:
           Hook.Add("think","QYZ.EP.G4.ExactUpdate",function()
             if exact~=nil then pcall(function() exact.Update(0.0166667) end) end
           end)
+          Game.AddCommand("ep_active","receipt active production missions",function(args)
+            for m in Game.GameSession.Missions do
+              local id="-"; local typ="-"; local enemy="-"
+              pcall(function() id=tostring(m.Prefab.Identifier) end)
+              pcall(function() typ=tostring(m.Prefab.Type) end)
+              pcall(function() enemy=tostring(m.EnemySubmarineInfo and m.EnemySubmarineInfo.Name or "-") end)
+              print("[EP_G4_ACTIVE] id="..id.." type="..typ.." enemy="..enemy)
+            end
+          end,nil,false)
           Game.AddCommand("ep_exact_prefab","receipt exact pirate1 prefab",function(args)
             local found=false
             for p in MissionPrefab.Prefabs do
@@ -204,7 +243,7 @@ jobs:
               for cmd,wait in [("enablecheats",1),("gamemode 1",1),("difficulty 60",1),("mission Pirate",2),("sub Dugong",2),("start",55)]:
                 commands.append(cmd);c.sendline(cmd);pump(wait,wait_round=(cmd=="start"))
               if not round_started:raise RuntimeError("round did not start")
-              pump(8);send("ep_exact_prefab",2);send("ep_exact_start",8)
+              pump(8);send("ep_active",2);send("ep_exact_prefab",2);send("ep_exact_start",8)
               for _ in range(5):
                 pump(8);send("ep_exact_state",2)
             except Exception as e:err=repr(e)
@@ -220,14 +259,21 @@ jobs:
           exact=[x for x in lines if "[EP_G4_EXACT]" in x]
           states=[x for x in lines if "[EP_G4_STATE]" in x and "pirate1" in x]
           subs=[x for x in lines if "[EP_G4_SUB]" in x]
+          active=[x for x in lines if "[EP_G4_ACTIVE]" in x]
+          scale_route=[x for x in lines if "[EP_G4_SCALE_ROUTE]" in x]
+          scale_applied=[x for x in lines if re.search(r"\[EP_G4_SCALE_APPLIED\].*applied=[1-9]\d*",x)]
           scaling=[x for x in lines if re.search(r"\[PirateAI\]\[EnemyScaling\].*数值加固\s+[1-9]\d*\s*项",x)]
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
                "server_started":started,"round_started":round_started,"probe_error":err,"commands":commands,
-               "prefab_receipts":prefab[-40:],"exact_start":exact[-40:],"mission_states":states[-80:],
-               "loaded_sub_receipts":subs[-160:],"production_scaling_witness":scaling[-80:],
+               "prefab_receipts":prefab[-40:],"active_missions":active[-80:],
+               "exact_start":exact[-40:],"mission_states":states[-80:],
+               "loaded_sub_receipts":subs[-160:],"scale_route":scale_route[-160:],
+               "scale_applied":scale_applied[-80:],"production_scaling_witness":scaling[-80:],
                "hard_errors":hard,"command_errors":cmd_err,
                "load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),"tail":lines[-1500:]}
-          rec["pass"]=started and round_started and not err and not hard and not cmd_err and bool(exact) and bool(subs) and bool(scaling)
+          active_exact=any(re.search(r"\[EP_G4_ACTIVE\].*id=pirate1\b",x) for x in active)
+          rec["active_exact_pirate1"]=active_exact
+          rec["pass"]=started and round_started and not err and not hard and not cmd_err and active_exact and bool(subs) and bool(scale_applied)
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/ep_g4_exact");d.mkdir(parents=True,exist_ok=True)
           (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
