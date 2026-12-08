@@ -65,3 +65,34 @@ Only after this gate is green may the special Raider ownership question be consi
 `HOSTILE_PROFILES_V2.md` and `HOSTILE_PROFILE_ROOTS_V2.csv` must treat `2559634234` as shared runtime infrastructure for every Lua-dependent hostile profile.
 
 The V4 main collection already satisfies this requirement; no user-side collection repair is required by this finding.
+
+
+## Linux Kubek path blocker is now isolated
+
+Two explicit-LuaCs Linux gates hit the same Kubek runtime exception before they could certify downstream behavior:
+
+- CORE hostile Lua runtime run `47985645305`;
+- High Difficulty completion run `47985722765`.
+
+Both show LuaCs entering its running state, and CORE additionally proves the Kubek Autorun file executed. The shared hard error is a duplicated Linux settings path:
+
+`.../Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma/...`
+
+This is treated as a **Linux CI/runtime compatibility blocker in Kubek**, not as evidence that:
+- the Windows V4 collection is broken;
+- Enhanced Pirates is incompatible;
+- High Difficulty Hunting cannot complete.
+
+The current V4 profile is Windows-oriented and already contains LuaCs. A dedicated Windows CORE Lua gate now owns the production-relevant proof, while a separate Kubek path audit owns the Linux correction.
+
+## Adaptive Raider evidence after explicit LuaCs
+
+Explicit-LuaCs Raider run `47985479279` proves:
+- LuaCs runtime loaded;
+- Adaptive Europa loaded;
+- `ae_selftest` is registered and reports `OVERALL STATUS: OK`;
+- `ae_raiders debug` remains `phase=none sub=-`.
+
+Static audit then proves `ourMission()` only scans `Game.GameSession.Missions`, and all three Raider mission prefabs are hidden `campaignonly=true` missions.
+
+Therefore the old `gamemode 1 + mission ae_raiders_small` harness is not a valid ownership test: it can start a mission-mode round but does not make the hidden Raider mission appear as a real campaign mission to Adaptive. The next Raider gate must use Adaptive's own `ae_raiders unlock` / `Location.UnlockMission` campaign path.
