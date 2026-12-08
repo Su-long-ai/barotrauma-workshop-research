@@ -43,12 +43,13 @@ def main() -> None:
         "navigation ownership"
     )
 
-    s=replace_once(s,'-- ---------- 3. hooks ----------','-- ---------- 3. hooks ----------\nlocal __hostileAeActivationLogged=nil\nlocal __hostileAeNoMissionLogged=false','activation log state')
-\n    activate=' local mine,other=ourMission()\n if not mine or other then return false end\n local s=findSub(mine)\n if not s then return false end'
-    activate_new='local mine,other=ourMission()\n    local mission_id=idOf(mine)\n    local mission_sub="-"\n    pcall(function() mission_sub=tostring(mine and mine.EnemySubmarineInfo and mine.EnemySubmarineInfo.Name or "-") end)\n    if mine then\n        if __hostileAeActivationLogged~=mission_id then __hostileAeActivationLogged=mission_id; __hostileAeNoMissionLogged=false; print("[HOSTILE_AE_ACTIVATE] mission="..mission_id.." other="..tostring(other).." expected_sub="..mission_sub) end\n    elseif not __hostileAeNoMissionLogged then\n        __hostileAeNoMissionLogged=true; print("[HOSTILE_AE_ACTIVATE] mission=none other="..tostring(other))\n    end\n    if not mine or other then return false end\n    local s=findSub(mine)\n    if not s then print("[HOSTILE_AE_ACTIVATE] mission="..mission_id.." expected_sub="..mission_sub.." loaded_sub=none"); return false end\n    print("[HOSTILE_AE_ACTIVATE] mission="..mission_id.." expected_sub="..mission_sub.." loaded_sub="..tostring(s.Info and s.Info.Name or "-").." type="..tostring(s.Info and s.Info.Type or "-"))'
+    s=replace_once(s,'-- ---------- 3. hooks ----------','-- ---------- 3. hooks ----------\nlocal __hostileAeActivationLogged=nil\nlocal __hostileAeNoMissionLogged=false\nlocal __hostileAeNoSubLogged=false','activation log state')
+
+    activate=' local mine,other=ourMission()\n if not mine or other then return false end\n local s=findSub(mine)\n if not s then return false end'
+    activate_new='local mine,other=ourMission()\n    local mission_id=idOf(mine)\n    local mission_sub="-"\n    pcall(function() mission_sub=tostring(mine and mine.EnemySubmarineInfo and mine.EnemySubmarineInfo.Name or "-") end)\n    if mine then\n        if __hostileAeActivationLogged~=mission_id then __hostileAeActivationLogged=mission_id; __hostileAeNoMissionLogged=false; print("[HOSTILE_AE_ACTIVATE] mission="..mission_id.." other="..tostring(other).." expected_sub="..mission_sub) end\n    elseif not __hostileAeNoMissionLogged then\n        __hostileAeNoMissionLogged=true; print("[HOSTILE_AE_ACTIVATE] mission=none other="..tostring(other))\n    end\n    if not mine or other then return false end\n    local s=findSub(mine)\n    if not s then if not __hostileAeNoSubLogged then __hostileAeNoSubLogged=true; print("[HOSTILE_AE_ACTIVATE] mission="..mission_id.." expected_sub="..mission_sub.." loaded_sub=none") end; return false end\n    __hostileAeNoSubLogged=false\n    print("[HOSTILE_AE_ACTIVATE] mission="..mission_id.." expected_sub="..mission_sub.." loaded_sub="..tostring(s.Info and s.Info.Name or "-").." type="..tostring(s.Info and s.Info.Type or "-"))'
     s=replace_once(s,activate,activate_new,"campaign mission activation")
 
-    unlock='if outpost and cfg.enabled then pcall(R.UnlockAround,false) end'
+    unlock=' if outpost and cfg.enabled then pcall(R.UnlockAround,false) end'
     unlock_new='if outpost and cfg.enabled then cfg.debug=true; local n,why=R.UnlockAround(true); print("[HOSTILE_AE_UNLOCK] count="..tostring(n).." reason="..tostring(why)) end'
     s=replace_once(s,unlock,unlock_new,"force unlock at test outpost")
 
@@ -60,11 +61,11 @@ def main() -> None:
     unlocked_new='if ok then added=added+1; if __testDestination==nil then __testDestination=other end; log("unlocked "..id.." on the route to "..tostring(other.DisplayName)) else log("unlock failed: "..tostring(err)) end'
     s=replace_once(s,unlocked,unlocked_new,"capture first Raider destination")
 
-    sync='if added>0 then syncMap(camp) end'
+    sync=' if added>0 then syncMap(camp) end'
     sync_new='if added>0 then pcall(function() if __testDestination then camp.Map.SelectLocation(__testDestination) end end); syncMap(camp) end\n print("[HOSTILE_AE_UNLOCK] count="..tostring(added).." destination="..tostring(__testDestination and __testDestination.DisplayName or "-"))'
     s=replace_once(s,sync,sync_new,"select unlocked Raider destination")
     round=' reset(); st.scanUntil=now()+60\n local outpost=false; pcall(function() outpost=Level.IsLoadedOutpost==true end)'
-    round_new='reset(); st.scanUntil=now()+60\n local outpost=false; pcall(function() outpost=Level.IsLoadedOutpost==true end)\n local camp=campaign()\n local location="-"; local routes=0\n pcall(function() if camp and camp.Map and camp.Map.CurrentLocation then location=tostring(camp.Map.CurrentLocation.DisplayName); routes=camp.Map.CurrentLocation.Connections.Count end end)\n print("[HOSTILE_AE_ROUNDSTART] campaign="..tostring(camp~=nil).." outpost="..tostring(outpost).." location="..location.." routes="..tostring(routes))'
+    round_new='reset(); st.scanUntil=now()+60\n local outpost=false; pcall(function() outpost=Level.IsLoadedOutpost==true end)\n local camp=campaign()\n local location="-"; local routes=0\n pcall(function() if camp and camp.Map and camp.Map.CurrentLocation then location=tostring(camp.Map.CurrentLocation.DisplayName); for c in camp.Map.CurrentLocation.Connections do routes=routes+1 end end end)\n print("[HOSTILE_AE_ROUNDSTART] campaign="..tostring(camp~=nil).." outpost="..tostring(outpost).." location="..location.." routes="..tostring(routes))'
     s=replace_once(s,round,round_new,"campaign round-start context")
     # Test-only deterministic ownership injection. It does not alter the Workshop package on disk:
     # the focused workflow applies this only to /tmp/adaptive-patched. Bind the first actually
@@ -96,7 +97,7 @@ def main() -> None:
 
     p.write_text(s,encoding="utf-8")
     rp=pathlib.Path(a.report);rp.parent.mkdir(parents=True,exist_ok=True)
-    rec={"file":str(p),"markers":["HOSTILE_AE_BIND","HOSTILE_AE_PHASE","HOSTILE_AE_NAV","HOSTILE_AE_FORCEBIND","HOSTILE_AE_ACTIVATE","HOSTILE_AE_ROUNDSTART"],"test_only_forcebind":True}
+    rec={"file":str(p),"markers":["HOSTILE_AE_BIND","HOSTILE_AE_PHASE","HOSTILE_AE_NAV","HOSTILE_AE_FORCEBIND","HOSTILE_AE_ACTIVATE","HOSTILE_AE_ROUNDSTART","HOSTILE_AE_UNLOCK"],"test_only_forcebind":True}
     rp.write_text(json.dumps(rec,indent=2),encoding="utf-8")
     print(rp.read_text())
 
