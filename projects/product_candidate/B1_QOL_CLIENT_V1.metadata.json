@@ -1,0 +1,24 @@
+{
+  "schema": "qyz.product-candidate.qol-client-metadata.v1",
+  "composition": "projects/product_candidate/B1_QOL_CLIENT_V1.xml",
+  "base": "projects/product_candidate/B0_BASELINE_V1.xml",
+  "exact_b0_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "declared_delta_registry_ids": [
+    "workshop:3847124130",
+    "support:QYZ ConditionBars Fixed CN Delta 1.1",
+    "workshop:3715230190",
+    "support:QYZ Crew Health Display CN Compat 3.1.0",
+    "support:QYZ LuaCs Policy Options CN 1.0.122"
+  ],
+  "auxiliary_same_owner_replacement": {
+    "package_token": "L:QYZ BetterHealthUI CN Delta 2.3.0.2",
+    "source": "docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2",
+    "token_delta": 0,
+    "note": "Same package identity as B0; candidate content is staged only during client acceptance and rollback restores the B0 owner-support bytes."
+  },
+  "acceptance_overlay": "docs/preplay/qol/client_acceptance/B0_QOL_CLIENT_OVERLAY_V2.json",
+  "acceptance_checklist": "docs/preplay/qol/client_acceptance/B0_QOL_CLIENT_ACCEPTANCE_V2.md",
+  "stage": "COMPOSED",
+  "combined_runtime_evidence": [],
+  "combined_client_evidence": []
+}
