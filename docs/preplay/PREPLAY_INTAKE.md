@@ -2,7 +2,7 @@
 
 **候选不限来源或数量，默认列表只收游玩前门禁全部通过的内容。** 本页区分已吸收的候选、两套大型未交付组合，以及首发专服验收版。只维护现有私人 Steam 合集 3852311895；没有在这轮改成员、订阅清单、可见性或用户正在玩的配置。
 
-[首发世界版：冻结清单与实际验收](world-first/README.md)
+[B0 当前已交付](collection/README.md) · [本轮 B1 两项隔离选型](#2026-12-08-横向决策只试两项不改已发-b0) · [探索底座历史记录](world-first/README.md)
 
 ## 大型候选的状态（不是首发）
 
@@ -30,6 +30,38 @@
 - [来源与哈希](PREPLAY_SOURCES.json)：五个发布候选相关文件绑定实际远端 Git blob。另含世界 V6 XML 与运行、旧原始清单、三个生成文件及压缩包内容的 SHA256。候选范围开放，不声称扫完 Steam。
 
 **硬门禁**：真实下载与版本、配置文件和准确顺序、引擎/本地必需依赖闭包、冲突/缺件、中文与可观察错误、安装器、同哈希运行及真实开局分别验证。还有必须用户实玩才得知的内容时明确列为后续，不能冒充通过；任何实际检查不得关游戏、切前台或覆盖正在玩的配置。
+
+## 2026-12-08 横向决策：只试两项，不改已发 B0
+
+**[B0 已交付](collection/README.md)**：同一私人合集仍为 23 项（21 启用＋2 只订）。它同时覆盖七条路线的已验组成，见[逐项路线归属](collection/B0-route-membership.json)。[T.S.M 的受控敌对任务证据](b0-authored-encounter/README.md)已确认生成真实敌体和受控目标状态变化；该结果不是玩家实战通关、奖励到账或正常撤离。
+
+**B1 为隔离试验，不是发布。** 只在 B0 上增加两项，不删或重排旧成员：若日后通过且另行发布，才是 23 启用＋2 只订；目前 Steam、B0 预设和玩家存档均不因 B1 改动。
+
+| B1 增量 | 选择依据 | 当前边界 |
+|---|---|---|
+| [海夜曲护航型无人机母舰 `3330701878`](https://steamcommunity.com/sharedfiles/filedetails/?id=3330701878) | 原生中文，1.0.79 / 1.15.34.1；补上 B0 两艘强舰没有的无人机航母玩法。旧 [FLEET V4](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/88f6c34c3bf7cfc4195dff2a88a731faf7d78487/projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_v1/RESULT.json)实际选中「海夜曲级洋誓歌号」并开局；[公开工坊依赖回执](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/75fc2e024a1b7c316908010e1559b664bb1ce21b/projects/preplay_2026-12-08/STEAM_REQUIRED_ITEMS_LIVE_2026-12-08.json)无 Required Items | 不外推旧运行到新整组。B1 需确认当前实物、命名船体、缺件和新档/同档重入 |
+| [Simple Scannable Plants `3701257910`](https://steamcommunity.com/sharedfiles/filedetails/?id=3701257910) | 1.1 / 文件声明 1.12.7.0，只用两个 XML 为带 plant 标签的野生植物接入原生矿物扫描，无脚本、无覆盖、无新增可见词；工坊说明未列依赖，[旧隔离专服](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/47978170337)已在 1.15.34.1 真开局 | 声明版本较旧；不承诺客户端扫描画面或每个自定义植物都能显示 |
+
+[B1 的冻结候选与锁定规则](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/7a2e3922da123653a19a0d6984372316de6bbf77/docs/preplay/b1/STATE.md)绑定源码 `7a2e3922da123653a19a0d6984372316de6bbf77`、profile SHA-256 `1f8cd74dac43b4ca2f7fcaa8618b6f29a31418ced8de63d47d57f471b901949e` 和[一次真实 Windows 组合验证](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48085464492)。先做原始包与闭包核验，再做开局和同档重入；遇单项阻塞单独回退，不重跑 154 个历史条目。
+
+### 旧目录 154 ＋额外 11：逐项证据仍查原表
+
+以同一 [165 行历史表](HISTORICAL_MOD_ACCEPTANCE.csv)的 Workshop ID、`原154目录` 和证据等级，联合 [B0 公开成员/只订](collection/B0-route-membership.json)与上述两项本轮决定分类；只做此轮决策分区，不复制旧表或替它改旧证据。旧表的 29 项专项实证、21 项真实同组、115 项尚无严格绑定，不是当前兼容通过数。
+
+| 互斥去向（按表序取首次命中） | 旧公开 154 | 额外实测索引 11 |
+|---|---:|---:|
+| B0 已交付，公开启用 | 15 | 0 |
+| B0 已交付，仅订阅 | 2 | 0 |
+| B1 隔离试验，本轮只选上表两项 | 1 | 1 |
+| 明确阻塞或替代前置 | 9 | 0 |
+| 已有专项或同组运行，仅作备选 | 14 | 10 |
+| 已有路线分类，但无同品验收 | 13 | 0 |
+| 仍缺证据，不判淘汰 | 100 | 0 |
+| **合计** | **154** | **11** |
+
+- 明确阻塞/替代前置：`2518816103`（怪物生成引用）、`2764968387`（商人物品）、`2911269447` / `3851110956`（无 DLC 材料缺口）、`3169653196` / `3218219821`（分别看 AA 和 ARE 自己的资源/中文门槛，非同一项）、`3413495302`（已有按键冲突）、`3574799606`（工坊列旧 C# 依赖）、`3715230190`（已有医疗 UI 替代且原项中文未闭合）。
+- 运行备选保留上述历史等级，另补记 [AutoRecycleLoot `3819670743` 独立开局](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/47976237074)，它会改变掉落经济，暂不混入。ConditionBars `3847124130` 保留 4 键中文和旧专服证据，等专门客户端需求；军工和性能线不因这次挑两项而作废。
+- 只有路线分类的 13 个 ID 可从 [旧表一览](PREPLAY_CANDIDATE_STATUS.csv)按 ID 交叉读取：`2532991202`、`3211134748`、`3272104490`、`3561979908`、`3578631758`、`3618710101`、`3659141035`、`3744761298`、`3775883833`、`3804378948`、`3816533832`、`3846673823`、`3850130219`。旧 165 行之外的 [Wave 6](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/47974418989) 与 [Wave 7](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/47976237074) 还提供若干独立备选证据，不加入这两个分母：AI Gear Up 的 Kubek 补给职责、制作配方及遗迹手持屏全部覆盖，都不该拖住本轮。
 
 ## 复现与保持更新
 
