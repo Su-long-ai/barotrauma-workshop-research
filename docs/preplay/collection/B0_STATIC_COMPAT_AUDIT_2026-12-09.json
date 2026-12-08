@@ -1,0 +1,38 @@
+{
+  "schema": "qyz.b0-static-compat-receipt.v1",
+  "generated_utc": "2026-12-08T20:24:34Z",
+  "source_run": {
+    "run_id": 48153101016,
+    "head_sha": "d790c2ad3dfd6bb07420417345b5d877b93cd69e",
+    "artifact_id": 16210788351,
+    "artifact_digest": "sha256:5d8dc44d1c06d89c8558d89252e4aced7796358a34c44ee2dc419d5d9fbb177e",
+    "result_json_sha256": "d261c823a9727d87b3028e83f3f6db759f042797d0124adb882a0ece81118bd3",
+    "payload_result_json_sha256": "6f126c2c6358b60d65c3ad815887a6c430531413a8c78a4705b8dd812eb76a03"
+  },
+  "exact_b0": {
+    "archived_runtime_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+    "canonical_baseline": "projects/product_candidate/B0_BASELINE_V1.xml",
+    "package_count": 21,
+    "public_package_count": 15,
+    "private_support_count": 6,
+    "public_payload_lock": "docs/preplay/collection/B0-public-payload-lock.json"
+  },
+  "scanner_semantics": {
+    "outermost_definition_only": true,
+    "content_package_loader_kind_scoped": true,
+    "nested_character_item_affliction_references_excluded": true
+  },
+  "result": {
+    "definition_count": 1799,
+    "collision_group_count": 0,
+    "explicit_override_group_count": 0,
+    "duplicate_without_explicit_override_count": 0,
+    "parse_error_count": 0,
+    "outcome": "STATIC_COMPAT_CLEAN"
+  },
+  "future_execution": {
+    "workflow": ".github/workflows/b0-public-payload-drift.yml",
+    "note": "Reuses the same locked 15 public payload download and materializes the six exact B0 private supports before running scripts/audit_b0_static_compat.py."
+  },
+  "evidence_boundary": "Static exact-B0 package/definition/Override audit only. It does not award or replace G0-G8, natural-content, gameplay-behavior, performance, save, station-transition, or graphical ClientGate evidence."
+}
