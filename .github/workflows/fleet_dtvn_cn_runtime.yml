@@ -1,0 +1,192 @@
+name: Fleet DTV-N generated CN runtime gate
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_dtvn_cn_runtime.yml
+
+permissions:
+  contents: write
+
+jobs:
+  dtvn-cn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pexpect
+
+      - name: Download server and source packages
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          printf '%s\n' 2559634234 2764968387 2852411866 3851090051 >/tmp/targets.txt
+          while read -r id; do
+            ok=0
+            for i in 1 2 3; do
+              /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit || true
+              if test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml"; then ok=1; break; fi
+              sleep $((i*3))
+            done
+            test "$ok" = 1
+          done </tmp/targets.txt
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+
+      - name: Generate Chinese local DTV-N package
+        run: |
+          set -euxo pipefail
+          out=projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_cn_v1
+          rm -rf "$out";mkdir -p "$out"
+          python -m py_compile scripts/fleet_build_dtvn_cn_package.py scripts/fleet_extract_visible_literals.py scripts/fleet_audit_linked_sub_resolution.py
+          python scripts/fleet_build_dtvn_cn_package.py \
+            --source /tmp/lib/steamapps/workshop/content/602960/3851090051 \
+            --out /tmp/dtvn-cn \
+            --manifest "$out/BUILD_MANIFEST.json"
+          python scripts/fleet_extract_visible_literals.py \
+            --source /tmp/dtvn-cn \
+            --sub-name "DTV-N" --sub-name "Bomber Drone" --sub-name "N-01 Shuttle" \
+            --sub-name "Recon Drone" --sub-name "DPV - 1" \
+            --out "$out/VISIBLE_ENGLISH_AFTER.json"
+          python scripts/fleet_audit_linked_sub_resolution.py \
+            --source /tmp/dtvn-cn --workshop-id 3851090051 --sub-name "DTV-N" \
+            --out "$out/LINKS_AFTER.json"
+          python - <<'PY'
+          import json,pathlib
+          root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_cn_v1")
+          b=json.loads((root/"BUILD_MANIFEST.json").read_text())
+          t=json.loads((root/"VISIBLE_ENGLISH_AFTER.json").read_text())
+          l=json.loads((root/"LINKS_AFTER.json").read_text())
+          assert b["pass"],b
+          assert t["literal_count"]==0,t
+          assert l["carrier_link_integrity_pass"] and l["resolved_craft_count"]==4 and l["unresolved_craft_count"]==0,l
+          print(json.dumps({"build":b["pass"],"literal_count":t["literal_count"],
+                            "resolved_craft_count":l["resolved_craft_count"]},ensure_ascii=False,indent=2))
+          PY
+
+      - name: Materialize EA TSM plus generated DTV-N local package
+        run: |
+          python - <<'PY'
+          import pathlib,shutil,xml.etree.ElementTree as ET
+          project=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          sv=pathlib.Path("/tmp/sv");lm=sv/"LocalMods"
+          shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          wr=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          for wid in ("2559634234","2764968387","2852411866"):
+              shutil.copytree(wr/wid,lm/wid,dirs_exist_ok=True)
+          shutil.copytree("/tmp/dtvn-cn",lm/"QYZ-DTVN-CN",dirs_exist_ok=True)
+          tree=ET.parse(project/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml")
+          rr=tree.getroot();rr.set("language","Simplified Chinese");rr.set("autoordermodlist","false")
+          regs=rr.find("contentpackages").find("regularpackages");regs.clear()
+          for p in (
+              "LocalMods/2559634234/filelist.xml",
+              "LocalMods/2764968387/filelist.xml",
+              "LocalMods/2852411866/filelist.xml",
+              "LocalMods/QYZ-DTVN-CN/filelist.xml",
+          ):
+              ET.SubElement(regs,"package",{"path":p})
+          ET.indent(tree,space="  ");tree.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(project/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          PY
+
+      - name: Exact DTV-N selected round
+        run: |
+          python - <<'PY'
+          import json,pathlib,pexpect,re,signal,time
+          name="DTV-N";log=pathlib.Path("/tmp/dtvn-cn-runtime.log")
+          started=False;cursor=0;probe_error=None
+          with log.open("w",encoding="utf-8") as lf:
+              c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5)
+              c.logfile=lf
+              def pump(seconds,until_started=False):
+                  global started,cursor
+                  deadline=time.monotonic()+seconds
+                  while time.monotonic()<deadline:
+                      try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1.0,max(.05,deadline-time.monotonic())))
+                      except Exception:continue
+                      if i==0:cursor+=1;c.send("\x1b[1;1R")
+                      elif i==1:
+                          started=True
+                          if until_started:return True
+                      elif i==2:return False
+                  return started if until_started else True
+              try:
+                  if not pump(120,True):probe_error="server did not reach started state"
+                  else:
+                      c.sendline("sub "+name);pump(3)
+                      c.sendline('sub "'+name+'"');pump(3)
+                      c.sendline("start");pump(55)
+              except Exception as e:probe_error=repr(e)
+              finally:
+                  try:c.sendcontrol("c");pump(2);c.close(force=True)
+                  except Exception:
+                      try:c.kill(signal.SIGKILL)
+                      except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          selected=[x for x in lines if "Selected sub:" in x]
+          exact=any(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I) for x in selected)
+          rounds=[x for x in lines if re.search(r"Round started|Starting (?:a )?(?:new )?round|loading.*level",x,re.I)]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",x,re.I)]
+          rejected=[]
+          if exact:
+              exact_i=max(i for i,x in enumerate(lines) if re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I))
+              rejected=[x for x in lines[exact_i+1:] if re.search(r"Failed to start a new round|Could not find submarine|submarine .* not found",x,re.I)]
+          rec={"workshop_id":"3851090051","submarine":name,"profile":"LuaCs + Enhanced Armaments + T.S.M + QYZ DTV-N CN Local",
+               "server_started":started,"selected_exact":exact,"round_started":bool(rounds),
+               "hard_errors":hard[-40:],"start_rejections":rejected[-20:],"probe_error":probe_error,
+               "selected_lines":selected[-8:],"round_signals":rounds[-20:],"cursor_queries_answered":cursor}
+          rec["pass"]=bool(started and exact and rounds and not hard and not rejected and not probe_error)
+          root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_cn_v1")
+          result={"build":json.loads((root/"BUILD_MANIFEST.json").read_text()),
+                  "text_after":json.loads((root/"VISIBLE_ENGLISH_AFTER.json").read_text()),
+                  "links_after":json.loads((root/"LINKS_AFTER.json").read_text()),
+                  "runtime":rec,"pass":rec["pass"]}
+          (root/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(rec,ensure_ascii=False,indent=2))
+          if not rec["pass"]:raise SystemExit(2)
+          PY
+
+      - name: Persist recipe and evidence only
+        if: always()
+        run: |
+          test -d projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_cn_v1 || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -a projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_cn_v1 /tmp/dtvn_cn_v1
+          for i in 1 2 3 4; do
+            git fetch origin fleet/super-submarines-2026-12-08
+            git reset --hard origin/fleet/super-submarines-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_cn_v1
+            cp -a /tmp/dtvn_cn_v1 projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_cn_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_cn_v1
+            git commit -m "Validate generated Chinese DTV-N carrier" || exit 0
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-dtvn-cn-runtime
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_cn_v1
+            /tmp/dtvn-cn-runtime.log
+          if-no-files-found: warn
