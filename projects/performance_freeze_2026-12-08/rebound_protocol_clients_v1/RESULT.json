@@ -1,0 +1,214 @@
+{
+  "generated_utc": "2026-12-08T02:48:08.448518+00:00",
+  "target_game_version": "1.15.34.1-current-linux-dedicated-server",
+  "profile": "current FULL + Rebound Guard",
+  "fake_client_source": "NewBlackovo/mod-optimization@8bd21ea459c9e0bdba90fa4b636006acf42901e5 tools/fakeclients",
+  "cases": [
+    {
+      "players": 8,
+      "server_started": true,
+      "round_started": true,
+      "round_ended": true,
+      "probe_error": null,
+      "hard_errors": [],
+      "max_connected": 8,
+      "max_ingame": 8,
+      "disconnects": 0,
+      "fake_reports": [
+        {
+          "connected": 8,
+          "lobby": 8,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=10s connected=8 lobby=8 ingame=0 recv_kb=67 sent_kb=56 msgs_in=1306 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 8,
+          "lobby": 8,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=20s connected=8 lobby=8 ingame=0 recv_kb=107 sent_kb=122 msgs_in=2682 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 8,
+          "lobby": 0,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=30s connected=8 lobby=0 ingame=0 recv_kb=128 sent_kb=184 msgs_in=3410 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 8,
+          "lobby": 0,
+          "ingame": 8,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=40s connected=8 lobby=0 ingame=8 recv_kb=685 sent_kb=254 msgs_in=5186 events=14944 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 8,
+          "lobby": 0,
+          "ingame": 8,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=50s connected=8 lobby=0 ingame=8 recv_kb=1149 sent_kb=330 msgs_in=7210 events=16256 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 8,
+          "lobby": 0,
+          "ingame": 8,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=60s connected=8 lobby=0 ingame=8 recv_kb=1613 sent_kb=406 msgs_in=9178 events=17520 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 8,
+          "lobby": 0,
+          "ingame": 8,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=70s connected=8 lobby=0 ingame=8 recv_kb=2060 sent_kb=482 msgs_in=11114 events=18816 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 8,
+          "lobby": 0,
+          "ingame": 8,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=80s connected=8 lobby=0 ingame=8 recv_kb=2522 sent_kb=558 msgs_in=13138 events=20128 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 8,
+          "lobby": 8,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=90s connected=8 lobby=8 ingame=0 recv_kb=2815 sent_kb=630 msgs_in=14698 events=20840 disconnects=0 last_error=none"
+        }
+      ],
+      "rebound_lines": [
+        "\u001b[39;49m\u001b[37m[ReboundGuard] Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8                                                                  ",
+        "\u001b[39;49m\u001b[37m[ReboundGuard] reference enumeration lifetime fix not installed: unknown code or competing patch                                                               ",
+        "\u001b[39;49m\u001b[37m[ReboundGuard] Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805                                                 ",
+        "\u001b[39;49m\u001b[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/home/runner/work/_temp/sv/ReboundGuardReports/20261208_024414_055_server_3448_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/home/runner/work/_temp/sv/ReboundGuardReports/20261208_024414_055_server_3448.log; diagnostic_error=                                                                ",
+        "\u001b[39;49m\u001b[37m[ReboundGuard] 控制台输入 rg 查看中文运行状态 (status report)                               ",
+        "\u001b[39;49m\u001b[34m[SV] [WeaponMaster] weapon tags installed on 461 prefabs                       ",
+        "\u001b[39;49m\u001b[30m\u001b[6n                                                                                 \u001b[6n\u001b[39;49m\u001b[37mWARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.                           ",
+        "\u001b[39;49m\u001b[37m网络收发（服务端 GameServer.Update，不含在上面的 tick 里）：平均 0.30 ms · P99 1.32 ms · 最慢 1.53 ms · 每秒合计 18 ms                                                                   ",
+        "\u001b[39;49m\u001b[33m[回退原版] Lua 事件快速通道 — 此 LuaCs 版本的代码尚未验证：HarmonyEventPatchesService.Connection_SendSignal_Post                                                                    ",
+        "\u001b[39;49m\u001b[32m[已启用] 实体事件去重索引 — 服务器每产生一个网络事件，不再和本局所有历史事件逐个比对（长局、多射弹/刷物品时越来越慢）                 ",
+        "\u001b[39;49m\u001b[32m[已启用] 待发事件索引 — 服务器每产生一个网络事件，原版都要把最近十几秒的全部待发事件扫两遍（清理+查重）；射弹/弹幕暴增时事件成千上万，变成平方级卡顿。现在清理每帧最多做一次、查重只看同一实体                                                            ",
+        "\u001b[39;49m\u001b[32m[已启用] 网络枚举范围缓存 — 网络包每写一个枚举字段，原版都要用反射重新算一遍枚举取值范围；改为按类型缓存，写出的字节完全相同              ",
+        "\u001b[39;49m\u001b[32m[已启用] 属性事件列表缓存 — 物品属性变化事件每次发给玩家（包括网络差时的重发）不再重建整件物品的可编辑属性列表；列表内容与原版逐项相同         ",
+        "\u001b[39;49m\u001b[37m数据文件：游戏目录/ReboundGuardReports（*.log 文字报告，*_metrics.csv 每 10 秒一行）。命令：rg 再次输出本报告。"
+      ],
+      "pass": true
+    },
+    {
+      "players": 32,
+      "server_started": true,
+      "round_started": true,
+      "round_ended": true,
+      "probe_error": null,
+      "hard_errors": [],
+      "max_connected": 32,
+      "max_ingame": 32,
+      "disconnects": 0,
+      "fake_reports": [
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=10s connected=32 lobby=32 ingame=0 recv_kb=459 sent_kb=156 msgs_in=4701 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 32,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=20s connected=32 lobby=32 ingame=0 recv_kb=636 sent_kb=416 msgs_in=11325 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 0,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=30s connected=32 lobby=0 ingame=0 recv_kb=812 sent_kb=671 msgs_in=16381 events=0 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=40s connected=32 lobby=0 ingame=32 recv_kb=2027 sent_kb=919 msgs_in=18813 events=38459 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=50s connected=32 lobby=0 ingame=32 recv_kb=6303 sent_kb=1215 msgs_in=28445 events=117920 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=60s connected=32 lobby=0 ingame=32 recv_kb=10045 sent_kb=1508 msgs_in=36477 events=123712 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=70s connected=32 lobby=0 ingame=32 recv_kb=13849 sent_kb=1802 msgs_in=44733 events=129472 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=80s connected=32 lobby=0 ingame=32 recv_kb=17484 sent_kb=2097 msgs_in=52381 events=134816 disconnects=0 last_error=none"
+        },
+        {
+          "connected": 32,
+          "lobby": 0,
+          "ingame": 32,
+          "disconnects": 0,
+          "last_error": "none",
+          "line": "[fake] t=90s connected=32 lobby=0 ingame=32 recv_kb=20947 sent_kb=2392 msgs_in=59709 events=139904 disconnects=0 last_error=none"
+        }
+      ],
+      "rebound_lines": [
+        "\u001b[39;49m\u001b[37m[ReboundGuard] Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8                                                                  ",
+        "\u001b[39;49m\u001b[37m[ReboundGuard] reference enumeration lifetime fix not installed: unknown code or competing patch                                                               ",
+        "\u001b[39;49m\u001b[37m[ReboundGuard] Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805                                                 ",
+        "\u001b[39;49m\u001b[37m[ReboundGuard] loaded; version=0.4.17; build=v115-measured-defaults-20261207; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/home/runner/work/_temp/sv/ReboundGuardReports/20261208_024620_473_server_3571_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/home/runner/work/_temp/sv/ReboundGuardReports/20261208_024620_473_server_3571.log; diagnostic_error=                                                                ",
+        "\u001b[39;49m\u001b[37m[ReboundGuard] 控制台输入 rg 查看中文运行状态 (status report)                               ",
+        "\u001b[39;49m\u001b[34m[SV] [WeaponMaster] weapon tags installed on 461 prefabs                       ",
+        "\u001b[39;49m\u001b[30m\u001b[6n                                                                                 \u001b[6n\u001b[39;49m\u001b[37mWARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.                           ",
+        "\u001b[39;49m\u001b[37m网络收发（服务端 GameServer.Update，不含在上面的 tick 里）：平均 1.58 ms · P99 8.16 ms · 最慢 33.90 ms · 每秒合计 95 ms                                                                  ",
+        "\u001b[39;49m\u001b[33m[回退原版] Lua 事件快速通道 — 此 LuaCs 版本的代码尚未验证：HarmonyEventPatchesService.Connection_SendSignal_Post                                                                    ",
+        "\u001b[39;49m\u001b[32m[已启用] 实体事件去重索引 — 服务器每产生一个网络事件，不再和本局所有历史事件逐个比对（长局、多射弹/刷物品时越来越慢）                 ",
+        "\u001b[39;49m\u001b[32m[已启用] 待发事件索引 — 服务器每产生一个网络事件，原版都要把最近十几秒的全部待发事件扫两遍（清理+查重）；射弹/弹幕暴增时事件成千上万，变成平方级卡顿。现在清理每帧最多做一次、查重只看同一实体                                                            ",
+        "\u001b[39;49m\u001b[32m[已启用] 网络枚举范围缓存 — 网络包每写一个枚举字段，原版都要用反射重新算一遍枚举取值范围；改为按类型缓存，写出的字节完全相同              ",
+        "\u001b[39;49m\u001b[32m[已启用] 属性事件列表缓存 — 物品属性变化事件每次发给玩家（包括网络差时的重发）不再重建整件物品的可编辑属性列表；列表内容与原版逐项相同         ",
+        "\u001b[39;49m\u001b[37m数据文件：游戏目录/ReboundGuardReports（*.log 文字报告，*_metrics.csv 每 10 秒一行）。命令：rg 再次输出本报告。"
+      ],
+      "pass": true
+    }
+  ],
+  "pass": true,
+  "scope": "protocol multiplayer correctness smoke; not an efficacy A/B benchmark"
+}
