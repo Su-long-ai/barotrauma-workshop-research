@@ -1,0 +1,180 @@
+name: Global patched Evil Fish mission probe
+concurrency:
+  group: global-evilfish-${{ github.ref }}
+  cancel-in-progress: true
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - compat/global-adversarial-2026-12-08
+    paths:
+      - scripts/patch_evilfish_fishscale_namespace.py
+      - .github/workflows/global_evilfish_probe.yml
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install pexpect
+      - name: Generate exact current COMBAT and target closure
+        run: |
+          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
+          python scripts/global_compat_gate.py --generate-only --out /tmp/global-evilfish-static
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("global_compat/generated/COMBAT.xml")
+          r=ET.parse(p).getroot()
+          ids=[e.attrib["id"] for e in r if e.tag.split("}")[-1]=="Workshop"]
+          ids.append("3637873201")
+          ids=list(dict.fromkeys(ids))
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(ids)+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(ids)+"\n")
+          PY
+      - name: Install server and close Workshop dependencies
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit
+          for round in 1 2 3 4; do
+            test -s /tmp/pending.txt || break
+            { echo '@ShutdownOnFailedCommand 0'; echo 'force_install_dir /tmp/lib'; echo 'login anonymous'; while read id; do echo "workshop_download_item 602960 $id validate"; done </tmp/pending.txt; echo quit; } >/tmp/dl.txt
+            /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt || true
+            python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          ids=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
+          have=set(ids);new=[]
+          for wid in list(ids):
+              fl=root/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try:r=ET.parse(fl).getroot()
+              except Exception: continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency" or str(e.attrib.get("isoptional","False")).lower()=="true": continue
+                  raw=e.attrib.get("ids","")
+                  # IDs in one dependency row can be alternatives; prefer an already-present one, else first.
+                  opts=re.findall(r"(?<!\d)\d{9,10}(?!\d)",raw)
+                  if not opts: continue
+                  dep=next((x for x in opts if x in have or (root/x/"filelist.xml").exists()),opts[0])
+                  if dep not in have: have.add(dep);ids.append(dep);new.append(dep)
+          missing=[x for x in ids if not (root/x/"filelist.xml").exists()]
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(ids)+"\n")
+          pending=list(dict.fromkeys(new+missing))
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(pending)+("\n" if pending else ""))
+          PY
+          done
+          test ! -s /tmp/pending.txt
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+      - name: Patch Evil Fish and materialize full COMBAT stack
+        run: |
+          cp -a /tmp/lib/steamapps/workshop/content/602960/3637873201 /tmp/evilfish-patched
+          python scripts/patch_evilfish_fishscale_namespace.py /tmp/evilfish-patched --report global_compat/evilfish_runtime/PATCH_AUDIT.json
+          python - <<'PY'
+          import pathlib,shutil,xml.etree.ElementTree as ET
+          root=pathlib.Path(".");base=root/"projects/latest_unrestricted_cn_2026-12-07";sv=pathlib.Path("/tmp/sv");lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          for wid in [x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]:
+              src=pathlib.Path("/tmp/evilfish-patched") if wid=="3637873201" else lib/wid
+              if src.exists():shutil.copytree(src,lm/wid,dirs_exist_ok=True)
+          localmap={}
+          for sr in (base/"local_support",root/"global_compat/generated_support"):
+              if not sr.exists():continue
+              for fl in sr.glob("*/filelist.xml"):
+                  try:localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+                  except Exception:pass
+          p=ET.parse(root/"global_compat/generated/COMBAT.xml").getroot()
+          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");rr=t.getroot();rr.set("language","Simplified Chinese");rr.set("autoordermodlist","false")
+          regs=rr.find("contentpackages").find("regularpackages");regs.clear()
+          for e in p:
+              typ=e.tag.split("}")[-1]
+              if typ=="Workshop":ET.SubElement(regs,"package",{"path":f"LocalMods/{e.attrib['id']}/filelist.xml"})
+              elif typ=="Local":
+                  src=localmap.get(e.attrib["name"])
+                  if not src:raise SystemExit("missing local "+e.attrib["name"])
+                  shutil.copytree(src,lm/src.name,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
+          ET.SubElement(regs,"package",{"path":"LocalMods/3637873201/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          PY
+      - name: Run real killfish mission in current COMBAT stack
+        run: |
+          python - <<'PY'
+          import datetime,json,pathlib,pexpect,re,signal,time
+          sv=pathlib.Path("/tmp/sv");log=pathlib.Path("/tmp/global-evilfish.log");started=False;round_started=False;err=None
+          with log.open("w",encoding="utf-8") as lf:
+              c=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+              def pump(sec,server=False,round=False):
+                  global started,round_started
+                  end=time.monotonic()+sec
+                  while time.monotonic()<end:
+                      try:i=c.expect([r"\x1b\[6n",r"Server started",r"Round started",r"Starting (?:a )?round",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,end-time.monotonic())))
+                      except Exception:continue
+                      if i==0:c.send("\x1b[1;1R")
+                      elif i==1:started=True
+                      elif i in (2,3):round_started=True
+                      elif i==4:return False
+                      if server and started:return True
+                      if round and round_started:return True
+                  return True
+              try:
+                  if not pump(120,server=True) or not started:raise RuntimeError("server did not start")
+                  for cmd,sec in [("enablecheats",1),("gamemode 1",1),("mission killfish",2),("sub Dugong",2),("start",60)]:
+                      c.sendline(cmd);pump(sec,round=(cmd=="start"))
+              except Exception as e:err=repr(e)
+              finally:
+                  try:c.sendcontrol("c");pump(2);c.close(force=True)
+                  except Exception:
+                      try:c.kill(signal.SIGKILL)
+                      except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          known=[x for x in lines if "LocalMods/3822006749/Lua/SBAI/Shared/constants.lua" in x and "Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma" in x and "MoonSharp.Interpreter.NetRuntimeException" in x]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|ScriptRuntimeException|ScriptStackOverflowException|failed to load content|could not load content|duplicate identifier",x,re.I) and x not in known]
+          cmd=[x for x in lines if re.search(r"unknown command|invalid mission|mission .*not found|could not find[^\n]*mission",x,re.I)]
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"mission":"killfish",
+               "server_started":started,"round_started":round_started,"probe_error":err,
+               "hard_errors":hard,"known_environment_errors":known,"command_errors":cmd,
+               "selected":[x for x in lines if "Selected sub:" in x][-8:],
+               "round_signals":[x for x in lines if re.search(r"Round started|Starting (?:a )?round",x,re.I)][-20:]}
+          rec["pass"]=started and round_started and not err and not hard and not cmd
+          d=pathlib.Path("global_compat/evilfish_runtime");d.mkdir(parents=True,exist_ok=True)
+          (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(rec,ensure_ascii=False,indent=2))
+          if not rec["pass"]:raise SystemExit(2)
+          PY
+      - name: Persist evidence
+        if: always()
+        run: |
+          test -f global_compat/evilfish_runtime/RESULT.json || exit 0
+          cp -a global_compat/evilfish_runtime /tmp/evilfish_runtime
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions-bot@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin compat/global-adversarial-2026-12-08
+            git reset --hard origin/compat/global-adversarial-2026-12-08
+            rm -rf global_compat/evilfish_runtime
+            cp -a /tmp/evilfish_runtime global_compat/evilfish_runtime
+            git add global_compat/evilfish_runtime
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Probe patched Evil Fish on current global COMBAT"
+            if git push origin HEAD:compat/global-adversarial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: global-evilfish-probe
+          path: |
+            global_compat/evilfish_runtime
+            /tmp/global-evilfish.log
+          if-no-files-found: warn
