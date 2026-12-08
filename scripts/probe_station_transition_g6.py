@@ -319,7 +319,7 @@ def ensure_live_client_character(sv, fake_log, client_prefix, witness_name):
     }
 
 
-def request_manage_round_transition(sv, server_root, client_name, label):
+def request_manage_round_transition(sv, server_root, client_name, label, fake_log):
     """Trigger the same ManageRound(false,false) request used by a real privileged client.
 
     Console rendering is diagnostic only. The dedicated server applies giveperm
@@ -368,11 +368,40 @@ def request_manage_round_transition(sv, server_root, client_name, label):
         pass
     mark = sv.mark()
     flag.write_text(label + "\n", encoding="utf-8")
+
+    # Prove the protocol client actually observed the control signal. PollG6Control
+    # deletes the flag immediately before SendManageRoundStart(), and that send path
+    # writes a [fake-g6] marker to the fake-client log.
+    deadline = time.monotonic() + 8
+    flag_consumed = False
+    send_marker_seen = False
+    fake_tail = ""
+    while time.monotonic() < deadline:
+        flag_consumed = not flag.exists()
+        if fake_log.exists():
+            fake_tail = fake_log.read_text(encoding="utf-8", errors="replace")[-12000:]
+            send_marker_seen = bool(re.search(
+                rf"\[fake-g6\]\s+manage_round_start\s+name={re.escape(client_name)}",
+                fake_tail,
+                re.I,
+            ))
+        if flag_consumed and send_marker_seen:
+            break
+        time.sleep(0.1)
+    if not flag_consumed or not send_marker_seen:
+        raise RuntimeError(
+            f"{label} control signal not proven: flag_consumed={flag_consumed} "
+            f"send_marker_seen={send_marker_seen}; fake_tail={fake_tail[-4000:]}"
+        )
+
     return {
         "client_name": client_name,
         "grants": grants,
         "permission_diag": permission_diag,
         "flag": str(flag),
+        "flag_consumed": flag_consumed,
+        "send_marker_seen": send_marker_seen,
+        "fake_tail_after_send": fake_tail[-4000:],
         "mark": mark,
     }
 
@@ -425,11 +454,19 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
 
         # Leave A using the exact production client request path:
         # ClientPacketHeader.SERVER_COMMAND + ManageRound + end=false + continueCampaign=false.
+        result.update({
+            "a": info_a,
+            "a_save": a_save,
+            "destination_ab_index": dest_ab,
+            "destination_ab_console_output": destination_output,
+            "client_initial_character_witness": initial_character,
+        })
         leave_a = request_manage_round_transition(
-            sv, server_root, initial_character["client_name"], "leave-A"
+            sv, server_root, initial_character["client_name"], "leave-A", flog
         )
         result["leave_a_production_request"] = leave_a
         if not sv.wait_for_new(r"Transitioning to ", 45, leave_a["mark"]):
+            result["leave_a_server_window"] = clean(sv.since(leave_a["mark"]))[-12000:]
             raise RuntimeError("A outpost did not enter production LeaveLocation transition")
         if not sv.wait_for_new(r"Round started\.", 180, leave_a["mark"]):
             raise RuntimeError("A->B travel round did not start through production transition")
@@ -553,10 +590,19 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
         if re.search(r"Index out of bounds|No campaign active", destination_output, re.I):
             raise RuntimeError(f"B->C destination selection rejected: {destination_output[-3000:]}")
 
+        result.update({
+            "b_after_reload": info_b,
+            "b_save": b_save,
+            "destination_bc_index": dest_bc,
+            "destination_bc_console_output": destination_output,
+            "client_reload_character_witness": reload_character,
+        })
         leave_b = request_manage_round_transition(
-            sv, server_root, reload_character["client_name"], "leave-B"
+            sv, server_root, reload_character["client_name"], "leave-B", flog
         )
+        result["leave_b_production_request"] = leave_b
         if not sv.wait_for_new(r"Transitioning to ", 45, leave_b["mark"]):
+            result["leave_b_server_window"] = clean(sv.since(leave_b["mark"]))[-12000:]
             raise RuntimeError("B outpost did not enter production LeaveLocation transition")
         if not sv.wait_for_new(r"Round started\.", 180, leave_b["mark"]):
             raise RuntimeError("B->C departure round did not start through production transition")
