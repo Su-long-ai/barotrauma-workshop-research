@@ -1,0 +1,72 @@
+{
+  "schema_version": 2,
+  "gate": "shadow-client-probe-windows-compile-v2",
+  "target_game_version": "1.15.34.1",
+  "target": "exact installed Windows game assemblies and LuaCs client interface",
+  "source": "projects/performance_freeze_2026-12-08/shadow_client_probe_v2/CSharp/Client/Probe.cs",
+  "configuration": "Release",
+  "target_framework": "net8.0",
+  "compile": {
+    "pass": true,
+    "errors": 0,
+    "warnings": 2,
+    "warning_class": [
+      "MSB3277 System.Collections.Immutable reference version skew: .NET 8 reference pack 8.0.34 vs game dependency 9.0.0.0",
+      "MSB3277 System.Reflection.Metadata reference version skew: .NET 8 reference pack 8.0.34 vs game dependency 9.0.0.0"
+    ],
+    "warning_effect": "No code errors; compiler selected the .NET 8 reference-pack assemblies as primary. Runtime validation remains required.",
+    "references": [
+      {
+        "name": "Barotrauma",
+        "assembly_version": "1.15.34.1",
+        "sha256": "0ECF82B217E3BA63AB83D4E603755DE0B199C925B2AC8A58466D9E714DF13025"
+      },
+      {
+        "name": "BarotraumaCore",
+        "assembly_version": "1.0.0.0",
+        "sha256": "10D211D41B371CEED9F4645FABD544A8458BD436E83983B7233CFD5EC8462AA0"
+      },
+      {
+        "name": "LuaCsForBarotraumaPluginClient",
+        "assembly_version": "1.0.0.0",
+        "sha256": "99832759EA04164A990CB6320FF47DFA510C55DA7FF0259448204D2846C4C17D"
+      },
+      {
+        "name": "0Harmony",
+        "assembly_version": "2.16.0.0",
+        "sha256": "F6447E8D528FDD946CCDF00D7BA758797160444D85AD66BB45FCBD2941A7C3B9"
+      },
+      {
+        "name": "MonoGame.Framework.Windows.NetStandard",
+        "assembly_version": "3.7.0.0",
+        "sha256": "CDDD482F60840129F83065EE44A20702590A41C74AF4605895A73109B8C44D20"
+      },
+      {
+        "name": "XNATypes",
+        "assembly_version": "1.0.0.0",
+        "sha256": "D9F8B5771371834A6A4BF6DA0279DC71B8FB8E1862526067A5CDCC09A7118A9D"
+      }
+    ],
+    "output": {
+      "assembly_name": "QyzShadowClientProbeV2",
+      "size_bytes": 14336,
+      "sha256": "B9BDFAA842E9A6C7B279A98830501DC6473D089F29F5ED900CA860F0DA3FCAA3",
+      "references": [
+        "System.Runtime 8.0.0.0",
+        "LuaCsForBarotraumaPluginClient 1.0.0.0",
+        "0Harmony 2.16.0.0",
+        "System.Collections 8.0.0.0",
+        "MonoGame.Framework.Windows.NetStandard 3.7.0.0",
+        "Barotrauma 1.15.34.1",
+        "System.Linq 8.0.0.0"
+      ]
+    }
+  },
+  "runtime": {
+    "installed": false,
+    "loaded_in_game": false,
+    "shadow_on_off_on_test": "NOT_RUN",
+    "visual_acceptance": "NOT_RUN"
+  },
+  "scope": "Compile/API compatibility only. The package remains isolated in the research workspace and was not copied into the user's active Workshop profile."
+}
