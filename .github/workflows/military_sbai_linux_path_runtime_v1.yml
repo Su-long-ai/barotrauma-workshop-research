@@ -1,0 +1,156 @@
+name: Military SBAI Linux Path Runtime V1
+concurrency:
+  group: military-sbai-linux-path-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - .github/workflows/military_sbai_linux_path_runtime_v1.yml
+
+permissions: {contents: write}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install pexpect
+
+      - name: Install server and SBAI dependency closure
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz -o /tmp/sc/sc.tgz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && break || sleep $((i*3))
+          done
+          test -x /tmp/sv/DedicatedServer
+          printf '3822006749\n2559634234\n' >/tmp/targets.txt
+          cp /tmp/targets.txt /tmp/pending.txt
+          for round in 1 2 3 4; do
+            test -s /tmp/pending.txt || break
+            {
+              echo '@ShutdownOnFailedCommand 0';echo 'force_install_dir /tmp/lib';echo 'login anonymous'
+              while read id; do echo "workshop_download_item 602960 $id validate"; done </tmp/pending.txt
+              echo quit
+            } >/tmp/dl.txt
+            /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt || true
+            python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          ids=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
+          have=set(ids);new=[]
+          for wid in list(ids):
+              fl=root/wid/"filelist.xml"
+              if not fl.exists():continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency" or str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in have:have.add(dep);ids.append(dep);new.append(dep)
+          missing=[x for x in ids if not (root/x/"filelist.xml").exists()]
+          pending=list(dict.fromkeys(new+missing))
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(ids)+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(pending)+("\n" if pending else ""))
+          PY
+          done
+          test ! -s /tmp/pending.txt
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+
+      - name: Apply Linux relative ModConfigs fix
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("/tmp/lib/steamapps/workshop/content/602960/3822006749/Lua/SBAI/Shared/constants.lua")
+          s=p.read_text(encoding="utf-8-sig")
+          old='h0i.ModConfigsDirPath=ToolBox.CleanUpPath(Game.SaveFolder.."/ModConfigs")'
+          new='h0i.ModConfigsDirPath="ModConfigs"'
+          if s.count(old)!=1:raise SystemExit(f"anchor count {s.count(old)}")
+          p.write_text(s.replace(old,new),encoding="utf-8")
+          PY
+
+      - name: Materialize SBAI profile
+        run: |
+          python - <<'PY'
+          import pathlib,shutil,xml.etree.ElementTree as ET,json
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07");sv=pathlib.Path("/tmp/sv")
+          lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960");lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          ids=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
+          for wid in ids:shutil.copytree(lib/wid,lm/wid,dirs_exist_ok=True)
+          # Dependent first in config priority, dependencies later -> effective dependency-first load.
+          order=["3822006749"]+[x for x in ids if x!="3822006749"]
+          t=ET.parse(base/"server_probe_v1/GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          for wid in order:ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1/GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          pathlib.Path("/tmp/order.json").write_text(json.dumps(order,indent=2),encoding="utf-8")
+          PY
+
+      - name: Real-round path regression
+        run: |
+          python - <<'PY'
+          import datetime,json,pathlib,pexpect,re,signal,time
+          log=pathlib.Path("/tmp/sbai_linux.log");started=False;cursor=0;probe_error=None
+          with log.open("w",encoding="utf-8") as lf:
+              c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+              def pump(sec,wait=False):
+                  global started,cursor
+                  end=time.monotonic()+sec
+                  while time.monotonic()<end:
+                      try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,end-time.monotonic())))
+                      except Exception:continue
+                      if i==0:cursor+=1;c.send("\x1b[1;1R")
+                      elif i==1:
+                          started=True
+                          if wait:return True
+                      elif i==2:return False
+                  return started if wait else True
+              try:
+                  if not pump(140,True):probe_error="server did not start"
+                  else:c.sendline("start");pump(70)
+              except Exception as e:probe_error=repr(e)
+              finally:
+                  try:c.sendcontrol("c");pump(2);c.close(force=True)
+                  except Exception:
+                      try:c.kill(signal.SIGKILL)
+                      except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          path_errors=[x for x in lines if re.search(r"MoonSharp\..*Exception|DirectoryNotFoundException|Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma",x,re.I)]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed|Package Error:|Unhandled Exception|Fatal Error|MoonSharp\..*Exception|DirectoryNotFoundException|Could not load file or assembly",x,re.I)]
+          sbai=[x for x in lines if re.search(r"SBAI|Kubek|KAIO",x,re.I)]
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"server_started":started,
+               "round_started":any("Round started" in x for x in lines),"probe_error":probe_error,
+               "path_error_count":len(path_errors),"path_errors":path_errors,"hard_errors":hard,
+               "sbai_lines":sbai[-250:],"order":json.loads(pathlib.Path("/tmp/order.json").read_text()),"tail":lines[-650:]}
+          rec["pass"]=bool(started and rec["round_started"] and not probe_error and not path_errors and not hard and sbai)
+          d=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/sbai_linux_path_v1")
+          d.mkdir(parents=True,exist_ok=True);(d/"RUNTIME.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]:raise SystemExit(2)
+          PY
+
+      - name: Persist
+        if: always()
+        run: |
+          cp -a projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/sbai_linux_path_v1 /tmp/final
+          git config user.name "github-actions[bot]";git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin agent/military-industrial-2026-12-08;git reset --hard origin/agent/military-industrial-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/sbai_linux_path_v1
+            cp -a /tmp/final projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/sbai_linux_path_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/sbai_linux_path_v1
+            git commit -m "Validate SBAI Linux relative ModConfigs path V1" || exit 0
+            git push origin HEAD:agent/military-industrial-2026-12-08 && exit 0
+            sleep $((i*2))
+          done
+          exit 1
