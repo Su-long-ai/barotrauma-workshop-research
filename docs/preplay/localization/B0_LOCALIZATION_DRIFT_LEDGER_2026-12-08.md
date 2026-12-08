@@ -32,14 +32,24 @@ Source blobs:
 
 The package depends on Workshop `2544952900` and LuaCs `2559634234`, both ordered below the support package. It contains 233 exact ItemLabel translations, narrowly scoped dynamic rules, and six support-craft name/description entries.
 
-### Why 1.4 is not promoted
+### Candidate 1.4: analyzer bug corrected, still not B0-promoted
 
-`localization/adv-beacon-cn-runtime-2026-12-08` contains a later `QYZ ADV Beacon CN Runtime 1.4` experiment. Its V14 run reached 12/12 real rounds and recorded zero unresolved samples, but the committed machine result is still:
+The later `QYZ ADV Beacon CN Runtime 1.4` route run originally committed `pass=false` only because the V14 analyzer still required the literal marker `runtime support loaded v1.3`.
 
-- `support_loaded=false`
-- `pass=false`
+The immutable raw log blob `9c59a0adaaa0bbabcb9ac8a7b0a167f97f09c6ea` actually contains the v1.4 load marker. Re-analysis after fixing the detector proves:
 
-The console itself shows the package and Lua script loading, so this may be an acceptance-detector defect rather than a runtime localization failure. That ambiguity is exactly why 1.4 is **not** substituted into B0 here. It remains an isolated follow-up until the acceptance receipt is repaired and rerun.
+- 12/12 real rounds started;
+- ADV Beacon loaded;
+- QYZ ADV CN Runtime **v1.4** loaded;
+- New Wrecks loaded;
+- maximum cumulative patched labels = 33;
+- 12 unresolved-count samples, all exactly 0;
+- 0 severe errors;
+- corrected isolated-runtime result = **PASS**.
+
+The detector fix is commit `cc4324f97f99ea07806ecba2cec331550ae20714`; the route re-analysis receipt is `bd49e583da2da7c6f7e67ea06d599a1550719edd`.
+
+This does **not** replace B0's 1.0 support automatically. V1.4 remains an independently tracked support candidate until exact B0 G8 composition and graphical-client visibility are accepted.
 
 ## Advanced AI / Kubek — 3822006749
 
