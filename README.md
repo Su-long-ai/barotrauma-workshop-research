@@ -11,6 +11,7 @@
 - [路线状态索引](docs/ROUTE_INDEX.md) — 舰队、军工、敌对生态、世界、QOL、中文、性能。
 - [仓库结构与事实源规则](docs/REPOSITORY_GUIDE.md) — 哪个分支/文件才是当前事实。
 - [协作与留痕规范](docs/WORKFLOW_STANDARD.md) — 新 agent 的统一工作方式。
+- [分支与工作流收敛清单](docs/BRANCH_RECONCILIATION.md) — main 与 release 的差异、77 个旧工作流的逐项处置规则。
 - [Agent 指令](AGENTS.md) — 所有 agent 开始工作前必须遵循。
 
 ## 当前交付物
