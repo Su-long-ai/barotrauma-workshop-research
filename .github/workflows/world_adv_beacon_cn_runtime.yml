@@ -23,7 +23,7 @@ jobs:
         run: |
           $ErrorActionPreference="Stop"
           python -m pip install pywinpty
-          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop,projects\localization_closure_2026-12-08\adv_beacon_runtime_v12 | Out-Null
+          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop,projects\localization_closure_2026-12-08\adv_beacon_runtime_v13 | Out-Null
           Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
           Expand-Archive C:\depot.zip C:\depot -Force
           & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate
@@ -38,33 +38,33 @@ jobs:
         run: |
           @'
           import pathlib,shutil
-          server=pathlib.Path("C:/baroserver");ws=pathlib.Path("C:/workshop");root=pathlib.Path("C:/world-adv-cn-v12")
+          server=pathlib.Path("C:/baroserver");ws=pathlib.Path("C:/workshop");root=pathlib.Path("C:/world-adv-cn-v13")
           if root.exists():shutil.rmtree(root)
           shutil.copytree(server,root)
           lm=root/"LocalMods";lm.mkdir(exist_ok=True)
           ids=["2559634234","2852411866","3745737955","2518816103","2184257427","2544952900"]
           for wid in ids:shutil.copytree(ws/wid,lm/wid,dirs_exist_ok=True)
           shutil.copytree(pathlib.Path("projects/localization_closure_2026-12-08/support/QYZ_New_Wrecks_CN_Runtime_1.0"),lm/"QYZ_New_Wrecks_CN_Runtime_1.0")
-          shutil.copytree(pathlib.Path("projects/localization_closure_2026-12-08/support/QYZ_ADV_Beacon_CN_Runtime_1.2"),lm/"QYZ_ADV_Beacon_CN_Runtime_1.2")
+          shutil.copytree(pathlib.Path("projects/localization_closure_2026-12-08/support/QYZ_ADV_Beacon_CN_Runtime_1.3"),lm/"QYZ_ADV_Beacon_CN_Runtime_1.3")
           packages=[
-            '      <package path="LocalMods/QYZ_ADV_Beacon_CN_Runtime_1.2/filelist.xml" enabled="true" />',
+            '      <package path="LocalMods/QYZ_ADV_Beacon_CN_Runtime_1.3/filelist.xml" enabled="true" />',
             '      <package path="LocalMods/QYZ_New_Wrecks_CN_Runtime_1.0/filelist.xml" enabled="true" />',
           ]+[f'      <package path="LocalMods/{wid}/filelist.xml" enabled="true" />' for wid in ids]
           (root/"config_player.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<config language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true">\n  <contentpackages>\n    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n    <regularpackages>\n'+"\n".join(packages)+'\n    </regularpackages>\n  </contentpackages>\n</config>\n',encoding="utf-8")
-          (root/"serversettings.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<serversettings name="QYZ ADV CN V12" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="10" autorestart="false" />\n',encoding="utf-8")
+          (root/"serversettings.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<serversettings name="QYZ ADV CN V13" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="10" autorestart="false" />\n',encoding="utf-8")
           '@ | python -
       - name: Probe 12 real rounds
         shell: pwsh
-        run: python scripts/probe_adv_beacon_cn_localization.py C:\world-adv-cn-v12 projects\localization_closure_2026-12-08\adv_beacon_runtime_v12\ADV_CN_RUNTIME_V12.txt
+        run: python scripts/probe_adv_beacon_cn_localization.py C:\world-adv-cn-v13 projects\localization_closure_2026-12-08\adv_beacon_runtime_v13\ADV_CN_RUNTIME_V13.txt
       - name: Commit evidence
         if: always()
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/localization_closure_2026-12-08/adv_beacon_runtime_v12
+          git add projects/localization_closure_2026-12-08/adv_beacon_runtime_v13
           git diff --cached --quiet
           if ($LASTEXITCODE -ne 0) {
-            git commit -m "Validate normalized ADV Beacon CN runtime support"
+            git commit -m "Validate ADV Beacon CN runtime support v1.3"
             git push origin HEAD:localization/adv-beacon-cn-runtime-2026-12-08
           }
