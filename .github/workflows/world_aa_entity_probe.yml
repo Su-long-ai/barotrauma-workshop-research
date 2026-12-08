@@ -1,0 +1,86 @@
+name: Anomalous Artefacts entity instantiation probe
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_aa_entity_probe.yml'
+      - 'scripts/probe_aa_entities.py'
+      - 'projects/world_exploration_2026-12-08/test_support/QYZ_AA_Entity_Probe_1.0/**'
+permissions:
+  contents: write
+concurrency:
+  group: world-aa-entity-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare current server and AA stack
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install pywinpty
+          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop,projects\world_exploration_2026-12-08\cloud_aa_entity_probe | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate 2>&1 | Tee-Object projects\world_exploration_2026-12-08\cloud_aa_entity_probe\SERVER_DEPOT.log
+          $ids=@("2559634234","2852411866","3745737955","2518816103","2544952900","2184257427","3169653196")
+          foreach($id in $ids) {
+            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
+            & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate 2>&1 | Tee-Object "projects\world_exploration_2026-12-08\cloud_aa_entity_probe\WORKSHOP_$id.log"
+            if (-not (Test-Path "C:\workshop\$id\filelist.xml")) { throw "Missing Workshop $id" }
+          }
+      - name: Build isolated AA entity-probe tree
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,shutil
+          server=pathlib.Path("C:/baroserver");ws=pathlib.Path("C:/workshop");root=pathlib.Path("C:/world-aa-entity")
+          if root.exists():shutil.rmtree(root)
+          shutil.copytree(server,root)
+          lm=root/"LocalMods";lm.mkdir(exist_ok=True)
+          ids=["2559634234","2852411866","3745737955","2518816103","2184257427","2544952900","3169653196"]
+          for wid in ids:shutil.copytree(ws/wid,lm/wid,dirs_exist_ok=True)
+          shutil.copytree(pathlib.Path("projects/world_exploration_2026-12-08/test_support/QYZ_AA_Entity_Probe_1.0"),lm/"QYZ_AA_Entity_Probe_1.0")
+          packages=['      <package path="LocalMods/QYZ_AA_Entity_Probe_1.0/filelist.xml" enabled="true" />']+[f'      <package path="LocalMods/{wid}/filelist.xml" enabled="true" />' for wid in ids]
+          (root/"config_player.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n<config language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true">\n'
+            '  <contentpackages>\n    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n    <regularpackages>\n'
+            +"\n".join(packages)+'\n    </regularpackages>\n  </contentpackages>\n</config>\n',encoding="utf-8")
+          (root/"serversettings.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n<serversettings name="QYZ AA Entity Probe" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="10" autorestart="false" />\n',
+            encoding="utf-8")
+          '@ | python -
+      - name: Instantiate four AA creatures in a real round
+        shell: pwsh
+        run: |
+          python scripts/probe_aa_entities.py C:\world-aa-entity projects\world_exploration_2026-12-08\cloud_aa_entity_probe\AA_ENTITY.txt
+      - name: Commit entity evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_aa_entity_probe
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "Probe AA creature instantiation on current server"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
