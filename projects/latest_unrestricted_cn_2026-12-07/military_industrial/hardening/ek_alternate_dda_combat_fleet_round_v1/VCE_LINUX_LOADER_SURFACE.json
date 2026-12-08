@@ -1,0 +1,28 @@
+{
+  "target_game": "1.15.34.1",
+  "platform": "Linux",
+  "vce_package_dll": "bin/Linux/Server/VanillaComponentsExpandedServer.dll",
+  "dda_plugin_infos": [
+    "PluginInfo.xml"
+  ],
+  "dda_server_dirs": [
+    "bin/Linux/Server"
+  ],
+  "dda_deps_patch": [
+    {
+      "path": "bin/Linux/Server/Deep-Diving-ArmoryServer.deps.json",
+      "main_key": "Deep-Diving-ArmoryServer/0.5.197",
+      "target_framework": ".NETCoreApp,Version=v8.0",
+      "added_dependency": "VanillaComponentsExpandedServer/1.0.0"
+    }
+  ],
+  "rebuilt_vce_identity": {
+    "sourceCommit": "cb4a0fa1fbbb2f5f05ca02627489ca11bd3b030a",
+    "targetGame": "1.15.34.1",
+    "platform": "Linux",
+    "assembly": "VanillaComponentsExpandedServer, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "immutable": "System.Collections.Immutable, Version=8.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+    "dedicated": "DedicatedServer, Version=1.15.34.1, Culture=neutral, PublicKeyToken=null",
+    "core": "BarotraumaCore, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+  }
+}
