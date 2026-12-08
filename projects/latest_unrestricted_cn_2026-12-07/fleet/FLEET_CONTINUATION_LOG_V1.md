@@ -71,3 +71,20 @@ Additional hardening after that PASS:
 - The canonical active fleet index now points to the generated-local registry and Windows fleet apply script and states that source Workshop roots are materialization inputs, not automatically active packages.
 - Latest static run remains queued to revalidate these extra hardening changes after the three full-V4 successor jobs release runner capacity.
 
+## 2026-12-08 12:14 +08:00 — all individual full-V4 successor substitutions passed 8/8
+
+GitHub Actions matrix run `47982773315`:
+- `TAURUS`: SUCCESS. Full V4 + DTV-N eight-vessel roster stayed 2/2/2/2; all eight exact-selected real-round probes passed with zero hard errors/rejections. Generated `QYZ Taurus CN Local` had literal-English count 0 after the deterministic one-phrase translation.
+- `LEO`: SUCCESS. Full V4 + DTV-N 8/8 passed; generated `QYZ Leo Isolated Local` had literal-English count 0 without translation.
+- `RED_MORNING_T`: SUCCESS. Full V4 + DTV-N 8/8 passed in the coexistence test that removed D-15 and kept CRUX; generated `QYZ Red Morning T CN Local` had literal-English count 0.
+
+Selection after individual gates:
+- ATTACK default successor = Taurus; Leo retained as no-translation fallback.
+- BATTLESHIP successor = Red Morning T, but final combined target replaces CRUX rather than D-15 so the accepted fleet retains D-15's exceptional mobility/logistics.
+- Final combined target is therefore Bastion + Taurus / Red Morning T + D-15 / DTV-N + 海夜曲 / 奇点 + 海鲨.
+- Combined exact-eight full-V4 runtime run `47984896970` has been dispatched. No active-index promotion is allowed until that run writes `successor_combo_v1/RESULT.json` with 8/8 PASS and promotion_allowed=true.
+
+Windows deployment:
+- Latest static gate run `47984790888` also completed SUCCESS after generated-local state/install-validation metadata hardening.
+- Current active index is still `EXTENDED_8SHIP_DTVN`; successor work has not modified the accepted active roster yet.
+
