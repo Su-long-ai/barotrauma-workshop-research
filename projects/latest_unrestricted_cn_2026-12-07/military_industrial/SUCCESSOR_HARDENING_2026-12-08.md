@@ -13,7 +13,7 @@ Target runtime: **Barotrauma 1.15.34.1**. This document records the post-audit i
 | Fuel for the Fire Expansion | OPTIONAL | EA/FFE ordering A/B: both orders start and round-start with zero FFE recipe errors; retain the tested FFE-before-EA ordering as preferred |
 | Tidebreaker Arsenals + Chinese delta 1.0.59 | OPTIONAL | Included in the expanded military and hostile loadout bridge; no exact item/override collision with EA |
 | EK Remastered full suite | OPTIONAL — runtime PASS | Four-package suite passes with expanded military, hostile ecosystem, and Guanwai; keep separate from MAIN pending client-side economy/recipe playtest |
-| DDA + VCE + GunsmithFramework + Supporter Pack | OPTIONAL — Windows PASS; Linux integrated gate OPEN | Exact 1.15.34.1 Windows VCE rebuild and isolated DDA runtime pass; full Linux COMBAT/FLEET integration is being rebuilt against exact Linux references |
+| DDA + VCE + GunsmithFramework + Supporter Pack | OPTIONAL — Windows + Linux integrated PASS | Exact 1.15.34.1 Windows and Linux VCE source rebuilds both bind to Immutable8; DDA, GunsmithFramework, and the full Guanwai COMBAT/FLEET round pass |
 | EK Mods — Definitive Edition (3454053631) | HOLD / alternative | Do not stack with EK Dockyard: static audit finds 323 exact item-ID overlaps |
 | EA depleted-fuel SMG warning patch | HOLD / no patch promoted | Warning-only; patch removes two warnings but mutating the Workshop payload creates a package hash mismatch, and local override does not suppress the parser warning |
 
@@ -66,12 +66,14 @@ The source rebuild now uses actual 1.15.34.1 DedicatedServer and BarotraumaCore 
 - DedicatedServer 1.15.34.1
 - System.Collections.Immutable 8.0.0.0
 
-The rebuilt Windows DLL passes the isolated DDA runtime probe with zero material errors; GunsmithFramework startup validation reports 0 errors / 0 warnings. The Linux full-profile probe confirmed the same Immutable9 failure in the original Linux Workshop DLL, so the current gate rebuilds the Linux server target from the same pinned source against actual Linux 1.15.34.1 assemblies, stages it into the DDA loader locations, and patches only the missing DDA dependency-graph edge. Do not promote DDA to the integrated OPTIONAL profile until this full Guanwai round passes.
+The rebuilt Windows DLL passes the isolated DDA runtime probe with zero material errors; GunsmithFramework startup validation reports 0 errors / 0 warnings. The Linux full-profile probe confirmed the same Immutable9 failure in the original Linux Workshop DLL. The successor workflow now rebuilds the Linux target from the same pinned source against actual Linux 1.15.34.1 assemblies, stages it into the DDA loader locations, and patches only the missing DDA dependency-graph edge. The full Guanwai COMBAT/FLEET round now passes: DDA autorun and three external slot declarations load, GunsmithFramework reports 0 errors / 0 warnings, hostile bridge remains 7/7, AdvancedArmor repair bridge is ready, and hard/support errors are both zero.
 
 Evidence:
 - `hardening/vce_real11534_source_rebuild_v1/BUILD_IDENTITY.json`
 - `hardening/vce_real11534_source_rebuild_v1/DDA_RUNTIME.json`
-- `hardening/full_ecosystem_dda_combat_fleet_round_v1/`
+- `hardening/full_ecosystem_dda_combat_fleet_round_v1/RESULT.json`
+- `hardening/full_ecosystem_dda_combat_fleet_round_v1/VCE_LINUX_BUILD_IDENTITY.json`
+- `hardening/full_ecosystem_dda_combat_fleet_round_v1/VCE_LINUX_LOADER_SURFACE.json`
 
 ## Economy and recipe notes
 
@@ -81,8 +83,8 @@ Evidence:
 
 ## Next hardening gates
 
-1. Complete exact-reference Linux VCE rebuild + DDA dependency-loader staging; rerun the full DDA + EA/FFE + Tidebreaker + SAFS + AdvancedArmor + hostile bridge + Guanwai round.
+1. Run one combined DDA + EK Remastered profile to test the two optional ecosystems together; do not infer this compatibility from their separate passes.
 2. Run the EK Remastered optional profile through client-side fabricator, ammo/loader linking, store stock/price, repair, and campaign save/reload checks before considering promotion beyond OPTIONAL.
 3. Keep EK Definitive as an alternative profile, not a stack member of EK Dockyard.
-4. Once DDA Linux passes, run one combined DDA + EK Remastered profile to test the two optional ecosystems together; do not infer this compatibility from their separate passes.
+4. Extend the hostile/fleet bridge from NPC loadout application to player-submarine hardpoint retrofit evaluation on Guanwai; do not alter the live submarine without a separate profile.
 5. Keep all changes in this independent branch and preserve the runtime artifacts and profile files.
