@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'docs/preplay/qol/client_acceptance/**'
+      - 'projects/product_candidate/B1_QOL_CLIENT_V1.xml'
       - 'scripts/qol_b0_client_overlay_windows.ps1'
       - 'docs/preplay/localization/support/QYZ_Crew_Health_Display_CN_Compat_3.1.0/**'
       - 'docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2/**'
@@ -13,6 +14,7 @@ on:
       - main
     paths:
       - 'docs/preplay/qol/client_acceptance/**'
+      - 'projects/product_candidate/B1_QOL_CLIENT_V1.xml'
       - 'scripts/qol_b0_client_overlay_windows.ps1'
       - 'docs/preplay/localization/support/QYZ_Crew_Health_Display_CN_Compat_3.1.0/**'
       - 'docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2/**'
@@ -130,5 +132,33 @@ jobs:
 
           assert plan["expected_overlay_regular_package_count"] == plan["base_regular_package_count"] + len(additions)
           assert plan["mutation_policy"]["same_owner_replacements_must_preserve_package_count"] is True
+          assert plan["mutation_policy"]["require_exact_product_composition_after_activate"] is True
 
-          print("PASS: current B0 exact overlay, canonical supports, same-owner BHU replacement and load-order plan are consistent")
+          def package_tokens(path):
+              out=[]
+              for e in ET.parse(path).getroot():
+                  tag=e.tag.rsplit("}",1)[-1]
+                  if tag=="Vanilla":
+                      continue
+                  if tag=="Workshop":
+                      out.append("W:"+e.attrib["id"])
+                  elif tag=="Local":
+                      out.append("L:"+e.attrib["name"])
+                  else:
+                      raise AssertionError(f"unsupported composition tag {tag}")
+              return out
+
+          baseline=package_tokens(Path("projects/product_candidate/B0_BASELINE_V1.xml"))
+          product_path=Path(plan["product_composition"])
+          assert product_path.as_posix() == "projects/product_candidate/B1_QOL_CLIENT_V1.xml"
+          product=package_tokens(product_path)
+          expected=list(baseline)
+          for a in additions:
+              token=("W:"+a["workshop_id"]) if a["kind"]=="workshop" else ("L:"+a["package_name"])
+              anchor="W:"+a["insert_before_workshop_id"]
+              expected.insert(expected.index(anchor),token)
+
+          assert len(product) == plan["product_composition_enabled_package_count"] == 26
+          assert product == expected, f"V2 overlay order diverged from product composition: {product} != {expected}"
+
+          print("PASS: current B0 overlay, supports, same-owner BHU replacement and exact B1 QOL product token order are consistent")
