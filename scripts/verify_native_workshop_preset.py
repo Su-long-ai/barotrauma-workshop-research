@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timedelta, timezone
 from hashlib import file_digest, sha256
+from io import BytesIO
 import json
 import os
 from pathlib import Path, PureWindowsPath
@@ -15,11 +16,14 @@ import re
 import stat
 import sys
 from xml.etree import ElementTree as ET
+from zipfile import BadZipFile, ZipFile
 
 ID = re.compile(r"[1-9][0-9]{6,19}\Z", re.ASCII)
 HEX = re.compile(r"[0-9a-f]{64}\Z", re.ASCII)
 GIT = re.compile(r"[0-9a-f]{40}\Z", re.ASCII)
 RAW_METHODS = {"windows-runner", "canonical-tree"}
+MAX_RUNTIME_ARCHIVE = 32 * 1024 * 1024
+MAX_RUNTIME_JSON = 2 * 1024 * 1024
 RESERVED = {"steam", "steamapps", "localmods", "workshopmods", "modlists", "barotrauma", ".git"}
 
 
@@ -81,10 +85,41 @@ def safe_dir(path):
     return path
 
 
-def read_file(path):
+def read_file(path, byte_limit=None):
     path = safe_dir(path.parent) / path.name
-    require(stat.S_ISREG(clean_stat(path).st_mode), "NOT_A_REGULAR_FILE")
-    return path.read_bytes()
+    info = clean_stat(path)
+    require(stat.S_ISREG(info.st_mode), "NOT_A_REGULAR_FILE")
+    if byte_limit is None:
+        return path.read_bytes()
+    require(info.st_size <= byte_limit, "INPUT_TOO_LARGE")
+    with path.open("rb") as stream:
+        raw = stream.read(byte_limit + 1)
+    require(len(raw) <= byte_limit, "INPUT_TOO_LARGE")
+    return raw
+
+
+def verify_runtime_archive(plan, archive):
+    """The pinned public Windows artifact must itself bind the source and trees."""
+    evidence = plan["runtime_evidence"]
+    require(sha(archive) == hex_digest(evidence["artifact_sha256"]), "RUNTIME_ARTIFACT_DIGEST_DRIFT")
+    with ZipFile(BytesIO(archive)) as zipf:
+        entry = [record for record in zipf.infolist() if record.filename == "server.json"]
+        require(len(entry) == 1 and 0 < entry[0].file_size <= MAX_RUNTIME_JSON, "RUNTIME_RECEIPT_MISSING_OR_LARGE")
+        with zipf.open(entry[0]) as stream:
+            receipt = json.loads(stream.read(MAX_RUNTIME_JSON + 1))
+    require(receipt["status"] == "PASS" and receipt["target_game_version"] == plan["game_version"]
+            and receipt["checked_out_sha"] == evidence["checked_out_commit"]
+            and receipt["profile_file_sha256"] == plan["profile_sha256"] == evidence["profile_sha256"]
+            and receipt["fresh_windows_lifecycle"]["status"] == "PASS"
+            and receipt["reload_windows_lifecycle"]["status"] == "PASS", "RUNTIME_SOURCE_RECEIPT_DRIFT")
+    fingerprints = field_map(receipt["package_payload_fingerprints"], "folder", "DUPLICATE_RUNTIME_PACKAGE")
+    for wid, row in plan["public_downloads"].items():
+        if wid not in plan["subscribe_only"]:
+            observed = fingerprints.get(wid)
+            require(observed is not None and row["method"] == "windows-runner"
+                    and observed["payload_sha256"] == row["sha256"]
+                    and observed["file_count"] == row["file_count"], "RUNTIME_PUBLIC_TREE_PLAN_DRIFT")
+    return sha(encoded(receipt))
 
 
 def read_json(path):
@@ -314,8 +349,8 @@ def output_parent(destination, raw_root):
     require(not parent.is_relative_to(raw_root) and destination != raw_root, "RAW_CACHE_OUTPUT_FORBIDDEN")
     for p in (parent, *parent.parents):
         require(not (p / ".git").exists() and not (p / ".git").is_symlink(), "GAME_OR_REPO_OUTPUT_FORBIDDEN")
-    if os.name == "posix":
-        require(clean_stat(parent).st_mode & 0o077 == 0 and clean_stat(parent).st_uid == os.geteuid(), "OUTPUT_PARENT_NOT_PRIVATE")
+    require(os.name == "posix", "OUTPUT_PRIVACY_UNVERIFIED_ON_THIS_OS")
+    require(clean_stat(parent).st_mode & 0o077 == 0 and clean_stat(parent).st_uid == os.geteuid(), "OUTPUT_PARENT_NOT_PRIVATE")
     require(not destination.exists() and not destination.is_symlink(), "OUTPUT_ALREADY_EXISTS")
     return parent, destination
 
@@ -340,7 +375,7 @@ def persist(destination, raw_root, preset, report):
 
 def cli(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("plan", "profile", "owner-snapshot", "private-bindings", "raw-download-root"):
+    for name in ("plan", "profile", "runtime-evidence-archive", "owner-snapshot", "private-bindings", "raw-download-root"):
         parser.add_argument("--" + name, required=True, type=Path)
     parser.add_argument("--plan-sha256", required=True)
     parser.add_argument("--owner-max-age-hours", type=int, default=24)
@@ -350,13 +385,15 @@ def cli(argv=None):
         require(1 <= args.owner_max_age_hours <= 168, "INVALID_MAX_AGE")
         plan, plan_hash = read_json(args.plan)
         require(plan_hash == hex_digest(args.plan_sha256), "PUBLIC_PLAN_DIGEST_DRIFT")
+        runtime_receipt_sha = verify_runtime_archive(plan, read_file(args.runtime_evidence_archive, MAX_RUNTIME_ARCHIVE))
         raw = safe_dir(args.raw_download_root)
         if args.out:
             output_parent(args.out, raw)
         private, private_hash = read_json(args.private_bindings)
         owner, owner_hash = read_json(args.owner_snapshot)
         preset, report = verify(plan, read_file(args.profile), private, owner, raw, datetime.now(timezone.utc), args.owner_max_age_hours)
-        report.update({"plan_sha256": plan_hash, "private_binding_sha256": private_hash, "private_owner_snapshot_sha256": owner_hash})
+        report.update({"plan_sha256": plan_hash, "bound_runtime_receipt_canonical_sha256": runtime_receipt_sha,
+                       "private_binding_sha256": private_hash, "private_owner_snapshot_sha256": owner_hash})
         if args.out:
             persist(args.out, raw, preset, report)
         print(json.dumps({k: report[k] for k in ("status", "game_version", "source_profile_sha256",
@@ -366,7 +403,7 @@ def cli(argv=None):
         return 0
     except Blocked as exc:
         print(json.dumps({"status": "BLOCKED", "reason": str(exc)}))
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, ET.ParseError):
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, ET.ParseError, BadZipFile, RuntimeError):
         print(json.dumps({"status": "BLOCKED", "reason": "MISSING_OR_MALFORMED_INPUT"}))
     return 2
 

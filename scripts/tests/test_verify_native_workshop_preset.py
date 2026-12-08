@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from xml.etree import ElementTree as ET
+from zipfile import ZipFile
 
 spec = importlib.util.spec_from_file_location(
     "native_gate", Path(__file__).resolve().parents[1] / "verify_native_workshop_preset.py"
@@ -63,6 +64,38 @@ class NativeGateTest(unittest.TestCase):
         self.binding = {"schema":1,"source_profile_sha256":sha,
                          "supports":[{"local_name":"Fixture Chinese","workshop_id":PRIVATE,
                                       "raw_assets": {k:gate.sha((self.private/k).read_bytes()) for k in ("filelist.xml","a.xml")}}]}
+
+    def archive(self, **edits):
+        receipt={"status":"PASS","target_game_version":self.plan["game_version"],
+                 "checked_out_sha":self.plan["runtime_evidence"]["checked_out_commit"],
+                 "profile_file_sha256":self.plan["profile_sha256"],
+                 "fresh_windows_lifecycle":{"status":"PASS"},"reload_windows_lifecycle":{"status":"PASS"},
+                 "package_payload_fingerprints":[{"folder":BASE,
+                     "file_count":self.plan["public_downloads"][BASE]["file_count"],
+                     "payload_sha256":self.plan["public_downloads"][BASE]["sha256"]}]}
+        receipt.update(edits)
+        b=io.BytesIO()
+        with ZipFile(b,"w") as zipf:
+            zipf.writestr("server.json",gate.encoded(receipt))
+        raw=b.getvalue()
+        self.plan["runtime_evidence"]["artifact_sha256"]=gate.sha(raw)
+        return raw
+
+    def test_archived_runtime_identity_rechecks_exact_zip_hash(self):
+        raw=self.archive()
+        self.assertRegex(gate.verify_runtime_archive(self.plan,raw),r"^[0-9a-f]{64}$")
+        with self.assertRaisesRegex(gate.Blocked,"RUNTIME_ARTIFACT_DIGEST_DRIFT"):
+            gate.verify_runtime_archive(self.plan,raw+b"changed")
+
+    def test_archived_runtime_wrong_game_version_fails_even_if_zip_is_pinned(self):
+        archived=self.archive(target_game_version="0.0.0.0")
+        with self.assertRaisesRegex(gate.Blocked,"RUNTIME_SOURCE_RECEIPT_DRIFT"):
+            gate.verify_runtime_archive(self.plan,archived)
+
+    def test_archived_package_plan_wrong_tree_fails_even_if_zip_is_pinned(self):
+        archived=self.archive(package_payload_fingerprints=[{"folder":BASE,"file_count":4,"payload_sha256":"0"*64}])
+        with self.assertRaisesRegex(gate.Blocked,"RUNTIME_PUBLIC_TREE_PLAN_DRIFT"):
+            gate.verify_runtime_archive(self.plan,archived)
 
     def run_gate(self, profile=PROFILE):
         return gate.verify(self.plan, profile, self.binding, self.owner, self.raw, self.now, 24)
@@ -161,7 +194,8 @@ class NativeGateTest(unittest.TestCase):
             gate.output_parent(self.home/"ModLists"/"result", self.raw)
         with self.assertRaisesRegex(gate.Blocked, "RAW_CACHE_OUTPUT_FORBIDDEN"):
             gate.output_parent(self.raw/"result", self.raw)
-        with self.assertRaisesRegex(gate.Blocked, "OUTPUT_ALREADY_EXISTS"):
+        expected = "OUTPUT_ALREADY_EXISTS" if os.name == "posix" else "OUTPUT_PRIVACY_UNVERIFIED_ON_THIS_OS"
+        with self.assertRaisesRegex(gate.Blocked, expected):
             gate.output_parent(self.home/"downloads", self.home/"another-raw-root")
 
     def test_read_does_not_use_a_different_path_than_was_checked(self):
@@ -197,11 +231,13 @@ class NativeGateTest(unittest.TestCase):
         self.blocked("DOCUMENT_REFERENCED_BY_RUNTIME")
 
     def test_cli_check_only_stdout_has_no_owner_identifiers(self):
+        (self.home/"runtime.zip").write_bytes(self.archive())
         for name,obj in (("plan",self.plan),("binding",self.binding),("owner",self.owner)):
             (self.home/name).write_bytes(gate.encoded(obj))
         (self.home/"xml").write_bytes(PROFILE)
         opts=["--plan",str(self.home/"plan"),"--plan-sha256",gate.sha((self.home/"plan").read_bytes()),
-              "--profile",str(self.home/"xml"),"--private-bindings",str(self.home/"binding"),
+              "--profile",str(self.home/"xml"),"--runtime-evidence-archive",str(self.home/"runtime.zip"),
+              "--private-bindings",str(self.home/"binding"),
               "--owner-snapshot",str(self.home/"owner"),"--raw-download-root",str(self.raw)]
         capture=io.StringIO()
         with redirect_stdout(capture):
@@ -214,6 +250,11 @@ class NativeGateTest(unittest.TestCase):
     def test_explicit_export_writes_only_new_private_directory(self):
         out, report = self.run_gate()
         p=self.home/"private-result"
+        if os.name != "posix":
+            with self.assertRaisesRegex(gate.Blocked,"OUTPUT_PRIVACY_UNVERIFIED_ON_THIS_OS"):
+                gate.persist(p,self.raw,out,report)
+            self.assertFalse(p.exists())
+            return
         gate.persist(p,self.raw,out,report)
         self.assertEqual({"PRIVATE_READBACK.json","NATIVE_WORKSHOP_PRESET.xml"},{x.name for x in p.iterdir()})
         self.assertEqual(report["native_preset_sha256"],gate.sha((p/"NATIVE_WORKSHOP_PRESET.xml").read_bytes()))

@@ -2,7 +2,7 @@
 
 ## Scope
 
-维护一份只读核验工具。输入是冻结的本地／工坊混合候选、公开运行证据中相同的 profile、工坊原始下载字节、拥有者对现有私人合集的快照及单独的私有发件对应表。输出是可选的原生工坊预设和本机回执。工具不计算 Steam 成员增删决策，不调用 Steam，不自动应用预设。
+维护一份只读核验工具。输入是冻结的本地／工坊混合候选、可读取的公开运行原 ZIP（同一 profile）、工坊原始下载字节、拥有者对现有私人合集的快照及单独的私有发件对应表。输出是可选的原生工坊预设和本机回执。工具不计算 Steam 成员增删决策，不调用 Steam，不自动应用预设。
 
 ## Current decision
 
@@ -10,10 +10,10 @@
 
 ## Completed this round
 
-- 对每个公开启用项复算原始树，对只订阅项单独锁完整树；互相引用的 Steam Required Items 用闭合集合处理，不擅自启用软依赖。
+- 从公开运行原 ZIP 复核实际版本、检出提交、profile、两轮状态和公开运行整树，再对每个公开启用项重算实际原始树，对只订阅项单独锁完整树；互相引用的 Steam Required Items 用闭合集合处理，不擅自启用软依赖。
 - 私有包要求来自同一合集拥有者、保持 Private，且每个有效文件原始 SHA 与源内容 SHA 双锁，支持显式 UTF-8 BOM / CRLF 换行折叠。只豁免明确允许、且未被任何有效文件引用的非运行文档。所有实际 Local 条目在原序位置换为 Workshop ID。
 - 快照为临时授权读取，默认 24 小时有效。旧快照、额外依赖、成员缺失、文件漂移、重解析路径或重复位置等均停止并给出脱敏理由。
-- 参数未给 `--out` 时无写入；给出时仅创建一个新的私人审阅子目录，拒绝覆盖现有结果、游戏目录、原始缓存和 Git 工作区。输出的两个文件和拥有者输入均不得提交或上传到公开工件。
+- 参数未给 `--out` 时无写入；给出时仅在能核实所有者与权限的 POSIX 私域创建一个新的私人审阅子目录；Windows 不推断 DACL，拒绝导出，拒绝覆盖现有结果、游戏目录、原始缓存和 Git 工作区。输出的两个文件和拥有者输入均不得提交或上传到公开工件。
 
 ## Evidence
 
@@ -23,9 +23,7 @@
 python -m unittest discover -s scripts/tests -p test_verify_native_workshop_preset.py -v
 ```
 
-22 项合成测试覆盖顺序、软依赖、循环、漂移、归一化、不可信文档、链接、输出边界和 stdout 脱敏。实际 Windows 3.11.9 的 A/B 两套原始下载已用通用实现进行只读回归；A 18 启用/20订阅，B 22 启用/24订阅，均可逐字节重建各自的私域预设。公开同源专服证据：[A](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48066720564/job/147478546506) 与 [B](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48066720564/job/147478546795)。该两套用于工具回归，不是两个面向用户的合集。
-
-仅新守门代码、合成测试或同一门禁工作流改动时，[Windows 3.11 合成回归](../../../.github/workflows/native-workshop-preset-smoke.yml)单独触发；不会访问 Steam、用户文件或运行游戏。实际拥有者回执留在私域，不作为 CI 输入。
+25 项合成测试覆盖顺序、软依赖、循环、漂移、归一化、不可信文档、链接、输出边界和 stdout 脱敏。实际 Windows 3.11.9 的 A/B 两套原始下载已用本工具初版静态逻辑进行只读回归；A 18 启用/20订阅，B 22 启用/24订阅，均可逐字节重建各自的私域预设。公开同源专服证据：[A](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48066720564/job/147478546506) 与 [B](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48066720564/job/147478546795)。该两套用于工具回归，不是两个面向用户的合集。实际拥有者回执留在私域，不作为 CI 输入。后加的原始 ZIP 门禁已用 A、B、B0 三份真实公开产物复算；对应 Windows 合成门禁仅在更新该工具时触发。
 
 ## Blockers
 
@@ -40,5 +38,5 @@ python -m unittest discover -s scripts/tests -p test_verify_native_workshop_pres
 ## Changed files
 
 - [核验实现](../../../scripts/verify_native_workshop_preset.py)
-- [合成测试](../../../scripts/tests/test_verify_native_workshop_preset.py)
+- [合成测试](../../../scripts/tests/test_verify_native_workshop_preset.py) / [Windows 3.11 合成回归](../../../.github/workflows/native-workshop-preset-smoke.yml)
 - [调用方法与输入说明](README.md)
