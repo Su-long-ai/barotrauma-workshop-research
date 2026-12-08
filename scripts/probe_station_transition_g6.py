@@ -610,7 +610,7 @@ def request_manage_round_transition(sv, server_root, client_name, label, fake_lo
         "mark": mark,
     }
 
-def phase_one(server_root, fake_dll, outdir, save_name, sub, campaign_seed):
+def phase_one(server_root, fake_dll, outdir, save_name, sub, campaign_seed, client_ingame_timeout):
     slog = outdir / "phase1.server.txt"
     flog = outdir / "phase1.fake.txt"
     sv = Server(server_root, slog)
@@ -641,7 +641,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub, campaign_seed):
             raise RuntimeError("campaign did not start")
         if not sv.wait_for_new(r"Round started\.", 180, initial_mark):
             raise RuntimeError("initial outpost round did not start")
-        in_game = wait_fake(flog, lambda s: s.get("ingame") == 1, 90)
+        in_game = wait_fake(flog, lambda s: s.get("ingame") == 1, client_ingame_timeout)
         if in_game.get("ingame") != 1:
             raise RuntimeError(f"fake client not in initial campaign round: {in_game}")
 
@@ -688,7 +688,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub, campaign_seed):
             raise RuntimeError("A outpost did not enter production LeaveLocation transition")
         if not sv.wait_for_new(r"Round started\.", 180, leave_a["mark"]):
             raise RuntimeError("A->B travel round did not start through production transition")
-        travel_client = wait_fake(flog, lambda st: st.get("ingame") == 1, 90)
+        travel_client = wait_fake(flog, lambda st: st.get("ingame") == 1, client_ingame_timeout)
         if travel_client.get("ingame") != 1:
             raise RuntimeError(f"fake client not in A->B travel: {travel_client}")
 
@@ -781,7 +781,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub, campaign_seed):
     (outdir / "phase1.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     return result
 
-def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previous_a_index):
+def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previous_a_index, client_ingame_timeout):
     slog = outdir / "phase2.server.txt"
     flog = outdir / "phase2.fake.txt"
     sv = Server(server_root, slog)
@@ -835,7 +835,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
             raise RuntimeError("campaign reload failed")
         if not sv.wait_for_new(r"Round started\.", 180, reload_mark):
             raise RuntimeError("reloaded B outpost round did not start")
-        reload_client = wait_fake(flog, lambda st: st.get("ingame") == 1, 90)
+        reload_client = wait_fake(flog, lambda st: st.get("ingame") == 1, client_ingame_timeout)
         if reload_client.get("ingame") != 1:
             raise RuntimeError(f"fake client not in reloaded B outpost: {reload_client}")
 
@@ -873,7 +873,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         bc_round_started = sv.wait_for_new(r"Round started\.", 180, leave_b["mark"])
         if not bc_round_started:
             raise RuntimeError("B->C departure round did not start through production transition")
-        travel_client = wait_fake(flog, lambda st: st.get("ingame") == 1, 90)
+        travel_client = wait_fake(flog, lambda st: st.get("ingame") == 1, client_ingame_timeout)
         if travel_client.get("ingame") != 1:
             raise RuntimeError(f"fake client not in B->C travel: {travel_client}")
 
@@ -950,6 +950,7 @@ def main():
     ap.add_argument("--save-name", default="qyz-g6-ci")
     ap.add_argument("--sub", default="Dugong")
     ap.add_argument("--campaign-seed", default="QYZG6V1-01")
+    ap.add_argument("--client-ingame-timeout", type=int, default=90)
     args = ap.parse_args()
 
     outdir = pathlib.Path(args.out)
@@ -961,6 +962,7 @@ def main():
         args.save_name,
         args.sub,
         args.campaign_seed,
+        args.client_ingame_timeout,
     )
 
     save_candidates = []
@@ -979,7 +981,15 @@ def main():
 
     expected_b_index = (p1.get("b_save") or {}).get("current_index")
     previous_a_index = (p1.get("a_save") or {}).get("current_index")
-    p2 = phase_two(pathlib.Path(args.server), pathlib.Path(args.fake_client), outdir, args.save_name, expected_b_index, previous_a_index) if p1.get("phase_pass") else {"phase_pass": False, "skipped": "phase1 failed"}
+    p2 = phase_two(
+        pathlib.Path(args.server),
+        pathlib.Path(args.fake_client),
+        outdir,
+        args.save_name,
+        expected_b_index,
+        previous_a_index,
+        args.client_ingame_timeout,
+    ) if p1.get("phase_pass") else {"phase_pass": False, "skipped": "phase1 failed"}
     result = {
         "schema": "qyz.g6.station-transition.v1",
         "scope": "A outpost -> real A-B travel -> B outpost arrival -> persisted save -> clean server-process reload at B -> real B-C travel round; production ManageCampaign/ManageRound requests, fixed campaign seed, teleport only accelerates A-B traversal",
