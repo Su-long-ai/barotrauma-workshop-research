@@ -1,0 +1,201 @@
+name: Fleet Military DDA EK Hardening V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/fleet-military-continuation-2026-12-08
+    paths:
+      - '.github/workflows/fleet_military_dda_ek_hardening_v1.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fleet-military-dda-ek-hardening-v1-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hardening:
+    runs-on: windows-2025
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validate reused hardening drivers
+        shell: pwsh
+        run: |
+          python -m py_compile scripts/materialize_fleet_military_profile.py scripts/select_military_runtime_samples.py scripts/probe_military_g3_runtime.py scripts/probe_fleet_military_campaign_create.py scripts/probe_fleet_military_campaign_reload.py scripts/probe_fleet_military_g7_lifecycle.py
+          python -m pip install pywinpty psutil
+
+      - name: Install current server and exact Workshop closure
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop,C:\historical,projects\fleet_military_2026-12-08\dda_ek_hardening_v1 | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 |
+              Tee-Object -Append projects\fleet_military_2026-12-08\dda_ek_hardening_v1\SERVER_STEAMCMD.log
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+
+          @'
+          import pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_DDA_EK_HARDENING_V1.xml")
+          ids=[]
+          for e in ET.parse(p).getroot():
+              if e.tag.split("}")[-1]=="Workshop" and e.attrib["id"] not in ids: ids.append(e.attrib["id"])
+          pathlib.Path("dda_ek_ids.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          '@ | python -
+          "@ShutdownOnFailedCommand 0"|Set-Content C:\dl.txt
+          "force_install_dir C:\workshoplib"|Add-Content C:\dl.txt
+          "login anonymous"|Add-Content C:\dl.txt
+          Get-Content dda_ek_ids.txt|Where-Object{$_.Trim()}|ForEach-Object{"workshop_download_item 602960 $($_.Trim()) validate"|Add-Content C:\dl.txt}
+          "quit"|Add-Content C:\dl.txt
+          $old=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+          & C:\steamcmd\steamcmd.exe +runscript C:\dl.txt 2>&1 | Tee-Object projects\fleet_military_2026-12-08\dda_ek_hardening_v1\WORKSHOP_STEAMCMD.log
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+          Get-Content dda_ek_ids.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();$src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            if(-not(Test-Path "$src\filelist.xml")){throw "Workshop $id missing"}
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+
+          git fetch origin agent/military-industrial-2026-12-08
+          git rev-parse origin/agent/military-industrial-2026-12-08 | Set-Content projects\fleet_military_2026-12-08\dda_ek_hardening_v1\HISTORICAL_SUPPORT_COMMIT.txt
+          git archive --format=zip --output=C:\historical.zip origin/agent/military-industrial-2026-12-08 projects/latest_unrestricted_cn_2026-12-07/local_support
+          Expand-Archive C:\historical.zip C:\historical -Force
+
+      - name: Materialize exact DDA EK plus D15 profile
+        shell: pwsh
+        run: |
+          python scripts/materialize_fleet_military_profile.py --profile projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_DDA_EK_HARDENING_V1.xml --server-source C:\baroserver --workshop-root C:\workshop --local-root "C:\historical\projects\latest_unrestricted_cn_2026-12-07\local_support" --local-root "projects\fleet_military_2026-12-08\local_support" --out-root C:\fm-dda-ek --identity-out projects\fleet_military_2026-12-08\dda_ek_hardening_v1\IDENTITY.json --server-name "QYZ DDA EK Hardening"
+
+      - name: G5 fresh D15 campaign
+        id: create
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python scripts/probe_fleet_military_campaign_create.py C:\fm-dda-ek projects\fleet_military_2026-12-08\dda_ek_hardening_v1\G5_CREATE.txt "[LRSS] D-15歼星舰" qyz-dda-ek-g5 3116931023
+
+      - name: Capture G5 save
+        id: save
+        if: steps.create.outcome == 'success'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $saveDir=Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
+          $save=Get-ChildItem $saveDir -Filter "qyz-dda-ek-g5*.save" | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+          if(-not $save){throw "DDA EK G5 save missing"}
+          [pscustomobject]@{Name=$save.Name;Length=$save.Length;SHA256=(Get-FileHash $save.FullName -Algorithm SHA256).Hash} |
+            ConvertTo-Json | Set-Content projects\fleet_military_2026-12-08\dda_ek_hardening_v1\G5_SAVE.json
+
+      - name: G5 second-process reload
+        id: reload
+        if: steps.create.outcome == 'success' && steps.save.outcome == 'success'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python scripts/probe_fleet_military_campaign_reload.py C:\fm-dda-ek projects\fleet_military_2026-12-08\dda_ek_hardening_v1\G5_RELOAD.txt 3116931023
+
+      - name: Select DDA and EK representative content
+        id: samples
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib
+          ids=["3159849099","3847821021","2995424153","3000949045","3008781099","3012187347"]
+          pathlib.Path("dda_ek_roots.json").write_text(json.dumps({x:str(pathlib.Path("C:/workshop")/x) for x in ids}),encoding="utf-8")
+          '@ | python -
+          python scripts/select_military_runtime_samples.py dda_ek_roots.json projects\fleet_military_2026-12-08\dda_ek_hardening_v1\SAMPLES.json
+
+      - name: G3 representative content exercise
+        id: content
+        if: steps.samples.outcome == 'success'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python scripts/probe_military_g3_runtime.py C:\fm-dda-ek projects\fleet_military_2026-12-08\dda_ek_hardening_v1\SAMPLES.json projects\fleet_military_2026-12-08\dda_ek_hardening_v1\CONTENT_RESULT.json
+
+      - name: G7 two-cycle lifecycle
+        id: lifecycle
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python scripts/probe_fleet_military_g7_lifecycle.py C:\fm-dda-ek projects\fleet_military_2026-12-08\dda_ek_hardening_v1\G7_RESULT.json 2 "[LRSS] D-15歼星舰" 3116931023 qyz-dda-ek-g7
+
+      - name: Aggregate DDA EK hardening receipt
+        if: always()
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,sys
+          d=pathlib.Path("projects/fleet_military_2026-12-08/dda_ek_hardening_v1")
+          def read(n):
+              p=d/n
+              return json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else None
+          ident=read("IDENTITY.json");create=read("G5_CREATE.json");save=read("G5_SAVE.json");reload=read("G5_RELOAD.json")
+          samples=read("SAMPLES.json");content=read("CONTENT_RESULT.json");life=read("G7_RESULT.json")
+          targets={"3159849099","3847821021","2995424153","3000949045","3008781099","3012187347"}
+          observed=set((content or {}).get("per_package",{}))
+          r={
+            "identity":ident,"g5_create":create,"g5_save":save,"g5_reload":reload,
+            "samples":samples,"content":content,"g7":life,
+            "target_workshops":sorted(targets),
+            "test_harness_packages_present":False,
+            "scope":"D15 + expanded military + DDA/VCE/Gunsmith + EK Remastered quartet"
+          }
+          r["g5_pass"]=bool(create and create.get("pass") and save and reload and reload.get("pass"))
+          r["g3_pass"]=bool(content and content.get("pass") and targets.issubset(observed))
+          r["g7_pass"]=bool(life and life.get("pass"))
+          r["g8_pass"]=bool(ident and ident.get("profile_sha256") and ident.get("server_exe_sha256") and all(x.get("tree_sha256") for x in ident.get("packages",[])) and r["g3_pass"] and r["g5_pass"] and r["g7_pass"])
+          r["pass"]=r["g8_pass"]
+          (d/"RESULT.json").write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"pass":r["pass"],"g3":r["g3_pass"],"g5":r["g5_pass"],"g7":r["g7_pass"],"g8":r["g8_pass"],"observed":sorted(observed)},indent=2))
+          if not r["pass"]:sys.exit(2)
+          '@ | python -
+
+      - name: Persist DDA EK hardening evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/fleet_military_2026-12-08/dda_ek_hardening_v1
+          git diff --cached --quiet
+          if($LASTEXITCODE -ne 0){
+            git commit -m "[fleet-military] record DDA EK G3 G5 G7 G8 hardening"
+            for($i=1;$i -le 5;$i++){
+              git pull --rebase origin integration/fleet-military-continuation-2026-12-08
+              git push origin HEAD:integration/fleet-military-continuation-2026-12-08
+              if($LASTEXITCODE -eq 0){exit 0}
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-military-dda-ek-hardening-v1
+          path: projects/fleet_military_2026-12-08/dda_ek_hardening_v1
+
+      - name: Enforce DDA EK hardening gates
+        if: always()
+        shell: pwsh
+        run: |
+          python -c "import json,sys,pathlib; p=pathlib.Path('projects/fleet_military_2026-12-08/dda_ek_hardening_v1/RESULT.json'); r=json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}; sys.exit(0 if r.get('pass') else 2)"
