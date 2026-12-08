@@ -61,9 +61,27 @@ def main():
     shutil.rmtree(out,ignore_errors=True);shutil.copytree(source,out)
 
     replacements=[];touched=[]
+    link_rewrites=dict(cfg.get("linked_submarine_path_rewrites",{}))
+    applied_link_rewrites=[]
     for name,(srcp,parsed,enc) in targets.items():
         changed=False
         for e in parsed.iter():
+            if local(e.tag)=="linkedsubmarine":
+                for attr in list(e.attrib):
+                    if str(attr).lower() not in {"filepath","file","shuttlename","name"}:
+                        continue
+                    value=e.attrib[attr]
+                    normalized=value.replace("\\","/")
+                    for old_prefix,new_prefix in link_rewrites.items():
+                        old_norm=str(old_prefix).replace("\\","/")
+                        if normalized.startswith(old_norm):
+                            rewritten=str(new_prefix).replace("\\","/")+normalized[len(old_norm):]
+                            e.set(attr,rewritten);changed=True
+                            applied_link_rewrites.append({
+                                "submarine":name,"file":str(srcp.relative_to(source)).replace("\\","/"),
+                                "attribute":str(attr).lower(),"from":value,"to":rewritten
+                            })
+                            break
             for attr in list(e.attrib):
                 key=str(attr).lower();value=e.attrib[attr]
                 if key in VISIBLE_TEXT_ATTRS and value in translations:
@@ -111,6 +129,8 @@ def main():
         "translation_keys":len(translations),
         "replacement_occurrences":len(replacements),
         "missing_translation_source_values":missing,
+        "linked_reference_rewrites":applied_link_rewrites,
+        "expected_linked_reference_rewrites":int(cfg.get("expected_linked_reference_rewrites",0)),
         "touched_sub_files":sorted(touched),
         "kept_content_types":sorted(set(kept)),
         "forbidden_source_content_types":forbidden,
@@ -119,7 +139,8 @@ def main():
     }
     expected_min=int(cfg.get("expected_min_replacements",len(translations)))
     text_change_ok=(len(touched)==len(wanted)) if translations else allow_no_translation
-    manifest["pass"]=not missing and len(replacements)>=expected_min and text_change_ok and len(targets)==len(wanted)
+    expected_links=int(cfg.get("expected_linked_reference_rewrites",0))
+    manifest["pass"]=not missing and len(replacements)>=expected_min and text_change_ok and len(targets)==len(wanted) and len(applied_link_rewrites)>=expected_links
     Path(a.manifest).parent.mkdir(parents=True,exist_ok=True)
     Path(a.manifest).write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({k:v for k,v in manifest.items() if k!="replacements"},ensure_ascii=False,indent=2))
