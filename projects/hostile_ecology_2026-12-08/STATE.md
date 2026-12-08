@@ -275,3 +275,13 @@ Current facts:
 Next: close the campaign Raider bind/nav gate, isolate any residual EP Lua exceptions, then consume current World MAIN V6, accepted fleet and military COMBAT/FLEET results for combined hostile validation.
 
 Cross-route evidence consumed: military branch run 47976747989 passed a real round on exact T.S.M heavy fire-support submarine 「关外」 with Barotraumatic + Kubek + Enhanced Pirates + expanded military bridge; zero hard errors; bridge targets=7/7, itemsets=18, weapons=18, ammo=36, blockerSkips=0, missingPrefabs=none; AdvancedArmor repair bridge ready with 0 failures. This run excludes Adaptive. Later military run 47977466040 fails on a separate SAFS hide duplicate-affliction issue; do not duplicate that route's fix.
+
+
+## Latest correction — G3 natural Raider + EP production closure
+
+Authoritative current facts:
+- Enhanced Pirates production compatibility is no longer blocked by ShipCommandTweaks recursion. Run `48102144646` passes the **FULL EP+Kubek+Adaptive** server/campaign/round with **0 stack overflows, 0 index-range errors, 0 hard errors** after the production patch neutralizes only global Character order hooks 5/6. G4/G5/G6/G7/G8 remain evidence-gated; do not revive the old full-stack blocker.
+- Adaptive Europa natural Raider G3 is closed by run `48106114820`: six independent fresh campaigns, native `UnlockAround(false)` only, 6/6 runtime-pass, 5/6 natural positive trials, real `ae_raiders_small` / `ae_raiders_medium`, and hard_errors=[] in all trials. No force unlock is used for this G3 claim.
+- Adaptive G4 remains open: the remaining requirement is real Raider submarine bind/navigation state, not mission-menu visibility. The Raider prefabs are hidden campaign-only encounters by design.
+- Final hostile G8 must be rebuilt against the current strong Fleet/Military baseline (D-15 + accepted military stack) rather than treating old vanilla/Guanwai-only rounds as final-composition proof. See `CROSS_ROUTE_FLEET_MILITARY_ALIGNMENT_V1.md`.
+- High Difficulty Hunting G4 remains a control-harness task until the exact `killcrawlerswarm10DH` prefab is instantiated and its state/completion is observed. Earlier random MissionMode fallbacks are not mod failures.
