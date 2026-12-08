@@ -3,7 +3,6 @@ from winpty import PtyProcess
 
 root=pathlib.Path(sys.argv[1])
 out=pathlib.Path(sys.argv[2])
-seeds=[f"QYZ-ASTRO-{i:02d}" for i in range(1,13)]
 p=PtyProcess.spawn(str(root/"DedicatedServer.exe"),cwd=str(root),dimensions=(200,70))
 buf=[];lock=threading.Lock();stop=False
 
@@ -29,14 +28,34 @@ def send(s,d):
     return p.isalive()
 
 time.sleep(10)
-send("sub Azimuth",1)
-send("difficulty 50",1)
-for i,seed in enumerate(seeds):
-    if not p.isalive(): break
-    send("seed "+seed,0.5)
-    send("startgame",38 if i==0 else 30)
-    send("endgame",3)
-if p.isalive(): send("exit",2)
+# Natural-generation acceptance is campaign-only because the current
+# Astrobiology master EventSet declares campaign=true. We create a real fresh
+# campaign, leave the generated source-outpost round, select a real adjacent
+# route with the stock console map command, then start a travel round.
+for cmd,delay in [
+    ("gameversion",2),
+    ("sub Azimuth",2),
+    ("gamemode campaign",2),
+    ("y",2),
+    ("qyz-astro-natural",35),
+    ("campaigninfo",3),
+    ("endgame",7),
+    ("campaigndestination 0",3),
+    ("campaigninfo",3),
+    ("startgame",20),
+]:
+    if p.isalive(): send(cmd,delay)
+
+# Do not trigger an event or spawn a creature. Only accelerate physical travel
+# to satisfy the authored mindistancetraveled condition; then let the campaign
+# EventManager run for >120 real seconds, the earliest authored milestone.
+if p.isalive():
+    send("teleportsub end",1)
+    time.sleep(135)
+    send("campaigninfo",3)
+    send("endgame",6)
+    send("exit",2)
+
 time.sleep(1);stop=True
 try:
     if p.isalive(): p.terminate(force=True)
@@ -59,10 +78,14 @@ seen_species=[]
 for x in hits:
     m=re.search(r"species=([^ ]+)",x)
     if m and m.group(1) not in seen_species: seen_species.append(m.group(1))
+commands=[x for x in lines if x.startswith(">>> ")]
 report={
-    "schema":"qyz.world.astrobiology.natural_g3.v1",
-    "seeds":seeds,
+    "schema":"qyz.world.astrobiology.natural_g3.v2",
+    "campaign_started":any("Campaign started!" in x for x in lines),
     "rounds_started":sum(bool(re.search(r"\bRound started\.?\s*$",x,re.I)) for x in lines),
+    "route_selected":any(" selected." in x for x in lines),
+    "travel_acceleration_only":any(x.strip()==">>> teleportsub end" for x in lines),
+    "event_or_spawn_command_used":any(re.search(r"^>>>\s+(event|spawn|spawncharacter|monster)",x,re.I) for x in lines),
     "server_version":[x for x in lines if "Barotrauma Dedicated Server" in x][:10],
     "astrobiology_loaded":any("Loading content package Astrobiology" in x for x in lines),
     "barotraumatic_loaded":any("Loading content package Barotraumatic" in x and "汉化" not in x for x in lines),
@@ -72,19 +95,22 @@ report={
     "summary_lines":summaries,
     "natural_species_seen":seen_species,
     "natural_species_count":len(seen_species),
+    "commands":commands,
     "severe":severe[-240:],
-    "tail":lines[-180:]
+    "tail":lines[-260:]
 }
 report["g3_content_pass"]=all([
-    report["rounds_started"]>0,
+    report["campaign_started"],
+    report["rounds_started"]>=2,
+    report["route_selected"],
+    report["travel_acceleration_only"],
+    not report["event_or_spawn_command_used"],
     report["astrobiology_loaded"],
     report["barotraumatic_loaded"],
     report["probe_loaded"],
     report["natural_species_count"]>0,
     not report["severe"],
 ])
-report["sample_matrix_complete"]=report["rounds_started"]==len(seeds)
-report["sample_matrix_status"]="COMPLETE" if report["sample_matrix_complete"] else "PARTIAL"
 report["pass"]=report["g3_content_pass"]
 out.with_suffix(".json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps({k:v for k,v in report.items() if k!="tail"},ensure_ascii=True,indent=2))
