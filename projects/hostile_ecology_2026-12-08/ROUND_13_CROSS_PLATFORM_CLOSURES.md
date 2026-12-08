@@ -102,3 +102,22 @@ The follow-up namespace semantic gate is now green: workflow run `47983755888`.
 The fail-closed 15-token rewrite preserves one actual `Items.xml` prefab definition and exactly 12 character loot/drop references, all pointing to `evilfish_fishscale`. Together with the already-green namespaced `killfish` real mission run `47974105186`, the identifier/drop linkage is closed.
 
 The raw package remains incompatible beside Barotraumatic because the original `fishscale` identifier collision is material. The namespace patch is therefore mandatory, not optional.
+
+
+## XCOM campaign lifecycle closure
+
+Workflow run `47983004546` is green on the isolated Linux XCOM profile.
+
+The gate proves:
+- current dependency-correct XCOM closure + source patch + VCE binary bridge materialize cleanly;
+- fresh campaign `hostile_xcom_lifecycle` is created;
+- initial campaign round starts;
+- `end` completes the first round;
+- the server is terminated and restarted;
+- the campaign save is rediscovered at the multiplayer save path;
+- selecting save index 0 reports `Campaign loaded!`;
+- the resumed campaign round starts;
+- the outpost level identifier and seed remain consistent across reload;
+- no hard errors are emitted.
+
+This moves XCOM beyond startup and one-off mission compatibility. Remaining XCOM work is now long campaign evolution, outpost-heavy content, and multiplayer—not API recovery.
