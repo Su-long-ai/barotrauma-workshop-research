@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-08T05:44:58.631629+00:00
+Generated: 2026-12-08T05:51:09.730483+00:00
 
 Overall static gate: **PASS**
 
@@ -27,7 +27,7 @@ Overall static gate: **PASS**
 - agent/world-exploration-ecosystem-20261208: ahead=346, changed_files=338, candidate_ids=77, statuses={"EXPERIMENTAL": 86, "MAIN": 92, "OPTIONAL": 65, "HOLD": 56}
 - fleet/super-submarines-2026-12-08: ahead=249, changed_files=278, candidate_ids=374, statuses={"HOLD": 1910, "OPTIONAL": 411, "MAIN": 246}
 - hostile-ecology-2026-12-08: ahead=257, changed_files=114, candidate_ids=27, statuses={"HOLD": 10, "OPTIONAL": 25, "MAIN": 10}
-- integration/cloud-continuation-2026-12-08: ahead=159, changed_files=292, candidate_ids=0, statuses={}
+- integration/cloud-continuation-2026-12-08: ahead=161, changed_files=292, candidate_ids=0, statuses={}
 - integration/fleet-cn-runtime-2026-12-08: ahead=87, changed_files=219, candidate_ids=0, statuses={}
 - integration/fleet-final-complete-2026-12-08: ahead=72, changed_files=191, candidate_ids=0, statuses={}
 - integration/hostile-runtime-rounds-2026-12-08: ahead=69, changed_files=200, candidate_ids=0, statuses={}
@@ -47,12 +47,12 @@ Overall static gate: **PASS**
 ## Open adversarial gates
 
 - {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 328, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
-- {"kind": "STALE_WINDOWS_RUNTIME", "combination": "FULL", "expected_profile_sha256": "7dd94151f437c8646a9b603d81215e29bf4b7dfb62e209ba6847dd002624f7d9", "evidence_profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9"}
-- {"kind": "STALE_ROUND_START_RUNTIME", "combination": "FULL", "expected_profile_sha256": "7dd94151f437c8646a9b603d81215e29bf4b7dfb62e209ba6847dd002624f7d9", "evidence_profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9"}
-- {"kind": "STALE_WINDOWS_RUNTIME", "combination": "COMBAT", "expected_profile_sha256": "2bbb0fe17a100c3d987bbd95a5c00180f24b771a7e82c6f8137572e27bd740fb", "evidence_profile_sha256": "c6de2fdfd7c095b09e5a5b59ea070c56ce2547ec2a2bec4fac056538fc5c28dd"}
-- {"kind": "STALE_ROUND_START_RUNTIME", "combination": "COMBAT", "expected_profile_sha256": "2bbb0fe17a100c3d987bbd95a5c00180f24b771a7e82c6f8137572e27bd740fb", "evidence_profile_sha256": "c6de2fdfd7c095b09e5a5b59ea070c56ce2547ec2a2bec4fac056538fc5c28dd"}
+- {"kind": "STALE_WINDOWS_RUNTIME", "combination": "FULL", "expected_profile_sha256": "80e643e4d2b3fa699e4030cf71a7d172b5b1734e64be7e6eb0a6387f184d36cb", "evidence_profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9"}
+- {"kind": "STALE_ROUND_START_RUNTIME", "combination": "FULL", "expected_profile_sha256": "80e643e4d2b3fa699e4030cf71a7d172b5b1734e64be7e6eb0a6387f184d36cb", "evidence_profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9"}
+- {"kind": "STALE_WINDOWS_RUNTIME", "combination": "COMBAT", "expected_profile_sha256": "d4715f0f7fabed4f34554011fd9974a866980081c7202ce4427d2caa7f1e1f8f", "evidence_profile_sha256": "c6de2fdfd7c095b09e5a5b59ea070c56ce2547ec2a2bec4fac056538fc5c28dd"}
+- {"kind": "STALE_ROUND_START_RUNTIME", "combination": "COMBAT", "expected_profile_sha256": "d4715f0f7fabed4f34554011fd9974a866980081c7202ce4427d2caa7f1e1f8f", "evidence_profile_sha256": "c6de2fdfd7c095b09e5a5b59ea070c56ce2547ec2a2bec4fac056538fc5c28dd"}
 - {"kind": "STALE_WINDOWS_RUNTIME", "combination": "FLEET", "expected_profile_sha256": "9ee9e5cc429ef3272296f99ea38fcb6a580d93050c90a19b7fd347adb77f4981", "evidence_profile_sha256": "651d7c114a36fe598b8975833d1d2ac9e6bcac86e43964722bfce0b0606dc399"}
 - {"kind": "STALE_ROUND_START_RUNTIME", "combination": "FLEET", "expected_profile_sha256": "9ee9e5cc429ef3272296f99ea38fcb6a580d93050c90a19b7fd347adb77f4981", "evidence_profile_sha256": "651d7c114a36fe598b8975833d1d2ac9e6bcac86e43964722bfce0b0606dc399"}
-- {"kind": "STALE_CONTENT_PROFILE_ORDER_AUDIT", "combination": "FULL", "expected_profile_sha256": "7dd94151f437c8646a9b603d81215e29bf4b7dfb62e209ba6847dd002624f7d9", "evidence_profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9"}
-- {"kind": "STALE_CONTENT_PROFILE_ORDER_AUDIT", "combination": "COMBAT", "expected_profile_sha256": "2bbb0fe17a100c3d987bbd95a5c00180f24b771a7e82c6f8137572e27bd740fb", "evidence_profile_sha256": "c6de2fdfd7c095b09e5a5b59ea070c56ce2547ec2a2bec4fac056538fc5c28dd"}
+- {"kind": "STALE_CONTENT_PROFILE_ORDER_AUDIT", "combination": "FULL", "expected_profile_sha256": "80e643e4d2b3fa699e4030cf71a7d172b5b1734e64be7e6eb0a6387f184d36cb", "evidence_profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9"}
+- {"kind": "STALE_CONTENT_PROFILE_ORDER_AUDIT", "combination": "COMBAT", "expected_profile_sha256": "d4715f0f7fabed4f34554011fd9974a866980081c7202ce4427d2caa7f1e1f8f", "evidence_profile_sha256": "c6de2fdfd7c095b09e5a5b59ea070c56ce2547ec2a2bec4fac056538fc5c28dd"}
 - {"kind": "STALE_CONTENT_PROFILE_ORDER_AUDIT", "combination": "FLEET", "expected_profile_sha256": "9ee9e5cc429ef3272296f99ea38fcb6a580d93050c90a19b7fd347adb77f4981", "evidence_profile_sha256": "60a2e40e74fb5d0a91058ba056682118d929b749f3b6fa1ccc3b85a13df21904"}
