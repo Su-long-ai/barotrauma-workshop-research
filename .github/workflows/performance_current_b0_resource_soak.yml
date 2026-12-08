@@ -1,0 +1,187 @@
+name: Performance current-B0 resource soak
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-current-b0-soak-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux-current-b0:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      B0_SOURCE_SHA: 60890d66644d370dc6e7962201cbc01f460b893e
+      B0_PROFILE: QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml
+      B0_PROFILE_SHA256: 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.B0_SOURCE_SHA }}
+          path: preplay-source
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install probe dependencies
+        run: pip install --disable-pip-version-check pexpect psutil
+
+      - name: Resolve exact B0 profile and verify pinned hash
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,pathlib,xml.etree.ElementTree as ET
+          src=pathlib.Path("preplay-source")
+          p=src/"release/steam-ready-v1/profiles"/os.environ["B0_PROFILE"]
+          raw=p.read_bytes()
+          sha=hashlib.sha256(raw).hexdigest()
+          if sha != os.environ["B0_PROFILE_SHA256"]:
+              raise SystemExit(f"profile sha mismatch: {sha}")
+          root=ET.fromstring(raw)
+          rows=[]
+          for e in root:
+              typ=e.tag.split("}")[-1]
+              if typ=="Vanilla":
+                  rows.append({"type":"Vanilla"})
+              elif typ=="Workshop":
+                  rows.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif typ=="Local":
+                  rows.append({"type":"Local","name":e.attrib["name"]})
+              else:
+                  raise SystemExit(f"unexpected profile entry {typ}")
+          ids=[r["id"] for r in rows if r["type"]=="Workshop"]
+          pathlib.Path("/tmp/b0-profile.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          pathlib.Path("/tmp/b0-ids.txt").write_text("\n".join(ids)+"\n",encoding="ascii")
+          receipt={
+              "source_sha":os.environ["B0_SOURCE_SHA"],
+              "profile":os.environ["B0_PROFILE"],
+              "profile_sha256":sha,
+              "entries":rows,
+              "workshop_count":len(ids),
+              "local_count":sum(r["type"]=="Local" for r in rows),
+          }
+          pathlib.Path("projects/performance_stability_current_2026-12-09").mkdir(parents=True,exist_ok=True)
+          pathlib.Path("projects/performance_stability_current_2026-12-09/B0_PROFILE_RECEIPT.json").write_text(
+              json.dumps(receipt,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(receipt,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Install current Linux server and exact B0 Workshop set
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"
+          SV="$RUNNER_TEMP/sv"
+          LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          {
+            echo '@ShutdownOnFailedCommand 0'
+            echo "force_install_dir $LIB"
+            echo 'login anonymous'
+            while read -r id; do echo "workshop_download_item 602960 $id validate"; done </tmp/b0-ids.txt
+            echo quit
+          } >"$RUNNER_TEMP/b0-dl.txt"
+          "$SC/steamcmd.sh" +runscript "$RUNNER_TEMP/b0-dl.txt"
+          while read -r id; do
+            test -f "$LIB/steamapps/workshop/content/602960/$id/filelist.xml"
+          done </tmp/b0-ids.txt
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+
+      - name: Materialize exact pinned B0 order
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json,os,pathlib,shutil,xml.etree.ElementTree as ET
+          src=pathlib.Path("preplay-source")
+          sv=pathlib.Path(os.environ["SERVER"])
+          lib=pathlib.Path(os.environ["LIB"])
+          rows=json.loads(pathlib.Path("/tmp/b0-profile.json").read_text(encoding="utf-8"))
+          localroot=src/"release/steam-ready-v1/workshop_packages"
+          localmap={}
+          for fl in localroot.glob("*/filelist.xml"):
+              try:
+                  name=ET.parse(fl).getroot().attrib.get("name","")
+              except ET.ParseError:
+                  continue
+              if name:
+                  localmap[name]=fl.parent
+
+          lm=sv/"LocalMods"
+          shutil.rmtree(lm,ignore_errors=True)
+          lm.mkdir()
+          template=ET.parse(src/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1/GENERATED_CONFIG_PLAYER.xml")
+          root=template.getroot()
+          root.set("language","English")
+          root.set("verboselogging","true")
+          root.set("savedebugconsolelogs","true")
+          root.set("autoordermodlist","false")
+          regs=root.find("contentpackages").find("regularpackages")
+          regs.clear()
+          materialized=[]
+          for i,row in enumerate(rows):
+              if row["type"]=="Vanilla":
+                  continue
+              if row["type"]=="Workshop":
+                  source=lib/"steamapps/workshop/content/602960"/row["id"]
+                  folder=row["id"]
+              else:
+                  source=localmap.get(row["name"])
+                  if source is None:
+                      raise SystemExit("missing local support: "+row["name"])
+                  folder=source.name
+              target=lm/folder
+              shutil.copytree(source,target,dirs_exist_ok=True)
+              ET.SubElement(regs,"package",{"path":f"LocalMods/{folder}/filelist.xml","enabled":"true"})
+              materialized.append({"index":i,**row,"folder":folder})
+          ET.indent(template,space="  ")
+          template.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+
+          settings=ET.ElementTree(ET.Element("serversettings",{
+              "name":"QYZ current B0 performance soak",
+              "IsPublic":"False",
+              "password":"",
+              "port":"27015",
+              "queryport":"27016",
+              "enableupnp":"false",
+              "RequireAuthentication":"False",
+              "MaxPlayers":"10",
+              "autorestart":"false",
+          }))
+          ET.indent(settings,space="  ")
+          settings.write(sv/"serversettings.xml",encoding="utf-8",xml_declaration=True)
+          out=pathlib.Path("projects/performance_stability_current_2026-12-09/B0_MATERIALIZED_ORDER.json")
+          out.write_text(json.dumps(materialized,ensure_ascii=False,indent=2),encoding="utf-8")
+          PY
+
+      - name: Run current-B0 controlled resource soak
+        shell: bash
+        run: |
+          python scripts/probe_server_resource_soak.py             --server "$SERVER"             --out "projects/performance_stability_current_2026-12-09/resource_soak_b0"             --seconds 180             --interval 1             --spawn-crawlers 30             --seed qyz-current-b0-g7-resource
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-current-b0-resource-soak
+          path: |
+            projects/performance_stability_current_2026-12-09/B0_PROFILE_RECEIPT.json
+            projects/performance_stability_current_2026-12-09/B0_MATERIALIZED_ORDER.json
+            projects/performance_stability_current_2026-12-09/resource_soak_b0
+          if-no-files-found: warn
