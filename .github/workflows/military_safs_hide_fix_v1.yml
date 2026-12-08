@@ -165,7 +165,9 @@ jobs:
           src=pathlib.Path("/tmp/safs-fix");dst=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/safs_hide_fix_v1")
           profiles={}
           for p in src.rglob("RESULT.json"):
-              j=json.loads(p.read_text(encoding="utf-8-sig"));profiles[j["mode"]]=j
+              j=json.loads(p.read_text(encoding="utf-8-sig"))
+              if "mode" not in j: continue
+              profiles[j["mode"]]=j
               pd=dst/j["mode"];pd.mkdir(parents=True,exist_ok=True);shutil.copy2(p,pd/"RESULT.json")
           expected={"BASELINE","FIXED"}
           result={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
