@@ -1,0 +1,119 @@
+name: Canonical pure Text support runtime gate
+on:
+  push:
+    branches:
+      - agent/qol-localization-closure-2026-12-08
+    paths:
+      - 'docs/preplay/localization/support/QYZ_GunsmithFramework_CN_Delta_1.0.6/**'
+      - 'docs/preplay/localization/support/QYZ_MCFE_CN_Delta_1.0/**'
+      - '.github/workflows/canonical-text-support-runtime.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: gunsmith
+            root_id: '3827696145'
+            root_name: GunsmithFramework
+            support: QYZ_GunsmithFramework_CN_Delta_1.0.6
+          - key: mcfe
+            root_id: '3696204435'
+            root_name: More Content for Europa
+            support: QYZ_MCFE_CN_Delta_1.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare server and Workshop root
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install pywinpty
+          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop\${{ matrix.root_id }},projects\localization_runtime_evidence\${{ matrix.key }} | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate
+          & C:\depot\DepotDownloader.exe -app 602960 -pubfile ${{ matrix.root_id }} -dir C:\workshop\${{ matrix.root_id }} -validate
+          if (-not (Test-Path "C:\workshop\${{ matrix.root_id }}\filelist.xml")) { throw "Missing Workshop root ${{ matrix.root_id }}" }
+      - name: Build root plus canonical support profile
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,shutil
+          root_id="${{ matrix.root_id }}"
+          support="${{ matrix.support }}"
+          base=pathlib.Path("C:/baroserver")
+          root=pathlib.Path("C:/qyz-support-runtime-${{ matrix.key }}")
+          if root.exists():shutil.rmtree(root)
+          shutil.copytree(base,root)
+          lm=root/"LocalMods";lm.mkdir(exist_ok=True)
+          shutil.copytree(pathlib.Path("C:/workshop")/root_id,lm/root_id,dirs_exist_ok=True)
+          shutil.copytree(pathlib.Path("docs/preplay/localization/support")/support,lm/support)
+          packages=[
+            f'      <package path="LocalMods/{support}/filelist.xml" enabled="true" />',
+            f'      <package path="LocalMods/{root_id}/filelist.xml" enabled="true" />',
+          ]
+          (root/"config_player.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<config language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true">\n  <contentpackages>\n    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n    <regularpackages>\n'+"\n".join(packages)+'\n    </regularpackages>\n  </contentpackages>\n</config>\n',encoding="utf-8")
+          (root/"serversettings.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<serversettings name="QYZ Canonical Text Support" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="10" autorestart="false" />\n',encoding="utf-8")
+          '@ | python -
+      - name: Probe true round
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,time,json,re,threading
+          from winpty import PtyProcess
+          key="${{ matrix.key }}"
+          root_name="${{ matrix.root_name }}"
+          support="${{ matrix.support }}"
+          root=pathlib.Path("C:/qyz-support-runtime-"+key)
+          out=pathlib.Path("projects/localization_runtime_evidence")/key/"RUNTIME.txt"
+          p=PtyProcess.spawn(str(root/"DedicatedServer.exe"),cwd=str(root),dimensions=(200,70))
+          buf=[];lock=threading.Lock();stop=False
+          def reader():
+              while not stop and p.isalive():
+                  try:
+                      s=p.read(4096)
+                      if s:
+                          with lock:buf.append(s)
+                  except Exception:break
+          t=threading.Thread(target=reader,daemon=True);t.start()
+          def send(s,d):
+              with lock:buf.append("\n>>> "+s+"\n")
+              p.write(s+"\r\n");time.sleep(d)
+          time.sleep(12);send("sub Azimuth",2);send("seed QYZ-"+key.upper()+"-CN-V1",1);send("startgame",38)
+          if p.isalive():send("endgame",5);send("exit",2)
+          stop=True
+          try:
+              if p.isalive():p.terminate(force=True)
+          except Exception:pass
+          t.join(timeout=3)
+          with lock:text="".join(buf)
+          out.write_text(text,encoding="utf-8",errors="replace")
+          lines=text.splitlines()
+          severe=[x for x in lines if re.search(r"unhandled exception|fatal|error in content package|failed to load|duplicate identifier|failed to add the prefab|\[Lua.*ERROR",x,re.I)]
+          report={
+            "key":key,
+            "rounds_started":sum("Round started." in x for x in lines),
+            "root_loaded":any(("Loading content package "+root_name) in x for x in lines),
+            "support_loaded":any(("Loading content package "+support) in x for x in lines),
+            "severe":severe
+          }
+          report["pass"]=report["rounds_started"]>=1 and report["root_loaded"] and report["support_loaded"] and not severe
+          out.with_suffix(".json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=True,indent=2))
+          if not report["pass"]:raise SystemExit(1)
+          '@ | python -
+      - name: Upload runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canonical-text-support-${{ matrix.key }}
+          path: projects/localization_runtime_evidence/${{ matrix.key }}/
+          if-no-files-found: error
