@@ -1,5 +1,5 @@
 # G4 completion/reward runtime gate; branch-push trigger intentionally retained for cloud reruns.
-name: Hostile High Difficulty Completion Runtime
+name: Hostile High Difficulty Candidate G4 Completion Runtime
 
 on:
   workflow_dispatch:
@@ -42,7 +42,7 @@ jobs:
           mkdir -p "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Daedalic Entertainment GmbH/Barotrauma/ModConfigs"
           python - <<'PY'
           import pathlib,re,subprocess,time,xml.etree.ElementTree as ET
-          roots=["2559634234","2518816103","3822006749","2750789266"]
+          roots=["2559634234","3822006749","2750789266"]
           lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
           q=list(roots);seen=[]
           while q:
@@ -107,7 +107,7 @@ jobs:
           python - <<'PY'
           import pathlib,shutil,xml.etree.ElementTree as ET
           repo=pathlib.Path(".");sv=pathlib.Path("/tmp/sv");lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
-          roots=["2559634234","2518816103","3822006749","2750789266"];ids=pathlib.Path("/tmp/ids.txt").read_text().split()
+          roots=["2559634234","3822006749","2750789266"];ids=pathlib.Path("/tmp/ids.txt").read_text().split()
           order=[x for x in roots if x in ids]+[x for x in ids if x not in roots]
           lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
           for w in order:
@@ -122,7 +122,7 @@ jobs:
           pathlib.Path("/tmp/order.txt").write_text("\n".join(order)+"\n")
           PY
 
-      - name: Kill all mission monsters and prove completion signal
+      - name: Kill exact HDH mission monsters and prove candidate G4 state
         run: |
           python - <<'PY'
           import datetime,json,pathlib,pexpect,re,signal,time
