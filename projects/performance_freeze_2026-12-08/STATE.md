@@ -197,6 +197,28 @@ Sanitized real-client feature-state evidence is recorded in:
 
 This closes the question of whether the current 0.4.17 client can install its protected paths against the real Windows 1.15.34.1 binary. Multiplayer correction/network behavior, frame-time benefit and final-profile client unload behavior remain open.
 
+## Default profile composition matrix
+
+Machine gate `performance-default-profile-matrix-v1` now passes the current generated official profiles:
+- CORE: 15 Workshop packages;
+- FULL: 22;
+- COMBAT: 19;
+- FLEET: 24.
+
+All four contain the required Rebound Guard + Enhanced Loading + Shadow Culling baseline, with no forbidden alternative/experimental/diagnostic performance stack and no unapproved scoped performance candidate.
+
+Evidence: `composition_matrix_v1/RESULT.json`.
+
+## Shadow / Rebound client ownership
+
+Current official load order places Shadow Culling before Rebound Guard.
+
+Both touch `LightManager.UpdateObstructVision`, but Rebound checks `PatchSafety.HasForeignPatch` before installing its LOS-array render transpiler. Therefore with the current load order Shadow owns that LOS surface and Rebound intentionally falls back for only that render-allocation subpath.
+
+The real Windows client evidence matches this shape: LOS vertex allocation optimization skipped because another patch owned the method, while the other Rebound client fast paths continued to install.
+
+Disposition: EXPECTED FAIL-CLOSED OWNERSHIP, not a hard conflict. Reopen if load order or either package version changes.
+
 ## Remaining highest-value work
 
 1. Finish corrected Adaptive / Adaptive+Rebound pressure benchmark.
