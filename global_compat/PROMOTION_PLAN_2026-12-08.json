@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "state": "GATED_NOT_APPLIED",
+  "generated_for": "compat/global-adversarial-2026-12-08",
+  "promotions": {
+    "FLEET_NEXT_TO_PUBLIC_FLEET": {
+      "required_gates": [
+        "FLEET_NEXT selected-vessel Chinese gate PASS (already: run 47982992823)",
+        "Pisces CircuitBox runtime exact patch PASS (already: localization run 47975831361)",
+        "FLEET_NEXT 9-vessel actual real-round RESULT pass=true",
+        "current cross-route content/order audit PASS after promotion"
+      ],
+      "apply_when_ready": {
+        "sources": [
+          "NEUTRAL"
+        ],
+        "workshop_additions": [
+          {
+            "id": "3850067179",
+            "name": "Bastion F 1.06"
+          },
+          {
+            "id": "3724580862",
+            "name": "星座潜艇"
+          },
+          {
+            "id": "3851110956",
+            "name": "CRUX 欧若拉号 MK-X"
+          },
+          {
+            "id": "3116931023",
+            "name": "[LRSS]潜艇"
+          },
+          {
+            "id": "3774257277",
+            "name": "䲟鱼级官船改Remora Pro(饥饿欧罗巴版)"
+          },
+          {
+            "id": "3330701878",
+            "name": "海夜曲护航型无人机母舰"
+          },
+          {
+            "id": "2911269447",
+            "name": "奇点级Singularity"
+          },
+          {
+            "id": "3744659028",
+            "name": "海鲨号MK1"
+          }
+        ],
+        "fleet_sub_probes": [
+          "Bastion F 1.06",
+          "双鱼座~Pisces",
+          "CRUX  欧若拉号  MK-X",
+          "[LRSS] D-15歼星舰",
+          "【TSM】重型火力支援舰 '关外'",
+          "Remora Plus",
+          "海夜曲级洋誓歌号",
+          "奇点级",
+          "海鲨号MK1"
+        ],
+        "auto_local_support": [
+          {
+            "root_id": "3851110956",
+            "name": "QYZ Fleet NEXT CN Runtime 1.1"
+          },
+          {
+            "root_id": "3724580862",
+            "name": "QYZ Constellation Pisces CN Runtime 1.0"
+          }
+        ],
+        "remove_old_fleet_roots": [
+          "2888671244",
+          "3850064789",
+          "3113876886",
+          "3849615256",
+          "3546732070",
+          "3849616650",
+          "3055500324",
+          "2975238970",
+          "3678905054"
+        ]
+      }
+    },
+    "WORLD_MAIN_V6_TO_PUBLIC_DEFAULTS": {
+      "required_gates": [
+        "exact generated WORLD_MAIN_V6 composition PASS (already verified)",
+        "world route natural-spawn New Wrecks CN proof PASS (already verified)",
+        "world route fresh campaign/save/reload without M&S PASS (already verified)",
+        "global WORLD_MAIN_V6 candidate real-round PASS",
+        "current cross-route content/order audit PASS"
+      ],
+      "public_combinations": [
+        "CORE",
+        "FULL",
+        "COMBAT",
+        "FLEET"
+      ],
+      "workshop_additions": [
+        {
+          "id": "2184257427",
+          "name": "New Wrecks For Barotrauma (With sellable wrecks)"
+        },
+        {
+          "id": "3745737955",
+          "name": "Astrobiology"
+        }
+      ],
+      "workshop_removals": [
+        {
+          "id": "2772926011",
+          "name": "Movable and Sellable Wrecks",
+          "target_state": "OPTIONAL_SALVAGE"
+        },
+        {
+          "id": "3218219821",
+          "name": "Artifacts and Ruins Enhanced",
+          "target_state": "EXPERIMENTAL_DLC_FIX_PENDING"
+        },
+        {
+          "id": "2389600483",
+          "name": "Beacons Extended",
+          "target_state": "OPTIONAL_RICH_BEACON"
+        }
+      ],
+      "invariant_keep": [
+        {
+          "id": "2544952900",
+          "name": "ADV Beacon Stations"
+        },
+        {
+          "id": "2518816103",
+          "name": "Barotraumatic"
+        },
+        {
+          "id": "2852411866",
+          "name": "T.S.M MISSIONS-问君此去几时还"
+        },
+        {
+          "id": "2559634234",
+          "name": "LuaCsForBarotrauma"
+        },
+        {
+          "local": "QYZ New Wrecks CN Runtime 1.0"
+        }
+      ],
+      "note": "Apply removals at every public combination layer because current source profiles still inherit historical V4 world packages."
+    }
+  }
+}
