@@ -1,0 +1,33 @@
+{
+  "generated_utc": "2026-12-08T04:50:40.803537+00:00",
+  "source_workshop_id": "2518816103",
+  "target_gameversion": "1.15.34.1",
+  "source_package": {
+    "steamworkshopid": "2518816103",
+    "modversion": "1.0.282",
+    "gameversion": "1.15.34.1"
+  },
+  "source_filelist_sha256": "3944394b418542b6ce805ce50d9e735cec468b5b96f79cd661792be591e5d7db",
+  "source_testevents_sha256": "a597930a25f6662a1fe978ecb44f4d03905d78682b40e6c02462dd09119c5b3e",
+  "registered_random_events_before": [
+    "Events/randomcampaignevents.xml",
+    "Events/randommissionevents.xml",
+    "Events/CreatureEvents.xml",
+    "Events/TESTevents.xml"
+  ],
+  "removed_registration": [
+    {
+      "file": "%ModDir%/Events/TESTevents.xml"
+    }
+  ],
+  "test_event_identifier": "SPAWNALLBTCMONSTERS",
+  "watcherwanderer_test_spawn_refs": [
+    {
+      "SpeciesName": "Watcherwanderer",
+      "offset": "3000"
+    }
+  ],
+  "registered_testevents_after": [],
+  "reason": "TESTevents.xml is explicitly a spawn-all debugging event and currently contains SpawnAction entries for species absent from the current registered Character set. Remove only its registration; keep the file itself untouched for upstream inspection.",
+  "pass": true
+}
