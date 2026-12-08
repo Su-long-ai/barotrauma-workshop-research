@@ -246,6 +246,73 @@ def choose_destination(info, prefer_nonzero=False):
                 return d["index"]
     return dests[0]["index"]
 
+def ensure_live_client_character(sv, client_prefix, witness_name):
+    """Prove a connected protocol client owns a live server-side character.
+
+    Natural server assignment is preferred. If the headless protocol client cannot
+    drive the graphical character-selection UI, create a clearly named debug witness
+    inside the player submarine and bind it with the server's own setclientcharacter
+    command. This is G6 transition evidence only, never ClientGate/natural-spawn proof.
+    """
+    first = sv.command_receipt("clientlist", rf"{re.escape(client_prefix)}", 10, 2)
+    m = re.search(
+        rf"-\\s*\\d+:\\s*({re.escape(client_prefix)}[^,\\s]*)(?:\\s+playing\\s+([^\\r\\n,]+))?",
+        first["output"],
+        re.I,
+    )
+    if not m:
+        raise RuntimeError(f"connected G6 client missing from clientlist: {first['output'][-4000:]}")
+    client_name = m.group(1)
+    natural_character = (m.group(2) or "").strip()
+    if natural_character:
+        return {
+            "mode": "NATURAL_SERVER_CHARACTER",
+            "client_name": client_name,
+            "character_name": natural_character,
+            "initial_clientlist": first,
+            "final_clientlist": first,
+            "pass": True,
+        }
+
+    sv.send("enablecheats", 1)
+    spawn = sv.command_receipt(
+        f'spawn mechanic inside Team1 true "{witness_name}"',
+        rf"{re.escape(witness_name)}|spawn",
+        12,
+        2,
+    )
+    assign_mark = sv.mark()
+    sv.send(f'setclientcharacter "{client_name}" "{witness_name}"', 2)
+    assign_output = clean(sv.since(assign_mark))
+    if re.search(r"not found|Invalid parameters|Error", assign_output, re.I):
+        raise RuntimeError(f"setclientcharacter rejected: {assign_output[-4000:]}")
+    final = sv.command_receipt("clientlist", rf"{re.escape(client_name)}", 12, 2)
+    owned = re.search(
+        rf"-\\s*\\d+:\\s*{re.escape(client_name)}\\s+playing\\s+([^\\r\\n,]+)",
+        final["output"],
+        re.I,
+    )
+    if not owned:
+        raise RuntimeError(
+            "controlled G6 witness assignment failed: "
+            + json.dumps(
+                {"spawn": spawn, "assign_output": assign_output, "clientlist": final},
+                ensure_ascii=False,
+            )[-8000:]
+        )
+    return {
+        "mode": "CONTROLLED_SERVER_WITNESS",
+        "client_name": client_name,
+        "character_name": owned.group(1).strip(),
+        "witness_requested": witness_name,
+        "initial_clientlist": first,
+        "spawn_receipt": spawn,
+        "assign_output": assign_output[-4000:],
+        "final_clientlist": final,
+        "pass": True,
+    }
+
+
 def phase_one(server_root, fake_dll, outdir, save_name, sub):
     slog = outdir / "phase1.server.txt"
     flog = outdir / "phase1.fake.txt"
@@ -281,15 +348,10 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         if not a_save:
             raise RuntimeError("initial campaign save receipt missing")
         info_a = sv.info(3)
-        initial_client_receipt = sv.command_receipt("clientlist", r"G6Bot", 10, 2)
-        initial_client_has_character = bool(
-            re.search(r"-\s*\d+:\s*G6Bot[^,\s]*\s+playing\s+", initial_client_receipt["output"], re.I)
-        )
-        if not initial_client_has_character:
-            raise RuntimeError(
-                f"G6 client has no server-side playing character in A outpost: "
-                f"{initial_client_receipt['output'][-4000:]}"
-            )
+        initial_character = ensure_live_client_character(sv, "G6Bot", "G6WitnessA")
+        initial_client_receipt = initial_character["final_clientlist"]
+        initial_client_has_character = bool(initial_character.get("pass"))
+        initial_job_receipt = sv.command_receipt("debugjobassignment", r"G6Bot|assign|job", 10, 2)
 
         dest_ab = 0
         destination_mark = sv.mark()
@@ -328,12 +390,9 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         dock_receipt = sv.command_receipt("teleportsub endoutpost", r".*", 3, 2)
         if re.search(r"Can't teleport|no outpost at the end|no level loaded", dock_receipt["output"], re.I):
             raise RuntimeError(f"A->B controlled docking failed: {dock_receipt['output'][-3000:]}")
-        client_receipt = sv.command_receipt("clientlist", r"G6Bot", 10, 2)
-        client_has_character = bool(
-            re.search(r"-\s*\d+:\s*G6Bot[^,\s]*\s+playing\s+", client_receipt["output"], re.I)
-        )
-        if not client_has_character:
-            raise RuntimeError(f"G6 client has no server-side playing character before A->B transition: {client_receipt['output'][-4000:]}")
+        ab_character = ensure_live_client_character(sv, "G6Bot", "G6WitnessAB")
+        client_receipt = ab_character["final_clientlist"]
+        client_has_character = bool(ab_character.get("pass"))
         transition_mark = sv.mark()
         sv.send("end", 2)
         transition_seen = sv.wait_for_new(r"Round ended\.|Campaign saved|Saving the game to", 120, transition_mark)
@@ -352,6 +411,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
             "a": info_a,
             "a_save": a_save,
             "client_initial_character_receipt": initial_client_receipt,
+            "client_initial_character_witness": initial_character,
             "client_initial_job_receipt": initial_job_receipt,
             "client_initial_has_character": initial_client_has_character,
             "destination_ab_index": dest_ab,
@@ -362,6 +422,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
             "controlled_acceleration": "teleportsub endoutpost",
             "dock_receipt": dock_receipt,
             "client_character_receipt": client_receipt,
+            "client_character_witness": ab_character,
             "client_has_character": client_has_character,
             "transition_signal_seen": transition_seen,
             "b_after_arrival": info_b,
@@ -423,15 +484,10 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
         if not b_save:
             raise RuntimeError("reloaded B save receipt missing")
         info_b = sv.info(4)
-        reload_client_receipt = sv.command_receipt("clientlist", r"G6ReloadBot", 10, 2)
-        reload_client_has_character = bool(
-            re.search(r"-\s*\d+:\s*G6ReloadBot[^,\s]*\s+playing\s+", reload_client_receipt["output"], re.I)
-        )
-        if not reload_client_has_character:
-            raise RuntimeError(
-                f"G6 reload client has no server-side playing character in B outpost: "
-                f"{reload_client_receipt['output'][-4000:]}"
-            )
+        reload_character = ensure_live_client_character(sv, "G6ReloadBot", "G6WitnessB")
+        reload_client_receipt = reload_character["final_clientlist"]
+        reload_client_has_character = bool(reload_character.get("pass"))
+        reload_job_receipt = sv.command_receipt("debugjobassignment", r"G6ReloadBot|assign|job", 10, 2)
 
         dest_bc = 0
         destination_mark = sv.mark()
@@ -470,12 +526,9 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
         dock_receipt = sv.command_receipt("teleportsub endoutpost", r".*", 3, 2)
         if re.search(r"Can't teleport|no outpost at the end|no level loaded", dock_receipt["output"], re.I):
             raise RuntimeError(f"B->C controlled docking failed: {dock_receipt['output'][-3000:]}")
-        client_receipt = sv.command_receipt("clientlist", r"G6ReloadBot", 10, 2)
-        client_has_character = bool(
-            re.search(r"-\s*\d+:\s*G6ReloadBot[^,\s]*\s+playing\s+", client_receipt["output"], re.I)
-        )
-        if not client_has_character:
-            raise RuntimeError(f"G6 reload client has no server-side playing character before B->C transition: {client_receipt['output'][-4000:]}")
+        bc_character = ensure_live_client_character(sv, "G6ReloadBot", "G6WitnessBC")
+        client_receipt = bc_character["final_clientlist"]
+        client_has_character = bool(bc_character.get("pass"))
         transition_mark = sv.mark()
         sv.send("end", 2)
         transition_seen = sv.wait_for_new(r"Round ended\.|Campaign saved|Saving the game to", 120, transition_mark)
@@ -495,6 +548,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
             "b_after_reload": info_b,
             "b_save": b_save,
             "client_reload_character_receipt": reload_client_receipt,
+            "client_reload_character_witness": reload_character,
             "client_reload_job_receipt": reload_job_receipt,
             "client_reload_has_character": reload_client_has_character,
             "destination_bc_index": dest_bc,
@@ -505,6 +559,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
             "controlled_acceleration": "teleportsub endoutpost",
             "dock_receipt": dock_receipt,
             "client_character_receipt": client_receipt,
+            "client_character_witness": bc_character,
             "client_has_character": client_has_character,
             "transition_signal_seen": transition_seen,
             "c_after_arrival": info_c,
