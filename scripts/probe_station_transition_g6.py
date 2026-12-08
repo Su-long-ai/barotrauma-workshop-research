@@ -434,6 +434,45 @@ def grant_control_permission(sv, client_name, permission, label):
         raise RuntimeError(f"{label} permission grant failed for {permission}: {output[-4000:]}")
     return receipt
 
+
+def accelerate_travel_endpoint(sv, label):
+    """Move the real main submarine to the production travel endpoint.
+
+    Prefer endoutpost because it also performs the real docking operation when an
+    end outpost exists. Some generated adjacent locations intentionally have no
+    outpost; in that case fall back to the game's own teleportsub end command,
+    which only moves the submarine to Level.EndPosition. The campaign transition
+    itself is never synthesized here: the normal campaign updater must still
+    observe the endpoint state and call LoadNewLevel().
+    """
+    mark = sv.mark()
+    outpost_receipt = sv.command_receipt("teleportsub endoutpost", r".*", 3, 1)
+    output = outpost_receipt["output"]
+    no_end_outpost = bool(re.search(r"no outpost at the end", output, re.I))
+    if no_end_outpost:
+        endpoint_receipt = sv.command_receipt("teleportsub end", r".*", 3, 1)
+        endpoint_output = endpoint_receipt["output"]
+        if re.search(r"Can't teleport|no level loaded", endpoint_output, re.I):
+            raise RuntimeError(
+                f"{label} controlled endpoint acceleration failed: {endpoint_output[-3000:]}"
+            )
+        return {
+            "mode": "teleportsub end",
+            "mark": mark,
+            "endoutpost_receipt": outpost_receipt,
+            "endpoint_receipt": endpoint_receipt,
+            "fallback_reason": "destination has no end outpost",
+        }
+    if re.search(r"Can't teleport|no level loaded", output, re.I):
+        raise RuntimeError(f"{label} controlled docking failed: {output[-3000:]}")
+    return {
+        "mode": "teleportsub endoutpost",
+        "mark": mark,
+        "endoutpost_receipt": outpost_receipt,
+        "endpoint_receipt": outpost_receipt,
+        "fallback_reason": None,
+    }
+
 def request_manage_round_transition(sv, server_root, client_name, label, fake_log):
     """Trigger the same ManageRound(false,false) request used by a real privileged client.
 
@@ -577,10 +616,9 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         client_receipt = ab_character.get("clientlist_after", ab_character.get("clientlist", {}))
         client_has_character = bool(ab_character.get("pass"))
         sv.send("enablecheats", 1)
-        transition_mark = sv.mark()
-        dock_receipt = sv.command_receipt("teleportsub endoutpost", r".*", 3, 1)
-        if re.search(r"Can't teleport|no outpost at the end|no level loaded", dock_receipt["output"], re.I):
-            raise RuntimeError(f"A->B controlled docking failed: {dock_receipt['output'][-3000:]}")
+        acceleration = accelerate_travel_endpoint(sv, "A->B")
+        transition_mark = acceleration["mark"]
+        dock_receipt = acceleration["endpoint_receipt"]
         transition_seen = sv.wait_for_new(r"Transitioning to ", 90, transition_mark)
         if not transition_seen:
             raise RuntimeError("A->B docking did not trigger production ProgressToNextLocation")
@@ -610,7 +648,8 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
             "leave_a_production_request": leave_a,
             "ab_round_started": True,
             "client_ab_ingame": travel_client,
-            "controlled_acceleration": "teleportsub endoutpost",
+            "controlled_acceleration": acceleration["mode"],
+            "acceleration_receipt": acceleration,
             "dock_receipt": dock_receipt,
             "client_character_receipt": client_receipt,
             "client_character_witness": ab_character,
@@ -719,10 +758,9 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         client_receipt = bc_character.get("clientlist_after", bc_character.get("clientlist", {}))
         client_has_character = bool(bc_character.get("pass"))
         sv.send("enablecheats", 1)
-        transition_mark = sv.mark()
-        dock_receipt = sv.command_receipt("teleportsub endoutpost", r".*", 3, 1)
-        if re.search(r"Can't teleport|no outpost at the end|no level loaded", dock_receipt["output"], re.I):
-            raise RuntimeError(f"B->C controlled docking failed: {dock_receipt['output'][-3000:]}")
+        acceleration = accelerate_travel_endpoint(sv, "B->C")
+        transition_mark = acceleration["mark"]
+        dock_receipt = acceleration["endpoint_receipt"]
         transition_seen = sv.wait_for_new(r"Transitioning to ", 90, transition_mark)
         if not transition_seen:
             raise RuntimeError("B->C docking did not trigger production ProgressToNextLocation")
@@ -753,7 +791,8 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
             "leave_b_production_request": leave_b,
             "bc_round_started": True,
             "client_bc_ingame": travel_client,
-            "controlled_acceleration": "teleportsub endoutpost",
+            "controlled_acceleration": acceleration["mode"],
+            "acceleration_receipt": acceleration,
             "dock_receipt": dock_receipt,
             "client_character_receipt": client_receipt,
             "client_character_witness": bc_character,
