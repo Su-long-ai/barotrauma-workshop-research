@@ -605,6 +605,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
             "client_initial_job_receipt": initial_job_receipt,
             "client_initial_has_character": initial_client_has_character,
             "destination_ab_index": dest_ab,
+            "selection_ab_permission": selection_ab_permission,
             "selection_ab_production_request": selection_ab,
             "leave_a_production_request": leave_a,
             "ab_round_started": True,
@@ -639,6 +640,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         and result.get("client_ab_ingame", {}).get("ingame") == 1
         and result.get("client_has_character") is True
         and result.get("transition_signal_seen") is True
+        and result.get("b_outpost_round_started") is True
         and result.get("location_progressed") is True
         and result.get("selected_destination_reached") is True
         and not result.get("hard_errors")
@@ -746,6 +748,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
             "client_reload_job_receipt": reload_job_receipt,
             "client_reload_has_character": reload_client_has_character,
             "destination_bc_index": dest_bc,
+            "selection_bc_permission": selection_bc_permission,
             "selection_bc_production_request": selection_bc,
             "leave_b_production_request": leave_b,
             "bc_round_started": True,
@@ -781,6 +784,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         and result.get("client_bc_ingame", {}).get("ingame") == 1
         and result.get("client_has_character") is True
         and result.get("transition_signal_seen") is True
+        and result.get("c_outpost_round_started") is True
         and result.get("reload_location_matches") is True
         and result.get("location_progressed") is True
         and result.get("selected_destination_reached") is True
