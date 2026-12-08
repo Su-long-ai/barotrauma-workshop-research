@@ -28,7 +28,7 @@ def wait_for(rx,timeout=60,start=0):
     while time.time()<end and p.isalive():
         if r.search(clean(snap()[start:])):return True
         time.sleep(.25)
-    return bool(r.search(clean(snap()[start:]))
+    return bool(r.search(clean(snap()[start:])))
 def send(cmd,delay=.8):
     with lock:buf.append("\n>>> "+cmd+"\n")
     p.write(cmd+"\r\n");time.sleep(delay)
