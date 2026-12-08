@@ -1,0 +1,52 @@
+{
+  "schema": "qyz.performance.current-b0-g6-import.v1",
+  "registry_id": "workshop:3623124595",
+  "game_version": "1.15.34.1",
+  "profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "source": {
+    "workflow": "G6 exact B0 station transition",
+    "run_id": 48139473724,
+    "job_id": 147736850176,
+    "head_branch": "governance/g6-b0-exact-run-2026-12-09",
+    "head_sha": "ef484d0181f70f3fc0a271f6df1cab34e425ead0",
+    "conclusion": "success",
+    "artifact": {
+      "id": 16204882489,
+      "name": "g6-station-transition-exact-b0",
+      "digest": "sha256:84be822ab540971f92d3e0d860b5f87b16176895b480a2ce525c40d5f16c5ae9",
+      "expires_at": "2027-03-08T19:13:22Z"
+    },
+    "governance_import_commit": "54eeaed2a5b5894a3b557a5d6f69d81e3edb0817",
+    "governance_import_document": "docs/governance/B0_EXACT_G6_IMPORT_2026-12-09.md"
+  },
+  "exact_identity": {
+    "collection_id": "3852311895",
+    "enabled_production_packages": 21,
+    "scope": "EXACT_B0_21_ENABLED_PRODUCTION_PACKAGES_NO_TEST_MOD_OVERLAY",
+    "expected_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+    "public_payload_outcome": "MATCH",
+    "profile_g6_pass": true
+  },
+  "variants": {
+    "B0_BASTION": {
+      "submarine": "Bastion F 1.06",
+      "pass": true
+    },
+    "B0_D15": {
+      "submarine": "[LRSS] D-15歼星舰",
+      "pass": true
+    }
+  },
+  "transition_contract": {
+    "real_a_to_b_travel": true,
+    "live_ingame_protocol_client": true,
+    "authoritative_campaign_save_progression": true,
+    "separate_process_reload_at_b": true,
+    "real_b_to_c_departure": true,
+    "teleport_scope": "TRAVERSAL_ACCELERATION_ONLY_NOT_TRANSITION_SYNTHESIS"
+  },
+  "g6_verdict": "PASS_PROFILE",
+  "scope": "EXACT_B0_G6_A_TO_B_SAVE_RELOAD_B_TO_C_WITH_CANONICAL_PROTOCOL_WITNESS",
+  "historical_freeze_attribution": "UNATTRIBUTED",
+  "pass": true
+}
