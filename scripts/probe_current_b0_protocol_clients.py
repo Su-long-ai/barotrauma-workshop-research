@@ -9,6 +9,8 @@ ap.add_argument("--out",required=True)
 ap.add_argument("--clients",type=int,required=True)
 ap.add_argument("--seconds",type=int,default=75)
 ap.add_argument("--seed",default="qyz-current-b0-rebound-protocol")
+ap.add_argument("--sub",default="Dugong")
+ap.add_argument("--spawn-crawlers",type=int,default=0)
 args=ap.parse_args()
 
 sv=pathlib.Path(args.server); fake=pathlib.Path(args.fake_client); out=pathlib.Path(args.out)
@@ -49,16 +51,20 @@ def metrics():
         return {"t":time.time(),"rss":m.rss,"vms":m.vms,"threads":proc.num_threads(),"cpu_time":ct.user+ct.system}
     except Exception as e:return {"error":repr(e)}
 
-state={"server_started":False,"round_started":False,"client_count":args.clients}
+state={"server_started":False,"round_started":False,"client_count":args.clients,"submarine":args.sub,"spawn_crawlers":args.spawn_crawlers}
 fp=None; ff=None; samples=[]; err=None
 try:
     state["server_started"]=wait(r"Server started",90)
     if not state["server_started"]: raise RuntimeError("server did not start")
-    for cmd,settle in [("enablecheats",.5),("gamemode sandbox",.5),("sub Dugong",.5),(f"seed {args.seed}-{args.clients}",.5)]:
+    for cmd,settle in [("enablecheats",.5),("gamemode sandbox",.5),(f'sub "{args.sub}"',.5),(f"seed {args.seed}-{args.clients}",.5)]:
         send(cmd,settle)
     mark=len(text()); send("start",1)
-    state["round_started"]=wait(r"Round started\.",180,mark)
+    state["round_started"]=wait(r"Round started\\.",180,mark)
     if not state["round_started"]: raise RuntimeError("round did not start")
+    if args.spawn_crawlers > 0:
+        for _ in range(args.spawn_crawlers):
+            send("spawncharacter crawler near",0.03)
+        pump(2)
     ff=flog.open("w",encoding="utf-8",errors="replace")
     fp=subprocess.Popen(["dotnet",str(fake),"127.0.0.1","27015",str(args.clients),str(args.seconds),"QYZP","1"],
                         cwd=str(fake.parent),env={**os.environ,"BARO_DIR":str(sv)},stdout=ff,stderr=subprocess.STDOUT,text=True)
