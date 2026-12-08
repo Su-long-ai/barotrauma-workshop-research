@@ -57,6 +57,40 @@ def parse_info(text):
         "selected_destination_name": selected_name,
     }
 
+def pin_server_selected_submarine(server_root, submarine_name):
+    """Select the target vessel through the server's persisted UTF-8 setting.
+
+    Linux PTY input can lose non-ASCII submarine names. Barotrauma's
+    ServerSettings.SelectedSubmarine is a saveable property and is applied by the
+    server at startup, so use that as the deterministic selection channel. The
+    console 'sub' command remains a diagnostic; campaign save-root identity is the
+    final authority.
+    """
+    path = pathlib.Path(server_root) / "serversettings.xml"
+    if path.exists():
+        tree = ET.parse(path)
+        root = tree.getroot()
+    else:
+        root = ET.Element("serversettings")
+        tree = ET.ElementTree(root)
+    previous = root.attrib.get("SelectedSubmarine", "")
+    root.set("SelectedSubmarine", submarine_name)
+    ET.indent(tree, space="  ")
+    tree.write(path, encoding="utf-8", xml_declaration=True)
+    check = ET.parse(path).getroot().attrib.get("SelectedSubmarine", "")
+    if check != submarine_name:
+        raise RuntimeError(
+            f"failed to persist SelectedSubmarine: expected={submarine_name!r} actual={check!r}"
+        )
+    return {
+        "path": str(path),
+        "previous": previous,
+        "selected_submarine": check,
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "channel": "ServerSettings.SelectedSubmarine",
+    }
+
+
 def save_path_for(save_name):
     roots = [
         pathlib.Path.home() / ".local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer",
@@ -955,6 +989,9 @@ def main():
 
     outdir = pathlib.Path(args.out)
     outdir.mkdir(parents=True, exist_ok=True)
+    selected_submarine_setting = pin_server_selected_submarine(
+        pathlib.Path(args.server), args.sub
+    )
     p1 = phase_one(
         pathlib.Path(args.server),
         pathlib.Path(args.fake_client),
@@ -992,6 +1029,7 @@ def main():
     ) if p1.get("phase_pass") else {"phase_pass": False, "skipped": "phase1 failed"}
     result = {
         "schema": "qyz.g6.station-transition.v1",
+        "selected_submarine_setting": selected_submarine_setting,
         "scope": "A outpost -> real A-B travel -> B outpost arrival -> persisted save -> clean server-process reload at B -> real B-C travel round; production ManageCampaign/ManageRound requests, fixed campaign seed, teleport only accelerates A-B traversal",
         "campaign_seed": args.campaign_seed,
         "phase1": p1,
