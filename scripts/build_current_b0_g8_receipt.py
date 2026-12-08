@@ -20,6 +20,7 @@ EVIDENCE={
     "residency": Path("projects/performance_stability_current_2026-12-09/resource_soak/ACTIONS_RECEIPT.json"),
     "worker_audit": Path("projects/performance_stability_current_2026-12-09/enhanced_loading_worker_audit/ACTIONS_RECEIPT.json"),
     "protocol_stress": Path("projects/performance_stability_current_2026-12-09/current_b0_protocol/AGGREGATE_RECEIPT.json"),
+    "g6": Path("projects/performance_stability_current_2026-12-09/g6_current_b0/ACTIONS_RECEIPT.json"),
 }
 
 def sha256(p: Path) -> str:
@@ -84,6 +85,14 @@ def main() -> int:
             and protocol.get("historical_freeze_attribution")=="UNATTRIBUTED"):
         errors.append("exact-B0 protocol/composite stress receipt invalid")
 
+    g6=docs.get("g6",{})
+    if not (g6.get("schema")=="qyz.performance.current-b0-g6-import.v1"
+            and g6.get("registry_id")==TARGET and g6.get("profile_sha256")==PROFILE_SHA
+            and g6.get("g6_verdict")=="PASS_PROFILE" and g6.get("pass") is True
+            and g6.get("historical_freeze_attribution")=="UNATTRIBUTED"
+            and all((g6.get("variants") or {}).get(k,{}).get("pass") is True for k in ("B0_BASTION","B0_D15"))):
+        errors.append("exact-B0 G6 import receipt invalid")
+
     evidence_hashes={key:sha256(path) for key,path in EVIDENCE.items() if path.exists()}
     receipt={
         "schema":"qyz.performance.current-b0-g8-final.v1",
@@ -102,7 +111,7 @@ def main() -> int:
         "interpretation":[
             "G8 closure is for the exact released B0 composition; research overlays are explicitly excluded.",
             "This receipt aggregates already-pinned exact-profile runtime evidence and does not transfer optional-mod evidence into B0.",
-            "G6 must be candidate/profile-specific; the successful vanilla control alone cannot satisfy this receipt.",
+            "G6 must be candidate/profile-specific and backed by the exact-B0 imported Bastion+D15 receipt; the successful vanilla control alone cannot satisfy this receipt.",
             "Exact-B0 8/32 protocol load and D-15+30-crawler+32-client stress are mandatory corroborating stability evidence for this final composition."
         ]
     }
