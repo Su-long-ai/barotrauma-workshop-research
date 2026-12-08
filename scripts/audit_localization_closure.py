@@ -729,6 +729,12 @@ def cmd_merge(args):
     byid = {r["workshop_id"]: r for r in recs}
     recs = sorted(byid.values(), key=lambda r: (r.get("activation", ""), r.get("group", ""), r.get("manifest_title", ""), r["workshop_id"]))
 
+    support_binding_path = BASE / "SUPPORT_BINDINGS.csv"
+    support_binding_rows = read_csv(support_binding_path) if support_binding_path.exists() else []
+    support_bindings = {
+        r.get("RootWorkshopId", ""): r for r in support_binding_rows if r.get("RootWorkshopId")
+    }
+
     manual_path = BASE / "MANUAL_UI_REVIEW.csv"
     manual_rows = read_csv(manual_path) if manual_path.exists() else []
     manual_ui = {r.get("WorkshopId", ""): r for r in manual_rows if r.get("WorkshopId")}
@@ -985,8 +991,13 @@ def cmd_merge(args):
             "PriorChineseState": r.get("prior_chinese_state", ""),
             "ClosureState": r.get("closure_state", r.get("status", "")),
             "ChineseStatus": classify_cn(r),
+            "ModVersion": r.get("modversion", ""),
             "GameVersion": r.get("gameversion", ""),
             "GameVersionExact": r.get("gameversion_exact", ""),
+            "SupportValidatedRootVersion": validated_root_version,
+            "SupportVersionState": support_version_state,
+            "SupportBinding": binding.get("Support", ""),
+            "SupportBindingEvidence": binding.get("Evidence", ""),
             "VersionState": r.get("version_state", version_state(r.get("gameversion", ""))),
             "EnglishKeys": r.get("english_keys", ""),
             "ChineseKeys": r.get("chinese_keys", ""),
@@ -1119,7 +1130,7 @@ def cmd_merge(args):
                     "Source": "FilelistDependency", "Names": dep.get("names", ""),
                     "Order": dep.get("order", ""), "Optional": dep.get("optional", ""),
                 })
-    fields = ["WorkshopId","Title","Activation","Group","PriorChineseState","ClosureState","ChineseStatus","ComposedChineseStatus","FinalStaticGate","EffectiveCompatibilityGate","RuntimeEvidence","RuntimeEvidenceReason","GameVersion","GameVersionExact","VersionState","EnglishKeys","ChineseKeys","ChineseNonemptyKeys","MissingVisibleKeys","PlaceholderMismatches","XMLVisibleLiterals","CodeVisibleLiterals","SubFilesParsed","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","DependencyScopeIncomplete","SteamRequiredGaps","ManualUIReview","ManualUIReason","FleetSubTextReview","FleetSubTextReason","RequiredIds","LoadOrderNotes","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","ComposedPlaceholderConflicts","ComposedOverrideKeys"]
+    fields = ["WorkshopId","Title","Activation","Group","PriorChineseState","ClosureState","ChineseStatus","ComposedChineseStatus","FinalStaticGate","EffectiveCompatibilityGate","RuntimeEvidence","RuntimeEvidenceReason","ModVersion","GameVersion","GameVersionExact","VersionState","SupportValidatedRootVersion","SupportVersionState","SupportBinding","SupportBindingEvidence","EnglishKeys","ChineseKeys","ChineseNonemptyKeys","MissingVisibleKeys","PlaceholderMismatches","XMLVisibleLiterals","CodeVisibleLiterals","SubFilesParsed","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","DependencyScopeIncomplete","SteamRequiredGaps","ManualUIReview","ManualUIReason","FleetSubTextReview","FleetSubTextReason","RequiredIds","LoadOrderNotes","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","ComposedPlaceholderConflicts","ComposedOverrideKeys"]
     write_csv(out / "LOCALIZATION_CLOSURE.csv", summary_rows, fields)
 
     final_rows = []
@@ -1149,8 +1160,12 @@ def cmd_merge(args):
             "EffectiveCompatibilityGate": row.get("EffectiveCompatibilityGate", ""),
             "FinalStaticGate": row.get("FinalStaticGate", ""),
             "RuntimeEvidence": row.get("RuntimeEvidence", ""),
+            "ModVersion": row.get("ModVersion", ""),
             "GameVersion": row.get("GameVersion", ""),
             "VersionState": row.get("VersionState", ""),
+            "SupportValidatedRootVersion": row.get("SupportValidatedRootVersion", ""),
+            "SupportVersionState": row.get("SupportVersionState", ""),
+            "SupportBinding": row.get("SupportBinding", ""),
             "SupportIds": row.get("SupportIds", ""),
             "ComposedMissingKeys": row.get("ComposedMissingKeys", ""),
             "ComposedPlaceholderMismatches": row.get("ComposedPlaceholderMismatches", ""),
@@ -1163,7 +1178,7 @@ def cmd_merge(args):
             "FleetSubTextReview": row.get("FleetSubTextReview", ""),
         })
     final_rows.sort(key=lambda r: ({"MAIN": 0, "OPTIONAL": 1, "EXPERIMENTAL": 2}[r["FinalTier"]], r["Title"], r["WorkshopId"]))
-    final_fields = ["FinalTier","WorkshopId","Title","Activation","Group","DeclaredChineseState","ComposedChineseStatus","EffectiveCompatibilityGate","FinalStaticGate","RuntimeEvidence","GameVersion","VersionState","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","DependencyScopeIncomplete","SteamRequiredGaps","ManualUIReview","FleetSubTextReview"]
+    final_fields = ["FinalTier","WorkshopId","Title","Activation","Group","DeclaredChineseState","ComposedChineseStatus","EffectiveCompatibilityGate","FinalStaticGate","RuntimeEvidence","ModVersion","GameVersion","VersionState","SupportValidatedRootVersion","SupportVersionState","SupportBinding","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","DependencyScopeIncomplete","SteamRequiredGaps","ManualUIReview","FleetSubTextReview"]
     write_csv(out / "FINAL_CANDIDATE_CLOSURE.csv", final_rows, final_fields)
 
     final_tier_counts = Counter(r["FinalTier"] for r in final_rows)
@@ -1420,6 +1435,36 @@ def cmd_merge(args):
         json.dumps({"generated_utc": utcnow(), "mandatory_filelist_cycles": cycles}, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
+    binding_status_rows = []
+    for root_id, binding in sorted(support_bindings.items()):
+        rec = byid.get(root_id, {})
+        actual = (rec.get("modversion") or "").strip()
+        validated = (binding.get("ValidatedRootModVersion") or "").strip()
+        if not rec:
+            state = "NOT_AUDITED_IN_SCOPE"
+        elif not validated:
+            state = "UNPINNED"
+        elif actual == validated:
+            state = "MATCH"
+        elif actual:
+            state = "DRIFT"
+        else:
+            state = "ROOT_VERSION_UNKNOWN"
+        binding_status_rows.append({
+            "RootWorkshopId": root_id,
+            "Title": rec.get("title") or rec.get("manifest_title", ""),
+            "ActualRootModVersion": actual,
+            "ValidatedRootModVersion": validated,
+            "State": state,
+            "Support": binding.get("Support", ""),
+            "Evidence": binding.get("Evidence", ""),
+            "Note": binding.get("Note", ""),
+        })
+    write_csv(
+        out / "SUPPORT_BINDING_STATUS.csv",
+        binding_status_rows,
+        ["RootWorkshopId","Title","ActualRootModVersion","ValidatedRootModVersion","State","Support","Evidence","Note"],
+    )
     write_csv(
         out / "LOCAL_SUPPORT_PACKAGES.csv",
         local_support_rows,
@@ -1431,6 +1476,7 @@ def cmd_merge(args):
     composed_counts = Counter(row["ComposedChineseStatus"] for row in summary_rows if row["Activation"] != "WITH_ROOT")
     gate_counts = Counter(row["FinalStaticGate"] for row in summary_rows if row["Activation"] != "WITH_ROOT")
     effective_gate_counts = Counter(row["EffectiveCompatibilityGate"] for row in summary_rows if row["Activation"] != "WITH_ROOT")
+    support_drift = [row for row in summary_rows if row.get("SupportVersionState") == "DRIFT"]
     version_drift = [row for row in summary_rows if row["VersionState"] == "LEGACY_HEADER_RUNTIME_GATE"]
     external_deps = sorted({e["RequiredWorkshopId"] for e in dep_edges if e["PresentInAuditSet"] != "True"})
     md = [
@@ -1456,6 +1502,7 @@ def cmd_merge(args):
         md.append("- **%s**: %s" % (k, v))
     md += [
         "",
+        "- Translation/support bindings with root mod-version drift: **%s**" % len(support_drift),
         "- Legacy-version headers requiring runtime gate: **%s**" % len(version_drift),
         "- Mandatory filelist dependency roots with unavailable dependencies: **%s**" % len(mandatory_gap_by_root),
         "- Roots with known dependencies outside this partial audit scope: **%s**" % len(dependency_scope_incomplete_by_root),
