@@ -156,3 +156,75 @@ Still client-only: Shadow Culling render/frame-time/disposal, Enhanced Loading c
 4. Final client-only gates: M&S move/recover/sell, fleet driving/AI/drone/FPS, Humpback current-client acceptance, subjective performance/freeze reproduction, multiplayer behavior where relevant.
 
 No broad discovery restart is required. New route work should be successor/hardening or targeted leak detection, not another generic Workshop crawl.
+
+
+## 2026-12-08 03:58Z intake refresh
+
+This section supersedes stale route details above when they conflict.
+
+### Global compatibility successor
+- latest `compat/global-adversarial-2026-12-08` static gate is PASS;
+- CORE / FULL / COMBAT are READY there;
+- isolated experimental failures no longer block the safe-stack static gate;
+- FLEET remained blocked only because that branch was still using an older vessel roster with visible-English blockers.
+
+### FLEET accepted-roster intake
+- fleet route authoritative index is now `ACTIVE_FLEET_INDEX_V1.json` with status `ACCEPTED`;
+- source state: `EXTENDED_8SHIP_DTVN`;
+- deployable roster: 8 ships, exactly 2 ATTACK / 2 BATTLESHIP / 2 CARRIER / 2 SUPPORT;
+- accepted roster:
+  - Bastion F 1.06;
+  - 潜龙级-镇海;
+  - CRUX 欧若拉号 MK-X;
+  - [LRSS] D-15歼星舰;
+  - DTV-N;
+  - 海夜曲级洋誓歌号;
+  - 奇点级;
+  - 海鲨号MK1.
+- DTV-N visible-English-after is zero and its four child craft have runtime PASS evidence.
+- integration `global_compat/generated/FLEET.xml` has now been replaced with this accepted roster while retaining the current global baseline/support versions.
+- the replacement automatically triggered both composed runtime regression and actual-vessel round probes.
+- client-safe sibling profile `profiles/QYZ_FLEET_ACCEPTED_NO_SHADOW_CLIENT_V1.xml` is preserved for local testing while Shadow Culling remains client-gated.
+
+### Local Windows client performance evidence
+- durable report: `projects/local_client_evidence_2026-12-08/LOCAL_CLIENT_AB_REPORT_V1.md`;
+- Shadow OFF control: fresh Orca II campaign -> real GameScreen -> movement -> save PASS;
+- Shadow ON: exact same Orca II save loads successfully, so Shadow is not an unconditional startup blocker;
+- a fresh Guanwai/Shadow-ON path reproduced a persistent rendered-black transition while the process remained responsive and CPU/GPU-active;
+- historical complete freezes remain UNATTRIBUTED;
+- integration policy: Shadow Culling is client `HOLD / A-B_ONLY` until fresh-Orca Shadow-ON and Guanwai Shadow-OFF causal tests close.
+
+### Military successor
+- old statement “DDA remains blocked by VCE Immutable9/ItemPrefab.tags” is stale as a server-only statement.
+- route now rebuilds upstream VCE source commit `cb4a0fa1fbbb2f5f05ca02627489ca11bd3b030a` for Barotrauma 1.15.34.1 / Immutable8.
+- rebuilt-VCE + DDA Windows Dedicated Server result: `server_started=true`, `material_error_count=0`, `pass=true`.
+- this is a major ABI closure but not yet a default promotion: client/server pair, real DDA profile behavior and wider route semantics remain gated.
+- composed military MAIN and expanded optional runtime workflows are green.
+
+### QOL successor
+- candidate intake has grown to 70 IDs on the QOL route.
+- current recommended staging profile has dedicated-server dependency closure + startup + true Round started PASS, with zero compile/package errors and zero start rejection.
+- newly validated successor waves include AI Gear Up, Let Me Craft It, 63 Stack, Press R to Reload, AutoRecycleLoot, Display Ruin Map and Simple Scannable Plants.
+- remaining decisive gate is Windows-client combined acceptance.
+- local C# testing must explicitly enable the active Workshop LuaCs session; earlier client observations made while `IsCsEnabledForSession=false` are not accepted as ConditionBars/script-C# client proof.
+
+### Hostile ecology Round 13
+- XCOM isolated route: Windows full startup PASS + Linux real `XCOM_ocean_floater` round PASS with current XCOM/VCE compatibility bridges.
+- EuropaWar: real `killEWmonster1` mission PASS; remains isolated OPTIONAL.
+- Enhanced Pirates bridge: EP and EP+Adaptive Windows profiles PASS.
+- Evil Fish: `fishscale` collision repaired by fail-closed namespace patch; real `killfish` round PASS.
+- Fake Mission: campaign create/end/restart/reload PASS plus reward-guard audits; repeated-settlement A/B remains.
+- Adaptive Raider: real `ae_raiders_small` round healthy; EP yield ownership marker is the remaining narrow semantic gate.
+
+### Performance successor
+- FULL repeated lifecycle remains PASS.
+- valid 32-client Rebound A/B completed with 32/32 clients entering game and zero disconnects.
+- optimized aggregate vs baseline:
+  - avg update ms ratio 0.9946;
+  - p99 update ms ratio 0.9775;
+  - allocation MB/s ratio 0.9677;
+  - avg network ms ratio 0.9404;
+  - p99 network ms ratio 0.9444;
+  - network ms/s ratio 0.9404.
+- max update spike worsened in the sampled optimized runs, so promotion is based on whole-system benefit, not a claim of monotonic improvement on every metric.
+- a new Rebound parallel-path 32-client isolation benchmark is currently running on the performance branch.
