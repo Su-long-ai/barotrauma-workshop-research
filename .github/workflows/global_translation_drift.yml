@@ -50,7 +50,6 @@ jobs:
             --steam-content /tmp/lib/steamapps/workshop/content/602960 \
             --kubek-support global_compat/generated_support/QYZ_Kubek_CN_Full_3.5.4 \
             --ea-delta projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_EA_CN_Delta_1.45 \
-            --ea-baseline-catalog projects/latest_unrestricted_cn_2026-12-07/military_industrial/workshop_static_v1/EA/ITEM_CATALOG.csv \
             --out global_compat/translation_drift/CURRENT.json
       - name: Persist current drift evidence
         if: always()
