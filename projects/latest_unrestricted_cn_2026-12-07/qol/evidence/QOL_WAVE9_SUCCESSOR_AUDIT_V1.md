@@ -95,12 +95,14 @@ Decision: **HOLD_DEFAULT_DEBUG_SANDBOX**; retain only for dedicated testing/admi
 ### In Game Character Customizer
 Actual current package is **1.4.1 / 1.15.34.1** and ships client/server C# source with no content definitions/Overrides. It is technically current, but it changes multiplayer character-appearance/permission workflow rather than low-interference campaign QOL.
 
-Decision: **OPTIONAL_MAJOR_COSMETIC_PROFILE_CLIENT_GATE**.
+The server-side audit found default `CurrentCrew`, explicit admin-only `AnyCrew`, and validation of names, head presets/tags, traits and attachment indices. A client-only CN companion now maps **17 hard-coded UI literals across four methods**. Its .NET 8 build passed with 0 errors; a Harmony fixture harness matched all four maps, registered 4 transpilers and removed all 4 on Dispose.
+
+Decision: **OPTIONAL_MAJOR_COSMETIC_PROFILE_CN_PATCH_HARNESS_PASS_CLIENT_GATE**. Actual in-game UI acceptance remains pending. Full source/permission/CN audit: `QOL_CHARACTER_CUSTOMIZER_CN_AUDIT_V1.md`.
 
 ## Wave9 outcome
 
 No Wave9 root is added to `QYZ_TEST_QOL_STAGING_RECOMMENDED_V1.xml`.
 
-The only Wave9 candidate promoted into an active technical test lane is **Missing No**, because its collection-wide stability upside justifies isolated server/client validation despite its hard-coded-English warning.
+Two Wave9 candidates now have isolated technical profiles without entering recommended default staging: **Missing No** (stability/fail-soft) and **In Game Character Customizer** (major cosmetic/permission workflow). Missing No has a current-client compatibility replacement and Harmony harness; Character Customizer has a four-method CN UI companion and fixture harness.
 
 The recommended staging remains focused on BetterHealthUI, ConditionBars Fixed, Remove GUI Restrictions, QuickInventoryKeys, All Jobs Lua, Medical Icons, More Orders, Press R and Simple Scannable Plants.
