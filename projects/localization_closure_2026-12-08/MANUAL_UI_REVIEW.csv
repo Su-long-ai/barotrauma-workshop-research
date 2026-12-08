@@ -13,3 +13,6 @@
 2652506080,ENGLISH_CODE_UI_BLOCKER,QOL authority decompile marks hard-coded English in DLL; absence of source literals in static scanner must not produce a false green gate.
 3461739344,ENGLISH_CODE_UI_BLOCKER,Item Finder has hard-coded English Lua UI such as Search in and Toggle key; pure Text XML cannot close it.
 3748775860,DYNAMIC_OR_TRANSLATED_OK,"QOL live-text capture proves 37/37 current UI keys and QYZ delta coverage. Narrow scanner hits are product name, CLR type strings/path construction and an exceptional library diagnostic, not ordinary untranslated UI."
+3851478070,DYNAMIC_OR_TRANSLATED_OK,"QOL source audit: current package has 22 English + 22 Simplified Chinese + 22 Traditional Chinese keys. The only scanner hits are TextManager.Get source expressions, not hard-coded player prose."
+3844806077,DIAGNOSTIC_ONLY,"Hostile package audit: exact-current Fake Mission has one narrowed scanner hit ('Map.DrawConnection / GUIComponentStyle colours'), an internal rendering/source diagnostic rather than player-facing untranslated text; package carries dedicated Text assets."
+3776732396,CN_HARDCODED_OK,Narrowed Time of Sins code hits are Chinese UI strings or expression fragments; no English player-facing code literal remains in the static UI scan. Route overlap/runtime remains independently gated.
