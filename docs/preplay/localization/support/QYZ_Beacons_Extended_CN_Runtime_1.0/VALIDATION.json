@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "generated_utc": "2026-12-08T16:35:00Z",
+  "root_workshop_id": "2389600483",
+  "root_title": "Beacons Extended",
+  "root_modversion": "1.0.66",
+  "gameversion": "1.15.34.1",
+  "support_name": "QYZ Beacons Extended CN Runtime 1.0",
+  "dependency_ids": [
+    "2389600483",
+    "2559634234"
+  ],
+  "dependency_order": "Below",
+  "source_semantic_evidence": "docs/preplay/localization/BEACONS_EXTENDED_SUBTEXT_REFINEMENT_2026-12-08.json",
+  "original_semantic_candidates": 39,
+  "hidden_or_token_reclassified": 22,
+  "prepatch_local_gate_instances": 17,
+  "exact_runtime_target_instances": 8,
+  "exact_runtime_target_texts": 7,
+  "targets": {
+    "BeaconSING09A": {
+      "Test": "测试"
+    },
+    "BeaconSING09B": {
+      "Test": "测试"
+    },
+    "BeaconEK04": {
+      "AIRLOCK": "气闸",
+      "WANTED": "通缉",
+      "Reward: 60,000mk": "赏金：60,000mk",
+      "Dead Or Deader": "死，或死得更透"
+    },
+    "BeaconRYR03": {
+      "LOCK": "锁定",
+      "DOWN": "下"
+    }
+  },
+  "intentionally_unpatched_instances": 9,
+  "intentionally_unpatched": [
+    "H.T. ECAN x4",
+    "beaconstationsonarlabel x1",
+    "Modules/*.sub selection names x4"
+  ],
+  "code_scope": "Exact submarine name + exact ItemLabel source text only; bounded round-start sweeps + item.created + set_text signal reapply.",
+  "root_assets_overridden": false,
+  "static_result": "CANDIDATE_READY",
+  "server_runtime_gate": "PENDING",
+  "client_visibility_gate": "PENDING",
+  "final_composition_gate": "PENDING"
+}
