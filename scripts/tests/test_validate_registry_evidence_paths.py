@@ -62,6 +62,34 @@ class RegistryEvidencePathTests(unittest.TestCase):
             finally:
                 os.chdir(old)
 
+    def test_path_at_branch_refs_are_ignored(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            reg = self.write_registry(
+                root,
+                ".github/workflows/g6.yml@governance/g6-b0-d15-run-2026-12-09;"
+                "scripts/probe.py@feature-branch",
+            )
+            old = Path.cwd()
+            os.chdir(root)
+            try:
+                self.assertEqual(gate.find_missing(reg), [])
+            finally:
+                os.chdir(old)
+
+    def test_path_at_sha_still_checks_current_path(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "docs").mkdir()
+            (root / "docs" / "ok.md").write_text("ok", encoding="utf-8")
+            reg = self.write_registry(root, "docs/ok.md@abcdef1")
+            old = Path.cwd()
+            os.chdir(root)
+            try:
+                self.assertEqual(gate.find_missing(reg), [])
+            finally:
+                os.chdir(old)
+
 
 if __name__ == "__main__":
     unittest.main()
