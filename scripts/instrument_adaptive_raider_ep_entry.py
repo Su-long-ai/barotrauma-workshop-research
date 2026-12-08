@@ -38,15 +38,24 @@ def main():
     end
 {original}'''
 
-    # Replace the longer BEFORE pattern first. The shorter AFTER pattern is also
-    # a substring of BEFORE, so validating it before this replacement falsely counts 2.
     s=s.replace(before,block("BEFORE",before),1)
-    if s.count(after)!=1:
-        raise RuntimeError(f"expected one remaining navAfter early-return, found {s.count(after)}")
-    s=s.replace(after,block("AFTER",after),1)
+    # Current EP has two independent short isEnemySub early-returns after the
+    # compound BEFORE guard. Instrument both deterministically without letting
+    # inserted text become a new replacement target.
+    n_after=s.count(after)
+    if n_after!=2:
+        raise RuntimeError(f"expected two remaining isEnemySub early-returns, found {n_after}")
+    parts=s.split(after)
+    rebuilt=parts[0]
+    sites=["BEFORE"]
+    for i in range(n_after):
+        site=f"AFTER{i+1}"
+        sites.append(site)
+        rebuilt+=block(site,after)+parts[i+1]
+    s=rebuilt
     p.write_text(s,encoding="utf-8")
     rp=pathlib.Path(a.report);rp.parent.mkdir(parents=True,exist_ok=True)
-    rp.write_text(json.dumps({"file":str(p),"sites":["BEFORE","AFTER"]},indent=2),encoding="utf-8")
+    rp.write_text(json.dumps({"file":str(p),"sites":sites},indent=2),encoding="utf-8")
     print(rp.read_text())
 
 if __name__=="__main__":
