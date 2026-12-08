@@ -283,7 +283,48 @@ def classify(base_target, head_target):
             raise ValueError(f"{bid}: deleting a target batch is not product progress; replace it explicitly")
     return advanced
 
-def validate_transition(base_state, head_state, advanced, streak):
+def classify_b0_release_progress(base_registry, head_registry):
+    """Return real B0 release-gate closures and reject ways to hide regressions."""
+    progress = []
+    for rid, head in head_registry.items():
+        base = base_registry.get(rid)
+        if not base or base.get("ReleaseRole") != "B0_ACTIVE" or head.get("ReleaseRole") != "B0_ACTIVE":
+            continue
+
+        base_required = [x for x in base.get("RequiredServerGates", "").split("|") if x]
+        head_required = [x for x in head.get("RequiredServerGates", "").split("|") if x]
+        if base_required != head_required:
+            raise ValueError(
+                f"{rid}: B0 RequiredServerGates changed {base_required} -> {head_required}; "
+                "change the release contract explicitly instead of counting it as product progress"
+            )
+
+        for gate in head_required:
+            col = GATE_COL.get(gate)
+            if not col:
+                raise ValueError(f"{rid}: unknown required B0 gate {gate}")
+            before, after = base.get(col), head.get(col)
+            if before in PASS and after not in PASS:
+                raise ValueError(f"{rid}: B0 {gate} regression {before} -> {after}")
+            if before not in PASS and after in PASS:
+                progress.append((rid, gate, before, after))
+
+        if base.get("ClientRequired") == "YES" and head.get("ClientRequired") != "YES":
+            raise ValueError(
+                f"{rid}: mandatory B0 ClientGate was weakened "
+                f"{base.get('ClientRequired')} -> {head.get('ClientRequired')}"
+            )
+        if head.get("ClientRequired") == "YES":
+            before, after = base.get("ClientGate"), head.get("ClientGate")
+            if before in PASS and after not in PASS:
+                raise ValueError(f"{rid}: B0 ClientGate regression {before} -> {after}")
+            if before not in PASS and after in PASS:
+                progress.append((rid, "ClientGate", before, after))
+    return progress
+
+
+def validate_transition(base_state, head_state, advanced, streak, b0_release_advanced=None):
+    b0_release_advanced = b0_release_advanced or []
     errors = []
     max_budget = head_state.get("max_consecutive_maintenance_prs")
     if max_budget != base_state.get("max_consecutive_maintenance_prs"):
@@ -294,13 +335,16 @@ def validate_transition(base_state, head_state, advanced, streak):
     if advanced:
         if hr != br + 1:
             errors.append(f"product delta must increment product_revision exactly once ({br} -> {br + 1})")
+    elif b0_release_advanced:
+        if hr != br:
+            errors.append("B0 release-gate closure must not increment the separate B1 product_revision")
     else:
         if hr != br:
             errors.append("maintenance PR cannot increment product_revision")
         if streak >= max_budget:
             errors.append(
                 f"maintenance budget exhausted: {streak} consecutive maintenance merges since the last product revision; "
-                "next merge must advance a product batch"
+                "next merge must advance a product batch or close a canonical B0 release blocker"
             )
     return errors
 
@@ -330,7 +374,8 @@ def main():
 
     base_state_text = git_show(args.base_ref, STATE)
     base_target_text = git_show(args.base_ref, TARGET)
-    if base_state_text is None or base_target_text is None:
+    base_registry_text = git_show(args.base_ref, REGISTRY)
+    if base_state_text is None or base_target_text is None or base_registry_text is None:
         if head_state.get("product_revision", 0) < 1:
             return fail("bootstrap must include a real composed product delta")
         print("PASS: product-progress gate bootstrap with product delta")
@@ -339,9 +384,11 @@ def main():
     try:
         base_state = load_json_text(base_state_text, "base state")
         base_target = load_json_text(base_target_text, "base target")
+        base_registry = load_registry(base_registry_text)
         advanced = classify(base_target, head_target)
+        b0_release_advanced = classify_b0_release_progress(base_registry, registry)
         streak = maintenance_streak(args.base_ref, head_state.get("maintenance_epoch_main_sha"))
-        errors = validate_transition(base_state, head_state, advanced, streak)
+        errors = validate_transition(base_state, head_state, advanced, streak, b0_release_advanced)
     except ValueError as e:
         return fail(str(e))
 
@@ -351,6 +398,8 @@ def main():
         return 1
     if advanced:
         print("PASS: PRODUCT_DELTA", json.dumps(advanced, ensure_ascii=False))
+    elif b0_release_advanced:
+        print("PASS: B0_RELEASE_DELTA", json.dumps(b0_release_advanced, ensure_ascii=False))
     else:
         print("PASS: MAINTENANCE; prior consecutive maintenance merges", streak)
     return 0
