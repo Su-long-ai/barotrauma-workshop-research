@@ -2,6 +2,7 @@ import json,pathlib,re,sys,xml.etree.ElementTree as ET
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 audit=ROOT/"projects"/"world_exploration_2026-12-08"/"cloud_adv_visible"/"ADV_VISIBLE_TEXT_SUMMARY_V1.json"
+static_audit=ROOT/"projects"/"world_exploration_2026-12-08"/"cloud_beacon_family"/"BEACON_FAMILY_STATIC_V1.json"
 pkg=ROOT/"projects"/"world_exploration_2026-12-08"/"generated_support"/"QYZ_ADV_Beacon_CN_Runtime_1.0"
 out=ROOT/"projects"/"world_exploration_2026-12-08"/"adv_cn_validation"
 out.mkdir(parents=True,exist_ok=True)
@@ -44,10 +45,9 @@ for k,v in translations.items():
 
 tree=ET.parse(pkg/"Texts"/"SimplifiedChinese.xml")
 keys={str(e.tag).split("}")[-1]:("".join(e.itertext()).strip()) for e in tree.getroot()}
-subs=[
-"BeaconStation_ADVBS_E1Shuttle","BeaconStation_ADVBS_E2Shuttle",
-"BeaconStation_ADVBS_E3Shuttle","BeaconStation_ADVBS_E4Shuttle",
-"BeaconStation_ADVBS_E5Shuttle","BeaconStation_ADVBS_S-1_Drone"]
+static_j=json.loads(static_audit.read_text(encoding="utf-8"))["2544952900"]
+all_adv_subs=set(static_j["names"])
+subs=[x["name"] for x in static_j["sub_descriptions"] if x.get("type")=="Player" and x.get("description")]
 missing_sub_keys=[]
 for s in subs:
     for prefix in ("Submarine.Name.","Submarine.Description."):
@@ -55,8 +55,9 @@ for s in subs:
         if not keys.get(k): missing_sub_keys.append(k)
 
 lua=(pkg/"Lua"/"Autorun"/"adv_beacon_cn_runtime.lua").read_text(encoding="utf-8")
+missing_scope_names=sorted(n for n in all_adv_subs if ('["'+n.replace("\\","\\\\").replace('"','\\"')+'"] = true') not in lua)
 guards={
-    "scope_prefix":'BeaconStation_ADV' in lua,
+    "all_exact_sub_names":not missing_scope_names,
     "round_start":'Hook.Add("roundStart"' in lua,
     "item_created":'Hook.Add("item.created"' in lua,
     "signal_received":'Hook.Add("signalReceived"' in lua,
@@ -71,6 +72,7 @@ if empty: errors.append(f"empty translations: {len(empty)}")
 if unchanged: errors.append(f"unchanged translations: {len(unchanged)}")
 if english_residue: errors.append(f"English word residue in translations: {len(english_residue)}")
 if missing_sub_keys: errors.append(f"missing support-sub localization keys: {len(missing_sub_keys)}")
+if missing_scope_names: errors.append(f"missing ADV runtime scope names: {len(missing_scope_names)}")
 if not all(guards.values()): errors.append("runtime guard/hook missing")
 
 report={
@@ -85,7 +87,10 @@ report={
     "empty":empty,
     "unchanged":unchanged,
     "english_residue":english_residue,
+    "adv_sub_names_required":len(all_adv_subs),
+    "missing_scope_names":missing_scope_names,
     "support_sub_keys_required":len(subs)*2,
+    "support_sub_internal_names":subs,
     "missing_support_sub_keys":missing_sub_keys,
     "guards":guards,
     "errors":errors,
