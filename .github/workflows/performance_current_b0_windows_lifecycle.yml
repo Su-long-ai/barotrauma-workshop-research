@@ -7,16 +7,43 @@ on:
       - performance/stability-current-main-2026-12-09
     paths:
       - ".github/workflows/performance_current_b0_windows_lifecycle.yml"
+      - "scripts/probe_windows_lifecycle_resources.py"
 
 permissions:
   contents: read
 
+concurrency:
+  group: performance-current-b0-windows-lifecycle
+  cancel-in-progress: true
+
 jobs:
-  syntax-smoke:
+  windows-current-b0:
     runs-on: windows-2025
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
-      - name: Confirm workflow parser and runner
+        with:
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/stability-current-main-2026-12-09
+          path: performance-lane
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate pinned profile identity and runtime probe availability
         shell: pwsh
         run: |
-          Write-Host "performance current-B0 Windows lifecycle workflow parser OK"
+          $ErrorActionPreference="Stop"
+          python -m pip install --only-binary=:all: pywinpty==3.1.2 psutil
+          $profile="release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml"
+          $sha=(Get-FileHash $profile -Algorithm SHA256).Hash.ToLower()
+          if ($sha -ne "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad") { throw "B0 profile hash drift: $sha" }
+          if (-not (Test-Path "scripts/preplay_exact_server.py")) { throw "preplay runner missing" }
+          if (-not (Test-Path "performance-lane/scripts/probe_windows_lifecycle_resources.py")) { throw "lifecycle probe missing" }
+          Write-Host "Pinned B0 source/profile and performance probe are available."
