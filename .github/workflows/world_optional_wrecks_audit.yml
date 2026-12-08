@@ -1,0 +1,171 @@
+name: Optional wreck families current static audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_optional_wrecks_audit.yml'
+permissions:
+  contents: write
+concurrency:
+  group: world-optional-wrecks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download four optional wreck roots plus New Wrecks baseline
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\depot,C:\workshop,projects\world_exploration_2026-12-08\cloud_optional_wrecks | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          $ids=@("2184257427","2776997644","3050033928","2552778989","2497415213")
+          foreach($id in $ids) {
+            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
+            & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate 2>&1 |
+              Tee-Object "projects\world_exploration_2026-12-08\cloud_optional_wrecks\WORKSHOP_$id.log"
+            if (-not (Test-Path "C:\workshop\$id\filelist.xml")) { throw "Missing Workshop package $id" }
+          }
+
+      - name: Audit current package shapes and submarine files
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,xml.etree.ElementTree as ET,json,gzip,io,re,hashlib,collections
+          root=pathlib.Path("C:/workshop")
+          ids=["2184257427","2776997644","3050033928","2552778989","2497415213"]
+          out=pathlib.Path("projects/world_exploration_2026-12-08/cloud_optional_wrecks")
+          def local(tag): return str(tag).split("}")[-1]
+          def parse_xml_bytes(data):
+              try:return ET.fromstring(data)
+              except Exception:return None
+          def read_sub(p):
+              data=p.read_bytes()
+              raw=data
+              if data[:2]==b"\x1f\x8b":
+                  try: raw=gzip.decompress(data)
+                  except Exception: pass
+              el=parse_xml_bytes(raw)
+              if el is None:
+                  return {"file":p.name,"bytes":len(data),"parse":False,"sha256":hashlib.sha256(data).hexdigest()}
+              attrs=dict(el.attrib)
+              itemlabels=[]
+              englishish=[]
+              items=0
+              for e in el.iter():
+                  if local(e.tag).lower()=="item": items+=1
+                  for k,v in e.attrib.items():
+                      if k.lower() in ("text","description","name") and isinstance(v,str):
+                          if re.search(r"[A-Za-z]{3,}",v):
+                              englishish.append({"tag":local(e.tag),"attr":k,"value":v[:240]})
+                  if local(e.tag).lower()=="itemlabel" and e.attrib.get("text"):
+                      itemlabels.append(e.attrib.get("text"))
+              return {
+                "file":p.name,"bytes":len(data),"parse":True,
+                "name":attrs.get("name"),"type":attrs.get("type"),"gameversion":attrs.get("gameversion"),
+                "description":attrs.get("description","")[:500],
+                "items":items,
+                "itemlabels":itemlabels[:80],
+                "englishish_count":len(englishish),
+                "englishish_sample":englishish[:60],
+                "sha256":hashlib.sha256(data).hexdigest()
+              }
+          report={}
+          names_by_id={}
+          for wid in ids:
+              md=root/wid
+              fl=ET.parse(md/"filelist.xml").getroot()
+              entries=[]
+              deps=[]
+              for e in fl.iter():
+                  t=local(e.tag)
+                  if t.lower()=="dependency":
+                      deps.append(dict(e.attrib))
+                  f=e.attrib.get("file")
+                  if f: entries.append({"tag":t,"file":f})
+              files=[p for p in md.rglob("*") if p.is_file()]
+              subs=[read_sub(p) for p in files if p.suffix.lower()==".sub"]
+              names=set()
+              for s in subs:
+                  if s.get("name"):names.add(s["name"])
+              names_by_id[wid]=names
+              xml_overrides=0; xml_files=0; lua=0;cs=0;dll=0
+              text_langs=collections.Counter()
+              for p in files:
+                  ext=p.suffix.lower()
+                  lua+=ext==".lua";cs+=ext==".cs";dll+=ext==".dll"
+                  if ext==".xml":
+                      xml_files+=1
+                      try:
+                          rr=ET.parse(p).getroot()
+                          xml_overrides += sum(1 for e in rr.iter() if local(e.tag).lower()=="override")
+                          if local(rr.tag).lower() in ("infotexts","texts","text"):
+                              lang=(rr.attrib.get("language") or rr.attrib.get("translatedname") or "unknown")
+                              text_langs[lang]+=1
+                      except Exception:pass
+              report[wid]={
+                  "title":fl.attrib.get("name",""),
+                  "gameversion":fl.attrib.get("gameversion",""),
+                  "modversion":fl.attrib.get("modversion",""),
+                  "file_count":len(files),
+                  "total_bytes":sum(p.stat().st_size for p in files),
+                  "filelist_wreck_entries":sum(1 for x in entries if x["tag"].lower()=="wreck"),
+                  "filelist_submarine_entries":sum(1 for x in entries if x["tag"].lower()=="submarine"),
+                  "sub_file_count":len(subs),
+                  "parsed_sub_count":sum(1 for s in subs if s.get("parse")),
+                  "internal_names":sorted(names),
+                  "sub_summaries":subs,
+                  "dependency_rows":deps,
+                  "xml_files":xml_files,
+                  "override_nodes":xml_overrides,
+                  "lua_files":lua,"cs_files":cs,"dll_files":dll,
+                  "text_languages":dict(text_langs)
+              }
+          base=names_by_id["2184257427"]
+          for wid in ids[1:]:
+              report[wid]["internal_name_overlap_with_new_wrecks"]=sorted(base & names_by_id[wid])
+          (out/"OPTIONAL_WRECK_STATIC_V1.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          summary={}
+          for wid,v in report.items():
+              summary[wid]={k:v[k] for k in [
+                  "title","gameversion","modversion","file_count","total_bytes",
+                  "filelist_wreck_entries","filelist_submarine_entries","sub_file_count","parsed_sub_count",
+                  "dependency_rows","xml_files","override_nodes","lua_files","cs_files","dll_files","text_languages"
+              ]}
+              if wid!="2184257427":
+                  summary[wid]["overlap_with_new_wrecks"]=v["internal_name_overlap_with_new_wrecks"]
+                  summary[wid]["englishish_total"]=sum(s.get("englishish_count",0) for s in v["sub_summaries"])
+          (out/"OPTIONAL_WRECK_SUMMARY_V1.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(summary,ensure_ascii=True,indent=2))
+          '@ | python -
+
+      - name: Commit optional wreck evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_optional_wrecks
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "Audit current optional wreck families against New Wrecks"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
