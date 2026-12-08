@@ -26,7 +26,7 @@ Write one or more lines to `shadowprobe_commands.txt` in the game working direct
 - wait at least 60 seconds for the re-enabled arm
 - `snapshot` or `status`
 
-The probe flushes statistics only at phase changes/snapshots, not on a timer. This avoids periodic sort/file-write work inside the measured render loop. The first frame delta after each flush is discarded so the boundary file-write/toggle cannot contaminate the next arm. The `disable` command invokes Shadow Culling's own `TryClearAll` cleanup; `enable` only restores the boolean.
+The probe flushes statistics only at phase changes/snapshots, not on a timer. This avoids periodic sort/file-write work inside the measured render loop. The first frame delta after each flush is discarded so the boundary file-write/toggle cannot contaminate the next arm. The `disable` command temporarily overrides Shadow Culling's `IsCullingAllowed` Harmony gate and invokes its own `TryClearAll` cleanup; `enable` removes only the probe override. The probe never writes Shadow Culling's persistent `CullingEnabled` BooleanSetting and restores the gate on Dispose.
 
 The package stays loaded for all arms. Do not remove/re-add the Workshop package between A/B arms.
 
@@ -41,4 +41,4 @@ The package stays loaded for all arms. Do not remove/re-add the Workshop package
 7. Keep debug drawing/logging disabled during measurement.
 8. Verify visible entities, characters and shadows at viewport edges after every arm.
 
-This probe only instruments and toggles Shadow Culling. It does not edit config_player.xml or any saved campaign.
+This probe only instruments and toggles Shadow Culling. It does not edit `config_player.xml`, Shadow Culling's `ModConfig.xml`, or any saved campaign.
