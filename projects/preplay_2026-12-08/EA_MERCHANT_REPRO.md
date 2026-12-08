@@ -35,3 +35,16 @@ python scripts/ea_merchant_repro.py --package <隔离SteamCMD>/steamapps/worksho
 使用同组真实 Windows 新档与 Dugong 开局，有 20 秒正常运行；先查引擎仍校验修改副本，验证两项真实 ItemPrefab 实例化，再调用原生 `spawnnpc outpostnpcs1 merchantmedical` 观察原表。rich 叠有 T.S.M，可能覆盖原 NPC 或随机选其它套装，三种情况都不能当作 EA 第三套装回归通过。为消除随机及覆盖，锁定原 NPC 精确第三套装，测试目录临时生成两个只差一处标识符的 NPC set（非新增玩家内容）：正例必须真的生成原武器与 6 枚已注册的弹，原始负例必须生成原武器而准确报 6 次旧引用缺失；过滤只在原始负例命令之后且只针对预先指定的错误，其余错误仍失败。首次 rich 实际生成了另外的夜店商人缺失项 `merchantnightclub → scp_m27`；该唯一已知错误只允许专门实验继续读取医疗链，始终留在真实 material-errors，不能被解释成 rich 通过。原生路径依据 [Barotrauma 调试命令](https://github.com/FakeFishGames/Barotrauma/blob/master/Barotrauma/BarotraumaServer/ServerSource/DebugConsole.cs) 与 [HumanPrefab](https://github.com/FakeFishGames/Barotrauma/blob/master/Barotrauma/BarotraumaShared/SharedSource/Characters/HumanPrefab.cs)；实际结果必须由锁定版本日志复核，而不是以当前上游代码替代。
 
 上线阻塞仍未消失：原作者正式改版，或维护者明确批准合规的使用者端方案后，还需新的正式安装、Windows 客户端首玩、退出/回退、其它舰船、存档/重开和组合门禁。不要改冻结的世界首发，不要让证据整理挡住它。
+
+## 已核验的结果（2026-12-08 UTC）
+
+两档均独立由 Windows SteamCMD 从 Workshop 下载，重算并通过相同的 EA 整树锁，再分别在锁定 XML 配置上实际开新档、Dugong 开局并存活 20 秒。验收对象明确包含两份暂时生成的 NPC 实验条目，不是冻结首发或安装器。两个参加者仅为诊断用生成文件；原始与修正的第三套装是同一个真实回合的 A/B，不靠换种子找一次无报错。
+
+| 档位／种子 | 原样第三套装 | 修正后第三套装 | 当前此轮材料错误／清理 |
+|---|---|---|---|
+| [rich / LocationName.city.1843](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48064522393/job/147470931408) | 真生成 1 把原武器，旧弹药缺失 6 次 | 真生成原武器 1 把、修正弹药 6 枚，无缺失 | 正常阶段 0；EA 复制件和测试用 NPC 生成目录已删除 |
+| [compact / LocationName.generic.651](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48064522393/job/147470931322) | 真生成 1 把原武器，旧弹药缺失 6 次 | 真生成原武器 1 把、修正弹药 6 枚，无缺失 | 正常阶段 0；EA 复制件和测试用 NPC 生成目录已删除 |
+
+两档都单独运行了原 `outpostnpcs1/merchantmedical` 命令；这两次随机取样没有出现目标武器或子弹，不能作为修复证明。真正证据是随后被强制选择的原始第三套装。负例六条在两份原始日志都明确由测试包报出，不是误计其他商人。远端 CI 的 4 项组合全绿仅表示本轮两档及订阅闭包；**首轮 rich（`LocationName.generic.14118`）另有夜店商人 `scp_m27` 缺失，仍未修复**。因此 rich 全量 PENDING/BLOCKED，不把本次两个种子外推。compact 同样没有客户端、长期游玩或首发资格。
+
+永久证据：[EA_MERCHANT_REPRO_EVIDENCE.json](EA_MERCHANT_REPRO_EVIDENCE.json) 含原始 artifact ZIP SHA-256、控制台及原始 JSON SHA-256、两档原始和生效配置 SHA、二进制 SHA、初次错误与实测边界。GitHub Actions 的 ZIP 仅辅助核对，可到期；资料本身不需要 ZIP 即可阅读。

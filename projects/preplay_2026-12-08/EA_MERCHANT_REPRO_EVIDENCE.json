@@ -1,0 +1,159 @@
+{
+  "schema": "qyz.preplay.ea_merchant_repro.evidence.v1",
+  "disposition": "ISOLATED_EXPERIMENT_NOT_RELEASED",
+  "runner": "GitHub Actions Windows Server, SteamCMD app 1026340 / app 602960 Workshop item 2764968387",
+  "source_profile_base": "3564bb2ae4c0a9dfbac03113b9b2064ee3acf9b1",
+  "exact_source": {
+    "game_version": "1.15.34.1",
+    "version": "1.46",
+    "workshop_id": "2764968387",
+    "public_metadata_update": 1796686019,
+    "canonical_input_tree_sha256": "f811e50dd3aded440205a66dd8d5b592bb9965908d6d0629a70a002fb40aff66",
+    "canonical_patched_tree_sha256": "79143339692861ad5322541cb06e75858a361a062f6e3a5fa0a040e6499db155",
+    "file_count": 434,
+    "directory_count": 21,
+    "source_files_sha256": {
+      "filelist.xml": "b293110d5bd9369a305103e82c33728ce994613ae009e695cfb30a7b2d3cd5a2",
+      "NPCs/outpostnpcs.xml": "f9859597e2f611bcd281802622d452422a8e4a81d679d1efb6b531347d9d8d1e",
+      "Weapons/Enhanced_Armaments.xml": "e48d67eb2ee515abf0d50078d53b6980c82f830491c1594ccf9ac3d4a09b6639"
+    },
+    "patched_npc_xml_sha256": "774f8224b9c2a4ca6702d8928d479c25e9616d5333e00df2db6d62e720e60e8b",
+    "patched_filelist_sha256": "1d08a223bec4696443a32826d7a13e3d15f71c1fa6028de21d397acd9a2581bf",
+    "engine_expectedhash": "AA3AB448A8717AAA7EA9E5385F10A04B",
+    "generated_a_b_controls_xml_sha256": "1af8b4798730bbe9ce56ac7e5cbc40583898911a9536770eebba49e6746f5b12"
+  },
+  "bootstrap": {
+    "run_id": 48063773662,
+    "windows_job_id": 147468330939,
+    "windows_artifact_id": 16168882227,
+    "artifact_zip_sha256": "0470bb6e306f2066efc56d404ea1450b659956220653c5f9ef74a7a09e49d7cf",
+    "raw_console_sha256": "291d64120c815b712c88eb39c05f70708b8f0c7872355103bc45362e1d3f21c4",
+    "source_server_json_sha256": "2e1936d4d268d7141988a114fecf78cb1e16604cfc487ad6cd8245c9f76563a6",
+    "commit_sha": "c3784d3b69202556ae67d0c1982f7650276292dd",
+    "profile_file_sha256": "b1b97d830a0829c4483247b933efe2c99bceab6f7db348ccb7ccaee5bc033f87",
+    "profile_semantic_sha256": "5c6bdbd747323f6ffbb4dbe68b59306585521452df929eaf6986dff1283121a2",
+    "selected_submarine": "Dugong",
+    "level_seed": "LocationName.generic.14118",
+    "campaign_created": true,
+    "native_round_marker": true,
+    "scope": "RAW_BOOTSTRAP_OBSERVED_BEFORE_FULL_SOURCE_TREE_WAS_PINNED",
+    "native_observations_before_round": {
+      "gun_created": 2,
+      "rounds_created": 12,
+      "claim": "Item events only, not exact NPC attribution."
+    },
+    "material_errors": [
+      {
+        "npc": "merchantnightclub",
+        "item": "scp_m27",
+        "missing_prefab_count": 1
+      }
+    ],
+    "security_boundary": "no original game/Steam write; temporary runner output only",
+    "directed_merchant_a_b": "NOT_RUN",
+    "windows_temp_cleanup": "NOT_CONFIRMED"
+  },
+  "strict_reproduction": {
+    "run_id": 48064522393,
+    "github_url": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48064522393",
+    "commit_sha": "55465a9535ccb5b8dbbd2f1c0c84dc48e8b8c616",
+    "profiles": {
+      "rich": {
+        "status": "SCOPED_PASS",
+        "profile_path": "release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_V1.xml",
+        "profile_file_sha256": "b1b97d830a0829c4483247b933efe2c99bceab6f7db348ccb7ccaee5bc033f87",
+        "profile_semantic_sha256": "5c6bdbd747323f6ffbb4dbe68b59306585521452df929eaf6986dff1283121a2",
+        "profile_entries": 31,
+        "workshop_count": 23,
+        "ea_slot": 11,
+        "windows_job": 147470931408,
+        "windows_artifact": 16168838012,
+        "windows_artifact_sha256": "0c80799d52c35fe5912f6b238de6197fcef560fe30afb06fa45835acc2a35562",
+        "windows_server_json_sha256": "bd61066a4bc7fc62d56a99bb3b5e8b1ce9b1531b0d622d0ef67222b1fb6f35f0",
+        "windows_console_log_sha256": "3de48306a9a46903ebd24a834d914fba2034e84655c9974713635294a3f209b6",
+        "public_workshop_required_items_job": 147470931266,
+        "public_workshop_required_items_artifact": 16168817739,
+        "dedicated_server_exe_sha256": "0c202901fe846118fbf724e886a78119f6d1618ad71528b8ab2d20ff9c3c312b",
+        "materialized_config_sha256": "eafafd0f5ff38b190bbb4323dfee8819a75c750e66ab045cf7ac89a37e16834b",
+        "campaign_fresh": true,
+        "round": true,
+        "submarine": "Dugong",
+        "seed": "LocationName.city.1843",
+        "round_hold_seconds": 20,
+        "natural_active_merchant_observation": {
+          "command_sent": true,
+          "weapon_created": false,
+          "cartridges_created": 0,
+          "note": "May be overridden by another package or select an unarmed/random alternate loadout."
+        },
+        "native_registered_pair_spawn": {
+          "scp_python": true,
+          "scp_357round": true
+        },
+        "native_deterministic_merchant_a_b": {
+          "patched_cartridges_created": 6,
+          "patched_guns_created": 1,
+          "patched_missing_prefab": 0,
+          "stock_cartridges_created": 0,
+          "stock_guns_created": 1,
+          "stock_missing_prefab": 6
+        },
+        "negative_issuer": "QYZ EA Registry Probe",
+        "native_ea_checksum_matched": true,
+        "material_errors_outside_stock_challenge": 0,
+        "staged_targets_removed": true
+      },
+      "compact": {
+        "status": "SCOPED_PASS",
+        "profile_path": "release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_COMPACT_V1.xml",
+        "profile_file_sha256": "b7cc870de8bc12722712acd7e4187376f74ea77a9d2a51178b07ccadb4d937a0",
+        "profile_semantic_sha256": "4503ea51dc46077e800a2b2e4b1c583255c18a08544acccdafac06a08ab7cbde",
+        "profile_entries": 19,
+        "workshop_count": 13,
+        "ea_slot": 7,
+        "windows_job": 147470931322,
+        "windows_artifact": 16169321638,
+        "windows_artifact_sha256": "395f31d02bf4fa1a3e7a75a104b1e5831d23c3679156dc092e885d0d1c8f0e51",
+        "windows_server_json_sha256": "605d3f7e43eb706bbf63bc1cd08e9bfb646b7ed0fe213fc8d855fd55fd4e0aee",
+        "windows_console_log_sha256": "72c0285e69cbe4091ad9eb7197e98778c61c8f14cd8f76e512bc7c15b30a3c18",
+        "public_workshop_required_items_job": 147470930849,
+        "public_workshop_required_items_artifact": 16169657122,
+        "dedicated_server_exe_sha256": "0c202901fe846118fbf724e886a78119f6d1618ad71528b8ab2d20ff9c3c312b",
+        "materialized_config_sha256": "197f02336dc6d95dd6cb7dff015f4faf953940d553bc2683d2e93cf8d2c38378",
+        "campaign_fresh": true,
+        "round": true,
+        "submarine": "Dugong",
+        "seed": "LocationName.generic.651",
+        "round_hold_seconds": 20,
+        "natural_active_merchant_observation": {
+          "command_sent": true,
+          "weapon_created": false,
+          "cartridges_created": 0,
+          "note": "May be overridden by another package or select an unarmed/random alternate loadout."
+        },
+        "native_registered_pair_spawn": {
+          "scp_python": true,
+          "scp_357round": true
+        },
+        "native_deterministic_merchant_a_b": {
+          "patched_cartridges_created": 6,
+          "patched_guns_created": 1,
+          "patched_missing_prefab": 0,
+          "stock_cartridges_created": 0,
+          "stock_guns_created": 1,
+          "stock_missing_prefab": 6
+        },
+        "negative_issuer": "QYZ EA Registry Probe",
+        "native_ea_checksum_matched": true,
+        "material_errors_outside_stock_challenge": 0,
+        "staged_targets_removed": true
+      }
+    }
+  },
+  "limitations": [
+    "No original Workshop assets, copied package or source XML are redistributed.",
+    "Negative six old references are observed and omitted from material-error counter only after the stock control, not omitted from the raw log.",
+    "Independent rich startup error for the EA nightclub merchant scp_m27 was observed in bootstrap and not repaired; a different later seed not reproducing it is not closure.",
+    "No Windows client or user save/restore/interactions, other vessels, all cross-mod routes, release installer, Steam changes or permission to reupload were tested."
+  ]
+}
