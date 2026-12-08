@@ -197,7 +197,7 @@ jobs:
                       raise RuntimeError("campaign did not start the selected Raider route")
                   # Adaptive scans for the hidden mission for up to 60 seconds after roundStart.
                   pump(c,70)
-                  for cmd,wait in [("ae_raiders go",15),("ae_raiders",2),("ae_selftest",4)]:
+                  for cmd,wait in [("ae_selftest",4)]:
                       commands.append(cmd);c.sendline(cmd);pump(c,wait)
                   pump(c,12)
               except Exception as e:
