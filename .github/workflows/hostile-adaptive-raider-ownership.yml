@@ -1,5 +1,9 @@
 name: Hostile Adaptive Raider Ownership Focused Runtime
 
+concurrency:
+  group: hostile-adaptive-raider-ownership-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
@@ -11,7 +15,7 @@ on:
       - scripts/instrument_adaptive_raider_state_runtime.py
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   ownership:
@@ -187,6 +191,26 @@ jobs:
           print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
           if not rec["pass"]:raise SystemExit(2)
           PY
+
+      - name: Persist latest ownership evidence
+        if: always()
+        run: |
+          test -f projects/hostile_ecology_2026-12-08/adaptive_raider_ownership/RESULT.json || exit 0
+          cp projects/hostile_ecology_2026-12-08/adaptive_raider_ownership/RESULT.json /tmp/adaptive_raider_result.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin hostile-ecology-2026-12-08
+            git reset --hard origin/hostile-ecology-2026-12-08
+            mkdir -p projects/hostile_ecology_2026-12-08/adaptive_raider_ownership
+            cp /tmp/adaptive_raider_result.json projects/hostile_ecology_2026-12-08/adaptive_raider_ownership/RESULT.json
+            git add projects/hostile_ecology_2026-12-08/adaptive_raider_ownership/RESULT.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Persist Adaptive Raider ownership runtime evidence"
+            if git push origin HEAD:hostile-ecology-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
 
       - if: always()
         uses: actions/upload-artifact@v4
