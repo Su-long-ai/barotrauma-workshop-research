@@ -143,3 +143,14 @@ Next fleet successor research:
 - Carrier frontier still has no clear lower-risk current-version upgrade over DTV-N + 海夜曲: top raw-score alternatives are older-version or EXTREME-load; MUX7 remains dangling-craft HOLD.
 - Continue with a focused Shellgrinder source audit and compare actual vessel files/text/linked craft before spending on localization/runtime. Keep OASIS as a separate optional follow-up only if Shellgrinder does not yield worthwhile MAIN/OPTIONAL expansion.
 
+## 2026-12-08 14:40 +08:00 — OASIS mega-root audited; excluded from MAIN fleet
+
+- Workshop 3707098164 is exact-version 1.15.34.1 and contains 42 declared .sub files, 29 Player candidates, and 1,209 visible text literals.
+- It has 27 linked-submarine references: 26 resolve inside the Workshop root; one `Security Tram` reference from `[PESD] Hyperius Asperius V3` remains unresolved.
+- Three filelist dependencies are optional and have no Workshop IDs: NeuroMinus/Neurolite II, OasisSubModule, Abnormalities.
+- The highest OASIS battleship candidate, Belphegor II-EX, scores 1925.56 versus the new active battleship floor 2960.82 and has EXTREME load 8036; it is not an upgrade.
+- Beelzebub scores 1887.17 versus support floor 1548.98, but has HIGH load 6041, mobility 4.088, 63 visible literals, and two linked craft. Its apparent score gain does not justify adding the full EK mega-root to MAIN.
+- FETTCORP Saints Slumber scores 1748.73 with MODERATE load but mobility 0.0; it is a stationary base candidate, not a mobile support submarine.
+- Kapteyn Scrapworks has mobility 26.789 and only 7 visible literals, but scores 1624.53 versus battleship floor 2960.82 and has HIGH load.
+- Scope decision: keep OASIS as `OPTIONAL_EK_WORLD_BASE_PROFILE` for the world/mission route, not a MAIN fleet upgrade. Do not translate all 1,209 literals for a single hull. Detailed decision: `fleet/oasis_audit_v1/OASIS_FLEET_SCOPE_DECISION_V1.md`.
+
