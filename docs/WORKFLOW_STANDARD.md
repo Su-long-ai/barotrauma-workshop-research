@@ -64,6 +64,23 @@ MAIN / OPTIONAL / EXPERIMENTAL / HOLD，以及原因。
 - profile XML、依赖、顺序或包版本变化后，关联 runtime evidence 必须重新比对 hash；不匹配就标 STALE。
 - 只有全部必需门禁与当前 hash 匹配，才允许把组合标记 READY。
 
+
+## 全局 Mod 登记与统一专服 Gate
+
+所有路线的新候选、状态变化和发布晋级必须同步维护 [全局 Mod 登记表](governance/GLOBAL_MOD_REGISTRY.csv)。旧的候选表、路线 CSV、PREPLAY_CANDIDATE_STATUS.csv 和分支内决策表继续作为来源证据，但不再单独承担“当前全局状态”职责。
+
+登记表规则：
+
+- 新候选在开始昂贵测试前先登记；已有历史候选由各路线逐步导入，`EvidenceImportState=IMPORT_PENDING` 表示“证据尚未映射”，不等于“从未测试”。
+- Workshop 包、私人 support、订阅依赖都使用稳定 `RegistryId`；私人 support 不公开私人 Workshop ID。
+- `ReleaseRole` 只描述当前唯一私人合集成员关系；`ResearchState` 描述路线研究结论；`PromotionState` 描述是否正在晋级。三者不能互相代替。
+- 所有专服验收统一使用 [G0-G8 Dedicated-server acceptance gates](governance/SERVER_ACCEPTANCE_GATES.md)。
+- **G6 进站/出站** 对世界、任务、敌对、战役、玩家潜艇的新默认晋级是强制项：至少完成“出站 -> 航行回合 -> 下一站进站 -> 保存/重载 -> 再次出站并进入下一航行回合”；发布候选优先完成 A->B、B->C 两次连续转换。
+- `PromotionState=PROMOTE` 时，`RequiredServerGates` 中的每个 Gate 都必须是 PASS_EXACT / PASS_PROFILE / NOT_REQUIRED；NOT_REQUIRED 必须有适用性理由。需要图形客户端的候选还必须通过 ClientGate。
+- 任何 Workshop payload/profile/order 变化先标记受影响的 Gate 为 STALE，再按最小充分范围复测；禁止因为一个文件变化就把整个路线从零重做。
+
+机器校验：`python scripts/validate_global_mod_registry.py`。CI 工作流：`.github/workflows/global-mod-registry-gate.yml`。
+
 ## 每轮结束时的最小交接
 
 更新路线 STATE.md，并在 PR 描述中给出：
