@@ -84,10 +84,10 @@ jobs:
           python /tmp/patch_ep.py /tmp/ep-source /tmp/ep-full --report /tmp/ep_base_patch.json
           python scripts/patch_hostile_ai_stack_11534.py /tmp/ep-full --report /tmp/ep_stack_patch.json
           python scripts/instrument_adaptive_raider_ep_entry.py /tmp/ep-full --report /tmp/ep_entry_probe.json
-          cp -a /tmp/ep-full /tmp/ep-no-update-attended
-          python scripts/disable_ep_shipcommand_hook_group_testonly.py /tmp/ep-no-update-attended --hooks 1,3 --report /tmp/ep_no_update_attended.json
-          cp -a /tmp/ep-full /tmp/ep-no-setorder
-          python scripts/disable_ep_shipcommand_hook_group_testonly.py /tmp/ep-no-setorder --hooks 2,4 --report /tmp/ep_no_setorder.json
+          cp -a /tmp/ep-full /tmp/ep-no-update
+          python scripts/disable_ep_shipcommand_hook_group_testonly.py /tmp/ep-no-update --hooks 1 --report /tmp/ep_no_update.json
+          cp -a /tmp/ep-full /tmp/ep-no-attended
+          python scripts/disable_ep_shipcommand_hook_group_testonly.py /tmp/ep-no-attended --hooks 3 --report /tmp/ep_no_attended.json
 
           cp -a /tmp/lib/steamapps/workshop/content/602960/3810623890 /tmp/adaptive-patched
           python scripts/instrument_adaptive_raider_state_runtime.py /tmp/adaptive-patched --report /tmp/adaptive_probe.json
@@ -124,8 +124,8 @@ jobs:
                   if w=="3790825866":
                       src=pathlib.Path({
                           "FULL":"/tmp/ep-full",
-                          "NO_UPDATE_ATTENDED":"/tmp/ep-no-update-attended",
-                          "NO_SETORDER":"/tmp/ep-no-setorder",
+                          "NO_UPDATE":"/tmp/ep-no-update",
+                          "NO_ATTENDED":"/tmp/ep-no-attended",
                       }[variant])
                   elif w=="3810623890":src=pathlib.Path("/tmp/adaptive-patched")
                   else:src=lib/w
@@ -192,31 +192,32 @@ jobs:
                       "log_tail":clean[-300:]}
 
           full=run_variant("FULL")
-          no_update=run_variant("NO_UPDATE_ATTENDED")
-          no_setorder=run_variant("NO_SETORDER")
+          no_update=run_variant("NO_UPDATE")
+          no_attended=run_variant("NO_ATTENDED")
           diagnosis="UNKNOWN"
           update_clean=(no_update["stack_overflow_count"]==0 and no_update["index_range_count"]==0)
-          setorder_clean=(no_setorder["stack_overflow_count"]==0 and no_setorder["index_range_count"]==0)
+          attended_clean=(no_attended["stack_overflow_count"]==0 and no_attended["index_range_count"]==0)
           if full["stack_overflow_count"]<=0:
               diagnosis="NOT_REPRODUCED"
-          elif update_clean and not setorder_clean:
-              diagnosis="HOOKS_1_3_CAUSAL_HALF"
-          elif setorder_clean and not update_clean:
-              diagnosis="HOOKS_2_4_SETORDER_CAUSAL_HALF"
-          elif update_clean and setorder_clean:
-              diagnosis="BOTH_HALVES_CAN_BREAK_RECURSION_OR_SHARED_INTERACTION"
+          elif update_clean and not attended_clean:
+              diagnosis="HOOK_1_UPDATE_CAUSAL"
+          elif attended_clean and not update_clean:
+              diagnosis="HOOK_3_ORDERATTENDEDTO_CAUSAL"
+          elif update_clean and attended_clean:
+              diagnosis="EITHER_HOOK_CAN_BREAK_SHARED_RECURSION"
           else:
-              diagnosis="CROSS_HALF_INTERACTION"
+              diagnosis="HOOK_1_3_INTERACTION_REQUIRED"
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
                "parent_evidence":"EP_SHIPCOMMAND_GROUP_ISOLATION_2026-12-09.json",
-               "load_order":order,"full":full,"no_update_attended":no_update,
-               "no_setorder":no_setorder,"diagnosis":diagnosis}
+               "parent_half_evidence":"ep_lua_isolation/RESULT.json@48153697238",
+               "load_order":order,"full":full,"no_update":no_update,
+               "no_attended":no_attended,"diagnosis":diagnosis}
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/ep_lua_isolation");d.mkdir(parents=True,exist_ok=True)
           (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
-          print(json.dumps({k:v for k,v in rec.items() if k not in {"full","no_update_attended","no_setorder"}},ensure_ascii=False,indent=2))
+          print(json.dumps({k:v for k,v in rec.items() if k not in {"full","no_update","no_attended"}},ensure_ascii=False,indent=2))
           print("FULL",json.dumps({k:v for k,v in full.items() if k!="log_tail"},ensure_ascii=False))
-          print("NO_UPDATE_ATTENDED",json.dumps({k:v for k,v in no_update.items() if k!="log_tail"},ensure_ascii=False))
-          print("NO_SETORDER",json.dumps({k:v for k,v in no_setorder.items() if k!="log_tail"},ensure_ascii=False))
+          print("NO_UPDATE",json.dumps({k:v for k,v in no_update.items() if k!="log_tail"},ensure_ascii=False))
+          print("NO_ATTENDED",json.dumps({k:v for k,v in no_attended.items() if k!="log_tail"},ensure_ascii=False))
           PY
 
       - name: Persist isolation evidence
@@ -244,10 +245,10 @@ jobs:
           path: |
             projects/hostile_ecology_2026-12-08/ep_lua_isolation/RESULT.json
             /tmp/ep-full-outpost.log
-            /tmp/ep-no_update_attended-outpost.log
-            /tmp/ep-no_setorder-outpost.log
+            /tmp/ep-no_update-outpost.log
+            /tmp/ep-no_attended-outpost.log
             /tmp/ep_base_patch.json
             /tmp/ep_stack_patch.json
             /tmp/ep_entry_probe.json
-            /tmp/ep_no_update_attended.json
-            /tmp/ep_no_setorder.json
+            /tmp/ep_no_update.json
+            /tmp/ep_no_attended.json
