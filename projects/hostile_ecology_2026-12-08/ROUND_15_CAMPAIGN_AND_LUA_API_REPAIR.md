@@ -92,3 +92,34 @@ Do not duplicate those branches' completed work. After the campaign Raider gate 
 4. Restore EP MAIN status only after normal pirate Lua behavior and current AI ownership are green.
 5. Restore Adaptive's FULL_HOSTILE promotion only after real campaign bind/navigation and EP-entry relationship are proven; retain its measured CPU cost as a separate decision axis.
 6. Then test World MAIN V6 + hostile core, and accepted fleet + hostile core, without rewriting other routes' profiles.
+
+
+## 7. Latest runtime outcomes
+
+### Explicit-LuaCs behavior wave 14 — run 48001764784
+
+The corrected wave completed with these outcomes:
+
+| Profile | Result | 24-sample mean CPU | Mean RSS | Hard / command errors |
+|---|---:|---:|---:|---:|
+| AVP Aliens | PASS | 20.81% | 1,312 MiB | 0 / 0 |
+| High Difficulty Hunting | PASS | 20.08% | 1,249 MiB | 0 / 0 |
+| EP + Kubek + Adaptive normal pirate1 | PASS | 22.05% | 1,181 MiB | 0 / 0 |
+| Adaptive mission-mode ae_raiders_small | Harness-invalid for ownership | 27.92% | 1,521 MiB | 0 / 0 |
+
+The aggregate workflow is red only because the final profile still demanded a Raider ownership marker from a mission-mode round. That profile has no spawned Raider submarine; the dedicated campaign gate is now the sole authority for this claim.
+
+Important: normal pirate1 under explicit LuaCs passes with the updated `hostilesOnBoard` API bridge. The campaign/outpost stack-overflow/index exceptions from the focused campaign run do not reproduce in this normal pirate mission profile, so they are now isolated to campaign/outpost startup or the test-only campaign transition path rather than ordinary pirate combat.
+
+### Campaign route unlock — run 48001839021
+
+The fresh campaign outpost probe proves the actual Adaptive unlock path works:
+- LuaCs active;
+- current location `孙图哨站`, 2 connections;
+- `ae_raiders_small` unlocked to `圣马斯克`;
+- `ae_raiders_medium` unlocked to `托姆斯代尔航路居住哨站`;
+- first Raider destination selected.
+
+The run did not reach the next campaign round because the dedicated-server `end` console command only ends the round; it does not perform the campaign's `LoadNewLevel` transition. The test-only hook is now corrected to call the public `CampaignMode.LoadNewLevel()` after selecting the destination, matching the actual server transition path. New run: 48002986093.
+
+The old `isEmergency` missing-key error is absent after the two-reference `hostilesOnBoard` patch. The separate MoonSharp stack-overflow and collection-index exceptions remain under investigation; do not attribute them to the parameter rename without a clean A/B.
