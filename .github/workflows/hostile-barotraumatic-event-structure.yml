@@ -1,0 +1,67 @@
+name: Barotraumatic authored event structure audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - 'scripts/analyze_barotraumatic_events.py'
+      - '.github/workflows/hostile-barotraumatic-event-structure.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hostile-barotraumatic-event-structure-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: hostile-ecology-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download current Barotraumatic
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\depot,C:\bt,projects\hostile_ecology_2026-12-08\barotraumatic_event_structure | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 602960 -pubfile 2518816103 -dir C:\bt -validate
+          if (-not (Test-Path C:\bt\filelist.xml)) { throw "Barotraumatic filelist missing" }
+      - name: Analyze authored EventSet and MonsterEvent graph
+        shell: pwsh
+        run: |
+          python scripts/analyze_barotraumatic_events.py C:\bt --report projects\hostile_ecology_2026-12-08\barotraumatic_event_structure\RESULT.json
+      - name: Commit event structure receipt
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/hostile_ecology_2026-12-08/barotraumatic_event_structure/RESULT.json
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "hostile ecology: persist Barotraumatic event structure"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin hostile-ecology-2026-12-08
+              git push origin HEAD:hostile-ecology-2026-12-08
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
+      - name: Upload event structure receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: barotraumatic-event-structure-${{ github.sha }}-${{ github.run_attempt }}
+          path: projects/hostile_ecology_2026-12-08/barotraumatic_event_structure/RESULT.json
+          if-no-files-found: warn
