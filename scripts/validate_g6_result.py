@@ -54,11 +54,14 @@ def validate(payload: dict) -> list[str]:
         require(errors, leave.get("flag_consumed") is True, f"{label} transition control flag not consumed")
         require(errors, leave.get("send_marker_seen") is True, f"{label} production transition send marker missing")
         require(errors, phase.get("transition_signal_seen") is True, f"{label} server transition signal missing")
+        outpost_key = "b_outpost_round_started" if label == "phase1" else "c_outpost_round_started"
+        require(errors, phase.get(outpost_key) is True, f"{label} destination outpost round did not start")
         require(errors, not phase.get("hard_errors"), f"{label} contains hard server errors")
 
         permission = phase.get(
             "selection_ab_permission" if label == "phase1" else "selection_bc_permission"
         ) or {}
+        require(errors, bool(permission), f"{label} ManageMap permission receipt missing")
         require(errors, permission.get("explicit_rejection") is not True, f"{label} ManageMap permission rejected")
 
     require(errors, (p1.get("client_initial_ingame") or {}).get("ingame") == 1, "phase1 client not in game")
