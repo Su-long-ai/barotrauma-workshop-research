@@ -605,6 +605,76 @@
               "detail": "Pure additive XML + native Simplified Chinese + no Override. Require campaign proof that the locator consistently spawns in intended wreck reactor cabinets, including multiplayer/smaller wrecks."
             }
           ]
+        },
+        "QOL_ALL_JOBS_LUA": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3342076717",
+              "name": "All Jobs See Reports (Lua)"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "CLIENT_REPORT_VISIBILITY_ACCEPTANCE_REQUIRED",
+              "detail": "Preferred narrow replacement for old five-order XML override: one LuaCs patch on OrderPrefab.HasSpecifiedJob, no content Override/hotkey/prose. Require current Windows client report-visibility smoke before promotion."
+            }
+          ]
+        },
+        "QOL_MEDICAL_ICONS": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3748775860",
+              "name": "QoL - Medical icons"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "CLIENT_MEDICAL_ICON_ACCEPTANCE_REQUIRED",
+              "detail": "Current 2.1.1 / 1.15.34.1 and 37/37 Simplified-Chinese keys are closed. Require Windows client startup, pause-menu, item-created/item-removed icon update and restart persistence smoke."
+            }
+          ],
+          "localization_state": "CLOSED_STATIC_37_KEYS",
+          "localization_evidence": "global_compat/generated_support/QYZ_Medical_Icons_CN_Delta_2.1.1/VALIDATION.json"
+        },
+        "QOL_REPAIR_MARKERS": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3755568522",
+              "name": "Extra Info Repair Markers"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "CLIENT_REPAIR_MARKER_ACCEPTANCE_REQUIRED",
+              "detail": "Current 1.15.34.1, native Simplified Chinese, no content Overrides. Require client draw/performance smoke; rebind configurable default LeftAlt before any combined profile with More Orders."
+            }
+          ]
+        },
+        "QOL_LEVEL_CATCHUP": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3725585101",
+              "name": "Level Catchup Crew"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "CAMPAIGN_PROGRESSION_ACCEPTANCE_REQUIRED",
+              "detail": "Current 2.0.6 / 1.15.34.1, native Simplified Chinese and no XML Override. Require save/load, late-join, bot, missionCompleted and long-round behavior proof before default campaign promotion."
+            }
+          ]
         }
       },
       "runtime": "selected_variant",
@@ -656,6 +726,11 @@
       "3847124130",
       "3471496395",
       "ConditionBars fixed fork replaces the original broken package; never enable both"
+    ],
+    [
+      "3342076717",
+      "3169182250",
+      "Lua report-visibility replacement must not be co-enabled with the old five-order XML override"
     ]
   ],
   "forbidden_singletons": [
@@ -674,6 +749,11 @@
       "3603749650",
       "3447054878",
       "QuickInventoryKeys and toomanybaro both patch Inventory.UpdateSlot; test as alternatives before any combined profile"
+    ],
+    [
+      "3755568522",
+      "3574799606",
+      "Repair Markers and More Orders both default to LeftAlt semantics; rebind Repair Markers before combined client profile"
     ]
   ],
   "route_branch_ignore": [
@@ -696,6 +776,7 @@
     "3516482057": "QYZ Tidebreaker CN Delta 1.0.59",
     "3574799606": "QYZ More Orders CN Delta 1.2.2",
     "3744761298": "QYZ NTCS CN Delta 2.0.18",
+    "3748775860": "QYZ Medical Icons CN Delta 2.1.1",
     "3822006749": "QYZ Kubek CN Full 3.5.4",
     "3847124130": "QYZ ConditionBars Fixed CN Delta 1.1"
   },
@@ -708,6 +789,7 @@
     "3218219821": "global_compat/generated_support/QYZ_ARE_CN_Delta_1.0/VALIDATION.json",
     "3516482057": "global_compat/generated_support/QYZ_Tidebreaker_CN_Delta_1.0.59/VALIDATION.json",
     "3574799606": "global_compat/generated_support/QYZ_More_Orders_CN_Delta_1.2.2/VALIDATION.json",
+    "3748775860": "global_compat/generated_support/QYZ_Medical_Icons_CN_Delta_2.1.1/VALIDATION.json",
     "3822006749": "global_compat/kubek_rebind/AUDIT_3_5_4.json",
     "3847124130": "global_compat/generated_support/QYZ_ConditionBars_Fixed_CN_Delta_1.1/VALIDATION.json"
   },
@@ -741,6 +823,11 @@
       "root_id": "3574799606",
       "name": "QYZ More Orders CN Delta 1.2.2",
       "evidence": "agent/qol-ui-campaign-2026-12-08 QOL_WAVE2_DEEP_AUDIT_V1 + QOL_DECISIONS_V1"
+    },
+    {
+      "root_id": "3748775860",
+      "name": "QYZ Medical Icons CN Delta 2.1.1",
+      "evidence": "agent/qol-ui-campaign-2026-12-08 live text capture 47899039505"
     }
   ],
   "route_holds": [
@@ -805,6 +892,7 @@
     "3218219821": "1.0.19",
     "3516482057": "1.0.59",
     "3574799606": "1.2.2",
+    "3748775860": "2.1.1",
     "3822006749": "3.5.4",
     "3847124130": "1.1"
   }
