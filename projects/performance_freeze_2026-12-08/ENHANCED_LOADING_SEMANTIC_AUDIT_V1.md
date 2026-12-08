@@ -82,41 +82,32 @@ Therefore server **lifecycle cleanup is cleared for the tested profiles**.
 
 ## Semantic-equivalence conclusion
 
-Not cleared.
+**Cleared for the tested current-FULL fixed-seed server profile.**
 
-The remaining risk is not primarily "will EndRound hang"; it is whether optimized replacements preserve:
-- generated world topology;
-- resource/item placement;
-- wreck/ruin/outpost side effects;
-- deterministic RNG consumption;
-- submarine XML/hash/load semantics;
-- assumptions made by world/content mods around replaced generation helpers.
+The accepted A-B-B-A gate below directly tests the generation-semantic risk that was previously open. Stable generation invariants repeat within both arms and are identical between CONTROL and ENHANCED.
 
-This is especially relevant to the final world route, where Dynamic/mission/ruin/wreck mods can share generation surfaces.
+This does not make every possible world-mod combination universally proven. If the final world profile later changes generation-patching membership, rerun the same fixed-seed gate against that new profile.
 
-## Required next gates
+## Remaining gates
 
-1. Static cross-route target intersection:
-   - compare Enhanced Loading exact Harmony targets against final world/exploration MAIN candidates.
-2. Fixed-seed generation A/B:
-   - vanilla/framework control vs Enhanced Loading;
-   - same game version, seed, biome, submarine and content profile;
-   - compare generated-object counts and stable identifiers/positions where deterministic equality is expected.
-3. Final world-profile smoke:
-   - exact selected world stack + Enhanced Loading;
-   - repeated generation/start/end/generation.
-4. Client timing:
-   - only after semantic correctness passes, measure load-time benefit and frame responsiveness.
+1. Re-run fixed-seed semantics whenever the selected world/profile membership changes materially.
+2. Real Windows client timing:
+   - initial load/generation benefit;
+   - repeated transition responsiveness.
+3. Client task/lifecycle cleanup:
+   - end round / unload / second round;
+   - no stale loader/generation worker or state.
 
 ## Current disposition
 
-Enhanced Loading remains a MAIN performance candidate because:
-- it is current-version;
-- exact package loads cleanly;
-- two-round server lifecycle passes;
-- no global MapEntity.UpdateAll / Item.Update ownership is present.
+Enhanced Loading remains a MAIN performance candidate with:
+- current-version package;
+- clean exact compile/load;
+- repeated two-round server lifecycle CLEAR;
+- current-FULL fixed-seed generation semantics CLEAR;
+- no global MapEntity.UpdateAll / Item.Update ownership.
 
-But its risk classification is **MEDIUM-HIGH for generation semantics**, distinct from its now-low observed isolated server lifecycle risk.
+Its remaining risk is now primarily **client efficacy and client transition cleanup**, not the tested server generation semantics.
 
 The previous complete freeze remains UNATTRIBUTED.
 
