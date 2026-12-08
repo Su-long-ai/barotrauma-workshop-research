@@ -86,12 +86,24 @@ jobs:
         run: |
           set -euo pipefail
           cd /tmp/vce
+          # Server reference assemblies for this compatibility baseline bind Immutable8.
           dotnet restore CsProjectSource/ServerProject/LinuxServer.csproj --force --no-cache
           dotnet build CsProjectSource/ServerProject/LinuxServer.csproj -c Release --no-restore
-          dotnet restore CsProjectSource/ClientProject/WindowsClient.csproj --force --no-cache
-          dotnet build CsProjectSource/ClientProject/WindowsClient.csproj -c Release --no-restore
           test -f bin/Linux/Server/VanillaComponentsExpandedServer.dll
           test -f bin/Linux/Server/VanillaComponentsExpandedServer.deps.json
+
+          # The 1.15.33.2 client publicized reference assembly itself binds Immutable9.
+          # Restore the upstream client dependency for the client target only.
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("CsProjectSource/References.props")
+          s=p.read_text()
+          assert 'System.Collections.Immutable" Version="8.0.0"' in s
+          p.write_text(s.replace('System.Collections.Immutable" Version="8.0.0"',
+                                 'System.Collections.Immutable" Version="9.0.0"'))
+          PY
+          dotnet restore CsProjectSource/ClientProject/WindowsClient.csproj --force --no-cache
+          dotnet build CsProjectSource/ClientProject/WindowsClient.csproj -c Release --no-restore
           test -f bin/Windows/Client/VanillaComponentsExpandedClient.dll
           test -f bin/Windows/Client/VanillaComponentsExpandedClient.deps.json
 
