@@ -188,10 +188,17 @@ jobs:
                   if unlocked<1:
                       raise RuntimeError("Adaptive outpost hook did not unlock any Raider route: "+json.dumps({"markers":unlock_markers,"roundstart":[clean(x) for x in lines if "[HOSTILE_AE_ROUNDSTART]" in clean(x)]},ensure_ascii=False))
 
+                  # Select the first unlocked route after roundStart has returned.
+                  # The first connection is the one on which ae_raiders_small was unlocked.
+                  for cmd,wait in [("campaigninfo",2),("campaigndestination 0",2),("campaigninfo",2),("end",25)]:
+                      commands.append(cmd);c.sendline(cmd);pump(c,wait)
+                  if not state["round_ended"]:
+                      raise RuntimeError("outpost round did not end after selecting the unlocked Raider route")
                   state["round_started"]=False
-                  pump(c,120)
                   if not state["round_started"] or state["round_count"]<2:
-                      raise RuntimeError("campaign did not transition to the selected Raider route through CampaignMode.LoadNewLevel")
+                      commands.append("start");c.sendline("start");pump(c,100)
+                  if not state["round_started"] or state["round_count"]<2:
+                      raise RuntimeError("campaign did not start the selected Raider route round")
 
                   # Adaptive scans for the hidden mission for up to 60 seconds after route roundStart.
                   pump(c,75)

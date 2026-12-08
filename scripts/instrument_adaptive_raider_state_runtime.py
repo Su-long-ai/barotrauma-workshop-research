@@ -62,8 +62,12 @@ def main() -> None:
     s=replace_once(s,unlocked,unlocked_new,"capture first Raider destination")
 
     sync=' if added>0 then syncMap(camp) end'
-    sync_new='if added>0 then pcall(function() if __testDestination then camp.Map.SelectLocation(__testDestination) end end); syncMap(camp); local transitionOk,transitionErr=pcall(function() camp.LoadNewLevel() end); print("[HOSTILE_AE_TRANSITION] ok="..tostring(transitionOk).." error="..tostring(transitionErr)) end\n print("[HOSTILE_AE_UNLOCK] count="..tostring(added).." destination="..tostring(__testDestination and __testDestination.DisplayName or "-"))'
-    s=replace_once(s,sync,sync_new,"select unlocked Raider destination")
+    sync_new=' if added>0 then syncMap(camp) end\n print("[HOSTILE_AE_UNLOCK] count="..tostring(added).." destination="..tostring(__testDestination and __testDestination.DisplayName or "-"))'
+    # Do not select/load the next level from inside the roundStart hook. CampaignMode
+    # is still initializing the outpost round here; doing so re-enters the hook and
+    # causes recursive Lua callbacks and index errors. The workflow drives transition
+    # after roundStart returns via campaigndestination + end + start.
+    s=replace_once(s,sync,sync_new,"log unlocked route without in-hook transition")
     round=' reset(); st.scanUntil=now()+60\n local outpost=false; pcall(function() outpost=Level.IsLoadedOutpost==true end)'
     round_new='reset(); st.scanUntil=now()+60\n local outpost=false; pcall(function() outpost=Level.IsLoadedOutpost==true end)\n local camp=campaign()\n local location="-"; local routes=0\n pcall(function() if camp and camp.Map and camp.Map.CurrentLocation then location=tostring(camp.Map.CurrentLocation.DisplayName); for c in camp.Map.CurrentLocation.Connections do routes=routes+1 end end end)\n print("[HOSTILE_AE_ROUNDSTART] campaign="..tostring(camp~=nil).." outpost="..tostring(outpost).." location="..location.." routes="..tostring(routes))'
     s=replace_once(s,round,round_new,"campaign round-start context")
