@@ -96,6 +96,17 @@ jobs:
           $clientRoot | Set-Content projects\fleet_military_2026-12-08\cloud_client_connect_v1\CLIENT_ROOT.txt
           (Get-FileHash $exe.FullName -Algorithm SHA256).Hash | Set-Content projects\fleet_military_2026-12-08\cloud_client_connect_v1\CLIENT_EXE_SHA256.txt
 
+          # The source build does not copy all raw game assets into bin. The
+          # previous cloud-client attempts crashed before processing -connect
+          # because Content/Effects/waterbump.png was absent. Pin the client to
+          # the same current 1.15.34.1 Content payload as the dedicated server.
+          $clientContent=Join-Path $clientRoot "Content"
+          New-Item -ItemType Directory -Force $clientContent | Out-Null
+          Copy-Item -Recurse -Force C:\baroserver\Content\* $clientContent\
+          if (-not (Test-Path (Join-Path $clientContent "Effects\waterbump.png"))) {
+            throw "client Content payload incomplete after server-content sync"
+          }
+
           if (Test-Path (Join-Path $clientRoot "steam_api64.dll")) {
             Rename-Item (Join-Path $clientRoot "steam_api64.dll") "steam_api64.dll.disabled"
           }
