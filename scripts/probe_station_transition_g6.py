@@ -805,7 +805,11 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
             raise RuntimeError("campaign reload failed")
         if not sv.wait_for_new(r"Round started\.", 180, reload_mark):
             raise RuntimeError("reloaded B outpost round did not start")
-        reload_client = wait_fake(flog, lambda st: st.get("ingame") == 1, 90)
+        # Mod-heavy MAIN V8 can spend well over 90 s synchronizing the
+        # reloaded B-outpost session after the server has already emitted
+        # "Round started". This changes only the patience window; all location,
+        # persistence and production-protocol acceptance predicates stay exact.
+        reload_client = wait_fake(flog, lambda st: st.get("ingame") == 1, 180)
         if reload_client.get("ingame") != 1:
             raise RuntimeError(f"fake client not in reloaded B outpost: {reload_client}")
 
