@@ -45,6 +45,13 @@ Because the symmetric baseline #2 control is invalid, these directions are explo
 
 ## Next authority
 
-A full rerun using the same current FULL profile, same seed, same 32 protocol clients and the same baseline -> optimized -> optimized -> baseline order is the next authority.
+A full rerun using the new 20-package sonar-free current FULL, the same seed, the same 32 protocol clients and the same baseline -> optimized -> optimized -> baseline order is the next authority.
 
 All four arms must compile the same FULL package set and satisfy the existing correctness/metrics gates before ratios are accepted.
+
+
+## Baseline supersession
+
+After this attempt, the public FULL/COMBAT defaults removed Tactical Sonar 3755729681 and its CN patch from the default source set. Real Sonar Community is also not used as a replacement.
+
+Therefore this attempt is historical evidence about why the sonar-containing FULL was unsuitable for performance efficacy measurement. It is not authority for the current 20-package FULL.
