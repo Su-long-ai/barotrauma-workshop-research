@@ -3,6 +3,7 @@ import argparse
 import csv
 import json
 import re
+from hashlib import sha256
 import sys
 from collections import Counter
 from pathlib import Path
@@ -11,6 +12,8 @@ DEFAULT_REGISTRY = Path("docs/governance/GLOBAL_MOD_REGISTRY.csv")
 DEFAULT_LOCK = Path("docs/preplay/collection/B0-public-payload-lock.json")
 DEFAULT_OWNER_RECEIPT = Path("docs/preplay/collection/B0-final-owner.json")
 DEFAULT_STATUS = Path("STATUS.json")
+DEFAULT_SERVER_EVIDENCE = Path("docs/preplay/collection/B0-server-evidence.json")
+DEFAULT_ROUTE_MEMBERSHIP = Path("docs/preplay/collection/B0-route-membership.json")
 EXPECTED_COLLECTION = "3852311895"
 EXPECTED_GAME_VERSION = "1.15.34.1"
 PASS = {"PASS_EXACT", "PASS_PROFILE", "NOT_REQUIRED"}
@@ -32,7 +35,7 @@ def item(row):
     return {"id": row.get("WorkshopId") or row.get("RegistryId"), "title": row.get("Title", "")}
 
 
-def build_report(rows, lock, owner_receipt, status):
+def build_report(rows, lock, owner_receipt, status, server_evidence, route_membership, server_evidence_sha256=None):
     blockers = []
     warnings = []
 
@@ -158,6 +161,70 @@ def build_report(rows, lock, owner_receipt, status):
     lock_sub = {str(x) for x in lock.get("subscribe_only_public_ids", [])}
     registry_active = {r.get("WorkshopId") for r in public_active if r.get("WorkshopId")}
     registry_sub = {r.get("WorkshopId") for r in sub_only if r.get("WorkshopId")}
+    registry_supports = {r.get("Title") for r in private_active if r.get("Title")}
+
+    # Bind the canonical B0 release shape to the preserved exact server profile and
+    # primary-route ownership map. These are identity/load-order contracts, not new
+    # runtime credit: unresolved G3/G6/G7/client gates remain fail-closed below.
+    if server_evidence.get("game_version") != EXPECTED_GAME_VERSION:
+        block("SERVER_GAME_VERSION", "B0 server evidence targets the wrong game version",
+              observed=server_evidence.get("game_version"), expected=EXPECTED_GAME_VERSION)
+    if server_evidence.get("profile_sha256") != profile_hash:
+        block("SERVER_PROFILE_BRIDGE", "B0 server evidence and public payload lock disagree on the exact profile",
+              server=server_evidence.get("profile_sha256"), public_lock=profile_hash)
+    if server_evidence.get("gameplay_mod_packages") != 21:
+        block("SERVER_ACTIVE_SHAPE", "B0 server evidence must bind exactly 21 active gameplay packages",
+              observed=server_evidence.get("gameplay_mod_packages"))
+    server_active = {str(x) for x in server_evidence.get("public_workshop_active", [])}
+    server_sub = {str(x) for x in server_evidence.get("public_workshop_subscription_only", [])}
+    server_support_order = server_evidence.get("required_local_support_names_in_profile_order", [])
+    if server_active != registry_active:
+        block("SERVER_PUBLIC_MEMBERSHIP", "Exact server profile public-active members disagree with the canonical registry",
+              missing_from_server=sorted(registry_active - server_active),
+              extra_in_server=sorted(server_active - registry_active))
+    if server_sub != registry_sub:
+        block("SERVER_SUB_ONLY_MEMBERSHIP", "Exact server profile subscription-only members disagree with the canonical registry",
+              missing_from_server=sorted(registry_sub - server_sub),
+              extra_in_server=sorted(server_sub - registry_sub))
+    if set(server_support_order) != registry_supports or len(server_support_order) != len(registry_supports):
+        block("SERVER_SUPPORT_MEMBERSHIP", "Exact server profile private-support set disagrees with the canonical registry",
+              server_supports=server_support_order, registry_supports=sorted(registry_supports))
+    if server_evidence_sha256 is not None and selected_release.get("server_evidence_sha256") != server_evidence_sha256:
+        block("SERVER_EVIDENCE_HASH", "STATUS does not bind the exact B0 server evidence bytes",
+              observed=selected_release.get("server_evidence_sha256"), actual=server_evidence_sha256)
+
+    if route_membership.get("release") != "B0":
+        block("ROUTE_RELEASE", "B0 route-membership map must describe B0",
+              observed=route_membership.get("release"))
+    if route_membership.get("source_profile_sha256") != profile_hash:
+        block("ROUTE_PROFILE_BRIDGE", "Route membership and public payload lock disagree on the exact profile",
+              route=route_membership.get("source_profile_sha256"), public_lock=profile_hash)
+    routed = []
+    for values in (route_membership.get("route_public_active") or {}).values():
+        routed.extend(str(x) for x in values)
+    if len(routed) != len(set(routed)):
+        block("ROUTE_DUPLICATE_PRIMARY", "A public-active B0 package appears in more than one primary route")
+    if set(routed) != registry_active:
+        block("ROUTE_PUBLIC_MEMBERSHIP", "Primary-route ownership does not cover exactly the B0 public-active set",
+              missing_from_routes=sorted(registry_active - set(routed)),
+              extra_in_routes=sorted(set(routed) - registry_active))
+    route_sub = {str(x) for x in route_membership.get("subscribe_only_public_ids", [])}
+    if route_sub != registry_sub:
+        block("ROUTE_SUB_ONLY_MEMBERSHIP", "Route map subscription-only set disagrees with the canonical registry",
+              missing_from_routes=sorted(registry_sub - route_sub),
+              extra_in_routes=sorted(route_sub - registry_sub))
+    route_supports = route_membership.get("support_names", [])
+    if route_supports != server_support_order or set(route_supports) != registry_supports:
+        block("ROUTE_SUPPORT_ORDER", "Route map and exact server profile disagree on the six private supports/order",
+              route_supports=route_supports, server_supports=server_support_order)
+    if selected_release.get("owner_native_preset_sha256") != owner_receipt.get("releasedNativePresetSHA256"):
+        block("OWNER_NATIVE_PRESET_HASH", "STATUS and owner readback disagree on the released native preset",
+              status=selected_release.get("owner_native_preset_sha256"),
+              owner=owner_receipt.get("releasedNativePresetSHA256"))
+    if current_release.get("active_order_sha256") != current_release.get("validated_active_order_sha256"):
+        block("ACTIVE_ORDER_HASH", "STATUS active-order hash is not equal to its validated order hash",
+              active=current_release.get("active_order_sha256"),
+              validated=current_release.get("validated_active_order_sha256"))
 
     if lock_active != registry_active:
         block("ACTIVE_PUBLIC_MEMBERSHIP",
@@ -253,6 +320,8 @@ def main():
     ap.add_argument("--lock", type=Path, default=DEFAULT_LOCK)
     ap.add_argument("--owner-receipt", type=Path, default=DEFAULT_OWNER_RECEIPT)
     ap.add_argument("--status", type=Path, default=DEFAULT_STATUS)
+    ap.add_argument("--server-evidence", type=Path, default=DEFAULT_SERVER_EVIDENCE)
+    ap.add_argument("--route-membership", type=Path, default=DEFAULT_ROUTE_MEMBERSHIP)
     ap.add_argument("--report", type=Path)
     ap.add_argument("--allow-not-ready", action="store_true")
     args = ap.parse_args()
@@ -261,7 +330,13 @@ def main():
     lock = json.loads(args.lock.read_text(encoding="utf-8-sig"))
     owner_receipt = json.loads(args.owner_receipt.read_text(encoding="utf-8-sig"))
     status = json.loads(args.status.read_text(encoding="utf-8-sig"))
-    report = build_report(rows, lock, owner_receipt, status)
+    server_raw = args.server_evidence.read_bytes()
+    server_evidence = json.loads(server_raw.decode("utf-8-sig"))
+    route_membership = json.loads(args.route_membership.read_text(encoding="utf-8-sig"))
+    report = build_report(
+        rows, lock, owner_receipt, status, server_evidence, route_membership,
+        sha256(server_raw).hexdigest(),
+    )
     encoded = json.dumps(report, ensure_ascii=False, indent=2)
     print(encoded)
     if args.report:
