@@ -1,16 +1,21 @@
 {
-  "schema": 1,
-  "source_route": "fleet/super-submarines-2026-12-08",
+  "schema": 2,
+  "source_route": "integration/fleet-final-complete-2026-12-08",
   "source_artifact": "projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_DEFAULT_MAIN_V3.csv",
   "source_validation": "projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_FINAL_VALIDATION_V1.json",
+  "source_validation_expected": {
+    "pass": true,
+    "main_rows": 9
+  },
+  "policy": "exact latest route MAIN set; T.S.M root already exists in CORE and is not duplicated in additions",
   "additions": [
     {
       "id": "3850067179",
       "name": "Bastion F 1.06"
     },
     {
-      "id": "2801643929",
-      "name": "潜龙级-镇海"
+      "id": "3724580862",
+      "name": "星座潜艇"
     },
     {
       "id": "3851110956",
@@ -21,26 +26,48 @@
       "name": "[LRSS]潜艇"
     },
     {
+      "id": "3774257277",
+      "name": "䲟鱼级官船改Remora Pro(饥饿欧罗巴版)"
+    },
+    {
       "id": "3330701878",
       "name": "海夜曲护航型无人机母舰"
     },
     {
-      "id": "2911269447",
-      "name": "奇点级Singularity"
+      "id": "2947218169",
+      "name": "The Patchwork Minelayer"
     },
     {
-      "id": "3744659028",
-      "name": "海鲨号MK1"
+      "id": "3113876886",
+      "name": "Typhoon class 台风级战略核潜艇"
+    }
+  ],
+  "local_support": [
+    {
+      "name": "QYZ Fleet MAIN CN Runtime 1.0",
+      "evidence": "global_compat/generated_support/QYZ_Fleet_MAIN_CN_Runtime_1.0/VALIDATION.json"
     }
   ],
   "vessels": [
     "Bastion F 1.06",
-    "潜龙级-镇海",
+    "双鱼座~Pisces",
     "CRUX  欧若拉号  MK-X",
     "[LRSS] D-15歼星舰",
     "【TSM】重型火力支援舰 '关外'",
+    "Remora Plus",
     "海夜曲级洋誓歌号",
-    "奇点级",
-    "海鲨号MK1"
-  ]
+    "The Patchwork Minelayer [FPS+]",
+    "Typhoon-Is-C -100th-"
+  ],
+  "route_static_notes": {
+    "candidate_pool": 2601,
+    "final_main": 9,
+    "roles": {
+      "ATTACK": 2,
+      "BATTLESHIP": 3,
+      "CARRIER": 2,
+      "SUPPORT": 2
+    },
+    "validation_errors": 0
+  }
 }
