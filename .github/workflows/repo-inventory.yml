@@ -40,7 +40,16 @@ jobs:
       - name: Build full inventory from origin (never execute observed branch code)
         run: |
           git fetch --prune --no-tags origin '+refs/heads/*:refs/remotes/origin/*'
+          set +e
           python scripts/repo_inventory.py --compare-refs docs/governance/refs.json --out "$RUNNER_TEMP/repo-inventory"
+          rc=$?
+          echo "repo_inventory_exit_code=$rc"
+          if [ -f "$RUNNER_TEMP/repo-inventory/drift.json" ]; then
+            echo "===== drift.json ====="
+            cat "$RUNNER_TEMP/repo-inventory/drift.json"
+            echo "===== end drift.json ====="
+          fi
+          exit "$rc"
       - name: Collect run receipts (missing history is not a pass)
         if: ${{ !cancelled() }}
         env:
