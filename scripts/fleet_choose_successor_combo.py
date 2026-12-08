@@ -17,8 +17,10 @@ CANDIDATES = {
         "submarine": "红晨T级超重型潜艇",
         "local_package": "QYZ Red Morning T CN Local",
         "recipe": "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/RED_MORNING_T_V1.json",
-        "replaces_workshop_id": "3116931023",
-        "replaces_submarine": "[LRSS] D-15歼星舰",
+        "replaces_workshop_id": "3851110956",
+        "replaces_submarine": "CRUX  欧若拉号  MK-X",
+        "individual_test_replaces_workshop_id": "3116931023",
+        "individual_test_replaces_submarine": "[LRSS] D-15歼星舰",
     },
     "LEO": {
         "role": "ATTACK",
@@ -67,9 +69,11 @@ def main():
         res=load_result(variant)
         passed=bool(res and res.get("pass"))
         score=scores.get((spec["workshop_id"],spec["submarine"]),0.0)
+        tested_replacement=(res or {}).get("substitution",{}).get("replaced",{})
         evaluated[variant]={
             **spec,
             "individual_full_v4_pass":passed,
+            "individual_test_replacement":tested_replacement,
             "main_selection_score":score,
             "evidence":str(SUB_ROOT/variant/"RESULT.json"),
         }
@@ -95,7 +99,7 @@ def main():
         "replacement_count":len(replacements),
         "requires_combined_full_v4_runtime":len(replacements)>0,
         "promotion_allowed":False,
-        "note":"Individual full-V4 substitution PASS is necessary but not sufficient. Replacements must pass one combined exact 8-vessel full-V4 + DTV-N runtime before active-index promotion.",
+        "note":"Individual full-V4 substitution PASS is a coexistence gate. Final replacements are chosen for global fleet diversity and must pass one combined exact 8-vessel full-V4 + DTV-N runtime before active-index promotion. Red Morning's individual gate may replace D-15, while the final combined target deliberately replaces CRUX to preserve D-15's unique mobility/logistics.",
     }
     out=Path(a.out);out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(plan,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
