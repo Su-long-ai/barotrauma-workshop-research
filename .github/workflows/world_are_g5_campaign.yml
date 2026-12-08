@@ -1,0 +1,154 @@
+name: ARE current world campaign save-reload G5 gate
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_are_g5_campaign.yml'
+      - 'scripts/probe_interactive_campaign.py'
+      - 'scripts/probe_campaign_reload.py'
+      - 'projects/world_exploration_2026-12-08/generated_support/QYZ_New_Wrecks_CN_Runtime_1.0/**'
+permissions:
+  contents: write
+concurrency:
+  group: world-are-g5-campaign-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  campaign:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare current 1.15.34.1 server and World V6 plus ARE
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install pywinpty
+          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop,projects\world_exploration_2026-12-08\cloud_are_g5_campaign | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate 2>&1 |
+            Tee-Object projects\world_exploration_2026-12-08\cloud_are_g5_campaign\SERVER_DEPOT.log
+          if (-not (Test-Path C:\baroserver\DedicatedServer.exe)) { throw "DedicatedServer missing" }
+          $ids=@("2559634234","2852411866","3745737955","2518816103","2544952900","2184257427","3218219821")
+          foreach($id in $ids) {
+            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
+            & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate 2>&1 |
+              Tee-Object "projects\world_exploration_2026-12-08\cloud_are_g5_campaign\WORKSHOP_$id.log"
+            if (-not (Test-Path "C:\workshop\$id\filelist.xml")) { throw "Missing workshop $id" }
+          }
+
+      - name: Build current ARE G5 profile without M&S
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,shutil
+          server=pathlib.Path("C:/baroserver")
+          ws=pathlib.Path("C:/workshop")
+          root=pathlib.Path("C:/world-are-g5")
+          if root.exists(): shutil.rmtree(root)
+          shutil.copytree(server,root)
+          lm=root/"LocalMods"; lm.mkdir(exist_ok=True)
+          ids=["2559634234","2852411866","3745737955","2518816103","2184257427","2544952900","3218219821"]
+          for wid in ids:
+              shutil.copytree(ws/wid,lm/wid,dirs_exist_ok=True)
+          support=pathlib.Path("projects/world_exploration_2026-12-08/generated_support/QYZ_New_Wrecks_CN_Runtime_1.0").resolve()
+          shutil.copytree(support,lm/"QYZ_New_Wrecks_CN_Runtime_1.0")
+          packages=[
+              '      <package path="LocalMods/QYZ_New_Wrecks_CN_Runtime_1.0/filelist.xml" enabled="true" />',
+          ]+[f'      <package path="LocalMods/{wid}/filelist.xml" enabled="true" />' for wid in ids]
+          (root/"config_player.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<config language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true">\n'
+              '  <contentpackages>\n'
+              '    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n'
+              '    <regularpackages>\n'+"\n".join(packages)+'\n    </regularpackages>\n'
+              '  </contentpackages>\n'
+              '</config>\n',encoding="utf-8")
+          (root/"serversettings.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<serversettings name="QYZ ARE G5" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="10" autorestart="false" />\n',
+              encoding="utf-8")
+          '@ | python -
+
+      - name: Create fresh campaign and run initial round
+        shell: pwsh
+        run: |
+          python scripts/probe_interactive_campaign.py C:\world-are-g5 projects\world_exploration_2026-12-08\cloud_are_g5_campaign\PTY_ARE_G5.txt
+
+      - name: Verify real campaign save artifact
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $saveDir=Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
+          $files=@(Get-ChildItem -Path $saveDir -Filter "qyz-world-ci*.save" -ErrorAction SilentlyContinue)
+          if ($files.Count -lt 1) { throw "Campaign save qyz-world-ci*.save was not created" }
+          $rows=@()
+          foreach($file in $files) {
+            $hash=(Get-FileHash $file.FullName -Algorithm SHA256).Hash
+            $rows += [pscustomobject]@{Name=$file.Name;Length=$file.Length;LastWriteTimeUtc=$file.LastWriteTimeUtc;SHA256=$hash}
+          }
+          $rows | ConvertTo-Json -Depth 4 | Set-Content projects\world_exploration_2026-12-08\cloud_are_g5_campaign\CAMPAIGN_SAVE_ARTIFACTS.json
+          Get-Content projects\world_exploration_2026-12-08\cloud_are_g5_campaign\CAMPAIGN_SAVE_ARTIFACTS.json
+
+      - name: Reload fresh save in second current-server process
+        shell: pwsh
+        run: |
+          python scripts/probe_campaign_reload.py C:\world-are-g5 projects\world_exploration_2026-12-08\cloud_are_g5_campaign\PTY_ARE_G5_RELOAD.txt
+
+      - name: Assert ARE loads, M&S is absent and separate-process G5 passes
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,sys
+          d=pathlib.Path("projects/world_exploration_2026-12-08/cloud_are_g5_campaign")
+          a=json.loads((d/"PTY_ARE_G5.json").read_text(encoding="utf-8"))
+          b=json.loads((d/"PTY_ARE_G5_RELOAD.json").read_text(encoding="utf-8"))
+          raw=(d/"PTY_ARE_G5.txt").read_text(encoding="utf-8",errors="replace")
+          report={
+            "campaign_started":a.get("campaign_started",False),
+            "round_started":a.get("round_started",False),
+            "support_lines":a.get("new_wrecks_cn_lines",[]),
+            "msw_lines":a.get("msw_lines",[]),
+            "severe":a.get("errors",[]),
+            "reload_pass":b.get("pass",False),
+            "reload_location":b.get("current_location",[]),
+            "msw_absent":"Movable and Sellable Wrecks" not in raw and "movablewrecks.lua" not in raw and "sellablewrecks.lua" not in raw,
+            "are_loaded":"Loading content package Artifacts and Ruins Enhanced" in raw,
+          }
+          report["pass"]=all([
+            report["campaign_started"],report["round_started"],report["reload_pass"],
+            report["are_loaded"],report["msw_absent"],not report["severe"]
+          ])
+          (d/"ARE_G5_CAMPAIGN_GATE.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=True,indent=2))
+          if not report["pass"]: sys.exit(1)
+          '@ | python -
+
+      - name: Commit ARE G5 campaign evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_are_g5_campaign
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "Validate ARE current world campaign save reload without M&S"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
