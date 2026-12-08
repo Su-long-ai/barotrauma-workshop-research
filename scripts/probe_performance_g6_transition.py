@@ -153,8 +153,8 @@ try:
                 send("enablecheats",.5)
                 run_and_slice("money 1234",.6)
                 money_a=run_and_slice("showmoney",.7)
-                run_and_slice('spawnitem "scp_smg9mp" cargo 1',.8)
-                run_and_slice('spawnitem "scp_556mag" cargo 2',.8)
+                run_and_slice('spawnitem "wrench" cargo 1',.8)
+                run_and_slice('spawnitem "fuelrod" cargo 2',.8)
                 sel=run_and_slice("qyzg6selectnext",1.0);events.append(sel)
                 selected,seen=get_status(timeout=12,require_alive=True);statuses+=seen
                 origin=selected["current"] if selected else None
