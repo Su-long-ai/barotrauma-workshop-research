@@ -9,6 +9,7 @@ on:
       - .github/workflows/hostile-ep-shipcommand-isolation.yml
       - scripts/disable_ep_shipcommandtweaks_testonly.py
       - scripts/disable_ep_shipcommand_global_order_hooks_testonly.py
+      - scripts/disable_ep_shipcommand_hook_group_testonly.py
       - scripts/patch_hostile_ai_stack_11534.py
 
 permissions:
@@ -83,10 +84,10 @@ jobs:
           python /tmp/patch_ep.py /tmp/ep-source /tmp/ep-full --report /tmp/ep_base_patch.json
           python scripts/patch_hostile_ai_stack_11534.py /tmp/ep-full --report /tmp/ep_stack_patch.json
           python scripts/instrument_adaptive_raider_ep_entry.py /tmp/ep-full --report /tmp/ep_entry_probe.json
-          cp -a /tmp/ep-full /tmp/ep-no-global-order
-          python scripts/disable_ep_shipcommand_global_order_hooks_testonly.py /tmp/ep-no-global-order --report /tmp/ep_no_global_order.json
-          cp -a /tmp/ep-full /tmp/ep-no-sct
-          python scripts/disable_ep_shipcommandtweaks_testonly.py /tmp/ep-no-sct --report /tmp/ep_no_sct.json
+          cp -a /tmp/ep-full /tmp/ep-no-core-hooks
+          python scripts/disable_ep_shipcommand_hook_group_testonly.py /tmp/ep-no-core-hooks --hooks 1,2,3,4 --report /tmp/ep_no_core_hooks.json
+          cp -a /tmp/ep-full /tmp/ep-no-importance-hooks
+          python scripts/disable_ep_shipcommand_hook_group_testonly.py /tmp/ep-no-importance-hooks --hooks 7,8,9 --report /tmp/ep_no_importance_hooks.json
 
           cp -a /tmp/lib/steamapps/workshop/content/602960/3810623890 /tmp/adaptive-patched
           python scripts/instrument_adaptive_raider_state_runtime.py /tmp/adaptive-patched --report /tmp/adaptive_probe.json
@@ -123,8 +124,8 @@ jobs:
                   if w=="3790825866":
                       src=pathlib.Path({
                           "FULL":"/tmp/ep-full",
-                          "NO_GLOBAL_ORDER_HOOKS":"/tmp/ep-no-global-order",
-                          "NO_SCT":"/tmp/ep-no-sct",
+                          "NO_CORE_HOOKS":"/tmp/ep-no-core-hooks",
+                          "NO_IMPORTANCE_HOOKS":"/tmp/ep-no-importance-hooks",
                       }[variant])
                   elif w=="3810623890":src=pathlib.Path("/tmp/adaptive-patched")
                   else:src=lib/w
@@ -191,28 +192,30 @@ jobs:
                       "log_tail":clean[-300:]}
 
           full=run_variant("FULL")
-          no_global=run_variant("NO_GLOBAL_ORDER_HOOKS")
-          no=run_variant("NO_SCT")
+          no_core=run_variant("NO_CORE_HOOKS")
+          no_importance=run_variant("NO_IMPORTANCE_HOOKS")
           diagnosis="UNKNOWN"
-          if full["stack_overflow_count"]>0 and no_global["stack_overflow_count"]==0 and no_global["index_range_count"]==0:
-              diagnosis="GLOBAL_CHARACTER_ORDER_HOOKS_5_6_LIKELY_CAUSAL"
-          elif full["stack_overflow_count"]>0 and no["stack_overflow_count"]==0 and no["index_range_count"]<full["index_range_count"]:
-              diagnosis="SHIPCOMMANDTWEAKS_OTHER_HOOKS_STILL_SUSPECT"
-          elif full["stack_overflow_count"]>0 and no["stack_overflow_count"]>0:
-              diagnosis="SHIPCOMMANDTWEAKS_NOT_SOLE_CAUSE"
-          elif full["stack_overflow_count"]==0 and no["stack_overflow_count"]==0:
+          core_clean=(no_core["stack_overflow_count"]==0 and no_core["index_range_count"]==0)
+          importance_clean=(no_importance["stack_overflow_count"]==0 and no_importance["index_range_count"]==0)
+          if full["stack_overflow_count"]<=0:
               diagnosis="NOT_REPRODUCED"
+          elif core_clean and not importance_clean:
+              diagnosis="HOOKS_1_2_3_4_CAUSAL_GROUP"
+          elif importance_clean and not core_clean:
+              diagnosis="HOOKS_7_8_9_CAUSAL_GROUP"
+          elif core_clean and importance_clean:
+              diagnosis="MULTIPLE_GROUPS_CAN_BREAK_RECURSION_OR_SHARED_INTERACTION"
           else:
-              diagnosis="DISABLING_SHIPCOMMANDTWEAKS_DID_NOT_IMPROVE"
+              diagnosis="CROSS_GROUP_INTERACTION_OR_UNREMOVED_PATH"
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
-               "load_order":order,"full":full,"no_global_order_hooks":no_global,
-               "no_shipcommandtweaks":no,"diagnosis":diagnosis}
+               "load_order":order,"full":full,"no_core_hooks":no_core,
+               "no_importance_hooks":no_importance,"diagnosis":diagnosis}
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/ep_lua_isolation");d.mkdir(parents=True,exist_ok=True)
           (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
-          print(json.dumps({k:v for k,v in rec.items() if k not in {"full","no_shipcommandtweaks"}},ensure_ascii=False,indent=2))
+          print(json.dumps({k:v for k,v in rec.items() if k not in {"full","no_core_hooks","no_importance_hooks"}},ensure_ascii=False,indent=2))
           print("FULL",json.dumps({k:v for k,v in full.items() if k!="log_tail"},ensure_ascii=False))
-          print("NO_GLOBAL_ORDER_HOOKS",json.dumps({k:v for k,v in no_global.items() if k!="log_tail"},ensure_ascii=False))
-          print("NO_SCT",json.dumps({k:v for k,v in no.items() if k!="log_tail"},ensure_ascii=False))
+          print("NO_CORE_HOOKS",json.dumps({k:v for k,v in no_core.items() if k!="log_tail"},ensure_ascii=False))
+          print("NO_IMPORTANCE_HOOKS",json.dumps({k:v for k,v in no_importance.items() if k!="log_tail"},ensure_ascii=False))
           PY
 
       - name: Persist isolation evidence
@@ -240,10 +243,10 @@ jobs:
           path: |
             projects/hostile_ecology_2026-12-08/ep_lua_isolation/RESULT.json
             /tmp/ep-full-outpost.log
-            /tmp/ep-no-sct-outpost.log
+            /tmp/ep-no_core_hooks-outpost.log
+            /tmp/ep-no_importance_hooks-outpost.log
             /tmp/ep_base_patch.json
             /tmp/ep_stack_patch.json
             /tmp/ep_entry_probe.json
-            /tmp/ep_no_global_order.json
-            /tmp/ep_no_sct.json
-            /tmp/ep-no_global_order_hooks-outpost.log
+            /tmp/ep_no_core_hooks.json
+            /tmp/ep_no_importance_hooks.json
