@@ -9,6 +9,8 @@ from __future__ import annotations
 import argparse,json,subprocess,sys
 from pathlib import Path
 
+REPO_ROOT=Path(__file__).resolve().parents[1]
+
 REGISTRY={
     "QYZ DTV-N CN Local":{
         "source_workshop_id":"3851090051",
@@ -63,9 +65,12 @@ def main():
         raise SystemExit(f"source Workshop {rec['source_workshop_id']} is not downloaded at {source}")
     out=Path(a.out)
     manifest=Path(a.manifest) if a.manifest else out.parent/(out.name+"_BUILD_MANIFEST.json")
-    cmd=[sys.executable,rec["builder"],"--source",str(source),"--out",str(out)]
+    builder=REPO_ROOT/rec["builder"]
+    if not builder.exists():
+        raise SystemExit(f"builder missing: {builder}")
+    cmd=[sys.executable,str(builder),"--source",str(source),"--out",str(out)]
     if rec.get("config"):
-        config=Path(rec["config"])
+        config=REPO_ROOT/rec["config"]
         if not config.exists():
             raise SystemExit(f"builder config missing: {config}")
         cmd += ["--config",str(config)]
@@ -82,7 +87,10 @@ def main():
     validation_dir=manifest.parent/(manifest.stem+"_VALIDATION")
     validation_dir.mkdir(parents=True,exist_ok=True)
     visible_path=validation_dir/"VISIBLE_ENGLISH.json"
-    visible_cmd=[sys.executable,"scripts/fleet_extract_visible_literals.py","--source",str(out)]
+    visible_script=REPO_ROOT/"scripts/fleet_extract_visible_literals.py"
+    if not visible_script.exists():
+        raise SystemExit(f"visible-text validator missing: {visible_script}")
+    visible_cmd=[sys.executable,str(visible_script),"--source",str(out)]
     for sub in rec.get("validate_subs",[]):
         visible_cmd += ["--sub-name",sub]
     visible_cmd += ["--out",str(visible_path)]
@@ -94,8 +102,11 @@ def main():
     carrier=None
     if rec.get("carrier_sub"):
         carrier_path=validation_dir/"CARRIER_LINKS.json"
+        carrier_script=REPO_ROOT/"scripts/fleet_audit_linked_sub_resolution.py"
+        if not carrier_script.exists():
+            raise SystemExit(f"carrier-link validator missing: {carrier_script}")
         carrier_cmd=[
-            sys.executable,"scripts/fleet_audit_linked_sub_resolution.py",
+            sys.executable,str(carrier_script),
             "--source",str(out),
             "--workshop-id",rec["source_workshop_id"],
             "--sub-name",rec["carrier_sub"],
