@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "generated_utc": "2026-12-08T16:00:00Z",
+  "scope": "reanalyze_existing_committed_raw_log_only",
+  "route_branch": "localization/adv-beacon-cn-runtime-2026-12-08",
+  "source_log": "projects/localization_closure_2026-12-08/adv_beacon_runtime_v14/ADV_CN_RUNTIME_V14.txt",
+  "source_log_blob": "9c59a0adaaa0bbabcb9ac8a7b0a167f97f09c6ea",
+  "original_report": "projects/localization_closure_2026-12-08/adv_beacon_runtime_v14/ADV_CN_RUNTIME_V14.json",
+  "original_report_blob": "09418e0d0faa3a0f5c728115400151cdea564058",
+  "original_analyzer_blob": "0947769ebf610a00936fc963b9aa383b3bb51012",
+  "fixed_analyzer_commit": "bb0c6ec46b4732171fad83600b8cdc4977574f86",
+  "analyzer_bug": "V14 workflow loaded QYZ ADV Beacon CN Runtime 1.4 but analyzer required literal runtime support loaded v1.3.",
+  "corrected_predicate": "accept [QYZ ADV CN] runtime support loaded v<numeric-version>",
+  "metrics": {
+    "rounds_started": 12,
+    "expected_rounds": 12,
+    "adv_loaded": true,
+    "support_loaded_v14": true,
+    "new_wrecks_loaded": true,
+    "max_cumulative_patch_count": 33,
+    "unresolved_samples": 12,
+    "max_unresolved": 0,
+    "severe_errors": 0
+  },
+  "corrected_pass": true,
+  "limitations": [
+    "No server or package rerun was performed for this reanalysis.",
+    "This corrects the acceptance detector only.",
+    "It does not promote v1.4 into the exact B0 final composition.",
+    "Graphical client visibility remains a LOCAL_GATE."
+  ]
+}
