@@ -9,7 +9,7 @@
 3. docs/ROUTE_INDEX.md：确认负责路线和当前结论。
 4. docs/WORKFLOW_STANDARD.md：按统一格式开展、留痕和交接。
 
-随后再读取对应路线分支中的 STATE.md / STATUS.md，以及被引用的原始证据。不要先从搜索结果、旧 PR 或聊天摘要猜测当前状态。
+随后再读取对应路线分支中的 STATE.md / STATUS.md，以及被引用的原始证据。新建或重写路线状态文件时，使用 docs/templates/ROUTE_STATE_TEMPLATE.md。不要先从搜索结果、旧 PR 或聊天摘要猜测当前状态。
 
 ## 事实源优先级
 
