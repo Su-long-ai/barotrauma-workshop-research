@@ -74,7 +74,7 @@ jobs:
           sv=pathlib.Path(os.environ["SERVER"])
           root=ET.Element("config",{
               "language":"English",
-              "verboselogging":"true",
+              "verboselogging":"false",
               "savedebugconsolelogs":"true",
               "autoordermodlist":"false",
           })
