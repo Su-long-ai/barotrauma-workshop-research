@@ -1,0 +1,117 @@
+{
+  "schema": "qyz.hostile-world-full-g8-inputs.v1",
+  "target_game": "Barotrauma 1.15.34.1",
+  "purpose": "test-free expanded G8 candidate inputs; research only, does not mutate current B0",
+  "current_b0_lock": {
+    "profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+    "collection": "3852311895",
+    "relationship": "UNCHANGED"
+  },
+  "exact_inputs": {
+    "fleet_military_full": {
+      "profile": "projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_FULL_FINAL_V1.xml",
+      "source_branch": "integration/fleet-military-continuation-2026-12-08",
+      "sha256": "3ea91fc21ca47d476a4e4b7f8697a9cef0f632bdd8095106aa7ea2db38ad84be"
+    },
+    "world_main_v7": {
+      "profile": "projects/world_exploration_2026-12-08/profiles/QYZ_WORLD_MAIN_V7.xml",
+      "source_branch": "agent/world-exploration-ecosystem-20261208",
+      "sha256": "ed6becb1f3945a0547c137b11c1780854c2d1c883fd1c37f0a89382b8ee46c8f"
+    }
+  },
+  "hostile_roots": {
+    "required": [
+      {
+        "id": "3822006749",
+        "name": "Kubek Advanced AI",
+        "role": "crew/hostile AI infrastructure"
+      },
+      {
+        "id": "3790825866",
+        "name": "Enhanced Pirates and Faction Bounty",
+        "role": "human hostile missions/enemy submarines",
+        "materialization": "PATCHED_CURRENT_VERSION"
+      },
+      {
+        "id": "3810623890",
+        "name": "Adaptive Europa",
+        "role": "persistent Raider/director layer",
+        "materialization": "PATCHED_CURRENT_VERSION"
+      }
+    ],
+    "expanded_optional": [
+      {
+        "id": "2510534927",
+        "name": "AVP-Aliens",
+        "role": "creature/boss theme"
+      },
+      {
+        "id": "2542258497",
+        "name": "AVP-Predators",
+        "role": "creature/hunter theme"
+      },
+      {
+        "id": "2750789266",
+        "name": "高难狩猎",
+        "role": "high-difficulty authored monster missions"
+      }
+    ],
+    "inherited_from_world": [
+      {
+        "id": "2518816103",
+        "name": "Barotraumatic"
+      },
+      {
+        "id": "3745737955",
+        "name": "Astrobiology"
+      },
+      {
+        "id": "2852411866",
+        "name": "T.S.M MISSIONS-问君此去几时还"
+      },
+      {
+        "id": "2184257427",
+        "name": "New Wrecks For Barotrauma (With sellable wrecks)"
+      },
+      {
+        "id": "2544952900",
+        "name": "ADV Beacon Stations"
+      }
+    ]
+  },
+  "required_support_or_transforms": [
+    "EP current-version dedicated-server/client API patch",
+    "EP hostilesOnBoard current-signature bridge",
+    "EP ShipCommandTweaks two-hook recursion guard",
+    "Kubek owns battery/oxygen refill; EP owns weapon/ammo restock",
+    "Adaptive current-version Raider unlock patch",
+    "EP normal hostile-sub nav and Adaptive special-Raider ownership split",
+    "QYZ Hostile Military Bridge V1 after EP + EA/FFE/Tidebreaker",
+    "QYZ New Wrecks CN Runtime 1.0",
+    "QYZ ADV Beacon CN Runtime 1.4"
+  ],
+  "ordering_constraints": [
+    "LuaCsForBarotrauma before Lua/C# hostile modules",
+    "preserve QYZ_FLEET_MILITARY_FULL_FINAL_V1 relative military/fleet order",
+    "preserve QYZ_WORLD_MAIN_V7 relative world/support order unless an explicit cross-route conflict requires a documented move",
+    "Kubek before patched Enhanced Pirates",
+    "patched Enhanced Pirates before patched Adaptive Europa",
+    "QYZ Hostile Military Bridge V1 after EP and after EA/FFE/Tidebreaker definitions",
+    "no probe/debug-only package in final materialized profile"
+  ],
+  "gate_contract": {
+    "G3": "real candidate-authored instance where content generation is material",
+    "G4": "real production behavior/state; EP EnemyScaling and Adaptive Raider bind/nav must close",
+    "G5": "reuse exact/profile persistence evidence only where relationship is valid; combined candidate needs exact save/reload",
+    "G6": "reuse dedicated vanilla A->B->reload B->C harness once base harness is green, then apply to exact combined candidate",
+    "G7": "exact combined repeated lifecycle after composition freezes",
+    "G8": "frozen exact order+hash, dependency closure, no test payload, final combined runtime"
+  },
+  "current_blockers": [
+    "EP production EnemyScaling Init/Enable/scan G4 receipt",
+    "Adaptive selected real Raider route -> second-round active mission/sub bind/nav G4",
+    "Astrobiology natural authored creature G3 receipt",
+    "generic G6 station transition base harness",
+    "exact combined G5/G7/G8 after blocker closure"
+  ]
+}
