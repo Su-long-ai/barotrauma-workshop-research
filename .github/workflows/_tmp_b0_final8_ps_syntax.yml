@@ -36,7 +36,7 @@ jobs:
           if($plan.gates.Count -ne 8){throw "expected 8 gates"}
           if([int]$plan.regular_package_count -ne 21){throw "expected 21 regular packages"}
           if($plan.expected_private_support_names.Count -ne 6){throw "expected 6 private support packages"}
-          if($plan.private_support_exact_files.PSObject.Properties.Count -ne 6){throw "expected 6 private hash manifests"}
+          if(@($plan.private_support_exact_files.PSObject.Properties).Count -ne 6){throw "expected 6 private hash manifests"}
           $hashCount=0
           foreach($pkg in $plan.private_support_exact_files.PSObject.Properties){
             foreach($f in $pkg.Value.files.PSObject.Properties){
