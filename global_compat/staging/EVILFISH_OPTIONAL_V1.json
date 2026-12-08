@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "candidate": "EVIL_FISH_NAMESPACED",
+  "workshop_id": "3637873201",
+  "disposition": "OPTIONAL_BOSS_BEHAVIOR_GATED",
+  "compatibility_patch": "scripts/patch_evilfish_fishscale_namespace.py",
+  "collision": {
+    "identifier": "fishscale",
+    "severity": "material_semantic_collision",
+    "resolution": "rewrite Evil Fish exact fishscale tokens to evilfish_fishscale in a temporary fail-closed copy; never solve by load order"
+  },
+  "global_runtime": {
+    "evidence": "global_compat/evilfish_runtime/RESULT.json",
+    "profile_basis": "current generated COMBAT + patched Evil Fish",
+    "mission": "killfish",
+    "server_started": true,
+    "round_started": true,
+    "hard_errors": 0,
+    "command_errors": 0,
+    "pass": true
+  },
+  "route_runtime": {
+    "branch": "hostile-ecology-2026-12-08",
+    "workflow_run": 47974105186,
+    "pass": true
+  },
+  "remaining_gates": [
+    "verify namespaced boss loot/drop/reward path actually produces evilfish_fishscale rather than vanilla Barotraumatic fishscale",
+    "client-visible boss/reward acceptance"
+  ]
+}
