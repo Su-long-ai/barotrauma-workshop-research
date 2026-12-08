@@ -93,6 +93,46 @@ def main():
     dst_filelist = args.dst / "filelist.xml"
     dst_tree = ET.parse(dst_filelist)
     dst_root = dst_tree.getroot()
+
+    # Any content mutation invalidates the Workshop-generated expectedhash.
+    # The source fingerprints above remain the fail-closed integrity anchor for this recipe.
+    old_expectedhash = dst_root.attrib.pop("expectedhash", None)
+
+    # Normalize registered Character path casing for Linux. Current 1.0.282 contains
+    # 25 case-only filelist mismatches; all resolve uniquely to an existing file.
+    file_map = {}
+    for p in args.dst.rglob("*"):
+        if p.is_file():
+            rel = p.relative_to(args.dst).as_posix()
+            file_map.setdefault(rel.lower(), []).append(rel)
+    character_case_rewrites = []
+    character_true_missing = []
+    for node in dst_root:
+        if node.tag.split("}")[-1].lower() != "character":
+            continue
+        raw = node.attrib.get("file", "")
+        rel = norm_mod_file(raw)
+        exact = args.dst / pathlib.PurePosixPath(rel)
+        if exact.exists():
+            continue
+        matches = file_map.get(rel.lower(), [])
+        if len(matches) == 1:
+            actual = matches[0]
+            before = raw
+            node.set("file", "%ModDir%/" + actual)
+            character_case_rewrites.append({"before": before, "after": node.attrib["file"]})
+        else:
+            character_true_missing.append({"registered": raw, "matches": matches})
+    if character_true_missing:
+        raise SystemExit(
+            "fail-closed: registered Character path has no unique file match: "
+            + json.dumps(character_true_missing, ensure_ascii=False)
+        )
+    if len(character_case_rewrites) != 25:
+        raise SystemExit(
+            f"fail-closed: expected 25 Character case-only rewrites, got {len(character_case_rewrites)}"
+        )
+
     removed = []
     for node in list(dst_root):
         if node.tag.split("}")[-1].lower() != "randomevents":
@@ -123,6 +163,10 @@ def main():
         "source_filelist_sha256": sha256(filelist),
         "source_testevents_sha256": sha256(test_file),
         "registered_random_events_before": registered,
+        "removed_expectedhash": old_expectedhash,
+        "character_case_rewrite_count": len(character_case_rewrites),
+        "character_case_rewrites": character_case_rewrites,
+        "registered_character_true_missing": character_true_missing,
         "removed_registration": removed,
         "test_event_identifier": TEST_EVENT_ID,
         "watcherwanderer_test_spawn_refs": watcher_refs,
@@ -132,7 +176,7 @@ def main():
             "SpawnAction entries for species absent from the current registered Character set. "
             "Remove only its registration; keep the file itself untouched for upstream inspection."
         ),
-        "pass": len(removed) == 1 and not post_test,
+        "pass": len(removed) == 1 and not post_test and len(character_case_rewrites) == 25 and not character_true_missing and old_expectedhash is not None,
     }
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
