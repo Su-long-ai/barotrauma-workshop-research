@@ -96,7 +96,7 @@ jobs:
           (root/"config_player.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<config language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true">\n  <contentpackages>\n    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n    <regularpackages>\n'+"\n".join(packages)+'\n    </regularpackages>\n  </contentpackages>\n</config>\n',encoding="utf-8")
           (root/"serversettings.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<serversettings name="QYZ MC Generation" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="10" autorestart="false" />\n',encoding="utf-8")
           '@ | python -
-      - name: Run 8 deterministic real rounds
+      - name: Run 12 deterministic real rounds
         shell: pwsh
         run: |
           python scripts/probe_more_content_generation.py C:\world-mc-generation projects\world_exploration_2026-12-08\cloud_more_content_generation\MC_GENERATION.txt
