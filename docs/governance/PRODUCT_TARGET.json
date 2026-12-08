@@ -133,6 +133,26 @@
       },
       "inherits_batches": [],
       "support_additions": []
+    },
+    {
+      "id": "qol-utility-expansion",
+      "stage": "COMPOSED",
+      "intent": "Extend the runtime-proven QOL/client Chinese batch with Medical Icons and More Orders, keeping known hotkey-conflict candidates out of the default product.",
+      "registry_ids": [
+        "workshop:3748775860",
+        "support:QYZ Medical Icons CN Delta 2.1.1",
+        "workshop:3574799606",
+        "support:QYZ More Orders CN Delta 1.2.2"
+      ],
+      "artifacts": {
+        "composition": "projects/product_candidate/B1_QOL_UTILITY_V1.xml",
+        "runtime_evidence": [],
+        "client_evidence": []
+      },
+      "inherits_batches": [
+        "qol-client-cn"
+      ],
+      "support_additions": []
     }
   ],
   "baseline_composition": "projects/product_candidate/B0_BASELINE_V1.xml"
