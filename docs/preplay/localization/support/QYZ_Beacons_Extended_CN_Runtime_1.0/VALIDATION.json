@@ -44,7 +44,14 @@
   "code_scope": "Exact submarine name + exact ItemLabel source text only; bounded round-start sweeps + item.created + set_text signal reapply.",
   "root_assets_overridden": false,
   "static_result": "CANDIDATE_READY",
-  "server_runtime_gate": "PENDING",
+  "server_runtime_gate": "PENDING_V2_RERUN",
   "client_visibility_gate": "PENDING",
-  "final_composition_gate": "PENDING"
+  "final_composition_gate": "PENDING",
+  "probe_semantics": {
+    "schema": "qyz.beacons-extended-cn-runtime.v2",
+    "runtime_stability_pass": "12/12 rounds + root/LuaCs/support loaded + per-round sweeps/audits + zero residual original target text + zero severe errors",
+    "semantic_target_hit": "max_cumulative > 0; at least one exact target label was actually encountered and translated",
+    "translation_semantics_proven": "runtime_stability_pass AND semantic_target_hit",
+    "no_hit_interpretation": "A no-hit run may close support load/round/lifecycle safety only. It must not be cited as proof that target labels render translated."
+  }
 }

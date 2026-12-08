@@ -1,8 +1,13 @@
 name: Beacons Extended CN isolated runtime gate
 on:
+  pull_request:
+    paths:
+      - 'docs/preplay/localization/support/QYZ_Beacons_Extended_CN_Runtime_1.0/**'
+      - 'scripts/probe_beacons_extended_cn_runtime.py'
+      - '.github/workflows/beacons_extended_cn_runtime.yml'
   push:
     branches:
-      - agent/qol-localization-closure-2026-12-08
+      - main
     paths:
       - 'docs/preplay/localization/support/QYZ_Beacons_Extended_CN_Runtime_1.0/**'
       - 'scripts/probe_beacons_extended_cn_runtime.py'
@@ -57,7 +62,7 @@ jobs:
           (root/"config_player.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<config language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true">\n  <contentpackages>\n    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n    <regularpackages>\n'+"\n".join(packages)+'\n    </regularpackages>\n  </contentpackages>\n</config>\n',encoding="utf-8")
           (root/"serversettings.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<serversettings name="QYZ Beacons CN V1" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="10" autorestart="false" />\n',encoding="utf-8")
           '@ | python -
-      - name: Probe 12 real rounds
+      - name: Probe 12 real rounds (runtime safety + separate semantic-hit evidence)
         shell: pwsh
         run: python scripts/probe_beacons_extended_cn_runtime.py C:\beacons-cn-v1 projects\localization_runtime_evidence\beacons_extended_cn_v1\BEACONS_EXTENDED_CN_RUNTIME_V1.txt
       - name: Upload runtime evidence
