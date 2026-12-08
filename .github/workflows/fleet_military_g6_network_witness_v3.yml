@@ -7,6 +7,10 @@ on:
       - integration/fleet-military-continuation-2026-12-08
     paths:
       - '.github/workflows/fleet_military_g6_network_witness_v3.yml'
+      - 'projects/fleet_military_2026-12-08/headless/QyzExternalHeadlessWitnessTests.cs'
+      - 'projects/fleet_military_2026-12-08/local_support/QYZ_Fleet_Military_G6_Test_Harness_1.15.34.1/**'
+      - 'scripts/probe_fleet_military_g6_server.py'
+      - 'projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_G6_V1.xml'
 
 permissions:
   contents: write
@@ -109,13 +113,17 @@ jobs:
           $env:QYZ_EXTERNAL_PORT="27015"
           $env:QYZ_EXTERNAL_PASSWORD=""
           $env:QYZ_READY_FILE=$ready
+          $trace="C:\qyz-headless-trace.txt"
+          Remove-Item $trace -Force -ErrorAction SilentlyContinue
           $env:QYZ_STOP_FILE=$stop
+          $env:QYZ_TRACE_FILE=$trace
           $env:QYZ_MAX_SECONDS="1800"
           $args=@("test",$env:HEADLESS_PROJECT,"-c","Release","--no-build","--nologo","--filter","FullyQualifiedName~QyzExternalHeadlessWitnessTests.ConnectAndHoldExternalDedicatedServer")
           $p=Start-Process dotnet -ArgumentList $args -RedirectStandardOutput C:\qyz-headless-out.log -RedirectStandardError C:\qyz-headless-err.log -PassThru
           $p.Id | Set-Content C:\qyz-headless.pid
           "HEADLESS_READY=$ready"|Out-File $env:GITHUB_ENV -Append
           "HEADLESS_STOP=$stop"|Out-File $env:GITHUB_ENV -Append
+          "HEADLESS_TRACE=$trace"|Out-File $env:GITHUB_ENV -Append
           Start-Sleep -Seconds 2
           if ($p.HasExited) {
             Get-Content C:\qyz-headless-out.log -ErrorAction SilentlyContinue
@@ -178,6 +186,7 @@ jobs:
           Copy-Item C:\qyz-headless-ready.txt projects\fleet_military_2026-12-08\g6_network_v3\HEADLESS_READY.txt -ErrorAction SilentlyContinue
           Copy-Item C:\qyz-headless-out.log projects\fleet_military_2026-12-08\g6_network_v3\HEADLESS_OUT.log -ErrorAction SilentlyContinue
           Copy-Item C:\qyz-headless-err.log projects\fleet_military_2026-12-08\g6_network_v3\HEADLESS_ERR.log -ErrorAction SilentlyContinue
+          Copy-Item $env:HEADLESS_TRACE projects\fleet_military_2026-12-08\g6_network_v3\HEADLESS_TRACE.log -ErrorAction SilentlyContinue
 
       - name: Aggregate strict network-backed G6
         if: always()
@@ -207,7 +216,7 @@ jobs:
           phase_ok=all(x and x.get("pass") for x in phases)
           loc_ok=all([A,B,B2,C,C2]) and A!=B and B==B2 and B!=C and C==C2
           sentinel_ok=all(isinstance(v,int) and v>0 for v in sent.values())
-          network_ok=len(ready)>=1 and all(receipt["network_witness_bound_each_phase"])
+          network_ok=len(ready)>=1 and receipt["headless_trace_present"] and all(receipt["network_witness_bound_each_phase"])
           receipt["pass"]=bool(ident and phase_ok and loc_ok and sentinel_ok and network_ok)
           (d/"RESULT.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({"pass":receipt["pass"],"locations":receipt["locations"],"sentinels":sent,
