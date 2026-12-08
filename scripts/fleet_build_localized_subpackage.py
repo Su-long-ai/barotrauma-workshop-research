@@ -119,6 +119,14 @@ def main():
     ET.indent(new_root,space="  ")
     ET.ElementTree(new_root).write(out/"filelist.xml",encoding="utf-8",xml_declaration=True)
 
+    removed_unselected_sub_files=[]
+    if cfg.get("remove_unselected_sub_files",False):
+        target_rel={p.relative_to(source).as_posix() for p,_,_ in targets.values()}
+        for p in sorted(out.rglob("*.sub")):
+            if p.relative_to(out).as_posix() not in target_rel:
+                removed_unselected_sub_files.append(p.relative_to(out).as_posix())
+                p.unlink()
+
     manifest={
         "source_workshop_id":cfg.get("source_workshop_id",""),
         "source_package_name":root.attrib.get("name",""),
@@ -131,6 +139,7 @@ def main():
         "missing_translation_source_values":missing,
         "linked_reference_rewrites":applied_link_rewrites,
         "expected_linked_reference_rewrites":int(cfg.get("expected_linked_reference_rewrites",0)),
+        "removed_unselected_sub_files":removed_unselected_sub_files,
         "touched_sub_files":sorted(touched),
         "kept_content_types":sorted(set(kept)),
         "forbidden_source_content_types":forbidden,
