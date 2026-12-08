@@ -1,0 +1,166 @@
+{
+  "categories": {
+    "ACTUAL_EXPANDED_A_B_CANDIDATE": 11,
+    "ALTERNATIVE_OR_CONDITIONAL": 27,
+    "BIGGER_GROUP_CANDIDATE": 3,
+    "INSUFFICIENT_CURRENT_EVIDENCE": 101,
+    "KNOWN_BLOCKER_OR_RETEST": 6,
+    "NEXT_TARGETED_ISOLATE": 9,
+    "SUBSCRIBE_ONLY_2": 2,
+    "WORLD_ACTIVE_9": 9
+  },
+  "caveats": [
+    "A Workshop title or requirement is not game runtime or load order.",
+    "Historical patched payload != stock payload. Old targeted runtime != current overall composition.",
+    "11 is measured World subscription closure only. 157 other items are not one disposition and are not declared failures."
+  ],
+  "collection_visibility": "Private",
+  "confirmed_pruning_done": false,
+  "distinct_external_dependency_targets": 20,
+  "exact_expanded_groups": {
+    "A": {
+      "candidate_ref": "5541bb95d593ffda810730754754628d9cad7d85",
+      "local_supports": 6,
+      "profile_sha256": "7047b0816810f8912649277249e7299b413cc69d3576b2f7a22991a32197a04e",
+      "runtime": "TEST_CANDIDATE_NOT_RELEASED",
+      "runtime_run": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48066720564",
+      "source_tree_url": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/5541bb95d593ffda810730754754628d9cad7d85/projects/preplay_2026-12-08/CANDIDATE_EXPANDED_A.json",
+      "workshop_active": 12,
+      "workshop_active_plus_recursive_steam_subscriptions": 14
+    },
+    "B": {
+      "candidate_ref": "5541bb95d593ffda810730754754628d9cad7d85",
+      "local_supports": 6,
+      "profile_sha256": "fdda878103676855a685109723dbd813bcb97953d92cd19edda4cb9c307375a0",
+      "runtime": "TEST_CANDIDATE_NOT_RELEASED",
+      "runtime_run": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48066720564",
+      "source_tree_url": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/5541bb95d593ffda810730754754628d9cad7d85/projects/preplay_2026-12-08/CANDIDATE_EXPANDED_B.json",
+      "workshop_active": 16,
+      "workshop_active_plus_recursive_steam_subscriptions": 18
+    }
+  },
+  "high_value_attached_candidates": [
+    {
+      "candidate_group": "QOL_MEDICAL_PAIR",
+      "next": "BetterHealthUI 及匹配汉化曾在 Windows 医疗UI/中文/重启实测，逐版本重验与世界组合。",
+      "public_id": "3231293294",
+      "title": "BetterHealthUI (Rework)"
+    },
+    {
+      "candidate_group": "QOL_MEDICAL_PAIR",
+      "next": "保持 BetterHealthUI 对应中文补丁成对，不当独立项目。",
+      "public_id": "3638836658",
+      "title": "BetterHealthUI (Rework)  CN Patch"
+    },
+    {
+      "candidate_group": "FLEET_D15",
+      "next": "实际 [LRSS] D-15 .sub 所在工坊包。指定船新档/装载/重载；不要把整个同包其它船算实测。",
+      "public_id": "3116931023",
+      "title": "[LRSS]潜艇"
+    },
+    {
+      "candidate_group": "FLEET_BASTION",
+      "next": "曾实际指定 Bastion F 开局，优先做与 D-15 同已冻结整组的独立分支。",
+      "public_id": "3850067179",
+      "title": "Bastion F 1.06"
+    },
+    {
+      "candidate_group": "AI_KUBEK",
+      "next": "3.5.5 仅有旧 QOL 服务端同组真开局；当前 3.5.6 检查原包/汉化哈希、地图路径、医疗/船员；与 More Orders 分小步。",
+      "public_id": "3822006749",
+      "title": "Advanced AI - Smarter Bots (Medic Rework)"
+    },
+    {
+      "candidate_group": "AI_ORDERS",
+      "next": "旧 Linux QOL 真开局；模拟下令、AI执行、与 Kubek 同场行为必须重验。",
+      "public_id": "3574799606",
+      "title": "More Orders"
+    },
+    {
+      "candidate_group": "QOL_INPUT",
+      "next": "旧组真开局，不等于热键/客户端触发验证，精确动作回归。",
+      "public_id": "3603749650",
+      "title": "QuickInventoryKeys"
+    },
+    {
+      "candidate_group": "ACTION_RELOAD",
+      "next": "旧同组真开局；实际按R、装填流程和热键冲突待独立客户端验证。",
+      "public_id": "3413495302",
+      "title": "Press-R-to-Reload"
+    },
+    {
+      "candidate_group": "WORLD_AA_ISOLATE",
+      "next": "旧 V5 AA 1.0.53＋聚合汉化＋本地增量真实测试；当前 Steam owner 快照 AA Required Items 无，但旧聚合汉化不在合集，自有备用尚未作为本版确认；玩法风格和事件冲突另测。",
+      "public_id": "3169653196",
+      "title": "Anomalous Artefacts"
+    },
+    {
+      "candidate_group": "PERF_LOADING_ISOLATE",
+      "next": "旧组有启动/开局证据，没有此版用户机 FPS、加载增益或与其它性能补丁不叠加的正证。",
+      "public_id": "3623124595",
+      "title": "Enhanced Loading"
+    },
+    {
+      "candidate_group": "PERF_REBOUND_ISOLATE",
+      "next": "旧回弹守卫两次完整生命周期实测；当前 Windows 0.4.17行为/代码较旧0.4.16变化，先独立 A/B，不借旧PASS。",
+      "public_id": "3848036735",
+      "title": "Barotrauma Performance & Anti-Rubberband"
+    },
+    {
+      "candidate_group": "PERF_SHADOW_ISOLATE",
+      "next": "旧关外 Windows 客户端 A/B，非当前首发或大组可继承证据；先测性能和中文 setting，避免连带旧专用汉化。",
+      "public_id": "3621263586",
+      "title": "Shadow Culling"
+    }
+  ],
+  "historical_165_coverage": {
+    "existing_collection_overlap_public_only": {
+      "COHORT_ONLY_HISTORICAL": 17,
+      "DIRECT_SCOPED_HISTORICAL": 22,
+      "NO_STRICT_HISTORICAL_RUNTIME_FOUND": 115
+    },
+    "historical_detail_rows": 212,
+    "old_tested_not_member": {
+      "COHORT_ONLY_HISTORICAL": 4,
+      "DIRECT_SCOPED_HISTORICAL": 7
+    },
+    "overall": {
+      "COHORT_ONLY_HISTORICAL": 21,
+      "DIRECT_SCOPED_HISTORICAL": 29,
+      "NO_STRICT_HISTORICAL_RUNTIME_FOUND": 115
+    }
+  },
+  "larger_group_status": "A/B exact experimental profiles cross-linked; no membership mutation or publication inferred",
+  "members": 168,
+  "observed_utc": "2026-12-08T13:04:24.8739563Z",
+  "owned_private": 14,
+  "public_baseline": 154,
+  "schema": 1,
+  "scope_specific_extra_checks": {
+    "3169653196": {
+      "chinese_historical_public_support_not_member_or_downloaded": "2861028841",
+      "current_windows_workshop_mod_version": "1.0.53",
+      "declared_game_version": "1.13.5.0",
+      "engine_declared_dependencies": 0,
+      "installed_raw_filelist_sha256": "abf184f56c034de3ee9c9c56817f39a2e9a6ef18c70eb3ee1e12a735215c4930",
+      "known_shared_bt_effects": [
+        "watchersgaze",
+        "invertcontrols"
+      ],
+      "steam_required_items": 0,
+      "then_local_translation": "QYZ Anomalous Artefacts CN Delta 1.0"
+    }
+  },
+  "scoped_route_claims_joined": {
+    "cn": 37,
+    "fleet": 24,
+    "general": 122,
+    "hostile": 10,
+    "military": 15,
+    "perf": 7,
+    "qol": 18,
+    "world": 13
+  },
+  "source_main_commit": "0222ec3475808aed307a89fae13a0e6a6ba5f3d9",
+  "workshop_dependency_link_count": 111
+}

@@ -8,6 +8,7 @@
 
 | 你想找…… | 从这里开始 |
 |---|---|
+| 整个 Steam 合集现在能订阅开玩吗？ | [168 个实际成员的处置、同一整组的开局/重载与未过项目](docs/preplay/collection/README.md) |
 | 首个通过双平台专服验收的版本，是否能装？ | [中文探索版：证据及玩家电脑试装状态](docs/preplay/world-first/README.md) |
 | 历史大型一键包、如何选择旧舰队 | [中文安装说明](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/README_CN.md) · [下载一键 ZIP](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/QYZ_Barotrauma_OneClick_1.15.34.1.zip?raw=1) |
 | 哪些已验证、哪些还没过 | [项目状态与阻塞](STATUS.md) · [35 项主配置与 36 项八舰配置的精确审计](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/one_click_exact_audit_2026-12-08/README_CN.md) |

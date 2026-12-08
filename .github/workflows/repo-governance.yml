@@ -49,3 +49,5 @@ jobs:
         run: python scripts/validate_repo_status.py
       - name: Verify public pre-play receipts (private archive is checked separately)
         run: python docs/preplay/world-first/verify_release.py
+      - name: Verify whole collection census (not a game acceptance)
+        run: python docs/preplay/collection/verify_census.py

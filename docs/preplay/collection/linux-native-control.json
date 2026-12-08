@@ -1,0 +1,57 @@
+{
+  "$schema": "qyz.barotrauma.private-native-isolated-linux-runtime.v1",
+  "whenUtc": "2026-12-08T13:08:29.961013+00:00",
+  "status": "BLOCKED_ENVIRONMENT_BEFORE_ROUND",
+  "control": {
+    "scope": "original Vanilla, no Workshop loaded",
+    "serverVersion": "1.15.34.1",
+    "buildRevision": "1db88e75e2",
+    "serverLoadedVanilla": true,
+    "serverStarted": false,
+    "roundStarted": false,
+    "error": "System.Net.NetworkInformation.NetworkInformationException (1): Operation not permitted",
+    "phase": "LidgrenServerPeer → GetLinuxNetworkInterfaces",
+    "independentNetlinkRead": "Cannot open netlink socket: Operation not permitted"
+  },
+  "toolchain": {
+    "downloadAllOfficialServerDepots": "PASS_STEAM_ANONYMOUS_VALIDATE",
+    "serverBinarySha256": "b98dc71a75c24c7c83111e3c7f44531cd87cb5672298dfd5a0f0bbdd7597a778",
+    "steamclientLibrarySha256": "1a99f39637a505ce2dbfec697dafa118c2d1b8df7dea1412557e2d5ad0a2c7d4",
+    "depotDownloaderRelease": "DepotDownloader_3.4.0",
+    "depotDownloaderZipSha256": "a999dec66b4850fc961bd50366696d23c2d0fad7b18790e6a5647b2f19097a53"
+  },
+  "nativeCandidate": {
+    "publicSlots": 5,
+    "privateSlots": 4,
+    "ownerPrivateRuntimeFilesSha256Verified": 10,
+    "privateWorkshopItemsChecksumVerified": 4,
+    "validNativePresetStructure": true,
+    "publicFilelistsPresentAtCapture": 5,
+    "privateRuntimeRound": "NOT_RUN",
+    "client": "NOT_RUN",
+    "allFivePublicPayloadsValidated": true,
+    "finalStaticRecheck": {
+      "public_downloads": "5/5 Steam anonymous validated",
+      "private_owner_files_sha256": "10/10 READBACK",
+      "native_dedicated_round": "NOT_RUN_CLOUD_NETLINK_PERMISSION",
+      "static_files": "PASS",
+      "package_count": 9,
+      "installed_true_id_metadata_count": 9,
+      "declared_dependencies": 7,
+      "filelist_dependency_identity_and_order": "PASS",
+      "fingerprints": [
+        "edb52b35c55ca3460312abb1969b924d31a21ea08b3e83f077ee58412f916de0",
+        "467fe71d1dda7ec55dbf990dd37edbb6d7e97962f56bc00e1e503f4bacbb5ae7",
+        "3add3b0554f95b98c566b6c5cd4a4ed81c55b622a8bdf15fe23e02a4b324e93e",
+        "344f0218040cd864f83e962b41f01c4628ce205fbe1cd686d2fc6d0d054fb7ce",
+        "30f0d63a2cb2dd041c1432964d9356a5f66ca452bad8fbf64d7e4b187fb61eab",
+        "c6fafea1a6c806eab5b3ba4be6c90a934c9acafa7d182e28779521c2331ef4a8",
+        "26fe196153b54b3ce07c230366d771f949b585aa88a4c3eb5df23b334f85153f",
+        "03b1664ea613ec16802288fa044dc2ae786a7e224bfb1ffea1b25e1ee9db879e",
+        "5917135e21e99d35e532406320f7c58717f33c04f22ca4baf679c268342d1a8d"
+      ]
+    }
+  },
+  "changedLiveGame": false,
+  "publishedPrivateIdsOrBytes": false
+}

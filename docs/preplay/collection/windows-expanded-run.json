@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "run_url": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48066720564",
+  "candidate_ref": "5541bb95d593ffda810730754754628d9cad7d85",
+  "scope": "Windows Dedicated Server two-process temporary campaigns, not an owner live game, client UI or release completion",
+  "results": [
+    {
+      "profile": "A",
+      "vessel": "Azimuth",
+      "profile_sha256": "7047b0816810f8912649277249e7299b413cc69d3576b2f7a22991a32197a04e",
+      "requested_and_actual_confirmed_for_two_processes": true,
+      "material_errors": [],
+      "normal_exit_codes": [
+        0,
+        0
+      ],
+      "job_url": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48066720564/job/147478546506",
+      "profile_gate": "SCOPED_PASS"
+    },
+    {
+      "profile": "B",
+      "vessel": "Bastion F 1.06",
+      "profile_sha256": "fdda878103676855a685109723dbd813bcb97953d92cd19edda4cb9c307375a0",
+      "requested_and_actual_confirmed_for_two_processes": true,
+      "material_errors": [],
+      "normal_exit_codes": [
+        0,
+        0
+      ],
+      "job_url": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48066720564/job/147478546795",
+      "profile_gate": "SCOPED_PASS"
+    },
+    {
+      "profile": "B",
+      "vessel": "[LRSS] D-15歼星舰",
+      "profile_sha256": "fdda878103676855a685109723dbd813bcb97953d92cd19edda4cb9c307375a0",
+      "server_started": true,
+      "round_started": true,
+      "sustained_seconds": 20,
+      "material_errors": [],
+      "normal_exit_codes": [
+        0
+      ],
+      "requested_and_actual_confirmed_for_two_processes": false,
+      "exact_failure": "the actual active round did not report the intended submarine",
+      "job_url": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48066720564/job/147478546191",
+      "profile_gate": "SPECIFIED_VESSEL_NOT_CONFIRMED"
+    }
+  ],
+  "public_required_item_jobs": [
+    {
+      "profile": "A",
+      "job_id": 147478546886,
+      "status": "PASS"
+    },
+    {
+      "profile": "B",
+      "job_id": 147478546928,
+      "status": "PASS"
+    }
+  ]
+}
