@@ -412,3 +412,68 @@ The same first ABBA also observed about +0.85% mean RSS and +10.24% mean CPU for
 - promotion recommendation, which requires actual whole-profile benefit.
 
 Because the removed `mapEntityUpdateTick` causes the core UpdateAll takeover to fail closed, future ItemOptimizer work should test useful peripheral subsets rather than promote the current default bundle merely because it compiles.
+
+
+## Final current-B0 performance acceptance closure
+
+The current released B0 performance route is now **closed at final acceptance**, while optional research continues.
+
+### Exact-B0 G6
+
+Canonical exact-B0 station-transition run `48139473724` / job `147736850176` passed on game 1.15.34.1 with exact profile SHA `3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad`, public payload `MATCH`, scope `EXACT_B0_21_ENABLED_PRODUCTION_PACKAGES_NO_TEST_MOD_OVERLAY`, and both:
+- Bastion F 1.06: PASS;
+- [LRSS] D-15歼星舰: PASS.
+
+The normalized performance receipt is `g6_current_b0/ACTIONS_RECEIPT.json`; Enhanced Loading G6 is `PASS_PROFILE`. Vanilla G6 was not transferred as candidate evidence.
+
+### Fresh exact-B0 G8
+
+`current_b0_g8/RECEIPT.json` is persisted, schema `qyz.performance.current-b0-g8-final.v1`, errors empty, `pass=true`, `recommended_registry_status=PASS_PROFILE`.
+
+Fresh G8 directly binds the frozen B0 identity plus:
+- fixed-seed semantics;
+- Windows eight-cycle lifecycle;
+- 90 s high-load and genuine 300 s one-client residency;
+- source-visible Enhanced Loading worker audit;
+- exact-B0 8-client, 32-client, and D-15 + 30 crawler + 32-client protocol/composite stress;
+- exact-B0 Bastion+D15 G6 receipt.
+
+The G8 workflow persists the receipt and registry citation; an old registry G8 value cannot substitute for this fresh receipt.
+
+### Enhanced Loading Windows ClientGate
+
+Historical Windows client acceptance was migrated only after exact package identity matched current B0 Enhanced Loading 2.2:
+- filelist SHA-256 `583eb7410ca7637f5cd353dc4f9c0d48238fcab10053690f7b4ab755bc9424fa`;
+- Barotrauma 1.15.34.1;
+- new campaign -> playable/movement -> autosave -> graceful exit -> full restart -> same save reload -> playable/movement again;
+- zero material runtime errors.
+
+Normalized receipt: `enhanced_loading_client/ACTIONS_RECEIPT.json`. Enhanced Loading `ClientGate=PASS_PROFILE`.
+
+The separate cloud official-client lane remains an environment blocker only: the GitHub runner lacked Steam client bootstrap and complete graphical client content. It is not a mod failure and does not override the accepted Windows client evidence.
+
+### Final acceptance
+
+GitHub Actions run `48154633940`, job `147790566931`, head `ed0bd4b32b316431f8f1b8312dd50aa773287807`: **SUCCESS**.
+
+The final validator printed:
+- current-B0 Enhanced Loading has G1/G2/G5/G6/G7, fresh exact G8, and exact-package Windows ClientGate acceptance evidence;
+- fixed-seed semantics, Windows eight-cycle lifecycle, 300 s residency, exact 8/32/D15-hostile stress, and source-visible worker audit are pinned;
+- historical complete freeze remains **UNATTRIBUTED**.
+
+Therefore the current B0 performance default is no longer blocked by a server-side acceptance gap. Optional performance candidates remain separate research.
+
+### ItemOptimizer continuation
+
+Corrected safe-degraded ABBA run `48151733781` / job `147780335968` is now durable at `itemoptimizer_compat_abba/ACTIONS_RECEIPT.json`.
+
+All four arms were valid, no hard errors, stale UpdateAll takeover safely failed closed, current StartRound hook was witnessed, and the stale hook did not return. However the paired comparison observed:
+- RSS mean +1.398%;
+- RSS peak -0.392%;
+- CPU mean +2.078%;
+- CPU p95 +1.149%;
+- thread peak -2.222%.
+
+So compatibility/safety is PASS, but default promotion remains `NOT_RECOMMENDED_CPU_REGRESSION`. The original Workshop stays HOLD while the symmetric all-off/minimal/default subset matrix searches for a safe positive-benefit frontier. The 1.15.34.1 UpdateAll takeover itself requires semantic redesign, not a constant-value API shim.
+
+Historical complete-freeze attribution remains **UNATTRIBUTED** throughout.
