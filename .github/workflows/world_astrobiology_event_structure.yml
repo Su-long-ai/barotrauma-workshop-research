@@ -1,0 +1,48 @@
+name: Astrobiology authored event structure
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_astrobiology_event_structure.yml'
+      - 'scripts/analyze_astrobiology_events.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: world-astrobiology-event-structure-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download current Astrobiology Workshop package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\depot,C:\astro,projects\world_exploration_2026-12-08\astrobiology_event_structure | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 602960 -pubfile 3745737955 -dir C:\astro -validate
+          if (-not (Test-Path C:\astro\filelist.xml)) { throw "Astrobiology filelist missing" }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Analyze current authored event structure
+        shell: pwsh
+        run: |
+          python scripts/analyze_astrobiology_events.py C:\astro --report projects\world_exploration_2026-12-08\astrobiology_event_structure\RESULT.json
+      - name: Upload event-structure evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astrobiology-event-structure-${{ github.sha }}-${{ github.run_attempt }}
+          path: projects/world_exploration_2026-12-08/astrobiology_event_structure/RESULT.json
+          if-no-files-found: warn
+          retention-days: 30
