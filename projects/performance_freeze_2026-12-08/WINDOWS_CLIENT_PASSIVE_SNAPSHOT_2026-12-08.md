@@ -11,6 +11,11 @@ This is observational evidence only. It is not a controlled performance benchmar
   - working set: about 1307.6 MiB;
   - private bytes: about 1961.5 MiB.
 - No game-window automation or configuration write was performed.
+- A later 20-second read-only process sample on a 32-logical-processor system observed:
+  - total-machine-normalized CPU: ~0.43% average (background/live-state observation only);
+  - working set: ~94.7–95.5 MiB during that sample;
+  - private bytes: ~2286.2 MiB.
+- The large working-set difference versus the earlier snapshot is itself evidence that uncontrolled live-client memory residency varies substantially; neither sample is accepted as an A/B efficacy result.
 
 ## Active performance-relevant packages in live config
 
