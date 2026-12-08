@@ -273,3 +273,5 @@ Current facts:
 - EP exception isolation A/B: run 48005201946 in progress (duplicate latest run 48005274673 pending); compares full stack against a temporary copy with only ShipCommandTweaks disabled.
 
 Next: close the campaign Raider bind/nav gate, isolate any residual EP Lua exceptions, then consume current World MAIN V6, accepted fleet and military COMBAT/FLEET results for combined hostile validation.
+
+Cross-route evidence consumed: military branch run 47976747989 passed a real round on exact T.S.M heavy fire-support submarine 「关外」 with Barotraumatic + Kubek + Enhanced Pirates + expanded military bridge; zero hard errors; bridge targets=7/7, itemsets=18, weapons=18, ammo=36, blockerSkips=0, missingPrefabs=none; AdvancedArmor repair bridge ready with 0 failures. This run excludes Adaptive. Later military run 47977466040 fails on a separate SAFS hide duplicate-affliction issue; do not duplicate that route's fix.
