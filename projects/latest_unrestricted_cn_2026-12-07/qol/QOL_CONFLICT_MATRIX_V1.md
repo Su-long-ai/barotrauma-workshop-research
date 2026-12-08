@@ -166,3 +166,19 @@ The base NTCS route remains separately closed at 819/819 by its existing QYZ sup
 | Disconnect Kill And Stun Remover 2658872348 | `Game.DisableDisconnectCharacter(true)` | changes multiplayer disconnect gameplay semantics | explicit MP OPTIONAL |
 
 No Wave10 root enters the recommended staging profile before Windows client acceptance. `Don't Crash` and `NetworkTweaks` are forbidden from active QOL profiles by the route validator.
+
+
+## Current 3.5.5 patch-graph closure
+
+Authoritative graph: Actions **47986240136**, current Kubek 3.5.5.
+
+| Shared surface | Roots | Disposition |
+|---|---|---|
+| `GameMain::Update` | Enhanced Loading + Performance & Anti-Rubberband | performance-route shared lifecycle; already covered by dedicated lifecycle hardening |
+| `GameScreen::Draw` | Shadow Culling + Performance & Anti-Rubberband | client render stress required; do not attribute a freeze from static overlap alone |
+| `GameSession::EndRound` | Remove GUI Restrictions + Performance & Anti-Rubberband | **QOL promotion blocker** until Windows end-round/load/restart stress |
+| Lua `item.removed` | Medical Icons + Kubek 3.5.5 | event coexistence, not exact method collision; client stress item |
+| Lua `stop` | Medical Icons + Kubek 3.5.5 | shutdown/unload coexistence stress |
+| Lua `think` | Press R + Kubek 3.5.5 | per-frame/event cadence stress; hotkey/AI client gate |
+
+The graph found **209 unique parsed method targets** across 16 roots but only **3 exact cross-root method overlaps**, so broad “many mods patch the same things” claims are not supported. The narrow overlaps above are the current evidence-backed stress targets.
