@@ -188,10 +188,12 @@ The graph found **209 unique parsed method targets** across 16 roots but only **
 | Root / companion | Exact target | Side | Interaction | Current disposition |
 |---|---|---|---|---|
 | Missing No 3716489248 | `GameClient.ReportError`, `ClientEntityEventManager.Read`, `GameServer.HandleClientError` | client + server | narrow ClientNetError 0/1 fail-soft | isolated stability candidate; server round-start PASS |
-| QYZ Missing Entity Guard CN Compat | `MissingEntityGuard.Client.Plugin.ShowWarning` | client only | transpiler replaces nine hard-coded warning `ldstr` values | source build PASS; Windows runtime pending |
+| QYZ Missing Entity Guard CN Compat | legacy path: `MissingEntityGuard.Client.Plugin.ShowWarning`; current path: `Barotrauma.Networking.GameClient.ReportError` + `ClientEntityEventManager.Read` | client only | mutually exclusive legacy-localization or current-client fail-soft replacement | current-client compile + Harmony harness PASS; in-game LuaCs runtime pending |
 
 The companion is ordered below the Workshop root and only patches the warning-rendering method. It does not replace or modify the original error-handling prefixes/transpiler, does not touch server methods, does not add content definitions/Overrides, and does not write save data.
 
 The transpiler verifies all nine expected literals before replacing any of them. If the upstream DLL changes, it leaves the method unchanged rather than applying a partial translation. The target is not one of the shared exact method targets found in the current 16-root/209-method patch graph; nevertheless, this companion is tracked separately from the Workshop-root graph until Windows runtime acceptance is complete.
 
 Do not add this package to Neutral recommended staging. It belongs only to `QYZ_TEST_MISSING_NO_QOL_V1.xml`.
+
+The original client DLL has a stale `IAssemblyPlugin` assembly identity (it expects the interface in `Barotrauma.dll`; current 1.15.34.1 exposes it in the LuaCs client assembly). The companion detects whether the legacy plugin type is loadable: it localizes only the legacy warning when available, otherwise it supplies the current-client implementation. This avoids duplicate ownership of `ReportError` and `Read` on either path. The local Harmony harness confirmed the current path registered one prefix and one transpiler, matched the Read IL sequence, and removed both patches on Dispose.
