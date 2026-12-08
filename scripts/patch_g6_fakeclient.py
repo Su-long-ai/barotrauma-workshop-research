@@ -7,7 +7,10 @@ instead of silently producing a weaker client.
 from pathlib import Path
 import argparse
 import re
-ap=argparse.ArgumentParser()\nap.add_argument("program", type=Path)\nargs=ap.parse_args()\np=args.program
+ap=argparse.ArgumentParser()
+ap.add_argument("program", type=Path)
+args=ap.parse_args()
+p=args.program
 s=p.read_text(encoding="utf-8")
 # The upstream load client always reports campaign-save id 0, which makes
 # a campaign server resend the same save every few seconds. Mirror the real
