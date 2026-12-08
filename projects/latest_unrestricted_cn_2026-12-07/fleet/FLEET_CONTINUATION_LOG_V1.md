@@ -88,3 +88,18 @@ Windows deployment:
 - Latest static gate run `47984790888` also completed SUCCESS after generated-local state/install-validation metadata hardening.
 - Current active index is still `EXTENDED_8SHIP_DTVN`; successor work has not modified the accepted active roster yet.
 
+## 2026-12-08 12:24 +08:00 — Windows apply chain proven to real source-readiness gate
+
+Windows evidence now has both cloud-static and actual local PowerShell execution:
+- Clean rewrite commit `2412d4f0864d611e686ea5033ed95ef0d6f3dcff` removed a corrupted cache-root regex patch and restored the apply script as one coherent file.
+- Local Operator task `20261208-122139-0797fb41` executed the clean `apply_active_fleet_windows.ps1 -DryRun` under Windows PowerShell 5.1. The script parsed and ran successfully through active-index/profile/materialization-source resolution; it made no game-file changes.
+- The apply script discovered and reused three real Workshop roots: AppData Installed, the Steam library Workshop root, and the existing `D:\baro_mod_sources\steamcmd\steamapps\workshop\content\602960` cache referenced by the user's current config.
+- It resolved all 17 currently available regular profile packages and reported only the fleet-specific Workshop/materialization sources as missing.
+- Local Operator task `20261208-122305-89a7e190` executed the new source-fetcher in non-executing mode: 15 unique required Workshop IDs resolved, exactly 8 were missing; zero downloads and zero config writes occurred.
+- `WINDOWS_DRYRUN_STATUS_V1.json` records this current readiness and explicitly marks config_written=false, local_packages_written=false, game_process_modified=false.
+- Cloud static run `47986192880` completed SUCCESS after adding non-writing generated-local validation mode.
+- `apply_active_fleet_windows.ps1 -DryRun -ValidateGenerated` is now available: once sources exist, it builds generated fleet Local packages only under a temporary directory and reruns fresh text/carrier gates without touching game `LocalMods` or `config_player.xml`.
+- `fetch_active_fleet_sources_windows.ps1` reads `ACTIVE_DEPLOYMENT_REQUIREMENTS_V1.json`; default mode only reports missing IDs, while explicit `-Execute` downloads missing sources into the existing SteamCMD cache and still does not modify game config.
+
+Do not fetch the current eight missing fleet IDs yet: the combined successor runtime is still running and the final active source set is expected to replace CRUX/潜龙 with Red Morning/Taurus sources. Fetch only after active-index promotion or combined failure fixes the final roster.
+
