@@ -148,7 +148,7 @@ class NativeGateTest(unittest.TestCase):
         try:
             path.symlink_to(self.private/"a.xml")
         except OSError as exc:
-            self.skipTest(f"symlink capability unavailable: {exc.winerror if os.name=='nt' else exc.errno}")
+            self.skipTest(f"symlink capability unavailable: {getattr(exc, 'winerror', exc.errno)}")
         self.blocked("LINK_OR_REPARSE")
 
     def test_private_reports_never_write_into_game_checkout_or_existing_output(self):
@@ -163,6 +163,38 @@ class NativeGateTest(unittest.TestCase):
             gate.output_parent(self.raw/"result", self.raw)
         with self.assertRaisesRegex(gate.Blocked, "OUTPUT_ALREADY_EXISTS"):
             gate.output_parent(self.home/"downloads", self.home/"another-raw-root")
+
+    def test_read_does_not_use_a_different_path_than_was_checked(self):
+        (self.home/"inner").mkdir()
+        (self.home/"real.txt").write_bytes(b"fixture")
+        with self.assertRaisesRegex(gate.Blocked,"PARENT_TRAVERSAL_FORBIDDEN"):
+            gate.read_file(self.home/"inner"/".."/"real.txt")
+        self.assertEqual(b"fixture",gate.read_file(self.home/"real.txt"))
+
+    def test_output_rejects_explicit_parent_traversal(self):
+        (self.home/"inner").mkdir()
+        with self.assertRaisesRegex(gate.Blocked,"PARENT_TRAVERSAL_FORBIDDEN"):
+            gate.output_parent(self.home/"inner"/".."/"result",self.raw)
+
+    def test_bound_manifest_id_must_match_the_owner_id(self):
+        p=self.private/"filelist.xml"
+        p.write_bytes(MANIFEST.replace(b"<contentpackage ", f'<contentpackage steamworkshopid="{ADD}" '.encode()))
+        d=gate.sha(p.read_bytes())
+        self.plan["owned_supports"]["Fixture Chinese"]["assets"]["filelist.xml"]["sha256"]=d
+        self.binding["supports"][0]["raw_assets"]["filelist.xml"]=d
+        self.blocked("WRONG_SUPPORT_MANIFEST")
+
+    def test_unicode_document_reference_rejects_nonruntime_classification(self):
+        extra=self.private/"ÉVIDENCE.md"
+        extra.write_text("synthetic")
+        (self.private/"README.md").unlink()
+        p=self.private/"filelist.xml"
+        p.write_bytes(MANIFEST.replace(b"a.xml", "évidence.md".encode()))
+        d=gate.sha(p.read_bytes())
+        self.plan["owned_supports"]["Fixture Chinese"]["assets"]["filelist.xml"]["sha256"]=d
+        self.plan["owned_supports"]["Fixture Chinese"]["allowed_non_runtime_documents"]=["ÉVIDENCE.md"]
+        self.binding["supports"][0]["raw_assets"]["filelist.xml"]=d
+        self.blocked("DOCUMENT_REFERENCED_BY_RUNTIME")
 
     def test_cli_check_only_stdout_has_no_owner_identifiers(self):
         for name,obj in (("plan",self.plan),("binding",self.binding),("owner",self.owner)):

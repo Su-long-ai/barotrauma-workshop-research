@@ -23,7 +23,9 @@
 python -m unittest discover -s scripts/tests -p test_verify_native_workshop_preset.py -v
 ```
 
-合成测试覆盖顺序、软依赖、循环、漂移、归一化、不可信文档、链接、输出边界和 stdout 脱敏。实际 Windows 3.11.9 的 A/B 两套原始下载已用通用实现进行只读回归；A 18 启用/20订阅，B 22 启用/24订阅，均可逐字节重建各自的私域预设。公开同源专服证据：[A](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48066720564/job/147478546506) 与 [B](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48066720564/job/147478546795)。该两套用于工具回归，不是两个面向用户的合集。实际拥有者回执留在私域，不作为 CI 输入。
+22 项合成测试覆盖顺序、软依赖、循环、漂移、归一化、不可信文档、链接、输出边界和 stdout 脱敏。实际 Windows 3.11.9 的 A/B 两套原始下载已用通用实现进行只读回归；A 18 启用/20订阅，B 22 启用/24订阅，均可逐字节重建各自的私域预设。公开同源专服证据：[A](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48066720564/job/147478546506) 与 [B](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48066720564/job/147478546795)。该两套用于工具回归，不是两个面向用户的合集。
+
+仅新守门代码、合成测试或同一门禁工作流改动时，[Windows 3.11 合成回归](../../../.github/workflows/native-workshop-preset-smoke.yml)单独触发；不会访问 Steam、用户文件或运行游戏。实际拥有者回执留在私域，不作为 CI 输入。
 
 ## Blockers
 

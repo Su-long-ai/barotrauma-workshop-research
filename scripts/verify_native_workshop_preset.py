@@ -20,7 +20,7 @@ ID = re.compile(r"[1-9][0-9]{6,19}\Z", re.ASCII)
 HEX = re.compile(r"[0-9a-f]{64}\Z", re.ASCII)
 GIT = re.compile(r"[0-9a-f]{40}\Z", re.ASCII)
 RAW_METHODS = {"windows-runner", "canonical-tree"}
-RESERVED = {"steamapps", "localmods", "workshopmods", "modlists", "barotrauma", ".git"}
+RESERVED = {"steam", "steamapps", "localmods", "workshopmods", "modlists", "barotrauma", ".git"}
 
 
 class Blocked(Exception):
@@ -74,6 +74,7 @@ def clean_stat(path):
 
 
 def safe_dir(path):
+    require(".." not in path.parts, "PARENT_TRAVERSAL_FORBIDDEN")
     path = Path(os.path.abspath(path))
     for p in (path, *path.parents):
         require(stat.S_ISDIR(clean_stat(p).st_mode), "NOT_A_DIRECTORY")
@@ -81,7 +82,7 @@ def safe_dir(path):
 
 
 def read_file(path):
-    safe_dir(path.parent)
+    path = safe_dir(path.parent) / path.name
     require(stat.S_ISREG(clean_stat(path).st_mode), "NOT_A_REGULAR_FILE")
     return path.read_bytes()
 
@@ -236,9 +237,16 @@ def compare_owned(home, profile_name, item_id, row, bind, source):
         require(sha(normalise(value, frozen[p]["method"])) == frozen[p]["sha256"], "OWNED_SOURCE_BYTES_DRIFT")
         contents[p] = value
     for p in extras:
-        require(stat.S_ISREG(clean_stat(home / p).st_mode)
-                and not any(p.casefold().encode("utf-8") in b.lower() or
-                            Path(p).name.casefold().encode("utf-8") in b.lower() for b in contents.values()),
+        terms = (p.casefold(), Path(p).name.casefold())
+        def references(value):
+            # Prefer real Unicode case comparison for UTF-8 XML/Lua; never
+            # silently exempt a referenced document in a non-text asset.
+            try:
+                source_text = value.decode("utf-8-sig").casefold()
+                return any(term in source_text for term in terms)
+            except UnicodeError:
+                return any(term.encode("utf-8") in value.lower() for term in terms)
+        require(stat.S_ISREG(clean_stat(home / p).st_mode) and not any(references(b) for b in contents.values()),
                 "DOCUMENT_REFERENCED_BY_RUNTIME")
     manifest = xml(contents["filelist.xml"])
     require(manifest.tag.casefold() == "contentpackage" and manifest.get("name") == profile_name and
@@ -267,10 +275,10 @@ def verify(plan, source, binding_input, snapshot, raw_root, now, max_age_hours):
     soft = ids(plan["subscribe_only"])
     require(expected_public.isdisjoint(soft) and set(expect_public) == expected_public | set(soft), "PUBLIC_PLAN_DRIFT")
     require(expected_local == set(expect_owned) == set(private), "OWNED_PLAN_DRIFT")
-    positions = {key: i for i, (_, key, _) in enumerate(listed)}
+    positions = {(tag, key): i for i, (tag, key, _) in enumerate(listed)}
     for name, support in expect_owned.items():
         for dependency in ids(support.get("requires_public_before", [])):
-            require(dependency in expected_public and positions[dependency] < positions[name], "UNSATISFIED_LOAD_ORDER")
+            require(dependency in expected_public and positions["Workshop", dependency] < positions["Local", name], "UNSATISFIED_LOAD_ORDER")
     active = [key if tag == "Workshop" else workshop_id(private[key]["workshop_id"]) for tag, key, _ in listed]
     dependencies = reach_closure(active, soft, members)
     public = {}
@@ -299,6 +307,7 @@ def verify(plan, source, binding_input, snapshot, raw_root, now, max_age_hours):
 
 
 def output_parent(destination, raw_root):
+    require(".." not in destination.parts, "PARENT_TRAVERSAL_FORBIDDEN")
     destination = Path(os.path.abspath(destination))
     parent = safe_dir(destination.parent)
     require(not any(x.casefold() in RESERVED for x in destination.parts), "GAME_OR_REPO_OUTPUT_FORBIDDEN")
