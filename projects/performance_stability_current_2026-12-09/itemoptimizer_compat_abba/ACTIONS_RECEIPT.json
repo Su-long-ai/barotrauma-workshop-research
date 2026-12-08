@@ -1,0 +1,65 @@
+{
+  "schema": "qyz.performance.actions-receipt.v1",
+  "subject": "ItemOptimizer safe-degraded compatibility ABBA",
+  "registry_id": "workshop:3706355579",
+  "verdict": "RESEARCH_PASS_NOT_PROMOTED",
+  "workflow": "Performance current-B0 ItemOptimizer compatibility ABBA",
+  "run_id": 48151733781,
+  "job_id": 147780335968,
+  "base_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "seed": "qyz-current-b0-itemoptimizer-compat-abba-v1",
+  "order": [
+    "CONTROL#1",
+    "ITEM_COMPAT#1",
+    "ITEM_COMPAT#2",
+    "CONTROL#2"
+  ],
+  "single_research_difference": "Workshop 3706355579 with ephemeral safe-degraded compatibility patch",
+  "safety": {
+    "all_runs_valid": true,
+    "hard_errors": [],
+    "safe_takeover_fallback_witness": true,
+    "current_start_round_hook_witness": true,
+    "stale_start_round_hook_error": false,
+    "safety_harness_pass": true
+  },
+  "comparison": {
+    "rss_mb_mean": {
+      "control_mean": 1306.0150716145833,
+      "item_mean": 1324.276171875,
+      "delta": 18.261100260416697,
+      "delta_pct": 1.3982304383242106
+    },
+    "rss_mb_peak": {
+      "control_mean": 1330.572265625,
+      "item_mean": 1325.359375,
+      "delta": -5.212890625,
+      "delta_pct": -0.3917780912524371
+    },
+    "cpu_pct_mean": {
+      "control_mean": 24.460833333333333,
+      "item_mean": 24.969166666666666,
+      "delta": 0.5083333333333329,
+      "delta_pct": 2.0781521479916965
+    },
+    "cpu_pct_p95": {
+      "control_mean": 26.1,
+      "item_mean": 26.4,
+      "delta": 0.29999999999999716,
+      "delta_pct": 1.1494252873563093
+    },
+    "threads_peak": {
+      "control_mean": 22.5,
+      "item_mean": 22,
+      "delta": -0.5,
+      "delta_pct": -2.2222222222222254
+    }
+  },
+  "promotion": {
+    "recommended": false,
+    "reason": "NOT_RECOMMENDED_CPU_REGRESSION",
+    "boundary": "Safe compile/runtime compatibility is necessary but not sufficient for promotion. The original Workshop remains HOLD unless a safe subset shows positive whole-profile benefit."
+  },
+  "source_port_boundary": "The stale MapEntity.UpdateAll takeover is fail-closed; Barotrauma 1.15.34.1 removed the old tick/interval semantics, so this is not a faithful core-takeover port.",
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
