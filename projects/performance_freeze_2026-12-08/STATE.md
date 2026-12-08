@@ -320,3 +320,32 @@ Relevant live-config facts:
 3. Human-client Rebound correction/input behavior under latency/jitter.
 4. Re-run current FULL/composition gates whenever another route changes final profile membership.
 5. Keep the previous complete freeze F0 / UNATTRIBUTED unless A/B/A reproduction or captured stack/progress evidence appears.
+
+
+## Shadow Culling client probe V2 prepared
+
+A lower-overhead client measurement package is now ready in:
+`shadow_client_probe_v2/`.
+
+It records per-arm:
+- actual Draw frame-time p50/p95/p99/max;
+- direct `PerformEntityCulling` elapsed p50/p95/p99/max and call count;
+- Draw / Draw:ShadowCulling counters;
+- culling enabled state and candidate/survivor counts;
+- screen and round state.
+
+Measurement overhead is constrained:
+- no worker, task, lock or wait is introduced;
+- no periodic sort or file write occurs during the measured arm;
+- results flush only on phase transition/snapshot;
+- the first frame after a flush/toggle is excluded from the next arm.
+
+Exact 1.15.34.1 Release compile passed:
+- 0 errors;
+- 2 known MSB3277 dependency-reference warnings (System.Collections.Immutable and System.Reflection.Metadata 8/9);
+- output SHA-256: `A57AC3F489DE511DE2BEF685E353D9389EEA9F6B8F1D7785D50A7D9AA0393621`;
+- compile gate: `shadow_client_probe_v2/COMPILE_GATE_V2.json`.
+
+Reference selection was corrected after finding that local `LocalMods/LuaCsForBarotrauma/Publicized` and the `__V10_STAGE__` / `__V11_STAGE__` copies are still Barotrauma 1.13.5.0. The compile now uses the exact game-root Barotrauma 1.15.34.1 assembly plus the current LuaCs Windows client interface. Details: `WINDOWS_CLIENT_REFERENCE_AUDIT_V1.md`.
+
+The probe is still isolated research code: **not installed, not loaded, and no Shadow A/B was run**. Next runtime gate is a clean canonical client profile and a user-approved measurement window; no live config was changed.
