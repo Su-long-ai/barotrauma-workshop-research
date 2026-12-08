@@ -1,0 +1,143 @@
+name: More Content submarine identity cross-audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_more_content_sub_identity.yml'
+permissions:
+  contents: write
+concurrency:
+  group: world-more-content-sub-identity-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install SteamCMD and download comparison roots
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/steamlib projects/world_exploration_2026-12-08/cloud_more_content_identity
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          ids=(3696204435 2184257427 2544952900 2497415213 2776997644 2852411866)
+          for id in "${ids[@]}"; do
+            set +e
+            timeout 180s /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous +workshop_download_item 602960 "$id" validate +quit               >> projects/world_exploration_2026-12-08/cloud_more_content_identity/STEAMCMD.log 2>&1
+            rc=$?
+            set -e
+            echo "EXIT $id $rc" >> projects/world_exploration_2026-12-08/cloud_more_content_identity/STEAMCMD.log
+            test -f "/tmp/steamlib/steamapps/workshop/content/602960/$id/filelist.xml"
+          done
+
+      - name: Compare actual submarine internal identities
+        shell: bash
+        run: |
+          python - <<'PY'
+          import pathlib,gzip,xml.etree.ElementTree as ET,json,hashlib,re,collections
+          base=pathlib.Path("/tmp/steamlib/steamapps/workshop/content/602960")
+          ids={
+            "More Content":"3696204435",
+            "New Wrecks":"2184257427",
+            "ADV Beacon":"2544952900",
+            "SOFA":"2497415213",
+            "BOS":"2776997644",
+            "T.S.M":"2852411866",
+          }
+          def unpack(p):
+              b=p.read_bytes()
+              if b[:2]==b"\x1f\x8b":
+                  try:b=gzip.decompress(b)
+                  except Exception:pass
+              return b
+          def norm(e):
+              attrs=" ".join(f'{k}={e.attrib[k]!r}' for k in sorted(e.attrib))
+              text=(e.text or "").strip()
+              return f"<{e.tag} {attrs}>{text}{''.join(norm(c) for c in list(e))}</{e.tag}>"
+          def parse_package(wid):
+              root=base/wid
+              fl=ET.parse(root/"filelist.xml").getroot()
+              type_by_path={}
+              for e in fl:
+                  fp=e.attrib.get("file")
+                  if fp:
+                      rel=re.sub(r"^%ModDir%[\\/]?","",fp,flags=re.I).replace("\\","/")
+                      type_by_path[rel]=str(e.tag).split("}")[-1]
+              subs={}
+              for p in root.rglob("*.sub"):
+                  raw=unpack(p)
+                  try:rr=ET.fromstring(raw)
+                  except Exception:continue
+                  name=rr.attrib.get("name")
+                  if not name:continue
+                  rel=str(p.relative_to(root)).replace("\\","/")
+                  semantic=norm(rr).encode("utf-8")
+                  subs.setdefault(name,[]).append({
+                    "file":rel,
+                    "package_type":type_by_path.get(rel,"unknown"),
+                    "bytes":len(raw),
+                    "raw_sha256":hashlib.sha256(raw).hexdigest(),
+                    "semantic_sha256":hashlib.sha256(semantic).hexdigest(),
+                  })
+              return {
+                "title":fl.attrib.get("name",""),
+                "gameversion":fl.attrib.get("gameversion",""),
+                "modversion":fl.attrib.get("modversion",""),
+                "subs":subs,
+                "type_counts":dict(collections.Counter(x["package_type"] for arr in subs.values() for x in arr))
+              }
+          pkgs={name:parse_package(wid) for name,wid in ids.items()}
+          mc=set(pkgs["More Content"]["subs"])
+          comparisons={}
+          for other in ids:
+              if other=="More Content":continue
+              ov=sorted(mc & set(pkgs[other]["subs"]))
+              rows={}
+              for name in ov:
+                  m=pkgs["More Content"]["subs"][name][0]
+                  o=pkgs[other]["subs"][name][0]
+                  rows[name]={
+                    "more_content":m,
+                    "other":o,
+                    "raw_identical":m["raw_sha256"]==o["raw_sha256"],
+                    "semantic_identical":m["semantic_sha256"]==o["semantic_sha256"]
+                  }
+              comparisons[other]={"overlap_count":len(ov),"overlaps":rows}
+          report={
+            "packages":{k:{kk:vv for kk,vv in v.items() if kk!="subs"}|{"sub_name_count":len(v["subs"])} for k,v in pkgs.items()},
+            "more_content_sub_names":sorted(mc),
+            "comparisons":comparisons,
+          }
+          out=pathlib.Path("projects/world_exploration_2026-12-08/cloud_more_content_identity")
+          (out/"MORE_CONTENT_SUB_IDENTITY_V1.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=True,indent=2))
+          PY
+
+      - name: Commit identity evidence
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_more_content_identity
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit More Content submarine identities against selected world roots"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208 || exit 1
+              if git push origin HEAD:agent/world-exploration-ecosystem-20261208; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
