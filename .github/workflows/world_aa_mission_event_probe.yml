@@ -1,0 +1,156 @@
+name: Anomalous Artefacts mission-event registration probe
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_aa_mission_event_probe.yml'
+      - 'scripts/probe_aa_mission_events.py'
+permissions:
+  contents: write
+concurrency:
+  group: world-aa-mission-event-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare current server and AA V3 roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install pywinpty
+          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop,projects\world_exploration_2026-12-08\cloud_aa_mission_event | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate 2>&1 | Tee-Object projects\world_exploration_2026-12-08\cloud_aa_mission_event\SERVER_DEPOT.log
+          $ids=@("2559634234","2852411866","3745737955","2518816103","2544952900","2184257427","2764968387","3169653196","2861028841")
+          foreach($id in $ids) {
+            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
+            & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate 2>&1 | Tee-Object "projects\world_exploration_2026-12-08\cloud_aa_mission_event\WORKSHOP_$id.log"
+            if (-not (Test-Path "C:\workshop\$id\filelist.xml")) { throw "Missing Workshop $id" }
+          }
+
+      - name: Parse current AA mission and event definitions
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,xml.etree.ElementTree as ET,json,re
+          md=pathlib.Path("C:/workshop/3169653196")
+          def local(x):return str(x).split("}")[-1]
+          def parse(rel):
+              p=md/rel
+              rr=ET.parse(p).getroot()
+              rows=[]
+              for e in rr.iter():
+                  ident=e.attrib.get("identifier") or e.attrib.get("Identifier")
+                  if ident:rows.append({"tag":local(e.tag),"identifier":ident,"attrs":dict(e.attrib)})
+              return rows
+          missions=parse(pathlib.Path("Missions/missions.xml"))
+          events=parse(pathlib.Path("missions/missionevents.xml"))
+          # Mission roots are direct mission-like definitions; event prefabs are Event/ScriptedEvent descendants.
+          mission_prefabs=[x for x in missions if x["tag"].lower().endswith("mission") and x["identifier"]]
+          event_prefabs=[x for x in events if x["tag"].lower() in {"event","scriptedevent"} and x["identifier"]]
+          # Fallback for schema variants: direct children with identifiers, excluding action/state helper tags.
+          if not event_prefabs:
+              helper={"eventset","option","target","action","status","setvalue","conditional","checkconditional"}
+              event_prefabs=[x for x in events if x["tag"].lower() not in helper][:20]
+          report={
+            "mission_rows":missions,
+            "event_rows":events,
+            "mission_prefabs":mission_prefabs,
+            "event_prefabs":event_prefabs,
+          }
+          out=pathlib.Path("projects/world_exploration_2026-12-08/cloud_aa_mission_event")
+          (out/"AA_MISSION_EVENT_PREFABS.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"mission_prefabs":mission_prefabs,"event_prefabs":event_prefabs},ensure_ascii=True,indent=2))
+          if len(mission_prefabs)<1:raise SystemExit("No AA mission prefab identifiers found")
+          if len(event_prefabs)<1:raise SystemExit("No AA event prefab identifiers found")
+          '@ | python -
+
+      - name: Build integrated AA V3 plus registry probe
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,shutil,json
+          server=pathlib.Path("C:/baroserver");ws=pathlib.Path("C:/workshop");root=pathlib.Path("C:/world-aa-mission-event")
+          if root.exists():shutil.rmtree(root)
+          shutil.copytree(server,root)
+          lm=root/"LocalMods";lm.mkdir(exist_ok=True)
+          ids=["2559634234","2852411866","3745737955","2518816103","2184257427","2544952900","2764968387","3169653196","2861028841"]
+          for wid in ids:shutil.copytree(ws/wid,lm/wid,dirs_exist_ok=True)
+          for local in ["QYZ_New_Wrecks_CN_Runtime_1.0","QYZ_AA_CN_Delta_1.0"]:
+              shutil.copytree(pathlib.Path("projects/world_exploration_2026-12-08/generated_support")/local,lm/local)
+          meta=json.loads(pathlib.Path("projects/world_exploration_2026-12-08/cloud_aa_mission_event/AA_MISSION_EVENT_PREFABS.json").read_text(encoding="utf-8"))
+          mids=[x["identifier"] for x in meta["mission_prefabs"]]
+          probe=lm/"QYZ_AA_Mission_Probe_1.0";(probe/"Lua/Autorun").mkdir(parents=True)
+          target_lua=",\n".join('    ["'+x.replace("\\","\\\\").replace('"','\\"')+'"] = true' for x in mids)
+          (probe/"filelist.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n<contentpackage name="QYZ AA Mission Probe 1.0" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">\n'
+            '  <Other file="%ModDir%/Lua/Autorun/probe.lua" />\n</contentpackage>\n',encoding="utf-8")
+          (probe/"Lua/Autorun/probe.lua").write_text(
+            'local TARGETS={\n'+target_lua+'\n}\n'
+            'print("[QYZ AA Mission Probe] loaded")\n'
+            'Hook.Add("roundStart","qyz.aa.missionprobe",function()\n'
+            ' Timer.Wait(function()\n'
+            '  local ok,err=pcall(function()\n'
+            '   local M=LuaUserData.CreateStatic("Barotrauma.MissionPrefab")\n'
+            '   local found=0\n'
+            '   for prefab in M.Prefabs do\n'
+            '    local id=tostring(prefab.Identifier)\n'
+            '    if TARGETS[id] then found=found+1 print("[QYZ AA Mission Probe] registered="..id.." type="..tostring(prefab.Type)) end\n'
+            '   end\n'
+            '   print("[QYZ AA Mission Probe] registered_count="..tostring(found))\n'
+            '  end)\n'
+            '  if not ok then print("[QYZ AA Mission Probe] API_ERROR="..tostring(err)) end\n'
+            ' end,1500)\n'
+            'end)\n',encoding="utf-8")
+          packages=[
+            '      <package path="LocalMods/QYZ_AA_Mission_Probe_1.0/filelist.xml" enabled="true" />',
+            '      <package path="LocalMods/QYZ_AA_CN_Delta_1.0/filelist.xml" enabled="true" />',
+            '      <package path="LocalMods/QYZ_New_Wrecks_CN_Runtime_1.0/filelist.xml" enabled="true" />',
+            '      <package path="LocalMods/2861028841/filelist.xml" enabled="true" />',
+          ]+[f'      <package path="LocalMods/{wid}/filelist.xml" enabled="true" />' for wid in ids if wid!="2861028841"]
+          (root/"config_player.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n<config language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true">\n'
+            '  <contentpackages>\n    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n    <regularpackages>\n'
+            +"\n".join(packages)+'\n    </regularpackages>\n  </contentpackages>\n</config>\n',encoding="utf-8")
+          (root/"serversettings.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n<serversettings name="QYZ AA Mission Event Probe" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="10" autorestart="false" />\n',
+            encoding="utf-8")
+          '@ | python -
+
+      - name: Verify mission registry and trigger AA events in real round
+        shell: pwsh
+        run: |
+          python scripts/probe_aa_mission_events.py C:\world-aa-mission-event projects\world_exploration_2026-12-08\cloud_aa_mission_event\AA_MISSION_EVENT.txt projects\world_exploration_2026-12-08\cloud_aa_mission_event\AA_MISSION_EVENT_PREFABS.json
+
+      - name: Commit AA mission-event evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_aa_mission_event
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "Probe AA mission registry and scripted events on current server"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
