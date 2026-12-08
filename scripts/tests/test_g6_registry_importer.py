@@ -113,6 +113,55 @@ class TestG6RegistryImporter(unittest.TestCase):
             report = json.loads(p.stdout)
             self.assertTrue(any("does not match live vessel" in e for e in report["errors"]))
 
+
+    def test_generated_fleet_source_proof_can_map_disabled_source_workshop(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = pathlib.Path(td)
+            reg, rec = td / "registry.csv", td / "receipt.json"
+            write_registry(reg, route="fleet")
+            r = receipt(vessel_id="1234567890")
+            r["packages"] = [{
+                "type": "Local",
+                "name": "QYZ Generated Vessel",
+                "tree_sha256": "c" * 64,
+            }]
+            r["vessel_source_proof"] = {
+                "schema": "qyz.g6.generated-vessel-source-proof.v1",
+                "pass": True,
+                "source_workshop_id": "1234567890",
+                "generated_package_name": "QYZ Generated Vessel",
+                "generated_package_tree_sha256": "c" * 64,
+            }
+            rec.write_text(json.dumps(r), encoding="utf-8")
+            p = self.run_import(reg, rec)
+            self.assertEqual(p.returncode, 0, p.stderr + p.stdout)
+            report = json.loads(p.stdout)
+            self.assertTrue(report["pass"])
+
+    def test_generated_source_proof_cannot_map_wrong_workshop(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = pathlib.Path(td)
+            reg, rec = td / "registry.csv", td / "receipt.json"
+            write_registry(reg, route="fleet")
+            r = receipt(vessel_id="1234567890")
+            r["packages"] = [{
+                "type": "Local",
+                "name": "QYZ Generated Vessel",
+                "tree_sha256": "c" * 64,
+            }]
+            r["vessel_source_proof"] = {
+                "schema": "qyz.g6.generated-vessel-source-proof.v1",
+                "pass": True,
+                "source_workshop_id": "9999999999",
+                "generated_package_name": "QYZ Generated Vessel",
+                "generated_package_tree_sha256": "c" * 64,
+            }
+            rec.write_text(json.dumps(r), encoding="utf-8")
+            p = self.run_import(reg, rec)
+            self.assertEqual(p.returncode, 2)
+            report = json.loads(p.stdout)
+            self.assertTrue(any("absent from receipt profile identity" in e for e in report["errors"]))
+
     def test_exact_to_profile_downgrade_is_rejected(self):
         with tempfile.TemporaryDirectory() as td:
             td = pathlib.Path(td)
