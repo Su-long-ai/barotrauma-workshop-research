@@ -100,13 +100,13 @@
     "visibility": "Private",
     "owner_verified": true,
     "verification_source": "Facepunch.Steamworks ISteamUGC collection query in the logged-in owner session",
-    "actual_member_count": 166,
+    "actual_member_count": 168,
     "public_manifest_count": 154,
     "public_manifest_present": 154,
-    "private_owner_support_count": 12,
+    "private_owner_support_count": 14,
     "missing_count": 0,
     "duplicate_count": 0,
-    "mutations_performed": 0,
+    "mutations_performed": 2,
     "privacy_changed": false,
     "policy": {
       "maintained_collections": 1,
@@ -115,6 +115,13 @@
       "visibility": "Private",
       "default_activation_rule": "Only exact-profile runtime-verified stable content is enabled by the default profile; collection membership does not imply activation.",
       "membership_quality_rule": "Every retained or added member must have an explicit category, Chinese-language status, dependency status, and compatibility evidence."
+    },
+    "owner_verified_at": "2026-12-08T13:00:09Z",
+    "prior_owner_snapshot": {
+      "actual_members": 166,
+      "public": 154,
+      "private": 12,
+      "prior_members_retained": 166
     }
   },
   "gates": {
@@ -198,12 +205,24 @@
     "installer_v2_fixtures_run": 48063824665,
     "endurance_windows_run": 48062144767,
     "steam_native_delivery": {
-      "status": "PENDING",
+      "status": "OWNER_PUBLICATION_AND_INDEPENDENT_MEMBERSHIP_PASS__EXACT_NATIVE_PROFILE_RUNTIME_PENDING",
       "single_existing_collection": true,
       "current_subscription_catalog_is_exact_profile": false,
       "frozen_download_only_alternatives": 2,
-      "workshop_realization_of_local_supports_reverified": false,
-      "privacy": "Private; keeps private item IDs outside the public repo"
+      "workshop_realization_of_local_supports_reverified": true,
+      "privacy": "Private; keeps private item IDs outside the public repo",
+      "collection_before": 166,
+      "collection_after": 168,
+      "game_enabled_workshop": 9,
+      "public_originals_enabled": 5,
+      "private_own_chinese_support_enabled": 4,
+      "subscribe_only": 2,
+      "needed_collection_members": 11,
+      "confirmed_collection_members": 11,
+      "added_private_supports": 2,
+      "reused_private_supports": 2,
+      "owner_receipt": "docs/preplay/world-first/evidence/steam/owner-readback.json",
+      "in_game_manual_step": "download first, load the ordered nine-member preset in Installed, disable automatic reordering if enabled, then apply; collection membership is not activation"
     }
   }
 }

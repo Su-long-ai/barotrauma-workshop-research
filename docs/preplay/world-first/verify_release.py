@@ -54,6 +54,19 @@ def verify(archive=None, root=ROOT):
     bridge=json.loads((ev/'WORLD_NO_BT_LINUX_TO_WINDOWS_PAYLOADS_2026-12-08.json').read_bytes())
     check(bridge['reference_sha256']==digest(original) and len(bridge['rows'])==5 and all(row['matches'] and row['linux_payload_sha256']==keyed[row['id']]['payload_sha256'] and row['tree_sha256']==approve['workshop'][row['id']]['tree_sha256'] for row in bridge['rows']),'Windows raw Steam versus Linux')
     host=json.loads((ev/'host-check-v2-summary.json').read_bytes());check(host['exit_code']==0 and host['zip_sha256']==idx['zip_sha256'] and host['bundle_sha256']==digest(manifest) and idx['private_host_preflight']['result']=='PRECHECK_PASS' and all(host[k] is True for k in ('live_config_unchanged','localmods_unchanged','modlists_unchanged','workshop_raw_unchanged','workshop_cache_unchanged','did_not_start_or_stop_game')), 'actual host final exact no-write check')
+    status=json.loads((root/'STATUS.json').read_bytes()); steam=status['steam_collection']; native=idx['steam_native_delivery']
+    r=json.loads((root/native['owner_receipt']).read_bytes());w=r['result'];again=r['independent']
+    check(r['no_private_item_ids'] and r['collection_id']==steam['id'] and r['source_game_xml_sha256']==ph and again['checkedByIndependentDryRun'] and w['ownerVerified'] and again['ownerVerified'] and w['visibility']==again['visibility']==steam['visibility']=='Private','one private collection')
+    check(w['unchangedOld']==w['before']==166 and w['after']==w['before']+w['added']==again['actualMembers']==steam['actual_member_count'] and w['duplicate']==again['duplicates']==again['missing']==0 and len(w['packages'])==4 and all(row['ownerPrivate'] and row['verifiedOnCollection'] for row in w['packages']),'actual owner membership')
+    check(sum(bool(row['reused']) for row in w['packages'])==2 and native['game_enabled_workshop']==len(active)+4==9 and native['needed_collection_members']==again['verifiedFirstRunMembers']==11 and not any(r['boundaries'].values()),'scope or private asset mutation')
+    # Existing raw published support files may use CRLF; this only transfers when
+    # every effective relative path, raw download hash and LF canonical hash agree.
+    locals_by_name={row['name']:row for row in packages}
+    for pkg in w['packages']:
+        original=locals_by_name[pkg['name']]['files'];files=pkg['installedFiles'];enc=r['encoding'][pkg['name']]
+        check(files.keys()==pkg['expectedFiles'].keys()==enc.keys(),'unexpected Workshop support files')
+        for n,h in files.items():
+            row=enc[n];check(pkg['expectedFiles'][n]==original[n] and row['sha256']==h and row['canonicalsha256']==original[n] and not row['BOM'] and row['CR_only']==0,'different effective Workshop data')
     if archive is not None:
         check(archive.is_file() and archive.stat().st_size<8_000_000 and digest(archive.read_bytes())==idx['zip_sha256'],'private ZIP SHA256')
         with zipfile.ZipFile(archive) as z:
