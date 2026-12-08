@@ -296,29 +296,56 @@ jobs:
           '@ | Set-Content -Encoding UTF8 verify_closure.py
           python verify_closure.py
 
-      - name: Windows compile-load-startup gate
+      - name: Windows compile-load and real XCOM mission gate
         shell: pwsh
         run: |
           @'
           import datetime,json,os,pathlib,re,subprocess,time
           sv=pathlib.Path(os.environ["SERVER"]);tmp=pathlib.Path(os.environ["RUNNER_TEMP"])
-          out=tmp/"xcom-compat.out.txt";err=tmp/"xcom-compat.err.txt";started=False
+          out=tmp/"xcom-compat.out.txt";err=tmp/"xcom-compat.err.txt"
+          started=False;round_started=False;commands=[]
           with out.open("w",encoding="utf-8") as fo,err.open("w",encoding="utf-8") as fe:
-              p=subprocess.Popen([str(sv/"DedicatedServer.exe")],cwd=sv,stdout=fo,stderr=fe,text=True)
+              p=subprocess.Popen([str(sv/"DedicatedServer.exe")],cwd=sv,stdin=subprocess.PIPE,stdout=fo,stderr=fe,text=True)
               deadline=time.time()+110
               while time.time()<deadline and p.poll() is None:
                   time.sleep(2)
                   try:txt=out.read_text(errors="ignore")
                   except Exception:txt=""
                   if "Server started" in txt:started=True;break
+              if started and p.poll() is None:
+                  for cmd,wait in [
+                      ("enablecheats",1),
+                      ("gamemode 1",1),
+                      ("mission XCOM_ocean_floater",2),
+                      ("sub Dugong",2),
+                      ("start",55)
+                  ]:
+                      commands.append(cmd);p.stdin.write(cmd+"\n");p.stdin.flush();time.sleep(wait)
+                      try:txt=out.read_text(errors="ignore")
+                      except Exception:txt=""
+                      if re.search(r"(Round started|Starting (?:a )?round)",txt,re.I):round_started=True
               if p.poll() is None:
                   p.terminate()
                   try:p.wait(5)
                   except subprocess.TimeoutExpired:p.kill()
-          text="\n".join(x.read_text(errors="ignore") for x in (out,err) if x.exists());lines=text.splitlines()
-          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|Could not load file or assembly|duplicate identifier",x,re.I)]
-          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"server_started":started,"hard_errors":hard,"load_order":pathlib.Path("order.txt").read_text().splitlines(),"tail":lines[-900:]}
-          rec["pass"]=started and not hard
+          text="\n".join(x.read_text(errors="ignore") for x in (out,err) if x.exists());all_lines=text.splitlines()
+          if any(re.search(r"(Round started|Starting (?:a )?round)",x,re.I) for x in all_lines):round_started=True
+          hard=[x for x in all_lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp.*Exception|failed to load content|could not load content|Could not load file or assembly|duplicate identifier",x,re.I)]
+          command_errors=[x for x in all_lines if re.search(r"(unknown command|game mode .*not found|invalid mission|mission .*not found|could not find[^\n]*mission)",x,re.I)]
+          round_signals=[x for x in all_lines if re.search(r"(Round started|Starting (?:a )?round)",x,re.I)]
+          rec={
+            "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "mission":"XCOM_ocean_floater",
+            "server_started":started,
+            "round_started":round_started,
+            "commands":commands,
+            "round_signals":round_signals[-30:],
+            "command_errors":command_errors,
+            "hard_errors":hard,
+            "load_order":pathlib.Path("order.txt").read_text().splitlines(),
+            "tail":all_lines[-900:]
+          }
+          rec["pass"]=started and round_started and not hard and not command_errors
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/xcom_compat_probe");d.mkdir(parents=True,exist_ok=True)
           (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
