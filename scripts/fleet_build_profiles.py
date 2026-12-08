@@ -13,6 +13,7 @@ FULL_V4_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4
 DTVN_CN_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_cn_v1/RESULT.json"
 DTVN_LOCAL_NAME="QYZ DTV-N CN Local"
 DTVN_FULL_V4_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_dtvn_v1/RESULT.json"
+DTVN_CRAFT_RUNTIME_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_craft_runtime_v1/RESULT.json"
 
 def rows(path):
     with Path(path).open("r",encoding="utf-8-sig",newline="") as f:
@@ -176,7 +177,34 @@ def main():
                 got={(str(x.get("workshop_id","")),str(x.get("submarine",""))) for x in fd.get("results",[])}
                 passed={(str(x.get("workshop_id","")),str(x.get("submarine",""))) for x in fd.get("results",[]) if x.get("pass")}
                 full_ok=bool(fd.get("pass")) and got==expected and passed==expected
-                if full_ok:
+                craftp=Path(DTVN_CRAFT_RUNTIME_RESULT)
+                craft_ok=False
+                craft_detail={"status":"MISSING"}
+                if craftp.exists():
+                    cd=json.loads(craftp.read_text(encoding="utf-8"))
+                    expected_craft={"Bomber Drone","N-01 Shuttle","Recon Drone","DPV - 1"}
+                    got_craft={str(x.get("submarine","")) for x in cd.get("results",[])}
+                    pass_craft={str(x.get("submarine","")) for x in cd.get("results",[]) if x.get("pass")}
+                    craft_ok=bool(cd.get("pass")) and got_craft==expected_craft and pass_craft==expected_craft
+                    craft_detail={
+                        "status":"PASS" if craft_ok else "STALE_OR_FAILED",
+                        "result_file":str(craftp),
+                        "reported_pass":bool(cd.get("pass")),
+                        "result_count":len(got_craft),
+                        "exact_roster_match":got_craft==expected_craft,
+                        "all_expected_passed":pass_craft==expected_craft,
+                    }
+                manifest["dtvn_cn_candidate"]["full_v4_gate"]={
+                    "status":"PASS" if full_ok else "STALE_OR_FAILED",
+                    "result_file":str(fullp),
+                    "reported_pass":bool(fd.get("pass")),
+                    "result_count":len(got),
+                    "exact_roster_match":got==expected,
+                    "all_expected_passed":passed==expected,
+                    "tested_commit":fd.get("tested_commit",""),
+                }
+                manifest["dtvn_cn_candidate"]["child_craft_runtime_gate"]=craft_detail
+                if full_ok and craft_ok:
                     accepted8=add_local(clone_tree(accepted_path if (runtime_ok and full_v4_ok) else default_path),DTVN_LOCAL_NAME,"QYZ Fleet Runtime Accepted + DTV-N V1")
                     accepted8_path=out/"QYZ_FLEET_RUNTIME_ACCEPTED_PLUS_DTVN_V1.xml";write(accepted8,accepted8_path)
                     manifest["dtvn_cn_runtime_accepted"]={
@@ -192,6 +220,7 @@ def main():
                         "result_count":len(got),
                         "exact_roster_match":got==expected,
                         "all_expected_passed":passed==expected,
+                        "child_craft_runtime_gate":craft_detail,
                         **validate(accepted8_path,[],[DTVN_LOCAL_NAME])
                     }
 
