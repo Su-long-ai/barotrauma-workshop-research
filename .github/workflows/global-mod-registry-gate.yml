@@ -1,0 +1,26 @@
+name: Global mod registry gate
+
+on:
+  pull_request:
+    paths:
+      - 'docs/governance/GLOBAL_MOD_REGISTRY.csv'
+      - 'docs/governance/SERVER_ACCEPTANCE_GATES.md'
+      - 'scripts/validate_global_mod_registry.py'
+      - '.github/workflows/global-mod-registry-gate.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/governance/GLOBAL_MOD_REGISTRY.csv'
+      - 'docs/governance/SERVER_ACCEPTANCE_GATES.md'
+      - 'scripts/validate_global_mod_registry.py'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate global registry and promotion gates
+        run: python scripts/validate_global_mod_registry.py
