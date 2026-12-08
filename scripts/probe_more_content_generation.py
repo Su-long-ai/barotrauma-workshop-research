@@ -1,0 +1,59 @@
+import pathlib,time,json,re,sys,threading
+from winpty import PtyProcess
+root=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2])
+seeds=[f"QYZ-MC{i}" for i in range(1,9)]
+p=PtyProcess.spawn(str(root/"DedicatedServer.exe"),cwd=str(root),dimensions=(180,60))
+buf=[];lock=threading.Lock();stop=False
+def reader():
+    while not stop and p.isalive():
+        try:
+            s=p.read(4096)
+            if s:
+                with lock:buf.append(s)
+        except Exception:break
+t=threading.Thread(target=reader,daemon=True);t.start()
+def send(s,d):
+    with lock:buf.append("\n>>> "+s+"\n")
+    p.write(s+"\r\n");time.sleep(d)
+time.sleep(12);send("sub Azimuth",2)
+for seed in seeds:
+    if not p.isalive():break
+    send("seed "+seed,1);send("startgame",27);send("endgame",7)
+if p.isalive():send("exit",3)
+time.sleep(2);stop=True
+try:
+    if p.isalive():p.terminate(force=True)
+except Exception:pass
+t.join(timeout=3)
+with lock:text="".join(buf)
+out.write_text(text,encoding="utf-8",errors="replace")
+lines=text.splitlines()
+hits=[x for x in lines if "[QYZ MC Probe] target=" in x]
+summaries=[x for x in lines if "[QYZ MC Probe] summary" in x]
+cats={"Wreck":0,"BeaconStation":0,"OutpostModule":0,"EnemySubmarine":0,"Submarine":0,"Other":0}
+for x in hits:
+    m=re.search(r"category=([^ ]+)",x)
+    if m:
+        k=m.group(1);cats[k]=cats.get(k,0)+1
+severe=[x for x in lines if re.search(r"unhandled exception|fatal|error in content package|failed to load|duplicate identifier|failed to add the prefab|\[Lua.*ERROR",x,re.I)]
+report={
+ "seeds":seeds,
+ "rounds_started":sum("Round started." in x for x in lines),
+ "server_version":[x for x in lines if "Barotrauma Dedicated Server" in x][:10],
+ "more_content_loaded":any("Loading content package More Content for Europa" in x for x in lines),
+ "new_wrecks_loaded":any("Loading content package New Wrecks" in x for x in lines),
+ "msw_loaded":any("Loading content package Movable and Sellable Wrecks" in x for x in lines),
+ "probe_loaded":any("[QYZ MC Probe] loaded" in x for x in lines),
+ "target_hits":hits,
+ "summary_lines":summaries,
+ "category_hit_counts":cats,
+ "severe":severe[-240:],
+}
+report["natural_more_content_seen"]=len(hits)>0
+report["pass"]=all([
+ report["rounds_started"]==len(seeds),report["more_content_loaded"],report["new_wrecks_loaded"],
+ not report["msw_loaded"],report["probe_loaded"],report["natural_more_content_seen"],not report["severe"]
+])
+(out.with_suffix(".json")).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+print(json.dumps(report,ensure_ascii=True,indent=2))
+if not report["pass"]:sys.exit(1)
