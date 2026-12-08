@@ -147,14 +147,26 @@ The base NTCS route remains separately closed at 819/819 by its existing QYZ sup
 
 | Candidate | Exact current surface | Current collection implication | Disposition |
 |---|---|---|---|
-| Missing No 3716489248 | client `GameClient.ReportError` + `ClientEntityEventManager.Read`; server `GameServer.HandleClientError`; only error values 0/1 selected | narrow fail-soft, server/round PASS; hard-coded English/profane warning remains | OPTIONAL_TEST_STABILITY_CN_BLOCKED |
+| Missing No 3716489248 | legacy client DLL has stale `IAssemblyPlugin` identity; current-client companion targets `GameClient.ReportError` + `ClientEntityEventManager.Read`; server `GameServer.HandleClientError`; only error values 0/1 selected | narrow fail-soft; server/round PASS; current-client Harmony harness PASS; in-game LuaCs/warning reproduction pending | OPTIONAL_TEST_STABILITY_CN_CLIENT_HARNESS_PASS_INGAME_PENDING |
 | Hide Your Items / Cloaker 3573721556 | one XML Cloaker item + transparency UI | current installed Workshop XML scan found 0 Cloaker occurrences | low-priority cosmetic OPTIONAL, native CN |
 | Soundproof Walls 3153737715 | 49 files / 6 DLLs, full audio/effects subsystem | major audio ownership, not low-interference QOL | separate audio-major profile |
 | Enhanced Immersion Zoom 3123289876 | one client Lua camera patch | camera-state/resolution ownership | default HOLD |
 | Better Charging 3349452723 | owns battery/chargingdock/oxygen-shelf definitions | gameplay/power balance ownership | non-default gameplay OPTIONAL |
 | Traumatic Presence 3393519245 | 7 DLL external-presence stack | no core campaign-control value | default HOLD |
 | Sandbox Menu 3127723131 | 6 Lua hooks + admin/debug UI | privileged GM/debug surface | default HOLD |
-| In Game Character Customizer 3726361404 | current 1.15.34.1 client/server C# | major cosmetic/permission workflow | major cosmetic OPTIONAL |
+| In Game Character Customizer 3726361404 | `TabMenu.CreateCrewListFrame` + `GameScreen.AddToGUIUpdateList`; current 1.15.34.1 client/server C# | major cosmetic/permission workflow; 17 UI literals covered by a four-method client CN companion; default CurrentCrew, AnyCrew requires ManagePermissions | OPTIONAL_MAJOR_COSMETIC_PROFILE_CN_PATCH_HARNESS_PASS_CLIENT_GATE |
+
+## Character Customizer CN compatibility surface
+
+| Layer | Exact ownership | Cross-route effect | Gate |
+|---|---|---|---|
+| Original client plugin | `TabMenu.CreateCrewListFrame`, `GameScreen.AddToGUIUpdateList` | adds a crew-row button and updates its open customization UI; no content Override ownership | include in the expanded source patch graph |
+| CN companion | `AddCustomizeButtonToRow`, `OpenCustomizationWindow`, `EnsureCustomColorButtons`, `SimpleColorPicker..ctor` | four client-only transpilers; does not overlap the original two targets; 17/17 source literals mapped | fixture Harmony harness 4/4; in-game client UI pending |
+| Original server plugin | `Apply` / `Sync` / permission-request network messages; permission commands | server-side campaign appearance persistence and permission XML; default CurrentCrew, AnyCrew gated by ManagePermissions | Dedicated Server profile gate pending |
+
+Server-side validation checks alive sender/target, crew membership, sanitized/valid names, allowed head tags, known personality traits and clamped attachment indices. It writes permission policy to `Data/InGameCharacterCustomizerPermissions.xml`; this is a deliberate server setting, not a save-content Override.
+
+The original package is current 1.15.34.1, 10 files, no content definitions/Overrides. The CN companion is Client-only and loaded after the root. Keep the whole feature in its isolated optional cosmetic profile: it requires C# mod loading on both sides and is not essential campaign QOL.
 
 ## Wave10 stability/network closure
 
