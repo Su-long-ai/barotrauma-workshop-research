@@ -59,7 +59,7 @@ try:
     for cmd,settle in [("enablecheats",.5),("gamemode sandbox",.5),(f'sub "{args.sub}"',.5),(f"seed {args.seed}-{args.clients}",.5)]:
         send(cmd,settle)
     mark=len(text()); send("start",1)
-    state["round_started"]=wait(r"Round started\\.",180,mark)
+    state["round_started"]=wait(r"Round started\.",180,mark)
     if not state["round_started"]: raise RuntimeError("round did not start")
     if args.spawn_crawlers > 0:
         for _ in range(args.spawn_crawlers):
