@@ -1,0 +1,118 @@
+name: Fleet Haiyequ 8-drone sibling G5 G7 V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/fleet-military-continuation-2026-12-08
+    paths:
+      - '.github/workflows/fleet_haiyequ_8drone_g5_g7_v1.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fleet-haiyequ-8drone-g5-g7-v1-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sibling:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate reused drivers
+        shell: pwsh
+        run: |
+          python -m py_compile scripts/materialize_fleet_military_profile.py scripts/run_fleet_g5_g7_matrix.py scripts/probe_fleet_military_campaign_create.py scripts/probe_fleet_military_campaign_reload.py scripts/probe_fleet_military_g7_lifecycle.py
+          python -m pip install pywinpty psutil
+
+      - name: Install current server and existing Workshop fleet profile roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop,C:\historical,projects\fleet_military_2026-12-08\haiyequ_8drone_g5_g7_v1 | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 | Tee-Object -Append projects\fleet_military_2026-12-08\haiyequ_8drone_g5_g7_v1\SERVER_STEAMCMD.log
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+          @'
+          import pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_WORKSHOP_MAIN_GATE_MATRIX_V1.xml")
+          ids=[]
+          for e in ET.parse(p).getroot():
+              if e.tag.split("}")[-1]=="Workshop" and e.attrib["id"] not in ids:ids.append(e.attrib["id"])
+          pathlib.Path("h8_ids.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          '@ | python -
+          "@ShutdownOnFailedCommand 0"|Set-Content C:\dl.txt
+          "force_install_dir C:\workshoplib"|Add-Content C:\dl.txt
+          "login anonymous"|Add-Content C:\dl.txt
+          Get-Content h8_ids.txt|Where-Object{$_.Trim()}|ForEach-Object{"workshop_download_item 602960 $($_.Trim()) validate"|Add-Content C:\dl.txt}
+          "quit"|Add-Content C:\dl.txt
+          $old=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+          & C:\steamcmd\steamcmd.exe +runscript C:\dl.txt 2>&1 | Tee-Object projects\fleet_military_2026-12-08\haiyequ_8drone_g5_g7_v1\WORKSHOP_STEAMCMD.log
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+          Get-Content h8_ids.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();$src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            if(-not(Test-Path "$src\filelist.xml")){throw "Workshop $id missing"}
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+          git fetch origin agent/military-industrial-2026-12-08
+          git archive --format=zip --output=C:\historical.zip origin/agent/military-industrial-2026-12-08 projects/latest_unrestricted_cn_2026-12-07/local_support
+          Expand-Archive C:\historical.zip C:\historical -Force
+
+      - name: Materialize exact Workshop fleet profile with current assertion support
+        shell: pwsh
+        run: |
+          python scripts/materialize_fleet_military_profile.py --profile projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_WORKSHOP_MAIN_GATE_MATRIX_V1.xml --server-source C:\baroserver --workshop-root C:\workshop --local-root "C:\historical\projects\latest_unrestricted_cn_2026-12-07\local_support" --local-root "projects\fleet_military_2026-12-08\local_support" --out-root C:\fm-h8 --identity-out projects\fleet_military_2026-12-08\haiyequ_8drone_g5_g7_v1\IDENTITY.json --server-name "QYZ Haiyequ 8 Drone G5 G7"
+
+      - name: Run sibling fresh-save reload and lifecycle
+        id: gates
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python scripts/run_fleet_g5_g7_matrix.py --root C:\fm-h8 --config projects/fleet_military_2026-12-08/HAIYEQU_8DRONE_G5_G7_V1.json --out projects/fleet_military_2026-12-08/haiyequ_8drone_g5_g7_v1 --cycles 2
+
+      - name: Persist sibling G5 G7
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/fleet_military_2026-12-08/haiyequ_8drone_g5_g7_v1
+          git diff --cached --quiet
+          if($LASTEXITCODE -ne 0){
+            git commit -m "[fleet-military] record Haiyequ 8-drone sibling G5 G7"
+            for($i=1;$i -le 5;$i++){
+              git pull --rebase origin integration/fleet-military-continuation-2026-12-08
+              git push origin HEAD:integration/fleet-military-continuation-2026-12-08
+              if($LASTEXITCODE -eq 0){exit 0}
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-haiyequ-8drone-g5-g7-v1
+          path: projects/fleet_military_2026-12-08/haiyequ_8drone_g5_g7_v1
+
+      - name: Enforce sibling gates
+        if: always()
+        shell: pwsh
+        run: |
+          if ("${{ steps.gates.outcome }}" -ne "success") { throw "Haiyequ 8-drone sibling G5/G7 failed" }
