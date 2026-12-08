@@ -286,13 +286,40 @@ jobs:
           for pi in plugin_infos:
               shutil.copy2(built,pi.parent/"VanillaComponentsExpandedServer.dll")
               if deps.exists():shutil.copy2(deps,pi.parent/"VanillaComponentsExpandedServer.deps.json")
+
+          # AssemblyDependencyResolver is rooted at DDA's MainAssemblyInfo path.
+          # Mirror VCE beside the Windows server plugin DLL as well.
+          dda_server_dirs=set()
+          for pi in plugin_infos:
+              try:
+                  pr=ET.parse(pi).getroot()
+                  for mi in pr.iter():
+                      if mi.tag.split("}")[-1].lower()!="mainassemblyinfo": continue
+                      ap=mi.attrib.get("assemblypath","")
+                      if "Windows" in mi.attrib.get("platforms","") and "Server" in mi.attrib.get("targets",""):
+                          rel=ap.replace("%ModDir%/","").replace("%ModDir%\\","")
+                          dda_server_dirs.add((dda/pathlib.Path(rel)).parent)
+              except Exception: pass
+          for d in dda_server_dirs:
+              d.mkdir(parents=True,exist_ok=True)
+              shutil.copy2(built,d/"VanillaComponentsExpandedServer.dll")
+              if deps.exists():shutil.copy2(deps,d/"VanillaComponentsExpandedServer.deps.json")
+
+          def read_if(p):
+              try:return p.read_text(encoding="utf-8-sig",errors="ignore")
+              except Exception:return None
           loader_surface={
+              "dda_filelist":read_if(dda/"filelist.xml"),
+              "vce_filelist":read_if(lm/"3606054332"/"filelist.xml"),
               "plugin_infos":[{"path":str(pi.relative_to(dda)).replace("\\","/"),
-                               "text":pi.read_text(encoding="utf-8-sig",errors="ignore")} for pi in plugin_infos],
+                               "text":read_if(pi)} for pi in plugin_infos],
+              "dda_deps":[{"path":str(x.relative_to(dda)).replace("\\","/"),"text":read_if(x)}
+                          for x in dda.rglob("*.deps.json")],
               "dda_dlls":[str(x.relative_to(dda)).replace("\\","/") for x in dda.rglob("*.dll")],
               "vce_dlls":[str(x.relative_to(lm/"3606054332")).replace("\\","/") for x in (lm/"3606054332").rglob("*.dll")],
               "mirrors":[str(sv/"VanillaComponentsExpandedServer.dll")]+
-                        [str(pi.parent/"VanillaComponentsExpandedServer.dll") for pi in plugin_infos]
+                        [str(pi.parent/"VanillaComponentsExpandedServer.dll") for pi in plugin_infos]+
+                        [str(d/"VanillaComponentsExpandedServer.dll") for d in dda_server_dirs]
           }
           out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/vce_real11534_source_rebuild_v1")
           out.mkdir(parents=True,exist_ok=True)
