@@ -6,6 +6,7 @@ on:
       - 'docs/preplay/qol/client_acceptance/**'
       - 'scripts/qol_b0_client_overlay_windows.ps1'
       - 'docs/preplay/localization/support/QYZ_Crew_Health_Display_CN_Compat_3.1.0/**'
+      - 'docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2/**'
       - '.github/workflows/qol-b0-client-overlay-gate.yml'
   push:
     branches:
@@ -14,6 +15,7 @@ on:
       - 'docs/preplay/qol/client_acceptance/**'
       - 'scripts/qol_b0_client_overlay_windows.ps1'
       - 'docs/preplay/localization/support/QYZ_Crew_Health_Display_CN_Compat_3.1.0/**'
+      - 'docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2/**'
       - '.github/workflows/qol-b0-client-overlay-gate.yml'
   workflow_dispatch:
 
@@ -51,7 +53,7 @@ jobs:
           import xml.etree.ElementTree as ET
           from pathlib import Path
 
-          plan_path=Path("docs/preplay/qol/client_acceptance/B0_QOL_CLIENT_OVERLAY_V1.json")
+          plan_path=Path("docs/preplay/qol/client_acceptance/B0_QOL_CLIENT_OVERLAY_V2.json")
           plan=json.loads(plan_path.read_text(encoding="utf-8"))
           b0=json.loads(Path("docs/preplay/collection/B0-server-evidence.json").read_text(encoding="utf-8"))
           registry=list(csv.DictReader(Path("docs/governance/GLOBAL_MOD_REGISTRY.csv").open(encoding="utf-8-sig",newline="")))
@@ -101,4 +103,32 @@ jobs:
               assert si < ri
 
           assert not (set(workshop_ids) & forbidden)
-          print("PASS: current B0 exact overlay, canonical support dependencies and load-order plan are consistent")
+
+          replacements=plan.get("same_owner_replacements",[])
+          assert len(replacements) == 1
+          repl=replacements[0]
+          assert repl["kind"] == "same_owner_local_support"
+          assert repl["package_name"] == "QYZ BetterHealthUI CN Delta 2.3.0.2"
+          assert repl["active_path_suffix"].replace("\\","/") == "LocalMods/QYZ_BetterHealthUI_CN_Delta_2.3.0.2/filelist.xml"
+
+          candidate=Path(repl["source"])
+          cxml=ET.parse(candidate/"filelist.xml").getroot()
+          assert cxml.attrib["name"] == repl["package_name"]
+          assert cxml.attrib["modversion"] == "1.0.1"
+          assert cxml.attrib["gameversion"] == "1.15.34.1"
+          deps={d.attrib.get("ids"):d.attrib.get("order") for d in cxml.findall("Dependency")}
+          assert deps == {"3231293294":"Below","3638836658":"Below","2559634234":"Below"}
+
+          validation=json.loads((candidate/"VALIDATION.json").read_text(encoding="utf-8"))
+          assert validation["current_root"]["windows_dll_sha256"] == "f134dffb37257c172c6753c443480959fda4b5ea9658b39c6d08c4f540ae889c"
+          assert validation["carried_candidate"]["prior_exact_probe"]["original_announcement_fields"] == 14
+          assert validation["carried_candidate"]["prior_exact_probe"]["simplified_chinese_fixed"] == 14
+          assert validation["carried_candidate"]["prior_exact_probe"]["english_unchanged"] is True
+          assert validation["carried_candidate"]["prior_exact_probe"]["russian_unchanged"] is True
+          assert validation["decision"]["package_identity"].startswith("same owner support package name")
+          assert validation["decision"]["apply_to_live_b0"] is False
+
+          assert plan["expected_overlay_regular_package_count"] == plan["base_regular_package_count"] + len(additions)
+          assert plan["mutation_policy"]["same_owner_replacements_must_preserve_package_count"] is True
+
+          print("PASS: current B0 exact overlay, canonical supports, same-owner BHU replacement and load-order plan are consistent")
