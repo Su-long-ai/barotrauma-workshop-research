@@ -82,3 +82,14 @@ A dedicated source/state audit now owns this question. Do not rerun the full Fak
 3. Evil Fish: namespaced loot/drop semantic proof.
 4. XCOM: broader isolated campaign/outpost/multiplayer soak, no longer API compatibility recovery.
 5. Military bridge: consume as regression evidence; do not duplicate the military branch's work.
+
+
+## Recovered behavior-wave subprofile proofs
+
+The aggregate behavior workflow remains red only because the Adaptive Raider ownership marker was intentionally a hard gate. Its independent completed subprofiles are valid evidence and are now retained separately:
+
+- **AVP-Aliens**: `killxenoqueen` real round PASS, explicit `Xenok-seriesqueenchestburster` spawn accepted, 24 pressure samples across ~120 seconds, zero hard errors and zero command errors. Mean sampled CPU 15.7%; max sampled CPU 91.5%; mean RSS ~642.94 MiB; max RSS ~643.86 MiB.
+- **高难狩猎**: `killcrawlerswarm10DH` real round PASS, 24 pressure samples, zero hard errors and zero command errors. Mean sampled CPU 14.15%; max sampled CPU 123.5%; mean RSS ~622.22 MiB; max RSS ~622.64 MiB.
+- **Enhanced Pirates + Kubek + Adaptive normal pirate path**: `pirate1` real round PASS, 24 pressure samples, zero hard errors and zero command errors. Mean sampled CPU ~12.01%; max sampled CPU 120.7%; mean RSS ~598.14 MiB; max RSS ~598.28 MiB.
+
+These proofs must not be downgraded merely because a later, narrower Adaptive Raider ownership assertion failed inside the same aggregate job.
