@@ -100,7 +100,31 @@ jobs:
           old="local function applyNumbersToSub(sub)\n    if not isEnemySub(sub) then return end\n    local role, _, ti = classified(sub)\n    if role == nil then return end\n    applyNumbers(sub, role, PROFILES[role], ti)\nend"
           new="local function applyNumbersToSub(sub)\n    local enemy=isEnemySub(sub)\n    local name=\"?\"; pcall(function() name=tostring(sub.Info and sub.Info.Name or \"?\") end)\n    if not enemy then\n        print(\"[EP_G4_SCALE_ROUTE] sub=\"..name..\" enemy=false\")\n        return\n    end\n    local role, _, ti = classified(sub)\n    print(\"[EP_G4_SCALE_ROUTE] sub=\"..name..\" enemy=true role=\"..tostring(role)..\" tier=\"..tostring(ti))\n    if role == nil then return end\n    local applied=applyNumbers(sub, role, PROFILES[role], ti)\n    print(\"[EP_G4_SCALE_APPLIED] sub=\"..name..\" role=\"..tostring(role)..\" tier=\"..tostring(ti)..\" applied=\"..tostring(applied))\nend"
           if s.count(old)!=1: raise SystemExit("EnemyScaling applyNumbersToSub drifted")
-          p.write_text(s.replace(old,new,1),encoding="utf-8")
+          s=s.replace(old,new,1)
+          enable_old="function EnemyScaling.Enable()\n    if not ENABLED then return end"
+          enable_new="function EnemyScaling.Enable()\n    print(\"[EP_G4_SCALE_ENABLE] called enabled=\"..tostring(ENABLED))\n    if not ENABLED then return end"
+          if s.count(enable_old)!=1: raise SystemExit("EnemyScaling Enable drifted")
+          s=s.replace(enable_old,enable_new,1)
+          round_old='''    Hook.Add("roundStart", "PirateAI.EnemyScaling.RoundStart", function()
+        Timer.Wait(function()
+            applyNumbersAllLoaded()
+            Timer.Wait(applyNumbersAllLoaded, SUBLOADED_DELAY_MS)
+        end, ROUNDSTART_DELAY_MS)
+    end)'''
+          round_new='''    Hook.Add("roundStart", "PirateAI.EnemyScaling.RoundStart", function()
+        print("[EP_G4_SCALE_ROUNDSTART] fired")
+        Timer.Wait(function()
+            print("[EP_G4_SCALE_SCAN] first")
+            applyNumbersAllLoaded()
+            Timer.Wait(function()
+                print("[EP_G4_SCALE_SCAN] second")
+                applyNumbersAllLoaded()
+            end, SUBLOADED_DELAY_MS)
+        end, ROUNDSTART_DELAY_MS)
+    end)'''
+          if s.count(round_old)!=1: raise SystemExit("EnemyScaling roundStart drifted")
+          s=s.replace(round_old,round_new,1)
+          p.write_text(s,encoding="utf-8")
           PY
 
       - name: Build exact pirate mission probe
@@ -243,6 +267,8 @@ jobs:
           states=[x for x in lines if "[EP_G4_STATE]" in x and "pirate1" in x]
           subs=[x for x in lines if "[EP_G4_SUB]" in x]
           active=[x for x in lines if "[EP_G4_ACTIVE]" in x]
+          scale_enable=[x for x in lines if "[EP_G4_SCALE_ENABLE]" in x]
+          scale_round=[x for x in lines if "[EP_G4_SCALE_ROUNDSTART]" in x or "[EP_G4_SCALE_SCAN]" in x]
           scale_route=[x for x in lines if "[EP_G4_SCALE_ROUTE]" in x]
           scale_applied=[x for x in lines if re.search(r"\[EP_G4_SCALE_APPLIED\].*applied=[1-9]\d*",x)]
           scaling=[x for x in lines if re.search(r"\[PirateAI\]\[EnemyScaling\].*数值加固\s+[1-9]\d*\s*项",x)]
@@ -250,7 +276,8 @@ jobs:
                "server_started":started,"round_started":round_started,"probe_error":err,"commands":commands,
                "prefab_receipts":prefab[-40:],"active_missions":active[-80:],
                "exact_start":exact[-40:],"mission_states":states[-80:],
-               "loaded_sub_receipts":subs[-160:],"scale_route":scale_route[-160:],
+               "loaded_sub_receipts":subs[-160:],"scale_enable":scale_enable[-40:],
+               "scale_round":scale_round[-80:],"scale_route":scale_route[-160:],
                "scale_applied":scale_applied[-80:],"production_scaling_witness":scaling[-80:],
                "hard_errors":hard,"command_errors":cmd_err,
                "load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),"tail":lines[-1500:]}
