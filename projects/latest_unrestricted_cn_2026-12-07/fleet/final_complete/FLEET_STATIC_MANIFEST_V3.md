@@ -74,13 +74,13 @@ These are static candidates ranked by performance-adjusted MAIN selection score;
 
 | HOLD bucket | Count |
 |---|---:|
-| HOLD_VERSION | 1472 |
+| HOLD_VERSION | 1469 |
 | HOLD_LOCALIZATION_REVIEW | 594 |
 | HOLD_NON_FLEET_INCOMPLETE_VESSEL_EVIDENCE | 197 |
 | HOLD_EK_RUNTIME | 66 |
 | HOLD_NON_FLEET_SEMANTIC | 19 |
-| HOLD_RUNTIME_KNOWN_BUG | 9 |
-| HOLD_DANGLING_LINKED_CRAFT | 2 |
+| HOLD_RUNTIME_KNOWN_BUG | 10 |
+| HOLD_DANGLING_LINKED_CRAFT | 4 |
 
 ## EK isolated route
 
