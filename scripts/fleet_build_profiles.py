@@ -9,6 +9,7 @@ S7_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/optional_s7_v1/RESUL
 S7_ISOLATED_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/s7_isolated_v1/RESULT.json"
 S7_ISOLATED_LOCAL_NAME="RCP S-7 Isolated"
 RUNTIME_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_main_v1/RESULT.json"
+FULL_V4_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_v1/RESULT.json"
 DTVN_CN_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_cn_v1/RESULT.json"
 DTVN_LOCAL_NAME="QYZ DTV-N CN Local"
 DTVN_FULL_V4_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_dtvn_v1/RESULT.json"
@@ -101,12 +102,34 @@ def main():
             "tested_commit":rd.get("tested_commit",""),
         }
 
+    full_v4_ok=False
+    full_v4_detail={"status":"MISSING"}
+    full_v4_path=Path(FULL_V4_RESULT)
+    if full_v4_path.exists():
+        fd=json.loads(full_v4_path.read_text(encoding="utf-8"))
+        expected={(r["WorkshopId"],r["SubName"]) for r in fleet}
+        got={(str(x.get("workshop_id","")),str(x.get("submarine",""))) for x in fd.get("results",[])}
+        passed={(str(x.get("workshop_id","")),str(x.get("submarine",""))) for x in fd.get("results",[]) if x.get("pass")}
+        full_v4_ok=bool(fd.get("pass")) and got==expected and passed==expected
+        full_v4_detail={
+            "status":"PASS" if full_v4_ok else "STALE_OR_FAILED",
+            "result_file":str(full_v4_path),
+            "reported_pass":bool(fd.get("pass")),
+            "expected_main_count":len(expected),
+            "result_count":len(got),
+            "exact_roster_match":got==expected,
+            "all_expected_passed":passed==expected,
+            "tested_commit":fd.get("tested_commit",""),
+            "profile_sha256":fd.get("profile_sha256",""),
+        }
+
     manifest={
         "candidate":{
             "profile":str(default_path),
-            "deployment_status":"RUNTIME_ACCEPTED" if runtime_ok else "CANDIDATE_PENDING_RUNTIME",
+            "deployment_status":"RUNTIME_ACCEPTED" if (runtime_ok and full_v4_ok) else ("EA_TSM_RUNTIME_PASS_PENDING_FULL_V4" if runtime_ok else "CANDIDATE_PENDING_RUNTIME"),
             "deployable_main_roots":[{"id":wid,"name":name} for wid,name in additions],
             "runtime_gate":runtime_detail,
+            "full_v4_gate":full_v4_detail,
             **validate(default_path,[x[0] for x in additions])
         },
         "runtime_accepted":None,
@@ -117,7 +140,7 @@ def main():
             "note":"Comparison/reference baseline; package remains in foundation profile, but fresh all-field scan found residual English UI."
         }
     }
-    if runtime_ok:
+    if runtime_ok and full_v4_ok:
         accepted=add_workshops(clone_tree(a.base),additions,"QYZ Fleet Runtime Accepted V1")
         accepted_path=out/"QYZ_FLEET_RUNTIME_ACCEPTED_V1.xml";write(accepted,accepted_path)
         manifest["runtime_accepted"]={
@@ -130,7 +153,7 @@ def main():
     if dtvn.exists():
         data=json.loads(dtvn.read_text(encoding="utf-8"))
         if data.get("pass") and data.get("runtime",{}).get("pass"):
-            base_for_dtvn=accepted_path if runtime_ok else default_path
+            base_for_dtvn=accepted_path if (runtime_ok and full_v4_ok) else default_path
             dt=add_local(clone_tree(base_for_dtvn),DTVN_LOCAL_NAME,"QYZ Fleet + DTV-N CN Candidate V1")
             dt_path=out/"QYZ_FLEET_PLUS_DTVN_CN_CANDIDATE_V1.xml";write(dt,dt_path)
             manifest["dtvn_cn_candidate"]={
@@ -154,7 +177,7 @@ def main():
                 passed={(str(x.get("workshop_id","")),str(x.get("submarine",""))) for x in fd.get("results",[]) if x.get("pass")}
                 full_ok=bool(fd.get("pass")) and got==expected and passed==expected
                 if full_ok:
-                    accepted8=add_local(clone_tree(accepted_path if runtime_ok else default_path),DTVN_LOCAL_NAME,"QYZ Fleet Runtime Accepted + DTV-N V1")
+                    accepted8=add_local(clone_tree(accepted_path if (runtime_ok and full_v4_ok) else default_path),DTVN_LOCAL_NAME,"QYZ Fleet Runtime Accepted + DTV-N V1")
                     accepted8_path=out/"QYZ_FLEET_RUNTIME_ACCEPTED_PLUS_DTVN_V1.xml";write(accepted8,accepted8_path)
                     manifest["dtvn_cn_runtime_accepted"]={
                         "profile":str(accepted8_path),
