@@ -507,7 +507,11 @@
               "kind": "CLIENT_BALANCE_VISUAL_GATE",
               "detail": "Military route composed server PASS is established; global cross-route test still needs aggregate client ballistic/armor pacing, turret hardpoint/visual fit, rack geometry and economy acceptance."
             }
-          ]
+          ],
+          "route_evidence": {
+            "advancedarmor_repair_bridge": "global_compat/generated_support/QYZ_AdvancedArmor_Repair_Tag_Bridge_1.15.34.1/VALIDATION.json",
+            "advancedarmor_repair_status": "CLOSED: raw current package reproduced 3 missing-tag repair recipe errors; bridge reduced all four tested profile variants to 0 errors with bridge_pass=true"
+          }
         },
         "TIDEBREAKER_GLOBAL": {
           "sources": [
@@ -737,7 +741,9 @@
             "runtime": "agent/military-industrial-2026-12-08/projects/latest_unrestricted_cn_2026-12-07/military_industrial/expanded_optional_runtime_v1/RESULT.json",
             "ffe_cn": "global_compat/generated_support/QYZ_FFE_CN_Delta_1.6.12/VALIDATION.json",
             "tide_cn": "global_compat/generated_support/QYZ_Tidebreaker_CN_Delta_1.0.59/VALIDATION.json",
-            "static_summary": "868 unique Item IDs; 0 duplicate Item IDs; three intentional EA↔FFE Job Override targets"
+            "static_summary": "868 unique Item IDs; 0 duplicate Item IDs; three intentional EA↔FFE Job Override targets",
+            "advancedarmor_repair_bridge": "global_compat/generated_support/QYZ_AdvancedArmor_Repair_Tag_Bridge_1.15.34.1/VALIDATION.json",
+            "advancedarmor_repair_status": "CLOSED: raw current package reproduced 3 missing-tag repair recipe errors; bridge reduced all four tested profile variants to 0 errors with bridge_pass=true"
           }
         },
         "WORLD_MAIN_V6": {
@@ -1092,6 +1098,11 @@
       "root_id": "2895083880",
       "name": "QYZ Ssparky Gunnery CN Delta 1.0",
       "evidence": "localization closure: native 193 visible EN keys, 2 missing CN keys closed; military MAIN/expanded runtime PASS"
+    },
+    {
+      "root_id": "2964069479",
+      "name": "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1",
+      "evidence": "global_compat/generated_support/QYZ_AdvancedArmor_Repair_Tag_Bridge_1.15.34.1/VALIDATION.json"
     }
   ],
   "route_holds": [
