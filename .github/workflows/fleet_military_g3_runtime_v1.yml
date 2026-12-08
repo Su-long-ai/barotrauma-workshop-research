@@ -1,15 +1,7 @@
-name: Fleet Military G3+G7 runtime V1
+name: Fleet Military G3+G7 MAIN replay V1
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - integration/fleet-military-continuation-2026-12-08
-    paths:
-      - '.github/workflows/fleet_military_g3_runtime_v1.yml'
-      - 'scripts/select_military_runtime_samples.py'
-      - 'scripts/probe_military_g3_runtime.py'
-      - 'projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_G5G6_V1.xml'
 
 permissions:
   contents: write
