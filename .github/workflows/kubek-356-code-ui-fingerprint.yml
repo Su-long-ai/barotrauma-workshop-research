@@ -119,6 +119,9 @@ jobs:
 
           config_rel="Lua/SBAI/Client/configGui.lua"
           config=next((x for x in files if x["path"]==config_rel),None)
+          tree_material="\n".join(f"{x['path']}:{x['sha256']}" for x in files).encode("utf-8")
+          code_tree_sha256=hashlib.sha256(tree_material).hexdigest()
+
           report={
               "schema":"qyz.kubek-356-code-ui-fingerprint.v1",
               "workshop_id":"3822006749",
@@ -127,6 +130,7 @@ jobs:
               "gameversion":manifest.attrib.get("gameversion",""),
               "filelist_sha256":hashlib.sha256((root/"filelist.xml").read_bytes()).hexdigest(),
               "code_file_count":len(files),
+              "code_tree_sha256":code_tree_sha256,
               "code_files":files,
               "config_gui":config,
               "heuristic":{
@@ -146,6 +150,7 @@ jobs:
               "gameversion":report["gameversion"],
               "filelist_sha256":report["filelist_sha256"],
               "code_file_count":report["code_file_count"],
+              "code_tree_sha256":report["code_tree_sha256"],
               "config_gui":report["config_gui"],
               "candidate_lines":report["heuristic"]["candidate_lines"],
               "unique_literal_fingerprints":report["heuristic"]["unique_literal_fingerprints"],
