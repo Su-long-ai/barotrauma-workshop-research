@@ -17,6 +17,7 @@ SAFE = "QYZ_ONE_CLICK_PREPLAY_SAFE_V1.xml"
 BASE_LOCK = {
     WORLD:"929123b9e46d14f11a54551086a0736ec0b63572875e2ddf665955ca6d9d4a7a",
     RICH:"b1b97d830a0829c4483247b933efe2c99bceab6f7db348ccb7ccaee5bc033f87",
+    SAFE:"e8ffdd6947bb9748ce3afdb875252a5d6d4df1081bbb7cb376e2980c85c2c255",
 }
 A = ("2811300302", "3783463427", "3638836658", "3231293294",
      "QYZ BetterHealthUI CN Delta 2.3.0.2", "3822006749", "QYZ Kubek CN Full 3.5.6", "3603749650")
@@ -24,7 +25,8 @@ B = ("2389600483", "3848036735", "3850067179", "3116931023")
 E = "3623124595"
 LUA = "2559634234"
 TSM = "2852411866"
-TEST_VESSELS = {"A":["Azimuth"],"B":["Bastion F 1.06","[LRSS] D-15歼星舰"]}
+B_VESSELS = ["Bastion F 1.06","[LRSS] D-15歼星舰"]
+TEST_VESSELS = {"A":["Azimuth"],"B":B_VESSELS,"B0":B_VESSELS}
 
 
 def digest(data):
@@ -102,12 +104,12 @@ def compose(tier):
             root.append(deepcopy(index[E]))
         root.append(deepcopy(e))
     root.extend(deepcopy(index[k]) for k in A)
-    if tier=="B":
-        root.extend(deepcopy(index[k]) for k in B)
+    if tier in {"B","B0"}:
+        root.extend(deepcopy(index[k]) for k in B if tier=="B" or k!="3848036735")
     keys=[key(e) for e in root]
     ids=[e.get("id") for e in root if e.tag=="Workshop"]
     locals_=[e.get("name") for e in root if e.tag=="Local"]
-    expected=(12 if tier=="A" else 16,6)
+    expected=({"A":12,"B":16,"B0":15}[tier],6)
     if (len(ids),len(locals_))!=expected or len(keys)!=len(set(keys)):
         raise ValueError("candidate count/order duplication")
     active_set=set(keys)
@@ -137,7 +139,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--check",action="store_true")
     a=p.parse_args()
-    for tier in ("A","B"):
+    for tier in ("A","B","B0"):
         xml,gen,receipt=compose(tier)
         outputs={PROF/xml:gen,HERE/f"CANDIDATE_EXPANDED_{tier}.json":(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n").encode()}
         for path, raw in outputs.items():
@@ -146,6 +148,10 @@ def main():
                     raise ValueError("generated file drift: "+str(path))
             else:
                 path.write_bytes(raw)
+        if tier=="B0":
+            _,_,with_rebound=compose("B")
+            if [k for k in with_rebound["profile_order"] if k!="3848036735"]!=receipt["profile_order"]:
+                raise ValueError("B0 must differ from B only by the optional performance mod")
         print(tier,receipt["entries"],receipt["target_digest"],len(receipt["public_subscription_closure"]),receipt["subscription_only_not_enabled"])
 
 

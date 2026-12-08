@@ -31,7 +31,7 @@ def main(out, tier):
     deps = r["filelist_dependency_checks"]
     if not deps or not all(x["pass"] for x in deps):
         common=False
-    marker_set = MARKERS | (B_MARKERS if tier=="B" else {})
+    marker_set = MARKERS | (B_MARKERS if tier=="B" else {"Bastion code package":B_MARKERS["Bastion code package"]} if tier=="B0" else {})
     report={"status":"FAIL","scope":"Windows isolated server, client-only display and input untested",
             "tier":tier,"source_profile_sha256":src["target_digest"],
             "server_json_sha256":sha256(raw).hexdigest(),"workshop_active_count":src["workshop"],
@@ -50,6 +50,8 @@ def main(out, tier):
             report["conditions"].append("applicable dedicated server plugin missing marker: "+label)
         if row.get("normal_exit_code")!=0 or row.get("round_sustained_seconds",0)<20 or not row.get("actual_round_submarine_confirmed") or not row.get("requested_submarine_confirmed") or row.get("material_errors"):
             report["conditions"].append("lifecycle, errors or actual vessel mismatch: "+label)
+        if tier=="B0" and ("3848036735" in order or re.search(B_MARKERS["Anti-Rubberband server assembly"],rawlog,re.I)):
+            report["conditions"].append("anti-rubberband unexpectedly active in its off control")
         if DOCK.search(rawlog):
             report["conditions"].append("docking geometry warning: "+label)
     reload=r.get("reload_windows_lifecycle",{})

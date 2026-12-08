@@ -21,7 +21,7 @@ jobs:
     if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && github.ref == 'refs/heads/audit/preplay-expanded-2026-12-08' }}
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 5
       matrix:
         include:
           - tier: A
@@ -36,11 +36,20 @@ jobs:
             profile: QYZ_ONE_CLICK_PREPLAY_EXPANDED_B_V1.xml
             digest: fdda878103676855a685109723dbd813bcb97953d92cd19edda4cb9c307375a0
             vessel: "[LRSS] D-15歼星舰"
+          - tier: B0
+            profile: QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml
+            digest: 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
+            vessel: "Bastion F 1.06"
+          - tier: B0
+            profile: QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml
+            digest: 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
+            vessel: "[LRSS] D-15歼星舰"
     env:
       PREPLAY_PROFILE: ${{ matrix.profile }}
       PREPLAY_PROFILE_SHA256: ${{ matrix.digest }}
       PREPLAY_VESSEL: ${{ matrix.vessel }}
       PREPLAY_TIER: ${{ matrix.tier }}
+      PREPLAY_CAMPAIGN_SEED: ${{ matrix.tier != 'A' && 'QYZ-FLEETPAIR-01' || '' }}
     runs-on: windows-latest
     timeout-minutes: 48
     steps:
@@ -139,6 +148,9 @@ jobs:
           - tier: B
             profile: QYZ_ONE_CLICK_PREPLAY_EXPANDED_B_V1.xml
             digest: fdda878103676855a685109723dbd813bcb97953d92cd19edda4cb9c307375a0
+          - tier: B0
+            profile: QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml
+            digest: 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
     env:
       PREPLAY_PROFILE: ${{ matrix.profile }}
       PREPLAY_PROFILE_SHA256: ${{ matrix.digest }}

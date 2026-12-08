@@ -194,7 +194,7 @@ def report_signals(text):
             "round_marker": bool(ROUND.search(text))}
 
 
-def run_server(server, artifacts, sub, rec, reload_save=None):
+def run_server(server, artifacts, sub, rec, reload_save=None, campaign_seed=None):
     from winpty import PtyProcess
 
     env = {k: v for k, v in os.environ.items() if not k.startswith(("GITHUB_", "ACTIONS_"))}
@@ -269,6 +269,10 @@ def run_server(server, artifacts, sub, rec, reload_save=None):
         time.sleep(2)
         send("sub " + sub)
         time.sleep(2)
+        if campaign_seed and not reload_save:
+            send("seed " + campaign_seed)
+            rec["requested_campaign_seed"]=campaign_seed
+            time.sleep(1)
         offset = len(snapshot())
         send("gamemode campaign")
         rec["new_campaign_prompt"] = poll(lambda t: "do you want to start a new campaign" in t[offset:].lower(), 35)
@@ -326,14 +330,17 @@ def run_server(server, artifacts, sub, rec, reload_save=None):
             send("enablecheats")
             time.sleep(2)
             query_at=len(snapshot())
-            send('lua local n=tostring(Submarine.MainSub.Info.Name); local c={}; for i=1,#n do c[i]=tostring(string.byte(n,i)) end; print([[QYZ_SUB_]]..[[NAME=]]..table.concat(c,[[,]]))')
+            send('lua local n=tostring(Submarine.MainSub.Info.Name); local c={}; for i=1,#n do c[i]=tostring(string.unicode(n,i)) end; print([[QYZ_SUB_]]..[[NAME=]]..table.concat(c,[[,]]))')
             encoded_pattern=re.compile(r"\bQYZ_SUB_NAME=([0-9]+(?:,[0-9]+)*)")
             if not poll(lambda text: bool(encoded_pattern.search(text[query_at:])),20):
                 raise ValueError("active submarine did not provide exact ASCII engine-name readback")
             values=encoded_pattern.findall(snapshot()[query_at:])
-            acceptable={",".join(map(str,map(ord,sub))),",".join(map(str,sub.encode("utf-8")))}
+            # MoonSharp string.byte maps code units >255 to '?'. Its unicode()
+            # returns original .NET UTF-16 code units, including surrogate pairs.
+            u16=sub.encode("utf-16-le")
+            acceptable=",".join(str(int.from_bytes(u16[k:k+2],"little")) for k in range(0,len(u16),2))
             rec["unicode_vessel_engine_readback"]={"ascii_ordinals":values,
-                "matches_exact_expected":len(values)==1 and values[0] in acceptable}
+                "matches_exact_expected":len(values)==1 and values[0]==acceptable}
             if not rec["unicode_vessel_engine_readback"]["matches_exact_expected"]:
                 raise ValueError("active submarine engine name does not byte/codepoint-match")
         for _ in range(20):
@@ -566,6 +573,7 @@ def main():
     p.add_argument("--library", type=Path)
     p.add_argument("--steamcmd", type=Path)
     p.add_argument("--submarine", default="Azimuth")
+    p.add_argument("--campaign-seed", default=os.environ.get("PREPLAY_CAMPAIGN_SEED") or None)
     p.add_argument("--profile", default=os.environ.get("PREPLAY_PROFILE", PROFILE.name))
     p.add_argument("--expected-profile-sha256", default=os.environ.get("PREPLAY_PROFILE_SHA256", ""))
     p.add_argument("--required-receipt", type=Path,
@@ -604,6 +612,8 @@ def main():
                 raise ValueError("missing ephemeral runner locations or invalid submarine name")
             if os.environ.get("RUNNER_OS") != "Windows" or os.environ.get("GITHUB_ACTIONS") != "true":
                 raise ValueError("runtime execution allowed only in an isolated Windows GitHub Actions runner")
+            if args.campaign_seed and not re.fullmatch(r"[A-Za-z0-9-]{3,30}",args.campaign_seed):
+                raise ValueError("invalid isolated lobby seed")
             server = args.server.resolve()
             tmp = Path(os.environ["RUNNER_TEMP"]).resolve()
             if any(not q.resolve().is_relative_to(tmp) for q in (server, args.library, args.steamcmd, out)):
@@ -616,7 +626,7 @@ def main():
             rec["package_payload_fingerprints"], bound_files = package_payloads(server, rec)
             fresh = {}
             rec["fresh_windows_lifecycle"] = fresh
-            saved_path = run_server(server, out, args.submarine, fresh)
+            saved_path = run_server(server, out, args.submarine, fresh, campaign_seed=args.campaign_seed)
             fresh["status"] = "PASS"
             assert saved_path is not None
             before_reload = file_receipt(saved_path)
