@@ -43,11 +43,11 @@ Implementation:
 
 Risk/value:
 - no runtime code surface;
-- exact `Cloaker` identifier collision against the current installed Workshop set is being checked read-only;
+- read-only current-installed-Workshop XML scan found **0 occurrences of `Cloaker`**, so no current installed identifier collision was found;
 - visual edge cases remain possible for wearables whose own definitions hide limbs/hair;
 - useful but low global value relative to the already-selected UI/medical/inventory/command stack.
 
-Provisional decision: **OPTIONAL_TEST_LOW_PRIORITY_COSMETIC_CN**, pending exact current identifier collision result. Do not add to the recommended staging stack yet.
+Decision: **OPTIONAL_TEST_LOW_PRIORITY_COSMETIC_CN**. Current installed-set collision scan is clean; keep it outside recommended staging because global value is low. Do not add to the recommended staging stack yet.
 
 ## 3153737715 — Soundproof Walls 2.0
 
@@ -101,7 +101,6 @@ No new root is added to `QYZ_TEST_QOL_STAGING_RECOMMENDED_V1.xml` from this pass
 
 Priority successor:
 1. recover/audit **Missing No 3716489248** current payload/source;
-2. finish Cloaker exact identifier-collision check;
-3. keep the remaining roots out of the low-interference default lane unless a separate audio/cosmetic/debug/gameplay profile is explicitly being built.
+2. keep the remaining roots out of the low-interference default lane unless a separate audio/cosmetic/debug/gameplay profile is explicitly being built.
 
 This preserves the current recommended staging focus: BetterHealthUI, ConditionBars Fixed, Remove GUI Restrictions, QuickInventoryKeys, All Jobs Lua, Medical Icons, More Orders, Press R and Simple Scannable Plants.
