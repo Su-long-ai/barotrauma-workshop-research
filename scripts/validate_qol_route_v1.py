@@ -13,6 +13,7 @@ IQI = "3702794488"
 LUACS = "2559634234"
 AI_GEAR = "3851478070"
 KUBEK = "3822006749"
+MISSING_NO = "3716489248"
 KUBEK_CN_NAME = "QYZ Kubek CN Full 3.5.4"
 OLD_KUBEK_CN_NAME = "QYZ Kubek CN Full 3.5.2"
 KUBEK_CN = BASE / "local_support" / "QYZ_Kubek_CN_Full_3.5.4"
@@ -248,7 +249,7 @@ if not gate.exists():
 
 decisions = list(csv.DictReader((QOL / "QOL_DECISIONS_V1.csv").open(encoding="utf-8")))
 by_id = {r["WorkshopId"]: r for r in decisions}
-for required in ["2811300302","3231293294",FIXED,ORIGINAL,"3715230190",IQI,QUICKINV,"3157899228",SORT_CONTAINER,ALL_JOBS_OLD,ALL_JOBS_LUA,MORE_ORDERS,JANITOR,IO_STORAGE,"2652506080","3732248096",FSD,QUICK_SWAP,RICHER_MERCHANT,ORDER_TO_REST,REPAIR_KEY,MEDICAL_ICONS,"2920200449","3651612324",GAIN_XP_JOB,MORE_XP,EXTRAXP,LEVEL_CATCHUP,GRID_INV,ADV_INV,BETTER_MERGE,REPAIR_MARKERS,"3476781710",UNCONSCIOUS_HB,SIMPLE_PLANTS,NO_ROLE_V2,SUIT_LIGHT,EMO,SLOTS12,NT_GUIDE,PRESS_R_GE]:
+for required in ["2811300302","3231293294",FIXED,ORIGINAL,"3715230190",IQI,QUICKINV,"3157899228",SORT_CONTAINER,ALL_JOBS_OLD,ALL_JOBS_LUA,MORE_ORDERS,JANITOR,IO_STORAGE,"2652506080","3732248096",FSD,QUICK_SWAP,RICHER_MERCHANT,ORDER_TO_REST,REPAIR_KEY,MEDICAL_ICONS,"2920200449","3651612324",GAIN_XP_JOB,MORE_XP,EXTRAXP,LEVEL_CATCHUP,GRID_INV,ADV_INV,BETTER_MERGE,REPAIR_MARKERS,"3476781710",UNCONSCIOUS_HB,SIMPLE_PLANTS,NO_ROLE_V2,SUIT_LIGHT,EMO,SLOTS12,NT_GUIDE,PRESS_R_GE,MISSING_NO]:
     if required not in by_id:
         errors.append(f"decision ledger missing {required}")
 
@@ -288,6 +289,8 @@ if not by_id.get(EMO, {}).get("Decision", "").startswith("OPTIONAL_MAJOR"):
     errors.append("Enhanced Medical Operation must remain major-profile-only")
 if not by_id.get(NT_GUIDE, {}).get("Decision", "").startswith("OPTIONAL_WITH_NTCS"):
     errors.append("NT Guide must remain NTCS-only while CN is partial")
+if not by_id.get(MISSING_NO, {}).get("Decision", "").startswith("OPTIONAL_TEST_STABILITY"):
+    errors.append("Missing No must remain client/runtime-gated before promotion")
 
 if errors:
     raise SystemExit("\n".join(errors))
