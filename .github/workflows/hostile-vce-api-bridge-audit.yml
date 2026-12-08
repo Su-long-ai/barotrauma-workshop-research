@@ -47,6 +47,7 @@ jobs:
           VCE=/tmp/lib/steamapps/workshop/content/602960/3606054332/bin/Linux/Server/VanillaComponentsExpandedServer.dll
           mkdir -p /tmp/vce_decomp
           /tmp/ilspy/ilspycmd -p -o /tmp/vce_decomp "$VCE" || true
+          /tmp/ilspy/ilspycmd -t VCE_VirtualizedMagazine.VirtualizedTags "$VCE" > projects/hostile_ecology_2026-12-08/vce_api_bridge/VirtualizedTags.cs || true
           grep -RniE 'ItemPrefab|\.tags\b|\.Tags\b|Immutable' /tmp/vce_decomp             > projects/hostile_ecology_2026-12-08/vce_api_bridge/VCE_DECOMPILE_HITS.txt || true
           grep -nE 'Tags|tags|Identifier|Prefab' projects/hostile_ecology_2026-12-08/vce_api_bridge/ItemPrefab.cs             > projects/hostile_ecology_2026-12-08/vce_api_bridge/ITEMPREFAB_API_HITS.txt || true
 
@@ -57,7 +58,14 @@ jobs:
           using System;
           using Mono.Cecil;
           using Mono.Cecil.Cil;
-          var asm=AssemblyDefinition.ReadAssembly(args[0]);
+          using System.Linq;
+          var target=AssemblyDefinition.ReadAssembly(args[0]);
+          var itemPrefab=target.MainModule.GetType("Barotrauma.ItemPrefab");
+          var tagsField=itemPrefab?.Fields.FirstOrDefault(f=>f.Name=="tags");
+          var tagsGetter=itemPrefab?.Methods.FirstOrDefault(m=>m.Name=="get_Tags");
+          Console.WriteLine($"CURRENT_FIELD\t{tagsField?.FullName}\tATTRS={tagsField?.Attributes}\tSCOPE={tagsField?.FieldType.Scope}");
+          Console.WriteLine($"CURRENT_GETTER\t{tagsGetter?.FullName}\tATTRS={tagsGetter?.Attributes}");
+          var asm=AssemblyDefinition.ReadAssembly(args[1]);
           foreach(var t in asm.MainModule.Types)
           foreach(var m in t.Methods)
           {
@@ -72,7 +80,7 @@ jobs:
           }
           EOF
           mkdir -p /tmp/refproj && mv /tmp/listrefs.csproj /tmp/refproj/refproj.csproj && mv /tmp/Program.cs /tmp/refproj/Program.cs
-          dotnet run --project /tmp/refproj -- "$VCE" | tee projects/hostile_ecology_2026-12-08/vce_api_bridge/VCE_ITEMPREFAB_REFS.txt
+          dotnet run --project /tmp/refproj -- "$DLL" "$VCE" | tee projects/hostile_ecology_2026-12-08/vce_api_bridge/VCE_ITEMPREFAB_REFS.txt
 
       - if: always()
         uses: actions/upload-artifact@v4
