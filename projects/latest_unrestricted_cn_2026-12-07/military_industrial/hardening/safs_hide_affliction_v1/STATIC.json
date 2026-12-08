@@ -3,15 +3,6 @@
   "workshop_id": "3341377109",
   "hide_definitions": [
     {
-      "path": "Weapons.xml",
-      "attrib": {
-        "identifier": "hide",
-        "amount": "1"
-      },
-      "effects": [],
-      "overlaps": []
-    },
-    {
       "path": "afflictions.xml",
       "attrib": {
         "name": "hide",
@@ -22,8 +13,53 @@
         "showiconthreshold": "1000",
         "maxstrength": "1"
       },
-      "effects": [],
-      "overlaps": []
+      "effects": [
+        {
+          "attrib": {
+            "minstrength": "0",
+            "maxstrength": "1",
+            "strengthchange": "-0.6"
+          },
+          "minstrength": 0.0,
+          "maxstrength": 1.0,
+          "children": [
+            {
+              "tag": "StatusEffect",
+              "attrib": {
+                "target": "Character",
+                "indetectable": "true"
+              },
+              "text": ""
+            }
+          ]
+        },
+        {
+          "attrib": {
+            "minstrength": "0",
+            "maxstrength": "10",
+            "mingrainstrength": "0.0",
+            "maxgrainstrength": "1.0",
+            "strengthchange": "-1.0",
+            "minbodytint": "150,150,150,0",
+            "maxbodytint": "150,150,150,255",
+            "minspeedmultiplier": "1.0",
+            "maxspeedmultiplier": "5.0"
+          },
+          "minstrength": 0.0,
+          "maxstrength": 10.0,
+          "children": []
+        }
+      ],
+      "overlaps": [
+        {
+          "a": 0,
+          "b": 1,
+          "intersection": [
+            0.0,
+            1.0
+          ]
+        }
+      ]
     }
   ],
   "xml_errors": []
