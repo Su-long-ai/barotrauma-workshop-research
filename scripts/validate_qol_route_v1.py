@@ -17,6 +17,9 @@ KUBEK = "3822006749"
 MISSING_NO = "3716489248"
 MISSING_NO_CN_NAME = "QYZ Missing Entity Guard CN Compat"
 MISSING_NO_CN = BASE / "local_support" / "QYZ_MissingEntityGuard_CN_Compat"
+CHAR_CUSTOMIZER = "3726361404"
+CHAR_CUSTOMIZER_CN_NAME = "QYZ In Game Character Customizer CN Compat"
+CHAR_CUSTOMIZER_CN = BASE / "local_support" / "QYZ_InGameCharacterCustomizer_CN_Compat"
 NO_DEBUG_CONSOLE = "2807566753"
 DONT_CRASH = "3462357985"
 NETWORK_TWEAKS = "3329396988"
@@ -112,6 +115,10 @@ for path in PROFILES:
         errors.append(f"{path.name}: Missing No profile must carry exactly one {MISSING_NO_CN_NAME}")
     if MISSING_NO_CN_NAME in locals_ and MISSING_NO not in ids:
         errors.append(f"{path.name}: Missing No CN compat must not appear without Workshop root {MISSING_NO}")
+    if CHAR_CUSTOMIZER in ids and locals_.count(CHAR_CUSTOMIZER_CN_NAME) != 1:
+        errors.append(f"{path.name}: Character Customizer profile must carry exactly one {CHAR_CUSTOMIZER_CN_NAME}")
+    if CHAR_CUSTOMIZER_CN_NAME in locals_ and CHAR_CUSTOMIZER not in ids:
+        errors.append(f"{path.name}: Character Customizer CN compat must not appear without Workshop root {CHAR_CUSTOMIZER}")
     stale_kubek = sorted(OLD_KUBEK_CN_NAMES.intersection(locals_))
     if stale_kubek:
         errors.append(f"{path.name}: stale Kubek support {stale_kubek} is forbidden; use {KUBEK_CN_NAME}")
@@ -279,6 +286,41 @@ else:
     if "ShowReportErrorWarning" not in missing_source or "TranspileReadEntityEvents" not in missing_source or "LastReadTranspilePatched = patched" not in missing_source:
         errors.append("Missing No CN current-client fail-soft patch/harness diagnostics missing")
 
+# Validate the client-only Character Customizer CN UI patch.
+character_customizer_files = [
+    CHAR_CUSTOMIZER_CN / "filelist.xml",
+    CHAR_CUSTOMIZER_CN / "ModConfig.xml",
+    CHAR_CUSTOMIZER_CN / "CSharp" / "Client" / "Plugin.cs",
+]
+if not all(p.exists() for p in character_customizer_files):
+    errors.append("Character Customizer CN compatibility source files missing")
+else:
+    cc_manifest = ET.parse(CHAR_CUSTOMIZER_CN / "filelist.xml").getroot()
+    cc_deps = {e.attrib.get("ids") for e in cc_manifest.findall("Dependency")}
+    if CHAR_CUSTOMIZER not in cc_deps:
+        errors.append(f"Character Customizer CN dependency mismatch: {sorted(cc_deps)}")
+    cc_config = ET.parse(CHAR_CUSTOMIZER_CN / "ModConfig.xml").getroot()
+    cc_assemblies = cc_config.findall("Assembly")
+    if len(cc_assemblies) != 1 or cc_assemblies[0].attrib.get("Target") != "Client" or cc_assemblies[0].attrib.get("IsScript") != "true":
+        errors.append("Character Customizer CN compatibility must be one client-only IsScript assembly")
+    cc_source = (CHAR_CUSTOMIZER_CN / "CSharp" / "Client" / "Plugin.cs").read_text(encoding="utf-8")
+    cc_keys = re.findall(r'^\s*\["(.*?)"\]\s*=', cc_source, re.M)
+    expected_cc_keys = {
+        "Customize", "Customize character",
+        "Customize Character", "Name", "Trait", "Save", "Revert",
+        "Custom", "Open color picker",
+        "Current", "New", "RGB / Hex", "#RRGGBB or [R],[G],[B]",
+        "Color slots — left: load, right: store",
+        "Left click: use color (empty slot stores it). Right click: store current color.",
+        "Apply", "Cancel",
+    }
+    if len(cc_keys) != 17 or len(set(cc_keys)) != 17 or set(cc_keys) != expected_cc_keys:
+        errors.append(f"Character Customizer CN literal map mismatch: count={len(cc_keys)} keys={cc_keys}")
+    if "matchedAll = matched.Count == translations.Count" not in cc_source or "if (!matchedAll)" not in cc_source:
+        errors.append("Character Customizer CN per-method fail-closed guard missing")
+    if not all(x in cc_source for x in ("AddCustomizeButtonToRow", "OpenCustomizationWindow", "EnsureCustomColorButtons", "LocalizeColorPicker")):
+        errors.append("Character Customizer CN target method map incomplete")
+
 # Validate the two-key Let Me Craft live-patch closure.
 lmc = BASE / "local_support" / "QYZ_Let_Me_Craft_It_CN_Delta_1.3.1"
 if not (lmc / "filelist.xml").exists() or not (lmc / "Texts" / "SimplifiedChinese.xml").exists():
@@ -357,4 +399,4 @@ if not by_id.get(DISCONNECT_GUARD, {}).get("Decision", "").startswith("OPTIONAL_
 
 if errors:
     raise SystemExit("\n".join(errors))
-print(f"QOL route static validation PASS: {len(PROFILES)} profiles, {len(decisions)} decisions; ConditionBars CN 4/4; More Orders CN 32/32; Medical Icons CN 37/37; Kubek CN 309/309; Missing No CN warning literals 9/9; Wave8 override/profile isolation OK")
+print(f"QOL route static validation PASS: {len(PROFILES)} profiles, {len(decisions)} decisions; ConditionBars CN 4/4; More Orders CN 32/32; Medical Icons CN 37/37; Kubek CN 309/309; Missing No CN warning literals 9/9; Character Customizer CN UI literals 17/17; Wave8 override/profile isolation OK")
