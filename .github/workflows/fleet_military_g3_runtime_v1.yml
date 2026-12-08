@@ -1,0 +1,160 @@
+name: Fleet Military G3 runtime content V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/fleet-military-continuation-2026-12-08
+    paths:
+      - '.github/workflows/fleet_military_g3_runtime_v1.yml'
+      - 'scripts/select_military_runtime_samples.py'
+      - 'scripts/probe_military_g3_runtime.py'
+      - 'projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_G5G6_V1.xml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fleet-military-g3-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  runtime-content:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare exact server and Workshop payloads
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install pywinpty
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop,C:\historical,projects\fleet_military_2026-12-08\g3_runtime_v1 | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+
+          $oldNative=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false
+          $ErrorActionPreference="Continue"
+          & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 |
+            Tee-Object projects\fleet_military_2026-12-08\g3_runtime_v1\SERVER_STEAMCMD.log
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$oldNative;$global:LASTEXITCODE=0
+          if (-not (Test-Path C:\baroserver\DedicatedServer.exe)) { throw "DedicatedServer missing" }
+
+          @'
+          import pathlib,xml.etree.ElementTree as ET,json
+          p=pathlib.Path("projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_G5G6_V1.xml")
+          root=ET.parse(p).getroot()
+          ws=[{"id":e.attrib["id"],"name":e.attrib.get("name","")} for e in root if e.tag.split("}")[-1]=="Workshop"]
+          loc=[e.attrib["name"] for e in root if e.tag.split("}")[-1]=="Local"]
+          pathlib.Path("roots.json").write_text(json.dumps({"workshop":ws,"local":loc},ensure_ascii=False,indent=2),encoding="utf-8")
+          '@ | python -
+
+          $roots=(Get-Content roots.json -Raw | ConvertFrom-Json).workshop
+          $dl="C:\workshop-download.txt"
+          "@ShutdownOnFailedCommand 0" | Set-Content $dl
+          "force_install_dir C:\workshoplib" | Add-Content $dl
+          "login anonymous" | Add-Content $dl
+          foreach($r in $roots) { "workshop_download_item 602960 $([string]$r.id) validate" | Add-Content $dl }
+          "quit" | Add-Content $dl
+          $oldNative=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+          & C:\steamcmd\steamcmd.exe +runscript $dl 2>&1 | Tee-Object projects\fleet_military_2026-12-08\g3_runtime_v1\WORKSHOP_STEAMCMD.log
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$oldNative;$global:LASTEXITCODE=0
+          foreach($r in $roots) {
+            $id=[string]$r.id;$src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            if (-not (Test-Path "$src\filelist.xml")) { throw "Workshop $id missing" }
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+
+          git fetch origin agent/military-industrial-2026-12-08
+          git rev-parse origin/agent/military-industrial-2026-12-08 | Set-Content projects\fleet_military_2026-12-08\g3_runtime_v1\HISTORICAL_SUPPORT_COMMIT.txt
+          git archive --format=zip --output=C:\historical.zip origin/agent/military-industrial-2026-12-08 projects/latest_unrestricted_cn_2026-12-07/local_support
+          Expand-Archive C:\historical.zip C:\historical -Force
+
+      - name: Materialize exact manually ordered profile
+        shell: pwsh
+        run: |
+          @'
+          import hashlib,json,pathlib,shutil,xml.etree.ElementTree as ET
+          profile=pathlib.Path("projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_G5G6_V1.xml")
+          root=pathlib.Path("C:/fm-g3")
+          if root.exists():shutil.rmtree(root)
+          shutil.copytree("C:/baroserver",root)
+          lm=root/"LocalMods";lm.mkdir(exist_ok=True)
+          hist=pathlib.Path("C:/historical/projects/latest_unrestricted_cn_2026-12-07/local_support")
+          localmap={}
+          for fl in hist.rglob("filelist.xml"):
+              try:
+                  name=ET.parse(fl).getroot().attrib.get("name","")
+                  if name:localmap[name]=fl.parent
+              except Exception:pass
+          regular=[];identity={"profile_sha256":hashlib.sha256(profile.read_bytes()).hexdigest(),"packages":[]}
+          for e in ET.parse(profile).getroot():
+              tag=e.tag.split("}")[-1]
+              if tag=="Vanilla":continue
+              if tag=="Workshop":
+                  wid=e.attrib["id"];src=pathlib.Path("C:/workshop")/wid;dst=lm/wid
+              elif tag=="Local":
+                  name=e.attrib["name"];src=localmap[name];dst=lm/src.name
+              else:continue
+              shutil.copytree(src,dst,dirs_exist_ok=True)
+              fl=dst/"filelist.xml"
+              if not fl.exists():
+                  fs=list(dst.rglob("filelist.xml"))
+                  if len(fs)!=1:raise SystemExit(f"filelist count {len(fs)} for {src}")
+                  fl=fs[0]
+              regular.append(fl.relative_to(root).as_posix())
+              identity["packages"].append({"type":tag,"id":e.attrib.get("id"),"name":e.attrib.get("name",""),"filelist":regular[-1]})
+          cfg=['<?xml version="1.0" encoding="utf-8"?>','<config version="1.15.34.1" language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true" autoordermodlist="false">','<contentpackages>','<corepackage path="Content/ContentPackages/Vanilla.xml" />','<regularpackages>']
+          cfg += [f'<package path="{x}" enabled="true" />' for x in regular]
+          cfg += ['</regularpackages>','</contentpackages>','</config>']
+          (root/"config_player.xml").write_text("\n".join(cfg)+"\n",encoding="utf-8")
+          (root/"serversettings.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<serversettings name="QYZ Fleet Military G3" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" MaxPlayers="4" AutoRestart="False" />\n',encoding="utf-8")
+          pathlib.Path("projects/fleet_military_2026-12-08/g3_runtime_v1/IDENTITY.json").write_text(json.dumps(identity,ensure_ascii=False,indent=2),encoding="utf-8")
+          roots={wid:str(pathlib.Path("C:/workshop")/wid) for wid in ["2764968387","3341377109","2964069479","2895083880","3732248096"]}
+          pathlib.Path("mil_roots.json").write_text(json.dumps(roots),encoding="utf-8")
+          '@ | python -
+
+      - name: Select representative military content from exact payloads
+        shell: pwsh
+        run: |
+          python scripts/select_military_runtime_samples.py mil_roots.json projects\fleet_military_2026-12-08\g3_runtime_v1\SAMPLES.json
+
+      - name: Instantiate representative content in real D-15 round
+        shell: pwsh
+        run: |
+          python scripts/probe_military_g3_runtime.py C:\fm-g3 projects\fleet_military_2026-12-08\g3_runtime_v1\SAMPLES.json projects\fleet_military_2026-12-08\g3_runtime_v1\RESULT.json
+
+      - name: Persist G3 evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/fleet_military_2026-12-08/g3_runtime_v1
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "[fleet-military] record military G3 runtime content V1"
+            for($i=1;$i -le 5;$i++) {
+              git pull --rebase origin integration/fleet-military-continuation-2026-12-08
+              git push origin HEAD:integration/fleet-military-continuation-2026-12-08
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-military-g3-runtime-v1
+          path: projects/fleet_military_2026-12-08/g3_runtime_v1
+          if-no-files-found: error
