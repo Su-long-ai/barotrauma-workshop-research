@@ -14,6 +14,10 @@ LUACS = "2559634234"
 AI_GEAR = "3851478070"
 KUBEK = "3822006749"
 MISSING_NO = "3716489248"
+NO_DEBUG_CONSOLE = "2807566753"
+DONT_CRASH = "3462357985"
+NETWORK_TWEAKS = "3329396988"
+DISCONNECT_GUARD = "2658872348"
 KUBEK_CN_NAME = "QYZ Kubek CN Full 3.5.4"
 OLD_KUBEK_CN_NAME = "QYZ Kubek CN Full 3.5.2"
 KUBEK_CN = BASE / "local_support" / "QYZ_Kubek_CN_Full_3.5.4"
@@ -138,6 +142,10 @@ for path in PROFILES:
         errors.append(f"{path.name}: held JanitorPlus must not enter active profiles")
     if IO_STORAGE in ids:
         errors.append(f"{path.name}: IO Storage is major-profile-only and must not enter default QOL profiles")
+    if DONT_CRASH in ids:
+        errors.append(f"{path.name}: broad Don't Crash protection is HOLD and must not enter active QOL profiles")
+    if NETWORK_TWEAKS in ids:
+        errors.append(f"{path.name}: global NetworkTweaks policy is HOLD under the QOL route")
     if QUICKINV in ids and TMB in ids:
         errors.append(f"{path.name}: QuickInventoryKeys and toomanybaro share Inventory.UpdateSlot; no first-pass combined profile")
     progression = [x for x in (LEVEL_CATCHUP, "3651612324", "2652506080", GAIN_XP_JOB, MORE_XP, EXTRAXP) if x in ids]
@@ -249,7 +257,7 @@ if not gate.exists():
 
 decisions = list(csv.DictReader((QOL / "QOL_DECISIONS_V1.csv").open(encoding="utf-8")))
 by_id = {r["WorkshopId"]: r for r in decisions}
-for required in ["2811300302","3231293294",FIXED,ORIGINAL,"3715230190",IQI,QUICKINV,"3157899228",SORT_CONTAINER,ALL_JOBS_OLD,ALL_JOBS_LUA,MORE_ORDERS,JANITOR,IO_STORAGE,"2652506080","3732248096",FSD,QUICK_SWAP,RICHER_MERCHANT,ORDER_TO_REST,REPAIR_KEY,MEDICAL_ICONS,"2920200449","3651612324",GAIN_XP_JOB,MORE_XP,EXTRAXP,LEVEL_CATCHUP,GRID_INV,ADV_INV,BETTER_MERGE,REPAIR_MARKERS,"3476781710",UNCONSCIOUS_HB,SIMPLE_PLANTS,NO_ROLE_V2,SUIT_LIGHT,EMO,SLOTS12,NT_GUIDE,PRESS_R_GE,MISSING_NO]:
+for required in ["2811300302","3231293294",FIXED,ORIGINAL,"3715230190",IQI,QUICKINV,"3157899228",SORT_CONTAINER,ALL_JOBS_OLD,ALL_JOBS_LUA,MORE_ORDERS,JANITOR,IO_STORAGE,"2652506080","3732248096",FSD,QUICK_SWAP,RICHER_MERCHANT,ORDER_TO_REST,REPAIR_KEY,MEDICAL_ICONS,"2920200449","3651612324",GAIN_XP_JOB,MORE_XP,EXTRAXP,LEVEL_CATCHUP,GRID_INV,ADV_INV,BETTER_MERGE,REPAIR_MARKERS,"3476781710",UNCONSCIOUS_HB,SIMPLE_PLANTS,NO_ROLE_V2,SUIT_LIGHT,EMO,SLOTS12,NT_GUIDE,PRESS_R_GE,MISSING_NO,NO_DEBUG_CONSOLE,DONT_CRASH,NETWORK_TWEAKS,DISCONNECT_GUARD]:
     if required not in by_id:
         errors.append(f"decision ledger missing {required}")
 
@@ -291,6 +299,14 @@ if not by_id.get(NT_GUIDE, {}).get("Decision", "").startswith("OPTIONAL_WITH_NTC
     errors.append("NT Guide must remain NTCS-only while CN is partial")
 if not by_id.get(MISSING_NO, {}).get("Decision", "").startswith("OPTIONAL_TEST_STABILITY"):
     errors.append("Missing No must remain client/runtime-gated before promotion")
+if not by_id.get(NO_DEBUG_CONSOLE, {}).get("Decision", "").startswith("OPTIONAL_TEST_NEAR_MAIN"):
+    errors.append("No Debug Console must remain client-gated before MAIN promotion")
+if not by_id.get(DONT_CRASH, {}).get("Decision", "").startswith("HOLD"):
+    errors.append("Don't Crash must remain HOLD under the default QOL policy")
+if not by_id.get(NETWORK_TWEAKS, {}).get("Decision", "").startswith("HOLD"):
+    errors.append("NetworkTweaks must remain HOLD under the default QOL policy")
+if not by_id.get(DISCONNECT_GUARD, {}).get("Decision", "").startswith("OPTIONAL_MP"):
+    errors.append("Disconnect guard must remain an explicit multiplayer semantics option")
 
 if errors:
     raise SystemExit("\n".join(errors))
