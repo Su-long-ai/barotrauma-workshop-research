@@ -177,10 +177,28 @@ jobs:
           out.write_text(json.dumps(materialized,ensure_ascii=False,indent=2),encoding="utf-8")
           PY
 
-      - name: Run current-B0 controlled resource soak
+      - name: Run current-B0 90s high-load pressure soak
         shell: bash
         run: |
-          python scripts/probe_server_resource_soak.py             --server "$SERVER"             --out "projects/performance_stability_current_2026-12-09/resource_soak_b0"             --seconds 180             --interval 1             --spawn-crawlers 30             --seed qyz-current-b0-g7-resource
+          python scripts/probe_server_resource_soak.py \
+            --server "$SERVER" \
+            --out "projects/performance_stability_current_2026-12-09/resource_soak_b0" \
+            --seconds 90 \
+            --interval 1 \
+            --spawn-crawlers 30 \
+            --seed qyz-current-b0-g7-stress
+
+      - name: Run current-B0 300s long-residency soak
+        if: always()
+        shell: bash
+        run: |
+          python scripts/probe_server_resource_soak.py \
+            --server "$SERVER" \
+            --out "projects/performance_stability_current_2026-12-09/resource_soak_b0_long" \
+            --seconds 300 \
+            --interval 1 \
+            --spawn-crawlers 0 \
+            --seed qyz-current-b0-g7-long
 
       - if: always()
         uses: actions/upload-artifact@v4
