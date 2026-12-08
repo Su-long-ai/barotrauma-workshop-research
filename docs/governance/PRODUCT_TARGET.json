@@ -113,7 +113,7 @@
     },
     {
       "id": "qol-client-cn",
-      "stage": "COMPOSED",
+      "stage": "RUNTIME_PASS",
       "intent": "Add a coherent client QOL + Chinese visibility batch: ConditionBars, Crew Health, their bounded CN supports, and LuaCs policy-option labels, while preserving the exact B0 rollback baseline and load order.",
       "registry_ids": [
         "workshop:3847124130",
@@ -124,7 +124,11 @@
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_QOL_CLIENT_V1.xml",
-        "runtime_evidence": [],
+        "runtime_evidence": [
+          "projects/product_candidate/runtime/b1_qol_client_v1/RESULT.json",
+          "projects/product_candidate/runtime/b1_qol_client_v1/BINDING.json",
+          "projects/product_candidate/runtime/b1_qol_client_v1/ACTIONS_RECEIPT.json"
+        ],
         "client_evidence": []
       },
       "inherits_batches": [],
