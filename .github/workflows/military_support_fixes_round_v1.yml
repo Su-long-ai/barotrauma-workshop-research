@@ -1,0 +1,240 @@
+name: Military Support Fixes Real Round V1
+concurrency:
+  group: military-support-fixes-round-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - .github/workflows/military_support_fixes_round_v1.yml
+      - projects/latest_unrestricted_cn_2026-12-07/military_industrial/profiles/QYZ_TEST_MIL_MAIN_COMPOSED_V1.xml
+      - projects/latest_unrestricted_cn_2026-12-07/military_industrial/profiles/QYZ_TEST_MIL_EXPANDED_OPTIONAL_V1.xml
+      - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_SAFS_Hide_Effect_Fix_1.15.34.1/**
+      - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_AdvancedArmor_Repair_Tag_Bridge_1.15.34.1/**
+
+permissions: {contents: write}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: MAIN_SUPPORT_FIXED
+            profile: QYZ_TEST_MIL_MAIN_COMPOSED_V1.xml
+          - key: EXPANDED_SUPPORT_FIXED
+            profile: QYZ_TEST_MIL_EXPANDED_OPTIONAL_V1.xml
+    env:
+      PROFILE_KEY: ${{ matrix.key }}
+      PROFILE_FILE: ${{ matrix.profile }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install pexpect
+
+      - name: Resolve profile
+        run: |
+          python - <<'PY'
+          import json,os,pathlib,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          pp=base/"military_industrial"/"profiles"/os.environ["PROFILE_FILE"]
+          entries=[]
+          for e in ET.parse(pp).getroot():
+              typ=e.tag.split("}")[-1]
+              if typ=="Workshop":entries.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif typ=="Local":entries.append({"type":"Local","name":e.attrib["name"]})
+          ids=list(dict.fromkeys(e["id"] for e in entries if e["type"]=="Workshop"))
+          pathlib.Path("/tmp/profile.json").write_text(json.dumps(entries,ensure_ascii=False,indent=2),encoding="utf-8")
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(ids)+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(ids)+"\n")
+          print(entries)
+          PY
+
+      - name: Install server and Workshop closure
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*4))
+          done
+          test "$ok" = 1
+          for round in 1 2 3 4; do
+            test -s /tmp/pending.txt || break
+            {
+              echo '@ShutdownOnFailedCommand 0';echo 'force_install_dir /tmp/lib';echo 'login anonymous'
+              while read id; do echo "workshop_download_item 602960 $id validate"; done </tmp/pending.txt
+              echo quit
+            } >/tmp/dl.txt
+            /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt || true
+            python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          targets=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
+          have=set(targets);new=[]
+          for wid in list(targets):
+              fl=root/wid/"filelist.xml"
+              if not fl.exists():continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency" or str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in have:have.add(dep);targets.append(dep);new.append(dep)
+          missing=[x for x in targets if not (root/x/"filelist.xml").exists()]
+          pending=list(dict.fromkeys(new+missing))
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(targets)+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(pending)+("\n" if pending else ""))
+          PY
+          done
+          test ! -s /tmp/pending.txt
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+
+      - name: Materialize exact profile
+        run: |
+          python - <<'PY'
+          import json,pathlib,shutil,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07");sv=pathlib.Path("/tmp/sv");lib=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          for wid in [x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]:
+              src=lib/wid
+              if src.exists():shutil.copytree(src,lm/wid,dirs_exist_ok=True)
+          localmap={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+              try:localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+              except Exception:pass
+          entries=json.loads(pathlib.Path("/tmp/profile.json").read_text(encoding="utf-8"))
+          t=ET.parse(base/"server_probe_v1/GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
+          regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          materialized=[]
+          for e in entries:
+              if e["type"]=="Workshop":
+                  rel=f"LocalMods/{e['id']}/filelist.xml"
+              else:
+                  src=localmap.get(e["name"])
+                  if not src:raise SystemExit("missing local "+e["name"])
+                  dst=lm/src.name;shutil.copytree(src,dst,dirs_exist_ok=True);rel=f"LocalMods/{src.name}/filelist.xml"
+              ET.SubElement(regs,"package",{"path":rel});materialized.append(rel)
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1/GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          pathlib.Path("/tmp/materialized.json").write_text(json.dumps(materialized,ensure_ascii=False,indent=2),encoding="utf-8")
+          PY
+
+      - name: Real-round support regression
+        run: |
+          python - <<'PY'
+          import datetime,json,os,pathlib,pexpect,re,signal,time
+          key=os.environ["PROFILE_KEY"];log=pathlib.Path(f"/tmp/{key}.log");started=False;cursor=0;probe_error=None
+          with log.open("w",encoding="utf-8") as lf:
+              c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+              def pump(seconds,wait=False):
+                  global started,cursor
+                  deadline=time.monotonic()+seconds
+                  while time.monotonic()<deadline:
+                      try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,deadline-time.monotonic())))
+                      except Exception:continue
+                      if i==0:cursor+=1;c.send("\x1b[1;1R")
+                      elif i==1:
+                          started=True
+                          if wait:return True
+                      elif i==2:return False
+                  return started if wait else True
+              try:
+                  if not pump(150,True):probe_error="server did not start"
+                  else:c.sendline("start");pump(75)
+              except Exception as e:probe_error=repr(e)
+              finally:
+                  try:c.sendcontrol("c");pump(2);c.close(force=True)
+                  except Exception:
+                      try:c.kill(signal.SIGKILL)
+                      except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          rounds=[x for x in lines if "Round started" in x]
+          repair=[x for x in lines if "AdvancedArmor" in x and re.search(r"Error in the fabrication recipe|Could not find the ingredient",x,re.I)]
+          safs_overlap=[x for x in lines if 'Affliction "hide" contains effects with overlapping strength ranges' in x]
+          safs_dup=[x for x in lines if "Duplicate affliction: 'hide'" in x]
+          bridge=[x for x in lines if "QYZ AdvancedArmor Repair Tag Bridge" in x]
+          bridge_summary=[x for x in bridge if "SUMMARY" in x]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|Failed to load .*PluginInfo\.xml|Could not load file or assembly|failed to load content|duplicate identifier",x,re.I)]
+          rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profile":key,
+               "server_started":started,"round_started":bool(rounds),"probe_error":probe_error,
+               "advancedarmor_repair_error_count":len(repair),"advancedarmor_repair_errors":repair,
+               "safs_overlap_warning_count":len(safs_overlap),"safs_duplicate_warning_count":len(safs_dup),
+               "repair_bridge_summary":bridge_summary,"hard_errors":hard,
+               "materialized":json.loads(pathlib.Path("/tmp/materialized.json").read_text()),"tail":lines[-700:]}
+          rec["pass"]=bool(started and rounds and not probe_error and not hard and not repair and not safs_overlap and not safs_dup
+                           and any("ready=True/True/True" in x and "failed=0" in x for x in bridge_summary))
+          d=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/support_fixes_round_v1")/key
+          d.mkdir(parents=True,exist_ok=True);(d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]:raise SystemExit(2)
+          PY
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: military-support-fixes-${{ matrix.key }}
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/support_fixes_round_v1/${{ matrix.key }}
+            /tmp/${{ matrix.key }}.log
+          if-no-files-found: warn
+
+  aggregate:
+    if: always()
+    needs: probe
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: military-support-fixes-*
+          merge-multiple: true
+          path: /tmp/results
+      - name: Aggregate and persist
+        run: |
+          python - <<'PY'
+          import json,pathlib,datetime,shutil
+          src=pathlib.Path("/tmp/results");dst=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/support_fixes_round_v1")
+          profiles={}
+          for p in src.rglob("RESULT.json"):
+              j=json.loads(p.read_text(encoding="utf-8-sig"));profiles[j["profile"]]=j
+              pd=dst/j["profile"];pd.mkdir(parents=True,exist_ok=True);shutil.copy2(p,pd/"RESULT.json")
+          expected={"MAIN_SUPPORT_FIXED","EXPANDED_SUPPORT_FIXED"}
+          result={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                  "profiles":{k:{"pass":v["pass"],"server_started":v["server_started"],"round_started":v["round_started"],
+                                 "advancedarmor_repair_error_count":v["advancedarmor_repair_error_count"],
+                                 "safs_overlap_warning_count":v["safs_overlap_warning_count"],
+                                 "safs_duplicate_warning_count":v["safs_duplicate_warning_count"],
+                                 "repair_bridge_summary":v["repair_bridge_summary"],"hard_error_count":len(v["hard_errors"])}
+                              for k,v in sorted(profiles.items())},
+                  "missing_profiles":sorted(expected-set(profiles))}
+          result["pass"]=not result["missing_profiles"] and all(v["pass"] for v in profiles.values())
+          dst.mkdir(parents=True,exist_ok=True);(dst/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(result,ensure_ascii=False,indent=2))
+          PY
+          cp -a projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/support_fixes_round_v1 /tmp/final
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin agent/military-industrial-2026-12-08
+            git reset --hard origin/agent/military-industrial-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/support_fixes_round_v1
+            cp -a /tmp/final projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/support_fixes_round_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/support_fixes_round_v1
+            git commit -m "Validate military support fixes through real rounds V1" || exit 0
+            if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
