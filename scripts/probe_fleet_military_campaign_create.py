@@ -5,6 +5,7 @@ root=pathlib.Path(sys.argv[1])
 out=pathlib.Path(sys.argv[2])
 sub_name=sys.argv[3] if len(sys.argv)>3 else "[LRSS] D-15歼星舰"
 save_name=sys.argv[4] if len(sys.argv)>4 else "qyz-fm-g5"
+assert_token=sys.argv[5] if len(sys.argv)>5 else ""
 out.parent.mkdir(parents=True,exist_ok=True)
 p=PtyProcess.spawn(str(root/"DedicatedServer.exe"),cwd=str(root),dimensions=(200,80))
 buf=[];lock=threading.Lock();stop=False
@@ -47,6 +48,8 @@ if server_started:
     send(save_name,2.0)
     campaign_started=wait_for(r"Campaign started!",80)
     round_started=wait_for(r"Round started\.",100)
+    if round_started and assert_token:
+        send("qyzfleetassert "+assert_token,1.0)
     send("campaigninfo",2.0)
     send("setcampaignmetadata qyz_fm_marker 60826",1.0)
     send("getcampaignmetadata qyz_fm_marker",1.0)
@@ -71,6 +74,7 @@ hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in c
 selected=[x for x in lines if "Selected sub:" in x]
 status=[x for x in lines if re.search(r"CAMPAIGN STATUS|Current location:|Available destinations:|Money:",x,re.I)]
 marker=[x for x in lines if "qyz_fm_marker" in x or "60826" in x]
+path_assert=[x for x in lines if "[QYZ FLEET ASSERT]" in x]
 report={
  "server_started":server_started,
  "campaign_started":campaign_started,
@@ -81,11 +85,13 @@ report={
  "selected_lines":selected[-20:],
  "campaign_status":status[-100:],
  "marker_lines":marker[-50:],
+ "path_assert_lines":path_assert[-30:],
+ "path_assert_matched":any("matched=True" in x or "matched=true" in x for x in path_assert),
  "hard_errors":hard[-200:],
  "commands":[x for x in lines if x.startswith(">>> ")],
  "tail":lines[-500:]
 }
-report["selection_confirmed"]=bool(report["selected_exact"] or report["selected_console_prefix_match"])
+report["selection_confirmed"]=bool(report["path_assert_matched"] if assert_token else (report["selected_exact"] or report["selected_console_prefix_match"]))
 report["pass"]=bool(report["server_started"] and report["campaign_started"] and report["round_started"] and report["selection_confirmed"] and not report["hard_errors"])
 out.with_suffix(".json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps({k:v for k,v in report.items() if k!="tail"},ensure_ascii=True,indent=2))
