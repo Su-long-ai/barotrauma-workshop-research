@@ -9,7 +9,7 @@ IDS={
  "MORE_CONTENT":"3696204435","MORE_OUTPOSTS":"2948537269","MORE_WRECKS":"2936642208","MORE_BEACONS":"2936649429",
  "DERELICTS":"3022590499","ADV":"2544952900","BEACONS_EXT":"2389600483",
  "TSM":"2852411866","ARE":"3218219821","ASTRO":"3745737955","BT":"2518816103",
- "AA":"3169653196","AA_CN":"2861028841","EA":"2764968387","EA_CN":"3736991687","SOFA":"2497415213"
+ "AA":"3169653196","AA_CN":"2861028841","EA":"2764968387","EA_CN":"3736991687","BOS":"2776997644","SOFA":"2497415213"
 }
 
 errors=[];warnings=[];rows=[]
@@ -112,6 +112,14 @@ for p in sorted(P.glob("*.xml")):
         if not req.issubset(s): err("OPTIONAL_SALVAGE V1 is missing New Wrecks/M&S/LuaCs closure")
         if "QYZ New Wrecks CN Runtime 1.0" not in local_names:
             err("OPTIONAL_SALVAGE V1 must retain New Wrecks Chinese runtime support")
+    if p.name=="QYZ_WORLD_BOS_OPTIONAL_V1.xml":
+        req={IDS["TSM"],IDS["ASTRO"],IDS["BT"],IDS["ADV"],IDS["NW"],IDS["BOS"],IDS["LUA"]}
+        if not req.issubset(s): err("BOS optional V1 is missing MAIN V6 or BOS closure")
+        if mods.index(IDS["NW"]) > mods.index(IDS["BOS"]):
+            err("BOS optional V1 must keep New Wrecks above BOS because two internal wreck names materially collide")
+        if IDS["MSW"] in s: err("BOS optional V1 must stay on content-only MAIN V6, without M&S")
+        if "QYZ New Wrecks CN Runtime 1.0" not in local_names:
+            err("BOS optional V1 must retain New Wrecks Chinese runtime support")
     rows.append({"profile":p.name,"mods":len(mods),"ids":mods})
 
 report={"profiles":rows,"errors":errors,"warnings":warnings}
