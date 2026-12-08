@@ -25,3 +25,7 @@ Read-only: `python ea_merchant_compat.py --package /path/to/EA-1.46-copy`. No pa
 ## First instrumented attempt
 
 [Run 48060348474](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48060348474) established the precise patched bytes, zero material runtime errors, new campaign and true Windows round. Direct Lua registry API instrumentation returned FAIL so the overall run rightly remained failed. The intact upstream metadata expectedhash emitted a mismatch warning because the copy was patched; this is not a stock package and is still not release installation evidence. The successor uses native spawn and observing item.created, an exact item check independent of the sampled merchant loadout.
+
+## Checksum variant, not promoted
+
+[Run 48061099309](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48061099309) confirmed the Windows fresh round but native spawnitem declined scp_357round, alongside the stale stock manifest checksum warning. The follow-up updates only the manifest's verification metadata to the exact checksum AA3AB448A8717AAA7EA9E5385F10A04B already printed by the engine for the same patched bytes, and checks creation of both scp_python (package-load control) and scp_357round. A checksum mismatch or an uncreated item fails the test. No official installer or default profile uses the generated copy.

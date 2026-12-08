@@ -27,6 +27,9 @@ LOCK = {
 }
 ENTRY_OLD = f'<Item identifier="{OLD}" amount="6" />'.encode()
 ENTRY_NEW = f'<Item identifier="{NEW}" amount="6" />'.encode()
+STOCK_ENGINE_HASH = "8A1A3023EC42B94755CE680CE1B3B9CF"
+PATCHED_ENGINE_HASH = "AA3AB448A8717AAA7EA9E5385F10A04B"
+EXPERIMENT_PATCHED_NPC_SHA = "774f8224b9c2a4ca6702d8928d479c25e9616d5333e00df2db6d62e720e60e8b"
 EXPLAIN = "A single existing merchant load-out points at an absent prefab; use the base cartridge already registered and preferred by this exact EA package."
 
 
@@ -174,6 +177,44 @@ def patch_runner_copy(server_root, ea_copy=None):
         tmp=Path(temp_name)
         if tmp.exists():tmp.unlink()
     return receipt
+
+
+def normalize_runner_manifest(server_root, ea_copy, prior):
+    """Bind the isolated copy to the engine-observed digest, never disable verification."""
+    require(os.environ.get("GITHUB_ACTIONS")=="true" and bool(os.environ.get("RUNNER_TEMP")),
+            "EA metadata change requires the disposable GitHub runner")
+    server=Path(server_root).resolve(strict=True)
+    ea_path=Path(ea_copy)
+    temp=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+    require(server!=temp and server.is_relative_to(temp) and not ea_path.is_symlink()
+            and ea_path.resolve().parent == server/"LocalMods" and not (server/"LocalMods").is_symlink()
+            and (ea_path.name==EA or re.fullmatch(r"preplay_[0-9]{3}",ea_path.name)),
+            "EA metadata target is not a verified disposable copy")
+    require(prior["patched_npc_xml_sha256"]==EXPERIMENT_PATCHED_NPC_SHA
+            and digest(safe_locate(ea_path,NPC).read_bytes())==EXPERIMENT_PATCHED_NPC_SHA
+            and digest(safe_locate(ea_path,ARMS).read_bytes())==LOCK[ARMS],
+            "EA bytes no longer match the previous native engine measurement")
+    path=safe_locate(ea_path,"filelist.xml"); raw=path.read_bytes()
+    require(digest(raw)==LOCK["filelist.xml"],"EA stock filelist content drift")
+    old=f'expectedhash="{STOCK_ENGINE_HASH}"'.encode()
+    new=f'expectedhash="{PATCHED_ENGINE_HASH}"'.encode()
+    require(raw.count(old)==1,"EA filelist old digest not unique")
+    patched=raw.replace(old,new,1)
+    check_manifest(patched)
+    fd,tmp=tempfile.mkstemp(prefix=".qyz-metadata-",dir=path.parent)
+    try:
+        with os.fdopen(fd,"wb") as f:
+            f.write(patched)
+        require(digest(path.read_bytes())==LOCK["filelist.xml"],"EA manifest concurrently changed")
+        os.replace(tmp,path)
+    finally:
+        extra=Path(tmp)
+        if extra.exists():
+            extra.unlink()
+    return {"stock_engine_expectedhash":STOCK_ENGINE_HASH,
+            "engine_expectedhash_for_observed_patched_content":PATCHED_ENGINE_HASH,
+            "this_fixture_filelist_sha256":digest(patched),
+            "source_runs":[48060348474,48061099309],"runtime_test_required":True}
 
 
 def main():

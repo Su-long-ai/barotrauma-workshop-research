@@ -122,8 +122,9 @@ def materialize(server, library, steamcmd, entries, rec, *, ea_trial=False):
         folder = f"preplay_{i:03d}"
         shutil.copytree(src, out / folder)
         if ea_trial and kind=="Workshop" and owner=="2764968387":
-            from ea_merchant_compat import patch_runner_copy
+            from ea_merchant_compat import patch_runner_copy, normalize_runner_manifest
             rec["ea_merchant_compat"]=patch_runner_copy(server,out/folder)
+            rec["ea_merchant_manifest_delta"]=normalize_runner_manifest(server,out/folder,rec["ea_merchant_compat"])
 
         config_link = f"LocalMods/{folder}/filelist.xml"
         ET.SubElement(regular, "package", {"path": config_link})
@@ -301,12 +302,22 @@ def run_server(server, artifacts, sub, rec):
             # This happens only after the real round and hold, in the disposable runner.
             send("enablecheats")
             time.sleep(2)
-            probe_offset=len(snapshot())
-            send("spawnitem scp_357round random")
-            marker="[QYZ EA Item Probe] created=scp_357round"
-            rec["ea_registry_probe"]["native_spawn_prefab_proven"]=poll(lambda t: marker in t[probe_offset:],18)
-            if not rec["ea_registry_probe"]["native_spawn_prefab_proven"]:
-                raise ValueError("targeted native spawn did not yield a real scp_357round instance")
+            spawned={}
+            for target in ("scp_python","scp_357round"):
+                probe_offset=len(snapshot())
+                send("spawnitem " + target + " random")
+                marker="[QYZ EA Item Probe] created=" + target
+                spawned[target]=poll(lambda t: marker in t[probe_offset:] or
+                    f'Item "{target}" not found!' in t[probe_offset:],18) and marker in snapshot()[probe_offset:]
+            rec["ea_registry_probe"]["native_spawn_actual_items"]=spawned
+            if not all(spawned.values()):
+                raise ValueError("targeted native spawn did not instantiate both known EA prefabs")
+            from ea_merchant_compat import PATCHED_ENGINE_HASH, STOCK_ENGINE_HASH
+            mismatch=re.search(r"Hash calculation returned [0-9a-f]+, expected (?:"+PATCHED_ENGINE_HASH+
+                               "|" + STOCK_ENGINE_HASH + r")\b",snapshot(),re.I)
+            rec["ea_registry_probe"]["ea_engine_hash_mismatch_absent"]=not bool(mismatch)
+            if mismatch:
+                raise ValueError("engine did not accept the verified isolated EA digest")
 
     finally:
         rec.update(report_signals(snapshot()))
