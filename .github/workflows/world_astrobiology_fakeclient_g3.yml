@@ -1,0 +1,252 @@
+name: Astrobiology natural G3 with live protocol client
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_astrobiology_fakeclient_g3.yml'
+      - 'scripts/probe_astrobiology_fakeclient_g3.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: world-astrobiology-fakeclient-g3-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  natural-g3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Su-long-ai/barotrauma-workshop-research
+          ref: b577228c95a5
+          path: canonical-g6
+          fetch-depth: 1
+
+      - uses: actions/checkout@v4
+        with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install harness dependencies
+        run: pip install --disable-pip-version-check pexpect
+
+      - name: Install current server and required Workshop roots
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"
+          SV="$RUNNER_TEMP/sv"
+          LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+
+          for id in 2559634234 2518816103 3745737955; do
+            ok=0
+            for i in 1 2 3 4; do
+              "$SC/steamcmd.sh" +force_install_dir "$LIB" +login anonymous +workshop_download_item 602960 "$id" validate +quit && ok=1 && break
+              sleep $((i*2))
+            done
+            test "$ok" = 1
+            test -f "$LIB/steamapps/workshop/content/602960/$id/filelist.xml"
+          done
+          test -f "$LIB/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux/DedicatedServer.dll"
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+
+      - name: Build campaign-aware protocol client from canonical G6 harness
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python canonical-g6/scripts/patch_g6_fakeclient.py rebound-upstream/tools/fakeclients/Program.cs
+          PUB="$LIB/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux"
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj -c Release -o "$RUNNER_TEMP/fakeclients"             -p:GameDir="$SERVER" -p:PubDir="$PUB"
+          test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
+          echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
+
+      - name: Build exact observation fixture
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import os,pathlib,shutil
+          sv=pathlib.Path(os.environ["SERVER"])
+          lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
+          lm=sv/"LocalMods"
+          shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          for wid in ("2559634234","2518816103","3745737955"):
+              shutil.copytree(lib/wid,lm/wid,dirs_exist_ok=True)
+
+          probe=lm/"QYZ_Astrobiology_EM_Probe_1.0"
+          (probe/"Lua/Autorun").mkdir(parents=True)
+          lua=r'''
+          local TARGETS={
+            pelagica=true,radula=true,carybdea=true,cyprinus=true,
+            carybdea_small=true,carybdea_medium=true,sphyrna=true
+          }
+          local seen={}
+          local function ensure(name)
+            local ok,d=pcall(function() return LuaUserData.RegisterType(name) end)
+            if ok then return d end
+            return nil
+          end
+          local emd=ensure("Barotrauma.EventManager")
+          local esd=ensure("Barotrauma.EventSet")
+          if emd~=nil then
+            for _,f in ipairs({"pendingEventSets","roundDuration","distanceTraveled","eventCoolDown","eventThreshold"}) do
+              pcall(function() LuaUserData.MakeFieldAccessible(emd,f) end)
+            end
+          end
+          if esd~=nil then pcall(function() LuaUserData.MakeFieldAccessible(esd,"Identifier") end) end
+          print("[QYZ Astro EM] probe_loaded em_registered="..tostring(emd~=nil).." es_registered="..tostring(esd~=nil))
+
+          local function scan(label)
+            local count=0;local names={}
+            for c in Character.CharacterList do
+              if c~=nil then
+                local sp=string.lower(tostring(c.SpeciesName or ""))
+                if TARGETS[sp] then
+                  count=count+1;table.insert(names,sp)
+                  local key=sp..":"..tostring(c.ID or c)
+                  if not seen[key] then
+                    seen[key]=true
+                    print("[QYZ Astro Probe] target="..key.." species="..sp.." dead="..tostring(c.IsDead).." label="..label)
+                  end
+                end
+              end
+            end
+            print("[QYZ Astro Probe] summary label="..label.." count="..tostring(count).." names="..table.concat(names,","))
+          end
+
+          local function emstate(label)
+            local em=Game.GameSession and Game.GameSession.EventManager or nil
+            if em==nil then print("[QYZ Astro EM] label="..label.." failed=no-event-manager");return end
+            local pending={};local active={}
+            pcall(function()
+              for es in em.pendingEventSets do
+                local id=string.lower(tostring(es.Identifier or "?"))
+                if string.find(id,"astrobiology",1,true) or string.find(id,"carybdea",1,true)
+                  or string.find(id,"pelagica",1,true) or string.find(id,"radula",1,true)
+                  or string.find(id,"cyprinus",1,true) or string.find(id,"sphyrna",1,true) then
+                  table.insert(pending,id)
+                end
+              end
+            end)
+            pcall(function()
+              for ev in em.ActiveEvents do
+                local id="?"
+                pcall(function() id=tostring(ev.Prefab and ev.Prefab.Identifier or "?") end)
+                local low=string.lower(id)
+                if string.find(low,"astro",1,true) or string.find(low,"cary",1,true)
+                  or string.find(low,"pelag",1,true) or string.find(low,"radula",1,true)
+                  or string.find(low,"cypr",1,true) or string.find(low,"sphyr",1,true) then
+                  table.insert(active,id)
+                end
+              end
+            end)
+            local rd,dist,cd,thr,intensity="nil","nil","nil","nil","nil"
+            pcall(function() rd=tostring(em.roundDuration) end)
+            pcall(function() dist=tostring(em.distanceTraveled) end)
+            pcall(function() cd=tostring(em.eventCoolDown) end)
+            pcall(function() thr=tostring(em.eventThreshold) end)
+            pcall(function() intensity=tostring(em.CurrentIntensity) end)
+            print("[QYZ Astro EM] label="..label.." round="..rd.." distance="..dist..
+              " cooldown="..cd.." threshold="..thr.." intensity="..intensity..
+              " pending="..table.concat(pending,",").." active="..table.concat(active,","))
+          end
+          Game.AddCommand("qyz_astro_emstate","observation-only EventManager state",function(args)
+            emstate(tostring(args and args[1] or "manual"))
+          end,nil,false)
+          Game.AddCommand("qyz_astro_scan","observation-only Astrobiology character scan",function(args)
+            scan(tostring(args and args[1] or "manual"))
+          end,nil,false)
+          Hook.Add("roundStart","qyz.astro.em.reset",function()
+            seen={}
+            Timer.Wait(function() emstate("round_t2");scan("round_t2") end,2000)
+          end)
+          '''
+          (probe/"Lua/Autorun/probe.lua").write_text(lua,encoding="utf-8")
+          (probe/"filelist.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<contentpackage name="QYZ Astrobiology EM Probe 1.0" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">\n'
+              '  <Other file="%ModDir%/Lua/Autorun/probe.lua" />\n'
+              '</contentpackage>\n',encoding="utf-8")
+
+          cfg=sv/"config_player.xml"
+          cfg.write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<config language="English" verboselogging="true" savedebugconsolelogs="true" autoordermodlist="false">\n'
+              '  <contentpackages>\n'
+              '    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n'
+              '    <regularpackages>\n'
+              '      <package path="LocalMods/2559634234/filelist.xml" enabled="true" />\n'
+              '      <package path="LocalMods/2518816103/filelist.xml" enabled="true" />\n'
+              '      <package path="LocalMods/3745737955/filelist.xml" enabled="true" />\n'
+              '      <package path="LocalMods/QYZ_Astrobiology_EM_Probe_1.0/filelist.xml" enabled="true" />\n'
+              '    </regularpackages>\n'
+              '  </contentpackages>\n'
+              '</config>\n',encoding="utf-8")
+          (sv/"serversettings.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<serversettings name="QYZ Astro Live G3" IsPublic="False" password="" port="27015" queryport="27016" '
+              'enableupnp="false" RequireAuthentication="False" MaxPlayers="4" autorestart="false" />\n',
+              encoding="utf-8")
+          PY
+
+      - name: Run natural G3 past 120 seconds with live protocol client
+        shell: bash
+        run: |
+          python scripts/probe_astrobiology_fakeclient_g3.py             --server "$SERVER"             --fake-client "$FAKE"             --g6-script canonical-g6/scripts/probe_station_transition_g6.py             --out projects/world_exploration_2026-12-08/astrobiology_fakeclient_g3             --save-name qyz-astro-live-g3             --seed QYZ-ASTRO-LIVE-01             --sub Azimuth             --observe-seconds 175
+
+      - name: Commit natural G3 receipt
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/astrobiology_fakeclient_g3
+          if ! git diff --cached --quiet; then
+            git commit -m "world: persist Astrobiology live-client natural G3 receipt"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208 && exit 0
+              sleep $((i*2))
+            done
+            exit 1
+          fi
+
+      - name: Upload natural G3 receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astrobiology-live-client-g3-${{ github.sha }}-${{ github.run_attempt }}
+          path: projects/world_exploration_2026-12-08/astrobiology_fakeclient_g3
+          if-no-files-found: warn
