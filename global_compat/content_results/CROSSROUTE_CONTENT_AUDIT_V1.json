@@ -1,15 +1,13 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-08T03:03:26.677345+00:00",
-  "source_commit": "c2dbe4b1bf96190803c4b385589db3b123010d6f",
+  "generated_utc": "2026-12-08T03:13:39.571107+00:00",
+  "source_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
   "targets": [
     "3073925793",
     "3736991687",
     "3638836658",
     "3231293294",
     "3822006749",
-    "3816533832",
-    "3755729681",
     "3621263586",
     "3623124595",
     "2811300302",
@@ -117,13 +115,11 @@
     "3745737955",
     "3748775860",
     "3755568522",
-    "3755729681",
     "3774257277",
     "3783463427",
     "3786423733",
     "3790825866",
     "3810623890",
-    "3816533832",
     "3822006749",
     "3827696145",
     "3847124130",
@@ -736,134 +732,6 @@
       },
       "text_languages": [
         "English"
-      ]
-    },
-    "3816533832": {
-      "id": "3816533832",
-      "meta": {
-        "name": "Tactical Sonar 简体中文补丁",
-        "gameversion": "1.13.4.0",
-        "modversion": "1.0.0",
-        "dependencies": [],
-        "requiresfreshsave": false,
-        "filelist_exists": true
-      },
-      "definitions": [],
-      "lua_hooks": [],
-      "lua_patches": [],
-      "harmony_targets": [
-        {
-          "target": "GUI.Draw",
-          "file": "CSharp/Client/TacticalSonarChinesePlugin.cs",
-          "patch_types": [],
-          "prefix_can_skip_original": false,
-          "priority": [],
-          "snippet": "AccessTools.Method(typeof(GUI), nameof(GUI.Draw), new[] { typeof(Camera), typeof(SpriteBatch) }),\n                    prefix: new HarmonyMethod(typeof(TacticalSonarChinesePlugin), nameof(TranslatePauseMenu)));\n            }\n            catch (Exception exception)\n            {\n                harmony.UnpatchSelf();\n                harmony = null;\n                DebugConsole.NewMessage(\"[战术声纳汉化] 界面补丁加载失败：\" + exception.Message, Color.Red);\n            }\n        }\n\n        public void Dispose()\n        {\n            if (harmony != null) { harmony.UnpatchSelf(); harmony = null; }\n        }\n\n        private static void TranslateDrawText(ref string text)\n        {\n            if (IsChinese) { text = ChineseText.Sonar(text); }\n        }\n\n        private static void TranslatePauseMenu()\n        {\n            if (!IsChinese || !GUI.PauseMenuOpen || GUI.PauseMenu == null) { return; }\n            TranslateMenuTree(GUI.PauseMenu);\n        }\n\n        internal static void TranslateMenuTree(GUIFrame pause)\n        {\n            // Original Lua owns the title through GUIListBox.Content. The game inserts\n            // ContentBackground between Content and the list, so use the owner property.\n            // The entry button also owns a text block; handle it separately.\n            foreach (GUIComponent component in pause.GetAllChildren().ToArray())\n            {\n                if (component is GUIButton button && button.Text.Value == \"Tactical Sonar\")\n                {\n                    button.Text = \"战术声纳\";\n                    button.TextBlock.AutoScaleHorizontal = true;\n                }\n                if (component is GUIListBox list &&\n                    list.Parent is GUIFrame panel && panel.Parent == pause &&\n                    list.Content.Children.OfType<GUITextBlock>().A"
-        }
-      ],
-      "hotkey_tokens": [],
-      "suspicious_shims": [],
-      "parse_errors": [],
-      "code_files": {
-        ".cs": 1
-      },
-      "text_languages": [
-        "Simplified Chinese"
-      ]
-    },
-    "3755729681": {
-      "id": "3755729681",
-      "meta": {
-        "name": "Tactical Sonar 2.0",
-        "gameversion": "1.15.34.1",
-        "modversion": "2.0",
-        "dependencies": [
-          {
-            "identifier": "homeandharbor",
-            "names": "Home & Harbor Expansion",
-            "ids": "",
-            "SteamAppIds": "3714450",
-            "isoptional": "True",
-            "order": "None"
-          }
-        ],
-        "requiresfreshsave": false,
-        "filelist_exists": true
-      },
-      "definitions": [
-        {
-          "identifier": "descendantnavigationterminal",
-          "raw_identifier": "descendantnavigationterminal",
-          "tag": "item",
-          "override": true,
-          "file": "Items/dlc_home_and_harbor_terminal.xml"
-        },
-        {
-          "identifier": "enhancedsonarterminal",
-          "raw_identifier": "enhancedsonarterminal",
-          "tag": "item",
-          "override": false,
-          "file": "Items/enhanced_sonar_terminal.xml"
-        },
-        {
-          "identifier": "navterminal",
-          "raw_identifier": "navterminal",
-          "tag": "item",
-          "override": true,
-          "file": "Items/enhanced_sonar_terminal.xml"
-        }
-      ],
-      "lua_hooks": [
-        {
-          "event": "think",
-          "id": "EnhancedSonarRealSonarCompatProbe",
-          "file": "Lua/Autorun/enhanced_sonar_real_sonar_compat.lua"
-        }
-      ],
-      "lua_patches": [],
-      "harmony_targets": [
-        {
-          "target": "Sonar.Update",
-          "file": "CSharp/Shared/EnhancedSonar.HiddenSonarPassive.cs",
-          "patch_types": [
-            "Prefix"
-          ],
-          "prefix_can_skip_original": false,
-          "priority": [],
-          "snippet": "AccessTools.Method(typeof(Sonar), nameof(Sonar.Update));\n        }\n\n        private static void Prefix(Sonar __instance)\n        {\n            try\n            {\n                // The usual case costs one comparison.\n                if (__instance == null || __instance.CurrentMode != Sonar.Mode.Active)\n                {\n                    return;\n                }\n\n                Item item = __instance.Item;\n                if (item == null || item.Removed || !EnhancedSonarBotCompatibilityShared.IsEnhancedSonarTerminal(item) || IsBeaconStationItem(item))\n                {\n                    return;\n                }\n\n                __instance.CurrentMode = Sonar.Mode.Passive;\n                Report(item);\n            }\n            catch\n            {\n            }\n        }\n\n        private static bool IsBeaconStationItem(Item item)\n        {\n            Submarine sub = item.Submarine;\n            if (sub == null)\n            {\n                return false;\n            }\n\n            if (sub.Info != null && sub.Info.IsBeacon)\n            {\n                return true;\n            }\n\n            return Level.Loaded != null && Level.Loaded.BeaconStation == sub;\n        }\n\n        // Which terminal it was, so a repeat can be traced. At most once per 30 s per terminal.\n        private static void Report(Item item)\n        {\n            ushort id = item.ID;\n            double now = Timing.TotalTime;\n            unreportedCount.TryGetValue(id, out int count);\n            count++;\n\n            if (lastReportTime.TryGetValue(id, out double last) && now >= last && now - last < ReportIntervalSeconds)\n            {\n                unreportedCount[id] = count;\n                return;\n            }\n\n            if (lastReportTime.Count > 64)\n            {\n                lastRep"
-        },
-        {
-          "target": "EnhancedSonarDrawPatch.GetDepthMeters",
-          "file": "CSharp/Client/EnhancedSonar.MainSonarBuffer.cs",
-          "patch_types": [
-            "Postfix"
-          ],
-          "prefix_can_skip_original": false,
-          "priority": [],
-          "snippet": "AccessTools.Method(\n                typeof(EnhancedSonarDrawPatch),\n                \"GetDepthMeters\",\n                new[] { typeof(Submarine) });\n        }\n\n        private static void Postfix(ref float __result)\n        {\n            try\n            {\n                // EndLocationBasic (the anomaly/portal approach) is a LocationConnection\n                // and keeps its real depth. Only the post-anomaly end-biome Outpost uses\n                // the deliberately broken sensor value requested for the final zones.\n                if (Level.Loaded != null && Level.Loaded.IsEndBiome && Level.IsLoadedOutpost)\n                {\n                    __result = 9999.0f;\n                }\n            }\n            catch\n            {\n            }\n        }\n    }\n}\n"
-        },
-        {
-          "target": "Sonar.UpdateHUDComponentSpecific",
-          "file": "CSharp/Client/EnhancedSonar.KeyboardInput.cs",
-          "patch_types": [
-            "Prefix",
-            "Postfix"
-          ],
-          "prefix_can_skip_original": false,
-          "priority": [],
-          "snippet": "HarmonyPatch(typeof(Sonar), nameof(Sonar.UpdateHUDComponentSpecific))]\n    internal static class EnhancedSonarCharacterControlBlockPatch\n    {\n        private static void Prefix(Sonar __instance, Character character)\n        {\n            Apply(__instance, character);\n        }\n\n        private static void Postfix(Sonar __instance, Character character)\n        {\n            // Keep the flag asserted after Sonar's own HUD update too, in case another\n            // component touched it while the selected item GUI was being updated.\n            Apply(__instance, character);\n        }\n\n        private static void Apply(Sonar sonar, Character character)\n        {\n            try\n            {\n                Item item = sonar?.Item;\n                if (item == null || item.Removed ||\n                    !EnhancedSonarDrawPatch.IsEnhancedSonarTerminal(item))\n                {\n                    return;\n                }\n\n                if (character == null || character != Character.Controlled ||\n                    character.SelectedItem != item)\n                {\n                    return;\n                }\n\n                if (EnhancedSonarDrawPatch.IsDeselectPressed())\n                {\n                    return;\n                }\n\n                Character.DisableControls = true;\n            }\n            catch\n            {\n            }\n        }\n    }\n}\n"
-        }
-      ],
-      "hotkey_tokens": [],
-      "suspicious_shims": [],
-      "parse_errors": [],
-      "code_files": {
-        ".cs": 34,
-        ".lua": 2
-      },
-      "text_languages": [
-        "English",
-        "Russian"
       ]
     },
     "3621263586": {
@@ -50908,7 +50776,7 @@
   "profile_order": {
     "global_compat/generated/FULL.xml": {
       "profile": "global_compat/generated/FULL.xml",
-      "profile_sha256": "f55291386a8fb1f6990393ddc8be82b3187de7694e9350e128ea776960070fa4",
+      "profile_sha256": "cecb788b526f693b585d10e9963dc1eec41bb117758fe6d6bea99dd59346da91",
       "entries": [
         {
           "index": 0,
@@ -50955,125 +50823,113 @@
         {
           "index": 7,
           "kind": "Workshop",
-          "id": "3816533832",
-          "name": "Tactical Sonar 简体中文补丁"
-        },
-        {
-          "index": 8,
-          "kind": "Workshop",
-          "id": "3755729681",
-          "name": "Tactical Sonar 2.0"
-        },
-        {
-          "index": 9,
-          "kind": "Workshop",
           "id": "3621263586",
           "name": "Shadow Culling"
         },
         {
-          "index": 10,
+          "index": 8,
           "kind": "Workshop",
           "id": "3623124595",
           "name": "Enhanced Loading"
         },
         {
-          "index": 11,
+          "index": 9,
           "kind": "Workshop",
           "id": "2811300302",
           "name": "BetterFabricatorUI"
         },
         {
-          "index": 12,
+          "index": 10,
           "kind": "Workshop",
           "id": "3783463427",
           "name": "显示物品属性-可显示详细信息"
         },
         {
-          "index": 13,
+          "index": 11,
           "kind": "Workshop",
           "id": "2518816103",
           "name": "Barotraumatic"
         },
         {
-          "index": 14,
+          "index": 12,
           "kind": "Local",
           "id": "",
           "name": "QYZ Barotraumatic CN Delta 1.0.282"
         },
         {
-          "index": 15,
+          "index": 13,
           "kind": "Workshop",
           "id": "3218219821",
           "name": "Artifacts and Ruins Enhanced"
         },
         {
-          "index": 16,
+          "index": 14,
           "kind": "Workshop",
           "id": "2772926011",
           "name": "Movable and Sellable Wrecks"
         },
         {
-          "index": 17,
+          "index": 15,
           "kind": "Workshop",
           "id": "2389600483",
           "name": "Beacons Extended"
         },
         {
-          "index": 18,
+          "index": 16,
           "kind": "Workshop",
           "id": "2544952900",
           "name": "ADV Beacon Stations"
         },
         {
-          "index": 19,
+          "index": 17,
           "kind": "Workshop",
           "id": "2764968387",
           "name": "Enhanced Armaments"
         },
         {
-          "index": 20,
+          "index": 18,
           "kind": "Local",
           "id": "",
           "name": "QYZ EA CN Delta 1.46"
         },
         {
-          "index": 21,
+          "index": 19,
           "kind": "Workshop",
           "id": "2559634234",
           "name": "LuaCsForBarotrauma"
         },
         {
-          "index": 22,
+          "index": 20,
           "kind": "Workshop",
           "id": "3848036735",
           "name": "Barotrauma Performance & Anti-Rubberband"
         },
         {
-          "index": 23,
+          "index": 21,
           "kind": "Workshop",
           "id": "2852411866",
           "name": "T.S.M MISSIONS-问君此去几时还"
         },
         {
-          "index": 24,
+          "index": 22,
           "kind": "Workshop",
           "id": "3341377109",
           "name": "S.A.F.S"
         },
         {
-          "index": 25,
+          "index": 23,
           "kind": "Workshop",
           "id": "3745737955",
           "name": "Astrobiology"
         },
         {
-          "index": 26,
+          "index": 24,
           "kind": "Local",
           "id": "",
           "name": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0"
         },
         {
-          "index": 27,
+          "index": 25,
           "kind": "Local",
           "id": "",
           "name": "QYZ T.S.M CN Delta 1.0"
@@ -51102,57 +50958,57 @@
           "order": "Below"
         },
         {
-          "before_index": 13,
-          "after_index": 14,
+          "before_index": 11,
+          "after_index": 12,
           "owner": "QYZ Barotraumatic CN Delta 1.0.282",
           "dependency": "2518816103",
           "order": "Below"
         },
         {
           "before_index": 0,
-          "after_index": 14,
+          "after_index": 12,
           "owner": "QYZ Barotraumatic CN Delta 1.0.282",
           "dependency": "3073925793",
           "order": "Below"
         },
         {
-          "before_index": 19,
-          "after_index": 20,
+          "before_index": 17,
+          "after_index": 18,
           "owner": "QYZ EA CN Delta 1.46",
           "dependency": "2764968387",
           "order": "Below"
         },
         {
           "before_index": 1,
-          "after_index": 20,
+          "after_index": 18,
           "owner": "QYZ EA CN Delta 1.46",
           "dependency": "3736991687",
           "order": "Below"
         },
         {
-          "before_index": 21,
-          "after_index": 22,
+          "before_index": 19,
+          "after_index": 20,
           "owner": "3848036735",
           "dependency": "2559634234",
           "order": "Below"
         },
         {
-          "before_index": 21,
-          "after_index": 23,
+          "before_index": 19,
+          "after_index": 21,
           "owner": "2852411866",
           "dependency": "2559634234",
           "order": "Below"
         },
         {
-          "before_index": 15,
-          "after_index": 26,
+          "before_index": 13,
+          "after_index": 24,
           "owner": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
           "dependency": "3218219821",
           "order": "Below"
         },
         {
-          "before_index": 23,
-          "after_index": 27,
+          "before_index": 21,
+          "after_index": 25,
           "owner": "QYZ T.S.M CN Delta 1.0",
           "dependency": "2852411866",
           "order": "Below"
@@ -51163,7 +51019,7 @@
     },
     "global_compat/generated/COMBAT.xml": {
       "profile": "global_compat/generated/COMBAT.xml",
-      "profile_sha256": "483c7a5978dcfc1416472462f9c30eba68d797c29a2cb043ff57287f070661e7",
+      "profile_sha256": "e2fe9ec2931121048f5206a257b91a913c2501c29eed303164c8da7c4b3620c6",
       "entries": [
         {
           "index": 0,
@@ -51192,119 +51048,107 @@
         {
           "index": 4,
           "kind": "Workshop",
-          "id": "3816533832",
-          "name": "Tactical Sonar 简体中文补丁"
-        },
-        {
-          "index": 5,
-          "kind": "Workshop",
-          "id": "3755729681",
-          "name": "Tactical Sonar 2.0"
-        },
-        {
-          "index": 6,
-          "kind": "Workshop",
           "id": "3621263586",
           "name": "Shadow Culling"
         },
         {
-          "index": 7,
+          "index": 5,
           "kind": "Workshop",
           "id": "3623124595",
           "name": "Enhanced Loading"
         },
         {
-          "index": 8,
+          "index": 6,
           "kind": "Workshop",
           "id": "2811300302",
           "name": "BetterFabricatorUI"
         },
         {
-          "index": 9,
+          "index": 7,
           "kind": "Workshop",
           "id": "3783463427",
           "name": "显示物品属性-可显示详细信息"
         },
         {
-          "index": 10,
+          "index": 8,
           "kind": "Workshop",
           "id": "2518816103",
           "name": "Barotraumatic"
         },
         {
-          "index": 11,
+          "index": 9,
           "kind": "Local",
           "id": "",
           "name": "QYZ Barotraumatic CN Delta 1.0.282"
         },
         {
-          "index": 12,
+          "index": 10,
           "kind": "Workshop",
           "id": "3218219821",
           "name": "Artifacts and Ruins Enhanced"
         },
         {
-          "index": 13,
+          "index": 11,
           "kind": "Workshop",
           "id": "2772926011",
           "name": "Movable and Sellable Wrecks"
         },
         {
-          "index": 14,
+          "index": 12,
           "kind": "Workshop",
           "id": "2389600483",
           "name": "Beacons Extended"
         },
         {
-          "index": 15,
+          "index": 13,
           "kind": "Workshop",
           "id": "2544952900",
           "name": "ADV Beacon Stations"
         },
         {
-          "index": 16,
+          "index": 14,
           "kind": "Workshop",
           "id": "2764968387",
           "name": "Enhanced Armaments"
         },
         {
-          "index": 17,
+          "index": 15,
           "kind": "Local",
           "id": "",
           "name": "QYZ EA CN Delta 1.46"
         },
         {
-          "index": 18,
+          "index": 16,
           "kind": "Workshop",
           "id": "2559634234",
           "name": "LuaCsForBarotrauma"
         },
         {
-          "index": 19,
+          "index": 17,
           "kind": "Workshop",
           "id": "3848036735",
           "name": "Barotrauma Performance & Anti-Rubberband"
         },
         {
-          "index": 20,
+          "index": 18,
           "kind": "Workshop",
           "id": "2852411866",
           "name": "T.S.M MISSIONS-问君此去几时还"
         },
         {
-          "index": 21,
+          "index": 19,
           "kind": "Workshop",
           "id": "3341377109",
           "name": "S.A.F.S"
         },
         {
-          "index": 22,
+          "index": 20,
           "kind": "Local",
           "id": "",
           "name": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0"
         },
         {
-          "index": 23,
+          "index": 21,
           "kind": "Local",
           "id": "",
           "name": "QYZ T.S.M CN Delta 1.0"
@@ -51319,57 +51163,57 @@
           "order": "Below"
         },
         {
-          "before_index": 10,
-          "after_index": 11,
+          "before_index": 8,
+          "after_index": 9,
           "owner": "QYZ Barotraumatic CN Delta 1.0.282",
           "dependency": "2518816103",
           "order": "Below"
         },
         {
           "before_index": 0,
-          "after_index": 11,
+          "after_index": 9,
           "owner": "QYZ Barotraumatic CN Delta 1.0.282",
           "dependency": "3073925793",
           "order": "Below"
         },
         {
-          "before_index": 16,
-          "after_index": 17,
+          "before_index": 14,
+          "after_index": 15,
           "owner": "QYZ EA CN Delta 1.46",
           "dependency": "2764968387",
           "order": "Below"
         },
         {
           "before_index": 1,
-          "after_index": 17,
+          "after_index": 15,
           "owner": "QYZ EA CN Delta 1.46",
           "dependency": "3736991687",
           "order": "Below"
         },
         {
-          "before_index": 18,
-          "after_index": 19,
+          "before_index": 16,
+          "after_index": 17,
           "owner": "3848036735",
           "dependency": "2559634234",
           "order": "Below"
         },
         {
-          "before_index": 18,
-          "after_index": 20,
+          "before_index": 16,
+          "after_index": 18,
           "owner": "2852411866",
           "dependency": "2559634234",
           "order": "Below"
         },
         {
-          "before_index": 12,
-          "after_index": 22,
+          "before_index": 10,
+          "after_index": 20,
           "owner": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
           "dependency": "3218219821",
           "order": "Below"
         },
         {
-          "before_index": 20,
-          "after_index": 23,
+          "before_index": 18,
+          "after_index": 21,
           "owner": "QYZ T.S.M CN Delta 1.0",
           "dependency": "2852411866",
           "order": "Below"
@@ -52236,7 +52080,7 @@
     },
     "global_compat/generated/EXPERIMENTAL__MIL_MAIN_GLOBAL.xml": {
       "profile": "global_compat/generated/EXPERIMENTAL__MIL_MAIN_GLOBAL.xml",
-      "profile_sha256": "968e1c360103a7d28ca7a885815ae185d78758f004f309ed6484fe94331a86ed",
+      "profile_sha256": "2f4a662c5ab65bf62f17d9aabf33bfe607d88b1907d5fcc846dfc5d439b90d14",
       "entries": [
         {
           "index": 0,
@@ -52283,149 +52127,137 @@
         {
           "index": 7,
           "kind": "Workshop",
-          "id": "3816533832",
-          "name": "Tactical Sonar 简体中文补丁"
-        },
-        {
-          "index": 8,
-          "kind": "Workshop",
-          "id": "3755729681",
-          "name": "Tactical Sonar 2.0"
-        },
-        {
-          "index": 9,
-          "kind": "Workshop",
           "id": "3621263586",
           "name": "Shadow Culling"
         },
         {
-          "index": 10,
+          "index": 8,
           "kind": "Workshop",
           "id": "3623124595",
           "name": "Enhanced Loading"
         },
         {
-          "index": 11,
+          "index": 9,
           "kind": "Workshop",
           "id": "2811300302",
           "name": "BetterFabricatorUI"
         },
         {
-          "index": 12,
+          "index": 10,
           "kind": "Workshop",
           "id": "3783463427",
           "name": "显示物品属性-可显示详细信息"
         },
         {
-          "index": 13,
+          "index": 11,
           "kind": "Workshop",
           "id": "2518816103",
           "name": "Barotraumatic"
         },
         {
-          "index": 14,
+          "index": 12,
           "kind": "Local",
           "id": "",
           "name": "QYZ Barotraumatic CN Delta 1.0.282"
         },
         {
-          "index": 15,
+          "index": 13,
           "kind": "Workshop",
           "id": "3218219821",
           "name": "Artifacts and Ruins Enhanced"
         },
         {
-          "index": 16,
+          "index": 14,
           "kind": "Workshop",
           "id": "2772926011",
           "name": "Movable and Sellable Wrecks"
         },
         {
-          "index": 17,
+          "index": 15,
           "kind": "Workshop",
           "id": "2389600483",
           "name": "Beacons Extended"
         },
         {
-          "index": 18,
+          "index": 16,
           "kind": "Workshop",
           "id": "2544952900",
           "name": "ADV Beacon Stations"
         },
         {
-          "index": 19,
+          "index": 17,
           "kind": "Workshop",
           "id": "2764968387",
           "name": "Enhanced Armaments"
         },
         {
-          "index": 20,
+          "index": 18,
           "kind": "Local",
           "id": "",
           "name": "QYZ EA CN Delta 1.46"
         },
         {
-          "index": 21,
+          "index": 19,
           "kind": "Workshop",
           "id": "2559634234",
           "name": "LuaCsForBarotrauma"
         },
         {
-          "index": 22,
+          "index": 20,
           "kind": "Workshop",
           "id": "3848036735",
           "name": "Barotrauma Performance & Anti-Rubberband"
         },
         {
-          "index": 23,
+          "index": 21,
           "kind": "Workshop",
           "id": "2852411866",
           "name": "T.S.M MISSIONS-问君此去几时还"
         },
         {
-          "index": 24,
+          "index": 22,
           "kind": "Workshop",
           "id": "3341377109",
           "name": "S.A.F.S"
         },
         {
-          "index": 25,
+          "index": 23,
           "kind": "Workshop",
           "id": "3745737955",
           "name": "Astrobiology"
         },
         {
-          "index": 26,
+          "index": 24,
           "kind": "Workshop",
           "id": "2964069479",
           "name": "先进装甲AdvancedArmor"
         },
         {
-          "index": 27,
+          "index": 25,
           "kind": "Workshop",
           "id": "2895083880",
           "name": "Ssparky's Gunnery"
         },
         {
-          "index": 28,
+          "index": 26,
           "kind": "Workshop",
           "id": "3732248096",
           "name": "Switchable Ammo Storage"
         },
         {
-          "index": 29,
+          "index": 27,
           "kind": "Local",
           "id": "",
           "name": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0"
         },
         {
-          "index": 30,
+          "index": 28,
           "kind": "Local",
           "id": "",
           "name": "QYZ T.S.M CN Delta 1.0"
         },
         {
-          "index": 31,
+          "index": 29,
           "kind": "Local",
           "id": "",
           "name": "QYZ Ssparky Gunnery CN Delta 1.0"
@@ -52454,64 +52286,64 @@
           "order": "Below"
         },
         {
-          "before_index": 13,
-          "after_index": 14,
+          "before_index": 11,
+          "after_index": 12,
           "owner": "QYZ Barotraumatic CN Delta 1.0.282",
           "dependency": "2518816103",
           "order": "Below"
         },
         {
           "before_index": 0,
-          "after_index": 14,
+          "after_index": 12,
           "owner": "QYZ Barotraumatic CN Delta 1.0.282",
           "dependency": "3073925793",
           "order": "Below"
         },
         {
-          "before_index": 19,
-          "after_index": 20,
+          "before_index": 17,
+          "after_index": 18,
           "owner": "QYZ EA CN Delta 1.46",
           "dependency": "2764968387",
           "order": "Below"
         },
         {
           "before_index": 1,
-          "after_index": 20,
+          "after_index": 18,
           "owner": "QYZ EA CN Delta 1.46",
           "dependency": "3736991687",
           "order": "Below"
         },
         {
-          "before_index": 21,
-          "after_index": 22,
+          "before_index": 19,
+          "after_index": 20,
           "owner": "3848036735",
           "dependency": "2559634234",
           "order": "Below"
         },
         {
-          "before_index": 21,
-          "after_index": 23,
+          "before_index": 19,
+          "after_index": 21,
           "owner": "2852411866",
           "dependency": "2559634234",
           "order": "Below"
         },
         {
-          "before_index": 15,
-          "after_index": 29,
+          "before_index": 13,
+          "after_index": 27,
           "owner": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
           "dependency": "3218219821",
           "order": "Below"
         },
         {
-          "before_index": 23,
-          "after_index": 30,
+          "before_index": 21,
+          "after_index": 28,
           "owner": "QYZ T.S.M CN Delta 1.0",
           "dependency": "2852411866",
           "order": "Below"
         },
         {
-          "before_index": 27,
-          "after_index": 31,
+          "before_index": 25,
+          "after_index": 29,
           "owner": "QYZ Ssparky Gunnery CN Delta 1.0",
           "dependency": "2895083880",
           "order": "Below"
@@ -52522,7 +52354,7 @@
     },
     "global_compat/generated/EXPERIMENTAL__TIDEBREAKER_GLOBAL.xml": {
       "profile": "global_compat/generated/EXPERIMENTAL__TIDEBREAKER_GLOBAL.xml",
-      "profile_sha256": "a2a76b98b93e1fdf5056f17c70829c5ae5cd49bb5c4945af3d94b54446237f17",
+      "profile_sha256": "d1d12ec167eeced606c1f213a13bd32cb319fdcb099005e01849a8fc5aa9ff04",
       "entries": [
         {
           "index": 0,
@@ -52569,137 +52401,125 @@
         {
           "index": 7,
           "kind": "Workshop",
-          "id": "3816533832",
-          "name": "Tactical Sonar 简体中文补丁"
-        },
-        {
-          "index": 8,
-          "kind": "Workshop",
-          "id": "3755729681",
-          "name": "Tactical Sonar 2.0"
-        },
-        {
-          "index": 9,
-          "kind": "Workshop",
           "id": "3621263586",
           "name": "Shadow Culling"
         },
         {
-          "index": 10,
+          "index": 8,
           "kind": "Workshop",
           "id": "3623124595",
           "name": "Enhanced Loading"
         },
         {
-          "index": 11,
+          "index": 9,
           "kind": "Workshop",
           "id": "2811300302",
           "name": "BetterFabricatorUI"
         },
         {
-          "index": 12,
+          "index": 10,
           "kind": "Workshop",
           "id": "3783463427",
           "name": "显示物品属性-可显示详细信息"
         },
         {
-          "index": 13,
+          "index": 11,
           "kind": "Workshop",
           "id": "2518816103",
           "name": "Barotraumatic"
         },
         {
-          "index": 14,
+          "index": 12,
           "kind": "Local",
           "id": "",
           "name": "QYZ Barotraumatic CN Delta 1.0.282"
         },
         {
-          "index": 15,
+          "index": 13,
           "kind": "Workshop",
           "id": "3218219821",
           "name": "Artifacts and Ruins Enhanced"
         },
         {
-          "index": 16,
+          "index": 14,
           "kind": "Workshop",
           "id": "2772926011",
           "name": "Movable and Sellable Wrecks"
         },
         {
-          "index": 17,
+          "index": 15,
           "kind": "Workshop",
           "id": "2389600483",
           "name": "Beacons Extended"
         },
         {
-          "index": 18,
+          "index": 16,
           "kind": "Workshop",
           "id": "2544952900",
           "name": "ADV Beacon Stations"
         },
         {
-          "index": 19,
+          "index": 17,
           "kind": "Workshop",
           "id": "2764968387",
           "name": "Enhanced Armaments"
         },
         {
-          "index": 20,
+          "index": 18,
           "kind": "Local",
           "id": "",
           "name": "QYZ EA CN Delta 1.46"
         },
         {
-          "index": 21,
+          "index": 19,
           "kind": "Workshop",
           "id": "2559634234",
           "name": "LuaCsForBarotrauma"
         },
         {
-          "index": 22,
+          "index": 20,
           "kind": "Workshop",
           "id": "3848036735",
           "name": "Barotrauma Performance & Anti-Rubberband"
         },
         {
-          "index": 23,
+          "index": 21,
           "kind": "Workshop",
           "id": "2852411866",
           "name": "T.S.M MISSIONS-问君此去几时还"
         },
         {
-          "index": 24,
+          "index": 22,
           "kind": "Workshop",
           "id": "3341377109",
           "name": "S.A.F.S"
         },
         {
-          "index": 25,
+          "index": 23,
           "kind": "Workshop",
           "id": "3745737955",
           "name": "Astrobiology"
         },
         {
-          "index": 26,
+          "index": 24,
           "kind": "Workshop",
           "id": "3516482057",
           "name": "Tidebreaker Arsenals"
         },
         {
-          "index": 27,
+          "index": 25,
           "kind": "Local",
           "id": "",
           "name": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0"
         },
         {
-          "index": 28,
+          "index": 26,
           "kind": "Local",
           "id": "",
           "name": "QYZ T.S.M CN Delta 1.0"
         },
         {
-          "index": 29,
+          "index": 27,
           "kind": "Local",
           "id": "",
           "name": "QYZ Tidebreaker CN Delta 1.0.59"
@@ -52728,64 +52548,64 @@
           "order": "Below"
         },
         {
-          "before_index": 13,
-          "after_index": 14,
+          "before_index": 11,
+          "after_index": 12,
           "owner": "QYZ Barotraumatic CN Delta 1.0.282",
           "dependency": "2518816103",
           "order": "Below"
         },
         {
           "before_index": 0,
-          "after_index": 14,
+          "after_index": 12,
           "owner": "QYZ Barotraumatic CN Delta 1.0.282",
           "dependency": "3073925793",
           "order": "Below"
         },
         {
-          "before_index": 19,
-          "after_index": 20,
+          "before_index": 17,
+          "after_index": 18,
           "owner": "QYZ EA CN Delta 1.46",
           "dependency": "2764968387",
           "order": "Below"
         },
         {
           "before_index": 1,
-          "after_index": 20,
+          "after_index": 18,
           "owner": "QYZ EA CN Delta 1.46",
           "dependency": "3736991687",
           "order": "Below"
         },
         {
-          "before_index": 21,
-          "after_index": 22,
+          "before_index": 19,
+          "after_index": 20,
           "owner": "3848036735",
           "dependency": "2559634234",
           "order": "Below"
         },
         {
-          "before_index": 21,
-          "after_index": 23,
+          "before_index": 19,
+          "after_index": 21,
           "owner": "2852411866",
           "dependency": "2559634234",
           "order": "Below"
         },
         {
-          "before_index": 15,
-          "after_index": 27,
+          "before_index": 13,
+          "after_index": 25,
           "owner": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
           "dependency": "3218219821",
           "order": "Below"
         },
         {
-          "before_index": 23,
-          "after_index": 28,
+          "before_index": 21,
+          "after_index": 26,
           "owner": "QYZ T.S.M CN Delta 1.0",
           "dependency": "2852411866",
           "order": "Below"
         },
         {
-          "before_index": 26,
-          "after_index": 29,
+          "before_index": 24,
+          "after_index": 27,
           "owner": "QYZ Tidebreaker CN Delta 1.0.59",
           "dependency": "3516482057",
           "order": "Below"
@@ -52796,7 +52616,7 @@
     },
     "global_compat/generated/EXPERIMENTAL__MIL_EXPANDED_GLOBAL.xml": {
       "profile": "global_compat/generated/EXPERIMENTAL__MIL_EXPANDED_GLOBAL.xml",
-      "profile_sha256": "d05ccbf430feba6d076f2356432b7a4ad18c6d826a147fff6c01f3f553436057",
+      "profile_sha256": "453a8bb9c2eb0ee6e282cd877288e259df4f9eb525a9815680b3c7e9e600abdf",
       "entries": [
         {
           "index": 0,
@@ -52843,173 +52663,161 @@
         {
           "index": 7,
           "kind": "Workshop",
-          "id": "3816533832",
-          "name": "Tactical Sonar 简体中文补丁"
-        },
-        {
-          "index": 8,
-          "kind": "Workshop",
-          "id": "3755729681",
-          "name": "Tactical Sonar 2.0"
-        },
-        {
-          "index": 9,
-          "kind": "Workshop",
           "id": "3621263586",
           "name": "Shadow Culling"
         },
         {
-          "index": 10,
+          "index": 8,
           "kind": "Workshop",
           "id": "3623124595",
           "name": "Enhanced Loading"
         },
         {
-          "index": 11,
+          "index": 9,
           "kind": "Workshop",
           "id": "2811300302",
           "name": "BetterFabricatorUI"
         },
         {
-          "index": 12,
+          "index": 10,
           "kind": "Workshop",
           "id": "3783463427",
           "name": "显示物品属性-可显示详细信息"
         },
         {
-          "index": 13,
+          "index": 11,
           "kind": "Workshop",
           "id": "2518816103",
           "name": "Barotraumatic"
         },
         {
-          "index": 14,
+          "index": 12,
           "kind": "Local",
           "id": "",
           "name": "QYZ Barotraumatic CN Delta 1.0.282"
         },
         {
-          "index": 15,
+          "index": 13,
           "kind": "Workshop",
           "id": "3218219821",
           "name": "Artifacts and Ruins Enhanced"
         },
         {
-          "index": 16,
+          "index": 14,
           "kind": "Workshop",
           "id": "2772926011",
           "name": "Movable and Sellable Wrecks"
         },
         {
-          "index": 17,
+          "index": 15,
           "kind": "Workshop",
           "id": "2389600483",
           "name": "Beacons Extended"
         },
         {
-          "index": 18,
+          "index": 16,
           "kind": "Workshop",
           "id": "2544952900",
           "name": "ADV Beacon Stations"
         },
         {
-          "index": 19,
+          "index": 17,
           "kind": "Workshop",
           "id": "2764968387",
           "name": "Enhanced Armaments"
         },
         {
-          "index": 20,
+          "index": 18,
           "kind": "Local",
           "id": "",
           "name": "QYZ EA CN Delta 1.46"
         },
         {
-          "index": 21,
+          "index": 19,
           "kind": "Workshop",
           "id": "2559634234",
           "name": "LuaCsForBarotrauma"
         },
         {
-          "index": 22,
+          "index": 20,
           "kind": "Workshop",
           "id": "3848036735",
           "name": "Barotrauma Performance & Anti-Rubberband"
         },
         {
-          "index": 23,
+          "index": 21,
           "kind": "Workshop",
           "id": "2852411866",
           "name": "T.S.M MISSIONS-问君此去几时还"
         },
         {
-          "index": 24,
+          "index": 22,
           "kind": "Workshop",
           "id": "3341377109",
           "name": "S.A.F.S"
         },
         {
-          "index": 25,
+          "index": 23,
           "kind": "Workshop",
           "id": "3745737955",
           "name": "Astrobiology"
         },
         {
-          "index": 26,
+          "index": 24,
           "kind": "Workshop",
           "id": "2964069479",
           "name": "先进装甲AdvancedArmor"
         },
         {
-          "index": 27,
+          "index": 25,
           "kind": "Workshop",
           "id": "2895083880",
           "name": "Ssparky's Gunnery"
         },
         {
-          "index": 28,
+          "index": 26,
           "kind": "Workshop",
           "id": "3732248096",
           "name": "Switchable Ammo Storage"
         },
         {
-          "index": 29,
+          "index": 27,
           "kind": "Workshop",
           "id": "2976013863",
           "name": "Enhanced Armaments Fuel for the Fire Expansion"
         },
         {
-          "index": 30,
+          "index": 28,
           "kind": "Workshop",
           "id": "3516482057",
           "name": "Tidebreaker Arsenals"
         },
         {
-          "index": 31,
+          "index": 29,
           "kind": "Local",
           "id": "",
           "name": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0"
         },
         {
-          "index": 32,
+          "index": 30,
           "kind": "Local",
           "id": "",
           "name": "QYZ T.S.M CN Delta 1.0"
         },
         {
-          "index": 33,
+          "index": 31,
           "kind": "Local",
           "id": "",
           "name": "QYZ Tidebreaker CN Delta 1.0.59"
         },
         {
-          "index": 34,
+          "index": 32,
           "kind": "Local",
           "id": "",
           "name": "QYZ FFE CN Delta 1.6.12"
         },
         {
-          "index": 35,
+          "index": 33,
           "kind": "Local",
           "id": "",
           "name": "QYZ Ssparky Gunnery CN Delta 1.0"
@@ -53038,85 +52846,85 @@
           "order": "Below"
         },
         {
-          "before_index": 13,
-          "after_index": 14,
+          "before_index": 11,
+          "after_index": 12,
           "owner": "QYZ Barotraumatic CN Delta 1.0.282",
           "dependency": "2518816103",
           "order": "Below"
         },
         {
           "before_index": 0,
-          "after_index": 14,
+          "after_index": 12,
           "owner": "QYZ Barotraumatic CN Delta 1.0.282",
           "dependency": "3073925793",
           "order": "Below"
         },
         {
-          "before_index": 19,
-          "after_index": 20,
+          "before_index": 17,
+          "after_index": 18,
           "owner": "QYZ EA CN Delta 1.46",
           "dependency": "2764968387",
           "order": "Below"
         },
         {
           "before_index": 1,
-          "after_index": 20,
+          "after_index": 18,
           "owner": "QYZ EA CN Delta 1.46",
           "dependency": "3736991687",
           "order": "Below"
         },
         {
-          "before_index": 21,
-          "after_index": 22,
+          "before_index": 19,
+          "after_index": 20,
           "owner": "3848036735",
           "dependency": "2559634234",
           "order": "Below"
         },
         {
-          "before_index": 21,
-          "after_index": 23,
+          "before_index": 19,
+          "after_index": 21,
           "owner": "2852411866",
           "dependency": "2559634234",
           "order": "Below"
         },
         {
-          "before_index": 15,
-          "after_index": 31,
+          "before_index": 13,
+          "after_index": 29,
           "owner": "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
           "dependency": "3218219821",
           "order": "Below"
         },
         {
-          "before_index": 23,
-          "after_index": 32,
+          "before_index": 21,
+          "after_index": 30,
           "owner": "QYZ T.S.M CN Delta 1.0",
           "dependency": "2852411866",
           "order": "Below"
         },
         {
-          "before_index": 30,
-          "after_index": 33,
+          "before_index": 28,
+          "after_index": 31,
           "owner": "QYZ Tidebreaker CN Delta 1.0.59",
           "dependency": "3516482057",
           "order": "Below"
         },
         {
-          "before_index": 29,
-          "after_index": 34,
+          "before_index": 27,
+          "after_index": 32,
           "owner": "QYZ FFE CN Delta 1.6.12",
           "dependency": "2976013863",
           "order": "Below"
         },
         {
-          "before_index": 19,
-          "after_index": 34,
+          "before_index": 17,
+          "after_index": 32,
           "owner": "QYZ FFE CN Delta 1.6.12",
           "dependency": "2764968387",
           "order": "Below"
         },
         {
-          "before_index": 27,
-          "after_index": 35,
+          "before_index": 25,
+          "after_index": 33,
           "owner": "QYZ Ssparky Gunnery CN Delta 1.0",
           "dependency": "2895083880",
           "order": "Below"
@@ -57139,16 +56947,6 @@
       "new": "3.5.5"
     },
     {
-      "severity": "INFO",
-      "kind": "SNAPSHOT_GAMEVERSION_DRIFT",
-      "key": "3755729681",
-      "mods": [
-        "3755729681"
-      ],
-      "old": "1.15.33.2",
-      "new": "1.15.34.1"
-    },
-    {
       "severity": "WARN",
       "kind": "SNAPSHOT_MODVERSION_DRIFT",
       "key": "2764968387",
@@ -57230,7 +57028,7 @@
   ],
   "summary": {
     "WARN": 50,
-    "INFO": 16
+    "INFO": 15
   },
   "pass": true
 }
