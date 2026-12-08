@@ -97,7 +97,7 @@ jobs:
               if test "$got" = 0; then echo "$id" >>/tmp/pending.txt; fi
             done </tmp/this_round.txt
             python - <<'PY'
-          import pathlib,re,xml.etree.ElementTree as ET
+          import pathlib,re,json,xml.etree.ElementTree as ET
           wr=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
           roots=[x.strip() for x in pathlib.Path("/tmp/root_ids.txt").read_text().splitlines() if x.strip()]
           pending=[x.strip() for x in pathlib.Path("/tmp/pending.txt").read_text().splitlines() if x.strip()]
