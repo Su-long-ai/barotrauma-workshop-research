@@ -1,0 +1,174 @@
+name: Anomalous Artefacts item instantiation probe
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_aa_item_probe.yml'
+      - 'scripts/probe_aa_items.py'
+permissions:
+  contents: write
+concurrency:
+  group: world-aa-item-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare current server and integrated AA V3 roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install pywinpty
+          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop,projects\world_exploration_2026-12-08\cloud_aa_item_probe | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate 2>&1 | Tee-Object projects\world_exploration_2026-12-08\cloud_aa_item_probe\SERVER_DEPOT.log
+          $ids=@("2559634234","2852411866","3745737955","2518816103","2544952900","2184257427","2764968387","3169653196","2861028841")
+          foreach($id in $ids) {
+            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
+            & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate 2>&1 | Tee-Object "projects\world_exploration_2026-12-08\cloud_aa_item_probe\WORKSHOP_$id.log"
+            if (-not (Test-Path "C:\workshop\$id\filelist.xml")) { throw "Missing Workshop $id" }
+          }
+
+      - name: Parse current AA item prefabs and choose representative targets
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,xml.etree.ElementTree as ET,json,re
+          md=pathlib.Path("C:/workshop/3169653196")
+          fl=ET.parse(md/"filelist.xml").getroot()
+          rows=[]
+          def tag(e): return str(e.tag).split("}")[-1].lower()
+          def add_item(e,rel):
+              ident=e.attrib.get("identifier") or e.attrib.get("Identifier")
+              if not ident:return
+              rows.append({
+                "identifier":ident,
+                "name":e.attrib.get("name") or e.attrib.get("Name") or "",
+                "file":rel,
+                "tags":e.attrib.get("tags") or e.attrib.get("Tags") or ""
+              })
+          for fe in fl.iter():
+              if tag(fe)!="item" or not fe.attrib.get("file"):continue
+              rel=re.sub(r"^%ModDir%[\\/]?","",fe.attrib["file"],flags=re.I).replace("\\","/")
+              p=md/pathlib.PurePosixPath(rel)
+              if not p.exists():continue
+              rr=ET.parse(p).getroot()
+              if tag(rr)=="item": add_item(rr,rel)
+              for ch in list(rr):
+                  if tag(ch)=="item":add_item(ch,rel)
+                  elif tag(ch)=="override":
+                      for g in list(ch):
+                          if tag(g)=="item":add_item(g,rel)
+          # de-duplicate by identifier while preserving first real definition
+          uniq={}
+          for row in rows:uniq.setdefault(row["identifier"].lower(),row)
+          rows=list(uniq.values())
+          out=pathlib.Path("projects/world_exploration_2026-12-08/cloud_aa_item_probe")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"AA_ITEM_PREFABS.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+
+          buckets=[
+            ("artifact",["artifact","artefact"]),
+            ("transmutation",["transmut","podium","p345"]),
+            ("medical",["coagul","medicine","medblueprint","cigarette"]),
+            ("hazard",["thorn","nerve","toxplant","corium","growth"]),
+          ]
+          chosen=[];used=set()
+          for category,keys in buckets:
+              matches=[r for r in rows if any(k in (r["identifier"]+" "+r["name"]).lower() for k in keys)]
+              for r in matches[:3]:
+                  key=r["identifier"].lower()
+                  if key in used:continue
+                  used.add(key);chosen.append({**r,"category":category})
+          # ensure a useful sample even if naming changed
+          if len(chosen)<8:
+              for r in rows:
+                  key=r["identifier"].lower()
+                  if key in used:continue
+                  chosen.append({**r,"category":"fallback"})
+                  used.add(key)
+                  if len(chosen)>=12:break
+          chosen=chosen[:12]
+          (out/"AA_ITEM_TARGETS.json").write_text(json.dumps(chosen,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"prefab_count":len(rows),"targets":chosen},ensure_ascii=True,indent=2))
+          if len(chosen)<8:raise SystemExit("Too few representative AA item targets")
+          '@ | python -
+
+      - name: Build integrated AA V3 tree plus CI item probe
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,shutil,json
+          server=pathlib.Path("C:/baroserver");ws=pathlib.Path("C:/workshop");root=pathlib.Path("C:/world-aa-items")
+          if root.exists():shutil.rmtree(root)
+          shutil.copytree(server,root)
+          lm=root/"LocalMods";lm.mkdir(exist_ok=True)
+          ids=["2559634234","2852411866","3745737955","2518816103","2184257427","2544952900","2764968387","3169653196","2861028841"]
+          for wid in ids:shutil.copytree(ws/wid,lm/wid,dirs_exist_ok=True)
+          for local in ["QYZ_New_Wrecks_CN_Runtime_1.0","QYZ_AA_CN_Delta_1.0"]:
+              shutil.copytree(pathlib.Path("projects/world_exploration_2026-12-08/generated_support")/local,lm/local)
+          targets=json.loads(pathlib.Path("projects/world_exploration_2026-12-08/cloud_aa_item_probe/AA_ITEM_TARGETS.json").read_text(encoding="utf-8"))
+          probe=lm/"QYZ_AA_Item_Probe_1.0";(probe/"Lua/Autorun").mkdir(parents=True)
+          target_lua=",\n".join('    ["'+x["identifier"].replace('\\','\\\\').replace('"','\\"')+'"] = true' for x in targets)
+          (probe/"filelist.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n<contentpackage name="QYZ AA Item Probe 1.0" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">\n'
+              '  <Other file="%ModDir%/Lua/Autorun/probe.lua" />\n</contentpackage>\n',encoding="utf-8")
+          (probe/"Lua/Autorun/probe.lua").write_text(
+              'local TARGETS = {\n'+target_lua+'\n}\n'
+              'print("[QYZ AA Item Probe] loaded")\n'
+              'Hook.Add("item.created", "qyz.aa.itemprobe.created", function(item)\n'
+              '  if item == nil or item.Prefab == nil then return end\n'
+              '  local id=tostring(item.Prefab.Identifier)\n'
+              '  if TARGETS[id] then print("[QYZ AA Item Probe] created="..id) end\n'
+              'end)\n',encoding="utf-8")
+          packages=[
+            '      <package path="LocalMods/QYZ_AA_Item_Probe_1.0/filelist.xml" enabled="true" />',
+            '      <package path="LocalMods/QYZ_AA_CN_Delta_1.0/filelist.xml" enabled="true" />',
+            '      <package path="LocalMods/QYZ_New_Wrecks_CN_Runtime_1.0/filelist.xml" enabled="true" />',
+            '      <package path="LocalMods/2861028841/filelist.xml" enabled="true" />',
+          ]+[f'      <package path="LocalMods/{wid}/filelist.xml" enabled="true" />' for wid in ids if wid!="2861028841"]
+          (root/"config_player.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n<config language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true">\n'
+              '  <contentpackages>\n    <corepackage path="Content/ContentPackages/Vanilla.xml" />\n    <regularpackages>\n'
+              +"\n".join(packages)+'\n    </regularpackages>\n  </contentpackages>\n</config>\n',encoding="utf-8")
+          (root/"serversettings.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n<serversettings name="QYZ AA Item Probe" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="10" autorestart="false" />\n',
+              encoding="utf-8")
+          '@ | python -
+
+      - name: Spawn representative AA items in a real round
+        shell: pwsh
+        run: |
+          python scripts/probe_aa_items.py C:\world-aa-items projects\world_exploration_2026-12-08\cloud_aa_item_probe\AA_ITEMS.txt projects\world_exploration_2026-12-08\cloud_aa_item_probe\AA_ITEM_TARGETS.json
+
+      - name: Commit item evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_aa_item_probe
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "Probe representative AA item instantiation on current server"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
