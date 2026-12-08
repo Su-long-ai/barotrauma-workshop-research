@@ -51,6 +51,10 @@ def main() -> int:
     profile_sha = str(identity.get("profile_sha256") or "")
     server_sha = str(identity.get("server_exe_sha256") or "")
     packages = identity.get("packages")
+    if not isinstance(packages, list):
+        # Product exact-profile receipts use "production_packages"; accept the
+        # same immutable tree-hash shape instead of forcing a second identity file.
+        packages = identity.get("production_packages")
     if len(profile_sha) != 64:
         identity_errors.append("identity profile_sha256 missing/invalid")
     if len(server_sha) != 64:
@@ -67,7 +71,10 @@ def main() -> int:
     if args.runtime_log_identity:
         runtime_log_identity = json.loads(args.runtime_log_identity.read_text(encoding="utf-8"))
         runtime_log_identity_sha256 = sha256_file(args.runtime_log_identity)
-        if runtime_log_identity.get("schema") != "qyz.g6.runtime-log-identity.v1":
+        if runtime_log_identity.get("schema") not in {
+            "qyz.g6.runtime-log-identity.v1",
+            "qyz.g6.runtime-log-identity.v2",
+        }:
             identity_errors.append("runtime log identity schema mismatch")
         if runtime_log_identity.get("pass") is not True:
             identity_errors.append("runtime log identity is not passing")
