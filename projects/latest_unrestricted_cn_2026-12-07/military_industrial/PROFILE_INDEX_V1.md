@@ -28,3 +28,19 @@ All profiles are isolated research profiles on `agent/military-industrial-2026-1
 | DDA Immutable9 diagnostic | FAIL after advancing | Immutable9 injection removes first error, then VCE fails on `ItemPrefab.tags` API mismatch |
 
 PASS here means the current Windows Dedicated Server reached startup without the strict material-error patterns used by the workflow. It does not claim client visuals, AI combat behavior, rack geometry, economy balance or long-campaign stability.
+
+
+## Successor / hardening profiles
+
+| Profile / gate | Current result | Purpose |
+|---|---|---|
+| MAIN_SUPPORT_FIXED real round | PASS | MAIN + SAFS Hide Fix + AdvancedArmor Repair Tag Bridge; 0 repair/overlap/duplicate target errors |
+| EXPANDED_SUPPORT_FIXED real round | PASS | Expanded military with the same support fixes; 0 target errors |
+| Hostile bridge real round | PASS | Expanded + Enhanced Pirates; 7/7 targets and 18 weapon-pair migrations |
+| Hostile bridge + Adaptive real round | PASS | Same bridge under Adaptive AI layer |
+| Expanded + Guanwai real round | PASS | Exact Guanwai selection + Round started |
+| EA/FFE A-B real round | PASS / PASS | Both clean list orders: 0 FFE recipe errors, 0 hard errors |
+| DDA stock Workshop VCE | FAIL | Immutable9 then ItemPrefab.tags ABI blocker |
+| DDA + rebuilt VCE Windows Server startup | PASS | Pinned VCE source; 1.15.33.2 server refs + Immutable8; current 1.15.34.1 runtime |
+| DDA rebuilt VCE Linux real round + client matrix | ACTIVE | Successor gate before isolated-route promotion |
+| Final COMBAT/FLEET integrated real round | ACTIVE | Expanded + hostile bridge + hostile AI + Guanwai with strict MoonSharp/path/support gates |
