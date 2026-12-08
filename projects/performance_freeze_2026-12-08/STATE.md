@@ -253,10 +253,49 @@ The real Windows client evidence matches this shape: LOS vertex allocation optim
 
 Disposition: EXPECTED FAIL-CLOSED OWNERSHIP, not a hard conflict. Reopen if load order or either package version changes.
 
+## Accepted Rebound 32-client efficacy A/B
+
+The sonar-free current FULL now has an accepted symmetric baseline -> optimized -> optimized -> baseline protocol A/B with 32/32 clients in-game in every arm, zero disconnects and zero hard errors.
+
+Optimized vs baseline:
+- avg network ms: ~5.96% lower;
+- p99 network ms: ~5.56% lower;
+- max network ms: ~28.3% lower;
+- network ms/s: ~5.96% lower;
+- allocation MiB/s: ~3.23% lower;
+- avg update ms: ~0.55% lower;
+- p99 update ms: ~2.25% lower;
+- **max update ms: ~62.8% higher**.
+
+The maximum-update regression appears in both optimized repetitions, so it is retained as a real tail-risk signal rather than dismissed as a malformed arm. It is not freeze causality.
+
+Evidence and interpretation:
+- `rebound_protocol_ab_v1/RESULT.json`;
+- `REBOUND_PROTOCOL_EFFICACY_V1.md`.
+
+A dedicated successor is running to isolate only:
+- `ParallelConstraintPreparation`;
+- `ParallelConstraintSolver`.
+
+The goal is to preserve network/allocation benefits if those two paths explain the update maximum.
+
+## Passive current Windows client snapshot
+
+A read-only snapshot of the user's currently running client is recorded in:
+`WINDOWS_CLIENT_PASSIVE_SNAPSHOT_2026-12-08.md`.
+
+Relevant live-config facts:
+- Shadow Culling 3.2.3 active;
+- Enhanced Loading 2.2 active;
+- Rebound Guard absent from this current live config;
+- local/probe packages are present, so the session is not treated as canonical FULL;
+- no configuration changes, focus changes or restarts were performed while the user was playing.
+
 ## Remaining highest-value work
 
-1. Run current-FULL 32-client Rebound baseline/optimized efficacy A/B using identical protocol load.
-2. Client Shadow Culling frame/render/unload test.
+1. Finish the 32-client Rebound parallel-path isolation and decide whether the two parallel physics paths should remain default-on.
+2. Client Shadow Culling frame/render/unload A/B.
 3. Client Enhanced Loading timing and repeated transition test.
 4. Human-client Rebound correction/input behavior under latency/jitter.
-5. Re-run current FULL gate whenever another route changes final profile membership.
+5. Re-run current FULL/composition gates whenever another route changes final profile membership.
+6. Keep the previous complete freeze F0 / UNATTRIBUTED unless A/B/A reproduction or captured stack/progress evidence appears.
