@@ -1,0 +1,61 @@
+{
+  "schema": "qyz.performance.actions-receipt.v1",
+  "subject": "Current B0 Enhanced Loading resource soak",
+  "registry_id": "workshop:3623124595",
+  "workflow": "Performance current-B0 resource soak",
+  "run_id": 48135251492,
+  "job_id": 147721896909,
+  "head_sha": "d56886eccc836cbe1d3440d248e48552a3ff527c",
+  "base_source_sha": "60890d66644d370dc6e7962201cbc01f460b893e",
+  "base_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "verdict": "PASS_EXACT_LONG_RESIDENCY",
+  "cases": [
+    {
+      "name": "90s-high-load",
+      "requested_seconds": 90,
+      "sample_count": 90,
+      "valid": true,
+      "hard_errors": [],
+      "probe_error": null,
+      "fake_keepalive": {
+        "requested": false,
+        "lobby_ready": false,
+        "ingame_ready": false
+      },
+      "resource_summary": {
+        "rss_mb_mean": 1205.6971788194444,
+        "rss_mb_peak": 1213.36328125,
+        "rss_mb_quartile_delta": 3.0474076704547315,
+        "threads_quartile_delta": -2,
+        "threads_peak": 27,
+        "cpu_pct_mean": 19.176666666666666,
+        "cpu_pct_p95": 22.9
+      }
+    },
+    {
+      "name": "300s-long-residency-one-client-keepalive",
+      "requested_seconds": 300,
+      "sample_count": 300,
+      "valid": true,
+      "hard_errors": [],
+      "probe_error": null,
+      "fake_keepalive": {
+        "requested": true,
+        "lobby_ready": true,
+        "ingame_ready": true
+      },
+      "resource_summary": {
+        "rss_mb_mean": 1157.7447005208332,
+        "rss_mb_peak": 1180.15625,
+        "rss_mb_quartile_delta": -19.424375000000055,
+        "threads_quartile_delta": -0.6666666666666679,
+        "threads_peak": 25,
+        "cpu_pct_mean": 20.165666666666667,
+        "cpu_pct_p95": 24.9
+      }
+    }
+  ],
+  "interpretation": "Exact current B0 passes both a 90 s high-load pressure window and a genuine 300 s residency window held alive by one lobby-first protocol client. The 300 s window has decreasing late-vs-early RSS and non-growing thread quartiles; no material error or probe error occurred. This removes the prior 120 s no-player auto-end as a harness boundary rather than a stability failure.",
+  "evidence_boundary": "Server-process-tree CPU/RAM/thread residency evidence for exact current B0. It is not client-rendering proof and does not substitute for G6.",
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
