@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-08T03:09:04.645600+00:00",
+  "generated_utc": "2026-12-08T04:00:12.816314+00:00",
   "spec": "global_compat/fleet_next/FLEET_NEXT_SPEC_V1.json",
   "selected_count": 9,
   "cn_localization_key_count": 16005,
   "cn_localization_files": 53,
   "runtime_mapping_counts": {
-    "双鱼座~Pisces": 4,
-    "【TSM】重型火力支援舰 '关外'": 3,
-    "Humpback Großreinigung": 16,
-    "Typhoon-Is-C -100th-": 15
+    "CRUX  欧若拉号  MK-X": 2,
+    "[LRSS] D-15歼星舰": 1,
+    "【TSM】重型火力支援舰 '关外'": 6,
+    "Remora Plus": 2
   },
   "missing_submarines": [],
   "parse_errors": [],
@@ -23,6 +23,7 @@
       "itemlabel_blockers": [],
       "runtime_covered": [],
       "cn_key_resolved": [],
+      "allowed_literals": [],
       "duplicates": [],
       "pass": true
     },
@@ -31,14 +32,13 @@
       "found": true,
       "workshop_id": "3724580862",
       "file": "双鱼座~Pisces.sub",
-      "description_blockers": [
-        "据说是在地球与木卫二尚有联系时的一位地球设计师所设计的潜艇，但是在绘制图纸时便重病入院，最后一次醒来匆忙在ICU立下了遗嘱将未完成品的设计图送往早已远去木卫二的心灵之友手中，而在这不久后设计师一睡不起，地球与木卫二的联系也一并断开。"
-      ],
+      "description_blockers": [],
       "itemlabel_blockers": [],
       "runtime_covered": [],
       "cn_key_resolved": [],
+      "allowed_literals": [],
       "duplicates": [],
-      "pass": false
+      "pass": true
     },
     {
       "submarine": "CRUX  欧若拉号  MK-X",
@@ -46,63 +46,63 @@
       "workshop_id": "3851110956",
       "file": "CRUX  欧若拉号  MK-X.sub",
       "description_blockers": [],
-      "itemlabel_blockers": [
+      "itemlabel_blockers": [],
+      "runtime_covered": [
         {
-          "text": "CRUX",
-          "ignore_localization": false
+          "source": "CRUX",
+          "replacement": "南十字座"
         },
         {
-          "text": "CRUX",
-          "ignore_localization": false
+          "source": "CRUX",
+          "replacement": "南十字座"
         },
         {
-          "text": "AUROA",
-          "ignore_localization": false
+          "source": "AUROA",
+          "replacement": "欧若拉"
         },
         {
-          "text": "CRUX",
-          "ignore_localization": true
+          "source": "CRUX",
+          "replacement": "南十字座"
         },
         {
-          "text": "CRUX",
-          "ignore_localization": true
+          "source": "CRUX",
+          "replacement": "南十字座"
         },
         {
-          "text": "CRUX",
-          "ignore_localization": true
+          "source": "CRUX",
+          "replacement": "南十字座"
         },
         {
-          "text": "CRUX",
-          "ignore_localization": true
+          "source": "CRUX",
+          "replacement": "南十字座"
         },
         {
-          "text": "CRUX",
-          "ignore_localization": false
+          "source": "CRUX",
+          "replacement": "南十字座"
         }
       ],
-      "runtime_covered": [],
       "cn_key_resolved": [],
+      "allowed_literals": [],
       "duplicates": [],
-      "pass": false
+      "pass": true
     },
     {
       "submarine": "[LRSS] D-15歼星舰",
       "found": true,
       "workshop_id": "3116931023",
       "file": "[LRSS] D-15歼星舰.sub",
-      "description_blockers": [
-        "“歼星舰”一名是由电工Hamster0_赋予，其实是一艘武装远洋潜艇。\r\n作为一艘远洋潜艇其载货量大得惊人，最大可负载180个货箱。\r\n炮塔不可改装，但火力极其凶猛。配备八门速射电磁枪，两门大型速射炮（轨道/破片）以及一门轴炮。\r\r\n整船由泰伯利亚电池驱动，反应堆非必要不启动。"
-      ],
-      "itemlabel_blockers": [
+      "description_blockers": [],
+      "itemlabel_blockers": [],
+      "runtime_covered": [
         {
-          "text": "SEEDS",
-          "ignore_localization": false
+          "source": "SEEDS",
+          "replacement": "种子"
         }
       ],
-      "runtime_covered": [],
       "cn_key_resolved": [],
+      "allowed_literals": [],
       "duplicates": [],
-      "pass": false
+      "pass": true
     },
     {
       "submarine": "【TSM】重型火力支援舰 '关外'",
@@ -110,21 +110,12 @@
       "workshop_id": "2852411866",
       "file": "【TSM】重型火力支援舰 '关外'.sub",
       "description_blockers": [],
-      "itemlabel_blockers": [
-        {
-          "text": "Deconstructor",
-          "ignore_localization": true
-        },
-        {
-          "text": "Turrets",
-          "ignore_localization": false
-        },
-        {
-          "text": "weapon",
-          "ignore_localization": false
-        }
-      ],
+      "itemlabel_blockers": [],
       "runtime_covered": [
+        {
+          "source": "Deconstructor",
+          "replacement": "解构仪"
+        },
         {
           "source": "[AMMUNITION]",
           "replacement": "[弹药]"
@@ -138,8 +129,16 @@
           "replacement": "电池指示"
         },
         {
+          "source": "Turrets",
+          "replacement": "炮塔"
+        },
+        {
           "source": "Large Turrets",
           "replacement": "大型炮塔"
+        },
+        {
+          "source": "weapon",
+          "replacement": "武器"
         }
       ],
       "cn_key_resolved": [
@@ -180,8 +179,9 @@
           "cn": "歡迎。氧氣水準：正常。能量水準：正常。輻射水準：超量。本日天氣預報：陰冷潮濕。"
         }
       ],
+      "allowed_literals": [],
       "duplicates": [],
-      "pass": false
+      "pass": true
     },
     {
       "submarine": "Remora Plus",
@@ -189,65 +189,61 @@
       "workshop_id": "3774257277",
       "file": "Remora Plus.sub",
       "description_blockers": [],
-      "itemlabel_blockers": [
+      "itemlabel_blockers": [],
+      "runtime_covered": [
         {
-          "text": "Nah",
-          "ignore_localization": false
+          "source": "Nah",
+          "replacement": "无"
         },
         {
-          "text": "Nah",
-          "ignore_localization": false
+          "source": "Nah",
+          "replacement": "无"
         },
         {
-          "text": "Nah",
-          "ignore_localization": false
+          "source": "Nah",
+          "replacement": "无"
         },
         {
-          "text": "Nah",
-          "ignore_localization": false
+          "source": "Nah",
+          "replacement": "无"
         },
         {
-          "text": "Nah",
-          "ignore_localization": false
+          "source": "Nah",
+          "replacement": "无"
         },
         {
-          "text": "Nah",
-          "ignore_localization": false
+          "source": "Nah",
+          "replacement": "无"
         },
         {
-          "text": "Nah",
-          "ignore_localization": false
+          "source": "Nah",
+          "replacement": "无"
         },
         {
-          "text": "Nah",
-          "ignore_localization": false
+          "source": "Nah",
+          "replacement": "无"
         },
         {
-          "text": "Nah",
-          "ignore_localization": false
+          "source": "Nah",
+          "replacement": "无"
         },
         {
-          "text": "Nah",
-          "ignore_localization": false
+          "source": "Nah",
+          "replacement": "无"
         },
         {
-          "text": "Nah",
-          "ignore_localization": false
+          "source": "Nah",
+          "replacement": "无"
         },
         {
-          "text": "ENERGY SUPPLY",
-          "ignore_localization": false
+          "source": "ENERGY SUPPLY",
+          "replacement": "能源供应"
         },
         {
-          "text": "Nah",
-          "ignore_localization": false
-        },
-        {
-          "text": "ALTLAS WI8 . 1-03",
-          "ignore_localization": false
+          "source": "Nah",
+          "replacement": "无"
         }
       ],
-      "runtime_covered": [],
       "cn_key_resolved": [
         {
           "source": "label.engine",
@@ -278,8 +274,14 @@
           "cn": "副引擎"
         }
       ],
+      "allowed_literals": [
+        {
+          "text": "ALTLAS WI8 . 1-03",
+          "reason": "manufacturer/model code; not an English instruction or status label"
+        }
+      ],
       "duplicates": [],
-      "pass": false
+      "pass": true
     },
     {
       "submarine": "海夜曲级洋誓歌号",
@@ -290,485 +292,49 @@
       "itemlabel_blockers": [],
       "runtime_covered": [],
       "cn_key_resolved": [],
+      "allowed_literals": [],
       "duplicates": [],
       "pass": true
     },
     {
-      "submarine": "The Patchwork Minelayer [FPS+]",
+      "submarine": "奇点级",
       "found": true,
-      "workshop_id": "2947218169",
-      "file": "The Patchwork Minelayer [FPS+].sub",
-      "description_blockers": [
-        "[Less stylish, smother game performance]\r\nBrand new submarines are expensive. Cost efficient people just use whatever lies on the ocean floor. This one is made of a Humpback, a Typhon and a Dugong, with just a touch of Remora."
-      ],
-      "itemlabel_blockers": [
-        {
-          "text": "Dugong\\/",
-          "ignore_localization": false
-        },
-        {
-          "text": "Railgun loader",
-          "ignore_localization": false
-        },
-        {
-          "text": "Humpback",
-          "ignore_localization": true
-        },
-        {
-          "text": "RoomName.Ballast",
-          "ignore_localization": false
-        },
-        {
-          "text": "Humpback",
-          "ignore_localization": true
-        },
-        {
-          "text": "Dugong",
-          "ignore_localization": false
-        },
-        {
-          "text": "Remora",
-          "ignore_localization": false
-        },
-        {
-          "text": "Typhon",
-          "ignore_localization": true
-        },
-        {
-          "text": "Humpback",
-          "ignore_localization": true
-        },
-        {
-          "text": "Anecdotes",
-          "ignore_localization": false
-        },
-        {
-          "text": "RoomName.Ballast",
-          "ignore_localization": false
-        },
-        {
-          "text": "RoomName.Ballast",
-          "ignore_localization": false
-        },
-        {
-          "text": "Dugong",
-          "ignore_localization": false
-        },
-        {
-          "text": "Typhon",
-          "ignore_localization": false
-        },
-        {
-          "text": "Humpback",
-          "ignore_localization": true
-        },
-        {
-          "text": "Tutorial",
-          "ignore_localization": false
-        },
-        {
-          "text": "Humpback",
-          "ignore_localization": true
-        },
-        {
-          "text": "Dugong",
-          "ignore_localization": false
-        },
-        {
-          "text": "Humpback",
-          "ignore_localization": true
-        },
-        {
-          "text": "Humpback",
-          "ignore_localization": true
-        },
-        {
-          "text": "Typhon",
-          "ignore_localization": false
-        },
-        {
-          "text": "Typhon",
-          "ignore_localization": false
-        },
-        {
-          "text": "Dugong",
-          "ignore_localization": false
-        },
-        {
-          "text": "Typhon",
-          "ignore_localization": false
-        },
-        {
-          "text": "RoomName.Ballast",
-          "ignore_localization": false
-        },
-        {
-          "text": "Boom",
-          "ignore_localization": false
-        },
-        {
-          "text": "Dugong",
-          "ignore_localization": true
-        },
-        {
-          "text": "Railgun loader",
-          "ignore_localization": false
-        },
-        {
-          "text": "Railgun loader",
-          "ignore_localization": false
-        },
-        {
-          "text": "Speed cont.",
-          "ignore_localization": false
-        },
-        {
-          "text": "Typhon",
-          "ignore_localization": false
-        }
-      ],
+      "workshop_id": "2911269447",
+      "file": "奇点级.sub",
+      "description_blockers": [],
+      "itemlabel_blockers": [],
       "runtime_covered": [],
       "cn_key_resolved": [
         {
-          "source": "label.supplies",
-          "cn": "物資"
-        },
-        {
-          "source": "label.ballasthatch",
-          "cn": "壓載艙口"
-        },
-        {
-          "source": "label.supplies",
-          "cn": "物資"
-        },
-        {
-          "source": "label.supplies",
-          "cn": "物資"
-        },
-        {
-          "source": "label.supplies",
-          "cn": "物資"
-        },
-        {
-          "source": "label.supplies",
-          "cn": "物資"
-        },
-        {
-          "source": "label.supplies",
-          "cn": "物資"
-        },
-        {
-          "source": "label.supplies",
-          "cn": "物資"
-        },
-        {
-          "source": "label.supplies",
-          "cn": "物資"
-        },
-        {
-          "source": "label.supplies",
-          "cn": "物資"
-        },
-        {
-          "source": "label.supplies",
-          "cn": "物資"
-        },
-        {
-          "source": "label.batterycharge",
-          "cn": "電池充電百分比"
-        },
-        {
-          "source": "label.supplies",
-          "cn": "物資"
+          "source": "label.auxiliaryengine",
+          "cn": "副引擎"
         },
         {
           "source": "label.dronecontrol",
           "cn": "無人機控制"
         },
         {
-          "source": "label.armory",
-          "cn": "軍火庫"
-        },
-        {
-          "source": "label.reactor",
-          "cn": "反應堆"
-        },
-        {
-          "source": "label.medical",
-          "cn": "醫療站"
-        },
-        {
-          "source": "label.engineering",
-          "cn": "工程站"
-        },
-        {
-          "source": "label.medical",
-          "cn": "醫療站"
-        },
-        {
-          "source": "label.reactor",
-          "cn": "反應堆"
-        },
-        {
-          "source": "label.weapons",
-          "cn": "武器"
-        },
-        {
-          "source": "label.weapons",
-          "cn": "武器"
-        },
-        {
-          "source": "label.command",
-          "cn": "指揮室"
-        },
-        {
-          "source": "label.weapons",
-          "cn": "武器"
-        },
-        {
-          "source": "label.airlock",
-          "cn": "氣閘"
-        },
-        {
-          "source": "label.launchdepthcharge",
-          "cn": "發射深水炸彈"
-        },
-        {
-          "source": "label.reactorshutdown",
-          "cn": "關閉反應堆"
-        },
-        {
-          "source": "label.reactor",
-          "cn": "反應堆"
-        },
-        {
-          "source": "label.activatedischargecoil",
+          "source": "label.activatedischargecoils",
           "cn": "放電線圈"
-        },
-        {
-          "source": "label.batterycharge",
-          "cn": "電池充電百分比"
         }
       ],
+      "allowed_literals": [],
       "duplicates": [],
-      "pass": false
+      "pass": true
     },
     {
-      "submarine": "Typhoon-Is-C -100th-",
+      "submarine": "海鲨号MK1",
       "found": true,
-      "workshop_id": "3113876886",
-      "file": "Typhoon-Is-C -100th-.sub",
-      "description_blockers": [
-        "在欧罗巴依然与地球有联系之时，因为地球直属舰队日益溢出的武德，一项将部分非最新型号的台风级战略核潜艇改造为运输舰以协助欧罗巴开发的计划被提上了日程。总共有100艘各型旧式台风级核潜艇被改造为了运输舰，她们的名字被替换为编号，并为欧罗巴的快速发展立下了汗马功劳。-Back when Earth was still reachable, a plan was put on  to convert some of the non-latest Typhoon class into cargo ships to assist in Europa's development. A total of 100 old Typhoon class of various types were converted into cargo ships, their names were replaced with numbers, contributing to the rapid development of Europa."
-      ],
-      "itemlabel_blockers": [
-        {
-          "text": "Electrical",
-          "ignore_localization": false
-        },
-        {
-          "text": "Lights",
-          "ignore_localization": false
-        },
-        {
-          "text": "Electrical 2",
-          "ignore_localization": false
-        },
-        {
-          "text": "Navigation",
-          "ignore_localization": false
-        },
-        {
-          "text": "Pumps",
-          "ignore_localization": false
-        },
-        {
-          "text": "Medical",
-          "ignore_localization": false
-        },
-        {
-          "text": "Guns",
-          "ignore_localization": false
-        },
-        {
-          "text": "Fabrication",
-          "ignore_localization": false
-        },
-        {
-          "text": "Oxygen",
-          "ignore_localization": false
-        },
-        {
-          "text": "MainOutput",
-          "ignore_localization": false
-        },
-        {
-          "text": "Reactor",
-          "ignore_localization": false
-        },
-        {
-          "text": "Speed:",
-          "ignore_localization": false
-        },
-        {
-          "text": "neum",
-          "ignore_localization": false
-        },
-        {
-          "text": "neum",
-          "ignore_localization": false
-        },
-        {
-          "text": "Unknown",
-          "ignore_localization": false
-        },
-        {
-          "text": "Depth:",
-          "ignore_localization": false
-        },
-        {
-          "text": "Fuel:",
-          "ignore_localization": false
-        },
-        {
-          "text": "Power:",
-          "ignore_localization": false
-        },
-        {
-          "text": "Temp:",
-          "ignore_localization": false
-        },
-        {
-          "text": "Modding",
-          "ignore_localization": false
-        },
-        {
-          "text": "the 100th",
-          "ignore_localization": false
-        },
-        {
-          "text": "the 100th",
-          "ignore_localization": false
-        },
-        {
-          "text": "Bathroom",
-          "ignore_localization": false
-        },
-        {
-          "text": "the 100th",
-          "ignore_localization": false
-        },
-        {
-          "text": "Bathroom",
-          "ignore_localization": false
-        },
-        {
-          "text": "Manual",
-          "ignore_localization": false
-        },
-        {
-          "text": "Safety",
-          "ignore_localization": false
-        },
-        {
-          "text": "Detach",
-          "ignore_localization": false
-        }
-      ],
-      "runtime_covered": [
-        {
-          "source": "Main Electrical",
-          "replacement": "主电力"
-        },
-        {
-          "source": "Ballast",
-          "replacement": "压载舱"
-        },
-        {
-          "source": "Ballast C",
-          "replacement": "C号压载舱"
-        },
-        {
-          "source": "Flora Mode",
-          "replacement": "菌群模式"
-        },
-        {
-          "source": "Ballast B",
-          "replacement": "B号压载舱"
-        },
-        {
-          "source": "Flora Mode",
-          "replacement": "菌群模式"
-        },
-        {
-          "source": "Flora Mode",
-          "replacement": "菌群模式"
-        },
-        {
-          "source": "Ballast A",
-          "replacement": "A号压载舱"
-        },
-        {
-          "source": "Ballast C",
-          "replacement": "C号压载舱"
-        },
-        {
-          "source": "Ballast B",
-          "replacement": "B号压载舱"
-        },
-        {
-          "source": "Ballast A",
-          "replacement": "A号压载舱"
-        },
-        {
-          "source": "Flora Mode",
-          "replacement": "菌群模式"
-        },
-        {
-          "source": "Welcome aboard",
-          "replacement": "欢迎登舰"
-        },
-        {
-          "source": "Welcome aboard",
-          "replacement": "欢迎登舰"
-        },
-        {
-          "source": "Welcome aboard",
-          "replacement": "欢迎登舰"
-        },
-        {
-          "source": "Hatch Lock",
-          "replacement": "舱门锁"
-        },
-        {
-          "source": "ESCAPE POD",
-          "replacement": "逃生舱"
-        },
-        {
-          "source": "BE ADVISED!",
-          "replacement": "请注意！"
-        },
-        {
-          "source": "The Esacpe Pod has no control system and will constantly float upwards.",
-          "replacement": "逃生舱没有控制系统，会持续向上漂浮。"
-        },
-        {
-          "source": "Personnel inside should activate the beacon and wait for rescue.",
-          "replacement": "舱内人员应启动信标并等待救援。"
-        },
-        {
-          "source": "Once the Pod is detached, it can only be open when docked with rescue ships or with brute force.",
-          "replacement": "逃生舱脱离后，只能在与救援船对接时打开，或用蛮力强行开启。"
-        },
-        {
-          "source": "Alarm Bell",
-          "replacement": "警报铃"
-        }
-      ],
+      "workshop_id": "3744659028",
+      "file": "海鲨号MK1.sub",
+      "description_blockers": [],
+      "itemlabel_blockers": [],
+      "runtime_covered": [],
       "cn_key_resolved": [],
+      "allowed_literals": [],
       "duplicates": [],
-      "pass": false
+      "pass": true
     }
   ],
-  "pass": false
+  "pass": true
 }
