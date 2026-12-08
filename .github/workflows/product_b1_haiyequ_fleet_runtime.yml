@@ -67,7 +67,7 @@ jobs:
       - name: Validate exact revision-5 drivers and pinned patch scripts
         shell: pwsh
         run: |
-          python -m py_compile product-source/scripts/materialize_fleet_military_profile.py product-source/scripts/select_military_runtime_samples.py product-source/scripts/probe_military_g3_runtime.py product-source/scripts/probe_fleet_military_g7_lifecycle.py
+          python -m py_compile product-source/scripts/materialize_fleet_military_profile.py product-source/scripts/select_military_runtime_samples.py scripts/probe_military_g3_runtime.py scripts/probe_fleet_military_g7_lifecycle.py
           python -m py_compile compat-source/scripts/patch_enhanced_pirates_11534.py hostile-source/scripts/patch_hostile_ai_stack_11534.py
           $ep=(git -C compat-source hash-object scripts/patch_enhanced_pirates_11534.py).Trim()
           $hostile=(git -C hostile-source hash-object scripts/patch_hostile_ai_stack_11534.py).Trim()
@@ -168,8 +168,13 @@ jobs:
 
           python product-source/scripts/verify_b0_public_payload.py check --content "C:\workshoplib\steamapps\workshop\content\602960" --out "$ev\B0_PUBLIC_PAYLOAD.json"
 
+          $env:PYTHONUTF8="1"
+          $env:PYTHONIOENCODING="utf-8"
+          $PSNativeCommandUseErrorActionPreference=$true
           python compat-source/scripts/patch_enhanced_pirates_11534.py C:\workshop\3790825866 C:\ep-patched --report "$ev\EP_PATCH.json"
+          if($LASTEXITCODE -ne 0){throw "Enhanced Pirates patch failed: $LASTEXITCODE"}
           python hostile-source/scripts/patch_hostile_ai_stack_11534.py C:\ep-patched --report "$ev\HOSTILE_PATCH.json"
+          if($LASTEXITCODE -ne 0){throw "Hostile stack patch failed: $LASTEXITCODE"}
           Remove-Item -Recurse -Force C:\workshop\3790825866
           Move-Item C:\ep-patched C:\workshop\3790825866
 
@@ -225,14 +230,16 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: |
-          python product-source/scripts/probe_military_g3_runtime.py C:\b1-fleet-haiyequ-r5 projects\product_candidate_runtime\b1_fleet_haiyequ_r5_v1\SAMPLES.json projects\product_candidate_runtime\b1_fleet_haiyequ_r5_v1\CONTENT_RESULT.json
+          $env:QYZ_SERVER_START_TIMEOUT="180"
+          python scripts/probe_military_g3_runtime.py C:\b1-fleet-haiyequ-r5 projects\product_candidate_runtime\b1_fleet_haiyequ_r5_v1\SAMPLES.json projects\product_candidate_runtime\b1_fleet_haiyequ_r5_v1\CONTENT_RESULT.json
 
       - name: Exact revision-5 Haiyequ two-cycle lifecycle
         id: lifecycle
         continue-on-error: true
         shell: pwsh
         run: |
-          python product-source/scripts/probe_fleet_military_g7_lifecycle.py C:\b1-fleet-haiyequ-r5 projects\product_candidate_runtime\b1_fleet_haiyequ_r5_v1\LIFECYCLE_RESULT.json 2 "海夜曲护航型无人机母舰" "" qyz-b1-haiyequ-g7
+          $env:QYZ_SERVER_START_TIMEOUT="180"
+          python scripts/probe_fleet_military_g7_lifecycle.py C:\b1-fleet-haiyequ-r5 projects\product_candidate_runtime\b1_fleet_haiyequ_r5_v1\LIFECYCLE_RESULT.json 2 "海夜曲护航型无人机母舰" "" qyz-b1-haiyequ-g7
 
       - name: Aggregate exact revision-5 runtime receipt
         if: always()
