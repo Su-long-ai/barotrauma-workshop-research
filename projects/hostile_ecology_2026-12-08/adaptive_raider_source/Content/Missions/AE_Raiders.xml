@@ -1,0 +1,78 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive Europa: raiders. Hidden pirate encounters.
+ Crew is generic pirates (not Coalition/Separatists), so killing them does not tax both factions.
+ Lua/ae_raiders.lua takes over: approach, clamp, cut, board. -->
+<Missions>
+  <SubmarineEncounterMission type="Pirate" identifier="ae_raiders_small" textidentifier="ae_raiders" tags="ae_raiders" faction="" EnableLayers="pirates" difficulty="3" commonness="4" reward="1500" showinmenus="false" showsonarlabels="true" showstartmessage="true" allowotherMissionsinlevel="true" campaignonly="true" addedmissiondifficultyperplayer="6">
+    <SubmarineTypes>
+      <Submarine path="Content/Map/EnemySubmarines/DugongPirate.sub" faction="" preferreddifficulty="10" alternatereward="1500" />
+    </SubmarineTypes>
+    <Characters>
+      <Character typeidentifier="piratecaptain" minamount="1" maxamount="1" />
+      <Character typeidentifier="piratesecurity" minamount="2" maxamount="3" />
+      <Character typeidentifier="piratemechanic" minamount="1" maxamount="1" />
+    </Characters>
+    <CharacterTypes>
+      <CharacterType typeidentifier="piratecaptain">
+        <Character identifier="piratecaptain" from="combatmissionpiratenpcs" preferreddifficulty="50" iscommander="true" />
+        <Character identifier="piratecaptain_heavy" from="combatmissionpiratenpcs" preferreddifficulty="90" iscommander="true" />
+      </CharacterType>
+      <CharacterType typeidentifier="piratesecurity">
+        <Character identifier="piratesecurity" from="combatmissionpiratenpcs" preferreddifficulty="40" />
+        <Character identifier="piratesecurity_heavy" from="combatmissionpiratenpcs" preferreddifficulty="70" />
+      </CharacterType>
+      <CharacterType typeidentifier="piratemechanic">
+        <Character identifier="piratemechanic" from="combatmissionpiratenpcs" preferreddifficulty="40" />
+      </CharacterType>
+    </CharacterTypes>
+    <Icon texture="Content/UI/MissionIcons.png" sourcerect="0,768,256,256" color="243,146,55" />
+  </SubmarineEncounterMission>
+  <SubmarineEncounterMission type="Pirate" identifier="ae_raiders_medium" textidentifier="ae_raiders" tags="ae_raiders" faction="" EnableLayers="pirates" difficulty="3" commonness="4" reward="2200" showinmenus="false" showsonarlabels="true" showstartmessage="true" allowotherMissionsinlevel="true" campaignonly="true" addedmissiondifficultyperplayer="6">
+    <SubmarineTypes>
+      <Submarine path="Content/Map/EnemySubmarines/HumpbackPirate.sub" faction="" preferreddifficulty="40" alternatereward="2200" />
+    </SubmarineTypes>
+    <Characters>
+      <Character typeidentifier="piratecaptain" minamount="1" maxamount="1" />
+      <Character typeidentifier="piratesecurity" minamount="2" maxamount="4" />
+      <Character typeidentifier="piratemechanic" minamount="1" maxamount="1" />
+    </Characters>
+    <CharacterTypes>
+      <CharacterType typeidentifier="piratecaptain">
+        <Character identifier="piratecaptain" from="combatmissionpiratenpcs" preferreddifficulty="50" iscommander="true" />
+        <Character identifier="piratecaptain_heavy" from="combatmissionpiratenpcs" preferreddifficulty="90" iscommander="true" />
+      </CharacterType>
+      <CharacterType typeidentifier="piratesecurity">
+        <Character identifier="piratesecurity" from="combatmissionpiratenpcs" preferreddifficulty="40" />
+        <Character identifier="piratesecurity_heavy" from="combatmissionpiratenpcs" preferreddifficulty="70" />
+      </CharacterType>
+      <CharacterType typeidentifier="piratemechanic">
+        <Character identifier="piratemechanic" from="combatmissionpiratenpcs" preferreddifficulty="40" />
+      </CharacterType>
+    </CharacterTypes>
+    <Icon texture="Content/UI/MissionIcons.png" sourcerect="0,768,256,256" color="243,146,55" />
+  </SubmarineEncounterMission>
+  <SubmarineEncounterMission type="Pirate" identifier="ae_raiders_large" textidentifier="ae_raiders" tags="ae_raiders" faction="" EnableLayers="pirates" difficulty="3" commonness="4" reward="3000" showinmenus="false" showsonarlabels="true" showstartmessage="true" allowotherMissionsinlevel="true" campaignonly="true" addedmissiondifficultyperplayer="6">
+    <SubmarineTypes>
+      <Submarine path="Content/Map/EnemySubmarines/Typhon2Pirate.sub" faction="" preferreddifficulty="70" alternatereward="3000" />
+    </SubmarineTypes>
+    <Characters>
+      <Character typeidentifier="piratecaptain" minamount="1" maxamount="1" />
+      <Character typeidentifier="piratesecurity" minamount="3" maxamount="5" />
+      <Character typeidentifier="piratemechanic" minamount="1" maxamount="1" />
+    </Characters>
+    <CharacterTypes>
+      <CharacterType typeidentifier="piratecaptain">
+        <Character identifier="piratecaptain" from="combatmissionpiratenpcs" preferreddifficulty="50" iscommander="true" />
+        <Character identifier="piratecaptain_heavy" from="combatmissionpiratenpcs" preferreddifficulty="90" iscommander="true" />
+      </CharacterType>
+      <CharacterType typeidentifier="piratesecurity">
+        <Character identifier="piratesecurity" from="combatmissionpiratenpcs" preferreddifficulty="40" />
+        <Character identifier="piratesecurity_heavy" from="combatmissionpiratenpcs" preferreddifficulty="70" />
+      </CharacterType>
+      <CharacterType typeidentifier="piratemechanic">
+        <Character identifier="piratemechanic" from="combatmissionpiratenpcs" preferreddifficulty="40" />
+      </CharacterType>
+    </CharacterTypes>
+    <Icon texture="Content/UI/MissionIcons.png" sourcerect="0,768,256,256" color="243,146,55" />
+  </SubmarineEncounterMission>
+</Missions>
