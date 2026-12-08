@@ -237,7 +237,7 @@ jobs:
               "                Send(ready, DeliveryMethod.Reliable);",
               "                break;",
           ]
-          s=s.replace(anchor,"\\n".join(block)+"\\n"+anchor)
+          s=s.replace(anchor,"\n".join(block)+"\n"+anchor)
           # The server's ClientList segment is the authoritative network view of
           # client.Character: WriteClientList emits CharacterId=0 only when no
           # server-side character exists. Parse our own TempClient record via the
@@ -262,7 +262,7 @@ jobs:
               '                    }',
               '                    break;',
           ]
-          s=s.replace(client_list_anchor,"\\n".join(client_list_block))
+          s=s.replace(client_list_anchor,"\n".join(client_list_block))
           p.write_text(s,encoding="utf-8")
           PY
       - name: Build current-version protocol client
