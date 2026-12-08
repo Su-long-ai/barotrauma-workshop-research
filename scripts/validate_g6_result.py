@@ -67,6 +67,11 @@ def validate(payload: dict) -> list[str]:
         require(errors, leave.get("flag_consumed") is True, f"{label} transition control flag not consumed")
         require(errors, leave.get("send_marker_seen") is True, f"{label} production transition send marker missing")
         require(errors, phase.get("transition_signal_seen") is True, f"{label} server transition signal missing")
+        require(
+            errors,
+            phase.get("controlled_acceleration") == "teleportsub endoutpost",
+            f"{label} did not reach a real destination outpost",
+        )
         outpost_key = "b_outpost_round_started" if label == "phase1" else "c_outpost_round_started"
         require(errors, phase.get(outpost_key) is True, f"{label} destination outpost round did not start")
         require(errors, not phase.get("hard_errors"), f"{label} contains hard server errors")
