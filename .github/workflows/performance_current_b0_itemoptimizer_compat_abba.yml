@@ -159,35 +159,54 @@ jobs:
           d=pathlib.Path("projects/performance_stability_current_2026-12-09/itemoptimizer_compat_abba")
           names=["control_1","item_1","item_2","control_2"]
           docs={n:json.loads((d/n/"RESULT.json").read_text(encoding="utf-8")) for n in names}
-          if not all(x.get("valid") for x in docs.values()): raise SystemExit("one or more pressure arms invalid")
+          all_valid=all(bool(x.get("valid")) for x in docs.values())
           item_text="\n".join((d/n/"SERVER.txt").read_text(encoding="utf-8",errors="replace") for n in ["item_1","item_2"] if (d/n/"SERVER.txt").exists())
-          if "UpdateAllTakeover disabled (reflection fallback) (OnLoadCompleted)" not in item_text:
-              raise SystemExit("safe takeover fallback witness missing")
-          if "Round lifecycle: GameSession.StartRound not found!" in item_text:
-              raise SystemExit("stale StartRound lifecycle hook returned")
-          def val(n,k): return docs[n]["summary"][k]
-          def arm(ns,k): return statistics.mean(val(n,k) for n in ns)
+          safe_witness="UpdateAllTakeover disabled (reflection fallback) (OnLoadCompleted)" in item_text
+          start_hook_witness="Round lifecycle: StartRound postfix registered on " in item_text
+          stale_hook="Round lifecycle: GameSession.StartRound not found!" in item_text
           ctrl=["control_1","control_2"]; item=["item_1","item_2"]
           keys=["rss_mb_mean","rss_mb_peak","cpu_pct_mean","cpu_pct_p95","threads_peak"]
           cmp={}
-          for k in keys:
-              a=arm(ctrl,k); b=arm(item,k)
-              cmp[k]={"control_mean":a,"item_mean":b,"delta":b-a,"delta_pct":((b/a)-1)*100 if a else None}
+          if all_valid:
+              def val(n,k): return docs[n]["summary"][k]
+              def arm(ns,k): return statistics.mean(val(n,k) for n in ns)
+              for k in keys:
+                  a=arm(ctrl,k); b=arm(item,k)
+                  cmp[k]={"control_mean":a,"item_mean":b,"delta":b-a,"delta_pct":((b/a)-1)*100 if a else None}
+          arm_diag={
+              n:{
+                  "valid":bool(docs[n].get("valid")),
+                  "probe_error":docs[n].get("probe_error"),
+                  "hard_errors":docs[n].get("hard_errors",[]),
+                  "summary":docs[n].get("summary")
+              } for n in names
+          }
+          reasons=[]
+          if not all_valid: reasons.append("one_or_more_pressure_arms_invalid")
+          if not safe_witness: reasons.append("safe_takeover_fallback_witness_missing")
+          if not start_hook_witness: reasons.append("current_start_round_hook_witness_missing")
+          if stale_hook: reasons.append("stale_start_round_hook_returned")
+          passed=not reasons
           out={
-            "schema":"qyz.performance.current-b0-itemoptimizer-compat-pressure-abba.v1",
+            "schema":"qyz.performance.current-b0-itemoptimizer-compat-pressure-abba.v2",
             "seed":"qyz-current-b0-itemoptimizer-compat-abba-v1",
             "order":["CONTROL#1","ITEM_COMPAT#1","ITEM_COMPAT#2","CONTROL#2"],
             "base_profile_sha256":"3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
             "single_research_difference":"Workshop 3706355579 with ephemeral safe-degraded compatibility patch",
-            "all_runs_valid":True,
-            "safe_takeover_fallback_witness":True,
+            "all_runs_valid":all_valid,
+            "safe_takeover_fallback_witness":safe_witness,
+            "current_start_round_hook_witness":start_hook_witness,
+            "stale_start_round_hook_error":stale_hook,
+            "failure_reasons":reasons,
             "comparison":cmp,
-            "arm_results":{n:docs[n]["summary"] for n in names},
-            "interpretation":"Same-runner A-B-B-A research comparison. Original Workshop remains HOLD. A compatible build is worth further work only if remaining optimizations show material benefit without semantic/resource regression.",
+            "arm_results":arm_diag,
+            "pass":passed,
+            "interpretation":"Same-runner A-B-B-A research comparison. Original Workshop remains HOLD. Any failure is persisted before the job exits so harness defects and real runtime regressions remain distinguishable.",
             "historical_freeze_attribution":"UNATTRIBUTED"
           }
           (d/"RESULT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps(out,ensure_ascii=False,indent=2))
+          if not passed: raise SystemExit(2)
           PY
 
       - uses: actions/upload-artifact@v4
