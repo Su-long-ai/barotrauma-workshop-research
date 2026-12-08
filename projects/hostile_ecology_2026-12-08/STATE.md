@@ -256,9 +256,17 @@ Current authoritative follow-up: `ROUND_13_CROSS_PLATFORM_CLOSURES.md`.
 
 ## Latest correction — Round 14 LuaCs harness
 
-Authoritative correction: `ROUND_14_LUACS_HARNESS_REPAIR.md`.
+Authoritative corrections:
+- Round 14: `ROUND_14_LUACS_HARNESS_REPAIR.md`.
+- Round 15: `ROUND_15_CAMPAIGN_AND_LUA_API_REPAIR.md`.
 
-- V4 production collection already includes LuaCsForBarotrauma `2559634234`; no user-side dependency repair is required.
-- Several reduced hostile Linux behavior harnesses omitted explicit LuaCs. Their mission/round/performance evidence remains valid, but Lua hook/AI ownership claims are re-opened.
-- All future Lua-dependent hostile gates must include `2559634234`.
-- Adaptive Raider ownership is being re-run with explicit LuaCs plus dual-side EP/Adaptive instrumentation.
+Current facts:
+- Production V4 already includes LuaCsForBarotrauma 2559634234. Reduced hostile profiles now include it explicitly.
+- `ae_raiders_small` is campaign-only; a mission-mode round can accept the ID but cannot prove Adaptive's `ourMission()` binding. The real gate now starts a fresh campaign, forces Adaptive's own outpost unlock in a temporary copy, selects the unlocked route, and starts the next campaign round.
+- Current Enhanced Pirates source has two stale `ptable["isEmergency"]` accesses. Barotrauma 1.15.34.1 exposes `CalculateImportance(bool hostilesOnBoard)`; the fail-closed patch now rebinds exactly two references to `hostilesOnBoard`.
+- Campaign run 47999290349 exposed that key mismatch plus separate stack-overflow/index exceptions. The new patch is being runtime-revalidated; do not assume the other exceptions share the same root.
+- Explicit-LuaCs behavior run 47999644895: baseline and Fake Mission campaign A/B pass; AVP/HDH pressure evidence remains usable; the Adaptive mission-mode subprofile is invalid for ownership because it has no spawned Raider submarine.
+- Current focused campaign runtime: run 48001839021, in progress.
+- Current explicit-LuaCs behavior wave: run 48001764784, in progress.
+
+Next: close the campaign Raider bind/nav gate, isolate any residual EP Lua exceptions, then consume current World MAIN V6, accepted fleet and military COMBAT/FLEET results for combined hostile validation.
