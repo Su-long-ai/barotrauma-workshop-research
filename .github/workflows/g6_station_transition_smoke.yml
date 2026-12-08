@@ -108,28 +108,28 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
+          import re
           p=Path("rebound-upstream/tools/fakeclients/Program.cs")
           s=p.read_text(encoding="utf-8")
-          old='''            case ServerPacketHeader.UPDATE_LOBBY: ReadLobby(msg); break;
-            case ServerPacketHeader.UPDATE_INGAME: ReadIngame(msg); break;
-            case ServerPacketHeader.STARTGAME:'''
-          new='''            case ServerPacketHeader.UPDATE_LOBBY: ReadLobby(msg); break;
-            case ServerPacketHeader.UPDATE_INGAME: ReadIngame(msg); break;
-            case ServerPacketHeader.QUERY_STARTGAME:
-                // G6 control: behave like a ready non-spectating client. The server still assigns/spawns the normal character.
+          pattern=r'(?P<pre>\s*case ServerPacketHeader\.UPDATE_INGAME:\s*ReadIngame\(msg\);\s*break;\s*\n)(?P<next>\s*case ServerPacketHeader\.STARTGAME:)'
+          insert=r'''\g<pre>            case ServerPacketHeader.QUERY_STARTGAME:
+                // G6 control: reply like a ready, non-AFK, non-spectating client.
+                // The server still assigns/spawns the normal campaign character.
                 IWriteMessage ready = new WriteOnlyMessage();
                 ready.WriteByte((byte)ClientPacketHeader.RESPONSE_STARTGAME);
                 ready.WriteBoolean(true);  // ReadyToStart
                 ready.WriteBoolean(false); // AFK
-                ready.WriteBoolean(false); // SpectateOnly
-                ready.WriteBoolean(false); // characterDiscarded
-                ready.WriteBoolean(false); // no custom CharacterInfo; server assigns the normal campaign character
+                ready.WriteBoolean(false); // Spectating
+                ready.WriteBoolean(false); // CampaignCharacterDiscarded
+                ready.WriteBoolean(false); // no custom CharacterInfo
+                ready.WritePadBits();
                 Send(ready, DeliveryMethod.Reliable);
                 break;
-            case ServerPacketHeader.STARTGAME:'''
-          if old not in s:
-              raise SystemExit("fakeclient QUERY_STARTGAME patch anchor not found")
-          p.write_text(s.replace(old,new),encoding="utf-8")
+\g<next>'''
+          s2,n=re.subn(pattern,insert,s,count=1,flags=re.M)
+          if n != 1:
+              raise SystemExit(f"fakeclient QUERY_STARTGAME patch count={n}")
+          p.write_text(s2,encoding="utf-8")
           PY
 
       - name: Build current-version protocol client
