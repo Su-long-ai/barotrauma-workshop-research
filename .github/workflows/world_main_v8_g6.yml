@@ -1,0 +1,179 @@
+name: World MAIN V8 exact G6 station transition
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_main_v8_g6.yml'
+      - 'release/steam-ready-v1/profiles/QYZ_WORLD_MAIN_V8.xml'
+      - 'scripts/probe_station_transition_g6.py'
+      - 'scripts/patch_g6_fakeclient.py'
+      - 'scripts/validate_g6_result.py'
+      - 'scripts/pack_g6_receipt.py'
+      - 'scripts/materialize_g6_profile.py'
+      - 'scripts/inspect_barotrauma_save.py'
+      - 'projects/world_exploration_2026-12-08/generated_support/QYZ_New_Wrecks_CN_Runtime_1.0/**'
+      - 'docs/preplay/localization/support/QYZ_ADV_Beacon_CN_Runtime_1.4/**'
+      - 'projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_EA_CN_Delta_1.45/**'
+      - 'projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging/QYZ_Barotraumatic_CN_Delta_1.0.282/**'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: world-main-v8-g6-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  exact-g6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install harness dependencies
+        run: pip install --disable-pip-version-check pexpect
+
+      - name: Revalidate canonical vanilla G6 baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VANILLA_RUN_ID: '48137298337'
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p "$RUNNER_TEMP/vanilla-baseline"
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${VANILLA_RUN_ID}" > "$RUNNER_TEMP/vanilla-run.json"
+          python - <<'PY'
+          import json,os,pathlib,sys
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"vanilla-run.json"
+          r=json.loads(p.read_text())
+          ok=(r.get("conclusion")=="success"
+              and r.get("id")==48137298337
+              and r.get("head_sha")=="a555d58114121bfaa77f94e03ffd063ebbc93a05"
+              and r.get("path")==".github/workflows/g6_station_transition_smoke.yml")
+          print(json.dumps({k:r.get(k) for k in ("id","conclusion","head_sha","path")},indent=2))
+          if not ok: sys.exit(2)
+          PY
+          gh run download "$VANILLA_RUN_ID" -n g6-station-transition-vanilla-control -D "$RUNNER_TEMP/vanilla-baseline"
+          python scripts/validate_g6_result.py "$RUNNER_TEMP/vanilla-baseline/RESULT.json"
+          python - <<'PY'
+          import json,os,pathlib,sys
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"vanilla-baseline/ACCEPTANCE_RECEIPT.json"
+          r=json.loads(p.read_text(encoding="utf-8"))
+          ok=(r.get("pass") is True and r.get("variant")=="vanilla-control"
+              and r.get("game_version")=="1.15.34.1"
+              and not (r.get("packages") or []))
+          print(json.dumps({"pass":r.get("pass"),"variant":r.get("variant"),
+                            "game_version":r.get("game_version"),
+                            "profile_sha256":r.get("profile_sha256")},indent=2))
+          if not ok: sys.exit(2)
+          PY
+
+      - name: Install current server and exact V8 Workshop roots
+        shell: bash
+        run: |
+          set -euxo pipefail
+          PROFILE="release/steam-ready-v1/profiles/QYZ_WORLD_MAIN_V8.xml"
+          python - <<'PY' > "$RUNNER_TEMP/workshop-ids.txt"
+          import xml.etree.ElementTree as ET
+          root=ET.parse("release/steam-ready-v1/profiles/QYZ_WORLD_MAIN_V8.xml").getroot()
+          for e in root:
+              if e.tag.split("}")[-1]=="Workshop":
+                  print(e.attrib["id"])
+          PY
+          sort -u "$RUNNER_TEMP/workshop-ids.txt" -o "$RUNNER_TEMP/workshop-ids.txt"
+
+          SC="$RUNNER_TEMP/sc"; SV="$RUNNER_TEMP/sv"; LIB="$RUNNER_TEMP/workshoplib"
+          WS="$LIB/steamapps/workshop/content/602960"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+
+          DL="$RUNNER_TEMP/world-v8-workshop.txt"
+          {
+            echo '@ShutdownOnFailedCommand 0'
+            echo "force_install_dir $LIB"
+            echo 'login anonymous'
+            while IFS= read -r id; do
+              test -n "$id" && echo "workshop_download_item 602960 $id validate"
+            done < "$RUNNER_TEMP/workshop-ids.txt"
+            echo 'quit'
+          } > "$DL"
+          for attempt in 1 2 3; do
+            "$SC/steamcmd.sh" +runscript "$DL" || true
+            missing=0
+            while IFS= read -r id; do test -f "$WS/$id/filelist.xml" || missing=$((missing+1)); done < "$RUNNER_TEMP/workshop-ids.txt"
+            test "$missing" -eq 0 && break
+            sleep $((attempt*5))
+          done
+          while IFS= read -r id; do test -f "$WS/$id/filelist.xml"; done < "$RUNNER_TEMP/workshop-ids.txt"
+
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          PUB="$WS/2559634234/Content/Publicized/Linux"
+          test -f "$PUB/DedicatedServer.dll"
+          echo "SERVER_SOURCE=$SV" >> "$GITHUB_ENV"
+          echo "WORKSHOP_ROOT=$WS" >> "$GITHUB_ENV"
+          echo "PUB=$PUB" >> "$GITHUB_ENV"
+
+      - name: Materialize exact World MAIN V8 identity
+        shell: bash
+        run: |
+          set -euxo pipefail
+          OUT="$RUNNER_TEMP/world-v8-server"
+          EVID="projects/world_exploration_2026-12-08/g6_main_v8"
+          mkdir -p "$EVID"
+          python scripts/materialize_g6_profile.py             --profile release/steam-ready-v1/profiles/QYZ_WORLD_MAIN_V8.xml             --server-source "$SERVER_SOURCE"             --workshop-root "$WORKSHOP_ROOT"             --local-root projects/latest_unrestricted_cn_2026-12-07/local_support             --local-root projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging             --local-root docs/preplay/localization/support             --local-root projects/world_exploration_2026-12-08/generated_support             --out-root "$OUT"             --identity-out "$EVID/IDENTITY.json"             --server-name "QYZ World MAIN V8 G6"             --auto-order false
+          echo "WORLDV8=$OUT" >> "$GITHUB_ENV"
+
+      - name: Build proven production-protocol witness
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python scripts/patch_g6_fakeclient.py rebound-upstream/tools/fakeclients/Program.cs
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj             -c Release -o "$RUNNER_TEMP/fakeclients"             -p:GameDir="$WORLDV8" -p:PubDir="$PUB"
+          test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
+          echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
+
+      - name: Run exact World MAIN V8 A-B-reload-B-C G6
+        shell: bash
+        run: |
+          set -euxo pipefail
+          OUT="projects/world_exploration_2026-12-08/g6_main_v8"
+          python scripts/probe_station_transition_g6.py             --server "$WORLDV8"             --fake-client "$FAKE"             --out "$OUT"             --save-name "qyz-world-v8-g6"             --sub "Azimuth"             --campaign-seed "QYZG6V1-01"
+          python scripts/validate_g6_result.py "$OUT/RESULT.json"
+          python scripts/pack_g6_receipt.py             --result "$OUT/RESULT.json"             --identity "$OUT/IDENTITY.json"             --game-version "1.15.34.1"             --out "$OUT/ACCEPTANCE_RECEIPT.json"             --variant "WORLD_MAIN_V8"             --submarine "Azimuth"             --source-commit "$GITHUB_SHA"             --evidence-status PASS_PROFILE
+
+      - name: Upload exact World MAIN V8 G6 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-main-v8-g6-${{ github.sha }}-${{ github.run_attempt }}
+          path: projects/world_exploration_2026-12-08/g6_main_v8
+          if-no-files-found: warn
+          retention-days: 30
