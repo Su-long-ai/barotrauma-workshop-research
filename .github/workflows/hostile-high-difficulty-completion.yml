@@ -66,18 +66,13 @@ jobs:
           pathlib.Path("/tmp/ids.txt").write_text("\n".join(seen)+"\n")
           PY
 
-      - name: Add read-only mission state probe to temporary Kubek copy
+      - name: Build standalone read-only mission state probe
         run: |
-          cp -a /tmp/lib/steamapps/workshop/content/602960/3822006749 /tmp/kubek-hdh-probe
           python - <<'PY'
           import pathlib
-          root=pathlib.Path("/tmp/kubek-hdh-probe")
-          auth=sorted(root.glob("Lua/Autorun/*.lua"))
-          if not auth:
-              raise SystemExit("Kubek Autorun missing")
-          p=auth[0]
-          s=p.read_text(encoding="utf-8",errors="ignore")
-          addon=r'''
+          root=pathlib.Path("/tmp/hdh-g4-probe");(root/"Lua/Autorun").mkdir(parents=True,exist_ok=True)
+          lua=r'''
+          print("[HDH_STATE] probe_loaded")
           pcall(function()
           Game.RemoveCommand("hdh_state")
           Game.AddCommand("hdh_state","test-only: print current mission states",function(args)
@@ -85,10 +80,7 @@ jobs:
           print("[HDH_STATE] no missions"); return
           end
           for m in Game.GameSession.Missions do
-          local id="?"
-          local st="?"
-          local done="?"
-          local failed="?"
+          local id="?"; local st="?"; local done="?"; local failed="?"
           pcall(function() id=tostring(m.Prefab.Identifier) end)
           pcall(function() st=tostring(m.State) end)
           pcall(function() done=tostring(m.Completed) end)
@@ -98,8 +90,8 @@ jobs:
           end,nil,false)
           end)
           '''
-          p.write_text(s+"\n"+addon+"\n",encoding="utf-8")
-          print("instrumented",p)
+          (root/"Lua/Autorun/probe.lua").write_text(lua,encoding="utf-8")
+          (root/"filelist.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<contentpackage name="QYZ HDH G4 Probe" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">\n  <Other file="%ModDir%/Lua/Autorun/probe.lua" />\n</contentpackage>\n',encoding="utf-8")
           PY
 
       - name: Give the exact HDH prefab a unique test-only mission type
@@ -153,16 +145,13 @@ jobs:
           order=[x for x in roots if x in ids]+[x for x in ids if x not in roots]
           lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
           for w in order:
-              if w=="3822006749":
-                  src=pathlib.Path("/tmp/kubek-hdh-probe")
-              elif w=="2750789266":
-                  src=pathlib.Path("/tmp/hdh-g4-exact")
-              else:
-                  src=lib/w
+              src=pathlib.Path("/tmp/hdh-g4-exact") if w=="2750789266" else lib/w
               shutil.copytree(src,lm/w,dirs_exist_ok=True)
+          shutil.copytree(pathlib.Path("/tmp/hdh-g4-probe"),lm/"QYZ_HDH_G4_Probe",dirs_exist_ok=True)
           base=repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1"
           t=ET.parse(base/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
           regs=r.find("contentpackages").find("regularpackages");regs.clear()
+          ET.SubElement(regs,"package",{"path":"LocalMods/QYZ_HDH_G4_Probe/filelist.xml"})
           for w in order:ET.SubElement(regs,"package",{"path":f"LocalMods/{w}/filelist.xml"})
           ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
           shutil.copy(base/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
