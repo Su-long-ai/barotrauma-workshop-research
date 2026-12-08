@@ -138,7 +138,9 @@ def materialize(server, library, steamcmd, entries, rec, *, server_executable="D
             row["materialized_config_entry"] for row in receipts]:
         raise ValueError("materialized package order failed readback")
     settings = ET.parse(TEMPLATE / "GENERATED_SERVERSETTINGS.xml")
-    for k, v in {"IsPublic": "False", "enableupnp": "false", "SaveServerLogs": "False",
+    # GameServer.Log drops even the Server started / Round started console messages
+    # when SaveServerLogs is false. The ephemeral depot logs are not uploaded.
+    for k, v in {"IsPublic": "False", "enableupnp": "false", "SaveServerLogs": "True",
                  "AutoRestart": "False", "ServerName": "QYZ pre-play isolated runner"}.items():
         settings.getroot().set(k, v)
     settings.write(server / "serversettings.xml", encoding="utf-8", xml_declaration=True)
