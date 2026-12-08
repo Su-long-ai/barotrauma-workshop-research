@@ -18,6 +18,7 @@ on:
       - "scripts/verify_b0_public_payload.py"
       - "scripts/validate_global_mod_registry.py"
       - "scripts/tests/test_g6_result_validator.py"
+      - "scripts/tests/test_g6_registry_importer.py"
       - "docs/governance/GLOBAL_MOD_REGISTRY.csv"
       - "docs/preplay/collection/B0-public-payload-lock.json"
       - "docs/preplay/collection/B0-server-evidence.json"
@@ -55,8 +56,8 @@ jobs:
             scripts/verify_b0_public_payload.py \
             scripts/validate_global_mod_registry.py
 
-      - name: Run fail-closed G6 receipt tests
-        run: python -m unittest discover -s scripts/tests -p 'test_g6_result_validator.py' -v
+      - name: Run fail-closed G6 unit tests
+        run: python -m unittest discover -s scripts/tests -p 'test_g6_*.py' -v
 
       - name: Validate global registry invariants
         run: python scripts/validate_global_mod_registry.py
