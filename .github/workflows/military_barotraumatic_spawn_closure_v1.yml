@@ -116,6 +116,61 @@ jobs:
           print(json.dumps(result,ensure_ascii=False,indent=2))
           PY
 
+      - name: Apply stale-test-event recipe and require patched spawn closure
+        run: |
+          set -euo pipefail
+          python -X utf8 scripts/patch_barotraumatic_11534.py             /tmp/lib/steamapps/workshop/content/602960/2518816103             /tmp/barotraumatic-patched             --report projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/barotraumatic_spawn_closure_v1/PATCH_AUDIT.json
+          python - <<'PY'
+          import json,pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/barotraumatic-patched")
+          fl=ET.parse(root/"filelist.xml").getroot()
+          def resolve(s):
+              s=s.replace("\\","/")
+              s=re.sub(r"^%ModDir(?::[^%]+)?%/","",s)
+              return root/pathlib.PurePosixPath(s)
+          event_files=[e.attrib["file"] for e in fl if e.tag.split("}")[-1].lower()=="randomevents"]
+          char_files=[e.attrib["file"] for e in fl if e.tag.split("}")[-1].lower()=="character"]
+          species=set()
+          missing_chars=[]
+          for raw in char_files:
+              p=resolve(raw)
+              if not p.exists():
+                  missing_chars.append(raw);continue
+              try:x=ET.parse(p).getroot()
+              except Exception:continue
+              for n in [x,*list(x.iter())]:
+                  if n.tag.split("}")[-1].lower()=="character":
+                      sp=n.attrib.get("SpeciesName") or n.attrib.get("speciesname")
+                      if sp:species.add(sp.lower())
+          undefined=[]
+          spawn_count=0
+          for raw in event_files:
+              p=resolve(raw)
+              if not p.exists():continue
+              try:x=ET.parse(p).getroot()
+              except Exception:continue
+              for n in x.iter():
+                  if n.tag.split("}")[-1].lower()!="spawnaction":continue
+                  sp=n.attrib.get("SpeciesName") or n.attrib.get("speciesname")
+                  if not sp:continue
+                  spawn_count+=1
+                  if sp.lower() not in species:
+                      undefined.append({"species":sp,"file":str(p.relative_to(root)),"attrib":dict(n.attrib)})
+          result={
+            "registered_random_event_files":event_files,
+            "registered_testevents":any("testevents.xml" in x.lower() for x in event_files),
+            "spawn_action_count":spawn_count,
+            "undefined_spawn_action_count":len(undefined),
+            "undefined_spawns":undefined,
+            "missing_registered_character_files":missing_chars,
+            "pass":not any("testevents.xml" in x.lower() for x in event_files) and len(undefined)==0
+          }
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/barotraumatic_spawn_closure_v1/PATCHED_RESULT.json")
+          out.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(result,ensure_ascii=False,indent=2))
+          if not result["pass"]: raise SystemExit(2)
+          PY
+
       - name: Persist evidence
         run: |
           git config user.name "github-actions[bot]"
