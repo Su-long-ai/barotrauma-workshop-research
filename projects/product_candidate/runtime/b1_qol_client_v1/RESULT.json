@@ -1,0 +1,63 @@
+{
+  "schema": "qyz.product-b1-qol-client-runtime-import.v1",
+  "pass": true,
+  "product_source_commit": "46abc9cee4d7f09d930e32dbad1c96c0c908a506",
+  "profile": "projects/product_candidate/B1_QOL_CLIENT_V1.xml",
+  "composition_repo_sha256": "e3db86389fdcfe809374a38e982a4250c73ee4bd40c8c5a040d3af89160f1086",
+  "current_main_composition_blob": "cacff38abda51c3149a98b365f23e3ea979721db",
+  "package_count": 26,
+  "b0_public": {
+    "active_package_count": 15,
+    "active_outcome": "MATCH",
+    "profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+    "subscribe_only": [
+      {
+        "id": "2772926011",
+        "result": "UNAVAILABLE"
+      },
+      {
+        "id": "3846835191",
+        "result": "UNAVAILABLE"
+      }
+    ],
+    "interpretation": "The two subscribe-only IDs are not enabled members of the 26-package product candidate and were availability-only checks; all 15 enabled B0 public roots matched the canonical payload lock."
+  },
+  "required_delta": {
+    "workshop_ids": [
+      "3715230190",
+      "3847124130"
+    ],
+    "local_supports": [
+      "QYZ ConditionBars Fixed CN Delta 1.1",
+      "QYZ Crew Health Display CN Compat 3.1.0",
+      "QYZ LuaCs Policy Options CN 1.0.122"
+    ],
+    "bhu_same_owner_tree_sha256": "af05744c6fe4e1870ae814536fe060516bb58d7b47e74b35de223dfd79d8dcbe"
+  },
+  "lifecycle": {
+    "server_started": true,
+    "requested_cycles": 2,
+    "observed_round_started_lines": 2,
+    "hard_errors": [],
+    "submarine": "[LRSS] D-15歼星舰",
+    "selected_console_prefix_match": true,
+    "identity_confirmed": true,
+    "rss_start_bytes": 1593540608,
+    "rss_end_bytes": 1777856512,
+    "rss_growth_bytes": 184315904,
+    "pass": true,
+    "interpretation": "Two-cycle package/load/real-round/lifecycle compatibility only. The RSS delta is retained as an observation; two cycles do not establish a leak or performance conclusion."
+  },
+  "source_artifact": {
+    "run_id": 48156079292,
+    "job_id": 147795667376,
+    "artifact_id": 16212972248,
+    "artifact_digest": "sha256:e7b0c688b5eebfbb85418c7655a3bf96d9d05fb94f805934a14592d0b6725196",
+    "source_result_sha256": "4a9069e87d4e80007a01742b8398185adcd1cf06a9589495fc081d6e309135fa",
+    "source_binding_sha256": "14477fa4326471a15e6cae4892e459e8d960c026460f8dbdec741a6706e1fc85",
+    "source_identity_sha256": "3d0a1156b8bdcf548512c3def4d2242dd75eb07efc7831b85d3f74ef1bd3b14b",
+    "source_lifecycle_sha256": "991ae160533a13373713bab777a1281527af967f3b6d13ac0b0e7ea530ecd434",
+    "source_b0_public_sha256": "b23723ed7f641a3f886e2b0f012bd1a6b79f112a45f5fb3327813939d4167539"
+  },
+  "evidence_boundary": "Exact 26-package Windows Dedicated Server materialization plus two real campaign lifecycle cycles. Client-only C#/HUD/settings/render/hotkey/overlap/performance semantics are not exercised; graphical CLIENT_PASS remains separate."
+}
