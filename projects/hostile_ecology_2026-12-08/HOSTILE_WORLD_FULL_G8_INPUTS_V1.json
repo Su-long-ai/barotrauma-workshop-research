@@ -111,7 +111,7 @@
   },
   "current_blockers": [
     "EP ShipCommandTweaks current matched-campaign recursion: hooks 5/6 alone do not clear it; remaining 1-4 vs 7-9 group bisection running",
-    "Astrobiology natural authored creature G3 multi-seed milestone receipt",
+    "Astrobiology natural authored creature G3: current Workshop already has campaign=true; six-seed 0/6 is a clean negative but old harness did not observe engine distanceTraveled. EventManager runtime observer is the decisive current gate.",
     "exact hostile-world combined G5/G6/G7/G8 after G4/G3 blocker closure"
   ],
   "latest_world_profile": {
@@ -150,5 +150,31 @@
       "errors": 0
     },
     "promotion": "NOT_PROMOTED_RUNTIME_GATES_PENDING"
+  },
+  "astrobiology_g3_diagnosis": {
+    "current_workshop_campaign_master": true,
+    "authored_milestones": [
+      {
+        "distance": 0.15,
+        "min_mission_time_s": 120
+      },
+      {
+        "distance": 0.4,
+        "min_mission_time_s": 300
+      },
+      {
+        "distance": 0.6,
+        "min_mission_time_s": 480
+      },
+      {
+        "distance": 0.8,
+        "min_mission_time_s": 720
+      }
+    ],
+    "six_seed_run": 48151231475,
+    "six_seed_clean_trials": 6,
+    "six_seed_hits": 0,
+    "conclusion": "NEGATIVE_SAMPLE_NOT_COMPAT_FAILURE",
+    "current_gate": "world_astrobiology_eventmanager_runtime.yml"
   }
 }
