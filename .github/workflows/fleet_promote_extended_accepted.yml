@@ -1,0 +1,92 @@
+name: Fleet promote 8-ship extended accepted
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_promote_extended_accepted.yml
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check promotion inputs
+        id: gate
+        run: |
+          base=projects/latest_unrestricted_cn_2026-12-07/fleet
+          if test -f "$base/runtime_full_v4_dtvn_v1/RESULT.json" && \
+             test -f "$base/dtvn_craft_runtime_v1/RESULT.json" && \
+             test -f "$base/dtvn_cn_v1/RESULT.json"; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "8-ship promotion evidence is not committed yet; registration-only run."
+          fi
+
+      - name: Rebuild profiles under strict gates
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          set -euxo pipefail
+          python -m py_compile scripts/fleet_build_profiles.py scripts/fleet_build_extended_accepted.py
+          python scripts/fleet_build_profiles.py
+          test -f projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_PLUS_DTVN_V1.xml
+          python scripts/fleet_build_extended_accepted.py
+          python - <<'PY'
+          import json,pathlib,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet")
+          m=json.loads((base/"profiles/FLEET_PROFILE_MANIFEST_V1.json").read_text())
+          rec=m.get("dtvn_cn_runtime_accepted")
+          assert rec and rec.get("classification")=="FULL_V4_8SHIP_RUNTIME_ACCEPTED",m
+          assert rec.get("child_craft_runtime_gate",{}).get("status")=="PASS",rec
+          p=pathlib.Path(rec["profile"]);assert p.exists(),p;ET.parse(p)
+          st=json.loads((base/"accepted_extended_v1/STATUS.json").read_text())
+          assert st["status"]=="FULL_V4_8SHIP_RUNTIME_ACCEPTED",st
+          assert st["deployable_ship_count"]==8 and st["role_counts"]=={"ATTACK":2,"BATTLESHIP":2,"CARRIER":2,"SUPPORT":2},st
+          assert st["dtvn_child_craft_runtime_pass"] is True,st
+          print(json.dumps({"profile":rec,"status":st},ensure_ascii=False,indent=2))
+          PY
+
+      - name: Commit promoted 8-ship accepted state
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          set -euxo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -a projects/latest_unrestricted_cn_2026-12-07/fleet/profiles /tmp/fleet_profiles
+          cp -a projects/latest_unrestricted_cn_2026-12-07/fleet/accepted_extended_v1 /tmp/accepted_extended_v1
+          for i in 1 2 3 4; do
+            git fetch origin fleet/super-submarines-2026-12-08
+            git reset --hard origin/fleet/super-submarines-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/fleet/profiles projects/latest_unrestricted_cn_2026-12-07/fleet/accepted_extended_v1
+            cp -a /tmp/fleet_profiles projects/latest_unrestricted_cn_2026-12-07/fleet/profiles
+            cp -a /tmp/accepted_extended_v1 projects/latest_unrestricted_cn_2026-12-07/fleet/accepted_extended_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/fleet/profiles projects/latest_unrestricted_cn_2026-12-07/fleet/accepted_extended_v1
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Promote full V4 eight-ship fleet with DTV-N"
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.gate.outputs.ready == 'true'
+        with:
+          name: fleet-8ship-accepted
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/fleet/profiles
+            projects/latest_unrestricted_cn_2026-12-07/fleet/accepted_extended_v1
+          if-no-files-found: error
