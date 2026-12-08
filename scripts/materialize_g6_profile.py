@@ -1,88 +1,171 @@
-# Reused from fleet/military profile materializer; kept schema-compatible for G6 batch use.\n#!/usr/bin/env python3
-import argparse,hashlib,json,pathlib,shutil,xml.etree.ElementTree as ET
+#!/usr/bin/env python3
+"""Materialize an exact G6 profile with immutable runtime identity."""
+from __future__ import annotations
 
-def treehash(p:pathlib.Path)->str:
-    h=hashlib.sha256()
-    for f in sorted(x for x in p.rglob("*") if x.is_file()):
-        h.update(f.relative_to(p).as_posix().encode());h.update(b"\0")
+import argparse
+import hashlib
+import json
+import pathlib
+import shutil
+import xml.etree.ElementTree as ET
+
+
+def treehash(path: pathlib.Path) -> str:
+    h = hashlib.sha256()
+    for f in sorted(x for x in path.rglob("*") if x.is_file()):
+        h.update(f.relative_to(path).as_posix().encode())
+        h.update(b"\0")
         with f.open("rb") as fh:
-            for b in iter(lambda:fh.read(1024*1024),b""):h.update(b)
+            for block in iter(lambda: fh.read(1024 * 1024), b""):
+                h.update(block)
     return h.hexdigest()
 
-def main():
-    ap=argparse.ArgumentParser()
-    ap.add_argument("--profile",required=True)
-    ap.add_argument("--server-source",required=True)
-    ap.add_argument("--workshop-root",required=True)
-    ap.add_argument("--out-root",required=True)
-    ap.add_argument("--identity-out",required=True)
-    ap.add_argument("--local-root",action="append",default=[])
-    ap.add_argument("--server-name",default="QYZ G6 Profile Gate")
-    ap.add_argument("--auto-order",choices=["true","false"],default="false")
-    a=ap.parse_args()
 
-    profile=pathlib.Path(a.profile);server_src=pathlib.Path(a.server_source)
-    ws=pathlib.Path(a.workshop_root);root=pathlib.Path(a.out_root)
-    if root.exists():shutil.rmtree(root)
-    shutil.copytree(server_src,root)
-    lm=root/"LocalMods"
-    if lm.exists():shutil.rmtree(lm)
-    lm.mkdir(parents=True,exist_ok=True)
+def find_server_binary(root: pathlib.Path) -> pathlib.Path:
+    for name in ("DedicatedServer.exe", "DedicatedServer"):
+        p = root / name
+        if p.exists() and p.is_file():
+            return p
+    raise SystemExit(f"no DedicatedServer(.exe) in {root}")
 
-    localmap={}
-    for sr in map(pathlib.Path,a.local_root):
-        if not sr.exists():continue
-        for fl in sr.rglob("filelist.xml"):
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--profile", required=True, type=pathlib.Path)
+    ap.add_argument("--server-source", required=True, type=pathlib.Path)
+    ap.add_argument("--workshop-root", required=True, type=pathlib.Path)
+    ap.add_argument("--out-root", required=True, type=pathlib.Path)
+    ap.add_argument("--identity-out", required=True, type=pathlib.Path)
+    ap.add_argument("--local-root", action="append", default=[], type=pathlib.Path)
+    ap.add_argument("--server-name", default="QYZ G6 Profile Gate")
+    ap.add_argument("--auto-order", choices=("true", "false"), default="false")
+    ap.add_argument("--game-version", default="1.15.34.1")
+    ap.add_argument("--language", default="Simplified Chinese")
+    ap.add_argument("--expected-profile-sha256", default="")
+    args = ap.parse_args()
+
+    profile_sha = hashlib.sha256(args.profile.read_bytes()).hexdigest()
+    if args.expected_profile_sha256 and profile_sha != args.expected_profile_sha256:
+        raise SystemExit(
+            f"profile sha256 drift: expected={args.expected_profile_sha256} actual={profile_sha}"
+        )
+
+    root = args.out_root
+    if root.exists():
+        shutil.rmtree(root)
+    shutil.copytree(args.server_source, root)
+    localmods = root / "LocalMods"
+    if localmods.exists():
+        shutil.rmtree(localmods)
+    localmods.mkdir(parents=True, exist_ok=True)
+
+    localmap: dict[str, pathlib.Path] = {}
+    for source_root in args.local_root:
+        if not source_root.exists():
+            continue
+        for filelist in source_root.rglob("filelist.xml"):
             try:
-                name=ET.parse(fl).getroot().attrib.get("name","")
-                if name:localmap[name]=fl.parent
-            except Exception:pass
+                name = ET.parse(filelist).getroot().attrib.get("name", "")
+            except Exception:
+                continue
+            if name:
+                localmap[name] = filelist.parent
 
-    regular=[];packages=[]
-    for e in ET.parse(profile).getroot():
-        tag=e.tag.split("}")[-1]
-        if tag=="Vanilla":continue
-        if tag=="Workshop":
-            wid=e.attrib["id"];src=ws/wid;dst=lm/wid
-            if not src.exists():raise SystemExit(f"missing workshop root {wid}: {src}")
-        elif tag=="Local":
-            name=e.attrib["name"]
-            if name not in localmap:raise SystemExit(f"missing local package: {name}")
-            src=localmap[name];dst=lm/src.name
-        else:continue
-        shutil.copytree(src,dst,dirs_exist_ok=True)
-        fl=dst/"filelist.xml"
-        if not fl.exists():
-            matches=list(dst.rglob("filelist.xml"))
-            if len(matches)!=1:raise SystemExit(f"{src}: filelist count={len(matches)}")
-            fl=matches[0]
-        rel=fl.relative_to(root).as_posix()
+    regular: list[str] = []
+    packages: list[dict] = []
+    for elem in ET.parse(args.profile).getroot():
+        tag = elem.tag.split("}")[-1]
+        if tag == "Vanilla":
+            continue
+        if tag == "Workshop":
+            wid = elem.attrib["id"]
+            src = args.workshop_root / wid
+            dst = localmods / wid
+            if not src.exists():
+                raise SystemExit(f"missing workshop root {wid}: {src}")
+        elif tag == "Local":
+            name = elem.attrib["name"]
+            if name not in localmap:
+                raise SystemExit(f"missing local package: {name}")
+            src = localmap[name]
+            dst = localmods / src.name
+        else:
+            continue
+
+        shutil.copytree(src, dst, dirs_exist_ok=True)
+        filelist = dst / "filelist.xml"
+        if not filelist.exists():
+            matches = list(dst.rglob("filelist.xml"))
+            if len(matches) != 1:
+                raise SystemExit(f"{src}: filelist count={len(matches)}")
+            filelist = matches[0]
+        rel = filelist.relative_to(root).as_posix()
         regular.append(rel)
         packages.append({
-            "type":tag,"id":e.attrib.get("id"),"name":e.attrib.get("name",""),
-            "tree_sha256":treehash(src),"filelist":rel
+            "type": tag,
+            "id": elem.attrib.get("id"),
+            "name": elem.attrib.get("name", ""),
+            "tree_sha256": treehash(src),
+            "filelist": rel,
         })
 
-    cfg=['<?xml version="1.0" encoding="utf-8"?>',
-         f'<config version="1.15.34.1" language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true" autoordermodlist="{a.auto_order}">',
-         '  <contentpackages>','    <corepackage path="Content/ContentPackages/Vanilla.xml" />','    <regularpackages>']
-    cfg += [f'      <package path="{x}" enabled="true" />' for x in regular]
-    cfg += ['    </regularpackages>','  </contentpackages>','</config>']
-    (root/"config_player.xml").write_text("\n".join(cfg)+"\n",encoding="utf-8")
-    (root/"serversettings.xml").write_text(
-        '<?xml version="1.0" encoding="utf-8"?>\n'
-        f'<serversettings name="{a.server_name}" ServerName="{a.server_name}" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" RequireAuthentication="False" StartWhenClientsReady="False" AllowSpectating="True" MaxPlayers="8" AutoRestart="False" />\n',
-        encoding="utf-8")
+    config = ET.Element("config", {
+        "version": args.game_version,
+        "language": args.language,
+        "verboselogging": "false",
+        "savedebugconsolelogs": "true",
+        "autoordermodlist": args.auto_order,
+    })
+    cps = ET.SubElement(config, "contentpackages")
+    ET.SubElement(cps, "corepackage", {"path": "Content/ContentPackages/Vanilla.xml"})
+    regs = ET.SubElement(cps, "regularpackages")
+    for rel in regular:
+        ET.SubElement(regs, "package", {"path": rel, "enabled": "true"})
+    tree = ET.ElementTree(config)
+    ET.indent(tree, space="  ")
+    tree.write(root / "config_player.xml", encoding="utf-8", xml_declaration=True)
 
-    identity={
-        "profile":str(profile),
-        "profile_sha256":hashlib.sha256(profile.read_bytes()).hexdigest(),
-        "server_exe_sha256":hashlib.sha256((root/"DedicatedServer.exe").read_bytes()).hexdigest(),
-        "packages":packages
+    settings = ET.Element("serversettings", {
+        "name": args.server_name,
+        "ServerName": args.server_name,
+        "IsPublic": "False",
+        "password": "",
+        "port": "27015",
+        "queryport": "27016",
+        "enableupnp": "false",
+        "RequireAuthentication": "False",
+        "StartWhenClientsReady": "False",
+        "AllowSpectating": "True",
+        "MaxPlayers": "8",
+        "AutoRestart": "False",
+    })
+    stree = ET.ElementTree(settings)
+    ET.indent(stree, space="  ")
+    stree.write(root / "serversettings.xml", encoding="utf-8", xml_declaration=True)
+
+    server_binary = find_server_binary(root)
+    identity = {
+        "schema": "qyz.g6.runtime-identity.v1",
+        "game_version": args.game_version,
+        "profile": str(args.profile),
+        "profile_sha256": profile_sha,
+        "server_binary": server_binary.name,
+        "server_exe_sha256": hashlib.sha256(server_binary.read_bytes()).hexdigest(),
+        "packages": packages,
     }
-    out=pathlib.Path(a.identity_out);out.parent.mkdir(parents=True,exist_ok=True)
-    out.write_text(json.dumps(identity,ensure_ascii=False,indent=2),encoding="utf-8")
-    print(json.dumps({"profile_sha256":identity["profile_sha256"],"server_exe_sha256":identity["server_exe_sha256"],"package_count":len(packages)},indent=2))
+    args.identity_out.parent.mkdir(parents=True, exist_ok=True)
+    args.identity_out.write_text(
+        json.dumps(identity, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(json.dumps({
+        "schema": identity["schema"],
+        "profile_sha256": profile_sha,
+        "server_binary": server_binary.name,
+        "server_exe_sha256": identity["server_exe_sha256"],
+        "package_count": len(packages),
+    }, ensure_ascii=False, indent=2))
+    return 0
 
-if __name__=="__main__":
-    main()
+
+if __name__ == "__main__":
+    raise SystemExit(main())
