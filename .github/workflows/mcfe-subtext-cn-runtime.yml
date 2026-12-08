@@ -9,6 +9,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: loc-mcfe-subtext-cn-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   gate:
     runs-on: windows-2025
