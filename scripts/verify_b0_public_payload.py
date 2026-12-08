@@ -66,7 +66,20 @@ def run(lock,release,roots):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__); p.add_argument("mode",choices=["plan","check"]); p.add_argument("--content",type=Path,action="append",default=[]); p.add_argument("--out",type=Path,required=True)
-    a=p.parse_args(); lock=load(DATA/"B0-public-payload-lock.json"); ev=load(DATA/"B0-server-evidence.json"); require_current(lock,load(HERE/"STATUS.json")["whole_collection"]); ids=plan(lock,ev); a.out.parent.mkdir(parents=True,exist_ok=True)
+    p.add_argument(
+        "--metadata-root",
+        type=Path,
+        default=HERE,
+        help="Repository root containing the authoritative B0 lock, server evidence, and STATUS.json.",
+    )
+    a=p.parse_args()
+    meta=a.metadata_root.resolve()
+    data=meta/"docs/preplay/collection"
+    lock=load(data/"B0-public-payload-lock.json")
+    ev=load(data/"B0-server-evidence.json")
+    require_current(lock,load(meta/"STATUS.json")["whole_collection"])
+    ids=plan(lock,ev)
+    a.out.parent.mkdir(parents=True,exist_ok=True)
     if a.mode=="plan": a.out.write_text("\n".join(ids)+"\n",encoding="utf8")
     else:
         if not a.content: p.error("check requires a public download root")
