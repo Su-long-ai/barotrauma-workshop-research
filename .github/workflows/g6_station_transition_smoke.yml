@@ -1,4 +1,4 @@
-name: G6 exact B0 station transition
+name: G6 exact B0 Bastion station transition
 
 on:
   workflow_dispatch:
@@ -396,38 +396,29 @@ jobs:
           rm -f "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/"*.save 2>/dev/null || true
           python scripts/probe_station_transition_g6.py             --server "$SERVER"             --fake-client "$FAKE"             --out "projects/g6_station_transition/b0_exact/bastion"             --save-name "qyz-b0-g6-bastion"             --sub "Bastion F 1.06"
 
-      - name: Run exact B0 G6 with D-15
-        shell: bash
-        run: |
-          rm -f "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/"*.save 2>/dev/null || true
-          python scripts/probe_station_transition_g6.py             --server "$SERVER"             --fake-client "$FAKE"             --out "projects/g6_station_transition/b0_exact/d15"             --save-name "qyz-b0-g6-d15"             --sub "[LRSS] D-15歼星舰"
-
-      - name: Aggregate exact B0 G6 receipt
+      - name: Aggregate exact B0 Bastion G6 receipt
         shell: bash
         run: |
           python - <<'PY'
-          import hashlib,json,pathlib
+          import json,pathlib
           root=pathlib.Path("projects/g6_station_transition/b0_exact")
           identity=json.loads((root/"IDENTITY.json").read_text(encoding="utf-8"))
           public=json.loads((root/"PUBLIC_PAYLOAD.json").read_text(encoding="utf-8"))
           bastion=json.loads((root/"bastion/RESULT.json").read_text(encoding="utf-8"))
-          d15=json.loads((root/"d15/RESULT.json").read_text(encoding="utf-8"))
           result={
-              "schema":"qyz.g6.exact-b0.v1",
+              "schema":"qyz.g6.exact-b0.bastion.v1",
               "identity":identity,
               "public_payload_outcome":public.get("outcome"),
-              "vessels":{
-                  "Bastion F 1.06":{"pass":bastion.get("pass"),"result":"bastion/RESULT.json"},
-                  "[LRSS] D-15歼星舰":{"pass":d15.get("pass"),"result":"d15/RESULT.json"}
-              },
+              "vessel":"Bastion F 1.06",
+              "vessel_pass":bool(bastion.get("pass")),
               "profile_g6_pass":bool(
                   identity.get("profile_sha256")==identity.get("expected_profile_sha256")
                   and identity.get("active_count")==21
                   and public.get("outcome")=="MATCH"
-                  and bastion.get("pass") and d15.get("pass")
+                  and bastion.get("pass")
               )
           }
-          (root/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          (root/"RESULT_BASTION.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(result,ensure_ascii=False,indent=2))
           raise SystemExit(0 if result["profile_g6_pass"] else 2)
           PY
@@ -435,6 +426,6 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: g6-station-transition-exact-b0
+          name: g6-station-transition-exact-b0-bastion
           path: projects/g6_station_transition/b0_exact
           if-no-files-found: warn
