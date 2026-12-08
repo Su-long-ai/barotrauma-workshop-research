@@ -94,3 +94,11 @@ Current high-value outcomes:
 
 See `evidence/QOL_WAVE6_LOCAL_DEEP_AUDIT_V1.md` and `evidence/AI_GEAR_UP_KUBEK_COMPAT_GATE_V1.md`.
 
+Wave6 runtime **47974418989 PASS** now additionally closes current-package Dedicated Server + compile/package + true round-start for:
+- AI Gear Up standalone;
+- Kubek + AI Gear Up composition;
+- Let Me Craft It + exact 46/46 CN support composition;
+- 63 Stack isolated profile.
+
+All four reached `Round started` with 0 compile/package errors and 0 start rejections. Client/behavior/save/performance gates remain; see `evidence/QOL_WAVE6_DEDICATED_RUNTIME_V1.md`.
+
