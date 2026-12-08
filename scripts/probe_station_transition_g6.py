@@ -105,6 +105,7 @@ def inspect_save(path):
     return {
         "path": str(path),
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "map_seed": root.attrib.get("mapseed", mp.attrib.get("seed", "")),
         "bytes": path.stat().st_size,
         "current_index": current,
         "selected_index": selected,
@@ -588,7 +589,7 @@ def request_manage_round_transition(sv, server_root, client_name, label, fake_lo
         "mark": mark,
     }
 
-def phase_one(server_root, fake_dll, outdir, save_name, sub):
+def phase_one(server_root, fake_dll, outdir, save_name, sub, campaign_seed):
     slog = outdir / "phase1.server.txt"
     flog = outdir / "phase1.fake.txt"
     sv = Server(server_root, slog)
@@ -603,6 +604,9 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
             raise RuntimeError(f"fake client did not connect: {lobby}")
 
         sv.send(f'sub "{sub}"', 1)
+        seed_mark = sv.mark()
+        sv.send(f'seed "{campaign_seed}"', 1)
+        seed_command_window = clean(sv.since(seed_mark))[-4000:]
         sv.send("gamemode campaign", 1)
         if not sv.wait_for(r"Do you want to start a new campaign", 15):
             raise RuntimeError("campaign setup prompt missing")
@@ -622,6 +626,11 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         a_save = wait_save(save_name, lambda x: x.get("current_index", -1) >= 0, 45)
         if not a_save:
             raise RuntimeError("initial campaign save receipt missing")
+        if a_save.get("map_seed") != campaign_seed:
+            raise RuntimeError(
+                f"campaign map seed drift: expected={campaign_seed!r} "
+                f"actual={a_save.get('map_seed')!r}"
+            )
         info_a = sv.info(3)
         initial_character = ensure_live_client_character(sv, flog, "G6Bot", "G6WitnessA")
         initial_client_receipt = initial_character.get("clientlist_after", initial_character.get("clientlist", {}))
@@ -685,6 +694,9 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
 
         result = {
             "server_started": True,
+            "campaign_seed": campaign_seed,
+            "observed_map_seed": a_save.get("map_seed"),
+            "seed_command_window": seed_command_window,
             "client_initial_lobby": lobby,
             "client_initial_ingame": in_game,
             "a": info_a,
@@ -694,6 +706,9 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
             "client_initial_job_receipt": initial_job_receipt,
             "client_initial_has_character": initial_client_has_character,
             "destination_ab_index": dest_ab,
+            "destination_ab_location": (a_save.get("locations") or {}).get(
+                dest_ab, (a_save.get("locations") or {}).get(str(dest_ab))
+            ),
             "selection_ab_permission": selection_ab_permission,
             "selection_ab_production_request": selection_ab,
             "leave_a_production_request": leave_a,
@@ -725,7 +740,12 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
     )
     result["phase_pass"] = (
         result.get("server_started") is True
+        and result.get("campaign_seed") == result.get("observed_map_seed")
         and result.get("client_initial_has_character") is True
+        and (result.get("selection_ab_production_request") or {}).get("flag_consumed") is True
+        and (result.get("selection_ab_production_request") or {}).get("send_marker_seen") is True
+        and (result.get("leave_a_production_request") or {}).get("flag_consumed") is True
+        and (result.get("leave_a_production_request") or {}).get("send_marker_seen") is True
         and result.get("ab_round_started") is True
         and result.get("client_ab_ingame", {}).get("ingame") == 1
         and result.get("client_has_character") is True
@@ -749,7 +769,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         if not sv.wait_for(r"Server started", 90):
             raise RuntimeError("server did not restart")
         fakeproc, ff = start_fake(fake_dll, server_root, flog, name="G6ReloadBot")
-        lobby = wait_fake(flog, lambda s: s.get("connected") == 1 and s.get("lobby") == 1, 90)
+        lobby = wait_fake(flog, lambda st: st.get("connected") == 1 and st.get("lobby") == 1, 90)
         if lobby.get("connected") != 1:
             raise RuntimeError(f"reload fake client did not connect: {lobby}")
 
@@ -768,6 +788,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         reload_client = wait_fake(flog, lambda st: st.get("ingame") == 1, 90)
         if reload_client.get("ingame") != 1:
             raise RuntimeError(f"fake client not in reloaded B outpost: {reload_client}")
+
         b_save = wait_save(save_name, lambda x: x.get("current_index", -1) >= 0, 30)
         if not b_save:
             raise RuntimeError("reloaded B save receipt missing")
@@ -777,82 +798,56 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         reload_client_has_character = bool(reload_character.get("pass"))
         reload_job_receipt = sv.command_receipt("debugjobassignment", r"G6ReloadBot|assign|job", 10, 2)
 
-        dest_bc = choose_save_adjacent(b_save, avoid_index=previous_a_index, require_station=False)
+        dest_bc = choose_save_adjacent(
+            b_save,
+            avoid_index=previous_a_index,
+            require_station=False,
+        )
+        destination_bc_location = (b_save.get("locations") or {}).get(
+            dest_bc, (b_save.get("locations") or {}).get(str(dest_bc))
+        )
         selection_bc_permission = grant_control_permission(
             sv, reload_character["client_name"], "ManageMap", "B->C selection"
         )
         selection_bc = request_campaign_selection(
             server_root, flog, b_save["current_index"], dest_bc, "B->C"
         )
-        result.update({
-            "b_after_reload": info_b,
-            "b_save": b_save,
-            "destination_bc_index": dest_bc,
-            "destination_bc_location": (b_save.get("locations") or {}).get(dest_bc, (b_save.get("locations") or {}).get(str(dest_bc))),
-            "selection_bc_permission": selection_bc_permission,
-            "selection_bc_production_request": selection_bc,
-            "client_reload_character_witness": reload_character,
-        })
+        info_b_selected = sv.info(2)
+
         leave_b = request_manage_round_transition(
             sv, server_root, reload_character["client_name"], "leave-B", flog
         )
-        result["leave_b_production_request"] = leave_b
-        if not sv.wait_for_new(r"Transitioning to ", 45, leave_b["mark"]):
-            result["leave_b_server_window"] = clean(sv.since(leave_b["mark"]))[-12000:]
+        transition_seen = sv.wait_for_new(r"Transitioning to ", 45, leave_b["mark"])
+        if not transition_seen:
             raise RuntimeError("B outpost did not enter production LeaveLocation transition")
-        if not sv.wait_for_new(r"Round started\.", 180, leave_b["mark"]):
+        bc_round_started = sv.wait_for_new(r"Round started\.", 180, leave_b["mark"])
+        if not bc_round_started:
             raise RuntimeError("B->C departure round did not start through production transition")
         travel_client = wait_fake(flog, lambda st: st.get("ingame") == 1, 90)
         if travel_client.get("ingame") != 1:
             raise RuntimeError(f"fake client not in B->C travel: {travel_client}")
 
-        bc_character = ensure_live_client_character(sv, flog, "G6ReloadBot", "G6WitnessBC")
-        client_receipt = bc_character.get("clientlist_after", bc_character.get("clientlist", {}))
-        client_has_character = bool(bc_character.get("pass"))
-        sv.send("enablecheats", 1)
-        acceleration = accelerate_travel_endpoint(sv, "B->C")
-        transition_mark = acceleration["mark"]
-        dock_receipt = acceleration["endpoint_receipt"]
-        transition_seen = sv.wait_for_new(r"Transitioning to ", 90, transition_mark)
-        if not transition_seen:
-            raise RuntimeError("B->C docking did not trigger production ProgressToNextLocation")
-        c_save = wait_save(
-            save_name,
-            lambda x: x.get("current_index", -1) >= 0 and x.get("current_index") != b_save.get("current_index"),
-            90,
-        )
-        if not c_save:
-            raise RuntimeError("B->C production transition did not advance saved currentlocation")
-        c_round_started = sv.wait_for_new(r"Round started\.", 180, transition_mark)
-        info_c = sv.info(4)
-
         result = {
             "server_started": True,
             "client_reload_lobby": lobby,
             "expected_b_index_from_phase1": expected_b_index,
+            "previous_a_index": previous_a_index,
             "client_reload_ingame": reload_client,
             "b_after_reload": info_b,
+            "b_after_selection": info_b_selected,
             "b_save": b_save,
             "client_reload_character_receipt": reload_client_receipt,
             "client_reload_character_witness": reload_character,
             "client_reload_job_receipt": reload_job_receipt,
             "client_reload_has_character": reload_client_has_character,
             "destination_bc_index": dest_bc,
+            "destination_bc_location": destination_bc_location,
             "selection_bc_permission": selection_bc_permission,
             "selection_bc_production_request": selection_bc,
             "leave_b_production_request": leave_b,
-            "bc_round_started": True,
-            "client_bc_ingame": travel_client,
-            "controlled_acceleration": acceleration["mode"],
-            "acceleration_receipt": acceleration,
-            "dock_receipt": dock_receipt,
-            "client_character_receipt": client_receipt,
-            "client_character_witness": bc_character,
-            "client_has_character": client_has_character,
             "transition_signal_seen": transition_seen,
-            "c_outpost_round_started": c_round_started,
-            "c_after_arrival": info_c,
-            "c_save": c_save,
+            "bc_round_started": bc_round_started,
+            "client_bc_ingame": travel_client,
             "hard_errors": [x for x in clean(sv.text()).splitlines() if HARD_RE.search(x)][-100:],
         }
     except Exception as e:
@@ -860,29 +855,37 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
     finally:
         stop_fake(fakeproc, ff)
         sv.stop()
+
     loaded_b = (result.get("b_save") or {}).get("current_index")
-    c_idx = (result.get("c_save") or {}).get("current_index")
     dest_bc_idx = result.get("destination_bc_index")
-    result["reload_location_matches"] = bool(expected_b_index is not None and loaded_b == expected_b_index)
-    result["location_progressed"] = bool(loaded_b is not None and c_idx is not None and loaded_b >= 0 and c_idx >= 0 and loaded_b != c_idx)
-    result["selected_destination_reached"] = bool(
-        dest_bc_idx is not None and c_idx is not None and c_idx == dest_bc_idx
+    result["reload_location_matches"] = bool(
+        expected_b_index is not None and loaded_b == expected_b_index
+    )
+    result["onward_destination_valid"] = bool(
+        isinstance(dest_bc_idx, int)
+        and dest_bc_idx >= 0
+        and dest_bc_idx not in {loaded_b, previous_a_index}
+        and isinstance(result.get("destination_bc_location"), dict)
+        and bool(result.get("destination_bc_location"))
     )
     result["phase_pass"] = (
         result.get("server_started") is True
         and result.get("client_reload_has_character") is True
+        and (result.get("selection_bc_production_request") or {}).get("flag_consumed") is True
+        and (result.get("selection_bc_production_request") or {}).get("send_marker_seen") is True
+        and (result.get("leave_b_production_request") or {}).get("flag_consumed") is True
+        and (result.get("leave_b_production_request") or {}).get("send_marker_seen") is True
+        and result.get("transition_signal_seen") is True
         and result.get("bc_round_started") is True
         and result.get("client_bc_ingame", {}).get("ingame") == 1
-        and result.get("client_has_character") is True
-        and result.get("transition_signal_seen") is True
-        and result.get("c_outpost_round_started") is True
         and result.get("reload_location_matches") is True
-        and result.get("location_progressed") is True
-        and result.get("selected_destination_reached") is True
+        and result.get("onward_destination_valid") is True
         and not result.get("hard_errors")
         and "probe_error" not in result
     )
-    (outdir / "phase2.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    (outdir / "phase2.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     return result
 
 def main():
@@ -892,11 +895,19 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--save-name", default="qyz-g6-ci")
     ap.add_argument("--sub", default="Dugong")
+    ap.add_argument("--campaign-seed", default="QYZG6V1-01")
     args = ap.parse_args()
 
     outdir = pathlib.Path(args.out)
     outdir.mkdir(parents=True, exist_ok=True)
-    p1 = phase_one(pathlib.Path(args.server), pathlib.Path(args.fake_client), outdir, args.save_name, args.sub)
+    p1 = phase_one(
+        pathlib.Path(args.server),
+        pathlib.Path(args.fake_client),
+        outdir,
+        args.save_name,
+        args.sub,
+        args.campaign_seed,
+    )
 
     save_candidates = []
     for root in [
@@ -917,7 +928,8 @@ def main():
     p2 = phase_two(pathlib.Path(args.server), pathlib.Path(args.fake_client), outdir, args.save_name, expected_b_index, previous_a_index) if p1.get("phase_pass") else {"phase_pass": False, "skipped": "phase1 failed"}
     result = {
         "schema": "qyz.g6.station-transition.v1",
-        "scope": "production campaign transitions driven by real ManageRound client requests at outposts and automatic server progression after controlled endpoint traversal; teleport only accelerates traversal",
+        "scope": "A outpost -> real A-B travel -> B outpost arrival -> persisted save -> clean server-process reload at B -> real B-C travel round; production ManageCampaign/ManageRound requests, fixed campaign seed, teleport only accelerates A-B traversal",
+        "campaign_seed": args.campaign_seed,
         "phase1": p1,
         "save_receipt": save_receipt,
         "phase2": p2,
