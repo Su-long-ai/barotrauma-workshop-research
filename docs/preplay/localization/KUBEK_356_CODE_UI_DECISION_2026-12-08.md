@@ -27,9 +27,20 @@ The repository also contains older source-level UI audits:
 - `KUBEK_CURRENT_OVERLAY_BUILD_V1.json`, generated 2026-12-06, found 261 portable translations but still 103 remaining visible candidates.
 - The stored UI context shows broad client configuration/menu ownership in `Lua/SBAI/Client/configGui.lua`, including page titles, long tips, section titles and dynamic hints.
 
-Those reports do **not** record the exact 3.5.6 root hash/version, while the exact 3.5.6 release source retained by B0 stores only the validated Text support and not the current root code tree. Therefore the old counts are useful scope evidence, but they are not promoted to current-3.5.6 facts.
+Those older reports were initially only scope evidence. On 2026-12-09 the current Workshop 3822006749 root was re-downloaded and fingerprinted exactly without storing raw third-party source strings:
 
-A code translation layer would currently touch a broad AI/settings UI surface, not a narrow compatibility seam. That fails this route's “极窄代码兼容” threshold and would create a maintenance fork of shared AI infrastructure.
+- current root modversion: **3.5.6**
+- current root gameversion: **1.15.34.1**
+- current filelist SHA-256: `b0572ae9f0641f5582d6d24243aa98faa97c72769524b50132d1e01fc9271473`
+- current code files: **171**
+- current `Lua/SBAI/Client/configGui.lua`: 129067 bytes, SHA-256 `635c6973425473cfbfb66fd8c7265a052e82a12b327842286e2ca0c8df5b3bc6`
+- heuristic likely hard-coded UI lines: **213**
+- unique literal fingerprints: **221**
+- scope split: **87 client / 96 shared / 30 server**
+- largest current concentrations: `configGui.lua` 50 lines, `guide.lua` 26, `KAIOOreRun.cs` 21, `ProsthFit.lua` 19
+- exact evidence: `docs/preplay/localization/KUBEK_356_CODE_UI_FINGERPRINT_2026-12-09.json`, Actions **48138857766**, artifact **16202258867**
+
+The exact current result confirms the code-UI surface is still broad and crosses client Lua, shared C# and server-side modules. It is therefore **not** analogous to the narrow Crew Health literal seam. A generic string-replacement shim would be incomplete and brittle; a broad source overlay would become a maintenance fork of AI infrastructure.
 
 ## Decision
 
@@ -38,10 +49,10 @@ A code translation layer would currently touch a broad AI/settings UI surface, n
 - Keep graphical/client acceptance pending.
 - Treat `QYZ Kubek CN Full 3.5.6` as the exact current **Text-only** closure.
 - Do not copy or patch old 3.5.2/3.5.x code UI into 3.5.6 merely to reduce English strings.
-- Do not infer current hard-coded-literal counts from the 2026-12-06 audit.
+- The current 3.5.6 code-UI fingerprint is now exact; retain `CODE_UI_BLOCKER` because the measured current surface is broad, not because the old audit was assumed current.
 
 A future code-UI closure requires one of:
-1. exact current 3.5.6+ source capture with fingerprint and a demonstrably narrow delta;
+1. a future current 3.5.6+ or successor source where the exact fingerprint demonstrates a materially narrower localization seam;
 2. upstream native localization support (for example a later upstream localization release);
 3. a behavior-neutral overlay whose current-source diff proves it does not fork AI logic and whose client UI acceptance passes.
 
