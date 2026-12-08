@@ -85,6 +85,7 @@ def materialize(server, library, steamcmd, entries, rec):
     local = {}
     local_roots = [
         RELEASE / "workshop_packages",
+        Path("docs/preplay/localization/support"),
         Path("projects/world_exploration_2026-12-08/generated_support"),
     ]
     for local_root in local_roots:
