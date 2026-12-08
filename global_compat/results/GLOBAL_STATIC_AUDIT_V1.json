@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-08T02:49:12.648557+00:00",
+  "generated_utc": "2026-12-08T02:52:40.376697+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -3529,9 +3529,9 @@
             "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_TACTICAL_SONAR_V4.xml"
           ],
           "generated_profile": "global_compat/generated/EXPERIMENTAL__MIL_MAIN_GLOBAL.xml",
-          "entry_count": 32,
+          "entry_count": 33,
           "workshop_count": 25,
-          "local_count": 6,
+          "local_count": 7,
           "workshop_ids": [
             "3073925793",
             "3736991687",
@@ -3565,7 +3565,8 @@
             "QYZ Barotraumatic CN Delta 1.0.282",
             "QYZ EA CN Delta 1.46",
             "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
-            "QYZ T.S.M CN Delta 1.0"
+            "QYZ T.S.M CN Delta 1.0",
+            "QYZ Ssparky Gunnery CN Delta 1.0"
           ],
           "dependency_order_edges": [
             {
@@ -3633,6 +3634,12 @@
               "dependency": "W:2852411866",
               "order": "Below",
               "resolved_by": "id:2852411866"
+            },
+            {
+              "owner": "L:QYZ Ssparky Gunnery CN Delta 1.0",
+              "dependency": "W:2895083880",
+              "order": "Below",
+              "resolved_by": "id:2895083880"
             }
           ],
           "dependency_order_adjustments": [
@@ -5818,9 +5825,9 @@
             "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_TACTICAL_SONAR_V4.xml"
           ],
           "generated_profile": "global_compat/generated/EXPERIMENTAL__MIL_EXPANDED_GLOBAL.xml",
-          "entry_count": 36,
+          "entry_count": 37,
           "workshop_count": 27,
-          "local_count": 8,
+          "local_count": 9,
           "workshop_ids": [
             "3073925793",
             "3736991687",
@@ -5858,7 +5865,8 @@
             "QYZ Artifacts and Ruins Enhanced CN Delta 1.0",
             "QYZ T.S.M CN Delta 1.0",
             "QYZ Tidebreaker CN Delta 1.0.59",
-            "QYZ FFE CN Delta 1.6.12"
+            "QYZ FFE CN Delta 1.6.12",
+            "QYZ Ssparky Gunnery CN Delta 1.0"
           ],
           "dependency_order_edges": [
             {
@@ -5944,6 +5952,12 @@
               "dependency": "W:2764968387",
               "order": "Below",
               "resolved_by": "id:2764968387"
+            },
+            {
+              "owner": "L:QYZ Ssparky Gunnery CN Delta 1.0",
+              "dependency": "W:2895083880",
+              "order": "Below",
+              "resolved_by": "id:2895083880"
             }
           ],
           "dependency_order_adjustments": [
@@ -6079,79 +6093,24 @@
   },
   "promotion": {
     "CORE": {
-      "state": "BLOCKED",
+      "state": "READY",
       "static_pass": true,
       "windows_runtime_pass": true,
       "round_start_pass": true,
-      "content_blockers": [
-        {
-          "severity": "ERROR",
-          "kind": "TRANSLATION_BINDING_UNREVALIDATED_DRIFT",
-          "key": "2764968387",
-          "mods": [
-            "2764968387"
-          ],
-          "root_version": "1.46",
-          "local_support": "QYZ EA CN Delta 1.45",
-          "bound_version": "1.45",
-          "affected_combinations": [
-            "COMBAT",
-            "CORE",
-            "FLEET",
-            "FULL"
-          ]
-        }
-      ],
+      "content_blockers": [],
       "known_blockers": [],
-      "reasons": [
-        "CONTENT_BLOCKER"
-      ]
+      "reasons": []
     },
     "FULL": {
       "state": "BLOCKED",
       "static_pass": true,
       "windows_runtime_pass": false,
       "round_start_pass": false,
-      "content_blockers": [
-        {
-          "severity": "ERROR",
-          "kind": "TRANSLATION_BINDING_UNREVALIDATED_DRIFT",
-          "key": "3822006749",
-          "mods": [
-            "3822006749"
-          ],
-          "root_version": "3.5.5",
-          "local_support": "QYZ Kubek CN Full 3.5.4",
-          "bound_version": "3.5.4",
-          "affected_combinations": [
-            "COMBAT",
-            "FULL"
-          ]
-        },
-        {
-          "severity": "ERROR",
-          "kind": "TRANSLATION_BINDING_UNREVALIDATED_DRIFT",
-          "key": "2764968387",
-          "mods": [
-            "2764968387"
-          ],
-          "root_version": "1.46",
-          "local_support": "QYZ EA CN Delta 1.45",
-          "bound_version": "1.45",
-          "affected_combinations": [
-            "COMBAT",
-            "CORE",
-            "FLEET",
-            "FULL"
-          ]
-        }
-      ],
+      "content_blockers": [],
       "known_blockers": [],
       "reasons": [
         "WINDOWS_RUNTIME_NOT_PASSING_OR_STALE",
-        "ROUND_START_NOT_PASSING_OR_STALE",
-        "CONTENT_BLOCKER",
-        "CONTENT_ORDER_AUDIT_MISSING_OR_STALE"
+        "ROUND_START_NOT_PASSING_OR_STALE"
       ]
     },
     "COMBAT": {
@@ -6159,46 +6118,11 @@
       "static_pass": true,
       "windows_runtime_pass": false,
       "round_start_pass": false,
-      "content_blockers": [
-        {
-          "severity": "ERROR",
-          "kind": "TRANSLATION_BINDING_UNREVALIDATED_DRIFT",
-          "key": "3822006749",
-          "mods": [
-            "3822006749"
-          ],
-          "root_version": "3.5.5",
-          "local_support": "QYZ Kubek CN Full 3.5.4",
-          "bound_version": "3.5.4",
-          "affected_combinations": [
-            "COMBAT",
-            "FULL"
-          ]
-        },
-        {
-          "severity": "ERROR",
-          "kind": "TRANSLATION_BINDING_UNREVALIDATED_DRIFT",
-          "key": "2764968387",
-          "mods": [
-            "2764968387"
-          ],
-          "root_version": "1.46",
-          "local_support": "QYZ EA CN Delta 1.45",
-          "bound_version": "1.45",
-          "affected_combinations": [
-            "COMBAT",
-            "CORE",
-            "FLEET",
-            "FULL"
-          ]
-        }
-      ],
+      "content_blockers": [],
       "known_blockers": [],
       "reasons": [
         "WINDOWS_RUNTIME_NOT_PASSING_OR_STALE",
-        "ROUND_START_NOT_PASSING_OR_STALE",
-        "CONTENT_BLOCKER",
-        "CONTENT_ORDER_AUDIT_MISSING_OR_STALE"
+        "ROUND_START_NOT_PASSING_OR_STALE"
       ]
     },
     "FLEET": {
@@ -6206,25 +6130,7 @@
       "static_pass": true,
       "windows_runtime_pass": false,
       "round_start_pass": false,
-      "content_blockers": [
-        {
-          "severity": "ERROR",
-          "kind": "TRANSLATION_BINDING_UNREVALIDATED_DRIFT",
-          "key": "2764968387",
-          "mods": [
-            "2764968387"
-          ],
-          "root_version": "1.46",
-          "local_support": "QYZ EA CN Delta 1.45",
-          "bound_version": "1.45",
-          "affected_combinations": [
-            "COMBAT",
-            "CORE",
-            "FLEET",
-            "FULL"
-          ]
-        }
-      ],
+      "content_blockers": [],
       "known_blockers": [
         {
           "kind": "FLEET_VISIBLE_ENGLISH_FALLBACK",
@@ -6254,10 +6160,8 @@
       "reasons": [
         "WINDOWS_RUNTIME_NOT_PASSING_OR_STALE",
         "ROUND_START_NOT_PASSING_OR_STALE",
-        "CONTENT_BLOCKER",
         "KNOWN_ROUTE_BLOCKER",
-        "FLEET_VESSEL_ROUND_PROBES_MISSING_OR_STALE",
-        "CONTENT_ORDER_AUDIT_MISSING_OR_STALE"
+        "FLEET_VESSEL_ROUND_PROBES_MISSING_OR_STALE"
       ]
     },
     "EXPERIMENTAL": {
@@ -6569,7 +6473,7 @@
           "state": "EXPERIMENTAL",
           "static_pass": true,
           "runtime_status": "STALE",
-          "profile_sha256": "05b674ddc53262629715fa8fad1e695dde713e2189e6f3331f87df6a996eef7c",
+          "profile_sha256": "968e1c360103a7d28ca7a885815ae185d78758f004f309ed6484fe94331a86ed",
           "sources": [
             "BETTER_HEALTH_UI",
             "KUBEK",
@@ -6839,7 +6743,7 @@
           "state": "EXPERIMENTAL",
           "static_pass": true,
           "runtime_status": "NOT_TESTED",
-          "profile_sha256": "2bd346b14877af5a4edbbf2c18bdaddb092c383d347eda13ca3f4356d27e05a6",
+          "profile_sha256": "d05ccbf430feba6d076f2356432b7a4ad18c6d826a147fff6c01f3f553436057",
           "sources": [
             "BETTER_HEALTH_UI",
             "KUBEK",
@@ -6891,7 +6795,7 @@
       "branch": "agent/military-industrial-2026-12-08",
       "ref": "origin/agent/military-industrial-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 259,
+      "ahead_of_base": 263,
       "behind_base": 0,
       "changed_files": 648,
       "status_mentions": {
@@ -7329,29 +7233,34 @@
       "branch": "agent/qol-ui-campaign-2026-12-08",
       "ref": "origin/agent/qol-ui-campaign-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 37,
+      "ahead_of_base": 39,
       "behind_base": 0,
-      "changed_files": 49,
+      "changed_files": 57,
       "status_mentions": {
-        "MAIN": 7,
-        "OPTIONAL": 22,
-        "HOLD": 34
+        "MAIN": 8,
+        "OPTIONAL": 31,
+        "HOLD": 47
       },
       "candidate_workshop_ids": [
+        "2499918466",
         "2652506080",
         "2754680120",
         "2767049553",
         "2778526865",
         "2811300302",
+        "2887170458",
         "2891181800",
+        "2916504564",
         "2920200449",
         "2954442228",
         "2962582697",
+        "2968120662",
         "3157899228",
         "3169182250",
         "3189828754",
         "3231293294",
         "3342076717",
+        "3356750073",
         "3406279065",
         "3420322034",
         "3447054878",
@@ -7359,24 +7268,32 @@
         "3471496395",
         "3476781710",
         "3497161557",
+        "3522626080",
+        "3539579595",
         "3574385658",
         "3574799606",
+        "3586526700",
         "3603749650",
         "3622045010",
         "3646358075",
         "3647060108",
         "3651612324",
         "3702794488",
+        "3708348126",
         "3715230190",
         "3721049839",
         "3725585101",
         "3732248096",
+        "3741216694",
         "3748775860",
         "3755568522",
+        "3768475510",
+        "3775764508",
         "3783463427",
         "3786457288",
         "3788673654",
-        "3847124130"
+        "3847124130",
+        "3851478070"
       ],
       "observed_workshop_ids": [
         "2389600483",
@@ -7420,6 +7337,7 @@
         "3574799606",
         "3586526700",
         "3603749650",
+        "3620327957",
         "3621263586",
         "3622045010",
         "3623124595",
@@ -7442,25 +7360,32 @@
         "3783463427",
         "3786457288",
         "3788673654",
+        "3822006749",
         "3847124130",
         "3848036735",
+        "3851478070",
         "5549269790"
       ],
       "workshop_ids": [
+        "2499918466",
         "2652506080",
         "2754680120",
         "2767049553",
         "2778526865",
         "2811300302",
+        "2887170458",
         "2891181800",
+        "2916504564",
         "2920200449",
         "2954442228",
         "2962582697",
+        "2968120662",
         "3157899228",
         "3169182250",
         "3189828754",
         "3231293294",
         "3342076717",
+        "3356750073",
         "3406279065",
         "3420322034",
         "3447054878",
@@ -7468,24 +7393,32 @@
         "3471496395",
         "3476781710",
         "3497161557",
+        "3522626080",
+        "3539579595",
         "3574385658",
         "3574799606",
+        "3586526700",
         "3603749650",
         "3622045010",
         "3646358075",
         "3647060108",
         "3651612324",
         "3702794488",
+        "3708348126",
         "3715230190",
         "3721049839",
         "3725585101",
         "3732248096",
+        "3741216694",
         "3748775860",
         "3755568522",
+        "3768475510",
+        "3775764508",
         "3783463427",
         "3786457288",
         "3788673654",
-        "3847124130"
+        "3847124130",
+        "3851478070"
       ],
       "evidence_files": [
         {
@@ -7501,7 +7434,9 @@
             "2767049553",
             "2778526865",
             "2811300302",
+            "2887170458",
             "2891181800",
+            "2916504564",
             "2920200449",
             "2954442228",
             "2962582697",
@@ -7510,25 +7445,35 @@
             "3189828754",
             "3231293294",
             "3342076717",
+            "3356750073",
             "3406279065",
             "3420322034",
             "3476781710",
             "3497161557",
+            "3522626080",
+            "3539579595",
             "3574385658",
+            "3586526700",
             "3622045010",
             "3646358075",
             "3651612324",
+            "3708348126",
             "3755568522",
-            "3786457288"
+            "3768475510",
+            "3775764508",
+            "3786457288",
+            "3851478070"
           ]
         },
         {
           "path": "projects/latest_unrestricted_cn_2026-12-07/qol/QOL_DECISIONS_V1.csv",
           "statuses": [
             "HOLD_BROAD_OVERRIDE_PROGRESSION",
+            "HOLD_BROAD_VANILLA_OVERRIDE",
             "HOLD_BROKEN_BALANCE_MP",
             "HOLD_BROKEN_OLD_API_CN",
             "HOLD_CSHARP_POLLUTION",
+            "HOLD_DEFAULT_BALANCE_THEMATIC",
             "HOLD_DEFAULT_CN_BROAD_PATCH_SURFACE",
             "HOLD_DEFAULT_CN_OLD_API",
             "HOLD_DEFAULT_LEGACY_HEALTH_OVERLAP",
@@ -7537,43 +7482,58 @@
             "HOLD_DEFAULT_OPTIONAL_MAJOR_PROFILE",
             "HOLD_DEFAULT_OPTIONAL_MAJOR_SERVER_PROFILE",
             "HOLD_DEFAULT_SHARED_FABRICATOR_TARGET",
+            "HOLD_EA_EK_OVERRIDE_CONFLICT",
             "HOLD_GLOBAL_LOCATIONTYPE_OVERRIDE",
+            "HOLD_GLOBAL_PREFAB_MUTATION",
             "HOLD_GLOBAL_SKILLSETTINGS_OVERRIDE",
             "HOLD_HOTKEY_COLLISION",
             "HOLD_INCOMPATIBLE",
+            "HOLD_ITEMIO_FAMILY_LOW_ROI",
+            "HOLD_OLD_ENGLISH_PROGRESSION",
             "HOLD_ORDER_OVERRIDE_CN_SCOPE",
             "HOLD_STALE_CRASH_HISTORY",
+            "HOLD_UPSTREAM_CONFIG_BUG",
             "HOLD_XML_OVERRIDE_CONFLICT",
             "MAIN",
+            "OPTIONAL_CONTENT_REVIEW",
+            "OPTIONAL_HOLD_DEFAULT_PERF_BALANCE",
             "OPTIONAL_TEST_ALTERNATIVE_TO_BETTERFAB",
             "OPTIONAL_TEST_ARSENAL_CLIENT_GATE",
+            "OPTIONAL_TEST_CAMPAIGN_CRAFTING_CN_CLOSED",
             "OPTIONAL_TEST_CLIENT_GATE",
             "OPTIONAL_TEST_CN_BLOCKED",
             "OPTIONAL_TEST_COMMAND_LAYER",
             "OPTIONAL_TEST_CONTENT",
             "OPTIONAL_TEST_CONTENT_LEGACY",
             "OPTIONAL_TEST_CONTENT_OVERRIDE",
+            "OPTIONAL_TEST_HIGH_VALUE_KUBEK_CONFIG_GATE",
             "OPTIONAL_TEST_HOTKEY_COLLISION",
             "OPTIONAL_TEST_NEAR_MAIN",
             "OPTIONAL_TEST_PREFERRED_PROGRESSION_CN",
             "OPTIONAL_TEST_SHARED_INVENTORY_TARGET",
+            "OPTIONAL_TEST_STACK_PROFILE",
             "OPTIONAL_VERIFIED"
           ],
           "workshop_ids": [
+            "2499918466",
             "2652506080",
             "2754680120",
             "2767049553",
             "2778526865",
             "2811300302",
+            "2887170458",
             "2891181800",
+            "2916504564",
             "2920200449",
             "2954442228",
             "2962582697",
+            "2968120662",
             "3157899228",
             "3169182250",
             "3189828754",
             "3231293294",
             "3342076717",
+            "3356750073",
             "3406279065",
             "3420322034",
             "3447054878",
@@ -7581,24 +7541,31 @@
             "3471496395",
             "3476781710",
             "3497161557",
+            "3522626080",
+            "3539579595",
             "3574385658",
             "3574799606",
+            "3586526700",
             "3603749650",
             "3622045010",
             "3646358075",
             "3647060108",
             "3651612324",
             "3702794488",
+            "3708348126",
             "3715230190",
             "3721049839",
             "3725585101",
             "3732248096",
+            "3741216694",
             "3748775860",
             "3755568522",
+            "3775764508",
             "3783463427",
             "3786457288",
             "3788673654",
-            "3847124130"
+            "3847124130",
+            "3851478070"
           ]
         }
       ]
@@ -7607,14 +7574,14 @@
       "branch": "agent/world-exploration-ecosystem-20261208",
       "ref": "origin/agent/world-exploration-ecosystem-20261208",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 232,
+      "ahead_of_base": 242,
       "behind_base": 0,
-      "changed_files": 246,
+      "changed_files": 260,
       "status_mentions": {
         "EXPERIMENTAL": 79,
-        "MAIN": 77,
-        "OPTIONAL": 52,
-        "HOLD": 49
+        "MAIN": 80,
+        "OPTIONAL": 53,
+        "HOLD": 51
       },
       "candidate_workshop_ids": [
         "2005463692",
@@ -7830,6 +7797,7 @@
         "3659072203",
         "3666189743",
         "3696204435",
+        "369829739",
         "371981087",
         "3736991687",
         "374199477",
@@ -8148,6 +8116,15 @@
           "workshop_ids": []
         },
         {
+          "path": "projects/world_exploration_2026-12-08/SOFA_OPTIONAL_DECISION_V1.md",
+          "statuses": [
+            "MAIN",
+            "OPTIONAL",
+            "OPTIONAL_WRECK_STATIONS"
+          ],
+          "workshop_ids": []
+        },
+        {
           "path": "projects/world_exploration_2026-12-08/TIER_DECISIONS_V2.md",
           "statuses": [
             "EXPERIMENTAL",
@@ -8225,6 +8202,7 @@
             "HOLD",
             "HOLD_ALTERNATE",
             "HOLD_CROSS_LANE",
+            "HOLD_LANGUAGE_GATED",
             "HOLD_LEGACY",
             "HOLD_REDUNDANT",
             "HOLD_SUPERSEDED",
@@ -8236,7 +8214,9 @@
             "OPTIONAL_CANDIDATE",
             "OPTIONAL_CROSS_LANE",
             "OPTIONAL_EXISTING",
-            "OPTIONAL_SALVAGE"
+            "OPTIONAL_SALVAGE",
+            "OPTIONAL_SECONDARY_NAME_OVERLAP",
+            "OPTIONAL_WRECK_STATIONS"
           ],
           "workshop_ids": [
             "2005463692",
@@ -8354,9 +8334,9 @@
       "branch": "fleet/super-submarines-2026-12-08",
       "ref": "origin/fleet/super-submarines-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 142,
+      "ahead_of_base": 147,
       "behind_base": 0,
-      "changed_files": 177,
+      "changed_files": 179,
       "status_mentions": {
         "HOLD": 1910,
         "OPTIONAL": 405,
@@ -12712,9 +12692,9 @@
       "branch": "hostile-ecology-2026-12-08",
       "ref": "origin/hostile-ecology-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 148,
+      "ahead_of_base": 154,
       "behind_base": 0,
-      "changed_files": 82,
+      "changed_files": 85,
       "status_mentions": {
         "HOLD": 9,
         "OPTIONAL": 18,
@@ -32434,9 +32414,9 @@
       "branch": "localization/closure-2026-12-08",
       "ref": "origin/localization/closure-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 54,
+      "ahead_of_base": 55,
       "behind_base": 0,
-      "changed_files": 93,
+      "changed_files": 96,
       "status_mentions": {
         "MAIN": 1
       },
@@ -33597,7 +33577,7 @@
       "branch": "localization/fleet-ui-support-2026-12-08",
       "ref": "origin/localization/fleet-ui-support-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 55,
+      "ahead_of_base": 56,
       "behind_base": 0,
       "changed_files": 103,
       "status_mentions": {
@@ -34203,9 +34183,9 @@
       "branch": "performance/freeze-diagnostics-2026-12-08",
       "ref": "origin/performance/freeze-diagnostics-2026-12-08",
       "relation_to_base": "DIVERGED",
-      "ahead_of_base": 267,
+      "ahead_of_base": 275,
       "behind_base": 370,
-      "changed_files": 193,
+      "changed_files": 194,
       "status_mentions": {
         "MAIN": 13,
         "HOLD": 13,
@@ -34298,7 +34278,6 @@
         "1268031174",
         "129275282",
         "1297593213",
-        "1335583413",
         "1339068489",
         "1345536326",
         "1355161753",
@@ -34312,6 +34291,7 @@
         "150179727",
         "1519489290",
         "1531835627",
+        "1555555556",
         "155555672",
         "156228033",
         "164395460",
@@ -34325,6 +34305,7 @@
         "1737755821",
         "1747511483",
         "176037583",
+        "177777778",
         "1780400582",
         "178096202",
         "1828236040",
@@ -34343,7 +34324,6 @@
         "218703700",
         "2218972227",
         "2250679902",
-        "2274590163",
         "229086025",
         "230078675",
         "2302911241",
@@ -34482,7 +34462,6 @@
         "393213461",
         "394028986",
         "404277780",
-        "406779661",
         "408339791",
         "410272341",
         "410575200",
@@ -34525,8 +34504,8 @@
         "526575237",
         "527058623",
         "527287460",
-        "5294117648",
         "532419241",
+        "5333333334",
         "535040377",
         "5362705082",
         "5379718225",
@@ -34541,6 +34520,7 @@
         "5650475560",
         "5707336768",
         "572091523",
+        "5777777778",
         "579511694",
         "5819712453",
         "583668302",
@@ -34569,10 +34549,10 @@
         "643436178",
         "645770060",
         "6468261400",
-        "647834275",
         "6513794428",
         "6572267907",
         "661702982",
+        "6666666665",
         "670852507",
         "675048470",
         "676325115",
@@ -34589,7 +34569,6 @@
         "699287892",
         "7029715741",
         "703544142",
-        "7049180327",
         "713543052",
         "714139922",
         "7145999657",
@@ -34601,13 +34580,13 @@
         "7290435542",
         "7328304667",
         "7359131280",
-        "737704918",
         "742874416",
         "745297502",
         "745775252",
         "7481156155",
         "748439285",
         "754145186",
+        "7555555555",
         "760950057",
         "7610102959",
         "7644467317",
@@ -34634,11 +34613,13 @@
         "8159885661",
         "818421620",
         "8191823865",
+        "822222222",
         "830200318",
         "836251962",
         "836571852",
         "8372786166",
         "843588464",
+        "8444444444",
         "852331985",
         "8552525869",
         "856255351",
@@ -34654,7 +34635,6 @@
         "875895320",
         "884616000",
         "8881345003",
-        "888888889",
         "889451753",
         "8917074924",
         "891838173",
@@ -34803,7 +34783,7 @@
     {
       "kind": "ROUTE_BRANCH_DIVERGED",
       "branch": "performance/freeze-diagnostics-2026-12-08",
-      "ahead": 267,
+      "ahead": 275,
       "behind": 370,
       "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"
     },
@@ -34842,48 +34822,6 @@
       "combination": "FLEET",
       "expected_profile_sha256": "d909505493d57c56d6c1a128e967660f6e350a8e6a3fb6fba8e4aa65d2f95280",
       "evidence_profile_sha256": "6bcab423e4c9c8da01d90819a8cc96a080f791f284f0a46296ba30e18f0511f0"
-    },
-    {
-      "kind": "STALE_CONTENT_PROFILE_ORDER_AUDIT",
-      "combination": "FULL",
-      "expected_profile_sha256": "f55291386a8fb1f6990393ddc8be82b3187de7694e9350e128ea776960070fa4",
-      "evidence_profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9"
-    },
-    {
-      "kind": "STALE_CONTENT_PROFILE_ORDER_AUDIT",
-      "combination": "COMBAT",
-      "expected_profile_sha256": "483c7a5978dcfc1416472462f9c30eba68d797c29a2cb043ff57287f070661e7",
-      "evidence_profile_sha256": "c6de2fdfd7c095b09e5a5b59ea070c56ce2547ec2a2bec4fac056538fc5c28dd"
-    },
-    {
-      "kind": "STALE_CONTENT_PROFILE_ORDER_AUDIT",
-      "combination": "FLEET",
-      "expected_profile_sha256": "d909505493d57c56d6c1a128e967660f6e350a8e6a3fb6fba8e4aa65d2f95280",
-      "evidence_profile_sha256": "6bcab423e4c9c8da01d90819a8cc96a080f791f284f0a46296ba30e18f0511f0"
-    },
-    {
-      "kind": "CONTENT_AUDIT_BLOCKER",
-      "finding": "TRANSLATION_BINDING_UNREVALIDATED_DRIFT",
-      "mods": [
-        "3822006749"
-      ],
-      "affected_combinations": [
-        "COMBAT",
-        "FULL"
-      ]
-    },
-    {
-      "kind": "CONTENT_AUDIT_BLOCKER",
-      "finding": "TRANSLATION_BINDING_UNREVALIDATED_DRIFT",
-      "mods": [
-        "2764968387"
-      ],
-      "affected_combinations": [
-        "COMBAT",
-        "CORE",
-        "FLEET",
-        "FULL"
-      ]
     }
   ],
   "build_failures": [],
@@ -35361,41 +35299,8 @@
       "pass": true
     },
     "fleet_runtime_ready": false,
-    "content_audit_generated_utc": "2026-12-08T02:43:21.545448+00:00",
-    "content_blockers": [
-      {
-        "severity": "ERROR",
-        "kind": "TRANSLATION_BINDING_UNREVALIDATED_DRIFT",
-        "key": "3822006749",
-        "mods": [
-          "3822006749"
-        ],
-        "root_version": "3.5.5",
-        "local_support": "QYZ Kubek CN Full 3.5.4",
-        "bound_version": "3.5.4",
-        "affected_combinations": [
-          "COMBAT",
-          "FULL"
-        ]
-      },
-      {
-        "severity": "ERROR",
-        "kind": "TRANSLATION_BINDING_UNREVALIDATED_DRIFT",
-        "key": "2764968387",
-        "mods": [
-          "2764968387"
-        ],
-        "root_version": "1.46",
-        "local_support": "QYZ EA CN Delta 1.45",
-        "bound_version": "1.45",
-        "affected_combinations": [
-          "COMBAT",
-          "CORE",
-          "FLEET",
-          "FULL"
-        ]
-      }
-    ]
+    "content_audit_generated_utc": "2026-12-08T02:51:50.984440+00:00",
+    "content_blockers": []
   },
   "pass": true
 }

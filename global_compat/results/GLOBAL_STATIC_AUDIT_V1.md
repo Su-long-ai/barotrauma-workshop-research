@@ -1,6 +1,6 @@
 # Global compatibility static audit v1
 
-Generated: 2026-12-08T02:49:12.648557+00:00
+Generated: 2026-12-08T02:52:40.376697+00:00
 
 Overall static gate: **PASS**
 
@@ -14,19 +14,19 @@ Overall static gate: **PASS**
 
 ## Promotion state
 
-- **CORE**: BLOCKED; reasons=CONTENT_BLOCKER
-- **FULL**: BLOCKED; reasons=WINDOWS_RUNTIME_NOT_PASSING_OR_STALE,ROUND_START_NOT_PASSING_OR_STALE,CONTENT_BLOCKER,CONTENT_ORDER_AUDIT_MISSING_OR_STALE
-- **COMBAT**: BLOCKED; reasons=WINDOWS_RUNTIME_NOT_PASSING_OR_STALE,ROUND_START_NOT_PASSING_OR_STALE,CONTENT_BLOCKER,CONTENT_ORDER_AUDIT_MISSING_OR_STALE
-- **FLEET**: BLOCKED; reasons=WINDOWS_RUNTIME_NOT_PASSING_OR_STALE,ROUND_START_NOT_PASSING_OR_STALE,CONTENT_BLOCKER,KNOWN_ROUTE_BLOCKER,FLEET_VESSEL_ROUND_PROBES_MISSING_OR_STALE,CONTENT_ORDER_AUDIT_MISSING_OR_STALE
+- **CORE**: READY; reasons=none
+- **FULL**: BLOCKED; reasons=WINDOWS_RUNTIME_NOT_PASSING_OR_STALE,ROUND_START_NOT_PASSING_OR_STALE
+- **COMBAT**: BLOCKED; reasons=WINDOWS_RUNTIME_NOT_PASSING_OR_STALE,ROUND_START_NOT_PASSING_OR_STALE
+- **FLEET**: BLOCKED; reasons=WINDOWS_RUNTIME_NOT_PASSING_OR_STALE,ROUND_START_NOT_PASSING_OR_STALE,KNOWN_ROUTE_BLOCKER,FLEET_VESSEL_ROUND_PROBES_MISSING_OR_STALE
 - **EXPERIMENTAL**: ISOLATED_EXPERIMENTAL
 
 ## Route branch intake
 
-- agent/military-industrial-2026-12-08: ahead=259, changed_files=648, candidate_ids=24, statuses={"OPTIONAL": 30, "MAIN": 44, "HOLD": 23}
-- agent/qol-ui-campaign-2026-12-08: ahead=37, changed_files=49, candidate_ids=39, statuses={"MAIN": 7, "OPTIONAL": 22, "HOLD": 34}
-- agent/world-exploration-ecosystem-20261208: ahead=232, changed_files=246, candidate_ids=77, statuses={"EXPERIMENTAL": 79, "MAIN": 77, "OPTIONAL": 52, "HOLD": 49}
-- fleet/super-submarines-2026-12-08: ahead=142, changed_files=177, candidate_ids=372, statuses={"HOLD": 1910, "OPTIONAL": 405, "MAIN": 230}
-- hostile-ecology-2026-12-08: ahead=148, changed_files=82, candidate_ids=27, statuses={"HOLD": 9, "OPTIONAL": 18, "MAIN": 7}
+- agent/military-industrial-2026-12-08: ahead=263, changed_files=648, candidate_ids=24, statuses={"OPTIONAL": 30, "MAIN": 44, "HOLD": 23}
+- agent/qol-ui-campaign-2026-12-08: ahead=39, changed_files=57, candidate_ids=52, statuses={"MAIN": 8, "OPTIONAL": 31, "HOLD": 47}
+- agent/world-exploration-ecosystem-20261208: ahead=242, changed_files=260, candidate_ids=77, statuses={"EXPERIMENTAL": 79, "MAIN": 80, "OPTIONAL": 53, "HOLD": 51}
+- fleet/super-submarines-2026-12-08: ahead=147, changed_files=179, candidate_ids=372, statuses={"HOLD": 1910, "OPTIONAL": 405, "MAIN": 230}
+- hostile-ecology-2026-12-08: ahead=154, changed_files=85, candidate_ids=27, statuses={"HOLD": 9, "OPTIONAL": 18, "MAIN": 7}
 - integration/cloud-continuation-2026-12-08: ahead=112, changed_files=266, candidate_ids=0, statuses={}
 - integration/fleet-cn-runtime-2026-12-08: ahead=87, changed_files=219, candidate_ids=0, statuses={}
 - integration/fleet-final-complete-2026-12-08: ahead=72, changed_files=191, candidate_ids=0, statuses={}
@@ -34,10 +34,10 @@ Overall static gate: **PASS**
 - integration/military-hardening-selective-2026-12-08: ahead=73, changed_files=175, candidate_ids=0, statuses={}
 - integration/performance-selective-2026-12-08: ahead=20, changed_files=90, candidate_ids=0, statuses={}
 - integration/tidebreaker-cn-1.0.59: ahead=57, changed_files=146, candidate_ids=0, statuses={}
-- localization/closure-2026-12-08: ahead=54, changed_files=93, candidate_ids=0, statuses={"MAIN": 1}
+- localization/closure-2026-12-08: ahead=55, changed_files=96, candidate_ids=0, statuses={"MAIN": 1}
 - localization/closure-hardening-2026-12-08: ahead=53, changed_files=93, candidate_ids=0, statuses={"MAIN": 1}
-- localization/fleet-ui-support-2026-12-08: ahead=55, changed_files=103, candidate_ids=0, statuses={"MAIN": 1}
-- performance/freeze-diagnostics-2026-12-08: ahead=267, changed_files=193, candidate_ids=14, statuses={"MAIN": 13, "HOLD": 13, "EXPERIMENTAL": 6, "OPTIONAL": 4}
+- localization/fleet-ui-support-2026-12-08: ahead=56, changed_files=103, candidate_ids=0, statuses={"MAIN": 1}
+- performance/freeze-diagnostics-2026-12-08: ahead=275, changed_files=194, candidate_ids=14, statuses={"MAIN": 13, "HOLD": 13, "EXPERIMENTAL": 6, "OPTIONAL": 4}
 
 ## Open adversarial gates
 
@@ -45,15 +45,10 @@ Overall static gate: **PASS**
 - {"kind": "FLEET_VISIBLE_ENGLISH_FALLBACK", "combination": "FLEET", "workshop_id": "2888671244", "submarine": "Humpback Großreinigung", "detail": "84 unresolved raw ItemLabel.Text fallbacks remain after current Simplified-Chinese key resolution; 17 explicitly IgnoreLocalization. Examples include Welcome, Railgun loader, Lights control, Total session and launch/detonation labels."}
 - {"kind": "FLEET_VISIBLE_ENGLISH_FALLBACK", "combination": "FLEET", "workshop_id": "3055500324", "submarine": "DA-Maelstrom (Remade)", "detail": "11 unresolved raw ItemLabel.Text fallbacks remain after current Simplified-Chinese key resolution, including Docked, ATTACK DRONE and Diable Avoincs Maelstrom."}
 - {"kind": "FLEET_VISIBLE_ENGLISH_FALLBACK", "combination": "FLEET", "workshop_id": "3850064789", "submarine": "君王不朽号", "detail": "3 unresolved raw ItemLabel.Text fallbacks remain after current Simplified-Chinese key resolution: research station / medical fabricator, AMMUNITION RACK, RAILGUN AMMO. Special [Current*] tags are excluded from this count."}
-- {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 267, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
+- {"kind": "ROUTE_BRANCH_DIVERGED", "branch": "performance/freeze-diagnostics-2026-12-08", "ahead": 275, "behind": 370, "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"}
 - {"kind": "STALE_WINDOWS_RUNTIME", "combination": "FULL", "expected_profile_sha256": "f55291386a8fb1f6990393ddc8be82b3187de7694e9350e128ea776960070fa4", "evidence_profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9"}
 - {"kind": "STALE_ROUND_START_RUNTIME", "combination": "FULL", "expected_profile_sha256": "f55291386a8fb1f6990393ddc8be82b3187de7694e9350e128ea776960070fa4", "evidence_profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9"}
 - {"kind": "STALE_WINDOWS_RUNTIME", "combination": "COMBAT", "expected_profile_sha256": "483c7a5978dcfc1416472462f9c30eba68d797c29a2cb043ff57287f070661e7", "evidence_profile_sha256": "c6de2fdfd7c095b09e5a5b59ea070c56ce2547ec2a2bec4fac056538fc5c28dd"}
 - {"kind": "STALE_ROUND_START_RUNTIME", "combination": "COMBAT", "expected_profile_sha256": "483c7a5978dcfc1416472462f9c30eba68d797c29a2cb043ff57287f070661e7", "evidence_profile_sha256": "c6de2fdfd7c095b09e5a5b59ea070c56ce2547ec2a2bec4fac056538fc5c28dd"}
 - {"kind": "STALE_WINDOWS_RUNTIME", "combination": "FLEET", "expected_profile_sha256": "d909505493d57c56d6c1a128e967660f6e350a8e6a3fb6fba8e4aa65d2f95280", "evidence_profile_sha256": "6bcab423e4c9c8da01d90819a8cc96a080f791f284f0a46296ba30e18f0511f0"}
 - {"kind": "STALE_ROUND_START_RUNTIME", "combination": "FLEET", "expected_profile_sha256": "d909505493d57c56d6c1a128e967660f6e350a8e6a3fb6fba8e4aa65d2f95280", "evidence_profile_sha256": "6bcab423e4c9c8da01d90819a8cc96a080f791f284f0a46296ba30e18f0511f0"}
-- {"kind": "STALE_CONTENT_PROFILE_ORDER_AUDIT", "combination": "FULL", "expected_profile_sha256": "f55291386a8fb1f6990393ddc8be82b3187de7694e9350e128ea776960070fa4", "evidence_profile_sha256": "f691cf1b2aa02878dd8bf4f4709f21ad51a1cfe53bb88ef12dbd4aeae2e268b9"}
-- {"kind": "STALE_CONTENT_PROFILE_ORDER_AUDIT", "combination": "COMBAT", "expected_profile_sha256": "483c7a5978dcfc1416472462f9c30eba68d797c29a2cb043ff57287f070661e7", "evidence_profile_sha256": "c6de2fdfd7c095b09e5a5b59ea070c56ce2547ec2a2bec4fac056538fc5c28dd"}
-- {"kind": "STALE_CONTENT_PROFILE_ORDER_AUDIT", "combination": "FLEET", "expected_profile_sha256": "d909505493d57c56d6c1a128e967660f6e350a8e6a3fb6fba8e4aa65d2f95280", "evidence_profile_sha256": "6bcab423e4c9c8da01d90819a8cc96a080f791f284f0a46296ba30e18f0511f0"}
-- {"kind": "CONTENT_AUDIT_BLOCKER", "finding": "TRANSLATION_BINDING_UNREVALIDATED_DRIFT", "mods": ["3822006749"], "affected_combinations": ["COMBAT", "FULL"]}
-- {"kind": "CONTENT_AUDIT_BLOCKER", "finding": "TRANSLATION_BINDING_UNREVALIDATED_DRIFT", "mods": ["2764968387"], "affected_combinations": ["COMBAT", "CORE", "FLEET", "FULL"]}
