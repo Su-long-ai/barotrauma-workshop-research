@@ -87,6 +87,33 @@ def main()->int:
             r["Blocker"]=f"{label} has exact expanded D-15 G3/G5/G7/G8 server evidence. G6 station transition and client-scoped balance/ergonomics remain."
             changed.append(f"{wid}:G8-expanded")
 
+    # Test-free 8-fleet + expanded military FULL G8.
+    p=ROOT/"projects/fleet_military_2026-12-08/full_final_g8_v1/RESULT.json"
+    j=load_json(p)
+    if isinstance(j,dict):
+        strict=bool(
+            j.get("pass") is True and
+            j.get("test_harness_packages_present") is False and
+            j.get("deployment_rule",{}).get("pass") is True and
+            j.get("generated_validation",{}).get("pass") is True and
+            j.get("content",{}).get("pass") is True and
+            j.get("lifecycle",{}).get("pass") is True
+        )
+        if strict:
+            members=[
+                "3850067179","3724580862","3116931023","3844743799",
+                "3851090051","3330701878","2911269447","3744659028",
+                "2764968387","3341377109","2964069479","2895083880",
+                "3732248096","2976013863","3516482057"
+            ]
+            evidence="integration/fleet-military-continuation-2026-12-08:projects/fleet_military_2026-12-08/full_final_g8_v1/RESULT.json"
+            for wid in members:
+                r=bywid.get(wid)
+                if not r:continue
+                r["G8_FinalComposition"]="PASS_PROFILE"
+                append_evidence(r,evidence)
+                changed.append(f"{wid}:G8-FULL")
+
     # Network-backed D15+MAIN G6.
     p=ROOT/"projects/fleet_military_2026-12-08/g6_network_v4/RESULT.json"
     j=load_json(p)
