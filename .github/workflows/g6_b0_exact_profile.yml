@@ -111,17 +111,8 @@ jobs:
           done
           test "$ok" = 1
 
-          python - <<'PY'
-          import pathlib,xml.etree.ElementTree as ET
-          p=pathlib.Path("b0-source/release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml")
-          ids=[]
-          for e in ET.parse(p).getroot():
-              if e.tag.split("}")[-1]=="Workshop":
-                  wid=e.attrib["id"]
-                  if wid not in ids: ids.append(wid)
-          pathlib.Path("b0-workshop-ids.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
-          print("workshop roots",len(ids),ids)
-          PY
+          python scripts/verify_b0_public_payload.py plan --out b0-workshop-ids.txt
+          echo "authoritative public roots: $(wc -l < b0-workshop-ids.txt)"
 
           DL="$RUNNER_TEMP/b0-workshop.txt"
           {
@@ -162,27 +153,10 @@ jobs:
           mkdir -p projects/g6_station_transition/b0_exact
           python scripts/materialize_g6_profile.py             --profile b0-source/release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml             --server-source "$SERVER_SOURCE"             --workshop-root "$WORKSHOP_ROOT"             --local-root b0-source/release/steam-ready-v1/workshop_packages             --out-root "$OUT"             --identity-out projects/g6_station_transition/b0_exact/IDENTITY.json             --server-name "QYZ G6 B0 Exact"             --expected-profile-sha256 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
 
-          python - <<'PY'
-          import json,pathlib,sys
-          ident=json.loads(pathlib.Path("projects/g6_station_transition/b0_exact/IDENTITY.json").read_text(encoding="utf-8"))
-          lock=json.loads(pathlib.Path("docs/preplay/collection/B0-public-payload-lock.json").read_text(encoding="utf-8"))
-          expected={str(x["id"]):x["tree_sha256"] for x in lock["active_public"]}
-          actual={str(x["id"]):x["tree_sha256"] for x in ident["packages"] if x.get("type")=="Workshop"}
-          missing=sorted(set(expected)-set(actual))
-          extra=sorted(set(actual)-set(expected))
-          drift={k:{"expected":expected[k],"actual":actual[k]} for k in sorted(set(expected)&set(actual)) if expected[k]!=actual[k]}
-          report={
-              "schema":"qyz.g6.b0-payload-lock-check.v1",
-              "profile_expected":lock["profile_sha256"],
-              "profile_actual":ident["profile_sha256"],
-              "missing":missing,"extra":extra,"tree_drift":drift,
-              "pass":ident["profile_sha256"]==lock["profile_sha256"] and not missing and not extra and not drift,
-          }
-          pathlib.Path("projects/g6_station_transition/b0_exact/PAYLOAD_LOCK_CHECK.json").write_text(
-              json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-          print(json.dumps(report,ensure_ascii=False,indent=2))
-          if not report["pass"]: sys.exit(2)
-          PY
+          python scripts/verify_b0_public_payload.py check \
+            --content "$WORKSHOP_ROOT" \
+            --out projects/g6_station_transition/b0_exact/PAYLOAD_LOCK_CHECK.json
+
           echo "B0SERVER=$OUT" >> "$GITHUB_ENV"
 
       - name: Build canonical production-protocol campaign witness
