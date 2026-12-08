@@ -1,0 +1,28 @@
+{
+  "schema": "fleet-generated-local-packages-v1",
+  "packages": {
+    "QYZ DTV-N CN Local": {
+      "source_workshop_id": "3851090051",
+      "source_package_name": "DTV-N",
+      "target_game_version": "1.15.34.1",
+      "builder": "scripts/fleet_build_dtvn_cn_package.py",
+      "materializer": "scripts/fleet_materialize_local_package.py",
+      "generated_assets_policy": "Workshop assets are reconstructed from the user's subscribed/current Workshop root and are not vendored in git.",
+      "purpose": "Chinese-first second carrier with self-contained linked craft paths.",
+      "validation": {
+        "generated_cn_result": "projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_cn_v1/RESULT.json",
+        "carrier_integrity": "projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_cn_v1/LINKS_AFTER.json",
+        "visible_text": "projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_cn_v1/VISIBLE_ENGLISH_AFTER.json",
+        "child_craft_runtime": "projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_craft_runtime_v1/RESULT.json",
+        "full_v4_8ship_runtime": "projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_dtvn_v1/RESULT.json"
+      },
+      "promotion_requirements": [
+        "generated visible English literal count == 0",
+        "4/4 linked Player craft resolve",
+        "DTV-N exact selected round passes under EA+TSM",
+        "4/4 child craft exact selected rounds pass",
+        "8/8 whole-roster exact selected rounds pass under full V4"
+      ]
+    }
+  }
+}
