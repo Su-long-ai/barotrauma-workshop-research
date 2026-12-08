@@ -1,6 +1,6 @@
 # Localization / version / dependency closure
 
-Generated: 2026-12-08T04:15:04.282545+00:00
+Generated: 2026-12-08T04:18:41.036252+00:00
 Audited targets: **166**
 
 ## Chinese closure states
@@ -16,17 +16,17 @@ Audited targets: **166**
 
 - **COMPOSED_CLOSED**: 71
 - **COMPOSED_CODE_UI_REVIEW**: 12
-- **COMPOSED_PATCHABLE_TEXT**: 13
-- **COMPOSED_TEXT_CLOSED_XML_REVIEW**: 55
+- **COMPOSED_PATCHABLE_TEXT**: 12
+- **COMPOSED_TEXT_CLOSED_XML_REVIEW**: 56
 
 ## Final static gates
 
 - **CODE_UI_BLOCKER**: 4
 - **CODE_UI_REVIEW**: 10
 - **HARD_DEPENDENCY_GAP**: 1
-- **STATIC_CLOSED**: 75
+- **STATIC_CLOSED**: 76
 - **SUB_TEXT_REVIEW**: 18
-- **TEXT_GAP**: 13
+- **TEXT_GAP**: 12
 - **VERSION_RUNTIME_GATE**: 30
 
 ## Effective compatibility gates
@@ -39,6 +39,7 @@ Audited targets: **166**
 - **CODE_UI_REVIEW**: 9
 - **FEATURE_NETWORK_TRANSITION_GATE**: 1
 - **HARD_DEPENDENCY_GAP**: 1
+- **ISOLATED_RUNTIME_GATE**: 1
 - **PATCH_REQUIRED_RUNTIME_GATE**: 1
 - **PERFORMANCE_GATE**: 1
 - **ROUTE_REEVALUATION_GATE**: 2
@@ -46,7 +47,7 @@ Audited targets: **166**
 - **STATIC_CLOSED**: 50
 - **SUB_TEXT_REVIEW**: 16
 - **SUB_TEXT_RUNTIME_GATE**: 1
-- **TEXT_GAP**: 13
+- **TEXT_GAP**: 12
 - **TRANSITION_RUNTIME_GATE**: 1
 - **VERSION_RUNTIME_GATE**: 21
 
@@ -54,7 +55,7 @@ Audited targets: **166**
 - Mandatory filelist dependency roots with unavailable dependencies: **1**
 - Mandatory filelist dependency cycles: **0**
 - External Steam required-item IDs not present/available in this audit set: **16**
-- Pure-text patch candidates: **13**
+- Pure-text patch candidates: **12**
 - Potential hard-coded Lua/C# UI literals: **244**
 - Finalized MAIN/OPTIONAL/EXPERIMENTAL roots in this audit: **105**
 - Unresolved finalized roots: **65**
