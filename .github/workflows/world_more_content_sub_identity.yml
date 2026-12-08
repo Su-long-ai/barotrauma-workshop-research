@@ -32,7 +32,7 @@ jobs:
           mkdir -p /tmp/steamcmd /tmp/steamlib projects/world_exploration_2026-12-08/cloud_more_content_identity
           curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
           tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
-          ids=(3696204435 2184257427 2544952900 2497415213 2776997644 2852411866)
+          ids=(3696204435 2184257427 2544952900 2497415213 2776997644 2852411866 3745737955 2518816103 2764968387 2772926011)
           for id in "${ids[@]}"; do
             set +e
             timeout 180s /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous +workshop_download_item 602960 "$id" validate +quit               >> projects/world_exploration_2026-12-08/cloud_more_content_identity/STEAMCMD.log 2>&1
@@ -55,6 +55,10 @@ jobs:
             "SOFA":"2497415213",
             "BOS":"2776997644",
             "T.S.M":"2852411866",
+            "Astrobiology":"3745737955",
+            "Barotraumatic":"2518816103",
+            "Enhanced Armaments":"2764968387",
+            "Movable and Sellable Wrecks":"2772926011",
           }
           def unpack(p):
               b=p.read_bytes()
@@ -95,6 +99,10 @@ jobs:
                 "title":fl.attrib.get("name",""),
                 "gameversion":fl.attrib.get("gameversion",""),
                 "modversion":fl.attrib.get("modversion",""),
+                "dependencies":[
+                  {"tag":str(e.tag).split("}")[-1],"identifier":e.attrib.get("identifier"),"ids":e.attrib.get("ids"),"isoptional":e.attrib.get("isoptional")}
+                  for e in fl if str(e.tag).split("}")[-1].lower()=="dependency"
+                ],
                 "subs":subs,
                 "type_counts":dict(collections.Counter(x["package_type"] for arr in subs.values() for x in arr))
               }
@@ -121,7 +129,7 @@ jobs:
             "comparisons":comparisons,
           }
           out=pathlib.Path("projects/world_exploration_2026-12-08/cloud_more_content_identity")
-          (out/"MORE_CONTENT_SUB_IDENTITY_V1.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          (out/"MORE_CONTENT_SUB_IDENTITY_V2.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps(report,ensure_ascii=True,indent=2))
           PY
 
@@ -133,7 +141,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add projects/world_exploration_2026-12-08/cloud_more_content_identity
           if ! git diff --cached --quiet; then
-            git commit -m "Audit More Content submarine identities against selected world roots"
+            git commit -m "Audit More Content identities against full MAIN and optional world roots"
             for i in 1 2 3 4; do
               git pull --rebase origin agent/world-exploration-ecosystem-20261208 || exit 1
               if git push origin HEAD:agent/world-exploration-ecosystem-20261208; then exit 0; fi
