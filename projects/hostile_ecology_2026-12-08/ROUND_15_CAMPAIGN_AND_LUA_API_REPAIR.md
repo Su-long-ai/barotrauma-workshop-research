@@ -120,6 +120,13 @@ The fresh campaign outpost probe proves the actual Adaptive unlock path works:
 - `ae_raiders_medium` unlocked to `托姆斯代尔航路居住哨站`;
 - first Raider destination selected.
 
-The run did not reach the next campaign round because the dedicated-server `end` command did not produce the expected round-ended marker. A direct `CampaignMode.LoadNewLevel()` call from inside roundStart was then found to risk re-entering campaign callbacks and was removed. The current harness now drives the transition only after roundStart returns, using `campaigninfo`, `campaigndestination 0`, `end`, and `start`. Current run: 48003816986.
+The run did not reach the next campaign round because the dedicated-server `end` command did not produce the expected round-ended marker. A direct `CampaignMode.LoadNewLevel()` call from inside roundStart was then found to risk re-entering campaign callbacks and was removed. Run 48003816986 had one connection and unlocked one Raider route (`蒂尼亚航路居住哨站`); `campaigndestination 0` produced no command error, but the old harness aborted before sending `start`. The missing `isEmergency` key error was absent; the separate MoonSharp stack-overflow and index-range exceptions remained. The current harness no longer requires a specific end text marker: it sends `end` then `start`, and requires a second non-outpost round. Current run: 48004957088.
 
 The old `isEmergency` missing-key error is absent after the two-reference `hostilesOnBoard` patch. The separate MoonSharp stack-overflow and collection-index exceptions remain under investigation; do not attribute them to the parameter rename without a clean A/B.
+
+
+### Campaign exception isolation queued
+
+A matched campaign-outpost A/B now compares the full EP+Kubek+Adaptive+LuaCs stack against the same temporary stack with only `ShipCommandTweaks.Enable()` disabled. It preserves the current `hostilesOnBoard` API patch and all other EP/Adaptive instrumentation. The diagnostic records ScriptStackOverflowException and index-range counts, plus CPU/RSS, to determine whether ShipCommandTweaks is causal or merely correlated.
+
+Workflow: `hostile-ep-shipcommand-isolation.yml`, current run 48005201946 (pending).
