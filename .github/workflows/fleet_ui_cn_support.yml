@@ -1,6 +1,12 @@
 name: Fleet small-label CN runtime support
 
 on:
+  push:
+    branches:
+      - localization/fleet-ui-support-2026-12-08
+    paths:
+      - 'projects/localization_closure_2026-12-08/fleet_ui_support/**'
+      - '.github/workflows/fleet_ui_cn_support.yml'
   workflow_dispatch:
 
 permissions:
