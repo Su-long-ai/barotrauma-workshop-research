@@ -768,10 +768,30 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
     try:
         if not sv.wait_for(r"Server started", 90):
             raise RuntimeError("server did not restart")
-        fakeproc, ff = start_fake(fake_dll, server_root, flog, name="G6ReloadBot")
-        lobby = wait_fake(flog, lambda st: st.get("connected") == 1 and st.get("lobby") == 1, 90)
+        # A clean second DedicatedServer process can expose a short UDP/Lidgren
+        # rebind window. Retry the protocol witness itself; never retry campaign
+        # state or transition semantics.
+        connection_attempts = []
+        lobby = {}
+        for attempt in range(1, 4):
+            sv.pump(2)
+            fakeproc, ff = start_fake(fake_dll, server_root, flog, name="G6ReloadBot")
+            lobby = wait_fake(
+                flog,
+                lambda st: st.get("connected") == 1 and st.get("lobby") == 1,
+                35,
+            )
+            connection_attempts.append({"attempt": attempt, "state": dict(lobby)})
+            if lobby.get("connected") == 1:
+                break
+            stop_fake(fakeproc, ff)
+            fakeproc = ff = None
+            sv.pump(3)
+        result["reload_connection_attempts"] = connection_attempts
         if lobby.get("connected") != 1:
-            raise RuntimeError(f"reload fake client did not connect: {lobby}")
+            raise RuntimeError(
+                f"reload fake client did not connect after {len(connection_attempts)} attempts: {lobby}"
+            )
 
         sv.send("gamemode campaign", 1)
         if not sv.wait_for(r"Do you want to start a new campaign", 15):
@@ -829,6 +849,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
 
         result = {
             "server_started": True,
+            "reload_connection_attempts": connection_attempts,
             "client_reload_lobby": lobby,
             "expected_b_index_from_phase1": expected_b_index,
             "previous_a_index": previous_a_index,
