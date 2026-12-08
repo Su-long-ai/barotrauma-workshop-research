@@ -64,11 +64,13 @@ Aliens evidence:
 - explicit `Xenok-seriesqueenchestburster` spawn PASS;
 - 24-sample ~120-second pressure run PASS with zero hard/command errors.
 
-Predators:
-- current full AVP startup already passes;
-- dedicated runtime gate now covers `killpredhuntingparty1`, `killpredhuntingparty2`, and `predpirate1` independently.
+Predators evidence:
+- dedicated workflow run `47984221399` PASS;
+- `killpredhuntingparty1` real round + 24-sample ~120-second pressure PASS, zero hard/command errors, mean CPU ~12.05%, max 112.7%, mean RSS ~598.71 MiB;
+- `killpredhuntingparty2` real round PASS;
+- `predpirate1` hostile-sub mission real round PASS.
 
-Disposition: **OPTIONAL theme layer**; Aliens is already behavior-proven, Predators awaits its dedicated runtime result.
+Disposition: **OPTIONAL theme layer; both Aliens and Predators now have direct behavior evidence**. Remaining work is campaign/save transition and long mixed Aliens+Predators density soak.
 
 ## 4. HARD_MISSIONS
 
