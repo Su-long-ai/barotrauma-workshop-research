@@ -4,7 +4,12 @@ from pathlib import Path
 
 REG=Path("docs/governance/GLOBAL_MOD_REGISTRY.csv")
 WIT=Path("docs/governance/freeze_witness/F0_HISTORICAL_UNATTRIBUTED.json")
+SEM=Path("projects/performance_stability_current_2026-12-09/enhanced_semantics_current_b0/RESULT.json")
+LIFE=Path("projects/performance_stability_current_2026-12-09/windows_b0_lifecycle/RESULT.json")
+SOAK=Path("projects/performance_stability_current_2026-12-09/resource_soak/ACTIONS_RECEIPT.json")
+WORKER=Path("projects/performance_stability_current_2026-12-09/enhanced_loading_worker_audit/ACTIONS_RECEIPT.json")
 TARGET="workshop:3623124595"
+PROFILE_SHA="3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad"
 PASS={"PASS_EXACT","PASS_PROFILE"}
 REQUIRED=["G1_Load","G2_Round","G5_Campaign","G6_StationTransition","G7_Lifecycle","G8_FinalComposition"]
 
@@ -20,6 +25,52 @@ def main():
     if r.get("ReleaseRole") != "B0_ACTIVE":
         print(f"ERROR: Enhanced Loading is not a current B0 member: ReleaseRole={r.get('ReleaseRole')}")
         return 1
+
+    evidence_paths=(r.get("Evidence") or "").split(";")
+    for p in (SEM,LIFE,SOAK,WORKER):
+        if not p.exists():
+            print(f"ERROR: required current-B0 performance evidence missing: {p}")
+            return 1
+        if str(p) not in evidence_paths:
+            print(f"ERROR: Enhanced Loading registry row does not cite required evidence: {p}")
+            return 1
+
+    sem=json.loads(SEM.read_text(encoding="utf-8"))
+    if not (sem.get("baseline_profile_sha256")==PROFILE_SHA and sem.get("all_runs_valid") is True
+            and sem.get("semantic_equal") is True and sem.get("historical_freeze_attribution")=="UNATTRIBUTED"):
+        print("ERROR: fixed-seed Enhanced semantic receipt no longer satisfies current-B0 contract")
+        return 1
+
+    life=json.loads(LIFE.read_text(encoding="utf-8"))
+    lr=life.get("lifecycle") or {}
+    trend=life.get("resource_trend") or {}
+    pre=life.get("accepted_preplay") or {}
+    if not (life.get("profile_sha256")==PROFILE_SHA and lr.get("pass") is True
+            and int(lr.get("observed_round_started_lines",0))>=8
+            and not lr.get("hard_errors") and not pre.get("material_errors")
+            and trend.get("signal")=="NO_MONOTONIC_RESIDUE_SIGNAL"
+            and life.get("historic_freeze_attribution")=="UNATTRIBUTED"):
+        print("ERROR: exact Windows current-B0 lifecycle/resource receipt no longer satisfies contract")
+        return 1
+
+    soak=json.loads(SOAK.read_text(encoding="utf-8"))
+    long=[x for x in soak.get("cases",[]) if x.get("name")=="300s-long-residency-one-client-keepalive"]
+    if not (soak.get("profile_sha256")==PROFILE_SHA and soak.get("verdict")=="PASS_EXACT_LONG_RESIDENCY"
+            and soak.get("historical_freeze_attribution")=="UNATTRIBUTED" and len(long)==1
+            and long[0].get("valid") is True and int(long[0].get("sample_count",0))>=300
+            and (long[0].get("fake_keepalive") or {}).get("lobby_ready") is True
+            and (long[0].get("fake_keepalive") or {}).get("ingame_ready") is True
+            and not long[0].get("hard_errors") and not long[0].get("probe_error")):
+        print("ERROR: exact current-B0 300s residency receipt no longer satisfies contract")
+        return 1
+
+    worker=json.loads(WORKER.read_text(encoding="utf-8"))
+    payload=worker.get("payload") or {}
+    if not (worker.get("registry_id")==TARGET and payload.get("source_visible") is True
+            and payload.get("binary_payloads")==[] and worker.get("historical_freeze_attribution")=="UNATTRIBUTED"):
+        print("ERROR: Enhanced Loading worker/source audit no longer satisfies contract")
+        return 1
+
     if bad:
         print("PENDING: current-B0 performance acceptance not closed")
         for g,v in bad.items(): print(f"  {g}={v}")
@@ -34,6 +85,7 @@ def main():
         return 1
 
     print("PASS: current-B0 Enhanced Loading has G1/G2/G5/G6/G7/G8 acceptance evidence")
+    print("PASS: fixed-seed semantics, Windows 8-cycle lifecycle, 300s residency, and source-visible worker audit are pinned")
     print("PASS: historical complete freeze remains UNATTRIBUTED")
     return 0
 
