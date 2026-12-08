@@ -17,6 +17,11 @@ from ea_merchant_compat import patch_runner_copy
 rec["ea_merchant_compat"] = patch_runner_copy(server, out / folder)
 ```
 
-The `out / folder` is the just-created `RUNNER_TEMP/.../LocalMods/preplay_NNN` directory, not the Workshop cache. The tool only writes within this isolated boundary, default audit is read-only. Keep the existing strict runtime error classifier unchanged. Require exact 1.15.34.1 and actual round marker after fresh campaign, with no matching-prefab errors; if the failed run did not preserve its seed, repeat independent fresh-start seeds rather than claiming an exact-seed reproduction. Scope the static PASS and first runtime result separately.
+The `out / folder` is the just-created `RUNNER_TEMP/.../LocalMods/preplay_NNN` directory, not the Workshop cache. The tool only writes within this isolated boundary, default audit is read-only. The fixture creates one target item by native console only after the new trial round and its 20-second hold. Evidence requires the Lua item.created hook emitted after that command. Keep the existing strict runtime error classifier unchanged. Require exact 1.15.34.1 and actual round marker after fresh campaign, with no matching-prefab errors; if the failed run did not preserve its seed, repeat independent fresh-start seeds rather than claiming an exact-seed reproduction. Scope the static PASS and first runtime result separately.
 
 Read-only: `python ea_merchant_compat.py --package /path/to/EA-1.46-copy`. No patched upstream XML was published. Synthetic regressions: `python -m unittest discover -s . -p test_ea_merchant_compat.py -v` (hash/registration/load-out, geometric boundary, and no mutation of source/manifest/weapon file).
+
+
+## First instrumented attempt
+
+[Run 48060348474](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48060348474) established the precise patched bytes, zero material runtime errors, new campaign and true Windows round. Direct Lua registry API instrumentation returned FAIL so the overall run rightly remained failed. The intact upstream metadata expectedhash emitted a mismatch warning because the copy was patched; this is not a stock package and is still not release installation evidence. The successor uses native spawn and observing item.created, an exact item check independent of the sampled merchant loadout.

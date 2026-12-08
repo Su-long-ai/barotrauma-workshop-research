@@ -296,10 +296,17 @@ def run_server(server, artifacts, sub, rec):
                 raise ValueError("server exited after entering round")
         rec["round_sustained_seconds"] = 20
         if "ea_registry_probe" in rec:
-            marker="[QYZ EA Registry Probe] PASS scp_357round present; scp_357mag absent"
-            rec["ea_registry_probe"]["actual_round_registry_pass"]=poll(lambda t: marker in t[save_offset:],15)
-            if not rec["ea_registry_probe"]["actual_round_registry_pass"]:
-                raise ValueError("targeted item-prefab registry proof missing from fresh round")
+            # The native console resolves the actual loaded prefab; an item.created hook
+            # confirms a real object, not an echoed spawn command or random clean seed.
+            # This happens only after the real round and hold, in the disposable runner.
+            send("enablecheats")
+            time.sleep(2)
+            probe_offset=len(snapshot())
+            send("spawnitem scp_357round random")
+            marker="[QYZ EA Item Probe] created=scp_357round"
+            rec["ea_registry_probe"]["native_spawn_prefab_proven"]=poll(lambda t: marker in t[probe_offset:],18)
+            if not rec["ea_registry_probe"]["native_spawn_prefab_proven"]:
+                raise ValueError("targeted native spawn did not yield a real scp_357round instance")
 
     finally:
         rec.update(report_signals(snapshot()))
