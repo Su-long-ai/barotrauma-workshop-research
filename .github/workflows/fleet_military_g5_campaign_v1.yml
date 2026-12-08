@@ -1,0 +1,257 @@
+name: Fleet Military G5 campaign persistence V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/fleet-military-g5-evidence-2026-12-09
+    paths:
+      - '.github/workflows/fleet_military_g5_campaign_v1.yml'
+      - 'scripts/probe_fleet_military_campaign_create.py'
+      - 'scripts/probe_fleet_military_campaign_reload.py'
+      - 'projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_G5G6_V1.xml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fleet-military-g5-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  campaign:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare current Windows server, exact Workshop roots and historical support
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          python -m pip install pywinpty
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop,C:\historical,projects\fleet_military_2026-12-08\g5_campaign_v1 | Out-Null
+
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4) {
+            $oldNative=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false
+            $ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 |
+              Tee-Object -Append projects\fleet_military_2026-12-08\g5_campaign_v1\SERVER_STEAMCMD.log
+            $ErrorActionPreference="Stop"
+            $PSNativeCommandUseErrorActionPreference=$oldNative
+            $global:LASTEXITCODE=0
+            if (Test-Path C:\baroserver\DedicatedServer.exe) { break }
+            Start-Sleep -Seconds (4*$attempt)
+          }
+          if (-not (Test-Path C:\baroserver\DedicatedServer.exe)) { throw "DedicatedServer missing" }
+
+          @'
+          import pathlib,xml.etree.ElementTree as ET,json
+          p=pathlib.Path("projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_G5G6_V1.xml")
+          root=ET.parse(p).getroot()
+          ws=[];locals_=[]
+          for e in root:
+              tag=e.tag.split("}")[-1]
+              if tag=="Workshop": ws.append({"id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif tag=="Local": locals_.append(e.attrib["name"])
+          pathlib.Path("roots.json").write_text(json.dumps({"workshop":ws,"local":locals_},ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"workshop":ws,"local":locals_},ensure_ascii=True,indent=2))
+          '@ | python -
+
+          $roots=(Get-Content roots.json -Raw | ConvertFrom-Json).workshop
+          $dlScript="C:\workshop-download.txt"
+          "@ShutdownOnFailedCommand 0" | Set-Content $dlScript
+          "force_install_dir C:\workshoplib" | Add-Content $dlScript
+          "login anonymous" | Add-Content $dlScript
+          foreach($r in $roots) {
+            $id=[string]$r.id
+            "workshop_download_item 602960 $id validate" | Add-Content $dlScript
+          }
+          "quit" | Add-Content $dlScript
+          $oldNative=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false
+          $ErrorActionPreference="Continue"
+          & C:\steamcmd\steamcmd.exe +runscript $dlScript 2>&1 |
+            Tee-Object projects\fleet_military_2026-12-08\g5_campaign_v1\WORKSHOP_STEAMCMD.log
+          $ErrorActionPreference="Stop"
+          $PSNativeCommandUseErrorActionPreference=$oldNative
+          $global:LASTEXITCODE=0
+          foreach($r in $roots) {
+            $id=[string]$r.id
+            $src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            if (-not (Test-Path "$src\filelist.xml")) { throw "Workshop $id has no filelist.xml" }
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+
+          git fetch origin agent/military-industrial-2026-12-08
+          git rev-parse origin/agent/military-industrial-2026-12-08 | Set-Content projects\fleet_military_2026-12-08\g5_campaign_v1\HISTORICAL_SUPPORT_COMMIT.txt
+          git archive --format=zip --output=C:\historical.zip origin/agent/military-industrial-2026-12-08 projects/latest_unrestricted_cn_2026-12-07/local_support
+          Expand-Archive C:\historical.zip C:\historical -Force
+
+      - name: Materialize exact profile and identity hashes
+        shell: pwsh
+        run: |
+          @'
+          import hashlib,json,pathlib,shutil,xml.etree.ElementTree as ET
+          profile=pathlib.Path("projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_G5G6_V1.xml")
+          data=json.loads(pathlib.Path("roots.json").read_text(encoding="utf-8"))
+          server=pathlib.Path("C:/baroserver");ws=pathlib.Path("C:/workshop");root=pathlib.Path("C:/fm-g56")
+          if root.exists(): shutil.rmtree(root)
+          shutil.copytree(server,root)
+          lm=root/"LocalMods";lm.mkdir(exist_ok=True)
+
+          hist=pathlib.Path("C:/historical/projects/latest_unrestricted_cn_2026-12-07/local_support")
+          localmap={}
+          for fl in hist.rglob("filelist.xml"):
+              try:
+                  name=ET.parse(fl).getroot().attrib.get("name","")
+                  if name: localmap[name]=fl.parent
+              except Exception: pass
+
+          def treehash(p):
+              h=hashlib.sha256()
+              for f in sorted(x for x in p.rglob("*") if x.is_file()):
+                  h.update(f.relative_to(p).as_posix().encode());h.update(b"\0")
+                  with f.open("rb") as fh:
+                      for b in iter(lambda:fh.read(1024*1024),b""):h.update(b)
+              return h.hexdigest()
+
+          tree=ET.parse(profile);pr=tree.getroot()
+          regular=[];identity={"profile":str(profile),"profile_sha256":hashlib.sha256(profile.read_bytes()).hexdigest(),"packages":[]}
+          for e in pr:
+              tag=e.tag.split("}")[-1]
+              if tag=="Vanilla": continue
+              if tag=="Workshop":
+                  wid=e.attrib["id"];src=ws/wid;dst=lm/wid
+                  shutil.copytree(src,dst,dirs_exist_ok=True)
+                  fl=dst/"filelist.xml"
+                  if not fl.exists():
+                      ff=list(dst.rglob("filelist.xml"))
+                      if len(ff)!=1: raise SystemExit(f"{wid} filelist count={len(ff)}")
+                      fl=ff[0]
+                  regular.append(fl.relative_to(root).as_posix())
+                  identity["packages"].append({"type":"Workshop","id":wid,"name":e.attrib.get("name",""),"tree_sha256":treehash(src),"filelist":regular[-1]})
+              elif tag=="Local":
+                  name=e.attrib["name"]
+                  if name not in localmap: raise SystemExit("missing historical support "+name)
+                  src=localmap[name];dst=lm/src.name
+                  shutil.copytree(src,dst,dirs_exist_ok=True)
+                  regular.append((dst/"filelist.xml").relative_to(root).as_posix())
+                  identity["packages"].append({"type":"Local","name":name,"tree_sha256":treehash(src),"filelist":regular[-1]})
+
+          config=['<?xml version="1.0" encoding="utf-8"?>',
+                  '<config version="1.15.34.1" language="Simplified Chinese" verboselogging="true" savedebugconsolelogs="true" autoordermodlist="false">',
+                  '  <contentpackages>','    <corepackage path="Content/ContentPackages/Vanilla.xml" />','    <regularpackages>']
+          config += [f'      <package path="{p}" enabled="true" />' for p in regular]
+          config += ['    </regularpackages>','  </contentpackages>','</config>']
+          (root/"config_player.xml").write_text("\n".join(config)+"\n",encoding="utf-8")
+          (root/"serversettings.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<serversettings name="QYZ Fleet Military G5G6" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" PlayStyle="Casual" MaxPlayers="10" autorestart="false" />\n',
+              encoding="utf-8")
+          identity["server_exe_sha256"]=hashlib.sha256((root/"DedicatedServer.exe").read_bytes()).hexdigest()
+          out=pathlib.Path("projects/fleet_military_2026-12-08/g5_campaign_v1")
+          (out/"IDENTITY.json").write_text(json.dumps(identity,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(identity,ensure_ascii=True,indent=2))
+          '@ | python -
+
+      - name: Create exact D-15 + military campaign and save
+        shell: pwsh
+        run: |
+          python scripts/probe_fleet_military_campaign_create.py C:\fm-g56 projects\fleet_military_2026-12-08\g5_campaign_v1\CREATE.txt "[LRSS] D-15歼星舰" "qyz-fm-g5"
+
+      - name: Capture real save artifact
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $saveDir=Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
+          $files=@(Get-ChildItem -Path $saveDir -Filter "qyz-fm-g5*.save" -ErrorAction SilentlyContinue)
+          if ($files.Count -lt 1) { throw "qyz-fm-g5 campaign save missing" }
+          $rows=@()
+          foreach($file in $files) {
+            $rows += [pscustomobject]@{
+              Name=$file.Name
+              Length=$file.Length
+              LastWriteTimeUtc=$file.LastWriteTimeUtc
+              SHA256=(Get-FileHash $file.FullName -Algorithm SHA256).Hash
+            }
+          }
+          $rows | ConvertTo-Json -Depth 4 | Set-Content projects\fleet_military_2026-12-08\g5_campaign_v1\SAVE_ARTIFACTS.json
+          Get-Content projects\fleet_military_2026-12-08\g5_campaign_v1\SAVE_ARTIFACTS.json
+
+      - name: Reload same save in second server process
+        shell: pwsh
+        run: |
+          python scripts/probe_fleet_military_campaign_reload.py C:\fm-g56 projects\fleet_military_2026-12-08\g5_campaign_v1\RELOAD.txt
+
+      - name: Aggregate G0/G5 receipt
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,re,sys
+          d=pathlib.Path("projects/fleet_military_2026-12-08/g5_campaign_v1")
+          create=json.loads((d/"CREATE.json").read_text(encoding="utf-8"))
+          reload=json.loads((d/"RELOAD.json").read_text(encoding="utf-8"))
+          ident=json.loads((d/"IDENTITY.json").read_text(encoding="utf-8"))
+          saves=json.loads((d/"SAVE_ARTIFACTS.json").read_text(encoding="utf-8-sig"))
+          if isinstance(saves,dict):saves=[saves]
+          receipt={
+            "profile":ident["profile"],
+            "profile_sha256":ident["profile_sha256"],
+            "server_exe_sha256":ident["server_exe_sha256"],
+            "package_count":len(ident["packages"]),
+            "packages":ident["packages"],
+            "submarine":"[LRSS] D-15歼星舰",
+            "create_pass":create.get("pass",False),
+            "selected_exact":create.get("selected_exact",False),
+            "selection_confirmed":create.get("selection_confirmed",False),
+            "campaign_started":create.get("campaign_started",False),
+            "initial_round_started":create.get("round_started",False),
+            "save_artifacts":saves,
+            "second_process_reload_pass":reload.get("pass",False),
+            "reload_current_location":reload.get("current_location",[]),
+            "reload_marker_lines":reload.get("marker_lines",[]),
+            "hard_errors":create.get("hard_errors",[])+reload.get("hard_errors",[])
+          }
+          receipt["g0_identity_receipt"]=bool(receipt["profile_sha256"] and receipt["server_exe_sha256"] and all(x.get("tree_sha256") for x in receipt["packages"]))
+          receipt["g5_probe_pass"]=bool(receipt["g0_identity_receipt"] and receipt["create_pass"] and receipt["selection_confirmed"] and receipt["campaign_started"] and receipt["initial_round_started"] and saves and receipt["second_process_reload_pass"] and not receipt["hard_errors"])
+          (d/"RESULT.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(receipt,ensure_ascii=True,indent=2))
+          if not receipt["g5_probe_pass"]:sys.exit(2)
+          '@ | python -
+
+      - name: Persist campaign evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/fleet_military_2026-12-08/g5_campaign_v1
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "[fleet-military] record exact G5 campaign persistence V1"
+            for($i=1;$i -le 5;$i++) {
+              git pull --rebase origin integration/fleet-military-g5-evidence-2026-12-09
+              git push origin HEAD:integration/fleet-military-g5-evidence-2026-12-09
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-military-g5-campaign-v1
+          path: |
+            projects/fleet_military_2026-12-08/g5_campaign_v1
+          if-no-files-found: error
