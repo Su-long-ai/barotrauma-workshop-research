@@ -119,3 +119,66 @@ Evidence:
 3. Hostile bridge real round/mission behavior proof after the current Windows compile/load pass.
 4. Preserve FFE/Tide CN version-drift gates.
 5. Only after military-specific blockers close, hand proven optional hostile bridge and fleet composition into final COMBAT/FLEET integration.
+
+
+## 2026-12-08 hardening closure update
+
+### MAIN / Expanded support fixes: CLOSED
+
+The support-fix real-round gate is now fully green for both current military profiles.
+
+Evidence: `hardening/support_fixes_round_v1/RESULT.json`.
+
+Both `MAIN_SUPPORT_FIXED` and `EXPANDED_SUPPORT_FIXED` prove:
+
+- Dedicated Server 1.15.34.1 starts;
+- a real round starts;
+- AdvancedArmor repair-recipe errors: **0**;
+- SAFS `hide` overlapping-effect warnings: **0**;
+- SAFS duplicate-`hide` warnings: **0**;
+- QYZ AdvancedArmor Repair Tag Bridge reports all three repair classes ready and `failed=0`;
+- hard runtime errors: **0**.
+
+The durable MAIN/Expanded support pair is therefore:
+
+- `QYZ SAFS Hide Effect Fix 1.15.34.1` placed before S.A.F.S in the config priority list, so the engine's effective reverse load resolves SAFS first and the local package overrides it afterward;
+- `QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1`, which follows AdvancedArmor's own deep-diving/exosuit classification and supplies the missing repair tags without changing protection, price or recipe costs.
+
+The earlier narrow `QYZ_AdvancedArmor_Repair_Compat_V1` experiment was removed because the broader existing Repair Tag Bridge is strictly better and already runtime-proven.
+
+### Hostile military bridge: REAL-ROUND PASS
+
+Evidence: `hardening/hostile_bridge_round_v1/RESULT.json`.
+
+Both Expanded + Enhanced Pirates and Expanded + Enhanced Pirates + Adaptive profiles reach a real round with:
+
+- targets 7/7;
+- 18 NPC itemsets migrated;
+- 18 weapons replaced;
+- 36 matching ammo entries replaced;
+- blocker skips 0;
+- missing military prefabs none;
+- hard errors 0.
+
+The bridge is promoted from experimental compile/load proof to **OPTIONAL_CROSSROUTE_READY**, while remaining outside default military MAIN because it deliberately changes hostile-human equipment progression.
+
+### EA depleted-fuel recipe warning
+
+The six explicit `amount="1"` edits are semantically validated in an ephemeral runner: target warning count becomes 0 and the round starts.
+
+However, modifying the Workshop payload in place breaks the package expected hash. That deployment method is rejected. The patch remains an upstream/minimal-fix proposal, not an active local package.
+
+The FFE missing-ingredient messages seen in that diagnostic were caused by the hash-invalid EA payload. Independent clean EA/FFE real-round A/B jobs both report zero FFE recipe errors.
+
+### Final COMBAT/FLEET gate false-green correction
+
+The first integrated result reached Guanwai + round start + hostile bridge 7/7, but the log contained a Kubek/SBAI Linux `MoonSharp.Interpreter.NetRuntimeException` / `DirectoryNotFoundException` caused by duplicated Barotrauma user-data path construction.
+
+That result is explicitly **not** accepted as final PASS.
+
+The integrated gate now:
+- treats MoonSharp and DirectoryNotFound as hard failures;
+- applies a CI-only SBAI Linux path correction;
+- preserves the audited Expanded Military profile order instead of appending all local support packages at the end;
+- also fails on SAFS duplicate-hide, AdvancedArmor repair-recipe, or FFE missing-ingredient regressions.
+
