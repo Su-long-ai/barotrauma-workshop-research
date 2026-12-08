@@ -46,7 +46,7 @@ jobs:
           using Mono.Cecil;
           using Mono.Cecil.Cil;
           var root=Environment.GetEnvironmentVariable("ARMOR_ROOT")!;
-          var needles=new[]{"advancedarmorrepair_standard","advancedarmorrepair_diving","advancedarmorrepair_exosuit","advancedarmorrepair_helmet","advancedarmorrepairjob"};
+          var needles=new[]{"advancedarmorrepair","advancedarmorrepair_standard","advancedarmorrepair_diving","advancedarmorrepair_exosuit","advancedarmorrepair_helmet","advancedarmorrepairjob"};
           var results=new List<object>();
           foreach(var dll in Directory.GetFiles(root,"AdvancedArmor.dll",SearchOption.AllDirectories)){
             try{
