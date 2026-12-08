@@ -34,6 +34,7 @@ namespace QyzShadowClientProbe
         private static readonly List<double> frameSamples = new List<double>(1024);
         private static readonly List<double> cullSamples = new List<double>(256);
         private static long cullCalls;
+        private static int discardNextFrameSample;
 
         public void Initialize()
         {
@@ -140,7 +141,11 @@ namespace QyzShadowClientProbe
         {
             DateTime now = DateTime.UtcNow;
             double frameMs = __0?.ElapsedGameTime.TotalMilliseconds ?? 0.0;
-            if (frameMs > 0.0) { frameSamples.Add(frameMs); }
+            if (frameMs > 0.0)
+            {
+                if (discardNextFrameSample > 0) { discardNextFrameSample--; }
+                else { frameSamples.Add(frameMs); }
+            }
 
             if (now >= nextPollUtc)
             {
@@ -257,6 +262,13 @@ namespace QyzShadowClientProbe
             cullSamples.Clear();
             cullCalls = 0;
             windowStartUtc = now;
+            if (!reason.Equals("dispose", StringComparison.OrdinalIgnoreCase))
+            {
+                // The boundary flush/toggle runs in Draw's postfix. Exclude the
+                // next frame delta so that file I/O/phase-control overhead cannot
+                // contaminate the following arm's frame-time distribution.
+                discardNextFrameSample = 1;
+            }
         }
 
         private static double Percentile(List<double> values, double p)
