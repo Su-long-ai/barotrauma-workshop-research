@@ -12,7 +12,7 @@ Target runtime: **Barotrauma 1.15.34.1**. This document records the post-audit i
 | Ssparky's Gunnery + Ammo Storage | MAIN | Included in the composed military profile and real Guanwai round |
 | Fuel for the Fire Expansion | OPTIONAL | EA/FFE ordering A/B: both orders start and round-start with zero FFE recipe errors; retain the tested FFE-before-EA ordering as preferred |
 | Tidebreaker Arsenals + Chinese delta 1.0.59 | OPTIONAL | Included in the expanded military and hostile loadout bridge; no exact item/override collision with EA |
-| EK Remastered full suite | OPTIONAL — runtime PASS | Four-package suite passes with expanded military, hostile ecosystem, and Guanwai; keep separate from MAIN pending client-side economy/recipe playtest |
+| EK Remastered full suite | OPTIONAL — alternate fleet environment; runtime PASS | Four-package suite passes in a COMBAT/FLEET stress profile. Fleet policy treats EK Remastered as an alternative that intentionally replaces EA, not as a default stack addition |
 | DDA + VCE + GunsmithFramework + Supporter Pack | OPTIONAL — Windows + Linux integrated PASS | Exact 1.15.34.1 Windows and Linux VCE source rebuilds both bind to Immutable8; DDA, GunsmithFramework, and the full Guanwai COMBAT/FLEET round pass |
 | EK Mods — Definitive Edition (3454053631) | HOLD / alternative | Do not stack with EK Dockyard: static audit finds 323 exact item-ID overlaps |
 | EA depleted-fuel SMG warning patch | HOLD / no patch promoted | Warning-only; patch removes two warnings but mutating the Workshop payload creates a package hash mismatch, and local override does not suppress the parser warning |
@@ -40,9 +40,9 @@ Included EK packages:
 - EK Dockyard Remastered 1.0.28 — 3012187347
 - Simplified Chinese deltas for Armory, Gunnery, and Utilities
 
-Static comparison against EA and Tidebreaker: no exact item-ID or override-target collision; shared store identifiers and recipe ingredients are economy-integration signals, not structural conflicts. EK Armory and EK Dockyard repeat two affliction definitions (`EKR_ElectricParalysis`, `EKR_electricshockwearoff`) with identical attributes; the real-round run emitted no duplicate-affliction warning.
+Static comparison against EA and Tidebreaker: no exact item-ID or override-target collision; shared store identifiers and recipe ingredients are economy-integration signals, not structural conflicts. EK Armory and EK Dockyard repeat two affliction definitions (`EKR_ElectricParalysis`, `EKR_electricshockwearoff`) with identical attributes; the real-round run emitted no duplicate-affliction warning. The fleet route's authoritative policy is more important than the no-collision result: EK Remastered is an alternate fleet economy that intentionally replaces Enhanced Armaments. Therefore the EA+EK test is retained as a stress-coexistence result only, not as the recommended loadout.
 
-Runtime: exact Guanwai selected, round started, hostile bridge 7/7 and 18 itemsets applied, hard errors 0, support issues 0. Treat EK Remastered as a substantial OPTIONAL expansion, not an automatic MAIN addition, until client-side crafting, stock, and campaign economy are checked.
+Runtime stress test: exact Guanwai selected, round started, hostile bridge 7/7 and 18 itemsets applied, hard errors 0, support issues 0. The profile proves technical co-load with EA/FFE/Tidebreaker but does not override the intended economy split. The next recommended profile is EK Remastered + DDA + common support, with EA/FFE removed and an EK/DDA-specific hostile loadout bridge.
 
 Evidence: `hardening/ek_remastered_expanded_combat_fleet_round_v1/RESULT.json` and `.github/workflows/military_ek_remastered_expanded_combat_fleet_round_v1.yml`.
 
@@ -88,3 +88,13 @@ Evidence:
 3. Keep EK Definitive as an alternative profile, not a stack member of EK Dockyard.
 4. Extend the hostile/fleet bridge from NPC loadout application to player-submarine hardpoint retrofit evaluation on Guanwai; do not alter the live submarine without a separate profile.
 5. Keep all changes in this independent branch and preserve the runtime artifacts and profile files.
+
+## Cross-route fleet and hostile loadout constraints
+
+The fleet branch's `FLEET_COMPATIBILITY_POLICY_V1.md` distinguishes two environments:
+- default/neutral fleet: Enhanced Armaments + T.S.M + Barotraumatic and common support;
+- `EK_REMASTERED` alternate fleet: EK Armory/Gunnery/Utilities/Dockyard + T.S.M and common support; Enhanced Armaments is intentionally replaced.
+
+The current Guanwai row in `FLEET_PLAYER_SUBS_V1.csv` records 22 turret entries, 4 large-turret hardpoints, 55 weapon-related item prefabs, and no external military weapon refs. Its weapons are self-contained; adding EA/DDA/EK content does not automatically retrofit the ship. Any turret upgrade requires an explicit optional .sub compatibility patch and a separate load/save test.
+
+DDA contains 879 weapon-like prefabs, 472 ammo-like prefabs, and 141 armor-like prefabs. Only 20 weapon prefabs carry `provocativetohumanai`, making those the safe initial candidate pool for hostile human NPCs; they are predominantly shotguns, grenade launchers, and grenades rather than the full 879-item catalogue. An actual-XML extractor is being added to map each AI-compatible weapon's RequiredItem / ItemContainer / Projectile references to exact DDA magazine and ammo prefabs before creating an EK-alternate hostile bridge. Do not assign arbitrary DDA rifles to NPC itemsets solely because they exist.
