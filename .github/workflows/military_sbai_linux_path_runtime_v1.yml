@@ -73,7 +73,7 @@ jobs:
           p=Path("/tmp/lib/steamapps/workshop/content/602960/3822006749/Lua/SBAI/Shared/constants.lua")
           s=p.read_text(encoding="utf-8-sig")
           old='h0i.ModConfigsDirPath=ToolBox.CleanUpPath(Game.SaveFolder.."/ModConfigs")'
-          new='h0i.ModConfigsDirPath="ModConfigs"'
+          new='h0i.ModConfigsDirPath=h0i.Path.."/ModConfigs"'
           if s.count(old)!=1:raise SystemExit(f"anchor count {s.count(old)}")
           p.write_text(s.replace(old,new),encoding="utf-8")
           PY
