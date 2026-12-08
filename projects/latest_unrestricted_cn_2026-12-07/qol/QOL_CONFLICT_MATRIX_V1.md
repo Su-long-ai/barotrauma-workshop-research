@@ -145,15 +145,24 @@ The base NTCS route remains separately closed at 819/819 by its existing QYZ sup
 
 ## Wave9 targeted successor closure
 
-| Candidate | Surface | Current collection implication | Disposition |
+| Candidate | Exact current surface | Current collection implication | Disposition |
 |---|---|---|---|
-| Missing No 3716489248 | server fail-soft/error handling | potentially collection-wide stability value; actual package still missing | priority recapture/review |
+| Missing No 3716489248 | client `GameClient.ReportError` + `ClientEntityEventManager.Read`; server `GameServer.HandleClientError`; only error values 0/1 selected | narrow fail-soft, server/round PASS; hard-coded English/profane warning remains | OPTIONAL_TEST_STABILITY_CN_BLOCKED |
 | Hide Your Items / Cloaker 3573721556 | one XML Cloaker item + transparency UI | current installed Workshop XML scan found 0 Cloaker occurrences | low-priority cosmetic OPTIONAL, native CN |
-| Soundproof Walls 3153737715 | broad audio engine/effects/settings | subsystem-scale, not low-interference QOL | separate audio-major profile |
-| Enhanced Immersion Zoom 3123289876 | camera/zoom | subjective camera state/resolution risk | default HOLD |
-| Better Charging 3349452723 | battery/oxygen charging semantics | gameplay/balance ownership | route out of default QOL |
-| Traumatic Presence 3393519245 | external presence | no core campaign/QOL value | default HOLD |
-| Sandbox Menu 3127723131 | client/server admin/sandbox actions | privileged debug/GM surface | default HOLD |
-| In Game Character Customizer 3726361404 | client/server character customization | cosmetic/admin workflow, current package not captured | major cosmetic OPTIONAL |
+| Soundproof Walls 3153737715 | 49 files / 6 DLLs, full audio/effects subsystem | major audio ownership, not low-interference QOL | separate audio-major profile |
+| Enhanced Immersion Zoom 3123289876 | one client Lua camera patch | camera-state/resolution ownership | default HOLD |
+| Better Charging 3349452723 | owns battery/chargingdock/oxygen-shelf definitions | gameplay/power balance ownership | non-default gameplay OPTIONAL |
+| Traumatic Presence 3393519245 | 7 DLL external-presence stack | no core campaign-control value | default HOLD |
+| Sandbox Menu 3127723131 | 6 Lua hooks + admin/debug UI | privileged GM/debug surface | default HOLD |
+| In Game Character Customizer 3726361404 | current 1.15.34.1 client/server C# | major cosmetic/permission workflow | major cosmetic OPTIONAL |
 
-The seven local SteamCMD failures in this wave are not conflict evidence. Only Cloaker had a complete payload capture locally; other exact runtime/content claims remain gated on current package/source recovery.
+## Wave10 stability/network closure
+
+| Candidate | Exact current target | Interaction with current stack | Disposition |
+|---|---|---|---|
+| Dont Open Debug Console On Errors 2807566753 | `DebugConsole.ThrowError` Before+After only | presentation-only; no exception suppression; no custom text | near-MAIN client-only test |
+| Don't Crash 3462357985 | finalizers on `GameMain.Update`, `GameMain.Draw`, `GameServer.Update`; GUI/console helper patches | broad lifecycle exception suppression obscures root-cause/freeze attribution | **HOLD** |
+| NetworkTweaks 3329396988 | global `NetConfig` + `MinimumMidRoundSyncTimeout` assignments | policy overlap with ReboundGuard/performance lane | **HOLD** |
+| Disconnect Kill And Stun Remover 2658872348 | `Game.DisableDisconnectCharacter(true)` | changes multiplayer disconnect gameplay semantics | explicit MP OPTIONAL |
+
+No Wave10 root enters the recommended staging profile before Windows client acceptance. `Don't Crash` and `NetworkTweaks` are forbidden from active QOL profiles by the route validator.
