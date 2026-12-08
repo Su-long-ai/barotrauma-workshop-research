@@ -259,7 +259,7 @@ jobs:
           tick_anchor="        if (finalized) SendIngame(); else SendLobby();"
           if s.count(tick_anchor) != 1:
               raise SystemExit(f"fakeclient tick anchor count={s.count(tick_anchor)}")
-          s=s.replace(tick_anchor,"        PollG6Control();\\n"+tick_anchor)
+          s=s.replace(tick_anchor,"        PollG6Control();\n"+tick_anchor)
           p.write_text(s,encoding="utf-8")
           PY
       - name: Build current-version protocol client
