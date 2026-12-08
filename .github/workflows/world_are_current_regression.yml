@@ -83,6 +83,7 @@ jobs:
           text=p.read_text(encoding="utf-8",errors="replace") if p.exists() else ""
           lines=text.splitlines()
           severe=[x for x in lines if re.search(r"unhandled exception|fatal|error in content package|failed to load|duplicate identifier|failed to add the prefab|could not find|not found",x,re.I)]
+          severe=[x for x in severe if not ("Save folder" in x and "not found. Created new folder" in x)]
           report={
             "server_version":[x for x in lines if "Barotrauma Dedicated Server" in x][:10],
             "server_started":any("server started" in x.lower() for x in lines),
