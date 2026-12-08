@@ -7,7 +7,17 @@
     "profile_path": "release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml",
     "profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
     "current_lock_path": "docs/preplay/collection/B0-public-payload-lock.json",
-    "current_server_evidence_path": "docs/preplay/collection/B0-server-evidence.json"
+    "current_server_evidence_path": "docs/preplay/collection/B0-server-evidence.json",
+    "qualified_release_payload_root": "release/steam-ready-v1/workshop_packages",
+    "qualified_release_payload_commit": "60890d66644d370dc6e7962201cbc01f460b893e",
+    "local_support_git_trees": {
+      "QYZ LuaCs Settings CN 1.0": "cb63d36f76bc7c4658bd89d47e6dffe7e86e8d9b",
+      "QYZ New Wrecks CN Runtime 1.0": "93ada2c1a72ef017248b947a0fbfb5eee62a149b",
+      "QYZ ADV Beacon CN Runtime 1.0": "7eba43b7cb4c4130e7a8cadf2561840f1848875b",
+      "QYZ T.S.M CN Delta 1.0": "4f4fc8e470021feabf7ca1af39278fceb5d4030b",
+      "QYZ BetterHealthUI CN Delta 2.3.0.2": "3fdee30628d22a498195fd635df85ffebb8d26fb",
+      "QYZ Kubek CN Full 3.5.6": "aab829cc19da8492e71d7827bbb29f93eada18bb"
+    }
   },
   "variants": [
     {
@@ -84,5 +94,17 @@
     "profile_run_can_support_non_vessel_rows": "only when the receipt identity proves the exact B0 profile/hash and the row is present in that profile",
     "vessel_rows": "require the matching submarine variant to be the live selected vessel",
     "evidence_status": "PASS_PROFILE unless a row-specific exact assertion is independently proven"
+  },
+  "vanilla_prerequisite": {
+    "workflow": ".github/workflows/g6_station_transition_smoke.yml",
+    "artifact": "g6-station-transition-vanilla-control",
+    "requirements": [
+      "workflow conclusion=success",
+      "strict validate_g6_result.py pass",
+      "identity-bound ACCEPTANCE_RECEIPT.json pass",
+      "game_version=1.15.34.1",
+      "variant=vanilla-control",
+      "no mod packages in baseline identity"
+    ]
   }
 }
