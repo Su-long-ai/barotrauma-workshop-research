@@ -15,7 +15,7 @@ Diagnostic-only package for controlled Enhanced Loading / client lifecycle measu
 - loading screen, level generation, client started and round-running state;
 - exact Level.Generate duration, allocated bytes, pre-generation GC mode, final GC mode and exception type.
 
-The probe adds no worker, task, lock or wait. It writes no periodic status file and does no periodic sorting. Samples/events remain in memory until a phase boundary or explicit snapshot. The first Draw and Update sample after each flush is discarded to prevent file I/O from contaminating the next arm.
+The probe adds no worker, task, lock or wait. It writes no periodic status file and does no periodic sorting. It also never stores Enhanced Loading Type/Assembly/MethodInfo references in static fields; optional state is resolved transiently at measurement boundaries so the probe does not itself root Enhanced Loading's collectible assembly context. Samples/events remain in memory until a phase boundary or explicit snapshot. The first Draw and Update sample after each flush is discarded to prevent file I/O from contaminating the next arm.
 
 ## Commands
 
