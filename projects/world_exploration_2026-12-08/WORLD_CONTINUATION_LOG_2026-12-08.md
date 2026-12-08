@@ -36,3 +36,32 @@ Every promotion/demotion in this lane must have:
 2. machine-readable/static or runtime evidence when applicable;
 3. a GitHub Actions run or explicit upstream citation for time-sensitive public state;
 4. no silent mutation of the user's live game configuration.
+
+## Continuation checkpoint — AA/BOS/ADV expansion
+
+### Anomalous Artefacts promoted
+- AA is now **OPTIONAL_ANOMALY** rather than EXPERIMENTAL.
+- Current 1.15.34.1 evidence now covers: composed Chinese closure, fresh campaign/save/reload, 6/6 representative creatures, 12/12 representative artifact/device/medical/hazard items, 7/7 runtime mission prefabs and 4/4 scripted events actually initialized through the game's own event command.
+- Profile: `QYZ_WORLD_AA_OPTIONAL_V1.xml`.
+- Decision: `ANOMALOUS_ARTEFACTS_DECISIONS_V5.md`.
+- The remaining reason not to place AA in default MAIN is collection theme/content density, not a known selected-stack runtime blocker.
+
+### BOS wreck route closed as ordered optional
+- 8/8 current real rounds PASS; natural BOS-unique wrecks observed.
+- 13 BOS wreck names are unique against New Wrecks.
+- Two names collide materially: `Berilia_Wrecked2` and `Winterhalter_Wrecked`; both raw and normalized semantic hashes differ.
+- BOS is therefore **OPTIONAL_WRECKS_ORDERED**, with New Wrecks required above BOS.
+- Profile: `QYZ_WORLD_BOS_OPTIONAL_V1.xml`.
+- SOFA remains the preferred first additive wreck pack because it has zero internal-name overlap and adds a more distinct station/beacon wreck category.
+
+### ADV Beacon Chinese closure
+- Static support remains 233/233 exact label coverage.
+- Runtime stress exposed signal-written variants not visible in the source-only table.
+- World 12-seed gate narrowed the real residue to one Europalines boarding announcement; localization stress seeds independently exposed `ORANGE LINE: NEXT SHUTTLE TO "..."` and `CLOSED`.
+- World support now contains normalized whitespace handling, scoped dynamic templates and exact fixes for all observed variants.
+- The global `signalReceived` hook is now scoped to ADV station ItemLabels and debounced per item to avoid scheduling timers for unrelated game text signals.
+- Final runtime revalidation is running; default MAIN profile will not claim full ADV Chinese closure until it passes.
+
+### More Content direct DLC evidence
+- A fresh MAIN V6 + More Content campaign/save/reload gate is running on current 1.15.34.1.
+- Public DLC reports remain a caution, but direct selected-stack evidence will decide whether the tier can move beyond static-only EXPERIMENTAL.
