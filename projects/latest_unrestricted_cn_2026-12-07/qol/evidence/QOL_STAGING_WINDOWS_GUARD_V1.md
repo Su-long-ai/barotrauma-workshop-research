@@ -50,3 +50,35 @@ Observed:
 The staging path is separate from `ACTIVE_PROFILE_INDEX_V4` and cannot mutate Workshop/config state while either Barotrauma or DedicatedServer is running. The current live client was not foregrounded, closed, restarted or reconfigured.
 
 Actual Sync/Install/Activate remains intentionally deferred until the game process exits.
+
+## Variant-aware guard revalidation — 2026-12-08
+
+The staging controller now supports explicit isolated variants without changing the default:
+
+- `Recommended` → `QYZ_TEST_QOL_STAGING_RECOMMENDED_V1.xml`
+- `Kubek` → `QYZ_TEST_QOL_STAGING_KUBEK_V1.xml`
+- `MissingNo` → `QYZ_TEST_MISSING_NO_QOL_V1.xml`
+- `NoDebug` → `QYZ_TEST_NO_DEBUG_CONSOLE_QOL_V1.xml`
+
+Live-machine read-only validation was performed from the clean staging worktree at commit `182b7f598e1ed344a80b9e0420efce153f02608a` while Barotrauma was running (observed PID 6156 during this check).
+
+All four `Status` calls reported:
+- `SafeToMutate=false`
+- `Mutated=false`
+- no missing repository local-support packages.
+
+Profile-specific missing Workshop roots were reported correctly:
+- Recommended: 10 staging additions missing.
+- Kubek: same 10 staging additions missing; Kubek itself was already present.
+- MissingNo: only 3716489248 missing.
+- NoDebug: only 2807566753 missing.
+
+A live `Sync -Variant NoDebug -DryRun` attempt was then made intentionally to exercise the safety boundary. It returned:
+- `Blocker=GAME_OR_SERVER_RUNNING`
+- `Mutated=false`
+- exception: `Refusing staging mutation while Barotrauma/DedicatedServer is running.`
+
+No game configuration, Workshop subscription, LocalMods directory, ModList, or foreground window was changed.
+
+This confirms the variant-aware controller preserves the same fail-closed live-game mutation rule as the original Recommended-only controller.
+
