@@ -26,6 +26,8 @@ namespace QyzShadowClientProbe
 
         private static Type shadowPlugin;
         private static PropertyInfo cullingEnabled;
+        private static MethodInfo cullingGate;
+        private static bool probeDisableCulling;
         private static PropertyInfo sortedShadowIndices;
         private static PropertyInfo hullCandidates;
         private static FieldInfo entityCandidates;
@@ -48,6 +50,15 @@ namespace QyzShadowClientProbe
             {
                 throw new InvalidOperationException("ShadowCulling.Plugin.CullingEnabled was not found");
             }
+            if (GetSetting() != true)
+            {
+                throw new InvalidOperationException("Shadow Culling is already disabled in the user's settings; probe will not force it on");
+            }
+            cullingGate = AccessTools.Method(shadowPlugin, "IsCullingAllowed");
+            if (cullingGate == null)
+            {
+                throw new MissingMethodException(shadowPlugin.FullName + ".IsCullingAllowed");
+            }
 
             harmony = new Harmony("qyz.shadowclientprobe.v2");
             MethodInfo draw = AccessTools.Method(typeof(GameMain), "Draw", new[] { typeof(GameTime) });
@@ -60,11 +71,14 @@ namespace QyzShadowClientProbe
                 cull,
                 prefix: new HarmonyMethod(typeof(Probe), nameof(BeforeCull)),
                 postfix: new HarmonyMethod(typeof(Probe), nameof(AfterCull)));
+            harmony.Patch(
+                cullingGate,
+                prefix: new HarmonyMethod(typeof(Probe), nameof(OverrideCullingGate)));
 
             if (!File.Exists(metricsPath))
             {
                 File.WriteAllText(metricsPath,
-                    "utc,phase,window_seconds,culling_enabled,frames,fps_avg,fps_current,frame_p50_ms,frame_p95_ms,frame_p99_ms,frame_max_ms,draw_counter_avg_ms,shadow_counter_avg_ms,cull_calls,cull_avg_ms,cull_p95_ms,cull_p99_ms,cull_max_ms,surviving_shadows,hull_candidates,entity_candidates,screen,round_running" + Environment.NewLine);
+                    "utc,phase,window_seconds,effective_culling_enabled,culling_setting_enabled,frames,fps_avg,fps_current,frame_p50_ms,frame_p95_ms,frame_p99_ms,frame_max_ms,draw_counter_avg_ms,shadow_counter_avg_ms,cull_calls,cull_avg_ms,cull_p95_ms,cull_p99_ms,cull_max_ms,surviving_shadows,hull_candidates,entity_candidates,screen,round_running" + Environment.NewLine);
             }
 
             windowStartUtc = DateTime.UtcNow;
@@ -78,6 +92,7 @@ namespace QyzShadowClientProbe
         {
             try { FlushWindow("dispose"); } catch { }
             try { harmony?.UnpatchSelf(); } catch { }
+            probeDisableCulling = false;
             try { WriteStatus("disposed"); } catch { }
         }
 
@@ -95,26 +110,33 @@ namespace QyzShadowClientProbe
 
             const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
             cullingEnabled = shadowPlugin.GetProperty("CullingEnabled", flags);
+            cullingGate = shadowPlugin.GetMethod("IsCullingAllowed", flags);
             sortedShadowIndices = shadowPlugin.GetProperty("SortedShadowIndices", flags);
             hullCandidates = shadowPlugin.GetProperty("HullsForCulling", flags);
             entityCandidates = shadowPlugin.GetField("entitiesForCulling", flags);
             clearCullingState = shadowPlugin.GetMethod("TryClearAll", flags);
         }
 
-        private static bool? GetCulling()
+        private static bool? GetSetting()
         {
             if (cullingEnabled == null) { ResolveShadow(); }
             try { return cullingEnabled == null ? (bool?)null : (bool)cullingEnabled.GetValue(null); }
             catch { return null; }
         }
 
+        private static bool? GetCulling()
+        {
+            bool? setting = GetSetting();
+            return setting.HasValue ? setting.Value && !probeDisableCulling : (bool?)null;
+        }
+
         private static bool SetCulling(bool value)
         {
-            if (cullingEnabled == null) { ResolveShadow(); }
-            if (cullingEnabled == null || !cullingEnabled.CanWrite) { return false; }
             try
             {
-                cullingEnabled.SetValue(null, value);
+                // Never write Shadow Culling's persistent BooleanSetting. The probe
+                // temporarily overrides only IsCullingAllowed and restores it on Dispose.
+                probeDisableCulling = !value;
                 if (!value) { clearCullingState?.Invoke(null, null); }
                 return GetCulling() == value;
             }
@@ -123,6 +145,16 @@ namespace QyzShadowClientProbe
                 WriteStatus("toggle_error:" + ex.GetType().Name);
                 return false;
             }
+        }
+
+        public static bool OverrideCullingGate(ref bool __result)
+        {
+            if (probeDisableCulling)
+            {
+                __result = false;
+                return false;
+            }
+            return true;
         }
 
         public static void BeforeCull(out long __state)
@@ -213,6 +245,7 @@ namespace QyzShadowClientProbe
             {
                 var pc = GameMain.PerformanceCounter;
                 bool? enabled = GetCulling();
+                bool? setting = GetSetting();
                 string screen = Screen.Selected?.GetType().Name ?? "none";
                 bool round = GameMain.GameSession?.IsRunning ?? false;
 
@@ -231,6 +264,7 @@ namespace QyzShadowClientProbe
                     phase + ":" + reason,
                     seconds,
                     enabled.HasValue ? enabled.Value.ToString() : "unknown",
+                    setting.HasValue ? setting.Value.ToString() : "unknown",
                     frameSamples.Count,
                     pc.AverageFramesPerSecond,
                     pc.CurrentFramesPerSecond,
@@ -319,11 +353,14 @@ namespace QyzShadowClientProbe
             {
                 var pc = GameMain.PerformanceCounter;
                 bool? enabled = GetCulling();
+                bool? setting = GetSetting();
                 string text =
                     "utc=" + DateTime.UtcNow.ToString("O") + Environment.NewLine +
                     "reason=" + reason + Environment.NewLine +
                     "phase=" + phase + Environment.NewLine +
-                    "culling_enabled=" + (enabled.HasValue ? enabled.Value.ToString() : "unknown") + Environment.NewLine +
+                    "effective_culling_enabled=" + (enabled.HasValue ? enabled.Value.ToString() : "unknown") + Environment.NewLine +
+                    "culling_setting_enabled=" + (setting.HasValue ? setting.Value.ToString() : "unknown") + Environment.NewLine +
+                    "probe_forced_disabled=" + probeDisableCulling + Environment.NewLine +
                     "shadow_plugin_found=" + (shadowPlugin != null) + Environment.NewLine +
                     "cull_method_found=" + (shadowPlugin != null && AccessTools.Method(shadowPlugin, "PerformEntityCulling") != null) + Environment.NewLine +
                     "fps_avg=" + pc.AverageFramesPerSecond.ToString(CultureInfo.InvariantCulture) + Environment.NewLine +
