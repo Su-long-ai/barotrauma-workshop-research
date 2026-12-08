@@ -83,9 +83,13 @@ jobs:
           test "$(wc -l < "$RUNNER_TEMP/b0-public.ids")" -eq 17
           test "$(sort -u "$RUNNER_TEMP/b0-public.ids" | wc -l)" -eq 17
 
-      - name: Build deterministic pending queue
+      - name: Build deterministic pending queue from current main registry
         run: |
-          python scripts/plan_g6_pending.py --out "$RUNNER_TEMP/g6-pending.json" >/dev/null
+          git fetch --no-tags --depth=1 origin main
+          git show FETCH_HEAD:docs/governance/GLOBAL_MOD_REGISTRY.csv > "$RUNNER_TEMP/main-registry.csv"
+          python scripts/plan_g6_pending.py \
+            --registry "$RUNNER_TEMP/main-registry.csv" \
+            --out "$RUNNER_TEMP/g6-pending.json" >/dev/null
           python - "$RUNNER_TEMP/g6-pending.json" <<'PY'
           import json,sys
           p=json.load(open(sys.argv[1],encoding="utf-8"))
