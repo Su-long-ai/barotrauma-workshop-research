@@ -1,0 +1,49 @@
+{
+  "schema": "qyz.performance.actions-receipt.v1",
+  "subject": "QYZ Enhanced Loading Exception Cleanup",
+  "registry_id": "support:qyz-enhanced-loading-exception-cleanup",
+  "gate": "G7_Lifecycle",
+  "verdict": "PASS_PROFILE",
+  "workflow": "Performance current-B0 cleanup G7 lifecycle",
+  "run_id": 48121108514,
+  "job_id": 147671724401,
+  "head_sha": "cb07ad58cc234d7c5ea61a24f095ea1e001a3cd4",
+  "runner": "windows-2025",
+  "lifecycle_cycles": 8,
+  "observed_round_started_lines": 8,
+  "hard_errors": [],
+  "lifecycle_pass": true,
+  "pass": true,
+  "resource_trend": {
+    "signal": "NO_MONOTONIC_RESIDUE_SIGNAL",
+    "rss_growth_first_to_last_bytes": 57421824,
+    "rss_slope_bytes_per_cycle": -9078442.666666666,
+    "rss_first3_mean_bytes": 1634125141.3333333,
+    "rss_last3_mean_bytes": 1565278208,
+    "cooldown_rss_slope_bytes_per_cycle": -10444848.761904761,
+    "threads_at_start": [
+      35,
+      31,
+      32,
+      32,
+      30,
+      30,
+      29,
+      31
+    ],
+    "handles_at_start": [
+      802,
+      771,
+      774,
+      775,
+      771,
+      769,
+      758,
+      761
+    ],
+    "strictly_increasing_rss": false,
+    "strictly_increasing_threads": false
+  },
+  "evidence_boundary": "Exact current-B0 plus cleanup support profile; proves repeated StartRound/EndRound lifecycle and resource-residue behavior. Does not prove G6, client rendering, or final G8 composition.",
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
