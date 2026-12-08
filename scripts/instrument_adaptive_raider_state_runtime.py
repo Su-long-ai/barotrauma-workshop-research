@@ -43,9 +43,36 @@ def main() -> None:
         "navigation ownership"
     )
 
+    # Test-only deterministic ownership injection. It does not alter the Workshop package on disk:
+    # the focused workflow applies this only to /tmp/adaptive-patched. Bind the first actually
+    # loaded AIControlled submarine so the EP and Adaptive navigation patches see the SAME object.
+    go='elseif a=="go" then if st.sub then st.started=-1e9; setPhase("approach","console") end'
+    force='''elseif a=="forcebind" then
+        local found=nil
+        pcall(function()
+            for i=0,Submarine.Loaded.Count-1 do
+                local cand=Submarine.Loaded[i]
+                local typ=(cand and cand.Info) and tostring(cand.Info.Type) or ""
+                if cand~=nil and cand~=main() and string.find(typ,"AIControlled",1,true)~=nil then
+                    found=cand
+                    break
+                end
+            end
+        end)
+        if found~=nil then
+            st.sub=found; st.mission=nil; st.home=found.WorldPosition; st.started=now()
+            setPhase("lurk","test forcebind")
+            print("[HOSTILE_AE_FORCEBIND] sub="..tostring(found.Info and found.Info.Name or "-").." type="..tostring(found.Info and found.Info.Type or "-"))
+            return "forcebound "..tostring(found.Info and found.Info.Name or "-")
+        end
+        print("[HOSTILE_AE_FORCEBIND] failed=no AIControlled submarine")
+        return "forcebind failed"
+    '''+go
+    s=replace_once(s,go,force,"test-only forcebind command")
+
     p.write_text(s,encoding="utf-8")
     rp=pathlib.Path(a.report);rp.parent.mkdir(parents=True,exist_ok=True)
-    rec={"file":str(p),"markers":["HOSTILE_AE_BIND","HOSTILE_AE_PHASE","HOSTILE_AE_NAV"]}
+    rec={"file":str(p),"markers":["HOSTILE_AE_BIND","HOSTILE_AE_PHASE","HOSTILE_AE_NAV","HOSTILE_AE_FORCEBIND"],"test_only_forcebind":True}
     rp.write_text(json.dumps(rec,indent=2),encoding="utf-8")
     print(rp.read_text())
 
