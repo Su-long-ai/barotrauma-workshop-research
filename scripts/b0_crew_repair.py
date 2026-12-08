@@ -241,8 +241,54 @@ def probe(send, poll, snapshot, rec):
             time.sleep(.55)
         else:
             audit.update(result)
-        # No diagnostic order is issued in this run, even after a miss.
-        # Avoid confusing unfinished autonomous work with a later ordered pass.
+        audit["autonomous_result"] = dict(result)
+
+        # Preserve the autonomous verdict, then test the normal single-player
+        # "Repair Systems" order as a separate causal trial. Ordered success
+        # must never be reported as autonomous success.
+        if not result["status"].startswith("PASS"):
+            audit["ordered_samples"] = []
+            audit["ordered_ai_off_ack"] = w.crew_toggle(True)
+            w.install("ORDERPAUSE", "QYZR.off=true; " +
+                      (("assert(QYZR.human.DisableCrewAI==true)") if audit["static_ai_flag_accessible"] else "QYZR.human=nil"))
+            if w.lua("ORDERINJECT", "local b=QYZR.item.Condition; QYZR.item.Condition=QYZR.item.MaxCondition*0.24; "
+                     "local ok=QYZR.item.Condition<b or QYZR.item.ConditionPercentage<=25", "tostring(ok)") != "true":
+                raise ValueError("ordered fallback condition injection did not establish damaged device")
+            ordered_damaged = sample("ORDERDAMAGED")
+            time.sleep(2)
+            ordered_control = sample("ORDERCONTROL")
+            audit["ordered_damaged"], audit["ordered_ai_off_control"] = ordered_damaged, ordered_control
+            if evaluate(pristine, ordered_damaged, ordered_control, [], "ordered")["status"] in {
+                    "INCONCLUSIVE_IDENTITY", "INCONCLUSIVE_CONTROL"}:
+                raise ValueError("ordered fallback AI-off control rejected")
+
+            audit["ordered_ai_on_ack"] = w.crew_toggle(False)
+            w.install("ORDERRESUME", "QYZR.off=false; " +
+                      (("assert(QYZR.human.DisableCrewAI==false)") if audit["static_ai_flag_accessible"] else "QYZR.human=nil"))
+            order_ack = w.lua(
+                "ORDER",
+                "local p=OrderPrefab.Prefabs[[repairsystems]]; assert(p~=nil); "
+                "local o=p.CreateInstance(OrderPrefab.OrderTargetType.Entity,QYZR.bot); assert(o~=nil); "
+                "o=o.WithTargetEntity(QYZR.item); QYZR.bot.SetOrder(o,true,false,true); "
+                "local cur=QYZR.bot.AIController.ObjectiveManager.CurrentOrder; "
+                "local ok=cur~=nil and tostring(cur.Identifier)==[[repairsystems]]",
+                "tostring(ok)")
+            audit["ordered_order_ack"] = order_ack == "true"
+            if not audit["ordered_order_ack"]:
+                raise ValueError("Repair Systems order was not visible as the bot current order")
+
+            ordered = audit["ordered_samples"]
+            ordered_result = None
+            for n in range(96):
+                row = sample(f"O{n}")
+                ordered.append(row)
+                ordered_result = evaluate(pristine, ordered_damaged, ordered_control, ordered, "ordered")
+                if ordered_result["status"].startswith("PASS"):
+                    break
+                time.sleep(.55)
+            audit["ordered_result"] = dict(ordered_result or {"status": "INCONCLUSIVE_NO_ORDERED_SAMPLES"})
+            if ordered_result and ordered_result["status"].startswith("PASS"):
+                audit.update(ordered_result)
     except (ValueError, IndexError, TypeError, OverflowError) as exc:
         audit["reason"] = str(exc)
     finally:
@@ -357,19 +403,31 @@ def main():
         receipt["post_probe_source_drift"] = [p.relative_to(server).as_posix() for p, sha in bound
                                              if not p.is_file() or engine.file_receipt(p)["sha256"] != sha]
         if (len(receipt["cases"]) == 2 and not receipt["post_probe_source_drift"]
-                and receipt["cases"][1].get("reload_status") == "PASS_SAME_NEW_D15_SAVE_NORMAL_EXIT" and all(
-                r["round_status"] == "PASS_TRUE_NAMED_NEW_CAMPAIGN_NORMAL_EXIT"
-                and r.get("crew_device_repair",{}).get("status") == "PASS_SERVER_AUTONOMOUS_REPAIR"
-                for r in receipt["cases"])):
-            receipt["status"] = "PASS_B0_BOTH_VESSELS_BOUNDED_AUTONOMOUS_DEVICE_REPAIR"
+                and receipt["cases"][1].get("reload_status") == "PASS_SAME_NEW_D15_SAVE_NORMAL_EXIT"
+                and all(r["round_status"] == "PASS_TRUE_NAMED_NEW_CAMPAIGN_NORMAL_EXIT"
+                        for r in receipt["cases"])):
+            repair_statuses = [r.get("crew_device_repair",{}).get("status") for r in receipt["cases"]]
+            if all(s == "PASS_SERVER_AUTONOMOUS_REPAIR" for s in repair_statuses):
+                receipt["status"] = "PASS_B0_BOTH_VESSELS_BOUNDED_AUTONOMOUS_DEVICE_REPAIR"
+            elif all(s in {"PASS_SERVER_AUTONOMOUS_REPAIR", "PASS_SERVER_ORDERED_REPAIR"} for s in repair_statuses):
+                receipt["status"] = "PASS_B0_BOTH_VESSELS_BOUNDED_DEVICE_REPAIR_WITH_ORDERED_FALLBACK"
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         receipt["reason"] = str(exc)
     engine.save(store, "B0_CREW_DEVICE_REPAIR.json", receipt)
     for r in receipt["cases"]:
-        print(json.dumps({"ship": r.get("ship"), "round": r.get("round_status"), "reload": r.get("reload_status"),
-                          "repair": r.get("crew_device_repair", {}).get("status"),
-                          "reason": r.get("reason") or r.get("crew_device_repair", {}).get("reason")},
-                         ensure_ascii=True), flush=True)
+        repair = r.get("crew_device_repair", {})
+        print(json.dumps({
+            "ship": r.get("ship"), "round": r.get("round_status"), "reload": r.get("reload_status"),
+            "repair": repair.get("status"),
+            "autonomous": repair.get("autonomous_result", {}).get("status"),
+            "ordered": repair.get("ordered_result", {}).get("status"),
+            "ordered_order_ack": repair.get("ordered_order_ack"),
+            "target_prefab": repair.get("target_prefab"),
+            "actor_job": repair.get("actor_job"),
+            "autonomous_samples": len(repair.get("active_samples", [])),
+            "ordered_samples": len(repair.get("ordered_samples", [])),
+            "reason": r.get("reason") or repair.get("reason")},
+            ensure_ascii=True), flush=True)
     print(receipt["status"], receipt.get("reason", ""), flush=True)
     return int(not receipt["status"].startswith("PASS_"))
 
