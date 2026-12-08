@@ -1,0 +1,146 @@
+name: Pre-play exact profile (artifact only)
+on:
+  push:
+    branches: ['audit/preplay-*']
+    paths:
+      - 'release/steam-ready-v1/profiles/**'
+      - 'release/steam-ready-v1/workshop_packages/**'
+      - 'projects/preplay_2026-12-08/STEAM_REQUIRED_ITEMS_LIVE_2026-12-08.json'
+      - 'release/steam-ready-v1/collection/WORKSHOP_IDS_V2.txt'
+      - 'scripts/preplay_exact_server.py'
+      - '.github/workflows/preplay-exact-server.yml'
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Filename in release/steam-ready-v1/profiles
+        required: true
+        default: QYZ_ONE_CLICK_PREPLAY_V1.xml
+        type: string
+      profile_sha256:
+        description: Required expected SHA-256 of the exact XML for a manual run
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: preplay-exact-server-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  PREPLAY_PROFILE_SHA256: ${{ inputs.profile_sha256 || '' }}
+jobs:
+  windows-exact-round:
+    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && startsWith(github.ref, 'refs/heads/audit/preplay-') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: ${{ fromJSON(inputs.profile && format('[{0}]', toJSON(inputs.profile)) || '["QYZ_ONE_CLICK_PREPLAY_V1.xml","QYZ_ONE_CLICK_PREPLAY_SAFE_V1.xml"]') }}
+    env:
+      PREPLAY_PROFILE: ${{ matrix.profile }}
+    runs-on: windows-latest
+    timeout-minutes: 48
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Select exact current candidate and initialize evidence
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP "preplay-evidence"
+          python scripts/preplay_exact_server.py plan --artifacts $out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install Windows server and download only the profile's Workshop packages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $run = Join-Path $env:RUNNER_TEMP "preplay"
+          $out = Join-Path $env:RUNNER_TEMP "preplay-evidence"
+          $sc = Join-Path $run "sc"
+          $server = Join-Path $run "server"
+          $lib = Join-Path $run "library"
+          New-Item -ItemType Directory -Path $sc,$server,$lib -Force | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\steamcmd.zip" -TimeoutSec 75
+          Expand-Archive "$sc\steamcmd.zip" "$sc"
+          $exe = Join-Path $sc "steamcmd.exe"
+          $required = @(Get-Content (Join-Path $out "workshop_ids.txt"))
+          $download = Join-Path $out "steamcmd-download.log"
+          $PSNativeCommandUseErrorActionPreference = $false
+          $ErrorActionPreference = "Continue"
+          Push-Location $sc
+          try {
+            $serverInstalled = $false
+            for ($i=1; $i -le 3; $i++) {
+              & $exe +force_install_dir $server +login anonymous +app_update 1026340 validate +quit 2>&1 |
+                Out-String -Stream | Tee-Object -FilePath $download -Append
+              if ($LASTEXITCODE -eq 0 -and (Test-Path "$server\DedicatedServer.exe")) {
+                $serverInstalled = $true
+                break
+              }
+              Start-Sleep -Seconds (3 * $i)
+            }
+            if (-not $serverInstalled) {
+              throw "SteamCMD failed to install and validate Windows Dedicated Server"
+            }
+            $missing = $required
+            for ($i=1; $i -le 2 -and $missing.Count -gt 0; $i++) {
+              $commands = Join-Path $run "download.txt"
+              @("@ShutdownOnFailedCommand 0", ('force_install_dir "' + $lib + '"'), "login anonymous") +
+                @($missing | ForEach-Object { "workshop_download_item 602960 $_ validate" }) + @("quit") |
+                Set-Content -Encoding ascii $commands
+              & $exe +runscript $commands 2>&1 | Out-String -Stream | Tee-Object -FilePath $download -Append
+              $missing = @($required | Where-Object {
+                -not ((Test-Path "$lib\steamapps\workshop\content\602960\$_\filelist.xml") -or
+                      (Test-Path "$sc\steamapps\workshop\content\602960\$_\filelist.xml"))
+              })
+              if ($missing.Count -ne 0) { Start-Sleep -Seconds (4 * $i) }
+            }
+            if ($missing.Count -ne 0) { Write-Warning ("Missing Workshop filelists: " + ($missing -join ",")) }
+          } finally {
+            Pop-Location
+          }
+          @("PREPLAY_SERVER=$server","PREPLAY_LIBRARY=$lib","PREPLAY_STEAMCMD=$sc") |
+            Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Prove runtime version, startup and a real private campaign round
+        shell: pwsh
+        run: |
+          python scripts/preplay_exact_server.py server --server "$env:PREPLAY_SERVER" --library "$env:PREPLAY_LIBRARY" --steamcmd "$env:PREPLAY_STEAMCMD" --artifacts (Join-Path $env:RUNNER_TEMP "preplay-evidence")
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Keep evidence even on timeout or failure
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: preplay-windows-${{ matrix.profile }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/preplay-evidence/
+          retention-days: 14
+          if-no-files-found: warn
+  public-required-items:
+    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && startsWith(github.ref, 'refs/heads/audit/preplay-') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: ${{ fromJSON(inputs.profile && format('[{0}]', toJSON(inputs.profile)) || '["QYZ_ONE_CLICK_PREPLAY_V1.xml","QYZ_ONE_CLICK_PREPLAY_SAFE_V1.xml"]') }}
+    env:
+      PREPLAY_PROFILE: ${{ matrix.profile }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify Steamworks recursive Required Items subscription closure
+        run: python scripts/preplay_exact_server.py required --artifacts "$RUNNER_TEMP/preplay-required"
+      - name: Keep subscription closure evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: preplay-required-${{ matrix.profile }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/preplay-required/
+          retention-days: 14
+          if-no-files-found: warn
