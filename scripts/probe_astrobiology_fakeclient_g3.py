@@ -6,7 +6,7 @@ synthetic entity allowed is a normal human witness bound to the connected client
 no Astrobiology event, monster, species, or target creature is ever forced/spawned.
 """
 from __future__ import annotations
-import argparse,importlib.util,json,pathlib,re,time
+import argparse,importlib.util,json,pathlib,re,sys,time
 
 TARGETS={"pelagica","radula","carybdea","cyprinus","carybdea_small","carybdea_medium","sphyrna"}
 HARD_RE=re.compile(
@@ -16,10 +16,21 @@ HARD_RE=re.compile(
     re.I,
 )
 
-def load_g6(path:pathlib.Path):
-    spec=importlib.util.spec_from_file_location("qyz_g6_canonical",path)
-    if spec is None or spec.loader is None: raise RuntimeError("cannot load canonical G6 module")
-    mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod);return mod
+def load_g6(path):
+    path=path.resolve()
+    sibling=str(path.parent)
+    added=sibling not in sys.path
+    if added: sys.path.insert(0,sibling)
+    try:
+        spec=importlib.util.spec_from_file_location("qyz_g6_canonical",path)
+        if spec is None or spec.loader is None: raise RuntimeError("cannot load canonical G6 module")
+        mod=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    finally:
+        if added:
+            try: sys.path.remove(sibling)
+            except ValueError: pass
 
 def parse_observation(text:str):
     lines=text.splitlines()
