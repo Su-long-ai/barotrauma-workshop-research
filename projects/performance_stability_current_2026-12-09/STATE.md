@@ -234,3 +234,21 @@ No `Barotrauma.exe`, `MainIconsAtlas.png`, `MapHUD.png`, or `waterbump.png` was 
 
 **Decision:** stop anonymous client-depot retries. The cloud official-client path must use either an upstream-supported headless/no-render path or a narrowly scoped test bootstrap. This is a harness availability issue, not a mod failure and not a freeze attribution.
 
+## Current-B0 cleanup G5 persistence
+
+Run `48119251824` is a PASS for the exact pinned B0 + cleanup campaign persistence profile.
+
+- base B0 SHA-256: `3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad`
+- ephemeral test profile SHA-256: `488b37951f7c0635ca1bd9ad4aa0d6fa334483f1a6a2a8d396389977a75104ce`
+- semantic SHA-256: `9e15d2833a875c45f57f4e98bdc0d11d86a53f90dec29cdbc48b66f78d9c5012`
+- 23 profile entries
+- fresh campaign: PASS
+- exact D-15 vessel identity: PASS
+- fresh save: `qyz-preplay-ci.save`, 289511 bytes, SHA-256 `c1cf9ad933627dbc8b24d2d519c2c43971b4afa0af826d90769f44b9a89cb346`
+- package payload drift before reload: none
+- second-process same-save reload: PASS
+- reloaded round: PASS
+- fresh/reload material errors: none
+
+Cleanup support G5 is therefore `PASS_PROFILE`. G7 and G8 remain independent pending gates.
+
