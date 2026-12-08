@@ -295,3 +295,22 @@ Authoritative current facts:
 - Exact runtime receipt: start succeeds at `state=0`; after the authored mission monsters are eliminated, the same exact mission reaches `state=1` repeatedly, with `failed=false`, zero hard errors and zero command errors.
 - This closes **G4 candidate behavior/state**. It does **not** yet claim campaign reward settlement, G5, G6, G7 or final-composition G8.
 - Adaptive candidate G4 has been separated from EP combination topology: candidate G4 now runs LuaCs + Adaptive only; EP pirate-route occupancy is retained as an explicit G8 cross-stack problem rather than a lower-gate blocker.
+
+
+## Latest checkpoint — 2026-12-09 production G4 + World V8
+
+Authoritative current facts:
+
+- **Adaptive Europa candidate G4 is now closed.** Actions run `48150438548` / job `147775802271` passed the real production campaign protocol. The source-outpost selected `ae_raiders_small` with `forced=false`, a connected protocol client sent ManageCampaign + ManageRound, the next real travel round contained active `ae_raiders_small`, real `DugongPirate` loaded, and Adaptive emitted both `HOSTILE_AE_BIND` and `HOSTILE_AE_NAV phase=lurk own=true`. Hard errors = 0, command errors = 0. See `ADAPTIVE_G4_PRODUCTION_2026-12-09.md`.
+- The previous “selected Raider but no active travel mission” failures were harness-order failures: the harness ended the source outpost before committing production selection. They are not candidate regressions.
+- **World MAIN authority is V8**, exact SHA-256 `0cea5e4440cd8180ebf93e88c0a2742316be53fc4ce97fbdf0d0b47f678a6d9d`. Exact V8 G6 and G7 are both PASS_PROFILE (Actions `48142632141` and `48142151125`). Use `HOSTILE_WORLD_FULL_G8_INPUTS_V1.json` for current cross-route inputs; do not fall back to V7/V6.
+- **Enhanced Pirates current blocker is narrower than earlier notes.** In the current matched campaign, disabling only ShipCommandTweaks global Character order hooks 5/6 does **not** clear recursion, while disabling the whole ShipCommandTweaks module does. A 1-4 vs 7-9 direct-hook group bisection is running. Do not revive the obsolete claim that 5/6 alone are the production root cause.
+- **Astrobiology G3 remains open**, but its prior single-round zero-spawn sample is not a compatibility failure. Current authored XML uses campaign event sets at distance milestones 0.15/0.40/0.60/0.80 and `characterfile` references. A six-independent-seed, four-milestone natural matrix is running without event/spawn commands.
+- Final combined G8 now has an explicit order contract and validator. No probe/test-only payload may enter the final profile.
+
+Current blocking sequence:
+1. finish EP ShipCommandTweaks exact hook isolation and production-safe repair;
+2. close Astrobiology natural G3;
+3. freeze patched EP identity/order with the already-closed Adaptive G4;
+4. materialize exact World V8 + Fleet/Military FULL + hostile candidate;
+5. run exact combined G5 → G6 → G7 → G8.
