@@ -8,7 +8,7 @@
 
 **探索底座历史：** [World NO_BT](docs/preplay/world-first/README.md) 是本版使用的较小世界组合，不是另一个合集。原始 5 公开/4 自制的专服与本机只读预检可追溯；11 项是当时的订阅范围（仅 9 启用）。35 与 36 项的旧大型安装包保留在历史分支，不能替代 B0。
 
-下一版合集的[游玩前准入、旧目录去向与候选证据](docs/preplay/PREPLAY_INTAKE.md)已建立独立跟踪入口；23 和 21 指候选配置的 Workshop 数，不代表已改 Steam 或替换发布 ZIP。
+在[旧候选准入表](docs/preplay/PREPLAY_INTAKE.md)中，rich 的 23、safe 的 21 是两套历史实验的 Workshop 启用数。现在的 23/21 是**同一份 B0** 的实际订阅/启用数，与那两套实验无关。逐路线看[首发成员与游玩门槛](docs/ROUTE_INDEX.md)。
 
 ## 当前权威分支
 
@@ -16,7 +16,8 @@
 |---|---|
 | 项目说明、规则与历史 | 默认分支 main；[历史差异盘点](docs/BRANCH_RECONCILIATION.md) |
 | 跨路线集成与组合晋级 | [集成状态](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/integration/cloud-continuation-2026-12-08/projects/cloud_integration_2026-12-08/STATUS.md) · [全局静态审计](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/integration/cloud-continuation-2026-12-08/global_compat/results/GLOBAL_STATIC_AUDIT_V1.md) |
-| 实际交付的 ZIP、配置、中文支持与订阅清单 | [中文安装说明](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/README_CN.md) · [发布摘要](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/RELEASE_SUMMARY_V1.json) |
+| 当前私人合集 B0 的成员、预设与证据 | [所有者最终回读、专服、预设与未验证范围](docs/preplay/collection/README.md) |
+| 较早 35/36 项 ZIP、配置和中文支持（非当前工坊默认） | [中文安装说明](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/README_CN.md) · [发布摘要](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/release/steam-ready-v1/RELEASE_SUMMARY_V1.json) |
 
 两个工作分支与 main 的职责不同；main 与 integration 分叉，不做强行重置或整分支合并。STATUS.json 中的 authority 快照字段用于审计追溯，而不是当前分支头。
 
@@ -61,6 +62,8 @@ Steam 所有者执行后两次回读，并由独立 Steamworks 进程再次双�
 **组合口径提醒：** CORE / FULL / COMBAT / FLEET 描述的是 global_compat 中各自的组合 profile，不自动等于发布目录里的 QYZ_ONE_CLICK_MAIN_V1.xml。除非配置内容和 profile SHA256 完全对应，不得把某一组合的 READY/PASS 套用到当前一键 ZIP。
 
 ## 当前需要继续完成的工作
+
+先服务正在交付的 B0：验证自然战役能否选到相连任务、实际生成何种敌人，核对装备取得/使用、玩家可见中文、长回合响应与客户端边界。只在独立分支 A/B，不改已发 23 项。[按路线找证据和具体缺口](docs/ROUTE_INDEX.md)。以下为旧组合仍未完成的独立门槛，不是 B0 已包含的模组：
 
 1. 为 FULL、COMBAT、FLEET 重新生成与当前 profile **精确 hash 匹配**的 Windows runtime 和 round-start 证据。
 2. 分别为 MAIN 与 FLEET_8 补齐精确 SHA 对应的 Windows Dedicated Server、真实 round-start 和 Windows 客户端烟测。客户端检查新战役、可玩场景、中文可见文本、存档/重载、日志错误。

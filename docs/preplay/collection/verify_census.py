@@ -92,6 +92,21 @@ def verify_selection(root, state):
     control=ev['why_rebound_is_optional']
     need(all(v['same_observed_level_seed'] and v['other_package_payloads_identical'] and v['payloads_removed']==['3848036735'] and not v['shared_payloads_changed'] and not v['performance_comparison_claimed'] for v in control.values()),'single-change comparison scope')
 
+def verify_published_roles(roles, selection, route_names):
+    """Every B0 public item belongs to one primary route; research roles are not release membership."""
+    need(roles['release'] == 'B0' and roles['source_profile_sha256'] == selection['profile_sha256'], 'role map not bound to B0')
+    groups = roles['route_public_active']
+    need(set(groups) == set(route_names) | {'infrastructure'}, 'role map has unknown/missing routes')
+    flattened = [v for assigned in groups.values() for v in assigned]
+    need(Counter(flattened) == Counter(selection['public_workshop_active']), 'missing, duplicate or unpublished active package')
+    soft = roles['subscribe_only_public_ids']
+    need(Counter(soft) == Counter(selection['public_workshop_subscription_only']) and set(soft).isdisjoint(flattened), 'wrong download-only scope')
+    need(roles['support_names'] == selection['required_local_support_names_in_profile_order'], 'published supports differ from verified source order')
+    for route, ids in roles['secondary_roles'].items():
+        need(route in groups and set(ids) <= set(flattened), 'secondary route promotes absent package')
+    for route, ids in roles['not_in_this_release'].items():
+        need(route in groups and set(ids).isdisjoint(set(soft)|set(flattened)), 'excluded item actually released')
+
 def verify_native_bridge(root, state):
     directory=root/'docs/preplay/collection'
     before=read(directory/'B0-before-steam-write.json')
@@ -125,4 +140,5 @@ if __name__ == '__main__':
     verify_selection(root,read(root/'STATUS.json')['whole_collection'])
     verify_native_bridge(root,read(root/'STATUS.json')['whole_collection'])
     verify_steam_release(root,read(root/'STATUS.json')['whole_collection'])
+    verify_published_roles(read(HERE/'B0-route-membership.json'), read(HERE/'B0-server-evidence.json'), read(root/'STATUS.json')['route_entries'])
     print('PASS: census, scoped game evidence and (if published) independent owner readback. No live client or Steam query by this tool.')
