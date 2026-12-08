@@ -1,0 +1,148 @@
+{
+  "schema": "qyz.world-main-v8.registry-delta.v1",
+  "generated_for": "docs/governance/GLOBAL_MOD_REGISTRY.csv",
+  "profile": {
+    "name": "QYZ_WORLD_MAIN_V8.xml",
+    "sha256": "0cea5e4440cd8180ebf93e88c0a2742316be53fc4ce97fbdf0d0b47f678a6d9d",
+    "semantic_sha256": "869941c78eabc394137f8686dd129ebf44e00457783dd898e56a79c1b9a0d2c4",
+    "entries": 19
+  },
+  "gates": {
+    "G6": {
+      "status": "PASS_PROFILE",
+      "run": 48142632141,
+      "job": 147748139825,
+      "contract": "A->station B->clean second-process reload at B->real B->C departure",
+      "validation_errors": []
+    },
+    "G7": {
+      "status": "PASS_PROFILE",
+      "run": 48142151125,
+      "job": 147746407465,
+      "contract": "fresh campaign + two exact same-save clean-process reloads; 3x85.281s",
+      "material_errors": []
+    }
+  },
+  "members": [
+    {
+      "kind": "workshop",
+      "id": "3745737955",
+      "name": "Astrobiology",
+      "inherit": [
+        "G6",
+        "G7"
+      ],
+      "semantic_open": [
+        "G3_NATURAL_INSTANCE"
+      ]
+    },
+    {
+      "kind": "workshop",
+      "id": "2518816103",
+      "name": "Barotraumatic",
+      "inherit": [
+        "G6",
+        "G7"
+      ],
+      "semantic_open": [
+        "G4_PRESSURE_SEMANTICS_IF_REQUIRED"
+      ]
+    },
+    {
+      "kind": "workshop",
+      "id": "3073925793",
+      "name": "Barotraumatic汉化",
+      "inherit": [
+        "G6",
+        "G7"
+      ],
+      "semantic_open": [
+        "CLIENT_LOCAL_GATE"
+      ]
+    },
+    {
+      "kind": "workshop",
+      "id": "2184257427",
+      "name": "New Wrecks For Barotrauma (With sellable wrecks)",
+      "inherit": [
+        "G6",
+        "G7"
+      ],
+      "semantic_open": [
+        "CLIENT_LOCAL_GATE"
+      ]
+    },
+    {
+      "kind": "workshop",
+      "id": "2544952900",
+      "name": "ADV Beacon Stations",
+      "inherit": [
+        "G6",
+        "G7"
+      ],
+      "semantic_open": [
+        "CLIENT_LOCAL_GATE"
+      ]
+    },
+    {
+      "kind": "workshop",
+      "id": "2852411866",
+      "name": "T.S.M MISSIONS-问君此去几时还",
+      "inherit": [
+        "G6",
+        "G7"
+      ],
+      "semantic_open": []
+    },
+    {
+      "kind": "local",
+      "name": "QYZ Barotraumatic CN Delta 1.0.282",
+      "inherit": [
+        "G6",
+        "G7"
+      ],
+      "semantic_open": [
+        "CLIENT_LOCAL_GATE"
+      ]
+    },
+    {
+      "kind": "local",
+      "name": "QYZ New Wrecks CN Runtime 1.0",
+      "inherit": [
+        "G6",
+        "G7"
+      ],
+      "semantic_open": [
+        "CLIENT_LOCAL_GATE"
+      ]
+    },
+    {
+      "kind": "local",
+      "name": "QYZ ADV Beacon CN Runtime 1.4",
+      "inherit": [
+        "G6",
+        "G7"
+      ],
+      "semantic_open": [
+        "CLIENT_LOCAL_GATE"
+      ]
+    },
+    {
+      "kind": "local",
+      "name": "QYZ EA CN Delta 1.45",
+      "inherit": [
+        "G6",
+        "G7"
+      ],
+      "semantic_open": [
+        "CLIENT_LOCAL_GATE"
+      ]
+    }
+  ],
+  "evidence": [
+    "projects/world_exploration_2026-12-08/WORLD_MAIN_V8_G6_G7_ACCEPTANCE_2026-12-09.md",
+    "Actions:48142632141",
+    "Actions:48142151125"
+  ],
+  "merge_rule": "Only update PASS_PROFILE for G6/G7 where the registry row is a member of this exact profile relationship. Do not infer candidate-specific G3/G4 or graphical client acceptance."
+}
