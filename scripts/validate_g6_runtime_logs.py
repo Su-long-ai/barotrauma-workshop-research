@@ -43,6 +43,11 @@ def main() -> int:
     ap.add_argument("--phase2-log", required=True, type=Path)
     ap.add_argument("--expected-version", required=True)
     ap.add_argument("--expected-submarine", required=True)
+    ap.add_argument(
+        "--result",
+        type=Path,
+        help="Optional canonical RESULT.json; when supplied, save-root version/submarine identity is authoritative.",
+    )
     ap.add_argument("--out", required=True, type=Path)
     args = ap.parse_args()
 
@@ -58,18 +63,55 @@ def main() -> int:
 
     selected = p1["selected_submarines"]
     leaving = p1["transition_leaving_submarines"]
-    if args.expected_submarine not in selected and args.expected_submarine not in leaving:
-        errors.append(
-            f"phase1: exact runtime submarine {args.expected_submarine!r} not observed in "
-            f"lobby selection or production transition; selected={selected!r}, leaving={leaving!r}"
-        )
+    save_identity = []
+    if args.result:
+        payload = json.loads(args.result.read_text(encoding="utf-8"))
+        candidates = [
+            ("phase1.a_save", ((payload.get("phase1") or {}).get("a_save") or {})),
+            ("phase1.b_save", ((payload.get("phase1") or {}).get("b_save") or {})),
+            ("phase2.b_save", ((payload.get("phase2") or {}).get("b_save") or {})),
+        ]
+        for label, rec in candidates:
+            if not rec:
+                continue
+            item = {
+                "label": label,
+                "save_version": rec.get("save_version", ""),
+                "submarine_name": rec.get("submarine_name", ""),
+                "sha256": rec.get("sha256", ""),
+            }
+            save_identity.append(item)
+            if item["save_version"] != args.expected_version:
+                errors.append(
+                    f"{label}: save version {item['save_version']!r} != {args.expected_version!r}"
+                )
+            if item["submarine_name"] != args.expected_submarine:
+                errors.append(
+                    f"{label}: exact saved submarine {item['submarine_name']!r} "
+                    f"!= {args.expected_submarine!r}"
+                )
+        if not save_identity:
+            errors.append("RESULT.json contains no authoritative campaign save identity")
+    else:
+        if args.expected_submarine not in selected and args.expected_submarine not in leaving:
+            errors.append(
+                f"phase1: exact runtime submarine {args.expected_submarine!r} not observed in "
+                f"lobby selection or production transition; selected={selected!r}, leaving={leaving!r}"
+            )
 
     receipt = {
-        "schema": "qyz.g6.runtime-log-identity.v1",
+        "schema": "qyz.g6.runtime-log-identity.v2",
         "expected_version": args.expected_version,
         "expected_submarine": args.expected_submarine,
+        "identity_authority": "campaign-save-root" if args.result else "server-console",
+        "result_path": str(args.result) if args.result else None,
+        "save_identity": save_identity,
         "phase1": p1,
         "phase2": p2,
+        "console_submarine_diagnostic": {
+            "selected": selected,
+            "transition_leaving": leaving,
+        },
         "pass": not errors,
         "errors": errors,
     }
