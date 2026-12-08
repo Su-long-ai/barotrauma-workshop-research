@@ -171,3 +171,16 @@ Artifact `qol-staging-runtime` ID `16130994709`, SHA-256 `4b530714946f0897ee6068
 
 This makes **Windows-client combined acceptance** the primary remaining gate for the recommended low-interference QOL stack. Neutral V4 is still unchanged.
 
+## Windows staging guard validation
+
+A dedicated non-V4-index staging controller now exists at `scripts/qol_staging_windows.ps1`.
+
+Live-machine guard validation passed while Barotrauma was running:
+- read-only Status detected all 10 missing staging Workshop packages and all 6 repository local support packages;
+- `SafeToMutate=false`;
+- attempted `Sync -DryRun` was rejected with `GAME_OR_SERVER_RUNNING`;
+- no staging state/config file was created;
+- the running client was not touched.
+
+See `evidence/QOL_STAGING_WINDOWS_GUARD_V1.md`. Actual sync/install/activation remains blocked until the game exits.
+
