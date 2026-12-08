@@ -1,0 +1,129 @@
+name: G6 station transition controlled smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - governance/g6-station-transition-harness-2026-12-08
+    paths:
+      - ".github/workflows/g6_station_transition_smoke.yml"
+      - "scripts/probe_station_transition_g6.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: g6-station-transition-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vanilla-g6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install harness dependencies
+        run: pip install --disable-pip-version-check pexpect
+
+      - name: Install Barotrauma 1.15.34.1 server and LuaCs publicized assemblies
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"
+          SV="$RUNNER_TEMP/sv"
+          LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+
+          "$SC/steamcmd.sh" +force_install_dir "$LIB" +login anonymous +workshop_download_item 602960 2559634234 validate +quit
+          test -f "$LIB/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux/DedicatedServer.dll"
+
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+
+      - name: Configure deterministic private vanilla server
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os,pathlib,xml.etree.ElementTree as ET
+          sv=pathlib.Path(os.environ["SERVER"])
+          cfg=ET.parse(sv/"config_player.xml")
+          root=cfg.getroot()
+          root.set("language","English")
+          root.set("verboselogging","true")
+          root.set("savedebugconsolelogs","true")
+          cps=root.find("contentpackages")
+          regs=cps.find("regularpackages")
+          regs.clear()
+          ET.indent(cfg,space="  ")
+          cfg.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+
+          p=sv/"serversettings.xml"
+          if p.exists():
+              st=ET.parse(p); sr=st.getroot()
+          else:
+              sr=ET.Element("serversettings"); st=ET.ElementTree(sr)
+          sr.set("name","QYZ G6 Controlled Smoke")
+          sr.set("IsPublic","False")
+          sr.set("password","")
+          sr.set("port","27015")
+          sr.set("queryport","27016")
+          sr.set("enableupnp","false")
+          sr.set("RequireAuthentication","False")
+          sr.set("MaxPlayers","4")
+          sr.set("autorestart","false")
+          ET.indent(st,space="  ")
+          st.write(p,encoding="utf-8",xml_declaration=True)
+          PY
+
+      - name: Build current-version protocol client
+        shell: bash
+        run: |
+          set -euxo pipefail
+          PUB="$LIB/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux"
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj -c Release -o "$RUNNER_TEMP/fakeclients" \
+            -p:GameDir="$SERVER" -p:PubDir="$PUB"
+          test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
+          echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
+
+      - name: Run controlled A-B-save-reload-B-C station transition
+        shell: bash
+        run: |
+          python scripts/probe_station_transition_g6.py \
+            --server "$SERVER" \
+            --fake-client "$FAKE" \
+            --out "projects/g6_station_transition/vanilla_control" \
+            --save-name "qyz-g6-ci" \
+            --sub "Dugong"
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g6-station-transition-vanilla-control
+          path: projects/g6_station_transition/vanilla_control
+          if-no-files-found: warn
