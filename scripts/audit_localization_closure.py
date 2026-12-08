@@ -756,6 +756,12 @@ def cmd_merge(args):
         r.get("WorkshopId", ""): r for r in fleet_subtext_rows if r.get("WorkshopId")
     }
 
+    semantic_subtext_path = BASE / "SUBTEXT_SEMANTIC_REVIEW.csv"
+    semantic_subtext_rows = read_csv(semantic_subtext_path) if semantic_subtext_path.exists() else []
+    semantic_subtext = {
+        r.get("WorkshopId", ""): r for r in semantic_subtext_rows if r.get("WorkshopId")
+    }
+
     external_path = BASE / "EXTERNAL_TARGETS.csv"
     external_rows = read_csv(external_path) if external_path.exists() else []
     external_ids = {r.get("WorkshopId", "") for r in external_rows if r.get("WorkshopId")}
@@ -1029,6 +1035,9 @@ def cmd_merge(args):
             "ManualUIReason": manual.get("Reason", ""),
             "FleetSubTextReview": fleet_subtext_state,
             "FleetSubTextReason": fleet_subtext.get("Reason", ""),
+            "SemanticSubTextState": semantic_state,
+            "SemanticSubTextCandidates": semantic.get("PlayerVisibleCandidates", ""),
+            "SemanticSubTextReason": semantic.get("Reason", ""),
             "RequiredIds": ";".join(sorted(set(
                 r.get("required_ids", [])
                 + [rid for dep in r.get("filelist_dependencies", []) for rid in dep.get("ids", [])]
@@ -1067,6 +1076,13 @@ def cmd_merge(args):
             row["FinalStaticGate"] = "SUB_TEXT_REVIEW"
         elif composed["missing_keys"] or composed["placeholder_mismatches"]:
             row["FinalStaticGate"] = "TEXT_GAP"
+        elif semantic_state == "PLAYER_VISIBLE_REMAINS" and semantic_visible_count > 0:
+            row["FinalStaticGate"] = "SUB_TEXT_REVIEW"
+        elif semantic_state == "NONPLAYER_ONLY":
+            if row["VersionState"] == "LEGACY_HEADER_RUNTIME_GATE":
+                row["FinalStaticGate"] = "VERSION_RUNTIME_GATE"
+            else:
+                row["FinalStaticGate"] = "STATIC_CLOSED"
         elif r.get("sub_visible_english_count", 0) and not r.get("sub_visible_chinese_count", 0):
             row["FinalStaticGate"] = "SUB_TEXT_REVIEW"
         elif row["VersionState"] == "LEGACY_HEADER_RUNTIME_GATE":
@@ -1143,7 +1159,7 @@ def cmd_merge(args):
                     "Source": "FilelistDependency", "Names": dep.get("names", ""),
                     "Order": dep.get("order", ""), "Optional": dep.get("optional", ""),
                 })
-    fields = ["WorkshopId","Title","Activation","Group","PriorChineseState","ClosureState","ChineseStatus","ComposedChineseStatus","FinalStaticGate","EffectiveCompatibilityGate","RuntimeEvidence","RuntimeEvidenceReason","ModVersion","GameVersion","GameVersionExact","VersionState","SupportValidatedRootVersion","SupportVersionState","SupportBinding","SupportBindingEvidence","EnglishKeys","ChineseKeys","ChineseNonemptyKeys","MissingVisibleKeys","PlaceholderMismatches","XMLVisibleLiterals","CodeVisibleLiterals","SubFilesParsed","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","DependencyScopeIncomplete","SteamRequiredGaps","ManualUIReview","ManualUIReason","FleetSubTextReview","FleetSubTextReason","RequiredIds","LoadOrderNotes","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","ComposedPlaceholderConflicts","ComposedOverrideKeys"]
+    fields = ["WorkshopId","Title","Activation","Group","PriorChineseState","ClosureState","ChineseStatus","ComposedChineseStatus","FinalStaticGate","EffectiveCompatibilityGate","RuntimeEvidence","RuntimeEvidenceReason","ModVersion","GameVersion","GameVersionExact","VersionState","SupportValidatedRootVersion","SupportVersionState","SupportBinding","SupportBindingEvidence","EnglishKeys","ChineseKeys","ChineseNonemptyKeys","MissingVisibleKeys","PlaceholderMismatches","XMLVisibleLiterals","CodeVisibleLiterals","SubFilesParsed","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","DependencyScopeIncomplete","SteamRequiredGaps","ManualUIReview","ManualUIReason","FleetSubTextReview","FleetSubTextReason","SemanticSubTextState","SemanticSubTextCandidates","SemanticSubTextReason","RequiredIds","LoadOrderNotes","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","ComposedPlaceholderConflicts","ComposedOverrideKeys"]
     write_csv(out / "LOCALIZATION_CLOSURE.csv", summary_rows, fields)
 
     final_rows = []
@@ -1189,9 +1205,11 @@ def cmd_merge(args):
             "SteamRequiredGaps": row.get("SteamRequiredGaps", ""),
             "ManualUIReview": row.get("ManualUIReview", ""),
             "FleetSubTextReview": row.get("FleetSubTextReview", ""),
+            "SemanticSubTextState": row.get("SemanticSubTextState", ""),
+            "SemanticSubTextCandidates": row.get("SemanticSubTextCandidates", ""),
         })
     final_rows.sort(key=lambda r: ({"MAIN": 0, "OPTIONAL": 1, "EXPERIMENTAL": 2}[r["FinalTier"]], r["Title"], r["WorkshopId"]))
-    final_fields = ["FinalTier","WorkshopId","Title","Activation","Group","DeclaredChineseState","ComposedChineseStatus","EffectiveCompatibilityGate","FinalStaticGate","RuntimeEvidence","ModVersion","GameVersion","VersionState","SupportValidatedRootVersion","SupportVersionState","SupportBinding","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","DependencyScopeIncomplete","SteamRequiredGaps","ManualUIReview","FleetSubTextReview"]
+    final_fields = ["FinalTier","WorkshopId","Title","Activation","Group","DeclaredChineseState","ComposedChineseStatus","EffectiveCompatibilityGate","FinalStaticGate","RuntimeEvidence","ModVersion","GameVersion","VersionState","SupportValidatedRootVersion","SupportVersionState","SupportBinding","SupportIds","ComposedMissingKeys","ComposedPlaceholderMismatches","SubVisibleEnglish","SubVisibleChinese","HardDependencyGaps","DependencyScopeIncomplete","SteamRequiredGaps","ManualUIReview","FleetSubTextReview","SemanticSubTextState","SemanticSubTextCandidates"]
     write_csv(out / "FINAL_CANDIDATE_CLOSURE.csv", final_rows, final_fields)
 
     final_tier_counts = Counter(r["FinalTier"] for r in final_rows)
