@@ -1,0 +1,51 @@
+{
+  "schema": "qyz.preplay.b1.freeze.v1",
+  "status": "FROZEN_FOR_ISOLATED_SMOKE_NOT_RELEASED",
+  "game_version": "1.15.34.1",
+  "baseline_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "campaign_vessel": "海夜曲级洋誓歌号",
+  "same_coordinate_support_revisions": [
+    "QYZ LuaCs Settings CN 1.0",
+    "QYZ BetterHealthUI CN Delta 2.3.0.2"
+  ],
+  "additions": [
+    {
+      "workshop_id": "3701257910",
+      "name": "Simple Scannable Plants",
+      "after_active_workshop_id": "3603749650",
+      "purpose": "Add wild plants to the existing mineral scanner instead of adding a new screen or keybind.",
+      "mod_version": "1.1",
+      "declared_game_version": "1.12.7.0",
+      "filelist_sha256": "d8e9e376b11ad9a514e4e73201aaaa643b51e538bdc192bcab578d401c0690a7",
+      "payload_sha256": "97311c4e38e670dd669e8db49bc3dbf840cde82385f83184839a9cd0a1088e87",
+      "required_items": [],
+      "filelist_must_enable_public_ids": [],
+      "original_workshop_dependency_evidence": "Author says no requirements; official page has no Required Items section. Read-only catalog asset check 2026-12-08T14:44:39Z found 2 raw files and RandomEvents-only registration; fresh Windows SteamCMD full bytes must match.",
+      "original_workshop_page": "https://steamcommunity.com/sharedfiles/filedetails/?id=3701257910",
+      "chinese_evidence": "Exact two-file artifact adds no visible strings and uses the already localized mineral scanner. In-game display, plant detection and control behavior remain unchecked on B1."
+    },
+    {
+      "workshop_id": "3330701878",
+      "name": "海夜曲护航型无人机母舰",
+      "after_active_workshop_id": "3116931023",
+      "purpose": "Add a distinct Chinese player carrier with drone/shuttle play instead of another conventional combat vessel.",
+      "mod_version": "1.0.79",
+      "declared_game_version": "1.15.34.1",
+      "filelist_sha256": "456eb9398a40e3c00b6f45bb0ba12a9fc1e60b3a5d7e992a977c3f2fe4aaf49a",
+      "payload_sha256": "bedebfe0174d7b16b3ca46032e662ebf177547ac127c20f514f3c00de8675837",
+      "required_items": [],
+      "filelist_must_enable_public_ids": [],
+      "original_workshop_dependency_evidence": "Independent owner Steamworks plus archived public Required Items row [] in 75fc2e024a1b7c316908010e1559b664bb1ce21b:projects/preplay_2026-12-08/STEAM_REQUIRED_ITEMS_LIVE_2026-12-08.json (sha256 28f85f1c32027d38a8f3063c2e102809318dc3360a7644302839c1e1708d60dd). Catalog read-only project SteamCMD cache check 2026-12-08T14:44:39Z: 6 files and 5 .sub assets; fresh Windows SteamCMD full bytes must match.",
+      "original_workshop_page": "https://steamcommunity.com/sharedfiles/filedetails/?id=3330701878",
+      "chinese_evidence": "Native Chinese actual sub definitions and PASS_CN_EVIDENCE in the frozen fleet manifest. Main package name and playable submarine are distinct; require exact runtime name 海夜曲级洋誓歌号."
+    }
+  ],
+  "extra_subscribe_only": [],
+  "candidate_scope": "B0 existing 21 active positions preserved, two same-name own supports upgraded, two public additions; same two public soft dependencies only subscribed. No change in Steam, owner package IDs, live or graphical client.",
+  "deferred": {
+    "3574799606": "Not this smoke; existing Chinese support does not remove the legacy CS dependency.",
+    "3413495302": "Not this smoke; previously observed R binding collision.",
+    "3847124130": "Not this smoke; exact injection dependency and client HUD remain separate.",
+    "auto_pickup": "Not this smoke; unverified automation/contact interaction and actual runtime option."
+  }
+}
