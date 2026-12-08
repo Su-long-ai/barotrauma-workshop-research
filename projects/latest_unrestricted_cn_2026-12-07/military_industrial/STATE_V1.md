@@ -66,5 +66,15 @@ The next quality gate is no longer generic compatibility scanning. It is Chinese
 - Expanded Military + exact TSM Guanwai real round: **PASS**.
 - FFE/EA clean A/B: both list orders reach a real round with 0 FFE recipe errors and 0 hard errors. The earlier FFE missing-ingredient noise came from a hash-invalid diagnostic mutation of the EA Workshop payload.
 - DDA source-compat Windows startup: **PASS** using pinned upstream VCE source, 1.15.33.2 publicized server refs + Immutable8 and dependency-first effective package loading. Stock Workshop VCE remains blocked.
-- DDA rebuilt Linux real-round + Windows-client compatibility matrix: **ACTIVE**.
+- DDA rebuilt VCE compatibility matrix: **PASS for Windows server startup + Linux real round + Windows Client build**. The rebuilt-source route is now `COMPAT_CANDIDATE_ISOLATED`; graphical Windows client gameplay remains an acceptance gate, not a server-runtime blocker.
 - Final integrated COMBAT/FLEET gate: **ACTIVE**. Earlier apparent green was rejected after detecting a Kubek/SBAI Linux MoonSharp/DirectoryNotFound user-data-path failure; the strict gate now classifies it as hard failure and tests a narrow Linux path correction.
+
+
+## DDA source-compat promotion
+
+- Rebuilt-source route status: `COMPAT_CANDIDATE_ISOLATED`.
+- Windows Dedicated Server 1.15.34.1: PASS, 0 material errors.
+- Linux Dedicated Server 1.15.34.1 real round: PASS, `Round started`, 0 material errors, no external DLL staging.
+- Windows VCE Client target: build PASS; graphical client runtime is not yet proven.
+- Stock Workshop VCE 2.1.0 remains FAIL and must not be conflated with the rebuilt-source route.
+- DDA stays separate from EA MAIN because of its broad item/Override/world/economy ownership.
