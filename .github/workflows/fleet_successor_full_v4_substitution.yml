@@ -1,0 +1,344 @@
+name: Fleet successor full V4 substitution matrix
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_successor_full_v4_substitution.yml
+
+permissions:
+  contents: write
+
+jobs:
+  substitute:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: RED_MORNING_T
+            source_id: "3844743799"
+            candidate_sub: "红晨T级超重型潜艇"
+            candidate_local: "QYZ Red Morning T CN Local"
+            recipe: "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/RED_MORNING_T_V1.json"
+            replace_id: "3116931023"
+            replace_sub: "[LRSS] D-15歼星舰"
+            role: "BATTLESHIP"
+          - variant: LEO
+            source_id: "3724580862"
+            candidate_sub: "狮子座~Leo"
+            candidate_local: "QYZ Leo Isolated Local"
+            recipe: "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/LEO_ISOLATED_V1.json"
+            replace_id: "2801643929"
+            replace_sub: "潜龙级-镇海"
+            role: "ATTACK"
+          - variant: TAURUS
+            source_id: "3724580862"
+            candidate_sub: "金牛座~Taurus"
+            candidate_local: "QYZ Taurus CN Local"
+            recipe: "projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/TAURUS_CN_V1.json"
+            replace_id: "2801643929"
+            replace_sub: "潜龙级-镇海"
+            role: "ATTACK"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      VARIANT: ${{ matrix.variant }}
+      SOURCE_ID: ${{ matrix.source_id }}
+      CANDIDATE_SUB: ${{ matrix.candidate_sub }}
+      CANDIDATE_LOCAL: ${{ matrix.candidate_local }}
+      RECIPE: ${{ matrix.recipe }}
+      REPLACE_ID: ${{ matrix.replace_id }}
+      REPLACE_SUB: ${{ matrix.replace_sub }}
+      ROLE: ${{ matrix.role }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - run: pip install pexpect
+
+      - name: Build exact substitution roster and download plan
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import csv,json,os,pathlib,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          profile=base/"fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_PLUS_DTVN_V1.xml"
+          active=json.loads((base/"fleet/ACTIVE_FLEET_INDEX_V1.json").read_text())
+          assert active["status"]=="ACCEPTED" and active["deployable_ship_count"]==8,active
+          assert active["profile"]==str(profile),active
+
+          with (base/"fleet/accepted_extended_v1/FLEET_ACCEPTED_EXTENDED_V1.csv").open(encoding="utf-8-sig",newline="") as f:
+              rows=list(csv.DictReader(f))
+          assert len(rows)==8,rows
+          found=[r for r in rows if r["SourceWorkshopId"]==os.environ["REPLACE_ID"] and r["Submarine"]==os.environ["REPLACE_SUB"]]
+          assert len(found)==1,found
+          rows=[r for r in rows if r not in found]
+          rows.append({
+              "FleetRole":os.environ["ROLE"],
+              "Submarine":os.environ["CANDIDATE_SUB"],
+              "SourceWorkshopId":os.environ["SOURCE_ID"],
+              "DeploymentPackageKind":"LOCAL_GENERATED_FROM_WORKSHOP",
+              "DeploymentPackageName":os.environ["CANDIDATE_LOCAL"],
+          })
+          assert len(rows)==8,rows
+          from collections import Counter
+          counts=Counter(r["FleetRole"] for r in rows)
+          assert counts==Counter({"ATTACK":2,"BATTLESHIP":2,"CARRIER":2,"SUPPORT":2}),counts
+
+          root=ET.parse(profile).getroot()
+          ids=[e.attrib["id"] for e in root if e.tag=="Workshop" and e.attrib.get("id")!=os.environ["REPLACE_ID"]]
+          # Source roots are downloaded to build generated local packages but are NOT activated.
+          roots=list(dict.fromkeys(ids+[os.environ["SOURCE_ID"],"3851090051"]))
+          pathlib.Path("/tmp/profile_path.txt").write_text(str(profile))
+          pathlib.Path("/tmp/root_ids.txt").write_text("\n".join(roots)+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(roots)+"\n")
+          pathlib.Path("/tmp/rows.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          pathlib.Path("/tmp/substitution.json").write_text(json.dumps({
+              "variant":os.environ["VARIANT"],
+              "candidate":{"role":os.environ["ROLE"],"workshop_id":os.environ["SOURCE_ID"],"submarine":os.environ["CANDIDATE_SUB"],"local_package":os.environ["CANDIDATE_LOCAL"]},
+              "replaced":{"workshop_id":os.environ["REPLACE_ID"],"submarine":os.environ["REPLACE_SUB"]},
+              "role_counts":dict(counts),
+          },ensure_ascii=False,indent=2),encoding="utf-8")
+          print(pathlib.Path("/tmp/substitution.json").read_text())
+          PY
+
+      - name: Install server and close Workshop dependency graph
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*4))
+          done
+          test "$ok" = 1
+          : >/tmp/successor-steamcmd.log
+          for round in 1 2 3 4; do
+            test -s /tmp/pending.txt || break
+            cp /tmp/pending.txt /tmp/this_round.txt
+            : >/tmp/pending.txt
+            while read -r id; do
+              test -n "$id" || continue
+              got=0
+              for try in 1 2 3; do
+                /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit 2>&1 | tee -a /tmp/successor-steamcmd.log || true
+                if test -f "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml"; then got=1; break; fi
+                sleep $((try*3))
+              done
+              if test "$got" = 0; then echo "$id" >>/tmp/pending.txt; fi
+            done </tmp/this_round.txt
+            python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET
+          wr=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          roots=[x.strip() for x in pathlib.Path("/tmp/root_ids.txt").read_text().splitlines() if x.strip()]
+          pending=[x.strip() for x in pathlib.Path("/tmp/pending.txt").read_text().splitlines() if x.strip()]
+          known=set(roots);discovered=[]
+          for wid in list(known):
+              fl=wr/wid/"filelist.xml"
+              if not fl.exists():continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency":continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in known:
+                          known.add(dep);discovered.append(dep)
+          missing=[x for x in discovered if not (wr/x/"filelist.xml").exists()]
+          merged=list(dict.fromkeys(pending+missing))
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(merged)+("\n" if merged else ""))
+          pathlib.Path("/tmp/root_ids.txt").write_text("\n".join(sorted(known))+"\n")
+          print("discovered",discovered,"missing",missing)
+          PY
+          done
+          if test -s /tmp/pending.txt; then cat /tmp/pending.txt >&2; exit 2; fi
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+
+      - name: Generate DTV-N and successor local packages
+        run: |
+          set -euxo pipefail
+          python -m py_compile scripts/fleet_build_dtvn_cn_package.py scripts/fleet_build_localized_subpackage.py scripts/fleet_extract_visible_literals.py scripts/fleet_audit_linked_sub_resolution.py
+          python scripts/fleet_build_dtvn_cn_package.py             --source /tmp/lib/steamapps/workshop/content/602960/3851090051             --out /tmp/dtvn-cn --manifest /tmp/dtvn-build.json
+          python scripts/fleet_extract_visible_literals.py             --source /tmp/dtvn-cn --sub-name "DTV-N" --sub-name "Bomber Drone" --sub-name "N-01 Shuttle"             --sub-name "Recon Drone" --sub-name "DPV - 1" --out /tmp/dtvn-visible.json
+          python scripts/fleet_audit_linked_sub_resolution.py             --source /tmp/dtvn-cn --workshop-id 3851090051 --sub-name "DTV-N" --out /tmp/dtvn-links.json
+
+          python scripts/fleet_build_localized_subpackage.py             --source "/tmp/lib/steamapps/workshop/content/602960/$SOURCE_ID"             --out /tmp/successor-local --config "$RECIPE" --manifest /tmp/successor-build.json
+          python scripts/fleet_extract_visible_literals.py             --source /tmp/successor-local --sub-name "$CANDIDATE_SUB" --out /tmp/successor-visible.json
+
+          python - <<'PY'
+          import json
+          db=json.load(open("/tmp/dtvn-build.json"));dt=json.load(open("/tmp/dtvn-visible.json"));dl=json.load(open("/tmp/dtvn-links.json"))
+          sb=json.load(open("/tmp/successor-build.json"));st=json.load(open("/tmp/successor-visible.json"))
+          assert db["pass"] and dt["literal_count"]==0 and dl["carrier_link_integrity_pass"],(db,dt,dl)
+          assert dl["resolved_craft_count"]==4 and dl["unresolved_craft_count"]==0,dl
+          assert sb["pass"] and st["literal_count"]==0,(sb,st)
+          PY
+
+      - name: Materialize exact full V4 substitution profile
+        run: |
+          python - <<'PY'
+          import json,os,pathlib,shutil,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          sv=pathlib.Path("/tmp/sv");lm=sv/"LocalMods"
+          shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          wr=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          for wid in [x.strip() for x in pathlib.Path("/tmp/root_ids.txt").read_text().splitlines() if x.strip()]:
+              src=wr/wid
+              if src.exists():shutil.copytree(src,lm/wid,dirs_exist_ok=True)
+
+          localmap={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+              try:localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+              except Exception:pass
+
+          profile=pathlib.Path("/tmp/profile_path.txt").read_text().strip()
+          pr=ET.parse(profile).getroot()
+          tree=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");cfg=tree.getroot()
+          cfg.set("language","Simplified Chinese");cfg.set("autoordermodlist","false")
+          regs=cfg.find("contentpackages").find("regularpackages");regs.clear()
+          materialized=[]
+          candidate_inserted=False
+          for e in pr:
+              if e.tag=="Vanilla":continue
+              if e.tag=="Workshop":
+                  wid=e.attrib["id"]
+                  if wid==os.environ["REPLACE_ID"]:
+                      folder="QYZ-Successor-Local"
+                      shutil.copytree("/tmp/successor-local",lm/folder,dirs_exist_ok=True)
+                      ET.SubElement(regs,"package",{"path":f"LocalMods/{folder}/filelist.xml"})
+                      materialized.append({"kind":"Local","name":os.environ["CANDIDATE_LOCAL"],"folder":folder,"replaces_workshop":wid})
+                      candidate_inserted=True
+                      continue
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
+                  materialized.append({"kind":"Workshop","id":wid,"name":e.attrib.get("name","")})
+              elif e.tag=="Local":
+                  name=e.attrib["name"]
+                  if name=="QYZ DTV-N CN Local":
+                      src=pathlib.Path("/tmp/dtvn-cn");folder="QYZ-DTVN-CN"
+                  else:
+                      src=localmap.get(name);folder=src.name if src else ""
+                  if not src or not pathlib.Path(src).exists():raise SystemExit("missing local package "+name)
+                  dst=lm/folder;shutil.copytree(src,dst,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{folder}/filelist.xml"})
+                  materialized.append({"kind":"Local","name":name,"folder":folder})
+          assert candidate_inserted,"replacement slot was not found in accepted profile"
+          ET.indent(tree,space="  ");tree.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          pathlib.Path("/tmp/materialized.json").write_text(json.dumps(materialized,ensure_ascii=False,indent=2),encoding="utf-8")
+          PY
+
+      - name: Start all eight vessels in substituted full V4 profile
+        run: |
+          python - <<'PY'
+          import datetime,json,os,pathlib,pexpect,re,signal,time
+          rows=json.loads(pathlib.Path("/tmp/rows.json").read_text())
+          results=[]
+          hard_re=re.compile(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",re.I)
+          reject_re=re.compile(r"Failed to start a new round|Could not find submarine|submarine .* not found",re.I)
+          for idx,row in enumerate(rows,1):
+              name=row["Submarine"];log=pathlib.Path("/tmp")/f"substitution_{idx:02d}.log"
+              started=False;cursor=0;probe_error=None
+              with log.open("w",encoding="utf-8") as lf:
+                  c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+                  def pump(seconds,until_started=False):
+                      global started,cursor
+                      deadline=time.monotonic()+seconds
+                      while time.monotonic()<deadline:
+                          try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1.0,max(.05,deadline-time.monotonic())))
+                          except Exception:continue
+                          if i==0:cursor+=1;c.send("\x1b[1;1R")
+                          elif i==1:
+                              started=True
+                              if until_started:return True
+                          elif i==2:return False
+                      return started if until_started else True
+                  try:
+                      if not pump(150,True):probe_error="server did not reach started state"
+                      else:
+                          c.sendline("sub "+name);pump(3)
+                          c.sendline('sub "'+name.replace('"','\\\"')+'"');pump(3)
+                          c.sendline("start");pump(60)
+                  except Exception as e:probe_error=repr(e)
+                  finally:
+                      try:c.sendcontrol("c");pump(2);c.close(force=True)
+                      except Exception:
+                          try:c.kill(signal.SIGKILL)
+                          except Exception:pass
+              lines=log.read_text(errors="ignore").splitlines()
+              selected=[x for x in lines if "Selected sub:" in x]
+              exact=any(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I) for x in selected)
+              rounds=[x for x in lines if re.search(r"Round started|Starting (?:a )?(?:new )?round|loading.*level",x,re.I)]
+              hard=[x for x in lines if hard_re.search(x)]
+              if exact:
+                  exact_i=max(i for i,x in enumerate(lines) if re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I))
+                  rejected=[x for x in lines[exact_i+1:] if reject_re.search(x)]
+              else:
+                  rejected=[x for x in lines if reject_re.search(x)]
+              rec={"workshop_id":row["SourceWorkshopId"],"role":row["FleetRole"],"submarine":name,
+                   "server_started":started,"selected_exact":exact,"round_started":bool(rounds),
+                   "hard_errors":hard[-40:],"start_rejections":rejected[-20:],"probe_error":probe_error,
+                   "selected_lines":selected[-8:],"round_signals":rounds[-20:],"cursor_queries_answered":cursor}
+              rec["pass"]=bool(started and exact and rounds and not hard and not rejected and not probe_error)
+              results.append(rec);print(json.dumps(rec,ensure_ascii=False,indent=2));time.sleep(1)
+
+          root=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/substitution_full_v4_v1")/os.environ["VARIANT"]
+          root.mkdir(parents=True,exist_ok=True)
+          summary={
+              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "tested_commit":os.environ.get("GITHUB_SHA",""),
+              "substitution":json.loads(pathlib.Path("/tmp/substitution.json").read_text()),
+              "materialized_profile":json.loads(pathlib.Path("/tmp/materialized.json").read_text()),
+              "candidate_build":json.loads(pathlib.Path("/tmp/successor-build.json").read_text()),
+              "candidate_text_after":json.loads(pathlib.Path("/tmp/successor-visible.json").read_text()),
+              "results":results,
+          }
+          summary["pass"]=len(results)==8 and all(x["pass"] for x in results)
+          (root/"RESULT.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          if not summary["pass"]:raise SystemExit(2)
+          PY
+
+      - name: Persist substitution evidence
+        if: always()
+        run: |
+          set -euxo pipefail
+          src="projects/latest_unrestricted_cn_2026-12-07/fleet/substitution_full_v4_v1/$VARIANT"
+          test -f "$src/RESULT.json" || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/substitution-result
+          cp -a "$src" /tmp/substitution-result
+          for i in 1 2 3 4 5 6; do
+            git fetch origin fleet/super-submarines-2026-12-08
+            git reset --hard origin/fleet/super-submarines-2026-12-08
+            dst="projects/latest_unrestricted_cn_2026-12-07/fleet/substitution_full_v4_v1/$VARIANT"
+            rm -rf "$dst";mkdir -p "$(dirname "$dst")";cp -a /tmp/substitution-result "$dst"
+            git add "$dst"
+            git commit -m "Probe $VARIANT equal-size full V4 fleet substitution" || exit 0
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-successor-substitution-${{ matrix.variant }}
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/fleet/substitution_full_v4_v1/${{ matrix.variant }}
+            /tmp/substitution_*.log
+            /tmp/successor-build.json
+            /tmp/successor-visible.json
+            /tmp/materialized.json
+            /tmp/successor-steamcmd.log
+          if-no-files-found: warn
