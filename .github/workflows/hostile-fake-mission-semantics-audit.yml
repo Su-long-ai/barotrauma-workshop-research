@@ -44,12 +44,13 @@ jobs:
             "CSharp/Shared/FactionIntrigueRewards.cs",
             "CSharp/Shared/IntrigueRewardMarkers.cs",
             "CSharp/Shared/IntrigueRewardReceipt.cs",
+            "CSharp/Shared/IntrigueRewardSummary.cs",
             "CSharp/Shared/IntrigueMissionIssuer.cs",
             "CSharp/Shared/IntrigueMissionOffers.cs",
             "CSharp/Shared/IntrigueStartingReputation.cs",
             "CSharp/Shared/IntriguePatches.cs"
           ]
-          rx=re.compile(r"(reward|reputation|credit|money|mission|complete|success|fail|save|load|marker|receipt|once|duplicate|campaign|faction)",re.I)
+          rx=re.compile(r"(reward|reputation|credit|money|mission|complete|success|fail|save|load|marker|receipt|once|duplicate|campaign|faction|merge|hash|key|identifier|contains|tryadd|dictionary|hashset|apply|award)",re.I)
           sig=re.compile(r"^\s*(?:public|private|protected|internal|static|sealed|virtual|override|async|partial|readonly|\s)+[^=;{}]+\([^;{}]*\)\s*(?:=>|\{)?\s*$")
           for rel in wanted:
             p=root/rel
@@ -89,7 +90,14 @@ jobs:
           dest=pathlib.Path("projects/hostile_ecology_2026-12-08/fake_mission_semantics")
           dest.mkdir(parents=True,exist_ok=True)
           (dest/"SEMANTICS_AUDIT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
-          print(json.dumps(out,ensure_ascii=False,indent=2))
+          compact={}
+          for rel,hits in out["source_files"].items():
+            if any(k in rel for k in ("RewardReceipt","RewardMarkers","RewardSummary","FactionIntrigueRewards")):
+              compact[rel]=[h for h in hits if re.search(r"(merge|hash|key|identifier|contains|tryadd|dictionary|hashset|apply|award|receipt|reward|reputation|credit)",h["text"],re.I)]
+          print("=== COMPACT_REWARD_SEMANTICS ===")
+          print(json.dumps(compact,ensure_ascii=False,indent=2))
+          print("=== MISSION_XML ===")
+          print(json.dumps(out["missions"],ensure_ascii=False,indent=2))
           PY
 
       - uses: actions/upload-artifact@v4
