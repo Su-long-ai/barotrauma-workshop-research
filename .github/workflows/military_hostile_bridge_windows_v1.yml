@@ -103,7 +103,7 @@ jobs:
       - name: Apply Enhanced Pirates 1.15.34.1 compatibility recipe
         shell: pwsh
         run: |
-          python patch_enhanced_pirates_11534.py "$env:LIB\steamapps\workshop\content\602960\3790825866" "$env:RUNNER_TEMP\enhanced-pirates-patched" --report "projects\hostile_ecology_2026-12-08\PATCH_AUDIT_$env:PROFILE.json"
+          python -X utf8 patch_enhanced_pirates_11534.py "$env:LIB\steamapps\workshop\content\602960\3790825866" "$env:RUNNER_TEMP\enhanced-pirates-patched" --report "projects\hostile_ecology_2026-12-08\PATCH_AUDIT_$env:PROFILE.json"
 
       - name: Apply Kubek / Adaptive ownership recipe
         shell: pwsh
