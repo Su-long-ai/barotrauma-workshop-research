@@ -1,0 +1,85 @@
+{
+  "schema": "qyz.performance.current-b0-windows-lifecycle.v1",
+  "source_run_id": 48117257475,
+  "source_run_url": "https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48117257475",
+  "artifact_id": 16192983089,
+  "artifact_zip_sha256": "be3587bf2d67f7e8874ffe8347d841d7bf5c872d04d220cca62b3a28279b4745",
+  "game_target": "1.15.34.1",
+  "baseline_source_sha": "60890d66644d370dc6e7962201cbc01f460b893e",
+  "profile": "QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml",
+  "profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "accepted_preplay": {
+    "fresh_campaign_pass": true,
+    "reload_pass": true,
+    "profile_entry_count": 22,
+    "save_name": "qyz-preplay-ci.save",
+    "save_size": 84233,
+    "save_sha256": "762c30f26c37269b602e6c53bed7e01e5abb2852180211cdc9276a35f4124736",
+    "payload_drift": [],
+    "fresh_round_started": true,
+    "reload_round_started": true,
+    "fresh_sustained_seconds": 20,
+    "reload_sustained_seconds": 20,
+    "orderly_exit": true,
+    "material_errors": []
+  },
+  "lifecycle": {
+    "requested_cycles": 8,
+    "observed_round_started_lines": 8,
+    "all_end_signals": true,
+    "hard_errors": [],
+    "pass": true
+  },
+  "resource_trend": {
+    "rss_start_bytes": [
+      1583939584,
+      1698828288,
+      1702359040,
+      1701216256,
+      1706622976,
+      1572569088,
+      1544241152,
+      1549070336
+    ],
+    "rss_growth_first_to_last": -34869248,
+    "rss_slope_bytes_per_cycle": -16678375.61904762,
+    "rss_first3_mean": 1661708970.6666667,
+    "rss_last3_mean": 1555293525.3333333,
+    "cooldown_rss_bytes": [
+      1536827392,
+      1654308864,
+      1653866496,
+      1657401344,
+      1530081280,
+      1501200384,
+      1500041216,
+      1498816512
+    ],
+    "cooldown_rss_slope_bytes_per_cycle": -19318247.61904762,
+    "threads_at_start": [
+      35,
+      31,
+      31,
+      33,
+      31,
+      28,
+      28,
+      29
+    ],
+    "handles_at_start": [
+      795,
+      767,
+      776,
+      779,
+      776,
+      764,
+      770,
+      764
+    ],
+    "strictly_increasing_rss": false,
+    "strictly_increasing_threads": false,
+    "signal": "NO_MONOTONIC_RESIDUE_SIGNAL"
+  },
+  "interpretation": "The earlier four-cycle +304 MB RSS observation is not a sustained current-B0 leak signal. Exact pinned B0 across eight Windows server campaign lifecycle cycles shows successful repeated StartRound/EndRound, exact fresh/reload persistence, no material errors, and a negative RSS trend after early warm-up.",
+  "historic_freeze_attribution": "UNATTRIBUTED"
+}
