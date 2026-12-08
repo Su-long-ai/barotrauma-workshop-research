@@ -63,6 +63,7 @@ local ADV_SUBS = {
 }
 
 local EXACT = {
+    ["CLOSED"] = "关闭",
     ["Europalines is pleased to welcome you on board. Please take your seat & fasten your seatbelt. The departure is comming soon."] = "欧罗巴线路公司欢迎您登艇。请就座并系好安全带，穿梭艇即将出发。",
     ["ADV BEACON STATIONS"] = "高级信标站",
     ["The shipyard 67 is proud to announce the release of the \"ARONNAX\", a new explorer class submarine."] = "67号船厂隆重宣布推出全新探索级潜艇“阿罗纳克斯”。",
@@ -301,6 +302,23 @@ local EXACT = {
 
 local TOTAL_PATCHED = 0
 
+local function normalizeSource(value)
+    local v = tostring(value or "")
+    v = string.gsub(v, "\r", " ")
+    v = string.gsub(v, "\n", " ")
+    v = string.gsub(v, "\194\160", " ")
+    v = string.gsub(v, "\226\128\139", "")
+    v = string.gsub(v, "^%s+", "")
+    v = string.gsub(v, "%s+$", "")
+    v = string.gsub(v, "%s+", " ")
+    return v
+end
+
+local NORMALIZED_EXACT = {}
+for source, replacement in pairs(EXACT) do
+    NORMALIZED_EXACT[normalizeSource(source)] = replacement
+end
+
 local function isScoped(item)
     if item == nil or item.Submarine == nil or item.Submarine.Info == nil then return false end
     local name = tostring(item.Submarine.Info.Name)
@@ -309,7 +327,7 @@ end
 
 local function dynamic(text)
     if text == nil then return nil end
-    local v = tostring(text)
+    local v = normalizeSource(text)
     local x
 
     x = string.match(v, "^POWER:%s*(.+)$")
@@ -363,6 +381,79 @@ local function dynamic(text)
     end
     x = string.match(v, "^NEXT SHUTTLE IN%s+(.+)%s+MIN$")
     if x then return "下一班穿梭艇" .. x .. "分钟后到达" end
+    x = string.match(v, '^ORANGE LINE:%s*NEXT SHUTTLE TO%s+".-"%s+IN%s+(%d+)%s+MIN%.%.%.end
+
+local function translate(text)
+    if text == nil then return nil end
+    local raw = tostring(text)
+    local normalized = normalizeSource(raw)
+    if normalized == "[CurrentBiomeName]" then return nil end
+    return EXACT[raw] or EXACT[normalized] or NORMALIZED_EXACT[normalized] or dynamic(normalized)
+end
+
+local function patchItem(item)
+    if not isScoped(item) then return false end
+    local label = item:GetComponentString("ItemLabel")
+    if label == nil then return false end
+    local replacement = translate(label.Text)
+    if replacement == nil or replacement == tostring(label.Text) then return false end
+    label.Text = replacement
+    TOTAL_PATCHED = TOTAL_PATCHED + 1
+    return true
+end
+
+local function countUnresolved()
+    local unresolved = 0
+    local samples = {}
+    for _, item in pairs(Item.ItemList) do
+        if isScoped(item) then
+            local label = item:GetComponentString("ItemLabel")
+            if label ~= nil then
+                local raw = tostring(label.Text)
+                local normalized = normalizeSource(raw)
+                if normalized ~= "[CurrentBiomeName]" and string.find(normalized, "[A-Za-z][A-Za-z][A-Za-z][A-Za-z]") ~= nil then
+                    unresolved = unresolved + 1
+                    if #samples < 12 then table.insert(samples, normalized) end
+                end
+            end
+        end
+    end
+    print("[QYZ ADV CN] unresolved ItemLabel count=" .. tostring(unresolved))
+    if #samples > 0 then
+        print("[QYZ ADV CN] unresolved samples=" .. table.concat(samples, " || "))
+    end
+    return unresolved
+end
+
+local function patchAll(audit)
+    local changed = 0
+    for _, item in pairs(Item.ItemList) do
+        if patchItem(item) then changed = changed + 1 end
+    end
+    print("[QYZ ADV CN] patched ItemLabel count=" .. tostring(changed) .. " cumulative=" .. tostring(TOTAL_PATCHED))
+    if audit then countUnresolved() end
+end
+
+print("[QYZ ADV CN] runtime support loaded")
+Hook.Add("roundStart", "qyz.adv.cn.roundstart", function()
+    -- Beacon labels can be created and then rewritten by signal components during round startup.
+    -- Use bounded startup sweeps instead of a permanent polling loop.
+    Timer.Wait(function() patchAll(false) end, 250)
+    Timer.Wait(function() patchAll(false) end, 1500)
+    Timer.Wait(function() patchAll(false) end, 4000)
+    Timer.Wait(function() patchAll(false) end, 7000)
+    Timer.Wait(function() patchAll(true) end, 10000)
+end)
+Hook.Add("item.created", "qyz.adv.cn.itemcreated", function(item)
+    Timer.Wait(function() patchItem(item) end, 1)
+end)
+Hook.Add("signalReceived", "qyz.adv.cn.signal", function(signal, connection)
+    if connection == nil or connection.Item == nil then return end
+    if tostring(connection.Name) ~= "set_text" then return end
+    Timer.Wait(function() patchItem(connection.Item) end, 1)
+end)
+)
+    if x then return "橙线：下一班穿梭艇" .. x .. "分钟后到达……" end
     return nil
 end
 
