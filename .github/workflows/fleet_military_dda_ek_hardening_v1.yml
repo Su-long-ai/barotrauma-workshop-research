@@ -33,7 +33,7 @@ jobs:
       - name: Validate reused hardening drivers
         shell: pwsh
         run: |
-          python -m py_compile scripts/materialize_fleet_military_profile.py scripts/select_military_runtime_samples.py scripts/probe_military_g3_runtime.py scripts/probe_military_g3_economy_fit.py scripts/probe_fleet_military_campaign_create.py scripts/probe_fleet_military_campaign_reload.py scripts/probe_fleet_military_g7_lifecycle.py scripts/stage_dda_vce_windows_rebuild.py
+          python -m py_compile scripts/materialize_fleet_military_profile.py scripts/select_military_runtime_samples.py scripts/probe_military_g3_runtime.py scripts/probe_military_g3_economy_fit.py scripts/probe_fleet_military_campaign_create.py scripts/probe_fleet_military_campaign_reload.py scripts/probe_fleet_military_g7_lifecycle.py scripts/inspect_barotrauma_save.py scripts/stage_dda_vce_windows_rebuild.py
           python -m pip install pywinpty psutil
 
       - name: Install current server and exact Workshop closure
@@ -182,7 +182,7 @@ jobs:
             "test_harness_packages_present":False,
             "scope":"D15 + expanded military + DDA/VCE/Gunsmith + EK Remastered quartet"
           }
-          r["g5_save_identity_pass"]=bool(save and save.get("submarine")=="[LRSS] D-15歼星舰")
+          r["g5_save_identity_pass"]=bool(save and save.get("submarine")=="[LRSS] D-15歼星舰" and any(x.get("name")=="[LRSS] D-15歼星舰.sub" for x in save.get("subfiles",[])))
           r["g5_pass"]=bool(create and create.get("pass") and r["g5_save_identity_pass"] and reload and reload.get("pass"))
           r["g3_spawn_pass"]=bool(content and content.get("pass") and targets.issubset(observed))
           r["g3_economy_fit_pass"]=bool(economy and economy.get("pass"))
