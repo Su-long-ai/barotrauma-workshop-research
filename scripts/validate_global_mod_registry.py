@@ -2,6 +2,7 @@
 import csv
 from pathlib import Path
 import sys
+import re
 
 PATH = Path("docs/governance/GLOBAL_MOD_REGISTRY.csv")
 REQUIRED = [
@@ -21,6 +22,10 @@ ALLOWED_PROMOTION = {"BASELINE","RESEARCH","BLOCKED","HOLD","SERVER_READY","CLIE
 ALLOWED_CLIENT_REQ = {"YES","NO","CONDITIONAL"}
 ALLOWED_CLIENT = {"PASS_EXACT","PASS_PROFILE","NOT_REQUIRED","PENDING","STALE","BLOCKED","NOT_PROVEN","UNKNOWN"}
 ALLOWED_IMPORT = {"CURRENT","IMPORT_PENDING","IMPORTED_PARTIAL","IMPORTED"}
+G6_EVIDENCE_RE = re.compile(
+    r"(?:^| \| )G6:(?P<path>[^#|]+\.json)#sha256=(?P<sha>[0-9a-f]{64});"
+    r"profile=(?P<profile>[0-9a-f]{64});status=(?P<status>PASS_PROFILE|PASS_EXACT)(?= \||$)"
+)
 
 def fail(msg):
     print(f"ERROR: {msg}")
@@ -90,6 +95,21 @@ def main():
 
         if r["ReleaseRole"] == "B0_SUB_ONLY" and r["RequiredServerGates"] != "G0":
             errors.append(f"line {n}: B0_SUB_ONLY must require G0 only")
+
+        g6_state = r["G6_StationTransition"]
+        if g6_state in {"PASS_PROFILE", "PASS_EXACT"}:
+            evidence = r["Evidence"] or ""
+            receipts = list(G6_EVIDENCE_RE.finditer(evidence))
+            if not receipts:
+                errors.append(
+                    f"line {n}: {g6_state} requires a G6 acceptance-receipt "
+                    "path + sha256 + profile sha256 + status in Evidence"
+                )
+            elif not any(m.group("status") == g6_state for m in receipts):
+                seen = sorted({m.group("status") for m in receipts})
+                errors.append(
+                    f"line {n}: G6 state {g6_state} disagrees with receipt status tokens {seen}"
+                )
 
     if errors:
         for e in errors:
