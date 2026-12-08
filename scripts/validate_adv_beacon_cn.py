@@ -63,6 +63,9 @@ guards={
     "signal_received":'Hook.Add("signalReceived"' in lua,
     "set_text_scope":'"set_text"' in lua,
     "itemlabel":'GetComponentString("ItemLabel")' in lua,
+    "dynamic_pump_state":'PUMP%s+(%d+)%s+OFF' in lua,
+    "dynamic_storage_lock":'STORAGE LOCKED' in lua,
+    "dynamic_shuttle_destination":'NEXT SHUTTLE TO' in lua,
 }
 
 errors=[]
