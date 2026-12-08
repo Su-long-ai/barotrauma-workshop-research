@@ -16,11 +16,13 @@ def main():
         raise RuntimeError(f"patched UnlockMission success anchor count={s.count(unlock_anchor)}")
     s=s.replace(
         unlock_anchor,
-        "if ok and unlocked~=nil then\n       if __qyzLastUnlockedRaider==nil then __qyzLastUnlockedRaider=unlocked end",
+        "if ok and unlocked~=nil then\n       if __qyzLastUnlockedRaider==nil then __qyzLastUnlockedRaider=unlocked; __qyzLastUnlockedDestination=other; __qyzLastUnlockedConnection=conn end",
         1,
     )
     addon=r'''
 __qyzLastUnlockedRaider=nil
+__qyzLastUnlockedDestination=nil
+__qyzLastUnlockedConnection=nil
 pcall(function()
  Game.RemoveCommand("ae_raiders_testprepare")
  Game.AddCommand("ae_raiders_testprepare","test-only: unlock/select a real campaign Raider mission",function(args)
@@ -46,11 +48,15 @@ pcall(function()
   scan()
   if chosen==nil and __qyzLastUnlockedRaider~=nil and isOurs(__qyzLastUnlockedRaider) then
    chosen=__qyzLastUnlockedRaider
-   pcall(function()
-    if chosen.Locations[0]==loc then other=chosen.Locations[1] else other=chosen.Locations[0] end
-   end)
+   other=__qyzLastUnlockedDestination
+   if other==nil then
+    pcall(function()
+     if chosen.Locations[0]==loc then other=chosen.Locations[1] else other=chosen.Locations[0] end
+    end)
+   end
    print("[HOSTILE_AE_DIRECT] id="..tostring(idOf(chosen)).." destination="..
-         tostring(other and other.DisplayName or "-"))
+         tostring(other and other.DisplayName or "-").." captured_route="..
+         tostring(__qyzLastUnlockedDestination~=nil))
   end
   -- G3 already has native 5/6 natural campaign proof. G4 needs the authored
   -- Raider behavior itself, so if this fresh outpost cannot expose the native
