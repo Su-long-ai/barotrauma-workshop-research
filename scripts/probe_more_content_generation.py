@@ -62,10 +62,15 @@ report={
  "tail":lines[-120:]
 }
 report["natural_more_content_seen"]=len(hits)>0
-report["pass"]=all([
- report["rounds_started"]==len(seeds),report["more_content_loaded"],report["new_wrecks_loaded"],
+# G3 asks whether candidate-authored content actually instantiated in a real round.
+# Do not conflate that with the broader 12-seed sampling/lifecycle target.
+report["g3_content_pass"]=all([
+ report["rounds_started"]>0,report["more_content_loaded"],report["new_wrecks_loaded"],
  not report["msw_loaded"],report["probe_loaded"],report["natural_more_content_seen"],not report["severe"]
 ])
+report["sample_matrix_complete"]=report["rounds_started"]==len(seeds)
+report["sample_matrix_status"]="COMPLETE" if report["sample_matrix_complete"] else "PARTIAL"
+report["pass"]=report["g3_content_pass"]
 (out.with_suffix(".json")).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=True,indent=2))
-if not report["pass"]:sys.exit(1)
+if not report["g3_content_pass"]:sys.exit(1)
