@@ -81,10 +81,11 @@ jobs:
           cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
           chmod +x /tmp/sv/DedicatedServer
 
-      - name: Patch Enhanced Pirates and hostile AI ownership
+      - name: Patch hostile package compatibility residues
         run: |
           python -X utf8 /tmp/patch_ep.py "/tmp/lib/steamapps/workshop/content/602960/3790825866" "/tmp/enhanced-pirates-patched" --report "/tmp/ep_patch.json"
           python -X utf8 /tmp/patch_ai.py "/tmp/enhanced-pirates-patched" --report "/tmp/ownership_patch.json"
+          python -X utf8 scripts/patch_barotraumatic_11534.py "/tmp/lib/steamapps/workshop/content/602960/2518816103" "/tmp/barotraumatic-patched" --report "/tmp/barotraumatic_patch.json"
 
       - name: Patch SBAI Linux ModConfigs path in ephemeral payload
         run: |
@@ -130,7 +131,12 @@ jobs:
 
           lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
           for w in ids:
-              src=pathlib.Path("/tmp/enhanced-pirates-patched") if w=="3790825866" else lib/w
+              if w=="3790825866":
+                  src=pathlib.Path("/tmp/enhanced-pirates-patched")
+              elif w=="2518816103":
+                  src=pathlib.Path("/tmp/barotraumatic-patched")
+              else:
+                  src=lib/w
               shutil.copytree(src,lm/w,dirs_exist_ok=True)
 
           localmap={}
@@ -267,4 +273,5 @@ jobs:
             /tmp/combat_fleet_integrated.log
             /tmp/ep_patch.json
             /tmp/ownership_patch.json
+            /tmp/barotraumatic_patch.json
           if-no-files-found: warn
