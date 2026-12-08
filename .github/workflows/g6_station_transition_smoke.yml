@@ -111,6 +111,10 @@ jobs:
           import re
           p=Path("rebound-upstream/tools/fakeclients/Program.cs")
           s=p.read_text(encoding="utf-8")
+          using_anchor="using System.Collections.Generic;"
+          if s.count(using_anchor) != 1:
+              raise SystemExit(f"fakeclient using anchor count={s.count(using_anchor)}")
+          s=s.replace(using_anchor,using_anchor+"\nusing System.Collections.Immutable;\nusing Microsoft.Xna.Framework;")
           # The upstream load client always reports campaign-save id 0, which makes
           # a campaign server resend the same save every few seconds. Mirror the real
           # client's campaign SyncIds acknowledgement using the values supplied in
@@ -214,8 +218,14 @@ jobs:
               "                ready.WriteBoolean(false); // AFK",
               "                ready.WriteBoolean(false); // Spectating",
               "                ready.WriteBoolean(false); // CampaignCharacterDiscarded",
-              "                ready.WriteBoolean(false); // no custom CharacterInfo",
+              "                ready.WriteBoolean(true);  // send CharacterInfo so the server can spawn a playable character",
               "                ready.WritePadBits();",
+              "                ready.WriteNetSerializableStruct(new NetCharacterInfo(",
+              "                    NewName: name,",
+              "                    Tags: ImmutableArray<Identifier>.Empty,",
+              "                    HairIndex: 0, BeardIndex: 0, MoustacheIndex: 0, FaceAttachmentIndex: 0,",
+              "                    SkinColor: Color.White, HairColor: Color.White, FacialHairColor: Color.White,",
+              "                    JobVariants: ImmutableArray<NetJobVariant>.Empty));",
               "                Send(ready, DeliveryMethod.Reliable);",
               "                break;",
           ]
