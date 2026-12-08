@@ -150,7 +150,7 @@ jobs:
           docs={n:json.loads((d/n/"RESULT.json").read_text(encoding="utf-8")) for n in names}
           if not all(x.get("valid") for x in docs.values()):
               raise SystemExit("one or more pressure arms invalid")
-          def val(n,k):return docs[n]["resource_summary"][k]
+          def val(n,k):return docs[n]["summary"][k]
           def arm(ns,k):return statistics.mean(val(n,k) for n in ns)
           ctrl=["control_1","control_2"]; reb=["rebound_1","rebound_2"]
           keys=["rss_mb_mean","rss_mb_peak","cpu_pct_mean","cpu_pct_p95","threads_peak"]
@@ -166,7 +166,7 @@ jobs:
             "single_production_difference":"Workshop 3848036735 Rebound Guard",
             "all_runs_valid":True,
             "comparison":cmp,
-            "arm_results":{n:docs[n]["resource_summary"] for n in names},
+            "arm_results":{n:docs[n]["summary"] for n in names},
             "interpretation":"Paired same-runner A-B-B-A resource comparison. No single noisy metric is an automatic rejection criterion; use jointly with lifecycle/protocol evidence.",
             "historic_freeze_attribution":"UNATTRIBUTED"
           }
