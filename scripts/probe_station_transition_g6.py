@@ -281,9 +281,9 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         if not a_save:
             raise RuntimeError("initial campaign save receipt missing")
         info_a = sv.info(3)
-        initial_client_receipt = sv.command_receipt("clientlist", r"playing", 10, 2)
+        initial_client_receipt = sv.command_receipt("clientlist", r"G6Bot", 10, 2)
         initial_client_has_character = bool(
-            re.search(r"-\s*\d+:\s*G6Bot\d+\s+playing\s+", initial_client_receipt["output"], re.I)
+            re.search(r"-\s*\d+:\s*G6Bot[^,\s]*\s+playing\s+", initial_client_receipt["output"], re.I)
         )
         if not initial_client_has_character:
             raise RuntimeError(
@@ -328,9 +328,9 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
         dock_receipt = sv.command_receipt("teleportsub endoutpost", r".*", 3, 2)
         if re.search(r"Can't teleport|no outpost at the end|no level loaded", dock_receipt["output"], re.I):
             raise RuntimeError(f"A->B controlled docking failed: {dock_receipt['output'][-3000:]}")
-        client_receipt = sv.command_receipt("clientlist", r"playing", 10, 2)
+        client_receipt = sv.command_receipt("clientlist", r"G6Bot", 10, 2)
         client_has_character = bool(
-            re.search(r"-\s*\d+:\s*G6Bot\d+\s+playing\s+", client_receipt["output"], re.I)
+            re.search(r"-\s*\d+:\s*G6Bot[^,\s]*\s+playing\s+", client_receipt["output"], re.I)
         )
         if not client_has_character:
             raise RuntimeError(f"G6 client has no server-side playing character before A->B transition: {client_receipt['output'][-4000:]}")
@@ -421,9 +421,9 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
         if not b_save:
             raise RuntimeError("reloaded B save receipt missing")
         info_b = sv.info(4)
-        reload_client_receipt = sv.command_receipt("clientlist", r"playing", 10, 2)
+        reload_client_receipt = sv.command_receipt("clientlist", r"G6ReloadBot", 10, 2)
         reload_client_has_character = bool(
-            re.search(r"-\s*\d+:\s*G6ReloadBot\d+\s+playing\s+", reload_client_receipt["output"], re.I)
+            re.search(r"-\s*\d+:\s*G6ReloadBot[^,\s]*\s+playing\s+", reload_client_receipt["output"], re.I)
         )
         if not reload_client_has_character:
             raise RuntimeError(
@@ -468,9 +468,9 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
         dock_receipt = sv.command_receipt("teleportsub endoutpost", r".*", 3, 2)
         if re.search(r"Can't teleport|no outpost at the end|no level loaded", dock_receipt["output"], re.I):
             raise RuntimeError(f"B->C controlled docking failed: {dock_receipt['output'][-3000:]}")
-        client_receipt = sv.command_receipt("clientlist", r"playing", 10, 2)
+        client_receipt = sv.command_receipt("clientlist", r"G6ReloadBot", 10, 2)
         client_has_character = bool(
-            re.search(r"-\s*\d+:\s*G6ReloadBot\d+\s+playing\s+", client_receipt["output"], re.I)
+            re.search(r"-\s*\d+:\s*G6ReloadBot[^,\s]*\s+playing\s+", client_receipt["output"], re.I)
         )
         if not client_has_character:
             raise RuntimeError(f"G6 reload client has no server-side playing character before B->C transition: {client_receipt['output'][-4000:]}")
