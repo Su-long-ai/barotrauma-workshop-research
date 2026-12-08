@@ -108,6 +108,74 @@ class TestG6ReceiptPacker(unittest.TestCase):
         self.assertTrue(payload["pass"])
         self.assertEqual(payload["packages"][0]["id"], "1234567890")
 
+    def run_generated_source_pack(self, *, profile_sha="b" * 64, proof_profile_sha=None, proof_version="1.15.34.1", proof_submarine="Generated Vessel"):
+        with tempfile.TemporaryDirectory() as td:
+            td = pathlib.Path(td)
+            result = td / "RESULT.json"
+            identity = td / "IDENTITY.json"
+            runtime = td / "RUNTIME.json"
+            proof = td / "SOURCE_PROOF.json"
+            out = td / "ACCEPTANCE.json"
+            result.write_text(json.dumps(valid_result()), encoding="utf-8")
+            identity.write_text(json.dumps({
+                "profile_sha256": profile_sha,
+                "server_exe_sha256": "c" * 64,
+                "packages": [{
+                    "type": "Local",
+                    "id": None,
+                    "name": "QYZ Generated Local",
+                    "tree_sha256": "d" * 64,
+                }],
+            }), encoding="utf-8")
+            runtime.write_text(json.dumps({
+                "schema": "qyz.g6.runtime-log-identity.v2",
+                "expected_version": "1.15.34.1",
+                "expected_submarine": "Generated Vessel",
+                "pass": True,
+            }), encoding="utf-8")
+            proof.write_text(json.dumps({
+                "schema": "qyz.g6.generated-vessel-source-proof.v1",
+                "pass": True,
+                "game_version": proof_version,
+                "source_workshop_id": "3724580862",
+                "generated_package_name": "QYZ Generated Local",
+                "generated_package_tree_sha256": "d" * 64,
+                "submarine": proof_submarine,
+                "profile_sha256": proof_profile_sha or profile_sha,
+            }), encoding="utf-8")
+            argv = [
+                "pack_g6_receipt.py",
+                "--result", str(result),
+                "--identity", str(identity),
+                "--runtime-log-identity", str(runtime),
+                "--vessel-source-proof", str(proof),
+                "--game-version", "1.15.34.1",
+                "--submarine", "Generated Vessel",
+                "--vessel-workshop-id", "3724580862",
+                "--out", str(out),
+            ]
+            with mock.patch.object(sys, "argv", argv):
+                rc = MOD.main()
+            payload = json.loads(out.read_text(encoding="utf-8"))
+            return rc, payload
+
+    def test_generated_source_proof_must_match_profile_version_and_vessel(self):
+        rc, payload = self.run_generated_source_pack()
+        self.assertEqual(rc, 0)
+        self.assertTrue(payload["pass"])
+
+        rc, payload = self.run_generated_source_pack(proof_profile_sha="e" * 64)
+        self.assertEqual(rc, 2)
+        self.assertIn("vessel source proof profile SHA mismatch", payload["identity_validation_errors"])
+
+        rc, payload = self.run_generated_source_pack(proof_version="1.15.33.0")
+        self.assertEqual(rc, 2)
+        self.assertIn("vessel source proof game version mismatch", payload["identity_validation_errors"])
+
+        rc, payload = self.run_generated_source_pack(proof_submarine="Wrong Vessel")
+        self.assertEqual(rc, 2)
+        self.assertIn("vessel source proof submarine mismatch", payload["identity_validation_errors"])
+
 
 if __name__ == "__main__":
     unittest.main()
