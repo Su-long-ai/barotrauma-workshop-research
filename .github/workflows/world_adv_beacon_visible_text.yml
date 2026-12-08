@@ -1,0 +1,91 @@
+name: ADV Beacon visible-text closure audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/world-exploration-ecosystem-20261208
+    paths:
+      - '.github/workflows/world_adv_beacon_visible_text.yml'
+permissions:
+  contents: write
+concurrency:
+  group: world-adv-beacon-visible-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/world-exploration-ecosystem-20261208
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download current ADV Beacon and current server text roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\depot,C:\baroserver,C:\workshop\2544952900,projects\world_exploration_2026-12-08\cloud_adv_visible | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          & C:\depot\DepotDownloader.exe -app 1026340 -depot 1026341 -dir C:\baroserver -validate 2>&1 | Tee-Object projects\world_exploration_2026-12-08\cloud_adv_visible\SERVER_DEPOT.log
+          & C:\depot\DepotDownloader.exe -app 602960 -pubfile 2544952900 -dir C:\workshop\2544952900 -validate 2>&1 | Tee-Object projects\world_exploration_2026-12-08\cloud_adv_visible\WORKSHOP_2544952900.log
+          if (-not (Test-Path C:\workshop\2544952900\filelist.xml)) { throw "ADV Beacon package missing" }
+
+      - name: Reuse global visible-text scanner
+        shell: pwsh
+        run: |
+          git fetch origin compat/global-adversarial-2026-12-08
+          git show FETCH_HEAD:scripts/audit_sub_visible_text.py | Set-Content -Encoding UTF8 C:\audit_sub_visible_text.py
+          python C:\audit_sub_visible_text.py C:\workshop\2544952900 --localization-root C:\baroserver\Content\Texts --localization-root C:\workshop\2544952900 --out projects\world_exploration_2026-12-08\cloud_adv_visible\ADV_VISIBLE_TEXT_V1.json
+
+      - name: Classify user-facing residues
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib
+          base=pathlib.Path("projects/world_exploration_2026-12-08/cloud_adv_visible")
+          j=json.loads((base/"ADV_VISIBLE_TEXT_V1.json").read_text(encoding="utf-8"))
+          pkg=j["packages"][0]
+          unresolved=[h for h in pkg["hits"] if not h.get("resolved_cn_key") and h.get("classification")=="ENGLISH_ONLY"]
+          visible=[]
+          for h in unresolved:
+              tag=h["tag"].lower();attr=h["attribute"].lower()
+              if attr in {"text","label","description","displayname","customname","custominteracttext","interacttext","tooltip"}:
+                  visible.append(h)
+              elif tag=="submarine" and attr in {"name","description"}:
+                  visible.append(h)
+          report={
+            "package":pkg["meta"],
+            "sub_files":pkg["sub_files"],
+            "english_fallback":pkg["english_fallback_count"],
+            "resolved_cn_keys":pkg["resolved_cn_key_count"],
+            "visible_count":len(visible),
+            "visible":visible,
+            "parse_errors":pkg["parse_errors"]
+          }
+          (base/"ADV_VISIBLE_TEXT_SUMMARY_V1.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=True,indent=2))
+          '@ | python -
+
+      - name: Commit ADV visible-text evidence
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/world_exploration_2026-12-08/cloud_adv_visible
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "Audit ADV Beacon user-visible submarine text"
+            for($i=1;$i -le 4;$i++) {
+              git pull --rebase origin agent/world-exploration-ecosystem-20261208
+              git push origin HEAD:agent/world-exploration-ecosystem-20261208
+              if ($LASTEXITCODE -eq 0) { exit 0 }
+              Start-Sleep -Seconds (2*$i)
+            }
+            exit 1
+          }
