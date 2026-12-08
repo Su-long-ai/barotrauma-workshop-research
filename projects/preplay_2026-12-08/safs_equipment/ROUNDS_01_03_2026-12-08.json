@@ -1,0 +1,466 @@
+{
+  "repository": "Su-long-ai/barotrauma-workshop-research",
+  "audit_scope": "Isolated Windows runtime and test fixtures, neither actual shopper payment nor player session.",
+  "historical_runs": [
+    {
+      "id": 48080125035,
+      "stage": "api and localization calibration",
+      "control": {
+        "server_status": "PASS",
+        "checkout_sha": "03a1d3c7263bedb603f8df6b2f345284d201f826",
+        "game": "1.15.34.1",
+        "profile_sha": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+        "profile_entries": 22,
+        "tested_ship": "Bastion F 1.06",
+        "artifact_id": 16177945876,
+        "artifact_zip_sha256": "edd177909df86e6cf749753d65e5040d0666de5b85dde0b31fb82b9b4e6608d6",
+        "static_evidence": {
+          "variant": "B0_CONTROL",
+          "b0_reference_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+          "diagnostic_uses_stock_console_only": true,
+          "downloaded_package_bytes_changed": false
+        },
+        "materialization_error": null,
+        "output_fresh": {
+          "status": "PASS",
+          "new_or_reloaded_round": true,
+          "material_errors": [],
+          "reason": "native API receipt STOCK failed: chunk_164:(1,138-156): cannot access field Value of userdata<Barotrauma.Location+StoreInfo>                                               ",
+          "real_vessel": true,
+          "normal_exit": 0,
+          "save": [
+            {
+              "name": "qyz-preplay-ci.save",
+              "size": 121203,
+              "sha256": "45480fc7aed2d5b6074387c2936096d06a55f36dd4cdc98337785589fe9f4a0e"
+            }
+          ],
+          "probe": {
+            "variant": "B0_CONTROL",
+            "target": "divingsuit",
+            "status": "BLOCKED",
+            "route": "official engine shop stock + separately console-issued suit + native equip + exact save reload",
+            "actual_purchase": "NOT_RUN",
+            "actual_fabrication": "NOT_RUN",
+            "autonomous_AI_equipping": "NOT_RUN",
+            "graphical_client": "NOT_RUN",
+            "player_or_live_steam_changed": false,
+            "standalone_context": "true|false|true",
+            "reason": "native API receipt STOCK failed: chunk_164:(1,138-156): cannot access field Value of userdata<Barotrauma.Location+StoreInfo>                                               "
+          }
+        },
+        "output_reload": {
+          "status": "PASS",
+          "new_or_reloaded_round": true,
+          "material_errors": [],
+          "reason": "evidence item not uniquely present after exact save reload; no re-spawn allowed",
+          "real_vessel": true,
+          "normal_exit": 0,
+          "save": null,
+          "probe": {
+            "variant": "B0_CONTROL",
+            "target": "divingsuit",
+            "status": "BLOCKED",
+            "route": "official engine shop stock + separately console-issued suit + native equip + exact save reload",
+            "actual_purchase": "NOT_RUN",
+            "actual_fabrication": "NOT_RUN",
+            "autonomous_AI_equipping": "NOT_RUN",
+            "graphical_client": "NOT_RUN",
+            "player_or_live_steam_changed": false,
+            "standalone_context": "true|false|true",
+            "marked_suit_in_actual_reloaded_ship": 0,
+            "reason": "evidence item not uniquely present after exact save reload; no re-spawn allowed"
+          }
+        },
+        "input_save_receipt": {
+          "name": "qyz-preplay-ci.save",
+          "size": 121203,
+          "sha256": "45480fc7aed2d5b6074387c2936096d06a55f36dd4cdc98337785589fe9f4a0e"
+        }
+      },
+      "candidate": {
+        "server_status": "FAIL",
+        "checkout_sha": "03a1d3c7263bedb603f8df6b2f345284d201f826",
+        "game": "1.15.34.1",
+        "profile_sha": "871a6358fba6dd21c4a017afdf2379b959928c959a1673ba1aa439442e433118",
+        "profile_entries": 24,
+        "tested_ship": "Bastion F 1.06",
+        "artifact_id": 16177555300,
+        "artifact_zip_sha256": "73b285fa130bb428bbed4861b952ff88bde41d251fd36a11b8d3d4f824c53dba",
+        "static_evidence": null,
+        "materialization_error": "SAFS expected visible name or description missing in its current Chinese payload",
+        "output_fresh": null,
+        "output_reload": null,
+        "input_save_receipt": null
+      }
+    },
+    {
+      "id": 48080771862,
+      "stage": "native methods confirmation",
+      "control": {
+        "server_status": "PASS",
+        "checkout_sha": "57b1f4d9514508d13dcc71355a0401d97e6460b6",
+        "game": "1.15.34.1",
+        "profile_sha": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+        "profile_entries": 22,
+        "tested_ship": "Bastion F 1.06",
+        "artifact_id": 16177422679,
+        "artifact_zip_sha256": "b94327af98b1a03e85d002c70baacd8fca2d83c0530a49c0468da0750701663a",
+        "static_evidence": {
+          "variant": "B0_CONTROL",
+          "b0_reference_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+          "diagnostic_uses_stock_console_only": true,
+          "downloaded_package_bytes_changed": false
+        },
+        "materialization_error": null,
+        "output_fresh": {
+          "status": "PASS",
+          "new_or_reloaded_round": true,
+          "material_errors": [],
+          "reason": "native API receipt STOCK failed: chunk_164:(1,112-141): attempt to call a nil value near 'for..in'                                                                         ",
+          "real_vessel": true,
+          "normal_exit": 0,
+          "save": [
+            {
+              "name": "qyz-preplay-ci.save",
+              "size": 121261,
+              "sha256": "0f7cb54d4f8949e9127993afea38375247015426a4787461d4af6498a288f4f8"
+            }
+          ],
+          "probe": {
+            "variant": "B0_CONTROL",
+            "target": "divingsuit",
+            "status": "BLOCKED",
+            "route": "official engine shop stock + separately console-issued suit + native equip + exact save reload",
+            "actual_purchase": "NOT_RUN",
+            "actual_fabrication": "NOT_RUN",
+            "autonomous_AI_equipping": "NOT_RUN",
+            "graphical_client": "NOT_RUN",
+            "player_or_live_steam_changed": false,
+            "standalone_context": "true|false|true",
+            "reason": "native API receipt STOCK failed: chunk_164:(1,112-141): attempt to call a nil value near 'for..in'                                                                         "
+          }
+        },
+        "output_reload": {
+          "status": "PASS",
+          "new_or_reloaded_round": true,
+          "material_errors": [],
+          "reason": "evidence item not uniquely present after exact save reload; no re-spawn allowed",
+          "real_vessel": true,
+          "normal_exit": 0,
+          "save": null,
+          "probe": {
+            "variant": "B0_CONTROL",
+            "target": "divingsuit",
+            "status": "BLOCKED",
+            "route": "official engine shop stock + separately console-issued suit + native equip + exact save reload",
+            "actual_purchase": "NOT_RUN",
+            "actual_fabrication": "NOT_RUN",
+            "autonomous_AI_equipping": "NOT_RUN",
+            "graphical_client": "NOT_RUN",
+            "player_or_live_steam_changed": false,
+            "standalone_context": "true|false|true",
+            "marked_suit_in_actual_reloaded_ship": 0,
+            "reason": "evidence item not uniquely present after exact save reload; no re-spawn allowed"
+          }
+        },
+        "input_save_receipt": {
+          "name": "qyz-preplay-ci.save",
+          "size": 121261,
+          "sha256": "0f7cb54d4f8949e9127993afea38375247015426a4787461d4af6498a288f4f8"
+        }
+      },
+      "candidate": {
+        "server_status": "PASS",
+        "checkout_sha": "57b1f4d9514508d13dcc71355a0401d97e6460b6",
+        "game": "1.15.34.1",
+        "profile_sha": "871a6358fba6dd21c4a017afdf2379b959928c959a1673ba1aa439442e433118",
+        "profile_entries": 24,
+        "tested_ship": "Bastion F 1.06",
+        "artifact_id": 16176392618,
+        "artifact_zip_sha256": "e3859fb5e54671c45f3d51daa2dc8337618e5306d770a4eb9b0c76bbfaa4b42a",
+        "static_evidence": {
+          "variant": "B0_SAFS",
+          "b0_reference_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+          "diagnostic_uses_stock_console_only": true,
+          "downloaded_package_bytes_changed": false,
+          "safs_registered_version": "1.0.61",
+          "zh_xml_keys": {
+            "name": true,
+            "description": false
+          },
+          "actual_name_keys": [
+            "entityname.safs"
+          ],
+          "actual_description_keys": [],
+          "related_key_shapes": [
+            "entitydescription.safs_manual",
+            "entityname.safs",
+            "entityname.safs_camo",
+            "entityname.safs_camo2",
+            "entityname.safs_clown",
+            "entityname.safs_manual",
+            "entityname.safs_moon",
+            "entityname.safs_nāga",
+            "entityname.safs_onyx",
+            "entityname.safs_seaweed",
+            "entityname.safs_snow",
+            "entityname.safs_v7",
+            "entityname.safs_yellow"
+          ],
+          "localized_file_sha256": "893df43e2e5d6f78ab9807a1d371fed2f8c557bd15a702187a721bffe6197032"
+        },
+        "materialization_error": null,
+        "output_fresh": {
+          "status": "PASS",
+          "new_or_reloaded_round": true,
+          "material_errors": [],
+          "reason": "native API receipt STOCK failed: chunk_164:(1,112-141): attempt to call a nil value near 'for..in'                                                                         ",
+          "real_vessel": true,
+          "normal_exit": 0,
+          "save": [
+            {
+              "name": "qyz-preplay-ci.save",
+              "size": 121260,
+              "sha256": "0392edccfc5b14d2ffe2578fd4435406291d4f6be38cbd02583721e67ebe8405"
+            }
+          ],
+          "probe": {
+            "variant": "B0_SAFS",
+            "target": "safs",
+            "status": "BLOCKED",
+            "route": "official engine shop stock + separately console-issued suit + native equip + exact save reload",
+            "actual_purchase": "NOT_RUN",
+            "actual_fabrication": "NOT_RUN",
+            "autonomous_AI_equipping": "NOT_RUN",
+            "graphical_client": "NOT_RUN",
+            "player_or_live_steam_changed": false,
+            "standalone_context": "true|false|true",
+            "reason": "native API receipt STOCK failed: chunk_164:(1,112-141): attempt to call a nil value near 'for..in'                                                                         "
+          }
+        },
+        "output_reload": {
+          "status": "PASS",
+          "new_or_reloaded_round": true,
+          "material_errors": [],
+          "reason": "evidence item not uniquely present after exact save reload; no re-spawn allowed",
+          "real_vessel": true,
+          "normal_exit": 0,
+          "save": null,
+          "probe": {
+            "variant": "B0_SAFS",
+            "target": "safs",
+            "status": "BLOCKED",
+            "route": "official engine shop stock + separately console-issued suit + native equip + exact save reload",
+            "actual_purchase": "NOT_RUN",
+            "actual_fabrication": "NOT_RUN",
+            "autonomous_AI_equipping": "NOT_RUN",
+            "graphical_client": "NOT_RUN",
+            "player_or_live_steam_changed": false,
+            "standalone_context": "true|false|true",
+            "marked_suit_in_actual_reloaded_ship": 0,
+            "reason": "evidence item not uniquely present after exact save reload; no re-spawn allowed"
+          }
+        },
+        "input_save_receipt": {
+          "name": "qyz-preplay-ci.save",
+          "size": 121260,
+          "sha256": "0392edccfc5b14d2ffe2578fd4435406291d4f6be38cbd02583721e67ebe8405"
+        }
+      }
+    },
+    {
+      "id": 48081160531,
+      "stage": "real generated stock and B0 allied inventory",
+      "control": {
+        "server_status": "PASS",
+        "checkout_sha": "c439e28adc923ac9ff4530ea3a100cf8e7ca441c",
+        "game": "1.15.34.1",
+        "profile_sha": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+        "profile_entries": 22,
+        "tested_ship": "Bastion F 1.06",
+        "artifact_id": 16177837262,
+        "artifact_zip_sha256": "97c5c6c93b21ecd378296adfc3d71a101ac7ee8be3d882c7eb7258c34be9cf4e",
+        "static_evidence": {
+          "variant": "B0_CONTROL",
+          "b0_reference_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+          "diagnostic_uses_stock_console_only": true,
+          "downloaded_package_bytes_changed": false
+        },
+        "materialization_error": null,
+        "output_fresh": {
+          "status": "PASS",
+          "new_or_reloaded_round": true,
+          "material_errors": [],
+          "reason": "probe_round.<locals>.call() takes 2 positional arguments but 3 were given",
+          "real_vessel": true,
+          "normal_exit": 0,
+          "save": [
+            {
+              "name": "qyz-preplay-ci.save",
+              "size": 121253,
+              "sha256": "610a83c6b860d12a896842825185224e9b848dab1d360781ba4f11739c6cdc82"
+            }
+          ],
+          "probe": {
+            "variant": "B0_CONTROL",
+            "target": "divingsuit",
+            "status": "BLOCKED",
+            "route": "official engine shop stock + separately console-issued suit + native equip + exact save reload",
+            "actual_purchase": "NOT_RUN",
+            "actual_fabrication": "NOT_RUN",
+            "autonomous_AI_equipping": "NOT_RUN",
+            "graphical_client": "NOT_RUN",
+            "player_or_live_steam_changed": false,
+            "standalone_context": "true|false|true",
+            "current_generated_location_type": "Outpost",
+            "live_native_offer": [
+              {
+                "store": "merchantoutpost",
+                "stock": 5,
+                "buy_price": 156
+              }
+            ],
+            "stock_gate": "PASS_ACTUAL_STORE",
+            "actual_test_bot": "true|1",
+            "native_wear_slot": "equipped",
+            "marked_fixture_stowed_as_maritime_loose_cargo": true,
+            "reason": "probe_round.<locals>.call() takes 2 positional arguments but 3 were given"
+          }
+        },
+        "output_reload": {
+          "status": "PASS",
+          "new_or_reloaded_round": true,
+          "material_errors": [],
+          "reason": "evidence item not uniquely present after exact save reload; no re-spawn allowed",
+          "real_vessel": true,
+          "normal_exit": 0,
+          "save": null,
+          "probe": {
+            "variant": "B0_CONTROL",
+            "target": "divingsuit",
+            "status": "BLOCKED",
+            "route": "official engine shop stock + separately console-issued suit + native equip + exact save reload",
+            "actual_purchase": "NOT_RUN",
+            "actual_fabrication": "NOT_RUN",
+            "autonomous_AI_equipping": "NOT_RUN",
+            "graphical_client": "NOT_RUN",
+            "player_or_live_steam_changed": false,
+            "standalone_context": "true|false|true",
+            "marked_suit_in_actual_reloaded_ship": 0,
+            "reason": "evidence item not uniquely present after exact save reload; no re-spawn allowed"
+          }
+        },
+        "input_save_receipt": {
+          "name": "qyz-preplay-ci.save",
+          "size": 121253,
+          "sha256": "610a83c6b860d12a896842825185224e9b848dab1d360781ba4f11739c6cdc82"
+        }
+      },
+      "candidate": {
+        "server_status": "PASS",
+        "checkout_sha": "c439e28adc923ac9ff4530ea3a100cf8e7ca441c",
+        "game": "1.15.34.1",
+        "profile_sha": "871a6358fba6dd21c4a017afdf2379b959928c959a1673ba1aa439442e433118",
+        "profile_entries": 24,
+        "tested_ship": "Bastion F 1.06",
+        "artifact_id": 16177391985,
+        "artifact_zip_sha256": "883d7301ecdff4a3ebb4602e46866f3a740cfed1b857e446dec0822313c800b7",
+        "static_evidence": {
+          "variant": "B0_SAFS",
+          "b0_reference_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+          "diagnostic_uses_stock_console_only": true,
+          "downloaded_package_bytes_changed": false,
+          "safs_registered_version": "1.0.61",
+          "zh_xml_keys": {
+            "name": true,
+            "description": false
+          },
+          "actual_name_keys": [
+            "entityname.safs"
+          ],
+          "actual_description_keys": [],
+          "related_key_shapes": [
+            "entitydescription.safs_manual",
+            "entityname.safs",
+            "entityname.safs_camo",
+            "entityname.safs_camo2",
+            "entityname.safs_clown",
+            "entityname.safs_manual",
+            "entityname.safs_moon",
+            "entityname.safs_nāga",
+            "entityname.safs_onyx",
+            "entityname.safs_seaweed",
+            "entityname.safs_snow",
+            "entityname.safs_v7",
+            "entityname.safs_yellow"
+          ],
+          "localized_file_sha256": "893df43e2e5d6f78ab9807a1d371fed2f8c557bd15a702187a721bffe6197032"
+        },
+        "materialization_error": null,
+        "output_fresh": {
+          "status": "PASS",
+          "new_or_reloaded_round": true,
+          "material_errors": [],
+          "reason": "native outer-clothes slot did not accept and hold the test suit",
+          "real_vessel": true,
+          "normal_exit": 0,
+          "save": [
+            {
+              "name": "qyz-preplay-ci.save",
+              "size": 121254,
+              "sha256": "94ad2e88b5245edc57eade140fa8581411401c8e23498bec061485b9339a04bd"
+            }
+          ],
+          "probe": {
+            "variant": "B0_SAFS",
+            "target": "safs",
+            "status": "BLOCKED",
+            "route": "official engine shop stock + separately console-issued suit + native equip + exact save reload",
+            "actual_purchase": "NOT_RUN",
+            "actual_fabrication": "NOT_RUN",
+            "autonomous_AI_equipping": "NOT_RUN",
+            "graphical_client": "NOT_RUN",
+            "player_or_live_steam_changed": false,
+            "standalone_context": "true|false|true",
+            "current_generated_location_type": "Outpost",
+            "live_native_offer": [],
+            "stock_gate": "NOT_OBSERVED_AT_THIS_FIXTURE_OUTPOST",
+            "actual_test_bot": "true|1",
+            "native_wear_slot": "no_fixture_suit",
+            "reason": "native outer-clothes slot did not accept and hold the test suit"
+          }
+        },
+        "output_reload": {
+          "status": "PASS",
+          "new_or_reloaded_round": true,
+          "material_errors": [],
+          "reason": "evidence item not uniquely present after exact save reload; no re-spawn allowed",
+          "real_vessel": true,
+          "normal_exit": 0,
+          "save": null,
+          "probe": {
+            "variant": "B0_SAFS",
+            "target": "safs",
+            "status": "BLOCKED",
+            "route": "official engine shop stock + separately console-issued suit + native equip + exact save reload",
+            "actual_purchase": "NOT_RUN",
+            "actual_fabrication": "NOT_RUN",
+            "autonomous_AI_equipping": "NOT_RUN",
+            "graphical_client": "NOT_RUN",
+            "player_or_live_steam_changed": false,
+            "standalone_context": "true|false|true",
+            "marked_suit_in_actual_reloaded_ship": 0,
+            "reason": "evidence item not uniquely present after exact save reload; no re-spawn allowed"
+          }
+        },
+        "input_save_receipt": {
+          "name": "qyz-preplay-ci.save",
+          "size": 121254,
+          "sha256": "94ad2e88b5245edc57eade140fa8581411401c8e23498bec061485b9339a04bd"
+        }
+      },
+      "manually_verified_third_artifact_warning": "SAFS hide duplicated in both exact rounds with the historical fix; captured in raw original server logs. The ordinary hard-error regex did not detect this independently."
+    }
+  ]
+}

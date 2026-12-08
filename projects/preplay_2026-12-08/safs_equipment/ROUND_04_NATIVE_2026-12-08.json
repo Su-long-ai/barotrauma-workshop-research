@@ -1,0 +1,264 @@
+{
+  "schema": "qyz.b0-safs.equipment-economy-evidence.v1",
+  "date_utc": "2026-12-08",
+  "worktree_base": "60890d66644d370dc6e7962201cbc01f460b893e",
+  "checkout_sha": "be8a8f0e8801d7de6721c349662d625269538b4b",
+  "workflow_run_id": 48083100491,
+  "game_version": "1.15.34.1",
+  "campaign_seed": "QYZ-FLEETPAIR-01",
+  "ship": "Bastion F 1.06",
+  "phase_binding": "Native server log and engine-produced receipts; no full artifacts or third-party files vendored",
+  "decision": "HOLD_B0_PLUS_SAFS_KEEP_BASELINE",
+  "nonclaims": [
+    "No actual purchase or crafting",
+    "No spontaneous bot equip",
+    "No GUI",
+    "No gameplay save of the test item",
+    "No change to player or Steam"
+  ],
+  "observations": [
+    {
+      "job_id": 147536161264,
+      "artifact_id": 16178675538,
+      "artifact_zip_sha256": "49bef6c40a5299d90f06575a151c7e3c58af8599e443542f3841abf81bbec96c",
+      "game": "1.15.34.1",
+      "profile_path": "release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml",
+      "profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+      "entries_including_vanilla": 22,
+      "engine_start_reload_status": "PASS",
+      "payload_drift": [],
+      "archived_original_save_reload": {
+        "name": "qyz-preplay-ci.save",
+        "size": 121254,
+        "sha256": "f7c78394133394bf8e704d6cde056fd3ca88706100581c6849941f927e08dc77"
+      },
+      "static_probe": {
+        "variant": "B0_CONTROL",
+        "b0_reference_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+        "diagnostic_uses_stock_console_only": true,
+        "downloaded_package_bytes_changed": false
+      },
+      "fresh": {
+        "status": "PASS",
+        "requested_campaign_seed": "QYZ-FLEETPAIR-01",
+        "fresh_campaign_confirmed": true,
+        "round_after_campaign_creation": true,
+        "actual_round_submarine_confirmed": true,
+        "round_sustained_seconds": 20,
+        "end_round_command_confirmed": true,
+        "normal_exit_code": 0,
+        "observed_server_versions": [
+          "1.15.34.1"
+        ],
+        "material_errors": [],
+        "obsolete_hide_overlap_log_lines": [],
+        "gear_economy_observation": {
+          "variant": "B0_CONTROL",
+          "target": "divingsuit",
+          "status": "BLOCKED",
+          "route": "official engine shop stock + separately console-issued suit + native equip + exact save reload",
+          "actual_purchase": "NOT_RUN",
+          "actual_fabrication": "NOT_RUN",
+          "autonomous_AI_equipping": "NOT_RUN",
+          "graphical_client": "NOT_RUN",
+          "player_or_live_steam_changed": false,
+          "standalone_context": "true|false|true",
+          "current_generated_location_type": "Outpost",
+          "live_native_offer": [
+            {
+              "store": "merchantoutpost",
+              "stock": 4,
+              "buy_price": 159
+            }
+          ],
+          "stock_gate": "PASS_ACTUAL_STORE",
+          "actual_test_bot": "true|1",
+          "runtime_registered_exact_prefab_and_issue": "queued_real_prefab",
+          "engine_issue_callback_with_exact_bot_inventory": true,
+          "native_wear_slot": "equipped",
+          "marked_fixture_stowed_as_maritime_loose_cargo": true,
+          "reason": "native API receipt SAVE failed: chunk_172:(1,338-341): Type Barotrauma.SaveUtil can't be registered                                                                        "
+        }
+      },
+      "reloaded": {
+        "status": "PASS",
+        "campaign_reload_confirmed": true,
+        "listed_save_index": 0,
+        "listed_save_path_and_sha256_match": true,
+        "round_after_reload": true,
+        "actual_round_submarine_confirmed": true,
+        "round_sustained_seconds": 20,
+        "end_round_command_confirmed": true,
+        "normal_exit_code": 0,
+        "observed_server_versions": [
+          "1.15.34.1"
+        ],
+        "material_errors": [],
+        "obsolete_hide_overlap_log_lines": [],
+        "gear_economy_observation": {
+          "variant": "B0_CONTROL",
+          "target": "divingsuit",
+          "status": "BLOCKED",
+          "route": "official engine shop stock + separately console-issued suit + native equip + exact save reload",
+          "actual_purchase": "NOT_RUN",
+          "actual_fabrication": "NOT_RUN",
+          "autonomous_AI_equipping": "NOT_RUN",
+          "graphical_client": "NOT_RUN",
+          "player_or_live_steam_changed": false,
+          "standalone_context": "true|false|true",
+          "marked_suit_in_actual_reloaded_ship": 0,
+          "reason": "evidence item not uniquely present after exact save reload; no re-spawn allowed"
+        }
+      },
+      "raw_file_sha256": {
+        "server-conpty.log": "c2f0bd81185af7f5152ebe42508b01519874f590a9bf13701f68dde0be48ff30",
+        "server-reload-conpty.log": "ba12c1240ce5507ae31f47b78f7c44fcdda64d6e4087d4962bc114e1e7eb65ee",
+        "gear-fresh.json": "f76477e64efe094a05e702dea83fa8ca9813f81e65004a2509c8b4f33780b056",
+        "gear-reload.json": "1f9db4f708841941f99778aa534970ae616f2acf8822e107cf975653f8a75310",
+        "server.json": "5f1a149e074611c87fadde12d773d322a75668ca053c1eebd53e6668aaf4e5e9"
+      },
+      "verified_console_markers_without_ansi": [
+        "QYZ_GEAR_EVIDENCE_STOCK=true|Outpost|merchantoutpost:4:159",
+        "QYZ_GEAR_EVIDENCE_ISSUE=true|queued_real_prefab",
+        "QYZ_GEAR_EVIDENCE_ISSUED=true|true",
+        "QYZ_GEAR_EVIDENCE_EQUIP=true|equipped",
+        "QYZ_GEAR_EVIDENCE_SHIP=true|true",
+        "QYZ_GEAR_EVIDENCE_SAVE=false|chunk_172:(1,338-341): Type Barotrauma.SaveUtil can't be registered",
+        "QYZ_GEAR_EVIDENCE_RELOAD=true|0"
+      ]
+    },
+    {
+      "job_id": 147536162101,
+      "artifact_id": 16178003561,
+      "artifact_zip_sha256": "6aec0a5d6a7a416bf0e9704663f1d9da16d1e3a4181f5ee02c34d9bba3538017",
+      "game": "1.15.34.1",
+      "profile_path": "release/steam-ready-v1/profiles/QYZ_TEST_B0_SAFS_PROTECTION_V2.xml",
+      "profile_sha256": "b62958a61a920be9b37aa950daafd2b2cbfd73ed1574194a1318da35d6d038d9",
+      "entries_including_vanilla": 23,
+      "engine_start_reload_status": "PASS",
+      "payload_drift": [],
+      "archived_original_save_reload": {
+        "name": "qyz-preplay-ci.save",
+        "size": 121256,
+        "sha256": "a8599c58a3b3d9a512180f4898aea329992db6322898d1a1a7498156b7b2e559"
+      },
+      "static_probe": {
+        "variant": "B0_SAFS",
+        "b0_reference_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+        "diagnostic_uses_stock_console_only": true,
+        "downloaded_package_bytes_changed": false,
+        "safs_registered_version": "1.0.61",
+        "zh_xml_keys": {
+          "name": true,
+          "description": false
+        },
+        "actual_name_keys": [
+          "entityname.safs"
+        ],
+        "actual_description_keys": [],
+        "related_key_shapes": [
+          "entitydescription.safs_manual",
+          "entityname.safs",
+          "entityname.safs_camo",
+          "entityname.safs_camo2",
+          "entityname.safs_clown",
+          "entityname.safs_manual",
+          "entityname.safs_moon",
+          "entityname.safs_nāga",
+          "entityname.safs_onyx",
+          "entityname.safs_seaweed",
+          "entityname.safs_snow",
+          "entityname.safs_v7",
+          "entityname.safs_yellow"
+        ],
+        "localized_file_sha256": "893df43e2e5d6f78ab9807a1d371fed2f8c557bd15a702187a721bffe6197032"
+      },
+      "fresh": {
+        "status": "PASS",
+        "requested_campaign_seed": "QYZ-FLEETPAIR-01",
+        "fresh_campaign_confirmed": true,
+        "round_after_campaign_creation": true,
+        "actual_round_submarine_confirmed": true,
+        "round_sustained_seconds": 20,
+        "end_round_command_confirmed": true,
+        "normal_exit_code": 0,
+        "observed_server_versions": [
+          "1.15.34.1"
+        ],
+        "material_errors": [],
+        "obsolete_hide_overlap_log_lines": [],
+        "gear_economy_observation": {
+          "variant": "B0_SAFS",
+          "target": "safs",
+          "status": "BLOCKED",
+          "route": "official engine shop stock + separately console-issued suit + native equip + exact save reload",
+          "actual_purchase": "NOT_RUN",
+          "actual_fabrication": "NOT_RUN",
+          "autonomous_AI_equipping": "NOT_RUN",
+          "graphical_client": "NOT_RUN",
+          "player_or_live_steam_changed": false,
+          "standalone_context": "true|false|true",
+          "current_generated_location_type": "Outpost",
+          "live_native_offer": [],
+          "stock_gate": "NOT_OBSERVED_AT_THIS_FIXTURE_OUTPOST",
+          "actual_test_bot": "true|1",
+          "runtime_registered_exact_prefab_and_issue": "queued_real_prefab",
+          "engine_issue_callback_with_exact_bot_inventory": true,
+          "native_wear_slot": "equipped",
+          "marked_fixture_stowed_as_maritime_loose_cargo": true,
+          "reason": "native API receipt SAVE failed: chunk_172:(1,338-341): Type Barotrauma.SaveUtil can't be registered                                                                        "
+        }
+      },
+      "reloaded": {
+        "status": "PASS",
+        "campaign_reload_confirmed": true,
+        "listed_save_index": 0,
+        "listed_save_path_and_sha256_match": true,
+        "round_after_reload": true,
+        "actual_round_submarine_confirmed": true,
+        "round_sustained_seconds": 20,
+        "end_round_command_confirmed": true,
+        "normal_exit_code": 0,
+        "observed_server_versions": [
+          "1.15.34.1"
+        ],
+        "material_errors": [],
+        "obsolete_hide_overlap_log_lines": [],
+        "gear_economy_observation": {
+          "variant": "B0_SAFS",
+          "target": "safs",
+          "status": "BLOCKED",
+          "route": "official engine shop stock + separately console-issued suit + native equip + exact save reload",
+          "actual_purchase": "NOT_RUN",
+          "actual_fabrication": "NOT_RUN",
+          "autonomous_AI_equipping": "NOT_RUN",
+          "graphical_client": "NOT_RUN",
+          "player_or_live_steam_changed": false,
+          "standalone_context": "true|false|true",
+          "marked_suit_in_actual_reloaded_ship": 0,
+          "reason": "evidence item not uniquely present after exact save reload; no re-spawn allowed"
+        }
+      },
+      "raw_file_sha256": {
+        "server-conpty.log": "7ac275ca71e6dc7f3f7f627bf0e35e9a38e5a2b78df8bf85d3d0387c07ba521f",
+        "server-reload-conpty.log": "f4ca8357451fff31aa368aef0b7d2f6888cff2dfc428059009c18d8b956ded4f",
+        "gear-fresh.json": "bcb6a2affecc707f18ad7f0843f4a1d796dc6068b56f4821c3af468f5bd895b6",
+        "gear-reload.json": "56ec2b4301cbc80bdf637bbcae974ee0466c643fb68640a303a06e2fd98e2a78",
+        "server.json": "cba75d5602a897f6504eec1832050a0bad324d69ea06312e8e80b4793e2008d1"
+      },
+      "verified_console_markers_without_ansi": [
+        "QYZ_GEAR_EVIDENCE_STOCK=true|Outpost|",
+        "QYZ_GEAR_EVIDENCE_ISSUE=true|queued_real_prefab",
+        "QYZ_GEAR_EVIDENCE_ISSUED=true|true",
+        "QYZ_GEAR_EVIDENCE_EQUIP=true|equipped",
+        "QYZ_GEAR_EVIDENCE_SHIP=true|true",
+        "QYZ_GEAR_EVIDENCE_SAVE=false|chunk_172:(1,338-341): Type Barotrauma.SaveUtil can't be registered",
+        "QYZ_GEAR_EVIDENCE_RELOAD=true|0"
+      ]
+    }
+  ],
+  "independent_readback": {
+    "zip_digests_recomputed": true,
+    "source": "Downloaded the specific workflow ZIPs, SHA-256 verified and raw native ConPTY lines compared with JSON; no Workshop originals are included."
+  }
+}
