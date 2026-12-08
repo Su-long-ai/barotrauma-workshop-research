@@ -695,7 +695,9 @@
     "3847124130": "QYZ ConditionBars Fixed CN Delta 1.1"
   },
   "local_replacements": {
-    "QYZ Kubek CN Full 3.5.2": "QYZ Kubek CN Full 3.5.4"
+    "QYZ Kubek CN Full 3.5.2": "QYZ Kubek CN Full 3.5.6",
+    "QYZ Kubek CN Full 3.5.4": "QYZ Kubek CN Full 3.5.6",
+    "QYZ Kubek CN Full 3.5.5": "QYZ Kubek CN Full 3.5.6"
   },
   "expected_route_branches": {
     "military": [
@@ -728,7 +730,7 @@
     "3516482057": "1.0.59",
     "3574799606": "1.2.2",
     "3748775860": "2.1.1",
-    "3822006749": "3.5.4",
+    "3822006749": "3.5.6",
     "3847124130": "1.1"
   },
   "translation_binding_evidence": {
@@ -738,7 +740,7 @@
     "3516482057": "projects/latest_unrestricted_cn_2026-12-07/military_industrial tide CN validation/runtime",
     "3574799606": "QOL current source capture + 32-key CN closure",
     "3748775860": "QOL live text capture 47899039505 + 37/37 CN closure",
-    "3822006749": "global_compat/kubek_rebind/AUDIT_3_5_4.json",
+    "3822006749": "global_compat/generated_support/QYZ_Kubek_CN_Full_3.5.6/VALIDATION.json",
     "3847124130": "projects/latest_unrestricted_cn_2026-12-07/qol/evidence/PRIMARY_DEEP_AUDIT_V1.md"
   },
   "auto_local_support": [
@@ -787,8 +789,8 @@
     {
       "id": "3159849099",
       "name": "Deep Diving Armory",
-      "state": "HOLD_RUNTIME_BLOCKED",
-      "reason": "current VCE 2.1.0 requires Immutable9 and then fails current 1.15.34.1 ItemPrefab.tags ABI; broad job/world overlap still unresolved"
+      "state": "COMPAT_CANDIDATE_ISOLATED",
+      "reason": "Stock Workshop VCE 2.1.0 remains incompatible, but pinned-source VCE rebuilt for 1.15.34.1/Immutable8 passes Windows server startup, Linux real round and Windows Client build with DDA. Keep isolated pending graphical Windows client gameplay and broad ownership/balance acceptance."
     },
     {
       "id": "3810623890",
