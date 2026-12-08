@@ -101,9 +101,9 @@ jobs:
           guards={}
           guard_rx=re.compile(r"(sequence|marker|receipt|record|receive|apply|award|grant|claimed|processed|contains|hash|duplicate|money|reputation|experience)",re.I)
           for rel,hits in out["source_files"].items():
-            if any(k in rel for k in ("FactionIntrigueRewards","IntrigueRewardMarkers","IntrigueRewardReceipt","IntrigueRewardSummary")):
-              guards[rel]=[h for h in hits if guard_rx.search(h["text"])][:120]
-          print("=== CORE_DUPLICATE_GUARDS ===")
+            if any(k in rel for k in ("FactionIntrigueRewards","IntrigueRewardMarkers")):
+              guards[rel]=[h for h in hits if guard_rx.search(h["text"])][:160]
+          print("=== SERVER_EXACTLY_ONCE_GUARDS ===")
           print(json.dumps(guards,ensure_ascii=False,indent=2))
           PY
 
