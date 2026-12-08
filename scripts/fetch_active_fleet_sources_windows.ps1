@@ -115,8 +115,50 @@ while ($Queue.Count -gt 0) {
     # Resolve required non-optional Workshop dependencies transitively.
     try {
         [xml]$package = Get-Content -Raw -Encoding UTF8 $fileList
-        foreach ($dep in $package.SelectNodes("//*[local-name()='dependency']")) {
-            if ([string]$dep.GetAttribute("isoptional") -match '^(?i:true|1)$') { continue }
+        foreach ($dep in $package.SelectNodes("//*")) {
+            if ($dep.LocalName -ine "dependency") { continue }
+            if ([string]$dep.GetAttribute("isoptional") -match '^(?i:true|1)
+                $depId = $match.Value
+                $DependencyEdges.Add([ordered]@{ From=$id; To=$depId })
+                if (-not $Processed.ContainsKey($depId)) { $Queue.Enqueue($depId) }
+            }
+        }
+    } catch {
+        Write-Warning ("Could not parse dependency list for {0}: {1}" -f $id,$_.Exception.Message)
+    }
+    $Round++
+}
+
+$FinalMissing = @()
+foreach ($id in $Processed.Keys) {
+    if (-not (Find-Workshop $id)) { $FinalMissing += $id }
+}
+$UniqueDownloaded = @($Downloaded | Select-Object -Unique)
+$Report = [ordered]@{
+    ObservedAtUtc = [DateTime]::UtcNow.ToString("o")
+    ActiveSource = [string]((Get-Content -Raw -Encoding UTF8 $RequirementsPath | ConvertFrom-Json).active_source)
+    DirectRequiredCount = $ById.Count
+    DependencyClosureCount = $Processed.Count
+    DownloadedCount = $UniqueDownloaded.Count
+    DownloadedIds = $UniqueDownloaded
+    MissingCount = $FinalMissing.Count
+    MissingIds = @($FinalMissing)
+    DependencyEdgeCount = $DependencyEdges.Count
+    SearchRoots = @($SearchRoots)
+    CacheRoot = $CacheRoot
+    Execute = [bool]$Execute
+    ConfigWritten = $false
+    LocalPackagesWritten = $false
+    GameProcessModified = $false
+}
+Write-Host ($Report | ConvertTo-Json -Depth 8)
+if ($Execute -and $FinalMissing.Count -gt 0) {
+    throw "Workshop source/dependency closure incomplete: $($FinalMissing -join ', ')"
+}
+if (-not $Execute) {
+    Write-Host "DryRun: no downloads performed and no game files modified."
+}
+) { continue }
             $rawIds = ([string]$dep.GetAttribute("ids")) + " " + ([string]$dep.GetAttribute("id"))
             foreach ($match in [regex]::Matches($rawIds,'(?<!\d)\d{9,10}(?!\d)')) {
                 $depId = $match.Value
