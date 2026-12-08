@@ -1,0 +1,39 @@
+{
+  "schema": "qyz.product-b1-military-core-g6-import.v1",
+  "target_game": "1.15.34.1",
+  "actions_run": 48151638172,
+  "source_branch": "integration/fleet-military-continuation-2026-12-08",
+  "source_result": {
+    "path": "projects/product_candidate_runtime/b1_military_core_g6_v1/RESULT.json",
+    "blob_sha1": "f750d50607ac08d7dce3ad88b17d67dfbf8a02cb"
+  },
+  "source_identity": {
+    "path": "projects/product_candidate_runtime/b1_military_core_g6_v1/IDENTITY.json",
+    "blob_sha1": "f348b4477bd7c0f31c4e1da45447b07463e8fbba"
+  },
+  "composition_path": "projects/product_candidate/B1_MILITARY_CORE_V1.xml",
+  "composition_sha256": "58bb66d619c42ba1c731cadd817345b1bb28fe09783dd75e9bce09ec72792d20",
+  "composition_git_blob_sha1": "00c066810ad253da85ae54cd8126ad0a121e00c7",
+  "active_package_count": 31,
+  "b0_public_payload": "MATCH",
+  "vessels": {
+    "Bastion F 1.06": {
+      "pass": true,
+      "route": "A->B -> reload B -> C"
+    },
+    "[LRSS] D-15歼星舰": {
+      "pass": true,
+      "route": "A->B -> reload B -> C"
+    }
+  },
+  "profile_g6_pass": true,
+  "military_core_workshop_ids": [
+    "2764968387",
+    "3341377109",
+    "2964069479",
+    "3732248096",
+    "3516482057"
+  ],
+  "promotion": "G6_StationTransition = PASS_PROFILE for the five military-core packages because the exact B1 profile remained loaded throughout both station-transition exercises.",
+  "caveat": "This is profile-level evidence; it does not close graphical ClientGate."
+}
