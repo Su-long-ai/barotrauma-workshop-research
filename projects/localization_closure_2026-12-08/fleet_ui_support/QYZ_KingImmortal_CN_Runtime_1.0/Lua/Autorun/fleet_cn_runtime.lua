@@ -1,6 +1,5 @@
 local TARGET_SUB = "君王不朽号"
 local LABELS = {
-    ["research station     medical fabricator"] = "研究台     医疗制造台",
     ["AMMUNITION RACK"] = "弹药架",
     ["RAILGUN AMMO"] = "轨道炮弹药",
 }

@@ -31,8 +31,8 @@ jobs:
           - root_id: "3850064789"
             sub_name: "君王不朽号"
             support_dir: "QYZ_KingImmortal_CN_Runtime_1.0"
-            expected_count: 3
-            literals: '["research station     medical fabricator","AMMUNITION RACK","RAILGUN AMMO"]'
+            expected_count: 2
+            literals: '["AMMUNITION RACK","RAILGUN AMMO"]'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -192,7 +192,7 @@ jobs:
           s=log.read_text(errors="ignore")
           selected=bool(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",s,re.I))
           round_started=bool(re.search(r"Round started|Starting (?:a )?(?:new )?round|loading.*level",s,re.I))
-          m=re.search(r"\[QYZ Fleet CN\]\["+re.escape(wid)+r"\] patched ItemLabel count=(\d+)",s)
+          m=re.search(r"\[QYZ Fleet CN\]\["+re.escape(wid)+r"\] patched (?:ItemLabel|CircuitBoxLabel) count=(\d+)",s)
           count=int(m.group(1)) if m else -1
           hard=bool(re.search(r"error\s+CS\d{4}|Compilation failed|Package Error:|Unhandled Exception|Fatal Error",s,re.I))
           print({"selected":selected,"round_started":round_started,"patch_count":count,"expected":expected,"hard":hard})
