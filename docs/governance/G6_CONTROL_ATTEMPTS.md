@@ -183,4 +183,45 @@ Run `48132920986` is the first failure in this series that moved the blocker bey
 - The old selector chose index 4 merely because it was first. Save metadata proves index 4 is `Asmundur`, type `None`; index 31 is `Phoenix Linea Outpost`, type `Outpost`.
 - The production B->C departure request was sent, but controlled travel acceleration correctly failed with `no outpost at the end of the level` because C was not a station.
 
-This is a path-selection harness defect, not a PTY defect and not a mod failure. Commit `647d34b37bffa84166ae7cebfebae11b903638eb` changes the canonical proof to choose only station destinations and requires A's B candidate to have a distinct onward station C. Non-station endpoint fallback is intentionally not accepted as canonical G6 because G6 is a station-arrival/docking gate.
+This is a path-selection/acceptance harness defect, not a PTY defect and not a mod failure. The temporary `647d34b...` rule that required C itself to be a station was later superseded after re-reading `SERVER_ACCEPTANCE_GATES.md`: canonical G6 requires A->B to arrive at a real station B, then a clean B reload and a second departure into a distinct real B->C travel round. C may be an ordinary map node; the canonical receipt does not claim C settlement unless a stronger profile-specific gate explicitly asks for it.
+
+
+## 2026-12-08 run 61: over-strict three-station topology rejected
+
+Run `48134520410` failed before production control because the temporary selector demanded an A->station-B->station-C graph. The generated campaign started at index 121 and had a valid station B candidate at index 108, but no distinct station C from that B. This proved the three-station interpretation was stricter than the repository G6 contract, not that vanilla failed G6.
+
+The canonical rule was corrected to:
+
+- A is the source outpost round;
+- B must be a real station/outpost and A->B must persist that selected B;
+- a second DedicatedServer process must reload the same B;
+- from reloaded B, the production client must select a distinct adjacent C and start a real B->C travel round;
+- C may be a normal map node and is not required to contain an outpost.
+
+## 2026-12-08 deterministic campaign topology preflight
+
+Workflow run `48135919845` / job `147724238426` passed a topology-only preflight. This preflight is explicitly **not G6 evidence**; it only removes random map topology from the control experiment.
+
+Pinned campaign seed: `QYZG6V1-01`.
+
+First candidate already produced the required shape:
+
+- A index 17: `Butterdon Linea Habitation Outpost`;
+- B index 20: station = true;
+- C index 24: station = false, but it is a distinct real onward node.
+
+The formal probe now sends `seed "QYZG6V1-01"` before campaign creation and requires the persisted save `mapseed` to match before continuing.
+
+## 2026-12-08 run 66: A->B PASS, second-process network witness did not reconnect
+
+Run `48135703660` moved the production path through the first half of G6:
+
+- protocol client was in-game with a live server-side character;
+- A->B production selection and `ManageRound` departure succeeded;
+- controlled traversal used `teleportsub endoutpost` only as travel acceleration;
+- server emitted the production transition;
+- selected B was persisted and the B outpost round started.
+
+The second DedicatedServer process itself reached `Server started`, but the fresh protocol witness received no network response for the single 80-second connection attempt. This is a control-channel/rebind failure, not campaign-state evidence. Earlier run 55 had already shown that a clean second-process B reload can work, so the canonical probe now retries only the network witness connection (bounded, recorded attempts) while never retrying or mutating campaign state.
+
+No registry row is promoted from runs 61 or 66.
