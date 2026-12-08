@@ -75,10 +75,41 @@ def main():
     s=s.replace("bool isEmergency","bool hostilesOnBoard")
     s=s.replace("isEmergency && StopDuringEmergency","hostilesOnBoard && StopIfHostilesOnBoard")
     s=s.replace("参数名已反射确认 = isEmergency","参数名已反射确认 = hostilesOnBoard")
+
+    # Matched campaign A/B isolated the remaining recursion/index failure to the two
+    # global Character order rewrites. Preserve every turret/crew/emergency hook and
+    # neutralize only these broad BEFORE patches.
+    global_order_hooks = [
+        (
+            'Hook.Patch("PirateAI.ShipCommandTweaks.5", "Barotrauma.Character", "AddCurrentOrder", nil,\\n'
+            '        function(instance, ptable)\\n',
+            'Hook.Patch("PirateAI.ShipCommandTweaks.5", "Barotrauma.Character", "AddCurrentOrder", nil,\\n'
+            '        function(instance, ptable)\\n'
+            '            return -- QYZ 1.15.34.1: disable global AddCurrentOrder priority rewrite\\n',
+            "ShipCommandTweaks.5/AddCurrentOrder",
+        ),
+        (
+            'Hook.Patch("PirateAI.ShipCommandTweaks.6", "Barotrauma.Character", "SetOrder", nil,\\n'
+            '        function(instance, ptable)\\n',
+            'Hook.Patch("PirateAI.ShipCommandTweaks.6", "Barotrauma.Character", "SetOrder", nil,\\n'
+            '        function(instance, ptable)\\n'
+            '            return -- QYZ 1.15.34.1: disable global SetOrder priority rewrite\\n',
+            "ShipCommandTweaks.6/SetOrder",
+        ),
+    ]
+    neutralized=[]
+    for old_hook,new_hook,label in global_order_hooks:
+        s=replace_once(s,old_hook,new_hook,label)
+        neutralized.append(label)
+
     p.write_text(s,encoding="utf-8")
     changes.append({"file":"Lua/PirateAI/ShipCommandTweaks.lua","owner":"EnhancedPirates current API compatibility",
                     "old_argument":"isEmergency","current_argument":"hostilesOnBoard",
                     "rebound_accesses":n,"evidence":"Barotrauma 1.15.34.1 ShipIssueWorker.CalculateImportance(bool hostilesOnBoard)"})
+    changes.append({"file":"Lua/PirateAI/ShipCommandTweaks.lua","owner":"QYZ combined-campaign compatibility",
+                    "neutralized_global_order_hooks":neutralized,
+                    "retained":"ShipCommandManager.Update, turret SetOrder, OrderAttendedTo, CalculateImportance and turret hysteresis hooks",
+                    "evidence":"run 48097768349: FULL 32332 stack/55 index; hooks 5/6 disabled 0/0; all ShipCommandTweaks disabled 0/0"})
 
     report={"target":"Barotrauma 1.15.34.1","root":str(root),"changes":changes}
     rp=pathlib.Path(a.report);rp.parent.mkdir(parents=True,exist_ok=True)
