@@ -105,6 +105,7 @@ def main():
         default="projects/performance_freeze_2026-12-08/PERFORMANCE_COMPOSITION_POLICY_V1.json",
     )
     ap.add_argument("--out")
+    ap.add_argument("--exact", action="store_true")
     args = ap.parse_args()
 
     config = pathlib.Path(args.config)
@@ -136,6 +137,16 @@ def main():
         for x in active
         if x["workshop_id"] and x["workshop_id"] not in canonical_workshop
     ]
+    extra_nonworkshop = [
+        {"name": x["name"], "path": x["path"]}
+        for x in active
+        if (
+            not x["workshop_id"]
+            and x["name"]
+            and x["name"] not in canonical_local
+            and not x["normalized_path"].lower().startswith("dlc/")
+        )
+    ]
     forbidden_present = [
         {**forbidden[x["workshop_id"]], "path": x["path"]}
         for x in active
@@ -153,6 +164,8 @@ def main():
         failures.append("forbidden default performance candidate is active")
     if missing_files or parse_errors:
         failures.append("active package path is missing or unreadable")
+    if args.exact and (extra_workshop or extra_nonworkshop):
+        failures.append("active client profile contains noncanonical extra packages in --exact mode")
 
     result = {
         "schema_version": 1,
@@ -165,14 +178,16 @@ def main():
         "missing_workshop": missing_workshop,
         "missing_local": missing_local,
         "extra_workshop": extra_workshop,
+        "extra_nonworkshop": extra_nonworkshop,
+        "exact_mode": args.exact,
         "forbidden_present": forbidden_present,
         "missing_files": missing_files,
         "parse_errors": parse_errors,
         "active_count": len(active),
         "active": active,
         "notes": [
-            "Extra non-performance packages are reported, not automatically failed, because a canonical generated profile can be extended for a scoped test.",
-            "A clean efficacy A/B should normally use exact canonical membership even when this gate only hard-fails the safety-critical differences."
+            "Extra non-performance packages are reported in normal mode so a canonical generated profile can be extended for a scoped diagnostic.",
+            "Use --exact for promotion-quality efficacy A/B; exact mode rejects all noncanonical regular packages except built-in DLC paths."
         ],
     }
     body = json.dumps(result, ensure_ascii=False, indent=2)
