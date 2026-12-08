@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from __future__ import annotations
-import argparse, hashlib, json, os, pathlib, re, xml.etree.ElementTree as ET
+import argparse, gzip, hashlib, json, os, pathlib, re, sys, xml.etree.ElementTree as ET
 
 def sha256(p:pathlib.Path)->str:
     h=hashlib.sha256()
@@ -54,11 +54,29 @@ def audit(root:pathlib.Path, workshop_id:str)->dict:
     subs=[]
     for p in sorted(root.rglob("*")):
         if p.is_file() and p.suffix.lower()==".sub":
+            meta=None; parse_error=None
+            try:
+                with gzip.open(p,"rb") as g:
+                    subroot=ET.fromstring(g.read())
+                meta={
+                    "xml_tag":subroot.tag.split("}")[-1],
+                    "name":subroot.attrib.get("name",""),
+                    "type":subroot.attrib.get("type",""),
+                    "tags":subroot.attrib.get("tags",""),
+                    "class":subroot.attrib.get("class",""),
+                    "gameversion":subroot.attrib.get("gameversion",""),
+                    "price":subroot.attrib.get("price",""),
+                    "tier":subroot.attrib.get("tier",""),
+                }
+            except Exception as e:
+                parse_error=repr(e)
             subs.append({
                 "relative":p.relative_to(root).as_posix(),
                 "name":p.name,
                 "size":p.stat().st_size,
-                "sha256":sha256(p)
+                "sha256":sha256(p),
+                "metadata":meta,
+                "parse_error":parse_error
             })
     return {
         "schema":"qyz.submarine-workshop-discoverability.v1",
@@ -80,6 +98,11 @@ def audit(root:pathlib.Path, workshop_id:str)->dict:
     }
 
 def main()->int:
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
     ap=argparse.ArgumentParser()
     ap.add_argument("--content-root",type=pathlib.Path,required=True)
     ap.add_argument("--ids",nargs="+",required=True)
