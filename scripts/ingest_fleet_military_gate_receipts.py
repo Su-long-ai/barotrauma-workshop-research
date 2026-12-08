@@ -125,6 +125,35 @@ def main()->int:
                     r["Blocker"]="G3 content/economy evidence, G5 campaign persistence, G7 lifecycle and FULL G8 exact composition are proven for the current route. Mandatory G6 station transition and applicable client-scoped acceptance remain."
                 changed.append(f"{wid}:G8-FULL")
 
+    # DDA + EK hardening: representative content, manufacturing/economy, campaign persistence,
+    # lifecycle and exact composition must all be green before any promotion.
+    p=ROOT/"projects/fleet_military_2026-12-08/dda_ek_hardening_v1/RESULT.json"
+    j=load_json(p)
+    if isinstance(j,dict):
+        target_ids={"3159849099","3847821021","2995424153","3000949045","3008781099","3012187347"}
+        strict=bool(
+            j.get("pass") is True and j.get("g3_pass") is True and
+            j.get("g3_spawn_pass") is True and j.get("g3_economy_fit_pass") is True and
+            j.get("g5_pass") is True and j.get("g7_pass") is True and j.get("g8_pass") is True and
+            target_ids.issubset(set(j.get("target_workshops",[]))) and
+            j.get("test_harness_packages_present") is False
+        )
+        if strict:
+            evidence="integration/fleet-military-continuation-2026-12-08:projects/fleet_military_2026-12-08/dda_ek_hardening_v1/RESULT.json"
+            for wid in sorted(target_ids):
+                r=bywid.get(wid)
+                if not r:continue
+                r["G3_Content"]="PASS_PROFILE"
+                r["G5_Campaign"]="PASS_PROFILE"
+                r["G7_Lifecycle"]="PASS_PROFILE"
+                r["G8_FinalComposition"]="PASS_PROFILE"
+                append_evidence(r,evidence)
+                if wid == "3159849099":
+                    r["Blocker"]="DDA representative content plus fabrication/economy fit, campaign save/reload, lifecycle and exact D15+military composition are proven. DDA behavior G4, mandatory G6 station transition, localization route reevaluation and Windows client gameplay remain."
+                else:
+                    r["Blocker"]="Representative content plus fabrication/economy fit, campaign save/reload, lifecycle and exact D15+military composition are proven. Mandatory G6 station transition and applicable client-scoped acceptance remain."
+                changed.append(f"{wid}:DDA-EK-G3-G5-G7-G8")
+
     # Network-backed D15+MAIN G6.
     p=ROOT/"projects/fleet_military_2026-12-08/g6_network_v4/RESULT.json"
     j=load_json(p)
