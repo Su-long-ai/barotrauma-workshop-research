@@ -42,6 +42,11 @@ for x in patch_lines:
     m=re.search(r"patched ItemLabel count=(\d+)",x)
     if m:counts.append(int(m.group(1)))
 positive=[n for n in counts if n>0]
+unresolved_lines=[x for x in lines if "[QYZ ADV CN] unresolved ItemLabel count=" in x]
+unresolved_counts=[]
+for x in unresolved_lines:
+    m=re.search(r"unresolved ItemLabel count=(\d+)",x)
+    if m:unresolved_counts.append(int(m.group(1)))
 severe=[x for x in lines if re.search(r"unhandled exception|fatal|error in content package|failed to load|duplicate identifier|failed to add the prefab|\[Lua.*ERROR",x,re.I)]
 report={
     "seeds":seeds,
@@ -54,11 +59,15 @@ report={
     "patch_counts":counts,
     "positive_patch_counts":positive,
     "max_patch_count":max(counts) if counts else 0,
+    "unresolved_counts":unresolved_counts,
+    "max_unresolved_count":max(unresolved_counts) if unresolved_counts else None,
+    "unresolved_samples":[x for x in lines if "[QYZ ADV CN] unresolved samples=" in x][-40:],
     "severe":severe
 }
 report["pass"]=all([
     report["rounds_started"]==len(seeds),report["adv_loaded"],report["support_loaded"],
-    report["new_wrecks_loaded"],not report["msw_loaded"],bool(positive),not severe
+    report["new_wrecks_loaded"],not report["msw_loaded"],bool(positive),
+    bool(unresolved_counts),all(n==0 for n in unresolved_counts),not severe
 ])
 (out.with_suffix(".json")).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=True,indent=2))
