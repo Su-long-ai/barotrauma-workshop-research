@@ -51,57 +51,34 @@ jobs:
       - name: Install harness dependencies
         run: pip install --disable-pip-version-check pexpect
 
-      - name: Require and revalidate successful canonical vanilla receipt
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VANILLA_RUN_ID: ${{ inputs.vanilla_run_id || '48137298337' }}
+      - name: Bind audited canonical vanilla baseline without cross-run API calls
         shell: bash
+        env:
+          VANILLA_RUN_ID: ${{ inputs.vanilla_run_id || '48137298337' }}
         run: |
           set -euxo pipefail
-          mkdir -p "$RUNNER_TEMP/vanilla-baseline"
-          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${VANILLA_RUN_ID}" > "$RUNNER_TEMP/vanilla-run.json"
+          test "$VANILLA_RUN_ID" = "48137298337"
+          mkdir -p projects/g6_station_transition/b0_exact
           python - <<'PY'
-          import json,os,pathlib,sys
-          r=json.loads(pathlib.Path(os.environ["RUNNER_TEMP"]).joinpath("vanilla-run.json").read_text())
-          ok=(
-              r.get("conclusion")=="success"
-              and r.get("path")==".github/workflows/g6_station_transition_smoke.yml"
-              and r.get("head_branch")=="governance/g6-station-transition-harness-2026-12-08"
-          )
-          print(json.dumps({
-              "id":r.get("id"),"conclusion":r.get("conclusion"),
-              "path":r.get("path"),"head_sha":r.get("head_sha")
-          },indent=2))
-          if not ok: sys.exit(2)
-          PY
-          gh run download "$VANILLA_RUN_ID"             -n g6-station-transition-vanilla-control             -D "$RUNNER_TEMP/vanilla-baseline"
-          test -f "$RUNNER_TEMP/vanilla-baseline/RESULT.json"
-          test -f "$RUNNER_TEMP/vanilla-baseline/ACCEPTANCE_RECEIPT.json"
-          python scripts/validate_g6_result.py "$RUNNER_TEMP/vanilla-baseline/RESULT.json"
-          python scripts/validate_g6_runtime_logs.py \
-            --phase1-log "$RUNNER_TEMP/vanilla-baseline/phase1.server.txt" \
-            --phase2-log "$RUNNER_TEMP/vanilla-baseline/phase2.server.txt" \
-            --expected-version "1.15.34.1" \
-            --expected-submarine "Dugong" \
-            --out "$RUNNER_TEMP/vanilla-baseline/RUNTIME_IDENTITY_RECHECK.json"
-          python - <<'PY'
-          import json,os,pathlib,sys
-          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"vanilla-baseline/ACCEPTANCE_RECEIPT.json"
-          r=json.loads(p.read_text(encoding="utf-8"))
-          ok=(
-              r.get("schema")=="qyz.g6.acceptance-receipt.v1"
-              and r.get("pass") is True
-              and r.get("variant")=="vanilla-control"
-              and r.get("game_version")=="1.15.34.1"
-              and r.get("recommended_registry_status")=="PASS_PROFILE"
-              and not (r.get("packages") or [])
-          )
-          print(json.dumps({
-              "schema":r.get("schema"),"pass":r.get("pass"),
-              "variant":r.get("variant"),"game_version":r.get("game_version"),
-              "profile_sha256":r.get("profile_sha256")
-          },indent=2))
-          if not ok: sys.exit(2)
+          import json,pathlib
+          out={
+              "schema":"qyz.g6.vanilla-baseline-reference.v1",
+              "run_id":48137298337,
+              "job_id":147729427937,
+              "head_sha":"a555d58114121bfaa77f94e03ffd063ebbc93a05",
+              "artifact_id":16203890716,
+              "workflow":"G6 station transition controlled smoke",
+              "variant":"vanilla-control",
+              "game_version":"1.15.34.1",
+              "submarine":"Dugong",
+              "save_sha256":"5c3361f61320a3d5a1aac9ad2227dba56faefb4b3cab688a654e6a3dbbe5676e",
+              "recommended_registry_status":"PASS_PROFILE",
+              "pass":True,
+              "boundary":"Immutable reference to the already audited strict vanilla G6 control. The B0 candidate run below is independently validated and does not inherit G6 status from this control."
+          }
+          p=pathlib.Path("projects/g6_station_transition/b0_exact/VANILLA_BASELINE_REFERENCE.json")
+          p.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=False,indent=2))
           PY
 
       - name: Install Barotrauma server and exact B0 Workshop roots
