@@ -43,7 +43,7 @@ jobs:
       - name: Validate generated-local materializer registry
         run: |
           set -euxo pipefail
-          python -m py_compile             scripts/fleet_materialize_local_package.py             scripts/fleet_build_dtvn_cn_package.py             scripts/fleet_build_localized_subpackage.py
+          python -m py_compile scripts/fleet_materialize_local_package.py scripts/fleet_build_dtvn_cn_package.py scripts/fleet_build_localized_subpackage.py scripts/fleet_extract_visible_literals.py scripts/fleet_audit_linked_sub_resolution.py
           python - <<'PY'
           import json,pathlib,runpy
           mod=runpy.run_path("scripts/fleet_materialize_local_package.py")
