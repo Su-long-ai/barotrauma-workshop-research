@@ -169,6 +169,27 @@ jobs:
           print(out.read_text(encoding="utf-8"))
           PY
 
+      - name: Wave10 capture exact small-source semantics
+        if: ${{ inputs.batch == 'wave10' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=/tmp/qol-rolling/steamapps/workshop/content/602960
+          out=/tmp/qol-rolling/WAVE10_SOURCE_CAPTURE.txt
+          : > "$out"
+          for id in 2807566753 3462357985 3329396988 2658872348; do
+            echo "===== $id =====" >> "$out"
+            root="$base/$id"
+            find "$root" -type f \( -iname '*.lua' -o -iname '*.cs' -o -iname '*.xml' \) -size -64k -print0 |
+              sort -z |
+              while IFS= read -r -d '' file; do
+                echo "----- ${file#$root/} -----" >> "$out"
+                cat "$file" >> "$out"
+                echo >> "$out"
+              done
+          done
+          cat "$out"
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -178,4 +199,5 @@ jobs:
             /tmp/qol-rolling/reports
             /tmp/qol-rolling/missing.txt
             /tmp/qol-rolling/batch.txt
+            /tmp/qol-rolling/WAVE10_SOURCE_CAPTURE.txt
           if-no-files-found: error
