@@ -10,8 +10,8 @@ on:
     paths:
       - scripts/audit_translation_drift.py
       - .github/workflows/global_translation_drift.yml
-      - global_compat/generated_support/QYZ_Kubek_CN_Full_3.5.4/**
-      - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_EA_CN_Delta_1.45/**
+      - global_compat/generated_support/QYZ_Kubek_CN_Full_3.5.5/**
+      - global_compat/generated_support/QYZ_EA_CN_Delta_1.46/**
 permissions:
   contents: write
 jobs:
@@ -49,8 +49,8 @@ jobs:
         run: |
           python scripts/audit_translation_drift.py \
             --steam-content /tmp/lib/steamapps/workshop/content/602960 \
-            --kubek-support global_compat/generated_support/QYZ_Kubek_CN_Full_3.5.4 \
-            --ea-delta projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_EA_CN_Delta_1.45 \
+            --kubek-support global_compat/generated_support/QYZ_Kubek_CN_Full_3.5.5 \
+            --ea-delta global_compat/generated_support/QYZ_EA_CN_Delta_1.46 \
             --game-root /tmp/sv \
             --out global_compat/translation_drift/CURRENT.json
       - name: Persist current drift evidence
