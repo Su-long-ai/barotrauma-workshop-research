@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "generated_utc": "2026-12-08T19:06:54Z",
+  "candidate": "same-owner-support upgrade for QYZ BetterHealthUI CN Delta 2.3.0.2",
+  "current_root": {
+    "workshop_id": "3231293294",
+    "name": "BetterHealthUI (Rework)",
+    "modversion": "2.3.0.2",
+    "gameversion": "1.15.34.1",
+    "filelist_sha256": "b51b67f219b0839b858acd619d9acecbf5c4850bf72b617b1f6a10cc483e807b",
+    "windows_dll": "Windows/Client/BetterHealthUI.dll",
+    "windows_dll_sha256": "f134dffb37257c172c6753c443480959fda4b5ea9658b39c6d08c4f540ae889c",
+    "exact_current_gate_action": 48138041688,
+    "exact_current_gate_artifact_id": 16202257991,
+    "exact_current_gate_artifact_digest": "sha256:c060aa1ad5d8d068869ef594e98a1014e06333f752c095f0945b1682d9bdd8e7"
+  },
+  "carried_candidate": {
+    "source_branch": "governance/b0-same-support-locale-upgrade",
+    "source_commit": "9d0a334fb84f8852a6e31b70ddcf94d4f60f3c59",
+    "shim_sha256": "8951c245b917d67cc312c1115df820b5ea63a6e32d57943abf70b9868a4d4389",
+    "modconfig_sha256": "94ecfc3e06671b5f55e5ef39bcb2231b88010f7d4902894d9f00754c488afcae",
+    "text_sha256": "375efc44d54dcfb2118fbc4e1238ae83e7fd3512a5b17b80fb4e438c625c2f52",
+    "filelist_sha256": "b31e25852cb4e376b7ada32665568bf69e77ff83f862f85c8603b56ed7b5f3ee",
+    "target_module_mvid": "62af8624-b58a-44fb-97ce-613fbf0ed9f7",
+    "target_resolve_text_il_sha256": "b7aa8ea54bea1bd4663b850649753b52101b55e251090922fdd34c08b5d4c4fb",
+    "target_resolve_text_code_size": 124,
+    "behavior": "prefix only on BetterHealthUI.BetterHealthUIMod+AnnouncementManager.ResolveText; canonical 'Simplified Chinese' wins; legacy 'SimplifiedChinese' is fallback alias only",
+    "prior_exact_probe": {
+      "opened_real_compiled_client_dll": true,
+      "original_announcement_fields": 14,
+      "simplified_chinese_fixed": 14,
+      "english_unchanged": true,
+      "russian_unchanged": true,
+      "canonical_spelling_priority": true,
+      "blank_alias_falls_back": true,
+      "unload_restores_original_english": true,
+      "graphical_client": "NOT_RUN"
+    }
+  },
+  "decision": {
+    "binary_reuse_safe": true,
+    "reason": "current Workshop Windows DLL is byte-identical to the exact binary used by the prior resolver probe",
+    "package_identity": "same owner support package name; not an additional B0 package",
+    "apply_to_live_b0": false,
+    "ClientGate": "PENDING"
+  },
+  "limitations": [
+    "No live Barotrauma graphical client was run in the current gate.",
+    "The first-run/unread announcement must be verified in an isolated client without resetting the user's own read-state.",
+    "This candidate must replace the existing owner support package in the client overlay; it must not be stacked as a duplicate package."
+  ]
+}
