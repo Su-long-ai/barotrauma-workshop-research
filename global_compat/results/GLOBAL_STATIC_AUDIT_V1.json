@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-08T03:16:45.774935+00:00",
+  "generated_utc": "2026-12-08T03:56:24.979694+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -2430,8 +2430,8 @@
           "pass": true,
           "known_blockers": [
             {
-              "kind": "RUNTIME_WRECK_LABEL_ACCEPTANCE",
-              "detail": "Route-generated support now statically closes 10/10 descriptions and 26/26 exact ItemLabel mappings with submarine-name scoping. Global stack must still verify Lua support loads without errors and a real spawned New Wreck exposes the intended replacements before promotion."
+              "kind": "OBJECT_LEVEL_CN_RUNTIME_ACCEPTANCE_REQUIRED",
+              "detail": "Server compile/load/true round-start is evaluated independently. The previous object-CN probe attempted to select 50L1-TUD3_Wrecked as a player submarine while campaign setup was waiting for Y/N, so it never instantiated the target wreck. Static runtime-support closure remains valid, but exact spawned-wreck ItemLabel replacement still needs a wreck encounter/object-level probe."
             }
           ]
         },
@@ -6155,7 +6155,7 @@
         "HOSTILE_PIRATES": {
           "state": "EXPERIMENTAL",
           "static_pass": true,
-          "runtime_status": "STALE",
+          "runtime_status": "FAIL",
           "profile_sha256": "48c936388a5d8795ca750239475a55222a348801d302ba6e2e482fb602051ffc",
           "sources": [
             "KUBEK"
@@ -6195,9 +6195,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_PIRATES.xml"
         },
         "ADAPTIVE_EUROPA": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "STALE",
+          "runtime_status": "PASS",
           "profile_sha256": "84bfcbdb51c57c1ef48f88fae3fab8d5bcc1ff2186be98f8822d2fb006a4620d",
           "sources": [
             "KUBEK"
@@ -6227,7 +6227,7 @@
         "NEW_WRECKS": {
           "state": "EXPERIMENTAL",
           "static_pass": true,
-          "runtime_status": "STALE",
+          "runtime_status": "FAIL",
           "profile_sha256": "247be2ce0519ce79b1f81ff815aaa45352b636e08927fe470afa413aab1dea3b",
           "sources": [
             "NEUTRAL"
@@ -6240,8 +6240,8 @@
           ],
           "known_blockers": [
             {
-              "kind": "RUNTIME_WRECK_LABEL_ACCEPTANCE",
-              "detail": "Route-generated support now statically closes 10/10 descriptions and 26/26 exact ItemLabel mappings with submarine-name scoping. Global stack must still verify Lua support loads without errors and a real spawned New Wreck exposes the intended replacements before promotion."
+              "kind": "OBJECT_LEVEL_CN_RUNTIME_ACCEPTANCE_REQUIRED",
+              "detail": "Server compile/load/true round-start is evaluated independently. The previous object-CN probe attempted to select 50L1-TUD3_Wrecked as a player submarine while campaign setup was waiting for Y/N, so it never instantiated the target wreck. Static runtime-support closure remains valid, but exact spawned-wreck ItemLabel replacement still needs a wreck encounter/object-level probe."
             }
           ],
           "generated_profile": "global_compat/generated/EXPERIMENTAL__NEW_WRECKS.xml"
@@ -6299,9 +6299,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__DDA_BLOCKED.xml"
         },
         "QOL_CONDITIONBARS": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "STALE",
+          "runtime_status": "PASS",
           "profile_sha256": "0fc5bc84c5250125cfed695d102dbbbe406fa3f31cf8731d8525b15da3629ee0",
           "sources": [
             "NEUTRAL"
@@ -6321,9 +6321,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_CONDITIONBARS.xml"
         },
         "QOL_CREW_HEALTH": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "STALE",
+          "runtime_status": "PASS",
           "profile_sha256": "2b2cd045436355a6eb6b8d8c79471977181afe59ef27cf14e65f282909a2ad72",
           "sources": [
             "NEUTRAL"
@@ -6343,9 +6343,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_CREW_HEALTH.xml"
         },
         "QOL_COMBINED": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "STALE",
+          "runtime_status": "PASS",
           "profile_sha256": "9745f553aca21d23df14b9dcc0be5b3f694b1b9c7f17417736db7273a62b7cba",
           "sources": [
             "BETTER_HEALTH_UI"
@@ -6369,9 +6369,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_COMBINED.xml"
         },
         "MIL_MAIN_GLOBAL": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "STALE",
+          "runtime_status": "PASS",
           "profile_sha256": "2f4a662c5ab65bf62f17d9aabf33bfe607d88b1907d5fcc846dfc5d439b90d14",
           "sources": [
             "BETTER_HEALTH_UI",
@@ -6408,9 +6408,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__MIL_MAIN_GLOBAL.xml"
         },
         "TIDEBREAKER_GLOBAL": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "STALE",
+          "runtime_status": "PASS",
           "profile_sha256": "d1d12ec167eeced606c1f213a13bd32cb319fdcb099005e01849a8fc5aa9ff04",
           "sources": [
             "BETTER_HEALTH_UI",
@@ -6439,9 +6439,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__TIDEBREAKER_GLOBAL.xml"
         },
         "QOL_MORE_ORDERS": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "PASS",
           "profile_sha256": "15866e583ad6b07429a7386bac7ad68a802d956e32180f817f32d0d5bf6b2bbe",
           "sources": [
             "KUBEK"
@@ -6461,9 +6461,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_MORE_ORDERS.xml"
         },
         "QOL_REMOVE_GUI": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "PASS",
           "profile_sha256": "fdd4cd46e5f10dd968a880232fa49d9bcd6aeb5409c681a1f441aea8b1803c94",
           "sources": [
             "NEUTRAL"
@@ -6483,9 +6483,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_REMOVE_GUI.xml"
         },
         "QOL_QUICK_INVENTORY": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "PASS",
           "profile_sha256": "2236883ba121ceea598d464b2d1e4525c9355914f682b2d5a2ac6c581f2313c2",
           "sources": [
             "NEUTRAL"
@@ -6505,9 +6505,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_QUICK_INVENTORY.xml"
         },
         "QOL_TOOMANYBARO": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "PASS",
           "profile_sha256": "3a5a1ac804386136392cafb58a17d0aaa456241ff233f89f9fbf326ceb732b20",
           "sources": [
             "NEUTRAL"
@@ -6527,9 +6527,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_TOOMANYBARO.xml"
         },
         "QOL_WRECK_LOCATOR": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "PASS",
           "profile_sha256": "649ab880f1ecf618b336b983551ae47d6e4fe92ab873c1ea4af57e7189449ddc",
           "sources": [
             "NEUTRAL"
@@ -6549,9 +6549,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_WRECK_LOCATOR.xml"
         },
         "QOL_ALL_JOBS_LUA": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "PASS",
           "profile_sha256": "215deaf0c3b03832308b51daf6a88da2af6a6ed8719be731e2c9df5f2834da3c",
           "sources": [
             "NEUTRAL"
@@ -6571,9 +6571,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_ALL_JOBS_LUA.xml"
         },
         "QOL_MEDICAL_ICONS": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "PASS",
           "profile_sha256": "1332335bd1c679699c4a08f20cc90b1b2de30740debb2d1670b4271ebff6db7b",
           "sources": [
             "NEUTRAL"
@@ -6593,9 +6593,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_MEDICAL_ICONS.xml"
         },
         "QOL_REPAIR_MARKERS": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "PASS",
           "profile_sha256": "46a7e12bfee06c0214dfbfd1b42ce0e24e0e229e6f22d38cbc9fcb849bac29af",
           "sources": [
             "NEUTRAL"
@@ -6615,9 +6615,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_REPAIR_MARKERS.xml"
         },
         "QOL_LEVEL_CATCHUP": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "PASS",
           "profile_sha256": "6363c239627026620aa370f619b403421a81ea5093246685d42df7870a446529",
           "sources": [
             "NEUTRAL"
@@ -6637,9 +6637,9 @@
           "generated_profile": "global_compat/generated/EXPERIMENTAL__QOL_LEVEL_CATCHUP.xml"
         },
         "MIL_EXPANDED_GLOBAL": {
-          "state": "EXPERIMENTAL",
+          "state": "RUNTIME_PASS_GATED",
           "static_pass": true,
-          "runtime_status": "NOT_TESTED",
+          "runtime_status": "PASS",
           "profile_sha256": "453a8bb9c2eb0ee6e282cd877288e259df4f9eb525a9815680b3c7e9e600abdf",
           "sources": [
             "BETTER_HEALTH_UI",
@@ -6691,7 +6691,7 @@
       "branch": "agent/military-industrial-2026-12-08",
       "ref": "origin/agent/military-industrial-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 300,
+      "ahead_of_base": 307,
       "behind_base": 0,
       "changed_files": 670,
       "status_mentions": {
@@ -7123,17 +7123,18 @@
       "branch": "agent/qol-ui-campaign-2026-12-08",
       "ref": "origin/agent/qol-ui-campaign-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 53,
+      "ahead_of_base": 68,
       "behind_base": 0,
-      "changed_files": 67,
+      "changed_files": 78,
       "status_mentions": {
-        "MAIN": 11,
-        "OPTIONAL": 40,
-        "HOLD": 52,
+        "MAIN": 13,
+        "OPTIONAL": 44,
+        "HOLD": 60,
         "EXPERIMENTAL": 1
       },
       "candidate_workshop_ids": [
         "2299240718",
+        "2346472884",
         "2485758502",
         "2499918466",
         "2651565409",
@@ -7142,6 +7143,7 @@
         "2767049553",
         "2778526865",
         "2811300302",
+        "2848335074",
         "2887170458",
         "2891181800",
         "2916504564",
@@ -7150,12 +7152,15 @@
         "2958095512",
         "2962582697",
         "2968120662",
+        "2989335840",
         "3114087512",
         "3157899228",
         "3169182250",
         "3189828754",
         "3231293294",
+        "3258325564",
         "3291935932",
+        "3297568863",
         "3342076717",
         "3356750073",
         "3406279065",
@@ -7178,6 +7183,8 @@
         "3646358075",
         "3647060108",
         "3651612324",
+        "3689560523",
+        "3701257910",
         "3702794488",
         "3708348126",
         "3715230190",
@@ -7199,6 +7206,7 @@
       ],
       "observed_workshop_ids": [
         "2299240718",
+        "2346472884",
         "2389600483",
         "2485758502",
         "2499918466",
@@ -7213,6 +7221,7 @@
         "2772926011",
         "2778526865",
         "2811300302",
+        "2848335074",
         "2852411866",
         "2887170458",
         "2891181800",
@@ -7222,21 +7231,27 @@
         "2958095512",
         "2962582697",
         "2968120662",
+        "2989335840",
         "3073925793",
         "3114087512",
+        "3141693350",
         "3157899228",
         "3169182250",
         "3189828754",
         "3218219821",
         "3231293294",
+        "3258325564",
         "3291935932",
+        "3297568863",
         "3342076717",
         "3356750073",
+        "3371925534",
         "3406279065",
         "3413495302",
         "3420322034",
         "3426396486",
         "3447054878",
+        "3457759775",
         "3461739344",
         "3471496395",
         "3476781710",
@@ -7256,6 +7271,8 @@
         "3646358075",
         "3647060108",
         "3651612324",
+        "3689560523",
+        "3701257910",
         "3702794488",
         "3708348126",
         "3715230190",
@@ -7277,11 +7294,13 @@
         "3848036735",
         "3849731807",
         "3851478070",
+        "530714946",
         "5368106625",
         "5549269790"
       ],
       "workshop_ids": [
         "2299240718",
+        "2346472884",
         "2485758502",
         "2499918466",
         "2651565409",
@@ -7290,6 +7309,7 @@
         "2767049553",
         "2778526865",
         "2811300302",
+        "2848335074",
         "2887170458",
         "2891181800",
         "2916504564",
@@ -7298,12 +7318,15 @@
         "2958095512",
         "2962582697",
         "2968120662",
+        "2989335840",
         "3114087512",
         "3157899228",
         "3169182250",
         "3189828754",
         "3231293294",
+        "3258325564",
         "3291935932",
+        "3297568863",
         "3342076717",
         "3356750073",
         "3406279065",
@@ -7326,6 +7349,8 @@
         "3646358075",
         "3647060108",
         "3651612324",
+        "3689560523",
+        "3701257910",
         "3702794488",
         "3708348126",
         "3715230190",
@@ -7352,13 +7377,15 @@
             "HOLD",
             "MAIN",
             "OPTIONAL",
-            "OPTIONAL_VERIFIED"
+            "OPTIONAL_VERIFIED",
+            "OPTIONAL_WITH_NTCS_CN_PARTIAL"
           ],
           "workshop_ids": [
             "2754680120",
             "2767049553",
             "2778526865",
             "2811300302",
+            "2848335074",
             "2887170458",
             "2891181800",
             "2916504564",
@@ -7366,10 +7393,12 @@
             "2954442228",
             "2958095512",
             "2962582697",
+            "2989335840",
             "3157899228",
             "3169182250",
             "3189828754",
             "3231293294",
+            "3297568863",
             "3342076717",
             "3356750073",
             "3406279065",
@@ -7386,6 +7415,8 @@
             "3622045010",
             "3646358075",
             "3651612324",
+            "3689560523",
+            "3701257910",
             "3708348126",
             "3755568522",
             "3768475510",
@@ -7417,6 +7448,9 @@
             "HOLD_DEFAULT_OPTIONAL_MAJOR_SERVER_PROFILE",
             "HOLD_DEFAULT_SHARED_FABRICATOR_TARGET",
             "HOLD_EA_EK_OVERRIDE_CONFLICT",
+            "HOLD_EA_SUIT_OVERRIDE_CONFLICT",
+            "HOLD_FABRICATOR_FULL_OVERRIDE_STALE_UI",
+            "HOLD_FULL_JOB_DEFINITION_OVERRIDES",
             "HOLD_GLOBAL_LOCATIONTYPE_OVERRIDE",
             "HOLD_GLOBAL_PREFAB_MUTATION",
             "HOLD_GLOBAL_SKILLSETTINGS_OVERRIDE",
@@ -7427,12 +7461,14 @@
             "HOLD_OLD_ENGLISH_PROGRESSION",
             "HOLD_ORDER_OVERRIDE_CN_SCOPE",
             "HOLD_STALE_CRASH_HISTORY",
+            "HOLD_SUPERSEDED_NO_CURRENT_CAPTURE",
             "HOLD_UPSTREAM_CONFIG_BUG",
             "HOLD_XML_OVERRIDE_CONFLICT",
             "MAIN",
             "OPTIONAL_CONTENT_LOW_PRIORITY",
             "OPTIONAL_CONTENT_REVIEW",
             "OPTIONAL_HOLD_DEFAULT_PERF_BALANCE",
+            "OPTIONAL_MAJOR_MEDICAL_PROFILE_CN_BLOCKED",
             "OPTIONAL_MAJOR_PROFILE_NOT_DEFAULT_QOL",
             "OPTIONAL_TEST_ALTERNATIVE_TO_BETTERFAB",
             "OPTIONAL_TEST_ARSENAL_CLIENT_GATE",
@@ -7448,15 +7484,18 @@
             "OPTIONAL_TEST_LOW_PRIORITY_REBIND",
             "OPTIONAL_TEST_NEAR_MAIN",
             "OPTIONAL_TEST_NEAR_MAIN_RELOAD",
+            "OPTIONAL_TEST_NEAR_MAIN_WORLD_SCAN",
             "OPTIONAL_TEST_PREFERRED_PROGRESSION_CN",
             "OPTIONAL_TEST_RESOURCE_AUTOMATION",
             "OPTIONAL_TEST_SHARED_INVENTORY_TARGET",
             "OPTIONAL_TEST_STACK_PROFILE",
             "OPTIONAL_TEST_WORLD_UI_OVERRIDE",
-            "OPTIONAL_VERIFIED"
+            "OPTIONAL_VERIFIED",
+            "OPTIONAL_WITH_NTCS_CN_PARTIAL"
           ],
           "workshop_ids": [
             "2299240718",
+            "2346472884",
             "2485758502",
             "2499918466",
             "2651565409",
@@ -7465,6 +7504,7 @@
             "2767049553",
             "2778526865",
             "2811300302",
+            "2848335074",
             "2887170458",
             "2891181800",
             "2916504564",
@@ -7473,12 +7513,15 @@
             "2958095512",
             "2962582697",
             "2968120662",
+            "2989335840",
             "3114087512",
             "3157899228",
             "3169182250",
             "3189828754",
             "3231293294",
+            "3258325564",
             "3291935932",
+            "3297568863",
             "3342076717",
             "3356750073",
             "3406279065",
@@ -7501,6 +7544,8 @@
             "3646358075",
             "3647060108",
             "3651612324",
+            "3689560523",
+            "3701257910",
             "3702794488",
             "3708348126",
             "3715230190",
@@ -7519,6 +7564,14 @@
             "3849731807",
             "3851478070"
           ]
+        },
+        {
+          "path": "projects/latest_unrestricted_cn_2026-12-07/qol/evidence/QOL_STAGING_RECOMMENDED_V1.md",
+          "statuses": [
+            "HOLD",
+            "MAIN"
+          ],
+          "workshop_ids": []
         }
       ]
     },
@@ -7526,9 +7579,9 @@
       "branch": "agent/world-exploration-ecosystem-20261208",
       "ref": "origin/agent/world-exploration-ecosystem-20261208",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 284,
+      "ahead_of_base": 286,
       "behind_base": 0,
-      "changed_files": 282,
+      "changed_files": 284,
       "status_mentions": {
         "EXPERIMENTAL": 83,
         "MAIN": 84,
@@ -8316,9 +8369,9 @@
       "branch": "fleet/super-submarines-2026-12-08",
       "ref": "origin/fleet/super-submarines-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 188,
+      "ahead_of_base": 202,
       "behind_base": 0,
-      "changed_files": 244,
+      "changed_files": 260,
       "status_mentions": {
         "HOLD": 1910,
         "OPTIONAL": 411,
@@ -11358,6 +11411,7 @@
         "888059276",
         "906209940",
         "924204000",
+        "9268512351",
         "9302965055",
         "931649985",
         "980019002"
@@ -12763,9 +12817,9 @@
       "branch": "hostile-ecology-2026-12-08",
       "ref": "origin/hostile-ecology-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 175,
+      "ahead_of_base": 176,
       "behind_base": 0,
-      "changed_files": 89,
+      "changed_files": 90,
       "status_mentions": {
         "HOLD": 9,
         "OPTIONAL": 18,
@@ -12942,9 +12996,9 @@
       "branch": "integration/cloud-continuation-2026-12-08",
       "ref": "origin/integration/cloud-continuation-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 112,
+      "ahead_of_base": 114,
       "behind_base": 0,
-      "changed_files": 266,
+      "changed_files": 267,
       "status_mentions": {},
       "candidate_workshop_ids": [],
       "observed_workshop_ids": [
@@ -12955,6 +13009,7 @@
         "003704800",
         "004453576",
         "008218600",
+        "011440664",
         "013923872",
         "014087546",
         "020628283",
@@ -12992,6 +13047,7 @@
         "075235703",
         "0810815063",
         "0819654819",
+        "083940104",
         "0844526712",
         "086051867",
         "086596900",
@@ -13028,6 +13084,7 @@
         "100015000",
         "100016010",
         "100017150",
+        "100019000",
         "100019030",
         "100019500",
         "100020000",
@@ -13068,6 +13125,7 @@
         "104885100",
         "104905062",
         "105189210",
+        "105335396",
         "105699072",
         "105714765",
         "107210985",
@@ -13077,6 +13135,7 @@
         "109325211",
         "109548705",
         "110371315",
+        "110901870",
         "112003600",
         "112143246",
         "112531229",
@@ -13092,12 +13151,14 @@
         "117836046",
         "1180087924",
         "120000000",
+        "120000020",
         "120001000",
         "120001010",
         "120001030",
         "120003000",
         "120003110",
         "120004000",
+        "120004060",
         "120004600",
         "120005000",
         "120005100",
@@ -13135,10 +13196,12 @@
         "121741067",
         "122017050",
         "123156387",
+        "124562934",
         "125009000",
         "125875200",
         "126014000",
         "126529919",
+        "1267972188",
         "1268031174",
         "127443241",
         "129275282",
@@ -13151,9 +13214,11 @@
         "132100608",
         "1335583413",
         "1339068489",
+        "1345536326",
         "1351924485",
         "1355161753",
         "138009456",
+        "1390180676",
         "139384979",
         "1394016779",
         "140000000",
@@ -13194,6 +13259,7 @@
         "142131274",
         "1423174155",
         "1426459670",
+        "143349660",
         "144334153",
         "146586637",
         "146765238",
@@ -13208,7 +13274,9 @@
         "1519489290",
         "152098128",
         "1531835627",
+        "1555555556",
         "155555672",
+        "156185562",
         "156228033",
         "156284563",
         "1566239777",
@@ -13273,6 +13341,7 @@
         "1668452175",
         "1672661877",
         "1675751319",
+        "1676857140",
         "1678602079",
         "1678876046",
         "1680901304",
@@ -13281,6 +13350,7 @@
         "1690710682",
         "1693127041",
         "1694221811",
+        "1697804181",
         "1697808149",
         "1702572762",
         "1702897123",
@@ -13302,9 +13372,11 @@
         "1734396238",
         "1735224882",
         "1736756714",
+        "1737755821",
         "1739707335",
         "1742146698",
         "1742291661",
+        "1747511483",
         "1750618518",
         "1751339948",
         "1756421114",
@@ -13328,6 +13400,7 @@
         "1772680328",
         "1774410763",
         "1776218581",
+        "177777778",
         "1778573470",
         "1779132760",
         "1780400582",
@@ -13495,6 +13568,7 @@
         "1862739075",
         "1863840119",
         "1869565646",
+        "186995139",
         "187277791",
         "188518376",
         "189972556",
@@ -13512,6 +13586,8 @@
         "1972333145",
         "1980859086",
         "198668622",
+        "1988406275",
+        "199000000",
         "200000020",
         "200002000",
         "200003000",
@@ -13538,6 +13614,7 @@
         "2007284434",
         "200922435",
         "2017876680",
+        "2018117334",
         "2018429364",
         "2018881735",
         "2018938097",
@@ -13566,6 +13643,7 @@
         "2099348452",
         "210711982",
         "2121725686",
+        "2131111885",
         "2133433109",
         "2134074134",
         "2142187632",
@@ -13594,6 +13672,7 @@
         "220040000",
         "220052810",
         "220055700",
+        "220058070",
         "220059600",
         "220080070",
         "220082000",
@@ -13637,6 +13716,7 @@
         "2288874224",
         "229086025",
         "2298077750",
+        "2299240718",
         "230078675",
         "230080512",
         "2302107761",
@@ -13656,6 +13736,7 @@
         "2331678306",
         "233200813",
         "2346376423",
+        "2346472884",
         "2347002377",
         "2351150211",
         "2352476042",
@@ -13709,6 +13790,7 @@
         "2436886235",
         "2439521358",
         "2440606480",
+        "2442337992",
         "2443825860",
         "2445826783",
         "244602723",
@@ -13733,6 +13815,7 @@
         "248027903",
         "2480991698",
         "2481173035",
+        "2485758502",
         "2489120533",
         "2490423310",
         "2492749971",
@@ -13836,6 +13919,7 @@
         "2647807191",
         "2648491572",
         "2649949504",
+        "2651565409",
         "2652506080",
         "2652977227",
         "2654926991",
@@ -13865,6 +13949,7 @@
         "2687741461",
         "2688697440",
         "2690899170",
+        "2691084197",
         "2691090644",
         "2691467781",
         "2695123581",
@@ -14002,6 +14087,7 @@
         "2845322558",
         "2846538903",
         "2847437196",
+        "2848335074",
         "2848419704",
         "2850143473",
         "2850994195",
@@ -14170,6 +14256,7 @@
         "2956141878",
         "2956164880",
         "2957837011",
+        "2958095512",
         "2958235373",
         "2958806647",
         "2959089810",
@@ -14332,6 +14419,7 @@
         "3079594874",
         "3079851905",
         "3080289374",
+        "3083253986",
         "3089733281",
         "3089776991",
         "3089781423",
@@ -14370,6 +14458,7 @@
         "3140491478",
         "3140679258",
         "3141608877",
+        "3141693350",
         "3142289112",
         "3144131160",
         "3145096011",
@@ -14504,6 +14593,7 @@
         "3288083547",
         "3288824503",
         "3291242547",
+        "3291935932",
         "3292680307",
         "3294334651",
         "3294783009",
@@ -14511,6 +14601,7 @@
         "3295497294",
         "3296450041",
         "3296695037",
+        "3297568863",
         "3298246311",
         "3298486702",
         "3298487342",
@@ -14753,6 +14844,7 @@
         "3454722540",
         "3456619037",
         "3457085086",
+        "3457759775",
         "3457761922",
         "3459278396",
         "3459279086",
@@ -14924,6 +15016,7 @@
         "3558260673",
         "3559180327",
         "3559363358",
+        "3560247646",
         "3560359623",
         "3561528390",
         "3561979908",
@@ -14972,6 +15065,7 @@
         "3582731512",
         "3582738667",
         "3583598187",
+        "3584105566",
         "3585481330",
         "3585670230",
         "3586526700",
@@ -15035,6 +15129,7 @@
         "3619199311",
         "3620057710",
         "3620304920",
+        "3620327957",
         "3620658962",
         "3621156994",
         "3621263586",
@@ -15053,6 +15148,7 @@
         "3624625982",
         "3624947703",
         "3626155027",
+        "362647296",
         "3626643669",
         "3626973206",
         "3626993363",
@@ -15174,6 +15270,7 @@
         "3686786588",
         "3687005205",
         "3688317342",
+        "3689560523",
         "3689694730",
         "3691852505",
         "3692096743",
@@ -15191,6 +15288,7 @@
         "3699322417",
         "3699710631",
         "3700538233",
+        "3701257910",
         "3701357676",
         "3701612149",
         "3702761515",
@@ -15244,6 +15342,7 @@
         "3719559871",
         "3719588206",
         "3719614416",
+        "371981087",
         "3720265671",
         "3720275863",
         "3720276663",
@@ -15400,6 +15499,7 @@
         "3758371183",
         "3758479780",
         "3758508458",
+        "375866655",
         "3758986296",
         "3759098359",
         "3759391740",
@@ -15486,6 +15586,7 @@
         "3780470642",
         "3780754096",
         "3781015712",
+        "378200750",
         "3782284767",
         "3782557574",
         "3782777323",
@@ -16053,6 +16154,7 @@
         "3851452577",
         "3851453589",
         "3851472766",
+        "3851478070",
         "3851483192",
         "3851487557",
         "3851511922",
@@ -16106,6 +16208,7 @@
         "406779661",
         "407719261",
         "408339791",
+        "4087781905",
         "410272341",
         "410575200",
         "412346020",
@@ -16130,6 +16233,7 @@
         "4441163763",
         "4468165291",
         "447273739",
+        "448032540",
         "4505633737",
         "454218783",
         "4545700431",
@@ -16157,6 +16261,7 @@
         "487725056",
         "489848959",
         "490669343",
+        "4922800641",
         "493567204",
         "4953986389",
         "4972263005",
@@ -16168,15 +16273,21 @@
         "511689363",
         "513130650",
         "520020500",
+        "520113289",
         "523766003",
         "5249483147",
         "5250786284",
         "526575237",
+        "527058623",
         "527287460",
         "5294117648",
+        "530714946",
         "532413817",
         "532419241",
+        "5333333334",
         "5362705082",
+        "5368106625",
+        "537635458",
         "5379718225",
         "5420120191",
         "542420960",
@@ -16194,9 +16305,11 @@
         "560167000",
         "560261571",
         "5650475560",
+        "568131721",
         "569001589",
         "5707336768",
         "572091523",
+        "5777777778",
         "579511694",
         "580609727",
         "583668302",
@@ -16241,6 +16354,7 @@
         "646399732",
         "6468261400",
         "647834275",
+        "648419788",
         "649956761",
         "6513794428",
         "652990464",
@@ -16248,6 +16362,7 @@
         "6576773434",
         "657936215",
         "661702982",
+        "6666666665",
         "670852507",
         "675048470",
         "675144784",
@@ -16283,6 +16398,8 @@
         "715746969",
         "717661300",
         "7178339651",
+        "722608701",
+        "726331390",
         "7290435542",
         "7323422894",
         "7328304667",
@@ -16300,6 +16417,7 @@
         "7481156155",
         "748439285",
         "754145186",
+        "7555555555",
         "760950057",
         "7610102959",
         "7622955077",
@@ -16310,6 +16428,7 @@
         "771281156",
         "7719762038",
         "7725373560",
+        "7726729975",
         "775564308",
         "776177279",
         "777780027",
@@ -16322,6 +16441,7 @@
         "7852687422",
         "785695380",
         "788295092",
+        "789226567",
         "7911679521",
         "7924530200",
         "793315816",
@@ -16336,11 +16456,13 @@
         "801447527",
         "802960529",
         "8105935810",
+        "8124086948",
         "814259473",
         "8159885661",
         "816891995",
         "818421620",
         "8191823865",
+        "822222222",
         "826198503",
         "830200318",
         "8308901299",
@@ -16349,14 +16471,18 @@
         "8372786166",
         "837659547",
         "839161221",
+        "842362300",
         "843588464",
+        "8444444444",
         "847716135",
         "852331985",
         "8552525869",
         "855717709",
         "856255351",
         "8578539065",
+        "859357893",
         "8634148442",
+        "863882703",
         "864253244",
         "866134709",
         "866852180",
@@ -16385,11 +16511,13 @@
         "906209940",
         "9066909437",
         "909495349",
+        "913153375",
         "9161483759",
         "919126751",
         "923286472",
         "924204000",
         "925460796",
+        "9268512351",
         "9302965055",
         "931307793",
         "931649985",
@@ -16399,6 +16527,7 @@
         "9352934916",
         "9373756847",
         "939521397",
+        "9419399048",
         "941998265",
         "9457410336",
         "9488405848",
@@ -16412,6 +16541,7 @@
         "968709359",
         "968743169",
         "9720411860",
+        "973389371",
         "9740143392",
         "980019002",
         "980243847",
@@ -16424,6 +16554,7 @@
         "992569765",
         "9950282949",
         "998171606",
+        "998250741",
         "998832278"
       ],
       "workshop_ids": [],
@@ -35466,9 +35597,9 @@
       "branch": "performance/freeze-diagnostics-2026-12-08",
       "ref": "origin/performance/freeze-diagnostics-2026-12-08",
       "relation_to_base": "DIVERGED",
-      "ahead_of_base": 290,
+      "ahead_of_base": 295,
       "behind_base": 370,
-      "changed_files": 218,
+      "changed_files": 220,
       "status_mentions": {
         "MAIN": 13,
         "HOLD": 13,
@@ -35648,6 +35779,7 @@
         "302744994",
         "3028141718",
         "3073925793",
+        "3083253986",
         "309191689",
         "317425349",
         "318280263",
@@ -35789,7 +35921,6 @@
         "527287460",
         "532419241",
         "5333333334",
-        "535040377",
         "5362705082",
         "5379718225",
         "5420120191",
@@ -35805,7 +35936,6 @@
         "572091523",
         "5777777778",
         "579511694",
-        "5819712453",
         "583668302",
         "590350318",
         "595216784",
@@ -35924,7 +36054,6 @@
         "892261532",
         "896803002",
         "9021232997",
-        "9035274752",
         "909495349",
         "9161483759",
         "919126751",
@@ -36066,7 +36195,7 @@
     {
       "kind": "ROUTE_BRANCH_DIVERGED",
       "branch": "performance/freeze-diagnostics-2026-12-08",
-      "ahead": 290,
+      "ahead": 295,
       "behind": 370,
       "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"
     }
@@ -36247,18 +36376,18 @@
       "invalid_evidence": []
     },
     "candidate_runtime": {
-      "generated_utc": "2026-12-07T18:49:53.801235+00:00",
-      "tested_commit": "36da1dcd1de1076d9ef24aa0cf41e985fd1fe82b",
+      "generated_utc": "2026-12-08T03:37:02.817290+00:00",
+      "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
       "results": [
         {
           "variant": "HOSTILE_PIRATES",
           "profile": "EXPERIMENTAL__HOSTILE_PIRATES",
-          "tested_commit": "36da1dcd1de1076d9ef24aa0cf41e985fd1fe82b",
-          "profile_sha256": "e8e42fc68ce99fe1f41d989b66c765d784b3327e5bcd0e66455446cc92e83672",
-          "generated_utc": "2026-12-07T18:40:55.861942+00:00",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "48c936388a5d8795ca750239475a55222a348801d302ba6e2e482fb602051ffc",
+          "generated_utc": "2026-12-08T03:16:46.964479+00:00",
           "server_started": true,
           "round_started": true,
-          "terminal_cursor_queries_answered": 25,
+          "terminal_cursor_queries_answered": 30,
           "probe_error": null,
           "compile_or_package_errors": [
             "[SV] FluentResults::IError: Package Error: Enhanced Pirates and Faction Bounty - Reconstructed 增强海盗与派系清剿_重构版: Compilation failed for assembly Enhanced_Pirates_and_Faction_Bounty_Reconstructed_!",
@@ -36271,48 +36400,57 @@
           "round_signals": [
             "  Round started.                                         "
           ],
+          "new_wrecks_selected_expected": true,
+          "new_wrecks_object_probe": [],
+          "new_wrecks_object_pass": true,
           "pass": false
         },
         {
           "variant": "ADAPTIVE_EUROPA",
           "profile": "EXPERIMENTAL__ADAPTIVE_EUROPA",
-          "tested_commit": "36da1dcd1de1076d9ef24aa0cf41e985fd1fe82b",
-          "profile_sha256": "80ab763737f901227c06655f9de3f23105ca01ca96df248f4fb8454727ffd5a4",
-          "generated_utc": "2026-12-07T18:42:13.685479+00:00",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "84bfcbdb51c57c1ef48f88fae3fab8d5bcc1ff2186be98f8822d2fb006a4620d",
+          "generated_utc": "2026-12-08T03:17:58.227309+00:00",
           "server_started": true,
           "round_started": true,
-          "terminal_cursor_queries_answered": 34,
+          "terminal_cursor_queries_answered": 41,
           "probe_error": null,
           "compile_or_package_errors": [],
           "start_rejections": [],
           "round_signals": [
             "  Round started.                                         "
           ],
+          "new_wrecks_selected_expected": true,
+          "new_wrecks_object_probe": [],
+          "new_wrecks_object_pass": true,
           "pass": true
         },
         {
           "variant": "NEW_WRECKS",
           "profile": "EXPERIMENTAL__NEW_WRECKS",
-          "tested_commit": "36da1dcd1de1076d9ef24aa0cf41e985fd1fe82b",
-          "profile_sha256": "e46e459712cd9ea47d3f56e213578d1869932d8815d885a133ad9e014966653d",
-          "generated_utc": "2026-12-07T18:43:28.510089+00:00",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "247be2ce0519ce79b1f81ff815aaa45352b636e08927fe470afa413aab1dea3b",
+          "generated_utc": "2026-12-08T03:19:08.351229+00:00",
           "server_started": true,
           "round_started": true,
-          "terminal_cursor_queries_answered": 33,
+          "terminal_cursor_queries_answered": 26,
           "probe_error": null,
           "compile_or_package_errors": [],
           "start_rejections": [],
           "round_signals": [
             "  Round started.                                         "
           ],
-          "pass": true
+          "new_wrecks_selected_expected": false,
+          "new_wrecks_object_probe": [],
+          "new_wrecks_object_pass": false,
+          "pass": false
         },
         {
           "variant": "QOL_CONDITIONBARS",
           "profile": "EXPERIMENTAL__QOL_CONDITIONBARS",
-          "tested_commit": "36da1dcd1de1076d9ef24aa0cf41e985fd1fe82b",
-          "profile_sha256": "5f360fd05528fa3decc9bf9c8f4e89decfaea6e7d4ed22f91caf83f004b477c2",
-          "generated_utc": "2026-12-07T18:44:42.881583+00:00",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "0fc5bc84c5250125cfed695d102dbbbe406fa3f31cf8731d8525b15da3629ee0",
+          "generated_utc": "2026-12-08T03:20:17.963292+00:00",
           "server_started": true,
           "round_started": true,
           "terminal_cursor_queries_answered": 28,
@@ -36322,14 +36460,57 @@
           "round_signals": [
             "  Round started.                                         "
           ],
+          "new_wrecks_selected_expected": true,
+          "new_wrecks_object_probe": [],
+          "new_wrecks_object_pass": true,
           "pass": true
         },
         {
           "variant": "QOL_CREW_HEALTH",
           "profile": "EXPERIMENTAL__QOL_CREW_HEALTH",
-          "tested_commit": "36da1dcd1de1076d9ef24aa0cf41e985fd1fe82b",
-          "profile_sha256": "7bf5020aae4ab09d12bd1d63b646a1317337bd0af024239b961f5830c68244ee",
-          "generated_utc": "2026-12-07T18:45:57.602216+00:00",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "2b2cd045436355a6eb6b8d8c79471977181afe59ef27cf14e65f282909a2ad72",
+          "generated_utc": "2026-12-08T03:21:28.275029+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 37,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "new_wrecks_selected_expected": true,
+          "new_wrecks_object_probe": [],
+          "new_wrecks_object_pass": true,
+          "pass": true
+        },
+        {
+          "variant": "QOL_COMBINED",
+          "profile": "EXPERIMENTAL__QOL_COMBINED",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "9745f553aca21d23df14b9dcc0be5b3f694b1b9c7f17417736db7273a62b7cba",
+          "generated_utc": "2026-12-08T03:22:40.135279+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 38,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "new_wrecks_selected_expected": true,
+          "new_wrecks_object_probe": [],
+          "new_wrecks_object_pass": true,
+          "pass": true
+        },
+        {
+          "variant": "MIL_MAIN_GLOBAL",
+          "profile": "EXPERIMENTAL__MIL_MAIN_GLOBAL",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "2f4a662c5ab65bf62f17d9aabf33bfe607d88b1907d5fcc846dfc5d439b90d14",
+          "generated_utc": "2026-12-08T03:23:57.796277+00:00",
           "server_started": true,
           "round_started": true,
           "terminal_cursor_queries_answered": 27,
@@ -36339,31 +36520,17 @@
           "round_signals": [
             "  Round started.                                         "
           ],
+          "new_wrecks_selected_expected": true,
+          "new_wrecks_object_probe": [],
+          "new_wrecks_object_pass": true,
           "pass": true
         },
         {
-          "variant": "QOL_COMBINED",
-          "profile": "EXPERIMENTAL__QOL_COMBINED",
-          "tested_commit": "36da1dcd1de1076d9ef24aa0cf41e985fd1fe82b",
-          "profile_sha256": "db06d347fa2652c0507e27a4340ecfe3f143735e0f1b5ef4ffb4dfa63146a1a6",
-          "generated_utc": "2026-12-07T18:47:12.575578+00:00",
-          "server_started": true,
-          "round_started": true,
-          "terminal_cursor_queries_answered": 28,
-          "probe_error": null,
-          "compile_or_package_errors": [],
-          "start_rejections": [],
-          "round_signals": [
-            "  Round started.                                         "
-          ],
-          "pass": true
-        },
-        {
-          "variant": "MIL_MAIN_GLOBAL",
-          "profile": "EXPERIMENTAL__MIL_MAIN_GLOBAL",
-          "tested_commit": "36da1dcd1de1076d9ef24aa0cf41e985fd1fe82b",
-          "profile_sha256": "f97a19820990b743751ce0383c60d9fb1ad2fd2927cad436cc4757e699f6b3c5",
-          "generated_utc": "2026-12-07T18:48:33.508419+00:00",
+          "variant": "TIDEBREAKER_GLOBAL",
+          "profile": "EXPERIMENTAL__TIDEBREAKER_GLOBAL",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "d1d12ec167eeced606c1f213a13bd32cb319fdcb099005e01849a8fc5aa9ff04",
+          "generated_utc": "2026-12-08T03:25:10.983641+00:00",
           "server_started": true,
           "round_started": true,
           "terminal_cursor_queries_answered": 29,
@@ -36373,14 +36540,97 @@
           "round_signals": [
             "  Round started.                                         "
           ],
+          "new_wrecks_selected_expected": true,
+          "new_wrecks_object_probe": [],
+          "new_wrecks_object_pass": true,
           "pass": true
         },
         {
-          "variant": "TIDEBREAKER_GLOBAL",
-          "profile": "EXPERIMENTAL__TIDEBREAKER_GLOBAL",
-          "tested_commit": "36da1dcd1de1076d9ef24aa0cf41e985fd1fe82b",
-          "profile_sha256": "5a3e6c57c256487d33e2ae7dd2fdf321741cdc820e4bc6506e254a8d56d61449",
-          "generated_utc": "2026-12-07T18:49:51.800904+00:00",
+          "variant": "QOL_MORE_ORDERS",
+          "profile": "EXPERIMENTAL__QOL_MORE_ORDERS",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "15866e583ad6b07429a7386bac7ad68a802d956e32180f817f32d0d5bf6b2bbe",
+          "generated_utc": "2026-12-08T03:26:23.744476+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 35,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "new_wrecks_selected_expected": true,
+          "new_wrecks_object_probe": [],
+          "new_wrecks_object_pass": true,
+          "pass": true
+        },
+        {
+          "variant": "QOL_REMOVE_GUI",
+          "profile": "EXPERIMENTAL__QOL_REMOVE_GUI",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "fdd4cd46e5f10dd968a880232fa49d9bcd6aeb5409c681a1f441aea8b1803c94",
+          "generated_utc": "2026-12-08T03:27:33.756890+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 29,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "new_wrecks_selected_expected": true,
+          "new_wrecks_object_probe": [],
+          "new_wrecks_object_pass": true,
+          "pass": true
+        },
+        {
+          "variant": "QOL_QUICK_INVENTORY",
+          "profile": "EXPERIMENTAL__QOL_QUICK_INVENTORY",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "2236883ba121ceea598d464b2d1e4525c9355914f682b2d5a2ac6c581f2313c2",
+          "generated_utc": "2026-12-08T03:28:42.971567+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 31,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "new_wrecks_selected_expected": true,
+          "new_wrecks_object_probe": [],
+          "new_wrecks_object_pass": true,
+          "pass": true
+        },
+        {
+          "variant": "QOL_TOOMANYBARO",
+          "profile": "EXPERIMENTAL__QOL_TOOMANYBARO",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "3a5a1ac804386136392cafb58a17d0aaa456241ff233f89f9fbf326ceb732b20",
+          "generated_utc": "2026-12-08T03:29:51.914813+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 34,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "new_wrecks_selected_expected": true,
+          "new_wrecks_object_probe": [],
+          "new_wrecks_object_pass": true,
+          "pass": true
+        },
+        {
+          "variant": "QOL_WRECK_LOCATOR",
+          "profile": "EXPERIMENTAL__QOL_WRECK_LOCATOR",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "649ab880f1ecf618b336b983551ae47d6e4fe92ab873c1ea4af57e7189449ddc",
+          "generated_utc": "2026-12-08T03:31:01.431635+00:00",
           "server_started": true,
           "round_started": true,
           "terminal_cursor_queries_answered": 30,
@@ -36390,6 +36640,109 @@
           "round_signals": [
             "  Round started.                                         "
           ],
+          "new_wrecks_selected_expected": true,
+          "new_wrecks_object_probe": [],
+          "new_wrecks_object_pass": true,
+          "pass": true
+        },
+        {
+          "variant": "QOL_ALL_JOBS_LUA",
+          "profile": "EXPERIMENTAL__QOL_ALL_JOBS_LUA",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "215deaf0c3b03832308b51daf6a88da2af6a6ed8719be731e2c9df5f2834da3c",
+          "generated_utc": "2026-12-08T03:32:12.756692+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 27,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "new_wrecks_selected_expected": true,
+          "new_wrecks_object_probe": [],
+          "new_wrecks_object_pass": true,
+          "pass": true
+        },
+        {
+          "variant": "QOL_MEDICAL_ICONS",
+          "profile": "EXPERIMENTAL__QOL_MEDICAL_ICONS",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "1332335bd1c679699c4a08f20cc90b1b2de30740debb2d1670b4271ebff6db7b",
+          "generated_utc": "2026-12-08T03:33:23.203126+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 27,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "new_wrecks_selected_expected": true,
+          "new_wrecks_object_probe": [],
+          "new_wrecks_object_pass": true,
+          "pass": true
+        },
+        {
+          "variant": "QOL_REPAIR_MARKERS",
+          "profile": "EXPERIMENTAL__QOL_REPAIR_MARKERS",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "46a7e12bfee06c0214dfbfd1b42ce0e24e0e229e6f22d38cbc9fcb849bac29af",
+          "generated_utc": "2026-12-08T03:34:33.740230+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 33,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "new_wrecks_selected_expected": true,
+          "new_wrecks_object_probe": [],
+          "new_wrecks_object_pass": true,
+          "pass": true
+        },
+        {
+          "variant": "QOL_LEVEL_CATCHUP",
+          "profile": "EXPERIMENTAL__QOL_LEVEL_CATCHUP",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "6363c239627026620aa370f619b403421a81ea5093246685d42df7870a446529",
+          "generated_utc": "2026-12-08T03:35:44.883403+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 42,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "new_wrecks_selected_expected": true,
+          "new_wrecks_object_probe": [],
+          "new_wrecks_object_pass": true,
+          "pass": true
+        },
+        {
+          "variant": "MIL_EXPANDED_GLOBAL",
+          "profile": "EXPERIMENTAL__MIL_EXPANDED_GLOBAL",
+          "tested_commit": "4f2b23982a64c6cea7406310dd1dad3d1c4ad23f",
+          "profile_sha256": "453a8bb9c2eb0ee6e282cd877288e259df4f9eb525a9815680b3c7e9e600abdf",
+          "generated_utc": "2026-12-08T03:37:00.816929+00:00",
+          "server_started": true,
+          "round_started": true,
+          "terminal_cursor_queries_answered": 25,
+          "probe_error": null,
+          "compile_or_package_errors": [],
+          "start_rejections": [],
+          "round_signals": [
+            "  Round started.                                         "
+          ],
+          "new_wrecks_selected_expected": true,
+          "new_wrecks_object_probe": [],
+          "new_wrecks_object_pass": true,
           "pass": true
         }
       ],
@@ -36551,5 +36904,6 @@
     "content_audit_generated_utc": "2026-12-08T03:13:39.571107+00:00",
     "content_blockers": []
   },
-  "pass": false
+  "experimental_static_pass": false,
+  "pass": true
 }
