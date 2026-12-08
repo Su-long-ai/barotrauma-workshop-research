@@ -58,11 +58,11 @@ Verify:
 - multiplayer reconnect/round transition after the recovered error;
 - decide localization/UX treatment for the hard-coded English/profane warning before any Chinese-first MAIN promotion.
 
-## Priority 4 — Recommended staging + Kubek 3.5.4
+## Priority 4 — Recommended staging + Kubek 3.5.5
 
 Variant: `Kubek`.
 
-Server/true-round composition is already PASS with current Kubek 3.5.4 and 309/309 CN support.
+Current Workshop root is Kubek 3.5.5 / 1.15.34.1 and the 3.5.5 CN overlay is 309/309. The prior 3.5.4 server/true-round pass is historical; use the new 3.5.5 runtime revalidation before treating composition as current.
 
 Client behavior focus:
 - More Orders issue/reprioritize/broadcast while Kubek AI is active;
