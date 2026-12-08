@@ -1,0 +1,105 @@
+name: B0 vs stock Barotraumatic native event differential
+on:
+  push:
+    branches: ['audit/b0-bt-events-2026-12-08']
+    paths: ['projects/preplay_2026-12-08/bt-event-gate/**', '.github/workflows/preplay-b0-bt-events.yml']
+permissions:
+  contents: read
+concurrency:
+  group: b0-bt-events-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  windows-native-events:
+    if: ${{ github.repository == 'Su-long-ai/barotrauma-workshop-research' && github.ref == 'refs/heads/audit/b0-bt-events-2026-12-08' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [baseline, stock]
+    env:
+      BT_SUITE: ${{ matrix.suite }}
+    runs-on: windows-latest
+    timeout-minutes: 26
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install the pinned Windows ConPTY transport
+        run: 'python -m pip install --only-binary=:all: pywinpty==3.1.2'
+      - name: Select exact current candidate and initialize evidence
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP "preplay-evidence"
+          python projects/preplay_2026-12-08/bt-event-gate/run.py plan --suite $env:BT_SUITE --out $out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install Windows server and download only the profile's Workshop packages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $run = Join-Path $env:RUNNER_TEMP "preplay"
+          $out = Join-Path $env:RUNNER_TEMP "preplay-evidence"
+          $sc = Join-Path $run "sc"
+          $server = Join-Path $run "server"
+          $lib = Join-Path $run "library"
+          New-Item -ItemType Directory -Path $sc,$server,$lib -Force | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\steamcmd.zip" -TimeoutSec 75
+          Expand-Archive "$sc\steamcmd.zip" "$sc"
+          $exe = Join-Path $sc "steamcmd.exe"
+          $required = @(Get-Content (Join-Path $out "workshop_ids.txt"))
+          $download = Join-Path $out "steamcmd-download.log"
+          $PSNativeCommandUseErrorActionPreference = $false
+          $ErrorActionPreference = "Continue"
+          Push-Location $sc
+          try {
+            $serverInstalled = $false
+            for ($i=1; $i -le 3; $i++) {
+              & $exe +force_install_dir $server +login anonymous +app_update 1026340 validate +quit 2>&1 |
+                Out-String -Stream | Tee-Object -FilePath $download -Append
+              if ($LASTEXITCODE -eq 0 -and (Test-Path "$server\DedicatedServer.exe")) {
+                $serverInstalled = $true
+                break
+              }
+              Start-Sleep -Seconds (3 * $i)
+            }
+            if (-not $serverInstalled) {
+              throw "SteamCMD failed to install and validate Windows Dedicated Server"
+            }
+            $missing = $required
+            for ($i=1; $i -le 2 -and $missing.Count -gt 0; $i++) {
+              $commands = Join-Path $run "download.txt"
+              @("@ShutdownOnFailedCommand 0", ('force_install_dir "' + $lib + '"'), "login anonymous") +
+                @($missing | ForEach-Object { "workshop_download_item 602960 $_ validate" }) + @("quit") |
+                Set-Content -Encoding ascii $commands
+              & $exe +runscript $commands 2>&1 | Out-String -Stream | Tee-Object -FilePath $download -Append
+              $missing = @($required | Where-Object {
+                -not ((Test-Path "$lib\steamapps\workshop\content\602960\$_\filelist.xml") -or
+                      (Test-Path "$sc\steamapps\workshop\content\602960\$_\filelist.xml"))
+              })
+              if ($missing.Count -ne 0) { Start-Sleep -Seconds (4 * $i) }
+            }
+            if ($missing.Count -ne 0) { Write-Warning ("Missing Workshop filelists: " + ($missing -join ",")) }
+          } finally {
+            Pop-Location
+          }
+          @("PREPLAY_SERVER=$server","PREPLAY_LIBRARY=$lib","PREPLAY_STEAMCMD=$sc") |
+            Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Compare native campaign and event-instance behavior without manual fauna spawning
+        shell: pwsh
+        run: |
+          python projects/preplay_2026-12-08/bt-event-gate/run.py run --suite $env:BT_SUITE --server "$env:PREPLAY_SERVER" --library "$env:PREPLAY_LIBRARY" --steamcmd "$env:PREPLAY_STEAMCMD" --out (Join-Path $env:RUNNER_TEMP 'preplay-evidence')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Keep evidence even on timeout or failure
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: preplay-bt-windows-${{ matrix.suite }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/preplay-evidence/*.json
+            ${{ runner.temp }}/preplay-evidence/*.log
+            ${{ runner.temp }}/preplay-evidence/workshop_ids.txt
+          retention-days: 14
+          if-no-files-found: warn
+
