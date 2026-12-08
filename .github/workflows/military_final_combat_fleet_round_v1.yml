@@ -1,0 +1,247 @@
+name: Military Final COMBAT + FLEET Round V1
+concurrency:
+  group: military-final-combat-fleet-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [agent/military-industrial-2026-12-08]
+    paths:
+      - .github/workflows/military_final_combat_fleet_round_v1.yml
+      - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_AdvancedArmor_Repair_Tag_Bridge_1.15.34.1/**
+      - projects/latest_unrestricted_cn_2026-12-07/military_industrial/profiles/QYZ_TEST_MIL_EXPANDED_OPTIONAL_V1.xml
+
+permissions: {contents: write}
+
+jobs:
+  round:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: agent/military-industrial-2026-12-08, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install pexpect
+
+      - name: Resolve exact expanded military profile
+        run: |
+          python - <<'PY'
+          import json,pathlib,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          pp=base/"military_industrial"/"profiles"/"QYZ_TEST_MIL_EXPANDED_OPTIONAL_V1.xml"
+          root=ET.parse(pp).getroot()
+          entries=[]
+          for e in root:
+              typ=e.tag.split("}")[-1]
+              if typ=="Workshop":
+                  entries.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif typ=="Local":
+                  entries.append({"type":"Local","name":e.attrib["name"]})
+          extras=[
+              ("2852411866","T.S.M MISSIONS-问君此去几时还"),
+              ("2518816103","Barotraumatic"),
+              ("3822006749","Kubek Advanced AI")
+          ]
+          for wid,name in extras:
+              if not any(x.get("id")==wid for x in entries):
+                  entries.append({"type":"Workshop","id":wid,"name":name})
+          ids=[]
+          for e in entries:
+              if e["type"]=="Workshop" and e["id"] not in ids: ids.append(e["id"])
+          pathlib.Path("/tmp/profile.json").write_text(json.dumps(entries,ensure_ascii=False,indent=2),encoding="utf-8")
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(ids)+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(ids)+"\n")
+          print("initial workshop ids",ids)
+          PY
+
+      - name: Install Linux server and close Workshop dependency graph
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*4))
+          done
+          test "$ok" = 1
+          : >/tmp/military-final-combat-fleet-steamcmd.log
+          for round in 1 2 3 4; do
+            test -s /tmp/pending.txt || break
+            {
+              echo '@ShutdownOnFailedCommand 0'
+              echo 'force_install_dir /tmp/lib'
+              echo 'login anonymous'
+              while read id; do echo "workshop_download_item 602960 $id validate"; done </tmp/pending.txt
+              echo quit
+            } >/tmp/dl.txt
+            /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt 2>&1 | tee -a /tmp/military-final-combat-fleet-steamcmd.log || true
+            python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          targets=[x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]
+          have=set(targets);new=[]
+          for wid in list(targets):
+              fl=root/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency":continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in have:
+                          have.add(dep);targets.append(dep);new.append(dep)
+          missing=[x for x in targets if not (root/x/"filelist.xml").exists()]
+          pending=list(dict.fromkeys(new+missing))
+          pathlib.Path("/tmp/targets.txt").write_text("\n".join(targets)+"\n")
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(pending)+("\n" if pending else ""))
+          print("new dependencies",new,"missing retry",missing)
+          PY
+          done
+          if test -s /tmp/pending.txt; then cat /tmp/pending.txt >&2; exit 2; fi
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+
+      - name: Materialize exact profile
+        run: |
+          python - <<'PY'
+          import pathlib,json,xml.etree.ElementTree as ET,shutil
+          root=pathlib.Path(".");base=root/"projects/latest_unrestricted_cn_2026-12-07";sv=pathlib.Path("/tmp/sv")
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          for wid in [x.strip() for x in pathlib.Path("/tmp/targets.txt").read_text().splitlines() if x.strip()]:
+              src=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")/wid
+              if src.exists():shutil.copytree(src,lm/wid,dirs_exist_ok=True)
+          localmap={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+              try:localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+              except Exception:pass
+          entries=json.loads(pathlib.Path("/tmp/profile.json").read_text(encoding="utf-8"))
+          t=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml");rr=t.getroot()
+          rr.set("language","Simplified Chinese");rr.set("autoordermodlist","false")
+          regs=rr.find("contentpackages").find("regularpackages");regs.clear()
+          for e in entries:
+              if e["type"]=="Workshop":
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{e['id']}/filelist.xml"})
+              else:
+                  src=localmap.get(e["name"])
+                  if not src:raise SystemExit("missing local support: "+e["name"])
+                  dst=lm/src.name;shutil.copytree(src,dst,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
+          bridge_name="QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1"
+          bridge=localmap.get(bridge_name)
+          if not bridge:raise SystemExit("missing local support: "+bridge_name)
+          bridge_dst=lm/bridge.name;shutil.copytree(bridge,bridge_dst,dirs_exist_ok=True)
+          ET.SubElement(regs,"package",{"path":f"LocalMods/{bridge.name}/filelist.xml"})
+          ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          PY
+
+      - name: Start Guanwai in a real round
+        run: |
+          python - <<'PY'
+          import datetime,json,os,pathlib,pexpect,re,signal,time
+          name="【TSM】重型火力支援舰 '关外'"
+          log=pathlib.Path("/tmp/military_final_combat_fleet_round.log")
+          started=False;cursor_queries=0;probe_error=None
+          with log.open("w",encoding="utf-8") as lf:
+              c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5)
+              c.logfile=lf
+              def pump(seconds,wait_for_start=False):
+                  global started,cursor_queries
+                  deadline=time.monotonic()+seconds
+                  while time.monotonic()<deadline:
+                      try:
+                          i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1.0,max(.05,deadline-time.monotonic())))
+                      except Exception:
+                          continue
+                      if i==0:
+                          cursor_queries+=1;c.send("\x1b[1;1R")
+                      elif i==1:
+                          started=True
+                          if wait_for_start:return True
+                      elif i==2:return False
+                  return started if wait_for_start else True
+              try:
+                  if not pump(120,True):
+                      probe_error="server did not reach started state"
+                  else:
+                      c.sendline("gamemode sandbox");pump(3)
+                      c.sendline("sub "+name);pump(3)
+                      c.sendline('sub "'+name.replace('"','\\\"')+'"');pump(3)
+                      c.sendline("start");pump(55)
+              except Exception as e:
+                  probe_error=repr(e)
+              finally:
+                  try:c.sendcontrol("c");pump(2);c.close(force=True)
+                  except Exception:
+                      try:c.kill(signal.SIGKILL)
+                      except Exception:pass
+          lines=log.read_text(errors="ignore").splitlines()
+          selected=[x for x in lines if "Selected sub:" in x]
+          selected_exact=any(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I) for x in selected)
+          round_signals=[x for x in lines if re.search(r"(round started|starting (?:a )?round|loading.*level|game started)",x,re.I)]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",x,re.I)]
+          rejected=[x for x in lines if re.search(r"Failed to start a new round|Selected sub:\s*Dugong",x,re.I)]
+          aa_errors=[x for x in lines if "AdvancedArmor" in x and re.search(r"Error in the fabrication recipe|Could not find the ingredient",x,re.I)]
+          repair_bridge=[x for x in lines if "QYZ AdvancedArmor Repair Tag Bridge" in x]
+          repair_summary=[x for x in repair_bridge if "SUMMARY" in x]
+          repair_ready=any("ready=True/True/True" in x and "failed=0" in x for x in repair_summary)
+          safs_overlap=[x for x in lines if "S.A.F.S" in x and "overlapping strength ranges" in x]
+          rec={
+              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "submarine":name,
+              "server_started":started,
+              "selected_exact":selected_exact,
+              "selected_lines":selected[-8:],
+              "round_signals":round_signals[-20:],
+              "probe_error":probe_error,
+              "hard_errors":hard[-50:],
+              "start_rejections":rejected[-20:],
+              "advancedarmor_repair_errors":aa_errors,
+              "repair_bridge_summary":repair_summary,
+              "repair_bridge_ready":repair_ready,
+              "safs_overlap_warnings":safs_overlap,
+              "terminal_cursor_queries_answered":cursor_queries,
+              "pass":bool(started and selected_exact and round_signals and not probe_error and not hard and not rejected and not aa_errors and repair_ready),
+              "log_tail":lines[-700:]
+          }
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/final_combat_fleet_round_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:v for k,v in rec.items() if k!="log_tail"},ensure_ascii=False,indent=2))
+          if not rec["pass"]:raise SystemExit(2)
+          PY
+
+      - name: Persist evidence
+        if: always()
+        run: |
+          test -d projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/final_combat_fleet_round_v1 || exit 0
+          cp -a projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/final_combat_fleet_round_v1 /tmp/guanwai_result
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin agent/military-industrial-2026-12-08
+            git reset --hard origin/agent/military-industrial-2026-12-08
+            rm -rf projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/final_combat_fleet_round_v1
+            cp -a /tmp/guanwai_result projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/final_combat_fleet_round_v1
+            git add projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/final_combat_fleet_round_v1
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Probe final military COMBAT+FLEET real round V1"
+            if git push origin HEAD:agent/military-industrial-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: military-final-combat-fleet-round
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/military_industrial/hardening/final_combat_fleet_round_v1
+            /tmp/military_final_combat_fleet_round.log
+            /tmp/military-final-combat-fleet-steamcmd.log
+          if-no-files-found: warn
