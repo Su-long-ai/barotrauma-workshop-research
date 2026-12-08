@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  d15-g6:
+  bastion-g6:
     strategy:
       fail-fast: false
       matrix:
@@ -290,7 +290,7 @@ jobs:
 
 
   aggregate:
-    needs: d15-g6
+    needs: bastion-g6
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 12
