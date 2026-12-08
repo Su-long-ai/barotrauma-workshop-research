@@ -146,9 +146,11 @@ jobs:
                       state["server_started"]=True
                   elif i==2:
                       state["campaign_started"]=True
-                  elif i in (3,4):
+                  elif i==3:
                       state["round_started"]=True
                       state["round_count"]+=1
+                  elif i==4:
+                      pass
                   elif i==5:
                       state["round_ended"]=True
                   elif i==6:
@@ -186,17 +188,13 @@ jobs:
                   if unlocked<1:
                       raise RuntimeError("Adaptive outpost hook did not unlock any Raider route: "+json.dumps({"markers":unlock_markers,"roundstart":[clean(x) for x in lines if "[HOSTILE_AE_ROUNDSTART]" in clean(x)]},ensure_ascii=False))
 
-                  commands.append("end");c.sendline("end");pump(c,15)
-                  if not state["round_ended"]:
-                      raise RuntimeError("could not end the initial outpost round after selecting Raider route")
-
                   state["round_started"]=False
-                  state["round_ended"]=False
-                  commands.append("start");c.sendline("start");pump(c,120)
+                  pump(c,120)
                   if not state["round_started"] or state["round_count"]<2:
-                      raise RuntimeError("campaign did not start the selected Raider route")
-                  # Adaptive scans for the hidden mission for up to 60 seconds after roundStart.
-                  pump(c,70)
+                      raise RuntimeError("campaign did not transition to the selected Raider route through CampaignMode.LoadNewLevel")
+
+                  # Adaptive scans for the hidden mission for up to 60 seconds after route roundStart.
+                  pump(c,75)
                   for cmd,wait in [("ae_selftest",4)]:
                       commands.append(cmd);c.sendline(cmd);pump(c,wait)
                   pump(c,12)
@@ -251,7 +249,7 @@ jobs:
           rec["pass"]=(
               state["server_started"] and state["campaign_started"] and state["round_count"]>=2 and
               state["probe_error"] is None and not hard and not cmd_err and
-              unlocked>0 and bool(ae_bind) and bool(ae_phase) and bool(ae_nav) and
+              unlocked>0 and len(roundstart)>=2 and "outpost=false" in roundstart[-1] and bool(ae_bind) and bool(ae_phase) and bool(ae_nav) and
               bool(ae_selftest) and any("OVERALL STATUS: OK" in x for x in ae_selftest)
           )
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/adaptive_raider_ownership")
