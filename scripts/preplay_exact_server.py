@@ -92,7 +92,7 @@ def materialize(server, library, steamcmd, entries, rec):
     out.mkdir(exist_ok=True)  # Steam ships an empty LocalMods directory; fresh fixture subfolders remain exclusive.
     template = ET.parse(TEMPLATE / "GENERATED_CONFIG_PLAYER.xml")
     root = template.getroot()
-    root.set("verboselogging", "true")
+    root.set("verboselogging", "false")
     root.set("savedebugconsolelogs", "true")
     root.set("language", "English")  # Evidence parser uses the known server console strings.
     root.set("autoordermodlist", "false")
@@ -148,7 +148,7 @@ def materialize(server, library, steamcmd, entries, rec):
     settings = ET.Element("serversettings", {
         "name": "QYZ pre-play isolated runner", "IsPublic": "False", "password": "",
         "port": "27015", "queryport": "27016", "enableupnp": "false", "PlayStyle": "Casual",
-        "MaxPlayers": "10", "autorestart": "false",
+        "MaxPlayers": "10", "autorestart": "false", "SaveServerLogs": "True",
     })
     settings_path = server / "serversettings.xml"
     ET.ElementTree(settings).write(settings_path, encoding="utf-8", xml_declaration=True)
@@ -194,13 +194,13 @@ def report_signals(text):
             "round_marker": bool(ROUND.search(text))}
 
 
-def run_server(server, artifacts, sub, rec):
+def run_server(server, artifacts, sub, rec, reload_save=None):
     from winpty import PtyProcess
 
     env = {k: v for k, v in os.environ.items() if not k.startswith(("GITHUB_", "ACTIONS_"))}
     for k in ("APPDATA", "LOCALAPPDATA"):
         p = server / f"_ephemeral_{k.lower()}"
-        p.mkdir()
+        p.mkdir(exist_ok=True)
         env[k] = str(p)
 
     # Proven in the world-route New Wrecks campaign probe: Windows Barotrauma
@@ -210,7 +210,7 @@ def run_server(server, artifacts, sub, rec):
     chunks = []
     lock = threading.Lock()
     stop = threading.Event()
-    out = artifacts / "server-conpty.log"
+    out = artifacts / ("server-reload-conpty.log" if reload_save else "server-conpty.log")
 
     def reader():
         with out.open("w", encoding="utf-8", errors="replace", newline="") as log:
@@ -274,41 +274,80 @@ def run_server(server, artifacts, sub, rec):
         rec["new_campaign_prompt"] = poll(lambda t: "do you want to start a new campaign" in t[offset:].lower(), 35)
         if not rec["new_campaign_prompt"]:
             raise ValueError("server did not prompt for a fresh campaign; ordinary start does not count")
-        send("y")
-        rec["new_save_name_prompt"] = poll(lambda t: "enter a save name" in t[offset:].lower(), 35)
-        if not rec["new_save_name_prompt"]:
-            raise ValueError("server did not confirm it would create a new campaign")
-        save_offset = len(snapshot())
-        send("qyz-preplay-ci")
-        rec["fresh_campaign_confirmed"] = poll(lambda t: "Campaign started!" in t[save_offset:], 65)
-        if not rec["fresh_campaign_confirmed"]:
-            raise ValueError("new campaign was not confirmed")
-        rec["round_after_campaign_creation"] = poll(lambda t: report_signals(t[save_offset:])["round_marker"], 160)
-        if not rec["round_after_campaign_creation"]:
-            raise ValueError("no real Round started confirmation from the fresh campaign")
+        if reload_save:
+            send("n")
+            if not poll(lambda t: "Select a save file to load" in t[offset:] and "Saved campaigns:" in t[offset:], 45):
+                raise ValueError("server did not list the existing multiplayer campaigns")
+            choices = re.findall(r"^\s*(\d+)\.\s+[^\n]*[\\/]" + re.escape(reload_save["name"]) + r"\s*$",
+                                 snapshot()[offset:], re.M | re.I)
+            if len(choices) != 1:
+                raise ValueError("the authenticated on-disk save did not have one unambiguous console index")
+            rec["listed_save_index"] = int(choices[0])
+            save_offset = len(snapshot())
+            send(choices[0])
+            rec["campaign_reload_confirmed"] = poll(
+                lambda t: "Campaign loaded!" in t[save_offset:] and "Loading save file:" in t[save_offset:]
+                          and reload_save["name"] in t[save_offset:], 60)
+            if not rec["campaign_reload_confirmed"]:
+                raise ValueError("the server did not confirm reloading the selected save")
+            rec["round_after_reload"] = poll(lambda t: report_signals(t[save_offset:])["round_marker"], 160)
+            if not rec["round_after_reload"]:
+                raise ValueError("no real resumed Round started confirmation")
+            status_offset = len(snapshot())
+            send("campaigninfo")
+            rec["loaded_campaign_status_observed"] = poll(
+                lambda t: "CAMPAIGN STATUS" in t[status_offset:] and "Current location:" in t[status_offset:], 35)
+            if not rec["loaded_campaign_status_observed"]:
+                raise ValueError("reloaded campaign status and current location were not confirmed")
+        else:
+            send("y")
+            rec["new_save_name_prompt"] = poll(lambda t: "enter a save name" in t[offset:].lower(), 35)
+            if not rec["new_save_name_prompt"]:
+                raise ValueError("server did not confirm it would create a new campaign")
+            save_offset = len(snapshot())
+            send("qyz-preplay-ci")
+            rec["fresh_campaign_confirmed"] = poll(lambda t: "Campaign started!" in t[save_offset:], 65)
+            if not rec["fresh_campaign_confirmed"]:
+                raise ValueError("new campaign was not confirmed")
+            rec["round_after_campaign_creation"] = poll(lambda t: report_signals(t[save_offset:])["round_marker"], 160)
+            if not rec["round_after_campaign_creation"]:
+                raise ValueError("no real Round started confirmation from the fresh campaign")
         for _ in range(20):
             time.sleep(1)
             if not proc.isalive():
                 raise ValueError("server exited after entering round")
         rec["round_sustained_seconds"] = 20
-        save_locations = {Path(env["LOCALAPPDATA"]), Path(os.environ["LOCALAPPDATA"])}
-        saves = [p for root in save_locations
-                 for p in (root / "Daedalic Entertainment GmbH/Barotrauma/Multiplayer").glob("qyz-preplay-ci*.save")
-                 if p.stat().st_size and p.stat().st_mtime >= started_at - 1]
-        rec["fresh_campaign_save_receipts"] = [{"name": p.name, "size": p.stat().st_size,
-                                               "sha256": digest(p.read_bytes())} for p in saves]
-        if not saves:
-            raise ValueError("campaign console report was not backed by a new on-disk save")
+        if not reload_save:
+            save_locations = {Path(env["LOCALAPPDATA"]), Path(os.environ["LOCALAPPDATA"])}
+            saves = [p for root in save_locations
+                     for p in (root / "Daedalic Entertainment GmbH/Barotrauma/Multiplayer").glob("qyz-preplay-ci*.save")
+                     if p.stat().st_size and p.stat().st_mtime >= started_at - 1]
+            if len(saves) != 1:
+                raise ValueError("campaign receipt does not match one newly created on-disk save")
+            save_path = saves[0]
+
+        end_offset = len(snapshot())
+        send("endgame")
+        rec["end_round_command_confirmed"] = poll(lambda t: "Ending the round" in t[end_offset:], 55)
+        if not rec["end_round_command_confirmed"]:
+            raise ValueError("active round did not confirm an orderly end")
+        time.sleep(9)
+        send("exit")
+        exit_started = time.monotonic()
+        while proc.isalive() and time.monotonic() - exit_started < 35:
+            time.sleep(0.25)
+        rec["console_exit_confirmed"] = not proc.isalive()
+        rec["normal_exit_code"] = proc.exitstatus if not proc.isalive() else None
+        if not rec["console_exit_confirmed"] or rec["normal_exit_code"] != 0:
+            raise ValueError("console did not exit normally with code 0 after orderly end")
+        if not reload_save:
+            rec["fresh_campaign_save_receipts"] = [file_receipt(save_path)]
     finally:
         rec.update(report_signals(snapshot()))
         stop.set()
         if proc.isalive():
             try:
-                send("exit")
-                time.sleep(3)
-                rec["console_exit_confirmed"] = not proc.isalive()
-                if proc.isalive():
-                    rec["forced_runner_cleanup"] = bool(proc.terminate(force=True))
+                rec["forced_runner_cleanup"] = bool(proc.terminate(force=True))
             except (EOFError, OSError) as err:
                 rec["cleanup_note"] = str(err)
         thread.join(timeout=5)
@@ -316,6 +355,70 @@ def run_server(server, artifacts, sub, rec):
         raise ValueError("wrong or unverified server version, or material runtime errors")
     selection = re.compile(r"Selected (?:submarine|sub):\s*" + re.escape(sub) + r"(?:\s*$|\s+\()", re.I | re.M)
     rec["requested_submarine_confirmed"] = bool(selection.search(snapshot()))
+    if not reload_save:
+        return save_path
+    return None
+
+
+def file_receipt(path):
+    with path.open("rb") as f:
+        content_sha = hashlib.file_digest(f, "sha256").hexdigest()
+    return {"name": path.name, "size": path.stat().st_size, "sha256": content_sha}
+
+
+def package_payloads(server, rec):
+    manifests = [server / row["materialized_config_entry"] for row in rec["normalized_load_order"]]
+    file_hashes = []
+    fingerprints = []
+    for manifest in manifests:
+        package = manifest.parent
+        files = sorted(p for p in package.rglob("*") if p.is_file())
+        entries = [[p.relative_to(package).as_posix(), file_receipt(p)["sha256"]] for p in files]
+        fingerprints.append({"folder": package.name, "file_count": len(entries),
+                             "payload_sha256": digest(json.dumps(entries, ensure_ascii=False, separators=(",", ":")).encode())})
+        file_hashes.extend((p, sha) for p, (_, sha) in zip(files, entries))
+    return fingerprints, file_hashes
+
+
+def medical_merchant_source_check(server, rec):
+    # Independent, static extra gate: use the actual absolute bytes copied
+    # for this runner, not an earlier Workshop summary or a lucky world seed.
+    merchant_inventory_refs, prefab_definitions, matched_files = [], [], []
+    for row in rec["normalized_load_order"]:
+        base = (server / row["materialized_config_entry"]).parent
+        for file in base.rglob("*.xml"):
+            raw = file.read_bytes()
+            if b"scp_357mag" not in raw.lower() and b"merchantmedical" not in raw.lower():
+                continue
+            path = file.relative_to(server).as_posix()
+            location = {"workshop_id": row["workshop_id"], "path": path, "sha256": digest(raw),
+                        "profile_index": row["index"]}
+            try:
+                root = ET.fromstring(raw)
+            except ET.ParseError:
+                matched_files.append({**location, "parse": "BLOCKED"})
+                continue
+            for e in root.iter():
+                attrs = {k.casefold(): v.casefold() for k, v in e.attrib.items()}
+                if attrs.get("identifier") == "scp_357mag" and tag(e).casefold() == "item":
+                    prefab_definitions.append(location)
+                if attrs.get("identifier") == "merchantmedical":
+                    for d in e.iter():
+                        if any("scp_357mag" in str(v).casefold() for v in d.attrib.values()):
+                            merchant_inventory_refs.append(location)
+    if merchant_inventory_refs and not prefab_definitions:
+        state = "BLOCKED_RAW_PREFAB_ABSENT"
+    elif matched_files:
+        state = "UNKNOWN_UNPARSED_RELEVANT_XML"
+    elif merchant_inventory_refs:
+        state = "STATIC_REFERENCE_AND_DEFINITION_PRESENT_EFFECTIVE_OVERRIDE_PENDING"
+    else:
+        state = "NO_EXACT_RAW_REFERENCE_FOUND_RUNTIME_SPAWN_NOT_PROVEN"
+    unique = lambda rs: list({r["path"]: r for r in rs}.values())
+    return {"status": state, "runtime_merchant_spawn_pass": False,
+            "merchant_inventory_refs": unique(merchant_inventory_refs),
+            "item_prefab_definitions": unique(prefab_definitions), "unparsed_files": matched_files,
+            "boundary": "Package XML supports static triage only; not proof of effective override or a healthy medical merchant."}
 
 
 class RequiredPage(HTMLParser):
@@ -476,12 +579,31 @@ def main():
             if not (server / "DedicatedServer.exe").is_file():
                 raise ValueError("SteamCMD did not install Windows Dedicated Server")
             materialize(server, args.library.resolve(), args.steamcmd.resolve(), entries, rec)
-            run_server(server, out, args.submarine, rec)
+            rec["medical_merchant_extra_gate"] = medical_merchant_source_check(server, rec)
+            rec["package_payload_fingerprints"], bound_files = package_payloads(server, rec)
+            fresh = {}
+            rec["fresh_windows_lifecycle"] = fresh
+            save = run_server(server, out, args.submarine, fresh)
+            fresh["status"] = "PASS"
+            assert save is not None
+            before_reload = file_receipt(save)
+            if before_reload != fresh["fresh_campaign_save_receipts"][0]:
+                raise ValueError("save hash changed between initial normal exit and reload")
+            drift = [p.relative_to(server).as_posix() for p, sha in bound_files
+                     if not p.is_file() or file_receipt(p)["sha256"] != sha]
+            rec["package_payload_drift_before_reload"] = drift
+            if drift:
+                raise ValueError("initial runtime modified a bound package source file")
+            rec["reloaded_save_input"] = before_reload
+            reload = {}
+            rec["reload_windows_lifecycle"] = reload
+            run_server(server, out, args.submarine, reload, reload_save=before_reload)
+            reload["status"] = "PASS"
         rec["status"] = "PASS"
     except (ValueError, OSError, subprocess.SubprocessError, KeyError, ET.ParseError, TypeError) as err:
         rec["failure"] = str(err)
     save(out, report, rec)
-    print(json.dumps({k: v for k, v in rec.items() if k not in {"normalized_load_order", "results", "filelist_dependency_checks"}},
+    print(json.dumps({k: v for k, v in rec.items() if k not in {"normalized_load_order", "results", "filelist_dependency_checks", "package_payload_fingerprints"}},
                      ensure_ascii=True, indent=2))
     return 0 if rec["status"] == "PASS" else 2
 

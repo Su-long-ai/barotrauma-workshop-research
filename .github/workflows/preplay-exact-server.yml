@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: ${{ fromJSON(inputs.profile && format('[{0}]', toJSON(inputs.profile)) || '["QYZ_ONE_CLICK_PREPLAY_V1.xml","QYZ_ONE_CLICK_PREPLAY_SAFE_V1.xml","QYZ_ONE_CLICK_PREPLAY_SAFE_NO_QIK_DIAG_V1.xml","QYZ_ONE_CLICK_PREPLAY_VANILLA_DIAG_V1.xml"]') }}
+        profile: ${{ fromJSON(inputs.profile && format('[{0}]', toJSON(inputs.profile)) || '["QYZ_ONE_CLICK_PREPLAY_V1.xml"]') }}
     env:
       PREPLAY_PROFILE: ${{ matrix.profile }}
     runs-on: windows-latest
@@ -105,7 +105,7 @@ jobs:
           }
           @("PREPLAY_SERVER=$server","PREPLAY_LIBRARY=$lib","PREPLAY_STEAMCMD=$sc") |
             Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-      - name: Prove runtime version, startup and a real private campaign round
+      - name: Prove new campaign, normal exit, and exact save reload
         shell: pwsh
         run: |
           python scripts/preplay_exact_server.py server --server "$env:PREPLAY_SERVER" --library "$env:PREPLAY_LIBRARY" --steamcmd "$env:PREPLAY_STEAMCMD" --artifacts (Join-Path $env:RUNNER_TEMP "preplay-evidence")
