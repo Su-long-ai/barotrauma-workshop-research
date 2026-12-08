@@ -1,0 +1,167 @@
+name: QOL Crew Health CN surface capture
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/qol-crew-health-cn-capture.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/qol-crew-health-cn-capture.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install SteamCMD and ILSpy
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/tools /tmp/crew-health
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +quit >/dev/null 2>&1 || true
+          dotnet tool install ilspycmd --tool-path /tmp/tools
+
+      - name: Download exact current Workshop package
+        shell: bash
+        run: |
+          set -euo pipefail
+          id=3715230190
+          ok=0
+          for n in 1 2 3; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/crew-health +login anonymous +workshop_download_item 602960 "$id" validate +quit >"/tmp/crew-health/steam-$n.log" 2>&1 || true
+            root="/tmp/crew-health/steamapps/workshop/content/602960/$id"
+            if test -f "$root/filelist.xml"; then ok=1; break; fi
+            sleep $((n*2))
+          done
+          test "$ok" = 1
+
+      - name: Decompile all client binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=/tmp/crew-health/steamapps/workshop/content/602960/3715230190
+          mkdir -p /tmp/crew-health/decompiled
+          while IFS= read -r -d '' dll; do
+            rel="${dll#"$root/"}"
+            safe="$(printf '%s' "$rel" | tr '/\\ ' '___')"
+            mkdir -p "/tmp/crew-health/decompiled/$safe"
+            /tmp/tools/ilspycmd -p -o "/tmp/crew-health/decompiled/$safe" "$dll"
+          done < <(find "$root" -type f -iname '*.dll' -print0)
+
+      - name: Dump exact Windows IL strings
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=/tmp/crew-health/steamapps/workshop/content/602960/3715230190
+          dll="$(find "$root/Windows" -type f -iname '*.dll' | head -n 1)"
+          test -n "$dll"
+          /tmp/tools/ilspycmd -il "$dll" > /tmp/crew-health/windows.il
+          python - <<'PY'
+          from pathlib import Path
+          import json, re
+          text=Path("/tmp/crew-health/windows.il").read_text(encoding="utf-8",errors="replace")
+          vals=[]
+          for m in re.finditer(r'ldstr\s+"((?:\\.|[^"\\])*)"', text):
+              raw=m.group(1)
+              try:
+                  value=bytes(raw,"utf-8").decode("unicode_escape")
+              except Exception:
+                  value=raw
+              if re.search(r"[A-Za-z]{2}",value) and value not in vals:
+                  vals.append(value)
+          print(json.dumps({"windows_ldstr":vals},ensure_ascii=False,indent=2))
+          PY
+
+      - name: Build exact visible-string/method inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, json, re, xml.etree.ElementTree as ET
+
+          root=Path("/tmp/crew-health/steamapps/workshop/content/602960/3715230190")
+          dec=Path("/tmp/crew-health/decompiled")
+          report=Path("/tmp/crew-health/CREW_HEALTH_CN_SURFACE.json")
+
+          manifest=ET.parse(root/"filelist.xml").getroot()
+          dlls=[]
+          for p in sorted(root.rglob("*.dll")):
+              dlls.append({
+                  "path":p.relative_to(root).as_posix(),
+                  "sha256":hashlib.sha256(p.read_bytes()).hexdigest(),
+                  "bytes":p.stat().st_size,
+              })
+
+          method_re=re.compile(r'^\s*(?:public|private|protected|internal)(?:\s+static)?(?:\s+sealed)?\s+[\w<>,.?\[\]\s]+\s+(\w+)\s*\([^;]*\)\s*$')
+          ctor_re=re.compile(r'^\s*(?:public|private|protected|internal)\s+(\w+)\s*\([^;]*\)\s*$')
+          type_re=re.compile(r'^\s*(?:public|private|protected|internal)?\s*(?:sealed\s+|static\s+|abstract\s+)?(?:class|struct)\s+(\w+)')
+          literal_re=re.compile(r'"((?:\\.|[^"\\])*)"')
+          skip_markers=("System.","Barotrauma.","Harmony","CrewHealthDisplayConfig","xml","dll","PluginInfo","GUID","http")
+          records=[]
+          for p in sorted(dec.rglob("*.cs")):
+              lines=p.read_text(encoding="utf-8",errors="replace").splitlines()
+              current_type=""
+              current_method="<type>"
+              for line in lines:
+                  tm=type_re.match(line)
+                  if tm: current_type=tm.group(1)
+                  mm=method_re.match(line) or ctor_re.match(line)
+                  if mm: current_method=mm.group(1)
+                  for lm in literal_re.finditer(line):
+                      raw=lm.group(1)
+                      try:
+                          value=bytes(raw,"utf-8").decode("unicode_escape")
+                      except Exception:
+                          value=raw
+                      if len(value.strip()) < 2 or not re.search(r"[A-Za-z]{2}",value):
+                          continue
+                      if any(x in value for x in skip_markers):
+                          continue
+                      records.append({
+                          "file":p.relative_to(dec).as_posix(),
+                          "type":current_type,
+                          "method":current_method,
+                          "literal":value,
+                      })
+
+          # Keep the exact surface compact: dedupe identical type/method/literal triples.
+          seen=set(); unique=[]
+          for r in records:
+              k=(r["type"],r["method"],r["literal"])
+              if k in seen: continue
+              seen.add(k); unique.append(r)
+
+          out={
+              "schema":"qyz.crew-health-cn-surface.v1",
+              "workshop_id":"3715230190",
+              "name":manifest.attrib.get("name",""),
+              "modversion":manifest.attrib.get("modversion",""),
+              "gameversion":manifest.attrib.get("gameversion",""),
+              "filelist_sha256":hashlib.sha256((root/"filelist.xml").read_bytes()).hexdigest(),
+              "dlls":dlls,
+              "literal_records":unique,
+          }
+          report.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(report.read_text(encoding="utf-8"))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crew-health-cn-surface
+          path: |
+            /tmp/crew-health/CREW_HEALTH_CN_SURFACE.json
+            /tmp/crew-health/windows.il
+            /tmp/crew-health/decompiled
+          if-no-files-found: error
+          retention-days: 90
