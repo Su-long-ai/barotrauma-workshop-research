@@ -23,7 +23,7 @@ S.A.F.S evidence: Current Workshop payload: 51 items, 11 Repairable components, 
 - Anomalous Artefacts is `OPTIONAL_SCOPE_CN_GATE`: 235 items, zero exact EA Item-ID/Override collision, EA pair startup passes. Native package is English-only. Exact payload audit shows the current EA Chinese patch covers **0/235** current Anomalous item IDs despite older Workshop prose claiming Anomalous support, so the current split package is not Chinese-ready.
 
 **HOLD / isolated**
-- Deep Diving Armory stock Workshop route stays `HOLD_RUNTIME_BLOCKED`, but a source-compat successor is now proven through Windows Dedicated Server startup: pinned upstream VCE source rebuilt against 1.15.33.2 publicized server refs + Immutable8, with dependency-first effective package order, loads DDA on current 1.15.34.1 with 0 material errors. Do not promote yet: Linux real-round, Windows-client compatibility confidence, and DDA's broad seven-Job/world-generation overlap policy remain.
+- Deep Diving Armory stock Workshop route stays `HOLD_RUNTIME_BLOCKED`. The pinned-source VCE successor is now `COMPAT_CANDIDATE_ISOLATED`: Windows current-server startup PASS, Linux current-server real-round PASS with no external DLL staging, and Windows Client VCE build PASS. It still stays outside EA MAIN because of broad seven-Job/world-generation/economy ownership; graphical client gameplay remains the deployment acceptance gate.
 - Animated Arms startup with EA passes, and its Simplified-Chinese item-name coverage is close to English, but it remains `HOLD_SYSTEMIC`: 2,842 concrete Override target rows, six shared EA Job Overrides, 8 C# source files and 55 Lua files make it a whole-combat layer rather than a neutral add-on.
 - Spicetrauma Immersive Ammunition startup with EA passes but remains `HOLD_DUPLICATE`: no Simplified Chinese and it semantically competes for the same ammunition/magazine behavior.
 - EK Armory/Gunnery/Utilities/Dockyard remain a proven alternative ecosystem; Tidebreaker is validated on top. EK Definitive stays mutually exclusive with the Remastered route.
@@ -50,3 +50,12 @@ Promotion requires current Workshop payload parsing, exact identifier/Override c
 - The EA depleted-fuel SMG six-amount fix is semantically validated but **not deployed** by mutating Workshop files because that breaks EA expected hash. Keep it as an upstream/minimal patch proposal.
 - DDA stock VCE and DDA source-compat are separate decisions: do not rewrite stock failure history into a pass. The source-compat route may advance only through its isolated profile after Linux real-round/client gates.
 - Fleet and military remain mostly parallel by default. Guanwai is technically compatible through a real round; new armaments are not claimed as automatically mounted.
+
+
+### DDA rebuilt-source route
+
+- Do not distribute a hand-patched stock DLL. Rebuild from the pinned upstream VCE source in CI.
+- Server targets use 1.15.33.2 publicized refs + Immutable8; the Windows Client target uses the client-required Immutable9.
+- Effective config priority must place DDA/dependents before Gunsmith/VCE so dependencies load first under Barotrauma's reverse effective resolution.
+- Linux real-round evidence proves the order-only solution works without copying VCE into DDA or the server app base.
+- Status is an isolated alternate route, not permission to stack DDA onto EA/FFE/Tide.
