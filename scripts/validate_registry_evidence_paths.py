@@ -7,8 +7,7 @@ from pathlib import Path
 REGISTRY = Path("docs/governance/GLOBAL_MOD_REGISTRY.csv")
 FIELDS = ("LocalizationEvidence", "Evidence", "Source")
 LOCAL_PREFIXES = ("docs/", "projects/", "release/", "scripts/", "data/", ".github/")
-PIN_RE = re.compile(r"^(.*)@[0-9a-fA-F]{7,40}$")
-BRANCH_AT_RE = re.compile(r"^.+@[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)+$")
+QUALIFIED_RE = re.compile(r"^(.*)@([^@]+)$")
 
 
 def normalize_local_ref(token: str):
@@ -16,13 +15,14 @@ def normalize_local_ref(token: str):
     if not token.startswith(LOCAL_PREFIXES):
         return None
     token = token.split("#", 1)[0]
-    # Historical refs are used in both "branch:path" and "path@branch" forms.
-    # The latter must not be mistaken for a path that claims to exist on HEAD.
-    if BRANCH_AT_RE.match(token):
-        return None
-    match = PIN_RE.match(token)
+    match = QUALIFIED_RE.match(token)
     if match:
-        token = match.group(1)
+        qualifier = match.group(2)
+        # Repository-local path qualified by a historical branch or commit is
+        # evidence outside the current checkout and must not be treated as a
+        # dangling current-main path.
+        if "/" in qualifier or re.fullmatch(r"[0-9a-fA-F]{7,40}", qualifier):
+            return None
     return token
 
 
