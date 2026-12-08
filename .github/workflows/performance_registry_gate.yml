@@ -1,0 +1,25 @@
+name: Performance registry gate
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - "docs/governance/GLOBAL_MOD_REGISTRY.csv"
+      - "scripts/validate_global_mod_registry.py"
+      - ".github/workflows/performance_registry_gate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate global registry invariants
+        run: python scripts/validate_global_mod_registry.py
