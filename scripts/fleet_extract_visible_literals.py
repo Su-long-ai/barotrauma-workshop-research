@@ -43,6 +43,6 @@ def main():
          "literal_count":len(records),"by_submarine":by_sub,"records":records}
     Path(a.out).parent.mkdir(parents=True,exist_ok=True)
     Path(a.out).write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(json.dumps({"literal_count":len(records),"by_submarine":by_sub},ensure_ascii=False))
+    print(json.dumps({"literal_count":len(records),"by_submarine":by_sub},ensure_ascii=True))
 
 if __name__=="__main__":main()
