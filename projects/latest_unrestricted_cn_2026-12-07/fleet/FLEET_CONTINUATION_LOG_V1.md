@@ -103,3 +103,31 @@ Windows evidence now has both cloud-static and actual local PowerShell execution
 
 Do not fetch the current eight missing fleet IDs yet: the combined successor runtime is still running and the final active source set is expected to replace CRUX/潜龙 with Red Morning/Taurus sources. Fetch only after active-index promotion or combined failure fixes the final roster.
 
+## 2026-12-08 14:10 +08:00 — successor fleet formally promoted; Windows source/materialization dry-run PASS
+
+Formal active promotion:
+- Combined successor full-V4 + DTV-N runtime run `47984896970` completed SUCCESS.
+- Exact active combination passed all 8 vessels: Bastion F + Taurus / D-15 + Red Morning T / DTV-N + 海夜曲 / 奇点 + 海鲨.
+- Every vessel reached exact selection and real `Round started`; zero hard errors and zero start rejections.
+- Strict promotion was manually dispatched after earlier push-triggered promotion jobs had correctly no-op'd because the result files were not yet present at their checked-out commits.
+- Promotion workflow run `47997595483` completed SUCCESS and pushed commit `62687dbe78c2859f30068a609121eb44c0a09018`.
+- Canonical `ACTIVE_FLEET_INDEX_V1.json` now reads `ACCEPTED / SUCCESSOR_8SHIP_V1`, with 2 ATTACK / 2 BATTLESHIP / 2 CARRIER / 2 SUPPORT.
+- Accepted successor roster/profile and previous EXTENDED_8SHIP_DTVN rollback profile/evidence are both retained.
+
+Windows deployment chain:
+- Cloud static gate passed after profile promotion and subsequent script changes; latest case-insensitive dependency parser static run `47999998284` completed SUCCESS.
+- Local Windows source-fetch initially exposed a legacy SteamCMD cache defect: unrelated Workshop item `2750789266` had a missing game file, which caused SteamCMD to abort Bastion F download. No game files were changed.
+- Preserved the old cache and created an isolated fleet SteamCMD root at `D:\\baro_mod_sources\\steamcmd_fleet`; Bastion F and the seven other missing direct Workshop sources downloaded successfully there.
+- Active deployment requirements: 23 direct IDs; after recursive dependency inspection, closure contains 23 IDs, 2 dependency edges, 0 missing IDs.
+- Local PowerShell 5.1 `apply_active_fleet_windows.ps1 -DryRun -ValidateGenerated` passed. All 25 regular packages resolved.
+- Taurus and Red Morning T generated packages each freshly rebuilt with zero visible-English literals. DTV-N freshly rebuilt with zero visible-English literals and 4/4 linked Player craft resolved, 0 unresolved.
+- A Windows Git `core.autocrlf=true` line-ending conversion initially caused a false profile SHA mismatch. The apply script now hashes the canonical LF representation; the local dry-run passed this integrity check.
+- `WINDOWS_DRYRUN_STATUS_V1.json` records source readiness, package rebuild evidence, and exact task IDs.
+- No live `config_player.xml`, game `LocalMods`, ModLists, save, or running game process was modified. The accepted profile is ready to apply, but remains unapplied.
+
+Next fleet successor research:
+- Do not reopen the full 2,601-vessel sweep.
+- Re-evaluate the current 60-row successor frontier against the newly promoted active roster, because its role floors predate the Taurus/Red Morning/DTV-N promotion.
+- Highest-value battleship follow-up is current-version Shellgrinder (Workshop 3839366454; static score 4698.23; HIGH performance; visible-English localization HOLD). Audit its actual .sub, mobility/logistics, firepower, crew and generated-CN patch before deciding whether it improves on Red Morning T or merely belongs in OPTIONAL.
+- Recompute support and carrier successor floors against the new active fleet. Preserve capability diversity; do not select by score alone.
+
