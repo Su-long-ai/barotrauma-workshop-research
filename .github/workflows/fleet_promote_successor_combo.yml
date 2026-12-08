@@ -56,6 +56,9 @@ jobs:
           assert status["status"]=="FULL_V4_8SHIP_SUCCESSOR_ACCEPTED",status
           assert status["deployable_ship_count"]==8,status
           registry=json.loads((root/"GENERATED_LOCAL_PACKAGES_V1.json").read_text())
+          requirements=json.loads((root/"ACTIVE_DEPLOYMENT_REQUIREMENTS_V1.json").read_text())
+          assert requirements["active_source"]==active["source"],(requirements,active)
+          assert requirements["active_profile"]==active["profile"],(requirements,active)
           profile=pathlib.Path(active["profile"])
           assert profile.exists(),profile
           rr=ET.parse(profile).getroot()
@@ -84,6 +87,7 @@ jobs:
           cp "$root/ACTIVE_FLEET_INDEX_V1.json" /tmp/ACTIVE_FLEET_INDEX_V1.json
           cp "$root/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml" /tmp/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml
           cp "$root/GENERATED_LOCAL_PACKAGES_V1.json" /tmp/GENERATED_LOCAL_PACKAGES_V1.json
+          cp "$root/ACTIVE_DEPLOYMENT_REQUIREMENTS_V1.json" /tmp/ACTIVE_DEPLOYMENT_REQUIREMENTS_V1.json
           for i in 1 2 3 4 5 6; do
             git fetch origin fleet/super-submarines-2026-12-08
             git reset --hard origin/fleet/super-submarines-2026-12-08
@@ -92,7 +96,8 @@ jobs:
             cp /tmp/ACTIVE_FLEET_INDEX_V1.json "$root/ACTIVE_FLEET_INDEX_V1.json"
             cp /tmp/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml "$root/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml"
             cp /tmp/GENERATED_LOCAL_PACKAGES_V1.json "$root/GENERATED_LOCAL_PACKAGES_V1.json"
-            git add "$root/accepted_successor_v1" "$root/ACTIVE_FLEET_INDEX_V1.json" "$root/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml" "$root/GENERATED_LOCAL_PACKAGES_V1.json"
+            cp /tmp/ACTIVE_DEPLOYMENT_REQUIREMENTS_V1.json "$root/ACTIVE_DEPLOYMENT_REQUIREMENTS_V1.json"
+            git add "$root/accepted_successor_v1" "$root/ACTIVE_FLEET_INDEX_V1.json" "$root/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml" "$root/GENERATED_LOCAL_PACKAGES_V1.json" "$root/ACTIVE_DEPLOYMENT_REQUIREMENTS_V1.json"
             git commit -m "Promote combined successor fleet to active index" || exit 0
             if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
             sleep $((i*2))
@@ -108,4 +113,5 @@ jobs:
             projects/latest_unrestricted_cn_2026-12-07/fleet/ACTIVE_FLEET_INDEX_V1.json
             projects/latest_unrestricted_cn_2026-12-07/fleet/profiles/QYZ_FLEET_RUNTIME_ACCEPTED_SUCCESSOR_V1.xml
             projects/latest_unrestricted_cn_2026-12-07/fleet/GENERATED_LOCAL_PACKAGES_V1.json
+            projects/latest_unrestricted_cn_2026-12-07/fleet/ACTIVE_DEPLOYMENT_REQUIREMENTS_V1.json
           if-no-files-found: error
