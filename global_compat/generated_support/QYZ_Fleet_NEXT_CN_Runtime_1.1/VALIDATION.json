@@ -15,5 +15,18 @@
     "localization/fleet-ui-support-2026-12-08 FLEET_SUB_TEXT_OVERRIDES.csv"
   ],
   "scope": "exact selected-submarine ItemLabel.Text replacements only; no wiring, balance, item definitions or save mutation",
-  "requires_runtime_confirmation": true
+  "requires_runtime_confirmation": true,
+  "support_modversion": "1.1.1",
+  "dependency_contract": {
+    "hard_dependencies": [
+      "LuaCsForBarotrauma 2559634234"
+    ],
+    "target_ship_dependencies": [],
+    "rationale": "Lua code is exact-submarine-name + exact-ItemLabel conditional and is a no-op on non-target vessels. Hard-declaring every target Workshop package is brittle: one package display-name mismatch disabled the entire support package in run 47985289294."
+  },
+  "regression_evidence": {
+    "failed_run": 47985289294,
+    "observed_failure": "content package rejected before Lua execution: Missing dependency CRUX 欧若拉号 MK-X",
+    "expected_after_fix": "support package loads whenever LuaCs is present; mappings independently no-op unless target submarine/text exists"
+  }
 }
