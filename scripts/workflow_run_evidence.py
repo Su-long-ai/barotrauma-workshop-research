@@ -19,8 +19,11 @@ SLUG = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 WORKFLOW = re.compile(r"\.github/workflows/[^/\r\n@]+\.(?:yml|yaml)\Z")
 SHA = re.compile(r"[a-f0-9]{40}\Z")
 PER_PAGE = 100
-# The Actions list API explicitly caps searches using the created filter.
+# Filtered Actions run queries return at most 1,000 rows per search.
 SEARCH_CAP = 1_000
+# Since 2026-09 GitHub reports 2,500+ matches as a saturated 2,500 count.
+# Treat exactly this value as a lower bound when reconciling disjoint windows.
+COUNT_SATURATION = 2_500
 HISTORY_START = datetime(2008, 1, 1, tzinfo=timezone.utc)  # before GitHub Actions existed
 ATTEMPTS = 2
 LIVE_API_SECONDS = 240
@@ -206,10 +209,12 @@ def stable_runs(fetch, newest, max_pages, max_requests, oldest=HISTORY_START):
                 left = collect((lo, mid))
                 right = collect((mid + second, hi))
                 found = left + right
-                # Some gateways expose the capped count (exactly SEARCH_CAP);
-                # if GitHub exposes a higher count it is a cross-check, never
-                # an excuse to drop records or trust an incomplete leaf.
-                agrees = found >= SEARCH_CAP if total == SEARCH_CAP else found == total
+                # SEARCH_CAP can be a retrieval-cap floor, while GitHub's
+                # large-query total_count now saturates at COUNT_SATURATION.
+                # In both cases the parent count is a lower bound; every leaf
+                # still has to be independently FULL_VISIBLE.
+                lower_bound = total in {SEARCH_CAP, COUNT_SATURATION}
+                agrees = found >= total if lower_bound else found == total
                 splits.append({**timestamp_fields, "reported_total": total, "observed": found,
                                "count_matches_or_is_capped": agrees})
                 return found
