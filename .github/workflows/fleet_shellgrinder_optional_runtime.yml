@@ -1,0 +1,336 @@
+name: Fleet Shellgrinder optional full V4 runtime
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fleet/super-submarines-2026-12-08
+    paths:
+      - .github/workflows/fleet_shellgrinder_optional_runtime.yml
+      - scripts/fleet_build_localized_subpackage.py
+      - projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/SHELLGRINDER_CN_V1.json
+      - projects/latest_unrestricted_cn_2026-12-07/fleet/ACTIVE_FLEET_INDEX_V1.json
+      - projects/latest_unrestricted_cn_2026-12-07/fleet/accepted_successor_v1/FLEET_ACCEPTED_SUCCESSOR_V1.csv
+
+permissions:
+  contents: write
+
+jobs:
+  optional-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fleet/super-submarines-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - run: pip install pexpect
+
+      - name: Build active and optional Workshop download closure
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import csv,json,pathlib,hashlib,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          fleet=base/"fleet"
+          active=json.loads((fleet/"ACTIVE_FLEET_INDEX_V1.json").read_text(encoding="utf-8"))
+          assert active["status"]=="ACCEPTED" and active["source"]=="SUCCESSOR_8SHIP_V1",active
+          profile=pathlib.Path(active["profile"])
+          assert profile.exists(),profile
+          digest=hashlib.sha256(profile.read_bytes()).hexdigest()
+          assert digest==active["profile_sha256"],(digest,active["profile_sha256"])
+          req=json.loads((fleet/"ACTIVE_DEPLOYMENT_REQUIREMENTS_V1.json").read_text(encoding="utf-8"))
+          ids=[]
+          for w in req["enabled_workshops"]+req["materialization_source_workshops"]:
+              if str(w["id"]) not in ids:ids.append(str(w["id"]))
+          ids.append("3839366454")
+          pathlib.Path("/tmp/root_ids.txt").write_text("\n".join(ids)+"\n")
+          with (fleet/"accepted_successor_v1/FLEET_ACCEPTED_SUCCESSOR_V1.csv").open(encoding="utf-8-sig",newline="") as f:
+              active_rows=list(csv.DictReader(f))
+          assert len(active_rows)==8,active_rows
+          assert len({r["FleetRole"] for r in active_rows})==4
+          tests=[{"role":r["FleetRole"],"submarine":r["Submarine"],"workshop_id":r["SourceWorkshopId"],"kind":"ACTIVE"} for r in active_rows]
+          tests += [
+              {"role":"BATTLESHIP_OPTIONAL","submarine":"셸그라인더","workshop_id":"3839366454","kind":"OPTIONAL"},
+              {"role":"SHUTTLE_OPTIONAL","submarine":"EHOV-1 Interrupter","workshop_id":"3839366454","kind":"OPTIONAL"},
+          ]
+          pathlib.Path("/tmp/tests.json").write_text(json.dumps(tests,ensure_ascii=False,indent=2),encoding="utf-8")
+          pathlib.Path("/tmp/active_profile.json").write_text(json.dumps({
+              "source":active["source"],"profile":str(profile),"profile_sha256":digest,
+              "runtime_evidence":active["runtime_evidence"],"active_ship_count":active["deployable_ship_count"],
+              "role_counts":active["role_counts"],"direct_workshop_count":len(ids)-1
+          },ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"active":active,"direct_roots":len(ids),"tests":tests},ensure_ascii=False,indent=2))
+          PY
+
+      - name: Install Dedicated Server and Workshop dependency closure
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib /tmp/sv "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o /tmp/sc/steamcmd.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/steamcmd.tar.gz -C /tmp/sc
+          ok=0
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/sv +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*4))
+          done
+          test "$ok" = 1
+          : >/tmp/shellgrinder-steamcmd.log
+          cp /tmp/root_ids.txt /tmp/pending.txt
+          for round in 1 2 3 4 5; do
+            test -s /tmp/pending.txt || break
+            cp /tmp/pending.txt /tmp/this_round.txt
+            : >/tmp/pending.txt
+            while read -r id; do
+              test -n "$id" || continue
+              got=0
+              for try in 1 2 3; do
+                /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 "$id" validate +quit 2>&1 | tee -a /tmp/shellgrinder-steamcmd.log || true
+                if test -s "/tmp/lib/steamapps/workshop/content/602960/$id/filelist.xml"; then got=1; break; fi
+                sleep $((try*3))
+              done
+              if test "$got" = 0; then echo "$id" >>/tmp/pending.txt; fi
+            done </tmp/this_round.txt
+            python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET
+          wr=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          roots=[x.strip() for x in pathlib.Path("/tmp/root_ids.txt").read_text().splitlines() if x.strip()]
+          pending=[x.strip() for x in pathlib.Path("/tmp/pending.txt").read_text().splitlines() if x.strip()]
+          known=set(roots);discovered=[]
+          for wid in list(known):
+              fl=wr/wid/"filelist.xml"
+              if not fl.exists():continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency":continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in known:
+                          known.add(dep);discovered.append(dep)
+          missing=[x for x in discovered if not (wr/x/"filelist.xml").exists()]
+          merged=list(dict.fromkeys(pending+missing))
+          pathlib.Path("/tmp/pending.txt").write_text("\n".join(merged)+("\n" if merged else ""))
+          pathlib.Path("/tmp/root_ids.txt").write_text("\n".join(sorted(known))+"\n")
+          print(json.dumps({"round_discovered":discovered,"missing":missing,"remaining":merged}))
+          PY
+          done
+          if test -s /tmp/pending.txt; then cat /tmp/pending.txt >&2; exit 2; fi
+          cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/sv/DedicatedServer
+
+      - name: Generate all active local packages and optional Shellgrinder CN
+        run: |
+          set -euxo pipefail
+          wr=/tmp/lib/steamapps/workshop/content/602960
+          python -m py_compile scripts/fleet_build_dtvn_cn_package.py scripts/fleet_build_localized_subpackage.py scripts/fleet_extract_visible_literals.py scripts/fleet_audit_linked_sub_resolution.py
+          python scripts/fleet_build_dtvn_cn_package.py --source "$wr/3851090051" --out /tmp/dtvn-cn --manifest /tmp/dtvn-build.json
+          python scripts/fleet_extract_visible_literals.py --source /tmp/dtvn-cn --sub-name "DTV-N" --sub-name "Bomber Drone" --sub-name "N-01 Shuttle" --sub-name "Recon Drone" --sub-name "DPV - 1" --out /tmp/dtvn-visible.json
+          python scripts/fleet_audit_linked_sub_resolution.py --source /tmp/dtvn-cn --workshop-id 3851090051 --sub-name "DTV-N" --out /tmp/dtvn-links.json
+
+          python scripts/fleet_build_localized_subpackage.py --source "$wr/3724580862" --out /tmp/taurus-cn --config projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/TAURUS_CN_V1.json --manifest /tmp/taurus-build.json
+          python scripts/fleet_extract_visible_literals.py --source /tmp/taurus-cn --sub-name "金牛座~Taurus" --out /tmp/taurus-visible.json
+
+          python scripts/fleet_build_localized_subpackage.py --source "$wr/3844743799" --out /tmp/redmorning-cn --config projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/RED_MORNING_T_V1.json --manifest /tmp/redmorning-build.json
+          python scripts/fleet_extract_visible_literals.py --source /tmp/redmorning-cn --sub-name "红晨T级超重型潜艇" --out /tmp/redmorning-visible.json
+
+          python scripts/fleet_build_localized_subpackage.py --source "$wr/3839366454" --out /tmp/shellgrinder-cn --config projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/SHELLGRINDER_CN_V1.json --manifest /tmp/shellgrinder-build.json
+          python scripts/fleet_extract_visible_literals.py --source /tmp/shellgrinder-cn --out /tmp/shellgrinder-visible.json
+          python - <<'PY'
+          import json,pathlib,subprocess,sys
+          recipe=json.loads(pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/localization_recipes/SHELLGRINDER_CN_V1.json").read_text())
+          subprocess.run([sys.executable,"scripts/fleet_audit_linked_sub_resolution.py","--source","/tmp/shellgrinder-cn","--sub-name",recipe["target_submarines"][0],"--workshop-id","3839366454","--out","/tmp/shellgrinder-links.json"],check=True)
+          for name in ["dtvn","taurus","redmorning","shellgrinder"]:
+              build=json.loads(pathlib.Path(f"/tmp/{name}-build.json").read_text())
+              visible=json.loads(pathlib.Path(f"/tmp/{name}-visible.json").read_text())
+              assert build["pass"] and visible["literal_count"]==0,(name,build,visible)
+          db=json.load(open("/tmp/dtvn-build.json"));dt=json.load(open("/tmp/dtvn-visible.json"));dl=json.load(open("/tmp/dtvn-links.json"))
+          sl=json.load(open("/tmp/shellgrinder-links.json"))
+          assert dl["resolved_craft_count"]==4 and dl["unresolved_craft_count"]==0,dl
+          assert sl["resolved_craft_count"]==1 and sl["unresolved_craft_count"]==0,sl
+          assert sl["links"][0]["resolved_type"]=="Player",sl
+          pathlib.Path("/tmp/package-gates.json").write_text(json.dumps({
+              "DTVN":{"build":db,"visible":dt,"links":dl},
+              "Taurus":{"build":json.load(open("/tmp/taurus-build.json")),"visible":json.load(open("/tmp/taurus-visible.json"))},
+              "RedMorning":{"build":json.load(open("/tmp/redmorning-build.json")),"visible":json.load(open("/tmp/redmorning-visible.json"))},
+              "Shellgrinder":{"build":json.load(open("/tmp/shellgrinder-build.json")),"visible":json.load(open("/tmp/shellgrinder-visible.json")),"links":sl}
+          },ensure_ascii=False,indent=2),encoding="utf-8")
+          PY
+
+      - name: Materialize exact active profile plus optional Shellgrinder package
+        run: |
+          python - <<'PY'
+          import json,pathlib,shutil,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          active=json.loads((base/"fleet/ACTIVE_FLEET_INDEX_V1.json").read_text())
+          profile=pathlib.Path(active["profile"])
+          pr=ET.parse(profile).getroot()
+          sv=pathlib.Path("/tmp/sv");lm=sv/"LocalMods"
+          shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          wr=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          roots=[x.strip() for x in pathlib.Path("/tmp/root_ids.txt").read_text().splitlines() if x.strip()]
+          for wid in roots:
+              src=wr/wid
+              if src.exists():shutil.copytree(src,lm/wid,dirs_exist_ok=True)
+
+          localmap={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+              try:localmap[ET.parse(fl).getroot().attrib.get("name","")]=fl.parent
+              except Exception:pass
+          generated={
+              "QYZ DTV-N CN Local":(pathlib.Path("/tmp/dtvn-cn"),"QYZ-DTVN-CN"),
+              "QYZ Taurus CN Local":(pathlib.Path("/tmp/taurus-cn"),"QYZ-TAURUS-CN"),
+              "QYZ Red Morning T CN Local":(pathlib.Path("/tmp/redmorning-cn"),"QYZ-RED-MORNING-T-CN"),
+          }
+          tree=ET.parse(base/"server_probe_v1/GENERATED_CONFIG_PLAYER.xml")
+          cfg=tree.getroot()
+          cfg.set("language","Simplified Chinese");cfg.set("autoordermodlist","false")
+          regs=cfg.find("contentpackages").find("regularpackages");regs.clear()
+          materialized=[]
+          for e in pr:
+              if e.tag=="Vanilla":continue
+              if e.tag=="Workshop":
+                  wid=e.attrib["id"]
+                  fl=lm/wid/"filelist.xml"
+                  assert fl.exists(),(wid,fl)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
+                  materialized.append({"kind":"Workshop","id":wid,"name":e.attrib.get("name","")})
+              elif e.tag=="Local":
+                  name=e.attrib["name"]
+                  if name in generated:
+                      src,folder=generated[name]
+                  else:
+                      src=localmap.get(name);folder=src.name if src else ""
+                  assert src and pathlib.Path(src).exists(),("missing local package",name)
+                  dst=lm/folder;shutil.copytree(src,dst,dirs_exist_ok=True)
+                  fl=dst/"filelist.xml";assert fl.exists(),fl
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{folder}/filelist.xml"})
+                  materialized.append({"kind":"Local","name":name,"folder":folder})
+
+          optional=pathlib.Path("/tmp/shellgrinder-cn");folder="QYZ-SHELLGRINDER-CN"
+          shutil.copytree(optional,lm/folder,dirs_exist_ok=True)
+          ET.SubElement(regs,"package",{"path":f"LocalMods/{folder}/filelist.xml"})
+          materialized.append({"kind":"OPTIONAL_LOCAL","name":"QYZ Shellgrinder CN Local","folder":folder})
+
+          ET.indent(tree,space="  ")
+          tree.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          shutil.copy(base/"server_probe_v1/GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          pathlib.Path("/tmp/materialized.json").write_text(json.dumps(materialized,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"regular_package_count":len(materialized),"active_profile":str(profile),"optional_package":"QYZ Shellgrinder CN Local","materialized":materialized},ensure_ascii=False,indent=2))
+          PY
+
+      - name: Start all active vessels plus Shellgrinder and EHOV shuttle
+        run: |
+          python - <<'PY'
+          import datetime,json,os,pathlib,pexpect,re,signal,time
+          tests=json.loads(pathlib.Path("/tmp/tests.json").read_text(encoding="utf-8"))
+          results=[]
+          hard_re=re.compile(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",re.I)
+          reject_re=re.compile(r"Failed to start a new round|Could not find submarine|submarine .* not found",re.I)
+          for idx,row in enumerate(tests,1):
+              name=row["submarine"];log=pathlib.Path("/tmp")/f"shellgrinder_optional_{idx:02d}.log"
+              started=False;cursor=0;probe_error=None
+              with log.open("w",encoding="utf-8") as lf:
+                  c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
+                  def pump(seconds,until_started=False):
+                      nonlocal started,cursor
+                      deadline=time.monotonic()+seconds
+                      while time.monotonic()<deadline:
+                          try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1.0,max(.05,deadline-time.monotonic())))
+                          except Exception:continue
+                          if i==0:cursor+=1;c.send("\x1b[1;1R")
+                          elif i==1:
+                              started=True
+                              if until_started:return True
+                          elif i==2:return False
+                      return started if until_started else True
+                  try:
+                      if not pump(150,True):probe_error="server did not reach started state"
+                      else:
+                          c.sendline("sub "+name);pump(3)
+                          c.sendline('sub "'+name.replace('"','\\\"')+'"');pump(3)
+                          c.sendline("start");pump(60)
+                  except Exception as e:probe_error=repr(e)
+                  finally:
+                      try:c.sendcontrol("c");pump(2);c.close(force=True)
+                      except Exception:
+                          try:c.kill(signal.SIGKILL)
+                          except Exception:pass
+              lines=log.read_text(errors="ignore").splitlines()
+              selected=[x for x in lines if "Selected sub:" in x]
+              exact=any(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I) for x in selected)
+              rounds=[x for x in lines if re.search(r"Round started|Starting (?:a )?(?:new )?round|loading.*level",x,re.I)]
+              hard=[x for x in lines if hard_re.search(x)]
+              if exact:
+                  exact_i=max(i for i,x in enumerate(lines) if re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I))
+                  rejected=[x for x in lines[exact_i+1:] if reject_re.search(x)]
+              else:rejected=[x for x in lines if reject_re.search(x)]
+              rec={"kind":row["kind"],"role":row["role"],"workshop_id":row["workshop_id"],"submarine":name,
+                   "server_started":started,"selected_exact":exact,"round_started":bool(rounds),
+                   "hard_errors":hard[-40:],"start_rejections":rejected[-20:],"probe_error":probe_error,
+                   "selected_lines":selected[-8:],"round_signals":rounds[-20:],"cursor_queries_answered":cursor}
+              rec["pass"]=bool(started and exact and rounds and not hard and not rejected and not probe_error)
+              results.append(rec);print(json.dumps(rec,ensure_ascii=False,indent=2));time.sleep(1)
+
+          active=json.loads(pathlib.Path("/tmp/active_profile.json").read_text())
+          gates=json.loads(pathlib.Path("/tmp/package-gates.json").read_text())
+          out=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/fleet/shellgrinder_audit_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          result={
+              "schema":"fleet-shellgrinder-optional-full-v4-runtime-v1",
+              "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "tested_commit":os.environ.get("GITHUB_SHA",""),
+              "active_profile":active,
+              "materialized_profile":json.loads(pathlib.Path("/tmp/materialized.json").read_text()),
+              "package_gates":gates,
+              "active_ship_count":8,
+              "optional_player_sub_count":2,
+              "test_count":len(results),
+              "passed_count":sum(x["pass"] for x in results),
+              "results":results,
+              "all_pass":len(results)==10 and all(x["pass"] for x in results),
+              "active_index_modified":False,
+              "promotion_allowed":False,
+              "classification":"OPTIONAL_RUNTIME_PASS" if len(results)==10 and all(x["pass"] for x in results) else "HOLD_RUNTIME_FAILURE"
+          }
+          (out/"SHELLGRINDER_OPTIONAL_FULL_V4_RUNTIME_V1.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"classification":result["classification"],"passed":result["passed_count"],"tested":result["test_count"],"promotion_allowed":False},ensure_ascii=False,indent=2))
+          if not result["all_pass"]:raise SystemExit(2)
+          PY
+
+      - name: Persist optional runtime evidence
+        if: always()
+        run: |
+          set -euxo pipefail
+          src=projects/latest_unrestricted_cn_2026-12-07/fleet/shellgrinder_audit_v1
+          test -f "$src/SHELLGRINDER_OPTIONAL_FULL_V4_RUNTIME_V1.json" || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp "$src/SHELLGRINDER_OPTIONAL_FULL_V4_RUNTIME_V1.json" /tmp/SHELLGRINDER_OPTIONAL_FULL_V4_RUNTIME_V1.json
+          for i in 1 2 3 4 5; do
+            git fetch origin fleet/super-submarines-2026-12-08
+            git reset --hard origin/fleet/super-submarines-2026-12-08
+            cp /tmp/SHELLGRINDER_OPTIONAL_FULL_V4_RUNTIME_V1.json "$src/"
+            git add "$src/SHELLGRINDER_OPTIONAL_FULL_V4_RUNTIME_V1.json"
+            git commit -m "Record Shellgrinder optional full V4 runtime" || exit 0
+            if git push origin HEAD:fleet/super-submarines-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fleet-shellgrinder-optional-runtime
+          path: |
+            projects/latest_unrestricted_cn_2026-12-07/fleet/shellgrinder_audit_v1/SHELLGRINDER_OPTIONAL_FULL_V4_RUNTIME_V1.json
+            /tmp/shellgrinder_optional_*.log
+            /tmp/materialized.json
+            /tmp/package-gates.json
+            /tmp/shellgrinder-steamcmd.log
+          if-no-files-found: warn
