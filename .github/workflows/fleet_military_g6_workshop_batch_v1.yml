@@ -47,7 +47,7 @@ jobs:
           Copy-Item -Force projects\fleet_military_2026-12-08\headless_exec\QyzHeadlessConnector.csproj "$dst\QyzHeadlessConnector.csproj"
           Copy-Item -Force projects\fleet_military_2026-12-08\headless_exec\Program.cs "$dst\Program.cs"
           Copy-Item -Force C:\baro-src\Barotrauma\BarotraumaTest\ClientServer\HeadlessNetworkClient.cs "$dst\HeadlessNetworkClient.cs"
-          dotnet build "$dst\QyzHeadlessConnector.csproj" -c Release --nologo 2>&1 |
+          dotnet build "$dst\QyzHeadlessConnector.csproj" -c Release -p:Platform=x64 --nologo 2>&1 |
             Tee-Object projects\fleet_military_2026-12-08\g6_workshop_batch_v1_HEADLESS_BUILD.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $dll="$dst\bin\Release\net8.0\WindowsTest.dll"
