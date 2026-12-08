@@ -14,6 +14,13 @@ from collections import Counter
 from pathlib import Path
 
 PASS = {"PASS_EXACT", "PASS_PROFILE"}
+SATISFIED = PASS | {"NOT_REQUIRED"}
+GATE_COLUMNS = {
+    "G0": "G0_Package", "G1": "G1_Load", "G2": "G2_Round",
+    "G3": "G3_Content", "G4": "G4_Behavior", "G5": "G5_Campaign",
+    "G6": "G6_StationTransition", "G7": "G7_Lifecycle",
+    "G8": "G8_FinalComposition",
+}
 ROLE_RANK = {
     "B0_ACTIVE": 0,
     "MAIN": 1,
@@ -48,9 +55,22 @@ def profile_hint(row: dict[str, str]) -> str:
     return f"route:{route}"
 
 
+def other_required_gaps(row: dict[str, str]) -> list[str]:
+    gaps = []
+    for gate in sorted(required_gates(row)):
+        if gate == "G6":
+            continue
+        col = GATE_COLUMNS.get(gate)
+        if col and row.get(col) not in SATISFIED:
+            gaps.append(f"{gate}:{row.get(col, '')}")
+    return gaps
+
+
 def sort_key(row: dict[str, str]):
     role = row.get("ReleaseRole") or ""
+    gaps = other_required_gaps(row)
     return (
+        len(gaps),
         ROLE_RANK.get(role, 5),
         0 if row.get("G5_Campaign") in PASS else 1,
         0 if row.get("G7_Lifecycle") in PASS else 1,
@@ -84,6 +104,9 @@ def build_plan(registry: Path) -> dict:
             "promotion_state": row.get("PromotionState", ""),
             "profile_hint": profile_hint(row),
             "maturity_pass_count": maturity(row),
+            "other_required_gap_count": len(other_required_gaps(row)),
+            "other_required_gaps": other_required_gaps(row),
+            "g6_closes_all_required_server_gaps": not other_required_gaps(row),
             "g5": row.get("G5_Campaign", ""),
             "g7": row.get("G7_Lifecycle", ""),
             "g8": row.get("G8_FinalComposition", ""),
@@ -98,6 +121,12 @@ def build_plan(registry: Path) -> dict:
         "g6_pending_required": len(queue),
         "counts_by_route": dict(sorted(Counter(x["primary_route"] for x in queue).items())),
         "counts_by_profile_hint": dict(sorted(Counter(x["profile_hint"] for x in queue).items())),
+        "counts_by_other_required_gap_count": dict(sorted(
+            Counter(x["other_required_gap_count"] for x in queue).items()
+        )),
+        "g6_only_required_gap": sum(
+            1 for x in queue if x["g6_closes_all_required_server_gaps"]
+        ),
         "queue": queue,
     }
 
