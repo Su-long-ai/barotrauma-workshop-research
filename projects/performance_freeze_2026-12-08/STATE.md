@@ -338,12 +338,13 @@ Measurement overhead is constrained:
 - no worker, task, lock or wait is introduced;
 - no periodic sort or file write occurs during the measured arm;
 - results flush only on phase transition/snapshot;
-- the first frame after a flush/toggle is excluded from the next arm.
+- the first frame after a flush/toggle is excluded from the next arm;
+- the A/B toggle uses a probe-owned Harmony override of `Plugin.IsCullingAllowed`, calls Shadow's `TryClearAll` when disabling, never writes the persistent `CullingEnabled` BooleanSetting, and restores the override on Dispose.
 
 Exact 1.15.34.1 Release compile passed:
 - 0 errors;
 - 2 known MSB3277 dependency-reference warnings (System.Collections.Immutable and System.Reflection.Metadata 8/9);
-- output SHA-256: `A57AC3F489DE511DE2BEF685E353D9389EEA9F6B8F1D7785D50A7D9AA0393621`;
+- output SHA-256: `F8512F7788CE35C75D3548437769C7E672CDECD8E0C9183BEB3C0C4F6F4B1364`;
 - compile gate: `shadow_client_probe_v2/COMPILE_GATE_V2.json`.
 
 Reference selection was corrected after finding that local `LocalMods/LuaCsForBarotrauma/Publicized` and the `__V10_STAGE__` / `__V11_STAGE__` copies are still Barotrauma 1.13.5.0. The compile now uses the exact game-root Barotrauma 1.15.34.1 assembly plus the current LuaCs Windows client interface. Details: `WINDOWS_CLIENT_REFERENCE_AUDIT_V1.md`.
