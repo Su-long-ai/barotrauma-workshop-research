@@ -157,31 +157,35 @@ Remaining Enhanced work is client-side:
 
 ## Adaptive Europa performance evidence
 
-**Do not use the old numeric ratios for decisions.**
+Accepted corrected benchmark: 60 Crawlers, fixed seed `qyz-adaptive-rebound-v2`, 45-second active-round windows, two repetitions per arm, symmetric order:
+COMBAT -> ADAPTIVE -> ADAPTIVE_REBOUND -> ADAPTIVE_REBOUND -> ADAPTIVE -> COMBAT.
 
-The earlier 60-Crawler/120-second COMBAT vs Adaptive result is invalidated:
-- raw per-second CPU collapses toward idle during the nominal measurement window;
-- the old harness did not prove the pressure round stayed alive;
-- main submarine was not protected.
+All six runs:
+- server started;
+- round started;
+- retained a loaded level through every watchdog point;
+- did not auto-EndRound during the measurement window;
+- produced 45 one-second samples;
+- had zero hard errors.
 
-Corrected A/B/C workflow:
-- COMBAT;
-- ADAPTIVE;
-- ADAPTIVE + Rebound;
-- real PTY;
-- main-sub godmode;
-- fixed level seed `qyz-adaptive-rebound-v2`;
-- 60 Crawlers;
-- 45-second measurement window (bounded before the no-player server's ~60-70s automatic EndRound);
-- two repetitions per arm;
-- symmetric ordering;
-- continuous Round-ended watchdog;
-- periodic Level-loaded watchdog;
-- raw per-second samples.
+Aggregates:
+- COMBAT: CPU mean 16.25%, CPU P95 18.99%, RSS mean ~1.653 GB;
+- ADAPTIVE: CPU mean 25.96%, CPU P95 29.48%, RSS mean ~1.689 GB;
+- ADAPTIVE + Rebound: CPU mean 24.78%, CPU P95 26.98%, RSS mean ~1.657 GB.
 
-The first corrected 120-second attempt is also invalidated: all six arms auto-ended around 59-68 samples, and that script had not fixed the level seed. Its pre-end samples are useful only for harness design, not promotion decisions.
+Ratios:
+- ADAPTIVE vs COMBAT: CPU mean 1.597x, CPU P95 1.553x, RSS mean 1.022x;
+- ADAPTIVE+Rebound vs ADAPTIVE: CPU mean 0.955x, CPU P95 0.915x, RSS mean 0.981x, RSS peak 0.976x.
 
-Accept no result unless workload liveness gates pass and the raw series shows no unexplained pressure collapse.
+Interpretation:
+- Adaptive materially increases simulation workload in this 60-Crawler scene; this is a content/behavior cost, not evidence of a broken performance mod.
+- Rebound recovers about 4.5% of Adaptive's mean CPU cost and about 8.5% of its CPU P95, plus a small memory reduction.
+- Rebound does not erase the full Adaptive-vs-COMBAT cost.
+- If Adaptive is selected for gameplay value, retain Rebound; do not present Adaptive as performance-neutral.
+
+Evidence authority: `adaptive_rebound_perf_v1/RESULT.json`.
+
+The old 120-second numbers remain invalid and must not be used.
 
 ## Prior complete freeze
 
@@ -238,9 +242,8 @@ Disposition: EXPECTED FAIL-CLOSED OWNERSHIP, not a hard conflict. Reopen if load
 
 ## Remaining highest-value work
 
-1. Finish corrected Adaptive / Adaptive+Rebound pressure benchmark.
-2. Run current-FULL 32-client Rebound baseline/optimized efficacy A/B using identical protocol load.
-3. Client Shadow Culling frame/render/unload test.
-4. Client Enhanced Loading timing and repeated transition test.
-5. Human-client Rebound correction/input behavior under latency/jitter.
-6. Re-run current FULL gate whenever another route changes final profile membership.
+1. Run current-FULL 32-client Rebound baseline/optimized efficacy A/B using identical protocol load.
+2. Client Shadow Culling frame/render/unload test.
+3. Client Enhanced Loading timing and repeated transition test.
+4. Human-client Rebound correction/input behavior under latency/jitter.
+5. Re-run current FULL gate whenever another route changes final profile membership.
