@@ -125,6 +125,33 @@ def main()->int:
                     r["Blocker"]="G3 content/economy evidence, G5 campaign persistence, G7 lifecycle and FULL G8 exact composition are proven for the current route. Mandatory G6 station transition and applicable client-scoped acceptance remain."
                 changed.append(f"{wid}:G8-FULL")
 
+    # Clean EK optional hardening: representative content, campaign persistence and
+    # repeated lifecycle are independently proven without conflating this optional
+    # stack with DDA or with final-composition G8.
+    p=ROOT/"projects/fleet_military_2026-12-08/ek_optional_d15_v1/RESULT.json"
+    j=load_json(p)
+    if isinstance(j,dict):
+        ek_ids={"2995424153","3000949045","3008781099","3012187347"}
+        observed=set(j.get("ek_package_ids",[]))
+        strict=bool(
+            j.get("pass") is True and j.get("representative_content_pass") is True and
+            j.get("save_identity_pass") is True and j.get("g3",{}).get("pass") is True and
+            j.get("g5_create",{}).get("pass") is True and
+            j.get("g5_reload",{}).get("pass") is True and
+            j.get("g7",{}).get("pass") is True and ek_ids.issubset(observed)
+        )
+        if strict:
+            evidence="integration/fleet-military-continuation-2026-12-08:projects/fleet_military_2026-12-08/ek_optional_d15_v1/RESULT.json"
+            for wid in sorted(ek_ids):
+                r=bywid.get(wid)
+                if not r:continue
+                r["G3_Content"]="PASS_PROFILE"
+                r["G5_Campaign"]="PASS_PROFILE"
+                r["G7_Lifecycle"]="PASS_PROFILE"
+                append_evidence(r,evidence)
+                r["Blocker"]="Clean EK optional D15 profile proves representative content, campaign save/reload and repeated lifecycle with no injected diagnostic C# package. Mandatory G6, exact optional-stack G8 and applicable client physical/visual fit remain."
+                changed.append(f"{wid}:EK-CLEAN-G3-G5-G7")
+
     # DDA + EK hardening: representative content, manufacturing/economy, campaign persistence,
     # lifecycle and exact composition must all be green before any promotion.
     p=ROOT/"projects/fleet_military_2026-12-08/dda_ek_hardening_v1/RESULT.json"
