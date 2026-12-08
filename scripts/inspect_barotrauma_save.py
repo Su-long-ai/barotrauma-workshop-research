@@ -73,6 +73,6 @@ def main():
     }
     out=json.dumps(rec,ensure_ascii=False,indent=2)
     if args.out: Path(args.out).write_text(out,encoding="utf-8")
-    print(out)
+    print(json.dumps(rec,ensure_ascii=True,indent=2))
 
 if __name__=="__main__":main()
