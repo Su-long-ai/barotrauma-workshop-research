@@ -258,3 +258,26 @@ The QOL branch now:
 - reruns the registered staging runtime and patch-target graph against 3.5.5.
 
 Until that rerun completes, the prior 3.5.4 server/round result is historical evidence only. Windows client More Orders × Kubek behavior remains a separate acceptance gate regardless of server success.
+
+
+## Kubek 3.5.5 runtime + patch graph closure
+
+GitHub Actions **47986240136 PASS** on current Kubek **3.5.5 / 1.15.34.1**:
+- Recommended staging: server + true round-start PASS, 0 compile/package errors/start rejections.
+- Recommended staging + Kubek 3.5.5: PASS under the same gate.
+- Missing No isolated: PASS under the same gate.
+- artifact `qol-staging-runtime` ID **16134812298**, SHA-256 `94dca7881525f573d6858cc1c9fd931d6dc88cf16235cb9a62c2f7002bd18d62`.
+
+The integrated source/decompile graph scanned 16 high-value roots, **209 unique parsed method targets**, only **3 shared exact method targets**:
+1. `GameMain::Update` — Enhanced Loading + Performance & Anti-Rubberband.
+2. `GameScreen::Draw` — Shadow Culling + Performance & Anti-Rubberband.
+3. `GameSession::EndRound` — Remove GUI Window Position Restrictions + Performance & Anti-Rubberband.
+
+Shared Lua events:
+- `item.removed`: Medical Icons + Kubek.
+- `stop`: Medical Icons + Kubek.
+- `think`: Press R + Kubek.
+
+No exact parsed method collision was found between More Orders and Kubek; their remaining gate is semantic order/AI behavior rather than exact target ownership.
+
+The `GameSession::EndRound` overlap means Remove GUI stays client-gated despite clean static/server evidence and must be included in end-round/load/restart stress. See `evidence/QOL_STAGING_KUBEK_RUNTIME_V2.md`.
