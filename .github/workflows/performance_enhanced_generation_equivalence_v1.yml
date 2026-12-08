@@ -263,17 +263,40 @@ jobs:
           def fp(arm,rep):
               return next(x["fingerprint"] for x in runs if x["arm"]==arm and x["rep"]==rep)
 
+          # Runtime mods can spawn ordinary Items after RoundStarted. In the current FULL
+          # control this makes live Item/MapEntity counts and their snapshot hash vary even
+          # with the same level seed. They are retained as observations, but are not valid
+          # generation-equivalence gates. Native generation markers and stable topology are.
+          dynamic_runtime_keys={"overall_sha256","mapentities_sha256","mapentity_count","item_count"}
+          def generation_core(d):
+              return {k:v for k,v in d.items() if k not in dynamic_runtime_keys}
+          def differences(a,b):
+              keys=sorted(set(a)|set(b))
+              return {k:{"left":a.get(k),"right":b.get(k)} for k in keys if a.get(k)!=b.get(k)}
+
           valid=all(x["valid"] for x in runs)
-          control_repeat_equal=valid and fp("CONTROL",1)==fp("CONTROL",2)
-          enhanced_repeat_equal=valid and fp("ENHANCED",1)==fp("ENHANCED",2)
+          control_repeat_equal=valid and generation_core(fp("CONTROL",1))==generation_core(fp("CONTROL",2))
+          enhanced_repeat_equal=valid and generation_core(fp("ENHANCED",1))==generation_core(fp("ENHANCED",2))
 
           diff={}
           semantic_equal=False
           if control_repeat_equal and enhanced_repeat_equal:
-              a=fp("CONTROL",1);b=fp("ENHANCED",1)
+              a=generation_core(fp("CONTROL",1));b=generation_core(fp("ENHANCED",1))
               keys=sorted(set(a)|set(b))
               diff={k:{"control":a.get(k),"enhanced":b.get(k)} for k in keys if a.get(k)!=b.get(k)}
               semantic_equal=not diff
+
+          dynamic_observations={
+              "CONTROL_repeat":differences(
+                  {k:v for k,v in fp("CONTROL",1).items() if k in dynamic_runtime_keys},
+                  {k:v for k,v in fp("CONTROL",2).items() if k in dynamic_runtime_keys}),
+              "ENHANCED_repeat":differences(
+                  {k:v for k,v in fp("ENHANCED",1).items() if k in dynamic_runtime_keys},
+                  {k:v for k,v in fp("ENHANCED",2).items() if k in dynamic_runtime_keys}),
+              "CONTROL_vs_ENHANCED":differences(
+                  {k:v for k,v in fp("CONTROL",1).items() if k in dynamic_runtime_keys},
+                  {k:v for k,v in fp("ENHANCED",1).items() if k in dynamic_runtime_keys}),
+          }
 
           result={
               "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -288,6 +311,8 @@ jobs:
               "enhanced_repeat_equal":enhanced_repeat_equal,
               "semantic_equal":semantic_equal,
               "differences":diff,
+              "ignored_dynamic_runtime_keys":sorted(dynamic_runtime_keys),
+              "dynamic_runtime_observations":dynamic_observations,
               "runs":[{
                   "arm":x["arm"],"rep":x["rep"],"valid":x["valid"],
                   "overall_sha256":x["fingerprint"].get("overall_sha256"),
@@ -296,7 +321,7 @@ jobs:
                   "submarines_sha256":x["fingerprint"].get("submarines_sha256"),
                   "probe_error":x["probe_error"],"hard_errors":x["hard_errors"]
               } for x in runs],
-              "interpretation":"A/B is interpretable only if each arm is internally repeatable. Level.EqualityCheckValues are native Barotrauma generation-consistency markers; cell/entity/submarine hashes add structural coverage."
+              "interpretation":"A/B gates stable generation invariants: native Level.EqualityCheckValues, generation endpoint counts, level cells/topology, stable world counts and submarines. Live Item/MapEntity snapshots are retained only as observations because the current FULL control itself spawns variable runtime items after RoundStarted."
           }
           (outdir/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps(result,ensure_ascii=False,indent=2))
