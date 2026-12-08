@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "generated_utc": "2026-12-08T16:10:00Z",
+  "workshop_id": "2389600483",
+  "title": "Beacons Extended",
+  "source_branch": "localization/subtext-world-2026-12-08",
+  "source_commit_hint": "a82bb94",
+  "source_context_csv": "projects/localization_closure_2026-12-08/subtext_contexts_final/SUBTEXT_CONTEXTS.csv",
+  "source_context_blob": "dc778c78aefec3885efc5bee70179084228dfcd0",
+  "source_summary_blob": "98877b81b7ea053a6cd95ad3fb9c5a39f87fa5ab",
+  "original_broad_context_rows": 184,
+  "original_semantic_candidates": 39,
+  "original_unique_candidates": 18,
+  "refinement": {
+    "nonplayer_hidden": 20,
+    "localization_tokens": 2,
+    "unresolved_local_gate_instances": 17,
+    "unresolved_unique_texts": 13,
+    "unresolved_breakdown": {
+      "visible_or_stylized_itemlabels": 12,
+      "module_selection_names": 4,
+      "token_like_unproven": 1
+    }
+  },
+  "decisions": [
+    "Do not copy or redistribute 66 root .sub assets only to translate direct ItemLabel literals.",
+    "Do not add a broad runtime translation loop until client context proves which of the 17 remaining instances are actually exposed.",
+    "Keep SUB_TEXT_REVIEW and mark the remaining 17 as LOCAL_GATE; server G0/G1/G2/G5 evidence is unaffected.",
+    "The 20 hidden labels and two clear localization-key strings no longer count as player-visible English debt."
+  ],
+  "patchability": {
+    "pure_text_xml": false,
+    "reason": "Remaining literals are embedded directly in .sub ItemLabel/Text or Submarine name attributes; ordinary Text XML cannot safely override those attributes.",
+    "narrow_runtime_candidate": true,
+    "condition": "Only after client context confirms a small exact-string set; scope by Beacons Extended submarine names and exact source text."
+  }
+}
