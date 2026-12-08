@@ -1,0 +1,214 @@
+name: Barotraumatic natural main-path G4 with live protocol client
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - '.github/workflows/hostile-barotraumatic-g4-liveclient.yml'
+      - 'scripts/probe_barotraumatic_g4_liveclient.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hostile-barotraumatic-g4-liveclient-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  g4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: hostile-ecology-2026-12-08
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Su-long-ai/barotrauma-workshop-research
+          ref: b577228c95a5
+          path: canonical-g6
+          fetch-depth: 1
+
+      - uses: actions/checkout@v4
+        with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: pip install --disable-pip-version-check pexpect
+
+      - name: Install current server and Barotraumatic closure
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc";SV="$RUNNER_TEMP/sv";LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          for id in 2559634234 2518816103; do
+            ok=0
+            for i in 1 2 3 4; do
+              "$SC/steamcmd.sh" +force_install_dir "$LIB" +login anonymous +workshop_download_item 602960 "$id" validate +quit && ok=1 && break
+              sleep $((i*2))
+            done
+            test "$ok" = 1
+          done
+          PUB="$LIB/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux"
+          test -f "$PUB/DedicatedServer.dll"
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+
+      - name: Build canonical production protocol client
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python canonical-g6/scripts/patch_g6_fakeclient.py rebound-upstream/tools/fakeclients/Program.cs
+          PUB="$LIB/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux"
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj -c Release -o "$RUNNER_TEMP/fakeclients"             -p:GameDir="$SERVER" -p:PubDir="$PUB"
+          test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
+          echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
+
+      - name: Build observation-only Barotraumatic fixture
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import os,pathlib,shutil
+          sv=pathlib.Path(os.environ["SERVER"])
+          lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          for wid in ("2559634234","2518816103"):
+              shutil.copytree(lib/wid,lm/wid,dirs_exist_ok=True)
+          probe=lm/"QYZ_BT_G4_Observer_1.0";(probe/"Lua/Autorun").mkdir(parents=True)
+          lua=r'''
+          local TARGETS={
+            icecrab=true,minoga=true,whitefish=true,crawlerold=true,crawlersmart=true,
+            barahna=true,iceshark=true,europantrout=true,hammerhead_young=true,
+            hullfish=true,scorpion=true,barracuda=true,paralyticshark=true,
+            seaurchin=true,seaurchinqueen=true,icewhale=true,molochrandom=true,
+            praywhale=true,endwormcoral=true,giantcrabice=true,stonewandererice=true,
+            trichordate=true,trichordatemetalvore=true,stonewanderericelarge=true
+          }
+          local seen={}
+          local function ensure(name)
+            local ok,d=pcall(function() return LuaUserData.RegisterType(name) end)
+            if ok then return d end
+            return nil
+          end
+          local emd=ensure("Barotrauma.EventManager")
+          if emd~=nil then
+            for _,f in ipairs({"roundDuration","distanceTraveled","eventCoolDown","eventThreshold"}) do
+              pcall(function() LuaUserData.MakeFieldAccessible(emd,f) end)
+            end
+          end
+          local function scan(label)
+            local n=0;local names={}
+            for c in Character.CharacterList do
+              if c~=nil then
+                local sp=string.lower(tostring(c.SpeciesName or ""))
+                if TARGETS[sp] then
+                  n=n+1;table.insert(names,sp)
+                  local key=sp..":"..tostring(c.ID or c)
+                  if not seen[key] then
+                    seen[key]=true
+                    print("[QYZ BT] target="..key.." species="..sp.." dead="..tostring(c.IsDead).." label="..label)
+                  end
+                end
+              end
+            end
+            print("[QYZ BT] scan label="..label.." count="..tostring(n).." names="..table.concat(names,","))
+          end
+          local function state(label)
+            local em=Game.GameSession and Game.GameSession.EventManager or nil
+            local rd,dist,cd,thr,biome="nil","nil","nil","nil","nil"
+            if em~=nil then
+              pcall(function() rd=tostring(em.roundDuration) end)
+              pcall(function() dist=tostring(em.distanceTraveled) end)
+              pcall(function() cd=tostring(em.eventCoolDown) end)
+              pcall(function() thr=tostring(em.eventThreshold) end)
+            end
+            pcall(function() biome=tostring(Level.Loaded and Level.Loaded.Biome and Level.Loaded.Biome.Identifier or "nil") end)
+            print("[QYZ BT] state label="..label.." biome="..biome.." round="..rd.." distance="..dist.." cooldown="..cd.." threshold="..thr)
+          end
+          Game.AddCommand("qyz_bt_progress","test-only route-distance acceleration",function(args)
+            if Level.Loaded==nil or Submarine.MainSub==nil then print("[QYZ BT] progress failed=no-level");return end
+            local pct=tonumber(args and args[1] or nil);if pct==nil then return end
+            local a=Level.Loaded.StartPosition;local b=Level.Loaded.EndPosition
+            local p=a+(b-a)*(pct/100.0);Submarine.MainSub.SetPosition(p)
+            print("[QYZ BT] progress pct="..tostring(pct).." x="..tostring(p.X).." y="..tostring(p.Y))
+          end,nil,false)
+          Game.AddCommand("qyz_bt_state","observation-only BT/EventManager state",function(args) state(tostring(args and args[1] or "manual")) end,nil,false)
+          Game.AddCommand("qyz_bt_scan","observation-only BT target scan",function(args) scan(tostring(args and args[1] or "manual")) end,nil,false)
+          Hook.Add("roundStart","qyz.bt.g4.reset",function()
+            seen={};Timer.Wait(function() state("round_t2");scan("round_t2") end,2000)
+          end)
+          '''
+          (probe/"Lua/Autorun/probe.lua").write_text(lua,encoding="utf-8")
+          (probe/"filelist.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<contentpackage name="QYZ BT G4 Observer 1.0" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">\n'
+            '  <Other file="%ModDir%/Lua/Autorun/probe.lua" />\n'
+            '</contentpackage>\n',encoding="utf-8")
+          (sv/"config_player.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<config language="English" verboselogging="true" savedebugconsolelogs="true" autoordermodlist="false">\n'
+            '  <contentpackages><corepackage path="Content/ContentPackages/Vanilla.xml" /><regularpackages>\n'
+            '    <package path="LocalMods/2559634234/filelist.xml" enabled="true" />\n'
+            '    <package path="LocalMods/2518816103/filelist.xml" enabled="true" />\n'
+            '    <package path="LocalMods/QYZ_BT_G4_Observer_1.0/filelist.xml" enabled="true" />\n'
+            '  </regularpackages></contentpackages>\n'
+            '</config>\n',encoding="utf-8")
+          (sv/"serversettings.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<serversettings name="QYZ BT Natural G4" IsPublic="False" password="" port="27015" queryport="27016" '
+            'enableupnp="false" RequireAuthentication="False" MaxPlayers="4" autorestart="false" />\n',
+            encoding="utf-8")
+          PY
+
+      - name: Run natural Cold20 main-path witness
+        shell: bash
+        run: |
+          python scripts/probe_barotraumatic_g4_liveclient.py             --server "$SERVER"             --fake-client "$FAKE"             --g6-script canonical-g6/scripts/probe_station_transition_g6.py             --out projects/hostile_ecology_2026-12-08/barotraumatic_g4_liveclient             --save-name qyz-bt-g4             --seed QYZ-BT-G4-01
+
+      - name: Commit G4 receipt
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/hostile_ecology_2026-12-08/barotraumatic_g4_liveclient
+          if ! git diff --cached --quiet; then
+            git commit -m "hostile ecology: persist Barotraumatic natural mainpath G4"
+            for i in 1 2 3 4; do
+              git pull --rebase origin hostile-ecology-2026-12-08
+              git push origin HEAD:hostile-ecology-2026-12-08 && exit 0
+              sleep $((i*2))
+            done
+            exit 1
+          fi
+
+      - name: Upload G4 receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: barotraumatic-g4-liveclient-${{ github.sha }}-${{ github.run_attempt }}
+          path: projects/hostile_ecology_2026-12-08/barotraumatic_g4_liveclient
+          if-no-files-found: warn
