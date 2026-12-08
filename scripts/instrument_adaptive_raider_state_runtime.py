@@ -43,10 +43,26 @@ def main() -> None:
         "navigation ownership"
     )
 
-    activate=' local mine,other=ourMission()\n if not mine or other then return false end\n local s=findSub(mine)\n if not s then return false end'
-    activate_new='local mine,other=ourMission()\n    local mission_id=idOf(mine)\n    local mission_sub="-"\n    pcall(function() mission_sub=tostring(mine and mine.EnemySubmarineInfo and mine.EnemySubmarineInfo.Name or "-") end)\n    print("[HOSTILE_AE_ACTIVATE] mission="..mission_id.." other="..tostring(other).." expected_sub="..mission_sub)\n    if not mine or other then return false end\n    local s=findSub(mine)\n    if not s then print("[HOSTILE_AE_ACTIVATE] mission="..mission_id.." expected_sub="..mission_sub.." loaded_sub=none"); return false end\n    print("[HOSTILE_AE_ACTIVATE] mission="..mission_id.." expected_sub="..mission_sub.." loaded_sub="..tostring(s.Info and s.Info.Name or "-").." type="..tostring(s.Info and s.Info.Type or "-"))'
+    s=replace_once(s,'-- ---------- 3. hooks ----------','-- ---------- 3. hooks ----------\nlocal __hostileAeActivationLogged=nil\nlocal __hostileAeNoMissionLogged=false','activation log state')
+\n    activate=' local mine,other=ourMission()\n if not mine or other then return false end\n local s=findSub(mine)\n if not s then return false end'
+    activate_new='local mine,other=ourMission()\n    local mission_id=idOf(mine)\n    local mission_sub="-"\n    pcall(function() mission_sub=tostring(mine and mine.EnemySubmarineInfo and mine.EnemySubmarineInfo.Name or "-") end)\n    if mine then\n        if __hostileAeActivationLogged~=mission_id then __hostileAeActivationLogged=mission_id; __hostileAeNoMissionLogged=false; print("[HOSTILE_AE_ACTIVATE] mission="..mission_id.." other="..tostring(other).." expected_sub="..mission_sub) end\n    elseif not __hostileAeNoMissionLogged then\n        __hostileAeNoMissionLogged=true; print("[HOSTILE_AE_ACTIVATE] mission=none other="..tostring(other))\n    end\n    if not mine or other then return false end\n    local s=findSub(mine)\n    if not s then print("[HOSTILE_AE_ACTIVATE] mission="..mission_id.." expected_sub="..mission_sub.." loaded_sub=none"); return false end\n    print("[HOSTILE_AE_ACTIVATE] mission="..mission_id.." expected_sub="..mission_sub.." loaded_sub="..tostring(s.Info and s.Info.Name or "-").." type="..tostring(s.Info and s.Info.Type or "-"))'
     s=replace_once(s,activate,activate_new,"campaign mission activation")
 
+    unlock='if outpost and cfg.enabled then pcall(R.UnlockAround,false) end'
+    unlock_new='if outpost and cfg.enabled then cfg.debug=true; local n,why=R.UnlockAround(true); print("[HOSTILE_AE_UNLOCK] count="..tostring(n).." reason="..tostring(why)) end'
+    s=replace_once(s,unlock,unlock_new,"force unlock at test outpost")
+
+    added=' local added=0\n local conns={}'
+    added_new=' local added=0\n local __testDestination=nil\n local conns={}'
+    s=replace_once(s,added,added_new,"capture unlocked destination")
+
+    unlocked='if ok then added=added+1; log("unlocked "..id.." on the route to "..tostring(other.DisplayName)) else log("unlock failed: "..tostring(err)) end'
+    unlocked_new='if ok then added=added+1; if __testDestination==nil then __testDestination=other end; log("unlocked "..id.." on the route to "..tostring(other.DisplayName)) else log("unlock failed: "..tostring(err)) end'
+    s=replace_once(s,unlocked,unlocked_new,"capture first Raider destination")
+
+    sync='if added>0 then syncMap(camp) end'
+    sync_new='if added>0 then pcall(function() if __testDestination then camp.Map.SelectLocation(__testDestination) end end); syncMap(camp) end\n print("[HOSTILE_AE_UNLOCK] count="..tostring(added).." destination="..tostring(__testDestination and __testDestination.DisplayName or "-"))'
+    s=replace_once(s,sync,sync_new,"select unlocked Raider destination")
     round=' reset(); st.scanUntil=now()+60\n local outpost=false; pcall(function() outpost=Level.IsLoadedOutpost==true end)'
     round_new='reset(); st.scanUntil=now()+60\n local outpost=false; pcall(function() outpost=Level.IsLoadedOutpost==true end)\n local camp=campaign()\n local location="-"; local routes=0\n pcall(function() if camp and camp.Map and camp.Map.CurrentLocation then location=tostring(camp.Map.CurrentLocation.DisplayName); routes=camp.Map.CurrentLocation.Connections.Count end end)\n print("[HOSTILE_AE_ROUNDSTART] campaign="..tostring(camp~=nil).." outpost="..tostring(outpost).." location="..location.." routes="..tostring(routes))'
     s=replace_once(s,round,round_new,"campaign round-start context")
