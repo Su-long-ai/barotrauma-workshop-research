@@ -591,7 +591,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
             "client_initial_job_receipt": initial_job_receipt,
             "client_initial_has_character": initial_client_has_character,
             "destination_ab_index": dest_ab,
-            "destination_ab_console_output": destination_output,
+            "selection_ab_production_request": selection_ab,
             "leave_a_production_request": leave_a,
             "ab_round_started": True,
             "client_ab_ingame": travel_client,
@@ -628,7 +628,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub):
     (outdir / "phase1.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     return result
 
-def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
+def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previous_a_index):
     slog = outdir / "phase2.server.txt"
     flog = outdir / "phase2.fake.txt"
     sv = Server(server_root, slog)
@@ -666,7 +666,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
         reload_client_has_character = bool(reload_character.get("pass"))
         reload_job_receipt = sv.command_receipt("debugjobassignment", r"G6ReloadBot|assign|job", 10, 2)
 
-        dest_bc = choose_save_adjacent(b_save, avoid_index=previous_index)
+        dest_bc = choose_save_adjacent(b_save, avoid_index=previous_a_index)
         selection_bc = request_campaign_selection(
             server_root, flog, b_save["current_index"], dest_bc, "B->C"
         )
@@ -723,7 +723,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index):
             "client_reload_job_receipt": reload_job_receipt,
             "client_reload_has_character": reload_client_has_character,
             "destination_bc_index": dest_bc,
-            "destination_bc_console_output": destination_output,
+            "selection_bc_production_request": selection_bc,
             "leave_b_production_request": leave_b,
             "bc_round_started": True,
             "client_bc_ingame": travel_client,
@@ -790,7 +790,8 @@ def main():
     (outdir / "save_receipt.json").write_text(json.dumps(save_receipt, indent=2), encoding="utf-8")
 
     expected_b_index = (p1.get("b_save") or {}).get("current_index")
-    p2 = phase_two(pathlib.Path(args.server), pathlib.Path(args.fake_client), outdir, args.save_name, expected_b_index) if p1.get("phase_pass") else {"phase_pass": False, "skipped": "phase1 failed"}
+    previous_a_index = (p1.get("a_save") or {}).get("current_index")
+    p2 = phase_two(pathlib.Path(args.server), pathlib.Path(args.fake_client), outdir, args.save_name, expected_b_index, previous_a_index) if p1.get("phase_pass") else {"phase_pass": False, "skipped": "phase1 failed"}
     result = {
         "schema": "qyz.g6.station-transition.v1",
         "scope": "production campaign transitions driven by real ManageRound client request at outposts and automatic server progression after controlled endoutpost docking; teleport only accelerates traversal",
