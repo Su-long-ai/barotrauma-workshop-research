@@ -39,7 +39,7 @@ AUTOMATION_RE = re.compile(r"(component|relay|memory|signal|regex|wifi|detector|
 SUPPORT_RE = re.compile(r"(fabricator|deconstructor|medicalfabricator|research|cabinet|locker|crate|cargo|autodoc|genetic|terminal)", re.I)
 ARMOR_RE = re.compile(r"(armor|armour|heavywall|reinforced|blastdoor|wall)", re.I)
 SHUTTLE_RE = re.compile(r"(shuttle|drone|fighter|艇载|穿梭|无人机|舰载机)", re.I)
-LINKED_PAYLOAD_RE = re.compile(r"(icbm|missile|torpedo|rocket|container|signal.?tower|decoy.?pod|mine|depth.?charge|p-39|shells?[\\/].*plate|(?:armor|armour).?plate|bay.?door|hatch|elevator|lift|collider|plate[_ -]?\d|核弹|导弹|鱼雷|货柜|集装箱|诱饵|外甲|装甲板|舱门|闸门|升降|电梯|轿厢|对撞机)", re.I)
+LINKED_PAYLOAD_RE = re.compile(r"(icbm|missile|torpedo|rocket|bullet|warhead|projectile|munition|container|signal.?tower|decoy.?pod|mine|depth.?charge|p-39|shells?[\\/].*plate|(?:armor|armour).?plate|bay.?door|hatch|elevator|lift|collider|periscope|mechanic|(?:^|[\\/_ -])hook|(?:^|[\\/_ -])motor|plate[_ -]?\d|核弹|导弹|鱼雷|弹头|炮弹|子弹|货柜|集装箱|诱饵|外甲|装甲板|舱门|闸门|升降|电梯|轿厢|对撞机)", re.I)
 VISIBLE_ENGLISH_UI_RE = re.compile(r"\b(undocking|docking|close\s+hatch|open\s+hatch|ammunition|railgun\s+ammo|medical\s+fabricator|research\s+station|navigation\s+terminal|ballast|reactor\s+room|battery\s+level|engine\s+room|automatic\s+door|manual\s+door|warning)\b", re.I)
 NONPLAYER_RE = re.compile(r"(wreck|outpost|beacon|ruin|module|enemy|pirate)", re.I)
 
