@@ -62,3 +62,42 @@ jobs:
                   assert pathlib.Path(rec["config"]).exists(),(name,rec["config"])
           print(json.dumps({"packages":sorted(reg),"pass":True},ensure_ascii=False,indent=2))
           PY
+
+      - name: Validate active fleet profile materialization closure
+        run: |
+          python - <<'PY'
+          import json,pathlib,xml.etree.ElementTree as ET
+          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
+          fleet=base/"fleet"
+          active=json.loads((fleet/"ACTIVE_FLEET_INDEX_V1.json").read_text())
+          assert active["status"]=="ACCEPTED",active
+          profile=pathlib.Path(active["profile"])
+          assert profile.exists(),profile
+          root=ET.parse(profile).getroot()
+          locals_=[e.attrib.get("name","") for e in root if e.tag=="Local"]
+          workshops=[e.attrib.get("id","") for e in root if e.tag=="Workshop"]
+
+          repo_local={}
+          for fl in (base/"local_support").glob("*/filelist.xml"):
+              try:
+                  name=ET.parse(fl).getroot().attrib.get("name","")
+                  if name: repo_local[name]=str(fl.parent)
+              except Exception: pass
+          generated=json.loads((fleet/"GENERATED_LOCAL_PACKAGES_V1.json").read_text())["packages"]
+          unresolved=[n for n in locals_ if n not in repo_local and n not in generated]
+          ambiguous=[n for n in locals_ if n in repo_local and n in generated]
+          assert not unresolved,unresolved
+          assert not ambiguous,ambiguous
+          assert len(workshops)==len(set(workshops)),workshops
+          assert len(locals_)==len(set(locals_)),locals_
+          required_sources={n:str(generated[n]["source_workshop_id"]) for n in locals_ if n in generated}
+          print(json.dumps({
+              "active_source":active["source"],
+              "profile":str(profile),
+              "workshop_count":len(workshops),
+              "local_count":len(locals_),
+              "repo_locals":{n:repo_local[n] for n in locals_ if n in repo_local},
+              "generated_locals":required_sources,
+              "pass":True
+          },ensure_ascii=False,indent=2))
+          PY
