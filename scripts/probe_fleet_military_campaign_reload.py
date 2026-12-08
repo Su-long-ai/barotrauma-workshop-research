@@ -2,6 +2,7 @@ import pathlib,time,json,re,sys,threading
 from winpty import PtyProcess
 
 root=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2])
+assert_token=sys.argv[3] if len(sys.argv)>3 else ""
 out.parent.mkdir(parents=True,exist_ok=True)
 p=PtyProcess.spawn(str(root/"DedicatedServer.exe"),cwd=str(root),dimensions=(200,80))
 buf=[];lock=threading.Lock();stop=False
@@ -40,6 +41,11 @@ if server_started:
         time.sleep(1)
         if re.search(r"Starting a new round",snap(),re.I):
             round_started=wait_for(r"Round started\.",100)
+        if not round_started:
+            before_start=len(snap());send("start",1.0)
+            round_started=wait_for(r"Round started\.",100,before_start)
+        if round_started and assert_token:
+            send("qyzfleetassert "+assert_token,1.0)
         send("campaigninfo",1.5)
         send("getcampaignmetadata qyz_fm_marker",1.0)
         send("showmoney",1.0)
@@ -60,6 +66,7 @@ hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in c
 marker=[x for x in lines if "qyz_fm_marker" in x or "60826" in x]
 loc=[x for x in lines if "Current location:" in x]
 status=[x for x in lines if re.search(r"CAMPAIGN STATUS|Current location:|Available destinations:|Money:",x,re.I)]
+path_assert=[x for x in lines if "[QYZ FLEET ASSERT]" in x]
 report={
  "server_started":server_started,
  "saved_campaigns_prompt":saved_prompt,
@@ -70,9 +77,11 @@ report={
  "marker_lines":marker[-50:],
  "campaign_status":status[-100:],
  "hard_errors":hard[-200:],
+ "path_assert_lines":path_assert[-30:],
+ "path_assert_matched":any("matched=True" in x or "matched=true" in x for x in path_assert),
  "tail":lines[-500:]
 }
-report["pass"]=bool(report["server_started"] and report["saved_campaigns_prompt"] and report["campaign_loaded"] and report["campaign_status_seen"] and report["current_location"] and not report["hard_errors"])
+report["pass"]=bool(report["server_started"] and report["saved_campaigns_prompt"] and report["campaign_loaded"] and report["round_started_after_load"] and report["campaign_status_seen"] and report["current_location"] and (report["path_assert_matched"] if assert_token else True) and not report["hard_errors"])
 out.with_suffix(".json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps({k:v for k,v in report.items() if k!="tail"},ensure_ascii=True,indent=2))
 if not report["pass"]:sys.exit(2)
