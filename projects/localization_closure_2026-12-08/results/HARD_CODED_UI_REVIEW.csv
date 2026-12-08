@@ -417,12 +417,12 @@
 3770586707,[AIE] 全物品图鉴-All Items Encyclopedia (CheatTestmenu),Lua/Autorun/Client/AllItemsEncyclopedia.lua,12770,lua,Main Sub God Mode: Failed
 3770586707,[AIE] 全物品图鉴-All Items Encyclopedia (CheatTestmenu),Lua/Autorun/Client/AllItemsEncyclopedia.lua,12822,lua,Free Camera: Failed
 3770586707,[AIE] 全物品图鉴-All Items Encyclopedia (CheatTestmenu),Lua/Autorun/Client/AllItemsEncyclopedia.lua,12908,lua,Bank Balance: 
+3726361404,In Game Character Customizer,CSharp/Client/InGameCharacterCustomizerClient.cs,163,cs,Customize character
+3726361404,In Game Character Customizer,CSharp/Client/InGameCharacterCustomizerClient.cs,554,cs,Open color picker
 3726361404,In Game Character Customizer,CSharp/Client/SimpleColorPicker.cs,79,cs,RGB / Hex
 3726361404,In Game Character Customizer,CSharp/Client/SimpleColorPicker.cs,83,cs,"#RRGGBB or [R],[G],[B]"
 3726361404,In Game Character Customizer,CSharp/Client/SimpleColorPicker.cs,87,cs,"Color slots — left: load, right: store"
 3726361404,In Game Character Customizer,CSharp/Client/SimpleColorPicker.cs,99,cs,Left click: use color (empty slot stores it). Right click: store current color.
-3726361404,In Game Character Customizer,CSharp/Client/InGameCharacterCustomizerClient.cs,163,cs,Customize character
-3726361404,In Game Character Customizer,CSharp/Client/InGameCharacterCustomizerClient.cs,554,cs,Open color picker
 3737903001,Wardrobe(衣櫃)(衣柜),CSharp/Client/WardrobePersistence.cs,330,cs, + Guid.NewGuid().ToString(
 3755729681,Tactical Sonar 2.0,Lua/Autorun/enhanced_sonar_settings_menu.lua,118,lua, — applies within a few seconds.
 3755729681,Tactical Sonar 2.0,Lua/Autorun/enhanced_sonar_settings_menu.lua,150,lua,Debug mode disabled.
@@ -440,7 +440,10 @@
 3819343610,Radioself,CSharp/Client/Instruments.cs,2,cs,"s guitar, harmonica and accordion, and any mod"
 3819343610,Radioself,CSharp/Client/Instruments.cs,3,cs,"s songs too (played from its Lua, not from the item: Guitar Music+ Reboot"
 3819343610,Radioself,CSharp/Client/Instruments.cs,136,cs,s song: Guitar Music+ Reboot
-3819343610,Radioself,CSharp/Client/RadioSources.cs,223,cs,"no working radio (no headset in the ear slot or radio in hand, its battery is empty, or it's jammed)"
+3819343610,Radioself,CSharp/Client/IgnoredSoundsPicker.cs,235,cs,Ignored sounds
+3819343610,Radioself,CSharp/Client/IgnoredSoundsPicker.cs,281,cs,Whose sounds should the radio ignore? Choose a mod.
+3819343610,Radioself,CSharp/Client/IgnoredSoundsPicker.cs,307,cs,"Ignore all of its sounds, or one?"
+3819343610,Radioself,CSharp/Client/IgnoredSoundsPicker.cs,335,cs,Search by name
 3819343610,Radioself,CSharp/Client/SettingsMenu.cs,117,cs,Mod required: 
 3819343610,Radioself,CSharp/Client/SettingsMenu.cs,119,cs,"ВКЛ: сервер просит каждого входящего скачать Radioself (у кого его нет, скачает с сервера). ВЫКЛ: без мода можно зайти, но у него Radioself не работает. Кто уже на сервере, на того не влияет."
 3819343610,Radioself,CSharp/Client/SettingsMenu.cs,132,cs,Mod required: 
@@ -451,10 +454,7 @@
 3819343610,Radioself,CSharp/Client/SettingsMenu.cs,508,cs,"Не удалось сохранить {RadioConfig.FileName} в папке игры (подробности в консоли, F3). Настройки не изменены."
 3819343610,Radioself,CSharp/Client/SettingsMenu.cs,518,cs,Не удалось сохранить {ServerRules.FileName}.
 3819343610,Radioself,CSharp/Client/SettingsMenu.cs,518,cs,Couldn't save {ServerRules.FileName}.
-3819343610,Radioself,CSharp/Client/IgnoredSoundsPicker.cs,235,cs,Ignored sounds
-3819343610,Radioself,CSharp/Client/IgnoredSoundsPicker.cs,281,cs,Whose sounds should the radio ignore? Choose a mod.
-3819343610,Radioself,CSharp/Client/IgnoredSoundsPicker.cs,307,cs,"Ignore all of its sounds, or one?"
-3819343610,Radioself,CSharp/Client/IgnoredSoundsPicker.cs,335,cs,Search by name
+3819343610,Radioself,CSharp/Client/RadioSources.cs,223,cs,"no working radio (no headset in the ear slot or radio in hand, its battery is empty, or it's jammed)"
 3819343610,Radioself,CSharp/Client/RadioDiagnostics.cs,216,cs,No instrument has played near this player since Radioself started (nothing to tell about the guitar).
 3736256518,截杀者集团-The Interceptors,Lua/Scripts/Terminal/Client/IntegratedTerminal.lua,6999,lua,[集成终端调试] 按E后界面初始化失败：GUI画布不可用
 3736256518,截杀者集团-The Interceptors,Lua/Scripts/Terminal/Client/IntegratedTerminal.lua,7271,lua,输入 /begin s、/begin m 或 /begin h 开始入侵
