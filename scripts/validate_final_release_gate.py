@@ -9,6 +9,8 @@ from pathlib import Path
 
 DEFAULT_REGISTRY = Path("docs/governance/GLOBAL_MOD_REGISTRY.csv")
 DEFAULT_LOCK = Path("docs/preplay/collection/B0-public-payload-lock.json")
+DEFAULT_OWNER_RECEIPT = Path("docs/preplay/collection/B0-final-owner.json")
+DEFAULT_STATUS = Path("STATUS.json")
 EXPECTED_COLLECTION = "3852311895"
 EXPECTED_GAME_VERSION = "1.15.34.1"
 PASS = {"PASS_EXACT", "PASS_PROFILE", "NOT_REQUIRED"}
@@ -30,7 +32,7 @@ def item(row):
     return {"id": row.get("WorkshopId") or row.get("RegistryId"), "title": row.get("Title", "")}
 
 
-def build_report(rows, lock):
+def build_report(rows, lock, owner_receipt, status):
     blockers = []
     warnings = []
 
@@ -75,6 +77,82 @@ def build_report(rows, lock):
     if not re.fullmatch(r"[0-9a-f]{64}", profile_hash):
         block("PROFILE_HASH", "Public payload lock must contain a full SHA-256 profile hash",
               observed=profile_hash)
+
+    # A public payload lock cannot prove the owner-only Workshop children. Bind the
+    # canonical release gate to the already archived, privacy-preserving Steam owner
+    # readback so 23/21/2 cannot be declared ready from repository shape alone.
+    current_release = ((status.get("whole_collection") or {}).get("current_release") or {})
+    selected_release = ((status.get("whole_collection") or {}).get("selected_first_release") or {})
+    if owner_receipt.get("collectionId") != EXPECTED_COLLECTION:
+        block("OWNER_COLLECTION_ID", "Owner readback points at the wrong collection",
+              observed=owner_receipt.get("collectionId"), expected=EXPECTED_COLLECTION)
+    if owner_receipt.get("snapshotPlan") != "B0":
+        block("OWNER_RELEASE", "Owner readback must describe B0",
+              observed=owner_receipt.get("snapshotPlan"))
+    if owner_receipt.get("result") != "APPLIED_OWNER_PRIVATE_VERIFIED_TWICE":
+        block("OWNER_VERIFICATION", "Owner collection mutation/readback is not the verified-twice receipt",
+              observed=owner_receipt.get("result"))
+    if owner_receipt.get("ownerVerified") is not True or owner_receipt.get("independentlyVerifiedAgain") is not True:
+        block("OWNER_VERIFICATION", "Owner collection must be independently read back after the applied change")
+    if owner_receipt.get("visibility") != "Private":
+        block("OWNER_VISIBILITY", "B0 collection must remain Private in the owner readback",
+              observed=owner_receipt.get("visibility"))
+    if owner_receipt.get("privateIdentifiersIncluded") is not False:
+        block("OWNER_PRIVACY", "Public owner receipt must not disclose private Workshop identifiers")
+
+    owner_shape = {
+        "members": owner_receipt.get("actual"),
+        "wanted": owner_receipt.get("wanted"),
+        "active": owner_receipt.get("active"),
+        "subscription_only": owner_receipt.get("subscriptionOnly"),
+    }
+    if owner_shape != {"members": 23, "wanted": 23, "active": 21, "subscription_only": 2}:
+        block("OWNER_B0_SHAPE", "Owner readback must remain exactly 23 members / 21 active / 2 subscription-only",
+              observed=owner_shape)
+    for field in ("missing", "extra", "duplicate", "requiredExternal",
+                  "explicitReorderActions", "personalSubscriptionActions",
+                  "itemContentEditorActions", "publicVisibilityActions"):
+        if owner_receipt.get(field) != 0:
+            block("OWNER_UNSAFE_DELTA", "Owner readback contains a missing/extra/unsafe Steam action",
+                  field=field, observed=owner_receipt.get(field))
+    if owner_receipt.get("relativeRetainedOrderPreserved") is not True:
+        block("OWNER_ORDER", "Owner readback did not preserve retained collection order")
+
+    if current_release.get("version") != "B0":
+        block("STATUS_RELEASE", "STATUS current_release must remain B0",
+              observed=current_release.get("version"))
+    status_shape = {
+        "members": current_release.get("members"),
+        "active": current_release.get("active"),
+        "subscription_only": current_release.get("subscription_only"),
+        "visibility": current_release.get("visibility"),
+    }
+    if status_shape != {"members": 23, "active": 21, "subscription_only": 2, "visibility": "Private"}:
+        block("STATUS_B0_SHAPE", "STATUS current_release no longer matches the delivered B0 owner shape",
+              observed=status_shape)
+
+    target_hash = owner_receipt.get("fullTargetSHA")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(target_hash or "")):
+        block("OWNER_TARGET_HASH", "Owner readback must contain the full target member-set SHA-256",
+              observed=target_hash)
+    elif current_release.get("desired_member_set_sha256") != target_hash or current_release.get("owner_readback_member_set_sha256") != target_hash:
+        block("OWNER_TARGET_HASH", "STATUS target/readback member-set hashes disagree with the owner receipt",
+              owner=target_hash,
+              desired=current_release.get("desired_member_set_sha256"),
+              readback=current_release.get("owner_readback_member_set_sha256"))
+
+    owner_order_hash = owner_receipt.get("finalSteamOrderSHA")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(owner_order_hash or "")):
+        block("OWNER_ORDER_HASH", "Owner readback must contain the final Steam order SHA-256",
+              observed=owner_order_hash)
+    elif current_release.get("owner_collection_order_sha256") != owner_order_hash:
+        block("OWNER_ORDER_HASH", "STATUS collection order hash disagrees with the owner readback",
+              owner=owner_order_hash, status=current_release.get("owner_collection_order_sha256"))
+
+    selected_profile = selected_release.get("source_profile_sha256")
+    if selected_profile != profile_hash:
+        block("OWNER_PROFILE_BRIDGE", "Delivered owner release is not bridged to the canonical B0 profile hash",
+              owner_profile=selected_profile, public_lock_profile=profile_hash)
 
     lock_active = {str(x.get("id")) for x in lock.get("active_public", []) if x.get("id")}
     lock_sub = {str(x) for x in lock.get("subscribe_only_public_ids", [])}
@@ -173,13 +251,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY)
     ap.add_argument("--lock", type=Path, default=DEFAULT_LOCK)
+    ap.add_argument("--owner-receipt", type=Path, default=DEFAULT_OWNER_RECEIPT)
+    ap.add_argument("--status", type=Path, default=DEFAULT_STATUS)
     ap.add_argument("--report", type=Path)
     ap.add_argument("--allow-not-ready", action="store_true")
     args = ap.parse_args()
 
     rows = read_registry(args.registry)
     lock = json.loads(args.lock.read_text(encoding="utf-8-sig"))
-    report = build_report(rows, lock)
+    owner_receipt = json.loads(args.owner_receipt.read_text(encoding="utf-8-sig"))
+    status = json.loads(args.status.read_text(encoding="utf-8-sig"))
+    report = build_report(rows, lock, owner_receipt, status)
     encoded = json.dumps(report, ensure_ascii=False, indent=2)
     print(encoded)
     if args.report:
