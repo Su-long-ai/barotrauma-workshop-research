@@ -76,6 +76,144 @@ class PaginationTests(unittest.TestCase):
         self.assertIsInstance(fake.call_args.args[0], h.NoRedirect)
 
 
+class StableWindowTests(unittest.TestCase):
+    def test_cutoff_never_uses_incomplete_utc_second(self):
+        now = h.utc("2026-12-08T12:57:05.300Z")
+        self.assertEqual(h.completed_second(now, now), h.utc("2026-12-08T12:57:04Z"))
+        historical = h.utc("2026-12-07T13:00:00Z")
+        self.assertEqual(h.completed_second(historical, now), historical)
+        self.assertEqual(h.completed_second(h.utc("2026-12-09T00:00:00Z"), now),
+                         h.utc("2026-12-08T12:57:04Z"))
+
+    @patch.object(h, "build_opener")
+    def test_live_request_uses_full_timestamp_closed_range(self, fake):
+        fake.return_value.open.side_effect = HTTPError("https://api.github.com", 503, "private", {}, None)
+        fetch = h.api_fetcher(REPO, "test")
+        window = (h.utc("2026-12-08T12:00:00Z"), h.utc("2026-12-08T12:00:07Z"))
+        with self.assertRaisesRegex(RuntimeError, "^HTTP 503$"):
+            fetch("runs", 2, window)
+        req = fake.return_value.open.call_args.args[0]
+        from urllib.parse import parse_qs, urlsplit
+        self.assertEqual(parse_qs(urlsplit(req.full_url).query), {
+            "per_page": ["100"], "page": ["2"],
+            "created": ["2026-12-08T12:00:00Z..2026-12-08T12:00:07Z"]})
+
+    @patch.object(h.time, "monotonic", side_effect=[10, 251])
+    @patch.object(h, "build_opener")
+    def test_live_time_budget_refuses_unbounded_calls(self, fake, unused_clock):
+        get = h.api_fetcher(REPO, None)
+        with self.assertRaisesRegex(RuntimeError, "time budget exhausted"):
+            get("workflows", 1)
+        fake.return_value.open.assert_not_called()
+
+    def fixture(self):
+        begin, finish = h.utc("2026-12-08T12:00:00Z"), h.utc("2026-12-08T12:00:07Z")
+        rows = [run(i + 10, created=f"2026-12-08T12:00:0{i}Z") for i in (0, 2, 3, 4, 7)]
+        return (begin, finish), rows
+
+    @patch.object(h, "SEARCH_CAP", 3)
+    def test_apparent_1000_search_results_are_partitioned_without_boundary_overlap(self):
+        window, records = self.fixture()
+        claims = []
+        def get(_, page, w):
+            claims.append(w)
+            self.assertEqual(page, 1)
+            rows = [r for r in records if w[0] <= h.utc(r["created_at"]) <= w[1]]
+            return {"workflow_runs": rows[:3], "total_count": min(len(rows), 3)}, False
+        rows, result = h.stable_runs(get, window[1], 10, 20, oldest=window[0])
+        self.assertEqual({r["id"] for r in rows}, {r["id"] for r in records})
+        self.assertEqual(result["coverage"], "FULL_VISIBLE")
+        self.assertEqual(result["cross_window_duplicates"], 0)
+        windows = result["windows"]
+        self.assertEqual(windows[0]["start"], window[0].isoformat())
+        self.assertEqual(windows[-1]["end"], window[1].isoformat())
+        for a, b in zip(windows, windows[1:]):
+            self.assertEqual((h.utc(b["start"]) - h.utc(a["end"])).total_seconds(), 1)
+        self.assertGreater(len(claims), 1)
+
+    @patch.object(h, "SEARCH_CAP", 3)
+    def test_parent_count_disagreement_remains_partial(self):
+        window, records = self.fixture()
+        def get(_, page, w):
+            matching = [r for r in records if w[0] <= h.utc(r["created_at"]) <= w[1]]
+            return {"workflow_runs": matching[:3], "total_count": 6 if w == window else len(matching)}, False
+        _, result = h.stable_runs(get, window[1], 4, 20, oldest=window[0])
+        self.assertEqual(result["coverage"], "PARTIAL")
+        self.assertIn("do not reconcile", result["error"])
+
+    @patch.object(h, "SEARCH_CAP", 3)
+    def test_single_second_cap_and_budget_exhaustion_never_pass(self):
+        window, records = self.fixture()
+        def saturated(*_):
+            return {"workflow_runs": records[:3], "total_count": 3}, False
+        _, one = h.stable_runs(saturated, window[0], 5, 8, oldest=window[0])
+        self.assertEqual(one["coverage"], "PARTIAL")
+        self.assertIn("single-second", one["error"])
+        _, budget = h.stable_runs(saturated, window[1], 5, 2, oldest=window[0])
+        self.assertEqual(budget["coverage"], "PARTIAL")
+        self.assertEqual(budget["requests"], 2)
+        self.assertIn("budget", budget["error"])
+
+    def test_partial_attempts_never_combined_even_if_union_looks_complete(self):
+        window, rows = self.fixture()
+        first = [rows[:2], rows[2:]]
+        def get(*_):
+            return {"workflow_runs": first.pop(0), "total_count": len(rows)}, False
+        kept, result = h.stable_runs(get, window[1], 4, 10, oldest=window[0])
+        self.assertEqual(result["coverage"], "PARTIAL")
+        self.assertEqual(len(list(kept)), 3)
+        self.assertEqual(result["window_retries"], 1)
+
+    def test_same_cutoff_retry_survives_page_movement_only_with_clean_restart(self):
+        window, candidates = self.fixture()
+        calls = []
+        first = [({"workflow_runs": [candidates[0]], "total_count": 2}, True),
+                 ({"workflow_runs": [candidates[0]], "total_count": 3}, False),
+                 ({"workflow_runs": candidates[:2], "total_count": 2}, False)]
+        def get(_, page, w):
+            calls.append((page, w))
+            return first.pop(0)
+        rows, result = h.stable_runs(get, window[1], 4, 10, oldest=window[0])
+        self.assertEqual(calls, [(1, window), (2, window), (1, window)])
+        self.assertEqual(result["coverage"], "FULL_VISIBLE")
+        self.assertEqual(result["window_retries"], 1)
+        self.assertEqual(len(list(rows)), 2)
+
+    def test_future_or_malformed_times_do_not_count_towards_snapshot(self):
+        window, _ = self.fixture()
+        future = run(10, created="2026-12-08T12:00:08Z")
+        malformed = run(11, created="2026-12-08T12:00:00")
+        _, result = h.stable_runs(lambda *_: ({"workflow_runs": [future, malformed], "total_count": 2}, False),
+                                  window[1], 4, 5, oldest=window[0])
+        self.assertEqual(result["coverage"], "PARTIAL")
+        self.assertEqual(result["outside_window"], 1)
+        self.assertEqual(result["malformed"], 1)
+        self.assertEqual(result["unique_records"], 0)
+
+    @patch.object(h, "SEARCH_CAP", 3)
+    def test_duplicate_run_claimed_in_distinct_windows_is_not_complete(self):
+        window, _ = self.fixture()
+        same_id_a = run(10, created="2026-12-08T12:00:02Z")
+        same_id_b = run(10, created="2026-12-08T12:00:06Z")
+        def get(_, page, w):
+            if w == window:
+                return {"workflow_runs": [same_id_a, same_id_b], "total_count": 3}, False
+            rows = [r for r in (same_id_a, same_id_b) if w[0] <= h.utc(r["created_at"]) <= w[1]]
+            return {"workflow_runs": rows, "total_count": len(rows)}, False
+        _, result = h.stable_runs(get, window[1], 4, 20, oldest=window[0])
+        self.assertEqual(result["coverage"], "PARTIAL")
+        self.assertEqual(result["cross_window_duplicates"], 1)
+
+    def test_registry_recovers_only_with_a_complete_retry(self):
+        evid = [({"workflows": [{"id": 1}], "total_count": 2}, False),
+                ({"workflows": [{"id": 1}, {"id": 2}], "total_count": 2}, False)]
+        rows, report = h.stable_registry(lambda *_: evid.pop(0), 5)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(report["coverage"], "FULL_VISIBLE")
+        self.assertEqual(report["attempts"], 2)
+
+
+
 class HistoryTests(unittest.TestCase):
     def test_ids_are_not_folded_and_evidence_not_promoted(self):
         paths = {PATH, ".github/workflows/empty.yml"}
