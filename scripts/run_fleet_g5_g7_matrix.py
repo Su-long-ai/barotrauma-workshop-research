@@ -44,15 +44,24 @@ def main():
         create=load_json(create_txt.with_suffix(".json"))
 
         saves=sorted(save_dir.glob(save_name+"*.save"),key=lambda p:p.stat().st_mtime,reverse=True)
-        save_rec=None
+        save_rec=None;save_inspect=None;rc_inspect=None
         if saves:
             sp=saves[0]
             save_rec={"name":sp.name,"bytes":sp.stat().st_size,"sha256":sha256(sp)}
             (d/"G5_SAVE.json").write_text(json.dumps(save_rec,ensure_ascii=False,indent=2),encoding="utf-8")
+            inspect_out=d/"G5_SAVE_INSPECT.json"
+            rc_inspect=run([
+                sys.executable,"scripts/inspect_barotrauma_save.py",str(sp),"--out",str(inspect_out)
+            ],d/"G5_SAVE_INSPECT_RUN.log")
+            save_inspect=load_json(inspect_out)
+
+        save_identity_ok=bool(save_inspect and save_inspect.get("submarine")==name)
+        create_runtime_ok=bool(create and create.get("server_started") and create.get("campaign_started") and
+                               create.get("round_started") and not create.get("hard_errors") and save_identity_ok)
 
         reload_txt=d/"G5_RELOAD.txt"
         rc_reload=None;reload=None
-        if rc_create==0 and saves:
+        if create_runtime_ok and saves:
             rc_reload=run([
                 sys.executable,"scripts/probe_fleet_military_campaign_reload.py",
                 str(root),str(reload_txt),assert_token
@@ -71,10 +80,12 @@ def main():
         rec={
             "key":key,"submarine":name,"workshop_id":wid,"assert_token":assert_token,
             "g5_create_rc":rc_create,"g5_create":create,"save":save_rec,
+            "g5_save_inspect_rc":rc_inspect,"g5_save_inspect":save_inspect,
+            "g5_save_identity_ok":save_identity_ok,"g5_create_runtime_ok":create_runtime_ok,
             "g5_reload_rc":rc_reload,"g5_reload":reload,
             "g7_rc":rc_g7,"g7":g7
         }
-        rec["g5_pass"]=bool(rc_create==0 and create and create.get("pass") and save_rec and
+        rec["g5_pass"]=bool(create_runtime_ok and save_rec and rc_inspect==0 and
                             rc_reload==0 and reload and reload.get("pass"))
         rec["g7_pass"]=bool(rc_g7==0 and g7 and g7.get("pass"))
         rec["pass"]=rec["g5_pass"] and rec["g7_pass"]
