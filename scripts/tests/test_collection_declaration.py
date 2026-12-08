@@ -24,3 +24,28 @@ class TestDeclaration(unittest.TestCase):
             with self.subTest(k=k), self.assertRaises(ValueError): c.verify_release_declaration(s)
     def test_unsupported_early_promotion(self):
         with self.assertRaises(ValueError): c.verify_release_declaration({'whole_collection_released': True})
+
+class TestPublishedRoles(unittest.TestCase):
+    def setUp(self):
+        self.roles=c.read(PATH.parent/'B0-route-membership.json')
+        self.selection=c.read(PATH.parent/'B0-server-evidence.json')
+        self.route_names=c.read(PATH.parents[3]/'STATUS.json')['route_entries']
+    def check(self):
+        c.verify_published_roles(self.roles,self.selection,self.route_names)
+    def test_real_map(self):
+        self.check()
+    def test_unreleased_candidate_disallowed(self):
+        self.roles['route_public_active']['military'].append('missing-test-item')
+        with self.assertRaisesRegex(ValueError,'unpublished'): self.check()
+    def test_duplicate_primary_role_disallowed(self):
+        self.roles['route_public_active']['military'].append(self.selection['public_workshop_active'][0])
+        with self.assertRaisesRegex(ValueError,'duplicate'): self.check()
+    def test_dependency_activation_disallowed(self):
+        self.roles['route_public_active']['military'].append(self.roles['subscribe_only_public_ids'][0])
+        with self.assertRaises(ValueError): self.check()
+    def test_prior_release_or_support_order_disallowed(self):
+        self.roles['support_names'].reverse()
+        with self.assertRaisesRegex(ValueError,'supports'): self.check()
+    def test_unpublished_cross_route_claim_disallowed(self):
+        self.roles['secondary_roles']['hostile_ecology']['missing-test-item']='claimed'
+        with self.assertRaisesRegex(ValueError,'secondary'): self.check()

@@ -152,13 +152,13 @@
     "scope_note": "CORE/FULL/COMBAT/FLEET describe global_compat profiles. They are not assumed to be identical to QYZ_ONE_CLICK_MAIN_V1.xml; no status is transferred to the one-click ZIP unless exact profile content and SHA256 match."
   },
   "route_summary": {
-    "fleet": "7 player ships in the default package; DTV-N is generated after Workshop download; broader static fleet research remains separate from default activation.",
-    "military": "Enhanced Armaments is the release baseline; DDA/VCE and expanded arsenal combinations remain gated or isolated.",
-    "hostile_ecology": "Expanded hostile combinations remain experimental until exact Windows/composed runtime evidence passes.",
-    "world_exploration": "Default package includes Barotraumatic, Artifacts and Ruins Enhanced, Astrobiology, New Wrecks, Beacons Extended, ADV Beacon Stations and T.S.M.",
-    "qol": "BetterHealthUI, QuickInventoryKeys, BetterFabricatorUI and item-property display are documented in the release package; other QOL candidates remain optional or gated.",
-    "localization": "QYZ local support packages are included; do not claim zero runtime English without a current visible-text/client audit.",
-    "performance": "Performance & Anti-Rubberband and Enhanced Loading are in the documented default; Shadow Culling remains optional A/B."
+    "fleet": "B0 has Bastion F 1.06 and LRSS D-15 as active mod ships, both selected in live Windows dedicated campaigns and independently reloaded. The earlier ZIP default of seven ships is not the Steam baseline.",
+    "military": "No dedicated arsenal mod in B0. Enhanced Armaments was the old ZIP baseline; neither it nor S.A.F.S. or DDA/VCE is published in B0.",
+    "hostile_ecology": "B0 includes T.S.M and Kubek AI; Kubek is crew AI, not proof of hostile encounters. Barotraumatic is research only; a campaign mission or monster must actually appear before taking credit.",
+    "world_exploration": "B0 activates Astrobiology, New Wrecks, ADV Beacon Stations, T.S.M and Beacons Extended. Barotraumatic and Artifacts and Ruins Enhanced are not B0 defaults.",
+    "qol": "B0 includes BetterHealthUI + public Chinese patch and self support, QuickInventoryKeys, BetterFabricatorUI, item-property display and Kubek. Prior V4 client acceptance is historical; isolated B0 medic treatment attribution is inconclusive.",
+    "localization": "B0 activates 6 private authored support packages and the public BetterHealthUI Chinese patch. Test scripts cannot certify every player-facing string or screen.",
+    "performance": "B0 includes Enhanced Loading but not Performance & Anti-Rubberband or Shadow Culling. Two clean Windows process lifecycles do not certify player FPS or exclude a long-session freeze."
   },
   "navigation": {
     "human_status": "STATUS.md",
@@ -172,7 +172,8 @@
     "global_audit": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/integration/cloud-continuation-2026-12-08/global_compat/results/GLOBAL_STATIC_AUDIT_V1.md",
     "branch_reconciliation": "docs/BRANCH_RECONCILIATION.md",
     "one_click_audit": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/one_click_exact_audit_2026-12-08/README_CN.md",
-    "first_playable": "docs/preplay/world-first/README.md"
+    "first_playable": "docs/preplay/world-first/README.md",
+    "published_steam_collection": "docs/preplay/collection/README.md"
   },
   "route_entries": {
     "fleet": "https://github.com/Su-long-ai/barotrauma-workshop-research/blob/release/one-click-2026-12-08/projects/latest_unrestricted_cn_2026-12-07/fleet/STATE.md",
@@ -303,5 +304,6 @@
         "remaining_limits": "docs/preplay/collection/README.md"
       }
     }
-  }
+  },
+  "route_summary_scope": "Published B0 Steam collection only. Historical route research remains under route_entries, not a statement of release membership."
 }
