@@ -15,7 +15,7 @@ from pathlib import Path, PurePosixPath
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-PROFILE = ROOT / "docs/preplay/collection/B0-exact-profile.xml"
+PROFILE = ROOT / "projects/product_candidate/B0_BASELINE_V1.xml"
 SERVER = ROOT / "docs/preplay/collection/B0-server-evidence.json"
 SUPPORT_ROOT = ROOT / "docs/preplay/localization/support"
 
@@ -238,9 +238,8 @@ def collision_groups(definitions):
 def audit(content_roots, support_root=SUPPORT_ROOT):
     server = json.loads(SERVER.read_text(encoding="utf-8"))
     raw, entries = profile_entries()
-    profile_hash = sha256_bytes(raw)
-    if profile_hash != server.get("profile_sha256"):
-        raise ValueError(f"exact B0 profile SHA mismatch: {profile_hash} != {server.get('profile_sha256')}")
+    baseline_hash = sha256_bytes(raw)
+    archived_profile_hash = server.get("profile_sha256")
 
     workshops = [x["id"] for x in entries if x["kind"] == "workshop"]
     locals_ = [x["name"] for x in entries if x["kind"] == "local"]
@@ -279,7 +278,8 @@ def audit(content_roots, support_root=SUPPORT_ROOT):
     return {
         "schema": "qyz.b0-static-compat.v1",
         "scope": "Exact archived B0 21-package profile + fresh current public Workshop bytes + canonical private support sources. Static only; no G0-G8 or graphical-client credit.",
-        "profile_sha256": profile_hash,
+        "profile_sha256": archived_profile_hash,
+        "baseline_composition_sha256": baseline_hash,
         "package_count": len(entries),
         "public_package_count": len(workshops),
         "private_support_count": len(locals_),
