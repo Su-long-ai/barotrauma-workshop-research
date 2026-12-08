@@ -1,0 +1,97 @@
+name: Hostile Enhanced Pirates Submarine Inventory
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-enhanced-pirates-sub-inventory.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hostile-enhanced-pirates-sub-inventory-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download current Enhanced Pirates
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for n in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 3790825866 validate +quit || true
+            test -f /tmp/lib/steamapps/workshop/content/602960/3790825866/filelist.xml && break
+            sleep $((n*2))
+          done
+          test -f /tmp/lib/steamapps/workshop/content/602960/3790825866/filelist.xml
+      - name: Extract exact current submarine metadata
+        run: |
+          python - <<'PY'
+          import datetime,gzip,json,pathlib,xml.etree.ElementTree as ET
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960/3790825866")
+          rows=[]
+          for p in sorted(root.rglob("*.sub")):
+              raw=p.read_bytes()
+              try:
+                  data=gzip.decompress(raw) if raw[:2]==b"\x1f\x8b" else raw
+                  x=ET.fromstring(data)
+                  attrs={str(k):str(v) for k,v in x.attrib.items()}
+                  rows.append({
+                    "path":str(p.relative_to(root)),
+                    "name":attrs.get("name") or attrs.get("Name") or p.stem,
+                    "type":attrs.get("type") or attrs.get("Type"),
+                    "tags":attrs.get("tags") or attrs.get("Tags"),
+                    "gameversion":attrs.get("gameversion") or attrs.get("GameVersion"),
+                    "root_attributes":attrs
+                  })
+              except Exception as e:
+                  rows.append({"path":str(p.relative_to(root)),"parse_error":repr(e)})
+          rec={
+            "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "workshop_id":"3790825866",
+            "count":len(rows),
+            "ai_controlled":[x for x in rows if "aicontrolled" in str(x.get("type","")).lower()],
+            "rows":rows
+          }
+          out=pathlib.Path("projects/hostile_ecology_2026-12-08/enhanced_pirates_sub_inventory/RESULT.json")
+          out.parent.mkdir(parents=True,exist_ok=True)
+          out.write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(rec,ensure_ascii=False,indent=2))
+          if len(rows)!=17: raise SystemExit(f"expected 17 .sub files, got {len(rows)}")
+          PY
+      - name: Persist inventory evidence
+        run: |
+          cp projects/hostile_ecology_2026-12-08/enhanced_pirates_sub_inventory/RESULT.json /tmp/ep_sub_inventory.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch origin hostile-ecology-2026-12-08
+            git reset --hard origin/hostile-ecology-2026-12-08
+            mkdir -p projects/hostile_ecology_2026-12-08/enhanced_pirates_sub_inventory
+            cp /tmp/ep_sub_inventory.json projects/hostile_ecology_2026-12-08/enhanced_pirates_sub_inventory/RESULT.json
+            git add projects/hostile_ecology_2026-12-08/enhanced_pirates_sub_inventory/RESULT.json
+            git commit -m "Inventory current Enhanced Pirates submarines" || exit 0
+            if git push origin HEAD:hostile-ecology-2026-12-08; then exit 0; fi
+            sleep $((i*2))
+          done
+          exit 1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostile-enhanced-pirates-sub-inventory
+          path: projects/hostile_ecology_2026-12-08/enhanced_pirates_sub_inventory
+          if-no-files-found: warn
