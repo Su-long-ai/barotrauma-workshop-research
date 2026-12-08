@@ -84,7 +84,7 @@ def materialize(server, library, steamcmd, entries, rec):
             raise ValueError("invalid or duplicate local package name")
         local[name] = filelist.parent
     out = server / "LocalMods"
-    out.mkdir()
+    out.mkdir(exist_ok=True)  # Steam ships an empty LocalMods directory; fresh fixture subfolders remain exclusive.
     template = ET.parse(TEMPLATE / "GENERATED_CONFIG_PLAYER.xml")
     root = template.getroot()
     root.set("language", "English")  # Evidence parser uses the known server console strings.
