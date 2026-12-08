@@ -155,3 +155,16 @@ The safe-performance ladder P00-P05 remains useful for optimizer isolation, but 
 A clean P05 result does not automatically clear unrelated EndRound, AI, HUD or mission lifecycle patches.
 
 The previous user-observed complete freeze remains F0 / UNATTRIBUTED. None of these cross-route overlaps is treated as causal without a reproduced marker.
+
+
+## Accepted 60-Crawler pressure result — Adaptive route
+
+Authority: `adaptive_rebound_perf_v1/RESULT.json`.
+
+The corrected fixed-seed, active-round, symmetric two-repeat benchmark shows:
+- Adaptive vs COMBAT: CPU mean 1.597x, CPU P95 1.553x, RSS mean 1.022x;
+- Adaptive + Rebound vs Adaptive: CPU mean 0.955x, CPU P95 0.915x, RSS mean 0.981x.
+
+This is a workload trade-off, not an automatic rejection rule. Adaptive adds gameplay/content work and therefore costs CPU in this scene. Rebound measurably recovers part of that cost but does not make the Adaptive route performance-neutral.
+
+The old 120-second result is invalid and is not authority.
