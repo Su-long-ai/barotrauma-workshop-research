@@ -7,6 +7,7 @@ client_root=pathlib.Path(sys.argv[2])
 out=pathlib.Path(sys.argv[3])
 phase=sys.argv[4]
 save_name=sys.argv[5] if len(sys.argv)>5 else "qyz-fm-g6"
+campaign_seed=os.environ.get("QYZ_G6_CAMPAIGN_SEED","QYZG6V1-01")
 out.parent.mkdir(parents=True,exist_ok=True)
 
 server=PtyProcess.spawn(str(server_root/"DedicatedServer.exe"),cwd=str(server_root),dimensions=(240,100))
@@ -96,6 +97,7 @@ def ensure_witness(timeout=20):
 
 def start_new_campaign():
     send('sub "[LRSS] D-15歼星舰"',1.5)
+    send(f'seed "{campaign_seed}"',1.0)
     send("gamemode campaign",1.0)
     wait_for(r"Do you want to start a new campaign",12)
     send("y",.6)
@@ -214,7 +216,7 @@ hard=[x for x in lines if re.search(
     x,re.I)]
 harness=[x for x in lines if "[QYZ G6 Harness]" in x]
 report={
- "phase":phase,"server_started":server_started,"client_connected":client_connected,
+ "phase":phase,"campaign_seed":campaign_seed,"server_started":server_started,"client_connected":client_connected,
  "campaign_ok":campaign_ok,"phase_ok":phase_ok,
  "client_list_evidence":client_evidence[-80:],"statuses":statuses[-120:],
  "harness_lines":harness[-160:],"events":[x[-5000:] for x in events],
