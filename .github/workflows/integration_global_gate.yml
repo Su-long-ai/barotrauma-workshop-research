@@ -1,4 +1,7 @@
 name: Integration global compatibility gate
+concurrency:
+  group: integration-global-gate-${{ github.ref }}
+  cancel-in-progress: true
 on:
   workflow_dispatch:
   push:
