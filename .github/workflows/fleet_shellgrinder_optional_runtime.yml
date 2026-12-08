@@ -238,7 +238,7 @@ jobs:
               with log.open("w",encoding="utf-8") as lf:
                   c=pexpect.spawn("/tmp/sv/DedicatedServer",cwd="/tmp/sv",encoding="utf-8",codec_errors="replace",timeout=5);c.logfile=lf
                   def pump(seconds,until_started=False):
-                      nonlocal started,cursor
+                      global started,cursor
                       deadline=time.monotonic()+seconds
                       while time.monotonic()<deadline:
                           try:i=c.expect([r"\x1b\[6n",r"Server started",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1.0,max(.05,deadline-time.monotonic())))
