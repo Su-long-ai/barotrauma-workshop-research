@@ -108,6 +108,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $fresh = Get-Content -LiteralPath (Join-Path $out 'gear-fresh.json') -Raw | ConvertFrom-Json
           $reload = Get-Content -LiteralPath (Join-Path $out 'gear-reload.json') -Raw | ConvertFrom-Json
+          $serverReceipt = Get-Content -LiteralPath (Join-Path $out 'server.json') -Raw | ConvertFrom-Json
+          if ($serverReceipt.gear_static_receipt.variant -eq 'B0_SAFS') {
+            $lang = $serverReceipt.gear_static_receipt.zh_xml_keys
+            if (!$lang.name -or !$lang.description) { throw 'Current SAFS Chinese visible-name/description gate did not pass; behavior artifacts retained.' }
+          }
           $fresh | ConvertTo-Json -Depth 10
           $reload | ConvertTo-Json -Depth 10
           if ($fresh.status -ne 'PASS_EQUIP_AND_SAVE_WITH_STOCK' -or $reload.status -ne 'PASS_NATIVE_PERSISTENCE') {

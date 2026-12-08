@@ -43,12 +43,25 @@ def materialize(server, library, steamcmd, entries, rec):
         if len(cn) != 1 or native["declared_mod_version"] != "1.0.61":
             raise ValueError("current SAFS package version or its exact Simplified Chinese file differs")
         fields = {x.tag.casefold(): (x.text or "") for x in engine.ET.parse(cn[0]).getroot().iter()}
-        localized = {key: bool(re.search(r"[\u3400-\u9fff]", fields.get(key, "")))
-                     for key in ("entityname.safs", "entitydescription.safs")}
+        def norm_name(text):
+            return re.sub(r"[^a-z0-9]", "", text.casefold())
+        prefab = next((y for f in sorted(vol.glob("*.xml"))
+                       for y in engine.ET.parse(f).getroot().iter()
+                       if y.tag.casefold()=="item" and y.get("identifier","").casefold()=="safs"), None)
+        aliases = {"safs", *(norm_name(prefab.get(a,"")) for a in ("nameidentifier","descriptionidentifier"))} if prefab is not None else {"safs"}
+        aliases.discard("")
+        name_fields = {k: v for k, v in fields.items()
+                       if ("name" in k and any(norm_name(k.split(".")[-1]) == a for a in aliases))}
+        description_fields = {k: v for k,v in fields.items()
+                              if ("description" in k and any(norm_name(k.split(".")[-1]) == a for a in aliases))}
+        # A branded item name "SAFS" is supported in a Chinese build, but an
+        # English-only description is not. Read actual parsed keys/structure.
+        localized = {"name": any(re.search(r"[\u3400-\u9fff]", v) or norm_name(v)=="safs" for v in name_fields.values()),
+                     "description": any(re.search(r"[\u3400-\u9fff]", v) for v in description_fields.values())}
         checks.update({"safs_registered_version": native["declared_mod_version"], "zh_xml_keys": localized,
+                       "actual_name_keys":sorted(name_fields),"actual_description_keys":sorted(description_fields),
+                       "related_key_shapes": sorted(k for k in fields if "safs" in k)[:40],
                        "localized_file_sha256": engine.digest(cn[0].read_bytes())})
-        if not all(localized.values()):
-            raise ValueError("SAFS expected visible name or description missing in its current Chinese payload")
     rec["gear_static_receipt"] = checks
 
 def ask(send, poll, snapshot, key, lua, seconds=9):
@@ -92,7 +105,7 @@ def probe_round(send, poll, snapshot, rec, reload_mode):
         # Read the generated current location and native in-stock retail quantity;
         # do not create stock, modify prices, commit a transaction or inject an NPC.
         stock = call("STOCK", "local gm=Game.GameSession.GameMode; local loc=gm.Map.CurrentLocation; local out={}; "
-                     "for pair in loc.Stores do local s=pair.Value; for row in s.Stock do "
+                     "for s in loc.Stores.Values do for row in s.Stock do "
                      "if string.lower(tostring(row.ItemPrefab.Identifier))==" + t + " and row.Quantity>0 then "
                      "local pr=s.GetAdjustedItemBuyPrice(row.ItemPrefab,nil,true);table.insert(out,tostring(s.Identifier)..[[:]]..tostring(row.Quantity)..[[:]]..tostring(pr)) end end end; "
                      "return tostring(loc.Type.Identifier)..[[|]]..table.concat(out,[[,]])")
@@ -127,7 +140,7 @@ def probe_round(send, poll, snapshot, rec, reload_mode):
         evidence["marked_fixture_stowed_as_maritime_loose_cargo"] = aboard == "true"
         if aboard != "true":
             raise ValueError("equipped suit did not persist as a marked native item aboard the main ship after normal drop")
-        sv = call("SAVE", "local g=Game.GameSession;local s=LuaUserData.CreateStatic([[Barotrauma.SaveUtil]]);s.SaveGame(g.DataPath);return [[native_save_called]]", 15)
+        sv = call("SAVE", "local g=Game.GameSession;local n=[[Barotrauma.SubmarineInfo]];if not LuaUserData.IsRegistered(n) then LuaUserData.RegisterType(n) end;local si=LuaUserData.CreateStatic(n,true);g.SubmarineInfo=si(Submarine.MainSub);local u=[[Barotrauma.SaveUtil]];if not LuaUserData.IsRegistered(u) then LuaUserData.RegisterType(u) end;local s=LuaUserData.CreateStatic(u);s.SaveGame(g.DataPath,false);return [[native_save_called]]", 15)
         if sv != "native_save_called":
             raise ValueError("native save method not confirmed")
         evidence["native_save_method_returned"] = True
