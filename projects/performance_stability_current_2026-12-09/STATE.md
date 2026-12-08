@@ -204,3 +204,21 @@ Persisted receipt: `projects/performance_stability_current_2026-12-09/enhanced_s
 
 This replaces reliance on old FULL-profile semantic evidence for the current-B0 Enhanced Loading claim. It does not close G6 or final G8 acceptance by itself.
 
+## Exact current-B0 Windows eight-cycle lifecycle
+
+Run `48117257475` is a PASS for current-B0 Windows server G7 lifecycle/resource evidence and first reuses the accepted preplay runner to prove fresh campaign + exact second-process reload.
+
+- profile SHA-256: `3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad`
+- fresh and reload both start, sustain 20 s, end cleanly, and exit 0
+- save SHA-256 remains `762c30f26c37269b602e6c53bed7e01e5abb2852180211cdc9276a35f4124736`
+- 8/8 lifecycle cycles start and end; hard/material errors: 0
+- RSS starts (bytes): 1583939584, 1698828288, 1702359040, 1701216256, 1706622976, 1572569088, 1544241152, 1549070336
+- first-to-last RSS: **-34,869,248 bytes**
+- RSS slope: **-16,678,375.62 bytes/cycle**
+- cooldown RSS slope: **-19,318,247.62 bytes/cycle**
+- threads: 35, 31, 31, 33, 31, 28, 28, 29
+- handles: 795, 767, 776, 779, 776, 764, 770, 764
+- resource signal: `NO_MONOTONIC_RESIDUE_SIGNAL`
+
+Therefore the earlier fleet/military four-cycle +~304 MB RSS observation is not evidence of a sustained current-B0 leak; the longer exact-B0 run shows early warm-up followed by a lower plateau. This strengthens G7 only; G6 and final G8 remain separate.
+
