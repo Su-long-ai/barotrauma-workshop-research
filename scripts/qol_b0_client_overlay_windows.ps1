@@ -53,6 +53,55 @@ function Read-PackageName([string]$FileList) {
     return [string]$x.contentpackage.name
 }
 
+function Resolve-ConfigFileListPath([string]$Path) {
+    $native = $Path -replace "/","\"
+    if ([System.IO.Path]::IsPathRooted($native)) { return $native }
+    return (Join-Path $Game $native)
+}
+
+function Get-ConfigPackageToken([string]$Path) {
+    $id = Get-WorkshopIdFromPath $Path
+    if ($id) { return "W:$id" }
+    $filelist = Resolve-ConfigFileListPath $Path
+    if (-not (Test-Path $filelist)) { throw "Configured Local package filelist missing: $filelist" }
+    $name = Read-PackageName $filelist
+    if (-not $name) { throw "Configured Local package has no contentpackage name: $filelist" }
+    return "L:$name"
+}
+
+function Get-ProductCompositionInfo {
+    $rel = [string]$Plan.product_composition
+    if (-not $rel) { throw "Plan product_composition is missing." }
+    $path = Join-Path $RepoRoot ($rel -replace "/","\")
+    if (-not (Test-Path $path)) { throw "Product composition missing: $path" }
+
+    [xml]$x = Get-Content -Raw -Encoding UTF8 $path
+    $tokens = @()
+    foreach ($node in @($x.DocumentElement.ChildNodes)) {
+        if ($node.NodeType -ne [System.Xml.XmlNodeType]::Element) { continue }
+        if ($node.LocalName -eq "Vanilla") { continue }
+        if ($node.LocalName -eq "Workshop") {
+            $id = [string]$node.GetAttribute("id")
+            if (-not $id) { throw "Product composition Workshop entry missing id." }
+            $tokens += "W:$id"
+        } elseif ($node.LocalName -eq "Local") {
+            $name = [string]$node.GetAttribute("name")
+            if (-not $name) { throw "Product composition Local entry missing name." }
+            $tokens += "L:$name"
+        } else {
+            throw "Unsupported product composition entry: $($node.LocalName)"
+        }
+    }
+    return [ordered]@{
+        RelativePath = $rel
+        Path = $path
+        Sha256 = (Get-FileHash -Algorithm SHA256 $path).Hash.ToLowerInvariant()
+        Tokens = $tokens
+        EnabledPackageCount = $tokens.Count
+    }
+}
+
+
 function Get-BaseStatus {
     $paths = Get-ConfigPackagePaths
     $ids = @($paths | ForEach-Object { Get-WorkshopIdFromPath $_ } | Where-Object { $_ })
@@ -167,6 +216,11 @@ if ($Action -eq "Status") {
 if ($Action -eq "Prepare") {
     Assert-Stopped
     if (Test-Path $StatePath) { throw "Overlay state already exists: $StatePath" }
+
+    $product = Get-ProductCompositionInfo
+    if ($product.EnabledPackageCount -ne [int]$Plan.product_composition_enabled_package_count) {
+        throw "Product composition package-count drift: $($product.EnabledPackageCount)"
+    }
 
     $base = Get-BaseStatus
     if (-not $base.BaseMatched) {
@@ -337,10 +391,33 @@ if ($Action -eq "Activate") {
         }
     }
 
+    $product = Get-ProductCompositionInfo
+    $actualTokens = @($paths | ForEach-Object { Get-ConfigPackageToken $_ })
+    if ($actualTokens.Count -ne $product.Tokens.Count) {
+        throw "Product composition token count mismatch: actual=$($actualTokens.Count), expected=$($product.Tokens.Count)"
+    }
+    if (($actualTokens -join "`n") -ne (@($product.Tokens) -join "`n")) {
+        $actualText = $actualTokens -join " | "
+        $expectedText = @($product.Tokens) -join " | "
+        throw "Activated config does not match exact B1 QOL product composition. Actual=[$actualText] Expected=[$expectedText]"
+    }
+
     $state.Activated = $true
     $state | Add-Member -NotePropertyName ActivatedUtc -NotePropertyValue ([DateTime]::UtcNow.ToString("o")) -Force
+    $state | Add-Member -NotePropertyName ProductCompositionPath -NotePropertyValue ([string]$product.RelativePath) -Force
+    $state | Add-Member -NotePropertyName ProductCompositionSha256 -NotePropertyValue ([string]$product.Sha256) -Force
+    $state | Add-Member -NotePropertyName ProductCompositionTokenCount -NotePropertyValue ([int]$product.Tokens.Count) -Force
+    $state | Add-Member -NotePropertyName ActivatedConfigSha256 -NotePropertyValue ((Get-FileHash -Algorithm SHA256 $ConfigPath).Hash.ToLowerInvariant()) -Force
     $state | ConvertTo-Json -Depth 10 | Set-Content -Encoding UTF8 $StatePath
-    Write-Result @{ Mutated=$true; Activated=$true; OverlayPackageCount=$paths.Count }
+    Write-Result @{
+        Mutated=$true
+        Activated=$true
+        OverlayPackageCount=$paths.Count
+        ProductCompositionPath=$product.RelativePath
+        ProductCompositionSha256=$product.Sha256
+        ProductCompositionTokenCount=$product.Tokens.Count
+        ActivatedConfigSha256=$state.ActivatedConfigSha256
+    }
     exit 0
     } catch {
         if ($state.ConfigBackup -and (Test-Path ([string]$state.ConfigBackup))) {
