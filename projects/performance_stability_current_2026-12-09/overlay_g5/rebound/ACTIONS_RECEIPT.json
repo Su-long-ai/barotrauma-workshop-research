@@ -1,0 +1,26 @@
+{
+  "schema": "qyz.performance.actions-receipt.v1",
+  "subject": "Rebound Guard",
+  "registry_id": "workshop:3848036735",
+  "gate": "G5_Persistence",
+  "verdict": "PASS_PROFILE",
+  "workflow": "Performance current-B0 overlay G5 persistence matrix",
+  "run_id": 48133483343,
+  "job_id": 147715636336,
+  "head_sha": "e223098849c82fc98c336d59830a35d9c1bb8cad",
+  "game_version": "1.15.34.1",
+  "base_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "test_checkout_sha": "d74e46598132fe335a627c8ef1fc38493bf495b5",
+  "test_profile_sha256": "0838980d50857a22f112ffb1bcc5a29bb24c1c8682ed4c403c7e90a03de627b7",
+  "vessel": "[LRSS] D-15歼星舰",
+  "fresh_campaign_pass": true,
+  "reload_second_process_pass": true,
+  "material_errors": [],
+  "save": {
+    "name": "qyz-preplay-ci.save",
+    "size": 289221,
+    "sha256": "ed1d1f67d79bbdc5a01e5491929c919a64324bd48980bf37d448c71c25bc39cd"
+  },
+  "evidence_boundary": "Exact B0 plus one Rebound overlay; proves save -> second-process reload with the same D-15 and save hash. Does not prove G6, client behavior, or final G8 composition.",
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
