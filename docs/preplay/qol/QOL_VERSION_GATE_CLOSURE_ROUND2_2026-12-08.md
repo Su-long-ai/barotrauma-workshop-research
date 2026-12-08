@@ -1,59 +1,27 @@
-# QOL legacy-version runtime gate closure — round 2 — 2026-12-08
+# QOL legacy-version runtime audit — round 2 — 2026-12-08
 
-This batch removes stale `VERSION_RUNTIME_GATE` blockers only where the **current Workshop payload** already has a Barotrauma 1.15.34.1 real-round receipt. Static legacy headers remain recorded in `VersionState`.
+This audit rechecked five QOL roots that older localization-closure snapshots had classified under `VERSION_RUNTIME_GATE`.
 
-No behavioral, campaign, graphical-client, lifecycle or final-composition gate is inferred from a round start.
+The current global registry has already absorbed newer route evidence, so **no registry gate downgrade/overwrite is required**. The current authoritative states are stronger and more specific:
 
-## 3847124130 — ConditionBars Fixed
+| Workshop | Current VersionState | Current localization/compatibility gate | Runtime evidence |
+|---|---|---|---|
+| 3847124130 ConditionBars Fixed | CURRENT_1_15_LINE | CLIENT_ACCEPTANCE_GATE | current payload + dedicated true round; server version concern closed |
+| 3775764508 63 Stack | EXACT | STATIC_CLOSED | Wave6 Actions 47974418989 true round |
+| 3819670743 AutoRecycleLoot | EXACT | STATIC_CLOSED | Wave7 Actions 47976237074 true round |
+| 3755568522 Extra Info Repair Markers | EXACT | CLIENT_ACCEPTANCE_GATE | RUNTIME_EVIDENCE.csv CLIENT_ROUND_PASS |
+| 3725585101 Level Catchup Crew | EXACT | BEHAVIOR_RUNTIME_GATE | RUNTIME_EVIDENCE.csv BEHAVIOR_ROUND_PASS |
 
-Evidence:
-- current package/source captured by the QOL route;
-- integration current profile loaded the package and reached a real `Round started` with zero material package/compile errors;
-- current QYZ text delta closes the four interaction-label keys.
+## Remaining gates
 
-Decision:
-- `LocalizationCompatibilityGate=CLOSED_RUNTIME_PROVEN`
-- keep `VersionState=LEGACY_HEADER_RUNTIME_GATE`
-- keep client interaction-label rendering/planter/fabricator regression as LOCAL_GATE
-- keep G7/G8 pending.
+- ConditionBars: Windows interaction-label/fabricator regression, G7/G8.
+- 63 Stack: stack/talent behavior, persistence/transition/lifecycle/final composition.
+- AutoRecycleLoot: real loot/economy/Kubek/Barotraumatic behavior plus G5/G6/G7/G8.
+- Repair Markers: visual/performance acceptance, LeftAlt rebind against More Orders, G7/G8.
+- Level Catchup Crew: catch-up semantics, save/late-join/bot persistence, mandatory G6, G7/G8 and client behavior.
 
-## 3775764508 — 63 Stack
+## Decision
 
-Evidence:
-- Wave6 Actions **47974418989** used the current Workshop payload on Barotrauma 1.15.34.1 and reached a real round.
+Older `VERSION_RUNTIME_GATE` labels for these five entries are superseded by the current registry. Do not reapply them and do not replace the newer behavior/client-specific gates with a generic version gate.
 
-Decision:
-- close only the version/runtime compatibility concern;
-- stack/talent behavior, persistence, lifecycle and final composition remain open.
-
-## 3819670743 — AutoRecycleLoot
-
-Evidence:
-- Wave7 Actions **47976237074** used the current Workshop payload and reached a real round.
-
-Decision:
-- close only the legacy-header runtime concern;
-- real loot/economy/Kubek/Barotraumatic behavior, campaign transition/lifecycle and final composition remain open.
-
-## 3755568522 — Extra Info Repair Markers
-
-Evidence:
-- localization closure `RUNTIME_EVIDENCE.csv` records `CLIENT_ROUND_PASS`: current 1.15.34.1 server + real round, zero compile/package errors.
-
-Decision:
-- close only the version/runtime concern;
-- visual/performance acceptance and the LeftAlt conflict with More Orders remain LOCAL_GATE;
-- G7/G8 remain pending.
-
-## 3725585101 — Level Catchup Crew
-
-Evidence:
-- localization closure `RUNTIME_EVIDENCE.csv` records `BEHAVIOR_ROUND_PASS`: current 1.15.34.1 server + real round, zero compile/package errors.
-
-Decision:
-- close only the version/runtime concern;
-- catch-up semantics, save/late-join/bot persistence, mandatory station transition, lifecycle, final composition and client behavior remain open.
-
-## Interpretation
-
-`CLOSED_RUNTIME_PROVEN` here is the localization/version compatibility gate, not an overall promotion state. The G0-G8 columns remain the authority for feature and lifecycle acceptance.
+The G0-G8 columns remain authoritative; this audit exists to prevent stale localization snapshots from regressing the central state.
