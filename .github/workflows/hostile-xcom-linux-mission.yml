@@ -71,7 +71,8 @@ jobs:
         run: |
           cp -a /tmp/lib/steamapps/workshop/content/602960/3428506670 /tmp/xcom-patched
           cp -a /tmp/lib/steamapps/workshop/content/602960/3606054332 /tmp/vce-patched
-          python scripts/patch_xcom_11534.py /tmp/xcom-patched --report projects/hostile_ecology_2026-12-08/XCOM_LINUX_PATCH_AUDIT.json
+          mv /tmp/xcom-patched /tmp/xcom-source
+          python scripts/patch_xcom_11534.py /tmp/xcom-source /tmp/xcom-patched --report projects/hostile_ecology_2026-12-08/XCOM_LINUX_PATCH_AUDIT.json
 
           dotnet new console -n VceLinuxBridge -o /tmp/vcebridge --framework net8.0 >/dev/null
           dotnet add /tmp/vcebridge package Mono.Cecil --version 0.11.6 >/dev/null
