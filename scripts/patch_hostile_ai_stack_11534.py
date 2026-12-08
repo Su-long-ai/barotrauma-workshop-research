@@ -76,9 +76,12 @@ def main():
     s=s.replace("isEmergency && StopDuringEmergency","hostilesOnBoard && StopIfHostilesOnBoard")
     s=s.replace("参数名已反射确认 = isEmergency","参数名已反射确认 = hostilesOnBoard")
 
-    # Matched campaign A/B isolated the remaining recursion/index failure to the two
-    # global Character order rewrites. Preserve every turret/crew/emergency hook and
-    # neutralize only these broad BEFORE patches.
+    # Historical compatibility: earlier matched campaign evidence implicated the two
+    # global Character order rewrites. Newer exact A/B evidence shows disabling 5/6
+    # alone does NOT clear the current recursion, so this neutralization is retained
+    # only as an already-tested compatibility reduction, not as the final root-cause fix.
+    # The current production-safe ShipCommandTweaks repair must be added only after the
+    # 1-4 vs 7-9 isolation closes.
     global_order_hooks = [
         (
             'Hook.Patch("PirateAI.ShipCommandTweaks.5", "Barotrauma.Character", "AddCurrentOrder", nil,\n'
@@ -109,7 +112,7 @@ def main():
     changes.append({"file":"Lua/PirateAI/ShipCommandTweaks.lua","owner":"QYZ combined-campaign compatibility",
                     "neutralized_global_order_hooks":neutralized,
                     "retained":"ShipCommandManager.Update, turret SetOrder, OrderAttendedTo, CalculateImportance and turret hysteresis hooks",
-                    "evidence":"run 48097768349: FULL 32332 stack/55 index; hooks 5/6 disabled 0/0; all ShipCommandTweaks disabled 0/0"})
+                    "evidence":"historical run 48097768349 implicated 5/6, but current matched run 48142106752 shows 5/6-only still recurses; final root cause pending hooks 1-4 vs 7-9 isolation"})
 
     report={"target":"Barotrauma 1.15.34.1","root":str(root),"changes":changes}
     rp=pathlib.Path(a.report);rp.parent.mkdir(parents=True,exist_ok=True)
