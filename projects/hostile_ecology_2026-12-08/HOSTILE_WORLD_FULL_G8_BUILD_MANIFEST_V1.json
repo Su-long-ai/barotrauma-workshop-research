@@ -30,6 +30,11 @@
       "ref": "66a745c79a6a84e5916547526a4480595672e48d",
       "branch": "governance/g6-station-transition-harness-2026-12-08",
       "note": "canonical strict G6 harness authority; latest pin includes fresh-server-root atomic checkpoint hardening"
+    },
+    "compat_global_adversarial": {
+      "ref": "cc35fc0db9988c75bdc33393d0d618082121a26d",
+      "branch": "compat/global-adversarial-2026-12-08",
+      "note": "authoritative current-version Enhanced Pirates base API patch source"
     }
   },
   "local_packages": [
@@ -119,7 +124,7 @@
       "package": "Enhanced Pirates",
       "workshop_id": "3790825866",
       "steps": [
-        "compat/global-adversarial-2026-12-08:scripts/patch_enhanced_pirates_11534.py",
+        "compat_global_adversarial:scripts/patch_enhanced_pirates_11534.py",
         "hostile:scripts/patch_hostile_ai_stack_11534.py",
         "PENDING exact ShipCommandTweaks causal-hook production repair"
       ]
