@@ -1,4 +1,4 @@
-# Fleet successor frontier V1
+# Fleet successor frontier V2
 
 This queue is rebased on the accepted active roster. It excludes non-vessel payloads and keeps primary and secondary blockers separate.
 
