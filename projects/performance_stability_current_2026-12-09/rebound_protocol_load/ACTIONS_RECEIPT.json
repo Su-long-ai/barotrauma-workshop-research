@@ -1,0 +1,52 @@
+{
+  "schema": "qyz.performance.actions-receipt.v1",
+  "subject": "Rebound Guard current-B0 8/32 protocol load",
+  "registry_id": "workshop:3848036735",
+  "workflow": "Performance current-B0 plus Rebound 8-32 protocol load",
+  "run_id": 48135121331,
+  "head_sha": "c50b1bb1465247741cac7f8568390030e249850a",
+  "base_source_sha": "60890d66644d370dc6e7962201cbc01f460b893e",
+  "base_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+  "scope": "EXACT_B0_PLUS_REBOUND_PROTOCOL_RESEARCH_NOT_G8",
+  "requested_seconds": 75,
+  "verdict": "PASS_PROFILE_STRESS",
+  "cases": [
+    {
+      "clients": 8,
+      "job_id": 147721419515,
+      "connected": 8,
+      "ingame": 8,
+      "disconnects": 0,
+      "last_error": "none",
+      "hard_errors": [],
+      "probe_error": null,
+      "resource_summary": {
+        "rss_mean_bytes": 1220336407.8933334,
+        "rss_peak_bytes": 1225478144,
+        "threads_min": 23,
+        "threads_max": 26,
+        "threads_last": 23
+      }
+    },
+    {
+      "clients": 32,
+      "job_id": 147721420135,
+      "connected": 32,
+      "ingame": 32,
+      "disconnects": 0,
+      "last_error": "none",
+      "hard_errors": [],
+      "probe_error": null,
+      "resource_summary": {
+        "rss_mean_bytes": 1288652608.8533332,
+        "rss_peak_bytes": 1291407360,
+        "threads_min": 22,
+        "threads_max": 26,
+        "threads_last": 23
+      }
+    }
+  ],
+  "interpretation": "Both 8-client and 32-client protocol cases reached ingame under lobby-first ordering with zero disconnects and no material server errors. Together with the D15+30-crawler+32-client composite PASS, earlier protocol timeouts are classified as harness settings/order regressions rather than Rebound or historical-freeze evidence.",
+  "evidence_boundary": "Multiplayer protocol/load evidence only; not G6 and not exact final G8 composition.",
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
