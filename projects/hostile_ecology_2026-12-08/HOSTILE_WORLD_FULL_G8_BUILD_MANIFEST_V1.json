@@ -25,6 +25,11 @@
       "ref": "PENDING_POST_EP_SHIPCOMMAND_ROOT_FIX",
       "branch": "hostile-ecology-2026-12-08",
       "note": "must be frozen only after exact ShipCommandTweaks causal hook repair closes"
+    },
+    "g6_harness": {
+      "ref": "b577228c95a5",
+      "branch": "governance/g6-station-transition-harness-2026-12-08",
+      "note": "canonical strict G6 harness / v2 identity packing authority for final combined G6"
     }
   },
   "local_packages": [
@@ -101,9 +106,9 @@
     "3851090051"
   ],
   "materializer": {
-    "source": "world",
+    "source": "g6_harness",
     "path": "scripts/materialize_g6_profile.py",
-    "rationale": "cross-platform DedicatedServer(.exe) support and exact tree hashes"
+    "rationale": "same materializer bytes as World V8, but final G6 tooling authority is the canonical G6 branch"
   },
   "generated_fleet_builder": {
     "source": "fleet_military",
@@ -133,5 +138,34 @@
     "source-only fleet Workshops 3724580862/3844743799/3851090051 must be downloaded but not enabled",
     "no probe/fake-client/test-only package may be enabled",
     "candidate profile sha256 must remain b5b581ab091832002fcdf6c604985c4a6076f738ad7be797c808833bb14ffc49 until an explicit V2 is created"
-  ]
+  ],
+  "g6_harness": {
+    "source": "g6_harness",
+    "files": [
+      {
+        "path": "scripts/probe_station_transition_g6.py",
+        "blob_sha": "1dcddb5b8483ed2d0cc8046184dab0a8d08b2586"
+      },
+      {
+        "path": "scripts/materialize_g6_profile.py",
+        "blob_sha": "d2258afa105dbb245bb154c580e8eead2e26907a"
+      },
+      {
+        "path": "scripts/patch_g6_fakeclient.py",
+        "blob_sha": "8e36eef2f59cb61fc8486219055f76f90ededc28"
+      },
+      {
+        "path": "scripts/pack_g6_receipt.py",
+        "blob_sha": "9fb0094bd5de64054d0b04190ca8743204ed230a"
+      },
+      {
+        "path": "scripts/validate_g6_result.py",
+        "blob_sha": "49771fa1e7438d2a085e1cfa68671945c53b7b05"
+      },
+      {
+        "path": "scripts/validate_g6_runtime_logs.py"
+      }
+    ],
+    "rule": "Final combined G6 must use the canonical G6 branch versions, not the older World V8 copy. Historical World V8 G6 remains valid evidence for that frozen profile."
+  }
 }
