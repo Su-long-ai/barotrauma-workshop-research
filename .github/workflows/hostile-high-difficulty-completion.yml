@@ -65,6 +65,42 @@ jobs:
           pathlib.Path("/tmp/ids.txt").write_text("\n".join(seen)+"\n")
           PY
 
+      - name: Add read-only mission state probe to temporary Kubek copy
+        run: |
+          cp -a /tmp/lib/steamapps/workshop/content/602960/3822006749 /tmp/kubek-hdh-probe
+          python - <<'PY'
+          import pathlib
+          root=pathlib.Path("/tmp/kubek-hdh-probe")
+          auth=sorted(root.glob("Lua/Autorun/*.lua"))
+          if not auth:
+              raise SystemExit("Kubek Autorun missing")
+          p=auth[0]
+          s=p.read_text(encoding="utf-8",errors="ignore")
+          addon=r'''
+pcall(function()
+ Game.RemoveCommand("hdh_state")
+ Game.AddCommand("hdh_state","test-only: print current mission states",function(args)
+  if Game==nil or Game.GameSession==nil or Game.GameSession.Missions==nil then
+   print("[HDH_STATE] no missions"); return
+  end
+  for m in Game.GameSession.Missions do
+   local id="?"
+   local st="?"
+   local done="?"
+   local failed="?"
+   pcall(function() id=tostring(m.Prefab.Identifier) end)
+   pcall(function() st=tostring(m.State) end)
+   pcall(function() done=tostring(m.Completed) end)
+   pcall(function() failed=tostring(m.Failed) end)
+   print("[HDH_STATE] id="..id.." state="..st.." completed="..done.." failed="..failed)
+  end
+ end,nil,false)
+end)
+'''
+          p.write_text(s+"\n"+addon+"\n",encoding="utf-8")
+          print("instrumented",p)
+          PY
+
       - name: Materialize profile
         run: |
           python - <<'PY'
@@ -73,7 +109,9 @@ jobs:
           roots=["2559634234","2518816103","3822006749","2750789266"];ids=pathlib.Path("/tmp/ids.txt").read_text().split()
           order=[x for x in roots if x in ids]+[x for x in ids if x not in roots]
           lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
-          for w in order:shutil.copytree(lib/w,lm/w,dirs_exist_ok=True)
+          for w in order:
+              src=pathlib.Path("/tmp/kubek-hdh-probe") if w=="3822006749" else lib/w
+              shutil.copytree(src,lm/w,dirs_exist_ok=True)
           base=repo/"projects/latest_unrestricted_cn_2026-12-07/server_probe_v1"
           t=ET.parse(base/"GENERATED_CONFIG_PLAYER.xml");r=t.getroot();r.set("language","Simplified Chinese");r.set("autoordermodlist","false")
           regs=r.find("contentpackages").find("regularpackages");regs.clear()
@@ -111,7 +149,11 @@ jobs:
                       commands.append(cmd);c.sendline(cmd);pump(wait,wait_round=(cmd=="start"))
                   if not round_started:raise RuntimeError("round did not start")
                   pump(12)
-                  commands.append("killmonsters");c.sendline("killmonsters");pump(35)
+                  commands.append("hdh_state");c.sendline("hdh_state");pump(3)
+                  commands.append("killmonsters");c.sendline("killmonsters");pump(5)
+                  commands.append("hdh_state");c.sendline("hdh_state");pump(10)
+                  commands.append("hdh_state");c.sendline("hdh_state");pump(20)
+                  commands.append("hdh_state");c.sendline("hdh_state");pump(10)
                   commands.append("eventmanager");c.sendline("eventmanager");pump(3)
               except Exception as e:err=repr(e)
               finally:
@@ -124,11 +166,15 @@ jobs:
           cmd_err=[x for x in lines if re.search(r"(unknown command|no command found|command .*not found|invalid mission|mission .*not found)",x,re.I)]
           completion=[x for x in lines if re.search(r"(藻类爬行者群已被清除|mission.*(success|complete)|completed mission|mission completed|successstate)",x,re.I)]
           kill=[x for x in lines if re.search(r"(killmonsters|killed.*monsters|AI-controlled enemies)",x,re.I)]
+          states=[x for x in lines if "[HDH_STATE]" in x]
+          target_states=[x for x in states if "killcrawlerswarm10DH" in x]
+          completed_states=[x for x in target_states if re.search(r"completed=(?:true|True)",x)]
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"server_started":started,"round_started":round_started,
                "probe_error":err,"commands":commands,"hard_errors":hard,"command_errors":cmd_err,
+               "mission_states":states[-120:],"target_states":target_states[-80:],"completed_states":completed_states[-40:],
                "completion_signals":completion[-100:],"kill_signals":kill[-60:],
                "load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),"tail":lines[-1000:]}
-          rec["pass"]=started and round_started and not err and not hard and not cmd_err and bool(completion)
+          rec["pass"]=started and round_started and not err and not hard and not cmd_err and bool(completed_states)
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/high_difficulty_reward");d.mkdir(parents=True,exist_ok=True)
           (d/"COMPLETION_RUNTIME.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
