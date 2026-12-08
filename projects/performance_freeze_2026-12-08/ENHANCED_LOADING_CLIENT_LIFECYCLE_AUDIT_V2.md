@@ -156,3 +156,20 @@ Still open before calling the client side fully clear:
 Server-side exceptional-generation cleanup is now CLEAR **with the hardening support package**.
 
 Prior complete freeze: **F0 / UNATTRIBUTED**.
+
+
+## Client-side successor instrumentation
+
+`client_lifecycle_probe_v2/` is now compiled against the exact 1.15.34.1 Windows game root and LuaCs client interface.
+
+It measures per-arm Draw/Update tail distributions, exact Level.Generate duration/allocations, GC state, process/thread-pool/ALC counts, Enhanced internal state and cache counts. It also observes whether the verified exception hardening package is present and whether the GC latency mode is restored after generation.
+
+Important unload-safety property:
+- it does not store Enhanced Loading Type/Assembly/MethodInfo references in static fields;
+- Mono.Cecil inspection of the compiled probe confirms its static fields contain no Type/Assembly/MethodInfo;
+- no Enhanced Loading assembly reference is present in the probe's assembly references;
+- the optional state is resolved transiently at boundaries to avoid the probe itself rooting Enhanced's collectible load context.
+
+Compile evidence: `client_lifecycle_probe_v2/COMPILE_GATE_V2.json`.
+
+Runtime A-B-B-A and repeated client transition tests remain NOT RUN. The diagnostic package has not been installed.
