@@ -179,3 +179,28 @@ Run `48116459134` is a PASS for the narrow current-B0 cleanup claim:
 The persisted receipt is `projects/performance_stability_current_2026-12-09/enhanced_cleanup_current_b0/RESULT.json`.
 This proves only the narrow exception cleanup on the exact pinned B0 package set plus the isolated test overlay. It does **not** promote normal-round G2, G5, G6, G7 or G8 and does not attribute historical freezes.
 
+## Current-B0 Enhanced Loading fixed-seed semantic ABBA
+
+Run `48116953346` is a PASS for the current release composition's Enhanced Loading semantic-equivalence question.
+
+Single production-package change:
+- CONTROL: exact pinned B0 minus Workshop `3623124595`
+- ENHANCED: exact pinned B0
+
+Order: `CONTROL#1 -> ENHANCED#1 -> ENHANCED#2 -> CONTROL#2`.
+
+Results:
+- all four runs valid: yes
+- CONTROL repeat stable on semantic gate fields: yes
+- ENHANCED repeat stable on semantic gate fields: yes
+- CONTROL vs ENHANCED semantic differences: **none**
+- `level_cells_sha256` in all four runs: `D68125CEBD3B259C11CD13FEBDAAE1B776EA0F8BE341EDBAE05ABE0F1CCF4035`
+- `submarines_sha256` in all four runs: `BD157323C5AEA08DCC17D20E29AF987510EBBF0398917145DD09BD5C64748DED`
+- hard errors: 0 in all four runs
+
+Post-`RoundStarted` Item/MapEntity snapshots varied even between repeats of the same arm (for example CONTROL item count 2326 vs 2328 and ENHANCED 2327 vs 2332), so they remain observations rather than semantic gates.
+
+Persisted receipt: `projects/performance_stability_current_2026-12-09/enhanced_semantics_current_b0/RESULT.json`.
+
+This replaces reliance on old FULL-profile semantic evidence for the current-B0 Enhanced Loading claim. It does not close G6 or final G8 acceptance by itself.
+
