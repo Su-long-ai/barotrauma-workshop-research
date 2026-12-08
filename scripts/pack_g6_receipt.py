@@ -33,6 +33,7 @@ def main() -> int:
     ap.add_argument("--vessel-workshop-id", default="")
     ap.add_argument("--source-commit", default="")
     ap.add_argument("--runtime-log-identity", type=Path)
+    ap.add_argument("--vessel-source-proof", type=Path)
     ap.add_argument("--state-proof", type=Path)
     ap.add_argument(
         "--evidence-status",
@@ -75,6 +76,30 @@ def main() -> int:
         if runtime_log_identity.get("expected_submarine") != args.submarine:
             identity_errors.append("runtime log identity submarine mismatch")
 
+    vessel_source_proof = None
+    vessel_source_proof_sha256 = ""
+    if args.vessel_source_proof:
+        vessel_source_proof = json.loads(args.vessel_source_proof.read_text(encoding="utf-8"))
+        vessel_source_proof_sha256 = sha256_file(args.vessel_source_proof)
+        if vessel_source_proof.get("schema") != "qyz.g6.generated-vessel-source-proof.v1":
+            identity_errors.append("vessel source proof schema mismatch")
+        if vessel_source_proof.get("pass") is not True:
+            identity_errors.append("vessel source proof is not passing")
+        if str(vessel_source_proof.get("source_workshop_id") or "") != str(args.vessel_workshop_id or ""):
+            identity_errors.append("vessel source proof Workshop ID mismatch")
+        generated_name = str(vessel_source_proof.get("generated_package_name") or "")
+        generated_tree = str(vessel_source_proof.get("generated_package_tree_sha256") or "")
+        matched = [
+            p for p in packages
+            if p.get("type") == "Local"
+            and str(p.get("name") or "") == generated_name
+            and str(p.get("tree_sha256") or "") == generated_tree
+        ]
+        if not generated_name or len(generated_tree) != 64 or not matched:
+            identity_errors.append(
+                "vessel source proof generated package name/tree is absent from exact profile identity"
+            )
+
     state = None
     if args.state_proof:
         state = json.loads(args.state_proof.read_text(encoding="utf-8"))
@@ -104,6 +129,9 @@ def main() -> int:
         "runtime_log_identity_path": str(args.runtime_log_identity) if args.runtime_log_identity else "",
         "runtime_log_identity_sha256": runtime_log_identity_sha256,
         "runtime_log_identity": runtime_log_identity,
+        "vessel_source_proof_path": str(args.vessel_source_proof) if args.vessel_source_proof else "",
+        "vessel_source_proof_sha256": vessel_source_proof_sha256,
+        "vessel_source_proof": vessel_source_proof,
         "locations": {
             "A": (p1.get("a_save") or {}).get("current"),
             "A_index": (p1.get("a_save") or {}).get("current_index"),
