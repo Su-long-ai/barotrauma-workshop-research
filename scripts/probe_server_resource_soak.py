@@ -14,6 +14,7 @@ import os
 import pathlib
 import re
 import statistics
+import subprocess
 import time
 
 import pexpect
@@ -180,6 +181,7 @@ def main() -> int:
     ap.add_argument("--interval", type=float, default=1.0)
     ap.add_argument("--spawn-crawlers", type=int, default=20)
     ap.add_argument("--seed", default="qyz-performance-g7-resource-smoke")
+    ap.add_argument("--fake-client", default="", help="Optional pinned protocol fake-client DLL used only as a one-client keepalive")
     args = ap.parse_args()
 
     server_dir = pathlib.Path(args.server)
@@ -198,6 +200,36 @@ def main() -> int:
     samples: list[dict] = []
     error = None
     responsive_checks = []
+    fake_proc = None
+    fake_logf = None
+    fake_log_path = outdir / "fake_keepalive.txt"
+    fake_state = {"requested": bool(args.fake_client), "lobby_ready": False, "ingame_ready": False}
+    fake_rx = re.compile(r"\[fake\] t=(\d+)s connected=(\d+) lobby=(\d+) ingame=(\d+) recv_kb=(\d+) sent_kb=(\d+) msgs_in=(\d+) events=(\d+) disconnects=(\d+) last_error=(.*)")
+
+    def latest_fake_state() -> dict | None:
+        if not fake_log_path.exists():
+            return None
+        found = None
+        for line in fake_log_path.read_text(encoding="utf-8", errors="replace").splitlines():
+            m = fake_rx.search(line)
+            if m:
+                found = {
+                    "t": int(m[1]), "connected": int(m[2]), "lobby": int(m[3]), "ingame": int(m[4]),
+                    "recv_kb": int(m[5]), "sent_kb": int(m[6]), "msgs_in": int(m[7]), "events": int(m[8]),
+                    "disconnects": int(m[9]), "last_error": m[10].strip(),
+                }
+        return found
+
+    def wait_fake(field: str, target: int, timeout: float) -> bool:
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            st = latest_fake_state()
+            if st and int(st.get(field, 0)) >= target:
+                return True
+            if fake_proc is not None and fake_proc.poll() is not None:
+                return False
+            sv.pump(0.25)
+        return False
     try:
         if not sv.wait_flag("server_started", 100):
             raise RuntimeError("server did not start")
@@ -206,12 +238,34 @@ def main() -> int:
             ("gamemode sandbox", 1),
             ("sub Dugong", 1),
             (f"seed {args.seed}", 1),
-            ("start", 2),
         ]:
             sv.send(cmd, settle)
 
+        if args.fake_client:
+            fake = pathlib.Path(args.fake_client)
+            if not fake.is_file():
+                raise RuntimeError(f"fake client missing: {fake}")
+            fake_logf = fake_log_path.open("w", encoding="utf-8", errors="replace")
+            fake_proc = subprocess.Popen(
+                ["dotnet", str(fake), "127.0.0.1", "27015", "1", str(args.seconds + 240), "QYZSOAK", "1"],
+                cwd=str(fake.parent),
+                env={**os.environ, "BARO_DIR": str(server_dir)},
+                stdout=fake_logf,
+                stderr=subprocess.STDOUT,
+                text=True,
+            )
+            fake_state["lobby_ready"] = wait_fake("lobby", 1, 120)
+            if not fake_state["lobby_ready"]:
+                raise RuntimeError(f"keepalive client did not reach lobby: {latest_fake_state()}")
+
+        sv.send("start", 2)
         if not sv.wait_flag("round_started", 180):
             raise RuntimeError("round did not start")
+
+        if args.fake_client:
+            fake_state["ingame_ready"] = wait_fake("ingame", 1, 120)
+            if not fake_state["ingame_ready"]:
+                raise RuntimeError(f"keepalive client did not reach ingame: {latest_fake_state()}")
 
         sv.send("enablecheats", 1)
         sv.send("godmode_mainsub", 1)
@@ -245,6 +299,21 @@ def main() -> int:
     except Exception as exc:
         error = repr(exc)
     finally:
+        if fake_proc is not None and fake_proc.poll() is None:
+            try:
+                fake_proc.terminate()
+                fake_proc.wait(timeout=8)
+            except Exception:
+                try:
+                    fake_proc.kill()
+                except Exception:
+                    pass
+        if fake_logf is not None:
+            try:
+                fake_logf.close()
+            except Exception:
+                pass
+        fake_state["last"] = latest_fake_state()
         sv.stop()
 
     text = log_path.read_text(encoding="utf-8", errors="replace")
@@ -265,6 +334,7 @@ def main() -> int:
         "hard_errors": hard[-100:],
         "summary": summarize(samples),
         "samples": samples,
+        "fake_keepalive": fake_state,
     }
     result["valid"] = bool(
         error is None
@@ -275,6 +345,7 @@ def main() -> int:
         and len(samples) >= max(10, int(args.seconds / max(args.interval, 0.1)) * 0.8)
         and responsive_checks
         and all(x["ok"] for x in responsive_checks)
+        and (not args.fake_client or (fake_state["lobby_ready"] and fake_state["ingame_ready"]))
     )
     (outdir / "RESULT.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({k: v for k, v in result.items() if k != "samples"}, ensure_ascii=False, indent=2))
