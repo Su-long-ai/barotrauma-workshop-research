@@ -203,7 +203,7 @@ jobs:
           selected=[x for x in lines if "Selected sub:" in x]
           selected_exact=any(re.search(r"Selected sub:\s*"+re.escape(name)+r"(?:\s|$)",x,re.I) for x in selected)
           rounds=[x for x in lines if re.search(r"Round started|Starting a new round",x,re.I)]
-          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp\.Interpreter\.(?:NetRuntimeException|ScriptRuntimeException)|DirectoryNotFoundException|Failed to load .*PluginInfo|Could not load file or assembly|failed to load content|duplicate identifier",x,re.I)]
+          hard=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|Unhandled Exception|Fatal Error|MoonSharp\.Interpreter\.(?:NetRuntimeException|ScriptRuntimeException)|DirectoryNotFoundException|Failed to load .*PluginInfo|Could not load file or assembly|failed to load content|Duplicate affliction.*hide|duplicate identifier",x,re.I)]
           bridge=[x for x in lines if "QYZ Hostile Military Bridge" in x]
           summary=[x for x in bridge if "SUMMARY" in x]
           applied=[x for x in bridge if "APPLIED" in x]
