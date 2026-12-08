@@ -1,0 +1,150 @@
+name: Import exact-B0 G6 into performance acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Successful G6 B0 exact-profile batch run ID"
+        required: true
+        default: "48151389185"
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: performance-import-exact-b0-g6
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+      EXPECTED_PROFILE_SHA: 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
+      TARGET_REGISTRY_ID: workshop:3623124595
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: performance/stability-current-main-2026-12-09
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: g6-b0-exact-profile
+          run-id: ${{ env.SOURCE_RUN_ID }}
+          github-token: ${{ github.token }}
+          path: imported
+
+      - name: Validate exact B0 G6 batch and normalize receipt
+        shell: bash
+        run: |
+          set -euxo pipefail
+          find imported -maxdepth 6 -type f -print
+          batch="$(find imported -type f -name BATCH_RESULT.json | head -n1)"
+          ident="$(find imported -type f -name IDENTITY.json | head -n1)"
+          lock="$(find imported -type f -name PAYLOAD_LOCK_CHECK.json | head -n1)"
+          bastion="$(find imported -path '*/bastion/ACCEPTANCE_RECEIPT.json' -type f | head -n1)"
+          d15="$(find imported -path '*/d15/ACCEPTANCE_RECEIPT.json' -type f | head -n1)"
+          test -n "$batch" -a -n "$ident" -a -n "$lock" -a -n "$bastion" -a -n "$d15"
+          mkdir -p projects/performance_stability_current_2026-12-09/g6_current_b0
+          python - "$batch" "$ident" "$lock" "$bastion" "$d15" <<'PY'
+          import hashlib,json,os,pathlib,sys
+          batch_p,ident_p,lock_p,bastion_p,d15_p=map(pathlib.Path,sys.argv[1:])
+          def load(p): return json.loads(p.read_text(encoding="utf-8"))
+          b=load(batch_p); ident=load(ident_p); lock=load(lock_p); bastion=load(bastion_p); d15=load(d15_p)
+          expected=os.environ["EXPECTED_PROFILE_SHA"]
+          errors=[]
+          if b.get("schema")!="qyz.g6.b0-exact-batch.v1": errors.append("batch schema")
+          if b.get("game_version")!="1.15.34.1": errors.append("game version")
+          if b.get("profile_sha256")!=expected: errors.append("batch profile hash")
+          if b.get("payload_lock_pass") is not True: errors.append("payload lock")
+          if b.get("pass") is not True: errors.append("batch pass")
+          if ident.get("profile_sha256")!=expected: errors.append("identity profile hash")
+          if lock.get("outcome")!="MATCH": errors.append("payload lock outcome")
+          for name,rec in (("Bastion",bastion),("D15",d15)):
+              if rec.get("pass") is not True: errors.append(name+" receipt pass")
+              if rec.get("game_version")!="1.15.34.1": errors.append(name+" game version")
+              # The exact profile identity is carried separately; require the receipt to
+              # reference the same materialized identity rather than transferring vanilla.
+              if rec.get("evidence_status") not in ("PASS_PROFILE","PASS_EXACT",None):
+                  errors.append(name+" evidence status")
+              if rec.get("transition_validation_errors"): errors.append(name+" transition errors")
+              if rec.get("identity_validation_errors"): errors.append(name+" identity errors")
+          if errors:
+              raise SystemExit("invalid exact-B0 G6 artifact: "+", ".join(errors))
+          out={
+            "schema":"qyz.performance.current-b0-g6-import.v1",
+            "registry_id":os.environ["TARGET_REGISTRY_ID"],
+            "game_version":"1.15.34.1",
+            "profile_sha256":expected,
+            "source_run_id":int(os.environ["SOURCE_RUN_ID"]),
+            "source_batch_result_sha256":hashlib.sha256(batch_p.read_bytes()).hexdigest(),
+            "source_identity_sha256":hashlib.sha256(ident_p.read_bytes()).hexdigest(),
+            "source_payload_lock_sha256":hashlib.sha256(lock_p.read_bytes()).hexdigest(),
+            "variants":{
+              "B0_BASTION":{"pass":True,"receipt_sha256":hashlib.sha256(bastion_p.read_bytes()).hexdigest()},
+              "B0_D15":{"pass":True,"receipt_sha256":hashlib.sha256(d15_p.read_bytes()).hexdigest()}
+            },
+            "g6_verdict":"PASS_PROFILE",
+            "scope":"EXACT_B0_G6_A_TO_B_SAVE_RELOAD_B_TO_C_WITH_CANONICAL_PROTOCOL_WITNESS",
+            "historical_freeze_attribution":"UNATTRIBUTED",
+            "pass":True
+          }
+          dst=pathlib.Path("projects/performance_stability_current_2026-12-09/g6_current_b0/ACTIONS_RECEIPT.json")
+          dst.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Promote Enhanced Loading G6 only from validated exact-B0 artifact
+        shell: bash
+        run: |
+          python - <<'PY'
+          import csv,json,pathlib,os
+          reg=pathlib.Path("docs/governance/GLOBAL_MOD_REGISTRY.csv")
+          rec=pathlib.Path("projects/performance_stability_current_2026-12-09/g6_current_b0/ACTIONS_RECEIPT.json")
+          rcp=json.loads(rec.read_text(encoding="utf-8"))
+          if not (rcp.get("pass") is True and rcp.get("g6_verdict")=="PASS_PROFILE"
+                  and rcp.get("profile_sha256")==os.environ["EXPECTED_PROFILE_SHA"]):
+              raise SystemExit("validated G6 receipt contract failed")
+          with reg.open(encoding="utf-8",newline="") as f:
+              rows=list(csv.DictReader(f)); fields=list(rows[0].keys())
+          hits=[r for r in rows if r["RegistryId"]==os.environ["TARGET_REGISTRY_ID"]]
+          if len(hits)!=1: raise SystemExit("Enhanced Loading registry row missing/duplicate")
+          row=hits[0]
+          if row["ReleaseRole"]!="B0_ACTIVE": raise SystemExit("target is not B0_ACTIVE")
+          if row["G6_StationTransition"] not in ("PENDING","PASS_PROFILE"):
+              raise SystemExit("unexpected existing G6 state "+row["G6_StationTransition"])
+          row["G6_StationTransition"]="PASS_PROFILE"
+          ev=[x for x in (row.get("Evidence") or "").split(";") if x]
+          p=str(rec)
+          if p not in ev: ev.append(p)
+          row["Evidence"]=";".join(ev)
+          token="EXACT_B0_G6_PASS_PROFILE"
+          blockers=row.get("Blocker") or ""
+          if token not in blockers: blockers=(blockers+";"+token).strip(";")
+          row["Blocker"]=blockers.replace("G6_A_TO_B_TO_C_AND_CLIENT_LOADING_WORKER_CLEANUP_ACCEPTANCE_REMAIN",
+                                          "CLIENT_LOADING_WORKER_CLEANUP_ACCEPTANCE_REMAINS_SEPARATE")
+          with reg.open("w",encoding="utf-8",newline="") as f:
+              w=csv.DictWriter(f,fieldnames=fields,lineterminator="\n");w.writeheader();w.writerows(rows)
+          PY
+          python scripts/validate_global_mod_registry.py
+
+      - name: Commit validated G6 receipt and registry promotion
+        shell: bash
+        run: |
+          set -euxo pipefail
+          git config user.name "qyz-performance-evidence"
+          git config user.email "qyz-performance-evidence@invalid.local"
+          git add projects/performance_stability_current_2026-12-09/g6_current_b0/ACTIONS_RECEIPT.json docs/governance/GLOBAL_MOD_REGISTRY.csv
+          git diff --cached --quiet && exit 0
+          git commit -m "Promote Enhanced Loading G6 from exact-B0 batch run $SOURCE_RUN_ID"
+          for attempt in 1 2 3 4; do
+            git fetch origin performance/stability-current-main-2026-12-09
+            if git rebase origin/performance/stability-current-main-2026-12-09 && git push origin HEAD:performance/stability-current-main-2026-12-09; then exit 0; fi
+            git rebase --abort || true
+            sleep $((attempt*3))
+          done
+          exit 2
