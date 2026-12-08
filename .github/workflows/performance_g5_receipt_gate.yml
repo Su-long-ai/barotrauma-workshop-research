@@ -1,0 +1,26 @@
+name: Performance G5 persistence gate
+
+on:
+  push:
+    paths:
+      - "docs/governance/GLOBAL_MOD_REGISTRY.csv"
+      - "docs/governance/PERFORMANCE_G5_RECEIPT_CONTRACT.md"
+      - "docs/governance/performance_g5_receipts/**"
+      - "scripts/validate_performance_g5_receipts.py"
+      - ".github/workflows/performance_g5_receipt_gate.yml"
+  pull_request:
+    paths:
+      - "docs/governance/GLOBAL_MOD_REGISTRY.csv"
+      - "docs/governance/performance_g5_receipts/**"
+      - "scripts/validate_performance_g5_receipts.py"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/validate_performance_g5_receipts.py
