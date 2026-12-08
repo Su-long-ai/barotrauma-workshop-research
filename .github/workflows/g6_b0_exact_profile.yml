@@ -167,27 +167,63 @@ jobs:
           echo "WORKSHOP_ROOT=$WS" >> "$GITHUB_ENV"
           echo "PUB=$WS/2559634234/Content/Publicized/Linux" >> "$GITHUB_ENV"
 
-      - name: Materialize exact locked B0 profile and verify public payload trees
+      - name: Materialize isolated exact B0 roots and verify public payload trees
         shell: bash
         run: |
           set -euxo pipefail
-          OUT="$RUNNER_TEMP/b0server"
-          mkdir -p projects/g6_station_transition/b0_exact
-          python scripts/materialize_g6_profile.py             --profile b0-source/release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml             --server-source "$SERVER_SOURCE"             --workshop-root "$WORKSHOP_ROOT"             --local-root b0-source/release/steam-ready-v1/workshop_packages             --out-root "$OUT"             --identity-out projects/g6_station_transition/b0_exact/IDENTITY.json             --server-name "QYZ G6 B0 Exact"             --expected-profile-sha256 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
+          ROOT="projects/g6_station_transition/b0_exact"
+          BASTION="$RUNNER_TEMP/b0server-bastion"
+          D15="$RUNNER_TEMP/b0server-d15"
+          mkdir -p "$ROOT"
+
+          for pair in "BASTION:$BASTION" "D15:$D15"; do
+            key="${pair%%:*}"
+            out="${pair#*:}"
+            python scripts/materialize_g6_profile.py \
+              --profile b0-source/release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml \
+              --server-source "$SERVER_SOURCE" \
+              --workshop-root "$WORKSHOP_ROOT" \
+              --local-root b0-source/release/steam-ready-v1/workshop_packages \
+              --out-root "$out" \
+              --identity-out "$ROOT/IDENTITY_${key}.json" \
+              --server-name "QYZ G6 B0 Exact ${key}" \
+              --expected-profile-sha256 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
+          done
+
+          python - <<'PY'
+          import json,pathlib,sys
+          root=pathlib.Path("projects/g6_station_transition/b0_exact")
+          a=json.loads((root/"IDENTITY_BASTION.json").read_text(encoding="utf-8"))
+          b=json.loads((root/"IDENTITY_D15.json").read_text(encoding="utf-8"))
+          keys=("profile_sha256","server_exe_sha256","packages")
+          mismatch=[k for k in keys if a.get(k)!=b.get(k)]
+          receipt={
+              "schema":"qyz.g6.b0-isolated-root-identity.v1",
+              "matching_keys":list(keys),
+              "mismatch":mismatch,
+              "pass":not mismatch,
+          }
+          (root/"ISOLATED_ROOT_IDENTITY_CHECK.json").write_text(
+              json.dumps(receipt,ensure_ascii=False,indent=2)+"\n",encoding="utf-8"
+          )
+          print(json.dumps(receipt,ensure_ascii=False,indent=2))
+          if mismatch: sys.exit(2)
+          PY
 
           python scripts/verify_b0_public_payload.py check \
             --metadata-root b0-metadata \
             --content "$WORKSHOP_ROOT" \
-            --out projects/g6_station_transition/b0_exact/PAYLOAD_LOCK_CHECK.json
+            --out "$ROOT/PAYLOAD_LOCK_CHECK.json"
 
-          echo "B0SERVER=$OUT" >> "$GITHUB_ENV"
+          echo "B0SERVER_BASTION=$BASTION" >> "$GITHUB_ENV"
+          echo "B0SERVER_D15=$D15" >> "$GITHUB_ENV"
 
       - name: Build canonical production-protocol campaign witness
         shell: bash
         run: |
           set -euxo pipefail
           python scripts/patch_g6_fakeclient.py rebound-upstream/tools/fakeclients/Program.cs
-          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj             -c Release -o "$RUNNER_TEMP/fakeclients"             -p:GameDir="$B0SERVER" -p:PubDir="$PUB"
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj             -c Release -o "$RUNNER_TEMP/fakeclients"             -p:GameDir="$B0SERVER_BASTION" -p:PubDir="$PUB"
           test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
           echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
 
@@ -196,7 +232,7 @@ jobs:
         run: |
           set -euxo pipefail
           OUT="projects/g6_station_transition/b0_exact/bastion"
-          python scripts/probe_station_transition_g6.py             --server "$B0SERVER"             --fake-client "$FAKE"             --out "$OUT"             --save-name "qyz-g6-b0-bastion"             --sub "Bastion F 1.06"             --campaign-seed "QYZG6V1-01"
+          python scripts/probe_station_transition_g6.py             --server "$B0SERVER_BASTION"             --fake-client "$FAKE"             --out "$OUT"             --save-name "qyz-g6-b0-bastion"             --sub "Bastion F 1.06"             --campaign-seed "QYZG6V1-01"
           python scripts/validate_g6_result.py "$OUT/RESULT.json"
           python scripts/validate_g6_runtime_logs.py \
             --phase1-log "$OUT/phase1.server.txt" \
@@ -205,14 +241,14 @@ jobs:
             --expected-submarine "Bastion F 1.06" \
             --result "$OUT/RESULT.json" \
             --out "$OUT/RUNTIME_IDENTITY.json"
-          python scripts/pack_g6_receipt.py             --result "$OUT/RESULT.json"             --identity projects/g6_station_transition/b0_exact/IDENTITY.json             --runtime-log-identity "$OUT/RUNTIME_IDENTITY.json"             --game-version "1.15.34.1"             --out "$OUT/ACCEPTANCE_RECEIPT.json"             --variant "B0_BASTION"             --submarine "Bastion F 1.06"             --vessel-workshop-id "3850067179"             --source-commit "$GITHUB_SHA"             --evidence-status PASS_PROFILE
+          python scripts/pack_g6_receipt.py             --result "$OUT/RESULT.json"             --identity projects/g6_station_transition/b0_exact/IDENTITY_BASTION.json             --runtime-log-identity "$OUT/RUNTIME_IDENTITY.json"             --game-version "1.15.34.1"             --out "$OUT/ACCEPTANCE_RECEIPT.json"             --variant "B0_BASTION"             --submarine "Bastion F 1.06"             --vessel-workshop-id "3850067179"             --source-commit "$GITHUB_SHA"             --evidence-status PASS_PROFILE
 
       - name: Run D-15 exact-profile G6
         shell: bash
         run: |
           set -euxo pipefail
           OUT="projects/g6_station_transition/b0_exact/d15"
-          python scripts/probe_station_transition_g6.py             --server "$B0SERVER"             --fake-client "$FAKE"             --out "$OUT"             --save-name "qyz-g6-b0-d15"             --sub "[LRSS] D-15歼星舰"             --campaign-seed "QYZG6V1-01"
+          python scripts/probe_station_transition_g6.py             --server "$B0SERVER_D15"             --fake-client "$FAKE"             --out "$OUT"             --save-name "qyz-g6-b0-d15"             --sub "[LRSS] D-15歼星舰"             --campaign-seed "QYZG6V1-01"
           python scripts/validate_g6_result.py "$OUT/RESULT.json"
           python scripts/validate_g6_runtime_logs.py \
             --phase1-log "$OUT/phase1.server.txt" \
@@ -242,7 +278,7 @@ jobs:
           import json,os,pathlib,hashlib
           root=pathlib.Path("projects/g6_station_transition/b0_exact")
           def load(p): return json.loads((root/p).read_text(encoding="utf-8"))
-          ident=load("IDENTITY.json")
+          ident=load("IDENTITY_BASTION.json")
           lock=load("PAYLOAD_LOCK_CHECK.json")
           bastion=load("bastion/ACCEPTANCE_RECEIPT.json")
           d15=load("d15/ACCEPTANCE_RECEIPT.json")
