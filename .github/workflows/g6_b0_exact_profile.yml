@@ -1,0 +1,262 @@
+name: G6 B0 exact-profile batch
+
+on:
+  workflow_dispatch:
+    inputs:
+      vanilla_run_id:
+        description: "Successful canonical vanilla G6 run id whose strict artifact must be revalidated first"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: g6-b0-exact-profile-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  b0-g6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          path: b0-source
+
+      - uses: actions/checkout@v4
+        with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install harness dependencies
+        run: pip install --disable-pip-version-check pexpect
+
+      - name: Require and revalidate successful canonical vanilla receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VANILLA_RUN_ID: ${{ inputs.vanilla_run_id }}
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p "$RUNNER_TEMP/vanilla-baseline"
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${VANILLA_RUN_ID}" > "$RUNNER_TEMP/vanilla-run.json"
+          python - <<'PY'
+          import json,os,pathlib,sys
+          r=json.loads(pathlib.Path(os.environ["RUNNER_TEMP"]).joinpath("vanilla-run.json").read_text())
+          ok=(
+              r.get("conclusion")=="success"
+              and r.get("path")==".github/workflows/g6_station_transition_smoke.yml"
+              and r.get("head_branch")=="governance/g6-station-transition-harness-2026-12-08"
+          )
+          print(json.dumps({
+              "id":r.get("id"),"conclusion":r.get("conclusion"),
+              "path":r.get("path"),"head_sha":r.get("head_sha")
+          },indent=2))
+          if not ok: sys.exit(2)
+          PY
+          gh run download "$VANILLA_RUN_ID"             -n g6-station-transition-vanilla-control             -D "$RUNNER_TEMP/vanilla-baseline"
+          test -f "$RUNNER_TEMP/vanilla-baseline/RESULT.json"
+          test -f "$RUNNER_TEMP/vanilla-baseline/ACCEPTANCE_RECEIPT.json"
+          python scripts/validate_g6_result.py "$RUNNER_TEMP/vanilla-baseline/RESULT.json"
+          python - <<'PY'
+          import json,os,pathlib,sys
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"vanilla-baseline/ACCEPTANCE_RECEIPT.json"
+          r=json.loads(p.read_text(encoding="utf-8"))
+          ok=(
+              r.get("schema")=="qyz.g6.acceptance-receipt.v1"
+              and r.get("pass") is True
+              and r.get("variant")=="vanilla-control"
+              and r.get("game_version")=="1.15.34.1"
+              and r.get("recommended_registry_status")=="PASS_PROFILE"
+              and not (r.get("packages") or [])
+          )
+          print(json.dumps({
+              "schema":r.get("schema"),"pass":r.get("pass"),
+              "variant":r.get("variant"),"game_version":r.get("game_version"),
+              "profile_sha256":r.get("profile_sha256")
+          },indent=2))
+          if not ok: sys.exit(2)
+          PY
+
+      - name: Install Barotrauma server and exact B0 Workshop roots
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"
+          SV="$RUNNER_TEMP/sv"
+          LIB="$RUNNER_TEMP/workshoplib"
+          WS="$LIB/steamapps/workshop/content/602960"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("b0-source/release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml")
+          ids=[]
+          for e in ET.parse(p).getroot():
+              if e.tag.split("}")[-1]=="Workshop":
+                  wid=e.attrib["id"]
+                  if wid not in ids: ids.append(wid)
+          pathlib.Path("b0-workshop-ids.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          print("workshop roots",len(ids),ids)
+          PY
+
+          DL="$RUNNER_TEMP/b0-workshop.txt"
+          {
+            echo '@ShutdownOnFailedCommand 0'
+            echo "force_install_dir $LIB"
+            echo 'login anonymous'
+            while IFS= read -r id; do
+              test -n "$id" && echo "workshop_download_item 602960 $id validate"
+            done < b0-workshop-ids.txt
+            echo 'quit'
+          } > "$DL"
+
+          for attempt in 1 2 3; do
+            "$SC/steamcmd.sh" +runscript "$DL" || true
+            missing=0
+            while IFS= read -r id; do
+              test -f "$WS/$id/filelist.xml" || missing=$((missing+1))
+            done < b0-workshop-ids.txt
+            test "$missing" -eq 0 && break
+            sleep $((attempt*5))
+          done
+          while IFS= read -r id; do
+            test -f "$WS/$id/filelist.xml"
+          done < b0-workshop-ids.txt
+
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          test -f "$WS/2559634234/Content/Publicized/Linux/DedicatedServer.dll"
+          echo "SERVER_SOURCE=$SV" >> "$GITHUB_ENV"
+          echo "WORKSHOP_ROOT=$WS" >> "$GITHUB_ENV"
+          echo "PUB=$WS/2559634234/Content/Publicized/Linux" >> "$GITHUB_ENV"
+
+      - name: Materialize exact locked B0 profile and verify public payload trees
+        shell: bash
+        run: |
+          set -euxo pipefail
+          OUT="$RUNNER_TEMP/b0server"
+          mkdir -p projects/g6_station_transition/b0_exact
+          python scripts/materialize_g6_profile.py             --profile b0-source/release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_EXPANDED_B0_V1.xml             --server-source "$SERVER_SOURCE"             --workshop-root "$WORKSHOP_ROOT"             --local-root b0-source/projects/latest_unrestricted_cn_2026-12-07/local_support             --out-root "$OUT"             --identity-out projects/g6_station_transition/b0_exact/IDENTITY.json             --server-name "QYZ G6 B0 Exact"             --expected-profile-sha256 3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad
+
+          python - <<'PY'
+          import json,pathlib,sys
+          ident=json.loads(pathlib.Path("projects/g6_station_transition/b0_exact/IDENTITY.json").read_text(encoding="utf-8"))
+          lock=json.loads(pathlib.Path("docs/preplay/collection/B0-public-payload-lock.json").read_text(encoding="utf-8"))
+          expected={str(x["id"]):x["tree_sha256"] for x in lock["active_public"]}
+          actual={str(x["id"]):x["tree_sha256"] for x in ident["packages"] if x.get("type")=="Workshop"}
+          missing=sorted(set(expected)-set(actual))
+          extra=sorted(set(actual)-set(expected))
+          drift={k:{"expected":expected[k],"actual":actual[k]} for k in sorted(set(expected)&set(actual)) if expected[k]!=actual[k]}
+          report={
+              "schema":"qyz.g6.b0-payload-lock-check.v1",
+              "profile_expected":lock["profile_sha256"],
+              "profile_actual":ident["profile_sha256"],
+              "missing":missing,"extra":extra,"tree_drift":drift,
+              "pass":ident["profile_sha256"]==lock["profile_sha256"] and not missing and not extra and not drift,
+          }
+          pathlib.Path("projects/g6_station_transition/b0_exact/PAYLOAD_LOCK_CHECK.json").write_text(
+              json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          if not report["pass"]: sys.exit(2)
+          PY
+          echo "B0SERVER=$OUT" >> "$GITHUB_ENV"
+
+      - name: Build canonical production-protocol campaign witness
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python scripts/patch_g6_fakeclient.py rebound-upstream/tools/fakeclients/Program.cs
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj             -c Release -o "$RUNNER_TEMP/fakeclients"             -p:GameDir="$B0SERVER" -p:PubDir="$PUB"
+          test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
+          echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
+
+      - name: Run Bastion exact-profile G6
+        shell: bash
+        run: |
+          set -euxo pipefail
+          OUT="projects/g6_station_transition/b0_exact/bastion"
+          python scripts/probe_station_transition_g6.py             --server "$B0SERVER"             --fake-client "$FAKE"             --out "$OUT"             --save-name "qyz-g6-b0-bastion"             --sub "Bastion F 1.06"             --campaign-seed "QYZG6V1-01"
+          python scripts/validate_g6_result.py "$OUT/RESULT.json"
+          python scripts/pack_g6_receipt.py             --result "$OUT/RESULT.json"             --identity projects/g6_station_transition/b0_exact/IDENTITY.json             --game-version "1.15.34.1"             --out "$OUT/ACCEPTANCE_RECEIPT.json"             --variant "B0_BASTION"             --submarine "Bastion F 1.06"             --vessel-workshop-id "3850067179"             --source-commit "$GITHUB_SHA"             --evidence-status PASS_PROFILE
+
+      - name: Run D-15 exact-profile G6
+        shell: bash
+        run: |
+          set -euxo pipefail
+          OUT="projects/g6_station_transition/b0_exact/d15"
+          python scripts/probe_station_transition_g6.py             --server "$B0SERVER"             --fake-client "$FAKE"             --out "$OUT"             --save-name "qyz-g6-b0-d15"             --sub "[LRSS] D-15歼星舰"             --campaign-seed "QYZG6V1-01"
+          python scripts/validate_g6_result.py "$OUT/RESULT.json"
+          python scripts/pack_g6_receipt.py             --result "$OUT/RESULT.json"             --identity projects/g6_station_transition/b0_exact/IDENTITY.json             --game-version "1.15.34.1"             --out "$OUT/ACCEPTANCE_RECEIPT.json"             --variant "B0_D15"             --submarine "[LRSS] D-15歼星舰"             --vessel-workshop-id "3116931023"             --source-commit "$GITHUB_SHA"             --evidence-status PASS_PROFILE
+
+      - name: Dry-run explicit B0 registry imports
+        shell: bash
+        run: |
+          set -euxo pipefail
+          B="projects/g6_station_transition/b0_exact/bastion/ACCEPTANCE_RECEIPT.json"
+          D="projects/g6_station_transition/b0_exact/d15/ACCEPTANCE_RECEIPT.json"
+          python scripts/apply_g6_receipt_to_registry.py --receipt "$B"             --registry-id workshop:2184257427             --registry-id workshop:2389600483             --registry-id workshop:2544952900             --registry-id workshop:2559634234             --registry-id workshop:2852411866             --registry-id workshop:3623124595             --registry-id workshop:3745737955             > projects/g6_station_transition/b0_exact/REGISTRY_NON_VESSEL_DRY_RUN.json
+          python scripts/apply_g6_receipt_to_registry.py --receipt "$B"             --registry-id workshop:3850067179             > projects/g6_station_transition/b0_exact/REGISTRY_BASTION_DRY_RUN.json
+          python scripts/apply_g6_receipt_to_registry.py --receipt "$D"             --registry-id workshop:3116931023             > projects/g6_station_transition/b0_exact/REGISTRY_D15_DRY_RUN.json
+
+      - name: Aggregate exact-profile batch receipt
+        shell: bash
+        env:
+          VANILLA_RUN_ID: ${{ inputs.vanilla_run_id }}
+        run: |
+          python - <<'PY'
+          import json,os,pathlib,hashlib
+          root=pathlib.Path("projects/g6_station_transition/b0_exact")
+          def load(p): return json.loads((root/p).read_text(encoding="utf-8"))
+          ident=load("IDENTITY.json")
+          lock=load("PAYLOAD_LOCK_CHECK.json")
+          bastion=load("bastion/ACCEPTANCE_RECEIPT.json")
+          d15=load("d15/ACCEPTANCE_RECEIPT.json")
+          out={
+              "schema":"qyz.g6.b0-exact-batch.v1",
+              "game_version":"1.15.34.1",
+              "vanilla_baseline_run":int(os.environ["VANILLA_RUN_ID"]),
+              "campaign_seed":"QYZG6V1-01",
+              "profile_sha256":ident["profile_sha256"],
+              "payload_lock_pass":lock["pass"],
+              "variants":{
+                  "B0_BASTION":{"pass":bastion["pass"],"receipt_sha256":hashlib.sha256((root/"bastion/ACCEPTANCE_RECEIPT.json").read_bytes()).hexdigest()},
+                  "B0_D15":{"pass":d15["pass"],"receipt_sha256":hashlib.sha256((root/"d15/ACCEPTANCE_RECEIPT.json").read_bytes()).hexdigest()},
+              },
+              "pass":bool(lock["pass"] and bastion["pass"] and d15["pass"]),
+              "registry_promotion":"dry-run only; explicit importer reports are attached",
+          }
+          (root/"BATCH_RESULT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=False,indent=2))
+          raise SystemExit(0 if out["pass"] else 2)
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g6-b0-exact-profile
+          path: projects/g6_station_transition/b0_exact
+          if-no-files-found: error
