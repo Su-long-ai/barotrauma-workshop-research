@@ -43,8 +43,9 @@ def run_and_slice(cmd,delay=1.0):
     start=len(snap());send(cmd,delay);return clean(snap()[start:])
 
 status_rx=re.compile(
-    r"\[QYZ G6 Harness\] STATUS current=(.*?) selected=(.*?) transition=(\S+) "
-    r"nextSeed=(.*?) sub=(.*?) atStart=(\S+) atEnd=(\S+) connected=(\d+) alive=(\d+)",
+    r"\[QYZ G6 Harness\] STATUS current=(.*?) currentId=(.*?) currentIndex=(-?\d+) "
+    r"selected=(.*?) selectedId=(.*?) selectedIndex=(-?\d+) transition=(\S+) "
+    r"nextSeed=(.*?) sub=(.*?) subPath=(.*?) atStart=(\S+) atEnd=(\S+) connected=(\d+) alive=(\d+)",
     re.I)
 
 def get_status(timeout=15):
@@ -54,9 +55,13 @@ def get_status(timeout=15):
         for line in delta.splitlines():
             m=status_rx.search(line)
             if m:
-                rec={"current":m.group(1).strip(),"selected":m.group(2).strip(),"transition":m.group(3),
-                     "next_seed":m.group(4).strip(),"sub":m.group(5).strip(),"at_start":m.group(6),
-                     "at_end":m.group(7),"connected":int(m.group(8)),"alive":int(m.group(9)),"line":line.strip()}
+                rec={"current":m.group(1).strip(),"current_id":m.group(2).strip(),"current_index":int(m.group(3)),
+                     "selected":m.group(4).strip(),"selected_id":m.group(5).strip(),"selected_index":int(m.group(6)),
+                     "transition":m.group(7),"next_seed":m.group(8).strip(),"sub":m.group(9).strip(),
+                     "sub_path":m.group(10).strip(),"at_start":m.group(11),"at_end":m.group(12),
+                     "connected":int(m.group(13)),"alive":int(m.group(14)),"line":line.strip()}
+                rec["current_key"]=f'{rec["current_index"]}:{rec["current_id"]}'
+                rec["selected_key"]=f'{rec["selected_index"]}:{rec["selected_id"]}'
                 seen.append(rec)
                 return rec,seen
         time.sleep(.6)
@@ -86,6 +91,18 @@ def load_campaign():
     send("start",1.0)
     return wait_for(r"Round started\.",120,base)
 
+def bind_network_witness(timeout=70):
+    deadline=time.time()+timeout;history=[];last_delta=""
+    while time.time()<deadline and server.isalive():
+        st,seen=get_status(timeout=4);history+=seen
+        if st and st["connected"]>0:
+            last_delta=run_and_slice("qyzg6bindwitness",1.0)
+            st2,seen2=get_status(timeout=5);history+=seen2
+            if "WITNESS_BOUND" in last_delta and st2 and st2["connected"]>0 and st2["alive"]>0:
+                return True,st2,history,last_delta
+        time.sleep(.8)
+    return False,(history[-1] if history else None),history,last_delta
+
 def save_now():
     delta=run_and_slice("qyzg6save",1.2)
     return "[QYZ G6 Harness] SAVE path=" in delta,delta
@@ -106,9 +123,13 @@ def depart_station_start_travel():
     seen+=seen2
     return ok,after,seen
 def force_arrival_and_transition():
+    witness_ok,witness_st,witness_hist,witness_delta=bind_network_witness()
+    hist=list(witness_hist)
+    if not witness_ok:
+        return False,None,hist,None
     send("enablecheats",.5)
     run_and_slice("teleportsub endoutpost",4.0)
-    hist=[];ready=None
+    ready=None
     deadline=time.time()+40
     while time.time()<deadline:
         st,seen=get_status(timeout=4);hist+=seen
@@ -130,28 +151,32 @@ try:
         if phase=="create_ab":
             campaign_ok=start_new_campaign()
             st,seen=get_status(timeout=30);statuses+=seen
-            if campaign_ok and st:
-                origin=st["current"]
+            witness_ok,witness_st,witness_seen,witness_delta=bind_network_witness();statuses+=witness_seen;events.append(witness_delta)
+            if campaign_ok and st and witness_ok:
+                st=witness_st or st
+                origin=st["current_key"]
                 send("enablecheats",.4)
                 events.append(run_and_slice("money 1234",.6))
                 events.append(run_and_slice('spawnitem "scp_smg9mp" cargo 1',.8))
                 events.append(run_and_slice('spawnitem "scp_556mag" cargo 2',.8))
                 selected,seen,sel=select_next();statuses+=seen;events.append(sel)
-                destination=selected["selected"] if selected else None
+                destination=selected["selected_key"] if selected else None
                 travel,travel_st,seen=depart_station_start_travel();statuses+=seen
                 if travel_st:statuses.append(travel_st)
                 transitioned,ready,hist,after=force_arrival_and_transition() if travel else (False,None,[],None)
                 statuses+=hist
                 if after:statuses.append(after)
-                final=after["current"] if after else None
+                final=after["current_key"] if after else None
                 save_ok,sd=save_now() if after else (False,"");events.append(sd)
                 events.append(run_and_slice("showmoney",.7))
                 phase_ok=bool(travel and transitioned and origin and destination and final and final!=origin and save_ok)
         elif phase=="reload_bc":
             campaign_ok=load_campaign()
             st,seen=get_status(timeout=30);statuses+=seen
-            if campaign_ok and st:
-                origin=st["current"]
+            witness_ok,witness_st,witness_seen,witness_delta=bind_network_witness();statuses+=witness_seen;events.append(witness_delta)
+            if campaign_ok and st and witness_ok:
+                st=witness_st or st
+                origin=st["current_key"]
                 events.append(run_and_slice("showmoney",.7))
                 selected,seen,sel=select_next();statuses+=seen;events.append(sel)
                 destination=selected["selected"] if selected else None
@@ -160,15 +185,17 @@ try:
                 transitioned,ready,hist,after=force_arrival_and_transition() if travel else (False,None,[],None)
                 statuses+=hist
                 if after:statuses.append(after)
-                final=after["current"] if after else None
+                final=after["current_key"] if after else None
                 save_ok,sd=save_now() if after else (False,"");events.append(sd)
                 events.append(run_and_slice("showmoney",.7))
                 phase_ok=bool(travel and transitioned and destination and final and final!=origin and save_ok)
         elif phase=="reload_c":
             campaign_ok=load_campaign()
             st,seen=get_status(timeout=35);statuses+=seen
-            if campaign_ok and st:
-                origin=final=st["current"]
+            witness_ok,witness_st,witness_seen,witness_delta=bind_network_witness();statuses+=witness_seen;events.append(witness_delta)
+            if campaign_ok and st and witness_ok:
+                st=witness_st or st
+                origin=final=st["current_key"]
                 events.append(run_and_slice("showmoney",.7))
                 save_ok,sd=save_now();events.append(sd)
                 phase_ok=bool(origin and save_ok)
@@ -194,9 +221,11 @@ report={
  "origin":origin,"selected":destination,"final":final,"save_ok":save_ok,
  "statuses":statuses[-140:],"harness_lines":harness[-180:],
  "events":[x[-5000:] for x in events],"hard_errors":hard[-300:],
- "headless_server_gate":True
+ "headless_server_gate":True,
+ "network_witness_required":True,
+ "network_witness_bound":any("WITNESS_BOUND" in x for x in events)
 }
-report["pass"]=bool(server_started and campaign_ok and phase_ok and not hard)
+report["pass"]=bool(server_started and campaign_ok and phase_ok and report["network_witness_bound"] and not hard)
 out.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps({k:v for k,v in report.items() if k not in {"events","statuses","harness_lines"}},ensure_ascii=True,indent=2))
 if not report["pass"]:sys.exit(2)
