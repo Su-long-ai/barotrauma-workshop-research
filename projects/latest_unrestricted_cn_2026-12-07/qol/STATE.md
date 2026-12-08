@@ -157,3 +157,17 @@ Artifact `qol-wave8-runtime` ID `16130723560`, SHA-256 `7f09ee00b9acfaa454ef0bf1
 
 Remaining gate is actual scanner behavior and tag removal after plant detachment.
 
+## Recommended QOL staging runtime closure
+
+The combined `QYZ_TEST_QOL_STAGING_RECOMMENDED_V1.xml` has now passed GitHub Actions **47978560576** on Barotrauma 1.15.34.1 Dedicated Server:
+- current Workshop dependency closure: PASS;
+- all six QYZ local support packages materialized;
+- server startup: PASS;
+- true `Round started`: PASS;
+- compile/package errors: 0;
+- start rejections: 0.
+
+Artifact `qol-staging-runtime` ID `16130994709`, SHA-256 `4b530714946f0897ee6068f0afbe25539673927dd09119d025fd5ff3687e1d7d`.
+
+This makes **Windows-client combined acceptance** the primary remaining gate for the recommended low-interference QOL stack. Neutral V4 is still unchanged.
+
