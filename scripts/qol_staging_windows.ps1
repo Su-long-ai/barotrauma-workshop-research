@@ -3,6 +3,8 @@ param(
     [string]$Action = "Status",
     [string]$BarotraumaDir = "D:\steam\steamapps\common\Barotrauma",
     [string]$SteamCmdDir = "D:\baro_mod_sources\steamcmd",
+    [ValidateSet("Recommended","Kubek","MissingNo","NoDebug")]
+    [string]$Variant = "Recommended",
     [switch]$DryRun
 )
 
@@ -10,12 +12,20 @@ $ErrorActionPreference = "Stop"
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $Base = Join-Path $RepoRoot "projects\latest_unrestricted_cn_2026-12-07"
-$ProfilePath = Join-Path $Base "qol\profiles\QYZ_TEST_QOL_STAGING_RECOMMENDED_V1.xml"
+$ProfileFiles = @{
+    Recommended = "QYZ_TEST_QOL_STAGING_RECOMMENDED_V1.xml"
+    Kubek = "QYZ_TEST_QOL_STAGING_KUBEK_V1.xml"
+    MissingNo = "QYZ_TEST_MISSING_NO_QOL_V1.xml"
+    NoDebug = "QYZ_TEST_NO_DEBUG_CONSOLE_QOL_V1.xml"
+}
+$ProfileFile = [string]$ProfileFiles[$Variant]
+$ProfilePath = Join-Path $Base ("qol\profiles\" + $ProfileFile)
 if (-not (Test-Path $ProfilePath)) { throw "Staging profile missing: $ProfilePath" }
 
 $Game = (Resolve-Path $BarotraumaDir).Path
 $ConfigPath = Join-Path $Game "config_player.xml"
-$StatePath = Join-Path $Game "QYZ_QOL_STAGING_STATE.json"
+$StateFile = if ($Variant -eq "Recommended") { "QYZ_QOL_STAGING_STATE.json" } else { "QYZ_QOL_STAGING_STATE_$Variant.json" }
+$StatePath = Join-Path $Game $StateFile
 $LocalModsRoot = Join-Path $Game "LocalMods"
 $ModListsRoot = Join-Path $Game "ModLists"
 $SteamApps = Split-Path (Split-Path $Game -Parent) -Parent
@@ -62,6 +72,7 @@ function Write-Result([hashtable]$Extra = @{}) {
     $result = [ordered]@{
         GeneratedUtc = [DateTime]::UtcNow.ToString("o")
         Action = $Action
+        Variant = $Variant
         DryRun = [bool]$DryRun
         Profile = $ProfilePath
         GameDir = $Game
@@ -176,8 +187,8 @@ if ($Action -eq "Install") {
         $installedLocalDirs += $dst
     }
 
-    $modList = Join-Path $ModListsRoot "QYZ_TEST_QOL_STAGING_RECOMMENDED_V1.xml"
-    if (Test-Path $modList) { Copy-Item -Force $modList (Join-Path $backup "QYZ_TEST_QOL_STAGING_RECOMMENDED_V1.xml") }
+    $modList = Join-Path $ModListsRoot $ProfileFile
+    if (Test-Path $modList) { Copy-Item -Force $modList (Join-Path $backup $ProfileFile) }
     Copy-Item -Force $ProfilePath $modList
 
     $state = [ordered]@{
@@ -294,10 +305,10 @@ if ($Action -eq "Rollback") {
                 if (Test-Path $dst) { Remove-Item -Recurse -Force $dst }
                 Copy-Item -Recurse -Force $_.FullName $dst
             }
-        $oldModList = Join-Path $backup "QYZ_TEST_QOL_STAGING_RECOMMENDED_V1.xml"
+        $oldModList = Join-Path $backup $ProfileFile
         if (Test-Path $oldModList) {
             New-Item -ItemType Directory -Force -Path $ModListsRoot | Out-Null
-            Copy-Item -Force $oldModList (Join-Path $ModListsRoot "QYZ_TEST_QOL_STAGING_RECOMMENDED_V1.xml")
+            Copy-Item -Force $oldModList (Join-Path $ModListsRoot $ProfileFile)
         }
     }
 
