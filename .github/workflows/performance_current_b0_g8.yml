@@ -1,0 +1,40 @@
+name: Performance current-B0 G8 closure
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/stability-current-main-2026-12-09
+    paths:
+      - "scripts/build_current_b0_g8_receipt.py"
+      - "docs/governance/GLOBAL_MOD_REGISTRY.csv"
+      - "projects/performance_stability_current_2026-12-09/enhanced_semantics_current_b0/RESULT.json"
+      - "projects/performance_stability_current_2026-12-09/windows_b0_lifecycle/RESULT.json"
+      - "projects/performance_stability_current_2026-12-09/resource_soak/ACTIONS_RECEIPT.json"
+      - "projects/performance_stability_current_2026-12-09/enhanced_loading_worker_audit/ACTIONS_RECEIPT.json"
+
+permissions:
+  contents: read
+
+jobs:
+  g8:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build current-B0 G8 receipt
+        run: |
+          set +e
+          python scripts/build_current_b0_g8_receipt.py projects/performance_stability_current_2026-12-09/current_b0_g8/RECEIPT.json
+          code=$?
+          echo "$code" > projects/performance_stability_current_2026-12-09/current_b0_g8/EXIT_CODE.txt
+          exit "$code"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-current-b0-g8
+          path: projects/performance_stability_current_2026-12-09/current_b0_g8/
+          if-no-files-found: warn
