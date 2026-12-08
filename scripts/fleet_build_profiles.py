@@ -8,6 +8,7 @@ MAIN_CSV="projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_
 S7_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/optional_s7_v1/RESULT.json"
 S7_ISOLATED_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/s7_isolated_v1/RESULT.json"
 S7_ISOLATED_LOCAL_NAME="RCP S-7 Isolated"
+RUNTIME_RESULT="projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_main_v1/RESULT.json"
 
 def rows(path):
     with Path(path).open("r",encoding="utf-8-sig",newline="") as f:
@@ -64,6 +65,7 @@ def main():
     ap.add_argument("--base",default=BASE_DEFAULT)
     ap.add_argument("--main",default=MAIN_CSV)
     ap.add_argument("--out-dir",default="projects/latest_unrestricted_cn_2026-12-07/fleet/profiles")
+    ap.add_argument("--runtime-result",default=RUNTIME_RESULT)
     a=ap.parse_args()
     out=Path(a.out_dir);out.mkdir(parents=True,exist_ok=True)
     fleet=[r for r in rows(a.main) if r.get("FinalBucket")=="MAIN"]
@@ -73,14 +75,38 @@ def main():
         wid=r["WorkshopId"]
         if wid in seen: continue
         seen.add(wid);additions.append((wid,r.get("PackageName") or r.get("SubName") or wid))
-    default=add_workshops(clone_tree(a.base),additions,"QYZ Fleet Default V1")
-    default_path=out/"QYZ_FLEET_DEFAULT_V1.xml";write(default,default_path)
+    default=add_workshops(clone_tree(a.base),additions,"QYZ Fleet Candidate V1")
+    default_path=out/"QYZ_FLEET_CANDIDATE_V1.xml";write(default,default_path)
+
+    runtime_path=Path(a.runtime_result)
+    runtime_ok=False
+    runtime_detail={"status":"MISSING"}
+    if runtime_path.exists():
+        rd=json.loads(runtime_path.read_text(encoding="utf-8"))
+        expected={(r["WorkshopId"],r["SubName"]) for r in fleet}
+        got={(str(x.get("workshop_id","")),str(x.get("submarine",""))) for x in rd.get("results",[])}
+        passed={(str(x.get("workshop_id","")),str(x.get("submarine",""))) for x in rd.get("results",[]) if x.get("pass")}
+        runtime_ok=bool(rd.get("pass")) and got==expected and passed==expected
+        runtime_detail={
+            "status":"PASS" if runtime_ok else "STALE_OR_FAILED",
+            "result_file":str(runtime_path),
+            "reported_pass":bool(rd.get("pass")),
+            "expected_main_count":len(expected),
+            "result_count":len(got),
+            "exact_roster_match":got==expected,
+            "all_expected_passed":passed==expected,
+            "tested_commit":rd.get("tested_commit",""),
+        }
+
     manifest={
-        "default":{
+        "candidate":{
             "profile":str(default_path),
+            "deployment_status":"RUNTIME_ACCEPTED" if runtime_ok else "CANDIDATE_PENDING_RUNTIME",
             "deployable_main_roots":[{"id":wid,"name":name} for wid,name in additions],
+            "runtime_gate":runtime_detail,
             **validate(default_path,[x[0] for x in additions])
         },
+        "runtime_accepted":None,
         "baseline_reference":{
             "id":"2852411866",
             "submarine":"【TSM】重型火力支援舰 '关外'",
@@ -88,11 +114,20 @@ def main():
             "note":"Comparison/reference baseline; package remains in foundation profile, but fresh all-field scan found residual English UI."
         }
     }
+    if runtime_ok:
+        accepted=add_workshops(clone_tree(a.base),additions,"QYZ Fleet Runtime Accepted V1")
+        accepted_path=out/"QYZ_FLEET_RUNTIME_ACCEPTED_V1.xml";write(accepted,accepted_path)
+        manifest["runtime_accepted"]={
+            "profile":str(accepted_path),
+            "deployment_status":"RUNTIME_ACCEPTED",
+            **validate(accepted_path,[x[0] for x in additions])
+        }
+
     isolated=Path(S7_ISOLATED_RESULT)
     if isolated.exists():
         data=json.loads(isolated.read_text(encoding="utf-8"))
         if data.get("pass") and data.get("runtime",{}).get("pass"):
-            s7=add_local(clone_tree(default_path),S7_ISOLATED_LOCAL_NAME,"QYZ Fleet Default + Isolated S7 V1")
+            s7=add_local(clone_tree(default_path),S7_ISOLATED_LOCAL_NAME,"QYZ Fleet Candidate + Isolated S7 V1")
             s7_path=out/"QYZ_FLEET_DEFAULT_ISOLATED_S7_V1.xml";write(s7,s7_path)
             manifest["isolated_s7"]={
                 "profile":str(s7_path),
