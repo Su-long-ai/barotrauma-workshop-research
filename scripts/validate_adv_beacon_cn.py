@@ -1,4 +1,4 @@
-import csv,json,pathlib,re,sys,xml.etree.ElementTree as ET
+import json,pathlib,re,sys,xml.etree.ElementTree as ET
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 audit=ROOT/"projects"/"world_exploration_2026-12-08"/"cloud_adv_visible"/"ADV_VISIBLE_TEXT_SUMMARY_V1.json"
@@ -15,12 +15,18 @@ def unesc(s):
     return s.replace("\\t","\t").replace("\\r","\r").replace("\\n","\n").replace("\\\\","\\")
 
 translations={}
-with (pkg/"ADV_LABEL_TRANSLATIONS.tsv").open(encoding="utf-8",newline="") as f:
-    for row in csv.DictReader(f,delimiter="\t"):
-        src=unesc(row["source"]); zh=unesc(row["zh-Hans"])
-        if src in translations:
-            raise SystemExit(f"duplicate source: {src!r}")
-        translations[src]=zh
+raw_lines=(pkg/"ADV_LABEL_TRANSLATIONS.tsv").read_text(encoding="utf-8").splitlines()
+if not raw_lines or raw_lines[0] != "source\tzh-Hans":
+    raise SystemExit("invalid ADV translation TSV header")
+for line in raw_lines[1:]:
+    if not line: continue
+    parts=line.split("\t",1)
+    if len(parts)!=2:
+        raise SystemExit(f"invalid ADV translation TSV row: {line!r}")
+    src=unesc(parts[0]); zh=unesc(parts[1])
+    if src in translations:
+        raise SystemExit(f"duplicate source: {src!r}")
+    translations[src]=zh
 
 missing=sorted(expected-set(translations))
 extra=sorted(set(translations)-expected)
