@@ -16,3 +16,9 @@
 - [GitHub Actions #48059315411](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48059315411) · [原工件 ZIP](rich-reload-blocked.zip) · [原结果 JSON](rich-reload-blocked.json) · [完整性回执](RELOAD_ATTEMPT_48059315411.json)。
 - 同一 Rich XML SHA-256，Windows Dedicated 实际启动、确认新战役；在同一轮记录 6 次 EA 医疗商人的物品 prefab 不存在，故门禁停止。正常退出和真实重载尚未验证。该局出现错误不抹掉第一轮另一个开局样本的 PASS，也不允许仅用该 PASS 忽略错误路径。
 - 原始报告的早期静态扫描曾把 `NPCs/OutpostNpcs.xml` 中一个同名库存元素同时记为引用和定义；相同源码路径不是独立物品定义的证据。应以运行时明确缺件为准，并用实际加载的 Item 文件再复核。
+
+## Windows 验证链阳性对照（纯 Vanilla，不是交付配置）
+
+- [GitHub Actions #48060859812](https://github.com/Su-long-ai/barotrauma-workshop-research/actions/runs/48060859812) · [原工件 ZIP](vanilla-lifecycle-control.zip) · [原结果 JSON](vanilla-lifecycle-control.json) · [完整性回执](VANILLA_CONTROL_48060859812.json)。
+- 纯 Vanilla 在 Windows Dedicated 1.15.34.1 下真实新建战役、进入回合、退出 code 0；同机第二进程使用同实际启用配置顺序，按服务器列出的唯一绝对路径校验实际存档 SHA 后载入，确认真重开局和 CAMPAIGN STATUS，再正常退出 code 0，两进程零硬错。
+- 这证明测试链能区分真实存档重载与日志假阴性，不把观察到的 Vanilla 结果外推到任何 Mod 组合。

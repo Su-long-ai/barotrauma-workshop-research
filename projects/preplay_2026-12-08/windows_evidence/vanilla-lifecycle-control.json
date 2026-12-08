@@ -1,0 +1,108 @@
+{
+  "schema": "qyz.preplay.server.v1",
+  "target_game_version": "1.15.34.1",
+  "checked_out_sha": "2ca94a930c44921bac2037c4d6c7c4122a1c87cb",
+  "utc": "2026-12-08T12:34:14.217777+00:00",
+  "runner": "Windows",
+  "run_id": "48060859812",
+  "client_and_gameplay": "NOT_RUN",
+  "status": "PASS",
+  "profile_file_sha256": "528f27416e01958c46a422672b771710ce82be59746c9d512f3673f25f8ff131",
+  "profile_semantic_sha256": "991611821ff73ea85249ff106c04100efaa6382ceb851dfa267e408d84c398e0",
+  "profile_entries": 1,
+  "profile_path": "release/steam-ready-v1/profiles/QYZ_ONE_CLICK_PREPLAY_VANILLA_DIAG_V1.xml",
+  "requested_submarine": "Azimuth",
+  "missing_workshop_items": [],
+  "missing_local_names": [],
+  "filelist_dependency_checks": [],
+  "host_settings_sha256": "8b7675d01ff84487b21ab6d0e4e29e0f8ea81120d7bcc83e253df31067011098",
+  "normalized_load_order": [],
+  "materialized_config_sha256": "03218427fc0182a613dc9ff26d2d5d876b0d9300110ba3b0e3997b4151b9344a",
+  "server_exe_sha256": "0c202901fe846118fbf724e886a78119f6d1618ad71528b8ab2d20ff9c3c312b",
+  "medical_merchant_extra_gate": {
+    "status": "NO_EXACT_RAW_REFERENCE_FOUND_RUNTIME_SPAWN_NOT_PROVEN",
+    "runtime_merchant_spawn_pass": false,
+    "merchant_inventory_refs": [],
+    "item_prefab_definitions": [],
+    "unparsed_files": [],
+    "boundary": "Package XML supports static triage only; not proof of effective override or a healthy medical merchant."
+  },
+  "package_payload_fingerprints": [],
+  "load_plan_before_creation_sha256": "b05a43f6ab0d3cfdb95ba7be09e460530025a1ae8301d2c9bb538717c3ba51df",
+  "fresh_windows_lifecycle": {
+    "terminal_transport": "Windows ConPTY (stdout/stderr merged)",
+    "startup_observed_while_alive": true,
+    "controller_commands": [
+      "gameversion",
+      "sub Azimuth",
+      "gamemode campaign",
+      "y",
+      "qyz-preplay-ci",
+      "endgame",
+      "exit"
+    ],
+    "new_campaign_prompt": true,
+    "new_save_name_prompt": true,
+    "fresh_campaign_confirmed": true,
+    "round_after_campaign_creation": true,
+    "round_sustained_seconds": 20,
+    "end_round_command_confirmed": true,
+    "console_exit_confirmed": true,
+    "normal_exit_code": 0,
+    "fresh_campaign_save_receipts": [
+      {
+        "name": "qyz-preplay-ci.save",
+        "size": 70081,
+        "sha256": "ff0419302a7e68359a6721eb11f0b8b24ee5da416c8adf9fe02f054c57edf665"
+      }
+    ],
+    "observed_server_versions": [
+      "1.15.34.1"
+    ],
+    "material_errors": [],
+    "server_started": true,
+    "round_marker": true,
+    "requested_submarine_confirmed": true,
+    "status": "PASS"
+  },
+  "package_payload_drift_before_reload": [],
+  "load_plan_before_reload_sha256": "b05a43f6ab0d3cfdb95ba7be09e460530025a1ae8301d2c9bb538717c3ba51df",
+  "reloaded_save_input": {
+    "name": "qyz-preplay-ci.save",
+    "size": 70081,
+    "sha256": "ff0419302a7e68359a6721eb11f0b8b24ee5da416c8adf9fe02f054c57edf665"
+  },
+  "reload_windows_lifecycle": {
+    "terminal_transport": "Windows ConPTY (stdout/stderr merged)",
+    "startup_observed_while_alive": true,
+    "controller_commands": [
+      "gameversion",
+      "sub Azimuth",
+      "gamemode campaign",
+      "n",
+      "0",
+      "campaigninfo",
+      "endgame",
+      "exit"
+    ],
+    "new_campaign_prompt": true,
+    "listed_save_index": 0,
+    "listed_save_hash_verified": true,
+    "campaign_reload_confirmed": true,
+    "debug_save_path_echo_observed": false,
+    "round_after_reload": true,
+    "loaded_campaign_status_observed": true,
+    "round_sustained_seconds": 20,
+    "end_round_command_confirmed": true,
+    "console_exit_confirmed": true,
+    "normal_exit_code": 0,
+    "observed_server_versions": [
+      "1.15.34.1"
+    ],
+    "material_errors": [],
+    "server_started": true,
+    "round_marker": true,
+    "requested_submarine_confirmed": true,
+    "status": "PASS"
+  }
+}
