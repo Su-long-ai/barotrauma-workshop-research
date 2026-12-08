@@ -1,0 +1,95 @@
+name: Hostile Ecology Fake Mission Final Reward Guards
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hostile-ecology-2026-12-08
+    paths:
+      - .github/workflows/hostile-fake-mission-final-guards.yml
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download current Fake Mission
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for n in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 3844806077 validate +quit || true
+            test -f /tmp/lib/steamapps/workshop/content/602960/3844806077/filelist.xml && break
+            sleep $((n*2))
+          done
+          test -f /tmp/lib/steamapps/workshop/content/602960/3844806077/filelist.xml
+
+      - name: Extract Haven consumption and Beacon claim state guards
+        run: |
+          python - <<'PY'
+          import json,pathlib,re
+          root=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960/3844806077")
+          out={}
+          def contexts(path,patterns,before=28,after=35):
+              p=root/path; lines=p.read_text(encoding="utf-8",errors="ignore").splitlines()
+              rows=[]
+              for i,line in enumerate(lines):
+                  if any(re.search(pat,line,re.I) for pat in patterns):
+                      lo=max(0,i-before);hi=min(len(lines),i+after+1)
+                      rows.append({
+                        "match_line":i+1,"match":line.strip(),
+                        "context":[{"line":j+1,"text":lines[j].strip()[:360]} for j in range(lo,hi)]
+                      })
+              return rows
+          out["haven"]=contexts(
+            "CSharp/Shared/IntrigueHaven.cs",
+            [r"GiveOutcastReward\(",r"RemoveOutcast\(",r"outcast\s*=",r"CountKey",r"DueKey",r"InfoKey"],
+            32,42
+          )
+          out["beacon"]=contexts(
+            "CSharp/Shared/IntrigueBeacons.cs",
+            [r"FactionIntrigueRewards\.Grant\(faction, money, 150",r"ApplyOwnership\(",r"pendingState",r"choiceOffered",r"ReadChoice\(",r"ResetRound\(",r"Save",r"Load"],
+            28,42
+          )
+          d=pathlib.Path("projects/hostile_ecology_2026-12-08/fake_mission_semantics")
+          d.mkdir(parents=True,exist_ok=True)
+          (d/"FINAL_REWARD_GUARD_AUDIT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+
+          # concise machine-readable summary to avoid log truncation
+          haven_text="\n".join(x["text"] for r in out["haven"] for x in r["context"])
+          beacon_text="\n".join(x["text"] for r in out["beacon"] for x in r["context"])
+          summary={
+            "haven_has_remove_outcast": bool(re.search(r"RemoveOutcast\(",haven_text)),
+            "haven_has_reward_call": bool(re.search(r"GiveOutcastReward\(",haven_text)),
+            "beacon_has_apply_ownership": bool(re.search(r"ApplyOwnership\(",beacon_text)),
+            "beacon_has_pending_state": "pendingState" in beacon_text,
+            "beacon_has_choice_state": "choiceOffered" in beacon_text,
+            "beacon_has_reset_round": bool(re.search(r"ResetRound\(",beacon_text))
+          }
+          (d/"FINAL_REWARD_GUARD_SUMMARY.json").write_text(json.dumps(summary,indent=2),encoding="utf-8")
+          print(json.dumps(summary,indent=2))
+          print("=== HAVEN CALL/CONSUMPTION ===")
+          for r in out["haven"]:
+            if re.search(r"GiveOutcastReward\(|RemoveOutcast\(",r["match"],re.I):
+              print("MATCH",r["match_line"],r["match"])
+              for x in r["context"]: print(f'{x["line"]}: {x["text"]}')
+          print("=== BEACON CLAIM/STATE ===")
+          for r in out["beacon"]:
+            if re.search(r"FactionIntrigueRewards\.Grant\(faction, money, 150|ApplyOwnership\(",r["match"],re.I):
+              print("MATCH",r["match_line"],r["match"])
+              for x in r["context"]: print(f'{x["line"]}: {x["text"]}')
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hostile-fake-mission-final-reward-guards
+          path: |
+            projects/hostile_ecology_2026-12-08/fake_mission_semantics/FINAL_REWARD_GUARD_AUDIT.json
+            projects/hostile_ecology_2026-12-08/fake_mission_semantics/FINAL_REWARD_GUARD_SUMMARY.json
