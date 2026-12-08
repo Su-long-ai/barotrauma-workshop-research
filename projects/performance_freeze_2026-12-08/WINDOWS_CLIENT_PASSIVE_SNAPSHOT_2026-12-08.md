@@ -62,3 +62,26 @@ Until the active Barotrauma process exits:
 - allow only passive process/log/package inspection.
 
 The previous complete freeze remains F0 / UNATTRIBUTED.
+
+
+## Active __V10_PROBE_SKIPGATE__ contamination
+
+The live config also enables `LocalMods/__V10_PROBE_SKIPGATE__/filelist.xml`.
+
+Exact read-only source inspection shows this is an executable client C# probe, not a metadata-only marker:
+- subscribes to static `GameSettings.OnGameMainHasLoaded`;
+- starts a coroutine named `V10AutoCampaignProbe`;
+- reflects into the main menu;
+- selects the New Game tab;
+- calls `campaignSetupUI.FinishSetup`;
+- waits up to 7200 frames for a live GameSession / GameScreen;
+- writes progress to `V10_AUTOROUND_STATE.txt`;
+- `Dispose()` is empty and does not unsubscribe the static event.
+
+Consequences:
+- the current live session is **not admissible for controlled client performance A/B**;
+- passive package/process observations remain useful only as environment evidence;
+- future Shadow Culling / Enhanced Loading efficacy tests must use a clean canonical client profile without this probe;
+- because the probe has an empty Dispose despite static-event subscription, its own hot-unload lifecycle deserves cleanup before any client unload test.
+
+This is test-profile contamination, not evidence that the probe caused the prior complete freeze.
