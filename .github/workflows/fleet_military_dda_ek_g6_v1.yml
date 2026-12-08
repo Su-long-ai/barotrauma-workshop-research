@@ -1,0 +1,586 @@
+name: Fleet Military DDA EK exact G6 V1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/fleet-military-continuation-2026-12-08
+    paths:
+      - '.github/workflows/fleet_military_dda_ek_g6_v1.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fleet-military-dda-ek-g6-v1
+  cancel-in-progress: false
+
+jobs:
+  dda-ek-g6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          ref: 3eafacf96a914e10bc6e35f9aaa76f17caf138f1
+          path: product-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          path: preplay-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: 44168d85fa4854c6a8b5ef24b476bc81a0cbf924
+          path: military-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ec3112aff906a2ef94c54a4237cbf1cd9a9b72a0
+          path: g6-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install harness dependencies
+        run: pip install --disable-pip-version-check pexpect
+
+      - name: Install current server and exact DDA/EK plus B0 public Workshop closure
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"
+          SV="$RUNNER_TEMP/sv"
+          LIB="$RUNNER_TEMP/lib"
+          HIST="$RUNNER_TEMP/historical"
+          EV="projects/fleet_military_2026-12-08/dda_ek_g6_v1"
+          mkdir -p "$SC" "$SV" "$LIB" "$HIST" "$HOME/.steam/sdk64" "$EV"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          test -x "$SV/DedicatedServer" || chmod +x "$SV/DedicatedServer"
+
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_DDA_EK_HARDENING_V1.xml")
+          ids=[]
+          for e in ET.parse(p).getroot():
+              if e.tag.split("}")[-1]=="Workshop" and e.attrib["id"] not in ids:
+                  ids.append(e.attrib["id"])
+          pathlib.Path("b1_roots.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          PY
+          python product-source/scripts/verify_b0_public_payload.py plan --out b0_public_ids.txt
+          python - <<'PY'
+          from pathlib import Path
+          ids=[]
+          for name in ("b1_roots.txt","b0_public_ids.txt"):
+              for line in Path(name).read_text().splitlines():
+                  x=line.strip()
+                  if x and x not in ids: ids.append(x)
+          Path("g6_all_roots.txt").write_text("\n".join(ids)+"\n")
+          Path("g6_pending.txt").write_text("\n".join(ids)+"\n")
+          print("initial roots",len(ids))
+          PY
+
+          for round in 1 2 3 4 5 6; do
+            if ! grep -q '[^[:space:]]' g6_pending.txt; then break; fi
+            DL="$RUNNER_TEMP/g6-dl-$round.txt"
+            {
+              echo '@ShutdownOnFailedCommand 0'
+              echo "force_install_dir $LIB"
+              echo 'login anonymous'
+              while read -r id; do test -n "$id" && echo "workshop_download_item 602960 $id validate"; done < g6_pending.txt
+              echo quit
+            } > "$DL"
+            "$SC/steamcmd.sh" +runscript "$DL" || true
+            LIBROOT="$LIB/steamapps/workshop/content/602960" python - <<'PY'
+          import os,pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path(os.environ["LIBROOT"])
+          ids=[x.strip() for x in pathlib.Path("g6_all_roots.txt").read_text().splitlines() if x.strip()]
+          q=list(ids);seen=set()
+          while q:
+              wid=q.pop(0)
+              if wid in seen:continue
+              seen.add(wid)
+              fl=root/wid/"filelist.xml"
+              if not fl.exists():continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency":continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in seen and dep not in q:q.append(dep)
+          allids=sorted(seen|set(q))
+          missing=[x for x in allids if not (root/x/"filelist.xml").exists()]
+          pathlib.Path("g6_all_roots.txt").write_text("\n".join(allids)+"\n")
+          pathlib.Path("g6_pending.txt").write_text("\n".join(missing)+("\n" if missing else ""))
+          print("closure",len(allids),"missing",missing)
+          PY
+          done
+          test ! -s g6_pending.txt
+
+          python product-source/scripts/verify_b0_public_payload.py check \
+            --content "$LIB/steamapps/workshop/content/602960" \
+            --out "$EV/B0_PUBLIC_PAYLOAD.json"
+
+          pwsh -NoProfile -File scripts/build_vce_11534_linux.ps1             -ServerRoot "$SV"             -WorkRoot "$RUNNER_TEMP/vce-linux-build"             -EvidenceOut "$EV/VCE_BUILD.json"
+          python scripts/stage_dda_vce_linux_rebuild.py             --workshop-root "$LIB/steamapps/workshop/content/602960"             --server-root "$SV"             --rebuilt-dll "$RUNNER_TEMP/vce-linux-build/vce/bin/Linux/Server/VanillaComponentsExpandedServer.dll"             --out "$EV/VCE_STAGE.json"
+
+          python - <<'PY'
+          import json,pathlib
+          root=pathlib.Path("projects/fleet_military_2026-12-08/dda_ek_g6_v1")
+          b=json.loads((root/"VCE_BUILD.json").read_text(encoding="utf-8-sig"))
+          s=json.loads((root/"VCE_STAGE.json").read_text(encoding="utf-8"))
+          assert b.get("pass") and s.get("pass")
+          assert b.get("source_commit")=="cb4a0fa1fbbb2f5f05ca02627489ca11bd3b030a"
+          assert s.get("rebuilt_dll_sha256")==b.get("rebuilt_dll_sha256")
+          print("VCE Linux rebuild/stage",b["rebuilt_dll_sha256"])
+          PY
+
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+
+      - name: Materialize exact DDA/EK profile in locked order
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,pathlib,shutil,xml.etree.ElementTree as ET
+          profile=pathlib.Path("projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_DDA_EK_HARDENING_V1.xml")
+          product_commit="4e586bdebb47de8707fcd1aca7987e555323b90a"
+          rows=[]
+          for e in ET.parse(profile).getroot():
+              tag=e.tag.split("}")[-1]
+              if tag=="Vanilla": rows.append({"type":"Vanilla"})
+              elif tag=="Workshop": rows.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif tag=="Local": rows.append({"type":"Local","name":e.attrib["name"]})
+
+          sv=pathlib.Path(os.environ["SERVER"])
+          lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
+          roots=[
+              pathlib.Path("preplay-source/release/steam-ready-v1/workshop_packages"),
+              pathlib.Path("military-source/projects/latest_unrestricted_cn_2026-12-07/local_support"),
+              pathlib.Path("projects/fleet_military_2026-12-08/local_support"),
+          ]
+          localmap={}
+          for localroot in roots:
+              for fl in localroot.rglob("filelist.xml"):
+                  try:name=ET.parse(fl).getroot().attrib.get("name","")
+                  except ET.ParseError:continue
+                  if name:localmap[name]=fl.parent
+
+          def treehash(p):
+              h=hashlib.sha256()
+              for f in sorted(x for x in p.rglob("*") if x.is_file()):
+                  h.update(f.relative_to(p).as_posix().encode());h.update(b"\0")
+                  with f.open("rb") as fh:
+                      for chunk in iter(lambda:fh.read(1024*1024),b""):h.update(chunk)
+              return h.hexdigest()
+
+          lm=sv/"LocalMods"
+          if lm.exists():shutil.rmtree(lm)
+          lm.mkdir(parents=True)
+          regs=[];active=[]
+          for i,row in enumerate(rows):
+              if row["type"]=="Vanilla":continue
+              if row["type"]=="Workshop":
+                  src=lib/row["id"];folder=row["id"]
+              else:
+                  src=localmap.get(row["name"])
+                  if src is None:raise SystemExit("missing local B1 support "+row["name"])
+                  folder=src.name
+              if not (src/"filelist.xml").is_file():raise SystemExit("missing B1 package filelist "+str(src))
+              shutil.copytree(src,lm/folder,dirs_exist_ok=True)
+              rel=f"LocalMods/{folder}/filelist.xml"
+              regs.append(rel)
+              active.append({"index":i,**row,"folder":folder,"filelist":rel,"tree_sha256":treehash(src)})
+
+          root=ET.Element("config",{"version":"1.15.34.1","language":"Simplified Chinese","verboselogging":"false","savedebugconsolelogs":"true","autoordermodlist":"false"})
+          cps=ET.SubElement(root,"contentpackages")
+          ET.SubElement(cps,"corepackage",{"path":"Content/ContentPackages/Vanilla.xml"})
+          rp=ET.SubElement(cps,"regularpackages")
+          for rel in regs:ET.SubElement(rp,"package",{"path":rel,"enabled":"true"})
+          tree=ET.ElementTree(root);ET.indent(tree,space="  ");tree.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+
+          sr=ET.Element("serversettings",{"name":"QYZ DDA EK Exact G6","ServerName":"QYZ DDA EK Exact G6","IsPublic":"False","password":"","port":"27015","queryport":"27016","enableupnp":"false","RequireAuthentication":"False","MaxPlayers":"4","autorestart":"false","StartWhenClientsReady":"False","AllowSpectating":"True"})
+          st=ET.ElementTree(sr);ET.indent(st,space="  ");st.write(sv/"serversettings.xml",encoding="utf-8",xml_declaration=True)
+
+          psha=hashlib.sha256(profile.read_bytes()).hexdigest()
+          identity={
+              "schema":"qyz.g6.dda-ek-hardening.identity.v1",
+              "game_version":"1.15.34.1",
+              "product_source_commit":product_commit,
+              "profile_path":"projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_MILITARY_DDA_EK_HARDENING_V1.xml",
+              "profile_sha256":psha,
+              "production_packages":active,
+              "active_count":len(active),
+              "expected_active_count":sum(1 for r in rows if r["type"]!="Vanilla"),
+              "server_exe_sha256":hashlib.sha256((sv/"DedicatedServer").read_bytes()).hexdigest(),
+              "scope":"EXACT_DDA_EK_HARDENING_NO_TEST_MOD_OVERLAY"
+          }
+          out=pathlib.Path("projects/fleet_military_2026-12-08/dda_ek_g6_v1")
+          (out/"IDENTITY.json").write_text(json.dumps(identity,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          if identity["active_count"]!=identity["expected_active_count"]:raise SystemExit("active package count mismatch")
+          if not all(x.get("tree_sha256") for x in active):raise SystemExit("package tree hash missing")
+          print(json.dumps({"profile_sha256":psha,"active_count":len(active)},indent=2))
+          PY
+
+          # Freeze two clean copies before either vessel mutates selected-sub/config state.
+          D15A="$RUNNER_TEMP/ddaek-d15a"
+          D15="$RUNNER_TEMP/ddaek-d15b"
+          rm -rf "$D15A" "$D15"
+          cp -a "$SERVER" "$D15A"
+          cp -a "$SERVER" "$D15"
+          echo "DDAEK_D15A=$D15A" >> "$GITHUB_ENV"
+          echo "DDAEK_D15B=$D15" >> "$GITHUB_ENV"
+
+      - name: Make protocol client explicitly ready for round start
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path("rebound-upstream/tools/fakeclients/Program.cs")
+          s=p.read_text(encoding="utf-8")
+          # The upstream load client always reports campaign-save id 0, which makes
+          # a campaign server resend the same save every few seconds. Mirror the real
+          # client's campaign SyncIds acknowledgement using the values supplied in
+          # QUERY_STARTGAME so the protocol client behaves like a campaign client.
+          field_anchor="    ushort lobbyId, chatId, clientListId, eventId, inputId;"
+          if s.count(field_anchor) != 1:
+              raise SystemExit(f"fakeclient field anchor count={s.count(field_anchor)}")
+          s=s.replace(field_anchor,field_anchor+"\n    ushort campaignSaveId; byte campaignId; readonly List<ushort> campaignUpdateIds = new List<ushort>();\n    readonly Dictionary<byte, int> fileSizes = new Dictionary<byte, int>();\n    readonly Dictionary<byte, int> fileExpected = new Dictionary<byte, int>();\n    DateTime nextCharacterInfoSend = DateTime.MinValue;\n    string g6ControlFile => Path.Combine(Environment.GetEnvironmentVariable(\"BARO_DIR\") ?? Directory.GetCurrentDirectory(), \"qyz_g6_manage_round.flag\");")
+
+          send_anchor="    void SendLobby()"
+          if s.count(send_anchor) != 1:
+              raise SystemExit(f"fakeclient SendLobby anchor count={s.count(send_anchor)}")
+          helper=[
+              "    void SendCampaignSelection(ushort currentLoc, ushort selectedLoc)",
+              "    {",
+              "        IWriteMessage req = new WriteOnlyMessage();",
+              "        req.WriteByte((byte)ClientPacketHeader.SERVER_COMMAND);",
+              "        req.WriteUInt16((UInt16)ClientPermissions.ManageCampaign);",
+              "        req.WriteUInt16(currentLoc);",
+              "        req.WriteUInt16(selectedLoc);",
+              "        req.WriteUInt16(UInt16.MaxValue); // no debug teleport",
+              "        req.WriteByte(0); // selected missions",
+              "        req.WriteBoolean(false); // hull repairs",
+              "        req.WriteBoolean(false); // item repairs",
+              "        req.WriteBoolean(false); // lost shuttles",
+              "        req.WriteByte(0); // buy crate stores",
+              "        req.WriteByte(0); // sub-sell crate stores",
+              "        req.WriteByte(0); // purchased item stores",
+              "        req.WriteByte(0); // sold item stores",
+              "        req.WriteUInt16(0); // purchased upgrades",
+              "        req.WriteUInt16(0); // purchased item swaps",
+              "        Send(req, DeliveryMethod.Reliable);",
+              "        Console.WriteLine($\"[fake-g6] select_map current={currentLoc} selected={selectedLoc} name={name}\");",
+              "    }",
+              "",
+              "    void SendManageRoundStart()",
+              "    {"
+              "        IWriteMessage req = new WriteOnlyMessage();",
+              "        req.WriteByte((byte)ClientPacketHeader.SERVER_COMMAND);",
+              "        req.WriteUInt16((UInt16)ClientPermissions.ManageRound);",
+              "        req.WriteBoolean(false); // round start / campaign level transition request",
+              "        req.WriteBoolean(false); // continueCampaign",
+              "        Send(req, DeliveryMethod.Reliable);",
+              "        Console.WriteLine($\"[fake-g6] manage_round_start name={name}\");",
+              "    }",
+              "",
+              "    void PollG6Control()",
+              "    {",
+              "        if (!File.Exists(g6ControlFile)) return;",
+              "        string command = \"\";",
+              "        try { command = File.ReadAllText(g6ControlFile).Trim(); } catch { }",
+              "        try { File.Delete(g6ControlFile); } catch { }",
+              "        if (command.StartsWith(\"select:\", StringComparison.OrdinalIgnoreCase))",
+              "        {",
+              "            string[] parts = command.Split(\":\");",
+              "            if (parts.Length == 3 && UInt16.TryParse(parts[1], out ushort currentLoc) && UInt16.TryParse(parts[2], out ushort selectedLoc))",
+              "            {",
+              "                SendCampaignSelection(currentLoc, selectedLoc);",
+              "                return;",
+              "            }",
+              "            Console.WriteLine($\"[fake-g6] invalid_control command={command}\");",
+              "            return;",
+              "        }",
+              "        SendManageRoundStart();",
+              "    }",
+              "",
+              "    void SendCharacterInfo()", 
+              "    {",
+              "        // Match the real client's SendSpectateStatus path: this is enough for",
+              "        // StartGame to include the client; the server creates default CharacterInfo",
+              "        // and assigns a legal job when no full CharacterInfo was supplied.",
+              "        IWriteMessage info = new WriteOnlyMessage();",
+              "        info.WriteByte((byte)ClientPacketHeader.UPDATE_CHARACTERINFO);",
+              "        info.WriteBoolean(false); // SpectateOnly",
+              "        info.WriteBoolean(false); // CampaignCharacterDiscarded",
+              "        info.WriteBoolean(false); // no full CharacterInfo",
+              "        info.WritePadBits();",
+              "        Send(info, DeliveryMethod.Reliable);",
+              "    }",
+              "",
+              "    void SendFileAck(byte id, int expecting, int lastSeen, bool reliable)",
+              "    {",
+              "        IWriteMessage ack = new WriteOnlyMessage();",
+              "        ack.WriteByte((byte)ClientPacketHeader.FILE_REQUEST);",
+              "        ack.WriteByte((byte)FileTransferMessageType.Data);",
+              "        ack.WriteByte(id);",
+              "        ack.WriteInt32(expecting);",
+              "        ack.WriteInt32(lastSeen);",
+              "        Send(ack, reliable ? DeliveryMethod.Reliable : DeliveryMethod.Unreliable);",
+              "    }",
+              "",
+              "    void ReadFileTransfer(IReadMessage msg)",
+              "    {",
+              "        FileTransferMessageType type = (FileTransferMessageType)msg.ReadByte();",
+              "        if (type == FileTransferMessageType.Initiate)",
+              "        {",
+              "            byte id = msg.ReadByte();",
+              "            msg.ReadByte(); // FileTransferType",
+              "            int size = msg.ReadInt32();",
+              "            msg.ReadString(); // file name",
+              "            if (!fileSizes.ContainsKey(id)) fileSizes[id] = size;",
+              "            if (!fileExpected.ContainsKey(id)) fileExpected[id] = 0;",
+              "            SendFileAck(id, fileExpected[id], fileExpected[id], true);",
+              "            return;",
+              "        }",
+              "        if (type == FileTransferMessageType.Data)",
+              "        {",
+              "            byte id = msg.ReadByte();",
+              "            int offset = msg.ReadInt32();",
+              "            int len = msg.ReadUInt16();",
+              "            msg.ReadBytes(len);",
+              "            int expecting = fileExpected.TryGetValue(id, out int cur) ? cur : 0;",
+              "            if (offset == expecting) expecting += len;",
+              "            fileExpected[id] = expecting;",
+              "            int size = fileSizes.TryGetValue(id, out int knownSize) ? knownSize : expecting;",
+              "            SendFileAck(id, expecting, offset, expecting >= size);",
+              "            return;",
+              "        }",
+              "        if (type == FileTransferMessageType.Cancel)",
+              "        {",
+              "            byte id = msg.ReadByte();",
+              "            fileSizes.Remove(id);",
+              "            fileExpected.Remove(id);",
+              "        }",
+              "    }",
+              "",
+              "    void WriteCampaignAck(IWriteMessage outmsg)",
+              "    {",
+              "        if (campaignSaveId == 0) { outmsg.WriteUInt16(0); return; }",
+              "        outmsg.WriteUInt16(campaignSaveId);",
+              "        outmsg.WriteByte(campaignId);",
+              "        foreach (ushort id in campaignUpdateIds) outmsg.WriteUInt16(id);",
+              "        outmsg.WriteBoolean(false); // CampaignCharacterDiscarded",
+              "    }",
+              "",
+          ]
+          s=s.replace(send_anchor,"\n".join(helper)+send_anchor)
+          lobby_body_anchor="    void SendLobby()\n    {"
+          if s.count(lobby_body_anchor) != 1:
+              raise SystemExit(f"fakeclient SendLobby body anchor count={s.count(lobby_body_anchor)}")
+          s=s.replace(lobby_body_anchor,lobby_body_anchor+"\n        if (DateTime.UtcNow >= nextCharacterInfoSend) { SendCharacterInfo(); nextCharacterInfoSend = DateTime.UtcNow.AddSeconds(1); }")
+          campaign_ack_pattern=r"(?m)^(?P<indent>\s*)outmsg\.WriteUInt16\(0\);\s*// no campaign save\s*$"
+          s,n=re.subn(campaign_ack_pattern,r"\g<indent>WriteCampaignAck(outmsg);",s)
+          if n != 2:
+              raise SystemExit(f"fakeclient campaign ack anchor count={n}")
+
+          anchor="            case ServerPacketHeader.STARTGAME:"
+          if s.count(anchor) != 1:
+              raise SystemExit(f"fakeclient STARTGAME anchor count={s.count(anchor)}")
+          block=[
+              "            case ServerPacketHeader.FILE_TRANSFER:",
+              "                ReadFileTransfer(msg);",
+              "                break;",
+              "            case ServerPacketHeader.QUERY_STARTGAME:",
+              "                // Consume the same campaign identity fields as the real client.",
+              "                msg.ReadString(); // sub name",
+              "                msg.ReadString(); // sub hash",
+              "                bool hasEnemySub = msg.ReadBoolean();",
+              "                if (hasEnemySub) { msg.ReadString(); msg.ReadString(); }",
+              "                msg.ReadBoolean(); // using shuttle",
+              "                msg.ReadString();  // shuttle name",
+              "                msg.ReadString();  // shuttle hash",
+              "                campaignId = msg.ReadByte();",
+              "                campaignSaveId = msg.ReadUInt16();",
+              "                campaignUpdateIds.Clear();",
+              "                foreach (MultiPlayerCampaign.NetFlags flag in Enum.GetValues(typeof(MultiPlayerCampaign.NetFlags)))",
+              "                    campaignUpdateIds.Add(msg.ReadUInt16());",
+              "                // G6 control: ready, non-AFK, non-spectating; server assigns normal character.",
+              "                IWriteMessage ready = new WriteOnlyMessage();",
+              "                ready.WriteByte((byte)ClientPacketHeader.RESPONSE_STARTGAME);",
+              "                ready.WriteBoolean(true);  // ReadyToStart",
+              "                ready.WriteBoolean(false); // AFK",
+              "                ready.WriteBoolean(false); // Spectating",
+              "                ready.WriteBoolean(false); // CampaignCharacterDiscarded",
+              "                ready.WriteBoolean(false); // CharacterInfo already supplied in lobby",
+              "                ready.WritePadBits();",
+              "                Send(ready, DeliveryMethod.Reliable);",
+              "                break;",
+          ]
+          s=s.replace(anchor,"\n".join(block)+"\n"+anchor)
+          tick_anchor="        if (finalized) SendIngame(); else SendLobby();"
+          if s.count(tick_anchor) != 1:
+              raise SystemExit(f"fakeclient tick anchor count={s.count(tick_anchor)}")
+          s=s.replace(tick_anchor,"        PollG6Control();\n"+tick_anchor)
+          p.write_text(s,encoding="utf-8")
+          PY
+      - name: Build current-version protocol client
+        shell: bash
+        run: |
+          set -euxo pipefail
+          PUB="$LIB/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux"
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj -c Release -o "$RUNNER_TEMP/fakeclients" \
+            -p:GameDir="$SERVER" -p:PubDir="$PUB"
+          test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
+          echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
+
+      - name: Run canonical exact-B1 G6 with Bastion
+        shell: bash
+        run: |
+          set -euxo pipefail
+          OUT="projects/fleet_military_2026-12-08/dda_ek_g6_v1/d15a"
+          rm -f "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/"*.save 2>/dev/null || true
+          python g6-source/scripts/probe_station_transition_g6.py \
+            --server "$DDAEK_D15A" \
+            --fake-client "$FAKE" \
+            --out "$OUT" \
+            --save-name "qyz-dda-ek-g6-a" \
+            --sub "[LRSS] D-15歼星舰"
+          python g6-source/scripts/validate_g6_result.py "$OUT/RESULT.json"
+          python g6-source/scripts/validate_g6_runtime_logs.py \
+            --phase1-log "$OUT/phase1.server.txt" \
+            --phase2-log "$OUT/phase2.server.txt" \
+            --expected-version "1.15.34.1" \
+            --expected-submarine "[LRSS] D-15歼星舰" \
+            --result "$OUT/RESULT.json" \
+            --out "$OUT/RUNTIME_IDENTITY.json"
+          python g6-source/scripts/pack_g6_receipt.py \
+            --result "$OUT/RESULT.json" \
+            --identity "projects/fleet_military_2026-12-08/dda_ek_g6_v1/IDENTITY.json" \
+            --runtime-log-identity "$OUT/RUNTIME_IDENTITY.json" \
+            --game-version "1.15.34.1" \
+            --variant "DDA_EK_D15_A" \
+            --submarine "[LRSS] D-15歼星舰" \
+            --vessel-workshop-id "3116931023" \
+            --source-commit "ec3112aff906a2ef94c54a4237cbf1cd9a9b72a0" \
+            --evidence-status PASS_PROFILE \
+            --out "$OUT/ACCEPTANCE.json"
+
+      - name: Run canonical exact-B1 G6 with D-15
+        shell: bash
+        run: |
+          set -euxo pipefail
+          OUT="projects/fleet_military_2026-12-08/dda_ek_g6_v1/d15"
+          rm -f "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/"*.save 2>/dev/null || true
+          python g6-source/scripts/probe_station_transition_g6.py \
+            --server "$DDAEK_D15B" \
+            --fake-client "$FAKE" \
+            --out "$OUT" \
+            --save-name "qyz-dda-ek-g6-b" \
+            --sub "[LRSS] D-15歼星舰"
+          python g6-source/scripts/validate_g6_result.py "$OUT/RESULT.json"
+          python g6-source/scripts/validate_g6_runtime_logs.py \
+            --phase1-log "$OUT/phase1.server.txt" \
+            --phase2-log "$OUT/phase2.server.txt" \
+            --expected-version "1.15.34.1" \
+            --expected-submarine "[LRSS] D-15歼星舰" \
+            --result "$OUT/RESULT.json" \
+            --out "$OUT/RUNTIME_IDENTITY.json"
+          python g6-source/scripts/pack_g6_receipt.py \
+            --result "$OUT/RESULT.json" \
+            --identity "projects/fleet_military_2026-12-08/dda_ek_g6_v1/IDENTITY.json" \
+            --runtime-log-identity "$OUT/RUNTIME_IDENTITY.json" \
+            --game-version "1.15.34.1" \
+            --variant "DDA_EK_D15_B" \
+            --submarine "[LRSS] D-15歼星舰" \
+            --vessel-workshop-id "3116931023" \
+            --source-commit "ec3112aff906a2ef94c54a4237cbf1cd9a9b72a0" \
+            --evidence-status PASS_PROFILE \
+            --out "$OUT/ACCEPTANCE.json"
+
+      - name: Aggregate exact DDA/EK G6 receipt
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json,pathlib
+          root=pathlib.Path("projects/fleet_military_2026-12-08/dda_ek_g6_v1")
+          identity=json.loads((root/"IDENTITY.json").read_text(encoding="utf-8"))
+          public=json.loads((root/"B0_PUBLIC_PAYLOAD.json").read_text(encoding="utf-8"))
+          d15a=json.loads((root/"d15a/RESULT.json").read_text(encoding="utf-8"))
+          d15=json.loads((root/"d15/RESULT.json").read_text(encoding="utf-8"))
+          result={
+              "schema":"qyz.g6.dda-ek-hardening.v1",
+              "identity":identity,
+              "b0_public_payload_outcome":public.get("outcome"),
+              "runs":{
+                  "D15_A":{"pass":d15a.get("pass"),"result":"d15a/RESULT.json"},
+                  "D15_B":{"pass":d15.get("pass"),"result":"d15/RESULT.json"}
+              }
+          }
+          result["profile_g6_pass"]=bool(
+              identity.get("profile_source_branch")=="integration/fleet-military-continuation-2026-12-08"
+              and identity.get("active_count")==identity.get("expected_active_count")
+              and public.get("outcome")=="MATCH"
+              and d15a.get("pass") and d15.get("pass")
+          )
+          (root/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"pass":result["profile_g6_pass"],"profile_sha256":identity.get("profile_sha256"),"active_count":identity.get("active_count"),"d15_a":d15a.get("pass"),"d15_b":d15.get("pass")},ensure_ascii=False,indent=2))
+          raise SystemExit(0 if result["profile_g6_pass"] else 2)
+          PY
+
+      - name: Persist exact DDA/EK G6 evidence
+        if: always()
+        shell: bash
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/fleet_military_2026-12-08/dda_ek_g6_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "[fleet-military] record exact DDA EK G6"
+            for i in 1 2 3 4 5; do
+              git pull --rebase origin integration/fleet-military-continuation-2026-12-08
+              if git push origin HEAD:integration/fleet-military-continuation-2026-12-08; then exit 0; fi
+              sleep $((i*2))
+            done
+            exit 1
+          fi
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fleet-military-dda-ek-g6-v1
+          path: projects/fleet_military_2026-12-08/dda_ek_g6_v1
+          if-no-files-found: warn
