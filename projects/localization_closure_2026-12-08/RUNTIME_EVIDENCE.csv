@@ -1,6 +1,6 @@
-WorkshopId,RuntimeState,Reason
+﻿WorkshopId,RuntimeState,Reason
 3341377109,CURRENT_RUNTIME_PASS,Military route: S.A.F.S isolated Dedicated Server + Enhanced Armaments pair passed on 1.15.34.1 despite legacy filelist header.
-3159849099,KNOWN_RUNTIME_BLOCKER,Military route: DDA held because VCE 2.1.0 Dedicated Server dependency fails on System.Collections.Immutable 9.0.0.0.
+3159849099,ROUTE_REEVALUATION_GATE,Controlled VCE rebuild against real 1.15.34.1 reaches DDA server startup with 0 material errors and GunsmithFramework validation clean; specialist route still HOLD pending dependency adoption and EA job/world merge.
 2518816103,CURRENT_RUNTIME_PASS,Hostile/world route baseline has project runtime evidence on the current collection.
 3822006749,CURRENT_RUNTIME_PASS,Hostile route marks Kubek 3.5.4 baseline server-proven; localization code-UI blocker remains independent.
 2964069479,CURRENT_RUNTIME_PASS,Military MAIN V1: EA+SAFS+AdvancedArmor and full composed MAIN reach Server started on Barotrauma 1.15.34.1.
@@ -10,11 +10,11 @@ WorkshopId,RuntimeState,Reason
 3516482057,CURRENT_RUNTIME_PASS,Military handoff: EA + Tidebreaker + QYZ Tidebreaker CN Delta 1.0.59 runtime PASS; expanded stack also PASS.
 3790825866,PATCH_REQUIRED_ROUND_PASS,Raw current Enhanced Pirates fails removed 1.15.34.1 APIs (SubmarineInfo.IsEnemySubmarine / Turret.ActiveUser). Fail-closed compatibility recipe applies cleanly and reaches a real Linux dedicated round; Windows patched-stack/shared-method behavior proof remains.
 3006663408,CURRENT_STARTUP_PASS,Original lower-coupling pirate/faction route starts on current Windows dedicated server with zero hard errors; campaign hostile-sub behavior remains functional gate.
-3428506670,KNOWN_RUNTIME_BLOCKER,Isolated dependency-complete XCOM current profile fails: VCE cannot load System.Collections.Immutable 9.0.0 and XCOM root hits current C# API/ LINQ compilation errors.
-3606054332,KNOWN_RUNTIME_BLOCKER,Current VCE 2.1.0 server binary requires System.Collections.Immutable 9.0.0 and blocks XCOM/DDA current dedicated runtime.
+3428506670,ISOLATED_RUNTIME_PASS,Hostile Round 13: current Windows workflow PASS and Linux real XCOM_ocean_floater mission round PASS after compatibility patch + VCE bridge; keep isolated for broad campaign/AI overlap and localization review.
+3606054332,ROUTE_REEVALUATION_GATE,"VCE compatibility is proven through route-specific rebuilt/bridged variants, not the untouched shipped binary; dependency remains route-scoped rather than globally closed."
 2510534927,CURRENT_STARTUP_PASS,AVP-Aliens + CN beside Barotraumatic + Kubek reaches current Windows DedicatedServer startup with zero hard errors; interactive spawn/mission pressure remains.
 3810623890,PERFORMANCE_GATED_STARTUP_PASS,"COMBAT + Adaptive Europa starts on current Windows dedicated server; 30-Crawler/60s A-B measured mean CPU ratio 1.349 and p95 1.400 vs COMBAT, so performance remains the promotion gate."
-2184257427,SUB_TEXT_SUPPORT_VALIDATED_STARTUP_PASS,Global compatibility support QYZ New Wrecks CN Runtime 1.0 validates 10/10 descriptions and 26/26 ItemLabel mappings with scope_guard=true; current world stack dedicated startup PASS. Disposable campaign generation/Thalamus/move-sale/transition/save-reload remain.
+2184257427,SUB_TEXT_SUPPORT_RUNTIME_PROVEN,World V6: QYZ New Wrecks CN runtime hits natural generated content; content-only and deterministic rounds pass; fresh campaign save and second-process reload pass without M&S.
 3621263586,CLIENT_ONLY_GATE,Shadow Culling 3.2.3 exact 1.15.34.1; dedicated inclusion does not prove render correctness/GPU/frame-time/culling benefit. Requires client render + transition acceptance.
 3623124595,TRANSITION_GATE,"Enhanced Loading 2.2 exact current; GenerationOptimizer, Dynamic MemoryManager and ParallelLoader all activate, but repeated StartRound->EndRound/unload->second StartRound and client loading timing remain."
 3848036735,PARTIAL_FEATURE_GATE,"Rebound Guard 0.4.17 exact current; package/runtime clean, but Lua bridge optimization, reference-enumeration lifetime fix and Lua event fast paths fail closed on current fingerprints. Network/multiplayer/transition A-B remains."
@@ -23,3 +23,17 @@ WorkshopId,RuntimeState,Reason
 3618710101,ALTERNATIVE_RUNTIME_GATE,PerformanceEnhancement 0.89.4 exact-current but reproduces MapEntity update phases and checks foreign UpdateAll patches; only experimental ProjectEP companion route.
 3629459376,ALTERNATIVE_RUNTIME_GATE,ProjectEP is a fork-level alternate runtime with broad Hull/Gap/physics/network/loader blast radius; not an ordinary MAIN mod delta.
 3617551399,ALTERNATIVE_RUNTIME_GATE,EntityDisableDistance 1.92.3 declares 1.15.33.2 and patches Item.Update plus StartRound/EndRound; experimental simulation-suppression route.
+2544952900,CN_RUNTIME_UNRESOLVED,"ADV Beacon static translation is 233/233, but v1.0 runtime audit had unresolved rendered labels; normalized v1.1 12-round validation is in progress."
+2811300302,CURRENT_RUNTIME_PASS,QOL authority: BetterFabricatorUI is accepted MAIN in NEUTRAL V4 with current client/source evidence.
+3231293294,CURRENT_RUNTIME_PASS,"QOL authority: BetterHealthUI inherited Windows CLIENT PASS, 17/17 packages, Chinese UI, save reload and restart, 0 material errors."
+3783463427,CURRENT_RUNTIME_PASS,QOL authority: item detail display is already accepted in NEUTRAL V4 with native Chinese evidence.
+3847124130,CLIENT_ROUND_PASS,Global compatibility candidate runtime reaches current server + real Round started with zero compile/package errors; specialist QOL still requires Windows client UI/input/persistence/performance acceptance.
+3574799606,CLIENT_ROUND_PASS,Global compatibility candidate runtime reaches current server + real Round started with zero compile/package errors; specialist QOL still requires Windows client UI/input/persistence/performance acceptance.
+3157899228,CLIENT_ROUND_PASS,Global compatibility candidate runtime reaches current server + real Round started with zero compile/package errors; specialist QOL still requires Windows client UI/input/persistence/performance acceptance.
+3603749650,CLIENT_ROUND_PASS,Global compatibility candidate runtime reaches current server + real Round started with zero compile/package errors; specialist QOL still requires Windows client UI/input/persistence/performance acceptance.
+3447054878,CLIENT_ROUND_PASS,Global compatibility candidate runtime reaches current server + real Round started with zero compile/package errors; specialist QOL still requires Windows client UI/input/persistence/performance acceptance.
+3342076717,CLIENT_ROUND_PASS,Global compatibility candidate runtime reaches current server + real Round started with zero compile/package errors; specialist QOL still requires Windows client UI/input/persistence/performance acceptance.
+3748775860,CLIENT_ROUND_PASS,Global compatibility candidate runtime reaches current server + real Round started with zero compile/package errors; specialist QOL still requires Windows client UI/input/persistence/performance acceptance.
+3755568522,CLIENT_ROUND_PASS,Global compatibility candidate runtime reaches current server + real Round started with zero compile/package errors; specialist QOL still requires Windows client UI/input/persistence/performance acceptance.
+3725585101,BEHAVIOR_ROUND_PASS,Global compatibility candidate runtime reaches current server + real Round started with zero compile/package errors; campaign/content behavior remains the specialist promotion gate.
+2767049553,BEHAVIOR_ROUND_PASS,Global compatibility candidate runtime reaches current server + real Round started with zero compile/package errors; campaign/content behavior remains the specialist promotion gate.

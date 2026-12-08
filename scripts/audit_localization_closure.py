@@ -43,6 +43,9 @@ WORKSHOP_SUPPORT_LINKS = {
 }
 
 LOCAL_SUPPORT_LINKS = {
+    "2499918466": [
+        ("local:QYZ_BaroCraftables_CN_Delta_1.0", "projects/localization_closure_2026-12-08/support/QYZ_BaroCraftables_CN_Delta_1.0"),
+    ],
     "3725585101": [
         ("local:QYZ_Level_Catchup_Crew_CN_Delta_1.0", "projects/localization_closure_2026-12-08/support/QYZ_Level_Catchup_Crew_CN_Delta_1.0"),
     ],
@@ -723,12 +726,19 @@ def cmd_merge(args):
         root_id = rec["workshop_id"]
         for dep in rec.get("filelist_dependencies", []):
             optional = str(dep.get("optional", "")).strip().lower() in {"true", "1", "yes"}
-            for rid in dep.get("ids", []):
-                if not optional:
-                    dep_graph[root_id].add(rid)
-                    dep_rec = byid.get(rid)
-                    if dep_rec is None or dep_rec.get("status") != "AUDITED":
-                        mandatory_gap_by_root[root_id].append(rid)
+            dep_ids = list(dep.get("ids", []))
+            available_ids = [
+                rid for rid in dep_ids
+                if byid.get(rid) is not None and byid[rid].get("status") == "AUDITED"
+            ]
+            if not optional:
+                if available_ids:
+                    # Barotrauma Dependency ids/names are alternative package identities.
+                    # One audited alternative satisfies the dependency; do not require every ID.
+                    for rid in available_ids:
+                        dep_graph[root_id].add(rid)
+                elif dep_ids:
+                    mandatory_gap_by_root[root_id].append("/".join(dep_ids))
         for rid in rec.get("required_ids", []):
             dep_rec = byid.get(rid)
             if dep_rec is None or dep_rec.get("status") != "AUDITED":
@@ -994,7 +1004,19 @@ def cmd_merge(args):
 
         row["RuntimeEvidence"] = runtime_state
         row["RuntimeEvidenceReason"] = runtime.get("Reason", "")
-        if runtime_state in {"BLOCKED", "KNOWN_RUNTIME_BLOCKER"}:
+        if runtime_state == "SUB_TEXT_SUPPORT_RUNTIME_PROVEN" and row["FinalStaticGate"] in {"SUB_TEXT_REVIEW", "STATIC_CLOSED", "VERSION_RUNTIME_GATE"}:
+            row["EffectiveCompatibilityGate"] = "CLOSED_RUNTIME_PROVEN"
+        elif runtime_state == "CN_RUNTIME_UNRESOLVED":
+            row["EffectiveCompatibilityGate"] = "SUB_TEXT_RUNTIME_GATE"
+        elif runtime_state == "CLIENT_ROUND_PASS" and row["FinalStaticGate"] in {"STATIC_CLOSED", "VERSION_RUNTIME_GATE"}:
+            row["EffectiveCompatibilityGate"] = "CLIENT_ACCEPTANCE_GATE"
+        elif runtime_state == "BEHAVIOR_ROUND_PASS" and row["FinalStaticGate"] in {"STATIC_CLOSED", "VERSION_RUNTIME_GATE"}:
+            row["EffectiveCompatibilityGate"] = "BEHAVIOR_RUNTIME_GATE"
+        elif runtime_state == "ISOLATED_RUNTIME_PASS" and row["FinalStaticGate"] in {"STATIC_CLOSED", "VERSION_RUNTIME_GATE"}:
+            row["EffectiveCompatibilityGate"] = "ISOLATED_RUNTIME_GATE"
+        elif runtime_state == "ROUTE_REEVALUATION_GATE":
+            row["EffectiveCompatibilityGate"] = "ROUTE_REEVALUATION_GATE"
+        elif runtime_state in {"BLOCKED", "KNOWN_RUNTIME_BLOCKER"}:
             row["EffectiveCompatibilityGate"] = "HOLD_RUNTIME_BLOCKED"
         elif runtime_state == "PATCH_REQUIRED_ROUND_PASS":
             row["EffectiveCompatibilityGate"] = "PATCH_REQUIRED_RUNTIME_GATE"

@@ -1,4 +1,4 @@
-WorkshopId,ReviewState,Reason
+﻿WorkshopId,ReviewState,Reason
 2852411866,CN_HARDCODED_OK,T.S.M narrowed code hits are Chinese player-facing UI strings; no untranslated English code UI found in manual review.
 3848036735,CN_BILINGUAL_OK,Performance & Anti-Rubberband narrowed code hits are Chinese/bilingual status and option labels; not an English-only localization blocker.
 3702794488,DIAGNOSTIC_ONLY,"The sole narrowed English literal is a developer/layout warning, not normal gameplay UX."
@@ -12,3 +12,4 @@ WorkshopId,ReviewState,Reason
 3755568522,DIAGNOSTIC_ONLY,"Extra Info Repair Markers narrowed hit is GUID/path construction, not player-visible English UI; route evidence marks native Simplified Chinese."
 2652506080,ENGLISH_CODE_UI_BLOCKER,QOL authority decompile marks hard-coded English in DLL; absence of source literals in static scanner must not produce a false green gate.
 3461739344,ENGLISH_CODE_UI_BLOCKER,Item Finder has hard-coded English Lua UI such as Search in and Toggle key; pure Text XML cannot close it.
+3748775860,DYNAMIC_OR_TRANSLATED_OK,"QOL live-text capture proves 37/37 current UI keys and QYZ delta coverage. Narrow scanner hits are product name, CLR type strings/path construction and an exceptional library diagnostic, not ordinary untranslated UI."
