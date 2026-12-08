@@ -150,6 +150,39 @@ def main() -> int:
                                 fail(f"{rel_dir}: duplicate Text override key across package: {key}")
                             text_keys.add(key)
 
+        modconfig = package_dir / "ModConfig.xml"
+        modconfig_lua_resources = 0
+        if modconfig.exists():
+            try:
+                mod_root = ET.parse(modconfig).getroot()
+            except Exception as exc:
+                fail(f"{rel_dir}: invalid ModConfig.xml: {exc}")
+                mod_root = None
+            if mod_root is not None:
+                if mod_root.tag != "ModConfig":
+                    fail(f"{rel_dir}: ModConfig.xml root must be <ModConfig>, found <{mod_root.tag}>")
+                for lua in mod_root.findall(".//Lua"):
+                    modconfig_lua_resources += 1
+                    file_raw = (lua.attrib.get("File") or "").strip()
+                    folder_raw = (lua.attrib.get("Folder") or "").strip()
+                    if not file_raw and not folder_raw:
+                        fail(f"{rel_dir}: ModConfig Lua resource has neither File nor Folder")
+                    if file_raw:
+                        resolved = resolve_mod_path(package_dir, file_raw)
+                        if resolved is None:
+                            warn(f"{rel_dir}: ModConfig Lua File is external/non-ModDir and not statically checked: {file_raw}")
+                        elif not resolved.is_file():
+                            fail(f"{rel_dir}: ModConfig Lua File missing: {file_raw}")
+                    if folder_raw:
+                        resolved = resolve_mod_path(package_dir, folder_raw)
+                        if resolved is None:
+                            warn(f"{rel_dir}: ModConfig Lua Folder is external/non-ModDir and not statically checked: {folder_raw}")
+                        elif not resolved.is_dir():
+                            fail(f"{rel_dir}: ModConfig Lua Folder missing: {folder_raw}")
+                    autorun = (lua.attrib.get("IsAutorun") or "false").strip().lower()
+                    if autorun not in {"true", "false"}:
+                        fail(f"{rel_dir}: ModConfig Lua IsAutorun must be true/false, found {autorun!r}")
+
         validation = package_dir / "VALIDATION.json"
         if not validation.exists():
             warn(f"{rel_dir}: no VALIDATION.json (legacy canonical package)")
@@ -157,7 +190,7 @@ def main() -> int:
         print(
             f"PASS package={package_name!r} dir={rel_dir} "
             f"deps={len(root.findall('.//Dependency'))} text_override_keys={len(text_keys)} "
-            f"registry_rows={len(bound)}"
+            f"registry_rows={len(bound)} modconfig_lua={modconfig_lua_resources}"
         )
 
     return finish()
