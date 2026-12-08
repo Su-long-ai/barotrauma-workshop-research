@@ -619,6 +619,7 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub, campaign_seed):
     try:
         if not sv.wait_for(r"Server started", 90):
             raise RuntimeError("server did not start")
+        sv.send("gameversion", 1)
         fakeproc, ff = start_fake(fake_dll, server_root, flog)
         lobby = wait_fake(flog, lambda s: s.get("connected") == 1 and s.get("lobby") == 1, 90)
         if lobby.get("connected") != 1:
@@ -789,6 +790,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
     try:
         if not sv.wait_for(r"Server started", 90):
             raise RuntimeError("server did not restart")
+        sv.send("gameversion", 1)
         # A clean second DedicatedServer process can expose a short UDP/Lidgren
         # rebind window. Retry the protocol witness itself; never retry campaign
         # state or transition semantics.
