@@ -14,16 +14,25 @@ def main():
     ap.add_argument("--main",default="projects/latest_unrestricted_cn_2026-12-07/fleet/final_complete/FLEET_DEFAULT_MAIN_V3.csv")
     ap.add_argument("--dtvn",default="projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_cn_v1/RESULT.json")
     ap.add_argument("--full-v4",default="projects/latest_unrestricted_cn_2026-12-07/fleet/runtime_full_v4_dtvn_v1/RESULT.json")
+    ap.add_argument("--craft-runtime",default="projects/latest_unrestricted_cn_2026-12-07/fleet/dtvn_craft_runtime_v1/RESULT.json")
     ap.add_argument("--out-dir",default="projects/latest_unrestricted_cn_2026-12-07/fleet/accepted_extended_v1")
     a=ap.parse_args()
     base=[r for r in read_csv(a.main) if r.get("FinalBucket")=="MAIN"]
     dt=json.loads(Path(a.dtvn).read_text(encoding="utf-8"))
     full=json.loads(Path(a.full_v4).read_text(encoding="utf-8"))
+    craft=json.loads(Path(a.craft_runtime).read_text(encoding="utf-8"))
     expected={(r["WorkshopId"],r["SubName"]) for r in base}|{("3851090051","DTV-N")}
     got={(str(x.get("workshop_id","")),str(x.get("submarine",""))) for x in full.get("results",[])}
     passed={(str(x.get("workshop_id","")),str(x.get("submarine",""))) for x in full.get("results",[]) if x.get("pass")}
-    if not (dt.get("pass") and full.get("pass") and got==expected and passed==expected):
-        raise SystemExit(json.dumps({"dtvn_pass":dt.get("pass"),"full_pass":full.get("pass"),"missing":sorted(expected-passed),"unexpected":sorted(got-expected)},ensure_ascii=False))
+    expected_craft={"Bomber Drone","N-01 Shuttle","Recon Drone","DPV - 1"}
+    got_craft={str(x.get("submarine","")) for x in craft.get("results",[])}
+    passed_craft={str(x.get("submarine","")) for x in craft.get("results",[]) if x.get("pass")}
+    craft_ok=bool(craft.get("pass")) and got_craft==expected_craft and passed_craft==expected_craft
+    if not (dt.get("pass") and full.get("pass") and got==expected and passed==expected and craft_ok):
+        raise SystemExit(json.dumps({"dtvn_pass":dt.get("pass"),"full_pass":full.get("pass"),
+                                     "missing":sorted(expected-passed),"unexpected":sorted(got-expected),
+                                     "craft_pass":craft.get("pass"),"craft_missing":sorted(expected_craft-passed_craft),
+                                     "craft_unexpected":sorted(got_craft-expected_craft)},ensure_ascii=False))
 
     rows=[]
     for r in base:
@@ -67,6 +76,8 @@ def main():
         "dtvn_build_script":"scripts/fleet_build_dtvn_cn_package.py",
         "dtvn_visible_english_after":dt.get("text_after",{}).get("literal_count"),
         "dtvn_resolved_craft_count":dt.get("links_after",{}).get("resolved_craft_count"),
+        "dtvn_child_craft_runtime_result":a.craft_runtime,
+        "dtvn_child_craft_runtime_pass":craft_ok,
         "roster":[{"role":r["FleetRole"],"submarine":r["Submarine"],"package_kind":r["DeploymentPackageKind"],"source_workshop_id":r["SourceWorkshopId"]} for r in rows],
     }
     (out/"STATUS.json").write_text(json.dumps(status,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
