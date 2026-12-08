@@ -34,6 +34,18 @@ A passing receipt must record, at minimum:
 
 For world, mission, hostile and vessel candidates, a missing G6 is a blocker for new default promotion. Existing B0 is not retroactively called failed; it is marked as a baseline with G6 pending until requalified.
 
+## G6 validity constraints
+
+A G6 receipt must exercise the campaign's real progression branch, not merely stop and reload a dedicated server.
+
+- At the moment the travel-level transition is committed, at least one connected client must be in-game with a live character. A zero-client `end` / save / reload sequence is valid G5 evidence but **cannot** close G6.
+- A protocol client is acceptable when it reaches the normal server `InGame` state and the receipt proves the campaign location actually changes.
+- CI may use `teleportsub endoutpost` as **controlled traversal acceleration**. This is only acceptable when the travel round really started, a live client was present, the normal campaign transition changed the location, the resulting save was reopened by a second process, and the next departure really started. The receipt must record that acceleration was used.
+- Controlled traversal does not prove long-duration travel stability or rendering/FPS; those remain G7 / ClientGate concerns.
+- Merely seeing `Round ended`, `Campaign saved` or a second `Round started` without a changed campaign location is insufficient.
+
+The reusable cloud harness is `scripts/probe_station_transition_g6.py`; its control workflow is `.github/workflows/g6_station_transition_smoke.yml`.
+
 ## Applicability
 
 - **Vessels:** G0,G1,G2,G3,G5,G6,G7,G8. G4 is required when the vessel ships custom automation/AI/mission behavior.
