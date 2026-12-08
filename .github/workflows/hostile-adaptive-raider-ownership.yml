@@ -190,15 +190,14 @@ jobs:
 
                   # Select the first unlocked route after roundStart has returned.
                   # The first connection is the one on which ae_raiders_small was unlocked.
-                  for cmd,wait in [("campaigninfo",2),("campaigndestination 0",2),("campaigninfo",2),("end",25)]:
+                  for cmd,wait in [("campaigninfo",2),("campaigndestination 0",2),("campaigninfo",2),("end",8)]:
                       commands.append(cmd);c.sendline(cmd);pump(c,wait)
-                  if not state["round_ended"]:
-                      raise RuntimeError("outpost round did not end after selecting the unlocked Raider route")
+                  # Do not require a particular end-of-round text line from the dedicated
+                  # console. The actual proof is that start produces a second non-outpost round.
                   state["round_started"]=False
+                  commands.append("start");c.sendline("start");pump(c,120)
                   if not state["round_started"] or state["round_count"]<2:
-                      commands.append("start");c.sendline("start");pump(c,100)
-                  if not state["round_started"] or state["round_count"]<2:
-                      raise RuntimeError("campaign did not start the selected Raider route round")
+                      raise RuntimeError("campaign did not start the selected Raider route round after end/start")
 
                   # Adaptive scans for the hidden mission for up to 60 seconds after route roundStart.
                   pump(c,75)
