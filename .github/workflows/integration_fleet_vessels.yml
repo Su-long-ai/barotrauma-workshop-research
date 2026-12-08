@@ -17,6 +17,8 @@ on:
       - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_ARE_CN_Delta_1.0/**
       - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_TSM_CN_Delta_1.0/**
       - projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_Fleet_MAIN_CN_Runtime_1.0/**
+      - global_compat/generated_support/QYZ_EA_CN_Delta_1.46/**
+      - scripts/fleet_build_dtvn_cn_package.py
       - .github/workflows/integration_fleet_vessels.yml
 permissions:
   contents: write
@@ -42,6 +44,9 @@ jobs:
           if not pp.exists(): raise SystemExit("generated FLEET.xml missing")
           r=ET.parse(pp).getroot()
           ids=[e.attrib["id"] for e in r if e.tag.split("}")[-1]=="Workshop"]
+          locals_=[e.attrib["name"] for e in r if e.tag.split("}")[-1]=="Local"]
+          if "QYZ DTV-N CN Local" in locals_ and "3851090051" not in ids:
+              ids.append("3851090051")
           subs=cfg["combinations"]["FLEET"]["fleet_sub_probes"]
           pathlib.Path("/tmp/targets.txt").write_text("\n".join(ids)+"\n")
           pathlib.Path("/tmp/pending.txt").write_text("\n".join(ids)+"\n")
@@ -101,6 +106,14 @@ jobs:
           fi
           cp /tmp/sv/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/sc/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
           chmod +x /tmp/sv/DedicatedServer
+      - name: Build generated DTV-N local package when selected
+        run: |
+          if grep -q 'QYZ DTV-N CN Local' global_compat/generated/FLEET.xml; then
+            python scripts/fleet_build_dtvn_cn_package.py \
+              --source /tmp/lib/steamapps/workshop/content/602960/3851090051 \
+              --out /tmp/dtvn-cn \
+              --manifest /tmp/dtvn-build.json
+          fi
       - name: Materialize exact FLEET content packages
         run: |
           python - <<'PY'
@@ -125,10 +138,14 @@ jobs:
               if typ=="Workshop":
                   wid=e.attrib["id"]; ET.SubElement(regs,"package",{"path":f"LocalMods/{wid}/filelist.xml"})
               elif typ=="Local":
-                  src=localmap.get(e.attrib["name"])
-                  if not src: raise SystemExit("missing local support: "+e.attrib["name"])
-                  dst=lm/src.name; shutil.copytree(src,dst,dirs_exist_ok=True)
-                  ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
+                  name=e.attrib["name"]
+                  if name=="QYZ DTV-N CN Local":
+                      src=pathlib.Path("/tmp/dtvn-cn"); folder="QYZ-DTVN-CN"
+                  else:
+                      src=localmap.get(name); folder=src.name if src else ""
+                  if not src or not pathlib.Path(src).exists(): raise SystemExit("missing local support: "+name)
+                  dst=lm/folder; shutil.copytree(src,dst,dirs_exist_ok=True)
+                  ET.SubElement(regs,"package",{"path":f"LocalMods/{folder}/filelist.xml"})
           ET.indent(t,space="  "); t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
           shutil.copy(base/"server_probe_v1"/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
           PY
