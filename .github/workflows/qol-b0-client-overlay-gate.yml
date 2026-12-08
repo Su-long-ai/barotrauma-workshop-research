@@ -197,14 +197,17 @@ jobs:
                   regular.append(f"WorkshopMods/Installed/{wid}/filelist.xml")
               elif tag=="Local":
                   name=e.attrib["name"]
-                  d=game/"LocalMods"/name
+                  leaf=("QYZ_BetterHealthUI_CN_Delta_2.3.0.2"
+                        if name=="QYZ BetterHealthUI CN Delta 2.3.0.2"
+                        else name)
+                  d=game/"LocalMods"/leaf
                   d.mkdir(parents=True,exist_ok=True)
                   (d/"filelist.xml").write_text(
                       f'<?xml version="1.0" encoding="utf-8"?>\n'
                       f'<contentpackage name="{name}" modversion="synthetic-b0" corepackage="False" gameversion="1.15.34.1"/>\n',
                       encoding="utf-8",
                   )
-                  regular.append(f"LocalMods/{name}/filelist.xml")
+                  regular.append(f"LocalMods/{leaf}/filelist.xml")
               else:
                   raise SystemExit(f"unexpected baseline tag {tag}")
 
@@ -212,7 +215,7 @@ jobs:
               raise SystemExit(f"expected 21 B0 regular packages, got {len(regular)}")
 
           # A sentinel proves Prepare does not prematurely replace the active BHU owner support.
-          bhu=game/"LocalMods"/"QYZ BetterHealthUI CN Delta 2.3.0.2"
+          bhu=game/"LocalMods"/"QYZ_BetterHealthUI_CN_Delta_2.3.0.2"
           (bhu/"ORIGINAL_SENTINEL.txt").write_text("original-owner-support\n",encoding="utf-8")
 
           root=ET.Element("config")
@@ -238,7 +241,7 @@ jobs:
 
           $script = (Resolve-Path "scripts/qol_b0_client_overlay_windows.ps1").Path
           $originalConfigHash = (Get-FileHash -Algorithm SHA256 (Join-Path $game "config_player.xml")).Hash
-          $originalBhuFileList = Join-Path $game "LocalMods\QYZ BetterHealthUI CN Delta 2.3.0.2\filelist.xml"
+          $originalBhuFileList = Join-Path $game "LocalMods\QYZ_BetterHealthUI_CN_Delta_2.3.0.2\filelist.xml"
           $originalBhuHash = (Get-FileHash -Algorithm SHA256 $originalBhuFileList).Hash
 
           function Invoke-Overlay([string]$action) {
@@ -255,7 +258,7 @@ jobs:
 
           $prepare = Invoke-Overlay "Prepare"
           if (-not $prepare.Prepared) { throw "Prepare did not report Prepared=true" }
-          if (-not (Test-Path (Join-Path $game "LocalMods\QYZ BetterHealthUI CN Delta 2.3.0.2\ORIGINAL_SENTINEL.txt"))) {
+          if (-not (Test-Path (Join-Path $game "LocalMods\QYZ_BetterHealthUI_CN_Delta_2.3.0.2\ORIGINAL_SENTINEL.txt"))) {
               throw "Prepare prematurely replaced active BetterHealthUI owner support"
           }
           if ((Get-FileHash -Algorithm SHA256 $originalBhuFileList).Hash -ne $originalBhuHash) {
@@ -270,10 +273,10 @@ jobs:
           if ($activate.ProductCompositionSha256 -ne $expectedProductHash) {
               throw "Activate product SHA does not match B1_QOL_CLIENT_V1.xml"
           }
-          if (Test-Path (Join-Path $game "LocalMods\QYZ BetterHealthUI CN Delta 2.3.0.2\ORIGINAL_SENTINEL.txt")) {
+          if (Test-Path (Join-Path $game "LocalMods\QYZ_BetterHealthUI_CN_Delta_2.3.0.2\ORIGINAL_SENTINEL.txt")) {
               throw "Activate did not replace the BetterHealthUI owner support"
           }
-          if (-not (Test-Path (Join-Path $game "LocalMods\QYZ BetterHealthUI CN Delta 2.3.0.2\CSharp\Client\AnnouncementLocaleShim.cs"))) {
+          if (-not (Test-Path (Join-Path $game "LocalMods\QYZ_BetterHealthUI_CN_Delta_2.3.0.2\CSharp\Client\AnnouncementLocaleShim.cs"))) {
               throw "Activate did not stage the BetterHealthUI announcement candidate"
           }
 
@@ -285,7 +288,7 @@ jobs:
           if ((Get-FileHash -Algorithm SHA256 $originalBhuFileList).Hash -ne $originalBhuHash) {
               throw "Rollback did not restore BetterHealthUI owner-support filelist byte-for-byte"
           }
-          if (-not (Test-Path (Join-Path $game "LocalMods\QYZ BetterHealthUI CN Delta 2.3.0.2\ORIGINAL_SENTINEL.txt"))) {
+          if (-not (Test-Path (Join-Path $game "LocalMods\QYZ_BetterHealthUI_CN_Delta_2.3.0.2\ORIGINAL_SENTINEL.txt"))) {
               throw "Rollback did not restore original BetterHealthUI owner-support directory"
           }
           foreach($name in @(
