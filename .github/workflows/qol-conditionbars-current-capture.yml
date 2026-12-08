@@ -2,11 +2,16 @@ name: QOL ConditionBars current package capture
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - agent/qol-conditionbars-closure-2026-12-09
+  pull_request:
     paths:
       - '.github/workflows/qol-conditionbars-current-capture.yml'
+      - 'docs/preplay/localization/support/QYZ_ConditionBars_Fixed_CN_Delta_1.1/**'
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/qol-conditionbars-current-capture.yml'
+      - 'docs/preplay/localization/support/QYZ_ConditionBars_Fixed_CN_Delta_1.1/**'
 
 permissions:
   contents: read
