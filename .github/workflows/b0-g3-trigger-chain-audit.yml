@@ -1,0 +1,74 @@
+name: B0 G3 trigger-chain static audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/g3-trigger-chain-audit-2026-12-09
+    paths:
+      - '.github/workflows/b0-g3-trigger-chain-audit.yml'
+      - 'scripts/audit_b0_g3_trigger_chains.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: b0-g3-trigger-chain-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/g3-trigger-chain-audit-2026-12-09
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download current Workshop payloads
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\depot,C:\workshop,projects\g3_trigger_chain_2026-12-09 | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile C:\depot.zip
+          Expand-Archive C:\depot.zip C:\depot -Force
+          foreach($id in @("3745737955","2389600483")) {
+            New-Item -ItemType Directory -Force "C:\workshop\$id" | Out-Null
+            $ok=$false
+            for($i=1;$i -le 4;$i++) {
+              & C:\depot\DepotDownloader.exe -app 602960 -pubfile $id -dir "C:\workshop\$id" -validate
+              if(Test-Path "C:\workshop\$id\filelist.xml") { $ok=$true; break }
+              Start-Sleep -Seconds (2*$i)
+            }
+            if(-not $ok) { throw "Workshop download failed: $id" }
+          }
+
+      - name: Audit real trigger chains
+        shell: pwsh
+        run: |
+          python scripts/audit_b0_g3_trigger_chains.py --astro C:\workshop\3745737955 --beacons C:\workshop\2389600483 --out projects\g3_trigger_chain_2026-12-09
+
+      - name: Persist audit
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/g3_trigger_chain_2026-12-09
+          git diff --cached --quiet
+          if($LASTEXITCODE -ne 0) {
+            git commit -m "[G3] persist current Astrobiology and Beacons trigger-chain audit"
+            git pull --rebase origin research/g3-trigger-chain-audit-2026-12-09
+            git push origin HEAD:research/g3-trigger-chain-audit-2026-12-09
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b0-g3-trigger-chain-audit
+          path: projects/g3_trigger_chain_2026-12-09
+          if-no-files-found: warn
